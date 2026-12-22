@@ -11,7 +11,7 @@ This file says how the run in this folder was produced and where its limits are.
 | Requests | The six requests of the 2026-11-21 run, the out-of-domain prompts from the hub's routing phase and its review, paraphrases of each tie-break kind, the seven hub playbook prompts, one out-of-domain prompt per new alias and two own-Chrome rows |
 | Stage one | `.skilled/bin/skill-advisor.cjs advisor_recommend`, default threshold 0.8 |
 | Stage two | `.skilled/bin/compiled-route.cjs`, the hub's compiled front door, with no runtime flag set |
-| Machine record | [`skill-benchmark-report.json`](./skill-benchmark-report.json) |
+| Machine record | [`results.csv`](./results.csv), derived from `skill-benchmark-report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 
 ## Method

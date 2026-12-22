@@ -53,14 +53,14 @@ benchmark/
 
 ## 4. READING THE REPORTS
 
-Each run-label folder holds a matched pair:
+Each run-label folder holds these records. The raw `skill-benchmark-report.json` a run writes beside them is ignored by git:
 
 | File | Content |
 |---|---|
-| `skill-benchmark-report.json` | Machine report: verdict, D1 to D5, funnel, ranked bottlenecks, scenario rows |
-| `skill-benchmark-report.md` | The same report rendered for reading, generated from the JSON by `build-report.cjs` to avoid drift |
+| `skill-benchmark-report.md` | The report rendered for reading: verdict, D1 to D5, funnel, ranked bottlenecks and scenario rows |
+| `results.csv` | One row per scenario, for spreadsheet and diff use |
 
-Start with the `.md` file for the verdict and the ranked bottlenecks; open the `.json` file for per-scenario detail. The `.md` is an anti-drift render, never hand-edited.
+Start with the `.md` file for the verdict and the ranked bottlenecks, then `results.csv` for per-scenario detail. The `.md` is an anti-drift render, never hand-edited.
 
 ---
 

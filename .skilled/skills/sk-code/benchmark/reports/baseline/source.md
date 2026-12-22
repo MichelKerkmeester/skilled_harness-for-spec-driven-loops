@@ -12,7 +12,7 @@ This map separates the canonical contracts, the private gold, and the curated ou
 | Scenario corpus | not recorded |
 | Scoring method | `mode-a-router-replay` |
 | Topology digest | `00259b9eb82e5159428fe06d9f551c60d77014035943b1dd5a8d0382fc3c3db2` |
-| Machine record | [`skill-benchmark-report.json`](./skill-benchmark-report.json) |
+| Machine record | [`skill-benchmark-report.md`](./skill-benchmark-report.md), rendered from `skill-benchmark-report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 
 ## Boundary

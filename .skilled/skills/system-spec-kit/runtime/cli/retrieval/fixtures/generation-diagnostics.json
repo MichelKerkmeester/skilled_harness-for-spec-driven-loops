@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7400,
-    "ok": 22223,
+    "missing-frontmatter": 7386,
+    "ok": 22193,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31248,
+  "documentsScanned": 31204,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "116370c4f5251deba9a84341a492dd41e20e5cdb92efa211981d5a31db50ffc1",
+  "manifestHash": "d1ea5e8613750f8b74e1a2e6e31367147d2e9db7997a7bd781613758d34fa9ba",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48442,
+      "ok": 48345,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -22016,84 +22016,6 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/SKILL.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/comparison/docx-text-comparison.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/comparison/html-visible-text-comparison.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/comparison/markdown-before-after-review.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/comparison/pdf-text-comparison.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/manual-testing-playbook.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/safety/capability-and-unsupported-handling.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/safety/hostile-content-escaped.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/safety/self-contained-zero-js-report.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/safety/source-never-mutated.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/snapshot/baseline-capture-then-compare.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/snapshot/missing-baseline-fallback.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/snapshot/snapshot-status-and-cleanup.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -31551,12 +31473,6 @@
       "category": "missing-frontmatter",
       "line": 1,
       "path": ".skilled/skills/system-skilled-bots/assets/channels/README.md",
-      "reason": "no opening frontmatter delimiter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 1,
-      "path": ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/mobile/README.md",
       "reason": "no opening frontmatter delimiter"
     },
     {
@@ -56121,6 +56037,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": ".skilled/hooks/shared/tests/fixtures",
+      "reason": "excluded directory"
+    },
+    {
       "path": ".skilled/hooks/shared/tests/session-readers/fixtures",
       "reason": "excluded directory"
     },
@@ -56225,6 +56145,10 @@
       "reason": "duplicate of an already-indexed document"
     },
     {
+      "path": ".skilled/skills/sk-code/benchmark/scripts/tests/fixtures",
+      "reason": "excluded directory"
+    },
+    {
       "path": ".skilled/skills/sk-code/sk-code-ci/references/workflow-debug.md",
       "reason": "duplicate of an already-indexed document"
     },
@@ -56309,20 +56233,12 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/skills/sk-doc/scripts/tests/fixtures",
-      "reason": "excluded directory"
-    },
-    {
       "path": ".skilled/skills/sk-doc/scripts/validate_document.py",
       "reason": "symlink not followed"
     },
     {
       "path": ".skilled/skills/sk-doc/scripts/validate_skill_package.py",
       "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/sk-doc/sk-create-diff/assets/fixtures",
-      "reason": "excluded directory"
     },
     {
       "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts/fixtures",

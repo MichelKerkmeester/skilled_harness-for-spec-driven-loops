@@ -1,5 +1,5 @@
 {
-  "corpusHash": "31b487b877d50f3563b842a25a527dffa4c125c72663dd7bd4ff7c983875555d",
+  "corpusHash": "42921f02d002c159cabed465aa05db269a3148d8af5702eafe498f1714b39313",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31248,
+  "includedPathCount": 31204,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -871,6 +871,7 @@
     ".skilled/skills/mcp-tooling/mcp-click-up/mcp-servers/clickup-cli/README.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/mcp-servers/clickup-mcp/README.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/references/cupt-commands.md",
+    ".skilled/skills/mcp-tooling/mcp-click-up/references/doc-pages.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/references/mcp-tools.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/references/troubleshooting.md",
     ".skilled/skills/mcp-tooling/mcp-click-up/scripts/README.md",
@@ -2034,6 +2035,7 @@
     ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.1.9.0.md",
     ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.2.0.0.md",
     ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.2.1.0.md",
+    ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.2.2.0.md",
     ".skilled/skills/sk-design/sk-design-md-generator/feature-catalog/cluster-classify/cluster-classify.md",
     ".skilled/skills/sk-design/sk-design-md-generator/feature-catalog/extract/extract.md",
     ".skilled/skills/sk-design/sk-design-md-generator/feature-catalog/feature-catalog.md",
@@ -4905,6 +4907,7 @@
     ".skilled/skills/sk-doc/changelog/v2.9.9.0.md",
     ".skilled/skills/sk-doc/changelog/v3.0.0.0.md",
     ".skilled/skills/sk-doc/changelog/v3.0.1.0.md",
+    ".skilled/skills/sk-doc/changelog/v4.0.0.0.md",
     ".skilled/skills/sk-doc/feature-catalog/compiled-routing-and-legacy-fallback/compiled-routing-and-legacy-fallback.md",
     ".skilled/skills/sk-doc/feature-catalog/document-validation/changelog-entry-frontmatter-check.md",
     ".skilled/skills/sk-doc/feature-catalog/document-validation/citation-drift-census-across-doc-families.md",
@@ -5169,6 +5172,7 @@
     ".skilled/skills/sk-doc/sk-create-command/changelog/v1.0.11.0.md",
     ".skilled/skills/sk-doc/sk-create-command/changelog/v1.0.12.0.md",
     ".skilled/skills/sk-doc/sk-create-command/changelog/v1.0.13.0.md",
+    ".skilled/skills/sk-doc/sk-create-command/changelog/v1.0.14.0.md",
     ".skilled/skills/sk-doc/sk-create-command/changelog/v1.0.2.0.md",
     ".skilled/skills/sk-doc/sk-create-command/changelog/v1.0.3.0.md",
     ".skilled/skills/sk-doc/sk-create-command/changelog/v1.0.4.0.md",
@@ -5189,49 +5193,6 @@
     ".skilled/skills/sk-doc/sk-create-command/references/common-pitfalls.md",
     ".skilled/skills/sk-doc/sk-create-command/references/router-presentation-split.md",
     ".skilled/skills/sk-doc/sk-create-command/references/worked-example.md",
-    ".skilled/skills/sk-doc/sk-create-diff/README.md",
-    ".skilled/skills/sk-doc/sk-create-diff/ROUTER.md",
-    ".skilled/skills/sk-doc/sk-create-diff/SKILL.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.0.0.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.0.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.1.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.10.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.2.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.3.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.4.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.5.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.6.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.7.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.8.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/changelog/v1.1.9.0.md",
-    ".skilled/skills/sk-doc/sk-create-diff/feature-catalog/comparison-engine/deterministic-diffing.md",
-    ".skilled/skills/sk-doc/sk-create-diff/feature-catalog/comparison-engine/multi-format-extraction.md",
-    ".skilled/skills/sk-doc/sk-create-diff/feature-catalog/comparison-engine/self-contained-report.md",
-    ".skilled/skills/sk-doc/sk-create-diff/feature-catalog/feature-catalog.md",
-    ".skilled/skills/sk-doc/sk-create-diff/feature-catalog/safety-and-capabilities/capability-tier-reporting.md",
-    ".skilled/skills/sk-doc/sk-create-diff/feature-catalog/safety-and-capabilities/report-safety-validation.md",
-    ".skilled/skills/sk-doc/sk-create-diff/feature-catalog/snapshot-lifecycle/baseline-snapshot-and-compare.md",
-    ".skilled/skills/sk-doc/sk-create-diff/feature-catalog/snapshot-lifecycle/explicit-pair-comparison.md",
-    ".skilled/skills/sk-doc/sk-create-diff/feature-catalog/snapshot-lifecycle/snapshot-state-management.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/comparison/docx-text-comparison.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/comparison/html-visible-text-comparison.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/comparison/markdown-before-after-review.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/comparison/pdf-text-comparison.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/manual-testing-playbook.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/safety/capability-and-unsupported-handling.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/safety/hostile-content-escaped.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/safety/self-contained-zero-js-report.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/safety/source-never-mutated.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/snapshot/baseline-capture-then-compare.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/snapshot/missing-baseline-fallback.md",
-    ".skilled/skills/sk-doc/sk-create-diff/manual-testing-playbook/snapshot/snapshot-status-and-cleanup.md",
-    ".skilled/skills/sk-doc/sk-create-diff/references/README.md",
-    ".skilled/skills/sk-doc/sk-create-diff/references/accessibility-contract.md",
-    ".skilled/skills/sk-doc/sk-create-diff/references/capabilities-and-fidelity.md",
-    ".skilled/skills/sk-doc/sk-create-diff/references/cli-reference.md",
-    ".skilled/skills/sk-doc/sk-create-diff/references/worked-example.md",
-    ".skilled/skills/sk-doc/sk-create-diff/references/workflow.md",
-    ".skilled/skills/sk-doc/sk-create-diff/scripts/README.md",
     ".skilled/skills/sk-doc/sk-create-feature-catalog/README.md",
     ".skilled/skills/sk-doc/sk-create-feature-catalog/ROUTER.md",
     ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
@@ -7949,6 +7910,7 @@
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.4.0.md",
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.5.0.md",
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.6.0.md",
+    ".skilled/skills/system-skilled-advisor/changelog/v2.1.7.0.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/anti-stuffing.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/derived-extraction.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/df-idf-corpus.md",
@@ -7956,7 +7918,6 @@
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/private-skill-containment.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/provenance-and-trust-lanes.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/sanitizer.md",
-    ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/sync.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/cli-surface/advisor-rebuild.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/cli-surface/advisor-recommend.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/cli-surface/advisor-status.md",
@@ -7986,7 +7947,6 @@
     ".skilled/skills/system-skilled-advisor/feature-catalog/python-compat/bench-runner.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/python-compat/cli-shim.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/python-compat/regression-suite.md",
-    ".skilled/skills/system-skilled-advisor/feature-catalog/scorer-fusion/ablation.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/scorer-fusion/ambiguity.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/scorer-fusion/attribution.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/scorer-fusion/doctor-command-routing.md",
@@ -8037,7 +7997,6 @@
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/native-recommend-happy-path.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/native-status-transitions.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/native-validate-slices.md",
-    ".skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/shadow-delta-sink.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/skill-graph-query.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/skill-graph-status.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/native-cli-tools/skill-graph-validate.md",
@@ -8049,7 +8008,6 @@
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/python-compat/regression-suite.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/python-compat/stdin-mode.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/python-compat/threshold-flag.md",
-    ".skilled/skills/system-skilled-advisor/manual-testing-playbook/scorer-fusion/ablation.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/scorer-fusion/ambiguity.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/scorer-fusion/lane-attribution.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/scorer-fusion/lane-fusion.md",
@@ -8089,7 +8047,6 @@
     ".skilled/skills/system-skilled-advisor/runtime/lib/lifecycle/README.md",
     ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/README.md",
     ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/lanes/README.md",
-    ".skilled/skills/system-skilled-advisor/runtime/lib/shadow/README.md",
     ".skilled/skills/system-skilled-advisor/runtime/lib/shared/README.md",
     ".skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/README.md",
     ".skilled/skills/system-skilled-advisor/runtime/lib/utils/README.md",
@@ -8137,7 +8094,6 @@
     ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
     ".skilled/skills/system-skilled-bots/assets/screenshots/components/index.md",
     ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md",
-    ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/mobile/README.md",
     ".skilled/skills/system-skilled-bots/benchmark/README.md",
     ".skilled/skills/system-skilled-bots/benchmark/reports/2026-11-28--manual-testing-playbook--openbot-parity/README.md",
     ".skilled/skills/system-skilled-bots/benchmark/reports/2026-11-28--manual-testing-playbook--openbot-parity/source.md",
@@ -31272,7 +31228,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "116370c4f5251deba9a84341a492dd41e20e5cdb92efa211981d5a31db50ffc1",
+  "manifestHash": "d1ea5e8613750f8b74e1a2e6e31367147d2e9db7997a7bd781613758d34fa9ba",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -31583,6 +31539,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": ".skilled/hooks/shared/tests/fixtures",
+      "reason": "excluded directory"
+    },
+    {
       "path": ".skilled/hooks/shared/tests/session-readers/fixtures",
       "reason": "excluded directory"
     },
@@ -31687,6 +31647,10 @@
       "reason": "duplicate of an already-indexed document"
     },
     {
+      "path": ".skilled/skills/sk-code/benchmark/scripts/tests/fixtures",
+      "reason": "excluded directory"
+    },
+    {
       "path": ".skilled/skills/sk-code/sk-code-ci/references/workflow-debug.md",
       "reason": "duplicate of an already-indexed document"
     },
@@ -31771,20 +31735,12 @@
       "reason": "symlink not followed"
     },
     {
-      "path": ".skilled/skills/sk-doc/scripts/tests/fixtures",
-      "reason": "excluded directory"
-    },
-    {
       "path": ".skilled/skills/sk-doc/scripts/validate_document.py",
       "reason": "symlink not followed"
     },
     {
       "path": ".skilled/skills/sk-doc/scripts/validate_skill_package.py",
       "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/skills/sk-doc/sk-create-diff/assets/fixtures",
-      "reason": "excluded directory"
     },
     {
       "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts/fixtures",

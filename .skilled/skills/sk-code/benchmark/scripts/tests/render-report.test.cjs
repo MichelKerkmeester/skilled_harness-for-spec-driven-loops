@@ -8,7 +8,8 @@
 // reader cannot tell a new result from a changed template. These cases hold it to the committed
 // artifacts: every report the current format covers must re-render byte for byte, a changed
 // record value must reach the files that carry it, and the check command must name the file it
-// finds stale.
+// finds stale. Git ignores the raw records, so the golden records fixture keeps the fields the
+// renderer reads from each one.
 // Run: node --test .skilled/skills/sk-code/benchmark/scripts/tests/render-report.test.cjs
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -31,6 +32,8 @@ const { FILE_ORDER, RECORD_FILE, renderFolder, renderMarkdownReport } = require(
 const RENDERER = path.resolve(__dirname, '..', 'render-report.cjs');
 const HUB_REPORTS = path.resolve(__dirname, '..', '..', 'reports');
 const QUALITY_REPORTS = path.resolve(__dirname, '..', '..', '..', 'sk-code-quality', 'benchmark', 'reports');
+const GOLDEN_RECORDS = require('./fixtures/golden-records.json');
+const RENDERED_FILES = FILE_ORDER.filter((file) => file !== RECORD_FILE);
 const TEMP_PREFIX = 'render-report-test-';
 // The reports this renderer's template reproduces exactly. They are the golden set, so a
 // template change that breaks a published folder fails here instead of rewriting it silently.
@@ -58,8 +61,15 @@ function tempRoot(t) {
 }
 
 function readRecord(folder) {
-  const raw = fs.readFileSync(path.join(folder, RECORD_FILE));
+  const owner = path.dirname(folder) === HUB_REPORTS ? 'hub' : 'quality';
+  const raw = Buffer.from(JSON.stringify(GOLDEN_RECORDS[`${owner}/${path.basename(folder)}`]), 'utf8');
   return { raw, record: JSON.parse(raw.toString('utf8')) };
+}
+
+function writeRecord(root, folder) {
+  const recordPath = path.join(root, 'fresh-record.json');
+  fs.writeFileSync(recordPath, readRecord(folder).raw);
+  return recordPath;
 }
 
 function renderCommitted(folder) {
@@ -80,7 +90,7 @@ test('re-renders every committed report of the current format byte for byte', ()
   for (const [parent, name] of GOLDEN_FOLDERS) {
     const folder = path.join(parent, name);
     const rendered = renderCommitted(folder);
-    for (const file of FILE_ORDER) {
+    for (const file of RENDERED_FILES) {
       assert.deepEqual(
         rendered.get(file),
         fs.readFileSync(path.join(folder, file)),
@@ -171,7 +181,7 @@ test('the check command passes on a fresh render and names the stale file on a m
   const folder = path.join(QUALITY_REPORTS, '2026-07-10--live-mode-b--live');
   const outFolder = path.join(root, path.basename(folder));
 
-  const write = runRenderer([path.join(folder, RECORD_FILE), outFolder]);
+  const write = runRenderer([writeRecord(root, folder), outFolder]);
   assert.equal(write.status, 0, write.stderr);
 
   const clean = runRenderer(['--check', outFolder]);
@@ -184,6 +194,20 @@ test('the check command passes on a fresh render and names the stale file on a m
   assert.equal(stale.status, 1, stale.stdout + stale.stderr);
   assert.match(stale.stdout, /DIFF failed-runs\.md/, 'the stale file is named');
   assert.match(stale.stdout, /differs from a render of its record in 1 of 7 file\(s\)/);
+});
+
+test('the check says why it cannot run on a folder without a record', (t) => {
+  const root = tempRoot(t);
+  const folder = path.join(QUALITY_REPORTS, '2026-07-10--live-mode-b--live');
+  const outFolder = path.join(root, path.basename(folder));
+
+  const write = runRenderer([writeRecord(root, folder), outFolder]);
+  assert.equal(write.status, 0, write.stderr);
+
+  fs.rmSync(path.join(outFolder, RECORD_FILE));
+  const result = runRenderer(['--check', outFolder]);
+  assert.equal(result.status, 2, result.stdout + result.stderr);
+  assert.match(result.stderr, /holds no skill-benchmark-report\.json, so there is nothing to check it against/);
 });
 
 test('refuses an unreadable record with a usage exit code', (t) => {
@@ -269,7 +293,7 @@ test('the check fails on a folder holding a file outside the seven', (t) => {
   const folder = path.join(QUALITY_REPORTS, '2026-07-10--live-mode-b--live');
   const outFolder = path.join(root, path.basename(folder));
 
-  const write = runRenderer([path.join(folder, RECORD_FILE), outFolder]);
+  const write = runRenderer([writeRecord(root, folder), outFolder]);
   assert.equal(write.status, 0, write.stderr);
 
   fs.writeFileSync(path.join(outFolder, 'd4-ablation.json'), '{"summary":{"D4_aggregate":49}}\n');

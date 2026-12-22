@@ -10,7 +10,7 @@ This map separates the canonical contracts, the private gold, and the curated ou
 | Scenario corpus | `manual-testing-playbook` |
 | Scoring method | `not-applicable-manual-outcome` |
 | Topology digest | `not recorded` |
-| Machine record | [`skill-benchmark-report.json`](./skill-benchmark-report.json) |
+| Machine record | [`skill-benchmark-report.md`](./skill-benchmark-report.md), rendered from `skill-benchmark-report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 | Produced artifact | none — intentionally omitted, see Boundary |
 

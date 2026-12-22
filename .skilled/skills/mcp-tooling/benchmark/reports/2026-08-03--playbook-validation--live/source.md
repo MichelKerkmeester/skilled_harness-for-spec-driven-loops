@@ -10,7 +10,7 @@ This map separates the canonical contracts, the private gold, and the curated ou
 | Scenario corpus | `.opencode/skills/mcp-tooling/manual-testing-playbook` |
 | Scoring method | `mode-b-live` |
 | Topology digest | `ea7d031319ac3fc29f4e2462d2d34412ebf8c26c3b519922ba4567fc1e396257` |
-| Machine record | [`skill-benchmark-report.json`](./skill-benchmark-report.json) |
+| Machine record | [`skill-benchmark-report.md`](./skill-benchmark-report.md), rendered from `skill-benchmark-report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 
 ## Boundary

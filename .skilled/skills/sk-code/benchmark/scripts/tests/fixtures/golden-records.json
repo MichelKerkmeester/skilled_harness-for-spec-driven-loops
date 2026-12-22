@@ -1,0 +1,1626 @@
+{
+ "hub/2026-06-01--live--live": {
+  "scoringMethod": "mode-b-live",
+  "traceMode": "live",
+  "targetSkill": {
+   "id": "sk-code",
+   "root": ".opencode/skills/sk-code"
+  },
+  "verdict": "CONDITIONAL",
+  "aggregateScore": 76,
+  "dimensionScores": {
+   "D1inter": {
+    "points": 12,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D1intra": {
+    "points": 13,
+    "score": 96
+   },
+   "D2": {
+    "points": 20,
+    "score": 94
+   },
+   "D3": {
+    "points": 15,
+    "score": 33
+   },
+   "D4": {
+    "points": 25,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D5": {
+    "points": 15,
+    "score": 91
+   }
+  },
+  "unscoredDimensions": [
+   "D1inter",
+   "D4"
+  ],
+  "funnel": {
+   "passed": 3
+  },
+  "headlineBottleneck": null,
+  "bottlenecks": [
+   {
+    "class": "orphan_reference",
+    "severity": "P2",
+    "locus": "references/phase-detection.md",
+    "detail": "references/phase-detection.md is not reachable from any RESOURCE_MAP intent"
+   },
+   {
+    "class": "orphan_reference",
+    "severity": "P2",
+    "locus": "references/smart-routing.md",
+    "detail": "references/smart-routing.md is not reachable from any RESOURCE_MAP intent"
+   },
+   {
+    "class": "orphan_reference",
+    "severity": "P2",
+    "locus": "references/stack-detection.md",
+    "detail": "references/stack-detection.md is not reachable from any RESOURCE_MAP intent"
+   }
+  ],
+  "coverage": {
+   "routing": 2,
+   "advisor": 1,
+   "browser": 0,
+   "routedOut": 0,
+   "scored": 3
+  },
+  "lintFindings": [],
+  "scenarioRows": [
+   {
+    "scenarioId": "SD-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 68,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "RD-002",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 69,
+    "classKind": "advisor"
+   },
+   {
+    "scenarioId": "CS-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 90,
+    "classKind": "routing"
+   }
+  ],
+  "runQuality": {
+   "scenarioCount": 3,
+   "note": "Mode A is the deterministic CI gate; D1-inter (advisor) + D4 (ablation) need live mode."
+  }
+ },
+ "hub/2026-06-01--live-final--live": {
+  "scoringMethod": "mode-b-live",
+  "traceMode": "live",
+  "targetSkill": {
+   "id": "sk-code",
+   "root": ".opencode/skills/sk-code"
+  },
+  "verdict": "CONDITIONAL",
+  "aggregateScore": 71,
+  "dimensionScores": {
+   "D1inter": {
+    "points": 12,
+    "score": 0
+   },
+   "D1intra": {
+    "points": 13,
+    "score": 92
+   },
+   "D2": {
+    "points": 20,
+    "score": 87
+   },
+   "D3": {
+    "points": 15,
+    "score": 42
+   },
+   "D4": {
+    "points": 25,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D5": {
+    "points": 15,
+    "score": 100
+   }
+  },
+  "unscoredDimensions": [
+   "D4"
+  ],
+  "funnel": {
+   "passed": 4,
+   "activated-inter": 1
+  },
+  "headlineBottleneck": "activated-inter",
+  "bottlenecks": [
+   {
+    "class": "funnel_attrition",
+    "severity": "P1",
+    "stage": "activated-inter",
+    "detail": "1 scenario(s) first fail at stage 'activated-inter'"
+   }
+  ],
+  "coverage": {
+   "routing": 3,
+   "advisor": 1,
+   "browser": 1,
+   "routedOut": 0,
+   "scored": 5
+  },
+  "lintFindings": [],
+  "scenarioRows": [
+   {
+    "scenarioId": "SD-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 65,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 79,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "RD-002",
+    "tier": "live",
+    "firstFailingStage": "activated-inter",
+    "modeAScore": 55,
+    "classKind": "advisor"
+   },
+   {
+    "classKind": "browser",
+    "scenarioId": "MR-001",
+    "tier": "browser-gated",
+    "modeAScore": 100,
+    "firstFailingStage": null
+   },
+   {
+    "scenarioId": "CS-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 57,
+    "classKind": "routing"
+   }
+  ],
+  "runQuality": {
+   "scenarioCount": 5,
+   "note": "Mode A is the deterministic CI gate; D1-inter (advisor) + D4 (ablation) need live mode."
+  }
+ },
+ "hub/2026-06-01--live-remediated--live": {
+  "scoringMethod": "mode-b-live",
+  "traceMode": "live",
+  "targetSkill": {
+   "id": "sk-code",
+   "root": ".opencode/skills/sk-code"
+  },
+  "verdict": "CONDITIONAL",
+  "aggregateScore": 79,
+  "dimensionScores": {
+   "D1inter": {
+    "points": 12,
+    "score": 0
+   },
+   "D1intra": {
+    "points": 13,
+    "score": 97
+   },
+   "D2": {
+    "points": 20,
+    "score": 95
+   },
+   "D3": {
+    "points": 15,
+    "score": 50
+   },
+   "D4": {
+    "points": 25,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D5": {
+    "points": 15,
+    "score": 100
+   }
+  },
+  "unscoredDimensions": [
+   "D4"
+  ],
+  "funnel": {
+   "passed": 4,
+   "activated-inter": 1
+  },
+  "headlineBottleneck": "activated-inter",
+  "bottlenecks": [
+   {
+    "class": "funnel_attrition",
+    "severity": "P1",
+    "stage": "activated-inter",
+    "detail": "1 scenario(s) first fail at stage 'activated-inter'"
+   }
+  ],
+  "coverage": {
+   "routing": 3,
+   "advisor": 1,
+   "browser": 1,
+   "routedOut": 0,
+   "scored": 5
+  },
+  "lintFindings": [],
+  "scenarioRows": [
+   {
+    "scenarioId": "SD-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 69,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 79,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "RD-002",
+    "tier": "live",
+    "firstFailingStage": "activated-inter",
+    "modeAScore": 55,
+    "classKind": "advisor"
+   },
+   {
+    "classKind": "browser",
+    "scenarioId": "MR-001",
+    "tier": "browser-gated",
+    "modeAScore": 100,
+    "firstFailingStage": null
+   },
+   {
+    "scenarioId": "CS-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 90,
+    "classKind": "routing"
+   }
+  ],
+  "runQuality": {
+   "scenarioCount": 5,
+   "note": "Mode A is the deterministic CI gate; D1-inter (advisor) + D4 (ablation) need live mode."
+  }
+ },
+ "hub/2026-06-01--router-final--router": {
+  "scoringMethod": "mode-a-router-replay",
+  "traceMode": "router",
+  "targetSkill": {
+   "id": "sk-code",
+   "root": ".opencode/skills/sk-code"
+  },
+  "verdict": "PASS",
+  "aggregateScore": 84,
+  "dimensionScores": {
+   "D1inter": {
+    "points": 12,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D1intra": {
+    "points": 13,
+    "score": 91
+   },
+   "D2": {
+    "points": 20,
+    "score": 85
+   },
+   "D3": {
+    "points": 15,
+    "score": 68
+   },
+   "D4": {
+    "points": 25,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D5": {
+    "points": 15,
+    "score": 100
+   }
+  },
+  "unscoredDimensions": [
+   "D1inter",
+   "D4"
+  ],
+  "advisorySignals": {
+   "D4_task_outcome": {
+    "score": null,
+    "status": "unscored (run --d4 in live mode)"
+   },
+   "assetRecall": {
+    "score": null,
+    "status": "deferred (router) or no asset gold"
+   }
+  },
+  "funnel": {
+   "passed": 22
+  },
+  "headlineBottleneck": null,
+  "bottlenecks": [],
+  "coverage": {
+   "routing": 20,
+   "advisor": 2,
+   "browser": 7,
+   "routedOut": 7,
+   "scored": 22
+  },
+  "lintFindings": [
+   {
+    "scenarioId": "SD-001",
+    "leaks": [
+     "src/2_javascript",
+     "javascript",
+     "lenis",
+     "intersectionobserver"
+    ]
+   },
+   {
+    "scenarioId": "SD-002",
+    "leaks": [
+     "opencode",
+     "mcp",
+     "typescript",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "LS-001",
+    "leaks": [
+     "opencode",
+     "mcp",
+     "config",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "LS-002",
+    "leaks": [
+     "opencode",
+     "mcp",
+     "json",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "LS-003",
+    "leaks": [
+     "add set -euo pipefail",
+     "opencode",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "LS-004",
+    "leaks": [
+     "json"
+    ]
+   },
+   {
+    "scenarioId": "RD-001",
+    "leaks": [
+     "review",
+     "lenis",
+     "opencode",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "RD-002",
+    "leaks": [
+     "sk-code",
+     "skill.md",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "CS-001",
+    "leaks": [
+     "webflow",
+     "src/2_javascript",
+     "javascript",
+     "cdn",
+     "animation"
+    ]
+   },
+   {
+    "scenarioId": "CS-002",
+    "leaks": [
+     "sk-code",
+     "webflow",
+     "references"
+    ]
+   },
+   {
+    "scenarioId": "CS-003",
+    "leaks": [
+     "sk-code",
+     "review",
+     "opencode",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "CS-004",
+    "leaks": [
+     "css",
+     "references"
+    ]
+   },
+   {
+    "scenarioId": "CS-005",
+    "leaks": [
+     "sk-code",
+     "webflow",
+     "references"
+    ]
+   },
+   {
+    "scenarioId": "CS-006",
+    "leaks": [
+     "sk-code",
+     "webflow",
+     "src/2_javascript",
+     "javascript",
+     "references"
+    ]
+   },
+   {
+    "scenarioId": "CS-007",
+    "leaks": [
+     "sk-code",
+     "webflow",
+     "src/2_javascript",
+     "javascript"
+    ]
+   },
+   {
+    "scenarioId": "DR-001",
+    "leaks": [
+     "opencode",
+     "mcp",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "DR-002",
+    "leaks": [
+     "opencode",
+     "mcp",
+     "config",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "DR-003",
+    "leaks": [
+     "review",
+     "opencode",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "TH-001",
+    "leaks": [
+     "validation",
+     "opencode",
+     "mcp",
+     "skill"
+    ]
+   }
+  ],
+  "scenarioRows": [
+   {
+    "scenarioId": "SD-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 63,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "SD-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 81,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "SD-003",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 59,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 59,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-003",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 59,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-004",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 59,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "RD-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "RD-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "advisor"
+   },
+   {
+    "scenarioId": "SA-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "advisor"
+   },
+   {
+    "scenarioId": "MR-001",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "MR-002",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "MR-003",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "MR-004",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "CB-001",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "CB-002",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "CB-003",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "CS-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 65,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-003",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 62,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-004",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-005",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 83,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-006",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 82,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-007",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 75,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-003",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-004",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "TH-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   }
+  ],
+  "runQuality": {
+   "scenarioCount": 29,
+   "note": "Mode A is the deterministic CI gate; D1-inter (advisor) + D4 (ablation) need live mode. Advisory signals: mode precision unscored; relative ranking unscored (no advisor probe or no rank-below gold); route gold rows 0; telemetry missing n/a (0/0); route misses n/a (0/0); alias misses n/a (0/0); bundle misses n/a (0/0); recipe misses n/a (0/0)."
+  }
+ },
+ "hub/2026-07-10--live-mode-b--live": {
+  "scoringMethod": "mode-b-live",
+  "traceMode": "live",
+  "targetSkill": {
+   "id": "sk-code",
+   "root": ".opencode/skills/sk-code"
+  },
+  "verdict": "CONDITIONAL",
+  "aggregateScore": 66,
+  "dimensionScores": {
+   "D1inter": {
+    "points": 12,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D1intra": {
+    "points": 13,
+    "score": 67
+   },
+   "D2": {
+    "points": 20,
+    "score": 67
+   },
+   "D3": {
+    "points": 15,
+    "score": 53
+   },
+   "D4": {
+    "points": 25,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D5": {
+    "points": 15,
+    "score": 100
+   }
+  },
+  "unscoredDimensions": [
+   "D1inter",
+   "D4"
+  ],
+  "advisorySignals": {
+   "D4_task_outcome": {
+    "score": null,
+    "status": "unscored (run --d4 in live mode)"
+   },
+   "assetRecall": {
+    "score": 29
+   }
+  },
+  "funnel": {
+   "routed-intra": 5,
+   "passed": 18,
+   "browser": 6,
+   "surface-mismatch": 1
+  },
+  "headlineBottleneck": "browser",
+  "bottlenecks": [
+   {
+    "class": "funnel_attrition",
+    "severity": "P1",
+    "stage": "browser",
+    "detail": "6 scenario(s) first fail at stage 'browser'"
+   }
+  ],
+  "coverage": {
+   "routing": 21,
+   "advisor": 2,
+   "browser": 7,
+   "routedOut": 0,
+   "scored": 30
+  },
+  "lintFindings": [],
+  "scenarioRows": [
+   {
+    "scenarioId": "SD-001",
+    "tier": "live",
+    "firstFailingStage": "routed-intra",
+    "modeAScore": 45,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "SD-002",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 63,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "SD-003",
+    "tier": "live",
+    "firstFailingStage": "routed-intra",
+    "modeAScore": 0,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 95,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-002",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 88,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-003",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-004",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 73,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "RD-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "RD-002",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "advisor"
+   },
+   {
+    "scenarioId": "SA-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "advisor"
+   },
+   {
+    "classKind": "browser",
+    "scenarioId": "MR-001",
+    "tier": "browser-gated",
+    "modeAScore": 100,
+    "firstFailingStage": null
+   },
+   {
+    "classKind": "browser",
+    "scenarioId": "MR-002",
+    "tier": "browser-gated",
+    "modeAScore": 50,
+    "firstFailingStage": "browser"
+   },
+   {
+    "classKind": "browser",
+    "scenarioId": "MR-003",
+    "tier": "browser-gated",
+    "modeAScore": 50,
+    "firstFailingStage": "browser"
+   },
+   {
+    "classKind": "browser",
+    "scenarioId": "MR-004",
+    "tier": "browser-gated",
+    "modeAScore": 50,
+    "firstFailingStage": "browser"
+   },
+   {
+    "classKind": "browser",
+    "scenarioId": "CB-001",
+    "tier": "browser-gated",
+    "modeAScore": 50,
+    "firstFailingStage": "browser"
+   },
+   {
+    "classKind": "browser",
+    "scenarioId": "CB-002",
+    "tier": "browser-gated",
+    "modeAScore": 50,
+    "firstFailingStage": "browser"
+   },
+   {
+    "classKind": "browser",
+    "scenarioId": "CB-003",
+    "tier": "browser-gated",
+    "modeAScore": 50,
+    "firstFailingStage": "browser"
+   },
+   {
+    "scenarioId": "CS-001",
+    "tier": "live",
+    "firstFailingStage": "routed-intra",
+    "modeAScore": 45,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-002",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 50,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-003",
+    "tier": "live",
+    "firstFailingStage": "routed-intra",
+    "modeAScore": 0,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-004",
+    "tier": "live",
+    "firstFailingStage": "surface-mismatch",
+    "modeAScore": 20,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-005",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 67,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-006",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 60,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-007",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 57,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-001",
+    "tier": "live",
+    "firstFailingStage": "routed-intra",
+    "modeAScore": 20,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-002",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-003",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-004",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "TH-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "TH-002",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   }
+  ],
+  "runQuality": {
+   "scenarioCount": 30,
+   "note": "Mode A is the deterministic CI gate; D1-inter (advisor) + D4 (ablation) need live mode. Advisory signals: mode precision unscored; relative ranking unscored (no advisor probe or no rank-below gold); route gold rows 0; telemetry missing n/a (0/0); route misses n/a (0/0); alias misses n/a (0/0); bundle misses n/a (0/0); recipe misses n/a (0/0)."
+  }
+ },
+ "hub/2026-07-10--router-baseline--router": {
+  "scoringMethod": "mode-a-router-replay",
+  "traceMode": "router",
+  "targetSkill": {
+   "id": "sk-code",
+   "root": ".opencode/skills/sk-code"
+  },
+  "verdict": "PASS",
+  "aggregateScore": 85,
+  "dimensionScores": {
+   "D1inter": {
+    "points": 12,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D1intra": {
+    "points": 13,
+    "score": 91
+   },
+   "D2": {
+    "points": 20,
+    "score": 86
+   },
+   "D3": {
+    "points": 15,
+    "score": 68
+   },
+   "D4": {
+    "points": 25,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D5": {
+    "points": 15,
+    "score": 100
+   }
+  },
+  "unscoredDimensions": [
+   "D1inter",
+   "D4"
+  ],
+  "advisorySignals": {
+   "D4_task_outcome": {
+    "score": null,
+    "status": "unscored (run --d4 in live mode)"
+   },
+   "assetRecall": {
+    "score": null,
+    "status": "deferred (router) or no asset gold"
+   }
+  },
+  "funnel": {
+   "passed": 23
+  },
+  "headlineBottleneck": null,
+  "bottlenecks": [],
+  "coverage": {
+   "routing": 21,
+   "advisor": 2,
+   "browser": 7,
+   "routedOut": 7,
+   "scored": 23
+  },
+  "lintFindings": [
+   {
+    "scenarioId": "SD-001",
+    "leaks": [
+     "src/2_javascript",
+     "javascript",
+     "lenis",
+     "intersectionobserver"
+    ]
+   },
+   {
+    "scenarioId": "SD-002",
+    "leaks": [
+     "opencode",
+     "mcp",
+     "typescript",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "LS-001",
+    "leaks": [
+     "opencode",
+     "mcp",
+     "config",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "LS-002",
+    "leaks": [
+     "opencode",
+     "mcp",
+     "json",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "LS-003",
+    "leaks": [
+     "add set -euo pipefail",
+     "opencode",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "LS-004",
+    "leaks": [
+     "json"
+    ]
+   },
+   {
+    "scenarioId": "RD-001",
+    "leaks": [
+     "review",
+     "lenis",
+     "opencode",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "RD-002",
+    "leaks": [
+     "sk-code",
+     "skill.md",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "CS-001",
+    "leaks": [
+     "webflow",
+     "src/2_javascript",
+     "javascript",
+     "cdn",
+     "animation"
+    ]
+   },
+   {
+    "scenarioId": "CS-002",
+    "leaks": [
+     "sk-code",
+     "webflow",
+     "references"
+    ]
+   },
+   {
+    "scenarioId": "CS-003",
+    "leaks": [
+     "sk-code",
+     "review",
+     "opencode",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "CS-004",
+    "leaks": [
+     "css",
+     "references"
+    ]
+   },
+   {
+    "scenarioId": "CS-005",
+    "leaks": [
+     "sk-code",
+     "webflow",
+     "references"
+    ]
+   },
+   {
+    "scenarioId": "CS-006",
+    "leaks": [
+     "sk-code",
+     "webflow",
+     "src/2_javascript",
+     "javascript",
+     "references"
+    ]
+   },
+   {
+    "scenarioId": "CS-007",
+    "leaks": [
+     "sk-code",
+     "webflow",
+     "src/2_javascript",
+     "javascript"
+    ]
+   },
+   {
+    "scenarioId": "DR-001",
+    "leaks": [
+     "opencode",
+     "mcp",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "DR-002",
+    "leaks": [
+     "opencode",
+     "mcp",
+     "config",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "DR-003",
+    "leaks": [
+     "review",
+     "opencode",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "TH-001",
+    "leaks": [
+     "validation",
+     "opencode",
+     "mcp",
+     "skill"
+    ]
+   },
+   {
+    "scenarioId": "TH-002",
+    "leaks": [
+     "comment hygiene"
+    ]
+   }
+  ],
+  "scenarioRows": [
+   {
+    "scenarioId": "SD-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 63,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "SD-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 81,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "SD-003",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 59,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 59,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-003",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 59,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "LS-004",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 59,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "RD-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "RD-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "advisor"
+   },
+   {
+    "scenarioId": "SA-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "advisor"
+   },
+   {
+    "scenarioId": "MR-001",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "MR-002",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "MR-003",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "MR-004",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "CB-001",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "CB-002",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "CB-003",
+    "classKind": "browser",
+    "routedOut": true,
+    "reason": "browser scenario — run in live mode (needs bdg)"
+   },
+   {
+    "scenarioId": "CS-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 65,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-003",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 62,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-004",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-005",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 83,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-006",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 82,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "CS-007",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 75,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-003",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "DR-004",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "TH-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   },
+   {
+    "scenarioId": "TH-002",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   }
+  ],
+  "runQuality": {
+   "scenarioCount": 30,
+   "note": "Mode A is the deterministic CI gate; D1-inter (advisor) + D4 (ablation) need live mode. Advisory signals: mode precision unscored; relative ranking unscored (no advisor probe or no rank-below gold); route gold rows 0; telemetry missing n/a (0/0); route misses n/a (0/0); alias misses n/a (0/0); bundle misses n/a (0/0); recipe misses n/a (0/0)."
+  }
+ },
+ "quality/2026-07-10--live-mode-b--live": {
+  "scoringMethod": "mode-b-live",
+  "traceMode": "live",
+  "targetSkill": {
+   "id": "code-quality",
+   "root": ".opencode/skills/sk-code/code-quality"
+  },
+  "verdict": "PASS",
+  "aggregateScore": 100,
+  "dimensionScores": {
+   "D1inter": {
+    "points": 12,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D1intra": {
+    "points": 13,
+    "score": 100
+   },
+   "D2": {
+    "points": 20,
+    "score": 100
+   },
+   "D3": {
+    "points": 15,
+    "score": 100
+   },
+   "D4": {
+    "points": 25,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D5": {
+    "points": 15,
+    "score": 100
+   }
+  },
+  "unscoredDimensions": [
+   "D1inter",
+   "D4"
+  ],
+  "advisorySignals": {
+   "D4_task_outcome": {
+    "score": null,
+    "status": "unscored (run --d4 in live mode)"
+   },
+   "assetRecall": {
+    "score": null,
+    "status": "deferred (router) or no asset gold"
+   }
+  },
+  "funnel": {
+   "passed": 1
+  },
+  "headlineBottleneck": null,
+  "bottlenecks": [],
+  "coverage": {
+   "routing": 1,
+   "advisor": 0,
+   "browser": 0,
+   "routedOut": 0,
+   "scored": 1
+  },
+  "lintFindings": [],
+  "scenarioRows": [
+   {
+    "scenarioId": "CQ-001",
+    "tier": "live",
+    "firstFailingStage": null,
+    "modeAScore": 100,
+    "classKind": "routing"
+   }
+  ],
+  "runQuality": {
+   "scenarioCount": 1,
+   "note": "Mode A is the deterministic CI gate; D1-inter (advisor) + D4 (ablation) need live mode. Advisory signals: mode precision unscored; relative ranking unscored (no advisor probe or no rank-below gold); route gold rows 0; telemetry missing n/a (0/0); route misses n/a (0/0); alias misses n/a (0/0); bundle misses n/a (0/0); recipe misses n/a (0/0)."
+  }
+ },
+ "quality/2026-07-10--router-mode-a--router": {
+  "scoringMethod": "mode-a-router-replay",
+  "traceMode": "router",
+  "targetSkill": {
+   "id": "code-quality",
+   "root": ".opencode/skills/sk-code/code-quality"
+  },
+  "verdict": "PASS",
+  "aggregateScore": 89,
+  "dimensionScores": {
+   "D1inter": {
+    "points": 12,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D1intra": {
+    "points": 13,
+    "score": 60
+   },
+   "D2": {
+    "points": 20,
+    "score": 100
+   },
+   "D3": {
+    "points": 15,
+    "score": 100
+   },
+   "D4": {
+    "points": 25,
+    "score": null,
+    "status": "unscored-mode-a"
+   },
+   "D5": {
+    "points": 15,
+    "score": 100
+   }
+  },
+  "unscoredDimensions": [
+   "D1inter",
+   "D4"
+  ],
+  "advisorySignals": {
+   "D4_task_outcome": {
+    "score": null,
+    "status": "unscored (run --d4 in live mode)"
+   },
+   "assetRecall": {
+    "score": null,
+    "status": "deferred (router) or no asset gold"
+   }
+  },
+  "funnel": {
+   "passed": 1
+  },
+  "headlineBottleneck": null,
+  "bottlenecks": [],
+  "coverage": {
+   "routing": 1,
+   "advisor": 0,
+   "browser": 0,
+   "routedOut": 0,
+   "scored": 1
+  },
+  "lintFindings": [],
+  "scenarioRows": [
+   {
+    "scenarioId": "CQ-001",
+    "tier": "playbook",
+    "firstFailingStage": null,
+    "modeAScore": 89,
+    "classKind": "routing"
+   }
+  ],
+  "runQuality": {
+   "scenarioCount": 1,
+   "note": "Mode A is the deterministic CI gate; D1-inter (advisor) + D4 (ablation) need live mode. Advisory signals: mode precision unscored; relative ranking unscored (no advisor probe or no rank-below gold); route gold rows 0; telemetry missing n/a (0/0); route misses n/a (0/0); alias misses n/a (0/0); bundle misses n/a (0/0); recipe misses n/a (0/0)."
+  }
+ }
+}

@@ -50,7 +50,7 @@ Each run-label folder holds the seven-file package the storage guide defines:
 
 | File | Content |
 |---|---|
-| `skill-benchmark-report.json` | The machine record every other file derives from |
+| `skill-benchmark-report.json` | The machine record every other file derives from. Git ignores it, so a committed folder does not hold it |
 | `skill-benchmark-report.md` | The same record rendered for reading |
 | `results.csv` | One row per checked behavior, for spreadsheet and diff use |
 | `failed-runs.md` | Per-behavior failure detail, or a statement that none was captured |

@@ -79,15 +79,15 @@ Every run-label folder on disk, one row each. `Status` separates current runs fr
 
 ## 3. READING THE REPORTS
 
-Each run writes a matched pair:
+Each run folder holds these records. The raw `skill-benchmark-report.json` a run writes beside them is ignored by git, so a committed folder does not hold it:
 
 | File | Content |
 |---|---|
-| `skill-benchmark-report.json` | Machine report: verdict, D1 to D5, funnel, ranked bottlenecks, scenario rows |
-| `skill-benchmark-report.md` | The same report rendered for reading, generated from the JSON to avoid drift |
+| `skill-benchmark-report.md` | The report rendered for reading: verdict, D1 to D5, funnel, ranked bottlenecks and scenario rows |
+| `results.csv` | One row per scenario, for spreadsheet and diff use |
 | `d4-ablation.json` | Usefulness deltas per scenario (skill-on score, skill-off score), stamped approximate |
 
-Start with the `.md` file for the verdict and the ranked bottlenecks. Open the `.json` file for per-scenario detail.
+Start with the `.md` file for the verdict and the ranked bottlenecks. Open `results.csv` for per-scenario detail.
 
 ---
 
@@ -130,18 +130,20 @@ Compiled-routing parity runs archive under `benchmark/reports/compiled-routing/<
 
 A report folder is a rendered artifact, so it is produced from its machine record rather than written by hand. `scripts/render-report.cjs` renders a record in the `skill-benchmark-report.v1` shape into the seven-file set.
 
-Folders written before the renderer existed are legacy. They do not reproduce from their records, and `render-report.cjs --check` does not apply to them. The seven legacy folders are `reports/2026-06-01--after--router`, `reports/2026-06-01--full--router`, `reports/2026-06-02--d4r-live--live` and `reports/baseline` under this hub, plus `sk-code-review/benchmark/reports/2026-07-10--router-mode-a--router`, `sk-code-skilled/benchmark/reports/2026-07-10--live-mode-b--live` and `sk-code-skilled/benchmark/reports/2026-07-10--router-mode-a--router` under the mode packets.
+Git ignores the machine record, so `--check` works on a folder this machine just rendered. On a committed folder it exits 2 and says the record is missing.
+
+Folders written before the renderer existed are legacy, and the current template does not reproduce them. The seven legacy folders are `reports/2026-06-01--after--router`, `reports/2026-06-01--full--router`, `reports/2026-06-02--d4r-live--live` and `reports/baseline` under this hub, plus `sk-code-review/benchmark/reports/2026-07-10--router-mode-a--router`, `sk-code-skilled/benchmark/reports/2026-07-10--live-mode-b--live` and `sk-code-skilled/benchmark/reports/2026-07-10--router-mode-a--router` under the mode packets.
 
 | Command | What it does |
 |---|---|
 | `node .skilled/skills/sk-code/benchmark/scripts/render-report.cjs <report.json> <out-folder>` | Writes the seven files from one machine record. The record's `corpus` field fills the `Scenario corpus` row of `source.md`, and `targetSkill.root` is written exactly as recorded, so a record that stores a repository-relative root renders a portable folder. |
-| `node .skilled/skills/sk-code/benchmark/scripts/render-report.cjs --check <report-folder>` | Re-renders the folder's record into a temporary folder, compares every file byte for byte, names each file that differs and exits 1. It exits 0 when the folder matches its record. |
+| `node .skilled/skills/sk-code/benchmark/scripts/render-report.cjs --check <report-folder>` | Re-renders the folder's record into a temporary folder, compares every file byte for byte, names each file that differs and exits 1. It exits 0 when the folder matches its record and 2 when the folder holds no record. |
 
-The same record produces the same bytes on every run, so a difference in a rendered report is a difference in the measurement and never a difference in the template. The golden test re-renders the committed reports of the current format and fails when a template change would rewrite one of them:
+The same record produces the same bytes on every run, so a difference in a rendered report is a difference in the measurement and never a difference in the template. The golden test re-renders the committed reports of the current format from the record fields kept in `scripts/tests/fixtures/golden-records.json` and fails when a template change would rewrite one of them:
 
 ```bash
 node --test .skilled/skills/sk-code/benchmark/scripts/tests/render-report.test.cjs
 ```
 
-Archived folders stay frozen. A folder written by an earlier template, or written by hand, fails `--check` by design, and the storage rule above gives a changed result a new folder rather than an edit to an old one.
+Archived folders stay frozen, and the storage rule above gives a changed result a new folder rather than an edit to an old one.
 

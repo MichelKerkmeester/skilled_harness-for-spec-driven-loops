@@ -1,5 +1,5 @@
 {
-  "count": 1104,
+  "count": 1113,
   "mode": "readme",
   "results": [
     {
@@ -824,6 +824,16 @@
       "auto_fixable_count": 0,
       "blocking_errors": [],
       "document_type": "readme",
+      "file": ".skilled/hooks/retry-loop-stall/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
       "file": ".skilled/hooks/session-cleanup/README.md",
       "return_code": 0,
       "total_issues": 0,
@@ -1188,6 +1198,16 @@
           "type": "render_section_order"
         }
       ]
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
+      "file": ".skilled/skills/.state/retry-loop-stall/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
     },
     {
       "auto_fixable_count": 0,
@@ -1778,6 +1798,46 @@
       "blocking_errors": [],
       "document_type": "readme",
       "file": ".skilled/skills/mcp-code-mode/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
+      "file": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
+      "file": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-rerun/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
+      "file": ".skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
+      "file": ".skilled/skills/mcp-code-mode/benchmark/reports/README.md",
       "return_code": 0,
       "total_issues": 0,
       "valid": true,
@@ -5743,6 +5803,16 @@
       "auto_fixable_count": 0,
       "blocking_errors": [],
       "document_type": "readme",
+      "file": ".skilled/skills/system-deep-loop/benchmark/experiments/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
       "file": ".skilled/skills/system-deep-loop/benchmark/reports/2026-11-28--manual-testing-playbook--executor-audit/README.md",
       "return_code": 0,
       "total_issues": 0,
@@ -6813,16 +6883,6 @@
       "auto_fixable_count": 0,
       "blocking_errors": [],
       "document_type": "readme",
-      "file": ".skilled/skills/system-skilled-advisor/runtime/lib/shadow/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
       "file": ".skilled/skills/system-skilled-advisor/runtime/lib/shared/README.md",
       "return_code": 0,
       "total_issues": 0,
@@ -7114,16 +7174,6 @@
       "blocking_errors": [],
       "document_type": "readme",
       "file": ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
-      "file": ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/mobile/README.md",
       "return_code": 0,
       "total_issues": 0,
       "valid": true,
@@ -7494,6 +7544,26 @@
       "blocking_errors": [],
       "document_type": "readme",
       "file": ".skilled/skills/system-skilled-doctor/benchmark/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
+      "file": ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-15--manual-testing-playbook--doctor-env-change-setting-conversation/README.md",
+      "return_code": 0,
+      "total_issues": 0,
+      "valid": true,
+      "warnings": []
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [],
+      "document_type": "readme",
+      "file": ".skilled/skills/system-skilled-doctor/benchmark/reports/2026-12-16--manual-testing-playbook--mcp-doctor-routing/README.md",
       "return_code": 0,
       "total_issues": 0,
       "valid": true,
@@ -10560,6 +10630,58 @@
           "line": 13,
           "line_number": 13,
           "message": "The first H2 should be \"overview\"; found \"Read these (in order)\".",
+          "severity": "warning",
+          "type": "render_section_order"
+        }
+      ]
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [
+        {
+          "fix_hint": "Add section with name containing \"overview\"",
+          "message": "Missing required section: overview",
+          "severity": "blocking",
+          "type": "missing_required_section"
+        }
+      ],
+      "document_type": "readme",
+      "file": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/013-deepseek-calibration-legs/evidence/README.md",
+      "return_code": 1,
+      "total_issues": 2,
+      "valid": false,
+      "warnings": [
+        {
+          "auto_fixable": false,
+          "line": 21,
+          "line_number": 21,
+          "message": "The first H2 should be \"overview\"; found \"SETUP: BINARY VERSIONS\".",
+          "severity": "warning",
+          "type": "render_section_order"
+        }
+      ]
+    },
+    {
+      "auto_fixable_count": 0,
+      "blocking_errors": [
+        {
+          "fix_hint": "Add section with name containing \"overview\"",
+          "message": "Missing required section: overview",
+          "severity": "blocking",
+          "type": "missing_required_section"
+        }
+      ],
+      "document_type": "readme",
+      "file": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/016-calibration-isolation-rerun/evidence/README.md",
+      "return_code": 1,
+      "total_issues": 2,
+      "valid": false,
+      "warnings": [
+        {
+          "auto_fixable": false,
+          "line": 21,
+          "line_number": 21,
+          "message": "The first H2 should be \"overview\"; found \"SETUP: PRE-FIX BASELINE\".",
           "severity": "warning",
           "type": "render_section_order"
         }

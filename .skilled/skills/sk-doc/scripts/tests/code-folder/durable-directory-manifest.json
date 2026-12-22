@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 763,
+  "derived_count": 761,
   "directories": [
     ".",
     ".claude",
@@ -581,7 +581,6 @@
     ".skilled/skills/system-skilled-advisor/runtime/lib/lifecycle",
     ".skilled/skills/system-skilled-advisor/runtime/lib/scorer",
     ".skilled/skills/system-skilled-advisor/runtime/lib/scorer/lanes",
-    ".skilled/skills/system-skilled-advisor/runtime/lib/shadow",
     ".skilled/skills/system-skilled-advisor/runtime/lib/shared",
     ".skilled/skills/system-skilled-advisor/runtime/lib/skill-graph",
     ".skilled/skills/system-skilled-advisor/runtime/lib/utils",
@@ -609,7 +608,6 @@
     ".skilled/skills/system-skilled-bots",
     ".skilled/skills/system-skilled-bots/assets/channels",
     ".skilled/skills/system-skilled-bots/assets/recipes",
-    ".skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/mobile",
     ".skilled/skills/system-skilled-bots/benchmark",
     ".skilled/skills/system-skilled-bots/benchmark/reports",
     ".skilled/skills/system-skilled-bots/benchmark/reports/2026-11-28--manual-testing-playbook--openbot-parity",

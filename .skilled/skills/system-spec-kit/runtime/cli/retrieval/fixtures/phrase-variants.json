@@ -1,5 +1,5 @@
 {
-  "manifestHash": "116370c4f5251deba9a84341a492dd41e20e5cdb92efa211981d5a31db50ffc1",
+  "manifestHash": "d1ea5e8613750f8b74e1a2e6e31367147d2e9db7997a7bd781613758d34fa9ba",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8420,9 +8420,6 @@
     "ab shipped search levers": [
       "ab shipped search levers"
     ],
-    "ablation accuracy": [
-      "ablation accuracy"
-    ],
     "ablation benchmark": [
       "ablation benchmark"
     ],
@@ -8431,9 +8428,6 @@
     ],
     "ablation db swap rebind": [
       "ablation db swap rebind"
-    ],
-    "ablation protocol": [
-      "ablation protocol"
     ],
     "ablation rebind fix": [
       "ablation rebind fix"
@@ -8629,9 +8623,6 @@
     ],
     "accessibility detection": [
       "accessibility detection"
-    ],
-    "accessible before after report": [
-      "accessible before after report"
     ],
     "account failover dispatch": [
       "account failover dispatch"
@@ -10540,12 +10531,6 @@
     ],
     "advisor session warm": [
       "advisor session warm"
-    ],
-    "advisor shadow recording": [
-      "advisor shadow recording"
-    ],
-    "advisor shadow sink": [
-      "advisor shadow sink"
     ],
     "advisor shared lib": [
       "advisor shared lib"
@@ -16144,9 +16129,6 @@
     "baseline resume ladder suite": [
       "baseline resume ladder suite"
     ],
-    "baseline snapshot and compare": [
-      "Baseline snapshot and compare"
-    ],
     "baseline surface precedence": [
       "baseline surface precedence"
     ],
@@ -16425,12 +16407,6 @@
     ],
     "before after document": [
       "before-after document"
-    ],
-    "before after document review": [
-      "before after document review"
-    ],
-    "before after report example": [
-      "before after report example"
     ],
     "before after template": [
       "before-after template"
@@ -18562,9 +18538,6 @@
     "bots ui component library design": [
       "bots ui component library design"
     ],
-    "bots ui component pictures": [
-      "bots ui component pictures"
-    ],
     "bots ui components": [
       "bots ui components"
     ],
@@ -19332,9 +19305,6 @@
     "bump rule count 39": [
       "bump rule count 39"
     ],
-    "bundle file sentence": [
-      "bundle file sentence"
-    ],
     "bundle gate strictness": [
       "bundle-gate strictness"
     ],
@@ -20098,12 +20068,6 @@
     "cap the mode subset size the hub registry": [
       "cap the mode subset size the hub registry"
     ],
-    "capabilities subcommand": [
-      "capabilities subcommand"
-    ],
-    "capability and fidelity reporting": [
-      "Capability and fidelity reporting"
-    ],
     "capability flags": [
       "capability flags"
     ],
@@ -20176,12 +20140,6 @@
     "capture askuserquestion answers": [
       "capture AskUserQuestion answers",
       "capture askuserquestion answers"
-    ],
-    "capture baseline before edit": [
-      "capture baseline before edit"
-    ],
-    "capture baseline before editing": [
-      "capture baseline before editing"
     ],
     "capture baseline nesting": [
       "capture baseline nesting"
@@ -24814,9 +24772,6 @@
     "cleanup cli": [
       "cleanup CLI"
     ],
-    "cleanup old snapshots": [
-      "cleanup old snapshots"
-    ],
     "cleanup omnibus": [
       "cleanup-omnibus"
     ],
@@ -27482,6 +27437,9 @@
     "clickup operators": [
       "clickup operators"
     ],
+    "clickup page writer": [
+      "clickup page writer"
+    ],
     "clickup react to chat message": [
       "clickup_react_to_chat_message"
     ],
@@ -27515,6 +27473,9 @@
     ],
     "clickup send chat message": [
       "clickup_send_chat_message"
+    ],
+    "clickup side by side columns": [
+      "clickup side-by-side columns"
     ],
     "clickup skill doc contract": [
       "clickup skill doc contract"
@@ -30737,6 +30698,9 @@
     "command authoring workflow": [
       "command authoring workflow"
     ],
+    "command behaviour scripts removed": [
+      "command behaviour scripts removed"
+    ],
     "command bridge compatibility": [
       "command bridge compatibility"
     ],
@@ -31698,23 +31662,17 @@
     "comparative framing": [
       "comparative framing"
     ],
-    "compare against latest baseline": [
-      "compare against latest baseline"
-    ],
     "compare and swap run lease": [
       "compare and swap run lease"
     ],
     "compare handle after opening": [
       "compare handle after opening"
     ],
-    "compare pair before after": [
-      "compare-pair before after"
-    ],
     "compare production staging browsers": [
       "compare production staging browsers"
     ],
-    "compare two files directly": [
-      "compare two files directly"
+    "compare two documents": [
+      "compare two documents"
     ],
     "compare variants plan": [
       "compare variants plan"
@@ -35122,51 +35080,6 @@
     ],
     "create diagram workflow mode": [
       "create-diagram workflow mode"
-    ],
-    "create diff": [
-      "create-diff"
-    ],
-    "create diff cli reference": [
-      "create-diff cli reference"
-    ],
-    "create diff exit codes": [
-      "create-diff exit codes"
-    ],
-    "create diff flags": [
-      "create-diff flags"
-    ],
-    "create diff py commands": [
-      "create_diff.py commands"
-    ],
-    "create diff readme layout": [
-      "create-diff readme layout"
-    ],
-    "create diff references": [
-      "create-diff references"
-    ],
-    "create diff report accessibility": [
-      "create-diff report accessibility"
-    ],
-    "create diff route map": [
-      "create-diff route map"
-    ],
-    "create diff scripts": [
-      "create-diff scripts"
-    ],
-    "create diff scripts readme pass signal": [
-      "create diff scripts readme pass signal"
-    ],
-    "create diff supported formats": [
-      "create-diff supported formats"
-    ],
-    "create diff walkthrough": [
-      "create-diff walkthrough"
-    ],
-    "create diff worked example": [
-      "create-diff worked example"
-    ],
-    "create diff workflow": [
-      "create-diff workflow"
     ],
     "create doc page": [
       "create doc page"
@@ -42993,9 +42906,6 @@
     "derived index residue assertion": [
       "derived index residue assertion"
     ],
-    "derived json write": [
-      "derived.json write"
-    ],
     "derived metadata extract sync fix": [
       "derived metadata extract sync fix"
     ],
@@ -43058,9 +42968,6 @@
     ],
     "derived status enum boundary": [
       "derived status enum boundary"
-    ],
-    "derived sync": [
-      "derived sync"
     ],
     "derived tool ownership lint plan": [
       "derived tool ownership lint plan"
@@ -43509,9 +43416,6 @@
     "detect stuck loop": [
       "detect stuck loop"
     ],
-    "detected pdf extractor": [
-      "detected PDF extractor"
-    ],
     "detection attempt flag": [
       "detection attempt flag"
     ],
@@ -43565,9 +43469,6 @@
     ],
     "deterministic council state replay": [
       "deterministic council state replay"
-    ],
-    "deterministic diffing": [
-      "Deterministic diffing"
     ],
     "deterministic edge promotion": [
       "deterministic edge promotion"
@@ -43965,14 +43866,11 @@
     "diff budget": [
       "diff budget"
     ],
-    "diff engine": [
-      "diff engine"
-    ],
     "diff hunk symbol attribution": [
       "diff hunk symbol attribution"
     ],
-    "difflib sequencematcher diff": [
-      "difflib SequenceMatcher diff"
+    "diff mode removed": [
+      "diff mode removed"
     ],
     "dimension discovery": [
       "dimension discovery"
@@ -47120,21 +47018,6 @@
     "document corrections tasks": [
       "document corrections tasks"
     ],
-    "document diff": [
-      "document diff"
-    ],
-    "document diff engine": [
-      "document diff engine"
-    ],
-    "document diff example": [
-      "document diff example"
-    ],
-    "document diff fidelity tiers": [
-      "document diff fidelity tiers"
-    ],
-    "document diff report": [
-      "document diff report"
-    ],
     "document quality gates": [
       "document quality gates"
     ],
@@ -47281,9 +47164,6 @@
     ],
     "documents diffed against templates": [
       "documents diffed against templates"
-    ],
-    "docx pdf diff support": [
-      "docx pdf diff support"
     ],
     "does create refresh the advisor": [
       "does create refresh the advisor"
@@ -51198,9 +51078,6 @@
     "explicit any ledger closure": [
       "explicit-any ledger closure"
     ],
-    "explicit before after pair": [
-      "explicit before after pair"
-    ],
     "explicit enable decision required": [
       "explicit enable decision required"
     ],
@@ -51212,9 +51089,6 @@
     ],
     "explicit lexical over fire fix": [
       "explicit lexical over-fire fix"
-    ],
-    "explicit pair comparison": [
-      "Explicit-pair comparison"
     ],
     "explicit reasoning references": [
       "explicit reasoning references"
@@ -51479,9 +51353,6 @@
     ],
     "extract cluster validate pipeline": [
       "extract cluster validate pipeline"
-    ],
-    "extract comparable text from documents": [
-      "extract comparable text from documents"
     ],
     "extract creation contract": [
       "extract creation contract"
@@ -55732,9 +55603,6 @@
     "format decision tasks": [
       "format decision tasks"
     ],
-    "format fidelity layer table": [
-      "format fidelity layer table"
-    ],
     "format guide contract tasks": [
       "format guide contract tasks"
     ],
@@ -57004,9 +56872,6 @@
     ],
     "full task record": [
       "full task record"
-    ],
-    "functional engine": [
-      "Functional Engine"
     ],
     "fundamentals beyond ui": [
       "fundamentals beyond ui"
@@ -60490,9 +60355,6 @@
     ],
     "graph metadata validation": [
       "graph metadata validation"
-    ],
-    "graph metadata write": [
-      "graph-metadata write"
     ],
     "graph metadata write containment": [
       "graph metadata write containment"
@@ -65098,9 +64960,6 @@
     "inline purpose label": [
       "inline purpose label"
     ],
-    "inline word level highlighting": [
-      "inline word-level highlighting"
-    ],
     "inlined runtime versus hand editable": [
       "inlined runtime versus hand editable"
     ],
@@ -66619,9 +66478,6 @@
     ],
     "lane a authoring guide completes six family coverage": [
       "Lane A Authoring Guide Completes Six-Family Coverage"
-    ],
-    "lane ablation": [
-      "lane ablation"
     ],
     "lane attribution": [
       "lane attribution"
@@ -68525,9 +68381,6 @@
     "line chart trend": [
       "line chart trend"
     ],
-    "line level document diff": [
-      "line-level document diff"
-    ],
     "line savings": [
       "line savings"
     ],
@@ -68855,9 +68708,6 @@
     ],
     "list statuses": [
       "list statuses"
-    ],
-    "list stored baselines": [
-      "list stored baselines"
     ],
     "list task statuses": [
       "list task statuses"
@@ -78605,17 +78455,11 @@
     "multi executor review": [
       "multi-executor review"
     ],
-    "multi file boundary dividers": [
-      "Multi-file Boundary Dividers"
-    ],
     "multi file explain": [
       "multi-file explain"
     ],
     "multi file quality check": [
       "multi file quality check"
-    ],
-    "multi format extraction": [
-      "Multi-format extraction"
     ],
     "multi model run artifact sealing": [
       "multi-model run artifact sealing"
@@ -79129,9 +78973,6 @@
     ],
     "nc 006": [
       "nc-006"
-    ],
-    "nc 010": [
-      "nc-010"
     ],
     "ndcg mrr metrics": [
       "ndcg mrr metrics"
@@ -81471,6 +81312,9 @@
     ],
     "one waiting count plan": [
       "one waiting count plan"
+    ],
+    "one workflow file per command": [
+      "one workflow file per command"
     ],
     "onnx backend rejected": [
       "onnx backend rejected"
@@ -85633,9 +85477,6 @@
     ],
     "pc 005 bench doc": [
       "PC-005 bench doc"
-    ],
-    "pdf extractor dependency": [
-      "pdf extractor dependency"
     ],
     "pe a2 adr": [
       "pe a2 adr"
@@ -94917,9 +94758,6 @@
     "preview completion": [
       "preview completion"
     ],
-    "preview registration": [
-      "Preview Registration"
-    ],
     "pricing not exercised live": [
       "pricing not exercised live"
     ],
@@ -103512,12 +103350,6 @@
     "report results section": [
       "report results section"
     ],
-    "report safety validation": [
-      "Report safety validation"
-    ],
-    "report validator": [
-      "report validator"
-    ],
     "reported changelog descriptions": [
       "reported changelog descriptions"
     ],
@@ -111153,9 +110985,6 @@
     "sc 004 sc 005 stale": [
       "SC-004 SC-005 stale"
     ],
-    "sc 005": [
-      "sc-005"
-    ],
     "sc 006": [
       "sc-006"
     ],
@@ -111740,9 +111569,6 @@
     ],
     "scored on nothing before": [
       "scored on nothing before"
-    ],
-    "scorer ablation": [
-      "scorer ablation"
     ],
     "scorer baseline 152 versus 154": [
       "scorer baseline 152 versus 154"
@@ -112862,18 +112688,6 @@
     ],
     "self contained criteria check": [
       "self-contained criteria check"
-    ],
-    "self contained diff report": [
-      "self-contained diff report"
-    ],
-    "self contained report": [
-      "Self-contained report"
-    ],
-    "self contained report renderer": [
-      "self-contained report renderer"
-    ],
-    "self contained report validator": [
-      "self-contained report validator"
     ],
     "self electing primary port": [
       "self-electing primary port"
@@ -114082,17 +113896,8 @@
     "shadow delivery before after": [
       "shadow delivery before after"
     ],
-    "shadow delta opt in": [
-      "shadow delta opt-in"
-    ],
     "shadow delta path validation": [
       "shadow delta path validation"
-    ],
-    "shadow delta sink": [
-      "shadow delta sink"
-    ],
-    "shadow deltas": [
-      "shadow deltas"
     ],
     "shadow elevation scale": [
       "shadow elevation scale"
@@ -114102,6 +113907,9 @@
     ],
     "shadow evaluation honesty": [
       "shadow evaluation honesty"
+    ],
+    "shadow log removed": [
+      "shadow log removed"
     ],
     "shadow only feedback invariant lock in": [
       "shadow-only feedback invariant lock-in"
@@ -114156,9 +113964,6 @@
     ],
     "shadow sink stress run": [
       "shadow sink stress run"
-    ],
-    "shadow telemetry": [
-      "shadow telemetry"
     ],
     "shadow to union promotion": [
       "shadow to union promotion"
@@ -115548,9 +115353,6 @@
     ],
     "single executor silent native fix deep loop": [
       "single executor silent native fix deep loop"
-    ],
-    "single file html diff report": [
-      "single-file HTML diff report"
     ],
     "single hit corroboration": [
       "single hit corroboration"
@@ -118862,6 +118664,9 @@
     "sk create command 1 0 13 0": [
       "sk-create-command 1.0.13.0"
     ],
+    "sk create command 1 0 14 0": [
+      "sk-create-command 1.0.14.0"
+    ],
     "sk create command 1 0 2 0": [
       "sk-create-command 1.0.2.0"
     ],
@@ -118925,6 +118730,9 @@
     "sk create command v1 0 13 0": [
       "sk-create-command v1.0.13.0"
     ],
+    "sk create command v1 0 14 0": [
+      "sk-create-command v1.0.14.0"
+    ],
     "sk create command v1 0 2 0": [
       "sk-create-command v1.0.2.0"
     ],
@@ -118958,92 +118766,14 @@
     "sk create diff": [
       "sk create diff"
     ],
-    "sk create diff 1 0 0 0": [
-      "sk-create-diff 1.0.0.0"
-    ],
-    "sk create diff 1 1 0 0": [
-      "sk-create-diff 1.1.0.0"
-    ],
-    "sk create diff 1 1 1 0": [
-      "sk-create-diff 1.1.1.0"
-    ],
-    "sk create diff 1 1 10 0": [
-      "sk-create-diff 1.1.10.0"
-    ],
-    "sk create diff 1 1 2 0": [
-      "sk-create-diff 1.1.2.0"
-    ],
-    "sk create diff 1 1 3 0": [
-      "sk-create-diff 1.1.3.0"
-    ],
-    "sk create diff 1 1 4 0": [
-      "sk-create-diff 1.1.4.0"
-    ],
-    "sk create diff 1 1 5 0": [
-      "sk-create-diff 1.1.5.0"
-    ],
-    "sk create diff 1 1 6 0": [
-      "sk-create-diff 1.1.6.0"
-    ],
-    "sk create diff 1 1 7 0": [
-      "sk-create-diff 1.1.7.0"
-    ],
-    "sk create diff 1 1 8 0": [
-      "sk-create-diff 1.1.8.0"
-    ],
-    "sk create diff 1 1 9 0": [
-      "sk-create-diff 1.1.9.0"
-    ],
     "sk create diff implementation summary": [
       "sk create diff implementation summary"
     ],
     "sk create diff plan": [
       "sk create diff plan"
     ],
-    "sk create diff router": [
-      "sk-create-diff router"
-    ],
-    "sk create diff routing": [
-      "sk-create-diff routing"
-    ],
     "sk create diff tasks": [
       "sk create diff tasks"
-    ],
-    "sk create diff v1 0 0 0": [
-      "sk-create-diff v1.0.0.0"
-    ],
-    "sk create diff v1 1 0 0": [
-      "sk-create-diff v1.1.0.0"
-    ],
-    "sk create diff v1 1 1 0": [
-      "sk-create-diff v1.1.1.0"
-    ],
-    "sk create diff v1 1 10 0": [
-      "sk-create-diff v1.1.10.0"
-    ],
-    "sk create diff v1 1 2 0": [
-      "sk-create-diff v1.1.2.0"
-    ],
-    "sk create diff v1 1 3 0": [
-      "sk-create-diff v1.1.3.0"
-    ],
-    "sk create diff v1 1 4 0": [
-      "sk-create-diff v1.1.4.0"
-    ],
-    "sk create diff v1 1 5 0": [
-      "sk-create-diff v1.1.5.0"
-    ],
-    "sk create diff v1 1 6 0": [
-      "sk-create-diff v1.1.6.0"
-    ],
-    "sk create diff v1 1 7 0": [
-      "sk-create-diff v1.1.7.0"
-    ],
-    "sk create diff v1 1 8 0": [
-      "sk-create-diff v1.1.8.0"
-    ],
-    "sk create diff v1 1 9 0": [
-      "sk-create-diff v1.1.9.0"
     ],
     "sk create feature catalog": [
       "sk create feature catalog"
@@ -120823,6 +120553,9 @@
     "sk design md generator 1 2 1 0": [
       "sk-design-md-generator 1.2.1.0"
     ],
+    "sk design md generator 1 2 2 0": [
+      "sk-design-md-generator 1.2.2.0"
+    ],
     "sk design md generator implementation summary": [
       "sk design md generator implementation summary"
     ],
@@ -120885,6 +120618,9 @@
     ],
     "sk design md generator v1 2 1 0": [
       "sk-design-md-generator v1.2.1.0"
+    ],
+    "sk design md generator v1 2 2 0": [
+      "sk-design-md-generator v1.2.2.0"
     ],
     "sk design metadata cleanup": [
       "sk-design metadata cleanup"
@@ -121254,6 +120990,9 @@
     ],
     "sk doc 3 0 1 0": [
       "sk-doc 3.0.1.0"
+    ],
+    "sk doc 4 0 0 0": [
+      "sk-doc 4.0.0.0"
     ],
     "sk doc aligned code readmes": [
       "sk-doc aligned code readmes"
@@ -121791,6 +121530,9 @@
     ],
     "sk doc v3 0 1 0": [
       "sk-doc v3.0.1.0"
+    ],
+    "sk doc v4 0 0 0": [
+      "sk-doc v4.0.0.0"
     ],
     "sk doc validation off switch": [
       "sk-doc validation off switch"
@@ -126059,23 +125801,11 @@
     "snapshot churn supersede tasks": [
       "snapshot churn supersede tasks"
     ],
-    "snapshot cleanup lifecycle": [
-      "snapshot cleanup lifecycle"
-    ],
     "snapshot first defense in depth": [
       "snapshot-first defense-in-depth"
     ],
     "snapshot publication": [
       "snapshot publication"
-    ],
-    "snapshot state management": [
-      "Snapshot state management"
-    ],
-    "snapshot store folder name": [
-      "snapshot store folder name"
-    ],
-    "snapshot then compare": [
-      "snapshot then compare"
     ],
     "socket dir canonicalize": [
       "socket-dir canonicalize"
@@ -130183,9 +129913,6 @@
     "statediff subscriber layer": [
       "statediff subscriber layer"
     ],
-    "stateless two file diff": [
-      "stateless two-file diff"
-    ],
     "statistical stop vote": [
       "statistical stop vote"
     ],
@@ -130200,9 +129927,6 @@
     ],
     "status agreement check": [
       "status agreement check"
-    ],
-    "status and cleanup": [
-      "status and cleanup"
     ],
     "status and inbox report": [
       "status and inbox report"
@@ -131619,12 +131343,6 @@
     "supported claims and non claims": [
       "supported claims and non-claims"
     ],
-    "supported document formats": [
-      "supported document formats"
-    ],
-    "supported formats and fidelity tiers": [
-      "supported formats and fidelity tiers"
-    ],
     "supportslongcacheretention snippet fix": [
       "supportsLongCacheRetention snippet fix"
     ],
@@ -132138,9 +131856,6 @@
     ],
     "sync claude user hooks": [
       "sync claude user hooks"
-    ],
-    "sync derived block": [
-      "sync derived block"
     ],
     "sync manifest template": [
       "sync manifest template"
@@ -133820,6 +133535,9 @@
     "system skilled advisor 2 1 6 0": [
       "system-skilled-advisor 2.1.6.0"
     ],
+    "system skilled advisor 2 1 7 0": [
+      "system-skilled-advisor 2.1.7.0"
+    ],
     "system skilled advisor cli trusted": [
       "SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED"
     ],
@@ -133873,6 +133591,9 @@
     ],
     "system skilled advisor v2 1 6 0": [
       "system-skilled-advisor v2.1.6.0"
+    ],
+    "system skilled advisor v2 1 7 0": [
+      "system-skilled-advisor v2.1.7.0"
     ],
     "system skilled bots": [
       "system-skilled-bots"
@@ -137132,9 +136853,6 @@
     ],
     "text embedder benchmark": [
       "text embedder benchmark"
-    ],
-    "text extraction fidelity tiers": [
-      "text extraction fidelity tiers"
     ],
     "the 028 dedup fix half landed the changed": [
       "the 028 dedup fix half landed the changed"
@@ -141569,9 +141287,6 @@
       "validate DESIGN.md",
       "validate design.md"
     ],
-    "validate diff report safety": [
-      "validate diff report safety"
-    ],
     "validate doc": [
       "validate doc"
     ],
@@ -141628,9 +141343,6 @@
     ],
     "validate repairs derived metadata": [
       "validate repairs derived metadata"
-    ],
-    "validate report py check": [
-      "validate_report.py check"
     ],
     "validate rollout evidence governance": [
       "validate-rollout evidence governance"
@@ -146241,10 +145953,6 @@
     ],
     "zero iteration report tasks": [
       "zero iteration report tasks"
-    ],
-    "zero javascript diff report": [
-      "zero javascript diff report",
-      "zero-JavaScript diff report"
     ],
     "zero node scan promotion": [
       "zero-node scan promotion"

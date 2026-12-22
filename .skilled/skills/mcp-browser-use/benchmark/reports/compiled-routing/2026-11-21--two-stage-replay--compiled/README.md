@@ -55,6 +55,6 @@ Three requests name their tool, one per mode. Three more name no tool and test t
 
 | File | Contents |
 |---|---|
-| [`skill-benchmark-report.json`](./skill-benchmark-report.json) | The machine record every other file here derives from |
+| `skill-benchmark-report.json` | The machine record every other file here derives from. Git ignores it, so a committed folder does not hold it |
 | [`results.csv`](./results.csv) | One row per scenario, for spreadsheet and diff use |
 | [`source.md`](./source.md) | How the run was produced and what it does not cover |

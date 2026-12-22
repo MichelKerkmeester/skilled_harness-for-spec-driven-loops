@@ -15,7 +15,6 @@
 # OS-generated files
 # ═══════════════════════════════════════════════════════════════════════════════
 .DS_Store
-.rename-engine-disposable
 # JetBrains IDE project settings, which are per machine
 .idea/
 
@@ -63,6 +62,9 @@ dist/
 .opencode/output/
 .skilled/output/
 /.skilled/skills/system-skilled-bots/runtime/bots-tui/target
+# One contact sheet stands for every terminal screen capture
+/.skilled/skills/system-skilled-bots/assets/screenshots/**/*.png
+!/.skilled/skills/system-skilled-bots/assets/screenshots/contact-sheet.png
 
 # ───────────────────────────────────────────
 # TypeScript compiler output: system-skilled-advisor
@@ -205,16 +207,23 @@ dist/
 # Generated diagnostic reports
 # ───────────────────────────────────────────
 sweep-reports/
+# Raw benchmark records, large and hardly read. A run still writes them beside its
+# Markdown and CSV record, and only those two are committed.
+.opencode/skills/**/benchmark/reports/**/skill-benchmark-report.json
+.opencode/skills/**/benchmark/reports/**/report.json
+.skilled/skills/**/benchmark/reports/**/skill-benchmark-report.json
+.skilled/skills/**/benchmark/reports/**/report.json
+.opencode/skills/**/benchmark/reports/**/hub-reports/*.json
+.skilled/skills/**/benchmark/reports/**/hub-reports/*.json
+!.opencode/skills/**/benchmark/reports/**/hub-reports/compiled-route-status-all.json
+!.skilled/skills/**/benchmark/reports/**/hub-reports/compiled-route-status-all.json
+.pi/extensions/**/benchmark/reports/**/skill-benchmark-report.json
 
 # ───────────────────────────────────────────
 # Runtime: system-skilled-advisor
 # ───────────────────────────────────────────
 .opencode/skills/system-skilled-advisor/runtime/config/route-exclusions.local.json
 .skilled/skills/system-skilled-advisor/runtime/config/route-exclusions.local.json
-.opencode/skills/system-skilled-advisor/runtime/data/shadow-deltas.jsonl
-.skilled/skills/system-skilled-advisor/runtime/data/shadow-deltas.jsonl
-.opencode/skills/system-skilled-advisor/runtime/data/shadow-deltas.jsonl.*
-.skilled/skills/system-skilled-advisor/runtime/data/shadow-deltas.jsonl.*
 
 # ───────────────────────────────────────────
 # Runtime: system-spec-kit

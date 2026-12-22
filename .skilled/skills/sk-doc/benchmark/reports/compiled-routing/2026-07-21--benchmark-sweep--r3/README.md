@@ -32,7 +32,7 @@ This is a curated report. Raw execution evidence stays in the packet that produc
 
 | File | Contents |
 |---|---|
-| [`report.json`](./report.json) | The machine record every other file here derives from |
+| `report.json` | The machine record every other file here derives from. Git ignores it, so a committed folder does not hold it |
 | [`results.csv`](./results.csv) | One row per scenario, for spreadsheet and diff use |
 | [`failed-runs.md`](./failed-runs.md) | Per-scenario failure detail, or a statement that none was captured |
 | [`findings-and-recommendations.md`](./findings-and-recommendations.md) | Failures grouped by their recorded reason |

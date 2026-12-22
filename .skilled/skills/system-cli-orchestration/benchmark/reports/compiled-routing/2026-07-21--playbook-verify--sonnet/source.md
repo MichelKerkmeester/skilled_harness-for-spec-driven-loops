@@ -12,7 +12,7 @@ This map separates the canonical contracts, the private gold, and the curated ou
 | Scenario corpus | not recorded |
 | Scoring method | `not recorded` |
 | Topology digest | `not recorded` |
-| Machine record | [`report.json`](./report.json) |
+| Machine record | [`report.md`](./report.md), rendered from `report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 
 ## Boundary

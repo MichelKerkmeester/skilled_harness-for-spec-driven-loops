@@ -12,7 +12,7 @@ This map separates the canonical contracts, the private gold, and the curated ou
 | Scenario corpus | the seven live scenarios CQ-002 to CQ-008, fixtures F01, F02, F05 and F06, the 50-file timing set built at run time and the four intent prompts (CQ-001 and canaries CB-CR-006 to CB-CR-008). Raw transcripts and the measurement record stay in the packet that produced this report, at specs/sk-code/015-quality-agnostic-gate/006-measurement/evidence/ |
 | Scoring method | `catch rate, false positive count, wall time and intent recall per scenario, with no weighted dimension score` |
 | Topology digest | `not recorded` |
-| Machine record | [`skill-benchmark-report.json`](./skill-benchmark-report.json) |
+| Machine record | [`skill-benchmark-report.md`](./skill-benchmark-report.md), rendered from `skill-benchmark-report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 
 ## Boundary

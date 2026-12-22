@@ -11,7 +11,7 @@ This file says how the run in this folder was produced and where its limits are.
 | Requests | The 52 rows of the first follow-up run, plus MBU-B-02, MBU-B-03, MBU-B-04 and MBU-P-17 |
 | Stage one | `.skilled/bin/skill-advisor.cjs advisor_recommend`, default threshold 0.8 |
 | Stage two | `.skilled/bin/compiled-route.cjs`, the hub's compiled front door, with no runtime flag set |
-| Machine record | [`skill-benchmark-report.json`](./skill-benchmark-report.json) |
+| Machine record | [`results.csv`](./results.csv), derived from `skill-benchmark-report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 
 ## Method
