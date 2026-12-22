@@ -156,23 +156,6 @@
       }
     },
     {
-      "id": "single-create-diff",
-      "prompt": "/create:diff",
-      "expectedAction": "route",
-      "expectedSelectionKind": "single",
-      "expectedModes": [
-        "sk-create-diff"
-      ],
-      "gold": {
-        "expectedIntents": [
-          "sk-create-diff"
-        ],
-        "expectedResources": [
-          "sk-create-diff/SKILL.md"
-        ]
-      }
-    },
-    {
       "id": "single-create-quality-control",
       "prompt": "doc quality",
       "expectedAction": "route",

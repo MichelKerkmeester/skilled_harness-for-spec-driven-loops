@@ -231,7 +231,7 @@ describe('a command the prompt only mentions', () => {
   });
 
   it('still reads a typed command whose argument is a file as a request', () => {
-    expect(commandOnlyMentioned('/create:diff file a.md b.md', '/create:diff')).toBe(false);
+    expect(commandOnlyMentioned('/create:with-human-voice file a.md', '/create:with-human-voice')).toBe(false);
   });
 
   // A run command acts without asking, so an unled naming of it needs a use verb

@@ -23,7 +23,7 @@ Commands are organized into seven groups:
 | Group | Path | Commands | Purpose |
 |-------|------|----------|---------|
 | **bots** | `commands/bots/` | 4 | Create, run, schedule and read file-defined headless bots |
-| **create** | `commands/create/` | 13 | Scaffold Skilled components, documentation packages, changelogs, charts, diagrams, diffs and repo rules |
+| **create** | `commands/create/` | 12 | Scaffold Skilled components, documentation packages, changelogs, charts, diagrams and repo rules |
 | **deep** | `commands/deep/` | 3 | Deep research, review and bounded loop workflows |
 | **doctor** | `commands/doctor/` | 18 | Setup overview, problem-to-command routing, spec-kit retrieval, skill advisor, deep-loop, runtime-mirror, sk-code setup, CI workflow switches, skill format check, git hook and standards, MCP, release-update, project-repo symlink check, link and unlink, ordered install guide, vendored-tree overlay status, apply and re-pin, root instruction-file check and embed, bot definition check, and environment-switch diagnostics |
 | **design** | `commands/design/` | 3 | Style Reference extraction, standalone charts and diagrams |
@@ -51,12 +51,11 @@ command/
 ├── prompt/                   # Prompt engineering command group
 │   └── improve.md            # Canonical prompt improvement command (/prompt:improve)
 ├── create/                   # Component creation commands, see create/README.txt for the
-│   │                         # full thirteen-command table and per-command invocations
+│   │                         # full twelve-command table and per-command invocations
 │   ├── agent.md              # Create new agent
 │   ├── benchmark.md          # Promote a curated MCP benchmark folder
 │   ├── changelog.md          # Create changelog entry
 │   ├── command.md            # Create or update Skilled slash command set
-│   ├── diff.md               # Create a before/after document diff report
 │   ├── feature-catalog.md    # Create or update feature catalog package
 │   ├── goal.md               # Author or revise a packet goal.md
 │   ├── manual-testing-playbook.md   # Create or update manual testing playbook package
@@ -122,7 +121,6 @@ Scaffold Skilled components using the `sk-doc` skill. Each command supports `:au
 | Benchmark | `/create:benchmark <skill-or-mode> <spec-packet> --family=<family>` | Author or update family-keyed benchmark packages |
 | Changelog | `/create:changelog <spec-folder-or-component>` | Create a global changelog entry in `.skilled/changelog/` from recent work |
 | Command | `/create:command <command_invocation> [command_request]` | Create or update a Skilled slash command set |
-| Diff | `/create:diff <document> [:auto\|:confirm]` | Create a self-contained before/after document diff report |
 | Feature Catalog | `/create:feature-catalog <skill> [create\|update]` | Create or update a rooted `feature-catalog/` package |
 | Folder README | `/create:readme <target>` | Folder README workflow |
 | Goal (Packet) | `/create:goal <packet path> [top-level\|phase-parent\|child\|retrofit\|phase-add\|amend]` | Author or revise a spec packet's `goal.md` from its own sources |

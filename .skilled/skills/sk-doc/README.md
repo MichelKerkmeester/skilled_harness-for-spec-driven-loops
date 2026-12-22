@@ -1,6 +1,6 @@
 ---
 title: sk-doc
-description: "Documentation quality and component authoring in one hub: fifteen workflow modes behind one routing identity, a deterministic score and a validator before anything ships."
+description: "Documentation quality and component authoring in one hub: fourteen workflow modes behind one routing identity, a deterministic score and a validator before anything ships."
 trigger_phrases:
   - "documentation"
   - "readme"
@@ -15,8 +15,7 @@ trigger_phrases:
   - "make this sound human"
   - "repo rule"
   - "frontmatter contract"
-  - "document diff"
-version: 2.3.17.0
+version: 2.3.18.0
 ---
 
 # sk-doc
@@ -31,7 +30,7 @@ version: 2.3.17.0
 
 | Aspect | What you get |
 |---|---|
-| **Use it for** | Document quality, plus authoring for skills, agents, commands, READMEs, catalogs, playbooks, benchmarks, changelogs, diffs, repo rules, frontmatter, goals and voice passes |
+| **Use it for** | Document quality, plus authoring for skills, agents, commands, READMEs, catalogs, playbooks, benchmarks, changelogs, repo rules, frontmatter, goals and voice passes |
 | **Invoke with** | A `/create:*` command or auto-routing on a documentation keyword |
 | **Works on** | Markdown documents, skill and agent packages, slash commands, packet goals and the prose inside any of them |
 | **Produces** | A DQI score, a validated document, a scaffolded component or a rewritten passage that passed its checks |
@@ -40,7 +39,7 @@ version: 2.3.17.0
 
 Use sk-doc when you need documentation that follows one set of standards. It is the front door for documentation and Skilled component work. Reach for it for a README, a changelog, a feature catalog, a testing playbook, a new skill, an agent or a command. It also scores and rewrites prose so it reads like a person wrote it.
 
-sk-doc resolves your request to one of fifteen workflow modes and loads that mode's packet. The authoring contract stays inside the packet, so a README task and a changelog task read only the rules they need.
+sk-doc resolves your request to one of fourteen workflow modes and loads that mode's packet. The authoring contract stays inside the packet, so a README task and a changelog task read only the rules they need.
 
 The hub routes and the packets author. `mode-registry.json` names the packet, aliases and command for each mode. `hub-router.json` holds the vocabulary that picks one. The hub itself carries no per-packet logic.
 
@@ -167,9 +166,9 @@ The total lands in a band. 90 and above is Excellent, 75 to 89 is Good, 60 to 74
 
 ### When To Use This Skill
 
-Reach for sk-doc when you write or edit a markdown document. Reach for it when you scaffold a skill, an agent, a slash command or a README. The packets also cover a feature catalog, a manual testing playbook, a benchmark package, a changelog entry and a before/after document review.
+Reach for sk-doc when you write or edit a markdown document. Reach for it when you scaffold a skill, an agent, a slash command or a README. The packets also cover a feature catalog, a manual testing playbook, a benchmark package and a changelog entry.
 
-Thirteen `/create:*` commands front those modes. `sk-create-frontmatter` and `sk-create-quality-control` route by alias instead and carry no command of their own.
+Twelve `/create:*` commands front those modes. `sk-create-frontmatter` and `sk-create-quality-control` route by alias instead and carry no command of their own.
 
 ### Related Skills
 
@@ -209,7 +208,7 @@ Thirteen `/create:*` commands front those modes. `sk-create-frontmatter` and `sk
 |---|---|
 | [`SKILL.md`](./SKILL.md) | The hub: when to use it, the mode table and the hub rules |
 | [`ROUTER.md`](./ROUTER.md) | Stage-two surface router, intent to the leaf files a mode loads |
-| [`mode-registry.json`](./mode-registry.json) | The fifteen modes, with the packet and the command where one exists |
+| [`mode-registry.json`](./mode-registry.json) | The fourteen modes, with the packet and the command where one exists |
 | [`shared/references/quick-reference.md`](./shared/references/quick-reference.md) | Commands, quality gates and DQI bands on one page |
 | [`shared/references/validation.md`](./shared/references/validation.md) | DQI components, bands and the gate for each document class |
 | [`shared/references/core-standards.md`](./shared/references/core-standards.md) | Filename, type detection and heading rules the validator enforces |

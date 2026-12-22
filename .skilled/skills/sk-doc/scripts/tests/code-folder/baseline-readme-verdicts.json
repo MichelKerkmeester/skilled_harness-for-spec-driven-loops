@@ -1,5 +1,5 @@
 {
-  "count": 1108,
+  "count": 1104,
   "mode": "readme",
   "results": [
     {
@@ -3750,46 +3750,6 @@
       "blocking_errors": [],
       "document_type": "readme",
       "file": ".skilled/skills/sk-doc/sk-create-command/references/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
-      "file": ".skilled/skills/sk-doc/sk-create-diff/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "unknown",
-      "file": ".skilled/skills/sk-doc/sk-create-diff/assets/fixtures/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
-      "file": ".skilled/skills/sk-doc/sk-create-diff/references/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
-      "file": ".skilled/skills/sk-doc/sk-create-diff/scripts/README.md",
       "return_code": 0,
       "total_issues": 0,
       "valid": true,

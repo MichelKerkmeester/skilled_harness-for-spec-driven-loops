@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "generatedBy": "scripts/command-bridges/derive-command-bridges.cjs",
   "counts": {
-    "commandMetadata": 32,
+    "commandMetadata": 31,
     "doctorRoutes": 36,
-    "generated": 68,
+    "generated": 67,
     "typescriptActive": 51,
     "pythonActive": 57
   },
@@ -389,29 +389,6 @@
         "create a slash command",
         "scaffold command routing",
         "write command frontmatter"
-      ],
-      "standalone": false,
-      "mutating": "mutates",
-      "source": ".skilled/skills/sk-doc/command-metadata.json",
-      "runtime": {
-        "typescript": {
-          "enabled": false
-        },
-        "python": {
-          "enabled": false
-        }
-      }
-    },
-    {
-      "id": "command-create-diff",
-      "command": "/create:diff",
-      "skillId": "sk-doc",
-      "ownerMode": "sk-create-diff",
-      "description": "Create a self-contained before/after document diff report via the create-diff engine. Modes :auto, :confirm.",
-      "ownedSignals": [
-        "compare document versions",
-        "review a document diff",
-        "make an HTML diff report"
       ],
       "standalone": false,
       "mutating": "mutates",
@@ -3089,13 +3066,6 @@
     },
     {
       "command": "/create:command",
-      "route": null,
-      "mutating": "mutates",
-      "askFirst": [],
-      "policy": "start"
-    },
-    {
-      "command": "/create:diff",
       "route": null,
       "mutating": "mutates",
       "askFirst": [],

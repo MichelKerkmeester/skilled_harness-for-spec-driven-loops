@@ -93,7 +93,7 @@ function testCompositeUniquenessIsPerModeNotGlobal() {
   // collision because uniqueness is enforced on the composite pair.
   const tenPackets = ['create-skill', 'create-readme', 'create-agent', 'create-command',
     'create-feature-catalog', 'create-manual-testing-playbook', 'create-benchmark',
-    'create-flowchart', 'create-changelog', 'create-diff'];
+    'create-flowchart', 'create-changelog', 'create-goal'];
   const pairs = tenPackets.map((workflowMode) => ({ workflowMode, leafResourceId: 'references/README.md' }));
   assert.deepEqual(contract.findDuplicateComposites(pairs), [], 'same leaf across different modes must not collide');
 

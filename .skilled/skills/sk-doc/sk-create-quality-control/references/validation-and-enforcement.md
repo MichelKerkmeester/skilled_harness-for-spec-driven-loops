@@ -8,7 +8,7 @@ trigger_phrases:
   - "doc quality troubleshooting"
 importance_tier: normal
 contextType: implementation
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Validation and Enforcement Operations
@@ -109,7 +109,7 @@ The switch covers the check path of the document, skill, catalog, playbook, goal
 - `--self-test` in the two README checkers and the link resolver
 - `frontmatter-version.mjs compute` and `apply`
 
-The create-diff report validator stays on as well. It proves a report is safe to open, not that it matches a format. CI never sets the switch, so this repository's formats stay enforced there. Spec folder validation has its own switch, `SPECKIT_SKIP_VALIDATION`. Unset both before running the test suites, which expect the validators to run.
+CI never sets the switch, so this repository's formats stay enforced there. Spec folder validation has its own switch, `SPECKIT_SKIP_VALIDATION`. Unset both before running the test suites, which expect the validators to run.
 
 ### Workflow 1: Add Missing Frontmatter
 

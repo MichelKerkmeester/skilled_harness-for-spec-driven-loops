@@ -190,7 +190,7 @@ def test_a_node_guard_follows_the_switch_from_either_source(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# 4. Exemptions: writers, self-tests and the safety gate keep running
+# 4. Exemptions: writers and self-tests keep running
 # ---------------------------------------------------------------------------
 
 def test_writers_and_self_tests_ignore_the_switch(scratch):
@@ -206,11 +206,3 @@ def test_writers_and_self_tests_ignore_the_switch(scratch):
     apply = run(["node", str(SHARED / "frontmatter-version.mjs"), "apply", "--paths", str(empty)], env=on)
     assert apply.returncode == 0 and "[apply] 0 files" in apply.stdout
     assert "validation skipped" not in apply.stderr
-
-
-def test_the_report_safety_gate_ignores_the_switch(scratch):
-    result = run(
-        ["python3", str(SK_DOC / "sk-create-diff/scripts/validate_report.py"), str(scratch / "missing.html")],
-        env={"SKDOC_SKIP_VALIDATION": "1"},
-    )
-    assert result.returncode == 1 and "not found" in result.stdout

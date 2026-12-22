@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scoringInstant": "2026-12-17T00:00:00Z",
+  "scoringInstant": "2026-12-22T00:00:00Z",
   "entries": [
     {
       "id": "harder:b299699c3964",
@@ -730,6 +730,17 @@
       "nativeTop": "mcp-tooling",
       "reason": "native reaches its gold after the removed executor keywords left system-cli-orchestration and stopped lifting mcp-code-mode through its sibling edge; the Python fallback still ranks the code mode transport first",
       "approvedAt": "2026-12-14"
+    },
+    {
+      "id": "rr-iter3-114",
+      "corpus": "labeled",
+      "prompt": "Use `/memory:save` after the classifier pass so the continuity files stay current.",
+      "gold": "command-speckit-save",
+      "promptHash": "sha256:5fb829a76683982e579ac6302271303f989f43c705661bee7397ed1a1cd615a2",
+      "localTop": "system-spec-kit",
+      "nativeTop": "command-speckit-save",
+      "reason": "native moved from system-spec-kit to the gold command-speckit-save when the document-diff vocabulary left sk-doc, and local still ranks the owning skill first",
+      "approvedAt": "2026-12-22"
     }
   ]
 }

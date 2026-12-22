@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 766,
+  "derived_count": 763,
   "directories": [
     ".",
     ".claude",
@@ -302,9 +302,6 @@
     ".skilled/skills/sk-doc/sk-create-changelog/scripts",
     ".skilled/skills/sk-doc/sk-create-command",
     ".skilled/skills/sk-doc/sk-create-command/references",
-    ".skilled/skills/sk-doc/sk-create-diff",
-    ".skilled/skills/sk-doc/sk-create-diff/references",
-    ".skilled/skills/sk-doc/sk-create-diff/scripts",
     ".skilled/skills/sk-doc/sk-create-feature-catalog",
     ".skilled/skills/sk-doc/sk-create-feature-catalog/references",
     ".skilled/skills/sk-doc/sk-create-feature-catalog/scripts",

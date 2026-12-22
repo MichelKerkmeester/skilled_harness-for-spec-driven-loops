@@ -1,6 +1,6 @@
 ---
 title: "Create Commands"
-description: "Slash commands for scaffolding Skilled components, docs, changelogs, charts, diagrams, diffs and repo rules."
+description: "Slash commands for scaffolding Skilled components, docs, changelogs, charts, diagrams and repo rules."
 trigger_phrases:
   - "create command"
   - "scaffold component"
@@ -12,14 +12,13 @@ trigger_phrases:
   - "create changelog"
   - "create chart"
   - "create diagram"
-  - "create diff"
   - "create repo rule"
   - "apply human voice"
 ---
 
 # Create Commands
 
-> Slash commands for scaffolding Skilled components, documentation packages, changelog entries, charts, diagrams, diff reports and repo rules with proper templates and validation.
+> Slash commands for scaffolding Skilled components, documentation packages, changelog entries, charts, diagrams and repo rules with proper templates and validation.
 
 ---
 
@@ -48,7 +47,6 @@ This document is a routing and reference surface only. Run the command entrypoin
 | **benchmark** | `/create:benchmark <skill-or-mode> <spec-packet> [create\|update] --family=<family> [--benchmark-id <id>] [--date YYYY-MM-DD] [--path <dir>] [:auto\|:confirm]` | Author or update family-keyed benchmark packages |
 | **changelog** | `/create:changelog <spec-folder-or-component> [--bump <major\|minor\|patch\|build\|auto>] [--release] [:auto\|:confirm]` | Create a global changelog entry under `.skilled/changelog/` that search can find, with a GitHub release for the `skilled` line when asked |
 | **command** | `/create:command <command_invocation> [command_request] [:auto\|:confirm]` | Create or update a Skilled slash command set with router and `:auto`/`:confirm` workflow assets |
-| **diff** | `/create:diff <target-document \| --before old --after new> [--report out.html] [--view unified\|side-by-side] [:auto\|:confirm]` | Create a self-contained before/after document diff report via the create-diff engine |
 | **feature-catalog** | `/create:feature-catalog <skill-name> [create\|update] [--path <dir>] [:auto\|:confirm]` | Create or update a rooted `feature-catalog/` package using the shipped `sk-doc` contract |
 | **goal** | `/create:goal <packet path> [top-level\|phase-parent\|child\|retrofit\|phase-add\|amend] [:auto\|:confirm]` | Author or revise a packet `goal.md` for top-level, phase-parent, child, retrofit, phase-add and amend |
 | **manual-testing-playbook** | `/create:manual-testing-playbook <skill-name> [create\|update] [--path <dir>] [:auto\|:confirm]` | Create or update a rooted `manual-testing-playbook/` package using the shipped `sk-doc` contract |
@@ -79,7 +77,6 @@ create/
 ├── benchmark.md                  # /create:benchmark command
 ├── changelog.md                  # /create:changelog command
 ├── command.md                    # /create:command command
-├── diff.md                       # /create:diff command
 ├── feature-catalog.md            # /create:feature-catalog command
 ├── goal.md                       # /create:goal command
 ├── manual-testing-playbook.md    # /create:manual-testing-playbook command
@@ -153,9 +150,6 @@ The documentation-package commands preserve the live `sk-doc` contracts:
 
 # Create a changelog for a specific component
 /create:changelog sk-doc --bump minor :confirm
-
-# Review what changed in a locally edited document
-/create:diff proposal.md --report proposal-diff.html :auto
 
 # Add a reply rule and rebuild its card
 /create:repo-rule "how a status reply reports a blocker" create :confirm

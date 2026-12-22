@@ -342,42 +342,6 @@
     ]
   },
   {
-    "command": "/create:diff",
-    "ownerMode": "sk-create-diff",
-    "description": "Create a self-contained before/after document diff report via the create-diff engine. Modes :auto, :confirm.",
-    "argumentHint": "<target-document | --before old --after new> [--report out.html] [--view unified|side-by-side] [:auto|:confirm]",
-    "mutating": "mutates",
-    "gate3_location": "a self-contained HTML diff report at the --report path the user names",
-    "userIntent": {
-      "job": "I want to compare document versions and produce a self-contained HTML diff report.",
-      "ownedSignals": [
-        "compare document versions",
-        "review a document diff",
-        "make an HTML diff report"
-      ]
-    },
-    "choreography": [
-      {
-        "order": 1,
-        "skill": "sk-doc",
-        "resource": ".skilled/skills/sk-doc/SKILL.md",
-        "action": "load the sk-doc parent hub routing table"
-      },
-      {
-        "order": 2,
-        "skill": "create-diff",
-        "resource": ".skilled/skills/sk-doc/sk-create-diff/SKILL.md",
-        "action": "load the document-diff mode contract, then apply the workflow to $ARGUMENTS"
-      },
-      {
-        "order": 3,
-        "skill": "create-diff",
-        "resource": ".skilled/commands/create/assets/create-diff-presentation.txt",
-        "action": "load the command presentation contract before resolving setup and execution mode"
-      }
-    ]
-  },
-  {
     "command": "/create:repo-rule",
     "ownerMode": "sk-create-repo-rule",
     "description": "Create, revise or retire a reply rule under repo-rules/ and rebuild its card. :auto/:confirm.",

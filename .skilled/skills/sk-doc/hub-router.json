@@ -1,6 +1,6 @@
 {
   "skill": "sk-doc",
-  "version": "3.0.1.0",
+  "version": "4.0.0.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
@@ -14,7 +14,6 @@
       "sk-create-manual-testing-playbook",
       "sk-create-benchmark",
       "sk-create-changelog",
-      "sk-create-diff",
       "sk-create-repo-rule",
       "sk-create-with-human-voice",
       "sk-create-frontmatter",
@@ -127,15 +126,6 @@
       ],
       "resources": [
         "sk-create-changelog/SKILL.md"
-      ]
-    },
-    "sk-create-diff": {
-      "weight": 3,
-      "classes": [
-        "create-diff-aliases"
-      ],
-      "resources": [
-        "sk-create-diff/SKILL.md"
       ]
     },
     "sk-create-quality-control": {
@@ -363,24 +353,6 @@
         "since the last version",
         "vX.Y.Z.B",
         "/create:changelog"
-      ]
-    },
-    "create-diff-aliases": {
-      "keywords": [
-        "create diff report",
-        "document before after review",
-        "before after document diff",
-        "document change report",
-        "document diff",
-        "doc diff",
-        "before and after diff",
-        "before and after document",
-        "document before/after review",
-        "before/after document diff",
-        "review document edits",
-        "docx diff",
-        "pdf diff",
-        "before and after my rewrite"
       ]
     },
     "create-quality-control-aliases": {

@@ -8,7 +8,7 @@ trigger_phrases:
   - "surface router pattern"
 importance_tier: important
 contextType: implementation
-version: 2.4.19.0
+version: 2.4.20.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -25,7 +25,7 @@ This is sk-doc's second-layer (surface) router, first-class at the hub root as
 `ROUTER.md`. The hub selects a workflow mode in [`hub-router.json`](hub-router.json)
 (sk-create-skill, sk-create-skill-parent, sk-create-readme, sk-create-agent, sk-create-command,
 sk-create-feature-catalog, sk-create-manual-testing-playbook, sk-create-benchmark,
-sk-create-changelog, sk-create-diff, sk-create-repo-rule, sk-create-frontmatter,
+sk-create-changelog, sk-create-repo-rule, sk-create-frontmatter,
 sk-create-goal, sk-create-with-human-voice, or sk-create-quality-control);
 this doc maps a request's documentation/authoring intent to the exact packet-local
 leaf resources that mode should load. Every path is either packet-qualified
@@ -152,9 +152,6 @@ emits leaf paths, and this router never re-decides the mode.
   template a request to author a behavior benchmark
   loads. Fired by "create a benchmark / benchmark suite / behavior benchmark"
   requests.
-- **diff leaves** — the diff README, workflow, and worked example a request to
-  produce a before/after document diff loads. Fired by "document diff / before
-  and after diff / visual document diff" requests.
 - **repo-rule leaves** — the four decision tests, the rule anatomy contract, the
   creation standards, the card and Gate 6 contract, the rule template, and the
   packet reference map a
@@ -219,7 +216,6 @@ INTENT_SIGNALS = {
     "RUNTIME_FOLDER": {"weight": 16, "keywords": ["runtime folder readme", "readme for a runtime folder", "readme for the runtime folder", "sync.md", "sync doc for the"]},
     "CHANGELOG": {"weight": 4, "keywords": ["changelog", "release notes", "version notes", "release summary", "what shipped", "since the last version", "changelog entry", "nested changelog", "packet changelog", "packet-local changelog", "create changelog", "global changelog", "vx.y.z.b", "/create:changelog"]},
     "BENCHMARK": {"weight": 4, "keywords": ["create a benchmark", "author a benchmark", "benchmark suite", "benchmark authoring", "behavior benchmark", "benchmark-report.md", "source.md", "mcp-server/benchmarks", "behavior-benchmark.md", "scenario contract", "claude-baseline", "benchmark/readme.md", "run-label folder", "benchmark package", "benchmark fixture", "benchmark profile", "reviewer-prompt fixture", "agent quality dimensions", "new benchmark", "promote benchmark folder", "create benchmark", "behavior_benchmark"]},
-    "DIFF": {"weight": 4, "keywords": ["document diff", "doc diff", "diff document", "before and after diff", "before/after diff", "visual document diff", "create diff report", "document before after review", "before after document diff", "document change report", "before and after document", "document before/after review", "before/after document diff", "review document edits", "docx diff", "pdf diff", "before and after my rewrite"]},
     "REPO_RULE": {"weight": 4, "keywords": ["repo rule", "repo-rules", "repo rules", "project rule", "repo rule file", "reply rule", "rule card", "retire a rule", "retire a repo rule", "revise a rule", "revise a repo rule", "add a repo rule", "always-loaded rule", "rule that binds", "create repo rule", "new repo rule", "repo-local rule", "we should always", "stop doing", "add a rule", "/create:repo-rule"]},
     "FRONTMATTER": {"weight": 4, "keywords": ["yaml frontmatter", "frontmatter block", "frontmatter template", "frontmatter field", "frontmatter fields", "trigger_phrases", "trigger phrases", "importance_tier", "contextType", "description budget", "4-part version", "X.Y.Z.W", "frontmatter versioning", "frontmatter version", "version field", "frontmatter validation", "missing frontmatter", "frontmatter contract", "yaml header", "goes at the top of the file", "version number at the top", "importance tier", "versioning pass", "stopped showing up in suggestions", "validator says my file is missing", "description too long", "edit count", "field the validator wants"]},
     "GOAL_AUTHORING": {"weight": 4, "keywords": ["create packet goal", "packet goal", "goal.md", "author goal.md", "revise packet goal", "phase parent goal", "nested phase child goal", "nested goal", "add a goal file", "write a goal file", "draft a goal file", "goal file", "goal document", "goal criteria", "completion checks", "measurable criteria", "durable objective", "phase objective", "parent objective", "objective for a packet", "phase-child goal", "child-phase goal", "binding table", "goal chat slice", "/create:goal", "intent file"]},
@@ -318,11 +314,6 @@ RESOURCE_MAP = {
         "sk-create-benchmark/references/shared/worked-example.md",
         "sk-create-benchmark/assets/shared/benchmark-report-template.md"
     ],
-    "DIFF": [
-        "sk-create-diff/references/README.md",
-        "sk-create-diff/references/workflow.md",
-        "sk-create-diff/references/worked-example.md"
-    ],
     "REPO_RULE": [
         "sk-create-repo-rule/references/decision-tests.md",
         "sk-create-repo-rule/references/rule-anatomy.md",
@@ -389,15 +380,6 @@ RESOURCE_MAP = {
         "sk-create-command/references/common-pitfalls.md",
         "sk-create-command/references/router-presentation-split.md",
         "sk-create-command/references/worked-example.md",
-        "sk-create-diff/assets/fixtures/README.md",
-        "sk-create-diff/assets/fixtures/onboarding-after.md",
-        "sk-create-diff/assets/fixtures/onboarding-before.md",
-        "sk-create-diff/references/README.md",
-        "sk-create-diff/references/accessibility-contract.md",
-        "sk-create-diff/references/capabilities-and-fidelity.md",
-        "sk-create-diff/references/cli-reference.md",
-        "sk-create-diff/references/worked-example.md",
-        "sk-create-diff/references/workflow.md",
         "sk-create-feature-catalog/assets/feature-catalog-snippet-template.md",
         "sk-create-feature-catalog/assets/feature-catalog-template.md",
         "sk-create-feature-catalog/references/README.md",
@@ -513,7 +495,7 @@ The hub's detailed routing prose, moved here from `SKILL.md` so the skill body k
 
 Stage 2 of routing lives in section 3 of this file.
 It defines three things:
-- The per-intent leaf model: document quality, optimization, skill creation, parent-hub creation, agent creation, command creation, the paired agent-plus-command lane, the human-voice pass, playbooks, playbook conversations, feature catalogs, READMEs, skill READMEs, root guides, hook and runtime folder READMEs, changelogs, benchmarks, diffs, frontmatter, packet goals, repo rules, and the explicit full-toolkit intent.
+- The per-intent leaf model: document quality, optimization, skill creation, parent-hub creation, agent creation, command creation, the paired agent-plus-command lane, the human-voice pass, playbooks, playbook conversations, feature catalogs, READMEs, skill READMEs, root guides, hook and runtime folder READMEs, changelogs, benchmarks, frontmatter, packet goals, repo rules, and the explicit full-toolkit intent.
 - The machine-readable `INTENT_SIGNALS` / `RESOURCE_MAP` block that the deterministic router-replay and benchmarks parse.
 - The how-to-read rules: a dominant intent gives one leaf set, near-tied intents give a deduped union, and no keyword match gives the hub UNKNOWN fallback, never a silent default.
 
@@ -533,7 +515,7 @@ REGISTRY = SKILL_ROOT / "mode-registry.json"
 HUB_ROUTER = SKILL_ROOT / "hub-router.json"
 
 UNKNOWN_FALLBACK_CHECKLIST = [
-    "Confirm whether this is sk-create-skill, sk-create-skill-parent, sk-create-readme, sk-create-agent, sk-create-command, sk-create-feature-catalog, sk-create-manual-testing-playbook, sk-create-benchmark, sk-create-changelog, sk-create-diff, sk-create-repo-rule, sk-create-frontmatter, sk-create-goal, sk-create-with-human-voice, or sk-create-quality-control work",
+    "Confirm whether this is sk-create-skill, sk-create-skill-parent, sk-create-readme, sk-create-agent, sk-create-command, sk-create-feature-catalog, sk-create-manual-testing-playbook, sk-create-benchmark, sk-create-changelog, sk-create-repo-rule, sk-create-frontmatter, sk-create-goal, sk-create-with-human-voice, or sk-create-quality-control work",
     "Confirm the target document or component being authored, scaffolded, or reviewed",
     "Provide the available inputs: existing doc, source material, or scaffold parameters",
     "Confirm the validation expectations before completion (DQI/HVR scoring, validate.sh, or packet-specific checks)",

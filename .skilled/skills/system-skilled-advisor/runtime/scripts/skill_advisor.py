@@ -2919,15 +2919,6 @@ GENERATED_COMMAND_BRIDGES = {
         "owner_mode": "sk-create-command",
         "routing_enabled": False,
     },
-    "command-create-diff": {
-        "description": "",
-        "slash_markers": ["/create:diff"],
-        "inventory_id": "command-create-diff",
-        "command": "/create:diff",
-        "skill_id": "sk-doc",
-        "owner_mode": "sk-create-diff",
-        "routing_enabled": False,
-    },
     "command-create-goal": {
         "description": "",
         "slash_markers": ["/create:goal"],
