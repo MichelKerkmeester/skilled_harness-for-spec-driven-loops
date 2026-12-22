@@ -6,7 +6,7 @@ trigger_phrases:
   - "decision-worklist.mjs"
   - "unlinked operator decisions across packets"
   - "list open operator decisions"
-version: 1.1.0.0
+version: 1.1.1.0
 ---
 
 # Decision worklist
@@ -34,7 +34,7 @@ Every line is tab-separated:
 | `ROW` | verdict, packet, id, referent | One open decision. The verdict is `unlinked`, `unresolved` or `no-referent` |
 | `COUNT` | verdict, count | One line per verdict, zero included |
 | `CHECKED` | rows, records | Every decision row the helper read, resolved ones included, and how many records held at least one decision row |
-| `NOTE` | text | Names `match-decision-table.js --scan-orphans`, which lists answers not recorded yet |
+| `NOTE` | text | Names `match-decision-table.js --scan-orphans --list`, which lists each session with answers not recorded yet |
 
 Rows come unlinked first, because the unlinked marker is the clearest sign that nothing carries a decision. Unresolved rows come next and no-referent rows last, then each group is ordered by packet path and row number. The script exits 0 with or without rows and 2 on a rejected argument. When the helper check throws, the script stops with exit 1 and the error, so a broken install is never read as an empty list.
 

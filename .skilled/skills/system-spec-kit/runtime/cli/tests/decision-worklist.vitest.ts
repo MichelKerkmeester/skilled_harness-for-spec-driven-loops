@@ -120,7 +120,7 @@ describe('decision worklist', () => {
     ]);
     expect(printed[6]).toBe('CHECKED\t4\t2');
     expect(printed[7]?.startsWith('NOTE\t')).toBe(true);
-    expect(printed[7]).toContain('--scan-orphans');
+    expect(printed[7]).toContain('--scan-orphans --list');
   });
 
   it('orders rows of one verdict in one packet by id number', () => {

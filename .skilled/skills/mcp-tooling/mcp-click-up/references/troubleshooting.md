@@ -11,7 +11,7 @@ trigger_phrases:
   - "extra blank line under divider"
 importance_tier: "normal"
 contextType: "general"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # mcp-click-up Troubleshooting Guide
@@ -294,7 +294,7 @@ When the manual is configured but lists no tools, the OAuth approval is missing 
 
 **Diagnosis:** Read the page with `content_format: "text/plain"`. Each `" \n"` line holds a divider with the gap. The `"text/md"` read-back looks the same with or without the gap, so it cannot answer this.
 
-**Fix:** No MCP call removes the gap. Run the program in `references/mcp-tools.md` section 8, "Required after every page write", through Aside first, or through Chrome's `chrome_devtools_live` manual when Aside is closed. It deletes the empty line under each divider in a background tab of the user's own browser, so their view does not change, and proves the page text is unchanged. When it reports `login: true`, ask the user to log in to ClickUp in that browser, then run it again. Never run it in the isolated `chrome_devtools_1` or `chrome_devtools_2`, which start logged out every time.
+**Fix:** No MCP call removes the gap. Run the program in `references/doc-pages.md`, "Required after every page write", through Aside first, or through Chrome's `chrome_devtools_live` manual when Aside is closed. It deletes the empty line under each divider in a background tab of the user's own browser, so their view does not change, and proves the page text is unchanged. When it reports `login: true`, ask the user to log in to ClickUp in that browser, then run it again. Never run it in the isolated `chrome_devtools_1` or `chrome_devtools_2`, which start logged out every time.
 
 ---
 

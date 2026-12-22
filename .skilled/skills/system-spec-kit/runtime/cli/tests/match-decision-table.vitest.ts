@@ -289,11 +289,37 @@ describe('match-decision-table CLI', () => {
     writeQueue(project, 'session-beta', [DIGEST_ROW]);
     writeConsumed(project, [{ key: DIGEST_ROW.key, packet: RECORD_RELATIVE_DIR, id: 'Q006' }]);
 
-    const result = runCli(['--project-root', project.root, '--scan-orphans']);
+    const result = runCli(['--project-root', project.root, '--scan-orphans', '--list']);
 
     expect(result.code).toBe(0);
     expect(result.stdout.trim()).toBe('1 session-alpha');
     expect(result.stdout).not.toContain('session-beta');
+  });
+
+  it('prints one total and no session for a plain --scan-orphans', () => {
+    const project = makeProject();
+    writeQueue(project, 'session-alpha', [DRAFT_ROW]);
+    writeQueue(project, 'session-beta', [DIGEST_ROW, UNMATCHED_ROW]);
+
+    const result = runCli(['--project-root', project.root, '--scan-orphans']);
+
+    expect(result.code).toBe(0);
+    expect(result.stdout).toBe('sessions with unsaved answers: 2 (add --list to show them)\n');
+  });
+
+  it('keeps the line of the session that --scan-orphans names above the total', () => {
+    const project = makeProject();
+    writeQueue(project, 'session-alpha', [DRAFT_ROW]);
+    writeQueue(project, 'session-beta', [DIGEST_ROW, UNMATCHED_ROW]);
+
+    const own = runCli(['--project-root', project.root, '--scan-orphans', '--session', 'session-beta']);
+    const without = runCli(['--project-root', project.root, '--scan-orphans', '--session', 'session-gamma']);
+
+    expect(own.stdout.trim().split('\n')).toEqual([
+      '2 session-beta',
+      'sessions with unsaved answers: 2 (add --list to show them)',
+    ]);
+    expect(without.stdout.trim()).toBe('sessions with unsaved answers: 2 (add --list to show them)');
   });
 
   it('does not list a legacy root queue in --scan-orphans', () => {
@@ -317,7 +343,7 @@ describe('match-decision-table CLI', () => {
     expect(result.stdout).not.toContain('session-alpha');
   });
 
-  it('lists only recent queues for --scan-orphans --recent and summarizes older sessions', () => {
+  it('lists only recent queues for --scan-orphans --list --recent and summarizes older sessions', () => {
     const project = makeProject();
     writeQueue(project, 'session-alpha', [DRAFT_ROW]);
     writeQueue(project, 'session-beta', [DIGEST_ROW, UNMATCHED_ROW]);
@@ -325,12 +351,12 @@ describe('match-decision-table CLI', () => {
     const oldQueuePath = path.join(stateDir(project.root), `${sessionToken('session-beta')}.jsonl`);
     fs.utimesSync(oldQueuePath, oldTime, oldTime);
 
-    const result = runCli(['--project-root', project.root, '--scan-orphans', '--recent', '7']);
+    const result = runCli(['--project-root', project.root, '--scan-orphans', '--list', '--recent', '7']);
 
     expect(result.code).toBe(0);
     expect(result.stdout.trim().split('\n')).toEqual([
       '1 session-alpha',
-      '1 older sessions hold 2 pending answers; run --scan-orphans without --recent to list them',
+      '1 older sessions hold 2 pending answers; run --scan-orphans --list without --recent to list them',
     ]);
   });
 
@@ -338,7 +364,24 @@ describe('match-decision-table CLI', () => {
     const project = makeProject();
 
     for (const value of ['0', '-1', '1.5', 'week']) {
-      const result = runCli(['--project-root', project.root, '--scan-orphans', '--recent', value]);
+      const result = runCli(['--project-root', project.root, '--scan-orphans', '--list', '--recent', value]);
+
+      expect(result.code).toBe(2);
+      expect(result.stdout).toBe('');
+      expect(result.stderr).toContain('Usage:');
+    }
+  });
+
+  it('exits 2 when a scan option is given without the option it needs', () => {
+    const project = makeProject();
+
+    for (const argv of [
+      ['--list'],
+      ['--scan-orphans', '--recent', '7'],
+      ['--scan-orphans', '--list', '--session', 'session-alpha'],
+      ['--release', DRAFT_ROW.key, '--session', 'session-alpha'],
+    ]) {
+      const result = runCli(['--project-root', project.root, ...argv]);
 
       expect(result.code).toBe(2);
       expect(result.stdout).toBe('');
@@ -455,7 +498,7 @@ describe('match-decision-table CLI', () => {
     ]);
     expect(readConsumed(project).map((row) => [row.key, row.id])).toEqual([[DRAFT_ROW.key, 'Q002']]);
     expect(hashFile(recordPath)).toBe(recordHashBefore);
-    expect(runCli(['--project-root', project.root, '--scan-orphans']).stdout.trim()).toBe('1 session-alpha');
+    expect(runCli(['--project-root', project.root, '--scan-orphans', '--list']).stdout.trim()).toBe('1 session-alpha');
   });
 
   it('exits 2 in every mode when the project root is not a directory', () => {

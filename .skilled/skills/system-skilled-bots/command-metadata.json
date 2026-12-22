@@ -109,7 +109,7 @@
     "command": "/bots:schedule",
     "ownerMode": "skilled-bot-scheduling",
     "description": "Preview, install or remove a cron bot's schedule or a listener, daemon, tunnel, intake or drain job, or enable, disable, pause or resume a bot. :auto/:confirm.",
-    "argumentHint": "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|intake:<provider>> [--repo <path>] [--skilled-tree <path>] [--full-access] [--metered] [--port <n>] [--team <id>] [:auto|:confirm]",
+    "argumentHint": "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|drain|listen:<channel>|daemon:signal|tunnel:whatsapp|tunnel:intake|intake:<provider>|gateway> [--repo <path>] [--skilled-tree <path>] [--full-access] [--metered] [--port <n>] [--team <id>] [--tunnel named|own] [:auto|:confirm]",
     "mutating": "mutates",
     "gate3_location": "a launchd agent under ~/Library/LaunchAgents and control state under the user-level state root",
     "ask_first": [
@@ -160,7 +160,7 @@
     "command": "/bots:status",
     "ownerMode": "skilled-bot-status",
     "description": "Read every bot once with bots list, or one bot's timeline with bots show. Read-only. :auto/:confirm.",
-    "argumentHint": "[list] [--state <group>] [--json] | show <bot-id> [--answered] [--json] | status|inbox|activity|routines [--json] [--repo <path>] [:auto|:confirm]",
+    "argumentHint": "[list] [--state <group>] [--json] | show <bot-id> [--answered] [--json] | status|inbox|activity|routines [--json] | runs [show <run-id>]|grants|channels|memory|workflows [--json] | help [<verb>] [--repo <path>] [:auto|:confirm]",
     "mutating": "read-only",
     "gate3_location": "n/a: reads only; --rebuild rewrites the status index under the user-level state root",
     "userIntent": {

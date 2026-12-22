@@ -28,7 +28,7 @@ Targets     <target_1>, <target_2>
 Blockers    <blocker, or none>
 Advisories  <advisory, or none>
 Decisions   <count> pending operator answer(s), listed and not written, or none
-Orphans     <count> <session-id> for each other session with pending answers, or none
+Unsaved     <count> <session-id> for this session when it has pending answers, then the total number of sessions with unsaved answers, or none
 
 Proposed edits
 - <edit summary>

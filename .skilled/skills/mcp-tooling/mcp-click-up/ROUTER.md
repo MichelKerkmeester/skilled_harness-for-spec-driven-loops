@@ -6,7 +6,7 @@ trigger_phrases:
   - "mcp-click-up routing"
 importance_tier: normal
 contextType: general
-version: 1.0.4.0
+version: 1.0.5.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -20,10 +20,11 @@ link that points here; this file holds the declaration a reader parses to decide
 
 ## 1. OVERVIEW
 
-Requests reach this skill when they name `clickup` or `cupt` with a task action such as list, show, done, note, time, tag or context, when they mention a work queue, time tracking, a ClickUp document, a workspace search, an install or auth question, or a ClickUp failure. It routes to four resource families:
+Requests reach this skill when they name `clickup` or `cupt` with a task action such as list, show, done, note, time, tag or context, when they mention a work queue, time tracking, a ClickUp document, a workspace search, an install or auth question, or a ClickUp failure. It routes to five resource families:
 
 - `references/cupt-commands.md` for the CLI's daily operations
 - `references/mcp-tools.md` for the hosted MCP's task, document, search, list, relation, chat and reminder tools
+- `references/doc-pages.md` for a document page write, opened from section 8 of `references/mcp-tools.md` and never by an intent of its own
 - `INSTALL-GUIDE.md` with `references/troubleshooting.md` for setup and auth
 - `references/troubleshooting.md` alone for a failure report
 
@@ -57,6 +58,7 @@ The routing detail that does not fit the short summary: the resource loading lev
 ALWAYS:    SKILL.md and this ROUTER.md
 ON_DEMAND: references/cupt-commands.md    (when cupt command details needed)
            references/mcp-tools.md         (when MCP tool details needed)
+           references/doc-pages.md         (before creating or changing a document page)
            references/troubleshooting.md   (when error or auth issue detected)
            INSTALL-GUIDE.md                (when setup or authentication details needed)
 ```

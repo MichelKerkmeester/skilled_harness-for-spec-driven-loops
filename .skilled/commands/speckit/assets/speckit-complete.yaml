@@ -545,14 +545,14 @@ workflow:
   step_2_pre_work_review:
     purpose: Review skills folder and project standards
     activities:
-    - Read and review AGENTS.md (project principles)
+    - Review AGENTS.md (project principles). Read the file only when its text is not already in context
     - Check skills folder (.skilled/skills/) for relevant coding standards
     - Extract coding standards summary
     - Identify architectural patterns
     - Document project conventions
     - Identify constraints
     - Verify principle alignment
-    required_documents: [AGENTS.md, "Skills folder (if available)"]
+    required_documents: ["AGENTS.md (already in context counts as read)", "Skills folder (if available)"]
     verification: MUST_REVIEW
     validation: principles_established
     checkpoint:
@@ -741,7 +741,7 @@ workflow:
 
     activities:
     - Run SPECIFY_FEATURE=<[SPEC_FOLDER] without its leading specs/> bash .skilled/skills/system-spec-kit/runtime/cli/setup/check-prerequisites.sh --json --paths-only to get feature paths
-    - Load FEATURE_SPEC and AGENTS.md
+    - Load FEATURE_SPEC, and AGENTS.md only when its text is not already in context
     - Load plan.md and preserve exact structure
     - Fill Technical Context (mark unknowns as NEEDS CLARIFICATION)
     - Fill Constitution Check section

@@ -3,6 +3,7 @@
     {
       "leaves": [
         "references/cupt-commands.md",
+        "references/doc-pages.md",
         "references/mcp-tools.md",
         "references/troubleshooting.md"
       ],

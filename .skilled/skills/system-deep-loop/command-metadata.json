@@ -51,7 +51,7 @@
     "command": "/deep:review",
     "ownerMode": "review",
     "description": "Autonomous deep-review loop: iterative code audit with convergence detection. Modes :auto, :confirm.",
-    "argumentHint": "<target> [:auto|:confirm] [--spec-folder=PATH] [--review-focus=TEXT] [--max-iterations=N] [--stop-policy=convergence|max-iterations] [--depth-mode=default|expansive] [--frontier-max-depth=N] [--frontier-max-nodes=N] [--executor=TYPE [--model=X] [--reasoning-effort=LEVEL] [--count=N]] [--concurrency=N] [--dry-run] [--restart|--lineage-mode=auto|resume|restart] [--rereview [--rereview-cap=N] [--rereview-after-stall]] [--extend=N [--extend-minutes=M]]",
+    "argumentHint": "<target> [:auto|:confirm] [--spec-folder=PATH] [--review-focus=TEXT] [--max-iterations=N] [--stop-policy=convergence|max-iterations] [--depth-mode=default|expansive] [--frontier-max-depth=N] [--frontier-max-nodes=N] [--executor=TYPE [--model=X] [--reasoning-effort=LEVEL] [--count=N]] [--concurrency=N] [--verifier-executor=TYPE [--verifier-model=X]] [--no-refutation] [--dry-run] [--restart|--lineage-mode=auto|resume|restart] [--rereview [--rereview-cap=N] [--rereview-after-stall]] [--extend=N [--extend-minutes=M]]",
     "mutating": "mutates",
     "gate3_location": "a review packet under the resolved spec folder's review/ directory",
     "ask_first": [
@@ -99,7 +99,7 @@
     "command": "/deep:loop",
     "ownerMode": "loop",
     "description": "Build and run a bounded, verified loop nested in its packet: list, rotation or graph. Modes :auto, :confirm.",
-    "argumentHint": "<situation> [:auto|:confirm] [--spec-folder=PATH]",
+    "argumentHint": "<situation> [:auto|:confirm] [--spec-folder=PATH] [--max-iterations=N] [--review-executor=<cli kind>] [--review-model=<name>] [--no-review]",
     "mutating": "mutates",
     "gate3_location": "goal.md, loop.md and loop-state.jsonl in the owning packet",
     "ask_first": [

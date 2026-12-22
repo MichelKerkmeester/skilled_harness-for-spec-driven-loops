@@ -8,7 +8,7 @@ trigger_phrases:
   - "mcp tool bridge resource map"
 importance_tier: important
 contextType: general
-version: 1.8.16.0
+version: 1.8.17.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -48,7 +48,9 @@ Mobbin defers between the two transports rather than fanning out to both.
 
 - **mcp-click-up leaves** — the `cupt` CLI command reference and the MCP
   tool-surface guide a request to work a ClickUp queue — mark tasks done, add
-  notes, log time, or run bulk task operations — loads.
+  notes, log time, or run bulk task operations — loads. The page-writing guide,
+  `mcp-click-up/references/doc-pages.md`, loads on demand, before a document page
+  is created or changed.
 - **mcp-notion leaves** — the 24-tool MCP catalog and the direct-API gap
   reference a request to create or query Notion pages and data sources, read or
   write page markdown, or reach a capability the MCP does not expose (file

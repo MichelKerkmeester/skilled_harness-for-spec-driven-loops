@@ -7,7 +7,7 @@ trigger_phrases:
   - "mcp tools"
   - "tool orchestration"
   - "context reduction"
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # mcp-code-mode
@@ -162,7 +162,7 @@ Stay with the runtime's own tools for everything else. Read, Write, Edit, Grep, 
 
 ### Related Skills
 
-The [mcp-tooling](../mcp-tooling/SKILL.md) hub dispatches six modes. Three of them run on Code Mode as their backend.
+The [mcp-tooling](../mcp-tooling/SKILL.md) hub dispatches five modes. Three of them run on Code Mode as their backend.
 
 | Mode | What it runs through Code Mode |
 |---|---|

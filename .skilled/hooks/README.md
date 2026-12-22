@@ -216,7 +216,7 @@ The pre-rename forms (SYSTEM_SKILL_ADVISOR_* variables, /tmp/system-skill-adviso
 
 A missing or unreadable file leaves every hook as the environment decides, so a broken file never switches a hook off by accident. Running `/doctor:env` shows where each switch is set and writes a config file here after your yes.
 
-Some switches in the file are not hook concerns. `SPECKIT_SKIP_VALIDATION` switches spec folder validation off, and `SKDOC_SKIP_VALIDATION` switches off every sk-doc validator. `SYSTEM_SPEC_GATE_ENFORCE` is the separate opt-in for spec-gate denial, and it must come from the process environment, so the file cannot set it. `SYSTEM_SPEC_GATE_TRIVIAL_MAX_LINES` sets the spec-gate trivial-skip line limit, default `10`, and also comes only from the process environment. `hook_flag_on` in the shell mirror and `isFlagOn` in `hook-flags.cjs` resolve a named switch such as these.
+Some switches in the file are not hook concerns. `SPECKIT_SKIP_VALIDATION` switches spec folder validation off, and `SKDOC_SKIP_VALIDATION` switches off every sk-doc validator. `SYSTEM_SPEC_GATE_ENFORCE` is the separate switch for spec-gate denial. Denial is off by default, except on Vibe, whose adapter turns it on unless the variable is set. The variable must come from the process environment, so the file cannot set it. `SYSTEM_SPEC_GATE_TRIVIAL_MAX_LINES` sets the spec-gate trivial-skip line limit, default `10`, and also comes only from the process environment. `hook_flag_on` in the shell mirror and `isFlagOn` in `hook-flags.cjs` resolve a named switch such as these.
 
 `SYSTEM_SPEC_GATE_COMMAND_ONLY` turns on command-only mode, and it is off by default. When it is on, an ordinary turn never raises the Gate 3 spec-folder question, and each spec-kit command asks for and binds its own folder in its setup. It reads `1`, `true`, `yes` or `on` in any case as on, and the environment wins over this file. Set it before you start a long-lived runtime such as the OpenCode service or an interactive Pi session, and restart that runtime after a change, because the file is read once per process. With the switch on, the hook allows every write, even with `SYSTEM_SPEC_GATE_ENFORCE=1`. The switch never changes how `SYSTEM_SPEC_GATE_ENFORCE` is read, and that variable still comes only from the process environment. An agent can edit `hook-flags.env`, which is why the file can never set `SYSTEM_SPEC_GATE_ENFORCE`, though a file line that turns command-only mode on still lets every write through.
 
@@ -239,11 +239,11 @@ For the why behind each absence, see [the coverage rationale](./coverage-rationa
 | `completion` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
 | `decision-capture` | ✓ covered | by-design: the save-time rollout sweep already reads every answer, so a live hook would add a mapping for a reminder only | ✓ covered | ✓ covered | ✓ covered |
 | `directive-lifecycle` | ✓ covered | by-design: embedded in the shared `user-prompt-submit` lifecycle | by-design: embedded in `system-skilled-advisor` lifecycle state | by-design: embedded in `prompt-advisor.ts` directive de-dup | by-design: embedded in the Vibe turn-start advisor part |
-| `dispatch` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `dispatch` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ~ partial: the preflight runs before the call, but no audit record is written after it |
 | `dist-freshness` | ✓ covered | ✓ covered | ✓ covered | by-design: runs `check-dist-staleness.sh --all` bundled into `session-start-advisories.ts` | ✓ covered |
 | `git-message-gate` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
 | `git-preflight` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | by-design: the rules stay in sk-git's skill docs, as the plugin classification records |
-| `env-secret-guard` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
+| `env-secret-guard` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ~ partial: the before-call check only, with no dotenv record, write undo or output scan |
 | `goal` | by-design: native host goal command, and the packet goal reaches it through the speckit workflows | by-design: native host goal command, as for Claude | ✓ covered | ✓ covered | ✓ covered |
 | `mcp-route-guard` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | ✓ covered |
 | `native-mcp-advisory` | ✓ covered | ✓ covered | ✓ covered | ✓ covered | n/a: Vibe has no native MCP config section |
