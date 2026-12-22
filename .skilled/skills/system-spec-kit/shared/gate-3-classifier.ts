@@ -46,36 +46,17 @@ export interface TriggerEntry {
   note?: string;
 }
 
-export type ExecutionMode = 'AUTONOMOUS' | 'INTERACTIVE' | 'ASK';
-
 export type SpecFolderBindingSource =
   | 'flags'
   | 'pre_bound_setup_answers'
   | 'target_path_resolution'
   | 'prior_answer';
 
-export type PreboundSpecFolderSource = Exclude<SpecFolderBindingSource, 'prior_answer'>;
-
-export type Gate3SatisfiedBy = 'prebound_spec_folder' | 'prior_answer' | null;
-
 export interface BoundSpecFolder {
   path: string;
   source: SpecFolderBindingSource;
   /** Retained for caller compatibility; validation is always recomputed locally. */
   validated?: boolean;
-}
-
-export interface CommandContract {
-  declaresAutonomousExecution: boolean;
-  ownsSpecFolderSetup: boolean;
-  allowedSpecFolderSources: readonly PreboundSpecFolderSource[];
-  writeBoundary?: string;
-}
-
-export interface ClassificationOptions {
-  executionMode?: ExecutionMode;
-  boundSpecFolder?: BoundSpecFolder | null;
-  commandContract?: CommandContract | null;
 }
 
 export type SpecFolderBindingValidationReason =
@@ -107,12 +88,6 @@ export interface SpecFolderBindingValidation {
 export interface ClassificationResult {
   /** Whether Gate 3 must be asked. */
   triggersGate3: boolean;
-  /** Whether the generic Gate 3 prompt still needs to be emitted. */
-  requiresGate3Prompt: boolean;
-  /** Which trusted input satisfied Gate 3, if any. */
-  satisfiedBy: Gate3SatisfiedBy;
-  /** Canonical write boundary to enforce after satisfaction. */
-  writeBoundary: string | null;
   /** Why (or why not). */
   reason: 'file_write_match' | 'memory_save_match' | 'resume_match' | 'read_only_override' | 'no_match';
   /** All trigger entries that matched. */
@@ -121,17 +96,9 @@ export interface ClassificationResult {
   readOnlyMatched: TriggerEntry[];
 }
 
-type CoreClassificationResult = Omit<ClassificationResult, 'requiresGate3Prompt' | 'satisfiedBy' | 'writeBoundary'>;
-
 interface SpecRoot {
   label: '.opencode/specs' | 'specs';
   absolutePath: string;
-}
-
-interface WriteBoundaryResolution {
-  valid: boolean;
-  path: string | null;
-  absolutePath: string | null;
 }
 
 const SPEC_ROOTS: readonly SpecRoot['label'][] = ['specs', '.opencode/specs'];
@@ -638,72 +605,6 @@ export function validateSpecFolderBinding(
   return validateSpecFolderCandidate(candidates[0], workspaceRoot, new Set<string>());
 }
 
-function isPreboundSource(source: SpecFolderBindingSource): source is PreboundSpecFolderSource {
-  return source !== 'prior_answer';
-}
-
-function resolveWriteBoundary(writeBoundary: string | undefined, workspaceRoot: string): WriteBoundaryResolution {
-  if (writeBoundary === undefined || writeBoundary.trim().length === 0) {
-    return { valid: false, path: null, absolutePath: null };
-  }
-
-  const candidates = resolveBindingCandidates(writeBoundary, workspaceRoot);
-  if (candidates.length !== 1) {
-    return { valid: false, path: null, absolutePath: null };
-  }
-
-  const absolutePath = path.resolve(candidates[0]);
-  const containingRoot = findContainingSpecRoot(absolutePath, getSpecRoots(workspaceRoot));
-  if (containingRoot === null || !directoryExists(absolutePath)) {
-    return { valid: false, path: null, absolutePath: null };
-  }
-
-  const realBoundary = safeRealpath(absolutePath);
-  if (!pathIsWithin(safeRealpath(containingRoot.absolutePath), realBoundary)) {
-    return { valid: false, path: null, absolutePath: null };
-  }
-
-  return {
-    valid: true,
-    path: toWorkspaceRelative(realBoundary, workspaceRoot),
-    absolutePath: realBoundary,
-  };
-}
-
-function applyGate3Satisfaction(core: CoreClassificationResult, options: ClassificationOptions): Pick<ClassificationResult, 'requiresGate3Prompt' | 'satisfiedBy' | 'writeBoundary'> {
-  if (!core.triggersGate3) {
-    return { requiresGate3Prompt: false, satisfiedBy: null, writeBoundary: null };
-  }
-
-  const validation = validateSpecFolderBinding(options.boundSpecFolder);
-  if (!validation.valid || validation.resolvedAbsolutePath === null) {
-    return { requiresGate3Prompt: true, satisfiedBy: null, writeBoundary: null };
-  }
-
-  if (options.executionMode === 'INTERACTIVE' && options.boundSpecFolder?.source === 'prior_answer') {
-    return { requiresGate3Prompt: false, satisfiedBy: 'prior_answer', writeBoundary: validation.writeBoundary };
-  }
-
-  const commandContract = options.commandContract;
-  if (
-    options.executionMode === 'AUTONOMOUS'
-    && commandContract?.declaresAutonomousExecution === true
-    && commandContract.ownsSpecFolderSetup === true
-    && options.boundSpecFolder !== null
-    && options.boundSpecFolder !== undefined
-    && isPreboundSource(options.boundSpecFolder.source)
-    && commandContract.allowedSpecFolderSources.includes(options.boundSpecFolder.source)
-  ) {
-    const workspaceRoot = findWorkspaceRoot(process.cwd());
-    const boundary = resolveWriteBoundary(commandContract.writeBoundary, workspaceRoot);
-    if (boundary.valid && boundary.absolutePath !== null && pathIsWithin(boundary.absolutePath, validation.resolvedAbsolutePath)) {
-      return { requiresGate3Prompt: false, satisfiedBy: 'prebound_spec_folder', writeBoundary: boundary.path };
-    }
-  }
-
-  return { requiresGate3Prompt: true, satisfiedBy: null, writeBoundary: null };
-}
-
 // ───────────────────────────────────────────────────────────────────
 // 6. CORE CLASSIFIER
 // ───────────────────────────────────────────────────────────────────
@@ -808,7 +709,7 @@ function isPromptOnlyGeneration(normalized: string): boolean {
  *    b. Otherwise Gate 3 is required.
  * 6. If no positive trigger matches → Gate 3 not required.
  */
-function classifyPromptCore(prompt: string): CoreClassificationResult {
+export function classifyPrompt(prompt: string): ClassificationResult {
   const normalized = normalizePrompt(prompt);
   const tokens = tokenizePrompt(normalized);
 
@@ -883,14 +784,6 @@ function classifyPromptCore(prompt: string): CoreClassificationResult {
   }
 
   return { triggersGate3: false, reason: 'no_match', matched, readOnlyMatched };
-}
-
-export function classifyPrompt(prompt: string, options: ClassificationOptions = {}): ClassificationResult {
-  const core = classifyPromptCore(prompt);
-  return {
-    ...core,
-    ...applyGate3Satisfaction(core, options),
-  };
 }
 
 // ───────────────────────────────────────────────────────────────────

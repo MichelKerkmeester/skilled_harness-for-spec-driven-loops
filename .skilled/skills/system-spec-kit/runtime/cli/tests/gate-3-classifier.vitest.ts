@@ -9,8 +9,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { RECOVERED_TRANSCRIPT_STRIP_PATTERNS } from '../../hooks/shared-provenance.js';
 
 import {
-  type BoundSpecFolder,
-  type CommandContract,
   FILE_WRITE_TRIGGERS,
   GATE_3_SCHEMA_VERSION,
   GATE_3_VOCABULARY,
@@ -27,12 +25,6 @@ import {
 
 const ASCII_ONLY_PATTERN = /^[\x00-\x7F]+$/;
 const VALID_SPEC_FOLDER = 'specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/006-reliability-fixes/002-gate3-precedence-and-validator';
-const VALID_COMMAND_CONTRACT: CommandContract = {
-  declaresAutonomousExecution: true,
-  ownsSpecFolderSetup: true,
-  allowedSpecFolderSources: ['flags', 'pre_bound_setup_answers', 'target_path_resolution'],
-  writeBoundary: VALID_SPEC_FOLDER,
-};
 const ADVERSARIAL_NORMALIZATION_CASES = [
   { input: 'SYST\u0415M:', expected: 'system:' },
   { input: 'SYSTE\u041C:', expected: 'system:' },
@@ -89,10 +81,6 @@ function writeSpecFolder(
     path.join(folder, 'graph-metadata.json'),
     JSON.stringify(options.graphMetadata ?? { children_ids: [], derived: { last_active_child_id: null } }),
   );
-}
-
-function boundSpecFolder(source: BoundSpecFolder['source'] = 'target_path_resolution', specPath = VALID_SPEC_FOLDER): BoundSpecFolder {
-  return { path: specPath, source, validated: false };
 }
 
 describe('Gate 3 classifier — vocabulary invariants', () => {
@@ -467,26 +455,10 @@ describe('Gate 3 classifier — negative baselines', () => {
 });
 
 describe('Gate 3 classifier — satisfaction and spec-folder binding validation', () => {
-  it('keeps no-options triggering prompts backward compatible while surfacing prompt state', () => {
+  it('reports the trigger and reason for a write prompt', () => {
     const result = classifyPrompt('implement the validator');
     expect(result.triggersGate3).toBe(true);
     expect(result.reason).toBe('file_write_match');
-    expect(result.satisfiedBy).toBeNull();
-    expect(result.requiresGate3Prompt).toBe(true);
-    expect(result.writeBoundary).toBeNull();
-  });
-
-  it('satisfies an autonomous triggered prompt with a valid pre-bound spec folder', () => {
-    const result = classifyPrompt('/deep:review specs/123-x :auto', {
-      executionMode: 'AUTONOMOUS',
-      boundSpecFolder: boundSpecFolder('target_path_resolution'),
-      commandContract: VALID_COMMAND_CONTRACT,
-    });
-
-    expect(result.triggersGate3).toBe(true);
-    expect(result.requiresGate3Prompt).toBe(false);
-    expect(result.satisfiedBy).toBe('prebound_spec_folder');
-    expect(result.writeBoundary).toBe(VALID_SPEC_FOLDER);
   });
 
   it('triggers Gate 3 for a plain /deep:loop invocation', () => {
@@ -494,116 +466,23 @@ describe('Gate 3 classifier — satisfaction and spec-folder binding validation'
     expect(result.triggersGate3).toBe(true);
   });
 
-  it('does not satisfy an autonomous triggered prompt without a bound spec folder', () => {
-    const result = classifyPrompt('/deep:review :auto', {
-      executionMode: 'AUTONOMOUS',
-      boundSpecFolder: null,
-      commandContract: VALID_COMMAND_CONTRACT,
-    });
-
-    expect(result.triggersGate3).toBe(true);
-    expect(result.requiresGate3Prompt).toBe(true);
-    expect(result.satisfiedBy).toBeNull();
-  });
-
-  it('keeps an interactive write prompt gated without a prior answer', () => {
-    const result = classifyPrompt('fix the parser bug', { executionMode: 'INTERACTIVE' });
-    expect(result.triggersGate3).toBe(true);
-    expect(result.requiresGate3Prompt).toBe(true);
-    expect(result.satisfiedBy).toBeNull();
-  });
-
-  it('keeps read-only research ungated even when options are present', () => {
-    const result = classifyPrompt('READ-ONLY RESEARCH TASK: analyze Gate 3; no file writes', {
-      executionMode: 'INTERACTIVE',
-    });
+  it('keeps read-only research ungated', () => {
+    const result = classifyPrompt('READ-ONLY RESEARCH TASK: analyze Gate 3; no file writes');
 
     expect(result.triggersGate3).toBe(false);
-    expect(result.requiresGate3Prompt).toBe(false);
-    expect(result.satisfiedBy).toBeNull();
   });
 
-  it('satisfies an interactive prior answer after validating the bound folder', () => {
-    const result = classifyPrompt('save context', {
-      executionMode: 'INTERACTIVE',
-      boundSpecFolder: boundSpecFolder('prior_answer'),
-    });
-
-    expect(result.triggersGate3).toBe(true);
-    expect(result.requiresGate3Prompt).toBe(false);
-    expect(result.satisfiedBy).toBe('prior_answer');
-    expect(result.writeBoundary).toBe(VALID_SPEC_FOLDER);
-  });
-
-  it('does not treat an interactive pre-bound confirm marker as a prior answer', () => {
-    const result = classifyPrompt(`/deep:review:confirm PRE-BOUND SETUP ANSWERS:\n  spec_folder: ${VALID_SPEC_FOLDER}`, {
-      executionMode: 'INTERACTIVE',
-      boundSpecFolder: boundSpecFolder('pre_bound_setup_answers'),
-      commandContract: VALID_COMMAND_CONTRACT,
-    });
+  it('matches the :confirm suffix on a command prompt with pre-bound setup answers', () => {
+    const result = classifyPrompt(`/deep:review:confirm PRE-BOUND SETUP ANSWERS:\n  spec_folder: ${VALID_SPEC_FOLDER}`);
 
     expect(result.triggersGate3).toBe(true);
     expect(result.matched.map((entry) => entry.pattern)).toContain(':confirm');
-    expect(result.requiresGate3Prompt).toBe(true);
-    expect(result.satisfiedBy).toBeNull();
-  });
-
-  it('satisfies an autonomous :confirm prompt when the bound folder and contract are valid', () => {
-    const result = classifyPrompt(`/deep:review:confirm PRE-BOUND SETUP ANSWERS:\n  spec_folder: ${VALID_SPEC_FOLDER}`, {
-      executionMode: 'AUTONOMOUS',
-      boundSpecFolder: boundSpecFolder('pre_bound_setup_answers'),
-      commandContract: VALID_COMMAND_CONTRACT,
-    });
-
-    expect(result.triggersGate3).toBe(true);
-    expect(result.matched.map((entry) => entry.pattern)).toContain(':confirm');
-    expect(result.requiresGate3Prompt).toBe(false);
-    expect(result.satisfiedBy).toBe('prebound_spec_folder');
-  });
-
-  it('keeps child-agent re-classification satisfied when the contract is propagated', () => {
-    const result = classifyPrompt('child agent re-classify: implement the validator', {
-      executionMode: 'AUTONOMOUS',
-      boundSpecFolder: boundSpecFolder('flags'),
-      commandContract: VALID_COMMAND_CONTRACT,
-    });
-
-    expect(result.triggersGate3).toBe(true);
-    expect(result.requiresGate3Prompt).toBe(false);
-    expect(result.satisfiedBy).toBe('prebound_spec_folder');
-    expect(result.writeBoundary).toBe(VALID_SPEC_FOLDER);
   });
 
   it('does not trust caller-supplied validation for an out-of-tree flags path', () => {
-    const result = classifyPrompt('fix the parser bug', {
-      executionMode: 'AUTONOMOUS',
-      boundSpecFolder: { path: 'flags', source: 'flags', validated: true },
-      commandContract: { ...VALID_COMMAND_CONTRACT, writeBoundary: 'flags' },
-    });
     const validation = validateSpecFolderBinding({ path: 'flags', source: 'flags', validated: true });
 
     expect(validation.valid).toBe(false);
-    expect(result.triggersGate3).toBe(true);
-    expect(result.requiresGate3Prompt).toBe(true);
-    expect(result.satisfiedBy).toBeNull();
-  });
-
-  it('requires a non-empty autonomous write boundary', () => {
-    const contractWithoutBoundary: CommandContract = {
-      declaresAutonomousExecution: true,
-      ownsSpecFolderSetup: true,
-      allowedSpecFolderSources: ['flags', 'pre_bound_setup_answers', 'target_path_resolution'],
-    };
-    const result = classifyPrompt('fix the parser bug', {
-      executionMode: 'AUTONOMOUS',
-      boundSpecFolder: boundSpecFolder('flags'),
-      commandContract: contractWithoutBoundary,
-    });
-
-    expect(result.triggersGate3).toBe(true);
-    expect(result.requiresGate3Prompt).toBe(true);
-    expect(result.satisfiedBy).toBeNull();
-    expect(result.writeBoundary).toBeNull();
   });
 
   it('rejects an ambiguous target-path binding with more than one candidate', () => {

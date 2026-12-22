@@ -1860,9 +1860,8 @@ function resolvePlannedPacketPath(candidatePath, workspaceRoot) {
  * exists, is not a symlink escape, and is not a repeat/cycle -- the trio (and
  * now these re-checked invariants) are the only gap. This relaxation is
  * local to the spec-gate's own binding path; the shared classifier's
- * MANDATORY_SPEC_METADATA_FILES contract is never touched, and
- * prebound/AUTONOMOUS bindings (which do not use source:'prior_answer')
- * still require the full trio via applyGate3Satisfaction.
+ * MANDATORY_SPEC_METADATA_FILES contract is never touched, so
+ * validateSpecFolderBinding() on its own still requires the full trio.
  *
  * @param {string} candidatePath
  * @param {string} workspaceRoot
@@ -2296,7 +2295,7 @@ function existingMutationTargetPath(filePath, projectDir) {
  * writes gate state and never surfaces the question, because it has no user
  * turn to answer Gate 3 (see isChildSession).
  *
- * @param {{ prompt?: string, reportWrappers?: string[], sessionID?: string, projectDir?: string, env?: NodeJS.ProcessEnv, classificationOptions?: { executionMode?: string, boundSpecFolder?: object|null, commandContract?: object|null } }} request
+ * @param {{ prompt?: string, reportWrappers?: string[], sessionID?: string, projectDir?: string, env?: NodeJS.ProcessEnv }} request
  * @returns {{ status: 'open'|'satisfied'|'skipped'|'closed', question: string|null }}
  */
 export function classifyIntent(request) {
@@ -2323,7 +2322,7 @@ export function classifyIntent(request) {
     // ordinary turn opens no gate and writes no state.
     if (commandOnlyMode(environment)) return { status: 'closed', question: null };
 
-    const { projectDir, classificationOptions } = safeRequest;
+    const { projectDir } = safeRequest;
     const prompt = normalizePromptSpecPaths(operatorTextOf(safeRequest.prompt, safeRequest.reportWrappers));
     sessionID = safeRequest.sessionID;
     const dir = projectDir || process.cwd();
@@ -2393,21 +2392,8 @@ export function classifyIntent(request) {
       return { status: state.status, question: null };
     }
 
-    const classification = classifyPrompt(typeof prompt === 'string' ? prompt : '', classificationOptions);
+    const classification = classifyPrompt(typeof prompt === 'string' ? prompt : '');
     if (classification.triggersGate3) {
-      // A prebound/command-contract context the shared classifier already
-      // trusts (see ClassificationOptions/applyGate3Satisfaction) closes the
-      // gate on this same turn -- no generic question needed.
-      if (!classification.requiresGate3Prompt && classification.satisfiedBy) {
-        writeGateStateAtomic(stateDir, sessionID, {
-          status: 'satisfied',
-          satisfiedBy: classification.satisfiedBy,
-          writeBoundary: classification.writeBoundary,
-          answeredAtMs: Date.now(),
-        });
-        return { status: 'satisfied', question: null };
-      }
-
       // Trigger-turn self-binding: the same prompt can answer its placement
       // question only when the candidate has a destination phrase immediately
       // before it, or is the final comma-led item. A quoted report path alone

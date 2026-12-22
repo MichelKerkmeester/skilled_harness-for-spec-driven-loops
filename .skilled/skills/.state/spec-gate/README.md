@@ -5,7 +5,7 @@ trigger_phrases:
   - "spec gate runtime state"
   - "spec gate warnings"
   - "spec gate archive"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Spec Gate Runtime State
@@ -52,7 +52,7 @@ The plugin fails open. Missing prompts, unreadable state, invalid JSON and inter
 
 | Path | Shape | Purpose |
 |---|---|---|
-| `<session-id-hex>.json` | Formatted JSON object | Stores a gate `status` of `open`, `satisfied` or `skipped`. Open records include `askedAtMs`. Answered records include `answeredAtMs` and may include `boundSpecFolder`, `validatedResolvedPath`, `satisfiedBy` or `writeBoundary`. A record whose question has been put in front of the model also carries the delivery marker (`questionDeliveredAtMs`, `questionDeliveredChannel`, `questionDeliveredCount`), the fields that keep delivery to one per open stretch; a gate re-open, a resume trigger or a failed answer attempt clears them so the question can be put once more. |
+| `<session-id-hex>.json` | Formatted JSON object | Stores a gate `status` of `open`, `satisfied` or `skipped`. Open records include `askedAtMs`. Answered records include `answeredAtMs` and may include `boundSpecFolder` or `validatedResolvedPath`. A record whose question has been put in front of the model also carries the delivery marker (`questionDeliveredAtMs`, `questionDeliveredChannel`, `questionDeliveredCount`), the fields that keep delivery to one per open stretch; a gate re-open, a resume trigger or a failed answer attempt clears them so the question can be put once more. |
 | `spec-gate-warnings.log` | Plain-text log | Stores timestamped telemetry lines with runtime, session ID, tool, redacted file path and decision. |
 | `spec-gate-warnings.log.1` | Plain-text log | Stores the previous rotated warning-log generation. |
 | `.archive/<session-id-hex>.json` | Formatted JSON object | Stores stale gate state using the same shape as an active state file. |
@@ -77,7 +77,7 @@ State transitions follow the user interaction:
 | `satisfied` or `skipped` | A later turn or mutation uses the same session | The stored decision remains effective |
 | Any active state | OpenCode emits `session.deleted` | The active JSON file is removed |
 
-For accepted prior answers, the core validates the folder against the local spec tree. It stores the supplied binding and resolved path when validation succeeds. Trusted prebound command context can instead store `satisfiedBy` and `writeBoundary`.
+For accepted prior answers, the core validates the folder against the local spec tree. It stores the supplied binding and resolved path when validation succeeds.
 
 | Setting | Default | Purpose |
 |---|---|---|
