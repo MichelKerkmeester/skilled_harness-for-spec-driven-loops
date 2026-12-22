@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/002-factory-live-probe"
-    last_updated_at: "2026-12-22T07:11:48Z"
+    last_updated_at: "2026-12-22T07:29:02Z"
     last_updated_by: "generate-context"
-    recent_action: "Built the scratch repository and five bots, ran the free checks"
-    next_safe_action: "Create the three test issues, then do T016"
+    recent_action: "Prepared the paid runs and corrected the phase plans"
+    next_safe_action: "Check the logs of run-probe.sh short, then judge P01 to P12"
     packet_purpose: "Purpose: Each of the twelve facts has a measured go or no-go, and each no-go names the phase it blocks."
     blockers: []
     key_files:
@@ -24,9 +24,9 @@ _memory:
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "167dff53-7c46-4c5c-86fb-c83c3229a637"
+      sessionId: "a984030a-d0da-4d22-bdd7-e958843d2f02"
       workspace: "/Users/michelkerkmeester/worktrees/public/792-software-factory"
-      savedAt: "2026-12-22T07:11:48Z"
+      savedAt: "2026-12-22T07:29:02Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 40
