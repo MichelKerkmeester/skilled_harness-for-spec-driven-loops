@@ -46,7 +46,7 @@ STATUS=FAIL ERROR="create-chart resources unavailable"
 ## 2. Auto Setup Resolution
 
 For `:auto`, resolve setup from `$ARGUMENTS`, flags and any pre-bound answers, then load
-`create-chart-auto.yaml` only when every required field has a value.
+`chart-auto.yaml` only when every required field has a value.
 
 Resolution tiers:
 

@@ -2,20 +2,21 @@
 # ───────────────────────────────────────────────────────────────
 # COMPONENT: Mass Deletion Guard
 # ───────────────────────────────────────────────────────────────
-# Shared guard: refuse a commit or push that removes an unusually large number
-# of tracked files unless the operator explicitly authorizes it.
+# Shared guard: refuse a push that removes an unusually large number of tracked
+# files unless the operator explicitly authorizes it. A local commit is not
+# refused, because it can still be undone.
 #
 # WHY: a `git add -A && commit` taken against a working tree that is BEHIND the
 # branch it sits on records every not-yet-present branch file as a deletion. One
 # such snapshot silently erased hundreds of committed files here; an unrestricted
 # agent write erased dozens another time. Both went through the git CLI, so a
 # hook-level ceiling on deletions-per-operation is the cheapest place to stop the
-# next one before it reaches history or the remote.
+# next one before it reaches the remote.
 #
 # Contract: these helpers NEVER exit and NEVER block on their own — they return a
 # verdict and the calling hook decides. Every substitution is guarded so the
 # guard fails OPEN (allows) under `set -euo pipefail`; a bug here can never wedge
-# commits or pushes.
+# a push.
 #
 # Tuning:  SPECKIT_MASS_DELETION_THRESHOLD  max tracked-file deletions (default 100)
 # Bypass:  SPECKIT_ALLOW_MASS_DELETION=1    authorize this one operation
@@ -51,7 +52,7 @@ _mdg_count() {
   printf '%s' "$n"
 }
 
-# Count staged tracked-file deletions (the pre-commit surface).
+# Count staged tracked-file deletions. No shipped hook calls this; the guard tests do.
 mass_deletion_staged_count() {
   _mdg_count git_bounded diff --cached --name-only --diff-filter=D
 }

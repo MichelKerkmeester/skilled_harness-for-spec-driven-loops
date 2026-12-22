@@ -7,10 +7,10 @@ trigger_phrases:
   - "cannot rebase unstaged changes"
   - "stale checkout behind origin"
   - "commit got orphaned by reset"
-  - "mass deletion guard blocked commit"
+  - "mass deletion guard blocked push"
 importance_tier: normal
 contextType: implementation
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Unsticking a Dirty or Behind Worktree
@@ -29,7 +29,7 @@ Restore files missing from a stale checkout while preserving intended local chan
 
 - A session reports a dirty worktree it cannot commit, a rebase blocked by unstaged changes, deletions it did not make, or a commit that "vanished."
 - `git status` shows deleted files that still exist on the remote.
-- A commit was rejected by the mass-deletion guard.
+- A push was rejected by the mass-deletion guard.
 
 ### Core Principle
 
@@ -38,7 +38,7 @@ A stale checkout's "deletions" are usually files it has not received yet, not fi
 ### Context
 
 - The external auto-sync that used to commit and publish every session's WIP is **removed**. Nothing lands a session's work now except that session — but a commit is no longer orphaned by an automated reset, so committing and pushing your own work is safe.
-- A pre-commit guard blocks any commit deleting more than 100 tracked files (`SPECKIT_ALLOW_MASS_DELETION=1` to authorize an intended one). When it fires, treat it as the safety net catching a stale tree, not an obstacle to override blindly. See the mass-deletion guard in `.skilled/scripts/git-hooks/lib/`.
+- The pre-push hook blocks a push to an existing branch that deletes more than 100 tracked files (`SPECKIT_ALLOW_MASS_DELETION=1 git push` authorizes an intended one). Nothing checks this at commit time, so a stale tree commits without a warning. When the guard fires, treat it as the safety net catching a stale tree, not an obstacle to override blindly. The deletions are then already in a local commit, so `git status` no longer lists them. If they are in your last commit, run `git reset --soft HEAD~1` before Phase 3. See the mass-deletion guard in `.skilled/scripts/git-hooks/lib/`.
 - The live branch referenced throughout is `skilled/v4.0.0.0`. Swap that token if a session targets a different branch.
 
 ---
@@ -137,9 +137,12 @@ Context:
 - The old auto-sync that used to commit/publish everyone's WIP is GONE. Nothing
   lands your work now except you. A commit no longer gets orphaned by a reset —
   so it's safe to commit and push your own work.
-- A pre-commit guard blocks any commit deleting >100 tracked files. If it fires,
-  that's the safety net catching a stale tree — investigate, don't just override.
-  (Real, intended large deletion only: `SPECKIT_ALLOW_MASS_DELETION=1 git commit`.)
+- The pre-push hook blocks a push that deletes >100 tracked files from an existing
+  branch. Nothing checks this at commit time. If it fires, that's the safety net
+  catching a stale tree. Investigate, don't just override.
+  The deletions are then already in a local commit. If that is your last commit,
+  run `git reset --soft HEAD~1` first, so step 3 can see them.
+  (Real, intended large deletion only: `SPECKIT_ALLOW_MASS_DELETION=1 git push`.)
 
 Your live branch is `skilled/v4.0.0.0`. Work through these IN ORDER:
 
