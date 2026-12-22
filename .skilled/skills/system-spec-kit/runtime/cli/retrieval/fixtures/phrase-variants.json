@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c19ace101b0c23aafefca984c63c45ccac6d654d0b925d7395da079e57cf94de",
+  "manifestHash": "f0d9963189db0f009bfb08d74bcb2a710fdbd876054fb3f71bbbf0bbce318409",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -9892,6 +9892,9 @@
     "advisor held out evaluation set": [
       "advisor held-out evaluation set"
     ],
+    "advisor hint in child sessions": [
+      "advisor hint in child sessions"
+    ],
     "advisor hook 4 runtime parity": [
       "advisor hook 4-runtime parity"
     ],
@@ -17833,6 +17836,9 @@
     "bot run record": [
       "bot run record"
     ],
+    "bot run refused from this session": [
+      "bot run refused from this session"
+    ],
     "bot run retention": [
       "bot run retention"
     ],
@@ -18237,6 +18243,9 @@
     ],
     "bots quarantine resend paragraph": [
       "bots quarantine resend paragraph"
+    ],
+    "bots readiness session note": [
+      "bots readiness session note"
     ],
     "bots refinement closure gate": [
       "bots refinement closure gate"
@@ -24301,6 +24310,9 @@
     "claude code review your answers": [
       "claude code review your answers"
     ],
+    "claude code self dispatch exception": [
+      "claude code self dispatch exception"
+    ],
     "claude code session handover on by default": [
       "claude code session handover on by default"
     ],
@@ -25605,6 +25617,9 @@
     ],
     "cli copilot review dispatch": [
       "cli-copilot review dispatch"
+    ],
+    "cli copilot route removed": [
+      "cli-copilot route removed"
     ],
     "cli copilot worker dispatch plan": [
       "cli-copilot worker dispatch plan"
@@ -27710,6 +27725,9 @@
     ],
     "closeout and drift reconcile": [
       "closeout and drift reconcile"
+    ],
+    "closeout commit rule": [
+      "closeout commit rule"
     ],
     "closeout deep review": [
       "closeout deep review"
@@ -36111,6 +36129,9 @@
     "css variable naming": [
       "css variable naming"
     ],
+    "css variables css removed": [
+      "css-variables.css removed"
+    ],
     "cupt": [
       "cupt"
     ],
@@ -38862,6 +38883,9 @@
     ],
     "deep loop changelog internal ids": [
       "deep loop changelog internal ids"
+    ],
+    "deep loop child session marker": [
+      "deep loop child session marker"
     ],
     "deep loop claude baseline": [
       "deep loop claude baseline"
@@ -45524,6 +45548,12 @@
     ],
     "doctor bots": [
       "/doctor:bots"
+    ],
+    "doctor bots listed": [
+      "doctor:bots listed"
+    ],
+    "doctor bots session note": [
+      "doctor bots session note"
     ],
     "doctor bridge inventory helper": [
       "doctor bridge inventory helper"
@@ -65857,6 +65887,9 @@
     "iteration state record contract": [
       "iteration state record contract"
     ],
+    "iteration step cjs": [
+      "iteration-step.cjs"
+    ],
     "iteration tasks": [
       "iteration tasks"
     ],
@@ -77492,6 +77525,9 @@
     "mk spec memory tool coverage audit": [
       "mk-spec-memory tool coverage audit"
     ],
+    "mk switch precedence": [
+      "MK_ switch precedence"
+    ],
     "mk to system": [
       "mk to system"
     ],
@@ -81285,6 +81321,9 @@
     ],
     "one catalog for providers and models": [
       "One Catalog for Providers and Models"
+    ],
+    "one closeout one commit": [
+      "one closeout one commit"
     ],
     "one command per channel": [
       "one command per channel"
@@ -98900,6 +98939,9 @@
     ],
     "recent packets listing hardening": [
       "recent packets listing hardening"
+    ],
+    "recent unsaved sessions on save": [
+      "recent unsaved sessions on save"
     ],
     "recheck bucket machine": [
       "recheck bucket machine"
@@ -120234,6 +120276,9 @@
     "sk design 3 0 3 0": [
       "sk-design 3.0.3.0"
     ],
+    "sk design 3 0 4 0": [
+      "sk-design 3.0.4.0"
+    ],
     "sk design advisor identity": [
       "sk-design advisor identity"
     ],
@@ -120909,6 +120954,9 @@
     ],
     "sk design v3 0 3 0": [
       "sk-design v3.0.3.0"
+    ],
+    "sk design v3 0 4 0": [
+      "sk-design v3.0.4.0"
     ],
     "sk doc": [
       "sk doc"
@@ -121781,6 +121829,9 @@
     "sk git 1 11 18 0": [
       "sk-git 1.11.18.0"
     ],
+    "sk git 1 11 19 0": [
+      "sk-git 1.11.19.0"
+    ],
     "sk git 1 11 2 0": [
       "sk-git 1.11.2.0"
     ],
@@ -122125,6 +122176,9 @@
     ],
     "sk git v1 11 18 0": [
       "sk-git v1.11.18.0"
+    ],
+    "sk git v1 11 19 0": [
+      "sk-git v1.11.19.0"
     ],
     "sk git v1 11 2 0": [
       "sk-git v1.11.2.0"
@@ -126758,6 +126812,9 @@
     ],
     "spec folder checklist reference": [
       "spec folder checklist reference"
+    ],
+    "spec folder classifier cleanup": [
+      "spec folder classifier cleanup"
     ],
     "spec folder completion check": [
       "spec folder completion check"
@@ -132254,6 +132311,9 @@
     "system cli orchestration 2 1 8 0": [
       "system-cli-orchestration 2.1.8.0"
     ],
+    "system cli orchestration 2 1 9 0": [
+      "system-cli-orchestration 2.1.9.0"
+    ],
     "system cli orchestration benchmark": [
       "system-cli-orchestration benchmark"
     ],
@@ -132436,6 +132496,9 @@
     ],
     "system cli orchestration v2 1 8 0": [
       "system-cli-orchestration v2.1.8.0"
+    ],
+    "system cli orchestration v2 1 9 0": [
+      "system-cli-orchestration v2.1.9.0"
     ],
     "system code graph adr 001": [
       "system-code-graph ADR-001"
@@ -132685,6 +132748,9 @@
     ],
     "system deep loop 2 3 11 0": [
       "system-deep-loop 2.3.11.0"
+    ],
+    "system deep loop 2 3 12 0": [
+      "system-deep-loop 2.3.12.0"
     ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
@@ -133009,6 +133075,9 @@
     ],
     "system deep loop v2 3 11 0": [
       "system-deep-loop v2.3.11.0"
+    ],
+    "system deep loop v2 3 12 0": [
+      "system-deep-loop v2.3.12.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -133694,6 +133763,9 @@
     "system skilled advisor 2 1 5 0": [
       "system-skilled-advisor 2.1.5.0"
     ],
+    "system skilled advisor 2 1 6 0": [
+      "system-skilled-advisor 2.1.6.0"
+    ],
     "system skilled advisor cli trusted": [
       "SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED"
     ],
@@ -133745,6 +133817,9 @@
     "system skilled advisor v2 1 5 0": [
       "system-skilled-advisor v2.1.5.0"
     ],
+    "system skilled advisor v2 1 6 0": [
+      "system-skilled-advisor v2.1.6.0"
+    ],
     "system skilled bots": [
       "system-skilled-bots"
     ],
@@ -133759,6 +133834,9 @@
     ],
     "system skilled bots 1 0 3 0": [
       "system-skilled-bots 1.0.3.0"
+    ],
+    "system skilled bots 1 0 4 0": [
+      "system-skilled-bots 1.0.4.0"
     ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
@@ -133804,6 +133882,9 @@
     ],
     "system skilled bots v1 0 3 0": [
       "system-skilled-bots v1.0.3.0"
+    ],
+    "system skilled bots v1 0 4 0": [
+      "system-skilled-bots v1.0.4.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -133870,6 +133951,9 @@
     ],
     "system skilled doctor 2 0 5 0": [
       "system-skilled-doctor 2.0.5.0"
+    ],
+    "system skilled doctor 2 0 6 0": [
+      "system-skilled-doctor 2.0.6.0"
     ],
     "system skilled doctor benchmark": [
       "system-skilled-doctor benchmark"
@@ -133972,6 +134056,9 @@
     ],
     "system skilled doctor v2 0 5 0": [
       "system-skilled-doctor v2.0.5.0"
+    ],
+    "system skilled doctor v2 0 6 0": [
+      "system-skilled-doctor v2.0.6.0"
     ],
     "system spec gate": [
       "system-spec-gate"
@@ -134431,6 +134518,9 @@
     ],
     "system spec kit 2 19 2 0": [
       "system-spec-kit 2.19.2.0"
+    ],
+    "system spec kit 2 19 3 0": [
+      "system-spec-kit 2.19.3.0"
     ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
@@ -135131,6 +135221,9 @@
     "system spec kit v2 19 2 0": [
       "system-spec-kit v2.19.2.0"
     ],
+    "system spec kit v2 19 3 0": [
+      "system-spec-kit v2.19.3.0"
+    ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
     ],
@@ -135400,6 +135493,9 @@
     ],
     "tail signal or noise": [
       "tail signal or noise"
+    ],
+    "tailwind v4 css removed": [
+      "tailwind-v4.css removed"
     ],
     "takeover mutex inode reuse": [
       "takeover mutex inode reuse"
