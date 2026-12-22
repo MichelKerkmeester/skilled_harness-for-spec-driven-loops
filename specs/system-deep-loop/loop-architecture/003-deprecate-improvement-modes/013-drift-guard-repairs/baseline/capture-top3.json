@@ -3,15 +3,15 @@
   "metric": "top3",
   "note": "gold skill_top_1 label present among the top 3 ranked recommendations",
   "corpusSha256": "sha256:b14b53ed211a5a5f9c871ecb4e10126ac36a8c7c687a8d6f1ba39ffa4ca2c7cb",
-  "holdoutSha256": "sha256:a6aa180c56b5f202e093fe1535a510bf54d24375843350edd6abc4b45edda382",
+  "holdoutSha256": "sha256:3b1d3bff0c87783ac468c34de7661da1959c6e4928e1d726a0cc971d2a46cdf2",
   "full_corpus_top3": {
-    "correct": 177,
+    "correct": 176,
     "total": 196,
-    "accuracy": 0.9031
+    "accuracy": 0.898
   },
   "holdout_top3": {
-    "correct": 48,
+    "correct": 50,
     "total": 63,
-    "accuracy": 0.7619
+    "accuracy": 0.7937
   }
 }

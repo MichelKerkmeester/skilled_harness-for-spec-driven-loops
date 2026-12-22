@@ -28,7 +28,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 function findRepoRoot(start) {
   let dir = start;
   for (let i = 0; i < 20; i += 1) {
-    if (existsSync(join(dir, '.opencode', 'skills', 'system-skill-advisor'))) return dir;
+    if (existsSync(join(dir, '.opencode', 'skills', 'system-skilled-advisor'))) return dir;
     const parent = dirname(dir);
     if (parent === dir) break;
     dir = parent;
@@ -37,8 +37,8 @@ function findRepoRoot(start) {
 }
 
 const REPO = findRepoRoot(HERE);
-const RA = resolve(REPO, '.opencode/skills/system-skill-advisor/runtime/scripts/routing-accuracy');
-const DIST = resolve(REPO, '.opencode/skills/system-skill-advisor/runtime/dist/runtime');
+const RA = resolve(REPO, '.opencode/skills/system-skilled-advisor/runtime/scripts/routing-accuracy');
+const DIST = resolve(REPO, '.opencode/skills/system-skilled-advisor/runtime/dist/runtime');
 const CORPUS_JSONL = join(RA, 'labeled-prompts.jsonl');
 const HOLDOUT_JSONL = join(RA, 'holdout-prompts.jsonl');
 
