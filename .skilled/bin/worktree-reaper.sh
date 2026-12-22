@@ -39,10 +39,17 @@
 # so: only the operator removes it. Finding that out writes nothing to the repository,
 # a dry run included.
 #
+# Opt-in branch pass (--branches): also delete a local branch worktrees/NNN-slug that no
+# longer has a worktree, once it is an ancestor of the primary checkout's HEAD, idle for
+# --idle-hours by its last reflog entry (or its last commit when it has none) and named by no stash
+# entry. It runs `git branch -d`, never -D, and touches no remote branch. No hook passes
+# this flag.
+#
 # Flags:
 #   --dry-run          Print what would be pruned; change nothing.
 #   --numbered         Also sweep numbered worktrees (rules above).
-#   --idle-hours <n>   Idle threshold for the numbered lane, in hours (default 48).
+#   --branches         Also delete merged numbered branches without a worktree (rules above).
+#   --idle-hours <n>   Idle threshold for both opt-in lanes, in hours (default 48).
 #
 # Environment:
 #   SPECKIT_GIT_TIMEOUT        Seconds one git call may take before it is stopped (default 20).
@@ -61,11 +68,13 @@ set -euo pipefail
 
 DRY_RUN=0
 NUMBERED=0
+BRANCHES=0
 IDLE_HOURS=48
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
     --numbered) NUMBERED=1 ;;
+    --branches) BRANCHES=1 ;;
     --idle-hours)
       if [ "$#" -lt 2 ]; then echo "--idle-hours needs a number of hours" >&2; exit 2; fi
       IDLE_HOURS="$2"
@@ -334,9 +343,13 @@ fi
 # keeps everything: an unreadable stash is not an empty one.
 STASH_LIST=""
 STASH_KNOWN=0
-if [ "$NUMBERED" = "1" ]; then
+if [ "$NUMBERED" = "1" ] || [ "$BRANCHES" = "1" ]; then
   if STASH_LIST="$(git_bounded -C "$MAIN_TOPLEVEL" stash list 2>/dev/null)"; then STASH_KNOWN=1; fi
 fi
+
+_stash_names_branch() {
+  printf '%s\n' "$STASH_LIST" | grep -Fq -e ": WIP on $1:" -e ": On $1:"
+}
 
 # Whether one path component names something that can hold session state: a SQLite database
 # or its journal, or a .state folder. No rebuild brings that back, so it is never regenerable.
@@ -447,7 +460,7 @@ _numbered_keep_reason() {
     return 0
   fi
   if [ "$STASH_KNOWN" != "1" ]; then printf 'stash list unreadable\n'; return 0; fi
-  if printf '%s\n' "$STASH_LIST" | grep -Fq -e ": WIP on $branch:" -e ": On $branch:"; then
+  if _stash_names_branch "$branch"; then
     printf 'a stash entry belongs to the branch\n'; return 0
   fi
 
@@ -504,6 +517,50 @@ _report_orphans() {
     log "orphan folder (unregistered; report-only): $real"
     printf 'orphan path=%s\n' "$real"
   done
+}
+
+# Machine-readable verdict row on stdout, one per merged numbered branch.
+_branch_row() { printf 'branch verdict=%s branch=%s reason=%s\n' "$1" "$2" "$3"; }
+
+# Epoch seconds of the last entry in a branch's reflog, or nothing when it has none. The
+# time inside the entry is read, because git maintenance rewrites the reflog files of every
+# branch and so makes each of them look recent by its modification time.
+_last_reflog_time() {
+  local file="$COMMON_ABS/logs/refs/heads/$1" entry
+  [ -s "$file" ] || return 0
+  entry="$(tail -n 1 "$file" 2>/dev/null)" || return 0
+  entry="${entry%%$'\t'*}"
+  [[ "$entry" =~ \ ([0-9]+)\ [+-][0-9]{4}$ ]] && printf '%s\n' "${BASH_REMATCH[1]}"
+  return 0
+}
+
+# Delete merged numbered branches that have no worktree. git itself answers which branches
+# are merged and which are checked out, in one listing, so a failed listing judges nothing.
+_sweep_merged_branches() {
+  local listing branch checkout committed active
+  if [ -z "$INTEGRATION" ]; then log "branch pass skipped: the primary checkout has no commit yet"; return 0; fi
+  if [ "$STASH_KNOWN" != "1" ]; then log "branch pass skipped: stash list unreadable"; return 0; fi
+  if ! listing="$(git_bounded -C "$MAIN_TOPLEVEL" for-each-ref --merged="$INTEGRATION" \
+    --format='%(refname:lstrip=2)%1f%(worktreepath)%1f%(committerdate:unix)' refs/heads/worktrees 2>/dev/null)"; then
+    log "branch pass skipped: branches could not be listed"
+    return 0
+  fi
+  while IFS=$'\037' read -r -u 4 branch checkout committed; do
+    [[ "$branch" =~ ^worktrees/[0-9]{3,}-[a-z0-9-]+$ ]] || continue
+    if [ -n "$checkout" ]; then _branch_row keep "$branch" "checked out in a worktree"; continue; fi
+    active="$(_last_reflog_time "$branch")"
+    [ -n "$active" ] || active="$committed"
+    if [ $((NOW - active)) -le $((IDLE_HOURS * 3600)) ]; then
+      _branch_row keep "$branch" "active within the last $IDLE_HOURS hours"; continue
+    fi
+    if _stash_names_branch "$branch"; then _branch_row keep "$branch" "a stash entry belongs to the branch"; continue; fi
+    if [ "$DRY_RUN" = "1" ]; then _branch_row would-delete "$branch" "merged and idle"; continue; fi
+    if git_bounded -C "$MAIN_TOPLEVEL" branch -d "$branch" >&2; then
+      _branch_row deleted "$branch" "merged and idle"
+    else
+      _branch_row keep "$branch" "git refused to delete it"
+    fi
+  done 4<<< "$listing"
 }
 
 # ───────────────────────────────────────────────────────────────
@@ -590,6 +647,9 @@ while IFS=$'\037' read -r -u 3 wt_path branch detached locked; do
 
 # With no registry, every folder under the base would look unregistered.
 [ "$NUMBERED" != "1" ] || [ "$REGISTRY_READ" != "1" ] || _report_orphans "$REGISTERED_PATHS"
+
+# After the worktree sweep, which deletes the branch of each worktree it removes.
+[ "$BRANCHES" != "1" ] || _sweep_merged_branches
 
 # Snapshot the registry AFTER reaping, so a worktree removed above is already absent here
 # and its leftover socket dir and marker still get cleaned. The cleanup below treats a
