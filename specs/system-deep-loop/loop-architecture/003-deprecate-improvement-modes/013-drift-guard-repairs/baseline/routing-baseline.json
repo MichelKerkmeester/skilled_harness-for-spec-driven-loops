@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "artifact": "routing-baseline",
-  "purpose": "The hash-pinned routing-accuracy + compiler baseline the routing-registry-drift workflow gates against. Recaptured on 2026-11-26 after the mcp-browser-use hub took over the browser rows in 6a5e1048ea5, which relabeled nine rows from mcp-tooling and left both pins stale.",
-  "capturedAt": "2026-11-26",
-  "capturedAtSha": "0d0f0b4b9d1",
+  "purpose": "The hash-pinned routing-accuracy + compiler baseline the routing-registry-drift workflow gates against. Recaptured on 2026-12-21 after the CLI hub rename in 5c40528c31d relabeled nine holdout rows to system-cli-orchestration and left the holdout pin stale.",
+  "capturedAt": "2026-12-21",
+  "capturedAtSha": "82630f56658",
   "captureRegime": {
     "projectionSource": "filesystem",
     "env": {
       "MK_SKILL_ADVISOR_DB_DIR": "<empty tmp dir>",
-      "SYSTEM_SKILL_ADVISOR_DB_DIR": "<empty tmp dir>",
+      "SYSTEM_SKILLED_ADVISOR_DB_DIR": "<empty tmp dir>",
       "SKILL_ADVISOR_DISABLE_BUILTIN_SEMANTIC": "1",
       "SPECKIT_SKILL_ADVISOR_FORCE_LOCAL": "1",
       "VITEST": "true"
     },
-    "note": "Same reproducible regime as routing-accuracy/capture-scorer-eval-baseline.mjs; the top-3 script reuses it verbatim so top-1 and top-3 are comparable. Both DB-dir names are set to the same empty temp dir: the live read site is SYSTEM_SKILL_ADVISOR_DB_DIR, and the capture-top3 script also sets the retired MK_ name for the same value."
+    "note": "Same reproducible regime as routing-accuracy/capture-scorer-eval-baseline.mjs; the top-3 script reuses it verbatim so top-1 and top-3 are comparable. Both DB-dir names are set to the same empty temp dir: the live read site is SYSTEM_SKILLED_ADVISOR_DB_DIR, and the capture-top3 script also sets the retired MK_ name for the same value."
   },
   "corpus": {
     "labeled-prompts.jsonl": {
@@ -22,7 +22,7 @@
     },
     "holdout-prompts.jsonl": {
       "rows": 63,
-      "sha256": "a6aa180c56b5f202e093fe1535a510bf54d24375843350edd6abc4b45edda382"
+      "sha256": "3b1d3bff0c87783ac468c34de7661da1959c6e4928e1d726a0cc971d2a46cdf2"
     },
     "ambiguity-prompts.jsonl": {
       "rows": 24,
@@ -84,8 +84,8 @@
           "accuracy": 0.8438
         },
         "delegation": {
-          "correct": 22,
-          "total": 22,
+          "correct": 21,
+          "total": 21,
           "accuracy": 1
         }
       },
@@ -94,9 +94,9 @@
     "top1_score_routing_corpus": {
       "source": "routing-accuracy/score-routing-corpus.py --dataset labeled-prompts.jsonl",
       "note": "A different top-1 definition (advisor accuracy over the 195-row corpus, counting missed/wrong/false fires) — captured verbatim, not reconciled here.",
-      "advisor_accuracy": 0.5765,
+      "advisor_accuracy": 0.5816,
       "missed_skill_fires": 42,
-      "wrong_skill_fires": 36,
+      "wrong_skill_fires": 35,
       "false_fires_on_none": 5,
       "gate3": {
         "precision": 0.9844,
@@ -108,8 +108,8 @@
         "tn": 66
       },
       "joint": {
-        "TT": 110,
-        "TF": 82,
+        "TT": 111,
+        "TF": 81,
         "FT": 3,
         "FF": 1
       },
@@ -119,14 +119,14 @@
     "top3_new": {
       "source": "scripts/capture-top3.mjs (packet-scoped, imports the runtime dist scorer, never written into the advisor package) — a metric that did not previously exist anywhere",
       "full_corpus_top3": {
-        "correct": 177,
+        "correct": 176,
         "total": 196,
-        "accuracy": 0.9031
+        "accuracy": 0.898
       },
       "holdout_top3": {
-        "correct": 48,
+        "correct": 50,
         "total": 63,
-        "accuracy": 0.7619
+        "accuracy": 0.7937
       },
       "definition": "gold skill_top_1 label present among the top 3 ranked recommendations (alias-aware match, same regime as top-1)",
       "evidence": "capture-top3.json"

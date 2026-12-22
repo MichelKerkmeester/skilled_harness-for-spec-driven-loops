@@ -503,6 +503,7 @@ REPLAY_PATCH = (
     REPO
     / "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/013-system-spec-kit/scratch/diff-1.patch"
 )
+REPLAY_FILE = "system-spec-kit/shared/parsing/README.md"
 REPLAY_LINE = "Tests should stay beside parser modules when they validate parser-only behavior."
 
 
@@ -559,13 +560,15 @@ def test_replayed_rewrite_is_reported(tmp_path):
     assert clean.returncode == 0, clean.stdout + clean.stderr
     assert "0 hard, 0 advisory" in clean.stdout
 
-    run_git(["apply", str(REPLAY_PATCH)])
+    # Later name scrubs rewrote context lines in other files of the patch, so only the file this
+    # case reads is replayed.
+    run_git(["apply", f"--include=*{REPLAY_FILE}", str(REPLAY_PATCH)])
     result = subprocess.run(
         [sys.executable, str(GUARD), "--base", "HEAD"],
         cwd=repo, env=env, capture_output=True, text=True,
     )
     flagged = [
         line for line in result.stdout.splitlines()
-        if "system-spec-kit/shared/parsing/README.md" in line and REPLAY_LINE in line
+        if REPLAY_FILE in line and REPLAY_LINE in line
     ]
     assert flagged, result.stdout[-2000:]
