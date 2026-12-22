@@ -396,10 +396,6 @@ function buildContractBody(definition) {
         '',
         '```yaml',
         'block: gate3Precedence',
-        'classifierPath: .skilled/skills/system-spec-kit/shared/gate-3-classifier.ts',
-        'classifierLines:',
-        '  commandContractShape: "67-72"',
-        '  autonomousSatisfaction: "653-680"',
         `command: ${definition.commandName}`,
         'executionMode: AUTONOMOUS',
         'commandContract:',
@@ -410,7 +406,7 @@ function buildContractBody(definition) {
         '    - marker',
         '    - scope_extract',
         `  writeBoundary: ${JSON.stringify(definition.writeBoundary.approvedRoot)}`,
-        'rule: "When the classifier receives AUTONOMOUS execution, a validated prebound spec folder, and this command contract, Gate 3 is satisfied by the prebound folder before any write."',
+        'rule: "The validated prebound spec folder is the write authority for this run, so Gate 3 is satisfied before any write and the documentation question must not be asked."',
         '```',
       ];
   return normalizeCompiledBody([

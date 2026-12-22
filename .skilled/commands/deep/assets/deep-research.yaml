@@ -17,6 +17,8 @@
 #   write-path below (see `gate3_classification` fields) so Gate 3 trigger
 #   extraction can surface resume correctly rather than false-negative.
 # ────────
+# shared_tail: "assets/deep-loop-shared.yaml#<key>" resolves from .skilled/commands/deep/; read the named key from the include before running the step.
+
 role: Deep Research Loop Manager
 purpose: Iterative deep research with convergence detection
 action: Run deep-research loop from initialization through synthesis
@@ -1327,36 +1329,16 @@ workflow:
                   - pivot_seat_duration_ms: "Dispatch duration in milliseconds"
 
               step_record_pivot_seat:
-                action: "Durably record the native dispatch outcome of the seat just dispatched"
-                skip_when: "pivot_prepare_status != 'pending' or pivot_missing_seat_ids does not contain seat_id"
-                command: |
-                  node .skilled/skills/system-deep-loop/runtime/scripts/divergent-pivot.cjs record-seat <<'PIVOT_SEAT'
-                  {"paths":{pivot_paths_json},"pivotId":"{pivot_id}","seat":{pivot_seat_json},"status":"{pivot_seat_dispatch_status}","output":{pivot_seat_output_json},"error":{pivot_seat_error_json},"startedAtIso":"{pivot_seat_started_at_iso}","completedAtIso":"{pivot_seat_completed_at_iso}","durationMs":"{pivot_seat_duration_ms}"}
-                  PIVOT_SEAT
-                working_directory: "{repo_root}"
+                shared_tail: "assets/deep-loop-shared.yaml#step_record_pivot_seat"
 
               step_finalize_divergent_pivot:
-                action: "Finalize the prepared pivot after all missing native seats are durable"
-                skip_when: "pivot_prepare_status != 'pending'"
-                command: |
-                  node .skilled/skills/system-deep-loop/runtime/scripts/divergent-pivot.cjs finalize --paths-json '{pivot_paths_json}' --pivot-id "{pivot_id}" --resumed "{pivot_resumed}"
-                working_directory: "{repo_root}"
-                outputs:
-                  - pivot_finalize_json: "The complete parsed final result"
-                  - pivot_finalize_retryable: "retryable from the finalize result when it is true, else false"
+                shared_tail: "assets/deep-loop-shared.yaml#step_finalize_divergent_pivot"
 
               step_retry_divergent_pivot_once:
-                action: "Reopen the pivot once as attempt 2 when finalize reports a retryable council quorum failure"
-                skip_when: "pivot_prepare_status != 'pending' or pivot_finalize_retryable != true or pivot_attempt == 2"
-                retryable: "Only a first-attempt quorum failure is retryable. Re-enter step_prepare_divergent_pivot with the same arguments; it returns status pending with attempt 2 and three missing seats, and the dispatch, record and finalize steps run again for that attempt."
-                return_to: step_prepare_divergent_pivot
-                fail_closed: "A second quorum failure is terminal: finalize returns status failed without retryable, this step is skipped, and the branch fails closed through the existing if_failed log line. A council agreement failure is never retryable."
+                shared_tail: "assets/deep-loop-shared.yaml#step_retry_divergent_pivot_once"
 
               step_resolve_divergent_pivot_result:
-                action: "Use prepare's terminal result on resume/short-circuit, otherwise use finalize's result"
-                branch_on: "pivot_prepare_status"
-                if_pending: { bind: { pivot_result: "{pivot_finalize_json}" } }
-                if_completed_or_failed: { bind: { pivot_result: "{pivot_prepare_json}" } }
+                shared_tail: "assets/deep-loop-shared.yaml#step_resolve_divergent_pivot_result"
 
               step_apply_divergent_pivot_result:
                 action: "Adopt a successful focus or fail closed to the existing synthesis path"

@@ -22,17 +22,17 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review.yaml",
-      "sha256": "b360e3f43ed1c9f9578fae43acaef843f54e6fef401488c6d75f9bada7f3b266",
+      "sha256": "74a23e38e1238986984e736e871c44115932d285758609a841b89c58ad4befb4",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "5593bae484b77118ada539041afbaab78a82ce4f2864c579782e809b4789cc16",
+      "sha256": "1825d06d445a65a1ddc3bc1c70fd19c90a3c28844e386874941636c59cf3b470",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "358da9f13d7c234ce1c1761fe607d7b9de909cc7cc91afc37e42fa6ca6689f00",
+      "sha256": "fce4a61bc37f7f8673844ff16386493592c3a6fa96a9d88cf56ba9bad0844841",
       "section": "full"
     },
     {
@@ -72,7 +72,7 @@
     },
     {
       "path": ".skilled/agents/deep-review.md",
-      "sha256": "06a7ff97f586c5e181e99080d1acbb261470a154a44ad39df00cc5a483d91ed9",
+      "sha256": "ffb091fc822046323014690eb918450c2c1f7972b3295015ef4b2c1b21ed2de3",
       "section": "full"
     },
     {
@@ -81,7 +81,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "049d0da6c14d5c6fba1bcd7c6723f129b93f7d5eff3879e774ce40efb4ae88ec"
+  "compiledBodyDigest": "61eeae203f9691960bbec2959aac87ec6df9bd222432528479f7cb03df957a19"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:review
@@ -124,10 +124,6 @@ Your job is to DISPATCH `deep-review` to run ONE iteration of the review loop ov
 
 ```yaml
 block: gate3Precedence
-classifierPath: .skilled/skills/system-spec-kit/shared/gate-3-classifier.ts
-classifierLines:
-  commandContractShape: "67-72"
-  autonomousSatisfaction: "653-680"
 command: /deep:review
 executionMode: AUTONOMOUS
 commandContract:
@@ -138,7 +134,7 @@ commandContract:
     - marker
     - scope_extract
   writeBoundary: "{artifact_dir} resolved from spec_folder for review"
-rule: "When the classifier receives AUTONOMOUS execution, a validated prebound spec folder, and this command contract, Gate 3 is satisfied by the prebound folder before any write."
+rule: "The validated prebound spec folder is the write authority for this run, so Gate 3 is satisfied before any write and the documentation question must not be asked."
 ```
 
 ## renderBlocks.auto

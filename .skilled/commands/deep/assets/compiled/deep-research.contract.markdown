@@ -22,17 +22,17 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research.yaml",
-      "sha256": "faa4b88aa1ac726d02bed012b5192c549dc7edb80d06d106eaa0315d88c53ede",
+      "sha256": "ac463a7e5f29c3d333177cb9143de6f2a64cbcb03a3af59f952d516c29b015ce",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "5593bae484b77118ada539041afbaab78a82ce4f2864c579782e809b4789cc16",
+      "sha256": "1825d06d445a65a1ddc3bc1c70fd19c90a3c28844e386874941636c59cf3b470",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "358da9f13d7c234ce1c1761fe607d7b9de909cc7cc91afc37e42fa6ca6689f00",
+      "sha256": "fce4a61bc37f7f8673844ff16386493592c3a6fa96a9d88cf56ba9bad0844841",
       "section": "full"
     },
     {
@@ -77,7 +77,7 @@
     },
     {
       "path": ".skilled/agents/deep-research.md",
-      "sha256": "ca72f6af19a2af22616aa64d96cb0aeb692af1b1a85b69d100fa39f66a92c0b5",
+      "sha256": "d60a6356815ee5eab0412016aa3f7fbe5ed6b6f82d3774fb38cf53680135ca5c",
       "section": "full"
     },
     {
@@ -86,7 +86,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "1be5db62bc5f1196265d80bdb34be4c4052c9e94f1b06a7bf9ba97c49a5bb4bf"
+  "compiledBodyDigest": "9cec9964faa7784382f81b60d644b9dbb6d1e72f32dd348ce8c538c9b1774b74"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:research
@@ -130,10 +130,6 @@ Your job is to DISPATCH `deep-research` to run ONE iteration of the research loo
 
 ```yaml
 block: gate3Precedence
-classifierPath: .skilled/skills/system-spec-kit/shared/gate-3-classifier.ts
-classifierLines:
-  commandContractShape: "67-72"
-  autonomousSatisfaction: "653-680"
 command: /deep:research
 executionMode: AUTONOMOUS
 commandContract:
@@ -144,7 +140,7 @@ commandContract:
     - marker
     - scope_extract
   writeBoundary: "{artifact_dir} resolved from spec_folder for research"
-rule: "When the classifier receives AUTONOMOUS execution, a validated prebound spec folder, and this command contract, Gate 3 is satisfied by the prebound folder before any write."
+rule: "The validated prebound spec folder is the write authority for this run, so Gate 3 is satisfied before any write and the documentation question must not be asked."
 ```
 
 ## renderBlocks.auto

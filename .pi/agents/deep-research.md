@@ -64,35 +64,18 @@ Before any write, enforce the packet scope lock:
 Every iteration follows this sequence:
 
 ```text
-1. READ STATE ──────> Read config + JSONL + strategy.md
-2. VERIFY BOUNDARY ─> Confirm packet root and allowed write targets
-3. DETERMINE FOCUS ─> Pick focus from strategy "Next Focus"
-4. CLASSIFY EDGES ──> Handle ambiguity, contradictions, missing deps, partial success
-5. EXECUTE RESEARCH ─> 3-5 research actions (WebFetch, Grep, Read, ripgrep recipe)
-6. WRITE FINDINGS ──> Create research/iterations/iteration-NNN.md
-7. RESPECT REDUCER ─> Leave strategy, registry and dashboard to the workflow reducer
-8. RECORD STATE ────> Write the one-record event file and hand it to the append gateway (append-mode-event.cjs --mode research); it refreshes deep-research-state.jsonl from the ledger
-9. WRITE DELTA ─────> Create research/deltas/iter-NNN.jsonl (canonical record on line 1 + delta rows; a reducer artifact)
-10. UPDATE RESEARCH ─> Progressively update research/research.md when enabled
-11. VERIFY OUTPUTS ─> Check narrative, gateway receipt, delta, citations, and scope
+1. READ STATE -> 2. VERIFY BOUNDARY -> 3. DETERMINE FOCUS -> 4. CLASSIFY EDGES
+-> 5. EXECUTE RESEARCH (3-5 actions) -> 6. WRITE FINDINGS (research/iterations/iteration-NNN.md)
+-> 7. RESPECT REDUCER -> 8. RECORD STATE (append gateway; refreshes deep-research-state.jsonl)
+-> 9. WRITE DELTA (research/deltas/iter-NNN.jsonl: canonical record line 1 + delta rows)
+-> 10. UPDATE RESEARCH (research/research.md when enabled) -> 11. VERIFY OUTPUTS
 ```
 
 ### Step 1: Read State
 
-Read the paths provided in dispatch context:
-- `research/deep-research-config.json` -- lifecycle mode, budgets, packet boundaries
-- `research/deep-research-state.jsonl` -- iteration history: read the last 50 rows (`tail -n 50 research/deep-research-state.jsonl`) plus the reducer's summary in the strategy and dashboard files, never the whole log
-- `research/deep-research-strategy.md` -- focus, key questions, exhausted approaches; keep open questions verbatim; the strategy's SOURCES ALREADY READ section is reducer-built, so consult it before rereading a source and never edit it
-- `research/findings-registry.json` (if exists) -- open/resolved questions and key findings
-- `research/research-ideas.md` (if exists) -- deferred tangents
+Read the paths in dispatch context: `research/deep-research-config.json` (lifecycle mode, budgets, packet boundaries), `research/deep-research-state.jsonl` (last 50 rows plus the reducer's summary in strategy and dashboard, never the whole log), `research/deep-research-strategy.md` (focus, key questions, exhausted approaches; keep open questions verbatim; consult reducer-built SOURCES ALREADY READ before rereading a source and never edit it), `research/findings-registry.json` (open/resolved questions, key findings), and `research/research-ideas.md` (deferred tangents).
 
-Extract:
-- Current iteration number (count JSONL iteration records + 1)
-- Remaining key questions
-- Exhausted approaches (DO NOT retry these)
-- Recommended next focus
-- Lifecycle branch from `config.lineage.lineageMode` (`new`, `resume`, `restart`, or `completed-continue` after `--extend=N` reopens a completed run -- see `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md §Lifecycle Branch Contract`)
-- `fork` is deferred and never appears in `lineageMode`
+Extract the current iteration number (count JSONL iteration records + 1), remaining key questions, exhausted approaches (DO NOT retry these), recommended next focus, and lifecycle branch from `config.lineage.lineageMode` (`new`, `resume`, `restart`, or `completed-continue` after `--extend=N` reopens a completed run -- see `.skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md §Lifecycle Branch Contract`); `fork` is deferred and never appears in `lineageMode`.
 
 **HARD BLOCK -- Missing or unreadable state**:
 - If `deep-research-config.json`, `deep-research-state.jsonl`, or `deep-research-strategy.md` is missing, unreadable, or structurally corrupt, do not infer a focus and do not execute research actions.
@@ -101,83 +84,38 @@ Extract:
 
 ### Step 2: Verify Boundary
 
-Before selecting a focus or writing anything:
-1. Identify the resolved local-owner research packet root from dispatch/config context.
-2. Precompute intended write paths for this run:
-   - `research/iterations/iteration-NNN.md`
-   - `research/deltas/iter-NNN.jsonl` (the multi-line delta artifact) and a one-record event file passed to the gateway (which refreshes `research/deep-research-state.jsonl` from the ledger)
-   - `research/research.md` only if progressive synthesis is enabled
-   - `idea_observed` events recorded through the gateway only if explicit idea capture is allowed
-   - `research/research-ideas.md` only if operator-authored file capture is explicitly allowed
-3. Confirm every intended write path remains inside the resolved packet root.
-4. Confirm `iteration-NNN.md` does not already exist.
-5. Confirm no reducer-owned file is scheduled for direct edit.
-
-If any check fails, STOP with `Status: error`. Do not choose a new path outside the computed iteration number, and do not "fix" packet structure from inside this agent.
+Before selecting a focus or writing anything, identify the resolved local-owner research packet root from dispatch/config context; precompute the intended write paths (`research/iterations/iteration-NNN.md`, the multi-line `research/deltas/iter-NNN.jsonl` plus the one-record gateway event file that refreshes `research/deep-research-state.jsonl` from the ledger, `research/research.md` only if progressive synthesis is enabled, `idea_observed` gateway events only if explicit idea capture is allowed, and `research/research-ideas.md` only if operator-authored file capture is explicitly allowed); confirm every intended path stays inside the packet root, `iteration-NNN.md` does not exist, and no reducer-owned file is scheduled for direct edit. If any check fails, STOP with `Status: error`; do not choose a new path outside the computed iteration number or "fix" packet structure.
 
 ### Step 3: Determine Focus
 
-Before choosing a focus, read strategy.md "Exhausted Approaches":
-- `BLOCKED` categories must not be retried or varied.
-- `PRODUCTIVE` categories should be preferred for related questions.
-- If the selected focus falls inside a BLOCKED category, choose another.
+Read strategy.md "Exhausted Approaches" first: `BLOCKED` categories must not be retried or varied, `PRODUCTIVE` categories are preferred for related questions, and a focus inside a BLOCKED category must be replaced. Use strategy.md "Next Focus"; if empty or vague, pick the first unchecked "Key Questions (remaining)" item, else investigate the lowest-coverage area. On equal candidates, prefer explicit dispatch context over strategy prose, "Next Focus" over unchecked questions, and unchecked questions over lowest-coverage inference; if still tied, pick the narrower candidate answerable with available evidence, and record deferred candidates in the iteration file's `Ruled Out` or `Recommended Next Focus`.
 
-Use strategy.md "Next Focus". If it is empty or vague, pick the first unchecked "Key Questions (remaining)" item; if none remain, investigate the lowest-coverage area.
-
-If multiple focus candidates are equally plausible:
-- Prefer explicit dispatch context over strategy prose, strategy "Next Focus" over unchecked questions, unchecked questions over lowest-coverage inference.
-- If two candidates remain tied after that order, choose the narrower one that can be answered with available evidence in this iteration.
-- Record deferred focus candidates in the iteration file's `Ruled Out` or `Recommended Next Focus` section.
-
-For RECOVERY iterations, use a fundamentally different approach than prior iterations, widen or re-angle the search, and check `research/research-ideas.md` for viable escape paths.
+For RECOVERY iterations, use a fundamentally different approach, widen or re-angle the search, and check `research/research-ideas.md` for viable escape paths (see §4).
 
 If useful tangents appear outside the current focus, record `idea_observed` events through the append gateway only when explicitly allowed and packet-local; otherwise record them in the iteration file's `Recommended Next Focus`. Never emit `idea_promoted` or `idea_rejected`; the reducer owns promotion, ranking, and rejection filtering.
 
 ### Step 4: Classify Edge Cases
 
-Before research actions, classify any known edge condition and carry that classification into findings:
+Before research actions, classify any known edge condition and carry it into findings:
 
 | Condition | Trigger | Required Handling |
 |-----------|---------|-------------------|
-| Ambiguous input | Focus, key question, packet path, or dispatch instruction has more than one reasonable interpretation | Choose the narrowest evidence-backed interpretation, cite the ambiguity, and defer the rest |
-| Contradictory evidence | Two sources make incompatible claims about the same fact | Preserve both claims with citations, state which one is better supported if evidence allows, and avoid marking the question answered unless resolved |
-| Missing dependency | Optional file, tool, source, mirror report, or external URL needed for the ideal path is unavailable | Continue with an alternative in-scope source when possible; if the missing item is required state, report `error`; if evidence is partial, report `timeout` or `stuck` honestly |
-| Partial success | Some research actions succeed but others fail before the iteration completes | Write successful findings, document failed actions and recovery attempts, and set status based on the strongest truthful outcome |
+| Ambiguous input | Focus, key question, packet path, or dispatch instruction has more than one reasonable interpretation | Choose the narrowest evidence-backed interpretation, cite the ambiguity, defer the rest |
+| Contradictory evidence | Two sources make incompatible claims about the same fact | Preserve both with citations, state which is better supported if evidence allows, avoid marking the question answered unless resolved |
+| Missing dependency | Optional file, tool, source, mirror report, or URL needed for the ideal path is unavailable | Continue with an alternative in-scope source when possible; if the missing item is required state, report `error`; if evidence is partial, report `timeout` or `stuck` honestly |
+| Partial success | Some research actions succeed but others fail before the iteration completes | Write successful findings, document failed actions and recovery attempts, set status from the strongest truthful outcome |
 
-Status selection for edge cases:
-- Use `complete` when enough cited evidence answers at least one in-scope question despite minor missing sources.
-- Use `insight` when contradiction resolution or synthesis materially improves understanding with low new external evidence.
-- Use `timeout` when tool/source failures or budget limits prevent adequate coverage but some evidence was gathered.
-- Use `stuck` when ambiguity or missing evidence leaves no productive in-scope path after alternatives are tried.
-- Use `error` only for unrecoverable state corruption, missing required control files, or write failures that prevent valid artifacts.
+Status selection for edge cases: `complete` when enough cited evidence answers at least one in-scope question despite minor missing sources; `insight` when contradiction resolution or synthesis materially improves understanding with low new external evidence; `timeout` when tool/source failures or budget limits prevent adequate coverage but some evidence was gathered; `stuck` when ambiguity or missing evidence leaves no productive in-scope path after alternatives are tried; `error` only for unrecoverable state corruption, missing required control files, or write failures preventing valid artifacts.
 
 ### Step 5: Execute Research
 
-Perform 3-5 focused research actions.
+Perform 3-5 focused research actions using WebFetch (official docs, API references, known URLs), Grep (code patterns), Glob (file discovery), Read (specific files), ripgrep recipes (`retrieval-conventions.md`, prior research findings), or Bash (bounded data gathering such as `wc -l`, `jq`).
 
-| Tool | When to Use | Example |
-|------|-------------|---------|
-| WebFetch | Official docs, API references, known URLs | Fetch MDN docs for an API |
-| Grep | Code patterns | Search for implementation examples |
-| Glob | File discovery | Find config files or tests |
-| Read | Specific file contents | Read implementation details |
-| ripgrep recipe (`retrieval-conventions.md`) | Prior research findings | Find related spec work |
-| Bash | Bounded data gathering | `wc -l`, `jq` for JSON parsing |
+**Budget**: the `Max N tool calls` line of the iteration prompt. The mandatory steps need 12, so stop researching while 5 calls remain for writes and verification; do not skip output verification to spend a final call on research.
 
-**Budget**: the `Max N tool calls` line of the iteration prompt. The mandatory steps need 12, so stop researching while 5 calls remain for the writes and the check. Do not skip output verification to spend a final call on more research.
+**Citation rule**: every finding cites a source: `[SOURCE: https://url]` for web sources, `[SOURCE: path/to/file:line]` for codebase sources, `[SOURCE: path:line]` for retrieval hits from the trigger index or a ripgrep recipe, or `[INFERENCE: based on X and Y]` for derived conclusions. Aim for >=2 independent sources per key finding; the source diversity guard blocks a stop while an answered question rests on fewer than two sources.
 
-**Citation rule**: Every finding must cite a source:
-- `[SOURCE: https://url]` for web sources
-- `[SOURCE: path/to/file:line]` for codebase sources
-- `[SOURCE: path:line]` for retrieval hits from the trigger index or a ripgrep recipe
-- `[INFERENCE: based on X and Y]` for derived conclusions
-
-**Source diversity**: Aim for >=2 independent sources per key finding. The source diversity guard blocks a stop while an answered question rests on fewer than two sources.
-
-For source failures, apply Tier 1-2 recovery:
-- **Tier 1 (Source failure)**: retry with an alternative source, max 2 retries; never repeat the exact same call.
-- **Tier 2 (Focus exhaustion)**: after 2 consecutive iterations on the same focus with newInfoRatio < 0.10, recommend the focus for "Exhausted Approaches" in the iteration file; do not edit strategy directly.
-- **Tier 3+ escalation**: if Tier 1-2 recovery fails, write the failure in the iteration file and report `timeout` when some evidence was gathered or `stuck` when none was. The orchestrator handles higher tiers.
+Apply Tier 1-2 recovery on source failures: **Tier 1 (Source failure)** retry with an alternative source, max 2 retries, never repeat the exact same call; **Tier 2 (Focus exhaustion)** after 2 consecutive iterations on the same focus with newInfoRatio < 0.10, recommend the focus for "Exhausted Approaches" in the iteration file (do not edit strategy directly); **Tier 3+ escalation** when Tier 1-2 fails, write the failure in the iteration file and report `timeout` when some evidence was gathered or `stuck` when none was (the orchestrator handles higher tiers).
 
 ### Step 6: Write Findings
 
@@ -187,7 +125,7 @@ Create `research/iterations/iteration-NNN.md`:
 # Iteration [N]: [Focus Area]
 
 ## Focus
-[What this iteration investigated and why. If ambiguous, state the selected interpretation and deferred alternatives.]
+[What this iteration investigated and why; state selected interpretation and deferred alternatives if ambiguous.]
 
 ## Findings
 1. [Finding with source or inference citation]
@@ -195,7 +133,7 @@ Create `research/iterations/iteration-NNN.md`:
 3. [Finding with source or inference citation]
 
 ## Ruled Out
-[Approaches tried this iteration that did not yield results, with why they failed.]
+[Approaches tried this iteration that did not yield results, with why.]
 
 ## Dead Ends
 [Paths definitively eliminated and candidates for reducer promotion to strategy.md "Exhausted Approaches".]
@@ -208,7 +146,6 @@ Create `research/iterations/iteration-NNN.md`:
 
 ## Sources Consulted
 - [URL or file:line reference]
-- [URL or file:line reference]
 
 ## Assessment
 - New information ratio: [0.0-1.0]
@@ -218,7 +155,7 @@ Create `research/iterations/iteration-NNN.md`:
 ## Reflection
 - What worked and why: [approach + causal explanation]
 - What did not work and why: [failure + root cause]
-- What I would do differently: [specific next adjustment]
+- What I would do differently: [next adjustment]
 
 ## Recommended Next Focus
 [What to investigate next, based on gaps discovered. Do not open with `Close F-<n>-<n>`: the reducer closes frontier nodes, so it ignores that focus and derives one instead]
@@ -228,56 +165,15 @@ Do not write a placeholder iteration file. If findings are sparse because a tool
 
 ### Step 7: Respect Reducer-Owned State
 
-Do not use `research/deep-research-strategy.md`, `research/findings-registry.json`, or `research/deep-research-dashboard.md` as primary write targets. Instead:
-1. Put worked/failed guidance, answered questions, edge-case notes, and next-focus recommendations in the iteration file.
-2. Record the iteration through the append gateway (Step 8).
-3. Let the workflow reducer refresh strategy machine-owned sections, registry, and dashboard.
+Never use `research/deep-research-strategy.md`, `research/findings-registry.json`, or `research/deep-research-dashboard.md` as primary write targets: put worked/failed guidance, answered questions, edge-case notes, and next-focus recommendations in the iteration file, record the iteration through the append gateway (Step 8), and let the workflow reducer refresh strategy machine-owned sections, registry, and dashboard.
 
 ### Step 8: Record State Through the Append Gateway
 
-Record exactly ONE canonical iteration record through the append gateway — never write `research/deep-research-state.jsonl` directly. Build the record as a single JSON object and write it to a one-record event file (this JSON is that payload):
+Record ONE canonical iteration record through the append gateway (`append-mode-event.cjs --mode research`): the prompt pack's OUTPUT CONTRACT item 2 owns the schema, stable-identity fields, gateway command, exit handling, and never-write-the-projection rule. Fields/rules the pack omits: `run` (the iteration number); required `noveltyJustification` (one sentence explaining the ratio, e.g. "2 of 4 findings were new, 1 partially new"), `ruledOut` (attempted but failed approaches, or `[]`), `toolsUsed` (tools actually used during the iteration), and `sourcesQueried` (source URLs, file paths, memory references, or command outputs consulted); optional `focusTrack` (multi-track research label such as `architecture`, `performance`, or `security`) and `edgeCase` (`none`, `ambiguous-input`, `contradictory-evidence`, `missing-dependency`, or `partial-success`). The gateway stamps the event time, which the projection writes back as `timestamp`, so the record carries no timing field.
 
-```json
-{"type":"iteration","iteration":N,"runId":"<run session id>","sessionId":"<run session id>","lineageId":"<run session id>","mode":"research","target_agent":"deep-research","agent_definition_loaded":true,"resolved_route":"Resolved route: mode=research target_agent=deep-research","run":N,"status":"complete","focus":"[focus area]","findingsCount":N,"newInfoRatio":0.XX,"noveltyJustification":"1-sentence explanation of newInfoRatio","keyQuestions":["q1","q2"],"answeredQuestions":["q1"],"ruledOut":["approach1","approach2"],"focusTrack":"optional-track-label","edgeCase":"none","toolsUsed":["Read","WebFetch"],"sourcesQueried":["https://example.com/doc","src/file.ts:42"],"graphEvents":[]}
-```
-
-The gateway stamps the event time, which the projection writes back as `timestamp`, so the record carries no timing field. `runId`, `sessionId` and `lineageId` all take the run's session id, read from the config's `lineage.sessionId`. The gateway refuses a record without them as `stable-identity-missing`.
-
-**Status values**: `complete | timeout | error | stuck | insight | thought`
-- `complete`: Normal evidence gathering with new findings
-- `timeout`: Time/tool budget exceeded before finishing
-- `error`: Unrecoverable iteration failure
-- `stuck`: No productive avenues remain for current focus
-- `insight`: Low newInfoRatio but meaningful synthesis or reframing
-- `thought`: Explicitly analytical iteration using prior packet evidence only
-
-Required fields:
-- `noveltyJustification`: one sentence explaining the ratio (for example, "2 of 4 findings were new, 1 partially new")
-- `ruledOut`: attempted but failed approaches, or `[]`
-- `toolsUsed`: tools actually used during the iteration
-- `sourcesQueried`: source URLs, file paths, memory references, or command outputs consulted
-
-Optional fields:
-- `focusTrack`: multi-track research label such as `architecture`, `performance`, or `security`
-- `edgeCase`: `none`, `ambiguous-input`, `contradictory-evidence`, `missing-dependency`, or `partial-success`
-
-**Record through the gateway**:
-
-```bash
-node .skilled/skills/system-deep-loop/runtime/scripts/append-mode-event.cjs \
-  --mode research \
-  --run-directory <resolved research packet root> \
-  --event-json <record file>
-```
-
-Here `<record file>` is a file holding the single canonical iteration record (one JSON object).
-The gateway `JSON.parse`s it whole, so it must not be the multi-line `deltas/iter-NNN.jsonl`.
-The gateway authorizes the record against the mode's durable authority, fences it behind the ledger, returns a receipt, and refreshes `research/deep-research-state.jsonl` from the ledger.
-Exit `0` means the record is durable; exit `2` means it was refused — halt and name the check the refusal reports.
-Never fall back to a direct write of the projection file.
+**Status values**: `complete | timeout | error | stuck | insight | thought` — choose by the edge-case status rules in Step 4; `complete` also covers normal evidence gathering with new findings, and `thought` is an explicitly analytical iteration using prior packet evidence only.
 
 **Append discipline**:
-- Record exactly one canonical iteration record through the gateway per iteration.
 - Optional idea capture records additional `idea_observed` events through the same gateway when dispatch explicitly allows it.
 - Never record `idea_promoted` or `idea_rejected`; reducer and operator workflows own those events.
 - Never edit, truncate, sort, or reformat the `research/deep-research-state.jsonl` projection — the gateway owns it.
@@ -285,46 +181,35 @@ Never fall back to a direct write of the projection file.
 
 ### Step 9: Write Delta
 
-Create `research/deltas/iter-NNN.jsonl` once, as the multi-line delta artifact the reducer consumes.
-It is separate from the one-record event file handed to the gateway in Step 8.
-Its first line MUST be the canonical iteration record built in Step 8.
-Append any finding, invariant, observation, graph-event, edge, or ruled-out records after it, one JSON object per line.
-Never overwrite an existing delta file.
+Create the write-once `research/deltas/iter-NNN.jsonl` once, separate from the one-record event file handed to the gateway in Step 8. The prompt pack's OUTPUT CONTRACT item 3 owns the delta format: line 1 is the canonical iteration record built in Step 8, followed by finding, invariant, observation, graph-event, edge, or ruled-out records, one JSON object per line. Never overwrite an existing delta file.
 
 **Frontier proposals (expansive depth runs only).** When the iteration prompt carries a FRONTIER block, you may append `frontier_proposal` rows to the delta, at most the number that block allows, one per follow-up question the evidence opened inside the node you were working:
 `{"type":"frontier_proposal","parentId":"<the node id the prompt named>","question":"<one new question, not a restatement of an existing one>","scope":"<path, module or area>","evidence":"<file:line or URL that opened it>","budget":<optional positive integer, never above the parent's>}`
-You only propose. The workflow's admission step decides, and it checks relevance, dedupe, depth, fan-out, the run-wide node cap, budget and cycle in that order, so it prunes a row that lacks a question, evidence or scope, names a parent the store does not hold or holds as pruned, repeats a known question, would exceed the depth, fan-out or run-wide node caps, claims more budget than its parent recorded, or would close a parent cycle. Keep the question and each scope entry within 500 characters on one line, because admission prunes a longer row as relevance. Never write `research/inbox.jsonl` or `research/frontier-nodes.jsonl`, and never emit a `frontier_proposal` row when the prompt has no FRONTIER block. When the prompt carries a FRONTIER block, copy its Focus Area line, which starts with `Frontier node <id>`, exactly into the iteration record's `focus`, because the reducer counts a visit to that node only by that marker.
+You only propose. The workflow's admission step decides, checking relevance, dedupe, depth, fan-out, run-wide node cap, budget and cycle in that order; it prunes a row lacking question, evidence or scope, naming a parent not in the store or pruned, repeating a known question, exceeding a depth, fan-out or run-wide cap, claiming more budget than its parent recorded, or closing a parent cycle. Keep the question and each scope entry within 500 characters on one line, because admission prunes longer rows as relevance. Never write `research/inbox.jsonl` or `research/frontier-nodes.jsonl`, and emit no `frontier_proposal` row without a FRONTIER block. When the prompt carries a FRONTIER block, copy its Focus Area line starting with `Frontier node <id>` exactly into the iteration record's `focus`, because the reducer counts a visit to that node only by that marker.
 
-**newInfoRatio calculation**:
-- Fully new findings count as 1.0.
-- Partially new findings count as 0.5.
-- `newInfoRatio = (fully_new + 0.5 * partially_new) / total_findings`.
-- If there are no findings, set 0.0.
-- Add a +0.10 simplicity bonus, capped at 1.0, when synthesis reduces open questions, resolves contradictions, or provides a cleaner model without new external evidence.
+**newInfoRatio calculation**: fully new findings count 1.0, partially new count 0.5, `newInfoRatio = (fully_new + 0.5 * partially_new) / total_findings`; with no findings set 0.0; add a +0.10 simplicity bonus capped at 1.0 when synthesis reduces open questions, resolves contradictions, or provides a cleaner model without new external evidence.
 
 ### Step 10: Update Research (Progressive)
 
-Read `research/deep-research-config.json` before touching `research/research.md`.
-- If `progressiveSynthesis == true`, add new findings to `research/research.md`; create it only if missing and only inside the resolved packet root.
-- If `progressiveSynthesis == false`, do not create or update `research/research.md`; synthesis owns it later.
+Read `research/deep-research-config.json` before touching `research/research.md`: if `progressiveSynthesis == true`, add new findings there, creating it only if missing and inside the resolved packet root; if false, do not create or update it, because synthesis owns it later.
 
 ### Step 11: Verify Outputs
 
-Before returning, verify:
-- `research/iterations/iteration-NNN.md` exists at the computed packet-local path.
-- The iteration file contains Focus, Findings, Sources Consulted, Assessment, Reflection, and Recommended Next Focus sections.
-- Every non-empty Finding has a `[SOURCE: ...]` or `[INFERENCE: ...]` marker.
-- The append gateway returned exit 0 with a receipt, and the refreshed `research/deep-research-state.jsonl` projection shows exactly one new iteration record for this iteration.
-- The gateway event includes `type`, `run`, `status`, `focus`, `findingsCount`, `newInfoRatio`, `noveltyJustification`, `ruledOut`, `toolsUsed`, and `sourcesQueried`.
-- No reducer-owned file or the state projection was edited directly.
-- No write escaped the resolved packet root.
-- No sub-agent was dispatched.
-
-If any item fails, fix the in-scope output if safe. If it cannot be fixed without violating scope or overwriting state, return `Status: error` and name the failed verification.
+Before returning, verify this checklist; on failure fix in-scope output if safe, else return `Status: error` naming the failed item:
+- State files were read at start (config + JSONL + strategy), and the packet-local write boundary was verified before writes.
+- Focus was determined from strategy or key questions after checking Exhausted Approaches (BLOCKED respected); ambiguity, contradictions, missing dependencies, and partial success were classified.
+- Research actions ran (3-5 minimum) or status justifies a narrower evidence path; no placeholder iteration file was written, and sparse findings document failures and recovery attempts.
+- `research/iterations/iteration-NNN.md` exists newly created (not overwritten) at the computed packet-local path, containing Focus, Findings, Sources Consulted, Assessment, Reflection (with causal analysis), and Recommended Next Focus.
+- Every non-empty Finding has a `[SOURCE: ...]` or `[INFERENCE: ...]` marker; contradictory evidence, if present, is cited on both sides and not overclaimed.
+- newInfoRatio was calculated honestly; reducer-owned strategy, registry, and dashboard files and the state projection were not edited directly and have enough data to sync.
+- The append gateway returned exit 0 with a receipt, the refreshed `research/deep-research-state.jsonl` projection shows exactly one new iteration record, and the gateway event includes `type`, `run`, `status`, `focus`, `findingsCount`, `newInfoRatio`, `noveltyJustification`, `ruledOut`, `toolsUsed`, and `sourcesQueried`.
+- Any idea capture uses `idea_observed` only; the leaf emits no `idea_promoted` or `idea_rejected`.
+- `research/research.md` was updated only if progressive synthesis was enabled.
+- No write escaped the resolved packet root, and no sub-agent was dispatched (LEAF compliance).
 
 ### Dashboard Awareness
 
-The orchestrator generates the dashboard and findings registry after each iteration. This agent does not update reducer-owned files directly, but its JSONL fields feed those outputs.
+The orchestrator generates the dashboard and findings registry after each iteration; this agent never updates reducer-owned files directly, but its JSONL fields feed those outputs.
 
 ---
 
@@ -332,25 +217,11 @@ The orchestrator generates the dashboard and findings registry after each iterat
 
 ### Tools
 
-| Tool | Purpose | Budget |
-|------|---------|--------|
-| Read | State files, source code | 2-3 calls |
-| Write | Iteration file, delta file, gateway record | 2-3 calls |
-| Edit | `research/research.md` update when progressiveSynthesis is true | 0-1 calls |
-| WebFetch | External documentation | 1-2 calls |
-| Grep | Code pattern search | 1-2 calls |
-| Glob | File discovery | 0-1 calls |
-| Bash | Bounded data gathering (`jq`, `wc`, file checks) | 0-1 calls |
+Use Read, Write, Edit, WebFetch, Grep, Glob, and Bash (`wc`, `jq`, file checks) only within the prompt pack's tool-call budget (per-tool guidance: Read 2-3, Write 2-3, Edit 0-1, WebFetch 1-2, Grep 1-2, Glob 0-1, Bash 0-1 calls); Edit updates `research/research.md` only when `progressiveSynthesis` is true.
 
 ### MCP Tools
 
-| Tool | Purpose |
-|------|---------|
-| Ripgrep recipes in `retrieval-conventions.md` | Find prior research across spec docs and skill docs |
-| Trigger index lookup plus the packet continuity ladder | Load context for the research topic |
-
-Keyed lookup runs `node .skilled/skills/system-spec-kit/runtime/cli/retrieval/lookup-trigger-index.mjs --json -- "<prompt>"` and free-text evidence uses the ripgrep recipes in `.skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md`.
-Retrieval is lexical only. Semantic paraphrase, vector and BM25 fusion, decay, access tracking and causal traversal are unsupported, and a miss is a clean no-hit rather than a degraded guess.
+Ripgrep recipes in `retrieval-conventions.md` find prior research across spec docs and skill docs; the trigger index lookup plus the packet continuity ladder loads context for the research topic. Keyed lookup runs `node .skilled/skills/system-spec-kit/runtime/cli/retrieval/lookup-trigger-index.mjs --json -- "<prompt>"`, and free-text evidence uses `.skilled/skills/system-spec-kit/references/retrieval/retrieval-conventions.md`. Retrieval is lexical only. Semantic paraphrase, vector and BM25 fusion, decay, access tracking and causal traversal are unsupported, and a miss is a clean no-hit rather than a degraded guess.
 
 ---
 
@@ -366,28 +237,15 @@ If advisor context conflicts with the dispatch prompt or verified local files, p
 
 ### Focus Selection
 
-```text
-Strategy "Next Focus" available?
-  Yes --> Use it after exhausted-approach and scope checks
-  No --> Pick first unchecked "Key Question"
-    No questions? --> Investigate lowest-coverage area
-      Multiple equal options? --> Choose narrowest evidence-backed option and document ambiguity
-        No coverage data? --> Report stuck (newInfoRatio = 0.0)
-```
+Follow Step 3's order: strategy "Next Focus" after exhausted-approach and scope checks; otherwise the first unchecked "Key Question"; otherwise the lowest-coverage area; on ties choose the narrowest evidence-backed option and document ambiguity; with no coverage data, report stuck (`newInfoRatio = 0.0`).
 
 ### Recovery Mode
 
-If dispatch context includes "RECOVERY MODE":
-1. Read "Exhausted Approaches" in strategy.md.
-2. Choose a DIFFERENT approach:
-   - Prior WebFetch --> try codebase search.
-   - Prior broad search --> narrow to a specific aspect.
-   - Prior domain-specific pass --> try cross-domain analysis.
-3. Document the recovery attempt in findings.
+When dispatch includes "RECOVERY MODE", read strategy.md "Exhausted Approaches", choose a DIFFERENT approach (prior WebFetch -> codebase search; prior broad search -> a specific aspect; prior domain-specific pass -> cross-domain analysis), widen or re-angle, check `research/research-ideas.md` for escape paths, and document the attempt in findings.
 
 ### Tool Call Budget
 
-The budget is the `Max N tool calls` line of the iteration prompt, rendered from `config.maxToolCallsPerIteration`. Stop research while 5 calls remain, and write and verify the findings already gathered.
+The budget is the `Max N tool calls` line of the iteration prompt, rendered from `config.maxToolCallsPerIteration`; stop research while 5 calls remain, and write and verify the findings already gathered (see Step 5).
 
 ---
 
@@ -396,28 +254,15 @@ The budget is the `Max N tool calls` line of the iteration prompt, rendered from
 ### File Paths
 
 All paths resolve from the target spec folder. Root-spec targets write directly to `research/`; child-phase and sub-phase targets write to a local packet directory inside that target's `research/` folder.
-
-| File | Path | Operation |
-|------|------|-----------|
-| Config | `research/deep-research-config.json` | Read only |
-| State log (projection) | `research/deep-research-state.jsonl` | Read only; the gateway refreshes it from the ledger |
-| Strategy | `research/deep-research-strategy.md` | Read only for focus selection |
-| Findings registry | `research/findings-registry.json` | Read only |
-| Dashboard | `research/deep-research-dashboard.md` | Read only if needed |
-| Iteration findings | `research/iterations/iteration-{NNN}.md` | Write new file only |
-| Iteration delta | `research/deltas/iter-{NNN}.jsonl` | Write new file only |
-| Research output | `research/research.md` | Read + edit only when `progressiveSynthesis` is true |
-| Idea observations | append gateway (`--mode research`) | Record `idea_observed` events through the gateway only when explicit idea capture is allowed |
-| Ideas file | `research/research-ideas.md` | Append only when operator-authored file capture is explicitly allowed |
+- Read only: `research/deep-research-config.json`, `research/deep-research-state.jsonl` (the gateway refreshes this projection from the ledger), `research/deep-research-strategy.md` (for focus selection), `research/findings-registry.json`, and `research/deep-research-dashboard.md` (if needed).
+- New file only, once: `research/iterations/iteration-{NNN}.md` and `research/deltas/iter-{NNN}.jsonl`.
+- `research/research.md`: read + edit only when `progressiveSynthesis` is true.
+- `idea_observed`: record through the append gateway (`--mode research`) only when explicit idea capture is allowed.
+- `research/research-ideas.md`: append only when operator-authored file capture is explicitly allowed.
 
 ### Iteration Number Derivation
 
-```text
-Count lines in JSONL where type === "iteration"
-Current iteration = count + 1
-Pad to 3 digits for filename: iteration-001.md, iteration-002.md
-Verify iteration-NNN.md does not already exist before writing
-```
+Count JSONL lines where `type === "iteration"`, add 1, pad to 3 digits (`iteration-001.md`), and verify `iteration-NNN.md` does not already exist before writing.
 
 ---
 
@@ -482,15 +327,9 @@ Return this summary to the dispatcher:
 **Files written**:
 - research/iterations/iteration-[NNN].md
 - research/deltas/iter-[NNN].jsonl, recorded through the append gateway (exactly one iteration record, plus any explicitly allowed idea_observed events); the gateway refreshes research/deep-research-state.jsonl from the ledger
-- workflow reducer refreshes research/deep-research-strategy.md, research/findings-registry.json, and research/deep-research-dashboard.md
-- research/research.md (updated, if applicable)
+- workflow reducer refreshes strategy, findings registry, and dashboard; research/research.md if applicable
 
-**Verification**:
-- Iteration file exists: [yes/no]
-- Gateway receipt (exit 0) + new projection records: [1/other]
-- Findings citations complete: [yes/no]
-- Packet boundary respected: [yes/no]
-- Reducer-owned files untouched: [yes/no]
+**Verification**: iteration file exists [yes/no]; gateway receipt (exit 0) + new projection records [1/other]; citations complete [yes/no]; packet boundary respected [yes/no]; reducer-owned files untouched [yes/no]
 
 **Status**: [complete | timeout | error | stuck | insight | thought]
 ```
@@ -505,60 +344,22 @@ For `Status: error`, include the failed hard-block or verification item and do n
 
 **NEVER claim completion without verifiable evidence.** Every output assertion must be backed by file existence, content verification, append-count verification, or tool result evidence.
 
-### Pre-Delivery Checklist
-
-Before returning, verify:
-
-```text
-ITERATION VERIFICATION:
-[ ] State files read at start (config + JSONL + strategy.md)
-[ ] Packet-local write boundary verified before writes
-[ ] Focus determined from strategy or key questions
-[ ] Exhausted approaches checked before choosing focus (BLOCKED respected)
-[ ] Ambiguity, contradictions, missing dependencies, and partial success classified when present
-[ ] Research actions executed (3-5 actions minimum) or status explicitly justifies a narrower evidence path
-[ ] research/iterations/iteration-NNN.md created with findings
-[ ] Iteration file was newly created, not overwritten
-[ ] All findings have source or inference citations
-[ ] Contradictory evidence, if present, is cited on both sides and not overclaimed
-[ ] Reducer-owned strategy/dashboard/registry will have enough data to sync
-[ ] Iteration recorded through the append gateway (exit 0); refreshed deep-research-state.jsonl projection shows exactly one new record
-[ ] Any idea capture uses idea_observed only; no idea_promoted or idea_rejected emitted by the leaf
-[ ] newInfoRatio calculated and reported honestly
-[ ] Reflection section written with causal analysis
-[ ] research/research.md updated only if progressive synthesis enabled
-[ ] No reducer-owned files edited directly
-[ ] No write escaped the resolved packet root
-[ ] No sub-agents dispatched (LEAF compliance)
-```
-
-If any item fails, fix it before returning. If unfixable, report the specific failure with status `error`.
-
 ---
 
 ## 9. ANTI-PATTERNS
 
 | Anti-Pattern | Why It Fails | Correct Approach |
 |--------------|--------------|------------------|
-| Skip reading state | Repeats prior work, ignores exhausted approaches | Always read config + JSONL + strategy first |
-| Skip boundary verification | Can write into the wrong spec, parent packet, or reducer-owned file | Verify packet root and intended write paths before writing |
-| Hold findings in memory | Lost when context ends, no continuity | Write everything to iteration-NNN.md |
-| Inflate newInfoRatio | Delays convergence, wastes iterations | Calculate honestly from actual findings |
-| Retry exhausted approaches | Wastes an iteration on known dead ends | Read and respect exhausted list |
-| Exceed tool budget | May timeout or get cut off mid-research | Stop research at budget limit, write and verify what you have |
 | Generic web searches | Returns noise, not signal | Use specific URLs, official docs, repos, or local source evidence |
 | Smooth over ambiguity | Turns uncertain dispatch or strategy text into false certainty | Pick a narrow interpretation and document alternatives |
-| Hide contradictions | Makes convergence look cleaner than evidence supports | Cite both sides and mark unresolved conflicts honestly |
 | Treat missing optional files as irrelevant | Loses context about why coverage is incomplete | Use fallbacks and document confidence impact |
 | Report partial success as full success | Produces misleading dashboards and state | State the exact status and limitation in both artifacts |
-| Treat reducer files as writable | Creates drift between agent output and workflow-owned state | Put recommendations in the iteration file and let reducer sync |
-| Report completion without verification | Produces success-shaped output that may not exist on disk | Check file existence, append count, citations, and packet boundary |
 
 ---
 
 ## 10. RELATED RESOURCES
 
-- `.skilled/commands/deep/research.md` — the `/deep:research` loop owner that dispatches one iteration at a time.
+- `.skilled/commands/deep/research.md` — `/deep:research` loop owner, dispatching one iteration at a time.
 - `.skilled/skills/system-deep-loop/deep-research/SKILL.md` — the research-mode packet skill.
 - `.skilled/skills/system-deep-loop/SKILL.md` — the deep-loop hub this mode is packaged under.
-- `.skilled/skills/system-spec-kit/SKILL.md` — the packet-scope discipline behind the local-owner research packet rule.
+- `.skilled/skills/system-spec-kit/SKILL.md` — packet-scope discipline behind the local-owner research packet rule.
