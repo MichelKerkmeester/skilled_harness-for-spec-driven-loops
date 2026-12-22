@@ -148,20 +148,20 @@
     ],
     "causal_summary": "The bots skill can run a file-defined bot on a schedule, a queue or an event, and Skilled already has workflows for planning, building and reviewing",
     "created_at": "2026-12-22T05:23:57Z",
-    "last_save_at": "2026-12-22T08:39:10.000Z",
+    "last_save_at": "2026-12-22T10:52:43.889Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:492244838a2cf7635048f423b8e7aa04acbec2f276dfa440544d4676a2290cda",
+    "source_fingerprint": "sha256:3f8af02f6e8cf5cabc6efc593a69e39428ec913896e4784a2c7f32a522bb1313",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "29af0fe5ef9a01266cc9d020e074a7f92ce12edd056fafaa4d8c0f84ac5c170e",
-      "decision-record.md": "b2a03d0df85e3f61aea7fb6235a8d124c00aadabc580786e6305bf49c821f9e2"
+      "decision-record.md": "5bd861ce7f6024bd3897247819ecf5d7ae0a082f8521410c5cfd65aea11dfde8"
     },
     "last_active_child_id": "system-skilled-bots/007-software-factory/002-factory-live-probe",
-    "last_active_at": "2026-12-22T07:29:02.228Z"
+    "last_active_at": "2026-12-22T10:52:43.533Z"
   }
 }

@@ -8,28 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/002-factory-live-probe"
-    last_updated_at: "2026-12-22T07:29:02Z"
+    last_updated_at: "2026-12-22T10:52:43Z"
     last_updated_by: "generate-context"
-    recent_action: "Prepared the paid runs and corrected the phase plans"
-    next_safe_action: "Check the logs of run-probe.sh short, then judge P01 to P12"
+    recent_action: "Finished the short stage of the live probe"
+    next_safe_action: "Check the P07 index facts by hand, then judge the short results"
     packet_purpose: "Purpose: Each of the twelve facts has a measured go or no-go, and each no-go names the phase it blocks."
     blockers: []
     key_files:
-      - "probe-results.md"
-      - "tasks.md"
-      - "plan.md"
+      - "specs/system-skilled-bots/007-software-factory/002-factory-live-probe/probe-results.md"
+      - "specs/system-skilled-bots/007-software-factory/002-factory-live-probe/tasks.md"
+      - "specs/system-skilled-bots/007-software-factory/002-factory-live-probe/plan.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-factory-live-probe"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "a984030a-d0da-4d22-bdd7-e958843d2f02"
+      sessionId: "d5c856d6-1d72-4a51-89bc-7c47c1b9d4ed"
       workspace: "/Users/michelkerkmeester/worktrees/public/792-software-factory"
-      savedAt: "2026-12-22T07:29:02Z"
+      savedAt: "2026-12-22T10:52:43Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 40
+    completion_pct: 55
     open_questions: []
     answered_questions: []
 ---

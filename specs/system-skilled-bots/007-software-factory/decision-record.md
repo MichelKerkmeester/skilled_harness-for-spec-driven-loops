@@ -517,6 +517,7 @@ C) New phase 009 (Recommended)
 ```
 
 ### Q023
+<!-- source: claude:d5c856d6-1d72-4a51-89bc-7c47c1b9d4ed:toolu_01CUULHmUthtPCWLbwKjK6w2:1 -->
 
 Question:
 ```text
@@ -536,6 +537,7 @@ Ask, then pull request (Recommended)
 ```
 
 ### Q024
+<!-- source: claude:d5c856d6-1d72-4a51-89bc-7c47c1b9d4ed:toolu_01CUULHmUthtPCWLbwKjK6w2:2 -->
 
 Question:
 ```text
