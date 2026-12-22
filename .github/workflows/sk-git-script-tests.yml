@@ -12,6 +12,11 @@ on:
     paths:
       - '.skilled/skills/sk-git/**'
       - '.opencode/skills/sk-git/**'
+      # The finish workflow names the CI report script, and its suite runs in no other workflow.
+      - '.skilled/bin/ci-report.cjs'
+      - '.opencode/bin/ci-report.cjs'
+      - '.skilled/bin/tests/ci-report.test.cjs'
+      - '.opencode/bin/tests/ci-report.test.cjs'
       - '.skilled/**/package.json'
       - '.opencode/**/package.json'
       - '.pi/**/package.json'
@@ -21,6 +26,11 @@ on:
     paths:
       - '.skilled/skills/sk-git/**'
       - '.opencode/skills/sk-git/**'
+      # The finish workflow names the CI report script, and its suite runs in no other workflow.
+      - '.skilled/bin/ci-report.cjs'
+      - '.opencode/bin/ci-report.cjs'
+      - '.skilled/bin/tests/ci-report.test.cjs'
+      - '.opencode/bin/tests/ci-report.test.cjs'
       - '.skilled/**/package.json'
       - '.opencode/**/package.json'
       - '.pi/**/package.json'
@@ -77,3 +87,6 @@ jobs:
 
       - name: Run the validate-message-git-timeout suite
         run: node --test .skilled/skills/sk-git/scripts/tests/validate-message-git-timeout.test.mjs
+
+      - name: Run the CI report suite
+        run: node --test .skilled/bin/tests/ci-report.test.cjs

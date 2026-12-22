@@ -48,14 +48,20 @@ describe('scanInboundText', () => {
     }
   });
 
-  it('scans 200 KB of repeated newline-space in under 200 ms', () => {
-    const text = '\n '.repeat(100 * 1024);
-    expect(Buffer.byteLength(text, 'utf8')).toBeGreaterThanOrEqual(200 * 1024);
-    const started = performance.now();
-    const warnings = scanInboundText(text);
-    const elapsed = performance.now() - started;
-    expect(elapsed).toBeLessThan(200);
-    expect(warnings).toEqual([]);
+  it('takes time in step with the length of repeated newline-space', () => {
+    // A rule whose whitespace runs overlap across lines takes about 16 times as long on
+    // 4 times the text, a linear one about 4 times. Comparing two sizes on the same
+    // machine shows that without a time limit a slow runner could miss.
+    const texts = [8, 32].map((units) => '\n '.repeat(units * 1024));
+    const best = [Infinity, Infinity];
+    for (let round = 0; round < 7; round += 1) {
+      for (const [index, text] of texts.entries()) {
+        const started = performance.now();
+        expect(scanInboundText(text)).toEqual([]);
+        best[index] = Math.min(best[index], performance.now() - started);
+      }
+    }
+    expect(best[1] / best[0], `best times ${best.join(' and ')} ms`).toBeLessThan(10);
   });
 
   it('finds nothing in ordinary messages, so they carry no warning', () => {

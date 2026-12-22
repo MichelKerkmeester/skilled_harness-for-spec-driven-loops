@@ -289,6 +289,7 @@ Each `SPECKIT_SKIP_*` gate below can also stay off permanently: git config `spec
 | `SPECKIT_SKIP_CARD_SYNC` | unset | `=1` | Skips the pre-commit prompt-quality-card sync gate for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
 | `SPECKIT_SKIP_MCP_MUTATION_CLASS` | unset | `=1` | Skips the pre-commit MCP mutation-class gate for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
 | `SPECKIT_SKIP_ROUTE_REMINT` | unset | `=1` | Skips the pre-commit compiled-routing re-mint for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
+| `SPECKIT_SKIP_README_MANIFEST` | unset | `=1` | Skips the pre-commit README folder manifest refresh for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
 | `SPECKIT_SKIP_SPEC_REMINT` | unset | `=1` | Skips the pre-commit spec derived-metadata re-mint for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
 | `SPECKIT_SKIP_PREPARE_COMMIT_MSG` | unset | `=1` | Skips Commit-Id stamping and attribution-line removal for this commit. | `.skilled/scripts/git-hooks/prepare-commit-msg` |
 | `SPECKIT_COMMIT_SPEC` | unset | `<track>/<packet>[/<phase>]` | Appends a `Spec:` trailer naming that packet when the message has none. | `.skilled/scripts/git-hooks/prepare-commit-msg` |

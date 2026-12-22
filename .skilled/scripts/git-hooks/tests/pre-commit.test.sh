@@ -32,7 +32,7 @@ export GIT_CONFIG_GLOBAL=/dev/null
 export SPECKIT_SKIP_COMMENT_HYGIENE=1 SPECKIT_SKIP_MIRROR_PARITY=1 \
        SPECKIT_SKIP_CARD_SYNC=1 SPECKIT_SKIP_MCP_MUTATION_CLASS=1 \
        SPECKIT_SKIP_DOC_MODEL_VALIDATE=1 SPECKIT_SKIP_SKILL_AUTHORING=1 \
-       SPECKIT_SKIP_DOC_VERSION_BUMP=1
+       SPECKIT_SKIP_DOC_VERSION_BUMP=1 SPECKIT_SKIP_README_MANIFEST=1
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -1314,6 +1314,75 @@ echo "edited" > "$TMP/.opencode/skills/system-deep-loop/references/doc.md"
 git -C "$TMP" add ".opencode/skills/system-deep-loop/references/doc.md"
 STUB_CONTRACT_STUCK=1 run_hook; RC=$?
 check "a contract that still drifts blocks" 1 "$RC" "still drift after a recompile"
+
+# ── README folder manifest refresh ──
+# The stub lists the tracked folders that hold a README, as the real writer does, so the
+# cases cover when the gate runs and what it stages. The writer has its own test.
+unset SPECKIT_SKIP_README_MANIFEST
+MANIFEST_TOOL=".opencode/skills/sk-doc/scripts/tests/test_readme_manifest.py"
+MANIFEST=".opencode/skills/sk-doc/scripts/tests/code-folder/durable-directory-manifest.json"
+setup_manifest_stub() {
+  mkdir -p "$TMP/.opencode/skills/system-spec-kit" "$(dirname "$TMP/$MANIFEST")" "$TMP/tools"
+  echo "name: system-spec-kit" > "$TMP/.opencode/skills/system-spec-kit/SKILL.md"
+  echo "tools" > "$TMP/tools/README.md"
+  cat > "$TMP/$MANIFEST_TOOL" <<'TOOL'
+import json, os, pathlib, subprocess, sys
+if os.environ.get("STUB_MANIFEST_FAIL") == "1":
+    sys.exit("stub writer refused")
+root = pathlib.Path(__file__).resolve().parents[5]
+files = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, text=True).stdout.split("\n")
+folders = sorted(str(pathlib.Path(f).parent) for f in files if f.endswith("README.md") and (root / f).exists())
+out = pathlib.Path(__file__).parent / "code-folder/durable-directory-manifest.json"
+out.write_text(json.dumps({"directories": folders}, indent=2) + "\n")
+TOOL
+  git -C "$TMP" add -A && ( cd "$TMP" && python3 "$MANIFEST_TOOL" --write ) && git -C "$TMP" add -A && git -C "$TMP" commit -qm manifest
+}
+manifest_staged() { git -C "$TMP" show ":$MANIFEST" | grep -q "$1"; }
+manifest_case() { if [[ "$2" == 0 ]]; then echo "PASS  $1"; PASS=$((PASS + 1)); else echo "FAIL  $1"; FAIL=$((FAIL + 1)); fi; }
+
+setup_fixture; setup_manifest_stub
+mkdir -p "$TMP/widgets"; echo "widgets" > "$TMP/widgets/README.md"; git -C "$TMP" add widgets
+run_hook; RC=$?
+check "a new README folder refreshes the manifest and names the folder" 0 "$RC" '+    "widgets"'
+manifest_staged widgets; manifest_case "the refreshed manifest is in the index" $?
+
+setup_fixture; setup_manifest_stub
+git -C "$TMP" rm -q tools/README.md
+run_hook; RC=$?
+check "a removed README folder refreshes the manifest" 0 "$RC" "refreshed the README folder manifest"
+! manifest_staged tools; manifest_case "the removed folder left the staged manifest" $?
+
+setup_fixture; setup_manifest_stub
+echo "edited" >> "$TMP/tools/README.md"; git -C "$TMP" add tools
+STUB_MANIFEST_FAIL=1 run_hook; RC=$?
+check "an edit adds no folder, so the writer never runs" 0 "$RC"
+! grep -q "readme-manifest" "$TMP/out.log"; manifest_case "the gate says nothing on an edit" $?
+
+setup_fixture; setup_manifest_stub
+mkdir -p "$TMP/widgets"; echo "widgets" > "$TMP/widgets/README.md"; git -C "$TMP" add widgets
+rm "$TMP/tools/README.md"
+run_hook; RC=$?
+check "an unstaged deletion leaves the manifest alone with a warning" 0 "$RC" "a deletion is not staged"
+git -C "$TMP" diff --quiet -- "$MANIFEST"; manifest_case "the manifest file is unchanged" $?
+
+setup_fixture; setup_manifest_stub
+mkdir -p "$TMP/widgets"; echo "widgets" > "$TMP/widgets/README.md"; git -C "$TMP" add widgets
+cp "$TMP/.git/index" "$TMP/.git/next-index-1234.lock"
+( cd "$TMP" && GIT_INDEX_FILE="$TMP/.git/next-index-1234.lock" bash "$HOOK" >"$TMP/out.log" 2>&1 ); RC=$?
+check "a commit narrowed to a pathspec blocks and names the manifest" 1 "$RC" "name it in the commit too: $MANIFEST"
+
+setup_fixture; setup_manifest_stub
+mkdir -p "$TMP/widgets"; echo "widgets" > "$TMP/widgets/README.md"; git -C "$TMP" add widgets
+STUB_MANIFEST_FAIL=1 run_hook; RC=$?
+check "a failing writer blocks with its output" 1 "$RC" "stub writer refused"
+STUB_MANIFEST_FAIL=1 SPECKIT_SKIP_README_MANIFEST=1 run_hook; RC=$?
+check "the README manifest bypass passes a failing writer" 0 "$RC"
+
+setup_fixture; setup_manifest_stub
+git -C "$TMP" rm -q --cached "$MANIFEST_TOOL"; rm "$TMP/$MANIFEST_TOOL"
+mkdir -p "$TMP/widgets"; echo "widgets" > "$TMP/widgets/README.md"; git -C "$TMP" add widgets
+run_hook; RC=$?
+check "a missing manifest writer blocks and names its path" 1 "$RC" "the manifest writer is missing"
 
 echo "pre-commit gates: $PASS passed, $FAIL failed"
 [[ "$FAIL" -eq 0 ]]

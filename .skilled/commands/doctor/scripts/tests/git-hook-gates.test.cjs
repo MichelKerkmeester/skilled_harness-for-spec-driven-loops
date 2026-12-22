@@ -20,6 +20,7 @@ const test = require('node:test');
 
 const SCRIPT = path.resolve(__dirname, '..', 'git-hook-gates.cjs');
 const HELPER = path.resolve(__dirname, '../../../../scripts/git-hooks/lib/gate-config.sh');
+const REGISTRY = path.resolve(path.dirname(HELPER), 'gates.tsv');
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'git-hook-gates-'));
@@ -48,7 +49,9 @@ test('list reports every registered gate, all on in a fresh repository', (t) => 
   const f = fixture(t);
   const r = f.run('list');
   assert.equal(r.code, 0);
-  assert.match(r.out, /STATUS=OK GATES=16 OFF=0/);
+  const rows = fs.readFileSync(REGISTRY, 'utf8').split('\n').filter((line) => line && !line.startsWith('#'));
+  assert.ok(rows.length > 0);
+  assert.match(r.out, new RegExp(`STATUS=OK GATES=${rows.length} OFF=0`));
   assert.match(r.out, /\| cardSync \| pre-commit \| - \| - \| on \(default\) \|/);
   assert.match(r.out, /\| remotePush \| pre-push \| - \| - \| per push only \|/);
 });

@@ -680,11 +680,22 @@ describe('Claude UserPromptSubmit advisor hook', () => {
       cacheHit: false,
     }, () => undefined, persistDiagnostic);
 
-    const startedAt = performance.now();
-    await flushPendingDiagnostics(50);
+    // The write above never ends, so only the bound can release the wait. A fake clock
+    // shows it holds until the bound and no longer, whatever the runner's speed.
+    vi.useFakeTimers();
+    try {
+      let released = false;
+      const flushed = flushPendingDiagnostics(50).then(() => { released = true; });
+      await vi.advanceTimersByTimeAsync(49);
+      expect(released).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(released).toBe(true);
+      await flushed;
+    } finally {
+      vi.useRealTimers();
+    }
 
     expect(persistDiagnostic).toHaveBeenCalledOnce();
-    expect(performance.now() - startedAt).toBeLessThan(200);
   });
 
   it('DL1 keeps the full brief on the first message and drops only the directive block on a same-content repeat', async () => {

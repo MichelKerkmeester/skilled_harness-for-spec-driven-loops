@@ -138,8 +138,17 @@ describe('sync-hook-registrations.cjs', () => {
     for (const runtime of ['claude', 'codex']) {
       expect(enforce!.bindings[runtime]?.length, runtime).toBeGreaterThan(0);
     }
-    const bindingCount = registry.hooks.reduce((total, hook) => total + Object.values(hook.bindings).reduce((sum, list) => sum + list.length, 0), 0);
-    expect(bindingCount).toBe(68);
+    // Each binding becomes one command in its runtime's file. A binding under a runtime
+    // the registry does not declare would be rendered nowhere, with no other sign.
+    for (const runtime of new Set(registry.hooks.flatMap((hook) => Object.keys(hook.bindings)))) {
+      expect(Object.keys(registry.runtimes), runtime).toContain(runtime);
+    }
+    for (const [runtime, file] of [['claude', '.claude/settings.json'], ['codex', '.codex/hooks.json']]) {
+      const declared = registry.hooks.reduce((total, hook) => total + (hook.bindings[runtime]?.length ?? 0), 0);
+      const { hooks } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')) as { hooks: Record<string, Array<{ hooks: unknown[] }>> };
+      const registered = Object.values(hooks).flat().reduce((total, group) => total + group.hooks.length, 0);
+      expect(registered, file).toBe(declared);
+    }
   });
 
   it('guards a runtime that names a required tree, so its user-level copy is quiet elsewhere', () => {

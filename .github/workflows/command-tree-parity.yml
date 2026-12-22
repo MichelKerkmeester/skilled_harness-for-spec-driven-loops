@@ -97,6 +97,7 @@ jobs:
   vibe-mirror:
     # The Mistral Vibe runtime reads generated agent profiles, skill links and prompt stubs.
     # Its source and output paths are filtered above, so a change to either side runs these checks.
+    # No other workflow runs them, so a path the three scripts start to read belongs in the filter.
     name: Vibe skill, agent and prompt mirrors match their sources
     if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_TESTS != 'off'
     runs-on: ubuntu-latest

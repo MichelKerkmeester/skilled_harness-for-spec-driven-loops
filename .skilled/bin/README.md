@@ -69,6 +69,7 @@ bin/
 +-- worktree-guard.sh              # SessionStart detect-and-warn on shared main; starts the throttled numbered-worktree sweep
 +-- worktree-status.sh             # Reports worktree, branch and sync state
 +-- git-sync.sh                    # Autosync helper for the git continuous-integration workflow
++-- ci-report.cjs                  # Reports the GitHub runs of a pushed commit within a time bound
 +-- git-live-follow.sh             # Live-follow watcher for the same workflow
 +-- check-git-hooks.sh             # SessionStart guard warning on missing or drifted git hooks
 +-- check-agent-mirror-sync.cjs    # Checks each runtime's agent mirrors against .skilled/agents

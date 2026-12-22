@@ -81,7 +81,7 @@ else
 fi
 
 H="$CLONE/.opencode/scripts/git-hooks"
-SKIP_ALL="SPECKIT_SKIP_COMMENT_HYGIENE=1 SPECKIT_SKIP_SKILL_AUTHORING=1 SPECKIT_SKIP_MIRROR_PARITY=1 SPECKIT_SKIP_PHRASE_LINT=1 SPECKIT_SKIP_CARD_SYNC=1 SPECKIT_SKIP_MCP_MUTATION_CLASS=1 SPECKIT_SKIP_ROUTE_REMINT=1 SPECKIT_SKIP_SPEC_REMINT=1"
+SKIP_ALL="SPECKIT_SKIP_COMMENT_HYGIENE=1 SPECKIT_SKIP_SKILL_AUTHORING=1 SPECKIT_SKIP_MIRROR_PARITY=1 SPECKIT_SKIP_PHRASE_LINT=1 SPECKIT_SKIP_CARD_SYNC=1 SPECKIT_SKIP_MCP_MUTATION_CLASS=1 SPECKIT_SKIP_ROUTE_REMINT=1 SPECKIT_SKIP_SPEC_REMINT=1 SPECKIT_SKIP_README_MANIFEST=1"
 SPEC_DOC="$(git -C "$CLONE" ls-files 'specs/*/graph-metadata.json' 'specs/**/graph-metadata.json' | while IFS= read -r m; do d="$(dirname "$m")"; [[ -f "$CLONE/$d/spec.md" ]] && { echo "$d/spec.md"; break; }; done)"
 [[ -n "$SPEC_DOC" ]] || { echo "no spec packet to stage" >&2; exit 2; }
 
@@ -182,6 +182,13 @@ stage "$SPEC_DOC"
 run_pre_commit "$H/pre-commit" "$SKIP_ALL SPECKIT_SKIP_SPEC_REMINT=0"; RC=$?
 expect "pre-commit blocks on a missing re-derive tool" 1 "$RC" present "BLOCKED [gate:spec-remint]: re-derive tool is missing"
 unstage_all; restore_input
+
+break_input skills/sk-doc/scripts/tests/test_readme_manifest.py
+check_names "a missing README manifest writer" "\$SOURCE_ROOT/skills/sk-doc/scripts/tests/test_readme_manifest.py resolves nowhere"
+mkdir "$CLONE/drill-folder"; echo "drill" > "$CLONE/drill-folder/README.md"; git -C "$CLONE" add drill-folder
+run_pre_commit "$H/pre-commit" "$SKIP_ALL SPECKIT_SKIP_README_MANIFEST=0"; RC=$?
+expect "pre-commit blocks on a missing README manifest writer" 1 "$RC" present "BLOCKED [gate:readme-manifest]: the manifest writer is missing"
+unstage_all; rm -rf "$CLONE/drill-folder"; restore_input
 
 break_input hooks/shared/hook-flags.sh
 check_names "a missing kill switch" "\$SOURCE_ROOT/hooks/shared/hook-flags.sh resolves nowhere"
