@@ -2,7 +2,7 @@
 name: system-cli-orchestration
 description: "Parent hub for external CLI dispatch: routes to five workflow modes through mode-registry.json; dispatches by workflowMode."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 2.1.8.0
+version: 2.1.9.0
 metadata:
   family: cli
 ---

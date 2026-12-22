@@ -50,7 +50,7 @@ The agents are the exception. Claude declares tools in a `tools:` list, so each 
 ## 3. GETTING STARTED
 
 1. Start Claude Code from the repository root. It reads `.claude/settings.json` for its hooks, permissions and environment.
-2. Point the session at the shared rules. Claude Code 2.1.277 and later reads the root [`AGENTS.md`](../AGENTS.md) itself. An older version reads only `CLAUDE.md`, and this repository ships none, so add `@AGENTS.md` to your user `CLAUDE.md` or symlink `~/.claude/CLAUDE.md` to this checkout's `AGENTS.md`.
+2. Point the session at the shared rules. Claude Code 2.1.277 and later reads the root [`AGENTS.md`](../AGENTS.md) itself. An older version reads only `CLAUDE.md`, and this repository ships none, so add `@AGENTS.md` to your user `CLAUDE.md` or symlink `~/.claude/CLAUDE.md` to this checkout's `AGENTS.md`. Remove that pointer once you run a newer version, because the same rules then load twice in every session.
 3. Type `/` to list the commands. They group under a family prefix, such as `/speckit`, `/doctor`, `/create`, `/deep` and `/design`.
 4. Run the checks in section 5 after you change a file in `.skilled/`.
 
@@ -89,7 +89,7 @@ The first prints a visibility line, then a `[runtime-mirror-sync] PASS: <n> mirr
 
 - **The agent fork is compared as token sets.** A reworded sentence that reuses the same words passes, so the pair can differ in wording while the check stays green.
 - **`agents/README.txt` has no check.** A new agent file can sit in `agents/` and never appear in the roster beside it.
-- **The instructions depend on a file outside this repository.** Claude Code reads `CLAUDE.md`, and this checkout has none, so a machine without the `@AGENTS.md` pointer starts with no shared rules. `/doctor:agents-md` checks only a root `CLAUDE.md`, so it cannot see your user file. Read `~/.claude/CLAUDE.md` to confirm the pointer.
+- **An older Claude Code starts without the shared rules.** Before 2.1.277 it reads only `CLAUDE.md`, and this checkout has none. `/doctor:agents-md` checks only a root `CLAUDE.md`, so it cannot see a pointer in your user file. Run `claude --version`, and read `~/.claude/CLAUDE.md` when the version is older.
 - **The checks prove discovery, not behavior.** They show that each path resolves from this folder. They cannot show how a given Claude Code release uses it.
 
 ---
