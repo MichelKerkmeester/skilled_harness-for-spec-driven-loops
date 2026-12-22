@@ -12,19 +12,19 @@ const LEVELS: RenderLevel[] = ['1', '2', '3', '3+'];
 const DOCS = ['spec', 'plan', 'tasks', 'implementation-summary'] as const;
 
 const ANCHOR_COUNTS: Record<string, number> = {
-  '1/spec': 8,
+  '1/spec': 9,
   '1/plan': 7,
   '1/tasks': 6,
   '1/implementation-summary': 6,
-  '2/spec': 11,
+  '2/spec': 12,
   '2/plan': 9,
   '2/tasks': 15,
   '2/implementation-summary': 6,
-  '3/spec': 8,
+  '3/spec': 9,
   '3/plan': 12,
   '3/tasks': 21,
   '3/implementation-summary': 6,
-  '3+/spec': 12,
+  '3+/spec': 13,
   '3+/plan': 15,
   '3+/tasks': 21,
   '3+/implementation-summary': 6,

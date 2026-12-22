@@ -2758,7 +2758,7 @@ export function runClassifyGate(request = {}) {
  * the next mutation. Returns `observe` as a no-op when nothing was delivered.
  *
  * @param {{tool: string, filePath: string|null|undefined, toolInput?: unknown, sessionID: string|undefined, projectDir: string, env?: NodeJS.ProcessEnv, runtimeKey: string}} request
- * @returns {{decision: 'allow'|'advise'|'deny', detail?: string, wouldDeny?: boolean, gateOpenUndelivered?: boolean, trivialSkip?: boolean, observe: () => void}}
+ * @returns {{decision: 'allow'|'advise'|'deny', detail?: string, wouldDeny?: boolean, gateOpenUndelivered?: boolean, autoBound?: boolean, trivialSkip?: boolean, observe: () => void}}
  */
 export function runEnforceGate(request = {}) {
   const env = request.env ?? process.env;

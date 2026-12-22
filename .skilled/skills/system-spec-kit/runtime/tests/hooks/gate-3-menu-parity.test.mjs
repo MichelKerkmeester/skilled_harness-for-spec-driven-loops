@@ -4,7 +4,11 @@
 // Drift guard: every presentation and compiled contract that shows the Gate 3
 // spec-folder menu must carry the canonical option C wording from the shared
 // core, so a rewording of GATE_3_CHOICE_RELATED cannot leave a stale menu
-// behind. A failure names the file, the drifting line and the expected text.
+// behind. The deep research and review menus are deliberate exceptions: their
+// option C names the run as the next phase child beside the matched one, or a
+// resume of an existing `research-` / `review-` run child, so they carry their
+// own expected wording. A failure names the file, the drifting line and the
+// expected text.
 // Run with: node --test gate-3-menu-parity.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,6 +17,16 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { GATE_3_CHOICE_RELATED } from '../../hooks/lib/spec-gate/spec-gate-core.mjs';
+
+const DEEP_RESEARCH_CHOICE_RELATED = 'C) Related phase child: the run becomes the next child beside it under the same parent, or resumes a `research-` run child that already holds its state [if match found]';
+const DEEP_REVIEW_CHOICE_RELATED = 'C) Related phase child: the run becomes the next child beside it under the same parent, or resumes a `review-` run child that already holds its state [if match found]';
+
+const DEEP_MENU_EXPECTED = {
+  '.skilled/commands/deep/assets/deep-research-presentation.txt': DEEP_RESEARCH_CHOICE_RELATED,
+  '.skilled/commands/deep/assets/compiled/deep-research.contract.markdown': DEEP_RESEARCH_CHOICE_RELATED,
+  '.skilled/commands/deep/assets/deep-review-presentation.txt': DEEP_REVIEW_CHOICE_RELATED,
+  '.skilled/commands/deep/assets/compiled/deep-review.contract.markdown': DEEP_REVIEW_CHOICE_RELATED,
+};
 
 // This suite sits six directories below the repository root.
 const REPO_ROOT = fileURLToPath(new URL('../../../../../../', import.meta.url));
@@ -42,14 +56,15 @@ function findOptionCLine(content) {
 }
 
 for (const file of GATE_3_MENU_FILES) {
-  test(`option C menu in ${file} matches GATE_3_CHOICE_RELATED`, () => {
+  const expected = DEEP_MENU_EXPECTED[file] ?? GATE_3_CHOICE_RELATED;
+  test(`option C menu in ${file} matches its canonical Gate 3 wording`, () => {
     const content = readFileSync(join(REPO_ROOT, file), 'utf8');
     const found = findOptionCLine(content);
     assert.ok(
-      found !== null && found.text.includes(GATE_3_CHOICE_RELATED),
+      found !== null && found.text.includes(expected),
       `${file} has drifted from the canonical Gate 3 option C wording`
         + (found ? ` (line ${found.number}): ${found.text}` : ' and has no "C) Related" menu line')
-        + `\nExpected to contain: ${GATE_3_CHOICE_RELATED}`,
+        + `\nExpected to contain: ${expected}`,
     );
   });
 }

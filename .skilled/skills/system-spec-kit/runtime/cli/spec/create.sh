@@ -836,7 +836,7 @@ create_graph_metadata_file() {
     local parent_name
     parent_name="$(basename "$(dirname "$folder_path")")"
     local parent_id="null"
-    if [[ "$parent_name" =~ ^[0-9]{3}(?:[-_].+)?$ ]]; then
+    if [[ "$parent_name" =~ ^[0-9]{3}([-_].+)?$ ]]; then
         local parent_rel
         parent_rel="$(dirname "$relative_spec")"
         parent_id="\"${parent_rel}\""
