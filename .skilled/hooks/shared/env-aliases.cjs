@@ -38,6 +38,15 @@ function newNameFor(key) {
   return null;
 }
 
+// Every legacy MK_ name the bridge maps onto a new name. The candidates are run
+// back through newNameFor, because the MK_ catch-all also matches a name that a
+// more specific rule sends elsewhere.
+function legacyNamesFor(name) {
+  return PREFIX_RULES.filter(([, newPrefix]) => name.startsWith(newPrefix))
+    .map(([oldPrefix, newPrefix]) => oldPrefix + name.slice(newPrefix.length))
+    .filter((legacy) => newNameFor(legacy) === name);
+}
+
 // Copy every legacy MK_ value forward onto its new name when the new name is
 // unset. Idempotent and cheap; safe to call from any entry point at load.
 function applyEnvAliases(env) {
@@ -51,4 +60,4 @@ function applyEnvAliases(env) {
   return target;
 }
 
-module.exports = { applyEnvAliases, newNameFor, PREFIX_RULES };
+module.exports = { applyEnvAliases, newNameFor, legacyNamesFor, PREFIX_RULES };

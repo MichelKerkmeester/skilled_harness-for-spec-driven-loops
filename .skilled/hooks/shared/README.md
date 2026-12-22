@@ -101,10 +101,10 @@ shared/
 
 | File | Responsibility |
 |---|---|
-| `hook-flags.cjs` | Canonical resolver. Exports `isHookEnabled`, `hookFlagDecision`, `isFlagOn`, `concernFlag`, `runtimeEnableFlag`, `isTruthy`, `loadConfigFile`, `switchAlias`, `configPath` and `_resetConfigCache`, plus the tables `MASTER_FLAG`, `MASTER_ALIASES`, `CONCERN_CANONICAL`, `LEGACY_ALIASES`, `DEFAULT_OFF`, `DEFAULT_ON_RUNTIMES`, `RUNTIMES` and `SWITCH_ALIAS_PREFIXES`. Calls the alias bridge at load and caches the config file per process. |
+| `hook-flags.cjs` | Canonical resolver. Exports `isHookEnabled`, `hookFlagDecision`, `isFlagOn`, `concernFlag`, `concernSwitchNames`, `runtimeEnableFlag`, `isTruthy`, `loadConfigFile`, `switchAlias`, `configPath` and `_resetConfigCache`, plus the tables `MASTER_FLAG`, `MASTER_ALIASES`, `CONCERN_CANONICAL`, `LEGACY_ALIASES`, `DEFAULT_OFF`, `DEFAULT_ON_RUNTIMES`, `RUNTIMES` and `SWITCH_ALIAS_PREFIXES`. Calls the alias bridge at load and caches the config file per process. |
 | `hook-flags.mjs` | ESM facade. Loads the resolver through `createRequire`, so `.mjs` adapters and ESM plugins read one implementation. Its named exports are `isHookEnabled`, `hookFlagDecision`, `concernFlag`, `runtimeEnableFlag`, `isTruthy`, `MASTER_FLAG`, `LEGACY_ALIASES`, `DEFAULT_OFF`, `RUNTIMES`, `loadConfigFile` and `configPath`. Its default export is the whole resolver, so reach `isFlagOn` and the other tables through the default import. |
 | `hook-flags.sh` | POSIX shell port. `hook_enabled <concern> [runtime]` returns 1 when the concern is off. `hook_flag_on <name>` checks one named switch and refuses any name that is not a plain variable name. Resolves the config file when it is sourced. Carries the same master switch and the same default-shape concern switch as the Node resolver. It also carries the `session-handover` enable switches. Carries no canonical override and no per-concern legacy alias, though it honors the legacy master alias `MK_HOOKS_DISABLED`. |
-| `env-aliases.cjs` | `applyEnvAliases(env?)` copies each `MK_*` value onto its current name when that name is unset. `PREFIX_RULES` lists the specific prefixes first and the catch-all `MK_` → `SYSTEM_` rule last. |
+| `env-aliases.cjs` | `applyEnvAliases(env?)` copies each `MK_*` value onto its current name when that name is unset. `legacyNamesFor(name)` lists the `MK_*` names that map onto a current name. `PREFIX_RULES` lists the specific prefixes first and the catch-all `MK_` → `SYSTEM_` rule last. |
 | `hook-adapter-shared.cjs` | `readStdin({ timeoutMs, maxBytes })` resolves at 3000 ms with the bytes received so far, rejects on a stream error and resolves an empty string past the byte cap. `parseJsonFailOpen(raw)` returns `null` on bad JSON. |
 | `payload-dir.mjs` | `sessionDirFor(cwd)` resolves a relative payload directory against the checkout and falls back to the checkout. `existingDirectory(path)` is true only for an absolute path that already exists as a directory, so a payload cannot cause a hook to create a tree wherever it names. |
 | `cli-entry.mjs` | `isCliEntry(importMetaUrl, entryArg)` compares both paths after `realpathSync`, so a hook reached through a symlinked `.skilled` tree still runs its main step. |
@@ -160,7 +160,7 @@ A disabled concern stops at the second box. It never reads a payload.
 `isHookEnabled` answers in this order and stops at the first rung that applies.
 
 1. The master switch `SYSTEM_HOOKS_DISABLED`, or its legacy alias `MK_HOOKS_DISABLED`. A truthy value disables every concern on every runtime.
-2. The concern's kill switch from `concernFlag()`, or one of its `LEGACY_ALIASES`.
+2. The concern's kill switch from `concernFlag()`, or one of its `LEGACY_ALIASES`. The older `MK_` spellings of these names count too, because `env-aliases.cjs` maps them onto the new ones first. A value under the new name wins.
 3. For a concern in `DEFAULT_OFF`, the runtime enable switch, then the global enable switch, then the runtime default.
 4. Anything left over is on.
 

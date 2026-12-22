@@ -5,11 +5,10 @@
 
 const {
   DEFAULT_OFF,
-  LEGACY_ALIASES,
   MASTER_ALIASES,
   MASTER_FLAG,
   RUNTIMES,
-  concernFlag,
+  concernSwitchNames,
   runtimeEnableFlag,
 } = require('../../../shared/hook-flags.cjs');
 
@@ -24,15 +23,14 @@ const RUNTIME_SWITCH_KEYS = Object.freeze(RUNTIMES.map((runtime) => runtimeEnabl
 const RELAUNCH_SWITCH_KEYS = Object.freeze([
   ...RUNTIME_SWITCH_KEYS,
   DEFAULT_OFF[CONCERN],
-  concernFlag(CONCERN),
-  ...(LEGACY_ALIASES[CONCERN] || []),
+  ...concernSwitchNames(CONCERN),
   MASTER_FLAG,
   ...MASTER_ALIASES,
 ]);
 
 // A hop can start the next session on the goal command, which refuses while the goal
 // concern is off, so an exported goal kill switch would fail those cases as well.
-const GOAL_SWITCH_KEYS = Object.freeze([concernFlag('goal'), ...(LEGACY_ALIASES.goal || [])]);
+const GOAL_SWITCH_KEYS = Object.freeze(concernSwitchNames('goal'));
 
 // The flags file can hold the same switches, so an inherited path to the developer's
 // file leaks them too. A sandbox that needs a flags file sets its own path. The hard

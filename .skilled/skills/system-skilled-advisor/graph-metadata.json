@@ -8,7 +8,7 @@
     "enhances": [
       {
         "target": "system-cli-orchestration",
-        "weight": 0.75,
+        "weight": 0.7,
         "context": "routes opencode and claude delegation requests via the system-cli-orchestration hub (cli-opencode / cli-claude-code modes)"
       },
       {

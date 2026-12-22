@@ -12,11 +12,13 @@ const {
   isHookEnabled,
   isFlagOn,
   concernFlag,
+  concernSwitchNames,
   isTruthy,
   MASTER_FLAG,
   LEGACY_ALIASES,
   loadConfigFile,
   _resetConfigCache,
+  hookFlagDecision,
 } = require("./hook-flags.cjs");
 
 test("enabled by default when no flag is set", () => {
@@ -51,6 +53,71 @@ test("legacy aliases still disable their concern", () => {
   assert.equal(isHookEnabled("spec-gate", { SPECKIT_SPEC_GATE_DISABLED: "on" }), false);
   // an alias for one concern must not disable a different concern
   assert.equal(isHookEnabled("dispatch", { OPENCODE_GOAL_PLUGIN_DISABLED: "1" }), true);
+});
+
+// These MK_ names used to be rows in LEGACY_ALIASES. The env-aliases bridge
+// maps them now, so each still disables its concern from a passed env or config.
+test("former MK_ aliases still disable their concern through the bridge", () => {
+  const rows = [
+    ["goal", "MK_GOAL_DISABLED"],
+    ["goal", "MK_GOAL_PLUGIN_DISABLED"],
+    ["dispatch", "MK_DISPATCH_DISABLED"],
+    ["dispatch", "MK_CLI_DISPATCH_AUDIT_DISABLED"],
+    ["dispatch-guard", "MK_DISPATCH_DISABLED"],
+    ["skill-advisor", "MK_SKILL_ADVISOR_DISABLED"],
+    ["skill-advisor", "MK_SKILL_ADVISOR_HOOK_DISABLED"],
+    ["skill-advisor", "MK_SKILL_ADVISOR_PLUGIN_DISABLED"],
+    ["completion", "MK_COMPLETION_DISABLED"],
+    ["completion", "MK_COMPLETION_SENTINEL_DISABLED"],
+    ["completion", "MK_SPECKIT_COMPLETION_DISABLED"],
+    ["spec-gate", "MK_SPEC_GATE_DISABLED"],
+    ["mcp-route-guard", "MK_MCP_ROUTE_GUARD_DISABLED"],
+    ["codex-watchdog", "MK_CODEX_WATCHDOG_DISABLED"],
+    ["codex-watchdog", "MK_CODEX_HOOKS_WATCHDOG_DISABLED"],
+    ["dist-freshness", "MK_DIST_FRESHNESS_DISABLED"],
+    ["dist-freshness", "MK_DIST_FRESHNESS_GUARD_DISABLED"],
+    ["git-preflight", "MK_GIT_PREFLIGHT_DISABLED"],
+    ["hook-install", "MK_HOOK_INSTALL_DISABLED"],
+    ["permission-policy", "MK_PERMISSION_POLICY_DISABLED"],
+    ["session-lifecycle", "MK_SESSION_LIFECYCLE_DISABLED"],
+    ["session-cleanup", "MK_SESSION_CLEANUP_DISABLED"],
+    ["task-dispatch", "MK_TASK_DISPATCH_DISABLED"],
+    ["post-edit-quality", "MK_POST_EDIT_QUALITY_DISABLED"],
+  ];
+  for (const [concern, name] of rows) {
+    assert.equal(isHookEnabled(concern, { [name]: "1" }), false, `${name} in a passed env for ${concern}`);
+    assert.equal(isHookEnabled(concern, {}, { [name]: "1" }), false, `${name} in a config object for ${concern}`);
+  }
+  for (const names of Object.values(LEGACY_ALIASES)) {
+    assert.equal(names.some((name) => name.startsWith("MK_")), false);
+  }
+});
+
+test("concernSwitchNames lists every spelling that switches a concern off", () => {
+  assert.deepEqual([...concernSwitchNames("goal")].sort(), [
+    "MK_GOAL_DISABLED",
+    "MK_GOAL_PLUGIN_DISABLED",
+    "OPENCODE_GOAL_DISABLED",
+    "OPENCODE_GOAL_PLUGIN_DISABLED",
+  ]);
+  assert.ok(concernSwitchNames("dispatch").includes("MK_CLI_DISPATCH_AUDIT_DISABLED"));
+  assert.deepEqual(concernSwitchNames(" "), []);
+  for (const concern of ["goal", "dispatch", "skill-advisor", "session-handover"]) {
+    for (const name of concernSwitchNames(concern)) {
+      assert.equal(hookFlagDecision(concern, { [name]: "1" }).enabled, false, `${name} for ${concern}`);
+    }
+  }
+});
+
+test("bridging injected env and config objects never mutates the caller's objects", () => {
+  const env = Object.freeze({ MK_GOAL_DISABLED: "1" });
+  const config = Object.freeze({ MK_GOAL_PLUGIN_DISABLED: "1" });
+  assert.equal(isHookEnabled("goal", env, config), false);
+  assert.deepEqual(Object.keys(env), ["MK_GOAL_DISABLED"]);
+  assert.deepEqual(Object.keys(config), ["MK_GOAL_PLUGIN_DISABLED"]);
+  assert.equal(isFlagOn("MK_GOAL_DISABLED", env, config), true);
+  assert.deepEqual(Object.keys(env), ["MK_GOAL_DISABLED"]);
+  assert.deepEqual(Object.keys(config), ["MK_GOAL_PLUGIN_DISABLED"]);
 });
 
 test("the renamed skill's spellings still disable the skill-advisor concern", () => {
@@ -394,6 +461,16 @@ test("isFlagOn reads a named switch with the kill-switch precedence", () => {
   assert.equal(isFlagOn("", { "": "1" }), false);
 });
 
+test("isFlagOn accepts an MK_ name and its bridged spelling", () => {
+  const name = "MK_SKILL_ADVISOR_HOOK_DISABLED";
+  const mapped = "SYSTEM_SKILL_ADVISOR_HOOK_DISABLED";
+  assert.equal(isFlagOn(name, { [name]: "1" }), true);
+  assert.equal(isFlagOn(name, {}, { [name]: "1" }), true);
+  assert.equal(isFlagOn(name, { [mapped]: "1" }), true);
+  assert.equal(isFlagOn(name, {}, { [mapped]: "1" }), true);
+  assert.equal(isFlagOn(name, { [mapped]: "0" }, { [name]: "1" }), false);
+});
+
 test("hook_flag_on reads a named switch from the environment first, then the config file", () => {
   const { spawnSync } = require("node:child_process");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hook-flags-named-"));
@@ -695,5 +772,21 @@ test("every runtime the relaunch loop accepts has its own enable switch in both 
     assert.deepEqual(hookFlagDecision("session-handover", off, {}, { runtime }), { enabled: false, key, reason: "runtime" }, runtime);
     assert.equal(shell(runtime, on), "on", `${runtime}: hook-flags.sh`);
     assert.equal(shell(runtime, off), "off", `${runtime}: hook-flags.sh`);
+  }
+});
+
+test("a legacy MK_ name set in the live environment after load still disables its hook", () => {
+  const names = concernSwitchNames("spec-gate");
+  const saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  try {
+    for (const name of names) delete process.env[name];
+    process.env.MK_SPEC_GATE_DISABLED = "1";
+    assert.equal(hookFlagDecision("spec-gate", process.env, {}).enabled, false);
+    assert.equal(process.env.SYSTEM_SPEC_GATE_DISABLED, undefined);
+  } finally {
+    for (const [name, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
   }
 });

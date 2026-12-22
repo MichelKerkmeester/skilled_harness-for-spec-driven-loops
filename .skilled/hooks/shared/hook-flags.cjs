@@ -24,12 +24,15 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { applyEnvAliases, legacyNamesFor, newNameFor } = require("./env-aliases.cjs");
 
-// Bridge legacy env names onto their new equivalents once, as early as possible.
-// Nearly every runtime hook loads this module, so wiring the bridge here covers
-// the whole library from a single place; entry points with no flag dependency
-// (the standalone daemon launchers) call it themselves.
-require("./env-aliases.cjs").applyEnvAliases();
+// Bridge the live environment's legacy MK_ names onto their new equivalents
+// once, as early as possible. Nearly every runtime hook loads this module, so
+// wiring the bridge here covers the whole library from a single place; entry
+// points with no flag dependency (the standalone daemon launchers) call it
+// themselves. Injected env and config objects are bridged on private copies
+// inside the resolvers.
+applyEnvAliases();
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -53,20 +56,21 @@ const CONCERN_CANONICAL = {
   "post-edit-quality": "SK_CODE_POST_EDIT_QUALITY_DISABLED",
 };
 
-// concern -> extra env vars that also disable it. Three generations coexist here
-// so operator config written against any of them keeps working: the still-older
-// MK_/SPECKIT_ aliases, and the self-describing variant names that a concern's
-// own plugin/config/docs use where they differ from concernFlag()'s canonical
-// (e.g. a plugin's *_PLUGIN_DISABLED / *_HOOK_DISABLED const, or a doc's shorter
-// spelling). concernFlag() supplies the one canonical name; everything a real
-// surface also documents or exports for the same concern is listed here so the
-// documented switch actually disables the hook.
+// concern -> extra env vars that also disable it: the SPECKIT_ aliases and the
+// self-describing variant names that a concern's own plugin/config/docs use
+// where they differ from concernFlag()'s canonical name (e.g. a plugin's
+// *_PLUGIN_DISABLED / *_HOOK_DISABLED const, or a doc's shorter spelling). MK_
+// names are not listed here; env-aliases.cjs bridges them onto their new names
+// at load and on the copies the resolver reads. concernFlag() supplies the one
+// canonical name; everything a real surface also documents or exports for the
+// same concern is listed here so the documented switch actually disables the
+// hook.
 const LEGACY_ALIASES = {
-  goal: ["OPENCODE_GOAL_PLUGIN_DISABLED", "MK_GOAL_DISABLED", "MK_GOAL_PLUGIN_DISABLED"],
-  dispatch: ["SYSTEM_DISPATCH_DISABLED", "MK_DISPATCH_DISABLED", "MK_CLI_DISPATCH_AUDIT_DISABLED"],
+  goal: ["OPENCODE_GOAL_PLUGIN_DISABLED"],
+  dispatch: ["SYSTEM_DISPATCH_DISABLED"],
   // The preflight guard split off from the audit log, but the whole-surface
   // switch that predates the split still has to silence both halves.
-  "dispatch-guard": ["SYSTEM_DISPATCH_DISABLED", "MK_DISPATCH_DISABLED"],
+  "dispatch-guard": ["SYSTEM_DISPATCH_DISABLED"],
   "skill-advisor": [
     // The skill was renamed, and daemons started from older checkouts keep
     // exporting the pre-rename spellings, so both generations stay honored.
@@ -75,30 +79,16 @@ const LEGACY_ALIASES = {
     "SYSTEM_SKILLED_ADVISOR_PLUGIN_DISABLED",
     "SYSTEM_SKILL_ADVISOR_HOOK_DISABLED",
     "SYSTEM_SKILL_ADVISOR_PLUGIN_DISABLED",
-    "MK_SKILL_ADVISOR_DISABLED",
-    "MK_SKILL_ADVISOR_HOOK_DISABLED",
-    "MK_SKILL_ADVISOR_PLUGIN_DISABLED",
     "SPECKIT_SKILL_ADVISOR_HOOK_DISABLED",
     "SPECKIT_SKILL_ADVISOR_PLUGIN_DISABLED",
   ],
   completion: [
     "SYSTEM_SPECKIT_COMPLETION_DISABLED",
     "SYSTEM_COMPLETION_SENTINEL_DISABLED",
-    "MK_COMPLETION_DISABLED",
-    "MK_COMPLETION_SENTINEL_DISABLED",
-    "MK_SPECKIT_COMPLETION_DISABLED",
   ],
-  "spec-gate": ["MK_SPEC_GATE_DISABLED", "SPECKIT_SPEC_GATE_DISABLED"],
-  "mcp-route-guard": ["MK_MCP_ROUTE_GUARD_DISABLED"],
-  "codex-watchdog": ["CODEX_WATCHDOG_DISABLED", "MK_CODEX_WATCHDOG_DISABLED", "MK_CODEX_HOOKS_WATCHDOG_DISABLED"],
-  "dist-freshness": ["MK_DIST_FRESHNESS_DISABLED", "MK_DIST_FRESHNESS_GUARD_DISABLED"],
-  "git-preflight": ["MK_GIT_PREFLIGHT_DISABLED"],
-  "hook-install": ["MK_HOOK_INSTALL_DISABLED"],
-  "permission-policy": ["MK_PERMISSION_POLICY_DISABLED"],
-  "session-lifecycle": ["MK_SESSION_LIFECYCLE_DISABLED"],
-  "session-cleanup": ["MK_SESSION_CLEANUP_DISABLED"],
-  "task-dispatch": ["MK_TASK_DISPATCH_DISABLED"],
-  "post-edit-quality": ["MK_POST_EDIT_QUALITY_DISABLED"],
+  "spec-gate": ["SPECKIT_SPEC_GATE_DISABLED"],
+  "codex-watchdog": ["CODEX_WATCHDOG_DISABLED"],
+  "dist-freshness": ["SYSTEM_DIST_FRESHNESS_GUARD_DISABLED"],
 };
 
 // concern -> the switch that turns it on. A concern listed here is off until the
@@ -212,6 +202,25 @@ function _resetConfigCache() {
   cachedConfig = null;
 }
 
+// The environment to resolve against, bridged on a private copy so the caller's
+// object is never mutated. The live process.env is bridged here as well, because
+// a legacy name can be set after this module loaded.
+function bridgedEnv(env, hasEnv) {
+  return applyEnvAliases({ ...(hasEnv ? env : process.env) });
+}
+
+// A bridged private copy of the config source, so neither the caller's object
+// nor the cached file config is mutated.
+function bridgedConfig(config, hasEnv) {
+  const raw =
+    config !== undefined && config !== null
+      ? config
+      : hasEnv
+        ? EMPTY_CONFIG
+        : fileConfig();
+  return applyEnvAliases({ ...raw });
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 4. CORE LOGIC
 // ─────────────────────────────────────────────────────────────────────────────
@@ -241,13 +250,8 @@ function isHookEnabled(concern, env, config, options) {
 // those of isHookEnabled.
 function hookFlagDecision(concern, env, config, options) {
   const hasEnv = env !== undefined && env !== null;
-  const source = hasEnv ? env : process.env;
-  const cfg =
-    config !== undefined && config !== null
-      ? config
-      : hasEnv
-        ? EMPTY_CONFIG
-        : fileConfig();
+  const source = bridgedEnv(env, hasEnv);
+  const cfg = bridgedConfig(config, hasEnv);
   const resolve = (key) => {
     const fromEnv = source[key];
     return fromEnv !== undefined ? fromEnv : cfg[key];
@@ -311,15 +315,18 @@ function runtimeEnableFlag(concern, runtime) {
 function isFlagOn(name, env, config) {
   if (typeof name !== "string" || !name.trim()) return false;
   const hasEnv = env !== undefined && env !== null;
-  const source = hasEnv ? env : process.env;
-  if (source[name] !== undefined) return isTruthy(source[name]);
-  const cfg =
-    config !== undefined && config !== null
-      ? config
-      : hasEnv
-        ? EMPTY_CONFIG
-        : fileConfig();
-  return isTruthy(cfg[name]);
+  const source = bridgedEnv(env, hasEnv);
+  const cfg = bridgedConfig(config, hasEnv);
+  const names = [name];
+  const bridged = newNameFor(name);
+  if (bridged && bridged !== name) names.push(bridged);
+  for (const key of names) {
+    if (source[key] !== undefined) return isTruthy(source[key]);
+  }
+  for (const key of names) {
+    if (cfg[key] !== undefined) return isTruthy(cfg[key]);
+  }
+  return false;
 }
 
 // The canonical per-concern kill-switch env var for a concern slug. A blank
@@ -332,6 +339,17 @@ function concernFlag(concern) {
   return "SYSTEM_" + slug.toUpperCase().replace(/[^A-Z0-9]+/g, "_") + "_DISABLED";
 }
 
+// Every env name that switches a concern off on its own: the canonical flag, its
+// aliases and the legacy spellings the bridge maps onto any of them. A caller that
+// strips a concern's switches from an environment needs all of them, because one
+// left behind is bridged back. The master switch is not included.
+function concernSwitchNames(concern) {
+  const canonical = concernFlag(concern);
+  if (canonical === null) return [];
+  const names = [canonical, ...(LEGACY_ALIASES[String(concern).trim()] || [])];
+  return [...new Set([...names, ...names.flatMap(legacyNamesFor)])];
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 5. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -341,6 +359,7 @@ module.exports = {
   hookFlagDecision,
   isFlagOn,
   concernFlag,
+  concernSwitchNames,
   runtimeEnableFlag,
   isTruthy,
   loadConfigFile,

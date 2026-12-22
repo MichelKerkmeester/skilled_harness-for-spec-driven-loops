@@ -41,10 +41,9 @@ interface HookFlagsResolver {
   ): { enabled: boolean; key: string | null };
   loadConfigFile(path: string): Record<string, string>;
   configPath(): string;
-  concernFlag(concern: string): string | null;
+  concernSwitchNames(concern: string): readonly string[];
   MASTER_FLAG: string;
   MASTER_ALIASES: readonly string[];
-  LEGACY_ALIASES: Readonly<Record<string, readonly string[]>>;
 }
 
 // The source and the built module sit at different depths below .skilled, so the
@@ -68,7 +67,6 @@ function loadHookFlags(): HookFlagsResolver | null {
 }
 
 const hookFlags = loadHookFlags();
-const skillAdvisorFlag = hookFlags?.concernFlag('skill-advisor') ?? null;
 
 // Callers strip these names to isolate a scope from a switch set in the shell.
 export const ADVISOR_DISABLED_FLAGS: readonly string[] = hookFlags === null
@@ -76,8 +74,7 @@ export const ADVISOR_DISABLED_FLAGS: readonly string[] = hookFlags === null
   : [
       hookFlags.MASTER_FLAG,
       ...hookFlags.MASTER_ALIASES,
-      ...(skillAdvisorFlag === null ? [] : [skillAdvisorFlag]),
-      ...(hookFlags.LEGACY_ALIASES['skill-advisor'] ?? []),
+      ...hookFlags.concernSwitchNames('skill-advisor'),
     ];
 
 // Both arguments go in so an explicit environment never drops the file. The file

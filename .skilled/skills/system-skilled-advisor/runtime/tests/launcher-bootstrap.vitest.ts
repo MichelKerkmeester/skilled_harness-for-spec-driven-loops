@@ -117,7 +117,7 @@ describe('system-skilled-advisor launcher bootstrap', () => {
     const switchNames = Object.keys(sourceEnv).filter((name) => name !== 'PATH');
     // A short list would quietly narrow this case back to one concern, so the
     // fixture's size is asserted before the env assertion below.
-    expect(switchNames).toHaveLength(13);
+    expect(switchNames).toHaveLength(16);
     // Each caller reads the switch in its own process. A daemon that inherited it
     // would abstain for every later caller in the checkout, so it stays out.
     expect(launcher.createChildEnv(sourceEnv)).toEqual({
