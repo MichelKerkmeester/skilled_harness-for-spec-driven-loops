@@ -23,7 +23,7 @@
 const phrasesByPathCache = new WeakMap();
 
 /**
- * @param {{ paths: string[], phrases: Record<string, number[]> }} index Parsed trigger index.
+ * @param {{ paths: Record<string, string>, phrases: Record<string, string[]> }} index Parsed trigger index.
  * @returns {Map<string, Set<string>>} Phrases keyed by the document path that owns them.
  */
 function phrasesByPath(index) {
@@ -49,7 +49,7 @@ function phrasesByPath(index) {
 /**
  * The normalized phrases an index attributes to one document.
  *
- * @param {{ paths: string[], phrases: Record<string, number[]> }} index Parsed trigger index.
+ * @param {{ paths: Record<string, string>, phrases: Record<string, string[]> }} index Parsed trigger index.
  * @param {string} documentPath Canonical repo-relative document path.
  * @returns {Set<string>} Attributed phrases, empty when the index does not list the path.
  */
@@ -65,7 +65,7 @@ export function indexedPhrasesFor(index, documentPath) {
  * Compares a document's declared phrases with what the index attributes to it.
  * Equality is by set, so a one-word change is stale even when the count holds.
  *
- * @param {{ paths: string[], phrases: Record<string, number[]> }} index Parsed trigger index.
+ * @param {{ paths: Record<string, string>, phrases: Record<string, string[]> }} index Parsed trigger index.
  * @param {string} documentPath Canonical repo-relative document path.
  * @param {Iterable<string>} declaredPhrases Normalized phrases the document declares now.
  * @returns {{ added: string[], removed: string[] }} Declared but not indexed, and indexed but no

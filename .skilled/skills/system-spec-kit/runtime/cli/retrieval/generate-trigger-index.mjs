@@ -17,8 +17,9 @@
 // each exempt document and why it is exempt.
 //
 // The artifact is sized for a cold read, because every lookup pays to parse the
-// whole of it. Paths are interned into one sorted table and referenced by
-// integer, per-phrase token lists are left to be re-derived from the key, and
+// whole of it. Paths are interned into one table keyed by the first 10 hex
+// characters of each path's SHA-256 and referenced by that key, per-phrase token
+// lists are left to be re-derived from the key, and
 // raw phrase spellings move to a diagnostics fixture. Nothing stored here
 // exists to answer partial substrings: the lookup scans the phrase keys, which
 // is cheaper than shipping a posting list that reproduces them.
@@ -62,7 +63,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { TRIGGER_INDEX_SCHEMA_VERSION, assertTriggerIndexShape, publishJson, sha256, stableStringify } from './lib/artifact.mjs';
+import { TRIGGER_INDEX_SCHEMA_VERSION, assertTriggerIndexShape, pathId, publishJson, sha256, stableStringify } from './lib/artifact.mjs';
 import { EXCLUSIONS, IGNORED_PATHS, corpusRootsFor, walkCorpus } from './lib/corpus.mjs';
 import { CATEGORY, MALFORMED_CATEGORIES, readTriggerPhrases } from './lib/frontmatter.mjs';
 import { compareDocumentPhrases, indexedPhrasesFor } from './lib/freshness.mjs';
@@ -126,6 +127,29 @@ const LF = Buffer.from([0x0a]);
 // ───────────────────────────────────────────────────────────────────
 // 2. BUILD
 // ───────────────────────────────────────────────────────────────────
+
+/**
+ * Interns document paths into an id-keyed table. Ids come from each path alone,
+ * so adding or removing a path never renumbers another. A collision is refused
+ * here, before anything is published, because one id can name only one path.
+ *
+ * @param {Iterable<string>} paths Document paths to intern.
+ * @param {(documentPath: string) => string} [idOf] Id derivation, injectable for tests.
+ * @returns {Record<string, string>} Path table keyed by id.
+ * @throws {Error} When two paths derive the same id.
+ */
+export function internPaths(paths, idOf = pathId) {
+  /** @type {Record<string, string>} */
+  const table = {};
+  for (const documentPath of paths) {
+    const id = idOf(documentPath);
+    if (Object.hasOwn(table, id) && table[id] !== documentPath) {
+      throw new Error(`path id ${id} is shared by ${table[id]} and ${documentPath}`);
+    }
+    table[id] = documentPath;
+  }
+  return table;
+}
 
 /**
  * Reads the corpus and assembles the artifact, the manifest, the diagnostics
@@ -228,8 +252,7 @@ export function buildIndex(options) {
   for (const [, entry] of sortedPhrases) {
     for (const owner of entry.paths) owningPaths.add(owner);
   }
-  const pathTable = Array.from(owningPaths).sort(compareCodeUnits);
-  const pathIds = new Map(pathTable.map((value, id) => [value, id]));
+  const paths = internPaths(Array.from(owningPaths).sort(compareCodeUnits));
 
   const manifestIdentity = {
     corpusHash,
@@ -256,11 +279,11 @@ export function buildIndex(options) {
   const index = {
     manifestHash,
     normalization: { ...NORMALIZATION, stopWords: Array.from(NORMALIZATION.stopWords) },
-    paths: pathTable,
+    paths,
     phrases: Object.fromEntries(
       sortedPhrases.map(([normalized, entry]) => [
         normalized,
-        Array.from(entry.paths, (owner) => pathIds.get(owner)).sort((a, b) => a - b),
+        Array.from(entry.paths, (owner) => pathId(owner)).sort(compareCodeUnits),
       ]),
     ),
     schemaVersion: INDEX_SCHEMA_VERSION,
@@ -355,7 +378,7 @@ export function buildIndex(options) {
       diagnosticRows: rows.length,
       documentsScanned: includedPaths.length,
       ignoredMalformedDocuments,
-      indexedPaths: pathTable.length,
+      indexedPaths: Object.keys(paths).length,
       malformedDocuments,
       phraseDeclarations,
       phraseQuality,
@@ -462,7 +485,7 @@ export function generate(options = {}) {
 
   const expected = {
     manifestHash: String(built.index.manifestHash),
-    pathCount: built.index.paths.length,
+    pathCount: Object.keys(built.index.paths).length,
     phraseCount: Object.keys(built.index.phrases).length,
   };
   const indexResult = publishJson(indexPath, built.index, (parsed) => validateIndex(parsed, expected));
@@ -498,7 +521,7 @@ function validateIndex(parsed, expected) {
   if (candidate.manifestHash !== expected.manifestHash) {
     throw new Error('index manifestHash does not match the corpus just walked');
   }
-  if (paths.length !== expected.pathCount) {
+  if (Object.keys(paths).length !== expected.pathCount) {
     throw new Error('index path count changed between build and read-back');
   }
   if (Object.keys(phrases).length !== expected.phraseCount) {
@@ -557,7 +580,7 @@ export function checkIndex(options = {}) {
   });
 
   const corpusPaths = /** @type {string[]} */ (built.manifest.includedPaths);
-  const indexedPaths = new Set(loaded.index.paths);
+  const indexedPaths = new Set(Object.values(loaded.index.paths));
   /** @type {Array<{ added: string[], path: string, removed: string[] }>} */
   const staleDocuments = [];
   let missingDocuments = 0;
@@ -570,7 +593,9 @@ export function checkIndex(options = {}) {
   }
 
   const corpusPathSet = new Set(corpusPaths);
-  const obsoletePaths = loaded.index.paths.filter((indexed) => !corpusPathSet.has(indexed));
+  const obsoletePaths = Object.values(loaded.index.paths)
+    .filter((indexed) => !corpusPathSet.has(indexed))
+    .sort(compareCodeUnits);
   const untrustedDocuments = /** @type {Array<Record<string, unknown>>} */ (built.diagnostics.rows)
     .filter((row) => MALFORMED_CATEGORIES.has(String(row.category)) && !row.ignored);
 

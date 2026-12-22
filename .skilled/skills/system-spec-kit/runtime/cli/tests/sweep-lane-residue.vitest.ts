@@ -65,6 +65,7 @@ import { fileURLToPath } from 'node:url';
 
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
+import { pathId } from '../retrieval/lib/artifact.mjs';
 import {
   attributeTerms,
   confirmOnTerminal,
@@ -550,9 +551,16 @@ describe('repo mode: the trigger index outputs', () => {
 
   /** The four generator outputs at their real paths, in the generator's shape. */
   function indexFiles({ diagnostics = [], included, paths, phrases, variants = {} }: IndexShape): Record<string, string> {
+    const ids = paths.map((documentPath) => pathId(documentPath));
     return {
       [INDEX_OUTPUTS.diagnostics]: JSON.stringify({ counts: { ok: paths.length }, rows: diagnostics }),
-      [INDEX_OUTPUTS.index]: JSON.stringify({ paths, phrases, schemaVersion: 2 }),
+      [INDEX_OUTPUTS.index]: JSON.stringify({
+        paths: Object.fromEntries(paths.map((documentPath, index) => [ids[index], documentPath])),
+        phrases: Object.fromEntries(
+          Object.entries(phrases).map(([phrase, owners]) => [phrase, owners.map((index) => ids[index])]),
+        ),
+        schemaVersion: 3,
+      }),
       [INDEX_OUTPUTS.manifest]: JSON.stringify({ includedPaths: included ?? paths, roots: ['specs', '.skilled/skills'] }),
       [INDEX_OUTPUTS.variants]: JSON.stringify({ variants }),
     };
@@ -663,8 +671,8 @@ describe('repo mode: the trigger index outputs', () => {
     ['a renamed variants map', { [INDEX_OUTPUTS.variants]: JSON.stringify({ spellings: { 'plain setup': ['ollama setup'] } }) }, 'has no variants map'],
     ['a variants map that is an array', { [INDEX_OUTPUTS.variants]: JSON.stringify({ variants: [['ollama setup']] }) }, 'has no variants map'],
     ['spellings that are not a list', { [INDEX_OUTPUTS.variants]: JSON.stringify({ variants: { 'plain setup': 'ollama setup' } }) }, 'not a list of strings'],
-    ['path ids that are not a list', { [INDEX_OUTPUTS.index]: JSON.stringify({ paths: ['docs/setup.md'], phrases: { 'ollama setup': { 0: 0 } } }) }, 'other than a list of path ids'],
-    ['a phrases map that is an array', { [INDEX_OUTPUTS.index]: JSON.stringify({ paths: ['docs/setup.md'], phrases: [[0]] }) }, 'has no paths array or phrases map'],
+    ['path ids that are not a list', { [INDEX_OUTPUTS.index]: JSON.stringify({ paths: { [pathId('docs/setup.md')]: 'docs/setup.md' }, phrases: { 'ollama setup': { [pathId('docs/setup.md')]: 0 } } }) }, 'other than a list of path ids'],
+    ['a phrases map that is an array', { [INDEX_OUTPUTS.index]: JSON.stringify({ paths: { [pathId('docs/setup.md')]: 'docs/setup.md' }, phrases: [[pathId('docs/setup.md')]] }) }, 'has no paths table or phrases map'],
   ])('exits 2 instead of reading %s as empty', (_label, override, message) => {
     const files = { ...indexFiles({ ...LANE_SPELLING, variants: { 'plain setup': ['ollama setup'] } }), ...override };
     const run = runCli(['repo', '--root', makeRepo(files), '--allowlist', writeAllowlist([])]);

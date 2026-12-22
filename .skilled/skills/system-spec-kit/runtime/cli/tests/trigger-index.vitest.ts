@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { publishJson, stableStringify } from '../retrieval/lib/artifact.mjs';
+import { pathId, publishJson, stableStringify } from '../retrieval/lib/artifact.mjs';
 import { canonicalRelativePath, CORPUS_ROOTS, gitIgnoredPaths, IGNORED_PATHS, walkCorpus } from '../retrieval/lib/corpus.mjs';
 import { CATEGORY, readTriggerPhrases } from '../retrieval/lib/frontmatter.mjs';
 import { packetFolderTokens } from '../retrieval/lib/grep-convention.mjs';
@@ -28,6 +28,7 @@ import {
   DEFAULT_MANIFEST_PATH,
   DEFAULT_VARIANTS_PATH,
   generate,
+  internPaths,
   resolveArtifactPaths,
 } from '../retrieval/generate-trigger-index.mjs';
 import { loadIndex, lookup, specFolderMatches,
@@ -87,11 +88,11 @@ function generationPaths(root: string) {
 }
 
 /** The trigger-index artifact fields these tests read or corrupt; a corrupting case may write any value. */
-type TriggerIndexArtifact = { paths: string[]; phrases: Record<string, unknown>; schemaVersion?: unknown };
+type TriggerIndexArtifact = { paths: Record<string, string>; phrases: Record<string, unknown>; schemaVersion?: unknown };
 
 /** Resolves a phrase posting back to the document paths it names. */
 function ownersOf(index: TriggerIndexArtifact, phrase: string): string[] {
-  return (index.phrases[phrase] as number[]).map((id) => index.paths[id]);
+  return (index.phrases[phrase] as string[]).map((id) => index.paths[id]);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -165,7 +166,7 @@ describe('judgeTriggerPhrase', () => {
 });
 
 describe('artifact encoding', () => {
-  it('interns each owning path once and addresses it by integer id', () => {
+  it('interns each owning path once and addresses it by path id', () => {
     const root = makeTempDir('speckit-trigger-encoding-');
     writeDoc(root, 'specs/track/a.md', frontmatter(['shared phrase', 'only in a']));
     writeDoc(root, 'specs/track/b.md', frontmatter(['shared phrase']));
@@ -174,11 +175,43 @@ describe('artifact encoding', () => {
 
     const index = JSON.parse(fs.readFileSync(options.indexPath, 'utf8'));
 
-    expect(index.schemaVersion).toBe(2);
-    expect(index.paths).toEqual(['specs/track/a.md', 'specs/track/b.md']);
-    expect(index.phrases['shared phrase']).toEqual([0, 1]);
-    expect(index.phrases['only in a']).toEqual([0]);
-    expect(ownersOf(index, 'shared phrase')).toEqual(['specs/track/a.md', 'specs/track/b.md']);
+    expect(index.schemaVersion).toBe(3);
+    expect(index.paths).toEqual({
+      [pathId('specs/track/a.md')]: 'specs/track/a.md',
+      [pathId('specs/track/b.md')]: 'specs/track/b.md',
+    });
+    expect(index.phrases['shared phrase'])
+      .toEqual([pathId('specs/track/a.md'), pathId('specs/track/b.md')].sort());
+    expect(index.phrases['only in a']).toEqual([pathId('specs/track/a.md')]);
+    expect(ownersOf(index, 'shared phrase').sort()).toEqual(['specs/track/a.md', 'specs/track/b.md']);
+  });
+
+  it('keeps every existing path row and posting unchanged when another document joins the corpus', () => {
+    const root = makeTempDir('speckit-trigger-stable-ids-');
+    writeDoc(root, 'specs/track/a.md', frontmatter(['alpha shared', 'alpha only']));
+    writeDoc(root, 'specs/track/b.md', frontmatter(['beta only']));
+    const options = generationPaths(root);
+    generate(options);
+    const before = JSON.parse(fs.readFileSync(options.indexPath, 'utf8'));
+
+    writeDoc(root, 'specs/track/c.md', frontmatter(['gamma new', 'delta new']));
+    generate(options);
+    const after = JSON.parse(fs.readFileSync(options.indexPath, 'utf8'));
+
+    for (const [id, documentPath] of Object.entries(before.paths)) {
+      expect(after.paths[id], `path row ${id}`).toBe(documentPath);
+    }
+    for (const [phrase, posting] of Object.entries(before.phrases)) {
+      expect(after.phrases[phrase], `posting ${phrase}`).toEqual(posting);
+    }
+    expect(after.paths[pathId('specs/track/c.md')]).toBe('specs/track/c.md');
+    expect(Object.keys(after.paths)).toHaveLength(Object.keys(before.paths).length + 1);
+  });
+
+  it('refuses a path id collision and names both paths', () => {
+    const sharedId = pathId('specs/track/a.md');
+    expect(() => internPaths(['specs/track/a.md', 'specs/track/b.md'], () => sharedId))
+      .toThrow(/specs\/track\/a\.md and specs\/track\/b\.md/);
   });
 
   it('carries no per-phrase token list, no raw spellings and no trigram postings', () => {
@@ -226,8 +259,12 @@ describe('artifact encoding', () => {
     // in-memory object merely happening to be ordered.
     expect(`${stableStringify(index)}\n`).toBe(text);
     expect(Object.keys(index.phrases)).toEqual(['alpha phrase', 'zebra phrase']);
-    expect(index.paths).toEqual(['specs/track/a.md', 'specs/track/b.md']);
-    expect(index.phrases['alpha phrase']).toEqual([0, 1]);
+    expect(index.paths).toEqual({
+      [pathId('specs/track/a.md')]: 'specs/track/a.md',
+      [pathId('specs/track/b.md')]: 'specs/track/b.md',
+    });
+    expect(index.phrases['alpha phrase'])
+      .toEqual([pathId('specs/track/a.md'), pathId('specs/track/b.md')].sort());
   });
 });
 
@@ -513,7 +550,7 @@ describe('generate', () => {
     expect(manifest.exclusions).toContain('**/z_archive/**');
     expect(manifest.manifestHash).toBe(report.manifestHash);
     expect(index.manifestHash).toBe(manifest.manifestHash);
-    expect(index.schemaVersion).toBe(2);
+    expect(index.schemaVersion).toBe(3);
     expect(manifest.ignoredPaths).toEqual([]);
   });
 
@@ -1040,7 +1077,7 @@ describe('loadIndex fails closed on a malformed artifact', () => {
   });
 
   it('refuses a path id outside the path table instead of dropping the document', () => {
-    const indexPath = corrupted((index) => { index.phrases['only in a'] = [7]; });
+    const indexPath = corrupted((index) => { index.phrases['only in a'] = [pathId('specs/track/missing.md')]; });
     expect(() => loadIndex(indexPath)).toThrow(/outside the table/);
   });
 
@@ -1049,9 +1086,14 @@ describe('loadIndex fails closed on a malformed artifact', () => {
     expect(() => loadIndex(indexPath)).toThrow(/schemaVersion is 1/);
   });
 
+  it('refuses a schema version 2 artifact and names version 2', () => {
+    const indexPath = corrupted((index) => { index.schemaVersion = 2; });
+    expect(() => loadIndex(indexPath)).toThrow(/schemaVersion is 2/);
+  });
+
   it('still loads the artifact the generator published', () => {
     const indexPath = corrupted(() => {});
-    expect(loadIndex(indexPath).schemaVersion).toBe(2);
+    expect(loadIndex(indexPath).schemaVersion).toBe(3);
   });
 });
 
