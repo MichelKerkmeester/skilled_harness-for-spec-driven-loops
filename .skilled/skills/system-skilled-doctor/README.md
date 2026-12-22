@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-doctor readme"
   - "skilled doctor commands"
   - "put skilled into my project"
-version: 1.0.20.0
+version: 1.0.21.0
 ---
 
 # system-skilled-doctor
@@ -27,7 +27,7 @@ version: 1.0.20.0
 
 ### What It Does
 
-This skill owns all seventeen doctor commands. Eleven are about Skilled inside a project, and six check one skill's own setup. Each one is a router in `.skilled/commands/doctor/` that runs its own workflow, so the skill names the command that fits and runs it. `/doctor:setup` checks a project and names the command that repairs each failing leg. When no command is obvious, `/doctor:helper` reads the problem in your words and ranks the commands that fit.
+This skill owns all eighteen doctor commands. Eleven are about Skilled inside a project, and seven check one skill's own setup. Each one is a router in `.skilled/commands/doctor/` that runs its own workflow, so the skill names the command that fits and runs it. `/doctor:setup` checks a project and names the command that repairs each failing leg. When no command is obvious, `/doctor:helper` reads the problem in your words and ranks the commands that fit.
 
 ### The Owned Commands
 
@@ -52,6 +52,7 @@ Each command below has its own router and workflow. The table says what each one
 | `/doctor:sk-skill` | Checks a skill against the Skilled format, or converts one to it, plan first |
 | `/doctor:skill-advisor` | Tunes and rebuilds the skill advisor, and audits graph freshness, router reach, budgets and parent hubs |
 | `/doctor:deep-loop` | Reads the coverage graphs and convergence of research and review runs |
+| `/doctor:bots` | Checks a repository's `bots/` folder with the bot definition checker, read-only, naming each failed invariant |
 
 ---
 
@@ -125,7 +126,7 @@ Reach for it when you add Skilled to a project, link a local checkout into anoth
 
 ### Related Skills
 
-Six doctor commands check the setup of one skill. The skill keeps its own work, and this skill owns the command that checks it.
+Seven doctor commands check the setup of one skill. The skill keeps its own work, and this skill owns the command that checks it.
 
 | Skill | Doctor commands that check it |
 |---|---|
@@ -134,6 +135,7 @@ Six doctor commands check the setup of one skill. The skill keeps its own work, 
 | `sk-doc` | `/doctor:sk-skill` |
 | `system-skilled-advisor` | `/doctor:skill-advisor` |
 | `system-deep-loop` | `/doctor:deep-loop` |
+| `system-skilled-bots` | `/doctor:bots` |
 
 `system-spec-kit` owns the scripts several of the commands call, such as the trigger-index lookup. It also owns the `ENV-REFERENCE.md` that `/doctor:env` reads. `mcp-code-mode` owns Code Mode itself, which `/doctor:mcp` installs and debugs in a project.
 

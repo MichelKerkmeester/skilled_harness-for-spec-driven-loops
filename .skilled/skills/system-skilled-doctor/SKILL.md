@@ -6,7 +6,7 @@ version: 2.0.5.0
 ---
 
 <!-- Keywords: put skilled into my project, skilled in my project repo, keep skilled current in my project, vendored skilled copy, vendored skilled overlays, keep my changes to vendored skilled, re-pin vendored skilled, link a local skilled checkout into a project, overlay layout path, relayout, overlay audit, strict overlay writes, unowned vendored files, unowned vendored change, overlay sources, no overlay owns, overlay root files drifted upstream, overlay rebase, drifted from the pinned upstream commit, changed the root files an overlay owns, overlay no longer adds a json item, stage an overlay re-pin, staged overlay re-pin, take over an overlay lock, overlay lock whose owner has ended, overlay folder beside the tree, sibling overlay folder, move my overlay folder out of the tree, adopt an unowned vendored file into an overlay, overlay folders missing a readme, base from a pinned framework commit -->
-<!-- Owns: every /doctor command. /doctor:install, /doctor:symlink, /doctor:update, /doctor:agents-md, /doctor:runtime-mirrors, /doctor:env, /doctor:setup, /doctor:helper, /doctor:speckit, /doctor:mcp, /doctor:overlay, /doctor:sk-code, /doctor:ci, /doctor:git, /doctor:sk-skill, /doctor:skill-advisor, /doctor:deep-loop. -->
+<!-- Owns: every /doctor command. /doctor:install, /doctor:symlink, /doctor:update, /doctor:agents-md, /doctor:runtime-mirrors, /doctor:env, /doctor:setup, /doctor:helper, /doctor:speckit, /doctor:mcp, /doctor:overlay, /doctor:sk-code, /doctor:ci, /doctor:git, /doctor:sk-skill, /doctor:skill-advisor, /doctor:deep-loop, /doctor:bots. -->
 
 # System Skilled Doctor
 

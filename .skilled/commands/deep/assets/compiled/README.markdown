@@ -46,7 +46,7 @@ compiled/
 |---|---|
 | `deep-research.contract.markdown` | Generated executor contract for `/deep:research`. |
 | `deep-review.contract.markdown` | Generated executor contract for `/deep:review`. |
-| `manifest.jsonl` | Append-only render records with command, mode and content digests. |
+| `manifest.jsonl` | Local output that git ignores and that appears after the first render: append-only render records with command, mode and content digests. |
 
 ---
 
