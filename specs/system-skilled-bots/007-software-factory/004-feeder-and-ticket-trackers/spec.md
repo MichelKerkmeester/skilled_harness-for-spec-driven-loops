@@ -24,7 +24,7 @@ contextType: "general"
 | **Created** | 2026-12-22 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 4 of 8 |
+| **Phase** | 4 of 9 |
 | **Predecessor** | 003-repo-profile-and-publisher |
 | **Successor** | 005-ticket-review-upkeep-bots |
 | **Handoff Criteria** | With a stub bot, one `factory.cjs cycle` takes a ticket to `waiting`, `factory.cjs answer` approves it and the next `cycle` writes a file under `F/jobs/` with a result |
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 4 of 8** of the software factory packet. It builds the part without a model that decides when work starts. `../shared-contract.md` is binding and is called the contract here. `F` is the factory state folder of contract section 3. `lib/` is `.skilled/skills/system-skilled-bots/runtime/lib/`.
+This is **Phase 4 of 9** of the software factory packet. It builds the part without a model that decides when work starts. `../shared-contract.md` is binding and is called the contract here. `F` is the factory state folder of contract section 3. `lib/` is `.skilled/skills/system-skilled-bots/runtime/lib/`.
 
 **Scope Boundary**: The modules the contract gives to phase 004, the five verbs `approve`, `cycle`, `run`, `answer` and `status`, and their tests. No bot definition, no model call, no change in `lib/`.
 

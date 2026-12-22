@@ -1,0 +1,31 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/007-software-factory/009-sk-code-alignment-bot",
+  "description": "The sk-code modes tell every bot and session how code is written, but nobody checks on a schedule whether the code still follows them or whether a",
+  "keywords": [
+    "sk-code",
+    "modes",
+    "tell",
+    "every",
+    "bot",
+    "session",
+    "code",
+    "written",
+    "nobody",
+    "checks",
+    "schedule",
+    "whether",
+    "still",
+    "follows",
+    "them"
+  ],
+  "lastUpdated": "2026-12-22T08:39:09.801Z",
+  "specId": "009",
+  "folderSlug": "sk-code-alignment-bot",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

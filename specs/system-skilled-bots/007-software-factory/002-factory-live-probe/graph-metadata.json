@@ -192,7 +192,7 @@
     ],
     "causal_summary": "The factory design rests on facts nobody has measured with a live bot",
     "created_at": "2026-12-22T06:07:28Z",
-    "last_save_at": "2026-12-22T07:36:19.620Z",
+    "last_save_at": "2026-12-22T08:39:10.188Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,10 +201,10 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:68c27b469da8496a2cbcaab0f63063c983059c0e5b50c16d3ab52a98afbdaf03",
+    "source_fingerprint": "sha256:de4c93395f06bf5e0e4b3d9262fbfcfce70fe08cdeea9a4db7504825e9ff9d8a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "469304715ce40c9a3f43e1ef26b1823064e4381b1b8b7a5d94c74b1732e455d4",
+      "spec.md": "e5e7b05abaf436687d05f09f3dfa83aeaf7b15fda515e8ac2bc29db72f217415",
       "plan.md": "a776a690947a15a42a60dd9df4e9ba24e5c340da68abbf044fba4a1083e0f9eb",
       "tasks.md": "e0121df38d1c4f8949aa695e260a1ea18c44f1c94f576492de282c0de6331fd5",
       "implementation-summary.md": "24d8b3f2aaac1ad6b56ef30336ddba7b2d1c9c394e0b51676cf9810922226b8a"

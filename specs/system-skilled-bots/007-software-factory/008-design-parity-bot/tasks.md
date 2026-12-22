@@ -1,6 +1,6 @@
 ---
 title: "Tasks: Phase 8: design-parity-bot"
-description: "Thirty-three ordered tasks: the measurements that can stop the design, the measuring command, the ClickUp trigger and handover, the bot and its loop, then calibration and the live scenario."
+description: "Thirty-six ordered tasks: the measurements that can stop the design, the measuring command, the ClickUp trigger and handover, the bot and its loop, then calibration and the live scenario."
 trigger_phrases:
   - "design parity bot tasks"
 importance_tier: "normal"
@@ -25,7 +25,7 @@ contextType: "general"
 
 `B` is `.skilled/skills/system-skilled-bots`. `RT` is `B/runtime`. Commands run from `RT` unless a task says otherwise. `F` is the factory state folder. `scratch/` is the one in this folder.
 
-**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. A `[x]` task appends `[VERIFIED_AT:<sha>]` naming the commit its Verify ran at, plus `:<digest12>` copied from the `expected_digest` detail EVIDENCE_STATE_FINGERPRINT prints with `--digests` when `spec.md` declares a Watch Set.
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. Ids stay stable, so T034 to T036 stand where they are worked and not at the end. A `[x]` task appends `[VERIFIED_AT:<sha>]` naming the commit its Verify ran at, plus `:<digest12>` copied from the `expected_digest` detail EVIDENCE_STATE_FINGERPRINT prints with `--digests` when `spec.md` declares a Watch Set.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -37,7 +37,7 @@ contextType: "general"
 - [ ] T002 Confirm section 12 of the contract and the exports of phases 003, 004 and 006 this phase calls (`../shared-contract.md`). Verify: `rg -n 'export (async )?function (buildCommit|prepareClone|runCycle|releaseBotWorktree)' factory lib` prints each one, or the task notes the name the phase really used.
 - [ ] T003 Ask the operator for the first repository and Figma file, then run its build and preview by hand under the strict profile, with no bot and no Figma (`scratch/measurements.md`). Verify: the file holds the profile, the exit status of the build and a 200 from the assigned port. A failure stops the phase.
 - [ ] T004 Store one random test value in the keychain, read it outside and inside the profile, drive Chrome over its pipe there with a forced hover and a fixed clock, start a process that detaches itself, and delete the value (`scratch/measurements.md`). Verify: the outside read exits 0, the inside read fails, the forced hover shows in a computed style, no process is left and `security find-generic-password` no longer finds the value. An inside read that works stops the phase.
-- [ ] T005 Have the operator store the read-only Figma token, then make one nodes call and read the limit headers (`scratch/measurements.md`). Verify: the file holds the HTTP status, `X-Figma-Plan-Tier` when it is sent and the calls a month that leaves. Fewer than 20 checks a month goes to the operator.
+- [ ] T005 Have the operator store the read-only Figma token, then make one nodes call for a page with a library component and one for that library, and read the limit headers (`scratch/measurements.md`). Verify: the file holds the HTTP status, whether the component set key is equal in both answers, `X-Figma-Plan-Tier` when it is sent and the calls a month that leaves. Fewer than 20 checks a month goes to the operator.
 - [ ] T006 [P] Upload one PNG and one HTML file to the probe list, list them again, and open a pull request into a branch that is not the base in the scratch repository, after the operator's yes to both (`scratch/measurements.md`). Verify: the file says how ClickUp shows each file, whether both can be listed by name and whether CI ran.
 <!-- /ANCHOR:phase-1 -->
 
@@ -56,8 +56,11 @@ contextType: "general"
 - [ ] T012 Export a commit, serve it, drive Chrome over its pipe and store pictures and values, with the acceptance rules for a picture (`RT/factory/capture.ts`). Verify: `npx vitest run tests/factory-capture.vitest.ts` passes, two captures of one commit give equal values and each bad picture ends as `capture-invalid` with its cause.
 - [ ] T013 Pair layers with elements and score each row of the comparison table (`RT/factory/parity-compare.ts`). Verify: `npx vitest run tests/factory-parity-compare.vitest.ts` passes, with one planted fault found per row and zero findings on the clean page.
 - [ ] T014 Add the strict meaning of `aligned`, the rule for a lost measurement and the contrast, focus and overflow checks (`RT/factory/parity-compare.ts`). Verify: `npx vitest run tests/factory-parity-compare.vitest.ts -t 'aligned|lost|report only'` passes, and a report-only finding leaves the score unchanged.
+- [ ] T034 Read `code` and list the approved components, the entries that show each one and the branch files under `code` (`RT/factory/design-map.ts`). Verify: `npx vitest run tests/factory-design-map.vitest.ts -t 'approved'` passes, and a component without `code` is not expected anywhere.
+- [ ] T035 Match design instances to approved components and give each finding its cause (`RT/factory/component-use.ts`). Verify: `npx vitest run tests/factory-component-use.vitest.ts` passes: a copy with equal values is `one-off`, a restyled one is `used-wrong`, a broken component is one `component-wrong` for three pages and the clean page gives no finding.
 - [ ] T015 Build the page, the picture sheets and the pull request table, with all outside text escaped (`RT/factory/parity-report.ts`). Verify: `npx vitest run tests/factory-parity-report.vitest.ts` passes, and a layer named `<script>` shows as text.
 - [ ] T016 Add `parity` with an entry or a link and `--branch`, under the factory lock (`B/scripts/factory.cjs`). Verify: `npx vitest run tests/factory-verbs.vitest.ts` passes, the verb prints the page's path, and without `--branch` it exits 2.
+- [ ] T036 Add `parity components --branch` over all mapped entries, and the component lines of the page (`B/scripts/factory.cjs`, `RT/factory/parity-report.ts`). Verify: `npx vitest run tests/factory-verbs.vitest.ts tests/factory-parity-report.vitest.ts -t 'component'` passes, and the page names how many entries it covered.
 
 **Trigger and handover**
 
@@ -131,7 +134,7 @@ A blocked task names the missing fact and the person who can give it. A step tha
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented in spec.md, REQ-001 to REQ-024
+- [ ] CHK-001 [P0] Requirements documented in spec.md, REQ-001 to REQ-030
 - [ ] CHK-002 [P0] T003 to T005 passed, or the operator decided how to go on
 - [ ] CHK-003 [P1] Phases 003, 004, 006 and 007 print `RESULT: PASSED`
 <!-- /ANCHOR:pre-impl -->

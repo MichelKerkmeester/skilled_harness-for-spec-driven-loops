@@ -11,7 +11,8 @@
     "system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots",
     "system-skilled-bots/007-software-factory/006-fixer-and-review-rotation",
     "system-skilled-bots/007-software-factory/007-recipes-and-repository-fit",
-    "system-skilled-bots/007-software-factory/008-design-parity-bot"
+    "system-skilled-bots/007-software-factory/008-design-parity-bot",
+    "system-skilled-bots/007-software-factory/009-sk-code-alignment-bot"
   ],
   "manual": {
     "depends_on": [],
@@ -147,18 +148,18 @@
     ],
     "causal_summary": "The bots skill can run a file-defined bot on a schedule, a queue or an event, and Skilled already has workflows for planning, building and reviewing",
     "created_at": "2026-12-22T05:23:57Z",
-    "last_save_at": "2026-12-22T07:36:20.957Z",
+    "last_save_at": "2026-12-22T08:39:10.000Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:701500f035ba5d8c40ea05e802b37e37180e94263829ee021698e071c4391acf",
+    "source_fingerprint": "sha256:492244838a2cf7635048f423b8e7aa04acbec2f276dfa440544d4676a2290cda",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "15af99b17e89266ee499cb28d13751645688cf2ee697338c1256d3eae96569b1",
-      "decision-record.md": "b828515370b5efc36f5cd65a4acbd98cc4d06a480e18cf7101d8ffe01840d5e1"
+      "spec.md": "29af0fe5ef9a01266cc9d020e074a7f92ce12edd056fafaa4d8c0f84ac5c170e",
+      "decision-record.md": "b2a03d0df85e3f61aea7fb6235a8d124c00aadabc580786e6305bf49c821f9e2"
     },
     "last_active_child_id": "system-skilled-bots/007-software-factory/002-factory-live-probe",
     "last_active_at": "2026-12-22T07:29:02.228Z"

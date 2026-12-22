@@ -36,9 +36,9 @@ Nobody in the factory looks at the running interface, so a screen that drifts fr
 | **Created** | 2026-12-22 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 8 of 8 |
+| **Phase** | 8 of 9 |
 | **Predecessor** | 007-recipes-and-repository-fit |
-| **Successor** | None |
+| **Successor** | 009-sk-code-alignment-bot |
 | **Handoff Criteria** | On the scratch repository, planted faults on one page and one component are fixed in a pull request into the checked branch, and the operator opened the side by side page from the ClickUp task |
 <!-- /ANCHOR:metadata -->
 
@@ -47,9 +47,9 @@ Nobody in the factory looks at the running interface, so a screen that drifts fr
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 8 of 8** of the software factory packet.
+This is **Phase 8 of 9** of the software factory packet.
 
-**Scope Boundary**: One new feeder rule, six new modules under `runtime/factory/` and one recipe. Nothing in `runtime/lib/` changes and there is no new package.
+**Scope Boundary**: One new feeder rule, seven new modules under `runtime/factory/` and one recipe. Nothing in `runtime/lib/` changes and there is no new package.
 
 **Dependencies**:
 - Phase 003: publisher, diff guard, commit builder and records.
@@ -68,8 +68,10 @@ This is **Phase 8 of 8** of the software factory packet.
 ### Problem Statement
 The factory reviews code and repairs checks, but it never opens the interface it changes. A person who reviews a branch has to put the Figma frame beside the running screen by hand, for every page, state and component. The method for that comparison exists in `sk-code-frontend` only as a document, so nothing runs it.
 
+A screen can also match its design and still be built wrong. The operator reports that approved components collect visual mistakes over time, because developers build a one-off copy, restyle the component on one page or change the component itself for one screen. A comparison of pictures and values does not show that.
+
 ### Purpose
-On a command or a marked ClickUp task, compare the running code with its Figma design, repair what differs and always hand a person the design, before and after side by side with the findings and the changes.
+On a command or a marked ClickUp task, compare the running code with its Figma design, check that approved components are used where the design uses them, repair what differs and always hand a person the design, before and after side by side with the findings and the changes.
 <!-- /ANCHOR:problem -->
 
 <!-- ANCHOR:measured-behavior -->
@@ -98,6 +100,8 @@ Measured by hand with `sandbox-exec` on 2026-12-22, with a trivial page and no b
 - Open a separate pull request into the checked branch. A person merges it.
 - Attach a side by side page with findings, changes and what was not checked to the ClickUp task.
 - Report contrast, visible focus and overflow at one narrower and one wider width, without repairing them.
+- Find one-off copies of approved components, approved components restyled in one place and approved components a branch changed.
+- List component use over all mapped pages with one command, so mistakes that built up before this check are found too.
 
 ### Out of Scope
 - A push onto a person's branch - the operator chose a separate pull request.
@@ -106,6 +110,8 @@ Measured by hand with `sandbox-exec` on 2026-12-22, with a trivial page and no b
 - Pages behind a login, native apps and motion - a preview uses fixture data and no account.
 - Repairs for contrast, focus and overflow findings - Figma holds no correct value for them.
 - A full accessibility review - the three checks above are the first set.
+- A repair of component misuse that is older than the checked branch - it would widen a person's pull request. It is listed.
+- Component use on pages without a map entry - nothing renders them. The list names how many entries it covered.
 - Judging icons, photos and gradients - they are listed for a person and make the result incomplete.
 - Figma variable names - that API needs an Enterprise plan.
 - Editing Figma, moving the task's status or removing its tag - those belong to people.
@@ -122,6 +128,7 @@ Measured by hand with `sandbox-exec` on 2026-12-22, with a trivial page and no b
 | `B/runtime/factory/design-figma.ts` | Create | The two Figma calls and the frozen snapshot. No program here reads Figma |
 | `B/runtime/factory/capture.ts` | Create | Export, confinement, preview, Chrome and measured values. The bot sandbox cannot open a port |
 | `B/runtime/factory/parity-compare.ts` | Create | Pairing, tolerances, score and the three report-only checks |
+| `B/runtime/factory/component-use.ts` | Create | Component findings and their cause. Without it a copy that looks right passes as `aligned` |
 | `B/runtime/factory/parity-report.ts` | Create | HTML page, picture sheets and the pull request table |
 | `B/assets/recipes/factory-parity/bot.txt`, `recipe.json` | Create | The bot and its parameters |
 | `B/runtime/factory/profile.ts`, `records.ts`, `factory-state.ts` | Modify | New fields, the parity block of an item and the evidence folder |
@@ -179,6 +186,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-014 | Every ending that has pictures sends the full handover: design, before and after side by side, findings, changes and what was not checked. The program's numbers win over the bot's claims | AC-016, AC-017 |
 | REQ-015 | No secret reaches the bot, the page or a log, and design text is only ever data | AC-018 |
 | REQ-016 | The live scenario runs only after the operator's yes to it and to a cap of model runs | AC-019, AC-020 |
+| REQ-025 | Where the design holds an instance of an approved component, the running element must come from that component. Anything else is a `one-off` finding that counts as a difference, also when every value matches | AC-029, AC-030 |
+| REQ-026 | A wrong value on an approved component names its cause: `component-wrong` when the component's own entry has it too, or `used-wrong` when only this place has it | AC-031 |
+| REQ-027 | When a branch changes the code of an approved component, every variant of it and every mapped entry that shows it is checked, and the page names the change first | AC-032 |
 
 ### P1 - Required (complete OR user-approved deferral)
 
@@ -192,6 +202,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | REQ-022 | A restart at any step ends with one pull request, one closing comment and one set of attachments. A second check of the same task gets its own comment | AC-026 |
 | REQ-023 | An unmapped link ends with a ready line to paste, the design picture and the exact way to start the check again | AC-027 |
 | REQ-024 | The documents in the scope table state the bot, the map, the confinement and that ClickUp attachment links open without an account by default | AC-028 |
+| REQ-028 | The bot replaces a `one-off` or repairs a `used-wrong` place only in a file the branch changed. Older ones are listed as `older than this branch` | AC-033 |
+| REQ-029 | `factory.cjs parity components --branch <name>` checks component use on every mapped entry and writes a local page. It starts no bot, pull request or tracker write | AC-034 |
+| REQ-030 | New component files of a branch are listed for a person beside the approved components, without a verdict | AC-035 |
 <!-- /ANCHOR:requirements -->
 
 ---
@@ -203,6 +216,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **SC-002**: Each planted fault in `fixtures/parity/` is found, and the clean page gives zero findings.
 - **SC-003**: On the scratch repository, planted faults on one page and one component are fixed, and the operator opened the page from the ClickUp task.
 - **SC-004**: After the live scenario the checked branch has the same head as before, and the task's status and tag are unchanged.
+- **SC-005**: A one-off copy that looks exactly like the design is found and replaced by the approved component.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -218,6 +232,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Risk | The Figma seat allows only 20 calls a month | High | T005 reads the limit headers. One check costs at least two calls |
 | Risk | Web fonts from a network do not load in the confined preview | Med | Local fonts are a precondition, and the ending names the blocked address |
 | Risk | Tolerances give false alarms | Med | T021 calibrates on five right and five wrong screens |
+| Risk | Figma's documentation does not say that a component keeps its key across files | Med. Without it a page cannot be matched to a library in another file | T005 measures it. If it fails, the match goes by the node name and is shown as a guess that never counts |
 | Accepted | ClickUp attachment links open without an account while "Private Attachment Links" is off | Unreleased designs are visible to anyone with a link | The operator accepted this on 2026-12-22. The user guide names it |
 <!-- /ANCHOR:risks -->
 
@@ -259,12 +274,12 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | Dimension | Score | Notes |
 |-----------|-------|-------|
-| Scope | 22/25 | 6 new source files, 13 changed ones, a recipe, tests and documents |
+| Scope | 23/25 | 7 new source files, 13 changed ones, a recipe, tests and documents |
 | Risk | 22/25 | Runs branch code outside the bot sandbox and sends pictures to a tracker |
 | Research | 15/20 | Three live questions can stop the design |
 | Multi-Agent | 4/15 | Compare, report and Figma modules can be built side by side |
 | Coordination | 12/15 | Rests on three phases, Figma and ClickUp |
-| **Total** | **75/100** | **Level 3** |
+| **Total** | **76/100** | **Level 3** |
 <!-- /ANCHOR:complexity -->
 
 <!-- ANCHOR:questions -->
@@ -277,6 +292,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | R-003 | A wrong screen is called right | H | M | `aligned` is strict, and what was not judged is always printed |
 | R-004 | A person merges while a check still waits | M | M | The arrival comment says that it waits and why |
 | R-005 | Correct code is rewritten because spacing was built another way | M | M | The visible distance is compared, never the CSS property |
+| R-006 | A justified special case is forced back into the approved component | M | M | An `accepted` line in the map with a name, a reason and a date ends the finding |
 
 ## 11. USER STORIES
 
@@ -304,12 +320,21 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ---
 
+### US-004: Keep approved components healthy (Priority: P0)
+
+**As a** design system owner, **I want** to see where approved components are copied, restyled or changed for one screen, **so that** they stop collecting mistakes.
+
+**Acceptance criteria:** see `acceptance-criteria.md` (AC-029 to AC-034).
+
+---
+
 ## 12. OPEN QUESTIONS
 
 1. Which repository and Figma file go first? The recommendation is one that already has Storybook or fixture preview routes. T003 to T005 wait for the answer.
 2. Which Figma plan and seat own that file? UNKNOWN. T005 reads it from the limit headers.
 3. Does CI run on a pull request into a branch that is not the base? UNKNOWN. T006 settles it.
 4. Answered by the operator on 2026-12-22, `../decision-record.md` Q018 to Q021: a separate pull request, the branch's code on this Mac, pictures on ClickUp with open links accepted and the three UI/UX checks as report only.
+5. Which components count as approved? Only those with a `code` line in the map. The operator fills that list for the first repository, and `parity components` prints what is missing.
 <!-- /ANCHOR:questions -->
 
 ---

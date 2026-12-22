@@ -55,6 +55,9 @@ _memory:
 | Q019 | The live check runs the branch's code on this Mac first. A deployed preview is not in the first version. | Not stated. | None | 008-design-parity-bot |
 | Q020 | Pictures and the report go on the ClickUp task, with attachment links that open without an account accepted. | Not stated. | None | 008-design-parity-bot |
 | Q021 | The first version also checks contrast, visible focus and overflow at one narrower and one wider width, as report only. | Not stated. | None | 008-design-parity-bot |
+| Q022 | The sk-code alignment bot is phase 009 of this packet. | Not stated. | None | 009-sk-code-alignment-bot |
+| Q023 | An outdated sk-code rule is changed only after the operator approved it. Code fixes go straight to a pull request. | Not stated. | None | 009-sk-code-alignment-bot |
+| Q024 | The alignment bot proposes sk-code changes in Skilled only. In other repositories it fixes code and reports outdated rules. | Not stated. | None | 009-sk-code-alignment-bot |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -484,6 +487,83 @@ Yes, and fix them
 Answer:
 ```text
 Yes, report only (Recommended)
+```
+
+### Request for phase 009
+
+Message of 2026-12-22, word for word:
+```text
+I also want specialized bot loop thst checks repo vodebase against its sk code related modes and checks if code is alligned or that sk code mode itself needs updating so its more actively maintained and up to date, idk if this fits in existing planned bot loops
+```
+
+### Q022
+
+Question:
+```text
+Where should the plan for the new sk-code alignment bot live? It checks code against the sk-code modes, and checks whether those modes are outdated.
+```
+
+Options:
+```text
+C) New phase 009 (Recommended)
+A) Add to phase 005
+B) New separate packet
+D) Skip
+```
+
+Answer:
+```text
+C) New phase 009 (Recommended)
+```
+
+### Q023
+
+Question:
+```text
+When the bot finds that an sk-code rule itself is outdated, what may it do? Other bots and sessions follow these rules.
+```
+
+Options:
+```text
+Ask, then pull request (Recommended)
+Straight to pull request
+Report only
+```
+
+Answer:
+```text
+Ask, then pull request (Recommended)
+```
+
+### Q024
+
+Question:
+```text
+Which repositories should the first version of the sk-code alignment bot support? Other repositories carry a copy of sk-code, so a rule edit there can be lost at the next Skilled update.
+```
+
+Options:
+```text
+Skilled first, others report (Recommended)
+Skilled only
+Full support everywhere
+```
+
+Answer:
+```text
+Skilled first, others report (Recommended)
+```
+
+### Request for the component check in phase 008
+
+Messages of 2026-12-22, word for word:
+```text
+For the design code review one it should also check codebase and check if devs used correct code component or that rhey made unneeded isolated instance
+```
+```text
+As we see mistakes ui wise in existing approved components a lot
+Over time
+Becausw of bad component usage
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

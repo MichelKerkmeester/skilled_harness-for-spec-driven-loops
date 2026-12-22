@@ -1,6 +1,6 @@
 ---
 title: "Shared Contract: Software factory loop bots"
-description: "The names, folders, record shapes and program verbs that phases 002 to 008 share, so each phase plan builds against the same interface."
+description: "The names, folders, record shapes and program verbs that phases 002 to 009 share, so each phase plan builds against the same interface."
 trigger_phrases:
   - "software factory shared contract"
   - "factory feeder publisher contract"
@@ -299,9 +299,9 @@ Confirmed on 2026-12-22, recorded in `decision-record.md` as Q007 to Q009.
 
 The design parity bot adds the rows below. Phases 003 to 007 do not build them, and nothing above changes for the other four bots. The operator's answers behind them are Q018 to Q021 in `decision-record.md`.
 
-**Verb.** `parity <task id> [--branch <name>]` queues a check. `parity <map entry or Figma link> --branch <name>` measures at once under the lock, writes a local page and starts no bot, pull request or tracker write.
+**Verb.** `parity <task id> [--branch <name>]` queues a check. `parity <map entry or Figma link> --branch <name>` measures at once under the lock, writes a local page and starts no bot, pull request or tracker write. `parity components --branch <name>` does the same for component use on every mapped entry.
 
-**Modules.** `rules/parity.ts`, `design-map.ts`, `design-figma.ts`, `capture.ts`, `parity-compare.ts` and `parity-report.ts`.
+**Modules.** `rules/parity.ts`, `design-map.ts`, `design-figma.ts`, `capture.ts`, `parity-compare.ts`, `component-use.ts` and `parity-report.ts`.
 
 **Rule.** The order becomes fix, review, parity, ticket, upkeep. `FactoryRule` gains an optional `prepare(context, item)`, called after the claim and before the hand-over. It returns input files, an `Ending` or a time until which the claim is given back. `onResult` may return a promise, and an `Ending` may set the item back to `queued`. The feeder stores the parity listing before step 9 of the cycle and on its poll interval during a run. At the pull request cap the rule waits.
 
@@ -334,3 +334,22 @@ The design parity bot adds the rows below. Phases 003 to 007 do not build them, 
 | `fork-head`, `branch-instructions`, `preview-failed` at the start commit, `capture-invalid`, `capture-not-confined` | `failed`, that word | Text with the end of the log |
 | Figma limit or outage | `queued`, `design-unavailable` | Nothing |
 | Pull request merged or closed | As for a ticket | Nothing |
+
+---
+
+## 13. ADDED BY PHASE 009
+
+The sk-code alignment bot adds the rows below. It needs phases 003 to 005 only. The operator's answers behind them are Q022 to Q024 in `decision-record.md`.
+
+**Module and rule.** `rules/standards.ts`, last in the order, after upkeep. It starts at most one check a day. `FactoryRule` stays as it is.
+
+| Section | Added |
+|---------|-------|
+| 2, ending | `reports`, a list of issues the feeder files before the item leaves `working` |
+| 3 | `standards.json`: the last check of each rule file |
+| 4 | A bot's `rule` may be `standards`. Only one bot may have it, and it has no stops and no `chores` |
+| 5, item | Id `rules-<yyyy-mm-dd>`. It follows the chore column of the ending words and gets the ending word `finding-invalid` with state `failed` |
+| 5, publish result | `refused:rule-file-edit`, for this rule only: a tree that changes `.skilled/skills/sk-code/`, or anything under `.skilled/` in a repository that vendors Skilled |
+| 7 | A rule question is an issue and never a parked question, so it holds nothing |
+| 8 | The `issues` token also creates issues. An issue the factory's App wrote may start a ticket only with a `factory-rule-change` marker and a trigger label set by an allowed person. Every other issue of the App is refused as before |
+| 9 | `factory-standards`: rule `standards`, `cli-codex`, `workspace-write`, `shared`, no stops |

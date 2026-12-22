@@ -24,7 +24,7 @@ contextType: "general"
 | **Created** | 2026-12-22 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 5 of 8 |
+| **Phase** | 5 of 9 |
 | **Predecessor** | 004-feeder-and-ticket-trackers |
 | **Successor** | 006-fixer-and-review-rotation |
 | **Handoff Criteria** | On the scratch repository a planted defect gives one pull request comment with the verdict `changes-requested`, and `parseReviewAnswer` returns that finding with its path, rule and title |
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 5 of 8** of the software factory loop bots. It puts the first three real bots on top of the feeder and the publisher.
+This is **Phase 5 of 9** of the software factory loop bots. It puts the first three real bots on top of the feeder and the publisher.
 
 **Scope Boundary**: The three bot definitions, the rules that start them and read their answers, and the live proof on the scratch repository. The names, record shapes and folders are fixed in `../shared-contract.md`.
 

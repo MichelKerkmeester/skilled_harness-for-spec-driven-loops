@@ -24,7 +24,7 @@ contextType: "general"
 | **Created** | 2026-12-22 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 2 of 8 |
+| **Phase** | 2 of 9 |
 | **Predecessor** | 001-research-software-factory-loop-bots |
 | **Successor** | 003-repo-profile-and-publisher |
 | **Handoff Criteria** | `probe-results.md` holds one verdict for each of P01 to P12, P01 is `go` and P10 is `go` or names the operator's choice of where the publisher key lives |
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 2 of 8** of the software factory loop bots packet. It measures the design on a live scratch repository before phase 003 writes the first factory code.
+This is **Phase 2 of 9** of the software factory loop bots packet. It measures the design on a live scratch repository before phase 003 writes the first factory code.
 
 **Scope Boundary**: A scratch repository, one factory clone, the pinned state root, five throwaway bots and one evidence file. No file under `.skilled/` changes and no factory program is written.
 

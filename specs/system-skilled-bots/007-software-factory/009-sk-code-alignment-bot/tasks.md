@@ -1,0 +1,182 @@
+---
+title: "Tasks: Phase 9: sk-code-alignment-bot"
+description: "Seventeen ordered tasks: baseline, the choice of a rule file, the parser, the issues and the author exception, the recipe, then the judgement check and the live scenario."
+trigger_phrases:
+  - "sk code alignment bot tasks"
+importance_tier: "normal"
+contextType: "general"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Phase 9: sk-code-alignment-bot
+
+<!-- SPECKIT_LEVEL: 2 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|--------|---------|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+`B` is `.skilled/skills/system-skilled-bots`. `RT` is `B/runtime`. Commands run from `RT` unless a task says otherwise. `scratch/` is the one in this folder.
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. A `[x]` task appends `[VERIFIED_AT:<sha>]` naming the commit its Verify ran at, plus `:<digest12>` copied from the `expected_digest` detail EVIDENCE_STATE_FINGERPRINT prints with `--digests` when `spec.md` declares a Watch Set.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Setup
+
+- [ ] T001 Write the baseline of the suite and the type check, and the files `sk-code` and `sk-doc` resolve (`scratch/baseline.txt`). Verify: `npm run typecheck` exits 0, `npm test` prints no failed line and the file holds both summaries and two `ARTIFACT:` lines.
+- [ ] T002 Confirm section 13 of the contract and the exports of phases 003 to 005 this phase calls (`../shared-contract.md`). Verify: `rg -n 'startAllowed|FactoryRule|runCycle' factory` prints each one, or the task notes the name the phase really used.
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Implementation
+
+- [ ] T003 Add the rule kind `standards` and refuse a second bot with it by dotted name (`RT/factory/profile.ts`). Verify: `npx vitest run tests/factory-profile.vitest.ts` passes, and a profile without the bot behaves as before.
+- [ ] T004 Add the item id `rules-<date>`, the reports of an ending and the path of `standards.json` (`RT/factory/records.ts`, `RT/factory/factory-state.ts`). Verify: `npx vitest run tests/factory-records.vitest.ts` passes, and a record written before this phase still reads.
+- [ ] T005 Read the registry, add the workflow modes in Skilled only and choose the rule file and its 40 code files (`RT/factory/rules/standards.ts`). Verify: `npx vitest run tests/factory-standards.vitest.ts -t 'choice'` passes: an entry added to the registry fixture is chosen with no code change, an unchanged file is skipped and a second check on one day does not start.
+- [ ] T006 Parse the answer and check rule text, evidence, basis and the P0 rule (`RT/factory/rules/standards.ts`). Verify: `npx vitest run tests/factory-standards.vitest.ts -t 'finding'` passes with one case per check of `plan.md`, and one wrong finding stops the diff and all issues.
+- [ ] T007 Refuse `rule-file-edit` for this rule, in Skilled and in a repository that vendors it (`RT/factory/diff-guard.ts`). Verify: `npx vitest run tests/factory-diff-guard.vitest.ts -t 'rule-file-edit'` passes, and the same tree from an approved ticket is accepted.
+- [ ] T008 List the App's own issues and create one (`RT/factory/tracker-github.ts`, `RT/tests/support/fake-github.ts`). Verify: `npx vitest run tests/factory-tracker.vitest.ts -t 'own issues'` passes, and a failed list creates nothing.
+- [ ] T009 Add the author exception with its hostile cases (`RT/factory/tracker-github.ts`). Verify: `npx vitest run tests/factory-tracker.vitest.ts -t 'rule issue'` passes: only the App's own rule-change issue with a label from an allowed person starts, and every earlier case passes unedited.
+- [ ] T010 Build the issue text with the two markers, the scan, the caps and the filing before the item leaves `working` (`RT/factory/rules/standards.ts`, `RT/factory/feeder.ts`). Verify: `npx vitest run tests/factory-standards.vitest.ts -t 'issue|restart'` passes, and a kill after each write leaves one issue per finding.
+- [ ] T011 Print the last check, result and share of each rule file, and what the caps held back (`RT/factory/feeder.ts`). Verify: `npx vitest run tests/factory-verbs.vitest.ts -t 'status'` passes, and a file that was never checked is shown as such.
+- [ ] T012 Add the recipe with the body from `plan.md` and its name in the shipped list (`B/assets/recipes/factory-standards/bot.txt`). Verify: `node ../scripts/recipe-instantiate.cjs --check` prints `PASS: factory-standards`, and `npx vitest run tests/recipe-gate.vitest.ts` passes.
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification
+
+- [ ] T013 Ask the operator for the judgement check and the live scenario with 5 expected runs and the cap of 6, then run the judgement check (`scratch/live-proof.md`). Verify: the file holds the question, the answer word for word with its time, and ten rows with the expected and the given verdict. A serious miss or fewer than 8 right answers goes to the operator. Without a yes this task stays `[B]`.
+- [ ] T014 Run L1 to L3 of `plan.md` section 5, each cycle started by the operator from a plain terminal (`scratch/live-proof.md`). Verify: each step has its run ids and links, the count is 6 or less and the rule file changed only in the pull request of L3.
+- [ ] T015 [P] Write the user guide section with the approval by label and the limits (`B/USER-GUIDE.md`). Verify: `rg -n 'factory-standards|outside the repository' ../USER-GUIDE.md` prints both.
+- [ ] T016 [P] Update the recipe gallery, the factory README, the catalog, the playbook and the changelog (`B/assets/recipes/README.md`). Verify: `rg -ln 'factory-standards' ../assets/recipes/README.md factory/README.md ../feature-catalog ../manual-testing-playbook ../changelog` prints a file from each.
+- [ ] T017 Run every gate again from the final state (`acceptance-criteria.md`). Verify: `npm run typecheck` exits 0, `npm test` reports 0 failed, the recipe check prints no `FAIL:` line and strict validation of this folder prints `RESULT: PASSED`.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [ ] All tasks marked `[x]`
+- [ ] No `[B]` blocked tasks remaining
+- [ ] Manual verification passed
+- [ ] `scratch/live-proof.md` holds the operator's yes, the ten verdicts and the three steps
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: See `spec.md`
+- **Plan**: See `plan.md`
+- **Acceptance**: See `acceptance-criteria.md`
+- **Shared contract**: See `../shared-contract.md`
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+## Verification Checklist
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|----------|----------|-------------------|
+| **[P0]** | HARD BLOCKER | Cannot claim done until complete |
+| **[P1]** | Required | Must complete OR get user approval |
+| **[P2]** | Optional | Can defer with documented reason |
+
+A blocked task names the missing fact and the person who can give it. A step that did not run is reported as not run.
+<!-- /ANCHOR:protocol -->
+
+---
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [ ] CHK-001 [P0] Requirements documented in spec.md, REQ-001 to REQ-014
+- [ ] CHK-002 [P0] Phases 003, 004 and 005 print `RESULT: PASSED`
+- [ ] CHK-003 [P1] The scratch repository has the GitHub tracker and its trigger label
+<!-- /ANCHOR:pre-impl -->
+
+---
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [ ] CHK-010 [P0] `npm run typecheck` exits 0
+- [ ] CHK-011 [P0] `npm test` reports 0 failed and no test was removed or skipped
+- [ ] CHK-012 [P1] Every skip and refusal word has a test that names it
+- [ ] CHK-013 [P1] `git diff --stat` over `runtime/lib` and `.skilled/skills/sk-code` prints nothing for this phase
+<!-- /ANCHOR:code-quality -->
+
+---
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with evidence
+- [ ] CHK-021 [P0] The live scenario ran within the cap
+- [ ] CHK-022 [P1] The matrix axes in plan.md each have a case
+- [ ] CHK-023 [P1] A kill after each write was run
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:security -->
+## Security
+
+- [ ] CHK-030 [P0] No hostile case of plan.md starts a run
+- [ ] CHK-031 [P0] The recipe names no secret, grant or bypass
+- [ ] CHK-032 [P1] The secret scan runs on every issue text
+<!-- /ANCHOR:security -->
+
+---
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [ ] CHK-040 [P1] spec.md, plan.md, tasks.md and contract section 13 name the same words
+- [ ] CHK-041 [P1] Code comments give the lasting reason and no spec path, phase number or requirement id
+- [ ] CHK-042 [P2] The recipe gallery README names the right number of recipes
+<!-- /ANCHOR:docs -->
+
+---
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+- [ ] CHK-050 [P1] Notes and logs of this phase are in `scratch/` only
+- [ ] CHK-051 [P1] The prepared mismatches are removed from the scratch repository
+<!-- /ANCHOR:file-org -->
+
+---
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+| Category | Total | Verified |
+|----------|-------|----------|
+| P0 Items | 8 | 0/8 |
+| P1 Items | 10 | 0/10 |
+| P2 Items | 1 | 0/1 |
+
+**Verification Date**: not verified yet
+<!-- /ANCHOR:summary -->
+
+---

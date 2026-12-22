@@ -24,7 +24,7 @@ contextType: "general"
 | **Created** | 2026-12-22 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 3 of 8 |
+| **Phase** | 3 of 9 |
 | **Predecessor** | 002-factory-live-probe |
 | **Successor** | 004-feeder-and-ticket-trackers |
 | **Handoff Criteria** | `factory.cjs publish <job-id>`, run twice on one hand-made `open` job in the scratch repository, leaves exactly one pull request |
@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 3 of 8** of the software factory packet. It builds the two parts that need no model: the reader of the repository profile and the publisher.
+This is **Phase 3 of 9** of the software factory packet. It builds the two parts that need no model: the reader of the repository profile and the publisher.
 
 **Scope Boundary**: The modules that `../shared-contract.md` section 2 assigns to phase 003, the entry program with `check` and `publish`, their tests and a README for the code folder. The names, record shapes, modes, result words and exit codes are the contract's and are not repeated as new rules here.
 
