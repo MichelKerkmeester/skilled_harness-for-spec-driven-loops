@@ -4,6 +4,7 @@ description: "The 30 visual parts of the bots-ui terminal screen, each with its 
 trigger_phrases:
   - "bots ui components"
   - "terminal component library"
+  - "bots ui component reference"
 importance_tier: "normal"
 contextType: "reference"
 version: 1.3.0.0
