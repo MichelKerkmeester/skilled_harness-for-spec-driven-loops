@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a30ea65cbdfb8df1b4a072ccebb755684be2c060d88ba851ff25492c2e03f52e",
+  "manifestHash": "ede35aa5cce31cefc6f4812524c8761b97d81282fa4f8e99bde310015e1014b6",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8399,9 +8399,6 @@
     "a1 extend quality loop authored tasks": [
       "a1 extend quality loop authored tasks"
     ],
-    "a7 sanitizer": [
-      "a7 sanitizer"
-    ],
     "a8 3 recall union rescoped refuted": [
       "A8-3 recall union rescoped refuted"
     ],
@@ -8692,9 +8689,6 @@
     ],
     "activation matrix rollback plan": [
       "activation matrix rollback plan"
-    ],
-    "active corpus stats": [
-      "active corpus stats"
     ],
     "active decisions contract": [
       "active decisions contract"
@@ -9363,9 +9357,6 @@
     "adr utilization review": [
       "adr utilization review"
     ],
-    "adversarial rejection": [
-      "adversarial rejection"
-    ],
     "adversarial self check": [
       "adversarial self-check"
     ],
@@ -9994,6 +9985,9 @@
     "advisor job timeout row": [
       "advisor job timeout row"
     ],
+    "advisor json guard": [
+      "advisor json guard"
+    ],
     "advisor lane metadata scoring": [
       "advisor lane metadata scoring"
     ],
@@ -10107,9 +10101,6 @@
     ],
     "advisor mcp tools": [
       "advisor mcp tools"
-    ],
-    "advisor metadata extraction": [
-      "advisor metadata extraction"
     ],
     "advisor metrics temp dir symlink": [
       "advisor metrics temp dir symlink"
@@ -11962,20 +11953,11 @@
     "aggregateevents reducer extension": [
       "aggregateEvents reducer extension"
     ],
-    "ai 001": [
-      "ai-001"
-    ],
     "ai 002": [
       "ai-002"
     ],
     "ai 003": [
       "ai-003"
-    ],
-    "ai 004": [
-      "ai-004"
-    ],
-    "ai 005": [
-      "ai-005"
     ],
     "ai 006": [
       "ai-006"
@@ -13135,10 +13117,6 @@
     ],
     "anti slop design": [
       "anti-slop design"
-    ],
-    "anti stuffing": [
-      "anti stuffing",
-      "anti-stuffing"
     ],
     "anti verdict softening": [
       "anti-verdict-softening"
@@ -19341,9 +19319,6 @@
     "busy bot wait criteria": [
       "busy bot wait criteria"
     ],
-    "busy retry": [
-      "busy retry"
-    ],
     "by angle research": [
       "by angle research"
     ],
@@ -20263,12 +20238,6 @@
     ],
     "cardinal fidelity rule": [
       "cardinal fidelity rule"
-    ],
-    "cardinality cap": [
-      "cardinality cap"
-    ],
-    "cardinality cap derived": [
-      "cardinality cap derived"
     ],
     "careful queue tail": [
       "careful queue tail"
@@ -34463,6 +34432,9 @@
     "corpus shipped": [
       "corpus shipped"
     ],
+    "corpus statistics removed": [
+      "corpus statistics removed"
+    ],
     "corpus stats cache": [
       "corpus stats cache"
     ],
@@ -42873,9 +42845,6 @@
     "derived command policy": [
       "derived command policy"
     ],
-    "derived extraction": [
-      "derived extraction"
-    ],
     "derived failures recomputable": [
       "derived failures recomputable"
     ],
@@ -42921,6 +42890,9 @@
     "derived metadata repair tool": [
       "derived metadata repair tool"
     ],
+    "derived metadata sanitizer version": [
+      "derived metadata sanitizer version"
+    ],
     "derived ownership map implementation summary": [
       "derived ownership map implementation summary"
     ],
@@ -42929,9 +42901,6 @@
     ],
     "derived packet repair": [
       "derived packet repair"
-    ],
-    "derived provenance": [
-      "derived provenance"
     ],
     "derived quality class": [
       "derived quality_class"
@@ -42959,9 +42928,6 @@
     ],
     "derived skill metadata": [
       "derived skill metadata"
-    ],
-    "derived skill metadata schema": [
-      "derived skill metadata schema"
     ],
     "derived staleness walker": [
       "derived staleness walker"
@@ -43476,9 +43442,6 @@
     "deterministic edge promotion": [
       "deterministic edge promotion"
     ],
-    "deterministic extraction": [
-      "deterministic extraction"
-    ],
     "deterministic extractor": [
       "deterministic extractor"
     ],
@@ -43502,9 +43465,6 @@
     ],
     "deterministic multihop recall": [
       "deterministic multihop recall"
-    ],
-    "deterministic n gram": [
-      "deterministic n-gram"
     ],
     "deterministic packet relocation": [
       "deterministic packet relocation"
@@ -43652,9 +43612,6 @@
     ],
     "devpass llm gateway route": [
       "devpass llm gateway route"
-    ],
-    "df idf corpus": [
-      "df-idf corpus"
     ],
     "dfidf cache reuse": [
       "DFIDF cache reuse"
@@ -48210,6 +48167,9 @@
     ],
     "edge presence currentness plan": [
       "edge presence currentness plan"
+    ],
+    "edge provenance": [
+      "edge provenance"
     ],
     "edge ratchet fix tasks": [
       "edge ratchet fix tasks"
@@ -64096,12 +64056,6 @@
     "identity verified pid liveness": [
       "identity verified pid liveness"
     ],
-    "idf debounce": [
-      "idf debounce"
-    ],
-    "idf debounced": [
-      "idf debounced"
-    ],
     "idle continuation": [
       "idle continuation"
     ],
@@ -66111,6 +66065,9 @@
     ],
     "key context state machine": [
       "key context state machine"
+    ],
+    "key file path containment": [
+      "key file path containment"
     ],
     "key files watcher": [
       "key_files watcher"
@@ -68191,9 +68148,6 @@
     ],
     "lexical grounding floor recommendation": [
       "lexical grounding floor recommendation"
-    ],
-    "lexical idf": [
-      "lexical idf"
     ],
     "lexical normalizer fts5": [
       "lexical normalizer fts5"
@@ -70916,8 +70870,8 @@
     "marker preservation": [
       "marker preservation"
     ],
-    "mass deletion guard blocked commit": [
-      "mass deletion guard blocked commit"
+    "mass deletion guard blocked push": [
+      "mass deletion guard blocked push"
     ],
     "mass deletion zero saves": [
       "mass deletion zero saves"
@@ -76427,6 +76381,9 @@
     "metadata edge promoter tasks": [
       "metadata edge promoter tasks"
     ],
+    "metadata extraction code removed": [
+      "metadata extraction code removed"
+    ],
     "metadata fingerprint": [
       "metadata fingerprint"
     ],
@@ -76507,6 +76464,9 @@
     ],
     "metadata routing class": [
       "metadata routing class"
+    ],
+    "metadata sanitizer": [
+      "metadata sanitizer"
     ],
     "metadata signal vector": [
       "metadata signal vector"
@@ -77047,6 +77007,9 @@
     ],
     "mixed epoch promotion rejection": [
       "mixed epoch promotion rejection"
+    ],
+    "mixed packet save error": [
+      "mixed packet save error"
     ],
     "mixed track sweep guard": [
       "mixed track sweep guard"
@@ -78641,9 +78604,6 @@
     "my reminders": [
       "my reminders"
     ],
-    "n gram extraction": [
-      "n-gram extraction"
-    ],
     "name": [
       "name"
     ],
@@ -79836,8 +79796,8 @@
     "normalizer fingerprint": [
       "normalizer fingerprint"
     ],
-    "normalizer lint guardrail": [
-      "normalizer lint guardrail"
+    "normalizer lint retired": [
+      "NORMALIZER_LINT retired"
     ],
     "not bound packet in worktree": [
       "not_bound_packet in worktree"
@@ -95876,9 +95836,6 @@
     "provenance existence test task": [
       "provenance existence test task"
     ],
-    "provenance fingerprint": [
-      "provenance fingerprint"
-    ],
     "provenance fingerprint prefilter": [
       "provenance fingerprint prefilter"
     ],
@@ -102814,9 +102771,6 @@
     ],
     "repeating findings": [
       "repeating findings"
-    ],
-    "repetition density demote": [
-      "repetition density demote"
     ],
     "rephrased queries": [
       "rephrased queries"
@@ -133541,6 +133495,9 @@
     "system skilled advisor 2 1 7 0": [
       "system-skilled-advisor 2.1.7.0"
     ],
+    "system skilled advisor 2 1 8 0": [
+      "system-skilled-advisor 2.1.8.0"
+    ],
     "system skilled advisor cli trusted": [
       "SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED"
     ],
@@ -133597,6 +133554,9 @@
     ],
     "system skilled advisor v2 1 7 0": [
       "system-skilled-advisor v2.1.7.0"
+    ],
+    "system skilled advisor v2 1 8 0": [
+      "system-skilled-advisor v2.1.8.0"
     ],
     "system skilled bots": [
       "system-skilled-bots"
@@ -134300,6 +134260,9 @@
     "system spec kit 2 19 3 0": [
       "system-spec-kit 2.19.3.0"
     ],
+    "system spec kit 2 19 4 0": [
+      "system-spec-kit 2.19.4.0"
+    ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
     ],
@@ -135001,6 +134964,9 @@
     ],
     "system spec kit v2 19 3 0": [
       "system-spec-kit v2.19.3.0"
+    ],
+    "system spec kit v2 19 4 0": [
+      "system-spec-kit v2.19.4.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"

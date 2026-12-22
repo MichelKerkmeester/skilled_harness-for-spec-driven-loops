@@ -1,5 +1,5 @@
 {
-  "corpusHash": "10d58dfe1e0fa9c6d1fde5a042eb0887cdf0eba85ae8a00406142c1782016a87",
+  "corpusHash": "ca640cc9d92a07692b0090a0f7695ffdff95a011619ec6fa5c20e6e562bc45ae",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31204,
+  "includedPathCount": 31200,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7911,9 +7911,7 @@
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.5.0.md",
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.6.0.md",
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.7.0.md",
-    ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/anti-stuffing.md",
-    ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/derived-extraction.md",
-    ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/df-idf-corpus.md",
+    ".skilled/skills/system-skilled-advisor/changelog/v2.1.8.0.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/doc-frontmatter-harvest.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/private-skill-containment.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/provenance-and-trust-lanes.md",
@@ -7960,9 +7958,6 @@
     ".skilled/skills/system-skilled-advisor/hooks/pi/README.md",
     ".skilled/skills/system-skilled-advisor/hooks/skill-advisor-hook-validation.md",
     ".skilled/skills/system-skilled-advisor/hooks/skill-advisor-hook.md",
-    ".skilled/skills/system-skilled-advisor/manual-testing-playbook/auto-indexing/anti-stuffing.md",
-    ".skilled/skills/system-skilled-advisor/manual-testing-playbook/auto-indexing/corpus-df-idf.md",
-    ".skilled/skills/system-skilled-advisor/manual-testing-playbook/auto-indexing/derived-extraction.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/auto-indexing/doc-frontmatter-harvest.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/auto-indexing/private-skill-roots.md",
     ".skilled/skills/system-skilled-advisor/manual-testing-playbook/auto-indexing/provenance-and-trust-lanes.md",
@@ -8765,6 +8760,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.19.1.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.2.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.3.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.4.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.2.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.3.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.4.0.0.md",
@@ -31228,7 +31224,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "a30ea65cbdfb8df1b4a072ccebb755684be2c060d88ba851ff25492c2e03f52e",
+  "manifestHash": "ede35aa5cce31cefc6f4812524c8761b97d81282fa4f8e99bde310015e1014b6",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

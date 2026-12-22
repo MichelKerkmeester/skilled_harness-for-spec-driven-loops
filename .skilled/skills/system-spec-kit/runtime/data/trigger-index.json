@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a30ea65cbdfb8df1b4a072ccebb755684be2c060d88ba851ff25492c2e03f52e",
+  "manifestHash": "ede35aa5cce31cefc6f4812524c8761b97d81282fa4f8e99bde310015e1014b6",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -1539,6 +1539,7 @@
     "125ca84ffc": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/002-substrate-and-orchestration/004-compatibility-shadow-and-rollback-bridge/005-rollback-drills/tasks.md",
     "125d5c06ba": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/027-missing-code-readme-resource-map/spec.md",
     "1260c662ea": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/012-runtime-enablement/009-mode-projection-contracts/plan.md",
+    "126491f426": ".skilled/skills/system-skilled-advisor/changelog/v2.1.8.0.md",
     "12649d77d8": "specs/system-deep-loop/loop-architecture/002-graph-engineering/008-dynamic-loop-mode/004-wiring/implementation-summary.md",
     "12661b3a91": "specs/system-skilled-doctor/007-overlay-framework-root-layout/002-engine-framework-root-source-layout/tasks.md",
     "1269ff4efa": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/017-vibe-decision-capture/goal.md",
@@ -3090,7 +3091,6 @@
     "2422b23eb2": "specs/commands/002-doctor-audit-and-fixes/004-symlink-relink-after-unlink/acceptance-criteria.md",
     "24237f05dc": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/025-git-hooks-reinstall-and-guard/spec.md",
     "242395848d": ".skilled/skills/system-deep-loop/deep-review/references/protocol/quick-reference.md",
-    "2427c902a5": ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/derived-extraction.md",
     "24286e0cd2": "specs/sk-design/019-sk-design-diagram-upgrade/011-full-page-capture/implementation-summary.md",
     "242afb2339": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/009-innovation-gap-remediation/handover.md",
     "2431a6a78f": "specs/agents/007-agent-alignment-follow-ups/032-traceability-reserve-iteration/spec.md",
@@ -5086,7 +5086,6 @@
     "3aadd66c4e": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/017-memory-database-decommission/007-decommission-review-p1-p2-fixes/plan.md",
     "3aaf52572e": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/003-spec-doc-template-reduction/012-fingerprint-docset-enforcement/plan.md",
     "3abe9d816d": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/016-runtime-hook-plugin-testing/tasks.md",
-    "3abfd427a7": ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/df-idf-corpus.md",
     "3ac0f70279": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/040-final-alignment-loop/spec.md",
     "3ac322dd55": "specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/001-references-and-mockups/tasks.md",
     "3ac4091a97": "specs/sk-code/hub-architecture/006-sk-code-audit-remediation/009-out-of-ledger-findings/tasks.md",
@@ -10292,7 +10291,6 @@
     "764d834635": ".skilled/skills/system-deep-loop/changelog/v1.6.24.0.md",
     "7650d04ae4": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/013-provenance-injection/spec.md",
     "765104818e": "specs/system-deep-loop/loop-architecture/002-graph-engineering/006-cross-study-integration/tasks.md",
-    "76580f2aff": ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/anti-stuffing.md",
     "7658f1baf2": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/004-decisions-and-notes-system/004-rehome-rules-content/implementation-summary.md",
     "765a8242b6": ".skilled/skills/sk-code/sk-code-skilled/changelog/v2.2.0.0.md",
     "765d7f4fe4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/018-matrix-runner-snake-case-rename/implementation-summary.md",
@@ -11771,6 +11769,7 @@
     "8760f5f1d4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/002-spec-kit-internals/001-resource-map-deep-loop-fix/spec.md",
     "8761d8c4c9": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/012-post-merge-deep-review/004-hub-doc-pointers/plan.md",
     "87665c0d4c": "specs/system-speckit/spec-folder-tooling/005-subtrack-proposal-and-archive-reach/006-relocate-resume-and-preflight/spec.md",
+    "87683788a2": ".skilled/skills/system-spec-kit/changelog/v2.19.4.0.md",
     "876a031ae7": "specs/system-skilled-bots/005-bots-refinement-research/022-cloud-hosting-build/010-credential-gateway/goal.md",
     "876efa6163": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/016-sequential-thinking-residue-removal/plan.md",
     "8772cc7cd8": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/006-cli-opencode-dual-dispatch/acceptance-criteria.md",
@@ -11942,7 +11941,6 @@
     "89641a166e": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/007-improvement-promotion-authority/implementation-summary.md",
     "89695bca3e": "specs/sk-code/hub-architecture/006-sk-code-audit-remediation/001-finding-verification/goal.md",
     "8969cb83d0": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/016-embedding-provider-local-first/tasks.md",
-    "8971cabda6": ".skilled/skills/system-skilled-advisor/manual-testing-playbook/auto-indexing/derived-extraction.md",
     "89760a1c8b": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/010-goal-file-addon/002-durable-slice-validator/spec.md",
     "8978913f10": ".skilled/skills/mcp-tooling/mcp-refero/changelog/v1.1.9.0.md",
     "8979e71e2b": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/034-query-expansion-context-size/spec.md",
@@ -16432,7 +16430,6 @@
     "bcbfc04138": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/018-benchmark-redesign-and-remeasure/plan.md",
     "bcc0755732": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/051-save-writer-continuity-fields/tasks.md",
     "bcc45d1c51": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/implementation-summary.md",
-    "bcc8690120": ".skilled/skills/system-skilled-advisor/manual-testing-playbook/auto-indexing/corpus-df-idf.md",
     "bcc92a120d": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/007-follow-up-fixes/005-router-sync-guard/tasks.md",
     "bcca30ece5": "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/decision-record.md",
     "bccb8d193e": "specs/system-skilled-bots/005-bots-refinement-research/006-answer-send-safety/tasks.md",
@@ -21535,7 +21532,6 @@
     "f79a57cfcd": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/004-agents-commands-config/goal.md",
     "f79b4d4d67": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/010-fanout-write-containment-hardening/008-quarantine-destination-canonical/spec.md",
     "f79b6b0924": ".skilled/skills/sk-prompt/benchmark/README.md",
-    "f79c61cd11": ".skilled/skills/system-skilled-advisor/manual-testing-playbook/auto-indexing/anti-stuffing.md",
     "f79d42a28c": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/013-review-redesign-build/tasks.md",
     "f79d6fb4f1": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/003-deep-ai-council/spec.md",
     "f7a06d1666": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/018-constitutional-quality-gate-exemption/spec.md",
@@ -31014,10 +31010,6 @@
     "a1 extend quality loop authored tasks": [
       "f052584fa2"
     ],
-    "a7 sanitizer": [
-      "02786d3802",
-      "e6aa0f17ac"
-    ],
     "a8 3 recall union rescoped refuted": [
       "a5ec2449c6"
     ],
@@ -31352,10 +31344,6 @@
     ],
     "activation matrix rollback plan": [
       "2b6b79ee86"
-    ],
-    "active corpus stats": [
-      "3abfd427a7",
-      "bcc8690120"
     ],
     "active decisions contract": [
       "f429d326cd"
@@ -32052,9 +32040,6 @@
     "adr utilization review": [
       "71e555f6fe"
     ],
-    "adversarial rejection": [
-      "76580f2aff"
-    ],
     "adversarial self check": [
       "7344f23b26"
     ],
@@ -32699,6 +32684,9 @@
     "advisor job timeout row": [
       "5a2775c0d2"
     ],
+    "advisor json guard": [
+      "7c1cfe525c"
+    ],
     "advisor lane metadata scoring": [
       "4a3773a40d"
     ],
@@ -32821,9 +32809,6 @@
     ],
     "advisor mcp tools": [
       "69cea7dbf2"
-    ],
-    "advisor metadata extraction": [
-      "8841b6f6f4"
     ],
     "advisor metrics temp dir symlink": [
       "787b349c4f",
@@ -34728,20 +34713,11 @@
     "aggregateevents reducer extension": [
       "5676b44cad"
     ],
-    "ai 001": [
-      "8971cabda6"
-    ],
     "ai 002": [
       "02786d3802"
     ],
     "ai 003": [
       "13de92a929"
-    ],
-    "ai 004": [
-      "bcc8690120"
-    ],
-    "ai 005": [
-      "f79c61cd11"
     ],
     "ai 006": [
       "5013c1f1fc"
@@ -35980,10 +35956,6 @@
     ],
     "anti slop design": [
       "31633f5649"
-    ],
-    "anti stuffing": [
-      "76580f2aff",
-      "f79c61cd11"
     ],
     "anti verdict softening": [
       "0de383694e",
@@ -42375,9 +42347,6 @@
     "busy bot wait criteria": [
       "6cc679d6de"
     ],
-    "busy retry": [
-      "7c1cfe525c"
-    ],
     "by angle research": [
       "c872d080eb"
     ],
@@ -43339,12 +43308,6 @@
     ],
     "cardinal fidelity rule": [
       "06bb65a168"
-    ],
-    "cardinality cap": [
-      "f79c61cd11"
-    ],
-    "cardinality cap derived": [
-      "76580f2aff"
     ],
     "careful queue tail": [
       "c3319e67d0"
@@ -58724,6 +58687,9 @@
     "corpus shipped": [
       "575dd7483c"
     ],
+    "corpus statistics removed": [
+      "126491f426"
+    ],
     "corpus stats cache": [
       "010ab40355"
     ],
@@ -67489,10 +67455,6 @@
     "derived command policy": [
       "30d7e62811"
     ],
-    "derived extraction": [
-      "2427c902a5",
-      "8971cabda6"
-    ],
     "derived failures recomputable": [
       "6277ffda04"
     ],
@@ -67538,6 +67500,9 @@
     "derived metadata repair tool": [
       "3b54ef8577"
     ],
+    "derived metadata sanitizer version": [
+      "c01aa3e4bc"
+    ],
     "derived ownership map implementation summary": [
       "d8a3d71a31"
     ],
@@ -67546,10 +67511,6 @@
     ],
     "derived packet repair": [
       "befb35ec0b"
-    ],
-    "derived provenance": [
-      "05ccc68cc0",
-      "13de92a929"
     ],
     "derived quality class": [
       "810f477218",
@@ -67578,9 +67539,6 @@
     ],
     "derived skill metadata": [
       "8841b6f6f4"
-    ],
-    "derived skill metadata schema": [
-      "c01aa3e4bc"
     ],
     "derived staleness walker": [
       "3f49de63e5"
@@ -68126,9 +68084,6 @@
     "deterministic edge promotion": [
       "d6f20be1cf"
     ],
-    "deterministic extraction": [
-      "2427c902a5"
-    ],
     "deterministic extractor": [
       "3127547d74",
       "7b0303934e",
@@ -68155,9 +68110,6 @@
     ],
     "deterministic multihop recall": [
       "628bf804f0"
-    ],
-    "deterministic n gram": [
-      "8971cabda6"
     ],
     "deterministic packet relocation": [
       "4cb16e9258"
@@ -68311,10 +68263,6 @@
     ],
     "devpass llm gateway route": [
       "467e80ef8f"
-    ],
-    "df idf corpus": [
-      "3abfd427a7",
-      "bcc8690120"
     ],
     "dfidf cache reuse": [
       "010ab40355"
@@ -73679,6 +73627,10 @@
     ],
     "edge presence currentness plan": [
       "d4b26237e3"
+    ],
+    "edge provenance": [
+      "05ccc68cc0",
+      "13de92a929"
     ],
     "edge ratchet fix tasks": [
       "7b98d5dfa9"
@@ -87051,10 +87003,8 @@
       "655d6a17fc"
     ],
     "graph metadata derived": [
-      "2427c902a5",
       "5f28624e9b",
       "69818cd439",
-      "8971cabda6",
       "b40ecef526",
       "d89ef4db09"
     ],
@@ -91034,12 +90984,6 @@
     "identity verified pid liveness": [
       "0f7c7d4c7a"
     ],
-    "idf debounce": [
-      "bcc8690120"
-    ],
-    "idf debounced": [
-      "3abfd427a7"
-    ],
     "idle continuation": [
       "34bc4cb80f"
     ],
@@ -93281,6 +93225,9 @@
     "key context state machine": [
       "71d9dcaa4f"
     ],
+    "key file path containment": [
+      "8841b6f6f4"
+    ],
     "key files watcher": [
       "b221f38db1"
     ],
@@ -95444,9 +95391,6 @@
     ],
     "lexical grounding floor recommendation": [
       "edc151821e"
-    ],
-    "lexical idf": [
-      "3abfd427a7"
     ],
     "lexical normalizer fts5": [
       "2d3d61723b"
@@ -98292,7 +98236,7 @@
     "marker preservation": [
       "2f3c91c93f"
     ],
-    "mass deletion guard blocked commit": [
+    "mass deletion guard blocked push": [
       "6f4788cb5b"
     ],
     "mass deletion zero saves": [
@@ -103970,6 +103914,9 @@
     "metadata edge promoter tasks": [
       "17726faa31"
     ],
+    "metadata extraction code removed": [
+      "126491f426"
+    ],
     "metadata fingerprint": [
       "8474ac26bf"
     ],
@@ -104057,6 +104004,10 @@
     ],
     "metadata routing class": [
       "e6283743ca"
+    ],
+    "metadata sanitizer": [
+      "02786d3802",
+      "e6aa0f17ac"
     ],
     "metadata signal vector": [
       "0fdb167aa6",
@@ -104619,6 +104570,9 @@
     ],
     "mixed epoch promotion rejection": [
       "ce61e03e00"
+    ],
+    "mixed packet save error": [
+      "87683788a2"
     ],
     "mixed track sweep guard": [
       "134a003699"
@@ -106257,9 +106211,6 @@
     "my reminders": [
       "a05564a2d6"
     ],
-    "n gram extraction": [
-      "2427c902a5"
-    ],
     "name": [
       "00acc91060",
       "013d7ffa84",
@@ -107638,8 +107589,8 @@
     "normalizer fingerprint": [
       "8d0039b553"
     ],
-    "normalizer lint guardrail": [
-      "2d38b39181"
+    "normalizer lint retired": [
+      "87683788a2"
     ],
     "not bound packet in worktree": [
       "daea8aeafc"
@@ -124934,10 +124885,6 @@
     "provenance existence test task": [
       "15118ab310"
     ],
-    "provenance fingerprint": [
-      "05ccc68cc0",
-      "13de92a929"
-    ],
     "provenance fingerprint prefilter": [
       "256d32dc60"
     ],
@@ -132175,10 +132122,6 @@
     ],
     "repeating findings": [
       "3a66d11b46"
-    ],
-    "repetition density demote": [
-      "76580f2aff",
-      "f79c61cd11"
     ],
     "rephrased queries": [
       "3bfccdbf50"
@@ -164205,6 +164148,9 @@
     "system skilled advisor 2 1 7 0": [
       "a63f4bc1e0"
     ],
+    "system skilled advisor 2 1 8 0": [
+      "126491f426"
+    ],
     "system skilled advisor cli trusted": [
       "65625ce062"
     ],
@@ -164261,6 +164207,9 @@
     ],
     "system skilled advisor v2 1 7 0": [
       "a63f4bc1e0"
+    ],
+    "system skilled advisor v2 1 8 0": [
+      "126491f426"
     ],
     "system skilled bots": [
       "6356284a84"
@@ -164964,6 +164913,9 @@
     ],
     "system spec kit 2 19 3 0": [
       "caf247f375"
+    ],
+    "system spec kit 2 19 4 0": [
+      "87683788a2"
     ],
     "system spec kit 2 6 1 0": [
       "bc924b43ad"
@@ -165672,6 +165624,9 @@
     ],
     "system spec kit v2 19 3 0": [
       "caf247f375"
+    ],
+    "system spec kit v2 19 4 0": [
+      "87683788a2"
     ],
     "system spec kit v2 2 0 0": [
       "6a03f6b687"
