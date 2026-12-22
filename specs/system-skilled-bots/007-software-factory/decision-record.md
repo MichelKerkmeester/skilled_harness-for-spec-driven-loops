@@ -47,6 +47,10 @@ _memory:
 | Q011 | Phase 006 stays one phase. | Not stated. | None | 006-fixer-and-review-rotation |
 | Q012 | Phase 002 may start and create the private scratch repository. The tracker lists and the first paid run are asked again. | Not stated. | None | 002-factory-live-probe |
 | Q013 | The factory work happens in a git worktree. | Not stated. | None | 002-factory-live-probe |
+| Q014 | Three GitHub test issues now, and the operator makes the ClickUp list now. | Not stated. | None | 002-factory-live-probe |
+| Q015 | The nine paid probe runs may start, with a stop at 14. | Not stated. | None | 002-factory-live-probe |
+| Q016 | The `figma` server is turned off in the operator's Codex config for the probe. | Not stated. | None | 002-factory-live-probe |
+| Q017 | The design parity bot joins this packet as phase 008. | Not stated. | None | spec.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -304,6 +308,99 @@ B) Work on current branch
 Answer:
 ```text
 A) Create a git worktree (Recommended)
+```
+
+### Q014
+<!-- source: claude:167dff53-7c46-4c5c-86fb-c83c3229a637:toolu_019N6qKQLt4PtimBtHycR2nn:0 -->
+
+Question:
+```text
+Software factory live test, tracker lists (ASK-2): may I create three test issues in the private repository MichelKerkmeester/skilled-factory-probe, and will you create a ClickUp list named "Factory probe" with the statuses ready, working, waiting, review, failed and done and the same three tickets? The ClickUp list is only needed in phase 004. No token is needed now.
+```
+
+Options:
+```text
+Issues now, ClickUp later (Recommended)
+Yes to both now
+No test tickets
+```
+
+Answer:
+```text
+Yes to both now
+```
+
+### Q015
+<!-- source: claude:167dff53-7c46-4c5c-86fb-c83c3229a637:toolu_019N6qKQLt4PtimBtHycR2nn:1 -->
+
+Question:
+```text
+Software factory live test, first paid run (ASK-3): the free sandbox checks passed. Tests and validation run, and commits, network and writes to the job file are refused. May I start the paid runs? Nine bot runs are planned on your Codex and Claude logins, and I stop at 14. Four are short Codex runs on gpt-6-luna and one is a Claude run on claude-opus-4-8, up to 15 minutes each. Four are full speckit Codex runs, up to 60 minutes each. That is at most 315 minutes. The money cost is unknown. I also put two harmless test values in the bots vault, one of them in your login keychain, and remove both at the end. If macOS shows a keychain dialog, choose Deny. You start each run yourself from a plain terminal with a command I give you.
+```
+
+Options:
+```text
+Yes, start them (Recommended)
+Only the five short runs
+Not yet
+```
+
+Answer:
+```text
+Yes, start them (Recommended)
+```
+
+### Q016
+<!-- source: claude:167dff53-7c46-4c5c-86fb-c83c3229a637:toolu_019N6qKQLt4PtimBtHycR2nn:2 -->
+
+Question:
+```text
+Your own Codex config has one enabled connector server, figma, which is not logged in. The factory refuses to run while a bot can reach a connector, so that check will fail. May I set enabled = false for figma in ~/.codex/config.toml before the runs?
+```
+
+Options:
+```text
+Yes, turn it off (Recommended)
+Leave it on
+```
+
+Answer:
+```text
+Yes, turn it off (Recommended)
+```
+
+### Q017
+
+Question:
+```text
+Which spec folder should this session's work use, including the new Figma to code parity bot you just asked for? The software factory packet specs/system-skilled-bots/007-software-factory now lives in the worktree, so the hook no longer finds it on main.
+```
+
+Options:
+```text
+A) specs/system-skilled-bots/007-software-factory (Recommended)
+B) specs/system-skilled-bots/008-design-parity-bot
+C) specs/system-skilled-bots/007-software-factory/008-design-parity-bot
+D) Skip
+```
+
+Answer:
+```text
+A) specs/system-skilled-bots/007-software-factory (Recommended)
+```
+
+### Request for phase 008
+
+Messages of 2026-12-22, word for word:
+```text
+btw I also want to create these bots / loop
+
+A bot focused purely on checking UI/UX and mainly Figma design / company to Code parity, thats really great at checking live with designs both whole pages, screens and also figma components to code component and make sure its alligned>
+
+It should always in handover to human give a before vs after side by side comparison, his findings and hwat he changed and how it looked
+```
+```text
+it will be triggered on command or when a marked clickup task is set to rdy for code review
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

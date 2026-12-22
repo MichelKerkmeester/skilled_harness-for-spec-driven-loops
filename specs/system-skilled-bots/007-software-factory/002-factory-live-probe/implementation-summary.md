@@ -8,28 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/002-factory-live-probe"
-    last_updated_at: "2026-12-22T06:51:53Z"
+    last_updated_at: "2026-12-22T07:11:48Z"
     last_updated_by: "generate-context"
-    recent_action: "Recorded the seven operator answers and corrected the plans"
-    next_safe_action: "Create the git worktree with sk-git, then build phase 002 from its tasks"
+    recent_action: "Built the scratch repository and five bots, ran the free checks"
+    next_safe_action: "Create the three test issues, then do T016"
     packet_purpose: "Purpose: Each of the twelve facts has a measured go or no-go, and each no-go names the phase it blocks."
     blockers: []
     key_files:
-      - "spec.md"
-      - "plan.md"
+      - "probe-results.md"
       - "tasks.md"
+      - "plan.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-factory-live-probe"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "6bf74cc9-1cd4-4cd9-8516-9e80cfd0d133"
-      workspace: "/Users/michelkerkmeester/MEGA/Development/Skilled"
-      savedAt: "2026-12-22T06:51:53Z"
+      sessionId: "167dff53-7c46-4c5c-86fb-c83c3229a637"
+      workspace: "/Users/michelkerkmeester/worktrees/public/792-software-factory"
+      savedAt: "2026-12-22T07:11:48Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 40
     open_questions: []
     answered_questions: []
 ---
