@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/007-software-factory/007-recipes-and-repository-fit",
+  "description": "After phase 006 the factory works, but a user has to write `profile.json` by hand in a hidden state folder, clone the repository",
+  "keywords": [
+    "phase",
+    "factory",
+    "works",
+    "user",
+    "write",
+    "profile",
+    "json",
+    "hand",
+    "hidden",
+    "state",
+    "folder",
+    "clone",
+    "repository"
+  ],
+  "lastUpdated": "2026-12-22T06:50:58.345Z",
+  "specId": "007",
+  "folderSlug": "recipes-and-repository-fit",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

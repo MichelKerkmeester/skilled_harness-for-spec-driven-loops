@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e6a07019d4e46e58b40ce4a0f20688740e16b2d20a41a5473bbffdc6b3d7e6bd",
+  "corpusHash": "8b25ed830a534e2f7f413edc13bf53d91700447d68e7e2c38c0ff9476949a258",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31248,
+  "includedPathCount": 31285,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22201,6 +22201,43 @@
     "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/plan.md",
     "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/spec.md",
     "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/tasks.md",
+    "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/implementation-summary.md",
+    "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/plan.md",
+    "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/research.md",
+    "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/spec.md",
+    "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/tasks.md",
+    "specs/system-skilled-bots/007-software-factory/002-factory-live-probe/implementation-summary.md",
+    "specs/system-skilled-bots/007-software-factory/002-factory-live-probe/plan.md",
+    "specs/system-skilled-bots/007-software-factory/002-factory-live-probe/probe-results.md",
+    "specs/system-skilled-bots/007-software-factory/002-factory-live-probe/spec.md",
+    "specs/system-skilled-bots/007-software-factory/002-factory-live-probe/tasks.md",
+    "specs/system-skilled-bots/007-software-factory/003-repo-profile-and-publisher/acceptance-criteria.md",
+    "specs/system-skilled-bots/007-software-factory/003-repo-profile-and-publisher/implementation-summary.md",
+    "specs/system-skilled-bots/007-software-factory/003-repo-profile-and-publisher/plan.md",
+    "specs/system-skilled-bots/007-software-factory/003-repo-profile-and-publisher/spec.md",
+    "specs/system-skilled-bots/007-software-factory/003-repo-profile-and-publisher/tasks.md",
+    "specs/system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers/acceptance-criteria.md",
+    "specs/system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers/implementation-summary.md",
+    "specs/system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers/plan.md",
+    "specs/system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers/spec.md",
+    "specs/system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers/tasks.md",
+    "specs/system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots/implementation-summary.md",
+    "specs/system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots/plan.md",
+    "specs/system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots/spec.md",
+    "specs/system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots/tasks.md",
+    "specs/system-skilled-bots/007-software-factory/006-fixer-and-review-rotation/acceptance-criteria.md",
+    "specs/system-skilled-bots/007-software-factory/006-fixer-and-review-rotation/implementation-summary.md",
+    "specs/system-skilled-bots/007-software-factory/006-fixer-and-review-rotation/plan.md",
+    "specs/system-skilled-bots/007-software-factory/006-fixer-and-review-rotation/spec.md",
+    "specs/system-skilled-bots/007-software-factory/006-fixer-and-review-rotation/tasks.md",
+    "specs/system-skilled-bots/007-software-factory/007-recipes-and-repository-fit/acceptance-criteria.md",
+    "specs/system-skilled-bots/007-software-factory/007-recipes-and-repository-fit/implementation-summary.md",
+    "specs/system-skilled-bots/007-software-factory/007-recipes-and-repository-fit/plan.md",
+    "specs/system-skilled-bots/007-software-factory/007-recipes-and-repository-fit/spec.md",
+    "specs/system-skilled-bots/007-software-factory/007-recipes-and-repository-fit/tasks.md",
+    "specs/system-skilled-bots/007-software-factory/decision-record.md",
+    "specs/system-skilled-bots/007-software-factory/shared-contract.md",
+    "specs/system-skilled-bots/007-software-factory/spec.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/decision-record.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/goal.md",
@@ -31272,7 +31309,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "1ba773395fa4995206fc9499706fae530c603658ec7afa75c9944d5bbac2db66",
+  "manifestHash": "eab1e075aa5577e7a942d3da9aa28f137a14428d91fc11e3e727a8601d0c2ad1",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41556,6 +41593,62 @@
     },
     {
       "path": "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/evidence",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/002-factory-live-probe/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/003-repo-profile-and-publisher/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/006-fixer-and-review-rotation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/007-recipes-and-repository-fit/scratch",
       "reason": "excluded directory"
     },
     {

@@ -1,0 +1,422 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 6,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "ca9f9436c7b04f4c678a0b91df2be69c95ce6eecafdbdc697d611284a386ac97",
+      "qualified_digest": "sha256:ca9f9436c7b04f4c678a0b91df2be69c95ce6eecafdbdc697d611284a386ac97",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "97e34aeb56e7a21b085ea14167f2bf9fe35760bbbde9fd6c68cb5f26b65a46f3"
+    },
+    "files": {
+      "narrative": "cf8a83b522a451f09b0b036160d311d69a7651efa9afbdc168c014495f011ee5",
+      "delta": "c3cec2b47ba7a69c0874041b1a3b8c72354898038b71eb09943f47029f9eafcb"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "cf8a83b522a451f09b0b036160d311d69a7651efa9afbdc168c014495f011ee5",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "c3cec2b47ba7a69c0874041b1a3b8c72354898038b71eb09943f47029f9eafcb",
+      "evidenceDigests": [
+        "cf8a83b522a451f09b0b036160d311d69a7651efa9afbdc168c014495f011ee5",
+        "c3cec2b47ba7a69c0874041b1a3b8c72354898038b71eb09943f47029f9eafcb"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter006-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:539-539",
+      "excerptSha256": "d56d7d75a60d473bc08b2b00c5a61c7e99d3d8e7368717573af672425c63252c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:552-552",
+      "excerptSha256": "6035b6c5ee4f2743a3dcd1e2027e7f081a8476c47e4ffc17abe92214f2af687e",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:872-872",
+      "excerptSha256": "14c138683672611c88042fb3d5ec130b7e2e07ecd1364a49d43df0ecb9ed45fd",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:879-879",
+      "excerptSha256": "341d91b93d579ff18dd5bc27308b93624f34defa0744e8680f64595b7a984d54",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:557-557",
+      "excerptSha256": "169db6850079389f54f972585c3e156541389bf4acdbc68b91b968676d02de4a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/event-adapters.ts:95-95",
+      "excerptSha256": "3d10dd1d0abdf7b36701888144c3d25fcd883cc71ee68f085d1985b21ef56b13",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/event-adapters.ts:119-119",
+      "excerptSha256": "2dceb242f06a601919603e659cf085babebe8e953648c3a7f21767de9644722f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/event-adapters.ts:134-134",
+      "excerptSha256": "0f29a53cbc42b581a9ba596f63dd0f074d410a13d5a7c732396edf8a9512fbc6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/event-intake.ts:376-376",
+      "excerptSha256": "e031c3c310c04045cdb278aa40dcc995ce9dbc8525c082889962e5148605068f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:964-964",
+      "excerptSha256": "a76d2552e485c4fb6381cacc54efba54cfe63c65772e4e83e0f422d09f3046ca",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1008-1008",
+      "excerptSha256": "0564674fefae2524413f5d96fd2036b12edeea90721eaf4ae23ebf69f2809e97",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts:37-37",
+      "excerptSha256": "3775d3e1fcce89d9608a20501c7f3ef3f9b10311f49d091e328eca1ef8e8739b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts:25-25",
+      "excerptSha256": "cd65fadf3e97d80e09dd58b6f7f495b6f62796bff4044666568250355248d018",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/memory.ts:202-202",
+      "excerptSha256": "db808cc0a35103fd547f158d17cadbd7621aa60e5bf729ed20be52460592433b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/injection-scan.ts:8-8",
+      "excerptSha256": "131d75d5036cadf0e8cb1aadce72620b2a69229b723eb4d1a9bda76b974b9939",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "ref": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:143-143",
+      "excerptSha256": "ba03b7a12b39554de1b717b015705cc7bd4507c2eea75a86aa00d159357d5076",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "ref": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:168-168",
+      "excerptSha256": "cbe486aad81581302e88eb189a1767c5d85fb5e41ac99396f1500942d7460d4e",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2368-2368",
+      "excerptSha256": "532755752b106e11e45cba8381ec0d1cb505178da3c5dfc43eb905f9f6176034",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "ref": ".skilled/skills/system-skilled-bots/assets/recipes/commit-reviewer/bot.txt:10-10",
+      "excerptSha256": "27e06e9adf627136c2207b5d467f125eb286b33ac34672c57555df730fa2734a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-006",
+      "ref": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:4595-4595",
+      "excerptSha256": "83c7e3ab0d9f53fedc7b21fb4391f7d124a883a179fd0c43d123d0c0d7b58b9b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-006",
+      "ref": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:522-522",
+      "excerptSha256": "d0820d674f37b68bb3b777092335e50e709b775389eff55242c09efe7b28c118",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-006",
+      "ref": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:4879-4879",
+      "excerptSha256": "d57a494d88383df2c287374cb0267218eec8b80cb8f8ec876fd82552d8232f86",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-006",
+      "ref": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts:294-294",
+      "excerptSha256": "b23d41988ddbd6929c46383ff1a6075e309fd635bce57b02c8ad44744c025eb6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-006",
+      "ref": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:5065-5065",
+      "excerptSha256": "7880718acc91e69cb9d8fa0ab89d3de95acaf66b8cb2070f00a8086aba33bae3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-006",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:147-147",
+      "excerptSha256": "e87797813f6d36943edca4f5d4a0a34962a95ff624b2c5ea333793c217c43103",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-006",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/posture.ts:166-166",
+      "excerptSha256": "5bc2ab5b0eb69e371fb495adb1923382f1c18f775b27244a5d0ddb245511a147",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/seatbelt.ts:154-154",
+      "excerptSha256": "1d10ea124d6fb7a98b338faf81893d29f35311fb83b4df5001703b81b6f2db0a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1375-1375",
+      "excerptSha256": "9532a0f3fac6b52621e159f016acd83a7a2af67c2792188ad462e3011b5d5cc4",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/seatbelt.ts:231-231",
+      "excerptSha256": "701a2713b8a1dee53c21d97aef8ba567aecfc5a078048ea5484d6f34a48e7694",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-008",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/secrets.ts:6-6",
+      "excerptSha256": "b11e630b3e3f3c042edcae438acc345c464ec08b98a97d2b6b9547c63b172670",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-008",
+      "ref": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts:145-145",
+      "excerptSha256": "45a438a3017d661dcf0eaf2b06bfee260e8fcda94162c1daf1763d94f9288704",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-008",
+      "ref": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs:4595-4595",
+      "excerptSha256": "83c7e3ab0d9f53fedc7b21fb4391f7d124a883a179fd0c43d123d0c0d7b58b9b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-009",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts:139-139",
+      "excerptSha256": "5cb1c1d2972d41378a8965349a5a5967b1025592b396d419820275bff91a254f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-009",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:1391-1391",
+      "excerptSha256": "ee4e0e34f69ca8fe7f4f6793a989cd21592897edfaf16bcb8f61a6e840c7ef10",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-009",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/egress.ts:98-98",
+      "excerptSha256": "c18f1a58f021c22fba1c5757822fe88cafe26d9d894cfbcfcc4652bdf4356d0d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:8-8",
+      "excerptSha256": "29aef6d5872448376bbb290c63a605f2a27770354a74f6091dccddb630afedff",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:241-241",
+      "excerptSha256": "1c702896cf0eccbe2b78b95fb7129acad4ca27f86b101cdfa376833320bf471c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/pull-request.ts:565-565",
+      "excerptSha256": "c6cdd28096026a69accd5c84cac8771b28edb58024b5f7e7017909ae982988ea",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/github-app.ts:123-123",
+      "excerptSha256": "94c699ce57a5b13c123bcb6c9bfbf48642c255be3dc48f78b71e199580cdf3d5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/github-app.ts:299-299",
+      "excerptSha256": "c1d7090886e343a3730b7135401c6f64f68cff9cee9a5cf24fdd0627b85d9132",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/git-credential.ts:120-120",
+      "excerptSha256": "31a0cc7e1ea4fa79dc35faa3f0251dfecd1ad8a87369a51efaf99f5a12e28e32",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:3173-3173",
+      "excerptSha256": "d13054f033eb109c41bc9e5d669bdab0e96f9d9afede1096d0b84713cb486674",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:3376-3376",
+      "excerptSha256": "9cf0c6bbcf31747ad81c31a841541f0264d008e921aae06a50456c39f79d8c61",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-012",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts:2453-2453",
+      "excerptSha256": "b53fc2055d6842317f2da490dd712ca88174318be0148fd6c16b1b3f2ca2687d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-012",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts:443-443",
+      "excerptSha256": "8073fa9f22159e75a41999207716f18843cc9dd58b082c2c83a65365b65269b8",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-013",
+      "ref": "specs/system-skilled-bots/context/repositories/agentics-main/workflows/repo-assist.md:175-175",
+      "excerptSha256": "2df457ce4dbcb142abaac3cf5e45d2409ea9c7d1d1d81524d98d1ace978a422f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-013",
+      "ref": "specs/system-skilled-bots/context/repositories/agentics-main/workflows/repo-assist.md:186-186",
+      "excerptSha256": "c612744fb784cd763b3a31769683648c76d1406c235e04c7e337c2c448af54c7",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-013",
+      "ref": "specs/system-skilled-bots/context/repositories/machinist-main/docs/factory.md:651-651",
+      "excerptSha256": "e5aadaaeea800f369d3df448a9c7b83d62088543ca082032cb17e19eadf77370",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-013",
+      "ref": "specs/system-skilled-bots/context/repositories/zeroshot-main/docs/guides/forge-delivery.md:196-196",
+      "excerptSha256": "349193fb7e9fa007bc95b557a7979645459476ce48569aabf5957cf4c230cb4b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-013",
+      "ref": "specs/system-skilled-bots/context/repositories/claude-code-action-main/docs/security.md:19-19",
+      "excerptSha256": "0a65cec9d44482a404da093cbdbb1ae34dc4c1f3978b5c6fbb3e8763fd539a19",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter006-013",
+      "ref": "specs/system-skilled-bots/context/repositories/claude-code-action-main/src/github/utils/sanitizer.ts:73-73",
+      "excerptSha256": "05892c92adbda613929f99c635d7a2cd8012a97e0c9da93946b39d18319d5655",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": null
+  },
+  "findings": [
+    {
+      "findingId": "f-iter006-001",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-002",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-003",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-004",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-005",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-006",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-007",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-008",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-009",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-010",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-011",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-012",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter006-013",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

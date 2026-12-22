@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7400,
-    "ok": 22223,
+    "missing-frontmatter": 7401,
+    "ok": 22259,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31248,
+  "documentsScanned": 31285,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "1ba773395fa4995206fc9499706fae530c603658ec7afa75c9944d5bbac2db66",
+  "manifestHash": "eab1e075aa5577e7a942d3da9aa28f137a14428d91fc11e3e727a8601d0c2ad1",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48442,
+      "ok": 48502,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -44542,6 +44542,12 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
       "path": "specs/system-skilled-doctor/001-skill-and-overlay-build/005-barter-parity/research/research.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -66094,6 +66100,62 @@
     },
     {
       "path": "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/evidence",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/002-factory-live-probe/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/003-repo-profile-and-publisher/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/006-fixer-and-review-rotation/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/007-software-factory/007-recipes-and-repository-fit/scratch",
       "reason": "excluded directory"
     },
     {

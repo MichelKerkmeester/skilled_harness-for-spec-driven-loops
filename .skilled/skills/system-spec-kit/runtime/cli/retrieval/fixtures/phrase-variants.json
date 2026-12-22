@@ -1,5 +1,5 @@
 {
-  "manifestHash": "1ba773395fa4995206fc9499706fae530c603658ec7afa75c9944d5bbac2db66",
+  "manifestHash": "eab1e075aa5577e7a942d3da9aa28f137a14428d91fc11e3e727a8601d0c2ad1",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2259,6 +2259,9 @@
     ],
     "007 sk prompt parent complete": [
       "007-sk-prompt-parent complete"
+    ],
+    "007 software factory operator decisions": [
+      "007-software-factory operator decisions"
     ],
     "007 source diversity quality class operator decisions": [
       "007-source-diversity-quality-class operator decisions"
@@ -17827,6 +17830,9 @@
     "bot routing grammar": [
       "bot routing grammar"
     ],
+    "bot run at a pull request head": [
+      "bot run at a pull request head"
+    ],
     "bot run exit codes": [
       "bot run exit codes"
     ],
@@ -18118,6 +18124,9 @@
     "bots exit codes": [
       "bots exit codes"
     ],
+    "bots factory json settings file": [
+      "bots factory json settings file"
+    ],
     "bots fixture propose": [
       "bots fixture propose"
     ],
@@ -18363,6 +18372,9 @@
     ],
     "bots setup channel": [
       "bots setup channel"
+    ],
+    "bots setup factory": [
+      "bots setup factory"
     ],
     "bots short help": [
       "bots short help"
@@ -52060,8 +52072,41 @@
     "factory better sqlite3 probe fix plan": [
       "factory better-sqlite3 probe fix plan"
     ],
+    "factory bots": [
+      "factory bots"
+    ],
+    "factory build verdict": [
+      "factory build verdict"
+    ],
+    "factory diff guard acceptance": [
+      "factory diff guard acceptance"
+    ],
     "factory egress guard tasks": [
       "factory egress guard tasks"
+    ],
+    "factory feeder closure": [
+      "factory feeder closure"
+    ],
+    "factory feeder publisher contract": [
+      "factory feeder publisher contract"
+    ],
+    "factory fixer shared attempt count": [
+      "factory fixer shared attempt count"
+    ],
+    "factory live probe": [
+      "factory live probe"
+    ],
+    "factory live probe implementation summary": [
+      "factory live probe implementation summary"
+    ],
+    "factory live probe plan": [
+      "factory live probe plan"
+    ],
+    "factory live probe results": [
+      "factory live probe results"
+    ],
+    "factory live probe tasks": [
+      "factory live probe tasks"
     ],
     "factory metadata probe": [
       "factory metadata probe"
@@ -52072,8 +52117,20 @@
     "factory probe better sqlite3 regression task": [
       "factory probe better-sqlite3 regression task"
     ],
+    "factory profile fields": [
+      "factory profile fields"
+    ],
+    "factory publisher closure gate": [
+      "factory publisher closure gate"
+    ],
     "factory readactiveollamaembedderfromdb shard": [
       "factory readActiveOllamaEmbedderFromDb shard"
+    ],
+    "factory setup acceptance criteria": [
+      "factory setup acceptance criteria"
+    ],
+    "factory setup step list": [
+      "factory setup step list"
     ],
     "factory shard fallback": [
       "factory shard fallback"
@@ -52101,6 +52158,9 @@
     ],
     "factory voyage drift warning": [
       "factory voyage drift warning"
+    ],
+    "factory work commit acceptance": [
+      "factory work commit acceptance"
     ],
     "faded screenshots": [
       "faded screenshots"
@@ -53348,6 +53408,21 @@
     ],
     "feedback retention reducer ts": [
       "feedback-retention-reducer.ts"
+    ],
+    "feeder and ticket trackers": [
+      "feeder and ticket trackers"
+    ],
+    "feeder and ticket trackers acceptance": [
+      "feeder and ticket trackers acceptance"
+    ],
+    "feeder and ticket trackers implementation summary": [
+      "feeder and ticket trackers implementation summary"
+    ],
+    "feeder and ticket trackers plan": [
+      "feeder and ticket trackers plan"
+    ],
+    "feeder and ticket trackers tasks": [
+      "feeder and ticket trackers tasks"
     ],
     "fence capability append boundary": [
       "fence capability append boundary"
@@ -54925,6 +55000,21 @@
     ],
     "fixed stride sample baseline": [
       "fixed stride sample baseline"
+    ],
+    "fixer and review rotation": [
+      "fixer and review rotation"
+    ],
+    "fixer and review rotation acceptance": [
+      "fixer and review rotation acceptance"
+    ],
+    "fixer and review rotation implementation summary": [
+      "fixer and review rotation implementation summary"
+    ],
+    "fixer and review rotation plan": [
+      "fixer and review rotation plan"
+    ],
+    "fixer and review rotation tasks": [
+      "fixer and review rotation tasks"
     ],
     "fixme sa star stress test cleanup": [
       "FIXME sa-star stress test cleanup"
@@ -86926,6 +87016,9 @@
     "phase 1 research": [
       "phase 1 research"
     ],
+    "phase 1 research software factory loop bots": [
+      "phase 1 research software factory loop bots"
+    ],
     "phase 1 residue check and cleanup tool": [
       "phase 1 residue check and cleanup tool"
     ],
@@ -88126,6 +88219,9 @@
     "phase 2 exempt and rewrite guard": [
       "phase 2 exempt and rewrite guard"
     ],
+    "phase 2 factory live probe": [
+      "phase 2 factory live probe"
+    ],
     "phase 2 flag registry and docs": [
       "phase 2 flag registry and docs"
     ],
@@ -88990,6 +89086,9 @@
     "phase 3 repin": [
       "phase 3 repin"
     ],
+    "phase 3 repo profile and publisher": [
+      "phase 3 repo profile and publisher"
+    ],
     "phase 3 retrieval feature design research": [
       "phase 3 retrieval feature design research"
     ],
@@ -89313,6 +89412,12 @@
     ],
     "phase 4 doctrine tasks": [
       "phase 4 doctrine tasks"
+    ],
+    "phase 4 feeder and ticket trackers": [
+      "phase 4 feeder and ticket trackers"
+    ],
+    "phase 4 feeder criteria": [
+      "phase 4 feeder criteria"
     ],
     "phase 4 final deep review": [
       "phase 4 final deep review"
@@ -89848,6 +89953,9 @@
     "phase 5 tests and closeout": [
       "phase 5 tests and closeout"
     ],
+    "phase 5 ticket review upkeep bots": [
+      "phase 5 ticket review upkeep bots"
+    ],
     "phase 5 trim duplicated and dead agent text": [
       "phase 5 trim duplicated and dead agent text"
     ],
@@ -90000,6 +90108,9 @@
     ],
     "phase 6 fix write recipe move destination": [
       "phase 6 fix write recipe move destination"
+    ],
+    "phase 6 fixer and review rotation": [
+      "phase 6 fixer and review rotation"
     ],
     "phase 6 gate 2 binding and runtime pointers": [
       "phase 6 gate 2 binding and runtime pointers"
@@ -90381,6 +90492,9 @@
     ],
     "phase 7 python scorer strip parity": [
       "phase 7 python scorer strip parity"
+    ],
+    "phase 7 recipes and repository fit": [
+      "phase 7 recipes and repository fit"
     ],
     "phase 7 remediation deep review": [
       "phase 7 remediation deep review"
@@ -99006,6 +99120,21 @@
     "recipe smoke run codex stub": [
       "recipe smoke run codex stub"
     ],
+    "recipes and repository fit": [
+      "recipes and repository fit"
+    ],
+    "recipes and repository fit acceptance": [
+      "recipes and repository fit acceptance"
+    ],
+    "recipes and repository fit implementation summary": [
+      "recipes and repository fit implementation summary"
+    ],
+    "recipes and repository fit plan": [
+      "recipes and repository fit plan"
+    ],
+    "recipes and repository fit tasks": [
+      "recipes and repository fit tasks"
+    ],
     "reciprocal contradicts edges dormant": [
       "reciprocal contradicts edges dormant"
     ],
@@ -103208,6 +103337,21 @@
     "repo hygiene summary": [
       "repo hygiene summary"
     ],
+    "repo profile and publisher": [
+      "repo profile and publisher"
+    ],
+    "repo profile and publisher acceptance criteria": [
+      "repo profile and publisher acceptance criteria"
+    ],
+    "repo profile and publisher implementation summary": [
+      "repo profile and publisher implementation summary"
+    ],
+    "repo profile and publisher plan": [
+      "repo profile and publisher plan"
+    ],
+    "repo profile and publisher tasks": [
+      "repo profile and publisher tasks"
+    ],
     "repo readme cleanup phase": [
       "repo README cleanup phase"
     ],
@@ -104560,6 +104704,18 @@
     ],
     "research sibling loop docs": [
       "research sibling loop docs"
+    ],
+    "research software factory loop bots": [
+      "research software factory loop bots"
+    ],
+    "research software factory loop bots implementation summary": [
+      "research software factory loop bots implementation summary"
+    ],
+    "research software factory loop bots plan": [
+      "research software factory loop bots plan"
+    ],
+    "research software factory loop bots tasks": [
+      "research software factory loop bots tasks"
     ],
     "research spec conflict detection": [
       "research spec conflict detection"
@@ -112595,6 +112751,9 @@
     ],
     "second pass subjects and attribution tasks": [
       "second pass subjects and attribution tasks"
+    ],
+    "second repository pull request proof": [
+      "second repository pull request proof"
     ],
     "second research lineage advisor": [
       "second research lineage advisor"
@@ -126141,6 +126300,15 @@
     "soft delete tombstones": [
       "soft delete tombstones"
     ],
+    "software factory loop bots": [
+      "software factory loop bots"
+    ],
+    "software factory phase parent spec": [
+      "software factory phase parent spec"
+    ],
+    "software factory shared contract": [
+      "software factory shared contract"
+    ],
     "sol high sol max fanout review": [
       "sol-high sol-max fanout review"
     ],
@@ -137525,6 +137693,18 @@
     ],
     "throwaway world fixture": [
       "throwaway world fixture"
+    ],
+    "ticket review upkeep bots": [
+      "ticket review upkeep bots"
+    ],
+    "ticket review upkeep bots implementation summary": [
+      "ticket review upkeep bots implementation summary"
+    ],
+    "ticket review upkeep bots plan": [
+      "ticket review upkeep bots plan"
+    ],
+    "ticket review upkeep bots tasks": [
+      "ticket review upkeep bots tasks"
     ],
     "tiebreak insertion rule": [
       "tiebreak insertion rule"

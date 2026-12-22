@@ -1,0 +1,24 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/007-software-factory/003-repo-profile-and-publisher",
+  "description": "A Codex bot in the `workspace-write` sandbox can edit files but cannot commit",
+  "keywords": [
+    "codex",
+    "bot",
+    "workspace-write",
+    "sandbox",
+    "edit",
+    "files",
+    "cannot",
+    "commit"
+  ],
+  "lastUpdated": "2026-12-22T06:50:58.343Z",
+  "specId": "003",
+  "folderSlug": "repo-profile-and-publisher",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

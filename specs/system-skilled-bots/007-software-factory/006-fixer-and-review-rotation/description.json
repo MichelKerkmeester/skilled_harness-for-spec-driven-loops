@@ -1,0 +1,25 @@
+{
+  "level": "3",
+  "specFolder": "system-skilled-bots/007-software-factory/006-fixer-and-review-rotation",
+  "description": "A bot tree is always made at the checkout's HEAD, and the request has no field for another commit",
+  "keywords": [
+    "bot",
+    "tree",
+    "always",
+    "checkout",
+    "head",
+    "request",
+    "field",
+    "another",
+    "commit"
+  ],
+  "lastUpdated": "2026-12-22T06:50:58.342Z",
+  "specId": "006",
+  "folderSlug": "fixer-and-review-rotation",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}
