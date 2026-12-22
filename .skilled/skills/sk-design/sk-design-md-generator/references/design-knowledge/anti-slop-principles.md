@@ -8,7 +8,7 @@ trigger_phrases:
   - "design slop test"
 importance_tier: normal
 contextType: general
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Anti-Slop Design Principles
@@ -26,6 +26,8 @@ Give the extraction a shared vocabulary for telling deliberate design apart from
 ### When to Use
 
 Cite these principles when reading a surface's direction and when judging whether its tokens are purposeful.
+
+For avoiding a generic look while designing a screen, see rule H39 in `sk-code-frontend`'s `references/web-visual-hierarchy.md`. This file stays the reading side.
 
 ---
 

@@ -7,9 +7,11 @@ trigger_phrases:
   - "emphasize by de-emphasizing"
   - "ui looks off"
   - "design review findings"
+  - "concept screens"
+  - "generic ai look"
 importance_tier: important
 contextType: implementation
-version: 1.0.0.0
+version: 1.1.0.0
 ---
 
 # Web Visual Hierarchy
@@ -22,7 +24,7 @@ Ranking, diagnosis, build order and review for a web screen, so every element on
 
 ### Purpose
 
-This file covers the hierarchy method, the symptom-to-fix diagnosis tables, the seven-step build order, the UX laws behind structural decisions and the severity-tiered review pass.
+This file covers the hierarchy method, the symptom-to-fix diagnosis tables, the seven-step build order, the concept-screen, register and distinctiveness rules, the UX laws behind structural decisions and the severity-tiered review pass.
 
 ### When to Use
 
@@ -207,7 +209,7 @@ If the complaint is still vague after working the tables, escalate rather than r
 
 ## 4. THE BUILD PROCEDURE
 
-Seven steps for designing something that does not exist yet. They govern the order of work, not the values.
+Seven steps for designing something that does not exist yet, then three rules for work that is not a plain build: concept screens, register and distinctiveness. They govern the order of work and the choices, not the values.
 
 ### H9. Start with a feature, not a layout
 
@@ -231,7 +233,7 @@ Seven steps for designing something that does not exist yet. They govern the ord
 
 - **Rule:** Treat sketches, wireframes and mockups as disposable, and abandon them once the decision they supported is made.
 - **Why:** Nobody can use a static picture of an app, so their only job is to explore ideas cheaply. Polishing an artifact that will be thrown away spends the budget on the wrong object.
-- **When not to:** A mockup that is the deliverable, such as a design handed to another team, is the product rather than an exploration.
+- **When not to:** A mockup that is the deliverable, such as a design handed to another team, is the product rather than an exploration. H37 gives the procedure.
 - **Pitfall:** A pixel-perfect mockup of an interaction that cannot ship makes the built version feel like a regression.
 - **Support:** Judgment, no version gate.
 - **See also:** [figma-to-code.md](figma-to-code.md) for checking a built screen against its frame once the build exists.
@@ -273,6 +275,40 @@ Seven steps for designing something that does not exist yet. They govern the ord
 - **See also:** [web-layout-and-sizing.md](web-layout-and-sizing.md) for intrinsic sizing and container behavior.
 
 The steps govern order and process. Spacing, type, weight, colour, elevation, radius, opacity and duration still come from a scale, and a procedure followed with invented values produces the same amateur result in a better order.
+
+### H37. Concept screens: when the mockup is the deliverable
+
+- **Rule:** When the picture itself is handed over, work in this order:
+  1. List the screens, the states each one shows and one shared set of sample data before drawing anything. Check real facts such as dates, counts, names and availability against their source, and note which values are invented.
+  2. Keep every count and state identical across screens and viewports, so a number shown twice reads the same both times.
+  3. Study the reference images for section order, density and how views switch, and follow them where they suit this product.
+  4. Design phone and desktop as separate compositions. A desktop is not a stretched phone.
+  5. Capture the phone at its real viewport size, so floating bars sit where they really do and do not cover content in a stretched capture.
+  6. Render, open every image, run the review pass in [Section 6](#6-the-review-pass), correct and render again, for at most two correction rounds.
+  7. Say which data is sample data and mark the screens as concepts, not as shipped behaviour.
+- **Why:** A mockup has no running data to correct it, so a wrong date or a count that differs between two screens ships as fact. Fixing the data first turns most later disagreements into one lookup.
+- **When not to:** A sketch that exists to settle one decision follows H11 and is thrown away.
+- **Pitfall:** Rendering only the desktop and assuming the phone follows hides the floating bar, the tap targets and the fold.
+- **Support:** Judgment, no version gate.
+- **See also:** [web-layout-and-sizing.md](web-layout-and-sizing.md) for viewport sizing and [web-accessibility-patterns.md](web-accessibility-patterns.md) for the target and contrast floors the review pass applies.
+
+### H38. Decide the register before styling
+
+- **Rule:** Decide whether the surface is brand, where the design is what people consume (marketing, campaign, portfolio, long-form), or product, where the design carries them to a task (app, tool, dashboard, settings). Decide per surface, since one product holds both. A brand surface takes generous space, one rehearsed motion moment, an accent that may cover much of the surface and voice-led copy. A product surface takes dense and consistent layout, short feedback motion only, an accent held to the primary action, selection and state, and plain copy.
+- **Why:** One call settles density, motion, colour share and copy voice in the same direction, so a dashboard stops borrowing a landing page's flourishes and a campaign page stops reading like a settings screen.
+- **When not to:** An existing system or brief already declares its register, so follow it.
+- **Pitfall:** An unlabelled internal surface read as brand ends up decorated where it needed to be clear. Read it as product unless it is plainly the thing being sold.
+- **Support:** Judgment, no version gate.
+- **See also:** [web-visual-values.md](web-visual-values.md) for the scales the dials draw from, and the register notes in the sk-design-md-generator skill for reading a register off an existing surface.
+
+### H39. Name the default, then deviate on purpose
+
+- **Rule:** Name the subject, the audience and the one job before choosing colour, type or layout. Name what a typical screen in the category looks like, then keep, bend or drop each part knowingly. Spend one decision on a single memorable move and keep the rest quiet. Make every token explain itself from the product's purpose.
+- **Why:** A choice left unmade falls back to the median, and the median reads as generic. Naming the default makes the departure visible, and one move survives where scattered decoration cancels itself.
+- **When not to:** A fixed product system or a tight brief has already spent the free choices, so spend none there. A plain product surface is correct under H38.
+- **Pitfall:** Treat these as common generic smells and ask what reason each has here: a cream page with a serif headline and a terracotta accent, a near-black page whose only identity is one acid accent and a gradient, glass, blur or glow as decoration, numbered section markers on content that is not a sequence, and motion spread over many small parts. Distinct but unclear still fails, because hierarchy, focus, contrast and targets come first.
+- **Support:** Judgment. No measured benefit is recorded for these rules.
+- **See also:** [web-visual-values.md](web-visual-values.md) for the values behind each choice, and the anti-slop notes in the sk-design-md-generator skill for reading the same smells off an existing surface.
 
 ---
 

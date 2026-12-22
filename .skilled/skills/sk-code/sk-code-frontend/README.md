@@ -4,7 +4,7 @@ description: "Stack-agnostic web frontend practice with a five-pass Figma check,
 trigger_phrases:
   - "web frontend practice"
   - "figma to code check"
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # sk-code-frontend
@@ -123,7 +123,7 @@ Each path resolves under the packet root. The router names the condition that lo
 | `references/web-performance-and-loading.md` | Vitals, resource loading, image delivery, fonts and main-thread work |
 | `references/web-internationalization.md` | Locale, direction, bidirectional text, formatting and translation tolerance |
 | `references/web-visual-values.md` | Spacing, type, colour, elevation, radius, image values, token roles and hard rules |
-| `references/web-visual-hierarchy.md` | The hierarchy method, symptom diagnosis, the build procedure, UX laws and the review pass |
+| `references/web-visual-hierarchy.md` | The hierarchy method, symptom diagnosis, the build procedure, concept screens, register and distinctiveness rules, UX laws and the review pass |
 | `references/web-motion-and-interaction.md` | Inputs, touch and hit areas, focus and keyboard behavior, motion, performance and feedback |
 | `references/figma-to-code.md` | Read-only inputs, the transport ladder, the five passes, the verdict and the red flags |
 | `assets/tokens.css` | A contrast-verified starter token file for a project with no token layer of its own |
@@ -144,6 +144,7 @@ Reach for the packet when a web interface change needs guidance that the project
 - A change touches page structure, a form, layout, responsive behavior, media, CSS architecture or a framework pattern.
 - A spacing, type, colour, elevation, radius or motion value needs a decision.
 - A screen looks wrong or needs a visual review.
+- A concept screen or mockup is the deliverable, or a screen needs a deliberate register and a less generic look.
 - A built screen needs comparison with its Figma frame.
 
 The packet owns guidance, not process. `sk-code-quality` edits scoped files and runs the author gate. `sk-code-review` produces findings and leaves the files alone. Browser evidence comes from the `mcp-browser-use` hub in whichever browser mode is installed, and a measured style reference comes from `sk-design-md-generator` before implementation starts.

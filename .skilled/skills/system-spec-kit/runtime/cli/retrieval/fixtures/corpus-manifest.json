@@ -1,5 +1,5 @@
 {
-  "corpusHash": "04a8caeccd0c7bbf5bdabc079d8fd1ca2f2e6ac17b8757c8ed33c8a5f8133064",
+  "corpusHash": "e6a07019d4e46e58b40ce4a0f20688740e16b2d20a41a5473bbffdc6b3d7e6bd",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31239,
+  "includedPathCount": 31248,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -1255,6 +1255,7 @@
     ".skilled/skills/sk-code/changelog/v3.12.11.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.12.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.13.0.md",
+    ".skilled/skills/sk-code/changelog/v3.12.14.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.2.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.3.0.md",
     ".skilled/skills/sk-code/changelog/v3.12.4.0.md",
@@ -1397,6 +1398,7 @@
     ".skilled/skills/sk-code/sk-code-frontend/changelog/v1.1.0.0.md",
     ".skilled/skills/sk-code/sk-code-frontend/changelog/v1.2.0.0.md",
     ".skilled/skills/sk-code/sk-code-frontend/changelog/v1.2.1.0.md",
+    ".skilled/skills/sk-code/sk-code-frontend/changelog/v1.3.0.0.md",
     ".skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/figma-check.md",
     ".skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/frontend-web.md",
     ".skilled/skills/sk-code/sk-code-frontend/manual-testing-playbook/frontend-surface/motion-interaction.md",
@@ -1783,6 +1785,7 @@
     ".skilled/skills/sk-design/changelog/v3.0.2.0.md",
     ".skilled/skills/sk-design/changelog/v3.0.3.0.md",
     ".skilled/skills/sk-design/changelog/v3.0.4.0.md",
+    ".skilled/skills/sk-design/changelog/v3.0.5.0.md",
     ".skilled/skills/sk-design/manual-testing-playbook/holdout/flowchart-natural.md",
     ".skilled/skills/sk-design/manual-testing-playbook/holdout/ind-flowchart.md",
     ".skilled/skills/sk-design/manual-testing-playbook/manual-testing-playbook.md",
@@ -2030,6 +2033,7 @@
     ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.1.8.0.md",
     ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.1.9.0.md",
     ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.2.0.0.md",
+    ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.2.1.0.md",
     ".skilled/skills/sk-design/sk-design-md-generator/feature-catalog/cluster-classify/cluster-classify.md",
     ".skilled/skills/sk-design/sk-design-md-generator/feature-catalog/extract/extract.md",
     ".skilled/skills/sk-design/sk-design-md-generator/feature-catalog/feature-catalog.md",
@@ -14497,6 +14501,11 @@
     "specs/sk-design/021-deprecate-fundamentals/005-advisor-negation-and-routing/plan.md",
     "specs/sk-design/021-deprecate-fundamentals/005-advisor-negation-and-routing/spec.md",
     "specs/sk-design/021-deprecate-fundamentals/005-advisor-negation-and-routing/tasks.md",
+    "specs/sk-design/021-deprecate-fundamentals/006-screen-routing-followup/acceptance-criteria.md",
+    "specs/sk-design/021-deprecate-fundamentals/006-screen-routing-followup/implementation-summary.md",
+    "specs/sk-design/021-deprecate-fundamentals/006-screen-routing-followup/plan.md",
+    "specs/sk-design/021-deprecate-fundamentals/006-screen-routing-followup/spec.md",
+    "specs/sk-design/021-deprecate-fundamentals/006-screen-routing-followup/tasks.md",
     "specs/sk-design/021-deprecate-fundamentals/decision-record.md",
     "specs/sk-design/021-deprecate-fundamentals/spec.md",
     "specs/sk-design/022-remove-style-database/acceptance-criteria.md",
@@ -31263,7 +31272,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "f0d9963189db0f009bfb08d74bcb2a710fdbd876054fb3f71bbbf0bbce318409",
+  "manifestHash": "1ba773395fa4995206fc9499706fae530c603658ec7afa75c9944d5bbac2db66",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -35971,6 +35980,10 @@
     },
     {
       "path": "specs/sk-design/021-deprecate-fundamentals/005-advisor-negation-and-routing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/021-deprecate-fundamentals/006-screen-routing-followup/scratch",
       "reason": "excluded directory"
     },
     {

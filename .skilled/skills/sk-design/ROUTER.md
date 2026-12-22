@@ -7,7 +7,7 @@ trigger_phrases:
   - "design intent routing"
 importance_tier: important
 contextType: implementation
-version: 3.0.3.0
+version: 3.0.5.0
 router_state: active
 skill_pointer: SKILL.md
 ---

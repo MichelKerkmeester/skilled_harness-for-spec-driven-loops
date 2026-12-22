@@ -32,7 +32,6 @@
     "extract",
     "style-reference",
     "design-knowledge",
-    "anti-slop",
     "flowchart",
     "diagram",
     "chart"
@@ -53,10 +52,6 @@
     "tokens.json fidelity",
     "anti-hallucination design doc",
     "design token vocabulary",
-    "design principles",
-    "anti-slop ui",
-    "structural fingerprint",
-    "brand versus product register",
     "create ascii flowchart",
     "create diagram",
     "html svg diagram",
@@ -163,7 +158,14 @@
     "chart palette",
     "chart's palette",
     "restyle this chart",
-    "restyle the chart"
+    "restyle the chart",
+    "design a flowchart",
+    "design a diagram",
+    "design a chart",
+    "flowchart of",
+    "diagram of",
+    "chart of",
+    "/design:extract"
   ],
   "derived": {
     "trigger_phrases": [

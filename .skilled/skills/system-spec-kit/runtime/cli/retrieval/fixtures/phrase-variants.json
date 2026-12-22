@@ -1,5 +1,5 @@
 {
-  "manifestHash": "f0d9963189db0f009bfb08d74bcb2a710fdbd876054fb3f71bbbf0bbce318409",
+  "manifestHash": "1ba773395fa4995206fc9499706fae530c603658ec7afa75c9944d5bbac2db66",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -32412,6 +32412,12 @@
     "concept level novelty tasks": [
       "concept-level novelty tasks"
     ],
+    "concept screens": [
+      "concept screens"
+    ],
+    "concept screens procedure": [
+      "concept screens procedure"
+    ],
     "conceptual novelty plateau": [
       "conceptual novelty plateau"
     ],
@@ -57914,6 +57920,9 @@
     ],
     "generators description graph metadata": [
       "generators description graph metadata"
+    ],
+    "generic ai look": [
+      "generic ai look"
     ],
     "generic calling ai": [
       "generic calling ai"
@@ -90118,6 +90127,9 @@
     "phase 6 save search handoff contracts": [
       "phase 6 save search handoff contracts"
     ],
+    "phase 6 screen routing followup": [
+      "phase 6 screen routing followup"
+    ],
     "phase 6 shared agent contract": [
       "phase 6 shared agent contract"
     ],
@@ -111945,6 +111957,9 @@
     "screen cues tasks": [
       "screen cues tasks"
     ],
+    "screen design routing": [
+      "screen design routing"
+    ],
     "screen design routing for sk code": [
       "screen design routing for sk-code"
     ],
@@ -111995,6 +112010,21 @@
     ],
     "screen grants and runs tasks": [
       "screen grants and runs tasks"
+    ],
+    "screen routing followup": [
+      "screen routing followup"
+    ],
+    "screen routing followup acceptance criteria": [
+      "screen routing followup acceptance criteria"
+    ],
+    "screen routing followup implementation summary": [
+      "screen routing followup implementation summary"
+    ],
+    "screen routing followup plan": [
+      "screen routing followup plan"
+    ],
+    "screen routing followup tasks": [
+      "screen routing followup tasks"
     ],
     "screen run detail sheet": [
       "screen run detail sheet"
@@ -115861,6 +115891,9 @@
     "sk code 3 12 13 0": [
       "sk-code 3.12.13.0"
     ],
+    "sk code 3 12 14 0": [
+      "sk-code 3.12.14.0"
+    ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
     ],
@@ -116519,6 +116552,9 @@
     "sk code frontend 1 2 1 0": [
       "sk-code-frontend 1.2.1.0"
     ],
+    "sk code frontend 1 3 0 0": [
+      "sk-code-frontend 1.3.0.0"
+    ],
     "sk code frontend browser hub": [
       "sk-code-frontend browser hub"
     ],
@@ -116563,6 +116599,9 @@
     ],
     "sk code frontend v1 2 1 0": [
       "sk-code-frontend v1.2.1.0"
+    ],
+    "sk code frontend v1 3 0 0": [
+      "sk-code-frontend v1.3.0.0"
     ],
     "sk code frontend value references": [
       "sk-code-frontend value references"
@@ -118176,6 +118215,9 @@
     ],
     "sk code v3 12 13 0": [
       "sk-code v3.12.13.0"
+    ],
+    "sk code v3 12 14 0": [
+      "sk-code v3.12.14.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -120279,6 +120321,9 @@
     "sk design 3 0 4 0": [
       "sk-design 3.0.4.0"
     ],
+    "sk design 3 0 5 0": [
+      "sk-design 3.0.5.0"
+    ],
     "sk design advisor identity": [
       "sk-design advisor identity"
     ],
@@ -120775,6 +120820,9 @@
     "sk design md generator 1 2 0 0": [
       "sk-design-md-generator 1.2.0.0"
     ],
+    "sk design md generator 1 2 1 0": [
+      "sk-design-md-generator 1.2.1.0"
+    ],
     "sk design md generator implementation summary": [
       "sk design md generator implementation summary"
     ],
@@ -120834,6 +120882,9 @@
     ],
     "sk design md generator v1 2 0 0": [
       "sk-design-md-generator v1.2.0.0"
+    ],
+    "sk design md generator v1 2 1 0": [
+      "sk-design-md-generator v1.2.1.0"
     ],
     "sk design metadata cleanup": [
       "sk-design metadata cleanup"
@@ -120957,6 +121008,9 @@
     ],
     "sk design v3 0 4 0": [
       "sk-design v3.0.4.0"
+    ],
+    "sk design v3 0 5 0": [
+      "sk-design v3.0.5.0"
     ],
     "sk doc": [
       "sk doc"

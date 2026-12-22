@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7400,
-    "ok": 22214,
+    "ok": 22223,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31239,
+  "documentsScanned": 31248,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "f0d9963189db0f009bfb08d74bcb2a710fdbd876054fb3f71bbbf0bbce318409",
+  "manifestHash": "1ba773395fa4995206fc9499706fae530c603658ec7afa75c9944d5bbac2db66",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48424,
+      "ok": 48442,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -60518,6 +60518,10 @@
     },
     {
       "path": "specs/sk-design/021-deprecate-fundamentals/005-advisor-negation-and-routing/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/sk-design/021-deprecate-fundamentals/006-screen-routing-followup/scratch",
       "reason": "excluded directory"
     },
     {
