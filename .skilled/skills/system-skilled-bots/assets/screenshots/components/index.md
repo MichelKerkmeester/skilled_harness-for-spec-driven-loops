@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots ui component pictures"
 importance_tier: "normal"
 contextType: "reference"
-version: 1.2.2.0
+version: 1.2.3.0
 ---
 
 # Component reference
@@ -66,7 +66,9 @@ Inputs are the arguments besides the area, the look and the width.
 | 29 | timeline_event | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/timeline_event.rs` | run, day | working, done, failed, stopped, day line (5) | row, row_meta, turn_failed, panel_dash | [timeline-event.png](./desktop/timeline-event.png) |
 | 30 | tab_strip | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | state, shown bot, width | one tab, windowed, long name cut (3) | hint, pane_title_focus, selection, tab_close, more_before, more_after, ellipsis | [tab-strip.png](./desktop/tab-strip.png) |
 
-## Archive
+---
+
+## 2. ARCHIVE
 
 Six pictures remain in `desktop/` for parts the one screen no longer draws. Their source files were removed from the crate, so they are not in the inventory above and `cargo test --test gallery` does not redraw them. They stay as the record of what those parts looked like, and the contact sheet still links them.
 

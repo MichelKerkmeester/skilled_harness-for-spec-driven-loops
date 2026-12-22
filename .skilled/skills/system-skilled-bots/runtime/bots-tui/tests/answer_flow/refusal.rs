@@ -40,6 +40,7 @@ fn refusal_shows_stderr_and_keeps_item() {
                 .find(|item| item.id == ItemId(HELLO.to_string()))
                 .expect("the hello row is still listed");
             assert_eq!(row.state, ItemState::Open);
+            app.state.local_offset = super::utc;
             // The failure line stands at the right end of the status bar.
             assert!(
                 draw(app)[23]

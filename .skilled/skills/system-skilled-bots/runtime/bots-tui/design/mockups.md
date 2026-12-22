@@ -460,7 +460,7 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
  NEEDS YOU  2            │ Schedule   On demand
   ? digest          9m   │   ↑ 6 lines above · PgUp · what changed on main sin…
      Which channel?      │
-❯ ? hello           2m   │ 22:03  hello
+❯ ? hello           2m   │ 21:03  hello
      Ship the release?   │        Three merges: the lint fix, the changelog
                          │        and the CI cache bump.
  FAILED  1               │

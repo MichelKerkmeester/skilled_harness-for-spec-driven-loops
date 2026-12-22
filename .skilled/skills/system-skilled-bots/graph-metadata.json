@@ -177,7 +177,11 @@
     "link my imessage chat",
     "link my sms chat",
     "link my email thread",
-    "link my matrix room"
+    "link my matrix room",
+    "bots list",
+    "list my bots",
+    "bots show",
+    "bot timeline"
   ],
   "derived": {
     "trigger_phrases": [
@@ -396,7 +400,11 @@
     "link my imessage chat",
     "link my sms chat",
     "link my email thread",
-    "link my matrix room"
+    "link my matrix room",
+    "bots list",
+    "list my bots",
+    "bots show",
+    "bot timeline"
   ],
   "intent_signals_keep": [
     "drain the bot",

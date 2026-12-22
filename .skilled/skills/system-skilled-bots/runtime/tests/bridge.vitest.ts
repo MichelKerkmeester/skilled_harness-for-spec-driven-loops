@@ -496,7 +496,6 @@ describe('ready queue and bridge claim loop', () => {
     must(setSecret({ stateRoot, identity: IDENTITY, name: BRIDGE_TOKEN_SECRET, value: 'vault-token-value', setBy: 'test', env: world.env }));
     const controller = new AbortController();
     let unavailable = 0;
-    setTimeout(() => controller.abort(), 60);
     const outcome = await runBridge({
       checkoutRoot: world.checkoutRoot,
       skilledTree: world.skilledTree,
@@ -508,7 +507,9 @@ describe('ready queue and bridge claim loop', () => {
       maxBackoffMs: 10,
       signal: controller.signal,
       onEvent: (event) => {
-        if (event.type === 'unavailable') unavailable += 1;
+        if (event.type !== 'unavailable') return;
+        unavailable += 1;
+        if (unavailable === 2) controller.abort();
       },
     });
     expect(outcome.ok).toBe(true);
