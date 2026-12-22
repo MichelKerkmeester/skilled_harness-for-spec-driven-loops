@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `cef9a300-8513-46c2-9c2c-c0016e5a5d30`
 - **Captured:** 2026-12-12T11:18:32.595Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `cards-against-humanity-cef9a300-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `cards-against-humanity-cef9a300-canonical.json`

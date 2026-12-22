@@ -4,10 +4,10 @@
 // ╚═════════════════════════════════════════════════════════════════════════╝
 //
 // Enumerates styles.refero.design's sitemap, then for each /style/<uuid> page
-// captures the four published tabs (DESIGN.md, Tailwind v4, CSS Variables,
-// Design Tokens) in their Extended variant, verbatim, and writes one folder
-// per style: the four tabs + a canonical provenance JSON + a source.md that
-// links back to the original Refero style page.
+// captures two of the published tabs (DESIGN.md, Design Tokens), in their Extended
+// variant, verbatim, and writes one folder per style: the two tabs + a
+// canonical provenance JSON + a source.md that links back to the original
+// Refero style page.
 //
 // The tabs are client-rendered, so they are read from a real Chrome via the
 // Chrome DevTools MCP server (chrome-devtools-mcp, spawned directly over stdio).
@@ -54,8 +54,6 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 
 const TABS = [
   ['DESIGN.md', 'DESIGN.md'],
-  ['tailwind-v4.css', 'Tailwind v4'],
-  ['css-variables.css', 'CSS Variables'],
   ['design-tokens.json', 'Design Tokens'],
 ];
 
@@ -206,11 +204,11 @@ async function callTool(cx, name, args, timeoutMs) {
   return parts.map((p) => p.text || '').join('\n');
 }
 
-// A single in-page async script: click through all 4 tabs (Extended variant),
+// A single in-page async script: click through both tabs (Extended variant),
 // read each rendered <pre>, and grab the h1 title — one evaluate_script per style.
 const CAPTURE_FN = `async () => {
   const b = t => [...document.querySelectorAll('button')].find(x => x.textContent.trim() === t);
-  const tabs = ['DESIGN.md', 'Tailwind v4', 'CSS Variables', 'Design Tokens'];
+  const tabs = ['DESIGN.md', 'Design Tokens'];
   const out = {};
   for (const label of tabs) {
     const tb = b(label);
@@ -292,7 +290,7 @@ function buildSourceMd(slug, canonical, meta) {
     `- **Style UUID:** \`${meta.uuid}\``,
     `- **Captured:** ${meta.capturedAt}`,
     '',
-    `Files: \`DESIGN.md\` · \`css-variables.css\` · \`tailwind-v4.css\` · \`design-tokens.json\` · \`${slug}-canonical.json\``,
+    `Files: \`DESIGN.md\` · \`design-tokens.json\` · \`${slug}-canonical.json\``,
     '',
   ].filter((l) => l !== null).join('\n');
 }
@@ -369,7 +367,8 @@ async function selfTest(cx, args) {
 }
 
 // Migrate already-captured folders to the current shape: write source.md from
-// the folder's canonical JSON, and remove the retired compact/ dir and README.md.
+// the folder's canonical JSON, and remove the retired compact/ dir, README.md,
+// css-variables.css and tailwind-v4.css.
 async function normalizeExisting() {
   const entries = await readdir(STYLES_DIR, { withFileTypes: true });
   let n = 0;
@@ -380,10 +379,15 @@ async function normalizeExisting() {
     try { canonical = JSON.parse(await readFile(join(dir, `${e.name}-canonical.json`), 'utf8')); } catch { continue; }
     const url = canonical.source || STYLE_URL(canonical.uuid || '');
     const uuid = canonical.uuid || (String(url).match(/\/style\/([0-9a-f-]+)/)?.[1] || '');
-    const meta = { name: canonical.name, url, uuid, northStar: canonical.northStar, capturedAt: canonical.capturedAt || 'unknown' };
+    // The canonical JSON can carry another time than the capture source.md recorded, so an existing date stays.
+    const previous = await readFile(join(dir, 'source.md'), 'utf8').catch(() => '');
+    const capturedAt = previous.match(/^- \*\*Captured:\*\* (.+)$/m)?.[1] || canonical.capturedAt || 'unknown';
+    const meta = { name: canonical.name, url, uuid, northStar: canonical.northStar, capturedAt };
     await writeFile(join(dir, 'source.md'), buildSourceMd(e.name, canonical, meta));
     await rm(join(dir, 'compact'), { recursive: true, force: true });
     await rm(join(dir, 'README.md'), { force: true });
+    await rm(join(dir, 'css-variables.css'), { force: true });
+    await rm(join(dir, 'tailwind-v4.css'), { force: true });
     n++;
   }
   return n;
@@ -396,7 +400,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.normalize) {
     const n = await normalizeExisting();
-    console.log(`[refero] normalized ${n} folders (source.md written; compact/ + README.md removed)`);
+    console.log(`[refero] normalized ${n} folders (source.md written; compact/, README.md, css-variables.css, tailwind-v4.css removed)`);
     return;
   }
   console.log('[refero] enumerating sitemap…');

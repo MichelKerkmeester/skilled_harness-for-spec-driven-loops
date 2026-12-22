@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `e327d332-270d-4779-a55c-cd82b8624d2a`
 - **Captured:** 2026-12-12T08:50:32.688Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `bella-kitchen-appliances-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `bella-kitchen-appliances-canonical.json`

@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `96eae189-95ad-4a38-83d1-840497e5daf3`
 - **Captured:** 2026-12-12T11:50:49.261Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `apple-espan-a-96eae189-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `apple-espan-a-96eae189-canonical.json`

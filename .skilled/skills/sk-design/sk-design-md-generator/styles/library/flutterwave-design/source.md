@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `97bbc1bd-873f-4048-b4cc-b20ea2e70097`
 - **Captured:** 2026-12-12T07:53:28.540Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `flutterwave-design-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `flutterwave-design-canonical.json`

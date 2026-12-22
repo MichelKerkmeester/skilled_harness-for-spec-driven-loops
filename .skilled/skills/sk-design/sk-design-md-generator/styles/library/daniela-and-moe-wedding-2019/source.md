@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `0f1b3cd0-de5a-4418-8711-0e1afe04707c`
 - **Captured:** 2026-12-12T08:33:04.179Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `daniela-and-moe-wedding-2019-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `daniela-and-moe-wedding-2019-canonical.json`

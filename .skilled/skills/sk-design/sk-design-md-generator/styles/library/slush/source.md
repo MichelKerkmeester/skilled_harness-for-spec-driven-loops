@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `8b6b547f-a357-4f1b-9842-4579c62dd42b`
 - **Captured:** 2026-12-12T08:26:50.075Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `slush-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `slush-canonical.json`

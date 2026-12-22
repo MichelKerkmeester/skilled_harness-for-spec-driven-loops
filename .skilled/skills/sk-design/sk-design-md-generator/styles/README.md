@@ -3,9 +3,9 @@
 ## 1. OVERVIEW
 
 Local design-token library extracted from [styles.refero.design](https://styles.refero.design/).
-Each `<slug>/` folder holds the four Extended tabs (`DESIGN.md`, `css-variables.css`, `tailwind-v4.css`,
-`design-tokens.json`) plus `<slug>-canonical.json` provenance and a `source.md` linking back to the
-original style. The extraction harness lives in [`scripts/`](scripts/). It writes each style and its crawl state,
+Each `<slug>/` folder holds the two Extended tabs (`DESIGN.md`, `design-tokens.json`) plus
+`<slug>-canonical.json` provenance and a `source.md` linking back to the original style.
+The extraction harness lives in [`scripts/`](scripts/). It writes each style and its crawl state,
 [`library/crawl-manifest.json`](library/crawl-manifest.json), into the library folder the
 retrieval engine reads. The automated suites live in
 [`tests/`](./tests/README.md), which holds the flat-file engine tests.

@@ -86,8 +86,6 @@ export async function writeFixtureStyle(root, style) {
       typography: { body: { $value: { fontFamily: 'Inter' }, $type: 'typography' } },
     }, null, 2)}\n`,
   );
-  await writeFile(path.join(styleRoot, 'css-variables.css'), ':root { --canvas: #ffffff; }\n');
-  await writeFile(path.join(styleRoot, 'tailwind-v4.css'), '@theme { --color-canvas: #ffffff; }\n');
 }
 
 /**

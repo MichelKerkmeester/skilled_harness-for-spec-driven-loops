@@ -11,4 +11,4 @@ A vivid blue ocean where oversized white type is pierced by editorial product st
 - **Style UUID:** `5cb1fbe8-b539-4482-b645-74a745332965`
 - **Captured:** 2026-12-12T08:05:21.532Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `swwim-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `swwim-canonical.json`

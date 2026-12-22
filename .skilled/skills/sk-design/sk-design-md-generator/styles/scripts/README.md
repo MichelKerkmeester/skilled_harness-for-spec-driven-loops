@@ -1,13 +1,13 @@
 ---
 title: Refero style-library extractor
-description: A resumable Node harness that enumerates the styles.refero.design sitemap and captures each style's four Extended tabs into the sk-design token library via the Chrome DevTools MCP.
+description: A resumable Node harness that enumerates the styles.refero.design sitemap and captures each style's two Extended tabs into the sk-design token library via the Chrome DevTools MCP.
 trigger_phrases:
   - "refero extraction harness"
   - "styles library extractor"
   - "refero sitemap crawler"
 importance_tier: normal
 contextType: general
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Refero style-library extractor
@@ -16,9 +16,9 @@ version: 1.0.4.0
 
 `extract-refero.mjs` builds the sibling `styles/<slug>/` folders from
 [styles.refero.design](https://styles.refero.design/). For each `/style/<uuid>`
-page it captures the four published tabs, **DESIGN.md, Tailwind v4, CSS
-Variables, Design Tokens** (the Extended variant), verbatim, and writes one
-folder per style plus a `source.md` that links back to the original style.
+page it captures two of the published tabs, **DESIGN.md and Design Tokens** (the
+Extended variant), verbatim, and writes one folder per style plus a `source.md`
+that links back to the original style.
 
 The tabs are client-rendered, so they are read from a real Chrome through the
 Chrome DevTools MCP server; the per-style canonical provenance JSON is parsed
@@ -39,11 +39,11 @@ authorized a throttled capture of these public pages; `/api/` is never touched).
                                    ▼  per pending/stale/error row
      ┌───────────────────────────────────────────────────────────┐
      │ HTTPS GET (browser UA) ──▶ parseCanonical()  → <slug>-canonical.json
-     │ chrome-devtools-mcp     ──▶ captureTabs()    → the four Extended tabs
+     │ chrome-devtools-mcp     ──▶ captureTabs()    → the two Extended tabs
      └───────────────────────────────────────────────────────────┘
                                    │
                                    ▼
-                    writeStyle()  → styles/<slug>/{4 tabs, canonical, source.md}
+                    writeStyle()  → styles/<slug>/{2 tabs, canonical, source.md}
 
 Boundary: Node owns enumeration, throttle, resume, parsing, and all file
 writes; the browser (chrome-devtools-mcp, spawned over stdio) only reads DOM.
@@ -70,7 +70,7 @@ scripts/
 
 ```text
 ../library/<slug>/
-  DESIGN.md  css-variables.css  tailwind-v4.css  design-tokens.json   # the four Extended tabs; DESIGN.md gains a Source link to its Refero page
+  DESIGN.md  design-tokens.json                                        # the two Extended tabs; DESIGN.md gains a Source link to its Refero page
   <slug>-canonical.json                                               # raw provenance
   source.md                                                           # link back to the Refero style + original site + preview
 ```
@@ -98,10 +98,10 @@ re-running is a no-op over already-captured, unchanged styles and retries failur
 ## Validation
 
 ```bash
-node extract-refero.mjs --self-test          # expect: MATCH ×4 then PASS
+node extract-refero.mjs --self-test          # expect: MATCH ×2 then PASS
 ```
 
-The self-test re-captures the cursor style and byte-diffs the four Extended tabs
+The self-test re-captures the cursor style and byte-diffs the two Extended tabs
 against the committed [`../library/cursor/`](../library/cursor/) reference (timestamp-normalized),
 without writing to any real style folder. Raise `--delay-ms` if the site returns 429s.
 

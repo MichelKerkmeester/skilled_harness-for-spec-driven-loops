@@ -11,4 +11,4 @@ A Scandinavian weather report where massive editorial type sits over raincoat ph
 - **Style UUID:** `38c8a8c9-4d2e-462a-bff0-80c9d9619ef2`
 - **Captured:** 2026-12-12T08:01:53.647Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `rains-int-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `rains-int-canonical.json`
