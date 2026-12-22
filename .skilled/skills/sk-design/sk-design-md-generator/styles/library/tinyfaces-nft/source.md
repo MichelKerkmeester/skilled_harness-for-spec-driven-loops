@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `2112d018-bf95-4a87-a1f3-6e948330b207`
 - **Captured:** 2026-12-12T11:34:37.571Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `tinyfaces-nft-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `tinyfaces-nft-canonical.json`

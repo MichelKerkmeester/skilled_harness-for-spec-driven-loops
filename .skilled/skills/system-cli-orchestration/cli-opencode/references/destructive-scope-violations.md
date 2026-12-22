@@ -9,7 +9,7 @@ trigger_phrases:
   - "rm-8 prevention playbook"
 importance_tier: important
 contextType: implementation
-version: 1.4.14.0
+version: 1.4.15.0
 ---
 
 # Destructive Scope Violations under cli-opencode Deep-Loop Dispatch (RM-8)
@@ -138,9 +138,8 @@ The commit hash is the recovery baseline. Surface it to the operator before disp
 
 The 2026-05-04 incident was specifically observed with `opencode-go/deepseek-v4-pro` under `/deep:review:auto`. Until a runtime scope guard ships (see §5), the cross-phase synthesis recommendation stands:
 
-- **Preference**: for multi-phase deep-review work, prefer `cli-copilot` with `gpt-6-sol --reasoning-effort high` (verify `gpt-6-sol` availability on the Copilot surface. This slug is carried over from a gpt-5.5-era Copilot-catalog check and is NOT re-verified. An OpenCode model listing does not cover Copilot. If Copilot does not expose it, pick an available Copilot model rather than silently falling back to the risky default) when available.
+- **Multi-phase or phase-parent targets**: split the work into one dispatch per phase, each with its own `ALLOWED WRITE PATHS`.
 - **Fallback**: fall back to the flash default `opencode-go/deepseek-v4.1-flash`, the mode default, only with Layers 1+2+3 all in place.
-- **Concurrency**: memory feedback `feedback_copilot_concurrency_override.md` caps Copilot at 3 parallel dispatches. Sequence the work accordingly.
 
 ---
 
@@ -161,7 +160,7 @@ This requires changes to the YAML wrapper (pre/post hooks) and is a separate pac
 - [ ] Layer 1: rendered prompt contains literal `BANNED OPERATIONS` and `ALLOWED WRITE PATHS` strings (grep the rendered prompt before dispatch).
 - [ ] Layer 2: the dispatch starts inside a `git worktree`, not the live working tree (`run` has no directory flag).
 - [ ] Layer 3: the target's own in-flight changes committed by explicit path (staged set checked with `git diff --cached --name-only`, other sessions' changes left alone), recovery commit hash recorded.
-- [ ] Layer 4: model+executor pairing matches risk tolerance for the target shape (single child = lower risk, phase parent with multiple children = higher risk, prefer copilot or pair with all of Layers 1-3).
+- [ ] Layer 4: for multi-phase or phase-parent targets, split the work into one dispatch per phase, each with its own `ALLOWED WRITE PATHS` (single child = lower risk; phase parent with multiple children = higher risk, pair with all of Layers 1-3).
 
 ---
 

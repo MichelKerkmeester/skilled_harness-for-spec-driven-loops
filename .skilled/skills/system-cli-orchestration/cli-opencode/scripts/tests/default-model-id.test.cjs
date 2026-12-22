@@ -34,10 +34,6 @@ const OPENCODE_CONFIG = path.join(REPO_ROOT, 'opencode.json');
 // `#max` effort suffix on the id.
 const DEFAULT_ID = 'opencode-go/deepseek-v4.1-flash';
 
-// Every id the closed roster admits on the gateway. The gateway lists many more, so an id
-// joins the roster only on purpose, and this list has to change with it.
-const ROSTERED_IDS = [DEFAULT_ID, 'opencode-go/muse-ember-1.1'];
-
 // Providers this mode no longer routes through. A heading for one would bring its rows
 // back onto the closed roster.
 const RETIRED_PROVIDERS = ['openscale', 'llmgateway'];
@@ -161,9 +157,9 @@ test('the roster names one opencode-go default', () => {
   assertSingleRosterDefault('opencode-go', DEFAULT_ID);
 });
 
-test('the roster lists only the admitted ids on opencode-go', () => {
+test('the roster lists exactly the two allowed models on opencode-go', () => {
   const ids = rosterRows(read(ROSTER), 'opencode-go').map((cells) => cells[0].replace(/^`|`$/g, ''));
-  assert.deepEqual(ids, ROSTERED_IDS);
+  assert.deepEqual(ids, [DEFAULT_ID, 'opencode-go/muse-ember-1.1']);
 });
 
 test('the roster carries no retired provider table', () => {

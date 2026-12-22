@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `46c8dbc5-47c8-4796-b94c-5e46dcda3532`
 - **Captured:** 2026-12-12T12:23:33.971Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `belarosa-chalet-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `belarosa-chalet-canonical.json`

@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import promptAdvisor, {
   ADVISOR_HOOK_MODULE,
@@ -46,12 +46,18 @@ function findRepositoryRoot(): string {
 
 const ORIGINAL_DISABLED = process.env.SPECKIT_SKILL_ADVISOR_HOOK_DISABLED;
 const ORIGINAL_TIMEOUT = process.env.SPECKIT_CLAUDE_HOOK_TIMEOUT_MS;
+const ORIGINAL_AI_SESSION_CHILD = process.env.AI_SESSION_CHILD;
 
 function reportedBudgetMs(): string | undefined {
   return formatPiAdvisorDebug(undefined, false, 0).match(/budgetMs=(\d+)$/)?.[1];
 }
 
 describe('Pi prompt advisor bridge', () => {
+  beforeEach(() => {
+    // A marked worker inherits the child marker, which would skip every turn under test.
+    delete process.env.AI_SESSION_CHILD;
+  });
+
   afterEach(() => {
     if (ORIGINAL_DISABLED === undefined) {
       delete process.env.SPECKIT_SKILL_ADVISOR_HOOK_DISABLED;
@@ -63,6 +69,8 @@ describe('Pi prompt advisor bridge', () => {
     } else {
       process.env.SPECKIT_CLAUDE_HOOK_TIMEOUT_MS = ORIGINAL_TIMEOUT;
     }
+    if (ORIGINAL_AI_SESSION_CHILD === undefined) delete process.env.AI_SESSION_CHILD;
+    else process.env.AI_SESSION_CHILD = ORIGINAL_AI_SESSION_CHILD;
     vi.doUnmock('../../dist/hooks/claude/user-prompt-submit.js');
   });
 

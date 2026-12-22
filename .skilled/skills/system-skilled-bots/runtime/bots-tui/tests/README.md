@@ -159,7 +159,7 @@ The same run writes each component's frames as `.ans` and `.txt` under `CARGO_TA
 
 Expected result: every target prints a `test result: ok` line and cargo exits 0.
 
-The `panes` timing check runs with the rest of its target. `two_thousand_bots_draw_the_panel_under_16ms` in `panes/budget.rs` times five whole-frame draws of a 2,000-bot payload at 140x40 and then at 80x24. It keeps the best of the five and asserts it stays under 16 ms. A loaded machine can push a draw past that budget, so rerun on a quiet machine before treating a failure as a regression.
+The `panes` timing check runs with the rest of its target. `two_thousand_bots_draw_within_ten_times_a_ten_bot_frame` in `panes/budget.rs` times five whole-frame draws of a 2,000-bot payload and of a 10-bot payload at 140x40 and then at 80x24. It asserts the best draw of 2,000 bots stays under ten times the best draw of 10, so a loaded machine slows both sides of the comparison.
 
 ---
 

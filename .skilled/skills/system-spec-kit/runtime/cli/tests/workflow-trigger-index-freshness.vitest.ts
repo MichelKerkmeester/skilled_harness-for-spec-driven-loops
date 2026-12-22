@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { pathId } from '../retrieval/lib/artifact.mjs';
 import { checkTriggerIndexFreshness } from '../core/workflow';
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -54,12 +55,13 @@ function writeSpecDoc(specFolderPath: string, triggerPhrases: string[]): void {
 function writeFixtureIndex(specFolderPath: string, indexedPhrases: string[]): string {
   const documentPath = toRepoRelativePath(path.join(specFolderPath, 'spec.md'));
   const indexPath = path.join(specFolderPath, 'trigger-index.fixture.json');
+  const documentId = pathId(documentPath);
   fs.writeFileSync(indexPath, JSON.stringify({
-    schemaVersion: 2,
+    schemaVersion: 3,
     normalization: { case: 'lower' },
     manifestHash: 'fixture',
-    paths: [documentPath],
-    phrases: Object.fromEntries(indexedPhrases.map((phrase) => [phrase, [0]])),
+    paths: { [documentId]: documentPath },
+    phrases: Object.fromEntries(indexedPhrases.map((phrase) => [phrase, [documentId]])),
   }), 'utf8');
   return indexPath;
 }

@@ -11,4 +11,4 @@ A tactile, magazine-like atmosphere where oversized serif type and flat color pl
 - **Style UUID:** `8ac43b3b-7139-4777-bc77-217614e01e89`
 - **Captured:** 2026-12-12T09:17:03.254Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `ayaka-b-ito-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `ayaka-b-ito-canonical.json`

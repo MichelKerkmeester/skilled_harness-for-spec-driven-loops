@@ -12,7 +12,6 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { scanToolResults } from '../lib/tool-result-scan.js';
-import { stressIt } from './stress-support.js';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'tool-results');
 
@@ -246,16 +245,23 @@ describe('tool result scan', () => {
     });
   });
 
-  stressIt('scans a 5 MB stream under 200 ms', () => {
-    const large = fixture('large-stream.jsonl');
-    const started = performance.now();
-    scanToolResults('claude-stream-json', large);
-    expect(performance.now() - started).toBeLessThan(200);
-  });
-
-  it('scans a 5 MB stream and lists each rule once', () => {
+  it('scans a 5 MB stream in at most five times the time it takes to parse it, and lists each rule once', () => {
     const large = fixture('large-stream.jsonl');
     expect(Buffer.byteLength(large, 'utf8')).toBeGreaterThanOrEqual(5_000_000);
+    // A fixed limit in milliseconds measures the machine. Parsing the same lines is work the scan cannot avoid, so it
+    // slows down with the machine, while a rule that backtracks over the whole text still lands far past the limit.
+    // The fastest of three passes leaves out a pause that hits only one of them.
+    const parseLines = (): void => {
+      for (const row of large.split('\n')) if (row !== '') JSON.parse(row);
+    };
+    const fastestOf = (work: () => void): number => Math.min(...[1, 2, 3].map(() => {
+      const started = performance.now();
+      work();
+      return performance.now() - started;
+    }));
+    const parsing = fastestOf(parseLines);
+    const scanning = fastestOf(() => scanToolResults('claude-stream-json', large));
+    expect(scanning).toBeLessThan(parsing * 5);
     const scan = scanToolResults('claude-stream-json', large);
     expect(scan.status).toBe('scanned');
     if (scan.status !== 'scanned') throw new Error('expected a scanned result');

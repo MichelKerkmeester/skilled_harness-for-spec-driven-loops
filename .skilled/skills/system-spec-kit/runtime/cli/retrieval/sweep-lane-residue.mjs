@@ -684,11 +684,14 @@ export function checkIndexOutputs(outputs, allowlistedPaths) {
 
   const index = outputs.index;
   if (index !== undefined) {
-    if (!isMap(index) || !Array.isArray(index.paths) || !isMap(index.phrases)) {
-      throw new Error(`${INDEX_OUTPUTS.index} has no paths array or phrases map`);
+    if (!isMap(index) || !isMap(index.paths) || !isMap(index.phrases)) {
+      throw new Error(`${INDEX_OUTPUTS.index} has no paths table or phrases map`);
     }
-    for (const target of index.paths) {
+    const indexedPaths = Object.values(index.paths);
+    for (const target of indexedPaths) {
       if (typeof target !== 'string') throw new Error(`${INDEX_OUTPUTS.index} holds a path that is not a string`);
+    }
+    for (const target of indexedPaths.sort(compareCodeUnits)) {
       if (!LANE_TERM_REGEX.test(target)) continue;
       counts.lanePaths += 1;
       if (isOutside(target)) record('index', { kind: 'path', path: target });

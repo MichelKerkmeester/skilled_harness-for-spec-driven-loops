@@ -17,7 +17,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { claimRequest, enqueueFromCheckout, orphanedClaimDetail, readQuarantineReasons } from '../lib/request-queue.js';
 import { approveBots, botWorld, deadPid, stubRunCount, waitFor } from './runner-support.js';
 import { drain, entries, plantDispatchEvidence, queueOf, records } from './queue-support.js';
-import { repetitions, STRESS } from './stress-support.js';
+import { repetitions } from './stress-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { DrainLine, DrainReport } from '../lib/request-drain.js';
@@ -50,18 +50,15 @@ vi.mock('node:fs', async (importOriginal) => {
 // hook limit on a busy machine, and a cleanup timeout says nothing about the race.
 afterEach(cleanupTemp, 120_000);
 
-// On a machine with free cores the barrier makes the loser report a lost claim in
-// nearly every round, so a few rounds already exercise the rename race. The stress
-// run keeps fifty for the rare interleaving.
+// Both drains list the request before either claims it, so the loser reports a
+// lost claim in every round and a few rounds already exercise the rename race. The stress run keeps fifty for
+// the rare interleaving.
 const ROUNDS = repetitions(5, 50);
-// A busy machine can start one drain late, and its round then never contends. The
-// run goes on until one round did, up to this many, rather than pass without a race.
-const MAX_ROUNDS = ROUNDS * 4;
 const RUNTIME = resolve(import.meta.dirname, '..');
 const DRIVER = resolve(import.meta.dirname, 'fixtures', 'drain-race-driver.cjs');
 
-function startDriver(world: BotWorld, readyFile: string, startFile: string): Promise<{ code: number | null; stdout: string; stderr: string }> {
-  const child = spawn(process.execPath, [DRIVER, RUNTIME, world.checkoutRoot, world.skilledTree, readyFile, startFile], {
+function startDriver(world: BotWorld, readyFile: string, startFile: string, listedFile: string, peerListedFile: string): Promise<{ code: number | null; stdout: string; stderr: string }> {
+  const child = spawn(process.execPath, [DRIVER, RUNTIME, world.checkoutRoot, world.skilledTree, readyFile, startFile, listedFile, peerListedFile], {
     cwd: world.checkoutRoot,
     env: world.env,
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -103,14 +100,13 @@ function claimWithOwner(world: BotWorld, requestId: string, pid: number): void {
 }
 
 describe('drain race', () => {
-  it('leaves exactly one run record joined to the request in every round', async () => {
+  it(`leaves exactly one run record joined to the request in each of ${ROUNDS} rounds`, async () => {
     const world = botWorld();
     approveBots(world);
     const signals = tempDir('bots-race-');
     let lostClaims = 0;
-    let round = 0;
 
-    for (; round < ROUNDS || (lostClaims === 0 && round < MAX_ROUNDS); round += 1) {
+    for (let round = 0; round < ROUNDS; round += 1) {
       const firedSlot = `2026-11-23T${String(round % 24).padStart(2, '0')}:00:00Z`;
       const sent = enqueueFromCheckout(
         world.checkoutRoot,
@@ -122,7 +118,8 @@ describe('drain race', () => {
 
       const start = join(signals, `start-${round}`);
       const ready = [join(signals, `ready-${round}-a`), join(signals, `ready-${round}-b`)];
-      const runs = ready.map((file) => startDriver(world, file, start));
+      const listed = [join(signals, `listed-${round}-a`), join(signals, `listed-${round}-b`)];
+      const runs = ready.map((file, index) => startDriver(world, file, start, listed[index], listed[1 - index]));
       await waitFor(() => ready.every((file) => existsSync(file)), 60_000);
       writeFileSync(start, 'go');
       const results = await Promise.all(runs);
@@ -141,12 +138,10 @@ describe('drain race', () => {
       expect(entries(queueOf(world).inbox)).toEqual([]);
     }
 
-    expect(stubRunCount(world)).toBe(round);
-    // The barrier makes both drains list the request before either claims it; without it the
-    // loser usually finds an empty folder and the rename race is never exercised. How often it
-    // does so depends on free cores, so only the quiet stress run holds it to most rounds.
-    console.log(`drain race: lost claim reported in ${lostClaims} of ${round} rounds`);
-    expect(lostClaims).toBeGreaterThan(STRESS ? round / 2 : 0);
+    expect(stubRunCount(world)).toBe(ROUNDS);
+    // A loser that found an empty folder instead would mean the round never exercised the claim race.
+    console.log(`drain race: lost claim reported in ${lostClaims} of ${ROUNDS} rounds`);
+    expect(lostClaims).toBe(ROUNDS);
   }, 900_000);
 });
 

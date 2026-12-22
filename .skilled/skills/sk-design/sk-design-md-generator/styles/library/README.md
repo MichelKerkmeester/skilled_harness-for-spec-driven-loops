@@ -8,7 +8,7 @@ authority, and the flat engine reads from here.
 ## Contents
 
 - `<slug>/`: the 1,341 per-style bundle folders. Each holds `DESIGN.md`, `design-tokens.json`,
-  `tailwind-v4.css`, `css-variables.css`, `<slug>-canonical.json` provenance and a `source.md`.
+  `<slug>-canonical.json` provenance and a `source.md`.
 - `crawl-manifest.json`: the extractor's crawl state, one row per Refero style.
 - `retrieval-manifest.json`: the flat engine's freshness and index contract. It records per-bundle
   fingerprints so retrieval fails closed on stale or missing content.

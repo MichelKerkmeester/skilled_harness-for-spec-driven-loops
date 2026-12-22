@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `4e1ac04c-02ae-41cf-b588-3f6226a882f8`
 - **Captured:** 2026-12-12T08:40:49.688Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `flutterflow-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `flutterflow-canonical.json`

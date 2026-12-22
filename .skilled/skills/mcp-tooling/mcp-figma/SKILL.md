@@ -1,6 +1,6 @@
 ---
 name: mcp-figma
-description: "Figma orchestrator: figma-ds-cli for terminal design work, plus two opt-in MCP routes, the official server and figma-console-mcp."
+description: "Figma orchestrator: drives figma-ds-cli in the terminal plus two opt-in MCP routes, the official server and figma-console-mcp."
 compatibility: Requires Figma Desktop (open with a file), Node.js >=18, and the silships figma-ds-cli on PATH. macOS is the supported baseline; the Code Mode route runs figma-console-mcp with a Figma token and its Desktop Bridge plugin.
 allowed-tools: [Read, Bash, Grep, Glob, mcp__code_mode__call_tool_chain]
 version: 1.3.0.0

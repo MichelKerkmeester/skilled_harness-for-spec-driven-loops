@@ -125,12 +125,12 @@ jobs:
           # The leading ./ is load-bearing: node --import reads a bare path as a
           # package name, so without it the loader never resolves and the sweep
           # dies before it reads a single packet.
+          sweep_status=0
           node --import ./.opencode/skills/system-spec-kit/node_modules/tsx/dist/loader.mjs \
             .opencode/skills/system-spec-kit/runtime/cli/sweep/strict-pass-freshness.ts \
             --roots specs \
             "${baseline_args[@]}" \
-            --format json > .strict-pass-freshness/report.json
-          sweep_status=$?
+            --format json > .strict-pass-freshness/report.json || sweep_status=$?
 
           # A non-zero status because packets fail is the report, not an error.
           # A report that will not parse means the sweep never ran, and that must

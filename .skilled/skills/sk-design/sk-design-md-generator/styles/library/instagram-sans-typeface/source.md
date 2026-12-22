@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `7d6a8722-a6f4-40de-a761-16ea479630a9`
 - **Captured:** 2026-12-12T08:19:07.250Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `instagram-sans-typeface-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `instagram-sans-typeface-canonical.json`

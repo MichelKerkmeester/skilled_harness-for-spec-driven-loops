@@ -4,7 +4,7 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   handleClaudeUserPromptSubmit,
   SETUP_WORDING,
@@ -22,6 +22,7 @@ const fixturesDir = join(import.meta.dirname, '..', 'legacy', 'advisor-fixtures'
 const ORIGINAL_HOOK_DISABLED = process.env.SPECKIT_SKILL_ADVISOR_HOOK_DISABLED;
 const ORIGINAL_DIRECTIVE_DEDUP = process.env[DIRECTIVE_LIFECYCLE_DEDUP_ENV];
 const ORIGINAL_ADVISOR_RUNTIME = process.env.SPECKIT_RUNTIME;
+const ORIGINAL_AI_SESSION_CHILD = process.env.AI_SESSION_CHILD;
 
 const EXPECTED_FALLBACK_DIRECTIVES = '\nDirectives:\n- Comment hygiene [HARD BLOCK]: NEVER embed ADR-/REQ-/CHK-/task-ids or spec paths in code comments — forbidden regardless of instruction. Write the durable WHY instead. Pre-commit gate blocks violations.';
 const EXPECTED_SETUP_HEAD = 'Advisor: no skill matched. For setup or health checks, run /doctor:setup.';
@@ -72,6 +73,11 @@ const NO_MATCH_RESULT: AdvisorHookResult = {
   recommendations: [],
 };
 
+beforeEach(() => {
+  // A marked worker inherits the child marker, which would skip every turn under test.
+  delete process.env.AI_SESSION_CHILD;
+});
+
 afterEach(() => {
   if (ORIGINAL_HOOK_DISABLED === undefined) delete process.env.SPECKIT_SKILL_ADVISOR_HOOK_DISABLED;
   else process.env.SPECKIT_SKILL_ADVISOR_HOOK_DISABLED = ORIGINAL_HOOK_DISABLED;
@@ -79,6 +85,8 @@ afterEach(() => {
   else process.env[DIRECTIVE_LIFECYCLE_DEDUP_ENV] = ORIGINAL_DIRECTIVE_DEDUP;
   if (ORIGINAL_ADVISOR_RUNTIME === undefined) delete process.env.SPECKIT_RUNTIME;
   else process.env.SPECKIT_RUNTIME = ORIGINAL_ADVISOR_RUNTIME;
+  if (ORIGINAL_AI_SESSION_CHILD === undefined) delete process.env.AI_SESSION_CHILD;
+  else process.env.AI_SESSION_CHILD = ORIGINAL_AI_SESSION_CHILD;
 });
 
 describe('doctor setup hint on a no-match', () => {

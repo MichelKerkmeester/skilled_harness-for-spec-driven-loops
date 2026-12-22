@@ -131,7 +131,8 @@ describe('Vibe prompt advisor with the real advisor', () => {
     const head = vibeHead(scope, 'my skilled install is broken, check its health', 'vibe-head-health');
 
     expect(head.startsWith('Advisor:')).toBe(true);
-    expect(head).toMatch(/run \/doctor:setup\./);
+    expect(head).toMatch(/use system-skilled-doctor/);
+    expect(head).toMatch(/\nAlso: \/doctor:setup \(run\)/);
     expect(head).toContain(`${LEAD}/doctor:setup is .skilled/commands/doctor/setup.md.`);
   }, 120_000);
 });

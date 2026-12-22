@@ -11,4 +11,4 @@ A vast moving image carries the screen, the brand name sits in the corner like a
 - **Style UUID:** `2d4fc4ba-2ea4-465f-8644-f3ff5c6713a2`
 - **Captured:** 2026-12-12T08:22:27.693Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `freytag-anderson-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `freytag-anderson-canonical.json`

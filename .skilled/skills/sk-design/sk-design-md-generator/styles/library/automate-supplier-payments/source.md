@@ -11,4 +11,4 @@ A cream-colored, sun-warmed workspace where thick slab type, pill buttons, and a
 - **Style UUID:** `dfbcffc2-79a3-4349-b5c6-1aa9fae4fcf4`
 - **Captured:** 2026-12-12T12:30:39.389Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `automate-supplier-payments-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `automate-supplier-payments-canonical.json`

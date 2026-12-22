@@ -15,8 +15,6 @@ version: 1.0.12.0
 
 The loop contract has three parts in the packet that owns the loop.
 
----
-
 ## 1. OVERVIEW
 
 ### Purpose
@@ -25,9 +23,7 @@ The contract is the `goal.md` Loop row, the `loop.md` table and the `loop-state.
 
 ### When to Use
 
-- You write or check the Loop row in `goal.md` or the `loop.md` table
-- `loop.cjs` refused a packet and you need the rule it named
-- You read `loop-state.jsonl` to learn where a loop stands
+Read it before you write or change a packet's Loop row, `loop.md` or `loop-state.jsonl`.
 
 ---
 

@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `14efe0a8-5abf-441c-919d-add271317bf9`
 - **Captured:** 2026-12-12T08:36:32.998Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `hartzler-family-dairy-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `hartzler-family-dairy-canonical.json`

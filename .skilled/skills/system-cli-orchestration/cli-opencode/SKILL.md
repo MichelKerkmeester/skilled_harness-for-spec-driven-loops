@@ -231,7 +231,7 @@ Cross-repo dispatch starts in the target directory, and `--server <url>` points 
         - OpenCode 2 takes the model's working directory from `PWD`, not from the process directory, and names the repository's first checkout as the workspace root. A dispatch from Node `spawn()` with `cwd` must also set `PWD` to that directory, and the prompt carries the `REPOSITORY ROOT` line from the child-dispatch preamble.
         - `scripts/probe-worktree-confinement.cjs` shows whether a dispatch shape stays inside: exit 1 means a tool path left the worktree.
       - (L3) Commit the target's own in-flight changes by explicit path. Leave other sessions' changes alone and record the recovery-baseline commit hash.
-      - (L4) For multi-phase / phase-parent targets, prefer `cli-copilot` + `gpt-6-sol --reasoning-effort high` over the DeepSeek V4 Flash default, after confirming that model on the Copilot surface.
+      - (L4) For multi-phase or phase-parent targets, split the work into one dispatch per phase, each with its own `ALLOWED WRITE PATHS`.
     - The 2026-05-04 incident deleted 44 files. See `references/destructive-scope-violations.md` for its root cause and checklist.
 16. **Single-dispatch discipline (operator-gated, session-scoped).**
     - Launch ONE cli-* dispatch at a time. Wait for it to return and verify its outputs.

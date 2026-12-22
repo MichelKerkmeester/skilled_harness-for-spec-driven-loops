@@ -1045,6 +1045,21 @@ workflow:
         on_success: "Print 'Expansive budget: <derivedMaxIterations> iterations, <growthSlots> growth slots past depth 1', and print the warning when the output carries one."
         on_failure: "Halt with the command's stderr line. The config keeps the defaulted budget."
 
+      step_check_executor:
+        description: "Check the recursion guard allows the configured executor before any iteration opens"
+        skip_when: "config.fanout_lineage_artifact_dir is present"
+        skip_reason: "A fan-out lineage is itself the executor, and SPECKIT_FANOUT_LINEAGE_ID in its environment makes the recursion guard refuse a dispatch."
+        dry_run_boundary: "state-mutation"
+        instructions: |
+          Run the executor command. A non-zero exit stops the run before any iteration opens:
+          halt with STATUS=FAIL and print the command's stderr line, which is the refusal text.
+          SPECKIT_ALLOW_HOST_SESSION_EXECUTOR=1 allows a deliberate run from the operator's own session.
+        command: 'node .skilled/skills/system-deep-loop/runtime/scripts/iteration-step.cjs executor --config "{state_paths.config}"'
+        working_directory: "{repo_root}"
+        outputs:
+          - resolved_executor: "The JSON line the command prints: the parsed executor config"
+        on_failure: "Halt with STATUS=FAIL and show the command's stderr refusal text; an iteration never opens on a refused executor."
+
       step_record_run_started:
         action: "Append this run's started row to the cross-run index"
         dry_run_boundary: "state-mutation"
@@ -1801,6 +1816,8 @@ workflow:
         resolve_executor:
           source: "config.executor"
           loader: ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts#parseExecutorConfig"
+          command: 'node .skilled/skills/system-deep-loop/runtime/scripts/iteration-step.cjs executor --config "{state_paths.config}"'
+          command_skip_when: "config.fanout_lineage_artifact_dir is present: the lineage is itself the executor, so read config.executor from the config file without the recursion guard"
         pre_dispatch:
           generate_summary: |
             STATE SUMMARY (auto-generated):
@@ -1817,6 +1834,8 @@ workflow:
           render_prompt_pack:
             template_path: ".skilled/skills/system-deep-loop/deep-review/assets/prompt-pack-iteration.md.tmpl"
             renderer: ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/prompt-pack.ts#renderPromptPack"
+            command: 'node .skilled/skills/system-deep-loop/runtime/scripts/iteration-step.cjs render-prompt --template .skilled/skills/system-deep-loop/deep-review/assets/prompt-pack-iteration.md.tmpl --variables "{state_paths.prompt_dir}/iteration-{current_iteration}.variables.json" --output "{state_paths.prompt_dir}/iteration-{current_iteration}.md"'
+            note: "Write the variables block as a JSON file under {state_paths.prompt_dir} with the file-write tool first, never through a shell."
             output_path: "{state_paths.prompt_dir}/iteration-{current_iteration}.md"
             dry_run_output: "Render in memory and print to terminal preview; do not write output_path."
             bind_before_render:
@@ -1847,6 +1866,7 @@ workflow:
         pre_dispatch_audit:
           skip_when: "config.executor.kind == 'native' or dry_run == true"
           call: ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts#writeFirstRecordExecutor"
+          command: 'node .skilled/skills/system-deep-loop/runtime/scripts/iteration-step.cjs record-executor --state-log "{state_paths.state_log}" --config "{state_paths.config}" --session-id "{session_id}" --iteration {current_iteration}'
           args:
             stateLogPath: "{state_paths.state_log}"
             executor: "{config.executor}"
@@ -1985,6 +2005,7 @@ workflow:
         record_executor_audit:
           skip_when: "config.executor.kind == 'native'"
           call: ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-audit.ts#appendExecutorAuditToLastRecord"
+          command: 'node .skilled/skills/system-deep-loop/runtime/scripts/iteration-step.cjs record-executor --state-log "{state_paths.state_log}" --config "{state_paths.config}" --session-id "{session_id}"'
           args:
             stateLogPath: "{state_paths.state_log}"
             executor: "{config.executor}"

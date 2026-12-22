@@ -10,4 +10,4 @@ A field guide to gardens, set in light type with the restraint of a museum wall 
 - **Style UUID:** `3cc1d30c-3b08-48af-bbf0-df195d77835f`
 - **Captured:** 2026-12-12T07:56:17.693Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `piet-oudolf-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `piet-oudolf-canonical.json`

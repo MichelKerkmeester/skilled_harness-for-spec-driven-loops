@@ -394,7 +394,7 @@ export async function lookupWithFallback(loaded, prompt, options = {}) {
   const { findStaleFallback } = await import('./lib/unindexed-docs.mjs');
   const fallback = await findStaleFallback({
     repoRoot,
-    indexedPaths: new Set(loaded.index.paths),
+    indexedPaths: new Set(Object.values(loaded.index.paths)),
     normalizedQuery: full.normalizedQuery,
     tokens: full.tokens,
     specFolder: full.specFolder,

@@ -11,4 +11,4 @@ The system breathes through color contrast, not elevation: yellow on yellow sepa
 - **Style UUID:** `22cc86bc-6c5f-4413-a4a2-66b8ddc82ad0`
 - **Captured:** 2026-12-12T08:18:49.973Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `yellowbird-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `yellowbird-canonical.json`

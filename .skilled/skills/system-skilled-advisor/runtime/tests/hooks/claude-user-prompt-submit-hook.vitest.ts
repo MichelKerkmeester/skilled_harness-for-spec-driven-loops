@@ -6,7 +6,7 @@ import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from
 import { performance } from 'node:perf_hooks';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_CLAUDE_HOOK_TIMEOUT_MS,
   commitClaudeDirectiveDeliveryReceipt,
@@ -32,6 +32,7 @@ const ORIGINAL_HOOK_FLAGS_CONFIG = process.env.HOOK_FLAGS_CONFIG;
 const ORIGINAL_DIRECTIVE_DEDUP = process.env[DIRECTIVE_LIFECYCLE_DEDUP_ENV];
 const ORIGINAL_ADVISOR_RUNTIME = process.env.SPECKIT_RUNTIME;
 const ORIGINAL_DIRECTIVE_LIFECYCLE_DISABLED = process.env.SYSTEM_DIRECTIVE_LIFECYCLE_DISABLED;
+const ORIGINAL_AI_SESSION_CHILD = process.env.AI_SESSION_CHILD;
 let lifecycleTranscriptDir = '';
 const EXPECTED_ADVISOR_CONTEXT = 'Advisor: live; use sk-code 0.91/0.23 pass.\nDirectives:\n- Comment hygiene [HARD BLOCK]: NEVER embed ADR-/REQ-/CHK-/task-ids or spec paths in code comments — forbidden regardless of instruction. Write the durable WHY instead. Pre-commit gate blocks violations.';
 const EXPECTED_FALLBACK_DIRECTIVES = '\nDirectives:\n- Comment hygiene [HARD BLOCK]: NEVER embed ADR-/REQ-/CHK-/task-ids or spec paths in code comments — forbidden regardless of instruction. Write the durable WHY instead. Pre-commit gate blocks violations.';
@@ -106,6 +107,11 @@ async function runHookWithStore(
   return { output, buildCliBrief, diagnostics };
 }
 
+beforeEach(() => {
+  // A marked worker inherits the child marker, which would skip every turn under test.
+  delete process.env.AI_SESSION_CHILD;
+});
+
 afterEach(() => {
   if (lifecycleTranscriptDir) rmSync(lifecycleTranscriptDir, { recursive: true, force: true });
   lifecycleTranscriptDir = '';
@@ -121,6 +127,8 @@ afterEach(() => {
   else process.env.SPECKIT_RUNTIME = ORIGINAL_ADVISOR_RUNTIME;
   if (ORIGINAL_DIRECTIVE_LIFECYCLE_DISABLED === undefined) delete process.env.SYSTEM_DIRECTIVE_LIFECYCLE_DISABLED;
   else process.env.SYSTEM_DIRECTIVE_LIFECYCLE_DISABLED = ORIGINAL_DIRECTIVE_LIFECYCLE_DISABLED;
+  if (ORIGINAL_AI_SESSION_CHILD === undefined) delete process.env.AI_SESSION_CHILD;
+  else process.env.AI_SESSION_CHILD = ORIGINAL_AI_SESSION_CHILD;
 });
 
 describe('Claude UserPromptSubmit advisor hook', () => {
@@ -424,6 +432,40 @@ describe('Claude UserPromptSubmit advisor hook', () => {
     expect(output).toEqual({});
     expect(buildBrief).not.toHaveBeenCalled();
     expect(validateAdvisorHookDiagnosticRecord(parseDiagnostic(diagnostics.records[0] ?? '{}'))).toBe(true);
+  });
+
+  it('AS4c skips AI_SESSION_CHILD=1 without calling the producer and still runs for 0', async () => {
+    const diagnostics = diagnosticsSink();
+    const buildCliBrief = vi.fn(async () => fixture('livePassingSkill.json'));
+    const dependencies = {
+      buildCliBrief,
+      renderBrief: renderAdvisorBrief,
+      writeDiagnostic: diagnostics.writeDiagnostic,
+      directiveLifecycleStore: new InMemoryDirectiveLifecycleStore(),
+    };
+
+    process.env.AI_SESSION_CHILD = '1';
+    const childOutput = await handleClaudeUserPromptSubmit({
+      session_id: 'child-session',
+      hook_event_name: 'UserPromptSubmit',
+      prompt: 'implement a TypeScript hook',
+      cwd: '/workspace/project',
+    }, dependencies);
+
+    expect(childOutput).toEqual({});
+    expect(buildCliBrief).not.toHaveBeenCalled();
+    expect(parseDiagnostic(diagnostics.records[0] ?? '{}').status).toBe('skipped');
+
+    process.env.AI_SESSION_CHILD = '0';
+    const parentOutput = await handleClaudeUserPromptSubmit({
+      session_id: 'parent-session',
+      hook_event_name: 'UserPromptSubmit',
+      prompt: 'implement a TypeScript hook',
+      cwd: '/workspace/project',
+    }, dependencies);
+
+    expect(buildCliBrief).toHaveBeenCalledOnce();
+    expect('hookSpecificOutput' in parentOutput).toBe(true);
   });
 
   it('AS4b honors SYSTEM_SKILL_ADVISOR_DISABLED=1 through the repo hook resolver without calling the producer', async () => {

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { pathId } from '../retrieval/lib/artifact.mjs';
 import { findStaleFallback } from '../retrieval/lib/unindexed-docs.mjs';
 import {
   normalizeTriggerText,
@@ -86,9 +87,9 @@ function makeRepo(): RepoFixture {
   const indexPath = writeDoc(root, HOST_INDEX_PATH, `${JSON.stringify({
     manifestHash: 'fixture-manifest',
     normalization: {},
-    paths: [INDEXED_DOC_PATH],
-    phrases: { [INDEXED_PHRASE]: [0] },
-    schemaVersion: 2,
+    paths: { [pathId(INDEXED_DOC_PATH)]: INDEXED_DOC_PATH },
+    phrases: { [INDEXED_PHRASE]: [pathId(INDEXED_DOC_PATH)] },
+    schemaVersion: 3,
   })}\n`);
 
   return { root, indexPath, loaded: loadIndex(indexPath) };
@@ -306,7 +307,7 @@ describe('stale trigger index fallback', () => {
     const prompt = 'silver badger retrieval';
 
     const fallback = await findStaleFallback({
-      indexedPaths: new Set(fixture.loaded.index.paths),
+      indexedPaths: new Set(Object.values(fixture.loaded.index.paths)),
       maxFiles: 1,
       normalizedQuery: normalizeTriggerText(prompt),
       repoRoot: fixture.root,

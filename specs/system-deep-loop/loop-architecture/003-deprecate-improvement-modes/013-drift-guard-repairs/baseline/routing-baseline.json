@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "artifact": "routing-baseline",
-  "purpose": "The hash-pinned routing-accuracy + compiler baseline the routing-registry-drift workflow gates against. Recaptured on 2026-12-21 after the CLI hub rename in 5c40528c31d relabeled nine holdout rows to system-cli-orchestration and left the holdout pin stale.",
-  "capturedAt": "2026-12-21",
-  "capturedAtSha": "82630f56658",
+  "purpose": "The hash-pinned routing-accuracy + compiler baseline the routing-registry-drift workflow gates against. Recaptured on 2026-12-22 after 5c40528c31d renamed the CLI hub and relabeled holdout rows without moving the holdout pin.",
+  "capturedAt": "2026-12-22",
+  "capturedAtSha": "e7b54405f01",
   "captureRegime": {
     "projectionSource": "filesystem",
     "env": {
@@ -36,8 +36,7 @@
     "result": "VALIDATION PASSED: all metadata files are valid",
     "discoveredRoots": 14,
     "roster": [
-      "system-cli-orchestration",
-      "cli-orca",
+      "mcp-browser-use",
       "mcp-code-mode",
       "mcp-tooling",
       "sk-code",
@@ -45,9 +44,11 @@
       "sk-doc",
       "sk-git",
       "sk-prompt",
-      "sk-vision",
+      "system-cli-orchestration",
       "system-deep-loop",
-      "system-skill-advisor",
+      "system-skilled-advisor",
+      "system-skilled-bots",
+      "system-skilled-doctor",
       "system-spec-kit"
     ],
     "note": "Includes derived.key_files / derived.source_docs path-existence checks; 14/14 clean. The discovered roster matches an independent enumeration exactly.",
@@ -93,7 +94,7 @@
     },
     "top1_score_routing_corpus": {
       "source": "routing-accuracy/score-routing-corpus.py --dataset labeled-prompts.jsonl",
-      "note": "A different top-1 definition (advisor accuracy over the 195-row corpus, counting missed/wrong/false fires) — captured verbatim, not reconciled here.",
+      "note": "A different top-1 definition (advisor accuracy over the 196-row corpus, counting missed/wrong/false fires) — captured verbatim, not reconciled here.",
       "advisor_accuracy": 0.5816,
       "missed_skill_fires": 42,
       "wrong_skill_fires": 35,

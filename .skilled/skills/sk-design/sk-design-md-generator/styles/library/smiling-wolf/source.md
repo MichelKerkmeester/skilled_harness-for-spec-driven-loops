@@ -11,4 +11,4 @@ Two-tone cream and near-black panels alternate like editorial spreads; monospace
 - **Style UUID:** `75be52f8-4dbe-45da-9a0e-a11bc92f6927`
 - **Captured:** 2026-12-12T09:19:51.860Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `smiling-wolf-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `smiling-wolf-canonical.json`

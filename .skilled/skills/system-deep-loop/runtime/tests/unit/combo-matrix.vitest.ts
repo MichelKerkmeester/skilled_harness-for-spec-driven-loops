@@ -165,7 +165,7 @@ afterEach(() => {
 
 describe('fanout-run.cjs — complete executor/model/sandbox construction matrix', () => {
   it('constructs every matrix combination, proves exact representative argv, and logs live skips', () => {
-    const installed = installStubExecutors(Object.values(COMMAND_BY_KIND));
+    const installed = installStubExecutors([...Object.values(COMMAND_BY_KIND), 'security']);
     const exercisedKinds = new Set<ExecutorKind>();
     const exercisedModelsByKind: Partial<Record<ExecutorKind, Set<string>>> = {};
     let constructedCombinations = 0;

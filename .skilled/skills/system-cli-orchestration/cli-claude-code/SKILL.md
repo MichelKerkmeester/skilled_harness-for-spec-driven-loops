@@ -11,6 +11,8 @@ version: 1.5.9.0
 >
 > This skill dispatches to the Anthropic CLI binary (`claude`). If the agent currently reading this skill is itself running inside Claude Code (detection signals listed in [`ROUTER.md`](./ROUTER.md)), the skill MUST refuse to load and return the documented error message instead of generating any `claude` invocation.
 >
+> The only exception is a deep-loop or bot dispatch the operator asked for from their own session, which sets `SPECKIT_ALLOW_HOST_SESSION_EXECUTOR=1` on that one command. An agent never sets it without the operator's word.
+>
 > A running CLI skill never dispatches itself. The cli-X skills are for **cross-AI delegation only** — never self-invocation.
 
 Orchestrate Anthropic's Claude Code CLI from external AI assistants (OpenCode, Copilot, etc.) for tasks that benefit from deep extended thinking, surgical code editing, structured output with JSON schema validation, agent delegation, or persistent memory context.

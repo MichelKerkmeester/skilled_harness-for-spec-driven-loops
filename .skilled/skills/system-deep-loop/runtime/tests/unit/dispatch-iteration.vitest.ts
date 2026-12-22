@@ -2185,6 +2185,26 @@ describe('dispatch-iteration context budget golden argv', () => {
     });
   });
 
+  // The preamble tells every child it is a non-interactive worker, so the marker has
+  // to reach the child even when the dispatcher never inherited it.
+  describe('child session marker', () => {
+    const KINDS: [string, string, string][] = [
+      ['cli-claude-code', 'claude', '0.0.0'],
+      ['cli-opencode', 'opencode', '2.3.2'],
+      ['cli-pi', 'pi', 'pi 0.0.0'],
+      ['cli-codex', 'codex', 'codex 0.0.0'],
+    ];
+
+    it.each(KINDS)('%s: the child records AI_SESSION_CHILD as 1 without inheriting it', (executor, command, version) => {
+      const run = dispatchBudget(executor, command, version, ['AI_SESSION_CHILD'], null, [], {
+        [HOST_SESSION_EXECUTOR_ENV]: '1',
+      });
+
+      expect(run.status, run.stderr).toBe(0);
+      expect(run.env?.AI_SESSION_CHILD).toBe('1');
+    });
+  });
+
   describe('null budget', () => {
     const KINDS: [Parameters<typeof detectFromAncestry>[0], string, string, string[]][] = [
       ['cli-codex', 'codex', 'codex 0.0.0', []],

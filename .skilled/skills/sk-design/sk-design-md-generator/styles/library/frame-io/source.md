@@ -11,4 +11,4 @@ A dark suite where a single blue spotlight does all the work and the UI recedes 
 - **Style UUID:** `30c3aa18-4323-4448-8ddd-3ca933fe5780`
 - **Captured:** 2026-12-12T12:27:44.772Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `frame-io-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `frame-io-canonical.json`

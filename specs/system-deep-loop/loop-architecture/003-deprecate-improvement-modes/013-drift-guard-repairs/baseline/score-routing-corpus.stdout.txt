@@ -783,7 +783,7 @@ Skill graph: SQLite unavailable; JSON export ignored for runtime
 Skill graph: SQLite unavailable; JSON export ignored for runtime
 Skill graph: SQLite unavailable; JSON export ignored for runtime
 {
-  "dataset": ".skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/labeled-prompts.jsonl",
+  "dataset": "/Users/michelkerkmeester/worktrees/public/790-repo-improvement-fixes/.skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/labeled-prompts.jsonl",
   "rows": 196,
   "advisor": {
     "total": 196,

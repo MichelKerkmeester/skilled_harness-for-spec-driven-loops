@@ -365,18 +365,18 @@ describe('Gate 3 classifier — save/resume/continue (T-DOC-03)', () => {
     }
   });
 
-  it('triggers Gate 3 for direct speckit deep-research command prompts', () => {
-    const r = classifyPrompt('run /deep:start-research-loop :auto for the routing packet');
+  it('triggers Gate 3 for direct deep-research command prompts', () => {
+    const r = classifyPrompt('run /deep:research :auto for the routing packet');
     expect(r.triggersGate3).toBe(true);
     expect(r.reason).toBe('resume_match');
     expect(r.matched.map((entry) => entry.pattern)).toEqual(expect.arrayContaining([
-      '/deep:start-research-loop',
+      '/deep:research',
       ':auto',
     ]));
   });
 
-  it('triggers Gate 3 for direct speckit deep-review command prompts', () => {
-    const r = classifyPrompt('/deep:start-review-loop :auto the current packet for 10 iterations');
+  it('triggers Gate 3 for direct deep-review command prompts', () => {
+    const r = classifyPrompt('/deep:review :auto the current packet for 10 iterations');
     expect(r.triggersGate3).toBe(true);
     expect(r.reason).toBe('resume_match');
   });
@@ -397,9 +397,9 @@ describe('Gate 3 classifier — save/resume/continue (T-DOC-03)', () => {
     }
   });
 
-  it('only treats :auto as deep-loop write marker when paired with speckit', () => {
+  it('only treats :auto as deep-loop write marker when paired with a deep-loop command', () => {
     expect(classifyPrompt('explain the :auto suffix in isolation').triggersGate3).toBe(false);
-    expect(classifyPrompt('run speckit:deep-review :auto on the packet').triggersGate3).toBe(true);
+    expect(classifyPrompt('run /deep:review :auto on the packet').triggersGate3).toBe(true);
   });
 });
 

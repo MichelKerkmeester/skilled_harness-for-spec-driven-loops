@@ -11,4 +11,4 @@ Kindsight feels like a sustainably-printed nonprofit annual report: warm cream b
 - **Style UUID:** `f22f1195-837d-4b1d-a48c-9123b122bf87`
 - **Captured:** 2026-12-12T11:44:14.126Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `kindsight-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `kindsight-canonical.json`

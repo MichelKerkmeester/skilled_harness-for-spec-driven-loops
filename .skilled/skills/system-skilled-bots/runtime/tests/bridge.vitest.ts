@@ -496,9 +496,6 @@ describe('ready queue and bridge claim loop', () => {
     must(setSecret({ stateRoot, identity: IDENTITY, name: BRIDGE_TOKEN_SECRET, value: 'vault-token-value', setBy: 'test', env: world.env }));
     const controller = new AbortController();
     let unavailable = 0;
-    // The second refusal proves the loop came back after its backoff, so it ends the run. The
-    // timer only stops a loop that never retries.
-    const giveUp = setTimeout(() => controller.abort(), 10_000);
     const outcome = await runBridge({
       checkoutRoot: world.checkoutRoot,
       skilledTree: world.skilledTree,
@@ -515,7 +512,6 @@ describe('ready queue and bridge claim loop', () => {
         if (unavailable === 2) controller.abort();
       },
     });
-    clearTimeout(giveUp);
     expect(outcome.ok).toBe(true);
     if (outcome.ok) expect(outcome.value.stopped).toBe(true);
     expect(unavailable).toBeGreaterThanOrEqual(2);

@@ -11,4 +11,4 @@ Warm off-white paper, ink-black type, and a single neon-yellow accent that marks
 - **Style UUID:** `30dfffb4-ff6d-4128-b3e5-39046ba258f0`
 - **Captured:** 2026-12-12T08:47:09.097Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `robot-com-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `robot-com-canonical.json`

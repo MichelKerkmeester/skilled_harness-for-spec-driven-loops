@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `c9c5be5a-aaa1-4338-9681-8378d2e24fbd`
 - **Captured:** 2026-12-12T09:02:09.588Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `lamborghini-com-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `lamborghini-com-canonical.json`

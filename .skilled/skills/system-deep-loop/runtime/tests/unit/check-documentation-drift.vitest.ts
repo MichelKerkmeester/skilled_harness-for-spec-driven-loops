@@ -235,6 +235,13 @@ function withFixture(files: Record<string, string>, run: (root: string) => void)
   }
 }
 
+function gitFixture(root: string, args: string[]): void {
+  const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  if (result.status !== 0) {
+    throw new Error(`git ${args.join(' ')} failed: ${result.stderr}`);
+  }
+}
+
 function gateStatusMap(status: 'live' | 'spec-only', doc = CONVERGENCE_DOC_REL): string {
   return `${JSON.stringify({
     gates: {
@@ -1000,23 +1007,6 @@ describe('check-documentation-drift.cjs --facts', () => {
     );
   });
 
-  it('exempts the local switch file with and without a line citation, and still reports its neighbour', () => {
-    withFixture(
-      {
-        [NAMED_PATH_DOC_REL]:
-          'Set it in `.skilled/hooks/hook-flags.env`, as `.skilled/hooks/hook-flags.env:12` does.\n'
-          + 'Never in `.skilled/hooks/hook-flags.local:12`.\n',
-      },
-      (root) => {
-        const result = runFacts(root);
-        expect(result.status).toBe(1);
-        expect(factsErrors(result)).toEqual([
-          `facts: ${NAMED_PATH_DOC_REL}:2 names missing path .skilled/hooks/hook-flags.local:12`,
-        ]);
-      },
-    );
-  });
-
   it('exempts a bare alias root with no segment under it', () => {
     withFixture(
       {
@@ -1026,6 +1016,47 @@ describe('check-documentation-drift.cjs --facts', () => {
         const result = runFacts(root);
         expect(result.status).toBe(0);
         expect(factsErrors(result)).toEqual([]);
+      },
+    );
+  });
+
+  it('accepts a tracked file deleted from disk and ignored paths in a git repository', () => {
+    const tracked = '.skilled/skills/system-deep-loop/deep-research/checked-in.md';
+    const ignoredEnv = '.skilled/skills/system-deep-loop/runtime/hook-flags.env';
+    const ignoredBuild = '.skilled/skills/system-deep-loop/runtime/cli/dist/';
+    withFixture(
+      {
+        '.gitignore': 'hook-flags.env\ndist/\n',
+        [tracked]: '# tracked\n',
+        [NAMED_PATH_DOC_REL]:
+          `# Named Paths\n\nRead \`${tracked}\`, \`${ignoredEnv}\` and \`${ignoredBuild}\`.\n`,
+      },
+      (root) => {
+        gitFixture(root, ['init', '-q']);
+        gitFixture(root, ['add', '--', '.gitignore', tracked]);
+        rmSync(join(root, ...tracked.split('/')));
+        const result = runFacts(root);
+        expect(result.status).toBe(0);
+        expect(factsErrors(result)).toEqual([]);
+      },
+    );
+  });
+
+  it('reports a path that is neither tracked nor ignored in a git repository', () => {
+    const missing = '.skilled/skills/system-deep-loop/deep-research/untracked.md';
+    withFixture(
+      {
+        '.gitignore': 'hook-flags.env\n',
+        [NAMED_PATH_DOC_REL]: `# Named Paths\n\nRead \`${missing}\` before the run.\n`,
+      },
+      (root) => {
+        gitFixture(root, ['init', '-q']);
+        gitFixture(root, ['add', '--', '.gitignore']);
+        const result = runFacts(root);
+        expect(result.status).toBe(1);
+        expect(factsErrors(result)).toEqual([
+          `facts: ${NAMED_PATH_DOC_REL}:3 names missing path ${missing}`,
+        ]);
       },
     );
   });

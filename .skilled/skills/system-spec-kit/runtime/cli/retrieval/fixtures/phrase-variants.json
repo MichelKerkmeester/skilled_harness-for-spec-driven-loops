@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c9347b0f0515721fca5fc0cebb8791ccecf0bc5474bb6a2ff02487771e5ccceb",
+  "manifestHash": "ce9e1eda0d9852ce0ce0c4198592b9459b3ca9e4ced8e9b1df345f85f5474ae7",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -129059,6 +129059,9 @@
     "stable message identity opencode": [
       "stable message identity opencode"
     ],
+    "stable trigger index ids": [
+      "stable trigger index ids"
+    ],
     "stack agnostic debugging": [
       "stack-agnostic debugging"
     ],
@@ -134393,6 +134396,9 @@
     "system spec kit 2 19 1 0": [
       "system-spec-kit 2.19.1.0"
     ],
+    "system spec kit 2 19 2 0": [
+      "system-spec-kit 2.19.2.0"
+    ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
     ],
@@ -135088,6 +135094,9 @@
     ],
     "system spec kit v2 19 1 0": [
       "system-spec-kit v2.19.1.0"
+    ],
+    "system spec kit v2 19 2 0": [
+      "system-spec-kit v2.19.2.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
@@ -138616,6 +138625,9 @@
     ],
     "trigger index runtime data move": [
       "trigger index runtime data move"
+    ],
+    "trigger index schema version 3": [
+      "trigger index schema version 3"
     ],
     "trigger index skipped paths": [
       "trigger index skipped paths"

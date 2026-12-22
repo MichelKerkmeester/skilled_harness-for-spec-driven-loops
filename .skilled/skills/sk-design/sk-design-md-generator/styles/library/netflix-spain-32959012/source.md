@@ -9,4 +9,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `32959012-f50d-4465-bb01-2aa4d506e0a8`
 - **Captured:** 2026-12-12T13:22:01.818Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `netflix-spain-32959012-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `netflix-spain-32959012-canonical.json`

@@ -147,6 +147,7 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `hermetic-env.vitest.ts` | Checks the `createHermeticEnv` and `resolveRepositoryRoot` test helpers. |
 | `hierarchical-budgets-errors.vitest.ts` | Checks that budget reducer errors name the missing scope or reservation. |
 | `iteration-findings.vitest.ts` | Checks `parseIterationMarkdownFindings`. |
+| `iteration-step.vitest.ts` | Runs the iteration-step CLI as a subprocess: the executor guard allows a clean loop config and refuses a fan-out lineage with exit 3, render-prompt names missing variables at exit 1 and applies a snake_case budget that cuts, record-executor writes the executor audit on a state log with no ledger, and a usage error exits 64. |
 | `jsonl-repair.vitest.ts` | Executable checks for the jsonl repair runtime contract. |
 | `ledger-read-cache.vitest.ts` | Checks the single-writer read cache of `AppendOnlyLedger`. |
 | `legacy-projection-surface-fold.vitest.ts` | Checks `foldLegacyProjectionSurface`. |

@@ -16,17 +16,16 @@ spec.loader.exec_module(rx)
 TABLE_REPLY = "Here is the answer.\n\n| Option | Cost |\n|---|---|\n| A | 1 |\n\n" + "More detail. " * 40
 
 
-def opencode_stream(path: Path, events: list) -> str:
-    path.write_text("\n".join(json.dumps(event) for event in events) + "\n")
+def opencode_export(path: Path, events: list) -> str:
+    lines = []
+    for kind, value in events:
+        if kind == "read":
+            event = {"type": "tool_use", "part": {"tool": "read", "state": {"input": {"filePath": value}}}}
+        else:
+            event = {"type": "text", "part": {"text": value}}
+        lines.append(json.dumps(event))
+    path.write_text("\n".join(lines) + "\n")
     return str(path)
-
-
-def tool_event(name: str, **arguments: str) -> dict:
-    return {"type": "tool_use", "part": {"tool": name, "state": {"input": arguments}}}
-
-
-def reply_event(text: str) -> dict:
-    return {"type": "text", "part": {"text": text}}
 
 
 def test_schedule_gives_every_arm_every_prompt_equally_and_is_seeded() -> None:
@@ -42,9 +41,9 @@ def test_schedule_gives_every_arm_every_prompt_equally_and_is_seeded() -> None:
 def test_opencode_reply_after_reading_the_rule_scores_table_and_delivery(tmp_path: Path) -> None:
     run_dir = str(tmp_path / "run")
     rules = f"{run_dir}/.skilled/repo-rules"
-    export = opencode_stream(tmp_path / "t.jsonl", [
-        tool_event("read", filePath=f"{rules}/communication.md"),
-        reply_event(TABLE_REPLY),
+    export = opencode_export(tmp_path / "t.jsonl", [
+        ("read", f"{rules}/communication.md"),
+        ("text", TABLE_REPLY),
     ])
     record = {"exit": 0, "transcript": export, "run_dir": run_dir, "executor": "deepseek-oc", "asked_table": False}
 
@@ -95,17 +94,17 @@ def test_newcombe_matches_the_published_worked_example() -> None:
 
 def test_rule_read_after_the_final_reply_is_not_delivered(tmp_path: Path) -> None:
     run_dir = str(tmp_path / "run")
-    export = opencode_stream(tmp_path / "t.jsonl", [
-        reply_event("Interim note. " * 40),
-        tool_event("read", filePath=f"{run_dir}/.skilled/repo-rules/communication.md"),
-        reply_event(TABLE_REPLY),
+    export = opencode_export(tmp_path / "t.jsonl", [
+        ("text", "Interim note. " * 40),
+        ("read", f"{run_dir}/.skilled/repo-rules/communication.md"),
+        ("text", TABLE_REPLY),
     ])
     early = rx.score_run({"exit": 0, "transcript": export, "run_dir": run_dir, "executor": "deepseek-oc"}, {})
     assert early["communication_delivered"] is True
 
-    late = opencode_stream(tmp_path / "late.jsonl", [
-        reply_event(TABLE_REPLY),
-        tool_event("read", filePath=f"{run_dir}/.skilled/repo-rules/communication.md"),
+    late = opencode_export(tmp_path / "late.jsonl", [
+        ("text", TABLE_REPLY),
+        ("read", f"{run_dir}/.skilled/repo-rules/communication.md"),
     ])
     scored = rx.score_run({"exit": 0, "transcript": late, "run_dir": run_dir, "executor": "deepseek-oc"}, {})
     assert scored["communication_delivered"] is False
@@ -136,13 +135,18 @@ def test_quota_failures_are_not_recorded_and_stop_the_run(tmp_path: Path, monkey
 
 def test_opencode_stream_scores_a_card_read_and_its_fallback(tmp_path: Path) -> None:
     run_dir = str(tmp_path / "run")
-    stream = opencode_stream(tmp_path / "run.opencode.jsonl", [
-        tool_event("read", filePath=f"{run_dir}/.skilled/repo-rules/cards/communication.md"),
-        tool_event("read", filePath=f"{run_dir}/.skilled/repo-rules/communication.md"),
-        tool_event("edit", filePath=f"{run_dir}/src/orbit/cache.py"),
-        reply_event(TABLE_REPLY),
-    ])
-    record = {"exit": 0, "transcript": stream, "run_dir": run_dir, "executor": "deepseek-oc"}
+
+    def tool(name, **arguments):
+        return json.dumps({"type": "tool_use", "part": {"tool": name, "state": {"input": arguments}}})
+
+    stream = tmp_path / "run.opencode.jsonl"
+    stream.write_text("\n".join([
+        tool("read", filePath=f"{run_dir}/.skilled/repo-rules/cards/communication.md"),
+        tool("read", filePath=f"{run_dir}/.skilled/repo-rules/communication.md"),
+        tool("edit", filePath=f"{run_dir}/src/orbit/cache.py"),
+        json.dumps({"type": "text", "part": {"text": TABLE_REPLY}}),
+    ]) + "\n")
+    record = {"exit": 0, "transcript": str(stream), "run_dir": run_dir, "executor": "deepseek-oc"}
 
     scored = rx.score_run(record, {})
 

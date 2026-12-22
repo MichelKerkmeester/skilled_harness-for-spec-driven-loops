@@ -11,4 +11,4 @@ Extracted design style for the sk-design token library.
 - **Style UUID:** `03b3d707-2a30-4f53-a524-347d1b70eb2c`
 - **Captured:** 2026-12-12T08:32:47.477Z
 
-Files: `DESIGN.md` · `css-variables.css` · `tailwind-v4.css` · `design-tokens.json` · `voiceflow-canonical.json`
+Files: `DESIGN.md` · `design-tokens.json` · `voiceflow-canonical.json`

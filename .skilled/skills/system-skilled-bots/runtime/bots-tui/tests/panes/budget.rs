@@ -55,26 +55,39 @@ fn many_bots(count: usize) -> bots_tui::model::StatusPayload {
     status
 }
 
-/// Two thousand bots cost the panel no more than a frame's budget: the best of five whole-frame
-/// draws stays under 16 ms at the wide and the stacked size, and the panel draws only the rows its
-/// body holds, so the bots past the window never reach the frame.
+/// The state of a panel whose open group holds this many bots.
+fn panel_of(count: usize, cols: u16, rows: u16) -> bots_tui::state::State {
+    let mut state = base(cols, rows);
+    land(&mut state, Payload::Status(many_bots(count)));
+    // A quiet group opens around the shown bot, so every bot stands in the open group.
+    state.chat_view.bot = Some(bots_tui::ids::BotId("bot-0000".to_string()));
+    state
+}
+
+/// Two thousand bots cost the panel a small multiple of a ten-bot frame: at the wide and the
+/// stacked size the best of five whole-frame draws stays within ten times the best draw of ten
+/// bots, and the panel draws only the rows its body holds, so the bots past the window never reach
+/// the frame. The limit is a multiple because a fixed time measures the machine: both draws slow
+/// down together on a loaded one, while work that grows faster than the bots still fails.
 #[test]
-fn two_thousand_bots_draw_the_panel_under_16ms() {
+fn two_thousand_bots_draw_within_ten_times_a_ten_bot_frame() {
     for (cols, rows) in [(140u16, 40u16), (80, 24)] {
-        let mut state = base(cols, rows);
-        land(&mut state, Payload::Status(many_bots(2000)));
-        // A quiet group opens around the shown bot, so all two thousand stand in the open group.
-        state.chat_view.bot = Some(bots_tui::ids::BotId("bot-0000".to_string()));
-        let mut best = std::time::Duration::MAX;
+        let few = panel_of(10, cols, rows);
+        let many = panel_of(2000, cols, rows);
+        let mut best_few = std::time::Duration::MAX;
+        let mut best_many = std::time::Duration::MAX;
         let mut drawn = Vec::new();
         for _ in 0..5 {
             let start = std::time::Instant::now();
-            drawn = draw_frame(&state, cols, rows, Options::default());
-            best = best.min(start.elapsed());
+            draw_frame(&few, cols, rows, Options::default());
+            best_few = best_few.min(start.elapsed());
+            let start = std::time::Instant::now();
+            drawn = draw_frame(&many, cols, rows, Options::default());
+            best_many = best_many.min(start.elapsed());
         }
         assert!(
-            best < std::time::Duration::from_millis(16),
-            "a {cols}x{rows} frame of 2000 bots took {best:?}"
+            best_many < best_few * 10,
+            "a {cols}x{rows} frame of 2000 bots took {best_many:?}, of 10 bots {best_few:?}"
         );
         let named = drawn.iter().filter(|row| row.contains("bot-")).count();
         assert!(
