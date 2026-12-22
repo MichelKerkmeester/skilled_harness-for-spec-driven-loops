@@ -270,11 +270,12 @@ if grep -qF "$(printf '%s\t%s' "002-implementation" "Phase 2: implementation")" 
   && grep -qF "$(printf '%s\t%s' "003-integration" "Phase 3: integration")" "$label_log" \
   && [[ "$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["derived"]["causal_summary"])' "$repo4/$parent_rel/002-implementation/graph-metadata.json")" == "Phase 2: implementation" ]] \
   && [[ "$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["derived"]["causal_summary"])' "$repo4/$parent_rel/003-integration/graph-metadata.json")" == "Phase 3: integration" ]] \
+  && [[ "$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["parent_id"])' "$repo4/$parent_rel/002-implementation/graph-metadata.json")" == *"${parent_rel#specs/}" ]] \
   && grep -qF "Phase 2: implementation" "$repo4/$parent_rel/002-implementation/spec.md" \
   && grep -qF "Phase 3: integration" "$repo4/$parent_rel/003-integration/spec.md"; then
-  pass "Appended children carry Phase 2 and Phase 3 in description, graph metadata and spec title"
+  pass "Appended children carry Phase 2 and Phase 3 and name their parent in graph metadata"
 else
-  fail "Expected appended child labels to match phase numbers in description, graph metadata and spec title"
+  fail "Expected appended children to carry matching phase labels and their parent id"
 fi
 
 # ───────────────────────────────────────────────────────────────
