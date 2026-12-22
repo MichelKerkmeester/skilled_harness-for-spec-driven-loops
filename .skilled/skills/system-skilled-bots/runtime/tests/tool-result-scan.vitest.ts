@@ -267,14 +267,16 @@ describe('tool result scan', () => {
     expect(Buffer.byteLength(large, 'utf8')).toBeGreaterThanOrEqual(5_000_000);
     // A fixed limit in milliseconds measures the machine. Parsing the same lines is work the scan cannot avoid, so it
     // slows down with the machine, while a rule that backtracks over the whole text still lands far past the limit.
-    // The fastest of three passes leaves out a pause that hits only one of them.
+    // Both are measured in processor time of this thread, so time another process holds the core counts for neither.
+    // The fastest of three passes leaves out a garbage collection that hits only one of them.
     const parseLines = (): void => {
       for (const row of large.split('\n')) if (row !== '') JSON.parse(row);
     };
     const fastestOf = (work: () => void): number => Math.min(...[1, 2, 3].map(() => {
-      const started = performance.now();
+      const started = process.threadCpuUsage();
       work();
-      return performance.now() - started;
+      const { user, system } = process.threadCpuUsage(started);
+      return user + system;
     }));
     const parsing = fastestOf(parseLines);
     const scanning = fastestOf(() => scanToolResults('claude-stream-json', large));

@@ -30,27 +30,35 @@ function workspaceRoot(): string {
     : resolve(start, '..', '..', '..');
 }
 
-function runSeries(count: number, fn: () => void): number[] {
+function runSeries(count: number, now: () => number, fn: () => void): number[] {
   const durations: number[] = [];
   for (let index = 0; index < count; index += 1) {
-    const started = performance.now();
+    const started = now();
     fn();
-    durations.push(performance.now() - started);
+    durations.push(now() - started);
   }
   return durations;
 }
 
-export function runScorerBench(root = workspaceRoot()): {
+/**
+ * Time the scorer with a loaded projection and with a projection load on every call.
+ *
+ * @param root - Workspace whose skills are scored
+ * @param now - Clock in milliseconds. The default is elapsed time, the latency a caller waits for.
+ *   A test passes processor time, so other work on the machine cannot fail it.
+ * @returns The 95th percentile of each series on that clock and whether both are within their limits
+ */
+export function runScorerBench(root = workspaceRoot(), now: () => number = () => performance.now()): {
   readonly cacheHitP95Ms: number;
   readonly uncachedP95Ms: number;
   readonly passed: boolean;
 } {
   const prompt = 'Implement a Vitest for gate-3-classifier.ts and run targeted tests.';
   const projection = loadAdvisorProjection(root);
-  const cacheHit = runSeries(150, () => {
+  const cacheHit = runSeries(150, now, () => {
     scoreAdvisorPrompt(prompt, { workspaceRoot: root, projection });
   });
-  const uncached = runSeries(75, () => {
+  const uncached = runSeries(75, now, () => {
     scoreAdvisorPrompt(`${prompt} ${Math.random().toString(16).slice(2)}`, { workspaceRoot: root });
   });
   const cacheHitP95Ms = percentile(cacheHit, 0.95);
