@@ -10,7 +10,7 @@ trigger_phrases:
   - "opencode version drift"
 importance_tier: important
 contextType: implementation
-version: 1.4.39.0
+version: 1.4.40.0
 ---
 
 # OpenCode CLI - Complete Command Reference
@@ -355,19 +355,7 @@ This reference is pinned to OpenCode 2 at 2.3.2, the only supported version. If 
 
 ---
 
-## 11. RELATED RESOURCES
-
-- `./integration-patterns.md` - The three documented use cases and their copy-paste invocation shapes
-- `./agent-delegation.md` - Agent routing matrix and invocation patterns
-- `./opencode-tools.md` - Unique capabilities (full plugin/skill/MCP runtime, parallel detached sessions)
-- `../assets/prompt-templates.md` - Copy-paste prompt templates per use case
-- `../assets/prompt-quality-card.md` - Framework selection and CLEAR 5-check
-- `../SKILL.md` - Skill entry point and routing summary
-- `../ROUTER.md` §3 - Machine router: intent map, resource map and loading levels
-
----
-
-## 12. CONTEXT BUDGET CONTROLS
+## 11. CONTEXT BUDGET CONTROLS
 
 The deep-loop runtime carries a per-executor context budget into an OpenCode dispatch through the environment of its `--standalone` run, the only server that reads the child environment:
 
@@ -376,3 +364,15 @@ The deep-loop runtime carries a per-executor context budget into an OpenCode dis
 - `compactAtTokens` is not supported: OpenCode compacts at the model's window minus `compaction.buffer` (tokens or a percentage), with no absolute threshold, and the command builder does not know each model's window. The runtime reports it on stderr.
 
 The deep-loop config templates turn a default budget on (`compactAtTokens` 160000, `toolOutputBytes` 16000, `skipProjectContext` null); `/deep:research` and `/deep:review` take `--context-budget=<json>` to change it and `--context-budget=off` to drop it.
+
+---
+
+## 12. RELATED RESOURCES
+
+- `./integration-patterns.md` - The three documented use cases and their copy-paste invocation shapes
+- `./agent-delegation.md` - Agent routing matrix and invocation patterns
+- `./opencode-tools.md` - Unique capabilities (full plugin/skill/MCP runtime, parallel detached sessions)
+- `../assets/prompt-templates.md` - Copy-paste prompt templates per use case
+- `../assets/prompt-quality-card.md` - Framework selection and CLEAR 5-check
+- `../SKILL.md` - Skill entry point and routing summary
+- `../ROUTER.md` §3 - Machine router: intent map, resource map and loading levels

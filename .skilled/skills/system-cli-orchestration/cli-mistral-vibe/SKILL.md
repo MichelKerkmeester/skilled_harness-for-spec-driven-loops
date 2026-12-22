@@ -1,6 +1,6 @@
 ---
 name: cli-mistral-vibe
-description: "Mistral Vibe (vibe) CLI executor for pinned print-mode one-task dispatch over a closed two-alias roster: DeepSeek V4.1 Flash and Mistral 5 Flash."
+description: "Mistral Vibe (vibe) CLI executor for pinned one-task print-mode dispatch: DeepSeek V4.1 Flash and Mistral 5 Flash."
 allowed-tools: [Bash, Read, Glob, Grep]
 version: 1.0.5.0
 ---
