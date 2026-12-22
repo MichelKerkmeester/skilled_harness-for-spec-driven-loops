@@ -8,7 +8,7 @@ trigger_phrases:
   - "what does spec kit do"
   - "spec kit capability inventory"
 last_updated: "2026-11-15"
-version: 2.1.53.0
+version: 2.1.54.0
 ---
 
 # Spec Kit: Feature Catalog
@@ -747,7 +747,7 @@ See [`tooling-and-scripts/spec-validation-rule-engine.md`](tooling-and-scripts/s
 
 #### Description
 
-Extends `validate.sh --strict` with continuity-freshness, evidence-marker lint, bracket-depth audit tooling and the normalizer lint guardrail.
+Extends `validate.sh --strict` with strict-only checks for continuity freshness, evidence state and generated metadata, next to a standalone evidence-marker audit.
 
 #### Current Reality
 

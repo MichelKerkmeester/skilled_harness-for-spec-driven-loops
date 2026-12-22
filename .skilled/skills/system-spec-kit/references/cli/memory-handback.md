@@ -8,7 +8,7 @@ trigger_phrases:
   - "structured json handback"
 importance_tier: normal
 contextType: implementation
-version: 1.6.6.0
+version: 1.6.7.0
 ---
 
 # Memory Handback Protocol (cli-* family)
@@ -58,7 +58,9 @@ Three prompt templates include both `<!-- MEMORY_HANDBACK_START -->` and `<!-- M
 
 **Explicit JSON mode failures**: If the explicit data file cannot be loaded, `generate-context.js` fails with `EXPLICIT_DATA_FILE_LOAD_FAILED: ...`. Do not fall back to OpenCode capture in that case; surface the error and stop.
 
-**Post-normalization save gates**: Valid JSON can still be rejected after normalization. File-backed handbacks skip the stateless alignment and `QUALITY_GATE_ABORT` checks, but they still fail with `INSUFFICIENT_CONTEXT_ABORT` when the payload is too thin and with `CONTAMINATION_GATE_ABORT` when it includes content from another spec.
+**Post-normalization save gates**: Valid JSON can still be rejected after normalization. Two gates apply to every handback. The save fails with `INSUFFICIENT_CONTEXT_ABORT` when the payload is too thin and with `QUALITY_GATE_ABORT` when its quality score is below the configured minimum, 0.15 by default. Structured JSON skips the captured-session alignment check that fails with `ALIGNMENT_BLOCK`.
+
+**Content from another packet**: No gate rejects a handback that mixes in content from another packet. The save may print an alignment warning or an `ALIGNMENT_HARD_BLOCK` line and may lower the quality score. Neither stops it, and it writes to the target folder. Check the payload yourself and save each packet's content in its own call.
 
 **Compatibility aliases**: The normalizer still accepts documented camelCase and snake_case pairs such as `sessionSummary` / `session_summary`, `nextSteps` / `next_steps`, `userPrompts` / `user_prompts`, and `recentContext` / `recent_context`. Prefer the canonical field names shown above in new handback payloads.
 

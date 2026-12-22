@@ -47,8 +47,6 @@ const SHELL_INTERNAL = new Set<string>([
   'SPECKIT_FLAG_UNRECOGNIZED', // cli/lib/parse-bool-flag.sh
   // Test-injection hook that swaps the phase-child scanner for a stub.
   'SPECKIT_CHILD_SCANNER', // cli/rules/check-graph-metadata-child-drift.sh
-  // Test-injection hook that points the lint at a fixture tree.
-  'SPECKIT_NORMALIZER_LINT_TARGET', // cli/rules/check-normalizer-lint.sh
 ]);
 
 // Directory/file segments whose env reads are harness scaffolding, not runtime

@@ -1,7 +1,7 @@
 ---
 title: "272 -- Strict validation add-ons: continuity freshness and evidence markers"
-description: "This scenario validates the Phase 017 strict-validation add-ons for `272`. It focuses on proving strict validation now enforces continuity freshness, evidence-marker lint, and the normalizer guardrail."
-version: 1.6.1.0
+description: "This scenario validates the strict-validation add-ons for `272`. It focuses on proving that strict validation checks continuity freshness and generated metadata and that the evidence-marker audit runs on its own."
+version: 1.6.2.0
 id: tooling-and-scripts-strict-validation-addons-continuity-freshness-and-evidence-markers
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -11,20 +11,20 @@ expected_leaf_resources: []
 
 ## 1. OVERVIEW
 
-This scenario validates the Phase 017 strict-validation add-ons for `272`. It focuses on proving strict validation now enforces continuity freshness, evidence-marker lint, and the normalizer guardrail.
+This scenario validates the strict-validation add-ons for `272`. It focuses on proving that strict validation checks continuity freshness and generated metadata and that the evidence-marker audit runs on its own.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
 
-- Objective: Verify `validate.sh --strict` now runs continuity-freshness, evidence-marker lint, and the normalizer lint guardrail, while the audit script remains the repair sweep.
-- Real user request: `Please validate Strict validation add-ons: continuity freshness and evidence markers against validate.sh --strict and tell me whether the expected signals are present: strict validation fails or warns for stale continuity and malformed evidence markers; duplicate normalizers are rejected; the audit script reports structural marker findings without pretending to be the strict gate.`
+- Objective: Verify `validate.sh --strict` runs the continuity-freshness and generated-metadata checks, while the evidence-marker audit script stays a separate repair sweep.
+- Real user request: `Please validate Strict validation add-ons: continuity freshness and evidence markers against validate.sh --strict and tell me whether the expected signals are present: strict validation warns for stale continuity or fails when the check is enforced, stale generated metadata fails strict validation and the audit script reports structural marker findings without pretending to be the strict gate.`
 - Prompt: `Validate Strict validation add-ons: continuity freshness and evidence markers against validate.sh --strict and report cited pass/fail evidence.`
 - Expected execution process: Run the documented TEST EXECUTION command sequence, capture the transcript and evidence, compare the observed output against the expected signals, and return the pass/fail verdict.
-- Expected signals: strict validation fails or warns for stale continuity and malformed evidence markers; duplicate normalizers are rejected; the audit script reports structural marker findings without pretending to be the strict gate
+- Expected signals: strict validation warns for stale continuity or fails when the check is enforced, stale generated metadata fails strict validation and the audit script reports structural marker findings without pretending to be the strict gate
 - Desired user-visible outcome: A concise pass/fail verdict with the main reason and cited evidence.
-- Pass/fail: PASS if the new strict add-ons enforce the documented failure surfaces and the audit script still behaves like the repair tool
+- Pass/fail: PASS if the strict add-ons enforce the documented failure surfaces and the audit script still behaves like the repair tool
 
 ---
 
@@ -38,14 +38,16 @@ Validate Strict validation add-ons: continuity freshness and evidence markers ag
 
 ### Commands
 
-1. Run a fixture or packet case that triggers continuity-freshness
-2. Run a malformed evidence-marker case through `validate.sh --strict`
-3. Run a duplicate-normalizer fixture through the normalizer lint path
-4. Run `runtime/cli/validation/evidence-marker-audit.ts` on the same malformed evidence case and capture its report behavior
+Work on a throwaway copy of a complete packet that passes `validate.sh --strict` and carries a real `session_dedup.fingerprint`. Keep its path below `specs/` and commit the copy to a scratch repository first.
+
+1. Add a line to the copy's `implementation-summary.md`, then run `SPECKIT_COMPLETION_FRESHNESS=true SPECKIT_RULES=CONTINUITY_FRESHNESS bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <copy> --strict`
+2. Run the same command again with `SPECKIT_COMPLETION_FRESHNESS_ENFORCE=true` added
+3. Change the `description` in the copy's `spec.md`, then run `SPECKIT_RULES=GENERATED_METADATA_INTEGRITY,GENERATED_METADATA_DRIFT bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <copy> --strict`
+4. Add the line `- [x] T099 Done [EVIDENCE: closed with a paren)` to the copy's `tasks.md`, then run `node .skilled/skills/system-spec-kit/runtime/cli/dist/validation/evidence-marker-audit.js --folder=<copy>`
 
 ### Expected
 
-Strict validation surfaces the continuity, evidence-marker, and duplicate-normalizer failures; the audit script reports marker issues for repair use
+Step 1 warns with `content_stale` and exits 0. Step 2 reports the same finding as an error and exits 2. Step 3 reports both metadata rules as errors and exits 2. Step 4 lists the malformed marker and exits 1
 
 ### Evidence
 
@@ -79,16 +81,16 @@ Capture, for every step in the Commands sequence above:
 EXIT_CODE=1
 ```
 
-Result: continuity freshness and evidence-marker strict checks produced the expected strict failure surfaces, and the standalone audit script reported marker issues as a report/repair tool. The duplicate-normalizer fixture precondition is missing in the current repo state under this scenario's write restriction: the only duplicate-helper fixture is embedded in `runtime/cli/tests/normalizer-lint.vitest.ts`, and that suite was skipped when this run was recorded. The suite runs now and covers the strict failure.
+Result: continuity freshness and evidence-marker strict checks produced the expected strict failure surfaces, and the standalone audit script reported marker issues as a report/repair tool. The duplicate-normalizer fixture precondition is missing in the current repo state under this scenario's write restriction: the only duplicate-helper fixture is embedded in runtime/cli/tests/normalizer-lint.vitest.ts, and that suite was skipped when this run was recorded. The duplicate-normalizer rule and its suite were retired after this run and malformed evidence markers are now reported by the audit script alone.
 
 ### Pass / Fail
 
-- **Pass**: The new strict add-ons enforce the documented failure surfaces and the audit script still behaves like the repair tool.
+- **Pass**: The strict add-ons enforce the documented failure surfaces and the audit script still behaves like the repair tool.
 - **Fail**: The Pass condition above is not met, or any command in the sequence errors unexpectedly.
 
 ### Failure Triage
 
-Inspect `runtime/cli/spec/validate.sh`, `runtime/cli/validation/continuity-freshness.ts`, `runtime/cli/validation/evidence-marker-audit.ts`, and `runtime/cli/rules/check-normalizer-lint.sh`
+Inspect `runtime/cli/spec/validate.sh`, `runtime/cli/validation/continuity-freshness.ts`, `runtime/cli/validation/generated-metadata-drift.ts` and `runtime/cli/validation/evidence-marker-audit.ts`
 
 ---
 
@@ -96,7 +98,7 @@ Inspect `runtime/cli/spec/validate.sh`, `runtime/cli/validation/continuity-fresh
 - Root playbook: [manual-testing-playbook.md](../../manual-testing-playbook/manual-testing-playbook.md)
 - Feature catalog: [tooling-and-scripts/strict-validation-addons-continuity-freshness-and-evidence-markers.md](../../feature-catalog/tooling-and-scripts/strict-validation-addons-continuity-freshness-and-evidence-markers.md)
 
-Provenance: runtime/cli/tests/normalizer-lint.vitest.ts
+Provenance: runtime/cli/tests/evidence-marker-audit.vitest.ts
 
 ---
 
