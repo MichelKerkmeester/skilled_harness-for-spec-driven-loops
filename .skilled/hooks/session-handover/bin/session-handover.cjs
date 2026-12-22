@@ -684,6 +684,7 @@ async function prepare(args) {
     hops,
     model: settings.model,
     effort: settings.effort,
+    ultracode: settings.ultracode,
     goalSwitch: core.goalSwitchOn(resolvedSwitches()),
     operatorInstruction,
     env: process.env,
@@ -980,6 +981,7 @@ function consume(args) {
   for (const key of ['model', 'provider', 'effort', 'permissionMode', 'name', 'mode']) {
     if (typeof record?.[key] === 'string' && record[key] !== '') consumed[key] = record[key];
   }
+  if (typeof record?.ultracode === 'boolean') consumed.ultracode = record.ultracode;
   // Only a withdrawn record carries the key, so every other consume prints what it always did.
   if (withdrawn) consumed.withdrawn = true;
   process.stdout.write(`${JSON.stringify(consumed)}\n`);

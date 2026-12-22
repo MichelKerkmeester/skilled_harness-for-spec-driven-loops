@@ -11,6 +11,7 @@ const path = require('node:path');
 const {
   readClaudeFill,
   readClaudeSettings,
+  readClaudeUltracode,
   resolveWindow,
   capWindow,
   fillRatio,
@@ -719,4 +720,156 @@ test('readClaudeSettings returns an empty name when the log holds no title', (t)
     effort: 'high',
     name: '',
   });
+});
+
+const ULTRACODE_ENTER = { type: 'attachment', isSidechain: false, attachment: { type: 'ultra_effort_enter', reminderType: 'full' } };
+const ULTRACODE_EXIT = { type: 'attachment', isSidechain: false, attachment: { type: 'ultra_effort_exit' } };
+// Links main-session entries the way Claude does, each to the one before it. An entry that
+// names its own `parentUuid` keeps it.
+function chainClaudeEntries(entries) {
+  let parentUuid = null;
+  return entries.map((entry, index) => {
+    const chained = { uuid: `entry-${index}`, parentUuid, ...entry };
+    if (entry.isSidechain !== true) parentUuid = chained.uuid;
+    return chained;
+  });
+}
+
+const ULTRACODE_KEYWORD = { type: 'attachment', isSidechain: false, attachment: { type: 'workflow_keyword_request' } };
+
+test('readClaudeUltracode takes the last state the log holds', (t) => {
+  const cases = [
+    ['on', [ULTRACODE_ENTER, claudeAssistant('m', 'high')], true],
+    ['a later off wins', [ULTRACODE_ENTER, claudeAssistant('m', 'high'), ULTRACODE_EXIT], false],
+    ['on again', [ULTRACODE_ENTER, ULTRACODE_EXIT, ULTRACODE_ENTER], true],
+    ['never named', [claudeAssistant('m', 'xhigh')], null],
+    ['the one-prompt keyword is no state', [ULTRACODE_KEYWORD, claudeAssistant('m', 'high')], null],
+    ['the keyword after an off is no on', [ULTRACODE_EXIT, ULTRACODE_KEYWORD], false],
+    ['a sub-agent state is not the session state', [{ ...ULTRACODE_ENTER, isSidechain: true }], null],
+  ];
+  for (const [label, entries, expected] of cases) {
+    assert.equal(readClaudeUltracode(writeClaudeLog(t, chainClaudeEntries(entries))), expected, label);
+  }
+  assert.equal(readClaudeUltracode('/nonexistent/session.jsonl'), null);
+});
+
+test('readClaudeUltracode reads a switch confirmed after the last prompt', (t) => {
+  const on = 'Ultracode on (this session only): orchestrates workflows';
+  const off = 'Ultracode off. Effort stays high';
+  const asSystem = (entries) => entries.map((entry) => ({
+    type: 'system', subtype: 'local_command', isSidechain: false, content: entry.message.content,
+  }));
+  const cases = [
+    ['off', [ULTRACODE_ENTER, ...claudeLocalCommand('effort', 'ultracode off', off)], false],
+    ['on', [ULTRACODE_EXIT, ...claudeLocalCommand('effort', 'ultracode', on)], true],
+    ['system entries', [ULTRACODE_ENTER, ...asSystem(claudeLocalCommand('effort', 'ultracode off', off))], false],
+    ['a model that ends it', [ULTRACODE_ENTER, ...claudeLocalCommand('model', 'x', 'Set model to `x`. Ultracode off for this model')], false],
+    ['a level switch leaves it', [ULTRACODE_ENTER, ...claudeLocalCommand('effort', 'high', EFFORT_SET)], true],
+    ['the slider, level and ultracode at once', [ULTRACODE_EXIT, ...claudeLocalCommand('effort', '', `${EFFORT_SET} · Ultracode on`)], true],
+    ['the slider, turned off', [ULTRACODE_ENTER, ...claudeLocalCommand('effort', '', `${EFFORT_SET} · Ultracode off`)], false],
+    ['a refused switch', [ULTRACODE_EXIT, ...claudeLocalCommand('effort', 'ultracode', "Ultracode isn't available on x")], false],
+    ['another command output', [ULTRACODE_ENTER, ...claudeLocalCommand('goal', 'x', 'Goal set: turn ultracode off')], true],
+    ['a typed prompt', [ULTRACODE_ENTER, { type: 'user', message: { content: `please print ${off}` } }], true],
+  ];
+  for (const [label, entries, expected] of cases) {
+    assert.equal(readClaudeUltracode(writeClaudeLog(t, chainClaudeEntries(entries))), expected, label);
+  }
+});
+
+test('readClaudeUltracode drops a command output once a later prompt settled the state', (t) => {
+  const prompt = { type: 'user', timestamp: '2026-01-01T00:01:00.000Z', message: { content: 'work' } };
+  const switched = claudeLocalCommand('effort', 'ultracode', 'Ultracode on (this session only): orchestrates workflows');
+  const refused = claudeLocalCommand('model', 'x', 'Set model to `x`. Ultracode off for this model');
+  const read = (entries) => readClaudeUltracode(writeClaudeLog(t, chainClaudeEntries(entries)));
+  assert.equal(read([...switched, prompt]), null, 'resumed and rewound to just after the command');
+  assert.equal(read([prompt, ULTRACODE_ENTER, ...refused, prompt]), true, 'the model was switched back');
+});
+
+test('readClaudeUltracode finds a state far before the end, across read chunks', (t) => {
+  const logPath = writeClaudeLog(t, chainClaudeEntries([
+    { type: 'user', message: { content: 'x'.repeat(4 * 1024 * 1024 - 100) } },
+    ULTRACODE_ENTER,
+    ...Array.from({ length: 5 }, () => ({ type: 'user', message: { content: 'y'.repeat(4 * 1024 * 1024) } })),
+  ]));
+  assert.equal(readClaudeUltracode(logPath), true);
+  fs.appendFileSync(logPath, JSON.stringify({ ...ULTRACODE_EXIT, uuid: 'last', parentUuid: 'entry-6' }));
+  assert.equal(readClaudeUltracode(logPath), false, 'a last line without a line break still counts');
+});
+
+test('readClaudeUltracode ignores a state on a branch a rewind dropped', (t) => {
+  const prompt = (content, parent) => ({ type: 'user', ...parent, message: { content } });
+  const read = (entries) => readClaudeUltracode(writeClaudeLog(t, chainClaudeEntries(entries)));
+  const dropped = [prompt('first'), ULTRACODE_ENTER, prompt('second')];
+  assert.equal(read([...dropped, prompt('third', { parentUuid: 'entry-0' })]), null);
+  assert.equal(read([ULTRACODE_EXIT, ...dropped, prompt('third', { parentUuid: 'entry-0' })]), false);
+  assert.equal(
+    read([...dropped, prompt('third', { parentUuid: 'entry-0' }), ULTRACODE_ENTER]), true,
+    'a session that still has it on names it again on the new branch',
+  );
+});
+
+test('readClaudeUltracode keeps the state across a compaction', (t) => {
+  const prompt = { type: 'user', message: { content: 'go on' } };
+  const boundary = (logicalParentUuid, tailUuid) => ({
+    type: 'system',
+    subtype: 'compact_boundary',
+    parentUuid: null,
+    logicalParentUuid,
+    compactMetadata: { trigger: 'auto', ...(tailUuid ? { preservedSegment: { tailUuid } } : {}) },
+  });
+  for (const [label, entry] of [
+    ['kept messages', boundary('entry-2', 'entry-2')],
+    ['a logical parent the log never got', boundary('unwritten', 'entry-2')],
+    ['no kept messages', boundary('entry-2')],
+  ]) {
+    for (const [state, expected] of [[ULTRACODE_ENTER, true], [ULTRACODE_EXIT, false]]) {
+      const entries = [prompt, state, claudeAssistant('m', 'high'), entry, prompt, entry, prompt];
+      assert.equal(readClaudeUltracode(writeClaudeLog(t, chainClaudeEntries(entries))), expected, label);
+    }
+  }
+});
+
+test('readClaudeUltracode lets a command typed during the turn win over the log', (t) => {
+  const at = (second) => new Date(Date.UTC(2026, 0, 1, 0, 0, second));
+  const session = 'ses-one';
+  const typed = (second, display, sessionId = session) => ({
+    display, pastedContents: {}, timestamp: at(second).getTime(), project: '/p', sessionId,
+  });
+  const read = (entries, history) => {
+    const config = createSandbox(t).root;
+    const logPath = path.join(config, 'projects', '-p', `${session}.jsonl`);
+    fs.mkdirSync(path.dirname(logPath), { recursive: true });
+    fs.writeFileSync(logPath, chainClaudeEntries(entries).map((entry) => `${JSON.stringify(entry)}\n`).join(''));
+    if (typeof history === 'string') fs.writeFileSync(path.join(config, 'history.jsonl'), history);
+    else if (history) fs.writeFileSync(path.join(config, 'history.jsonl'), history.map((entry) => `${JSON.stringify(entry)}\n`).join(''));
+    return readClaudeUltracode(logPath);
+  };
+  const timed = (entry, second) => ({ ...entry, timestamp: at(second).toISOString() });
+  const prompt = (second, extra = {}) => timed({ type: 'user', message: { content: 'work' }, ...extra }, second);
+  const toolResult = timed({ type: 'user', message: { content: [{ type: 'tool_result', content: 'x' }] } }, 30);
+  const turnOn = [prompt(10), timed(ULTRACODE_ENTER, 10), toolResult];
+  const plainTurn = [prompt(10), toolResult];
+  const off = '/effort ultracode off';
+
+  for (const [label, entries, history, expected] of [
+    ['off during the turn', turnOn, [typed(5, '/effort ultracode'), typed(20, off)], false],
+    ['on during the turn', plainTurn, [typed(20, '/effort ultracode')], true],
+    ['on, spelled out', plainTurn, [typed(20, '/effort Ultracode  on ')], true],
+    ['off and on again', turnOn, [typed(20, off), typed(21, '/effort ultracode')], true],
+    ['off before the last state', turnOn, [typed(5, off)], true],
+    ['on, never reached the log and settled by a later prompt', plainTurn, [typed(5, '/effort ultracode')], null],
+    ['a compaction summary settles nothing', [...turnOn, prompt(31, { isCompactSummary: true })], [typed(20, off)], false],
+    ['a text Claude added settles nothing', [...turnOn, prompt(31, { isMeta: true })], [typed(20, off)], false],
+    ['off, then a background task ends', [...turnOn, prompt(31, { queueSkipAttachments: true })], [typed(20, off)], false],
+    ['on, then a background task ends', [...plainTurn, prompt(31, { queueSkipAttachments: true })], [typed(20, '/effort ultracode')], true],
+    ['off, then a compaction repeats the old state', [...turnOn, timed(ULTRACODE_ENTER, 31)], [typed(20, off)], false],
+    ['another session', turnOn, [typed(20, off, 'ses-two')], true],
+    ['the slider leaves no choice', turnOn, [typed(20, '/effort')], true],
+    ['a prompt that quotes the command', turnOn, [typed(20, `please run ${off}`)], true],
+    ['a refused option', turnOn, [typed(20, '/effort ultracode x')], true],
+    ['no history file', turnOn, null, true],
+    ['a damaged history file', turnOn, `{"sessionId":"${session}","display":"${off}"\nnull\n`, true],
+  ]) {
+    assert.equal(read(entries, history), expected, label);
+  }
 });

@@ -31,6 +31,8 @@
 .local/
 .spec-kit
 *.local
+# A session-handover hop copies a --settings file to this name beside it, secrets included.
+.*.ultracode-*.json
 /karabiner.json
 
 # ═══════════════════════════════════════════════════════════════════════════════

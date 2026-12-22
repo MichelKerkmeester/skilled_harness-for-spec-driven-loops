@@ -13,7 +13,7 @@ const {
   SEED, SPEC_FOLDER, LOOP_ID_PATTERN, LEFTOVER_RECORD, expectedClaudeManualCommand,
   createSandbox, installRuntimeStub, writeSpecFolderNote, runWrapperScript,
   installLeftoverRecordLauncher, installSymlinkedRecordLauncher, runWrapper, withManualTemplate,
-  readRecords, readLog,
+  readRecords, readLog, installSkilledLoopCommand, runManualCommand,
 } = require('./skilled-loop-wrapper-harness.cjs');
 
 test('Pi extension scanning stops at --', (t) => {
@@ -1057,4 +1057,296 @@ test('multi-hop relaunches carry each runtime model and provider on every invoca
       }
     }
   }
+});
+
+const ULTRACODE_ON = '{"ultracode":true}';
+const ULTRACODE_OFF = '{"ultracode":false}';
+
+// Runs a Claude loop whose records hold the given ultracode values, one per invocation, and
+// returns every launch's arguments.
+function ultracodeLaunches(t, { values, launch = [], ...overrides }) {
+  const sandbox = createSandbox(t);
+  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
+    markers: values.map((_, index) => index + 1).join(','),
+    RECORD_ULTRACODE: values.join(','),
+    ...overrides,
+  });
+  const result = runWrapper(sandbox, ['claude', ...launch, 'p']);
+  assert.equal(result.status, 0, result.stderr);
+  const records = readRecords(recordPath);
+  assert.equal(records.length, values.length + 1);
+  return { result, records, seed: `${SEED} ${handoffPath}`, args: records.map(({ args }) => args) };
+}
+
+test('a hop starts the receiver with ultracode as the sender had it, over several hops', (t) => {
+  const { args, seed, records } = ultracodeLaunches(t, { values: ['true', 'true', 'false', '', 'true'] });
+
+  assert.deepEqual(args, [
+    ['p'],
+    ['--settings', ULTRACODE_ON, seed],
+    ['--settings', ULTRACODE_ON, seed],
+    ['--settings', ULTRACODE_OFF, seed],
+    ['--settings', ULTRACODE_OFF, seed],
+    ['--settings', ULTRACODE_ON, seed],
+  ]);
+  const { SKILLED_LOOP_MANUAL_TEMPLATE: template } = records[1].env;
+  assert.equal(template, `skilled-loop claude '--settings' '${ULTRACODE_ON}' ${MANUAL_SEED_TEMPLATE}`);
+});
+
+test('a hop whose record stops naming ultracode turns a carried one off', (t) => {
+  const { args, seed } = ultracodeLaunches(t, { values: ['true', ''] });
+  assert.deepEqual(args[2], ['--settings', ULTRACODE_OFF, seed]);
+});
+
+test('a record without the ultracode field relaunches on the launch settings alone', (t) => {
+  const plain = ultracodeLaunches(t, { values: [''] });
+  assert.deepEqual(plain.args[1], [plain.seed]);
+  const { args, seed } = ultracodeLaunches(t, {
+    values: ['', '"true"'], launch: ['--settings', '{ "ultracode": true }'],
+  });
+  assert.deepEqual(args[1], [seed, '--settings', '{ "ultracode": true }']);
+  assert.deepEqual(args[2], args[1]);
+});
+
+test('a carried ultracode leaves model and effort as they are carried', (t) => {
+  const { args, seed } = ultracodeLaunches(t, {
+    values: ['true'], launch: ['--model', 'claude-opus-5-5', '--effort', 'low'], RECORD_EFFORT: 'high',
+  });
+  assert.deepEqual(args[1], [
+    '--model', 'claude-opus-5-5', '--effort', 'high', '--settings', ULTRACODE_ON, seed,
+  ]);
+});
+
+test('ultracode merges into an operator --settings JSON value, the last one when repeated', (t) => {
+  const own = '{"env":{"A":"it\'s"},"ultracode":true}';
+  const merged = '{"env":{"A":"it\'s"},"ultracode":false}';
+  const apart = ultracodeLaunches(t, { values: ['false', 'true'], launch: ['--settings', own, '--verbose'] });
+  assert.deepEqual(apart.args[1], [apart.seed, '--settings', merged, '--verbose']);
+  assert.deepEqual(apart.args[2], [apart.seed, '--settings', own, '--verbose']);
+
+  const attached = ultracodeLaunches(t, {
+    values: ['false'], launch: ['--settings', '{"a":1}', `--settings=${own}`],
+  });
+  assert.deepEqual(attached.args[1], [attached.seed, '--settings', '{"a":1}', `--settings=${merged}`]);
+});
+
+// Runs a Claude loop on a settings file with the given content and returns the launches.
+function settingsFileLaunches(t, { content, values, prepare = (ownPath) => ownPath }) {
+  const sandbox = createSandbox(t);
+  const folder = path.join(fs.realpathSync(sandbox.repoRoot), 'own settings');
+  fs.mkdirSync(folder);
+  const ownPath = path.join(folder, 'own.json');
+  fs.writeFileSync(ownPath, content);
+  const launchPath = prepare(ownPath, sandbox);
+  const { recordPath } = installRuntimeStub(sandbox, {
+    markers: values.map((_, index) => index + 1).join(','), RECORD_ULTRACODE: values.join(','),
+  });
+  const result = runWrapper(sandbox, ['claude', '--settings', launchPath, 'p']);
+  // The sandbox removal needs the write permission a case may have taken away.
+  fs.chmodSync(folder, 0o700);
+  assert.equal(result.status, 0, result.stderr);
+  const records = readRecords(recordPath);
+  assert.equal(records.length, values.length + 1);
+  return { folder, launchPath, ownPath, records, result, used: records.map(({ args }) => args[2]) };
+}
+
+test('ultracode merges a settings file into a private copy beside it and leaves the file alone', (t) => {
+  // Claude anchors a single-slash rule at the folder of the settings file that holds it.
+  const own = {
+    env: { MARKER: 'kept-off-the-command-line' },
+    permissions: { deny: ['Read(/secret/**)'] },
+  };
+  const content = JSON.stringify(own, null, 2);
+  const { folder, ownPath, records, used } = settingsFileLaunches(t, {
+    content, values: ['true', 'true', 'false'],
+  });
+
+  assert.equal(path.dirname(used[1]), path.dirname(ownPath));
+  assert.deepEqual(JSON.parse(fs.readFileSync(used[1], 'utf8')), { ...own, ultracode: true });
+  assert.equal(fs.statSync(used[1]).mode & 0o777, 0o600);
+  assert.equal(used[2], used[1]);
+  assert.equal(path.dirname(used[3]), path.dirname(ownPath));
+  assert.deepEqual(JSON.parse(fs.readFileSync(used[3], 'utf8')), { ...own, ultracode: false });
+  assert.equal(fs.readFileSync(ownPath, 'utf8'), content);
+  assert.equal(fs.readdirSync(folder).length, 3, 'one copy per state');
+  assert.equal(JSON.stringify(records).includes('kept-off-the-command-line'), false);
+});
+
+test('the merged copy of a linked settings file sits beside the real file', (t) => {
+  // Claude follows the link before it anchors a rule.
+  const { folder, used } = settingsFileLaunches(t, {
+    content: '{}',
+    values: ['true'],
+    prepare: (ownPath, sandbox) => {
+      const linkPath = path.join(sandbox.repoRoot, 'link.json');
+      fs.symlinkSync(ownPath, linkPath);
+      return linkPath;
+    },
+  });
+  assert.equal(path.dirname(used[1]), folder);
+});
+
+// Makes the settings file's folder a repository with the given ignore rules.
+function ignoringRepository(rules) {
+  return (ownPath) => {
+    const folder = path.dirname(ownPath);
+    assert.equal(spawnSync('git', ['init', '-q', folder]).status, 0);
+    fs.writeFileSync(path.join(folder, '.gitignore'), rules);
+    return ownPath;
+  };
+}
+
+const IGNORE_WARNING = /^warning: Git ignores .*$/gm;
+
+test('a hop warns once per merged copy that Git does not ignore as it ignores the original', (t) => {
+  const { folder, ownPath, result, used } = settingsFileLaunches(t, {
+    content: '{"a":1}', values: ['true', 'true', 'false'], prepare: ignoringRepository('own.json\n'),
+  });
+  const status = spawnSync('git', ['-C', folder, 'status', '--short', '-uall'], { encoding: 'utf8' });
+  assert.match(status.stdout, /\?\? \.own\.json\.ultracode-on\.json/);
+  assert.deepEqual(result.stderr.match(IGNORE_WARNING), [used[1], used[3]].map((copyPath) => (
+    `warning: Git ignores ${ownPath} but not ${path.basename(copyPath)}, which holds the same `
+      + 'content; add .*.ultracode-*.json to your ignore rules'
+  )));
+});
+
+test('a loop launched from an unignored merged copy warns about it too', (t) => {
+  const { result } = settingsFileLaunches(t, {
+    content: '{"a":1}',
+    values: ['true'],
+    prepare: (ownPath) => {
+      ignoringRepository('own.json\n')(ownPath);
+      const copyPath = path.join(path.dirname(ownPath), '.own.json.ultracode-on.json');
+      fs.writeFileSync(copyPath, '{"a":1,"ultracode":true}');
+      return copyPath;
+    },
+  });
+  assert.equal(result.stderr.match(IGNORE_WARNING)?.length, 1, result.stderr);
+});
+
+test('a printed claim command that writes the merged copy gives the same warning', (t) => {
+  const sandbox = createSandbox(t);
+  const ownPath = path.join(fs.realpathSync(sandbox.repoRoot), 'own.json');
+  fs.writeFileSync(ownPath, '{"a":1}');
+  ignoringRepository('own.json\n')(ownPath);
+  installRuntimeStub(sandbox, { markers: '1', PENDING_ON_INVOCATION: '1', RECORD_ULTRACODE: 'true' });
+  const result = runWrapper(sandbox, ['claude', '--settings', ownPath, 'p']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(printedManualCommand(result), /\.own\.json\.ultracode-on\.json/);
+  assert.equal(result.stderr.match(IGNORE_WARNING)?.length, 1, result.stderr);
+});
+
+test('no ignore warning for a covered copy, an unignored original or a folder outside Git', (t) => {
+  const covered = ignoringRepository('own.json\n.*.ultracode-*.json\n');
+  for (const prepare of [covered, ignoringRepository('other.json\n'), undefined]) {
+    const { result, used } = settingsFileLaunches(t, { content: '{}', values: ['true'], prepare });
+    assert.match(used[1], /\.own\.json\.ultracode-on\.json$/);
+    assert.equal(result.stderr.match(IGNORE_WARNING), null, result.stderr);
+  }
+});
+
+test('the shipped ignore file covers a merged settings copy in any folder', (t) => {
+  const { repoRoot } = createSandbox(t);
+  assert.equal(spawnSync('git', ['init', '-q', repoRoot]).status, 0);
+  fs.copyFileSync(path.resolve(__dirname, '../../../../.gitignore'), path.join(repoRoot, '.gitignore'));
+  for (const copyPath of ['.secret.json.ultracode-on.json', '.claude/.own.json.ultracode-off.json']) {
+    const { status } = spawnSync('git', ['-C', repoRoot, 'check-ignore', '-q', copyPath]);
+    assert.equal(status, 0, copyPath);
+  }
+});
+
+test('a loop launched from a merged copy reuses its name', (t) => {
+  const { folder, launchPath, used } = settingsFileLaunches(t, {
+    content: '{"a":1}',
+    values: ['false', 'true'],
+    prepare: (ownPath) => {
+      const copyPath = path.join(path.dirname(ownPath), '.own.json.ultracode-on.json');
+      fs.writeFileSync(copyPath, '{"a":1,"ultracode":true}');
+      return copyPath;
+    },
+  });
+  assert.equal(used[1], path.join(folder, '.own.json.ultracode-off.json'));
+  assert.equal(used[2], launchPath);
+});
+
+test('a settings file whose folder takes no copy is replayed unchanged with a warning', {
+  skip: process.getuid?.() === 0 ? 'root ignores folder permissions' : false,
+}, (t) => {
+  const { launchPath, result, used } = settingsFileLaunches(t, {
+    content: '{}',
+    values: ['true'],
+    prepare: (ownPath) => {
+      fs.chmodSync(path.dirname(ownPath), 0o500);
+      return ownPath;
+    },
+  });
+  assert.equal(used[1], launchPath);
+  assert.match(result.stderr, /warning: could not set ultracode on in the launch --settings value/);
+});
+
+test('ultracode merges into every settings file and value Claude itself loads', (t) => {
+  for (const [content, rest] of [['\uFEFF{"a":1,"ultracode":true}', { a: 1 }], ['', {}], [' \n', {}]]) {
+    const { result, used } = settingsFileLaunches(t, { content, values: ['false'] });
+    assert.doesNotMatch(result.stderr, /could not set ultracode/);
+    assert.deepEqual(JSON.parse(fs.readFileSync(used[1], 'utf8')), { ...rest, ultracode: false });
+  }
+  const apart = ultracodeLaunches(t, { values: ['true'], launch: ['--settings', ''] });
+  assert.deepEqual(apart.args[1], [apart.seed, '--settings', ULTRACODE_ON]);
+  const attached = ultracodeLaunches(t, { values: ['true'], launch: ['--settings='] });
+  assert.deepEqual(attached.args[1], [attached.seed, `--settings=${ULTRACODE_ON}`]);
+});
+
+test('a --settings value that cannot be read is replayed unchanged with a warning', (t) => {
+  for (const value of ['{"broken":}', '[]', './missing.json', '/dev/null']) {
+    const { args, seed, result } = ultracodeLaunches(t, { values: ['true'], launch: ['--settings', value] });
+    assert.deepEqual(args[1], [seed, '--settings', value]);
+    assert.match(result.stderr, /warning: could not set ultracode on in the launch --settings value/);
+  }
+});
+
+test('only Claude takes a carried ultracode state', (t) => {
+  for (const runtime of ['codex', 'pi', 'opencode']) {
+    const sandbox = createSandbox(t);
+    const { recordPath } = installRuntimeStub(sandbox, { markers: '1', RECORD_ULTRACODE: 'true' });
+    const result = runWrapper(sandbox, [runtime]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.stringify(readRecords(recordPath)[1]).includes('ultracode'), false, runtime);
+  }
+});
+
+test('the printed manual command carries the ultracode state and starts a loop with it', (t) => {
+  const sandbox = createSandbox(t);
+  const { recordPath, handoffPath } = installRuntimeStub(sandbox, {
+    markers: '1', PENDING_ON_INVOCATION: '1', RECORD_ULTRACODE: 'true',
+  });
+  const own = '{"env":{"A":"it\'s"}}';
+  const result = runWrapper(sandbox, ['claude', '--settings', own, 'p']);
+  assert.equal(result.status, 0, result.stderr);
+
+  installSkilledLoopCommand(sandbox);
+  const claimed = runManualCommand(sandbox, printedManualCommand(result));
+  assert.equal(claimed.status, 0, claimed.stderr);
+  assert.deepEqual(readRecords(recordPath)[1].args, [
+    `${SEED} ${handoffPath}`, '--settings', '{"env":{"A":"it\'s"},"ultracode":true}',
+  ]);
+});
+
+test('a later decline with no record keeps the state the open note was handed over with', (t) => {
+  const { result } = ultracodeLaunches(t, { values: ['true'] });
+  assert.match(result.stderr, /ended before claiming/);
+  assert.match(printedManualCommand(result), /"ultracode":true/);
+});
+
+test('resolveSessionSettings reports the ultracode state of a Claude log', (t) => {
+  const { root } = createSandbox(t);
+  const directory = path.join(root, 'projects', 'p');
+  fs.mkdirSync(directory, { recursive: true });
+  const read = () => resolveSessionSettings({
+    runtime: 'claude', sessionId: 'ses-one', env: { CLAUDE_CONFIG_DIR: root },
+  });
+  const logPath = path.join(directory, 'ses-one.jsonl');
+  fs.writeFileSync(logPath, '{"type":"attachment","uuid":"entry-0","attachment":{"type":"ultra_effort_enter"}}\n');
+  assert.equal(read().ultracode, true);
+  fs.writeFileSync(logPath, '{"type":"ai-title","aiTitle":"x"}\n');
+  assert.equal(Object.hasOwn(read(), 'ultracode'), false);
 });

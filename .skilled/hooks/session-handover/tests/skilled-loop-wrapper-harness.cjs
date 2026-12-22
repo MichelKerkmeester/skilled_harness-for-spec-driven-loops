@@ -205,6 +205,10 @@ if (markerPath && fs.existsSync(markerPath)) {
       ...(process.env.RECORD_PERMISSION_MODE
         ? { permissionMode: process.env.RECORD_PERMISSION_MODE }
         : {}),
+      // One JSON value per invocation, comma-separated; an empty slot leaves the field out.
+      ...((slot) => (slot ? { ultracode: JSON.parse(slot) } : {}))(
+        (process.env.RECORD_ULTRACODE || "").split(",")[invocation - 1]
+      ),
       ...(process.env.RECORD_PROVIDER ? { provider: process.env.RECORD_PROVIDER } : {})
     };
     fs.writeFileSync(path.join(stateDir, "relaunch-" + loopId + ".json"), JSON.stringify(relaunch));
