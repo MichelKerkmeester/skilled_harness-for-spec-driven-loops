@@ -317,6 +317,35 @@ describe('match-decision-table CLI', () => {
     expect(result.stdout).not.toContain('session-alpha');
   });
 
+  it('lists only recent queues for --scan-orphans --recent and summarizes older sessions', () => {
+    const project = makeProject();
+    writeQueue(project, 'session-alpha', [DRAFT_ROW]);
+    writeQueue(project, 'session-beta', [DIGEST_ROW, UNMATCHED_ROW]);
+    const oldTime = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const oldQueuePath = path.join(stateDir(project.root), `${sessionToken('session-beta')}.jsonl`);
+    fs.utimesSync(oldQueuePath, oldTime, oldTime);
+
+    const result = runCli(['--project-root', project.root, '--scan-orphans', '--recent', '7']);
+
+    expect(result.code).toBe(0);
+    expect(result.stdout.trim().split('\n')).toEqual([
+      '1 session-alpha',
+      '1 older sessions hold 2 pending answers; run --scan-orphans without --recent to list them',
+    ]);
+  });
+
+  it('exits 2 when --recent is not a positive whole number', () => {
+    const project = makeProject();
+
+    for (const value of ['0', '-1', '1.5', 'week']) {
+      const result = runCli(['--project-root', project.root, '--scan-orphans', '--recent', value]);
+
+      expect(result.code).toBe(2);
+      expect(result.stdout).toBe('');
+      expect(result.stderr).toContain('Usage:');
+    }
+  });
+
   it('removes and prints the released consumed rows', () => {
     const project = makeProject();
     const released = { key: DRAFT_ROW.key, packet: RECORD_RELATIVE_DIR, id: 'Q001', at: '2026-11-01T10:00:00.000Z' };

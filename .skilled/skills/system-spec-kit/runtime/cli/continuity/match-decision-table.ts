@@ -50,7 +50,7 @@ export const USAGE = [
   '',
   'Usage:',
   '  match-decision-table --session <id> --record <path> [--project-root <dir>] [--apply]',
-  '  match-decision-table --scan-orphans [--project-root <dir>]',
+  '  match-decision-table --scan-orphans [--recent <days>] [--project-root <dir>]',
   '  match-decision-table --release <key> [--project-root <dir>]',
   '',
   'Without --apply nothing is written: one line per queued answer, then a summary.',
@@ -72,6 +72,7 @@ interface MatchRun {
 interface ScanRun {
   readonly mode: 'scan';
   readonly projectRoot: string;
+  readonly recentDays: number | null;
 }
 
 interface ReleaseRun {
@@ -291,7 +292,7 @@ function runMatch(run: MatchRun): number {
   return 0;
 }
 
-function runScan(projectRoot: string): number {
+function runScan(projectRoot: string, recentDays: number | null): number {
   const directory = stateDirPath(projectRoot);
   let entries: string[];
   try {
@@ -301,25 +302,37 @@ function runScan(projectRoot: string): number {
   }
 
   const consumedKeys = new Set(readConsumedRows(projectRoot).map((line) => line.key));
+  const cutoffMs = recentDays === null ? null : Date.now() - recentDays * 24 * 60 * 60 * 1000;
   let listed = 0;
+  let olderSessions = 0;
+  let olderPending = 0;
 
   for (const entry of entries.sort()) {
     const token = QUEUE_FILENAME_RE.exec(entry)?.[1];
     if (token === undefined) {
       continue;
     }
-    const pending = readQueueFile(path.join(directory, entry)).filter(
-      (record) => !consumedKeys.has(record.key),
-    );
+    const filePath = path.join(directory, entry);
+    const pending = readQueueFile(filePath).filter((record) => !consumedKeys.has(record.key));
     if (pending.length === 0) {
+      continue;
+    }
+    if (cutoffMs !== null && fs.statSync(filePath).mtimeMs < cutoffMs) {
+      olderSessions += 1;
+      olderPending += pending.length;
       continue;
     }
     writeLine(`${pending.length} ${decodeSessionId(token)}`);
     listed += 1;
   }
 
-  if (listed === 0) {
+  if (listed === 0 && olderSessions === 0) {
     writeLine('no session queues with pending records');
+  }
+  if (olderSessions > 0) {
+    writeLine(
+      `${olderSessions} older sessions hold ${olderPending} pending answers; run --scan-orphans without --recent to list them`,
+    );
   }
   return 0;
 }
@@ -372,6 +385,7 @@ function parseArgs(argv: readonly string[]): CliOptions {
   let releaseKey = '';
   let apply = false;
   let scanOrphans = false;
+  let recentDays: number | null = null;
   let help = false;
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -396,6 +410,15 @@ function parseArgs(argv: readonly string[]): CliOptions {
     }
     if (arg === '--scan-orphans') {
       scanOrphans = true;
+      continue;
+    }
+    if (arg === '--recent') {
+      const value = takeValue();
+      const days = /^\d+$/u.test(value) ? Number(value) : 0;
+      if (days <= 0 || !Number.isSafeInteger(days)) {
+        throw new UsageError(`--recent needs a positive whole number of days: ${value}`);
+      }
+      recentDays = days;
       continue;
     }
     if (arg === '--project-root') {
@@ -427,6 +450,10 @@ function parseArgs(argv: readonly string[]): CliOptions {
     throw new UsageError(`--project-root is not a directory: ${projectRoot}`);
   }
 
+  if (recentDays !== null && !scanOrphans) {
+    throw new UsageError('--recent requires --scan-orphans');
+  }
+
   if (scanOrphans || releaseKey !== '') {
     if (scanOrphans && releaseKey !== '') {
       throw new UsageError('--scan-orphans and --release cannot be combined');
@@ -435,7 +462,7 @@ function parseArgs(argv: readonly string[]): CliOptions {
       throw new UsageError('--scan-orphans and --release take no session, record or --apply');
     }
     return scanOrphans
-      ? { mode: 'scan', projectRoot }
+      ? { mode: 'scan', projectRoot, recentDays }
       : { mode: 'release', projectRoot, key: releaseKey };
   }
 
@@ -480,7 +507,7 @@ export function main(argv: readonly string[]): number {
         writeLine(USAGE);
         return 0;
       case 'scan':
-        return runScan(options.projectRoot);
+        return runScan(options.projectRoot, options.recentDays);
       case 'release':
         return runRelease(options.projectRoot, options.key);
       case 'match':
