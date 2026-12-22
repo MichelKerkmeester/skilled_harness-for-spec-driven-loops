@@ -10,7 +10,7 @@ trigger_phrases:
   - "staged deny pattern assertion"
 importance_tier: normal
 contextType: implementation
-version: 1.7.2.0
+version: 1.7.3.0
 ---
 
 # Git Commit - Detailed Workflow Reference
@@ -159,11 +159,18 @@ IF mix of features, fixes, refactoring:
 
 IF changes include both code and tests:
   → Single commit (tests belong with code)
+
+IF one closeout writes the packet record, continuity save and changelog entry:
+  → Single commit (not one commit each; include uncommitted code it describes)
+
+IF a closeout file needs the hash of the commit it describes:
+  → One later commit (that file only)
 ```
 
 **Staging Recommendations**:
 - Use `git add <specific-files>` instead of `git add .`
 - Stage related files together for atomic commits
+- Stage the packet record, continuity save and changelog entry of one closeout together, with uncommitted code they describe; a file needing that commit's hash follows in one later commit
 - Review with `git diff --cached` before committing
 
 **Validation**: `strategy_determined`
