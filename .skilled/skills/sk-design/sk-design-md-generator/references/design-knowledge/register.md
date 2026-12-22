@@ -8,7 +8,7 @@ trigger_phrases:
   - "design serves the product"
 importance_tier: normal
 contextType: general
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Brand-vs-Product Operating Register
@@ -26,6 +26,8 @@ Give a measured extraction one shared, up-front reading that calibrates how the 
 ### When to Use
 
 Read the register from the surface being extracted, before recording tokens, components, or motion. This skill **records** the register the captured surface already expresses; it never authors a register from a brief. The register is shared vocabulary, not a mode.
+
+For choosing a register while designing a screen, see rule H38 in `sk-code-frontend`'s `references/web-visual-hierarchy.md`. This file stays the reading side.
 
 ---
 

@@ -8,7 +8,7 @@ trigger_phrases:
   - "figma to code review"
 importance_tier: important
 contextType: implementation
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Frontend Practice
@@ -119,7 +119,7 @@ Load this core first. Web intents add the web layer and the one web topic file t
 | Topic | File | Load when |
 |---|---|---|
 | Visual values | [web-visual-values.md](web-visual-values.md) | Choosing a spacing, type, weight, colour, shadow, radius or opacity value, or building a palette or token set |
-| Visual hierarchy and review | [web-visual-hierarchy.md](web-visual-hierarchy.md) | Fixing a screen that looks wrong, starting a new screen, applying UX laws or reviewing a screen's visual quality |
+| Visual hierarchy and review | [web-visual-hierarchy.md](web-visual-hierarchy.md) | Fixing a screen that looks wrong, starting a new screen, designing concept screens where the mockup is the deliverable, choosing register or distinctiveness, applying UX laws or reviewing a screen's visual quality |
 | Motion and interaction | [web-motion-and-interaction.md](web-motion-and-interaction.md) | Adding or tuning animation, or deciding input, touch, state and feedback behavior |
 
 ---

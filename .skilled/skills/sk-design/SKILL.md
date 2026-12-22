@@ -2,12 +2,12 @@
 name: sk-design
 description: "Design parent hub. Routes one design identity to the mode that owns the artifact: a measured Style Reference, a chart or a diagram."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 3.0.3.0
+version: 3.0.4.0
 metadata:
   family: design
 ---
 
-<!-- Keywords: design, style reference, design.md, extract design tokens, chart, diagram, flowchart -->
+<!-- Keywords: style reference, design.md, extract design tokens, chart, diagram, flowchart -->
 
 # Design (parent hub)
 
@@ -110,8 +110,10 @@ green gate all leave a request unable to arrive. Only replaying the request prov
 
 - Read the registry before assuming a mode exists.
 - Load what the mode's own router resolves, not the whole tree.
-- Vocabulary that must move the advisor goes in `graph-metadata.json` `intent_signals`. Keywords in
-  `description.json` are documentation, not what gets scored.
+- Vocabulary that must move the advisor goes in `graph-metadata.json` `intent_signals`. The
+  `<!-- Keywords: ... -->` comment near the top of this file is scored too, so keep every term in it
+  specific and never put the bare word `design` there. Keywords in `description.json` are
+  documentation, not what gets scored.
 - Take the mode from the compiled front door,
   `node .skilled/bin/compiled-route.cjs --hub sk-design --prompt-file <task-file>` (write the task there with your file tool, never a heredoc), as the section 5
   callout in [`ROUTER.md`](./ROUTER.md) says. On a `{"servingAuthority":"legacy"}` sentinel or

@@ -1,0 +1,20 @@
+{
+  "level": "2",
+  "specFolder": "sk-design/021-deprecate-fundamentals/006-screen-routing-followup",
+  "description": "Phase 6: screen-routing-followup",
+  "keywords": [
+    "phase",
+    "screen-routing-followup"
+  ],
+  "lastUpdated": "2026-12-22T05:55:39.351Z",
+  "specId": "006",
+  "folderSlug": "screen-routing-followup",
+  "parentChain": [
+    "sk-design",
+    "021-deprecate-fundamentals"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "22-12-26_06-55__routing-for-screen-design-prompts-was-moved-from.md"
+  ]
+}
