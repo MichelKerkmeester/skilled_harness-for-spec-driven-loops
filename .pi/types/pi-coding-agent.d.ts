@@ -60,6 +60,14 @@ declare module "@earendil-works/pi-coding-agent" {
     input: Record<string, unknown>;
   };
 
+  /** A finished tool call, with the result the extension may inspect. */
+  export type ToolResultEvent = {
+    toolName: string;
+    input: Record<string, unknown>;
+    isError?: boolean;
+    details?: unknown;
+  };
+
   /** Context-window accounting for the active model. */
   export type ContextUsage = {
     /** Estimated context tokens, or null when unknown (e.g. right after compaction). */
@@ -188,6 +196,10 @@ declare module "@earendil-works/pi-coding-agent" {
     on(
       event: "tool_call",
       handler: (event: ToolCallEvent, ctx: ExtensionContext) => unknown,
+    ): void;
+    on(
+      event: "tool_result",
+      handler: (event: ToolResultEvent, ctx: ExtensionContext) => unknown,
     ): void;
     on(
       event: "before_agent_start",

@@ -16,13 +16,16 @@ spec.loader.exec_module(rx)
 TABLE_REPLY = "Here is the answer.\n\n| Option | Cost |\n|---|---|\n| A | 1 |\n\n" + "More detail. " * 40
 
 
-def devin_export(path: Path, run_dir: str, steps: list) -> str:
-    path.write_text(json.dumps({"steps": [{"source": "user", "message": "prompt"}] + steps}))
+def opencode_export(path: Path, events: list) -> str:
+    lines = []
+    for kind, value in events:
+        if kind == "read":
+            event = {"type": "tool_use", "part": {"tool": "read", "state": {"input": {"filePath": value}}}}
+        else:
+            event = {"type": "text", "part": {"text": value}}
+        lines.append(json.dumps(event))
+    path.write_text("\n".join(lines) + "\n")
     return str(path)
-
-
-def read_step(file_path: str) -> dict:
-    return {"source": "agent", "tool_calls": [{"function_name": "read", "arguments": {"file_path": file_path}}]}
 
 
 def test_schedule_gives_every_arm_every_prompt_equally_and_is_seeded() -> None:
@@ -35,14 +38,14 @@ def test_schedule_gives_every_arm_every_prompt_equally_and_is_seeded() -> None:
     assert jobs != rx.schedule(["a", "b"], prompts, repeat=2, seed=8)
 
 
-def test_devin_reply_after_reading_the_rule_scores_table_and_delivery(tmp_path: Path) -> None:
+def test_opencode_reply_after_reading_the_rule_scores_table_and_delivery(tmp_path: Path) -> None:
     run_dir = str(tmp_path / "run")
     rules = f"{run_dir}/.skilled/repo-rules"
-    export = devin_export(tmp_path / "t.json", run_dir, [
-        read_step(f"{rules}/communication.md"),
-        {"source": "agent", "message": TABLE_REPLY},
+    export = opencode_export(tmp_path / "t.jsonl", [
+        ("read", f"{rules}/communication.md"),
+        ("text", TABLE_REPLY),
     ])
-    record = {"exit": 0, "transcript": export, "run_dir": run_dir, "executor": "deepseek", "asked_table": False}
+    record = {"exit": 0, "transcript": export, "run_dir": run_dir, "executor": "deepseek-oc", "asked_table": False}
 
     scored = rx.score_run(record, {})
 
@@ -91,20 +94,19 @@ def test_newcombe_matches_the_published_worked_example() -> None:
 
 def test_rule_read_after_the_final_reply_is_not_delivered(tmp_path: Path) -> None:
     run_dir = str(tmp_path / "run")
-    export = devin_export(tmp_path / "t.json", run_dir, [
-        {"source": "agent", "message": "Interim note. " * 40},
-        read_step(f"{run_dir}/.skilled/repo-rules/communication.md"),
-        {"source": "agent", "message": TABLE_REPLY},
+    export = opencode_export(tmp_path / "t.jsonl", [
+        ("text", "Interim note. " * 40),
+        ("read", f"{run_dir}/.skilled/repo-rules/communication.md"),
+        ("text", TABLE_REPLY),
     ])
-    early = rx.score_run({"exit": 0, "transcript": export, "run_dir": run_dir, "executor": "deepseek"}, {})
+    early = rx.score_run({"exit": 0, "transcript": export, "run_dir": run_dir, "executor": "deepseek-oc"}, {})
     assert early["communication_delivered"] is True
 
-    late = devin_export(tmp_path / "late.json", run_dir, [
-        {"source": "agent", "message": TABLE_REPLY},
-        {"source": "agent", "tool_calls": [{"function_name": "read",
-                                            "arguments": {"file_path": f"{run_dir}/.skilled/repo-rules/communication.md"}}]},
+    late = opencode_export(tmp_path / "late.jsonl", [
+        ("text", TABLE_REPLY),
+        ("read", f"{run_dir}/.skilled/repo-rules/communication.md"),
     ])
-    scored = rx.score_run({"exit": 0, "transcript": late, "run_dir": run_dir, "executor": "deepseek"}, {})
+    scored = rx.score_run({"exit": 0, "transcript": late, "run_dir": run_dir, "executor": "deepseek-oc"}, {})
     assert scored["communication_delivered"] is False
 
 

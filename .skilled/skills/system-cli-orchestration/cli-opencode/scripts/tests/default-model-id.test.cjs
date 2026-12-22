@@ -157,9 +157,9 @@ test('the roster names one opencode-go default', () => {
   assertSingleRosterDefault('opencode-go', DEFAULT_ID);
 });
 
-test('the roster lists only the default on opencode-go', () => {
+test('the roster lists exactly the two allowed models on opencode-go', () => {
   const ids = rosterRows(read(ROSTER), 'opencode-go').map((cells) => cells[0].replace(/^`|`$/g, ''));
-  assert.deepEqual(ids, [DEFAULT_ID]);
+  assert.deepEqual(ids, [DEFAULT_ID, 'opencode-go/muse-ember-1.1']);
 });
 
 test('the roster carries no retired provider table', () => {

@@ -77,9 +77,11 @@ def test_the_file_parser_matches_the_hooks_resolver(tmp_path):
 
 
 # The docs say to copy the example and uncomment the lines you want, so every
-# switch line must take effect as written, trailing comment and all. Most lines
-# turn a switch on, while a kill switch such as SESSION_HANDOVER_GOAL=0 sets the
-# value that turns its feature off, so each line is held to the value it shows.
+# switch line must take effect as written, trailing comment and all. Every line
+# is held to the value it shows; a line whose value is an on value (1, true,
+# yes or on) must also resolve as a flag that is on. A kill switch such as
+# SESSION_HANDOVER_GOAL=0 and a numeric setting such as
+# SESSION_HANDOVER_THRESHOLD=0.70 carry other values and are held to those alone.
 def test_every_example_line_works_once_uncommented(tmp_path):
     example = REPO_ROOT / ".skilled" / "hooks" / "hook-flags.env.example"
     switch_line = re.compile(r"^# ([A-Z][A-Z0-9_]*)=(\S+)")
@@ -99,7 +101,7 @@ def test_every_example_line_works_once_uncommented(tmp_path):
          "const h = require(process.argv[1]); const c = h.loadConfigFile(process.argv[2]);"
          " const w = JSON.parse(process.argv[3]);"
          " process.stdout.write(JSON.stringify(Object.keys(w).filter((n) => c[n] !== w[n]"
-         " || (w[n] !== '0' && !h.isFlagOn(n, {}, c)))))",
+         " || (h.isTruthy(w[n]) && !h.isFlagOn(n, {}, c)))))",
          str(HOOK_FLAGS_CJS), str(flags), json.dumps(written)],
         capture_output=True, text=True, check=True,
     )
