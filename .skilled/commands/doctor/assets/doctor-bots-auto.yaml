@@ -51,4 +51,4 @@ output: |
   STATUS=FAIL when the checker exits 2 or cannot run. Name the accepted invocation (/doctor:bots [--root <dir>] [--strict] [--bot <id>] [--json]) and quote the checker message.
   The setup check block follows the report, with each step and its next, and never changes STATUS.
   The listener block follows the setup check, naming each listener that is degraded, credential-rejected, halted or down, and never changes STATUS.
-  The readiness block follows the listener block, naming each host and bot gap with its fix, showing each bot with `ready: true` as ready and each bot with `ready: false` as not ready, and never changes STATUS.
+  The readiness block follows the listener block, naming each host and bot gap with its fix, showing each bot with `ready: true` as ready and each bot with `ready: false` as not ready, with each of a bot's `notes` under it, and never changes STATUS.

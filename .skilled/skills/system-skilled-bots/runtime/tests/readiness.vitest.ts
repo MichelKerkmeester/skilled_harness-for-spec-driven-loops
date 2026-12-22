@@ -69,6 +69,8 @@ function readiness(world: World, extra: Partial<ReadinessInput> = {}) {
     env: world.env,
     seams: world.status.seams,
     host: { platform: 'darwin' },
+    // No case may read the real process tree or lockfiles of the host running the tests.
+    guard: { ancestryCmdlines: [], statePaths: [] },
     ...extra,
   });
 }
@@ -240,6 +242,26 @@ function snapshotFolder(root: string): Array<{ path: string; size: number; mtime
 }
 
 describe('botReadiness', () => {
+  it('session note: a session hosted by the bot executor gets a note and ready stays true', async () => {
+    const world = makeWorld();
+    putBot(world, 'coder', { runtime: 'runtime: {kind: cli-codex}' });
+    approve(world, 'coder');
+    setLoginProof(world, provenDetail(['cli-codex']));
+
+    const hosted = await readiness(world, { env: { ...world.env, CODEX_SESSION_ID: 'session-1' } });
+    expect(hosted.bots[0]).toMatchObject({ botId: 'coder', ready: true, gaps: [] });
+    expect(hosted.bots[0]?.notes).toHaveLength(1);
+    expect(hosted.bots[0]?.notes?.[0]).toContain('(env layer)');
+    expect(hosted.bots[0]?.notes?.[0]).toContain('plain terminal or on its schedule');
+    expect(formatReadiness(hosted)).toEqual(['coder\tready', `coder\tnote\t${hosted.bots[0]?.notes?.[0]}`]);
+    expect(readinessExit(hosted)).toBe(0);
+
+    const plain = await readiness(world);
+    expect(plain.bots[0]?.ready).toBe(true);
+    expect(plain.bots[0]?.notes).toBeUndefined();
+    expect(formatReadiness(plain)).toEqual(['coder\tready']);
+  });
+
   it('secret gap: reports missing, file-present and unreadable keychain rows and an unreadable index', async () => {
     const missing = makeWorld();
     putBot(missing, 'deploy', { secrets: 'deploy-key' });

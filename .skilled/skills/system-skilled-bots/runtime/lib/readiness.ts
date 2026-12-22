@@ -6,7 +6,8 @@
 // unattended, and each one has its own check elsewhere in the runtime. This
 // module only joins those checks per bot into one read-only report: it adds
 // no readiness rule of its own, names the command that closes each gap, and
-// reads no secret value and writes nothing.
+// reads no secret value and writes nothing. A note says something about this
+// session rather than about the bot, so it never counts as a gap.
 //
 // A definition that does not parse stops the per-bot checks, because every
 // later check reads the parsed definition. A host row that is unsettled stops
@@ -17,6 +18,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import { userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
+import { validateExecutorDispatchAllowed } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
 import { checkApproval, digestOf } from './approval.js';
 import { readChannelConfig } from './channel.js';
 import { ANSWER_KEY_SUFFIX, REPLY_PATH_CHANNELS, REPLY_TOPIC_SUFFIX } from './channel-approval.js';
@@ -31,6 +33,7 @@ import { checkInstallsFor, defaultSeams, INTAKE_ID_PREFIX, METERED_KEYS, readIns
 import { hostKeychainProgram, listSecrets } from './secrets.js';
 import { EXECUTOR_LOGIN_STEP, FIRST_RUN_SCOPE, hostCheckSteps, isSettled, provenKinds, readSetupRecord } from './setup-steps.js';
 
+import type { ExecutorConfig, ExecutorKind } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-config.js';
 import type { ChannelConfig, ChannelName, ConfiguredChannel } from './channel.js';
 import type { BotDefinition } from './definition.js';
 import type { ChatChannel } from './delivery.js';
@@ -59,6 +62,8 @@ export interface BotReadiness {
   botId: string;
   ready: boolean;
   gaps: Gap[];
+  /** What a reader should know that does not change readiness; absent when there is nothing to say. */
+  notes?: string[];
 }
 
 /** The readiness document `bots status --ready --json` prints. */
@@ -88,6 +93,8 @@ export interface ReadinessInput {
   seams?: Partial<InstallerSeams>;
   secretOptions?: SecretStoreOptions;
   host?: ReadinessHostOptions;
+  /** Replaces the process-ancestry and lockfile reads of the recursion guard. */
+  guard?: { ancestryCmdlines?: string[]; statePaths?: string[] };
   /** Never called; accepted so a test can prove the report runs no login probe. */
   loginProbe?: LoginProber;
 }
@@ -98,6 +105,8 @@ interface ReportContext {
   setup: Result<SetupRecord>;
   channelConfig: Result<ChannelConfig>;
   installCheck: Result<InstallCheck[]> | null;
+  /** One guard verdict per kind, because the ancestry read walks the process tree. */
+  sessionNotes: Map<string, string[]>;
 }
 
 const HOST_FIX_MARKER = '; fix: ';
@@ -487,6 +496,32 @@ function scheduleGaps(context: ReportContext, botId: string, definition: BotDefi
   return gaps;
 }
 
+/**
+ * Whether a run started from this session would be refused because the session
+ * is hosted by the bot's own executor. A schedule runs outside the session, so
+ * the answer is a note and never a gap.
+ */
+function sessionNotes(context: ReportContext, definition: BotDefinition): string[] {
+  const kind = definition.runtime.kind;
+  if (kind === 'native') return [];
+  const known = context.sessionNotes.get(kind);
+  if (known !== undefined) return known;
+  let notes: string[] = [];
+  try {
+    const verdict = validateExecutorDispatchAllowed(
+      { kind: kind as ExecutorKind } as ExecutorConfig,
+      { env: context.input.env ?? process.env, ...(context.input.guard ?? {}) },
+    );
+    if (!verdict.allowed) {
+      notes = [`a run from this session would be refused by the recursion guard (${verdict.layer} layer); run it from a plain terminal or on its schedule`];
+    }
+  } catch (error: unknown) {
+    notes = [`the recursion guard did not read, so a run from this session may be refused (${errorCode(error)})`];
+  }
+  context.sessionNotes.set(kind, notes);
+  return notes;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. REPORT AND LINES
 // ───────────────────────────────────────────────────────────────────
@@ -549,6 +584,7 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
     setup: readSetupRecord(input.stateRoot, input.identity),
     channelConfig: readChannelConfig(input.stateRoot, input.identity),
     installCheck: null,
+    sessionNotes: new Map(),
   };
 
   const bots: BotReadiness[] = [];
@@ -598,7 +634,8 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
       ...channelGaps(context, botId, definition),
       ...scheduleGaps(context, botId, definition),
     ];
-    bots.push({ botId, ready: gaps.length === 0 && host.length === 0, gaps });
+    const notes = sessionNotes(context, definition);
+    bots.push({ botId, ready: gaps.length === 0 && host.length === 0, gaps, ...(notes.length === 0 ? {} : { notes }) });
   }
   return { version: 1, host, bots };
 }
@@ -607,7 +644,7 @@ function cleanLine(text: string): string {
   return text.replace(/[\t\r\n]+/g, ' ').trim();
 }
 
-/** The plain form: one line per ready bot or gap, and one line per host gap. */
+/** The plain form: one line per ready bot or gap, each bot's notes under it, and one line per host gap. */
 export function formatReadiness(report: ReadinessReport): string[] {
   const lines: string[] = [];
   for (const gap of report.host) {
@@ -616,16 +653,15 @@ export function formatReadiness(report: ReadinessReport): string[] {
   for (const bot of report.bots) {
     if (bot.ready) {
       lines.push(`${bot.botId}\tready`);
-      continue;
-    }
-    if (bot.gaps.length === 0) {
+    } else if (bot.gaps.length === 0) {
       const reasons = report.host.map((gap) => gap.reason).join(', ');
       lines.push(`${bot.botId}\thost-blocked\t${reasons === '' ? 'not ready' : `blocked by host gap ${reasons}`}`);
-      continue;
+    } else {
+      for (const gap of bot.gaps) {
+        lines.push(`${bot.botId}\t${gap.kind}\t${gap.reason}\t${cleanLine(gap.detail)}\tfix ${cleanLine(gap.fix)}`);
+      }
     }
-    for (const gap of bot.gaps) {
-      lines.push(`${bot.botId}\t${gap.kind}\t${gap.reason}\t${cleanLine(gap.detail)}\tfix ${cleanLine(gap.fix)}`);
-    }
+    for (const note of bot.notes ?? []) lines.push(`${bot.botId}\tnote\t${cleanLine(note)}`);
   }
   if (report.bots.length === 0 && report.host.length === 0) lines.push('bots: no bots defined');
   return lines;
