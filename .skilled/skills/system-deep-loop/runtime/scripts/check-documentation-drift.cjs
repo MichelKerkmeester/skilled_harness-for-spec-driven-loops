@@ -119,6 +119,9 @@ const FACTS_NAMED_PATH_TRAILING_PUNCTUATION = /[.,;:)]+$/u;
 const FACTS_NAMED_PATH_STATE_ROOT = `${FACTS_SKILLS_ROOT}/.state/`;
 const FACTS_NAMED_PATH_DATABASE_ROOT = 'runtime/database/';
 const FACTS_NAMED_PATH_ALIAS_ROOT = /^\.opencode\/specs\/?$/u;
+// The operator copies this switch file from its committed example and git ignores it, so a
+// fresh clone or worktree never holds it while the docs still have to name it.
+const FACTS_NAMED_PATH_LOCAL_SWITCHES = '.skilled/hooks/hook-flags.env';
 // Each key counts one thing the docs state as a number, so a marked sentence fails the
 // moment the source it describes changes.
 const FACT_CLAIMS = new Map([
@@ -1101,10 +1104,11 @@ function factsNamedPathCut(token) {
   return token.slice(0, end);
 }
 
-/** Reports whether a doc may name a path the checkout never holds: a run-time root, or an alias root with no segment under it. */
+/** Reports whether a doc may name a path the checkout never holds: a run-time root, the operator's local switch file, or an alias root with no segment under it. */
 function factsNamedPathExempt(token) {
   return token.startsWith(FACTS_NAMED_PATH_STATE_ROOT)
     || token.includes(FACTS_NAMED_PATH_DATABASE_ROOT)
+    || token === FACTS_NAMED_PATH_LOCAL_SWITCHES
     || FACTS_NAMED_PATH_ALIAS_ROOT.test(token);
 }
 
@@ -1245,8 +1249,8 @@ function factsNamedPathErrors(root) {
       const hubToken = !repositoryToken && hubRelative && token.startsWith(FACTS_NAMED_PATH_HUB_PREFIX);
       if (!repositoryToken && !hubToken) continue;
       const named = factsNamedPathCut(token);
-      if (named === '' || factsNamedPathExempt(named)) continue;
       const target = named.replace(FACTS_NAMED_PATH_LINE_RANGE, '');
+      if (target === '' || factsNamedPathExempt(target)) continue;
       if (fs.existsSync(path.resolve(hubToken ? hubRoot : repositoryRoot, target))) continue;
       errors.push(`facts: ${relativeFile}:${line} names missing path ${token}`);
     }

@@ -2186,7 +2186,7 @@ describe('dispatch-iteration context budget golden argv', () => {
   });
 
   describe('null budget', () => {
-    const KINDS: [string, string, string, string[]][] = [
+    const KINDS: [Parameters<typeof detectFromAncestry>[0], string, string, string[]][] = [
       ['cli-codex', 'codex', 'codex 0.0.0', []],
       ['cli-pi', 'pi', 'pi 0.0.0', []],
       ['cli-claude-code', 'claude', '0.0.0', ['CLAUDE_CODE_AUTO_COMPACT_WINDOW']],

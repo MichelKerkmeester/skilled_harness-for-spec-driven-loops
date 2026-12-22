@@ -42,6 +42,7 @@ const EXECUTOR: ExecutorConfig = {
   sandboxMode: null,
   timeoutSeconds: 900,
   governor: null,
+  contextBudget: null,
   agentPersona: null,
   liveTools: { webSearch: 'inherit', mcpServers: [] },
 };

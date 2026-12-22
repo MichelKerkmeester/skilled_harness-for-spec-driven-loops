@@ -58,6 +58,7 @@ function opencodeExecutor(model: string | null): ExecutorConfig {
     sandboxMode: null,
     timeoutSeconds: 900,
     governor: null,
+    contextBudget: null,
     agentPersona: null,
     liveTools: { webSearch: 'inherit', mcpServers: [] },
   };
@@ -73,6 +74,7 @@ function nativeExecutor(): ExecutorConfig {
     sandboxMode: null,
     timeoutSeconds: 900,
     governor: null,
+    contextBudget: null,
     agentPersona: null,
     liveTools: { webSearch: 'inherit', mcpServers: [] },
   };
@@ -88,6 +90,7 @@ function claudeExecutor(model: string): ExecutorConfig {
     sandboxMode: null,
     timeoutSeconds: 900,
     governor: null,
+    contextBudget: null,
     agentPersona: null,
     liveTools: { webSearch: 'inherit', mcpServers: [] },
   };

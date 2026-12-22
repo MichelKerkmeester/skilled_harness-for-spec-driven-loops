@@ -43,8 +43,9 @@ jobs:
       # The mode-event suites bind each run to a commit and its parent, which a
       # depth-one checkout does not have.
       # The checkout skips the research, review, scratch and archive folders under specs/:
-      # about two thirds of the tracked files. The suite reads five recorded loop logs, so
-      # their folders are named again after the exclusions.
+      # about two thirds of the tracked files. The suite reads five recorded loop logs, and
+      # the documentation facts check resolves the archived packets the docs and benchmark
+      # scenarios name, so those folders are named again after the exclusions.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           filter: blob:none
@@ -59,6 +60,11 @@ jobs:
             /specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/004-benchmarks-and-verification/001-gpt-verification-smoke/ai-council/
             /specs/system-deep-loop/z_archive/024-deep-loop-improved/012-deep-loop-divergent-mode/ai-council/
             /specs/system-deep-loop/z_archive/013-agent-deep-review-optimization/improvement/
+            /specs/system-deep-loop/z_archive/006-deep-skill-evolution/007-deep-stack-cross-cutting/001-unique-value-differentiation/research/
+            /specs/system-deep-loop/z_archive/024-deep-loop-improved/002-deep-loop-runtime/
+            /specs/system-deep-loop/z_archive/024-deep-loop-improved/006-ux-observability-automation/
+            /specs/system-deep-loop/z_archive/024-deep-loop-improved/007-testing/
+            /specs/system-deep-loop/z_archive/027-deep-loop-behavior-benchmarks/fixtures/
           sparse-checkout-cone-mode: false
           fetch-depth: 2
 
@@ -69,11 +75,15 @@ jobs:
 
       # The runtime links @spec-kit/shared by path, so the spec-kit workspace is
       # installed and the shared package built before the runtime's own install.
-      - name: Install the deep-loop runtime and the shared package it links
+      # The phased-folder suite runs the spec-kit CLI and the facts check resolves its
+      # compiled entry points, so the CLI and the runtime it compiles against are built too.
+      - name: Install the deep-loop runtime and build the spec-kit packages it uses
         run: |
           set -euo pipefail
           npm --prefix .opencode/skills/system-spec-kit ci
           ( cd .opencode/skills/system-spec-kit/shared && ../node_modules/.bin/tsc --build )
+          npm --prefix .opencode/skills/system-spec-kit/runtime run build
+          npm --prefix .opencode/skills/system-spec-kit/runtime/cli run build
           npm --prefix .opencode/skills/system-deep-loop ci
           npm --prefix .opencode/skills/system-deep-loop/runtime ci
 

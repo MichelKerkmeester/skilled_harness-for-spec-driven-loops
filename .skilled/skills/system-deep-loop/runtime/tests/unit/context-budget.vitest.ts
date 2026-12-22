@@ -90,7 +90,8 @@ function makeTempDir(prefix: string): string {
 function stubEnv(): NodeJS.ProcessEnv {
   const binDir = makeTempDir('ctx-budget-bin-');
   const versions: Record<string, string> = { opencode: '2.3.2', vibe: 'vibe 3.2.4' };
-  for (const name of ['codex', 'claude', 'opencode', 'pi', 'vibe']) {
+  // The `security` stub answers the Vibe keychain check, so a host with no sign-in builds too.
+  for (const name of ['codex', 'claude', 'opencode', 'pi', 'vibe', 'security']) {
     const probe = versions[name]
       ? `if [ "$1" = "--version" ]; then echo '${versions[name]}'; exit 0; fi\n`
       : '';

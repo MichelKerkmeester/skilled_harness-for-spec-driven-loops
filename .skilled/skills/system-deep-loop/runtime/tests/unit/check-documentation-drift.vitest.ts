@@ -1000,6 +1000,23 @@ describe('check-documentation-drift.cjs --facts', () => {
     );
   });
 
+  it('exempts the local switch file with and without a line citation, and still reports its neighbour', () => {
+    withFixture(
+      {
+        [NAMED_PATH_DOC_REL]:
+          'Set it in `.skilled/hooks/hook-flags.env`, as `.skilled/hooks/hook-flags.env:12` does.\n'
+          + 'Never in `.skilled/hooks/hook-flags.local:12`.\n',
+      },
+      (root) => {
+        const result = runFacts(root);
+        expect(result.status).toBe(1);
+        expect(factsErrors(result)).toEqual([
+          `facts: ${NAMED_PATH_DOC_REL}:2 names missing path .skilled/hooks/hook-flags.local:12`,
+        ]);
+      },
+    );
+  });
+
   it('exempts a bare alias root with no segment under it', () => {
     withFixture(
       {

@@ -32,6 +32,7 @@ function makeExecutor(): ExecutorConfig {
     agentPersona: null,
     liveTools: { webSearch: 'inherit', mcpServers: [] },
     governor: null,
+    contextBudget: null,
   };
 }
 

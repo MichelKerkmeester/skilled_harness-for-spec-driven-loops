@@ -44,6 +44,7 @@ describe('dispatch-failure end-to-end', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -80,6 +81,7 @@ describe('dispatch-failure end-to-end', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };

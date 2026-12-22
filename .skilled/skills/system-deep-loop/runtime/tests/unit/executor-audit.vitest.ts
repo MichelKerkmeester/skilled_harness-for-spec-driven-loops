@@ -59,6 +59,7 @@ function cliClaudeExecutor(): ExecutorConfig {
     sandboxMode: null,
     timeoutSeconds: 900,
     governor: null,
+    contextBudget: null,
     agentPersona: null,
     liveTools: { webSearch: 'inherit', mcpServers: [] },
   };
@@ -77,6 +78,7 @@ function cliCodexExecutor(): ExecutorConfig {
     sandboxMode: 'workspace-write',
     timeoutSeconds: 900,
     governor: null,
+    contextBudget: null,
     agentPersona: null,
     liveTools: { webSearch: 'inherit', mcpServers: [] },
   };
@@ -160,6 +162,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -182,6 +185,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -205,6 +209,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -238,6 +243,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -292,6 +298,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -318,6 +325,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -341,6 +349,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -373,6 +382,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -400,6 +410,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -419,6 +430,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -470,6 +482,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -494,6 +507,7 @@ describe('executor-audit', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -987,6 +1001,7 @@ describe('executor-audit recursion guard: pi self-presence exemption', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -1107,6 +1122,7 @@ describe('executor-audit: cli-pi environment filter', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };
@@ -1186,6 +1202,7 @@ describe('executor-audit: cli-mistral-vibe environment filter', () => {
     sandboxMode: null,
     timeoutSeconds: 900,
     governor: null,
+    contextBudget: null,
     agentPersona: null,
     liveTools: { webSearch: 'inherit', mcpServers: [] },
   };
@@ -1238,6 +1255,7 @@ describe('executor-audit: cli-mistral-vibe environment filter', () => {
       sandboxMode: null,
       timeoutSeconds: 900,
       governor: null,
+      contextBudget: null,
       agentPersona: null,
       liveTools: { webSearch: 'inherit', mcpServers: [] },
     };

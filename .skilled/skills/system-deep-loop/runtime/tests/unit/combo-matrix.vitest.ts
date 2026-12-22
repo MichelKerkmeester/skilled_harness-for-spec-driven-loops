@@ -114,7 +114,8 @@ function writeStubBinary(binDir: string, name: string): string {
 
 function installStubExecutors(names: readonly string[]): { env: NodeJS.ProcessEnv; restore: () => void } {
   const binDir = makeTempDir('combo-matrix-bin-');
-  for (const name of names) writeStubBinary(binDir, name);
+  // The `security` stub answers the Vibe keychain check, so a host with no sign-in builds too.
+  for (const name of [...names, 'security']) writeStubBinary(binDir, name);
 
   const previousPath = process.env.PATH;
   process.env.PATH = `${binDir}${delimiter}${previousPath ?? ''}`;
