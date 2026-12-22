@@ -53,7 +53,7 @@ jobs:
           root=.skilled
           [ -f "$root/skills/system-spec-kit/SKILL.md" ] || root=.opencode
           shopt -s nullglob
-          suites=("$root"/scripts/git-hooks/tests/*.test.sh "$root"/bin/tests/check-git-hooks.test.sh)
+          suites=("$root"/scripts/git-hooks/tests/*.test.sh "$root"/bin/tests/*.test.sh)
           if [ "${#suites[@]}" -lt 2 ]; then
             echo "no hook test suites found under $root" >&2
             exit 1

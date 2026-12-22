@@ -306,13 +306,17 @@ async function main() {
   hook = runHook({ tool_name: 'Task', tool_input: { subagent_type: 'deep-review', prompt: 'do the thing' }, cwd });
   assert.equal(hook.stdout, '', 'no declared mode must approve silently');
 
-  // Tool-name normalization: lowercase 'task' and uppercase 'TASK' are both guarded.
+  // Tool-name normalization: 'task', 'TASK' and 'Agent' are all guarded.
   clearGuardLog(cwd);
   hook = runHook({ tool_name: 'task', tool_input: { subagent_type: 'deep-review', prompt: 'mode=research do it' }, cwd });
   assert.match(contextOf(hook), /mode mismatch/i, "lowercase 'task' tool_name must still be guarded");
   clearGuardLog(cwd);
   hook = runHook({ tool_name: 'TASK', tool_input: { subagent_type: 'deep-review', prompt: 'mode=research do it' }, cwd });
   assert.match(contextOf(hook), /mode mismatch/i, "uppercase 'TASK' tool_name must still be guarded");
+
+  // Claude renamed the sub-agent tool, and a guard that knows only the old name never runs.
+  hook = runHook({ tool_name: 'Agent', tool_input: { subagent_type: 'deep-review', prompt: 'mode=research do it' }, cwd });
+  assert.match(contextOf(hook), /mode mismatch/i, "'Agent' tool_name must be guarded");
 
   // --- Mode-mismatch: case-insensitivity, multiplexed agents, envelope anchoring ---
 

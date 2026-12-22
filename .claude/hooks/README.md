@@ -82,7 +82,7 @@ One row per link. The Event column names the Claude Code event and matcher that 
 | `git-preflight-advisory.mjs` | PreToolUse Bash | `.skilled/skills/sk-git/scripts/hooks/git-preflight-advisory.mjs` | Adds the git rule that applies to the typed command. |
 | `git-message-gate.mjs` | PreToolUse Bash | `.skilled/skills/sk-git/scripts/hooks/git-message-gate.mjs` | Denies a commit message, a PR body or a new branch name that breaks the contract. |
 | `handover-subagent-guard.mjs` | PreToolUse Bash, AskUserQuestion | `.skilled/hooks/session-handover/claude/handover-subagent-guard.mjs` | Denies a handover command from a subagent and a question over a pending handoff. |
-| `task-dispatch-guard.cjs` | PreToolUse Task | `.skilled/hooks/subagent-dispatch-guard/claude/task-dispatch-guard.cjs` | Denies a dispatch whose mode does not match the loop. |
+| `task-dispatch-guard.cjs` | PreToolUse Task, Agent | `.skilled/hooks/subagent-dispatch-guard/claude/task-dispatch-guard.cjs` | Denies a dispatch whose mode does not match the loop. |
 | `fable-subagent-guard.mjs` | PreToolUse Task, Agent | `.skilled/hooks/subagent-dispatch-guard/claude/fable-subagent-guard.mjs` | Denies a subagent launch that would inherit the guarded parent model. |
 | `mcp-route-guard.cjs` | PreToolUse `mcp__claude_ai_.*` | `.skilled/hooks/mcp-route-guard/claude/mcp-route-guard.cjs` | Adds a routing advisory and never a decision. |
 | `overlay-guard.cjs` | PreToolUse Write, Edit, MultiEdit | `.skilled/hooks/overlay-guard/claude/overlay-guard.cjs` | Denies a write to a file an overlay owns, and names the overlay to edit. |

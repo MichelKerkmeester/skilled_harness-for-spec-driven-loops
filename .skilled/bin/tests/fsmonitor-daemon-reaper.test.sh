@@ -10,6 +10,12 @@
 # runs under test or at exit.
 set -euo pipefail
 
+# The reaper reads process start times with BSD date, so it only works on macOS.
+if [ "$(uname)" != "Darwin" ]; then
+  echo "SKIP: fsmonitor-daemon-reaper runs on macOS only"
+  exit 0
+fi
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 REAPER="$SCRIPT_DIR/fsmonitor-daemon-reaper.sh"
 BASH_BIN="${BASH:-/bin/bash}"

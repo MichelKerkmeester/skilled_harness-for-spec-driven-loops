@@ -495,13 +495,14 @@ NUM_OUT="$SHIM_DIR/num-real.out"
 run_num "$NUM_OUT" --numbered
 expect "numbered sweep exits 0 although git refused a branch delete" test "$NUM_RC" -eq 0
 expect "002-ok: folder removed" test ! -d "$NUM_REPO/.worktrees/002-ok"
-expect "002-ok: branch removed" test ! -e "$NUM_COMMON/refs/heads/worktrees/002-ok"
+# Git may pack a ref at any time, so these ask git for the branch and never look for its loose file.
+expect_not "002-ok: branch removed" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/worktrees/002-ok
 expect "002-ok: fsmonitor reaper ran first" grep -Fq "002-ok" "$NUM_FSMON_LOG"
 expect "001-lockref: folder removed" test ! -d "$NUM_REPO/.worktrees/001-lockref"
-expect "001-lockref: branch kept after git refused -d" test -e "$NUM_COMMON/refs/heads/worktrees/001-lockref"
+expect "001-lockref: branch kept after git refused -d" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/worktrees/001-lockref
 expect "001-lockref: refusal logged as keep" grep -F "git refused to delete" "$NUM_OUT"
 expect "014-regen: folder removed although it holds only listed regenerable files" test ! -d "$NUM_REPO/.worktrees/014-regen"
-expect "014-regen: branch removed" test ! -e "$NUM_COMMON/refs/heads/worktrees/014-regen"
+expect_not "014-regen: branch removed" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/worktrees/014-regen
 for n in 003-fresh 004-specs-log 005-untracked 006-unpushed 007-process 008-locked 009-stash 010-human 011-folder 012-detached 013-ignored 015-regen-mixed 016-squashed 017-conflict 018-sqlite-dist 019-state-cache; do
   expect "$n: folder kept" test -d "$NUM_REPO/.worktrees/$n"
 done

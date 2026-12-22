@@ -129,7 +129,7 @@ Three larger jobs do the same with the few paths their suites read: the CLI and 
 
 The naming guard runs the naming checker and its focused tests. The runtime-import guard runs the real-tree check plus clean and failing fixtures.
 
-The gate-input workflow runs `.github/scripts/tests/check-gate-inputs.test.sh` against its fixtures, then `.github/scripts/check-gate-inputs.sh` over the real tree, then every `*.test.sh` hook suite and the hook checker's own test under the source root the hooks select. The worktree harness `install-git-hooks-worktree-harness.sh` runs locally only. The broken-move drill, `.github/scripts/tests/broken-move-drill.sh`, has its own workflow because it clones the whole repository. A workflow whose guard script is missing fails that step instead of skipping it.
+The gate-input workflow runs `.github/scripts/tests/check-gate-inputs.test.sh` against its fixtures, then `.github/scripts/check-gate-inputs.sh` over the real tree, then every `*.test.sh` hook suite and every `*.test.sh` suite of `bin/` under the source root the hooks select. The worktree harness `install-git-hooks-worktree-harness.sh` runs locally only. `fsmonitor-daemon-reaper.test.sh` prints a skip line there, because its script works on macOS only. The broken-move drill, `.github/scripts/tests/broken-move-drill.sh`, has its own workflow because it clones the whole repository. A workflow whose guard script is missing fails that step instead of skipping it.
 
 ---
 
