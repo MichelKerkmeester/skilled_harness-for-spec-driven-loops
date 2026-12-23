@@ -288,6 +288,24 @@ for REG_MODE in dead hung; do
   expect "$REG_MODE registry: the custom-base worktree survives" test -d "$CUSTOM_BASE/rt-custom-c"
 done
 
+# ── a worktree on an unplugged drive is not a deleted one ───────
+# git prunes any worktree whose folder is missing, and an unplugged drive makes every
+# worktree on it look missing. The entry is pointed at a volume that is not mounted, which
+# is what git records for such a worktree. A deleted worktree on a present disk is stale
+# and still goes, once no registered worktree sits on a missing drive.
+git -C "$FIXTURE" worktree add -q -b topic/offline "$CUSTOM_BASE/offline" HEAD
+git -C "$FIXTURE" worktree add -q -b topic/deleted "$CUSTOM_BASE/deleted" HEAD
+rm -rf "$CUSTOM_BASE/offline" "$CUSTOM_BASE/deleted"
+OFFLINE_VOLUME="/Volumes/reaper test $$"
+printf '%s/trees/offline/.git\n' "$OFFLINE_VOLUME" > "$COMMON_ABS/worktrees/offline/gitdir"
+OFFLINE_OUT="$FIXTURE/.reaper-offline.out"
+( cd "$FIXTURE" && bash "$REAPER" ) >"$OFFLINE_OUT" 2>&1 || true
+expect "unplugged drive: its worktree stays registered" test -d "$COMMON_ABS/worktrees/offline"
+expect "unplugged drive: the log names the missing volume" grep -F "$OFFLINE_VOLUME" "$OFFLINE_OUT"
+rm -rf "$COMMON_ABS/worktrees/offline"
+( cd "$FIXTURE" && bash "$REAPER" ) >"$OFFLINE_OUT" 2>&1 || true
+expect_not "deleted worktree on a present disk: entry pruned" test -d "$COMMON_ABS/worktrees/deleted"
+
 # ═══ the opt-in numbered lane ═══════════════════════════════════
 # One worktree per rule. Every worktree is merged into the primary checkout's HEAD and
 # aged to 2020 unless its case says otherwise, so the single rule under test is the only

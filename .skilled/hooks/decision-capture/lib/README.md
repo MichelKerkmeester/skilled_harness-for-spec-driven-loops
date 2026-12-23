@@ -129,7 +129,7 @@ Run from the repository root.
 node --test .skilled/hooks/decision-capture/lib/capture-core.test.mjs .skilled/hooks/decision-capture/lib/chat-questions.test.mjs
 ```
 
-Expected result: `pass 39` and `fail 0`, with exit status 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 The core suite covers the queue paths, normalization, byte-exact answers, deduplication, the process filter and the nudge counter. It spawns the Claude adapter. It also drives the OpenCode plugin. A live capture and a sweep then agree on one key. The chat suite covers candidate detection, the per-message cap, the tool-turn reset and the evidence rules.
 

@@ -96,4 +96,16 @@ describe('ai-council runtime mirror parity', () => {
     expect(codex).toContain('Single writer authority');
     expect(codex).not.toContain('planning-only: write, edit, bash, and patch remain denied');
   });
+
+  it('states operator invocation in the command prompt, so the agent runs separate seats', () => {
+    // The agent keeps its seats in one context unless the prompt carries this statement.
+    const agent = normalizeProse(read(markdownMirrors[0]));
+    expect(agent).toContain('If the prompt states that the operator invoked the council directly');
+
+    const workflow = read('.skilled/commands/speckit/assets/speckit-ai-council.yaml');
+    const prompt = workflow.match(/^ {4}dispatch_prompt: \|\n((?: {6}.*\n|\n)+)/m);
+    expect(prompt, 'dispatch_prompt block').not.toBeNull();
+    expect(prompt![1]).toContain('The operator invoked the council directly');
+    expect(prompt![1]).not.toMatch(/Depth: 1|LEAF/);
+  });
 });

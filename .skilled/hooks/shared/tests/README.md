@@ -1,6 +1,6 @@
 ---
 title: "Shared Hook Tests: CLI Entry, Runtime Payload and Session Reader Suites"
-description: "The CLI entry check, the recorded runtime payload cases and the session reader suites with their store builders and filesystem helpers."
+description: "The CLI entry check, the README code block check, the recorded runtime payload cases and the session reader suites with their store builders and filesystem helpers."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/shared/tests/` holds the test layer for the shared hook helpers. `cli-entry.test.mjs` checks the CLI entry helper through a real path and through a symlinked folder.
+`.skilled/hooks/shared/tests/` holds the test layer for the shared hook helpers. `cli-entry.test.mjs` checks the CLI entry helper through a real path and through a symlinked folder. `readme-code-blocks.test.mjs` reads every README under `.skilled/hooks/` and fails on a code block that never closes or that opens inside another.
 
 `runtime-payloads.test.cjs` feeds recorded `PreToolUse` payloads to the guard commands registered for Claude and Codex, then expects a refusal. It catches a renamed tool that a hand-written payload would hide. It does not cover Vibe, Pi or OpenCode.
 
@@ -67,6 +67,7 @@ Dependency direction: a suite reads `fixtures.mjs` and `helpers.mjs`. `fixtures.
 tests/
 +-- README.md
 +-- cli-entry.test.mjs          # real-path and symlink entry checks
++-- readme-code-blocks.test.mjs # paired code fences in the hook READMEs
 +-- runtime-payloads.test.cjs   # recorded payloads against the registered guards
 +-- fixtures/runtime-payloads/  # one recorded call per tool, for Claude and Codex
 `-- session-readers/            # reader suites, store fixtures and helpers
@@ -93,6 +94,7 @@ tests/
 | File | Responsibility |
 |---|---|
 | `cli-entry.test.mjs` | Checks `isCliEntry()` from the shared CLI entry helper. A script run by its real path is the entry and so is one run through a symlinked folder, while a module that is only imported is not. |
+| `readme-code-blocks.test.mjs` | Walks the hooks tree and names each README and line where a code block is left open or doubled. |
 | `runtime-payloads.test.cjs` | Picks each guard binding whose matcher fires for a recorded tool name, runs its registered command and expects a deny. It also fails when a registered guard has no recorded payload. |
 | `fixtures/runtime-payloads/` | The recorded payloads, with ids and paths replaced. Record a file again when its runtime changes the payload. |
 | `session-readers/` | The reader suites, the store builders in `fixtures.mjs` and the filesystem helpers in `helpers.mjs`. |
@@ -109,7 +111,7 @@ The per-runtime suites cover Claude, Codex, OpenCode, Pi and Vibe. `identity.tes
 |---|---|
 | Imports | A suite imports a reader from `../session-readers/`. No suite reads a live runtime store. |
 | Fixtures | A store builder writes only under the root its suite makes with `withTemp()` or `withTempAsync()`. |
-| Ownership | The session reader, runtime payload and CLI entry suites live here. |
+| Ownership | The session reader, runtime payload, README code block and CLI entry suites live here. |
 | Cleanup | The helper removes its temporary root when the suite body returns. `cleanup()` removes a directory that `tempDir()` made. |
 
 A projected read:
@@ -162,7 +164,13 @@ Run from the repository root.
 node --test .skilled/hooks/shared/tests/cli-entry.test.mjs
 ```
 
-Expected output: the summary reports `pass 3` and `fail 0`.
+Expected result: every test passes, `fail 0`, exit 0.
+
+```bash
+node --test .skilled/hooks/shared/tests/readme-code-blocks.test.mjs
+```
+
+Expected result: every test passes, `fail 0`, exit 0.
 
 ```bash
 node --test .skilled/hooks/shared/tests/runtime-payloads.test.cjs

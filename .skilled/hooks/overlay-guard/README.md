@@ -1,6 +1,6 @@
 ---
 title: 'Overlay Guard: Refuse Edits to Overlay-Owned Files'
-description: 'Pre-write guard that refuses writes to overlay-owned files across eight runtimes and returns the engine refusal line.'
+description: 'Pre-write guard that refuses writes to overlay-owned files in every covered runtime and returns the engine refusal line.'
 trigger_phrases:
   - 'overlay guard'
   - 'overlay owned file'
@@ -61,7 +61,7 @@ The core does not inspect shell command text. A file change made through a shell
 
 Claude registers in `.claude/settings.json` on `PreToolUse` with matcher `Write|Edit|MultiEdit` and a 10 second timeout. Codex registers in `.codex/hooks.json` on `PreToolUse` with matcher `apply_patch|edit` and a 10 second timeout.
 
-The `overlay-guard` entry in `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json` supplies those four registrations and Pi's extension entry. OpenCode loads JavaScript plugins through a flat glob over `.opencode/plugins/`. Pi discovers `.pi/extensions/overlay-guard.ts`, which re-exports `pi/overlay-guard.ts`.
+The `overlay-guard` entry in `.skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/hook-registry.json` supplies both registrations and Pi's extension entry. OpenCode loads JavaScript plugins through a flat glob over `.opencode/plugins/`. Pi discovers `.pi/extensions/overlay-guard.ts`, which re-exports `pi/overlay-guard.ts`.
 
 Vibe registers `overlay-guard` in `.vibe/hooks.toml` as a strict `pre_tool` hook with match `re:write_file|edit`. It checks both the session directory and this checkout.
 

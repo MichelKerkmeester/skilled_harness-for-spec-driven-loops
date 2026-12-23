@@ -86,7 +86,7 @@ Run the whole folder from the repository root.
 node --test .skilled/hooks/post-edit-quality/tests/
 ```
 
-Expected result: `pass 15` and `fail 0`, with exit status 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 Run one suite while you work on it.
 
@@ -94,7 +94,7 @@ Run one suite while you work on it.
 node --test .skilled/hooks/post-edit-quality/tests/codex-post-edit-quality.test.cjs
 ```
 
-Expected result: `pass 2` and `fail 0`, with exit status 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 ---
 

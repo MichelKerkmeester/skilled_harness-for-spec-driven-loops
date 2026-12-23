@@ -20,8 +20,8 @@ You are the **single point of accountability**. The user receives ONE coherent r
 
 **Runtime Directory Resolution**: OpenCode profile reads `.opencode/agents/`; Claude profile reads `.claude/agents/`. Choose the active runtime directory once per workflow and keep dispatches within it.
 
-**Delegation Tool Per Runtime**: The delegation tool is named differently in each runtime — `task` in OpenCode, `Agent` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi — and each runtime mirror declares the name that applies to it.
-Delegate through the active runtime's name, and treat a mirror that declares no delegation tool as unable to dispatch.
+**Delegation Tool Per Runtime**: The delegation tool is named differently in each runtime: `task` in OpenCode, `Agent` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi, `agents.spawn` in Mistral Vibe.
+Delegate through the active runtime's name, and treat a mirror whose tool list names no delegation tool as unable to dispatch. The Pi mirror is one: its generated tool list leaves `subagent` out.
 
 **Agent I/O Contract**: When helpful, include an `AGENT_IO_DISPATCH v1` header in delegated prompts and accept optional `AGENT_IO_RESULT v1` envelopes appended to native agent output. The contract is advisory only; missing headers or envelopes are never a rejection reason.
 

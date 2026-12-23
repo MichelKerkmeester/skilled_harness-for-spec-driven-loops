@@ -117,10 +117,7 @@ Run the commands from the repository root.
 bun .skilled/hooks/mcp-route-guard/lib/mcp-route-guard.test.cjs
 ```
 
-Expected output: `[mcp-route-guard] 18/18 assertions passed` and exit status 0.
-
-```bash
-Expected output: `ok | 6 passed | 0 failed` and exit status 0.
+Expected result: every assertion passes, exit 0.
 
 ```bash
 MCP_ROUTE_GUARD_DISABLED=1 bun .skilled/hooks/mcp-route-guard/claude/mcp-route-guard.cjs < /dev/null

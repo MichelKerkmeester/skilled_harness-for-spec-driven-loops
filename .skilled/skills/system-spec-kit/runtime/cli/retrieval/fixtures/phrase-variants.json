@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0b3f49d1706c25f412b3cc95f45001925a066cf8a5ce6ede1497a84da27a8219",
+  "manifestHash": "4b8bbabb51b00fad37cd9cdb3079d79a60b5e38329d9f4ba860d914e31ed8cbb",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -34699,6 +34699,9 @@
     "council resume continuity projection": [
       "council resume continuity projection"
     ],
+    "council separate seats": [
+      "council separate seats"
+    ],
     "council shadow parity rollback tasks": [
       "council shadow parity rollback tasks"
     ],
@@ -43414,6 +43417,9 @@
     ],
     "design perfection acceptance criteria": [
       "design perfection acceptance criteria"
+    ],
+    "design perfection decision record": [
+      "design perfection decision record"
     ],
     "design perfection implementation summary": [
       "design perfection implementation summary"
@@ -68932,6 +68938,9 @@
     ],
     "list notion workspace users": [
       "list Notion workspace users"
+    ],
+    "list of three items": [
+      "list of three items"
     ],
     "list open operator decisions": [
       "list open operator decisions"
@@ -120428,6 +120437,9 @@
     "sk create with human voice 1 2 7 0": [
       "sk-create-with-human-voice 1.2.7.0"
     ],
+    "sk create with human voice 1 2 8 0": [
+      "sk-create-with-human-voice 1.2.8.0"
+    ],
     "sk create with human voice implementation summary": [
       "sk create with human voice implementation summary"
     ],
@@ -120469,6 +120481,9 @@
     ],
     "sk create with human voice v1 2 7 0": [
       "sk-create-with-human-voice v1.2.7.0"
+    ],
+    "sk create with human voice v1 2 8 0": [
+      "sk-create-with-human-voice v1.2.8.0"
     ],
     "sk deep research cli codex dispatch": [
       "sk-deep-research cli-codex dispatch"
@@ -134989,6 +135004,9 @@
     "system spec kit 2 19 8 0": [
       "system-spec-kit 2.19.8.0"
     ],
+    "system spec kit 2 19 9 0": [
+      "system-spec-kit 2.19.9.0"
+    ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
     ],
@@ -135706,6 +135724,9 @@
     "system spec kit v2 19 8 0": [
       "system-spec-kit v2.19.8.0"
     ],
+    "system spec kit v2 19 9 0": [
+      "system-spec-kit v2.19.9.0"
+    ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
     ],
@@ -136089,6 +136110,9 @@
     ],
     "task summary": [
       "task summary"
+    ],
+    "task template commit stamp": [
+      "task template commit stamp"
     ],
     "task with comments": [
       "task with comments"

@@ -48,7 +48,7 @@ Run from the repository root.
 .skilled/node_modules/.bin/vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/session-lifecycle/tests/pi-session-start-advisories.test.ts
 ```
 
-Expected result: `Tests  3 passed (3)` in one test file, with exit status 0.
+Expected result: every test passes, exit 0.
 
 ---
 

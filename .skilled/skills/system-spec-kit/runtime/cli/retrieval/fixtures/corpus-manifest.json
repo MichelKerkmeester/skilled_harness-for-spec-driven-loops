@@ -1,5 +1,5 @@
 {
-  "corpusHash": "081f3aa4f67e1add3792d19935b17bd1ae3e9d430f3bfd652b009cbe8fb6e936",
+  "corpusHash": "e7c3e97c54a13b57d31c24372f86c3a0f84df214b7b9a49f23f561ac0e865398",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31333,
+  "includedPathCount": 31336,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -5553,6 +5553,7 @@
     ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.5.0.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.6.0.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.7.0.md",
+    ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.8.0.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/manual-testing-playbook/scope-gate/accuracy-outranks-the-standard.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/manual-testing-playbook/scope-gate/code-and-quotations-untouched.md",
@@ -8785,6 +8786,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.19.6.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.7.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.8.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.9.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.2.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.3.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.4.0.0.md",
@@ -22270,6 +22272,7 @@
     "specs/system-skilled-bots/008-live-run-view/007-step-search-and-depth/spec.md",
     "specs/system-skilled-bots/008-live-run-view/007-step-search-and-depth/tasks.md",
     "specs/system-skilled-bots/008-live-run-view/008-design-perfection/acceptance-criteria.md",
+    "specs/system-skilled-bots/008-live-run-view/008-design-perfection/decision-record.md",
     "specs/system-skilled-bots/008-live-run-view/008-design-perfection/design/drawings.md",
     "specs/system-skilled-bots/008-live-run-view/008-design-perfection/goal.md",
     "specs/system-skilled-bots/008-live-run-view/008-design-perfection/implementation-summary.md",
@@ -31357,7 +31360,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "0b3f49d1706c25f412b3cc95f45001925a066cf8a5ce6ede1497a84da27a8219",
+  "manifestHash": "4b8bbabb51b00fad37cd9cdb3079d79a60b5e38329d9f4ba860d914e31ed8cbb",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
