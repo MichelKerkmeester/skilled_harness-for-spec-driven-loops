@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5411efe4a9a3cf62bfe5c81cea1035ab76b4b8f4907811299697bb18830cdff4",
+  "manifestHash": "856c6fabf3a43c14658a01c1172f61bf953dce18387e2c02fd41e157792f207c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -126515,9 +126515,6 @@
     ],
     "software factory code folder": [
       "software factory code folder"
-    ],
-    "software factory for one repository": [
-      "software factory for one repository"
     ],
     "software factory loop bots": [
       "software factory loop bots"

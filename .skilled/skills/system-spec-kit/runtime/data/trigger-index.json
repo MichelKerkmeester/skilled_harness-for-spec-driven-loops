@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5411efe4a9a3cf62bfe5c81cea1035ab76b4b8f4907811299697bb18830cdff4",
+  "manifestHash": "856c6fabf3a43c14658a01c1172f61bf953dce18387e2c02fd41e157792f207c",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -157011,9 +157011,6 @@
     ],
     "software factory code folder": [
       "c79459cce6"
-    ],
-    "software factory for one repository": [
-      "61605ca38d"
     ],
     "software factory loop bots": [
       "0faddcb49e"
