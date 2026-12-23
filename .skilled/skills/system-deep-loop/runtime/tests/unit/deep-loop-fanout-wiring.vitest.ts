@@ -76,6 +76,16 @@ describe.each(WORKFLOWS)('%s fan-out wiring', (file) => {
     expect(reason).toContain('orchestration-summary.json');
     expect(reason).toContain('lineages/<label>/');
     expect(reason.indexOf('lineages/<label>/')).toBeLessThan(reason.indexOf("frozen default 'converged'"));
+    // A resumed run lists its finished lineages as skipped, and with every lineage skipped
+    // a reader of `succeeded` alone would find no row and report the default.
+    expect(reason).toContain('lists with status succeeded or skipped_complete');
+  });
+
+  it('names a way out of a refused resume for the same run, for a new topic and for a live run', () => {
+    const [spawn] = findSteps(loadWorkflow(file), 'step_fanout_spawn_cli');
+    expect(spawn.on_fail).toContain('--only-lineage LABEL');
+    expect(spawn.on_fail).toContain(`/${file.replace('deep-', 'deep:').replace('.yaml', '')} again with --restart`);
+    expect(spawn.on_fail).toContain('--stop');
   });
 
   it('stages only paths that state_paths defines', () => {

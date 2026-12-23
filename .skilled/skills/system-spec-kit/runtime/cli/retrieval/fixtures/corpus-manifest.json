@@ -1,5 +1,5 @@
 {
-  "corpusHash": "f572807d70b0b8f31ca2f0386f2b5e924d8cbe2b4955503052eabefd6639dbd2",
+  "corpusHash": "081f3aa4f67e1add3792d19935b17bd1ae3e9d430f3bfd652b009cbe8fb6e936",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31331,
+  "includedPathCount": 31333,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7145,6 +7145,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.14.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.15.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.16.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.17.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
@@ -8783,6 +8784,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.19.5.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.6.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.7.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.8.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.2.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.3.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.4.0.0.md",
@@ -31355,7 +31357,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "0b5219b42b5276fe67c6e69af5ab0699063a7a1ea80a1bcd216b89a48b0ba793",
+  "manifestHash": "0b3f49d1706c25f412b3cc95f45001925a066cf8a5ce6ede1497a84da27a8219",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

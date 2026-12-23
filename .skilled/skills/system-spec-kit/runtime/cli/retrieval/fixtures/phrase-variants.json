@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0b5219b42b5276fe67c6e69af5ab0699063a7a1ea80a1bcd216b89a48b0ba793",
+  "manifestHash": "0b3f49d1706c25f412b3cc95f45001925a066cf8a5ce6ede1497a84da27a8219",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -81636,6 +81636,9 @@
     "one workflow file per command": [
       "one workflow file per command"
     ],
+    "only lineage summary": [
+      "only-lineage summary"
+    ],
     "onnx backend rejected": [
       "onnx backend rejected"
     ],
@@ -91278,6 +91281,9 @@
     ],
     "phase map and prearchive rewrites tasks": [
       "phase map and prearchive rewrites tasks"
+    ],
+    "phase map date": [
+      "phase map date"
     ],
     "phase map repair evidence": [
       "phase map repair evidence"
@@ -105577,6 +105583,9 @@
     ],
     "resume directive lifecycle phase 018": [
       "resume directive lifecycle phase 018"
+    ],
+    "resume fan out run": [
+      "resume fan-out run"
     ],
     "resume goal isolation": [
       "resume goal isolation"
@@ -130488,6 +130497,9 @@
     "status compatibility": [
       "status compatibility"
     ],
+    "status complete warning": [
+      "status complete warning"
+    ],
     "status completion consistency gate on ignored": [
       "STATUS_COMPLETION_CONSISTENCY_GATE on ignored"
     ],
@@ -133108,6 +133120,9 @@
     "system deep loop 2 3 16 0": [
       "system-deep-loop 2.3.16.0"
     ],
+    "system deep loop 2 3 17 0": [
+      "system-deep-loop 2.3.17.0"
+    ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
@@ -133446,6 +133461,9 @@
     ],
     "system deep loop v2 3 16 0": [
       "system-deep-loop v2.3.16.0"
+    ],
+    "system deep loop v2 3 17 0": [
+      "system-deep-loop v2.3.17.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -134968,6 +134986,9 @@
     "system spec kit 2 19 7 0": [
       "system-spec-kit 2.19.7.0"
     ],
+    "system spec kit 2 19 8 0": [
+      "system-spec-kit 2.19.8.0"
+    ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
     ],
@@ -135681,6 +135702,9 @@
     ],
     "system spec kit v2 19 7 0": [
       "system-spec-kit v2.19.7.0"
+    ],
+    "system spec kit v2 19 8 0": [
+      "system-spec-kit v2.19.8.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"

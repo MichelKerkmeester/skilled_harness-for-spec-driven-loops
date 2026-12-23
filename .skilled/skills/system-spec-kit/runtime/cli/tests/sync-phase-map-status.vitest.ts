@@ -215,6 +215,28 @@ describe('sync-phase-map-status', () => {
     expect(readFixtureFile(parentPath, 'spec.md')).toContain(originalRow);
   });
 
+  it.each([
+    { evidence: 'a filled Completed cell', summary: ['---', 'completion_pct: 0', '---', '| **Completed** | 2026-12-22 |'], expected: 'Draft' },
+    { evidence: 'completion_pct 100', summary: ['---', 'completion_pct: 100', '---', '| **Completed** | 2026-12-22 |'], expected: 'Complete' },
+    { evidence: 'completion_pct 100 only in a fenced example', summary: ['---', 'completion_pct: 0', '---', '```yaml', 'completion_pct: 100', '```'], expected: 'Draft' },
+    { evidence: 'completion_pct 100 without any frontmatter', summary: ['# Summary', '---', 'completion_pct: 100', '---'], expected: 'Draft' },
+    { evidence: 'a template comment above frontmatter at completion_pct 100', summary: ['<!-- SPECKIT_TEMPLATE_SOURCE: x -->', '---', 'completion_pct: 100', '---'], expected: 'Complete' },
+    { evidence: 'a quoted completion_pct 100 with a comment', summary: ['---', 'completion_pct: "100" # done', '---'], expected: 'Complete' },
+    { evidence: 'a Complete Status row', summary: ['---', 'completion_pct: 0', '---', '| **Status** | Complete |'], expected: 'Complete' },
+  ])('writes $expected for a Draft child whose summary has $evidence', ({ summary: summaryLines, expected }) => {
+    const parentPath = createTempParent(
+      [{ folder: '001-draft', status: 'Draft' }],
+      [{ folder: '001-draft', status: 'Draft' }],
+    );
+    fs.writeFileSync(path.join(parentPath, '001-draft', 'implementation-summary.md'), summaryLines.join('\n'), 'utf8');
+
+    runSyncPhaseMapStatus({ phaseParentPath: parentPath, dryRun: false });
+
+    expect(readFixtureFile(parentPath, 'spec.md')).toContain(
+      `| 001 | \`001-draft/\` | Test child documentation | ${expected} |`,
+    );
+  });
+
   it('uses only the leading child status when updating a map row', () => {
     const parentPath = createTempParent(
       [{ folder: '001-release-note', status: 'Complete (shipped in the v4 release)' }],

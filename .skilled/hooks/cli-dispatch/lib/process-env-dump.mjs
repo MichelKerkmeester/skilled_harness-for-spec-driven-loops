@@ -204,19 +204,69 @@ function envSplitString(words) {
 }
 
 /**
+ * One line without its comment. A `#` opens one only at the start of a word and outside quotes,
+ * so `a#b`, `"# x"` and `${#name}` stay. The `)` of a subshell ends a word and the one of `$(...)`
+ * does not. Inside backticks the closing backtick ends a comment.
+ * @param {string} line
+ * @param {{quote: string|null, tick: boolean, wordStart: boolean, parens: boolean[]}} state - What
+ *   the lines before left open. Updated in place, since a quote can span lines. `parens` holds one
+ *   entry per open `(`, true when it opened a substitution.
+ * @returns {string}
+ */
+function withoutComment(line, state) {
+  let kept = '';
+  let escaped = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const c = line[i];
+    const { wordStart } = state;
+    state.wordStart = false;
+    if (state.quote) {
+      if (c === '\\' && state.quote === '"') kept += line[i++];
+      else if (c === state.quote) state.quote = null;
+    } else if (c === '\\') {
+      escaped = i + 1 === line.length;
+      // An escaped line end joins two lines, so a word starts after it only if one started here.
+      if (escaped) state.wordStart = wordStart;
+      kept += line[i++];
+    } else if (c === '#' && wordStart) {
+      const end = state.tick ? line.indexOf('`', i) : -1;
+      if (end < 0) break;
+      i = end - 1;
+      continue;
+    } else if (c === "'" || c === '"') {
+      state.quote = c;
+    } else if (c === '`') {
+      state.tick = !state.tick;
+      state.wordStart = state.tick;
+    } else if (c === ')') {
+      state.wordStart = !state.parens.pop();
+    } else {
+      if (c === '(') state.parens.push(i > 0 && '$<>'.includes(line[i - 1]));
+      state.wordStart = /[\s;&|(]/.test(c);
+    }
+    kept += line[i] ?? '';
+  }
+  if (!escaped) state.wordStart = true;
+  return kept;
+}
+
+/**
  * The text with every here-document body removed, unless a shell reads it. A body is data for
  * `cat` or an interpreter, so a line such as `env` in it is not a command. Handed to `bash`
  * or `sh` it is a script and stays.
  * @param {string} text
+ * @param {boolean} [dropComments] - Also remove the comments of the lines that stay.
  * @returns {string}
  */
-function withoutHeredocBodies(text) {
+function withoutHeredocBodies(text, dropComments = false) {
   const lines = text.split('\n');
   const kept = [];
+  const state = { quote: null, tick: false, wordStart: true, parens: [] };
   for (let i = 0; i < lines.length; i += 1) {
-    kept.push(lines[i]);
-    for (const marker of lines[i].matchAll(/(?<!<)<<-?\s*(['"]?)([A-Za-z_][\w-]*)\1/g)) {
-      const before = simpleCommands(lines[i].slice(0, marker.index)).pop() ?? [];
+    const line = dropComments ? withoutComment(lines[i], state) : lines[i];
+    kept.push(line);
+    for (const marker of line.matchAll(/(?<!<)<<-?\s*(['"]?)([A-Za-z_][\w-]*)\1/g)) {
+      const before = simpleCommands(line.slice(0, marker.index)).pop() ?? [];
       if (SCRIPT_SHELLS.has(baseName(before[programIndex(before)] ?? '').toLowerCase())) continue;
       while (i + 1 < lines.length && lines[i + 1].trim() !== marker[2]) i += 1;
     }
@@ -299,7 +349,16 @@ function pgrepPrintsCommandLines(args) {
  */
 export function processEnvDumpTarget(command, depth = 0) {
   if (typeof command !== 'string' || !command || depth > MAX_SHELL_NESTING) return null;
-  const text = withoutHeredocBodies(command);
+  const hit = dumpTargetIn(withoutHeredocBodies(command), depth);
+  if (hit || !command.includes('#')) return hit;
+  // An odd quote in a comment opens a string for the tokenizer, which then swallows every later
+  // command. So a clean text with a `#` is judged once more without its comments. The second look
+  // can only add a verdict.
+  return dumpTargetIn(withoutHeredocBodies(command, true), depth);
+}
+
+/** The first form in one command text that would print a process environment, or null. */
+function dumpTargetIn(text, depth) {
   for (const body of substitutionBodies(text)) {
     const hit = processEnvDumpTarget(body, depth + 1);
     if (hit) return hit;

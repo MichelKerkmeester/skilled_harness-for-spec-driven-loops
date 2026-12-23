@@ -51,7 +51,7 @@ The test files sit outside that order. Each one imports all three modules so it 
 | `dispatch-rule-checks.mjs` | Reads the rule sidecars and grades a command against them. |
 | `dispatch-audit.mjs` | Recognizes a dispatch and writes one redacted JSONL line per call. |
 | `opencode-version.mjs` | Resolves an OpenCode binary to a supported family or `unknown`. |
-| `process-env-dump.mjs` | Reads a shell command and names the form that would print a process environment. The rule engine appends its verdict for every command. |
+| `process-env-dump.mjs` | Reads a shell command and names the form that would print a process environment. It reads a command that holds a `#` a second time without its comments, so an apostrophe in a comment does not hide a later dump. Two rare forms are still missed: a space and `#` inside nested double quotes or `${...}`, and a `#` directly after an array, an extglob, a zsh `=(...)` or a `case` inside `$(...)`. The rule engine appends its verdict for every command. |
 | `process-kill-pattern.mjs` | Reads a shell command and names the form that would kill processes by pattern, by a shared program name, by pid -1 or by pids from a search. The rule engine appends its verdict for every command. |
 | `dispatch-rule-checks.test.mjs` | `node --test` suite for the rule engine. |
 | `process-env-dump.test.mjs` | `node --test` suite for the environment dump rule, with one run of the Claude preflight. |

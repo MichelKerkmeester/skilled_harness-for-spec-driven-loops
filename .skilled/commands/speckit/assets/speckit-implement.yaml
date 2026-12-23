@@ -591,7 +591,7 @@ workflow:
         trigger: "The second dispatch returns REQUESTED_CHANGES."
         action: "List the P0 and open P1 findings, write no implementation-summary.md and claim no completion."
         modes: { confirm: "stop and show the findings", auto: "stop, report the findings and report no success", autopilot: "emit SPECKIT_AUTOPILOT_RESULT with reason verification_failed" }
-    activities: ["Dispatch @review first, as review_dispatch states, and act on its verdict before any other activity", Run validation on spec folder, Verify all tasks completed, Validate tests pass, Confirm plan followed, Generate implementation-summary.md, Update all task status, Reread the request and its amendments and map each outcome they ask for to a Met row or name it as not done]
+    activities: ["Dispatch @review first, as review_dispatch states, and act on its verdict before any other activity", Run validation on spec folder, Verify all tasks completed, Validate tests pass, Confirm plan followed, Generate implementation-summary.md, Update all task status, Reread the request and its amendments and map each outcome they ask for to a Met row or name it as not done, "When every task, every acceptance-criteria row and every phase child is closed, set the Status row in [SPEC_FOLDER]/spec.md to Complete and run node .skilled/skills/system-spec-kit/runtime/cli/spec/repair-derived.cjs --folder [SPEC_FOLDER] --apply. Otherwise leave the Status as it is"]
     pre_completion_validation:
       enforcement: MANDATORY
       outcomes: { success: "continue", user_error: "STOP and fix invocation", validation_error: "STOP and fix", test_failure: "STOP and fix the failing tests, then rerun them before completion continues", system_error: "STOP and diagnose tooling or file I/O" }

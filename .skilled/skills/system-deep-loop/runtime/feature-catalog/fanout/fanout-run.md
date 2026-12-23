@@ -7,7 +7,7 @@ trigger_phrases:
   - "spawn fanout lineages"
   - "per-kind state-dir isolation"
   - "cli subprocess fanout dispatch"
-version: 1.4.41.0
+version: 1.4.42.0
 ---
 
 # Fan-out CLI lineage driver
@@ -54,11 +54,19 @@ spawns nothing for it, under `--only-lineage` too, so a forced rerun needs that 
 convergence policy. A lineage that recorded a terminal stop row must also pass the stop-reason
 and cap checks the post-attempt check applies to that row; only a lineage with no terminal row is
 skipped on its config and artifacts alone. The post-attempt check stays strict. A finished lineage
-is skipped only for the run it finished under: when its recorded `topic` (research) or `reviewTarget`
-(review), or the executor fields in its `invocation-metadata.json` (kind, model, effort, tier,
+is skipped only for the run it finished under. At dispatch the runner records the exact topic
+(research) or review target (review) as `binding` in the lineage's `invocation-metadata.json` and
+matches a rerun on that value. The model writes the lineage config and may shorten a long topic
+there, so the config's `topic` or `reviewTarget` is read only for a lineage without a `binding`.
+Once every completion check has passed the runner also sets the config's `status` to `complete`, so a
+finished lineage whose model left the first status is not run again. When the topic or target,
+or the executor fields in `invocation-metadata.json` (kind, model, effort, tier,
 requested sandbox, permission and web search, not the executable path or version), differ from
 this run's, the whole run is refused with exit 3 and reason `finished_lineage_mismatch`, before any spawn,
-ledger mark or summary write, with a message naming each mismatched lineage and `--restart`. One
+ledger mark or summary write. The message names each mismatched lineage and the ways out: this command
+with `--only-lineage LABEL` for each open lineage it lists when the run is the same,
+`/deep:research` or `/deep:review` with `--restart` when it is a new one, and this command with
+`--stop` for a run that is still going. One
 mismatch refuses every lineage, because the merge reads every lineage folder and a partial refusal
 would mix old results with new ones. The sandbox is matched on the requested mode
 (`sandboxWidenedFrom`, else `sandboxNarrowedFrom`, else `sandboxMode`), so a lineage recorded
@@ -310,7 +318,7 @@ A lineage counts as fulfilled only when its state log holds at least one iterati
 
 A fatally failed lineage prints one stderr line at once with its label and failure class. Provider ids, URLs and emails are masked in the ledger, stderr, a rotated log and every kept lineage log, which is masked once its lineage settles as succeeded, failed or stopped. A rerun rotates the previous raw log to `logs/fanout-lineage.N.out` instead of overwriting it. The runner has no settle-time metadata refresh, so a research or review fan-out never rewrites the packet's `description.json` or `graph-metadata.json`, and `--no-metadata-refresh` is refused as an unknown option.
 
-The stdout summary and `orchestration-summary.json` carry `lineages`, one `{label, status, failure_class, exit_code, rerun_command}` row per lineage. `status` is `succeeded`, `skipped_complete` or `failed`. A failed lineage's `failure_class` is its class, or `exit` when the failure names none, and its `rerun_command` is the run's own argv, with any earlier `--only-lineage` pair dropped, plus `--only-lineage LABEL`, so the lineage keeps its share of the matrix. The runner path in it is absolute, and so are the values of `--base-artifact-dir` and the `*-file` flags (`--research-topic-file`, `--review-focus-file`, `--review-target-file`, `--fanout-config-json-file`); the other arguments stay as given, so run it from the original working directory. A succeeded or `skipped_complete` lineage has a null `failure_class` and no rerun command, because a rerun would skip it as finished. A failed lineage whose config is `complete` cannot be rerun in place either, so its `rerun_command` is null and a `rerun_note` says to archive its `lineages/<label>/` folder first and names the command to run after.
+The stdout summary and `orchestration-summary.json` carry `lineages`, one `{label, status, failure_class, exit_code, rerun_command}` row per lineage. `status` is `succeeded`, `skipped_complete` or `failed`. On an `--only-lineage` run the file also gets a row for every other lineage of the matrix, read from its last result in the status ledger with a null `exit_code` when that lineage succeeded, and `total`, `succeeded`, `failed`, `all_failed` and `failure_classes` count over all those rows. A lineage that was started or stopped and never settled gets no row. Neither does a succeeded one whose recorded `binding` differs from this run's topic or target, so the merge marks its findings `runner_unreported` instead of trusting them, nor a succeeded one whose folder was archived. A failed lineage keeps its row after its folder was archived. A lineage without a `binding` is not judged on its topic. The stdout summary, the exit code and `total_cli_lineages` stay with the lineage that ran. A failed lineage's `failure_class` is its class, or `exit` when the failure names none, and its `rerun_command` is the run's own argv, with any earlier `--only-lineage` pair dropped, plus `--only-lineage LABEL`, so the lineage keeps its share of the matrix. The runner path in it is absolute, and so are the values of `--base-artifact-dir` and the `*-file` flags (`--research-topic-file`, `--review-focus-file`, `--review-target-file`, `--fanout-config-json-file`); the other arguments stay as given, so run it from the original working directory. A succeeded or `skipped_complete` lineage has a null `failure_class` and no rerun command, because a rerun would skip it as finished. A failed lineage whose config is `complete` cannot be rerun in place either, so its `rerun_command` is null and a `rerun_note` says to archive its `lineages/<label>/` folder first and names the command to run after.
 
 Those two carriers also hold `concurrency`, the width block `{configured, observed_peak, mean_in_flight}` the pool builds, and a top-level `preempted` count. `preempted` counts preemption events rather than lineages, so a lineage preempted twice in one run counts twice. A stopped run's summary carries `concurrency: {configured}` alone.
 

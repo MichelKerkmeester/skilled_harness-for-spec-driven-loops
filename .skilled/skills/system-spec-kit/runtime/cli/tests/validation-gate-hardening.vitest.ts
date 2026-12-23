@@ -44,7 +44,9 @@ function writeFile(filePath: string, content: string): void {
 
 function createPacket(workspace: string, packetId: string, options: {
   specStatus?: string;
-  implementationStatus?: string;
+  // null leaves the Status row out of the summary.
+  implementationStatus?: string | null;
+  completionPct?: number;
   metadataId?: string;
   parentId?: string | null;
   checklist?: string;
@@ -56,7 +58,7 @@ function createPacket(workspace: string, packetId: string, options: {
 } = {}): string {
   const folder = path.join(workspace, '.opencode', 'specs', packetId);
   const specStatus = options.specStatus ?? 'Planned';
-  const implementationStatus = options.implementationStatus ?? specStatus;
+  const implementationStatus = options.implementationStatus === undefined ? specStatus : options.implementationStatus;
   const metadataId = options.metadataId ?? packetId;
   const parentId = options.parentId === undefined ? packetId.split('/').slice(0, -1).join('/') : options.parentId;
   fs.mkdirSync(folder, { recursive: true });
@@ -88,12 +90,12 @@ function createPacket(workspace: string, packetId: string, options: {
     // author could edit away without doing the real work.
     options.scaffoldMarker ? `    packet_pointer: "scaffold/${metadataId}"` : `    packet_pointer: "${metadataId}"`,
     '    last_updated_by: "test-author"',
-    '    completion_pct: 100',
+    `    completion_pct: ${options.completionPct ?? 100}`,
     '---',
     '# Implementation Summary',
     '| Field | Value |',
     '|-------|-------|',
-    `| **Status** | ${implementationStatus} |`,
+    ...(implementationStatus === null ? [] : [`| **Status** | ${implementationStatus} |`]),
   ].join('\n'));
   writeFile(path.join(folder, 'description.json'), JSON.stringify({ specFolder: metadataId, description: 'fixture' }, null, 2));
   writeFile(path.join(folder, 'graph-metadata.json'), JSON.stringify({
@@ -212,6 +214,73 @@ describe('validation gate hardening', () => {
     expect(enforced.code).toBe(2);
     expect(enforced.stdout).toContain('spec.md and implementation-summary.md statuses disagree');
     expect(enforced.stdout).toContain('spec.md Status=Planned classified=planned');
+  });
+
+  describe('finished packet with an open spec.md Status', () => {
+    const FINISHED = '- [x] T001 Done\n';
+    const WARNING = 'records completion_pct 100 and tasks.md has no open task';
+
+    function check(options: Parameters<typeof createPacket>[2], env: Record<string, string> = {}) {
+      const folder = createPacket(makeWorkspace(), 'system-speckit/995-finished', { implementationStatus: null, ...options });
+      return runValidate(folder, 'STATUS_CROSS_DOC_CONSISTENCY', env);
+    }
+
+    it.each(['Draft', 'In Progress'])('warns without failing under strict and enforcement when the Status is %s', (specStatus) => {
+      const result = check({ specStatus, tasks: FINISHED }, { SPECKIT_STATUS_CROSS_DOC_ENFORCE: 'true' });
+      expect(result.code).toBe(0);
+      expect(result.stdout).toContain(`spec.md Status is '${specStatus}'`);
+      expect(result.stdout).toContain(WARNING);
+      expect(result.stdout).toContain('Set the Status in spec.md to Complete, or lower completion_pct');
+      expect(result.stdout).toContain('RESULT: PASSED');
+      expect(result.stdout).toMatch(/Warnings: 1/);
+    });
+
+    it.each([
+      ['Draft', false],
+      ['In Progress', false],
+      ['Complete', true],
+    ])('with a phase whose Status is %s it warns: %s', (phaseStatus, warns) => {
+      const workspace = makeWorkspace();
+      const folder = createPacket(workspace, 'system-speckit/995-finished', { implementationStatus: null, tasks: FINISHED });
+      createPacket(workspace, 'system-speckit/995-finished/001-phase', { specStatus: phaseStatus });
+      const result = runValidate(folder, 'STATUS_CROSS_DOC_CONSISTENCY');
+      expect(result.stdout.includes(WARNING)).toBe(warns);
+    });
+
+    it.each([
+      ['on one line', '<!-- SPECKIT_TEMPLATE_SOURCE: x -->\n'],
+      ['over several lines', '\n<!--\ncompletion_pct: 0\n-->\n'],
+    ])('reads the percentage below a comment %s above the frontmatter', (_label, comment) => {
+      const folder = createPacket(makeWorkspace(), 'system-speckit/995-finished', { implementationStatus: null, tasks: FINISHED });
+      const summary = path.join(folder, 'implementation-summary.md');
+      fs.writeFileSync(summary, `${comment}${fs.readFileSync(summary, 'utf8')}`);
+      expect(runValidate(folder, 'STATUS_CROSS_DOC_CONSISTENCY').stdout).toContain(WARNING);
+    });
+
+    it.each([
+      ['a fenced block', '```markdown\n- [ ] T000 Example\n```\n'],
+      ['a comment over several lines', '<!--\n- [ ] T000 Example\n-->\n'],
+    ])('does not read an open task example in %s as an open task', (_label, example) => {
+      expect(check({ tasks: `${example}${FINISHED}` }).stdout).toContain(WARNING);
+    });
+
+    it.each([
+      ['one task is open', { tasks: `${FINISHED}- [ ] T002 Open\n` }],
+      ['one task is blocked', { tasks: `${FINISHED}- [B] T002 Blocked\n` }],
+      ['the task list is empty', { tasks: '# Tasks\n' }],
+      ['the only ticked task is an example', { tasks: '```\n- [x] T000 Example\n```\n' }],
+      ['an open task follows a comment marker in running text', { tasks: `${FINISHED}Use <!-- here\n- [ ] T002 Open\n` }],
+      ['an unclosed fence hides the rest', { tasks: `${FINISHED}\`\`\`\n- [ ] T002 Open\n` }],
+      ['the percentage is below 100', { tasks: FINISHED, completionPct: 95 }],
+      ['the Status is Complete', { tasks: FINISHED, specStatus: 'Complete' }],
+      ['the summary Status agrees', { tasks: FINISHED, implementationStatus: 'Planned' }],
+      ['the summary Status is not classified', { tasks: FINISHED, implementationStatus: 'Blocked' }],
+    ])('stays quiet when %s', (_label, options) => {
+      const result = check(options);
+      expect(result.code).toBe(0);
+      expect(result.stdout).not.toContain(WARNING);
+      expect(result.stdout).toMatch(/Warnings: 0/);
+    });
   });
 
   it('uses the shared status classifier for scaffold marker enforcement', () => {

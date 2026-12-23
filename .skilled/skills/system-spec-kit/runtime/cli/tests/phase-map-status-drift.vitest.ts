@@ -110,7 +110,9 @@ describe('PHASE_MAP_STATUS_DRIFT shell rule', () => {
     expect(result.status).toBe('warn');
     expect(result.details).toEqual([
       "001-complete-stale: phase map says 'Pending' (planned) but its spec.md says 'Complete' (complete)",
+      result.remediation,
     ]);
+    expect(result.remediation).toContain('repair-derived.cjs --folder');
     expect(digest(path.join(DRIFTED, 'spec.md'))).toBe(before);
   });
 
@@ -125,10 +127,18 @@ describe('PHASE_MAP_STATUS_DRIFT shell rule', () => {
       expect(result).toMatchObject({ status: 'pass', details: [] });
     });
 
-    it('ignores a Draft child whose scaffolded summary carries a Completed date, as Done is not claimed by spec.md', () => {
+    it('sees no change for a Draft child whose scaffolded summary carries a Completed date', () => {
       const root = parent(['001-draft=Draft'], { '001-draft': 'Draft' });
       writeFileSync(path.join(root, '001-draft', 'implementation-summary.md'),
         '# Summary\n\n| Field | Value |\n|-------|-------|\n| **Completed** | 2026-12-17 |\n');
+      const raw = execFileSync('node', [path.join(CLI_ROOT, 'dist', 'spec', 'sync-phase-map-status.js'), '--dry-run', root], { encoding: 'utf8' });
+      expect(raw).toContain('phaseMapRowsCorrected: 0');
+      expect(runRule(root, { enforce: 'true', strict: true }).status).toBe('pass');
+    });
+
+    it('ignores a Draft child whose summary claims completion, as its own spec.md does not', () => {
+      const root = parent(['001-draft=Draft'], { '001-draft': 'Draft' });
+      writeFileSync(path.join(root, '001-draft', 'implementation-summary.md'), '---\ncompletion_pct: 100\n---\n# Summary\n');
       const raw = execFileSync('node', [path.join(CLI_ROOT, 'dist', 'spec', 'sync-phase-map-status.js'), '--dry-run', root], { encoding: 'utf8' });
       expect(raw).toContain('001-draft: Draft -> Complete (implementation-summary)');
       expect(runRule(root, { enforce: 'true', strict: true }).status).toBe('pass');

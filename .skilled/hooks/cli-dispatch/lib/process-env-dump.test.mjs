@@ -93,6 +93,29 @@ test('every form that prints a process environment is named by the rule', () => 
   }
 });
 
+test('a quote in a comment does not hide the command after it', () => {
+  for (const command of [
+    "# don't stop\nenv", "ls # don't stop\nenv", "ls;# don't stop\nprintenv", "(# don't\nenv)", '# say "hi\nenv | sort',
+    "echo a 'b # c' \"d # e\" # don't\nexport -p", "echo \\\n# don't\nenv", "echo `date # don't`; env", "echo $(date # don't\n); env",
+    "bash -c \"# don't\nenv\"", "cat > n.md <<'EOF' # don't\nbody\nEOF\nenv", "# don't <<EOF\nenv",
+    // A # inside a word, a quote or an expansion opens no comment, so the listing on its line stays in view.
+    "# don't\necho a#b; env", "# don't\necho ${#name}; env", "# don't\necho $#; env", "# don't\necho \\# x; env",
+    "# don't\necho 'a\n# b'; env", "# don't\necho http://x.test/#top; env",
+    // Right after a subshell a # opens a comment. Right after a substitution it belongs to the word.
+    "(ls)# don't stop\nenv", "(ls\n)# don't stop\nenv", "echo $((1+2)) $(date; (ls)# don't\n); env",
+    "# don't\necho $(date)#x; env", "# don't\necho $(date\n)#x; env", "# don't\necho $((1+2))#x; env",
+    "# don't\ndiff <(ls)#x b; env",
+  ]) {
+    assert.ok(processEnvDumpTarget(command), JSON.stringify(command));
+  }
+  for (const command of [
+    "# don't run env\nls", "ls # env isn't run", "# don't\nenv A=1 ls", "git commit -m \"it isn't\n# x\nenv\n\"",
+    "# don't\ncat > f.md <<'EOF'\n# it's\nenv\nEOF",
+  ]) {
+    assert.equal(processEnvDumpTarget(command), null, JSON.stringify(command));
+  }
+});
+
 test('a command that runs a program, checks liveness or only names these words is not named', () => {
   for (const command of ALLOWED) {
     assert.equal(processEnvDumpTarget(command), null, JSON.stringify(command));

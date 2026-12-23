@@ -9,7 +9,7 @@
 # nothing.
 #
 # The sync's raw list over-reports: it promotes a child whose spec.md is still
-# a draft when a scaffolded implementation-summary.md carries a Completed date,
+# a draft when its implementation-summary.md claims completion,
 # and it treats two words for the same state as different. So a row counts as
 # drift only when the map cell and the child's own spec.md Status classify to
 # different buckets through the shared status classifier.
@@ -160,7 +160,9 @@ run_check() {
         fi
     fi
 
-    RULE_REMEDIATION="Run node .skilled/skills/system-spec-kit/runtime/cli/dist/spec/sync-phase-map-status.js $folder to rewrite the phase map, or correct the child's spec.md Status if the map is right."
+    RULE_REMEDIATION="Run node .skilled/skills/system-spec-kit/runtime/cli/dist/spec/sync-phase-map-status.js $folder to rewrite the phase map and then node .skilled/skills/system-spec-kit/runtime/cli/spec/repair-derived.cjs --folder $folder --apply to refresh its derived metadata, or correct the child's spec.md Status if the map is right."
+    # The validation report prints details and drops the remediation text.
+    RULE_DETAILS+=("$RULE_REMEDIATION")
     if [[ "$enforce" == "true" && "${STRICT_MODE:-false}" == "true" ]]; then
         RULE_STATUS="fail"
         RULE_MESSAGE="phase map status drift: $drift_count row(s) disagree with the child's spec.md"
