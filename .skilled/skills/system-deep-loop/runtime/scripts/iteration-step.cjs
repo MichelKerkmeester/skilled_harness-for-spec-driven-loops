@@ -17,7 +17,7 @@
 
 const fs = require('node:fs');
 
-require('tsx/cjs');
+require('./runtime-bootstrap.cjs').registerTsx();
 
 const { parseExecutorConfig } = require('../lib/deep-loop/executor-config.ts');
 const {

@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 if (process.env.DEEP_LOOP_TSX_LOADED !== '1') {
-  require('tsx/cjs');
+  require('./runtime-bootstrap.cjs').registerTsx();
 }
 
 const { mergeJsonlUnderLock } = require('../lib/deep-loop/jsonl-repair.ts');

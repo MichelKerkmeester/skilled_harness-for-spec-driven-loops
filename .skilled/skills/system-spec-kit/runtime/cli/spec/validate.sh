@@ -21,6 +21,8 @@ readonly VALIDATOR_REGISTRY_JSON="$SCRIPT_DIR/../lib/validator-registry.json"
 readonly ORCHESTRATOR_JS="$SCRIPT_DIR/../../dist/lib/validation/orchestrator.js"
 readonly ORCHESTRATOR_TS="$SCRIPT_DIR/../../lib/validation/orchestrator.ts"
 readonly TSX_LOADER="$SCRIPT_DIR/../../../node_modules/tsx/dist/loader.mjs"
+# Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
+readonly TSX_TSCONFIG="$SCRIPT_DIR/../../../tsconfig.json"
 readonly DIST_FRESHNESS_CJS="$SCRIPT_DIR/../lib/dist-freshness.cjs"
 readonly HOOK_FLAGS_SH="$SCRIPT_DIR/../../../../../hooks/shared/hook-flags.sh"
 readonly VERSION="3.0.0"
@@ -487,7 +489,7 @@ resolve_orchestrator() {
     fi
 
     if [[ -f "$ORCHESTRATOR_TS" && -f "$TSX_LOADER" ]]; then
-        ORCHESTRATOR_CMD=(node --import "$TSX_LOADER" "$ORCHESTRATOR_TS")
+        ORCHESTRATOR_CMD=(env TSX_TSCONFIG_PATH="$TSX_TSCONFIG" node --import "$TSX_LOADER" "$ORCHESTRATOR_TS")
         return 0
     fi
 

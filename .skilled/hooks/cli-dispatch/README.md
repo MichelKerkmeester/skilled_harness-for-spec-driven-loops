@@ -1,6 +1,6 @@
 ---
 title: "Dispatch Hooks: CLI Dispatch Preflight + Audit"
-description: "Checks CLI dispatches against skill hard rules, refuses shell commands that print a process environment and records completed calls that match a dispatch shape for Claude, Codex, OpenCode, Pi and Vibe. Vibe runs the preflight only."
+description: "Checks CLI dispatches against skill hard rules, refuses shell commands that print a process environment or kill processes by pattern and records completed calls that match a dispatch shape for Claude, Codex, OpenCode, Pi and Vibe. Vibe runs the preflight only."
 trigger_phrases:
   - "dispatch preflight lint"
   - "dispatch audit trail"
@@ -11,6 +11,8 @@ trigger_phrases:
   - "block pgrep -fl"
   - "block env and printenv"
   - "process environment dump"
+  - "block pkill -f"
+  - "kill processes by pattern"
 ---
 
 # Dispatch Hooks: CLI Dispatch Preflight + Audit
@@ -25,7 +27,7 @@ Checks every hand-off to another AI CLI before it runs and stops one that breaks
 
 Claude, Codex, OpenCode and Pi run both adapters. Vibe runs preflight only. Every preflight uses [the hard-rule core](./lib/dispatch-rule-checks.mjs). Audit adapters use [the audit core](./lib/dispatch-audit.mjs).
 
-The preflight also holds every shell command to one rule that belongs to no skill. A command that would print a process environment is refused, because a key passed to a process sits in that listing. [The environment dump rule](./lib/process-env-dump.mjs) holds it.
+The preflight also holds every shell command to two rules that belong to no skill. A command that would print a process environment is refused, because a key passed to a process sits in that listing. [The environment dump rule](./lib/process-env-dump.mjs) holds it. A command that would kill processes by pattern or by a shared name is refused too, because it can stop other sessions. [The process kill rule](./lib/process-kill-pattern.mjs) holds that one.
 
 The preflight key is `dispatch-guard` and its switch is `SYSTEM_DISPATCH_GUARD_DISABLED`. The audit key is `dispatch` and its switch is `CLI_DISPATCH_AUDIT_DISABLED`. `SYSTEM_DISPATCH_DISABLED` disables both concerns. `SYSTEM_HOOKS_DISABLED` disables both with every other repo hook.
 
@@ -35,13 +37,34 @@ The preflight key is `dispatch-guard` and its switch is `SYSTEM_DISPATCH_GUARD_D
 
 `evaluateDispatch(command, skillsRoot)` resolves each dispatch in a command and reads that skill's `hard-rules.json`. It calls `evaluate` for each rule set and returns its violations in command order. A `block` or `error` severity denies the call. Other severities become advisories.
 
-After the skill verdicts, `evaluateDispatch` appends one more for every command, dispatch or not. `processEnvDumpTarget` in `lib/process-env-dump.mjs` reads the command text and names the form that would print a process environment. The verdict comes back as the pseudo-skill `env-dump-guard` with one `block` violation, `process-env-dump`, so each adapter that denies on `block` denies it with no change of its own. The Pi adapter returns before `evaluateDispatch` on a command with no dispatch, so it calls `evaluateProcessEnvDump` on that path.
+After the skill verdicts, `evaluateDispatch` appends the verdicts of the two shell rules for every command, dispatch or not. The first is the environment dump rule. `processEnvDumpTarget` in `lib/process-env-dump.mjs` reads the command text and names the form that would print a process environment. The verdict comes back as the pseudo-skill `env-dump-guard` with one `block` violation, `process-env-dump`, so each adapter that denies on `block` denies it with no change of its own. The Pi adapter returns before `evaluateDispatch` on a command with no dispatch, so it calls `evaluateProcessEnvDump` on that path.
 
 The refused forms are `ps` with an environment flag (`ps e`, `ps eww`, `ps auxe`, `ps -E`), `pgrep` or `pkill` with both `-l` and `-f` in any order, `env` or `printenv` with no program after them (piped or not, and `printenv NAME` too), `export` with no name or `-p`, `declare` and `typeset` with `-p` or no name, a bare `set` and any word that names `/proc/<pid>/environ`. `printenv NAME` is refused because no rule on the name can tell a safe variable from a secret one.
 
 The forms that run a program or only touch the shell stay allowed: `env VAR=x cmd`, `env -u X cmd`, `env -i ... cmd`, `pgrep -f pattern`, `pgrep -l pattern`, `ps -p PID -o pid=`, `kill -0 PID`, `set -e` and `export NAME=value`. The refusal names the safe replacements: `pgrep -f <pattern>` for process ids, `kill -0 <pid>` for liveness, `[ -n "${NAME-}" ] && echo set` to test that a variable is set without printing it and `awk 'BEGIN{for(k in ENVIRON) print k}' | grep <pattern>` to search variable names without their values. The awk form runs the same in bash and zsh, which `compgen -e` does not, because zsh has no `compgen`.
 
 The rule reads command text with a shell tokenizer cut down from the one in [the env secret guard](../env-secret-guard/README.md). It sees through chains, groups, substitutions, quote tricks, wrappers, `eval` and `bash -c`, and it skips a here-document body unless a shell reads it. It does not see inline code that reads the environment, such as `python3 -c 'import os; print(os.environ)'`, a script file that dumps it, `echo "$NAME"` for one variable or an operand run by a wrapper outside its list, such as `timeout 5 env`. A bash array assignment such as `cmd=(env)` reads as a bare `env` and is refused. The dispatch-guard switch can be set in `hook-flags.env`, a file in the checkout, unlike the switch of the env secret guard. The Codex adapter reads only a string command, and the OpenCode plugin does nothing when the checkout has no skills folder.
+
+### Kills by Pattern
+
+`processKillPatternTarget` in `lib/process-kill-pattern.mjs` refuses a kill that can reach a process you did not start. On macOS an option after the pattern counts as one more pattern. `pkill -f "build" -n` therefore signals every process with `-n` in its command line, terminals included.
+
+| Refused | Still allowed |
+|---|---|
+| `pkill` with `-f` or `-v`, or without `-x` | `pkill -x <name>` and `pkill -P <pid>` |
+| `pkill` or `killall` with an option after the first pattern or name | `killall -9 Dock` |
+| `killall` with `-m` or `-r`, or with a user or terminal but no name | `killall Dock` and `killall -l` |
+| `killall` or `pkill -x` on a name many sessions share, such as `node`, `zsh` or `claude` | `kill <pid>`, `kill -0 <pid>` and `kill "$PID"` |
+| `kill $(pgrep ...)` and `pgrep ... \| xargs kill` | `kill $(pgrep -P <pid>)` and `pgrep` alone |
+| `ps ... \| grep ... \| xargs kill` and `kill $(pidof ...)` | `lsof -ti :3000 \| xargs kill` and `kill $(cat server.pid)` |
+| `kill` of a variable or loop value that the same command fills from such a search | `kill` of a variable filled from `$!`, a pid file or `lsof`, or one the command does not explain |
+| `kill -1` and `kill -9 -1`, which reach every process you own | `kill -1 <pid>`, which sends signal 1 to one process |
+
+The verdict is the pseudo-skill `process-kill-guard` with one `block` violation, `process-kill-pattern`. It travels the same path as the environment verdict, and Pi calls `evaluateProcessKillPattern` for a command with no dispatch. The refusal names the safe way: store the pid when you start the process and run `kill <pid>`.
+
+The rule sees through `sudo`, `env`, `env -S`, `timeout`, `nice`, `caffeinate`, `xargs`, `bash -c` and command chains. It reads command text only. A kill inside a script file stays out of its reach, because the rule never opens the file. It also misses pids that pass through a file, a shell function, `find -exec` or a script that `xargs` starts, such as `xargs sh -c 'kill "$@"'`.
+
+### Pi Authorization and Audit
 
 Pi's `shouldDenyPiDispatch` checks whether the user request authorizes the named executor before the shared rules run. The request can use the skill name (`cli-claude-code`), a multi-word natural name anywhere (`Claude Code`, `Mistral Vibe`) or a one-word name right after an intent verb (`use codex`, `delegate it to pi`). A name inside a path, or followed by a word such as `hooks` or `extension`, does not count.
 The preflight also captures interactive or RPC text on `input` for that check.
@@ -90,8 +113,9 @@ The runtime folders hold adapter code or an index entry to its real file. The sh
 
 | File | Responsibility |
 |---|---|
-| [Hard-rule core](./lib/dispatch-rule-checks.mjs) | Resolves dispatches and evaluates each skill's hard rules. It also appends the process-environment verdict. |
+| [Hard-rule core](./lib/dispatch-rule-checks.mjs) | Resolves dispatches and evaluates each skill's hard rules. It also appends the process-environment and process-kill verdicts. |
 | [Environment dump rule](./lib/process-env-dump.mjs) | Reads a shell command and names the form that would print a process environment. |
+| [Process kill rule](./lib/process-kill-pattern.mjs) | Reads a shell command and says why it would kill processes by pattern or shared name. |
 | [Audit core](./lib/dispatch-audit.mjs) | Builds scrubbed JSONL records and appends them to the audit log. |
 | [Hook flag resolver](../shared/hook-flags.cjs) | Resolves the concern switches and master switch. |
 | [Hooks index](../README.md) | Lists the runtime coverage matrix and switch index. |
@@ -118,7 +142,7 @@ Both concerns are enabled by default. The resolver treats `1`, `true`, `yes` or 
 
 ## 7. VALIDATION
 
-The hard-rule suite is [hard-rule tests](./lib/dispatch-rule-checks.test.mjs). The environment dump suite is [environment dump tests](./lib/process-env-dump.test.mjs). The audit suite is [audit tests](./lib/dispatch-audit.test.mjs).
+The hard-rule suite is [hard-rule tests](./lib/dispatch-rule-checks.test.mjs). The environment dump suite is [environment dump tests](./lib/process-env-dump.test.mjs). The process kill suite is [process kill tests](./lib/process-kill-pattern.test.mjs). The audit suite is [audit tests](./lib/dispatch-audit.test.mjs).
 
 Run the smoke test from the repository root.
 

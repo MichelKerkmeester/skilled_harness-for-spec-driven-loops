@@ -18,7 +18,7 @@ const { existsSync, readFileSync } = require('node:fs');
 
 // The telemetry bodies ran as ESM through tsx inside the workflow; this module
 // is CommonJS, so the loader registers before the first TypeScript require.
-require('tsx/cjs');
+require('./runtime-bootstrap.cjs').registerTsx();
 
 const { appendJsonlIfChangedAtomic } = require('../lib/deep-loop/atomic-state.ts');
 const { appendObservabilityEvent } = require('../lib/deep-loop/observability-events.cjs');

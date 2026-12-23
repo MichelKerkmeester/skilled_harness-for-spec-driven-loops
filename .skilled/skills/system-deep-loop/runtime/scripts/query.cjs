@@ -25,7 +25,7 @@ const {
 // 2. CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TSX_LOADER = require.resolve('tsx');
+const TSX_LOADER = require.resolve('./tsx-loader.mjs');
 
 // Every option this entrypoint reads. parseArgs accepts any --key, so without
 // this list a misspelled flag would be silently ignored and change what runs.

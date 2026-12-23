@@ -1215,7 +1215,8 @@ let loaderRegistered = false;
 function registerLoader() {
   if (loaderRegistered) return;
   const { register } = require(require.resolve('tsx/esm/api', { paths: [RUNTIME] }));
-  register();
+  // Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
+  register({ tsconfig: path.join(RUNTIME, 'tsconfig.json') });
   loaderRegistered = true;
 }
 

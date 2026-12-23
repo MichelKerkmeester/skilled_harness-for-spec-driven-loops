@@ -582,13 +582,17 @@ export default function dispatchPreflightLint(pi: ExtensionAPI): void {
         return resolved.some((packet) => packet.skill !== inspection.executor) ? 'ambiguous' : 'direct';
       })();
       if (effectiveKind === 'none') {
-        // No dispatch to lint, but a command that prints a process environment is still refused.
-        const dump = lint.evaluateProcessEnvDump(command);
-        if (!dump) return;
+        // No dispatch to lint, but the two rules that hold for every shell command still apply:
+        // printing a process environment and killing processes by pattern.
+        const refusals = [lint.evaluateProcessEnvDump(command), lint.evaluateProcessKillPattern(command)]
+          .filter((verdict) => verdict !== null);
+        if (refusals.length === 0) return;
         return {
           block: true,
-          reason: `Dispatch blocked by ${dump.skill} hard-rule(s):\n` +
-            dump.violations.map((violation) => `  • [${violation.id}] ${violation.message}`).join('\n'),
+          reason: refusals
+            .map(({ skill, violations }) => `Dispatch blocked by ${skill} hard-rule(s):\n` +
+              violations.map((violation) => `  • [${violation.id}] ${violation.message}`).join('\n'))
+            .join('\n'),
         };
       }
 

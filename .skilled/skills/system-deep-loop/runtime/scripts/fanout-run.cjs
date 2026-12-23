@@ -88,7 +88,7 @@ const {
 // 2. TSX BOOTSTRAP
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TSX_LOADER = require.resolve('tsx');
+const TSX_LOADER = require.resolve('./tsx-loader.mjs');
 const isTsxLoaded = process.env.DEEP_LOOP_TSX_LOADED === '1';
 // A hangup is how a closed terminal or a dropped SSH session ends the run, so it is
 // forwarded beside the two signals an operator sends by hand.
@@ -4854,7 +4854,7 @@ function opencodeReadOnlyGap(agents, agentId) {
 // different config than the child does. The executor-audit module is TypeScript, so the TS
 // loader is registered first for a caller that runs without it.
 function opencodeChildEnv(parentEnv, configContent) {
-  require('tsx/cjs');
+  require('./runtime-bootstrap.cjs').registerTsx();
   const { buildExecutorDispatchEnv } = require('../lib/deep-loop/executor-audit.ts');
   return { ...buildExecutorDispatchEnv({ kind: 'cli-opencode' }, parentEnv), OPENCODE_CONFIG_CONTENT: configContent };
 }

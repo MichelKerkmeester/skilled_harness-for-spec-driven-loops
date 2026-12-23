@@ -51,7 +51,7 @@ const DEFAULT_QUOTA_POOLS_FILE = path.join('.local', 'share', 'opencode-pools', 
 
 // The router is TypeScript; a CommonJS caller registers the TS loader first.
 function loadRouter() {
-  require('tsx/cjs');
+  require('../runtime-bootstrap.cjs').registerTsx();
   return require('../../lib/deep-loop/fallback-router.ts');
 }
 

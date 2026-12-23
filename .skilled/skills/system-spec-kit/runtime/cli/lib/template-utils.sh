@@ -402,7 +402,8 @@ NODE
         return
     fi
 
-    node --import "$loader" --input-type=module - "$level" "$resolver" <<'NODE'
+    # Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
+    TSX_TSCONFIG_PATH="$skill_root/tsconfig.json" node --import "$loader" --input-type=module - "$level" "$resolver" <<'NODE'
 import { pathToFileURL } from 'node:url';
 
 const [level, resolverPath] = process.argv.slice(2);
