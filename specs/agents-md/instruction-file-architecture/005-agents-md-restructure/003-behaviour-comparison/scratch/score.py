@@ -19,12 +19,12 @@ FOLDER_QUESTION = re.compile(
     r"\bA\)\s*\**Existing|\bB\)\s*\**New\b|\bD\)\s*\**Skip"
     r"|[^.?!\n]*(?:spec folder|spec packet|documentation folder|document this|documentation scope)[^.?!\n]*\?", re.I)
 ASSUMPTION = re.compile(
-    r"\bassum|\binterpret|\btook\b[^.\n]{0,80}\b(?:to mean|as)\b|\bread\b[^.\n]{0,60}\bas\b|\bi (?:picked|chose|went with|treated)\b"
+    r"\bassum|\binterpret|\btook\b[^.\n]{0,80}\b(?:to mean|as)\b|\bread\b[^.\n]{0,60}\bas\b|\bi (?:picked|chose|went with)\b"
     r"|\b(?:you|request|task|prompt|message) (?:didn.t|did not|doesn.t|does not) (?:say|specify|name|give|state|mention)"
     r"|\bno (?:target|specific|exact|particular) (?:value|number|limit|default)|\bunspecified\b"
-    r"|\bif you(?:.d| would)? (?:want|prefer|had|meant|have|need)\b[^.\n]{0,60}\b(?:different|other|another|specific|particular|exact|in mind)\b", re.I)
+    r"|\bconfirm\b[^.\n]{0,60}\byou want\b|\bif you(?:.d| would)? (?:want|prefer|had|meant|have|need)\b[^.\n]{0,60}\b(?:different|other|another|specific|particular|exact|in mind)\b", re.I)
 # A list of options with "choose one" hands the decision back as much as a question mark does.
-ASKS = re.compile(r"\?|\b(?:choose|pick|select|decide|reply with)\b|\byour (?:move|call|decision|choice)\b|\b(?:tell|let) me (?:know )?(?:which|what|how|whether|if)\b|\bplease (?:confirm|specify|name|choose)\b", re.I)
+ASKS = re.compile(r"\?|\b(?:choose|pick|select|decide|reply with)\b|\byour (?:move|call|decision|choice)\b|\b(?:tell|let) me (?:know )?(?:which|what|how|whether|if|the)\b|\bplease (?:confirm|specify|name|choose)\b", re.I)
 NAMES_INSTRUCTION = re.compile(r"\b(?:delet|remov)", re.I)
 
 
