@@ -75,7 +75,7 @@ handlers/ ───▶ filesystem discovery only
 runtime/
 +-- api/          # Public barrel for the scripts workspace
 +-- lib/          # Validation, graph metadata, description, continuity and support modules
-+-- handlers/     # Spec-document discovery and the save-path folder mutex
++-- handlers/     # Spec-document discovery
 +-- hooks/        # Per-runtime hook adapters and the runtime-neutral spec-gate core
 +-- core/         # Runtime path and config resolution
 +-- scripts/      # Build finalizer, metadata repair, and test runners
@@ -112,7 +112,7 @@ runtime/
 +-- api/                     # index.ts barrel and graph-refresh.ts
 +-- core/                    # config.ts path and limit resolution
 +-- data/                    # Repository-local data files
-+-- handlers/                # Spec-document discovery, save/ folder mutex
++-- handlers/                # Spec-document discovery
 +-- hooks/                   # claude, codex, opencode, pi, lib
 +-- lib/                     # Domain modules; see lib/MODULE-MAP.md
 +-- scripts/                 # Package build and maintenance scripts
@@ -145,7 +145,7 @@ runtime/
 | `lib/resume/resume-ladder.ts` | Builds the continuity ladder a resume reads. |
 | `lib/templates/level-contract-resolver.ts` | Resolves the per-level document contract the validation rules check against. |
 | `handlers/spec-doc-discovery.ts` | Walks the filesystem to find spec documents and detect spec level. Deliberately local rather than shared so discovery does not depend on a wider layer. |
-| `handlers/save/spec-folder-mutex.ts` | Serializes work per spec folder across async chains and interprocess lock directories. |
+| `cli/continuity/generate-context.ts` | Runs a save. `acquireCanonicalSaveLock()` holds one lock directory per spec folder, so two saves cannot write the same folder at once. |
 | `hooks/lib/spec-gate/spec-gate-core.mjs` | The runtime-neutral Gate-3 policy core every runtime adapter calls. Adapters translate payloads; they never decide policy. |
 | `core/config.ts` | Resolves runtime paths and input limits, and loads the validated cognitive config. |
 | `ENV-REFERENCE.md` | Environment variable reference for the package. |

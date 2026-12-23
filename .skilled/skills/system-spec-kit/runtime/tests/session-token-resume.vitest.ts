@@ -19,14 +19,11 @@ describe('hook-state session resume', () => {
   it('recovers session state for resume', () => {
     updateState(sessionId, {
       lastSpecFolder: 'specs/024-compact-code-graph',
-      metrics: { estimatedPromptTokens: 10000, estimatedCompletionTokens: 5000, lastTranscriptOffset: 4096 },
     });
     const state = loadPersistedState(sessionId);
     expect(state).not.toBeNull();
     expect(state!.lastSpecFolder).toBe('specs/024-compact-code-graph');
-    expect(state!.metrics.estimatedPromptTokens).toBe(10000);
     expect(state!.speckitSessionId).toBeNull();
-    expect(state!.producerMetadata).toBeNull();
   });
 
   it('handles missing session gracefully', () => {

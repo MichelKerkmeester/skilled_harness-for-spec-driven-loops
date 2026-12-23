@@ -171,11 +171,8 @@ function saveLocator(sessionId: string, locator: HistoryLocator): void {
     claudeSessionId: sessionId,
     speckitSessionId: null,
     lastSpecFolder: null,
-    sessionSummary: null,
     pendingCompactPrime: null,
     historyLocator: locator,
-    producerMetadata: null,
-    metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
     createdAt: timestamp,
     updatedAt: timestamp,
   };

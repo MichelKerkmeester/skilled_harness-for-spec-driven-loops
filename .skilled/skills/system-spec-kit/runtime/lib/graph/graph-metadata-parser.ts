@@ -12,7 +12,6 @@ import path from 'node:path';
 
 import { ZodError } from 'zod';
 
-import { extractEntities } from '../extraction/entity-extractor.js';
 import { extractKeywords } from '../search/folder-discovery.js';
 import { getSpecsBasePaths } from '../search/folder-discovery.js';
 import {
@@ -33,8 +32,6 @@ import { derivePacketSynopsis } from '../description/packet-synopsis.js';
 import { computeSourceDocHashes } from './generated-metadata-drift.js';
 import {
   createEmptyGraphMetadataManual,
-  type GraphEntityReference,
-  GRAPH_METADATA_ENTITY_LIMIT,
   GRAPH_METADATA_KEY_FILE_LIMIT,
   GRAPH_METADATA_KEY_TOPIC_LIMIT,
   GRAPH_METADATA_SCHEMA_VERSION,
@@ -82,17 +79,6 @@ const BARE_FILE_RE = /^[^/]+\.[A-Za-z0-9._-]+$/;
 const TITLE_LIKE_KEY_FILE_RE = /^([A-Z][a-z]+)( [A-Z][A-Za-z0-9._-]*)+$/;
 const KEY_FILE_COMMAND_START_RE = /^(cd|echo|cat|grep|find|rm|mkdir)\s+/;
 const CROSS_TRACK_SPEC_FOLDERS = ['system-spec-kit', 'skilled-agent-orchestration'] as const;
-const BARE_RUNTIME_ENTITY_NAMES = new Set([
-  'python',
-  'node',
-  'bash',
-  'sh',
-  'npm',
-  'npx',
-  'vitest',
-  'jest',
-  'tsc',
-]);
 let tempCounter = 0;
 
 // ───────────────────────────────────────────────────────────────────
@@ -1148,129 +1134,6 @@ function resolveKeyFileCandidate(
   return null;
 }
 
-function classifyEntityKind(filePath: string): string {
-  const normalized = filePath.toLowerCase();
-  if (normalized.endsWith('.sh')) return 'script';
-  if (normalized.endsWith('.md')) return 'doc';
-  if (normalized.endsWith('.json') || normalized.endsWith('.yaml') || normalized.endsWith('.yml')) return 'config';
-  if (normalized.endsWith('.test.ts') || normalized.endsWith('.vitest.ts')) return 'test';
-  if (normalized.endsWith('.ts') || normalized.endsWith('.js') || normalized.endsWith('.tsx') || normalized.endsWith('.jsx')) return 'code';
-  return 'file';
-}
-
-function stripSpecsRootPrefix(filePath: string): string {
-  const normalized = filePath.replace(/\\/g, '/').replace(/^\.\//, '');
-  for (const marker of ['/.opencode/specs/', '/specs/', '.opencode/specs/', 'specs/']) {
-    const markerIndex = normalized.indexOf(marker);
-    if (markerIndex >= 0) {
-      return normalized.slice(markerIndex + marker.length);
-    }
-  }
-  return normalized;
-}
-
-function shouldKeepEntityName(name: string): boolean {
-  const normalized = name.trim().toLowerCase();
-  return normalized.length > 0
-    && normalized.length <= 80
-    && !BARE_RUNTIME_ENTITY_NAMES.has(normalized);
-}
-
-function deriveEntities(
-  specFolder: string,
-  docs: ParsedSpecDoc[],
-  keyFiles: string[],
-): GraphEntityReference[] {
-  const entities = new Map<string, GraphEntityReference>();
-  const canonicalDocSuffixes = new Set(
-    CANONICAL_PACKET_DOCS.map((docPath) => docPath.replace(/\\/g, '/')),
-  );
-  const specFolderPrefix = `${specFolder.replace(/\\/g, '/')}/`;
-
-  const isCanonicalEntityPath = (filePath: string): boolean => {
-    const normalized = stripSpecsRootPrefix(filePath);
-    if (canonicalDocSuffixes.has(normalized)) {
-      return true;
-    }
-
-    if (!normalized.startsWith(specFolderPrefix)) {
-      return false;
-    }
-
-    const localDocPath = normalized.slice(specFolderPrefix.length);
-    return canonicalDocSuffixes.has(localDocPath);
-  };
-
-  const isExternalCanonicalDocPath = (filePath: string): boolean => {
-    const normalized = stripSpecsRootPrefix(filePath);
-    const matchesCanonicalDoc = canonicalDocSuffixes.has(normalized)
-      || Array.from(canonicalDocSuffixes).some((docPath) => normalized.endsWith(`/${docPath}`));
-    return matchesCanonicalDoc && !isCanonicalEntityPath(filePath);
-  };
-
-  const prefersCandidate = (
-    existing: GraphEntityReference,
-    candidate: GraphEntityReference,
-  ): boolean => {
-    const existingPath = existing.path.replace(/\\/g, '/');
-    const candidatePath = candidate.path.replace(/\\/g, '/');
-    const existingCanonical = isCanonicalEntityPath(existingPath);
-    const candidateCanonical = isCanonicalEntityPath(candidatePath);
-    if (candidateCanonical && !existingCanonical) {
-      return true;
-    }
-    if (!candidateCanonical) {
-      return false;
-    }
-
-    const existingPathLike = existingPath.includes('/');
-    const candidatePathLike = candidatePath.includes('/');
-    return candidatePathLike && !existingPathLike;
-  };
-
-  const upsertEntityByName = (candidate: GraphEntityReference): void => {
-    const nameKey = candidate.name.trim().toLowerCase();
-    if (!shouldKeepEntityName(candidate.name)) {
-      return;
-    }
-
-    const existing = entities.get(nameKey);
-    if (!existing || prefersCandidate(existing, candidate)) {
-      entities.set(nameKey, candidate);
-    }
-  };
-
-  for (const filePath of keyFiles) {
-    if (isExternalCanonicalDocPath(filePath)) {
-      continue;
-    }
-    upsertEntityByName({
-      name: path.basename(filePath),
-      kind: classifyEntityKind(filePath),
-      path: filePath,
-      source: 'derived',
-    });
-  }
-
-  for (const doc of docs) {
-    const extracted = extractEntities(doc.content).slice(0, 6);
-    for (const entity of extracted) {
-      const normalizedName = entity.text.replace(/[\r\n]+/g, ' ').trim();
-      if (!normalizedName || normalizedName.length > 80) {
-        continue;
-      }
-      upsertEntityByName({
-        name: normalizedName,
-        kind: entity.type,
-        path: doc.relativePath,
-        source: 'derived',
-      });
-    }
-  }
-
-  return Array.from(entities.values()).slice(0, GRAPH_METADATA_ENTITY_LIMIT);
-}
-
 function normalizeUnique(values: string[]): string[] {
   const seen = new Set<string>();
   const normalized: string[] = [];
@@ -1640,7 +1503,6 @@ export function deriveGraphMetadata(
   const keyFiles = deriveKeyFiles(specFolderPath, specFolder, docs);
   const keyTopics = deriveKeyTopics(docs, triggerPhrases, causalSummary);
   const sourceDocs = docs.map((doc) => doc.relativePath);
-  const entities = deriveEntities(specFolder, docs, keyFiles);
   const statusResult = deriveStatus(docs, collectedDocs.availability, options.statusOverride, existing?.derived.status);
   const phaseParentRollup = derivePhaseParentRollup(
     specFolderPath,
@@ -1656,7 +1518,10 @@ export function deriveGraphMetadata(
     importance_tier: deriveImportanceTier(docs),
     status: phaseParentRollup.status,
     key_files: keyFiles,
-    entities,
+    // No code reads the entries, and only the text search over archived packets could match
+    // them, so the list is written empty. The key stays because the schema requires it and
+    // files written earlier still carry entries.
+    entities: [],
     causal_summary: causalSummary,
     // Persisted only when the drift-gate flag is on so a flag-off derive stays byte-identical;
     // it is the cheap freshness key a later strict run compares before paying for a re-derive.
@@ -2207,6 +2072,5 @@ export const __testables = {
   parseCompletionPct,
   hasOpenTaskItems,
   resolveKeyFileCandidate,
-  shouldKeepEntityName,
   writeGraphMetadataFile,
 };

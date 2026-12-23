@@ -7,7 +7,7 @@
 set -euo pipefail
 
 # Rule: AI_PROTOCOLS
-# Severity: warn
+# Severity: error
 # Description: Validates that AI execution protocols are present for
 #   Level 3+ specs that require them.
 

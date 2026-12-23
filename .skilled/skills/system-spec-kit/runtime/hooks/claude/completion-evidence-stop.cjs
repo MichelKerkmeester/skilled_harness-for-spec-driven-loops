@@ -58,16 +58,13 @@ async function readStdin() {
   return shared.readStdin();
 }
 
-// The Claude Stop owner (session-stop.ts) persists lastSpecFolder at
+// The per-session state file is
 // ${tmpdir()}/speckit-claude-hooks/<sha256(cwd).slice(0,12)>/<sha256(sessionId).slice(0,16)>.json
-// (documented at the top of hook-state.ts). Reading that same file lets this
-// standalone hook consume the packet the owner already resolved for THIS
-// session, without editing the owner or its compiled dist. This is a
-// best-effort read of an internal path/schema convention, not a published
-// contract -- both Stop hooks fire on the same event and may run
-// concurrently, so the file may be one turn stale or briefly absent; any
-// read/parse failure here falls through to a silent no-op below, same as
-// every other error path in this hook.
+// (documented at the top of hook-state.ts). No hook writes lastSpecFolder into
+// it today, so this check stays silent unless a state file already names a
+// folder. This is a best-effort read of an internal path/schema convention, not
+// a published contract; any read/parse failure here falls through to a silent
+// no-op below, same as every other error path in this hook.
 function readLastSpecFolder(cwd, sessionId) {
   try {
     const projectHash = createHash('sha256').update(cwd).digest('hex').slice(0, 12);

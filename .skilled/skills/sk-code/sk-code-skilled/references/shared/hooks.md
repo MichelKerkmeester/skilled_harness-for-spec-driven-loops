@@ -8,7 +8,7 @@ trigger_phrases:
   - "claude opencode copilot hooks"
 importance_tier: normal
 contextType: implementation
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Runtime Hooks - Entrypoint Authoring, Wiring, and Maintenance
@@ -82,10 +82,10 @@ Claude Code hook wiring is checked in at `.claude/settings.json`. Use that file 
 | `PreCompact` | empty string | `bash -c 'cd "${CLAUDE_PROJECT_DIR:-$PWD}" && node .skilled/skills/system-spec-kit/runtime/dist/hooks/claude/compact-inject.js'` | 3 | Compaction payload preparation. |
 | `SessionStart` | empty string | `bash -c 'cd "${CLAUDE_PROJECT_DIR:-$PWD}" && node .skilled/skills/system-spec-kit/runtime/dist/hooks/claude/session-prime.js'` | 3 | Startup context priming. |
 | `SessionStart` | empty string | `bash -c 'cd "${CLAUDE_PROJECT_DIR:-$PWD}" && bash .skilled/bin/worktree-guard.sh'` | 3 | Workspace safety guard. |
-| `Stop` | empty string | `bash -c 'cd "${CLAUDE_PROJECT_DIR:-$PWD}" && node .skilled/skills/system-spec-kit/runtime/dist/hooks/claude/session-stop.js ; stop_status=$? ; bash .skilled/scripts/session-cleanup.sh || true ; exit "$stop_status"'` | 10 | Session-stop accounting and cleanup; async. |
+| `Stop` | empty string | `bash -c 'cd "${CLAUDE_PROJECT_DIR:-$PWD}" && node .skilled/skills/system-spec-kit/runtime/dist/hooks/claude/session-stop.js ; stop_status=$? ; bash .skilled/scripts/session-cleanup.sh || true ; exit "$stop_status"'` | 10 | Queued-answer recording and session cleanup; async. |
 | `PostToolUse` | `Write|Edit` | `bash -c 'cd "${CLAUDE_PROJECT_DIR:-$PWD}" && python3 .skilled/skills/sk-code/sk-code-quality/scripts/hooks/claude-posttooluse.sh'` | 10 | Warn-only comment-hygiene and dist-staleness checks after source edits. |
 
-Helper modules (statically imported by the entrypoints, NOT directly wired): `claude-transcript.ts`, `hook-state.ts`, `shared.ts`.
+Helper modules (statically imported by the entrypoints, NOT directly wired): `hook-state.ts`, `shared.ts`.
 
 ### Wiring Shape
 

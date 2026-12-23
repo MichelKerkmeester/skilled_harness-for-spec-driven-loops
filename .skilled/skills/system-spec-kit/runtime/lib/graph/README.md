@@ -24,7 +24,7 @@ The separation is the point. A generated file that changes on every read cannot 
 ### What It Does
 
 - **Schema** declares the closed sets: valid `derived.status` values, save-lineage values, and the caps on trigger phrases, key topics, key files and entities. One declaration, so the schema, the status normalizer, the integrity rule and the parser cannot disagree about what a valid status is.
-- **Parser** reads a packet's `graph-metadata.json` and derives normalized runtime fields: lowercase checklist-aware status, sanitized key files, deduplicated entities, and capped trigger phrases.
+- **Parser** reads a packet's `graph-metadata.json` and derives normalized runtime fields: lowercase checklist-aware status, sanitized key files, and capped trigger phrases.
 - **Drift gate** re-derives a folder's two synopsis fields and compares them against what is stored, so a file that fell out of sync with its documents is provable rather than silently stale. `source_doc_hashes` is the freshness key that lets a strict run skip the re-derive when no source document moved.
 - **Access telemetry** records `last_accessed_at` and the phase-parent `last_active_child_id` / `last_active_at` pointers in an index-layer store. A read or a resume updates the signal without rewriting the generated file.
 
@@ -64,7 +64,7 @@ graph/
 
 - `status` is stored in lowercase. When explicit frontmatter status is missing, the parser falls back to `implementation-summary.md` presence and then checklist completion (`complete` vs `in_progress`).
 - `key_files` are sanitized before dedupe and truncation so shell commands, version literals, title-shaped values, and other non-path noise do not occupy the 20-slot cap.
-- `entities` are deduplicated by entity name with canonical packet-doc paths preferred over basename-only candidates when both exist.
+- `entities` is written as an empty list. No code reads the entries, and only the text search over archived packets (`--include-archive`) could match them. The schema still accepts entries, so files written earlier stay valid.
 - `trigger_phrases` are deduplicated and capped at 12 derived values.
 
 ### Exported Functions

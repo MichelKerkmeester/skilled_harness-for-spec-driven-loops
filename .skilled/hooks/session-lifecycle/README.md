@@ -25,9 +25,9 @@ contextType: "reference"
 
 ## 1. OVERVIEW
 
-Start every session with the context already loaded. `session-lifecycle/` primes a new session with the saved progress of its spec folder and restores a cached brief after compaction. Use it when you resume work in a spec folder, or when a compaction drops context you still need. Stop handlers record state in runtimes that expose a stop event.
+Start every session with the context already loaded. `session-lifecycle/` primes a new session with the saved progress of its spec folder and restores a cached brief after compaction. Use it when you resume work in a spec folder, or when a compaction drops context you still need. Stop handlers record queued operator answers on Claude and Codex.
 
-Claude's `session-prime.ts` handles start context. `compact-inject.ts` stores the pre-compaction brief. `session-stop.ts` records per-session state. Several runtime adapters call these handlers where their event models match. Pi also recovers from its post-compaction event. Vibe composes its own context. OpenCode keeps lifecycle work in its owning plugins and has no directory in this folder.
+Claude's `session-prime.ts` handles start context. `compact-inject.ts` stores the pre-compaction brief. `session-stop.ts` records queued operator answers. Several runtime adapters call these handlers where their event models match. Pi also recovers from its post-compaction event. Vibe composes its own context. OpenCode keeps lifecycle work in its owning plugins and has no directory in this folder.
 
 The concern key is `session-lifecycle`. It matches the folder name. Its switch is `SYSTEM_SESSION_LIFECYCLE_DISABLED`. The master switch is `SYSTEM_HOOKS_DISABLED`.
 
@@ -39,13 +39,11 @@ The concern key is `session-lifecycle`. It matches the folder name. Its switch i
 
 `buildMergedCompactResult()` removes recovered cache lines from the transcript tail. It builds active-file and recent-context sections, then calls `mergeCompactBrief()`. `persistCompactResult()` saves the result in per-session hook state.
 
-When `transcript_path` is present, `processStopHook()` reads new transcript content from the saved offset. It collects state changes and writes them in one `updateState()` call. Context autosave runs only when this stop produced a summary and its state update succeeded.
-
-After `processStopHook()`, Claude's `main()` runs `autoRecordDecisions()`. When the transcript tail names exactly one spec folder that holds a `spec.md`, and the spec gate bound the session to that folder, it writes the session's queued tool answers into that folder's `decision-record.md` at the end of the turn. Chat candidates wait for a save. The decision-capture nudge then reports whatever is still pending.
+The stop hook writes no per-session state and saves no context. Claude's `main()` runs `autoRecordDecisions()`. When the transcript tail names exactly one spec folder that holds a `spec.md`, and the spec gate bound the session to that folder, it writes the session's queued tool answers into that folder's `decision-record.md` at the end of the turn. Chat candidates wait for a save. The decision-capture nudge then reports whatever is still pending.
 
 Claude's `compact-inject.ts` handles `PreCompact`. Codex uses a matching pre-compaction entry. Pi recovers from its post-compaction event. Vibe registers `compaction-post-tool.mjs` to check for new journal data after a tool call.
 
-The stop handlers run at each runtime's end event. Claude and Codex run `session-stop` at `Stop`. Pi runs `pi/session-stop-context.ts` at `session_shutdown`. Vibe runs `vibe/turn-end.mjs` at `post_agent`.
+The stop handlers run at each runtime's end event. Claude and Codex run `session-stop` at `Stop`. Pi has no stop entry here, because its shutdown event carries no transcript to match an answer to a folder. Vibe runs `vibe/turn-end.mjs` at `post_agent`.
 
 ---
 
@@ -89,7 +87,7 @@ Claude, Codex and Pi folders hold TypeScript sources and compiled JavaScript lin
 |---|---|
 | `claude/session-prime.ts` | Selects start context from the session source and validates cached recovery context. |
 | `claude/compact-inject.ts` | Builds and stores the brief used after compaction. |
-| `claude/session-stop.ts` | Updates per-session state and may run context autosave. |
+| `claude/session-stop.ts` | Records queued operator answers in the bound packet and reports the ones still pending. |
 | `../shared/hook-flags.cjs` | Resolves concern and master switches for the adapters that call it. |
 | `tests/pi-session-start-advisories.test.ts` | Checks the quiet and warning paths for Pi start advisories. |
 

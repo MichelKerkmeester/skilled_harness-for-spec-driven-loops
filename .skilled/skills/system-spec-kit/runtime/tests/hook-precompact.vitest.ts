@@ -16,7 +16,7 @@ import {
   type CompactResult,
 } from '../hooks/claude/compact-inject.js';
 import { ensureStateDir, loadState, updateState, getStatePath, type PersistedHookState } from '../hooks/claude/hook-state.js';
-import { truncateToTokenBudget, COMPACTION_TOKEN_BUDGET } from '../hooks/claude/shared.js';
+import { getRequiredSessionId, truncateToTokenBudget, COMPACTION_TOKEN_BUDGET } from '../hooks/claude/shared.js';
 import { createSharedPayloadEnvelope } from '../lib/context/shared-payload.js';
 import {
   CANONICAL_FOLD_VERSION,
@@ -262,6 +262,14 @@ describe('precompact hook', () => {
       expect(brief.payloadContract.provenance.sourceRefs).toContain('compact-merger');
       expect(brief.payloadContract.selection?.topicCount).toBe(2);
       expect(brief.payloadContract.sections.map((section) => section.source)).toEqual(['code-graph', 'session']);
+    });
+  });
+
+  describe('required session id', () => {
+    it.each([undefined, '', '   ', 42])('refuses a compaction payload whose session id is %j', (sessionId) => {
+      expect(() => getRequiredSessionId(sessionId, 'compact-inject')).toThrow(
+        'compact-inject hook payload missing required session_id',
+      );
     });
   });
 

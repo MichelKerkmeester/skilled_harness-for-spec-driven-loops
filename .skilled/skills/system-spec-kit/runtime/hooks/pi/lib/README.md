@@ -1,6 +1,6 @@
 ---
 title: "Pi Hooks Lib: Claude Adapter Proxy"
-description: "Pi-specific spawnSync proxy into the compiled Claude lifecycle-hook dist files, shared by the Pi session bridges in the parent folder."
+description: "Pi-specific spawnSync proxy into the compiled Claude lifecycle-hook dist files, used by the Pi session-start bridge in the parent folder."
 trigger_phrases:
   - "pi claude hook adapter"
   - "pi lifecycle proxy"
@@ -12,13 +12,13 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`hooks/pi/lib/` holds `claude-hook-adapter.ts`, the shared utility Pi's session-lifecycle bridges use to reach the compiled Claude lifecycle-hook `dist/` files. `session-prime.js`, `user-prompt-submit.js` and `session-stop.js` stay the single owner of startup, prompt and stop state and transcript semantics, so Pi never re-derives that logic.
+`hooks/pi/lib/` holds `claude-hook-adapter.ts`, the shared utility Pi's session-lifecycle bridge uses to reach the compiled Claude lifecycle-hook `dist/` files. `session-prime.js` and `user-prompt-submit.js` stay the single owner of startup and prompt state and transcript semantics, so Pi never re-derives that logic.
 
 Current state:
 
 - One file, two exported functions, no local state and no runtime-neutral policy of its own.
-- Imported by the session adapters in `../` from this folder, so their specifiers are relative to this folder. The `.pi/extensions/lib/claude-hook-adapter.ts` symlink is left from the link-based layout, and no entry file loads through it.
-- Consumed by two callers today: `../session-start-context.ts` and `../session-stop-context.ts`.
+- Imported by the session-start adapter in `../` at this real path. The `.pi/extensions/lib/claude-hook-adapter.ts` symlink is left from the link-based layout, and no entry file loads through it.
+- Consumed by one caller today: `../session-start-context.ts`.
 
 ---
 
@@ -33,10 +33,8 @@ Current state:
 │ ../session-start-       │ ───▶ │ claude-hook-adapter.ts    │ ───▶ │ runtime/dist/hooks/claude │
 │ context.ts              │      │ runClaudeHookAdapter()    │      │ session-prime.js          │
 └────────────────────────┘      │ extractAdditionalContext()│      └──────────────────────────┘
-┌────────────────────────┐      │ (spawnSync proxy)         │      ┌──────────────────────────┐
-│ ../session-stop-        │ ───▶ │                           │ ───▶ │ runtime/dist/hooks/claude │
-│ context.ts              │      └───────────────────────────┘      │ session-stop.js           │
-└────────────────────────┘
+                                │ (spawnSync proxy)         │
+                                └───────────────────────────┘
 
 Dependency direction: Pi session bridge ───▶ claude-hook-adapter.ts ───▶ compiled Claude dist file
 ```
@@ -57,14 +55,14 @@ Dependency direction: Pi session bridge ───▶ claude-hook-adapter.ts ─�
 |---|---|
 | Imports | Node builtins only (`node:child_process`, `node:path`); no import of sibling `hooks/pi/*.ts` files, to keep this a one-directional proxy. |
 | Exports | `runClaudeHookAdapter()` and `extractAdditionalContext()`, both named exports. |
-| Ownership | Owns payload synthesis and stdout parsing for the Claude dist proxy only. Session-lifecycle policy (what to prime, when to stop) stays owned by the compiled Claude hook it spawns. |
+| Ownership | Owns payload synthesis and stdout parsing for the Claude dist proxy only. Session-lifecycle policy (what to prime) stays owned by the compiled Claude hook it spawns. |
 | Failure mode | Every failure path (spawn error, non-zero exit, JSON parse failure) returns `null`; callers must already treat `null` as fail-open, this file never throws. |
 
 Main flow:
 
 ```text
 ╭──────────────────────────────────────────╮
-│ Pi session bridge (start or stop)        │
+│ Pi session-start bridge                  │
 ╰──────────────────────────────────────────╯
                   │
                   ▼
@@ -98,7 +96,7 @@ Main flow:
 
 | Entrypoint | Type | Purpose |
 |---|---|---|
-| `runClaudeHookAdapter` | Function | Spawns `session-prime.js` or `session-stop.js` from `runtime/dist/hooks/claude/` with a synthesized payload; returns raw stdout or `null`. |
+| `runClaudeHookAdapter` | Function | Spawns `session-prime.js` from `runtime/dist/hooks/claude/` with a synthesized payload; returns raw stdout or `null`. |
 | `extractAdditionalContext` | Function | Parses a Claude hook's `hookSpecificOutput.additionalContext` field out of raw JSON stdout; returns `null` on any shape mismatch or parse error. |
 
 ---
@@ -113,7 +111,7 @@ npx tsc --noEmit --composite false -p tsconfig.json
 
 Expected result: exit 0, no type errors.
 
-There is no dedicated unit test for this file. Its two callers (`../session-start-context.ts`, `../session-stop-context.ts`) exercise it indirectly; `directive-lifecycle-adapter-parity.vitest.ts` covers the Claude and Codex proxy shape.
+There is no dedicated unit test for this file. Its caller (`../session-start-context.ts`) exercises it indirectly; `directive-lifecycle-adapter-parity.vitest.ts` covers the Claude and Codex proxy shape.
 
 ---
 

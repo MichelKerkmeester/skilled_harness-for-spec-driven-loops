@@ -9,7 +9,7 @@ trigger_phrases:
   - "test temp folder isolation"
 importance_tier: normal
 contextType: implementation
-version: 1.1.6.0
+version: 1.1.7.0
 ---
 
 # Directory & Test File Conventions
@@ -98,9 +98,7 @@ mcp-server/
 ├── core/                       # Core state and config
 │   └── config.ts               # Server configuration
 ├── handlers/                   # Request handlers
-│   ├── memory-index-discovery.ts
-│   └── save/                   # Save-path handlers
-│       └── spec-folder-mutex.ts
+│   └── memory-index-discovery.ts
 ├── hooks/                      # Per-runtime lifecycle hook adapters
 │   ├── shared-provenance.ts
 │   ├── claude/                 # Claude Code adapters
@@ -117,7 +115,6 @@ mcp-server/
 │   ├── continuity/             # Continuity record writers
 │   ├── description/            # Packet description merge
 │   ├── discovery/              # Spec document discovery
-│   ├── extraction/             # Entity extraction
 │   ├── graph/                  # Generated-metadata graph
 │   ├── parsing/                # Content normalization
 │   ├── resume/                 # Resume ladder

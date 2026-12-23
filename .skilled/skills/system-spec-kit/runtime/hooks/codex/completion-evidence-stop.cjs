@@ -54,11 +54,11 @@ async function readStdin() {
   return shared.readStdin();
 }
 
-// The lifecycle prompt/stop hooks persist lastSpecFolder at
-// ${tmpdir()}/speckit-claude-hooks/<sha256(cwd).slice(0,12)>/<sha256(sessionId).slice(0,16)>.json.
-// The Codex lifecycle adapters delegate to those same hooks, so the file is keyed
-// by this session's cwd + session_id and readable here. Best-effort: any
-// read/parse failure falls through to a silent no-op below.
+// The per-session state file is
+// ${tmpdir()}/speckit-claude-hooks/<sha256(cwd).slice(0,12)>/<sha256(sessionId).slice(0,16)>.json,
+// keyed by this session's cwd + session_id. No hook writes lastSpecFolder into it
+// today, so this check stays silent unless a state file already names a folder.
+// Best-effort: any read/parse failure falls through to a silent no-op below.
 function readLastSpecFolder(cwd, sessionId) {
   try {
     const projectHash = createHash('sha256').update(cwd).digest('hex').slice(0, 12);

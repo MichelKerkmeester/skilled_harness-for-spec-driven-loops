@@ -13,9 +13,9 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`.pi/extensions/lib/` holds the shared utilities the session-lifecycle extension bridges in the parent directory import. Pi only auto-discovers `*.ts` files at the top of `.pi/extensions/`, so files in this subdirectory are plain modules, never extension factories. Unlike the extension entries beside it, which are real one-line files, `claude-hook-adapter.ts` here is a relative symlink; the real file lives at `.skilled/skills/system-spec-kit/runtime/hooks/pi/lib/claude-hook-adapter.ts`.
+`.pi/extensions/lib/` holds the spawn proxy that the `session-start-context.ts` adapter imports. Pi only auto-discovers `*.ts` files at the top of `.pi/extensions/`, so files in this subdirectory are plain modules, never extension factories. Unlike the extension entries beside it, which are real one-line files, `claude-hook-adapter.ts` here is a relative symlink; the real file lives at `.skilled/skills/system-spec-kit/runtime/hooks/pi/lib/claude-hook-adapter.ts`.
 
-The single module here spawns the Claude lifecycle-hook dist files with a synthesized payload on stdin, so session-prime, session-stop and user-prompt-submit state semantics stay owned by one lifecycle implementation across every runtime that loads them.
+The single module here spawns the Claude lifecycle-hook dist files with a synthesized payload on stdin, so session-prime and user-prompt-submit state semantics stay owned by one lifecycle implementation across every runtime that loads them.
 
 ---
 
@@ -49,7 +49,7 @@ lib/
 Main flow:
 
 ```text
-Session-lifecycle extensions (../session-*.ts)
+Session-start extension (../session-start-context.ts)
         |
         v
 runClaudeHookAdapter(projectDir, filename, payload, timeoutMs)
@@ -63,7 +63,7 @@ for the one JSON-envelope hook), or null on any failure
 
 Note: ../prompt-advisor.ts no longer routes through this module -- it
 imports the compiled advisor hook and calls it in-process (see the
-extensions README). This module serves the session-start/stop bridges.
+extensions README). This module serves the session-start bridge.
 ```
 
 ---
@@ -72,7 +72,7 @@ extensions README). This module serves the session-start/stop bridges.
 
 | Entrypoint | Type | Purpose |
 |---|---|---|
-| `runClaudeHookAdapter` | Named export | Spawns `session-prime.js`, `session-stop.js`, or `user-prompt-submit.js` with a synthesized payload. |
+| `runClaudeHookAdapter` | Named export | Spawns `session-prime.js` or `user-prompt-submit.js` with a synthesized payload. |
 | `extractAdditionalContext` | Named export | Parses the JSON envelope from `user-prompt-submit.js` stdout. |
 | `ClaudeHookPayload` | Named type export | Bounded payload shape accepted by the dist hooks. |
 
@@ -80,7 +80,7 @@ extensions README). This module serves the session-start/stop bridges.
 
 ## 6. VALIDATION
 
-Run from the repository root. The parent directory's live-session check covers this module transitively, because every session-lifecycle extension imports it at load time.
+Run from the repository root. The parent directory's live-session check covers this module transitively, because the `session-start-context.ts` adapter imports it at load time.
 
 ```bash
 pi --offline --approve -p "list your available tools" </dev/null

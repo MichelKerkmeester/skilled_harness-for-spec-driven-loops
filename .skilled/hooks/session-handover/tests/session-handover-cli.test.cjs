@@ -3428,7 +3428,6 @@ function writeStaleLocator(sandbox, workspace) {
     claudeSessionId: SESSION_ID,
     speckitSessionId: null,
     lastSpecFolder: null,
-    sessionSummary: null,
     pendingCompactPrime: null,
     historyLocator: {
       version: 1,
@@ -3440,8 +3439,6 @@ function writeStaleLocator(sandbox, workspace) {
       mintedAt: staleAt,
       provenance: { source: 'handover', capturedAt: staleAt },
     },
-    producerMetadata: null,
-    metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
     createdAt: staleAt,
     updatedAt: staleAt,
   }));

@@ -1,6 +1,6 @@
 {
   "baseline_prose_count": 501,
-  "derived_count": 761,
+  "derived_count": 758,
   "directories": [
     ".",
     ".claude",
@@ -715,7 +715,6 @@
     ".skilled/skills/system-spec-kit/runtime/core",
     ".skilled/skills/system-spec-kit/runtime/data",
     ".skilled/skills/system-spec-kit/runtime/handlers",
-    ".skilled/skills/system-spec-kit/runtime/handlers/save",
     ".skilled/skills/system-spec-kit/runtime/hooks",
     ".skilled/skills/system-spec-kit/runtime/hooks/claude",
     ".skilled/skills/system-spec-kit/runtime/hooks/codex",
@@ -728,7 +727,6 @@
     ".skilled/skills/system-spec-kit/runtime/lib/continuity",
     ".skilled/skills/system-spec-kit/runtime/lib/description",
     ".skilled/skills/system-spec-kit/runtime/lib/discovery",
-    ".skilled/skills/system-spec-kit/runtime/lib/extraction",
     ".skilled/skills/system-spec-kit/runtime/lib/graph",
     ".skilled/skills/system-spec-kit/runtime/lib/parsing",
     ".skilled/skills/system-spec-kit/runtime/lib/resume",
@@ -742,7 +740,6 @@
     ".skilled/skills/system-spec-kit/runtime/stress-test/substrate",
     ".skilled/skills/system-spec-kit/runtime/tests",
     ".skilled/skills/system-spec-kit/runtime/tests/_support",
-    ".skilled/skills/system-spec-kit/runtime/tests/_support/hooks",
     ".skilled/skills/system-spec-kit/runtime/tests/adversarial",
     ".skilled/skills/system-spec-kit/runtime/tests/advisor-fixtures",
     ".skilled/skills/system-spec-kit/runtime/tests/description",

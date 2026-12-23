@@ -114,10 +114,7 @@ describe('hook state management', () => {
         claudeSessionId: testSessionId,
         speckitSessionId: 'sk-123',
         lastSpecFolder: 'specs/test',
-        sessionSummary: null,
         pendingCompactPrime: null,
-        producerMetadata: null,
-        metrics: { estimatedPromptTokens: 100, estimatedCompletionTokens: 50, lastTranscriptOffset: 0 },
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -138,6 +135,35 @@ describe('hook state management', () => {
       expect(loaded.state.speckitSessionId).toBe('sk-123');
       expect(loaded.state.lastSpecFolder).toBe('specs/test');
       expect(statSync(getStatePath(testSessionId)).mode & 0o777).toBe(0o600);
+    });
+
+    it('loads a file that still carries the removed fields and drops them on the next write', () => {
+      ensureStateDir();
+      const statePath = getStatePath(testSessionId);
+      const now = new Date().toISOString();
+      writeFileSync(statePath, JSON.stringify({
+        schemaVersion: CURRENT_HOOK_STATE_SCHEMA_VERSION,
+        claudeSessionId: testSessionId,
+        speckitSessionId: null,
+        lastSpecFolder: 'specs/older',
+        sessionSummary: { text: 'older summary', extractedAt: now },
+        pendingCompactPrime: null,
+        historyLocator: null,
+        producerMetadata: { lastClaudeTurnAt: now, transcript: null, cacheTokens: null },
+        metrics: { estimatedPromptTokens: 1, estimatedCompletionTokens: 2, lastTranscriptOffset: 3 },
+        createdAt: now,
+        updatedAt: now,
+      }), 'utf-8');
+
+      expect(unwrapState(testSessionId)?.lastSpecFolder).toBe('specs/older');
+      expect(updateState(testSessionId, { speckitSessionId: 'sk-next' }).persisted).toBe(true);
+
+      const written = JSON.parse(readFileSync(statePath, 'utf-8')) as Record<string, unknown>;
+      expect(written.lastSpecFolder).toBe('specs/older');
+      expect(written.speckitSessionId).toBe('sk-next');
+      expect(written).not.toHaveProperty('sessionSummary');
+      expect(written).not.toHaveProperty('producerMetadata');
+      expect(written).not.toHaveProperty('metrics');
     });
 
     it('quarantines parse failures to a .bad sibling', () => {
@@ -166,10 +192,7 @@ describe('hook state management', () => {
         claudeSessionId: testSessionId,
         speckitSessionId: null,
         lastSpecFolder: 'specs/test',
-        sessionSummary: null,
         pendingCompactPrime: null,
-        producerMetadata: null,
-        metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       }), 'utf-8');
@@ -192,10 +215,7 @@ describe('hook state management', () => {
         claudeSessionId: concurrentSessionId,
         speckitSessionId: 'sk-a',
         lastSpecFolder: 'specs/a',
-        sessionSummary: null,
         pendingCompactPrime: null,
-        producerMetadata: null,
-        metrics: { estimatedPromptTokens: 1, estimatedCompletionTokens: 2, lastTranscriptOffset: 3 },
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -253,7 +273,6 @@ describe('hook state management', () => {
       expect(result.merged.lastSpecFolder).toBe('specs/new');
       expect(result.merged.claudeSessionId).toBe('new-session');
       expect(result.merged.speckitSessionId).toBeNull();
-      expect(result.merged.producerMetadata).toBeNull();
       try {
         rmSync(getStatePath('new-session'));
       } catch {
@@ -273,6 +292,21 @@ describe('hook state management', () => {
       expect(updated.merged.lastSpecFolder).toBe('specs/first');
       expect(updated.merged.pendingCompactPrime).not.toBeNull();
     });
+
+    it('reports a failed write as not persisted and keeps the earlier file', () => {
+      ensureStateDir();
+      updateState(testSessionId, { lastSpecFolder: 'specs/first' });
+      const writeSpy = vi.spyOn(fs, 'writeFileSync').mockImplementation(() => {
+        throw new Error('disk full');
+      });
+
+      const failed = updateState(testSessionId, { lastSpecFolder: 'specs/second' });
+      expect(writeSpy).toHaveBeenCalledTimes(1);
+      writeSpy.mockRestore();
+
+      expect(failed).toMatchObject({ ok: false, persisted: false, path: getStatePath(testSessionId) });
+      expect(unwrapState(testSessionId)?.lastSpecFolder).toBe('specs/first');
+    });
   });
 
   describe('loadMostRecentState', () => {
@@ -290,10 +324,7 @@ describe('hook state management', () => {
         const baseState: Omit<HookState, 'claudeSessionId'> = {
           speckitSessionId: 'sk',
           lastSpecFolder: 'specs/matching',
-          sessionSummary: { text: 'Summary', extractedAt: new Date().toISOString() },
           pendingCompactPrime: null,
-          producerMetadata: null,
-          metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
@@ -350,10 +381,7 @@ describe('hook state management', () => {
           claudeSessionId: staleSessionId,
           speckitSessionId: 'sk-stale',
           lastSpecFolder: 'specs/stale',
-          sessionSummary: null,
           pendingCompactPrime: null,
-          producerMetadata: null,
-          metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
@@ -390,10 +418,7 @@ describe('hook state management', () => {
           claudeSessionId: matchingSessionId,
           speckitSessionId: 'sk-valid',
           lastSpecFolder: 'specs/matching',
-          sessionSummary: { text: 'Valid sibling survives', extractedAt: new Date().toISOString() },
           pendingCompactPrime: null,
-          producerMetadata: null,
-          metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
@@ -439,10 +464,7 @@ describe('hook state management', () => {
           claudeSessionId: staleSessionId,
           speckitSessionId: 'sk-clean',
           lastSpecFolder: 'specs/cleanup',
-          sessionSummary: null,
           pendingCompactPrime: null,
-          producerMetadata: null,
-          metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };

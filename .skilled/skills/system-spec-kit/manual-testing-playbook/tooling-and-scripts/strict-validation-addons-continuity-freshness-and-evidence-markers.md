@@ -1,7 +1,7 @@
 ---
 title: "272 -- Strict validation add-ons: continuity freshness and evidence markers"
 description: "This scenario validates the strict-validation add-ons for `272`. It focuses on proving that strict validation checks continuity freshness and generated metadata and that the evidence-marker audit runs on its own."
-version: 1.6.2.0
+version: 1.6.3.0
 id: tooling-and-scripts-strict-validation-addons-continuity-freshness-and-evidence-markers
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -81,7 +81,7 @@ Capture, for every step in the Commands sequence above:
 EXIT_CODE=1
 ```
 
-Result: continuity freshness and evidence-marker strict checks produced the expected strict failure surfaces, and the standalone audit script reported marker issues as a report/repair tool. The duplicate-normalizer fixture precondition is missing in the current repo state under this scenario's write restriction: the only duplicate-helper fixture is embedded in runtime/cli/tests/normalizer-lint.vitest.ts, and that suite was skipped when this run was recorded. The duplicate-normalizer rule and its suite were retired after this run and malformed evidence markers are now reported by the audit script alone.
+Result: the strict checks produced the expected failure surfaces, and the standalone audit script reported marker issues as a report/repair tool. `validate.sh --strict` does not run that audit. The duplicate-normalizer fixture precondition is missing in the current repo state under this scenario's write restriction: the only duplicate-helper fixture is embedded in runtime/cli/tests/normalizer-lint.vitest.ts, and that suite was skipped when this run was recorded. The duplicate-normalizer rule and its suite were retired after this run and malformed evidence markers are now reported by the audit script alone.
 
 ### Pass / Fail
 
