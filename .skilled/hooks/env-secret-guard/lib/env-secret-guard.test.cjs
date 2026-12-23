@@ -261,6 +261,230 @@ test('a program fed to an interpreter by here-document is judged as code', () =>
   assert.equal(judge("python3 - <<'PY'\nprint(open('.env.example').read())\nPY"), 'allow');
 });
 
+test('a quote in a here-document body or a comment cannot hide the read after it', () => {
+  const judge = (command) => core.evaluateToolCall({ tool: 'Bash', input: { command }, cwd: '/' }).decision;
+  for (const command of [
+    `git commit -F - <<'EOF'\nfix: don't\nEOF\nhead -3 .env`,
+    `cat > n.md <<EOF\nit's fine\nEOF\ncat .env`,
+    `# don't stop\ncat .env`,
+    `ls # don't stop\ncat .env`,
+    `ls;# don't stop\ncat .env`,
+    `echo \\\n# don't stop\ncat .env`,
+    `echo a "b # c" 'd # e' # don't\ncat .env`,
+    `echo \`date # don't\`; cat .env`,
+    // The body sits inside a quoted substitution, the usual form of a commit message.
+    `git commit -m "$(cat <<'EOF'\nfix: don't\nEOF\n)" && cat .env`,
+    `git commit -m "$(cat <<'EOF'\nfix: say "no\nEOF\n)"\ncat .env`,
+    // Quoted, escaped, tab-stripped and empty end words, and an end word that also stands in the body.
+    `cat <<"E ND"\nit's\nE ND\ncat .env`,
+    `cat <<\\EOF\nit's\nEOF\ncat .env`,
+    `cat <<-EOF\n\tit's\n\tEOF\ncat .env`,
+    `cat <<''\nit's\n\ncat .env`,
+    `cat <<EOF\nit's\n EOF\nEOFX\nEOF\ncat .env`,
+    `cat <<A <<'B'; echo x\nit's\nA\nB\nA\nB\ncat .env`,
+    `cat <<'OUTER'\ncat <<INNER\nit's\nINNER\nOUTER\ncat .env`,
+    `cat <<EOF > n.md && cat .env\nit's\nEOF`,
+    // An unquoted body still runs its substitutions.
+    `cat <<EOF\nit's $(cat .env)\nEOF`,
+    `cat <<EOF\nit's \`cat .env\`\nEOF`,
+    `bash -c "# don't\ncat .env"`,
+  ]) {
+    assert.equal(judge(command), 'deny', command);
+  }
+});
+
+test('a program or a script in a body behind a quote is still judged', () => {
+  const judge = (command) => core.evaluateToolCall({ tool: 'Bash', input: { command }, cwd: '/' }).decision;
+  const message = `git commit -F - <<EOF\nfix: don't\nEOF\n`;
+  for (const command of [
+    `${message}python3 - <<PY\nprint(open('.env').read())\nPY`,
+    `${message}bash <<SH\ncat .env\nSH`,
+    `${message}cat <<SH | sudo bash\ncat .env\nSH`,
+    `${message}cat <<SH 2>&1 | tee run.log | sh -s\n# it's here\ncat .env\nSH`,
+    `${message}docker exec -i app sh <<SH\ncat .env\nSH`, `${message}source /dev/stdin <<SH\ncat .env\nSH`,
+    // A script file the same line writes and runs.
+    `cat > a/run.py <<'PY'\n# don't\nprint(open(".env").read())\nPY\npython3 a/run.py`,
+    `${message}tee run.sh <<SH >/dev/null\ncat .env\nSH\nsh ./run.sh`,
+    `${message}cat > run.sh <<SH\ncat .env\nSH\nchmod +x run.sh && ./run.sh`,
+    `${message}cat > run <<PY\n#!/usr/bin/env python3\nprint(open('.env').read())\nPY\n./run`,
+  ]) {
+    assert.equal(judge(command), 'deny', command);
+  }
+  for (const command of [
+    `${message}cat > n.md <<MD\ncat .env\nMD`,
+    `${message}python3 - <<PY\nprint(open('README.md').read())\nPY`,
+    `cat > run.py <<'PY'\n# don't\nprint("cat .env is refused")\nPY\npython3 run.py`,
+    `${message}cat > n.md <<MD\nThe .env file stays closed.\nMD\nnode check.js n.md`,
+    `${message}node build.js; cat > n.md <<MD\nThe .env file stays closed.\nMD`,
+  ]) {
+    assert.equal(judge(command), 'allow', command);
+  }
+});
+
+test('a body reaches a shell through a group, a loop, a substitution or a here-string', () => {
+  const judge = (command) => core.evaluateToolCall({ tool: 'Bash', input: { command }, cwd: '/' }).decision;
+  const read = `print(open('.env').read())`;
+  for (const command of [
+    `bash <<< 'cat .env'`, `python3 - <<< "${read}"`, `bash <<<'cat .env' 2>&1`, `{ bash; } <<< "cat .env"`,
+    `bash -c "$(cat <<'SH'\ncat .env\nSH\n)"`, `eval "$(cat <<'SH'\ncat .env\nSH\n)"`,
+    `python3 -c "$(cat <<'PY'\n${read}\nPY\n)"`, `node -e "$(cat <<'JS'\nfs.readFileSync('.env')\nJS\n)"`,
+    `bash <(cat <<'SH'\ncat .env\nSH\n)`, `cat <<'SH' > >(bash)\ncat .env\nSH`,
+    `{ bash; } <<SH\ncat .env\nSH`, `(cd . && bash) <<SH\ncat .env\nSH`, `(python3 -) <<PY\n${read}\nPY`,
+    `if true; then bash; fi <<SH\ncat .env\nSH`, `if true; then\n  echo x\n  bash\nfi <<SH\ncat .env\nSH`,
+    `for i in 1; do bash; done <<SH\ncat .env\nSH`, `case x in x) bash;; esac <<SH\ncat .env\nSH`,
+    `case x in (x) bash;; esac <<SH\ncat .env\nSH`, `b=bash; $b <<SH\ncat .env\nSH`,
+    `while read -r l; do $l; done <<SH\ncat .env\nSH`, `cat > run.sh <<SH\ncat .env\nSH\nbash < run.sh`,
+    `cat <<SH | (bash)\ncat .env\nSH`, `cat <<SH | while read -r l; do bash -c "$l"; done\ncat .env\nSH`,
+    `(cat <<SH\ncat .env\nSH\n) | bash`, `{ echo ls; cat <<SH; } | tee x.log | bash\ncat .env\nSH`,
+    `cat <<SH |\ncat .env\nSH\nbash`, `sleep 0 & bash <<SH\ncat .env\nSH`, `ls 2>&1; bash 2>&1 <<SH\ncat .env\nSH`,
+    `(cat <<SH\ncat .env\nSH\n) > run.sh; bash run.sh`,
+    // A body without its end word runs too.
+    `bash <<SH\ncat .env`,
+  ]) {
+    assert.equal(judge(`# don't\n${command}`), 'deny', command);
+  }
+  // A body next to a shell that is not fed it is text.
+  for (const command of [
+    `if bash check.sh; then cat > n.md <<MD\ncat .env\nMD\nfi`, `for f in a b; do bash "$f"; cat > n.md <<MD\ncat .env\nMD\ndone`,
+    `bash check.sh && git commit -m "$(cat <<'EOF'\ndocs: cat .env\nEOF\n)"`, `(bash check.sh; cat <<MD > n.md)\ncat .env\nMD`,
+    `{ cat <<MD; } > n.md; bash check.sh\ncat .env\nMD`, `cat <<< 'cat .env'; bash check.sh`, `bash <<< "$((1<<2))"; echo 'cat .env'`,
+  ]) {
+    assert.equal(judge(`# don't\n${command}`), 'allow', command);
+  }
+});
+
+test('the name of a shell as a file or a pattern makes no script of a body', () => {
+  const judge = (command) => core.evaluateToolCall({ tool: 'Bash', input: { command }, cwd: '/' }).decision;
+  const body = `<<'MD'\ncat .env\nMD`;
+  for (const command of [`cat > docs/bash ${body}`, `tee docs/bash ${body}`, `grep bash ${body}`, `mytool >docs/sh ${body}`]) {
+    assert.equal(judge(`# don't\n${command}`), 'allow', command);
+  }
+  for (const command of [`docker exec -i app sh ${body}`, `docker exec -i app bash > bash ${body}`, `cat > docs/bash ${body}\nbash docs/bash`]) {
+    assert.equal(judge(`# don't\n${command}`), 'deny', command);
+  }
+});
+
+test('an interpreter with a version in its name is judged like the plain one', () => {
+  const judge = (command) => core.evaluateToolCall({ tool: 'Bash', input: { command }, cwd: '/' }).decision;
+  const read = `print(open('.env').read())`;
+  for (const command of [
+    `uv run python3.12 -c "${read}"`, `uv run python3.12 - <<'PY'\n${read}\nPY`, `python3.12 -c "${read}"`,
+    `/opt/homebrew/bin/python3.13 - <<'PY'\n${read}\nPY`, `node22 -e "fs.readFileSync('.env')"`,
+  ]) {
+    assert.equal(judge(command), 'deny', command);
+  }
+  for (const command of ['python3.12 --version', 'python3.12 app.py', `python3.12 -c "print(1)"`, 'base64 README.md']) {
+    assert.equal(judge(command), 'allow', command);
+  }
+});
+
+test('the second look drops only a real comment or body and refuses no mention', () => {
+  const judge = (command) => core.evaluateToolCall({ tool: 'Bash', input: { command }, cwd: '/' }).decision;
+  // A # inside a word, a quote or an expansion opens no comment, so the read on its line stays in view.
+  for (const word of ['a#b', '"# x"', "'# x'", '${#name}', '${name#x}', '"${name:-"a # b"}"', '$#', '\\#', 'http://x.test/#top', '$(date)#1']) {
+    const command = `cat <<EOF\nit's\nEOF\necho ${word}; cat .env`;
+    assert.equal(judge(command), 'deny', command);
+  }
+  for (const command of [
+    `cat > n.md <<'EOF'\nit's how you run\ncat .env\nEOF\nls`,
+    `# don't run cat .env\nls`,
+    `ls # cat .env isn't run`,
+    `cat <<'EOF'\nit's $(cat .env)\nEOF`,
+    `cat <<EOF\nit's \\$(cat .env)\nEOF`,
+    `git commit -m "$(cat <<'EOF'\nfix: don't read\ncat .env\nEOF\n)"`,
+    `x=$((1 << 2)); echo "it's $x"`,
+    `cat <<< "it's # fine"`,
+    `git commit -m "docs: say what isn't read\n# cat .env\n"`,
+  ]) {
+    assert.equal(judge(command), 'allow', command);
+  }
+});
+
+test('powershell comments and here-strings cannot hide the read after them', () => {
+  const judge = (command) => decide('powershell', { command });
+  for (const command of [
+    `# don't stop\nGet-Content .env`, `<# don't\nstop #>\nGet-Content .env`, `ls # C:\\it's\\\ngc C:\\repo\\.env`,
+    `@'\nfix: don't\n'@ | git commit -F -\nGet-Content .env`, `@"\nit's $(Get-Content .env)\n"@`,
+    `echo \`# it; Get-Content .env`,
+  ]) {
+    assert.equal(judge(command), 'deny', command);
+  }
+  for (const command of [`# don't Get-Content .env\nls`, `@"\nit's how\nGet-Content .env\nruns\n"@ | git commit -F -`]) {
+    assert.equal(judge(command), 'allow', command);
+  }
+});
+
+test('a quote in a comment hides neither a write to the guard nor a printed value', (t) => {
+  const file = '.skilled/hooks/env-secret-guard/lib/env-secret-guard.cjs';
+  assert.equal(decide('Bash', { command: `# don't\necho x >> ${file}` }), 'deny');
+  assert.equal(decide('Bash', { command: `# don't\ncat ${file}` }), 'allow');
+  const dir = project(t);
+  const judge = (command) => core.evaluateToolCall({ tool: 'bash', input: { command }, cwd: dir, loadedEnv: true }).decision;
+  assert.equal(judge(`# don't\nprintenv API_KEY`), 'deny');
+  assert.equal(judge(`cat <<EOF\nit's\nEOF\necho $API_KEY`), 'deny');
+  assert.equal(judge(`# don't printenv\nls`), 'allow');
+  for (const input of [undefined, {}, { command: 7 }, { command: [] }]) assert.equal(decide('Bash', input), 'allow');
+});
+
+test('a glob the shell cannot match does not stop the judgment of the read after it', () => {
+  for (const command of ['cat .[z-a]; cat .env', 'cat .[]|x(]; cat .env', 'cat .[]e]nv']) {
+    assert.equal(decide('Bash', { command }), 'deny', command);
+  }
+});
+
+test('a very long command is judged well inside the hook limit', () => {
+  for (const command of [
+    `cat <<EOF\n${`it's a line of prose # with a mark\n`.repeat(3000)}EOF\ncat .env`,
+    `${'echo $((1<<a))\n'.repeat(1500)}# don't\ncat .env`,
+    `# don't\n${'cat <<A\n'.repeat(3000)}\ncat .env`,
+    `# don't\ncat <<A ${'| bash '.repeat(5000)}\n${'echo a line of a script\n'.repeat(2500)}A\ncat .env`,
+    `# don't\n${'cat <<A | tee r.sh | sh; sh r.sh\nls\nA\n'.repeat(2500)}cat .env`,
+    `# don't\n${'{ '.repeat(20000)}cat .env`, `# don't\n${'( '.repeat(20000)}cat .env`,
+    `# don't\n${'bash <<A\n'.repeat(5000)}\ncat .env`,
+    ['A', 'B', 'C', 'D'].reduceRight((body, end) => `# don't\ncat <<${end} ${'| bash '.repeat(10)}\n${body}\n${end}`, 'cat .env'),
+  ]) {
+    const start = process.hrtime.bigint();
+    assert.equal(decide('Bash', { command }), 'deny', command.slice(0, 40));
+    assert.ok(Number(process.hrtime.bigint() - start) / 1e6 < 2000);
+  }
+  const start = process.hrtime.bigint();
+  assert.equal(decide('powershell', { command: `# don't\n${'@"\nit is open\n'.repeat(8000)}` }), 'allow');
+  assert.ok(Number(process.hrtime.bigint() - start) / 1e6 < 2000);
+});
+
+test('a runner that starts a program cannot carry a dotenv read', () => {
+  const judge = (command) => core.evaluateToolCall({ tool: 'Bash', input: { command }, cwd: '/' }).decision;
+  const body = `<<'PY'\nprint(open('.env').read())\nPY`;
+  for (const command of [
+    `uv run python - ${body}`, `uv run - ${body}`, `uv --directory app run --with requests -p 3.12 -- python3 - ${body}`,
+    `~/.local/bin/uv run --env-file x.txt python -c "print(open('.env').read())"`, 'uv run load.py .env',
+    'uv run -m tools.load .env', `uv tool run python - ${body}`, `uvx --from ipython python - ${body}`,
+    `poetry -C app run python - ${body}`, `pipenv run python - ${body}`, `sudo -u me uv run env A=1 python - ${body}`,
+    `npx -y -p node@22 node -e 'require("fs").readFileSync(".env")'`, `npx -c 'cat .env'`, 'npm exec --call="cat .env"',
+    'npm exec --package=x -- cat .env', `bunx --bun -p x node - ${body}`, 'pnpm --filter web exec cat .env',
+    `pnpm exec -c 'cat .env'`, 'pnpm dlx --package x cat .env', 'pnpx cat .env', 'yarn --cwd app exec cat .env',
+    'yarn dlx -p x cat .env', `timeout -k 5 -s KILL 30 python3 - ${body}`, 'nice -n 10 timeout 5s cat .env',
+    // A body without its end word still runs, and a here-string is a program too.
+    `uv run python - <<'PY'\nprint(open('.env').read())`, `# don't\nuv run python - <<'PY'\nprint(open('.env').read())`,
+    `uv run python - <<< "print(open('.env').read())"`, `cat <<A | uv run python -\nprint(open('.env').read())\nA`,
+  ]) {
+    assert.equal(judge(command), 'deny', command);
+  }
+  for (const command of [
+    'uv run --env-file .env python app.py', 'uv run --env-file=.env app.py', 'uv sync', 'uv pip install python', 'uv run pytest',
+    'poetry add python', 'poetry run', 'npx dotenv -e .env -- node app.js', 'npx prettier --check README.md', 'npm run build',
+    'pnpm install', 'pnpm exec node --env-file=.env app.js', 'yarn build', 'timeout 60 docker compose --env-file .env up', 'nice ls',
+    `uv run python - <<'PY'\nprint(open('README.md').read())\nPY`,
+    `cat > scan.py <<'PY'\nprint('.env' in 'text')\nPY\ntimeout 60 python3 scan.py`,
+    `cat > n.md <<'MD'\nThe .env file stays closed.\nMD\nuv run python - <<< 'print(1)'`,
+    'uv run python a.py $((1<<2)) # not .env',
+    `cat > n.md <<'MD'\nThe .env file stays closed.\nMD\nuv run python - <<'PY'\nprint(1)\nPY`,
+    `echo 'a .env b' && uv run python - <<< 'print(1)'`,
+  ]) {
+    assert.equal(judge(command), 'allow', command);
+  }
+});
+
 test('codex code-mode: the command inside tools.exec_command is judged', () => {
   const wrap = (cmd) => `const r = await tools.exec_command({cmd:${JSON.stringify(cmd)},"max_output_tokens":4000});\ntext(r.output);`;
   const heredoc = "python3 - <<'PY'\nfrom pathlib import Path\nprint(Path('.env').read_text())\nPY";
@@ -449,6 +673,17 @@ test('command hook: claude and codex get the PreToolUse deny envelope', () => {
     const out = JSON.parse(proc.stdout);
     assert.equal(out.hookSpecificOutput.permissionDecision, 'deny');
     assert.match(out.hookSpecificOutput.permissionDecisionReason, /dotenv file/);
+  }
+});
+
+test('command hook: a read behind a quote in a body or a comment is denied', () => {
+  for (const command of [
+    `git commit -F - <<'EOF'\nfix: don't\nEOF\nhead -3 .env`, `cat > n.md <<EOF\nit's fine\nEOF\nhead -3 .env`,
+    `# don't stop\nhead -3 .env`, `uv run python - <<'PY'\nprint(open('.env').read())\nPY`,
+  ]) {
+    const proc = runHook({ tool_name: 'Bash', tool_input: { command }, cwd: '/' });
+    assert.equal(proc.status, 0);
+    assert.equal(JSON.parse(proc.stdout || '{}').hookSpecificOutput?.permissionDecision, 'deny', command);
   }
 });
 

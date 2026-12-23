@@ -61,6 +61,20 @@ The shell rule covers the common reading programs and redirections. It is not a 
 
 A substitution that only echoes text, such as `$(printf .env)`, is judged by what it prints. An interpreter or a shell handed a dotenv file as an argument is refused, inline code or script file alike.
 
+A command that holds a here-document or a comment is read twice. The second reading leaves out the comments and the here-document bodies, because an apostrophe in either one would hide every command after it. The second reading can only add a refusal.
+
+A body is still judged when a shell or an interpreter in the same pipeline runs it. A group, a loop or a substitution around either one changes nothing. A here-string counts as a body, and so does a script file the same command writes and runs. A body next to a program that is not fed it is text.
+
+A program that starts another program is judged by the program it starts. The guard knows `uv run`, `uv tool run`, `uvx`, `poetry run`, `pipenv run`, `npx`, `npm exec`, `bunx`, `pnpm exec`, `pnpm dlx`, `pnpx`, `yarn exec`, `yarn dlx`, `timeout` and `nice`, besides wrappers such as `sudo` and `env`. Any other runner gets past the text check.
+
+Five routes stay open when an apostrophe hides them from the first reading:
+
+- A read after a `$'...'` string that holds an apostrophe.
+- A Python or Node script that the same command writes and runs, when the script does not open the file directly by name.
+- A script that the same command writes and another program hands to a shell, such as `cat run.sh | bash`.
+- A body that a variable carries to a later `bash -c "$s"`.
+- A body fed to a function that the same command defines.
+
 The after-call check catches those routes, and it has limits of its own. A write is undone only for a shell call. It covers only dotenv files within three folders of the project root. It runs only when the record taken before the call is under an hour old. A process left running in the background can write after the check has run.
 
 The output scan knows a value only as the dotenv file spells it. A value printed encoded, reversed or split is not found. It skips values shorter than 12 characters, a single plain word and a value that starts with `localhost`, `127.0.0.1` or `0.0.0.0`, with or without a scheme. On Claude Code and Codex it reports a leak after the model has already read it.
