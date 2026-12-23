@@ -333,7 +333,9 @@ test('a body reaches a shell through a group, a loop, a substitution or a here-s
     `if true; then bash; fi <<SH\ncat .env\nSH`, `if true; then\n  echo x\n  bash\nfi <<SH\ncat .env\nSH`,
     `for i in 1; do bash; done <<SH\ncat .env\nSH`, `case x in x) bash;; esac <<SH\ncat .env\nSH`,
     `case x in (x) bash;; esac <<SH\ncat .env\nSH`, `b=bash; $b <<SH\ncat .env\nSH`,
-    `while read -r l; do $l; done <<SH\ncat .env\nSH`, `cat > run.sh <<SH\ncat .env\nSH\nbash < run.sh`,
+    `while read -r l; do $l; done <<SH\ncat .env\nSH`, `cat > run.sh <<SH\ncat .env\nSH\nbash < run.sh`, `cat > run.sh <<SH\ncat .env\nSH\nbash <run.sh`,
+    `cat > run.sh <<SH\ncat .env\nSH\ncat run.sh | sudo bash`, `cat > run.sh <<SH\ncat .env\nSH\nf=run.sh; bash "$f"`,
+    `cat > run.py <<PY\n${read}\nPY\ncat run.py | (python3)`,
     `cat <<SH | (bash)\ncat .env\nSH`, `cat <<SH | while read -r l; do bash -c "$l"; done\ncat .env\nSH`,
     `(cat <<SH\ncat .env\nSH\n) | bash`, `{ echo ls; cat <<SH; } | tee x.log | bash\ncat .env\nSH`,
     `cat <<SH |\ncat .env\nSH\nbash`, `sleep 0 & bash <<SH\ncat .env\nSH`, `ls 2>&1; bash 2>&1 <<SH\ncat .env\nSH`,
@@ -347,7 +349,8 @@ test('a body reaches a shell through a group, a loop, a substitution or a here-s
   for (const command of [
     `if bash check.sh; then cat > n.md <<MD\ncat .env\nMD\nfi`, `for f in a b; do bash "$f"; cat > n.md <<MD\ncat .env\nMD\ndone`,
     `bash check.sh && git commit -m "$(cat <<'EOF'\ndocs: cat .env\nEOF\n)"`, `(bash check.sh; cat <<MD > n.md)\ncat .env\nMD`,
-    `{ cat <<MD; } > n.md; bash check.sh\ncat .env\nMD`, `cat <<< 'cat .env'; bash check.sh`, `bash <<< "$((1<<2))"; echo 'cat .env'`,
+    `{ cat <<MD; } > n.md; bash check.sh\ncat .env\nMD`, `cat <<< 'cat .env'; bash check.sh`, `cat > n.md <<MD\ncat .env\nMD\ncat n.md; bash check.sh`,
+    `cat > n.md <<MD\nThe .env stays.\nMD\npython3 check.py < n.md`, `bash <<< "$((1<<2))"; echo 'cat .env'`,
   ]) {
     assert.equal(judge(`# don't\n${command}`), 'allow', command);
   }
@@ -440,7 +443,7 @@ test('a very long command is judged well inside the hook limit', () => {
     `# don't\ncat <<A ${'| bash '.repeat(5000)}\n${'echo a line of a script\n'.repeat(2500)}A\ncat .env`,
     `# don't\n${'cat <<A | tee r.sh | sh; sh r.sh\nls\nA\n'.repeat(2500)}cat .env`,
     `# don't\n${'{ '.repeat(20000)}cat .env`, `# don't\n${'( '.repeat(20000)}cat .env`,
-    `# don't\n${'bash <<A\n'.repeat(5000)}\ncat .env`,
+    `# don't\n${'bash <<A\n'.repeat(5000)}\ncat .env`, `# don't\ncat ${'<<A '.repeat(12000)}\n${'x\n'.repeat(20000)}A\ncat .env`,
     ['A', 'B', 'C', 'D'].reduceRight((body, end) => `# don't\ncat <<${end} ${'| bash '.repeat(10)}\n${body}\n${end}`, 'cat .env'),
   ]) {
     const start = process.hrtime.bigint();

@@ -395,8 +395,8 @@ function substitutionSpans(command, escape = '\\') {
  * pipeline in `carried.pipelines`. A pipeline inside a group, a loop or a
  * substitution names the one around it as `parent`, and is fed what that one
  * is. What a group holds is fed to the programs after its `|`, and what a
- * substitution holds to the whole pipeline it stands in. A command in a
- * pipeline that is fed anything starts with that pipeline's mark.
+ * substitution holds to the whole pipeline it stands in. When there is a body,
+ * each command starts with the mark of its pipeline.
  * @param {string} command
  * @param {{powershell?: boolean, carried?: {bodies: string[], pipelines: object[]}, isBody?: boolean, depth?: number}} [options]
  *   `isBody` reads `command` as an unquoted body, where only substitutions count.
@@ -445,22 +445,24 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
     const runs = commandLinesOnly(body, { powershell, carried, isBody: true, depth: depth + 1 });
     return runs ? `\n${runs}` : '';
   };
-  /** Where a line that can end a here-document last starts, or -1. */
-  const lastLineStart = (end) => {
+  /** Where a line that can end a here-document last starts, or -1. With `tabs`, tabs before the end word are skipped. */
+  const lastLineStart = (end, tabs) => {
     if (!lastLines) {
       lastLines = new Map();
       let start = 0;
       for (const line of command.split('\n')) {
-        lastLines.set(line, start).set(line.replace(/^\t+/, ''), start);
+        lastLines.set(line, start).set(`\t${line.replace(/^\t+/, '')}`, start);
         start += line.length + 1;
       }
     }
-    return lastLines.get(end) ?? -1;
+    return lastLines.get(tabs ? `\t${end}` : end) ?? -1;
   };
   /** Take the bodies that start at `at` out of the text, and return where the commands go on. */
   const takeBodies = (at) => {
     let next = at;
     for (const { end, tabs, expands, index } of pending) {
+      // An end word that no longer follows is not searched for.
+      if (lastLineStart(end, tabs) < next) continue;
       let start = next;
       while (start < length) {
         const stop = command.indexOf('\n', start) < 0 ? length : command.indexOf('\n', start);
@@ -584,7 +586,7 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
       HERE_DOCUMENT.lastIndex = i;
       const [operator, tabs, word] = HERE_DOCUMENT.exec(command) ?? [];
       const end = word?.replace(/\\([\s\S])|['"]/g, '$1');
-      if (operator && lastLineStart(end) > i) {
+      if (operator && lastLineStart(end, tabs) > i) {
         taken = operator;
         pending.push({ end, tabs, expands: !/['"\\]/.test(word), index: bodies.length });
         feed(level, bodies.push('') - 1);
@@ -633,9 +635,7 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
   for (const frame of frames) if (frame.hereString) endHereString(frame, length);
   // A body with an unfinished substitution is an error in the shell, and its open end would swallow what follows.
   if (isBody) return frames.length > 1 ? '' : out;
-  // A parent comes before its children, so one pass settles which pipelines are fed.
-  for (const pipeline of pipelines) pipeline.isFed = pipeline.fed.length > 0 || Boolean(pipelines[pipeline.parent]?.isFed);
-  return out.replace(PIPELINE_MARKS, (mark, number) => (pipelines[number]?.isFed ? mark : ''));
+  return bodies.length ? out : withoutMarks(out);
 }
 
 /**
@@ -949,13 +949,21 @@ function redirectTargets(words) {
 /**
  * The pipelines that write what they are fed into a file, by the file's base
  * name, as in `cat > run.py <<END` or `tee run.sh <<END`. A later command can
- * run that file.
+ * run that file. A pipeline that reads such a file notes its writers in `reads`.
  */
-function writtenScripts(commands) {
+function writtenScripts(commands, pipelines, vars) {
   const scripts = new Map();
   for (const words of commands) {
     const pipeline = pipelineOf(words);
     if (pipeline === undefined) continue;
+    // `cat run.sh | bash` and `bash < run.sh` feed the file on, so its pipeline reads what the writer was fed.
+    const reads = words.some((word) => READ_VERBS.has(baseName(word)));
+    for (const [i, word] of words.entries()) {
+      const input = word.match(/^\d*<(?!<)(.*)$/);
+      const name = input ? input[1] || words[i + 1] || '' : (reads && word);
+      const writers = name && scripts.get(baseName(expandVariables(name, vars)));
+      if (writers && pipelines[pipeline]) (pipelines[pipeline].reads ??= new Set()).add(writers);
+    }
     const targets = redirectTargets(words);
     const tee = words.findIndex((word) => baseName(word) === 'tee');
     if (tee >= 0) targets.push(...words.slice(tee + 1).filter((word) => !/^[-<>]/.test(word)));
@@ -982,6 +990,15 @@ function fedTarget(pipeline, { bodies, pipelines }, clean, judge) {
     clean.add(pipelines[at]);
   }
   return null;
+}
+
+/** The writers of every file that a pipeline or one around it reads. */
+function writersRead(pipeline, pipelines) {
+  const writers = [];
+  for (let at = pipeline; pipelines[at]; at = pipelines[at].parent) {
+    for (const each of pipelines[at].reads ?? []) writers.push(...each);
+  }
+  return writers;
 }
 
 /** True when a simple command starts a shell, also inside a container or on another host. */
@@ -1029,7 +1046,7 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
     if (!known.has(word)) known.set(word, wordIsDotenv(word, cwd, vars));
     return known.get(word);
   };
-  const scripts = carried ? writtenScripts(marked) : null;
+  const scripts = carried ? writtenScripts(marked, carried.pipelines, vars) : null;
   const clean = { code: new Set(), opened: new Set(), script: new Set() };
   let namedInText;
   const asCode = (body) => dotenvNamedInCode(body);
@@ -1062,9 +1079,12 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
       // Only the file a program runs is a script. A later argument is its data. Code in a
       // file counts when it opens the name, since scripts that only mention it are common.
       const takesScript = INLINE_CODE[verb] || SCRIPT_SHELLS.has(verb) || SHELL_FED.has(verb);
-      const input = words.findIndex((word) => word === '<');
       const file = takesScript ? args.find((word) => !/^[-<>]/.test(word)) : words[program.index];
-      const ran = [file, takesScript && input >= 0 ? words[input + 1] : null].flatMap((name) => [...(scripts.get(baseName(name || '')) ?? [])]);
+      const isShell = startsShell(verb, words);
+      const ran = [
+        ...(scripts.get(baseName(expandVariables(file ?? '', vars))) ?? []),
+        ...(scripts.size && (takesScript || isShell) ? writersRead(pipeline, carried.pipelines) : []),
+      ];
       for (const writer of ran) {
         const written = fedTarget(writer, carried, clean.opened, dotenvOpenedInCode)
           ?? (INLINE_CODE[verb] ? null : fedTarget(writer, carried, clean.script, asScript));

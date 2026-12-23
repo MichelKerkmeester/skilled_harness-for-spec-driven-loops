@@ -7,7 +7,7 @@ trigger_phrases:
   - "block env file reads"
   - "dotenv fingerprint"
   - "ENV_SECRET_GUARD_PEPPER"
-version: 1.2.0.0
+version: 1.3.0.0
 ---
 
 # Env Secret Guard: Dotenv Protection on Every Runtime
@@ -71,9 +71,11 @@ Five routes stay open when an apostrophe hides them from the first reading:
 
 - A read after a `$'...'` string that holds an apostrophe.
 - A Python or Node script that the same command writes and runs, when the script does not open the file directly by name.
-- A script that the same command writes and another program hands to a shell, such as `cat run.sh | bash`.
 - A body that a variable carries to a later `bash -c "$s"`.
 - A body fed to a function that the same command defines.
+- A script file that the same command writes and hands on through `>(...)`.
+
+Two more need no apostrophe. A redirection glued to the word before it, as in `bash<run.sh`, is not seen as one. Neither is text that `echo` or `printf` pipes into a shell.
 
 The after-call check catches those routes, and it has limits of its own. A write is undone only for a shell call. It covers only dotenv files within three folders of the project root. It runs only when the record taken before the call is under an hour old. A process left running in the background can write after the check has run.
 
