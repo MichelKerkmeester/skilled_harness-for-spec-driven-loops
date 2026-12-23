@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T10:04:17Z"
     last_updated_by: "claude"
     recent_action: "Joined split Claude messages and kept calls without a result"
-    next_safe_action: "Merge worktree 810 to main after the operator approves it"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
@@ -65,7 +65,7 @@ A tool can finish while its message is still being written. The reader now joins
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Both suites ran, then the history build, then the survey over every stored session. The change is committed in worktree 810 and not merged.
+Both suites ran, then the history build, then the survey over every stored session. The operator approved the merge to main, and every suite ran again on the merged result.
 <!-- /ANCHOR:how-delivered -->
 
 ---
