@@ -76,7 +76,7 @@ A rule file exports one `FactoryRule`: `{ kind, propose(context): Promise<Propos
 - A `Proposal` is one of three. `start` holds item id, bot id, request key, prompt text, input files by name, an optional `workCommit` and `item`, which is `{kind, source, title, url}`. The feeder makes a new work item from `item`. `skip` holds an item id or null and a reason word, which `status` shows. `end` holds an item id and an `Ending`, for an item that ends without a run.
 - An `Ending` holds the item state, the last ending's word and reason, an optional review record (section 3) and at most one publish job.
 - The feeder calls `onResult` once with the answer of the run. When that `Ending` carries a publish job, its state is `working` and the feeder calls `onResult` again with the job result. The second `Ending` is the one that ends the item.
-- The context holds the profile, `trackers` (the adapter of each tracker in the profile, which lists its tickets), the items, the publish jobs, the review records, today's date, a clock, the open pull requests as a result that can fail and the diff of two commits in the clone. It also holds two reads that return a `Result`: one file at a commit in the clone, and a ticket by tracker and id. Phase 005 adds a third: the checks of a commit.
+- The context holds the profile, `trackers` (the adapter of each tracker in the profile, which lists its tickets), the items, the publish jobs, the review records, today's date, a clock, the open pull requests as a result that can fail and the diff of two commits in the clone. It also holds two reads that return a `Result`: one file at a commit in the clone, and a ticket by tracker and id. Phase 005 adds `checks`: a map from the head commit of each `pr-` item in `review` or `working` to the checks of that commit or to the failed read. The review rule also gets `skilledTree`, `mergeBase`, `commitTime` and `numstat`. The fix rule gets those too and `checkSuites`, `requiredChecks` and `checkDetails`.
 - A cycle stores every `end` it is given and then starts the first `start` whose bot is neither switched off nor paused. A `start` for such a bot becomes a `skip` with `bot-disabled` or `bot-paused`, and the next one is looked at.
 
 ---
@@ -88,7 +88,7 @@ A rule file exports one `FactoryRule`: `{ kind, propose(context): Promise<Propos
 | Path under `F` | Holds |
 |----------------|-------|
 | `profile.json` | The profile, until phase 007 moves it to the committed file `bots/factory.json` |
-| `profile-approval.json` | From phase 007: digest of the approved `bots/factory.json`, who approved it and when |
+| `profile-approval.json` | From phase 007: `{version, digest, approvedAt, approvedBy, text}`. `text` is the approved `bots/factory.json` and `digest` is its SHA-256 |
 | `clone/` | Default place of the factory clone |
 | `bots-state/` | The bots state root of this factory, passed as `SKILLED_BOTS_STATE_ROOT` |
 | `trees/` | Bot trees, from phase 006, passed as `SPECKIT_WORKTREE_BASE` |
@@ -97,7 +97,7 @@ A rule file exports one `FactoryRule`: `{ kind, propose(context): Promise<Propos
 | `items/<item-id>.json` | One work item |
 | `days/<yyyy-mm-dd>.json` | Runs started that day |
 | `jobs/<job-id>.json` | One publish job, its intent and its result |
-| `reviews/<item-id>-<head>.json` | The review record of one head: `{version, itemId, head, runId, verdict, findings, notChecked, failures}`. `failures` lists `{runId, word}` for each review that gave no usable answer, and `verdict` is null until one did. The feeder writes it in phase 005 before the publish job, and phase 006 reads it |
+| `reviews/<item-id>-<head>.json` | The review record of one head: `{version, itemId, head, runId, verdict, findings, notChecked, failures}`. `failures` lists `{runId, word}` for each review that gave no usable answer, and `verdict` is null until one did. `failures[].runId` is null when that review had no run id. `runId` at the top is null while no review of the head had one. The feeder writes it in phase 005 before the publish job, and phase 006 reads it |
 | `job/current.json` | The one file a bot reads |
 | `job/input/` | Diff, log tail, findings, changed-file list, the packet's spec and the review rules for the current run |
 | `git-baseline.json` | HEAD, git pointer and git config of the clean clone |
@@ -113,7 +113,7 @@ A rule file exports one `FactoryRule`: `{ kind, propose(context): Promise<Propos
 
 **Ignored folders.** A bot can write the folders git ignores, such as `runtime/dist` and `node_modules`, and no status or diff shows it. At each reset `prepareClone` removes every ignored path and `commands.setup` builds them again. So `commands.setup` has to build all that a bot needs from them. An untracked `.skilled` link stays, must still lead to the runtime tree and its target is left alone. `commands.setup` right after the reset is the only code of the clone that phases 003 to 007 run on the host. A resume has no reset and so no setup.
 
-**Kept work.** Before each reset, `prepareClone` saves a dirty clone as a commit at `refs/factory/kept/<item-id>-<attempt>`, built by `commit-build.ts`. Item and attempt come from the old `job/current.json`, or are `unknown` and `0` without one. A taken name gets `-2`, `-3` and so on. A tree equal to one under `refs/factory/jobs/` is not saved again. When the tree cannot be built, the item's history says `work-not-kept` with the word and the reset goes on. Without this, refused, given-up and failed work is lost, because `refs/factory/jobs/<job-id>` exists only after the guard passed. Nothing deletes these refs in the first version.
+**Kept work.** Before each reset, `prepareClone` saves a dirty clone as a commit at `refs/factory/kept/<item-id>-<attempt>`, built by `commit-build.ts`. Item and attempt come from the old `job/current.json`, or are `unknown` and `0` without one. A taken name gets `-2`, `-3` and so on. A tree equal to one under `refs/factory/jobs/` is not saved again. When the tree cannot be built, the item's history says `work-not-kept` with the word and the reset goes on. Without this, refused, given-up and failed work is lost, because `refs/factory/jobs/<job-id>` exists only after the guard passed. A round of a design repair that the guard refused is held at `refs/factory/kept/<item-id>-<check>-r<round>`. The publisher takes no `sourceCommit` that only such a ref holds. Nothing deletes these refs in the first version.
 
 **Pull request heads.** From phase 006 the feeder fetches the head of a pull request to the private ref `refs/factory/pull/<number>` in the clone. It deletes the ref when the pull request closes.
 
@@ -156,8 +156,8 @@ This repository needs `branchTemplate: worktrees/{number}-bot-{item}`, because i
 `{version, id, kind, source, title, url, state, attempt, packetNumber, packetPath, requestId, runId, questionId, parkedDigest, planDigest, claim, pullRequest, branch, headCommit, fixAttempts, lastEnding, history}`
 
 - `state` is `queued`, `working`, `waiting`, `review`, `failed` or `done`.
-- `fixAttempts` lives on the `pr-<number>` item and is shared by the CI fixer and the rotation. A new head never resets it.
-- `attempt` grows by one with every claim of the item, whichever rule claims it. A claim that is given back keeps its number used.
+- `fixAttempts` lives on the `pr-<number>` item and is shared by the CI fixer and the rotation. A new head never resets it. A claim of a bot with the rule `fix` raises it in the same write. A claim that is given back without a run lowers it again.
+- `attempt` grows by one with every claim of the item, whichever rule claims it. A claim that is given back keeps its number used. It puts a `pr-` item back to `review` and any other item back to `queued`.
 - `claim` is `{botId, workCommit}`, written with the claim. It is kept while the item is `working`, and while it is `waiting` on a question. An ending clears it to null. A resume neither rewrites it nor raises `attempt`. After a kill the feeder asks that bot's rule for the same proposal again, with the item as it was before the claim, and raises no count.
 - `lastEnding` is `{word, reason, runId, at, tracker}`, and `tracker` is `pending` or `written`.
 - `history` is append-only: time, from, to, reason.
@@ -168,14 +168,16 @@ This repository needs `branchTemplate: worktrees/{number}-bot-{item}`, because i
 **Where an ending is told.** A `clickup-` or `github-` item gets its state and comment on the ticket. A `pr-` item has no state to set. It gets one comment on the pull request, through the GitHub adapter and the `issues` token, only when it ends `failed` or `waiting` while the pull request is open. It also gets one when the review rule gives up on a head with `review-failed-twice` or `diff-too-large`. A `chore-` item has no tracker, so `tracker` is `written` at once.
 
 **Bot job, `job/current.json`.**
-`{version, itemId, kind, attempt, requestKey, packetNumber, packetPath, base, baseCommit, workCommit, commands, inputs, limits}`
+`{version, itemId, kind, attempt, requestKey, packetNumber, packetPath, base, baseCommit, workCommit, commands, inputs, limits, allowedPaths, protectedPaths}`
 
 The feeder writes it before the drain. The child can read it and cannot write it. It holds no ticket text. Ticket text goes only through the request's prompt, inside the runtime's untrusted block.
 
 `inputs` holds bare file names that lie in `F/job/input/`, and `parseBotJob` refuses a path there. `commands` leaves out each command the profile does not have. The parsed profile holds `null` for one and `parseBotJob` refuses `null`, so the feeder may not copy it as it is.
 
+`allowedPaths` is the profile's list. `protectedPaths` is the built-in list with the profile's list behind it, as `protectedPathsOf` in `diff-guard.ts` gives it. They tell the bot before its first edit what the publisher will refuse. The publisher reads the profile and never these two fields. A job from before the fields has neither and still reads.
+
 **Publish job, `jobs/<job-id>.json`.**
-`{version, id, itemId, botId, runId, questionId, mode, workFolder, baseCommit, expectedHead, pullRequest, text, step, result}`
+`{version, id, itemId, botId, runId, questionId, mode, workFolder, baseCommit, expectedHead, pullRequest, text, step, result, detail}`
 
 - `id` is the run id, so one finished run never makes two jobs. `runId` is null only in a job a person made by hand.
 - `mode` is `open`, `update` or `comment`.
@@ -183,6 +185,7 @@ The feeder writes it before the drain. The child can read it and cannot write it
 - `expectedHead` is the pull request head the job was made for. A different remote head ends the job as `head-moved`.
 - `step` is the last intent, written before its action: `checked`, `committed`, `pushed`, `opened`, `linked`, `finished`.
 - `result` is `published`, `commented`, `refused:<rule>`, `head-moved`, `nothing-to-publish` or `not-approved`.
+- `detail` is optional and says what the result is about, such as the refused path. The publisher stores it with the result, without control characters. A detail that holds a secret is left out. A later call gives it back. A bot can have chosen the text, so a comment shows it as quoted code.
 - `result` stays null, and the job open for the next start, after `tree-build-timeout`, `baseline-missing`, `naming-failed`, `push-failed`, `secret-store-unreadable` or one of the `github-` words.
 - `text` in mode `open` and `update` is shown as quoted code. In mode `comment` it goes out as it is, so its maker escapes it.
 
@@ -214,6 +217,8 @@ The feeder writes it before the drain. The child can read it and cannot write it
 | Job with another `refused:<rule>` or `not-approved` | `failed`, the job result | the same | the same | the same |
 | Job `head-moved` | `failed`, `head-moved` | the same | `review`, `head-moved` | `failed`, `person-pushed` |
 | The review rule gives up on a head, without a run | - | - | `review`, `review-failed-twice` or `diff-too-large` | - |
+| The fix rule gives up, without a run | - | - | - | `failed` with `fork-head`, `person-pushed`, `fix-attempts-spent`, `finding-survived`, `protected-path-in-branch` or `blocked`. The reason of that `blocked` is `workflow-file` |
+| A fix run refused with a `work-commit-` word | - | - | - | `failed`, that word |
 | The question expired | `failed`, `question-expired` | the same | the same | the same |
 | Pull request merged | `done`, `merged` | the same | `done`, `merged` | `done`, `merged` |
 | Pull request closed unmerged | `failed`, `pull-request-closed` | the same | the same | the same |
@@ -246,6 +251,8 @@ Both calls get the clone as checkout root and an environment with `SKILLED_BOTS_
 | `connector-configured` | The built command can reach a connector or another configured MCP server: a Claude command without `--strict-mcp-config`, a Codex command without `--ignore-user-config` or a server in the clone's Codex config. The last part stays or goes by the row `lock-config` that phase 003 records (Q028) | 004 |
 | `launch-unlocked` | Any other part of the locked start in section 9 is missing, section 9 has no locked start for the CLI and sandbox of the bot, the clone's `bots/config.json` sets a `sandbox.provider` other than `off`, or the bot's definition sets `delegate`, `apps`, `secrets`, `egress`, `precheck`, `postcheck` or `deliver`, or says `locked_start: false`. The publisher refuses the job of a run that started that way as `refused:launch-unlocked` | 004, the publisher's part 003 |
 | `runtime-tree-writable` | A bot can write the runtime tree of section 3 | 004 |
+
+**Approval of the settings.** `profile-unapproved` means that the committed settings have no approval or that they changed after they were read. It is asked before `commands.setup` runs and before a look by the verb `parity`. `approve --profile` ends as `profile-changed` when the file changed while it was shown. It then records nothing.
 
 **No AI session around the feeder.** The runner refuses a nested run as `recursion-guard-env` or `recursion-guard-ancestry` (`detectFromAncestry` in the deep-loop `executor-audit.ts:986`). `cycle` and `run` make the same check before they claim anything and refuse `inside-ai-session`, because a refused run would otherwise fail the ticket. So a person starts every live cycle from a plain terminal, or the host job of phase 007 does. An agent that builds a phase can read the results and never start one.
 
@@ -358,7 +365,7 @@ Confirmed on 2026-12-22, recorded in `decision-record.md` as Q007 to Q009.
 
 The design parity bot adds the rows below. Phases 003 to 007 do not build them, and nothing above changes for the other four bots. The operator's answers behind them are Q018 to Q021 in `decision-record.md`.
 
-**Verb.** `parity <task id> [--branch <name>]` queues a check. `parity <map entry or Figma link> --branch <name>` measures at once under the lock, writes a local page and starts no bot, pull request or tracker write. `parity components --branch <name>` does the same for component use on every mapped entry.
+**Verb.** `parity <task id>` queues a check and takes no `--branch`. `parity <map entry or Figma link> --branch <name>` measures at once under the lock, writes a local page and starts no bot, pull request or tracker write. `parity components --branch <name>` does the same for component use on every mapped entry.
 
 **Modules.** `rules/parity.ts`, `design-map.ts`, `design-figma.ts`, `capture.ts`, `parity-compare.ts`, `component-use.ts` and `parity-report.ts`.
 
@@ -366,14 +373,15 @@ The design parity bot adds the rows below. Phases 003 to 007 do not build them, 
 
 | Section | Added |
 |---------|-------|
-| 3 | The committed file `bots/design-map.json` holds the map of pages, screens and component variants. It is not under `F`, and the built-in entry `bots/` protects it. `evidence/<item>/<check>/` holds the design, pictures, values and page. `packages/<lockfile digest>/` holds packages of a merge base. Round commits are at `refs/factory/parity/<item>/<check>/<round>`. Nothing deletes them in the first version |
+| 3 | The committed file `bots/design-map.json` holds the map of pages, screens and component variants. It is not under `F`, and the built-in entry `bots/` protects it. `evidence/<item>/<check>/` holds the design, pictures, values and page. `evidence/local/<n>/` holds the page of a look by the verb `parity`. `packages/<key>/` holds packages of a merge base. The key is a digest over the setup command and all lockfiles. Without a lockfile it is a digest over the setup command and the commit. Round commits are at `refs/factory/parity/<item>/<check>/<round>`. Nothing deletes them in the first version |
 | 4 | `design: {tokenSecret, fileKeys, preview, stories}`, where `stories` is optional and both commands may hold `{port}`. Without `design` the rule is off. `trackers[].parity: {tag, state}`, `limits.parityRounds: 3` and `limits.parityEntries: 20`. A bot's `rule` may be `parity` |
 | 5, item | Id `parity-<task id>` and the block `parity: {check, entries, designVersions, branch, startCommit, rounds, best, seenAway, notBefore}`. The item holds its own pull request, so a parity job makes no `pr-` item and the review and fix bots leave it alone |
 | 5, bot job | `kind` may be `parity`. `baseCommit` is the start commit |
-| 5, publish job | `baseBranch`, by default the profile's `base`, and `sourceCommit`. With `sourceCommit` the publisher reads no work folder, requires a ref under `refs/factory/parity/` whose only parent is `baseCommit`, runs the guard again and pushes that commit. It publishes while `baseCommit` is an ancestor of the remote head of `baseBranch`, else `head-moved`. The job id is `<item>-<check>` |
+| 5, publish job | `baseBranch`, by default the profile's `base`, and `sourceCommit`. With `sourceCommit` the publisher reads no work folder, requires a ref under `refs/factory/parity/` whose only parent is `baseCommit`, runs the guard again and pushes that commit. It publishes while `baseCommit` is an ancestor of the remote head of `baseBranch`, else `head-moved`. The job id is `<item>-<check>`. `oneOffFiles` is optional: the files, by their path from the root, that a finding about a copied component names. Only there may a measuring attribute change |
+| 5, publish result | `refused:measuring-attribute`: a repair changes an attribute the design map selects by, outside `oneOffFiles`. `refused:fixture-switch`: a repair adds a use of a query parameter that switches a preview to fixture data. `refused:design-map-unreadable`: `bots/design-map.json` is missing at `baseCommit` or is no JSON. Any other fault of the map gives the reason word of `parseDesignMap`. `refused:rule-file-edit`: a repair changes a rule file while `ruleChanges` is on, as section 13 says |
 | 5, where told | A parity item gets one comment on arrival, one closing comment with files and at most one follow-up about CI. It never sets a state or a tag. The marker is `<item id>/<check>/<arrival, result or ci>` |
 | 6 | The key is `<item id>:<work commit>:<attempt>` |
-| 8 | A read-only Figma token with `file_content:read` and `file_metadata:read`, named by `design.tokenSecret`. It lasts 90 days at most and `check` warns 14 days before. Code of a branch or a bot runs outside the bot sandbox only through `capture.ts`, after its self-test |
+| 8 | A read-only Figma token with `file_content:read` and `file_metadata:read`, named by `design.tokenSecret`. It lasts 90 days at most. Code of a branch or a bot runs outside the bot sandbox only through `capture.ts`, after its self-test |
 | 9 | `factory-parity`: rule `parity`, `cli-codex`, `workspace-write`, `worktree`, no stops |
 | 10 | D11 stays as it is. The pushed branch follows the template, and only the target of the pull request is a person's branch |
 
@@ -386,6 +394,7 @@ The design parity bot adds the rows below. Phases 003 to 007 do not build them, 
 | Another round is due | `queued`, `round` | Nothing |
 | Published, nothing left | `review`, `published` | Full page |
 | Published, differences or gaps left | `review`, `partial` | Full page |
+| Every difference has an unknown cause, so no run starts | `failed`, `no-change` | Full page |
 | No round was kept | `failed`, `gave-up` | Full page, not published, with the diff |
 | The run failed, or the bot ended with another word | The best earlier round if there is one, else `failed` with that word | Full page, or design and before |
 | Job `refused:<rule>` or `head-moved` | `failed`, the job result | Full page, not published, with the diff |

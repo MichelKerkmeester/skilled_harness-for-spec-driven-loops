@@ -220,6 +220,43 @@ describe('the page', () => {
     expect(text).toContain('1 fixed · 1 left · 2 not checked');
   });
 
+  it('never calls a report only finding gone when it was not checked again', () => {
+    const input = report();
+    input.entries[0]!.reportOnly = {
+      before: {
+        findings: [
+          { kind: 'contrast', where: 'Terms', value: '3.1 to 1' }, { kind: 'focus', where: 'Back', value: 'no visible focus' }, { kind: 'overflow', where: '320 px', value: '24 px too wide' },
+        ], notChecked: [],
+      },
+      after: { findings: [], notChecked: ['contrast on "Terms" (no solid background)', 'visible focus (it could not be measured)', 'overflow at 320 px (it could not be measured)'] },
+    };
+    const text = seen(page(input));
+    expect(text).toContain('contrast on "Terms": not checked (before 3.1 to 1)');
+    expect(text).toContain('focus on "Back": not checked (before no visible focus)');
+    expect(text).toContain('overflow on "320 px": not checked (before 24 px too wide)');
+  });
+
+  it('does not call a lost focus finding gone when elements were left out', () => {
+    const input = report();
+    input.entries[0]!.reportOnly = {
+      before: { findings: [{ kind: 'focus', where: 'Back', value: 'no visible focus' }], notChecked: [] },
+      after: { findings: [], notChecked: ['visible focus on 3 more elements'] },
+    };
+    expect(seen(page(input))).toContain('focus on "Back": not checked (before no visible focus)');
+  });
+
+  it('names the entry of each report only line when there are more', () => {
+    const input = report();
+    const overflow = { findings: [{ kind: 'overflow' as const, where: '320 px', value: '24 px too wide' }], notChecked: ['visible focus on 3 more elements'] };
+    input.entries[0]!.reportOnly = { before: overflow, after: null };
+    input.entries.push({ ...input.entries[0]!, name: 'Cart' });
+    const text = seen(page(input));
+    for (const name of ['Checkout', 'Cart']) {
+      expect(text).toContain(`${name}: overflow on "320 px": 24 px too wide`);
+      expect(text).toContain(`${name}: not checked: visible focus on 3 more elements`);
+    }
+  });
+
   it('refuses to hold a stored secret and names only its key', () => {
     const stored = 'planted-figma-token-0123456789';
     const input = { ...report(), notChecked: [`seen ${stored}`] };
@@ -302,6 +339,99 @@ describe('the component lines', () => {
 
   it('are left out when no component was judged', () => {
     expect(page(report())).not.toMatch(/approved component/i);
+  });
+});
+
+describe('a component fault that is counted once', () => {
+  const place = (entry: string, checkId: string): { entry: string; state: null; checkId: string } => ({ entry, state: null, checkId });
+
+  /** A fault of Button that Checkout and Cart only show. The `own` entry is there when the task asks about Button too. */
+  function shownReport(own: boolean): ParityReportInput {
+    const input = report();
+    const entryOf = (name: string, checks: Check[]): ParityReportInput['entries'][number] =>
+      ({ ...input.entries[0]!, name, before: comparison(checks), after: comparison(checks) });
+    input.entries = [
+      ...(own ? [entryOf('Button', [check('Label:size', 'fail', '12 px')])] : []),
+      entryOf('Checkout', [check('Pay:size', 'shown', '12 px')]), entryOf('Cart', [check('Order:size', 'shown', '12 px')]),
+    ];
+    input.claims = [{ id: 'Button/Label:size', leftBecause: 'used by 6 screens' }];
+    input.notChecked = [];
+    input.components = {
+      use: {
+        approved: ['Button'], missing: [], places: [],
+        findings: [{
+          ...place('Button', 'Label:size'), cause: 'component-wrong', component: 'Button', code: ['src/ui/Button.tsx'],
+          alsoOn: ['Checkout', 'Cart'], shown: [place('Checkout', 'Pay:size'), place('Cart', 'Order:size')],
+        }],
+      },
+      changed: [], added: [], rootWriters: [],
+    };
+    return input;
+  }
+
+  it('is one finding of the first entry that shows it when its own entry is not in the report', () => {
+    const input = shownReport(false);
+    const text = seen(page(input));
+    expect(text).toContain('0 fixed · 1 left · 0 not checked');
+    expect(text).toContain('1 Pay size 16 px 12 px 12 px left: used by 6 screens (Button itself is wrong, also on Button, Cart)');
+    expect(text).toContain('Its difference is counted under Checkout.');
+    expect(text).not.toContain('No finding.');
+    expect(buildPullRequestPart(input)).toContain('left: used by 6 screens');
+  });
+
+  it('is a finding also when nothing was changed, and broken when the place was right before', () => {
+    const unchanged = shownReport(false);
+    Object.assign(unchanged, { fix: null, claims: [] });
+    for (const entry of unchanged.entries) entry.after = null;
+    expect(seen(page(unchanged))).toContain('1 Pay size 16 px 12 px - left: no change made');
+    const broken = shownReport(false);
+    broken.entries[0]!.before = comparison([check('Pay:size', 'pass', '16 px')]);
+    expect(seen(page(broken))).toContain('0 fixed · 0 left · 0 not checked · 1 broken');
+  });
+
+  it('is named by the entry it is counted on when that one is in the report', () => {
+    const text = seen(page(shownReport(true)));
+    expect(text).toContain('0 fixed · 1 left · 0 not checked');
+    expect(text.match(/Its difference is counted under Button\./g)).toHaveLength(2);
+    expect(text).not.toContain('No finding.');
+  });
+
+  it('is fixed on the first entry that showed it, with the change the bot named', () => {
+    const input = shownReport(false);
+    const { use } = input.components!;
+    input.components!.startFindings = use.findings;
+    use.findings = [];
+    input.claims = [{ id: 'Button/Label:size', change: 'src/ui/Button.css' }];
+    for (const [index, id] of ['Pay:size', 'Order:size'].entries()) input.entries[index]!.after = comparison([check(id, 'pass', '16 px')]);
+    const text = seen(page(input));
+    expect(text).toContain('1 fixed · 0 left · 0 not checked');
+    expect(text).toContain('1 Pay size 16 px 12 px 16 px fixed: src/ui/Button.css');
+    expect(text).toContain('src/ui/Button.css (finding 1)');
+    expect(text).toContain('Its difference is counted under Checkout.');
+    expect(text).not.toContain('No finding.');
+    expect(buildPullRequestPart(input)).not.toContain('No finding.');
+  });
+
+  it('stays a finding of an entry that the last measurement could not measure', () => {
+    const input = shownReport(false);
+    const { use } = input.components!;
+    input.components!.startFindings = use.findings;
+    use.findings = [];
+    input.entries.pop();
+    input.entries[0]!.after = null;
+    const text = seen(page(input));
+    expect(text).toContain('0 fixed · 1 left · 0 not checked');
+    expect(text).not.toContain('No finding.');
+  });
+
+  it('is left and not broken when it was only shown before and is counted here now', () => {
+    const input = shownReport(false);
+    input.components!.use.findings = [];
+    input.entries[0]!.after = comparison([check('Pay:size', 'fail', '12 px')]);
+    const text = seen(page(input));
+    expect(text).toContain('0 fixed · 1 left · 0 not checked');
+    expect(text).toContain('left: still wrong');
+    expect(text).not.toContain('broken');
   });
 });
 

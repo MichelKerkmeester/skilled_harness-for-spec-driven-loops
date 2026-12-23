@@ -17,7 +17,7 @@ import type { KnownSecrets } from '../lib/dispatch.js';
 import type { Result } from '../lib/repo-config.js';
 import type { ComponentFinding, ComponentPlace, ComponentUse, RootWriter } from './component-use.js';
 import type { ComponentChange } from './design-map.js';
-import type { Box, Check, Comparison, Gap, ReportOnlyResult } from './parity-compare.js';
+import type { Box, Check, Comparison, Gap, ReportOnlyFinding, ReportOnlyResult } from './parity-compare.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -51,6 +51,8 @@ export interface Claim {
 export interface ReportComponents {
   /** Of the last measurement, so of the fix when there is one. */
   use: Pick<ComponentUse, 'approved' | 'missing' | 'places' | 'findings'>;
+  /** Of the start commit, for what the last measurement holds no longer: a repaired fault, or one of an entry it could not measure. */
+  startFindings?: ComponentFinding[];
   changed: ComponentChange[];
   /** New component files. A person judges them, so they get no verdict and no count. */
   added: string[];
@@ -142,7 +144,7 @@ const plain = (text: string): string => text.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, 
 
 const short = (commit: string): string => commit.slice(0, 7);
 
-const entryName = (entry: ReportEntry): string => (entry.state === null ? entry.name : `${entry.name} (${entry.state})`);
+const entryName = (entry: Pick<ReportEntry, 'name' | 'state'>): string => (entry.state === null ? entry.name : `${entry.name} (${entry.state})`);
 
 /** The id of a finding in the list a bot gets and in its answer. */
 export function findingId(entry: Pick<ReportEntry, 'name' | 'state'>, checkId: string): string {
@@ -161,33 +163,77 @@ function resultText(outcome: Row['outcome'], isLost: boolean, claim: Claim | und
   return input.fix === null ? 'left: no change made' : 'left: still wrong';
 }
 
-function causeText({ cause, component, alsoOn }: ComponentFinding): string {
-  const also = alsoOn.length === 0 ? '' : `, also on ${alsoOn.join(', ')}`;
+function causeText({ cause, component, entry, alsoOn }: ComponentFinding, countedOn: string): string {
+  const others = [entry, ...alsoOn].filter((name) => name !== countedOn);
+  const also = others.length === 0 ? '' : `, also on ${others.join(', ')}`;
   if (cause === 'component-wrong') return ` (${component} itself is wrong${also})`;
   if (cause === 'used-wrong') return ` (${component} is right on its own)`;
   // The row of a copy already says so.
   return cause === 'unknown' ? ` (cause unknown, ${component} was not measured alone like this)` : '';
 }
 
+type FaultPlace = ComponentFinding['shown'][number];
+
+const placeId = ({ entry, state, checkId }: FaultPlace): string => findingId({ name: entry, state }, checkId);
+
+interface CountedFault {
+  finding: ComponentFinding;
+  counted: FaultPlace;
+}
+
+/**
+ * Where this report counts each component fault, by the id of every place that
+ * has it. The entry it was counted on can be outside the report, and then the
+ * first entry that shows it tells it, so no page looks clean while it differs.
+ */
+function countedPlaces(input: ParityReportInput, findings: readonly ComponentFinding[]): Map<string, CountedFault> {
+  const listed = new Set(input.entries.map(entryName));
+  return new Map(findings.flatMap((finding) => {
+    const places = [finding, ...finding.shown];
+    const counted = places.find(({ entry, state }) => listed.has(entryName({ name: entry, state })));
+    return counted === undefined ? [] : places.map((place) => [placeId(place), { finding, counted }] as const);
+  }));
+}
+
+/** Gives the component fault behind a check of an entry: the one it has now, or the one it had when it is right now or was not measured again. */
+function faultFinder(input: ParityReportInput): (entry: ReportEntry, checkId: string) => CountedFault | undefined {
+  const findings = input.components?.use.findings ?? [];
+  const now = countedPlaces(input, findings);
+  const start = countedPlaces(input, input.components?.startFindings ?? findings);
+  return (entry, checkId) => {
+    const isPast = entry.after === null || entry.after.checks.some(({ id, status }) => id === checkId && status === 'pass');
+    return (isPast ? start : now).get(findingId(entry, checkId));
+  };
+}
+
 function reportRows(input: ParityReportInput): Row[] {
   const claims = new Map(input.claims.map((claim) => [claim.id, claim]));
-  const causes = new Map(input.components?.use.findings.map((one) => [findingId({ name: one.entry, state: one.state }, one.checkId), one]));
+  const faultOf = faultFinder(input);
   const rows: Row[] = [];
   for (const entry of input.entries) {
     const compared = entry.after === null
-      ? entry.before.checks.filter((one) => one.status === 'fail').map((one) => ({ id: one.id, before: one, after: null, outcome: 'left' as const, isLost: false }))
+      ? entry.before.checks.map((one) => ({ id: one.id, before: one, after: null, outcome: one.status === 'fail' ? 'left' as const : 'same' as const, isLost: false }))
       : compareMeasurements(entry.before, entry.after).rows;
     for (const { id: checkId, before, after, outcome: change, isLost } of compared) {
       const check = after ?? before;
-      if (check === null || change === 'same' || (change === 'new' && check.status !== 'fail')) continue;
-      const outcome = change === 'new' ? 'left' : change;
-      const id = findingId(entry, checkId);
-      const cause = outcome === 'fixed' ? undefined : causes.get(id);
+      if (check === null) continue;
+      const ownId = findingId(entry, checkId);
+      const fault = faultOf(entry, checkId);
+      const isRepaired = before?.status === 'shown' && check.status === 'pass';
+      const isCountedHere = (check.status === 'shown' || isRepaired) && fault !== undefined && placeId(fault.counted) === ownId;
+      if (!isCountedHere && (change === 'same' || (change === 'new' && check.status !== 'fail'))) continue;
+      // What was only shown before was wrong already, so counting it here now breaks nothing.
+      const outcome = isCountedHere && isRepaired ? 'fixed'
+        : isCountedHere ? (before?.status === 'pass' ? 'broken' : 'left')
+        : change === 'fixed' || (change === 'broken' && before?.status !== 'shown') ? change : 'left';
+      // A bot answers with the id of the finding, also when another entry tells it.
+      const id = isCountedHere ? placeId(fault.finding) : ownId;
+      const cause = outcome === 'fixed' ? undefined : fault?.finding;
       rows.push({
         number: rows.length + 1, id, entry, check, outcome,
         before: before?.actual ?? 'not measured',
         after: after?.actual ?? (entry.after === null ? '-' : 'not measured'),
-        result: `${resultText(outcome, isLost, claims.get(id), input)}${cause === undefined ? '' : causeText(cause)}`,
+        result: `${resultText(outcome, isLost, claims.get(id), input)}${cause === undefined ? '' : causeText(cause, entry.name)}`,
         boxes: { design: check.designBox, before: before?.actualBox ?? null, after: after?.actualBox ?? null },
       });
     }
@@ -207,16 +253,24 @@ function uncheckedLines(input: ParityReportInput): string[] {
   return [...gaps, ...input.notChecked];
 }
 
+/** The value of one report-only finding in a measurement that may lack it. A check that was not made, or left elements out, found nothing either. */
+function reportOnlyValue({ findings, notChecked }: ReportOnlyResult, { kind, where }: ReportOnlyFinding): string {
+  const found = findings.find((one) => one.kind === kind && one.where === where);
+  if (found !== undefined) return found.value;
+  const start = { contrast: `contrast on "${where}" (`, focus: 'visible focus ', overflow: `overflow at ${where} (` }[kind];
+  return notChecked.some((line) => line.startsWith(start)) ? 'not checked' : 'no finding';
+}
+
 function reportOnlyLines(input: ParityReportInput): string[] {
-  return input.entries.flatMap(({ reportOnly: { before, after } }) => {
-    const label = ({ kind, where }: { kind: string; where: string }): string => `${kind} on "${where}"`;
-    const [old, now] = [before, after ?? before].map((result) => new Map(result.findings.map((one) => [label(one), one.value])));
-    if (old === undefined || now === undefined) return [];
-    const lines = [...new Set([...now.keys(), ...old.keys()])].map((name) => {
-      const value = `${name}: ${now.get(name) ?? 'no finding'}`;
-      return after === null ? value : `${value} (before ${old.get(name) ?? 'no finding'})`;
-    });
-    return [...lines, ...(after ?? before).notChecked.map((line) => `not checked: ${line}`)];
+  return input.entries.flatMap((entry) => {
+    const { before, after } = entry.reportOnly;
+    const now = after ?? before;
+    const lines = new Set([...now.findings, ...before.findings].map((one) => {
+      const line = `${one.kind} on "${one.where}": ${reportOnlyValue(now, one)}`;
+      return after === null ? line : `${line} (before ${reportOnlyValue(before, one)})`;
+    }));
+    return [...lines, ...now.notChecked.map((line) => `not checked: ${line}`)]
+      .map((line) => (input.entries.length === 1 ? line : `${entryName(entry)}: ${line}`));
   });
 }
 
@@ -363,8 +417,18 @@ function figure(caption: string, side: keyof Row['boxes'], picture: Picture | nu
   return `<figure><figcaption>${html(caption)}</figcaption><div class="shot"><img alt="${html(caption)}" src="${source}">${marks}</div></figure>`;
 }
 
-function table(rows: readonly Row[]): string {
-  if (rows.length === 0) return '<p>No finding.</p>';
+/** What stands in place of the table of an entry without a row of its own. */
+function noRowText(entry: ReportEntry, faultOf: ReturnType<typeof faultFinder>): string {
+  const checks = [entry.before, entry.after].flatMap((side) => side?.checks ?? []);
+  const names = checks.filter(({ status }) => status === 'shown').flatMap(({ id }) => {
+    const counted = faultOf(entry, id)?.counted;
+    return counted === undefined ? [] : [entryName({ name: counted.entry, state: counted.state })];
+  });
+  return names.length === 0 ? 'No finding.' : `Its difference is counted under ${[...new Set(names)].join(', ')}.`;
+}
+
+function table(rows: readonly Row[], noRow: string): string {
+  if (rows.length === 0) return `<p>${html(noRow)}</p>`;
   const body = rows.map((row) => {
     const cells = [String(row.number), row.check.where, row.check.property, row.check.design, row.before, row.after, row.result];
     return `<tr>${cells.map((cell) => `<td>${html(cell)}</td>`).join('')}</tr>`;
@@ -392,6 +456,7 @@ export function buildParityPage(input: ParityReportInput, known: KnownSecrets): 
   if (match !== null) return { ok: false, reason: 'secret', detail: match.name };
 
   const rows = reportRows(input);
+  const faultOf = faultFinder(input);
   const title = `Design parity: ${input.title}`;
   const reason = input.noAfterReason ?? 'no reason given';
   const entries = input.entries.map((entry) => {
@@ -403,7 +468,7 @@ export function buildParityPage(input: ParityReportInput, known: KnownSecrets): 
       figure('Before', 'before', entry.pictures.before, own, reason),
       figure(afterCaption(input), 'after', entry.pictures.after, own, reason),
       '</div>',
-      table(own),
+      table(own, noRowText(entry, faultOf)),
     ].join('\n');
   });
   const lists = sections(input, rows).map(([name, lines]) => {

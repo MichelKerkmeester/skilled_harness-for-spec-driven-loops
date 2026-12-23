@@ -77,11 +77,8 @@ export interface PublishInput {
 /** The results that end a job well. */
 export type PublishSuccess = Extract<PublishResult, 'published' | 'commented' | 'nothing-to-publish'>;
 
-/** A job of a design repair. */
-export type ParityPublishJob = PublishJob & {
-  /** The files that a finding about a copied component names. Only there may a measuring attribute change. */
-  oneOffFiles?: string[];
-};
+/** Another name for `PublishJob`, kept for the callers that still import it. */
+export type ParityPublishJob = PublishJob;
 
 /** One job at work, with all that its steps read. */
 interface Publish {
@@ -268,13 +265,11 @@ export function parityGuardOf(map: DesignMap, oneOffFiles: readonly string[]): P
 }
 
 function parityOf(run: Publish): ParityGuard | undefined {
-  const job: ParityPublishJob = run.job;
+  const { job } = run;
   if (run.bot.rule !== 'parity' && typeof job.sourceCommit !== 'string') return undefined;
-  const files: unknown = job.oneOffFiles ?? [];
-  if (!Array.isArray(files) || !files.every((file) => typeof file === 'string')) throw new PublishStop('job-invalid', 'oneOffFiles');
   const text = fileAt(run, job.baseCommit, DESIGN_MAP_FILE);
   if (text === null) throw new PublishStop('design-map-unreadable', `${DESIGN_MAP_FILE} is not in ${job.baseCommit}`);
-  return parityGuardOf(take(parseDesignMap(text)), files);
+  return parityGuardOf(take(parseDesignMap(text)), job.oneOffFiles ?? []);
 }
 
 /** Run the guard on a tree or commit and return the number of changed files. */
@@ -624,7 +619,7 @@ function prepare(input: PublishInput, loaded: LoadedProfile, job: PublishJob): P
 
 /** A detail that can go to a terminal or a log. It may hold a path, and a bot chooses the names of its files. */
 function printable(detail: string, known: KnownSecrets): string {
-  return findSecretLiteral(detail, known) === null ? detail.replace(/\p{Cc}+/gu, ' ') : 'left out, because it holds a secret';
+  return findSecretLiteral(detail, known) === null ? detail.replace(/[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]+/gu, ' ') : 'left out, because it holds a secret';
 }
 
 function isSuccess(result: string): result is PublishSuccess {
@@ -644,7 +639,7 @@ async function runJob(input: PublishInput, loaded: LoadedProfile): Promise<Resul
   const raw = read.value;
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { ok: false, reason: 'job-unreadable', detail: path };
   const end = (record: object, result: PublishResult, detail?: string): Result<PublishSuccess> => {
-    writeStateFile(path, { ...record, step: 'finished', result });
+    writeStateFile(path, { ...record, step: 'finished', result, detail });
     input.onPoint?.('after:finished');
     return answerOf(result, detail);
   };
@@ -655,7 +650,7 @@ async function runJob(input: PublishInput, loaded: LoadedProfile): Promise<Resul
   // A disk that ignores case opens the job under another name too, and that name may not end it.
   if (job.id !== input.jobId && job.id.toLowerCase() === input.jobId.toLowerCase()) return { ok: false, reason: 'job-missing', detail: path };
   if (job.id !== input.jobId) return end(raw, 'refused:job-invalid', 'id');
-  if (job.result !== null) return answerOf(job.result);
+  if (job.result !== null) return answerOf(job.result, job.detail);
 
   let known: KnownSecrets = new Map();
   try {
@@ -673,7 +668,7 @@ async function runJob(input: PublishInput, loaded: LoadedProfile): Promise<Resul
 
 /**
  * Run one publish job to its end. Safe to repeat: a finished job answers with
- * its stored result and calls nothing.
+ * its stored result and detail and calls nothing.
  *
  * @returns The result of a job that ended well. Else the stored result of a
  *   job that was refused, a profile refusal or `locked`, or the reason the job

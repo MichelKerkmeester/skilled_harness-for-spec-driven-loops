@@ -32,7 +32,7 @@ import type { Readable, Writable } from 'node:stream';
 import type { Result } from '../lib/repo-config.js';
 import type { WorkPlace } from './commit-build.js';
 import type { PreviewAddress } from './design-map.js';
-import type { MeasuredPage } from './parity-compare.js';
+import type { MeasuredPage, ReportOnlyInput } from './parity-compare.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -51,6 +51,8 @@ export interface ShotRequest {
   force: { selector: string; state: 'hover' | 'focus' } | null;
   /** Every selector to look up. How many matches are right is for the comparison to say. */
   selectors: readonly string[];
+  /** Also measure visible focus and the overflow at other widths, after the picture. It takes some seconds. */
+  withReportOnly?: boolean;
 }
 
 /** What one capture needs. */
@@ -76,6 +78,8 @@ export interface Shot {
   /** The path of the JSON file that holds `page`. */
   valuesFile: string;
   page: MeasuredPage;
+  /** Only when asked for. A failure in it stands inside of it and leaves the shot as it is. */
+  reportOnly?: Pick<ReportOnlyInput, 'focus' | 'widths'>;
   /** Addresses outside the preview that the page asked for and did not get. */
   blocked: string[];
 }
@@ -108,6 +112,11 @@ const PICTURE_HEIGHT_MAX = 16_384;
 const ELEMENTS_MAX = 20_000;
 const LOG_TAIL_MAX = 4_000;
 const SWEEPS_MAX = 5;
+/** The widths of a small phone and of a large screen. */
+const OVERFLOW_WIDTHS = [320, 1920];
+const FOCUS_STOPS_MAX = 50;
+const FOCUS_TIMEOUT_MS = 60_000;
+const STOP_SIGNALS: readonly NodeJS.Signals[] = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 const LIST_MAX = 256 * 1024 * 1024;
 
 // Ends a capture from any depth. `captureCommit` turns it into a refusal.
@@ -205,6 +214,9 @@ interface ConfinedRun {
   hasEnded(): boolean;
 }
 
+/** What runs now, for a signal that ends this process before any cleanup of it. */
+const liveRuns = new Set<ConfinedRun>();
+
 function startConfined(limits: Confinement, command: string, args: readonly string[], options: { cwd: string; path?: string; pipes?: number }): ConfinedRun {
   let log = '';
   let hasEnded = false;
@@ -234,7 +246,11 @@ function startConfined(limits: Confinement, command: string, args: readonly stri
       setTimeout(() => { resolve(code); }, LAST_WORDS_MS);
     });
   });
-  return { child, log: () => log.trim(), ended, hasEnded: () => hasEnded };
+  const run: ConfinedRun = { child, log: () => log.trim(), ended, hasEnded: () => hasEnded };
+  liveRuns.add(run);
+  // The number of a group that is gone can belong to another program later.
+  child.on('exit', () => { liveRuns.delete(run); });
+  return run;
 }
 
 /** The processes of this user, other than this one, that hold a file or stand in a folder under `box`. */
@@ -263,6 +279,27 @@ function endPid(pid: number): void {
 
 function endGroup(run: ConfinedRun): void {
   if (run.child.pid !== undefined) endPid(-run.child.pid);
+}
+
+/**
+ * End the running groups when this process is told to end. They get no Ctrl-C
+ * of the terminal and would outlive it.
+ *
+ * @returns Takes the listeners off again.
+ */
+function endRunsOnSignal(): () => void {
+  const detach = (): void => {
+    for (const signal of STOP_SIGNALS) process.removeListener(signal, listener);
+  };
+  const listener = (signal: NodeJS.Signals): void => {
+    // The others stay on: another listener can raise one of them as its answer, and it would be lost without a listener.
+    process.removeListener(signal, listener);
+    liveRuns.forEach(endGroup);
+    // Another listener decides about the end itself.
+    if (process.listenerCount(signal) === 0) process.kill(process.pid, signal);
+  };
+  for (const signal of STOP_SIGNALS) process.on(signal, listener);
+  return detach;
 }
 
 /** End what left its group. A process that also closed every file and left the folder is not found, but its profile stays on it. */
@@ -683,6 +720,47 @@ const MEASURE = String.raw`(selectors) => {
   };
 }`;
 
+// The next three run in that same world. `stop` holds the element the Tab key reached last, `seen` all of them.
+// A frame is one element for the page around it, however many the Tab key reaches inside.
+const NEXT_STOP = String.raw`() => {
+  const seen = globalThis.seen ??= new Set();
+  let at = document.activeElement;
+  while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+  const isFrame = at?.localName === 'iframe';
+  const isInside = isFrame && at === globalThis.stop;
+  if (at === null || at === document.body || at === document.documentElement) {
+    globalThis.stop = null;
+    return { where: '', kind: 'page' };
+  }
+  if (seen.has(at) && !isInside) return null;
+  seen.add(at);
+  globalThis.stop = at;
+  const names = [at.getAttribute('aria-label'), at.innerText, at.placeholder, at.title, at.name];
+  const name = names.map((text) => (text ?? '').replace(/\s+/g, ' ').trim()).find((text) => text !== '') ?? at.localName;
+  return { where: name.slice(0, 40), kind: isInside ? 'inside' : isFrame ? 'frame' : 'element' };
+}`;
+
+// What takes the keyboard but was never reached, because a script holds the Tab key. Of a group of radio buttons it reaches one.
+const MISSED_STOPS = String.raw`() => [...document.querySelectorAll('a[href], button, input:not([type=radio]), select, textarea, [tabindex]')]
+  .filter((element) => element.tabIndex >= 0 && !element.matches(':disabled, [inert] *, [inert]') && element.checkVisibility({ visibilityProperty: true }) && !globalThis.seen?.has(element)).length`;
+
+// Only what can be seen, because an outline without a colour also changes the values.
+const FOCUS_LOOK = String.raw`async () => {
+  // A script can answer the focus a moment later.
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  for (const running of document.getAnimations()) if (running instanceof CSSTransition) running.finish();
+  const at = globalThis.stop, style = getComputedStyle(at);
+  const isClear = (color) => /^rgba\(.*, 0\)$/.test(color);
+  const outline = style.outlineStyle === 'none' || parseFloat(style.outlineWidth) === 0 || isClear(style.outlineColor) ? '' : style.outline + style.outlineOffset;
+  const isTyped = at.isContentEditable || (!at.readOnly && at.matches('textarea, input:not([type=button], [type=submit], [type=reset], [type=image], [type=file], [type=checkbox], [type=radio], [type=range], [type=color])'));
+  const names = ['color', 'backgroundColor', 'backgroundImage', 'boxShadow', 'textDecoration', 'opacity', 'transform', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'];
+  const holder = document.activeElement;
+  const isAway = holder === null || holder === document.body || holder === document.documentElement;
+  return { focusOn: at.matches(':focus') ? 'stop' : isAway ? 'page' : 'other', styles: JSON.stringify([outline, ...names.map((name) => style[name])]), hasCaret: isTyped && !isClear(style.caretColor) };
+}`;
+
+const LEAVE_STOP = '() => { globalThis.stop.blur(); }';
+
 // ───────────────────────────────────────────────────────────────────
 // 7. ONE SHOT
 // ───────────────────────────────────────────────────────────────────
@@ -770,8 +848,80 @@ function pathOf({ preview, address }: PreviewAddress): string {
   return preview === 'app' ? address : `/iframe.html?id=${encodeURIComponent(address)}&viewMode=story`;
 }
 
+interface FocusLook { focusOn: 'stop' | 'page' | 'other'; styles: string; hasCaret: boolean }
+
+interface OpenPage {
+  send(method: string, params?: Fields): Promise<Fields>;
+  /** Run a function of section 6 in the page and return its value. */
+  ask(source: string): Promise<unknown>;
+  isBusy(): boolean;
+}
+
+/** The width the content needs in a window of another width, once two readings in a row agree. */
+async function scrollWidthAt({ send, ask, isBusy }: OpenPage, width: number, height: number): Promise<number> {
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  const endsAt = Date.now() + SETTLE_TIMEOUT_MS;
+  let last: unknown = null;
+  while (Date.now() < endsAt) {
+    await pause(FRAME_GAP_MS);
+    const now = await ask('() => document.scrollingElement.scrollWidth');
+    if (now === last && !isBusy()) return now as number;
+    last = now;
+  }
+  throw invalid('the page did not settle');
+}
+
+/** Walk through the page with the Tab key and look at each element with focus and right after without it. */
+async function walkFocus({ send, ask }: OpenPage): Promise<NonNullable<ReportOnlyInput['focus']>> {
+  const endsAt = Date.now() + FOCUS_TIMEOUT_MS;
+  const look = async (): Promise<FocusLook & { picture: string }> => {
+    const seen = await ask(FOCUS_LOOK) as FocusLook;
+    return { ...seen, picture: (await send('Page.captureScreenshot', { format: 'png' })).data as string };
+  };
+  // A page in the background shows no focus.
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  const stops: { where: string; isPictureEqual: boolean; areStylesEqual: boolean }[] = [];
+  let leftOut = 0;
+  let isOnPage = false;
+  for (;;) {
+    if (Date.now() > endsAt) throw invalid('the Tab key came to no end');
+    for (const type of ['rawKeyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    const stop = await ask(NEXT_STOP) as { where: string; kind: 'page' | 'element' | 'frame' | 'inside' } | null;
+    // The walk starts at an element that took the focus by itself, so the first end of the page is not the end of the walk.
+    if (stop === null || (stop.kind === 'page' && isOnPage)) return { stops, leftOut: leftOut + (await ask(MISSED_STOPS) as number) };
+    isOnPage = stop.kind === 'page';
+    if (isOnPage) continue;
+    if (stop.kind === 'inside') continue;
+    if (stop.kind === 'frame' || stops.length === FOCUS_STOPS_MAX) {
+      leftOut += 1;
+      continue;
+    }
+    const focused = await look();
+    // The next Tab still goes on from here.
+    await ask(LEAVE_STOP);
+    const left = await look();
+    // A script that moves the focus itself leaves no picture with and without it to compare.
+    if (focused.focusOn !== 'stop' || left.focusOn !== 'page') {
+      leftOut += 1;
+      continue;
+    }
+    // A caret shows where the keyboard is, and it blinks, so no single picture tells it.
+    stops.push({ where: stop.where, isPictureEqual: !focused.hasCaret && focused.picture === left.picture, areStylesEqual: focused.styles === left.styles });
+  }
+}
+
+/** Runs after the picture and catches all, so nothing that goes wrong here can refuse the shot. */
+async function measureReportOnly(open: OpenPage, { width, height }: ShotRequest, scrollWidth: number): Promise<NonNullable<Shot['reportOnly']>> {
+  const widths: { width: number; scrollWidth: number | null }[] = [];
+  for (const other of OVERFLOW_WIDTHS) {
+    widths.push({ width: other, scrollWidth: other === width ? scrollWidth : await scrollWidthAt(open, other, height).catch(() => null) });
+  }
+  const focus = await scrollWidthAt(open, width, height).then(() => walkFocus(open)).catch(() => null);
+  return { focus, widths };
+}
+
 /** Open one address, wait until it is still and take it. */
-async function takeShot(browser: Browser, request: ShotRequest, origin: string): Promise<{ png: Buffer; page: MeasuredPage; blocked: string[] }> {
+async function takeShot(browser: Browser, request: ShotRequest, origin: string): Promise<Pick<Shot, 'page' | 'reportOnly' | 'blocked'> & { png: Buffer }> {
   const { width, height, theme, force, selectors } = request;
   // A context of its own, so no cookie, cache or storage of one shot reaches the next.
   const { browserContextId } = await browser.send('Target.createBrowserContext');
@@ -855,7 +1005,12 @@ async function takeShot(browser: Browser, request: ShotRequest, origin: string):
       const { fonts } = await send('CSS.getPlatformFontsForNode', await send('DOM.requestNode', { objectId })) as { fonts: { familyName: string }[] };
       if (!fonts.some(({ familyName }) => familyName.toLowerCase() === family.toLowerCase())) throw invalid(`the font ${family} is missing`);
     }
-    return { png: Buffer.from(last, 'base64'), page: report.page, blocked: watch.blocked() };
+    const shot = { png: Buffer.from(last, 'base64'), page: report.page, blocked: watch.blocked() };
+    if (request.withReportOnly !== true) return shot;
+    // An element held in focus would look the same with and without it.
+    await send('CSS.disable').catch(() => {});
+    const open: OpenPage = { send, ask: async (source) => (await call(source)).value, isBusy: () => watch.isBusy() };
+    return { ...shot, reportOnly: await measureReportOnly(open, request, report.page.scrollWidth) };
   } finally {
     await browser.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
   }
@@ -888,6 +1043,7 @@ export async function captureCommit(input: CaptureInput): Promise<Result<Capture
   for (const path of [pictures, tree, join(siteBox, 'tmp'), join(chromeBox, 'tmp')]) mkdirSync(path, { recursive: true, mode: STATE_DIR_MODE });
 
   const runs: ConfinedRun[] = [];
+  const detach = endRunsOnSignal();
   try {
     try {
       return { ok: true, value: await captureInto() };
@@ -900,6 +1056,10 @@ export async function captureCommit(input: CaptureInput): Promise<Result<Capture
   } catch (error: unknown) {
     if (error instanceof CaptureStop) return { ok: false, reason: error.reason, detail: error.detail };
     throw error;
+  } finally {
+    // A signal that came during a blocking call is only told now, and without a listener it would be lost.
+    await pause(FRAME_GAP_MS);
+    detach();
   }
 
   async function captureInto(): Promise<Capture> {
@@ -942,10 +1102,10 @@ export async function captureCommit(input: CaptureInput): Promise<Result<Capture
 
 async function storeShot(browser: Browser, request: ShotRequest, origin: string, path: string): Promise<Result<Shot>> {
   try {
-    const { png, page, blocked } = await takeShot(browser, request, origin);
-    const shot: Shot = { picture: `${path}.png`, valuesFile: `${path}.json`, page, blocked };
+    const { png, ...measured } = await takeShot(browser, request, origin);
+    const shot: Shot = { picture: `${path}.png`, valuesFile: `${path}.json`, ...measured };
     writeFileSync(shot.picture, png);
-    writeFileSync(shot.valuesFile, `${JSON.stringify(page, null, 2)}\n`);
+    writeFileSync(shot.valuesFile, `${JSON.stringify(shot.page, null, 2)}\n`);
     return { ok: true, value: shot };
   } catch (error: unknown) {
     if (error instanceof CaptureStop) throw error;

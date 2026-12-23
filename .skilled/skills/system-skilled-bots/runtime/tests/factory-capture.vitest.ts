@@ -7,11 +7,12 @@
 // server tries what a branch must not reach and prints what came of it, so a
 // picture of that page proves that it still renders.
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve as resolvePath } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -47,6 +48,37 @@ const CLEAN = page(`
   @media (prefers-color-scheme: dark) { body { background: rgb(5, 5, 5); } }
   @media (prefers-reduced-motion: no-preference) { h1 { animation: spin 1s infinite; } }
   @keyframes spin { to { transform: rotate(360deg); } }</style>`);
+
+const FOCUS = page(`
+  <a class="bare" href="#a">Terms</a> <a class="clear" href="#b">Privacy</a> <button>Save</button>
+  <button class="later">Later</button> <input class="bare" placeholder="Name">
+  <label><input type="radio" class="hidden"><i></i></label> <button class="bare" aria-label="Close">x</button><div class="wide"></div>`, `<style>
+  body { margin: 0; font-family: Helvetica; } .wide { width: 380px; height: 10px; }
+  .bare:focus { outline: none; } .clear:focus { outline: 2px solid transparent; }
+  .later { transition: background 5s; background: rgb(255, 255, 255); } .later:focus { outline: none; background: rgb(0, 0, 0); }
+  .hidden { position: absolute; opacity: 0; } i { display: inline-block; width: 12px; height: 12px; } .hidden:focus + i { background: rgb(200, 0, 0); }</style>`);
+
+const MANY = page(Array.from({ length: 53 }, (_, at) => `<a href="#${at}">${at}</a> `).join(''));
+
+const BARE = '<style>a:focus, button:focus { outline: none; }</style>';
+
+// Each of these once made the walk with the Tab key tell something that is not so.
+const WALK_PAGES: Record<string, string> = {
+  'autofocus.html': page('<a href="#a">First</a> <button autofocus>Middle</button> <a href="#b">Last</a>', BARE),
+  'smooth.html': page('<canvas width="60000" height="9"></canvas><div style="height: 3000px"></div><a href="#a">Below</a>', `${BARE}<style>html { scroll-behavior: smooth; }</style>`),
+  'held.html': page('<button onblur="this.focus()">Held</button>'),
+  'swallowed.html': page('<a href="#a">Never</a><script>addEventListener("keydown", (event) => { event.preventDefault(); }, true);</script>', BARE),
+  'framed.html': page('<iframe srcdoc="<a href=x>in</a> <a href=y>side</a>"></iframe> <a href="#a">After</a>', BARE),
+  'still.html': page('<p>No links</p>'),
+};
+
+// Captures in a process of its own, because the signal ends it.
+// Another listener turns Ctrl-C into SIGTERM, as the loop of the feeder does.
+const CAPTURE_CHILD = `
+process.on('SIGINT', () => process.kill(process.pid, 'SIGTERM'));
+const { captureCommit } = await import(process.argv[1]);
+await captureCommit(JSON.parse(process.argv[2]));
+process.exit(7);`;
 
 // Everything a branch could try. `targets.json` holds what exists outside, so an attempt can only fail at the wall.
 const SERVER = `
@@ -84,6 +116,7 @@ http.createServer((req, res) => {
   if (url.pathname === '/quit') { process.stdout.write('going away', () => process.exit(1)); return; }
   try { send(res, 200, url.pathname.endsWith('.svg') ? 'image/svg+xml' : 'text/html', fs.readFileSync('pages' + url.pathname)); } catch { send(res, 404, 'text/plain', 'none'); }
 }).listen(port, 'localhost');
+fs.writeFileSync('server.pid', String(process.pid));
 `;
 
 const BAD_PAGES: Record<string, string> = {
@@ -161,6 +194,9 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     writeFiles(clone, {
       'server.mjs': SERVER,
       'pages/clean.html': CLEAN,
+      'pages/focus.html': FOCUS,
+      'pages/many.html': MANY,
+      ...Object.fromEntries(Object.entries(WALK_PAGES).map(([name, text]) => [`pages/${name}`, text])),
       'pages/dot.svg': PIXEL,
       'targets.json': JSON.stringify({ home: homedir(), secret: join(secretFolder, 'secret'), newFile: join(secretFolder, 'new'), otherPort: (other.address() as AddressInfo).port }),
       ...Object.fromEntries(Object.entries(BAD_PAGES).map(([name, text]) => [`pages/${name}`, text])),
@@ -273,6 +309,45 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     expect(clean.blocked).toEqual(['https://analytics.example.invalid/hit', 'https://analytics.example.invalid/tag.js']);
   });
 
+  it('measures visible focus and overflow beside the picture, and only when asked', async () => {
+    const taken = await capture({ shots: [
+      shot('plain', '/focus.html'), shot('asked', '/focus.html', { withReportOnly: true }),
+      shot('forced', '/focus.html', { width: 320, withReportOnly: true, force: { selector: 'button:not([class])', state: 'focus' } }), shot('many', '/many.html', { withReportOnly: true }),
+    ] });
+    const [plain, asked, forced, many] = ['plain', 'asked', 'forced', 'many'].map((id) => good(taken, id));
+    expect(plain.reportOnly).toBeUndefined();
+    expect(asked.page).toEqual(plain.page);
+    expect(readFileSync(asked.picture).equals(readFileSync(plain.picture))).toBe(true);
+
+    const unseen = (one: Shot): string[] | undefined => one.reportOnly?.focus?.stops.filter((stop) => stop.isPictureEqual && stop.areStylesEqual).map(({ where }) => where);
+    expect(asked.reportOnly?.focus?.stops.map(({ where }) => where)).toEqual(['Terms', 'Privacy', 'Save', 'Later', 'Name', 'input', 'Close']);
+    expect(unseen(asked)).toEqual(['Terms', 'Privacy', 'Close']);
+    expect(asked.reportOnly?.focus?.leftOut).toBe(0);
+    expect(asked.reportOnly?.widths).toEqual([{ width: 320, scrollWidth: 380 }, { width: 1920, scrollWidth: 1920 }]);
+    // The held state is let go first, or its element would look the same with and without focus.
+    expect(unseen(forced)).toEqual(['Terms', 'Privacy', 'Close']);
+    expect(forced.reportOnly?.widths[0]).toEqual({ width: 320, scrollWidth: 380 });
+    expect(many.reportOnly?.focus?.stops).toHaveLength(50);
+    expect(many.reportOnly?.focus?.leftOut).toBe(3);
+  });
+
+  it('never reads an element as checked that the walk could not judge', async () => {
+    const taken = await capture({ shots: Object.keys(WALK_PAGES).map((name) => shot(name, `/${name}`, { withReportOnly: true })) });
+    const focusOf = (name: string) => {
+      const focus = good(taken, name).reportOnly?.focus;
+      return focus && { unseen: focus.stops.filter((stop) => stop.isPictureEqual && stop.areStylesEqual).map(({ where }) => where), stops: focus.stops.length, leftOut: focus.leftOut };
+    };
+    expect(Object.fromEntries(Object.keys(WALK_PAGES).map((name) => [name, focusOf(name)]))).toEqual({
+      'autofocus.html': { unseen: ['Last', 'First', 'Middle'], stops: 3, leftOut: 0 },
+      'smooth.html': { unseen: ['Below'], stops: 1, leftOut: 0 },
+      'held.html': { unseen: [], stops: 0, leftOut: 1 },
+      'swallowed.html': { unseen: [], stops: 0, leftOut: 1 },
+      'framed.html': { unseen: ['After'], stops: 1, leftOut: 1 },
+      'still.html': { unseen: [], stops: 0, leftOut: 0 },
+    });
+    expect(good(taken, 'smooth.html').reportOnly?.widths.map(({ scrollWidth }) => (scrollWidth ?? 0) >= 60_000)).toEqual([true, true]);
+  });
+
   it('refuses each bad picture with its cause and still takes the good one after it', async () => {
     const taken = await capture({ shots: [...Object.keys(BAD_PAGES).map((name) => shot(name, `/${name}`)), shot('lost'), shot('clean')] });
     const causes = Object.fromEntries(taken.shots.map(({ id, result }) => [id, result.ok ? 'good' : `${result.reason}: ${result.detail}`]));
@@ -322,7 +397,35 @@ describe.skipIf(unavailable !== null)(`capture${unavailable === null ? '' : `, s
     expect(readdirSync(folder)).toEqual(['pictures']);
   });
 
+  it.each([['SIGINT', 'SIGTERM'], ['SIGTERM', 'SIGTERM'], ['SIGHUP', 'SIGHUP']] as const)('ends the server and Chrome on %s and then itself', async (signal, by) => {
+    const module = pathToFileURL(resolvePath(import.meta.dirname, '../factory/capture.ts')).href;
+    // Pages that never settle keep both busy for as long as this takes.
+    const input = inputOf({ shots: [shot('one', '/restless.html'), shot('two', '/restless.html'), shot('three', '/restless.html')] });
+    const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', CAPTURE_CHILD, module, JSON.stringify(input)], {
+      cwd: resolvePath(import.meta.dirname, '..'), stdio: 'ignore',
+    });
+    const ended = new Promise((resolve) => { child.on('exit', (code, endedBy) => { resolve({ code, by: endedBy }); }); });
+    const box = join(input.folder, 'box');
+    const started = (): number[] => spawnSync('/usr/bin/pgrep', ['-P', String(child.pid)], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).map(Number);
+    let pids: number[] = [];
+    try {
+      await expect.poll(() => existsSync(join(box, 'chrome', 'profile')) && existsSync(join(box, 'site', 'tree', 'server.pid')), { timeout: 60_000, interval: 100 }).toBe(true);
+      pids = started();
+      expect(pids).toContain(Number(readFileSync(join(box, 'site', 'tree', 'server.pid'), 'utf8')));
+      // Beside the two stands the compiler that reads this TypeScript, which ends with its process.
+      expect(pids.length).toBeGreaterThanOrEqual(2);
+      child.kill(signal);
+      expect(await ended).toEqual({ code: null, by });
+      await expect.poll(() => pids.filter(isRunning), { timeout: 5_000 }).toEqual([]);
+    } finally {
+      for (const pid of [child.pid, ...pids]) if (pid !== undefined && isRunning(pid)) process.kill(pid, 'SIGKILL');
+    }
+  });
+
   it('refuses a commit that git does not have', async () => {
+    const listeners = (): number[] => ['SIGINT', 'SIGTERM', 'SIGHUP'].map((signal) => process.listenerCount(signal));
+    const before = listeners();
     expect(await captureCommit(inputOf({ commit: '0'.repeat(40), shots: [shot('clean')] }))).toMatchObject({ ok: false, reason: 'capture-failed' });
+    expect(listeners()).toEqual(before);
   });
 });

@@ -9,6 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { isProtectedPath, protectedPathsOf } from '../factory/diff-guard.js';
 import { parseBotJob, parsePublishJob, parseResultLine, parseReviewRecord, parseWorkItem, planDigest } from '../factory/records.js';
 
 const COMMIT = 'a'.repeat(40);
@@ -73,6 +74,8 @@ const BOT_JOB = {
   commands: { setup: 'npm ci', test: 'npm test' },
   inputs: ['diff.patch'],
   limits: { runSeconds: 3600 },
+  allowedPaths: ['src/', 'package.json'],
+  protectedPaths: ['.github/', 'AGENTS.md'],
 };
 
 describe('plan digest', () => {
@@ -124,6 +127,13 @@ describe('publish job', () => {
     expect(parsePublishJob({ ...JOB, mode: 'update', expectedHead: HEAD, pullRequest: 3, step: 'pushed' }).ok).toBe(true);
     expect(parsePublishJob({ ...JOB, mode: 'comment', expectedHead: HEAD, pullRequest: 3, text: 'Looks fine.', result: 'commented' }).ok).toBe(true);
     expect(parsePublishJob({ ...JOB, runId: null, result: 'refused:protected-path' }).ok).toBe(true);
+  });
+
+  it('reads the detail of a result and the files of a copied component, and refuses a wrong one', () => {
+    const job = { ...JOB, step: 'finished', result: 'refused:path-not-allowed', detail: 'docs/a.md', oneOffFiles: ['src/Page.tsx'] };
+    expect(parsePublishJob(job)).toEqual({ ok: true, value: job });
+    refused({ detail: 5 }, 'detail');
+    for (const oneOffFiles of ['src/Page.tsx', [1], [''], ['/etc/hosts'], ['src/../../x']]) refused({ oneOffFiles }, 'oneOffFiles');
   });
 
   it('refuses an update or comment job without the head and pull request it was made for', () => {
@@ -178,6 +188,23 @@ describe('bot job', () => {
     expect(parseBotJob({ ...BOT_JOB, commands: { setup: 'x' } })).toEqual({ ok: false, reason: 'bot-job-invalid', detail: 'commands' });
     expect(parseBotJob({ ...BOT_JOB, inputs: ['../key'] })).toEqual({ ok: false, reason: 'bot-job-invalid', detail: 'inputs' });
     expect(parseBotJob({ ...BOT_JOB, itemId: 'a/b' })).toEqual({ ok: false, reason: 'bot-job-invalid', detail: 'itemId' });
+  });
+
+  it('reads a job from before the path lists, and refuses a list that names no path', () => {
+    const { allowedPaths: _allowed, protectedPaths: _protected, ...older } = BOT_JOB;
+    expect(parseBotJob(older)).toEqual({ ok: true, value: older });
+    for (const key of ['allowedPaths', 'protectedPaths']) {
+      for (const paths of ['src/', [''], [1], null]) {
+        expect(parseBotJob({ ...BOT_JOB, [key]: paths })).toEqual({ ok: false, reason: 'bot-job-invalid', detail: key });
+      }
+    }
+  });
+
+  it('gets one protected list that holds the built-in entries and the ones of the profile', () => {
+    const listed = protectedPathsOf(['infra/', 'AGENTS.md']);
+    expect(listed).toEqual(expect.arrayContaining(['.github/', '.skilled/bin/', '.gitattributes', 'infra/']));
+    expect(listed.filter((entry) => entry === 'AGENTS.md')).toHaveLength(1);
+    expect(listed.every((entry) => isProtectedPath(entry, ['infra/']))).toBe(true);
   });
 });
 

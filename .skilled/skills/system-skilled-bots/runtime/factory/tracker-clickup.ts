@@ -6,6 +6,7 @@
 // status change, so the creator of a task is the one who has to be allowed.
 // The token's own user is how the factory knows its comments, so that user may
 // not be an allowed author: the person's words would read as the factory's.
+// A design check is asked for with a tag, and ends with files on the task.
 
 import {
   CLICKUP_API_BASE,
@@ -29,6 +30,18 @@ export interface ClickupTrackerInput {
   apiBase?: string;
 }
 
+/** The calls on a ClickUp list, with what a design check needs beside those of every tracker. */
+export interface ClickupTrackerAdapter extends TrackerAdapter {
+  /**
+   * Every task that has the tag and the status of `tracker.parity`, whoever wrote it. A list
+   * that could not be read to its end is a failure, because a task missing from it would
+   * count as newly arrived the next time.
+   */
+  listTagged(): Promise<Result<Ticket[]>>;
+  /** Attach a file to a task. Uploads nothing when the task has a file of this name. */
+  attachFile(id: string, file: { name: string; bytes: Uint8Array }): Promise<Result<null>>;
+}
+
 interface ApiAnswer {
   status: number;
   body: unknown;
@@ -41,6 +54,9 @@ const TASK_ID = /^[A-Za-z0-9_-]{1,64}$/;
 // tickets before it have left that state.
 const PAGE_LIMIT = 10;
 const PAGE_SIZE = 100;
+
+// A sheet of pictures takes longer to send than a call that only reads.
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 const COMMENT_PAGE_SIZE = 25;
 // How far back a post looks for its own comment. Only what people wrote between a kill and the
@@ -76,24 +92,32 @@ function textOfId(value: unknown): string | null {
   return typeof value === 'number' || (typeof value === 'string' && value !== '') ? String(value) : null;
 }
 
+/** Whether a task has a tag, or null when its tags do not read. */
+function hasTag(task: unknown, tag: string): boolean | null {
+  if (!isPlainObject(task) || !Array.isArray(task.tags)) return null;
+  return task.tags.some((held: unknown) => isPlainObject(held) && typeof held.name === 'string' && held.name.toLowerCase() === tag);
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. ADAPTER
 // ───────────────────────────────────────────────────────────────────
 
 /** Make the adapter for one ClickUp list. Nothing is sent until a call needs it. */
-export function createClickupTracker(input: ClickupTrackerInput): TrackerAdapter {
+export function createClickupTracker(input: ClickupTrackerInput): ClickupTrackerAdapter {
   const { tracker, token } = input;
   const apiBase = input.apiBase ?? CLICKUP_API_BASE;
   let self: string | null = null;
 
   async function call(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<Result<ApiAnswer>> {
+    // A form names its own content type, with the boundary between its parts.
+    const form = body instanceof FormData ? body : null;
     for (let attempt = 0; ; attempt += 1) {
       try {
         const response = await fetch(`${apiBase}${path}`, {
           method,
-          headers: { Authorization: token, Accept: 'application/json', 'Content-Type': 'application/json' },
-          ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-          signal: AbortSignal.timeout(POLL_REQUEST_TIMEOUT_MS),
+          headers: { Authorization: token, Accept: 'application/json', ...(form === null ? { 'Content-Type': 'application/json' } : {}) },
+          ...(body !== undefined ? { body: form ?? JSON.stringify(body) } : {}),
+          signal: AbortSignal.timeout(form === null ? POLL_REQUEST_TIMEOUT_MS : UPLOAD_TIMEOUT_MS),
           redirect: 'error',
         });
         const text = await response.text();
@@ -178,27 +202,65 @@ export function createClickupTracker(input: ClickupTrackerInput): TrackerAdapter
     return { ok: true, value: { comments, older: `?start=${encodeURIComponent(start)}&start_id=${encodeURIComponent(startId)}` } };
   }
 
+  /** The tasks of one status, with a tag when one is named. `isWhole` says the list was read to its end. */
+  async function listTasks(status: string, tag: string | null): Promise<Result<{ tickets: Ticket[]; isWhole: boolean }>> {
+    const user = await ownUser();
+    if (!user.ok) return user;
+    const tickets: Ticket[] = [];
+    const filter = tag === null ? '' : `&tags%5B%5D=${encodeURIComponent(tag)}`;
+    const query = `statuses%5B%5D=${encodeURIComponent(status)}${filter}&order_by=updated&include_markdown_description=true`;
+    for (let page = 0; page < PAGE_LIMIT; page += 1) {
+      const answer = await read(`/list/${encodeURIComponent(tracker.scope)}/task?${query}&page=${page}`);
+      if (!answer.ok) return answer;
+      const { tasks, last_page: lastPage } = answer.value;
+      if (!Array.isArray(tasks)) return unknown('the answer holds no task list');
+      for (const task of tasks as unknown[]) {
+        const ticket = ticketOf(task);
+        if (ticket === null) return unknown('the task list holds an unreadable entry');
+        // Looked at here too, so a filter ClickUp did not apply cannot ask for a check of every task.
+        if (tag !== null) {
+          const held = hasTag(task, tag);
+          if (held === null) return unknown('the task list holds an unreadable entry');
+          if (!held) continue;
+        }
+        tickets.push(ticket);
+      }
+      if (lastPage === true || (typeof lastPage !== 'boolean' && tasks.length < PAGE_SIZE)) return { ok: true, value: { tickets, isWhole: true } };
+    }
+    return { ok: true, value: { tickets, isWhole: false } };
+  }
+
   return {
     kind: 'clickup',
 
     async listTriggered() {
-      const user = await ownUser();
-      if (!user.ok) return user;
-      const tickets: Ticket[] = [];
-      const query = `statuses%5B%5D=${encodeURIComponent(tracker.triggerState)}&order_by=updated&include_markdown_description=true`;
-      for (let page = 0; page < PAGE_LIMIT; page += 1) {
-        const answer = await read(`/list/${encodeURIComponent(tracker.scope)}/task?${query}&page=${page}`);
-        if (!answer.ok) return answer;
-        const { tasks, last_page: lastPage } = answer.value;
-        if (!Array.isArray(tasks)) return unknown('the answer holds no task list');
-        for (const task of tasks as unknown[]) {
-          const ticket = ticketOf(task);
-          if (ticket === null) return unknown('the task list holds an unreadable entry');
-          tickets.push(ticket);
-        }
-        if (lastPage === true || (typeof lastPage !== 'boolean' && tasks.length < PAGE_SIZE)) break;
-      }
-      return { ok: true, value: tickets };
+      const listed = await listTasks(tracker.triggerState, null);
+      return listed.ok ? { ok: true, value: listed.value.tickets } : listed;
+    },
+
+    async listTagged() {
+      const { parity } = tracker;
+      // An empty list here would read as every tag taken off.
+      if (parity === undefined) return unknown('the tracker has no parity tag');
+      // ClickUp keeps tag names in lower case.
+      const listed = await listTasks(parity.state, parity.tag.toLowerCase());
+      if (!listed.ok) return listed;
+      return listed.value.isWhole ? { ok: true, value: listed.value.tickets } : unknown('the list of tagged tasks is too long to read whole');
+    },
+
+    async attachFile(id, { name, bytes }) {
+      if (!TASK_ID.test(id)) return unknown('the id is no task id');
+      const task = await read(`/task/${id}`);
+      if (!task.ok) return task;
+      const { attachments } = task.value;
+      // Without the list a repeat cannot be told from a first upload.
+      if (!Array.isArray(attachments)) return unknown('the answer holds no attachment list');
+      if (attachments.some((file) => isPlainObject(file) && file.title === name)) return { ok: true, value: null };
+      const form = new FormData();
+      form.set('attachment', new Blob([new Uint8Array(bytes)]), name);
+      const answer = await call('POST', `/task/${id}/attachment`, form);
+      if (!answer.ok) return answer;
+      return answer.value.status === 200 ? { ok: true, value: null } : unknown(`HTTP ${answer.value.status}`);
     },
 
     async getTicket(id) {

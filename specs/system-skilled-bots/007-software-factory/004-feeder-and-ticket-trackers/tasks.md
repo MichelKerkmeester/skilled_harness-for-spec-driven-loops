@@ -35,8 +35,8 @@ contextType: "general"
 
 - [x] T001 Load the `sk-code` route for TypeScript before the first code write and the `sk-doc` route before the README edit (`.skilled/skills/sk-code/SKILL.md`). Verify: the build log names each file its router resolved. Result: router files listed in `scratch/build-notes.md`.
 - [x] T002 Confirm the phase 003 modules and list their exports (`B/runtime/factory/`). Verify: `rg -n '^export' B/runtime/factory/{profile,factory-state,records,github-client,outgoing-text,publisher}.ts` prints lines for all six files. Result: all six modules export, no name differs from the plan check.
-- [ ] T003 Copy the probe findings on web search, connectors, ignored folders and the vault, and the result of the paid runs of phase 003 on the locked starts, into the build notes (`../002-factory-live-probe/probe-results.md`, `../003-repo-profile-and-publisher/scratch/locked-launch.md`). Verify: `rg -n -i 'web search|connector' ../002-factory-live-probe/probe-results.md` prints a result for both, `rg -c '^\| lock-(review|reach) \| go \|' ../003-repo-profile-and-publisher/scratch/locked-launch.md` prints 2 and `rg '^\| lock-config \|'` on the same file prints one row.
-- [ ] T004 Record the test baseline (`B/runtime/package.json`). Verify: `npm run typecheck && npm test` in `B/runtime` exits 0 and its passed count is written down.
+- [ ] T003 Copy the probe findings on web search, connectors, ignored folders and the vault, and the result of the paid runs of phase 003 on the locked starts, into the build notes (`../002-factory-live-probe/probe-results.md`, `../003-repo-profile-and-publisher/scratch/locked-launch.md`). Verify: `rg -n -i 'web search|connector' ../002-factory-live-probe/probe-results.md` prints a result for both, `rg -c '^\| lock-(review|reach) \| go \|' ../003-repo-profile-and-publisher/scratch/locked-launch.md` prints 2 and `rg '^\| lock-config \|'` on the same file prints one row. Open: the web search and connector findings stand in `probe-results.md`, but `locked-launch.md` of phase 003 is missing. Waits for the operator (paid run).
+- [ ] T004 Record the test baseline (`B/runtime/package.json`). Verify: `npm run typecheck && npm test` in `B/runtime` exits 0 and its passed count is written down. Open: no baseline run for this phase. Waits for the final gate.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -47,7 +47,7 @@ contextType: "general"
 ### Trackers
 - [x] T005 Write the tracker interface, the ticket and comment types and the clipping function (`B/runtime/factory/tracker.ts`). Verify: `npm run typecheck` in `B/runtime` exits 0. Result: `factory/tracker.ts` written, the type check shows no error in it (errors remain in the standards files of another unit).
 - [x] T006 [P] Write the ClickUp fake with tasks, pages, comments, status writes and planned failures (`B/runtime/tests/support/fake-clickup.ts`). Verify: `npm run typecheck` in `B/runtime` exits 0. Result: written and reviewed, and the typecheck exited 0.
-- [ ] T007 [P] Add issue, label, comment, event, permission, check and pull request state routes, merged included, to the GitHub fake. Add the new methods, `merged` and `withReadToken` of `plan.md` section 3 to the GitHub client and `buildTicketComment` to the outgoing text, each with cases in its suite (`B/runtime/tests/support/fake-github.ts`, `B/runtime/factory/github-client.ts`, `B/runtime/factory/outgoing-text.ts`, `B/runtime/tests/factory-github-client.vitest.ts`, `B/runtime/tests/factory-outgoing-text.vitest.ts`). Verify: `npx vitest run tests/github-app.vitest.ts tests/pull-request.vitest.ts tests/factory-publisher.vitest.ts` in `B/runtime` exits 0 with the baseline counts, and `V github-client` and `V outgoing-text` pass with the new cases named.
+- [ ] T007 [P] Add issue, label, comment, event, permission, check and pull request state routes, merged included, to the GitHub fake. Add the new methods, `merged` and `withReadToken` of `plan.md` section 3 to the GitHub client and `buildTicketComment` to the outgoing text, each with cases in its suite (`B/runtime/tests/support/fake-github.ts`, `B/runtime/factory/github-client.ts`, `B/runtime/factory/outgoing-text.ts`, `B/runtime/tests/factory-github-client.vitest.ts`, `B/runtime/tests/factory-outgoing-text.vitest.ts`). Verify: `npx vitest run tests/github-app.vitest.ts tests/pull-request.vitest.ts tests/factory-publisher.vitest.ts` in `B/runtime` exits 0 with the baseline counts, and `V github-client` and `V outgoing-text` pass with the new cases named. Partly done: routes, methods and the ticket comment are built and their suites passed in separate runs (`client.md`, `client-review.md`, `github-client-review.md`). The three suites of the verify line were not run together against baseline counts. Waits for the final gate.
 - [x] T008 Write the ClickUp adapter with a paged state query, 429 waits and the creator check (`B/runtime/factory/tracker-clickup.ts`). Verify: `npm run typecheck` in `B/runtime` exits 0. Done: written, typecheck shows no error in this file.
 - [x] T009 Write the GitHub adapter with the write access check on author and labeler and the refusal of a `scope` that is not the profile's repository (`B/runtime/factory/tracker-github.ts`). Verify: `npm run typecheck` in `B/runtime` exits 0. Done: written, typecheck shows no error in this file.
 - [x] T010 Write one conformance suite over both adapters plus eleven ClickUp pages, an empty allow list, a numeric creator id, a GitHub name in other case, a read-only GitHub author, own comments by App id and by client id and another `scope` that gives `field-invalid` (`B/runtime/tests/factory-tracker.vitest.ts`). Verify: `V tracker` passes and prints each shared case once per adapter. Done: 49 of 49 pass in this file.
@@ -74,10 +74,10 @@ contextType: "general"
 - [x] T025 Test a restart at each checkpoint, with `after-enqueue` and `after-run` by name, after a posted plan, after a real process kill and with a remote base that moves while the request waits, where the clone stays at the `baseCommit` of the job file (`B/runtime/tests/factory-feeder-restart.vitest.ts`). Verify: `V feeder-restart` passes and each case asserts one run, one job and one comment. Result: 23 of 23 cases pass. The cases that publish assert runs, jobs, comments and pull requests. The others end without a publish and assert the run and the item.
 
 ### Verbs
-- [ ] T026 Write `runLoop`, `approveBot`, `answerQuestion` and `readStatus`, with a wait that doubles up to 30 minutes after failing cycles and SIGINT passed on as SIGTERM (`B/runtime/factory/person-verbs.ts`). Verify: `npm run typecheck` in `B/runtime` exits 0. Note: the code is built and has no type error. `npm run typecheck` still exits 2, at the last look only on `tests/factory-setup.vitest.ts`, whose module `factory/setup.ts` another unit is building.
+- [x] T026 Write `runLoop`, `approveBot`, `answerQuestion` and `readStatus`, with a wait that doubles up to 30 minutes after failing cycles and SIGINT passed on as SIGTERM (`B/runtime/factory/person-verbs.ts`). Verify: `npm run typecheck` in `B/runtime` exits 0. Result: built, and `npm run typecheck` exits 0.
 - [x] T027 Add the verbs `approve`, `cycle`, `run`, `answer` and `status`, their usage text and exit codes with no logic, the exit 1 words of `plan.md` in `FAILURES` and `status` in `READ_VERBS` (`B/scripts/factory.cjs`). Verify: `node B/scripts/factory.cjs answer` exits 2 and prints the usage of `answer`. Result: exit 2 with the usage of `answer`.
 - [x] T028 Test the verbs as processes, through the driver of T020 where a case needs a fake: `inside-bot-run`, `inside-ai-session` with no claim made, `approval-needs-terminal`, a stored answer, a wrong first word, an unknown item, `heartbeat-stale`, a beat during a sleeping stub and Ctrl-C that ends the child (`B/runtime/tests/factory-verbs.vitest.ts`). Verify: `V verbs` passes with these cases named. Result: 23 cases passed in `factory-verbs`, with the named cases among them.
-- [x] T035 Write `openApp` and the verb `ui` as `plan.md` section 3 has them, with a stub in place of the screen through `BOTS_UI_BIN` (`B/runtime/factory/person-verbs.ts`, `B/scripts/factory.cjs`). Verify: `V verbs -t 'ui'` passes, with the stub's `--repo`, `--skilled-tree` and `SKILLED_BOTS_STATE_ROOT` equal to the three factory paths, one case per missing target that exits 4 and never starts the stub, the same for an uncommitted `stateRoot` in the clone, an unreadable config and a hub job on the clone, a held lock that does not stop it and no run or file added under `F`. `git diff --stat <start commit> -- .skilled/bin/bots.cjs B/runtime/bots-tui` prints nothing. Result: the 7 `ui` cases passed within `factory-verbs`. The diff of `bots.cjs` and `bots-tui` is empty.
+- [x] T035 Write `openApp` and the verb `ui` as `plan.md` section 3 has them, with a stub in place of the screen through `BOTS_UI_BIN` (`B/runtime/factory/person-verbs.ts`, `B/scripts/factory.cjs`). Verify: `V verbs -t 'ui'` passes, with the stub's `--repo`, `--skilled-tree` and `SKILLED_BOTS_STATE_ROOT` equal to the three factory paths, one case per missing target that exits 4 and never starts the stub, the same for an uncommitted `stateRoot` in the clone, an unreadable config and a hub job on the clone, a held lock that does not stop it and no run or file added under `F`. `git diff --stat <start commit> -- .skilled/bin/bots.cjs B/runtime/bots-tui` prints nothing. Result: the 7 `ui` cases passed within `factory-verbs`. The diff of `bots.cjs` and `bots-tui` is empty. After the merge of main into the branch the diff over `bots.cjs` from the start commit is no longer empty. The result above is from before that merge.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -85,11 +85,11 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T029 Add one full pass: ticket, plan, `answer`, resume, job and a pull request from the real publisher on the GitHub fake and the bare remote. The stub leaves a filled packet with status `Complete`, else the publisher ends the job `refused:packet-unfinished` (`B/runtime/tests/factory-feeder.vitest.ts`). Verify: `V feeder -t "ticket to pull request"` prints 1 passed and the fake holds one pull request.
-- [ ] T030 Name the new suites, fakes and stub directives (`B/runtime/tests/README.md`). Verify: `rg -c 'fake-clickup|factory-feeder|factory-tracker' B/runtime/tests/README.md` prints 3 or more.
-- [ ] T031 Add the eight modules, the six verbs, the advice to leave starts to the feeder when the app is open, the result of `lock-config` with its Codex version, the ClickUp token setup in the keychain and the rule that a reset removes every ignored file of the clone (`B/runtime/factory/README.md`). Verify: `rg -q` finds each of `feeder.ts`, `tracker-clickup.ts`, `factory.cjs answer`, `factory.cjs ui`, `lock-config`, `--store keychain` and `ignored` in `B/runtime/factory/README.md`, one call per text and each with exit 0, such as `rg -q -- '--store keychain' B/runtime/factory/README.md`.
-- [ ] T032 Run the whole gate from the final state (`B/runtime/package.json`). Verify: `npm run typecheck && npm test` in `B/runtime` exits 0 with a passed count at or above T004 and no failed case.
-- [ ] T033 Prove the runtime and the shared launcher are unchanged and comments are clean (`B/runtime/lib/`, `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`). Verify: `git diff --stat <start commit> -- B/runtime/lib .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` prints nothing and `rg -n 'REQ-|phase 00|specs/system-skilled-bots' B/runtime/factory` exits 1.
+- [x] T029 Add one full pass: ticket, plan, `answer`, resume, job and a pull request from the real publisher on the GitHub fake and the bare remote. The stub leaves a filled packet with status `Complete`, else the publisher ends the job `refused:packet-unfinished` (`B/runtime/tests/factory-feeder.vitest.ts`). Verify: `V feeder -t "ticket to pull request"` prints 1 passed and the fake holds one pull request. Result: the case runs once for GitHub and once for ClickUp, so 2 pass. Each leaves one pull request on the fake.
+- [x] T030 Name the new suites, fakes and stub directives (`B/runtime/tests/README.md`). Verify: `rg -c 'fake-clickup|factory-feeder|factory-tracker' B/runtime/tests/README.md` prints 3 or more. Done: 29 factory suites, the fakes, drivers and both stub directives are named, and the `rg -c` of the verify line prints 5. Seen again at close: the count is still 5.
+- [x] T031 Add the eight modules, the six verbs, the advice to leave starts to the feeder when the app is open, the result of `lock-config` with its Codex version, the ClickUp token setup in the keychain and the rule that a reset removes every ignored file of the clone (`B/runtime/factory/README.md`). Verify: `rg -q` finds each of `feeder.ts`, `tracker-clickup.ts`, `factory.cjs answer`, `factory.cjs ui`, `lock-config`, `--store keychain` and `ignored` in `B/runtime/factory/README.md`, one call per text and each with exit 0, such as `rg -q -- '--store keychain' B/runtime/factory/README.md`. Done: modules, verbs, words, setup, ClickUp token and reset rule are in, all seven `rg` texts are found, and `lock-config` is written as not measured with no Codex version. Seen again at close: all seven texts are found.
+- [ ] T032 Run the whole gate from the final state (`B/runtime/package.json`). Verify: `npm run typecheck && npm test` in `B/runtime` exits 0 with a passed count at or above T004 and no failed case. Open: waits for the final gate.
+- [ ] T033 Prove the runtime and the shared launcher are unchanged and comments are clean (`B/runtime/lib/`, `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`). Verify: `git diff --stat <start commit> -- B/runtime/lib .skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs` prints nothing and `rg -n 'REQ-|phase 00|specs/system-skilled-bots' B/runtime/factory` exits 1. Open: the `rg` part exits 1. The `git diff` part is not empty, because other commits, a merge of main and an uncommitted `lib/installer.ts` change lie after the start commit. No report of this phase changed `lib/`. Waits for the lead.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -133,50 +133,50 @@ contextType: "general"
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Phase 003 validates with `RESULT: PASSED` and its status is Complete
-- [ ] CHK-002 [P0] Phase 002 recorded a go
-- [ ] CHK-003 [P1] The baseline counts of T004 are written down
+- [ ] CHK-001 [P0] Phase 003 validates with `RESULT: PASSED` and its status is Complete. Open: phase 003 still reads `Draft`
+- [x] CHK-002 [P0] Phase 002 recorded a go. Evidence: `../002-factory-live-probe/implementation-summary.md` records `BUILD: go`, with P09 and P10 as `no-go` facts that do not stop the build
+- [ ] CHK-003 [P1] The baseline counts of T004 are written down. Open: no baseline was run for this phase
 <!-- /ANCHOR:pre-impl -->
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `npm run typecheck` in `B/runtime` exits 0
-- [ ] CHK-011 [P0] `rg -n 'clickup|github' B/runtime/factory/feeder.ts` shows no tracker call outside the adapter choice
-- [ ] CHK-012 [P1] Every refusal word in `plan.md` appears in a test
-- [ ] CHK-013 [P1] `factory.cjs` holds argument parsing and output only
+- [x] CHK-010 [P0] `npm run typecheck` in `B/runtime` exits 0. Evidence: run at close, exit 0
+- [x] CHK-011 [P0] `rg -n 'clickup|github' B/runtime/factory/feeder.ts` shows no tracker call outside the adapter choice. Evidence: `rg` at close shows imports, option names, the adapter choice and calls of the GitHub repository client. Later parity code calls `listTagged` and `attachFile` through a ClickUp adapter type, which this pattern does not show
+- [ ] CHK-012 [P1] Every refusal word in `plan.md` appears in a test. Open: `profile-invalid` of `plan.md` is in no test, because the code refuses with the named profile words
+- [x] CHK-013 [P1] `factory.cjs` holds argument parsing and output only. Evidence: read in `whole-review.md`: `factory.cjs` parses and prints only
 <!-- /ANCHOR:code-quality -->
 
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] `npx vitest run tests/factory-` exits 0 with no skipped case
-- [ ] CHK-021 [P0] The `after-enqueue` and `after-run` restart cases pass
-- [ ] CHK-022 [P1] The edge cases of `spec.md` each have a test
-- [ ] CHK-023 [P1] The whole suite has no fewer passing tests than the baseline
+- [ ] CHK-020 [P0] `npx vitest run tests/factory-` exits 0 with no skipped case. Open: waits for the final gate
+- [x] CHK-021 [P0] The `after-enqueue` and `after-run` restart cases pass. Evidence: `factory-feeder`, `factory-feeder-restart`, `factory-tracker` and `factory-host-check` run together at close, 321 of 321 passed
+- [x] CHK-022 [P1] The edge cases of `spec.md` each have a test. Evidence: the six edge cases of `spec.md` have cases in `factory-feeder` and `factory-tracker`, both in the run at close
+- [ ] CHK-023 [P1] The whole suite has no fewer passing tests than the baseline. Open: waits for the final gate
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No token appears in state files, output or arguments, checked by a test that searches `F` for the fake tokens
-- [ ] CHK-031 [P0] A tracker id that is not a safe path segment is refused
-- [ ] CHK-032 [P1] A reader without write access starts nothing on either tracker
+- [x] CHK-030 [P0] No token appears in state files, output or arguments, checked by a test that searches `F` for the fake tokens. Evidence: the full pass cases of `factory-feeder` search `F`, the arguments, the prompts, the comments and the pull requests for the fake tokens. Passed in the run at close
+- [x] CHK-031 [P0] A tracker id that is not a safe path segment is refused. Evidence: the `item-id-unsafe` case of `factory-feeder` passed in the run at close
+- [x] CHK-032 [P1] A reader without write access starts nothing on either tracker. Evidence: the read access cases of `factory-feeder` and `factory-tracker` passed in the run at close
 <!-- /ANCHOR:security -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` use the same refusal words
-- [ ] CHK-041 [P1] Code comments give reasons and carry no packet reference
-- [ ] CHK-042 [P2] `B/runtime/tests/README.md` names the new suites
+- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` use the same refusal words. Open: not compared. The code has words that `plan.md` lacks and no `profile-invalid`
+- [x] CHK-041 [P1] Code comments give reasons and carry no packet reference. Evidence: `rg -n 'REQ-|phase 00|specs/system-skilled-bots' B/runtime/factory` exits 1
+- [x] CHK-042 [P2] `B/runtime/tests/README.md` names the new suites. Done: the list names each suite of this phase, read on 2026-12-23.
 <!-- /ANCHOR:docs -->
 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Build notes stay in `scratch/`
-- [ ] CHK-051 [P1] `scratch/` holds no test output at completion
+- [x] CHK-050 [P1] Build notes stay in `scratch/`. Evidence: `scratch/` holds `build-notes.md`, `plan-check.md` and the workflow scripts
+- [x] CHK-051 [P1] `scratch/` holds no test output at completion. Evidence: `ls scratch/` shows no test output
 <!-- /ANCHOR:file-org -->
 
 <!-- ANCHOR:summary -->
@@ -184,11 +184,11 @@ contextType: "general"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 10 | 0/10 |
+| P0 Items | 8 | 6/8 |
+| P1 Items | 10 | 6/10 |
 | P2 Items | 1 | 0/1 |
 
-**Verification Date**: not verified yet, the phase is not built
+**Verification Date**: 2026-12-23. The phase is built and not closed
 <!-- /ANCHOR:summary -->
 
 ---

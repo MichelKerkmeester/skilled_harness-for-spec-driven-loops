@@ -15,9 +15,12 @@ import {
 import { createRequire } from 'node:module';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 
-import { BOT_ID_PATTERN, checkSpecFolder, parseDefinition } from '../lib/definition.js';
+import { checkApproval, digestOf } from '../lib/approval.js';
+import { installerJobs } from '../lib/channel-setup.js';
+import { BOT_ID_PATTERN, checkSpecFolder, definitionPath, parseDefinition } from '../lib/definition.js';
 import { parsePrivateKey } from '../lib/github-app.js';
-import { runChecker } from '../lib/installer.js';
+import { identityGuard } from '../lib/identity.js';
+import { areJobsLoaded, FACTORY_ID, hasJobFiles, INSTALL_STEP_FAILED, readInstallRecord, runChecker } from '../lib/installer.js';
 import { gitPins, transportArgs } from '../lib/pull-request.js';
 import { readRepoConfig, repositoryIdentity } from '../lib/repo-config.js';
 import { listSecrets, resolveSecret, setSecret } from '../lib/secrets.js';
@@ -28,10 +31,13 @@ import { gitEnv, readCommit } from './commit-build.js';
 import { acquireFactoryLock, factoryPaths, readFactoryJson } from './factory-state.js';
 import { holdReason } from './feeder.js';
 import { createGithubClient } from './github-client.js';
-import { BOT_RULES, isPathEntry, parseProfile, profileLines, readCommittedProfile, refuseFileSecrets } from './profile.js';
+import { approveBot, approveProfile } from './person-verbs.js';
+import { BOT_RULES, isPathEntry, loadProfile, parseProfile, profileApproved, profileLines, readCommittedProfile, refuseFileSecrets } from './profile.js';
 import { proposeProfile } from './propose.js';
 
+import type { SetupJobs } from '../lib/channel-setup.js';
 import type { FirstRunIo, RecipeModule } from '../lib/first-run-setup.js';
+import type { InstallerSeams } from '../lib/installer.js';
 import type { Result } from '../lib/repo-config.js';
 import type { RunOutcome, SetupStep } from '../lib/setup-steps.js';
 import type { WorkPlace } from './commit-build.js';
@@ -70,6 +76,8 @@ export interface FactorySetupOptions {
   github?: Pick<GithubClient, 'withReadToken'>;
   /** Replaces the address of the repository, for the fetch and the clone. */
   fetchUrl?: string;
+  /** The scheduler and the folder of its job files. The ones of this host when absent. */
+  installer?: Partial<InstallerSeams>;
 }
 
 type Fields = Record<string, unknown>;
@@ -119,7 +127,7 @@ const DETAIL_MAX = 300;
 const FAILURES = new Set([
   'clone-failed', 'fetch-failed', 'reset-failed', 'baseline-failed', 'baseline-missing', 'config-unreadable',
   'github-auth', 'github-permission-missing', 'github-unavailable', 'secret-store-unreadable', 'secret-write-dropped',
-  'setup-record-malformed', 'setup-busy',
+  'setup-record-malformed', 'setup-busy', 'questions-unreadable', 'factory-check-failed', INSTALL_STEP_FAILED,
 ]);
 
 // Ends a step from any depth. Every step turns it into its own state.
@@ -670,7 +678,17 @@ function notOnBase(options: FactorySetupOptions, { text, loaded: { profile } }: 
   return checkoutGit(options, 'cat-file', 'blob', `${ref}:${SETTINGS_FILE}`).answer === text ? others : [SETTINGS_FILE, ...others];
 }
 
-function mergeCommands({ loaded: { profile } }: Settings): string[] {
+/** Whether a pull alone brings what the base branch lacks here: none of it was changed in this checkout, and the checkout is only behind. */
+function isOnlyBehind(options: FactorySetupOptions, profile: FactoryProfile, missing: readonly string[]): boolean {
+  // An ignored or untracked file is a change too, whatever the person's own git settings hide.
+  const changed = checkoutGit(options, 'status', '--porcelain', '--untracked-files=all', '--ignored', '--', ...missing).answer;
+  const counts = checkoutGit(options, 'rev-list', '--left-right', '--count', `HEAD...${baseRef(profile)}`).answer;
+  return changed === '' && counts !== null && /^0\t[1-9]/.test(counts);
+}
+
+function mergeCommands(options: FactorySetupOptions, settings: Settings): string[] {
+  const { profile } = settings.loaded;
+  if (isOnlyBehind(options, profile, notOnBase(options, settings))) return [`git pull --ff-only origin ${shellWord(profile.base)}`];
   return [
     `git add bots/ ${shellWord(`${profile.specTrack}/`)}`,
     "git commit -m 'chore: add the software factory settings'",
@@ -686,14 +704,16 @@ async function awaitMerge(options: FactorySetupOptions): Promise<string> {
   if (fetched.answer === null) io.out(`bots: git fetch failed, so the last known state of ${base} counts: ${fetched.words}`);
   const missing = notOnBase(options, settings);
   if (missing.length === 0) return `${base} holds the settings`;
-  io.out(`bots: commit the new files on a branch, merge it to ${base} and run this setup again:`);
-  for (const command of mergeCommands(settings)) io.out(`  ${command}`);
+  io.out(isOnlyBehind(options, settings.loaded.profile, missing)
+    ? `bots: this checkout is behind ${base}, so pull it and run this setup again:`
+    : `bots: commit the new files on a branch, merge it to ${base} and run this setup again:`);
+  for (const command of mergeCommands(options, settings)) io.out(`  ${command}`);
   return wait(`factory-not-on-base: ${missing.join(', ')}`);
 }
 
 function mergeStep(options: FactorySetupOptions): SetupStep {
   return setupStep(options, 'merge', {
-    commands: () => mergeCommands(needSettings(options)),
+    commands: () => mergeCommands(options, needSettings(options)),
     check: (settings) => {
       if (settings === null) return `waits for ${SETTINGS_FILE}`;
       const missing = notOnBase(options, settings);
@@ -849,7 +869,149 @@ function oldProfileStep(options: FactorySetupOptions): SetupStep {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 9. STEPS
+// 9. APPROVE
+// ───────────────────────────────────────────────────────────────────
+
+/** Whether the approval of a bot still fits its files in the clone, asked the way the feeder asks before a run. */
+function isBotApproved({ skilledTree }: FactorySetupOptions, { paths, identity, profile }: LoadedProfile, botId: string): boolean {
+  let bytes: Buffer;
+  try {
+    bytes = readFileSync(definitionPath(profile.clone, botId));
+  } catch {
+    return false;
+  }
+  const parsed = parseDefinition(bytes.toString('utf8'));
+  return checkApproval({
+    stateRoot: paths.botsState, identity, checkoutRoot: profile.clone, skilledTree, botId,
+    definitionDigest: digestOf(bytes), listedReferences: parsed.ok ? parsed.value.skillReferences : null,
+  }) === null;
+}
+
+/** The settings file and the bots that still need a person's yes, in the order they are asked. */
+function unapproved(options: FactorySetupOptions, loaded: LoadedProfile): string[] {
+  const settings = profileApproved(loaded, options.env);
+  if (!settings.ok && settings.reason !== 'profile-unapproved') fail(settings.reason, settings.detail);
+  const bots = Object.keys(loaded.profile.bots).filter((botId) => !isBotApproved(options, loaded, botId));
+  return settings.ok ? bots : [SETTINGS_FILE, ...bots];
+}
+
+function approveCommands(options: FactorySetupOptions): string[] {
+  const { checkoutRoot, env, skilledTree } = options;
+  const program = join(skilledTree, '.skilled', 'skills', 'system-skilled-bots', 'scripts', 'factory.cjs');
+  return unapproved(options, take(loadProfile(checkoutRoot, env))).map((name) =>
+    `node ${shellWord(program)} approve ${name === SETTINGS_FILE ? '--profile' : name} --repo ${shellWord(checkoutRoot)}`);
+}
+
+async function approveAll(options: FactorySetupOptions): Promise<string> {
+  const { checkoutRoot, env, io, skilledTree } = options;
+  const names = unapproved(options, take(loadProfile(checkoutRoot, env)));
+  const input = {
+    checkout: checkoutRoot,
+    env,
+    skilledTree,
+    // Through the terminal of the setup, because a second reader of the same input would take its lines.
+    ask: async (text: string): Promise<string> => {
+      const lines = text.split('\n');
+      const question = lines.pop() ?? '';
+      for (const line of lines) io.out(line);
+      return (await io.ask(question)) ?? '';
+    },
+  };
+  // Each yes is recorded at once, so a stop between two bots asks no question twice.
+  for (const name of names) {
+    const approved = name === SETTINGS_FILE ? await approveProfile(input) : await approveBot({ ...input, botId: name });
+    if (approved.ok) continue;
+    if (approved.reason === 'approval-declined') wait('setup-waiting');
+    fail(approved.reason, approved.detail);
+  }
+  return `approved ${names.join(', ')}`;
+}
+
+function approveStep(options: FactorySetupOptions): SetupStep {
+  return setupStep(options, 'approve', {
+    commands: () => approveCommands(options),
+    check: (settings) => {
+      if (settings === null) return `waits for ${SETTINGS_FILE}`;
+      const loaded = loadProfile(options.checkoutRoot, options.env);
+      // Without a clone, or beside an old profile that differs, an earlier step still has work.
+      if (!loaded.ok) return `${loaded.reason}: ${loaded.detail ?? ''}`;
+      const names = unapproved(options, loaded.value);
+      return names.length === 0 ? null : `not approved: ${names.join(', ')}`;
+    },
+    apply: () => approveAll(options),
+  });
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 10. JOB
+// ───────────────────────────────────────────────────────────────────
+
+interface FactoryJob {
+  jobs: SetupJobs;
+  /** An install record names the job. */
+  isRecorded: boolean;
+  /** That record names a job file that is still there. */
+  hasFile: boolean;
+  /** The scheduler holds that job. */
+  isLoaded: boolean;
+}
+
+/** The job of the person's checkout. It is kept under its own state root and not under the one of the factory. */
+function jobOf({ checkoutRoot, skilledTree, env, installer }: FactorySetupOptions): FactoryJob {
+  const stateRoot = userStateRoot(take(readRepoConfig(checkoutRoot)), env);
+  const { identity } = take(identityGuard(checkoutRoot, env));
+  const record = readInstallRecord(stateRoot, identity, FACTORY_ID);
+  const isRecorded = record !== null && record.labels.length > 0;
+  return {
+    jobs: installerJobs({ checkoutRoot, skilledTree, stateRoot, identity, env, seams: installer }),
+    isRecorded,
+    hasFile: isRecorded && hasJobFiles(record, { seams: installer }),
+    isLoaded: isRecorded && areJobsLoaded(record, { seams: installer }),
+  };
+}
+
+/**
+ * What brings the job up, in order. A first install is held, so the enable follows it. A recorded job
+ * is enabled first, because an install over a stopped one is refused.
+ */
+function jobVerbs({ isRecorded, hasFile }: FactoryJob): ('install' | 'enable')[] {
+  if (!isRecorded) return ['install', 'enable'];
+  return hasFile ? ['enable'] : ['enable', 'install'];
+}
+
+function jobCommands(job: FactoryJob): string[] {
+  return jobVerbs(job).map((verb) => `node .skilled/bin/bots.cjs ${verb === 'install' ? 'schedule install' : verb} ${FACTORY_ID}`);
+}
+
+async function installJob(options: FactorySetupOptions): Promise<string> {
+  const { io } = options;
+  io.out('bots: this job keeps the factory running from now on, after a login and after a crash too');
+  io.out(`bots: to remove it, run node .skilled/bin/bots.cjs schedule uninstall ${FACTORY_ID}`);
+  const job = jobOf(options);
+  await confirm(options, jobCommands(job));
+  for (const verb of jobVerbs(job)) {
+    if (verb === 'install') take(job.jobs.install(FACTORY_ID, {}));
+    else take(job.jobs.enable(FACTORY_ID));
+  }
+  return `started the job ${FACTORY_ID}`;
+}
+
+function jobStep(options: FactorySetupOptions): SetupStep {
+  return setupStep(options, 'job', {
+    commands: () => jobCommands(jobOf(options)),
+    check: (settings) => {
+      if (settings === null) return `waits for ${SETTINGS_FILE}`;
+      const { jobs, isRecorded, hasFile, isLoaded } = jobOf(options);
+      if (isRecorded && !hasFile) return `the file of the job ${FACTORY_ID} is gone`;
+      if (!jobs.installed(FACTORY_ID)) return `the job ${FACTORY_ID} is not installed and enabled`;
+      return isLoaded ? null : `the job ${FACTORY_ID} is not loaded`;
+    },
+    apply: () => installJob(options),
+  });
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 11. STEPS
 // ───────────────────────────────────────────────────────────────────
 
 /**
@@ -864,7 +1026,8 @@ export function factorySetupSteps(options: FactorySetupOptions): SetupStep[] {
     mergeStep(options),
     cloneStep(options),
     oldProfileStep(options),
-    // The steps `approve` and `job` belong here, last and in this order.
+    approveStep(options),
+    jobStep(options),
   ];
 }
 

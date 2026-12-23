@@ -1,6 +1,6 @@
 ---
 title: "system-skilled-bots: Feature Catalog"
-description: "Current-state inventory of file-defined headless bots: definitions, schedules, runs, requests, the operator loop, status, hub routing, conversations, routines, activity, the terminal screen, the working place, memory, apps, the vault and skills."
+description: "Current-state inventory of file-defined headless bots: definitions, schedules, runs, requests, the operator loop, status, hub routing, conversations, routines, activity, the terminal screen, the working place, memory, apps, the vault, skills and the software factory."
 trigger_phrases:
   - "system-skilled-bots feature catalog"
   - "headless bots features"
@@ -9,8 +9,9 @@ trigger_phrases:
   - "feature catalog"
   - "recipe gallery"
   - "first-run setup"
+  - "software factory"
 last_updated: "2026-12-10"
-version: 1.0.41.0
+version: 1.0.42.0
 ---
 
 # system-skilled-bots: Feature Catalog
@@ -21,7 +22,7 @@ This document is the current feature inventory for the `system-skilled-bots` hub
 
 ## 1. OVERVIEW
 
-A bot is one `BOT.md` file under a repository's `bots/` folder. It runs headless through a deep-loop executor by hand, on a launchd schedule or from a queued request. The runtime under `runtime/lib/` holds every rule and the `bots` CLI at `.skilled/bin/bots.cjs` is its front door. The hub routes a bot request to one of four modes. The sections below group the capabilities from the shared foundations through definitions, scheduling, runs, requests, the operator loop and status to hub routing, then the conversations, routines, activity, terminal screen, working place, memory, apps, vault and skills a bot can use.
+A bot is one `BOT.md` file under a repository's `bots/` folder. It runs headless through a deep-loop executor by hand, on a launchd schedule or from a queued request. The runtime under `runtime/lib/` holds every rule and the `bots` CLI at `.skilled/bin/bots.cjs` is its front door. The hub routes a bot request to one of four modes. The sections below group the capabilities from the shared foundations through definitions, scheduling, runs, requests, the operator loop and status to hub routing, then the conversations, routines, activity, terminal screen, working place, memory, apps, vault and skills a bot can use. The last section covers the software factory.
 
 ---
 
@@ -145,11 +146,11 @@ See [`definition/definition-checker.md`](definition/definition-checker.md) for t
 
 #### Description
 
-Ships eight BOT.md recipes that run on today's runtime, which /bots:create copies into a new bot with --recipe.
+Ships BOT.md recipes that /bots:create copies into a new bot with --recipe.
 
 #### Current Reality
 
-Eight recipes ship under `assets/recipes/`: `nightly-report` (a cron report), `commit-reviewer` (a cron review of new commits that reads a vault token), `ci-queue-worker` (a queue bot CI feeds), `review-then-fix` (a manual bot that asks before it fixes), `artifact-hand-off` (a queue bot gated by a precheck on a file an earlier step writes), `clickup-code-review` (an event bot the ClickUp intake feeds), `deep-loop-sweep` (a cron bot that starts a fresh deep research or deep review run on a bound spec folder at every fire, with a required topic or target and a small iteration cap) and `scheduled-deep-review` (a cron bot that runs one bounded `/deep:review` loop inside the 3,600 s executor ceiling). `clickup-code-review`, `review-then-fix` and `scheduled-deep-review` declare `isolation: worktree`, because the first acts on untrusted event text, the second edits code and the third writes a review packet. Each folder holds a `bot.txt` with an origin comment and a `recipe.json` whose parameters are `{name, prompt, required}`. A recipe is copied when a bot is created, so no `BOT.md` points at one. The create route prints the recipe's operator commands and runs none. `scripts/recipe-instantiate.cjs --check` fills every recipe with its samples and runs the definition checker on each, and `runtime/tests/recipe-gate.vitest.ts` runs that gate in the suite.
+These recipes ship under `assets/recipes/`: `nightly-report` (a cron report), `commit-reviewer` (a cron review of new commits that reads a vault token), `ci-queue-worker` (a queue bot CI feeds), `review-then-fix` (a manual bot that asks before it fixes), `artifact-hand-off` (a queue bot gated by a precheck on a file an earlier step writes), `clickup-code-review` (an event bot the ClickUp intake feeds), `deep-loop-sweep` (a cron bot that starts a fresh deep research or deep review run on a bound spec folder at every fire, with a required topic or target and a small iteration cap) and `scheduled-deep-review` (a cron bot that runs one bounded `/deep:review` loop inside the 3,600 s executor ceiling). The software factory has its own queue bots: `factory-ticket`, `factory-review`, `factory-upkeep`, `factory-fix`, `factory-parity` and `factory-standards`. `clickup-code-review`, `review-then-fix`, `scheduled-deep-review`, `factory-fix`, `factory-parity` and `factory-review` declare `isolation: worktree`. The others share the checkout they run in, so the shared factory bots belong in a factory clone only. Each folder holds a `bot.txt` with an origin comment and a `recipe.json` whose parameters are `{name, prompt, required}`. A recipe is copied when a bot is created, so no `BOT.md` points at one. The create route prints the recipe's operator commands and runs none. `scripts/recipe-instantiate.cjs --check` fills every recipe with its samples and runs the definition checker on each, and `runtime/tests/recipe-gate.vitest.ts` runs that gate in the suite.
 
 #### Source Files
 
@@ -265,7 +266,7 @@ Gives a bot that declares worktree isolation its own numbered worktree, and remo
 
 #### Current Reality
 
-A `worktree` bot gets a tree numbered by sk-git's script under the configured worktree base, with shared paths linked instead of installed. The tree is removed only when clean, gitignored files included, at its base commit and without a stash, after every recorded link is unlinked. Anything else is kept and named in the record and the notice.
+A `worktree` bot gets a tree numbered by sk-git's script under the configured worktree base, with shared paths linked instead of installed. The tree is removed only when clean, gitignored files included, at its base commit and without a stash, after every recorded link is unlinked. Anything else is kept and named in the record and the notice. A queued request may name a `workCommit`, and the tree is then made at that commit after its checks, never at HEAD instead. `releaseBotWorktree` removes a tree whose work is published or given up.
 
 #### Source Files
 
@@ -664,3 +665,21 @@ Lets a bot carry named skill bodies into its prompt whole, inside one labelled b
 #### Source Files
 
 See [`skills/bot-skills.md`](skills/bot-skills.md) for the name grammar, the two byte caps, the digest pin and the draft proposal, with full implementation and test file listings.
+
+---
+
+## 19. SOFTWARE FACTORY
+
+### Software factory
+
+#### Description
+
+Takes tickets and pull requests of one GitHub repository, runs one bot at a time in a factory clone and publishes what a second program has checked as a pull request.
+
+#### Current Reality
+
+`bots setup factory` writes `bots/factory.json` and the bots, stores the secrets, waits until both are on the base branch, makes the factory clone, asks for the approvals and installs the job. `factory.cjs cycle` finishes old work and starts at most one new run, and `factory.cjs run` repeats it. Tickets come from GitHub issues and ClickUp. A ticket is built only after a person approves its plan, and the fix, review and upkeep rules start the other runs. A factory bot gets no token. The publisher checks the exact tree and pushes it as a GitHub App. `factory.cjs parity <entry> --branch <name>` compares a branch with its Figma design and writes a local page. A full design check starts from a tagged ClickUp task or from `factory.cjs parity <task id>` and repairs in a separate pull request. A check of the coding rules files issues for stale rules, and a person approves a change by label.
+
+#### Source Files
+
+See [`factory/software-factory.md`](factory/software-factory.md) for the steps, the verbs and the limits, with implementation and test file listings.

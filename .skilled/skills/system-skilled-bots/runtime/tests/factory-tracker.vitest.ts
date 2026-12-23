@@ -9,13 +9,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createGithubClient } from '../factory/github-client.js';
+import { buildRuleIssue } from '../factory/outgoing-text.js';
 import { createClickupTracker } from '../factory/tracker-clickup.js';
 import { createGithubTracker } from '../factory/tracker-github.js';
 import { clipText } from '../factory/tracker.js';
 import { startFakeClickup } from './support/fake-clickup.js';
 import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
 
+import type { RuleIssue, RuleIssueInput } from '../factory/outgoing-text.js';
 import type { TrackerProfile } from '../factory/profile.js';
+import type { ClickupTrackerAdapter } from '../factory/tracker-clickup.js';
+import type { GithubTrackerAdapter } from '../factory/tracker-github.js';
 import type { TicketState, TrackerAdapter } from '../factory/tracker.js';
 import type { FakeClickup, FakeClickupOptions } from './support/fake-clickup.js';
 import type { FakeGithub, FakeIssue } from './support/fake-github.js';
@@ -53,18 +57,20 @@ afterEach(async () => {
   for (const fake of fakes.splice(0)) await fake.close();
 });
 
-async function clickup(overrides: Partial<TrackerProfile> = {}, options: Partial<FakeClickupOptions> = {}): Promise<{ api: FakeClickup; adapter: TrackerAdapter }> {
+async function clickup(overrides: Partial<TrackerProfile> = {}, options: Partial<FakeClickupOptions> = {}): Promise<{ api: FakeClickup; adapter: ClickupTrackerAdapter }> {
   const api = await startFakeClickup({ token: TOKEN, ...options });
   fakes.push(api);
   return { api, adapter: createClickupTracker({ tracker: profile('clickup', overrides), token: TOKEN, apiBase: api.apiBase }) };
 }
 
-async function github(overrides: Partial<TrackerProfile> = {}, appId: number | string = APP_ID): Promise<{ api: FakeGithub; adapter: TrackerAdapter }> {
+async function github(
+  overrides: Partial<TrackerProfile> = {}, appId: number | string = APP_ID, isOwnRules?: boolean,
+): Promise<{ api: FakeGithub; adapter: GithubTrackerAdapter }> {
   const api = await startFakeGithub({ appId, installationId: 77, publicKey: KEYS.publicKey });
   fakes.push(api);
   api.permissions.set('maintainer', 'write');
   const client = createGithubClient({ appId, installationId: 77, repository: REPOSITORY, privateKey: KEYS.privateKey, apiBase: api.apiBase });
-  const made = createGithubTracker({ tracker: profile('github', overrides), at: 'trackers[0]', repository: REPOSITORY, client });
+  const made = createGithubTracker({ tracker: profile('github', overrides), at: 'trackers[0]', repository: REPOSITORY, client, isOwnRules });
   if (!made.ok) throw new Error(made.reason);
   return { api, adapter: made.value };
 }
@@ -244,6 +250,8 @@ describe('clickup only', () => {
     expect(Object.fromEntries(pages[0]!.query)).toEqual({
       'statuses[]': 'ready', order_by: 'updated', include_markdown_description: 'true', page: '0',
     });
+    // No cursor is kept, so a list this long gives tickets again and not only once.
+    expect(await adapter.listTriggered()).toEqual(listed);
   });
 
   it('compares a numeric creator id as text and lets an empty list allow nobody', async () => {
@@ -310,6 +318,66 @@ describe('clickup only', () => {
     } finally {
       played.mockRestore();
     }
+  });
+
+  it('lists the tasks that have the parity tag and status together', async () => {
+    const { api, adapter } = await clickup({ parity: { tag: 'Design-Check', state: 'in review' } });
+    api.addTask({ id: 'both', listId: LIST, status: 'in review', tags: ['design-check'] });
+    api.addTask({ id: 'untagged', listId: LIST, status: 'in review', tags: ['other'] });
+    api.addTask({ id: 'elsewhere', listId: LIST, status: 'ready', tags: ['design-check'] });
+    // The fake compares tags by case, so it is asked the way ClickUp keeps them.
+    expect(await adapter.listTagged()).toMatchObject({ ok: true, value: [{ id: 'both' }] });
+    expect(api.requests.at(-1)!.query.getAll('tags[]')).toEqual(['design-check']);
+  });
+
+  it('keeps no task without the tag, also when ClickUp does not filter', async () => {
+    const { api, adapter } = await clickup({ parity: { tag: 'design-check', state: 'ready' } });
+    api.addTask({ id: 'both', listId: LIST, status: 'ready', tags: ['design-check'] });
+    api.addTask({ id: 'untagged', listId: LIST, status: 'ready' });
+    const real = globalThis.fetch;
+    const played = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      const asked = new URL(String(url));
+      asked.searchParams.delete('tags[]');
+      return real(asked, init);
+    });
+    try {
+      expect(await adapter.listTagged()).toMatchObject({ ok: true, value: [{ id: 'both' }] });
+    } finally {
+      played.mockRestore();
+    }
+  });
+
+  it('gives no partial list of tagged tasks and none without a parity tag', async () => {
+    const long = await clickup({ parity: { tag: 'design-check', state: 'ready' } }, { pageSize: 1 });
+    for (let index = 0; index < 11; index += 1) long.api.addTask({ id: `t${index}`, listId: LIST, status: 'ready', tags: ['design-check'] });
+    expect(await long.adapter.listTagged()).toMatchObject({ ok: false, reason: 'tracker-unknown' });
+    const none = await clickup();
+    expect(await none.adapter.listTagged()).toMatchObject({ ok: false, reason: 'tracker-unknown' });
+    expect(none.api.requests).toEqual([]);
+  });
+
+  it('attaches a file once, however often it is asked', async () => {
+    const { api, adapter } = await clickup();
+    api.addTask({ id: 'abc1', listId: LIST, status: 'ready' });
+    const file = { name: 'parity-abc1-1-page.html', bytes: new TextEncoder().encode('<p>page</p>') };
+    expect(await adapter.attachFile('abc1', file)).toEqual({ ok: true, value: null });
+    expect(await adapter.attachFile('abc1', file)).toEqual({ ok: true, value: null });
+    await adapter.attachFile('abc1', { name: 'parity-abc1-2-page.html', bytes: file.bytes });
+    expect(api.attachments.map(({ title }) => title)).toEqual([file.name, 'parity-abc1-2-page.html']);
+    expect(Buffer.from(api.attachments[0]!.bytes).toString()).toBe('<p>page</p>');
+  });
+
+  it('uploads nothing when the files of the task cannot be read, and names a refused upload', async () => {
+    const { api, adapter } = await clickup();
+    api.addTask({ id: 'abc1', listId: LIST, status: 'ready' });
+    const file = { name: 'a.png', bytes: new Uint8Array([1]) };
+    api.failures.push({ status: 500, method: 'GET' });
+    expect(await adapter.attachFile('abc1', file)).toMatchObject({ ok: false, reason: 'tracker-unknown' });
+    expect(api.requests.filter((request) => request.method === 'POST')).toEqual([]);
+    api.failures.push({ status: 400, method: 'POST' });
+    expect(await adapter.attachFile('abc1', file)).toMatchObject({ ok: false, reason: 'tracker-unknown', detail: 'HTTP 400' });
+    expect(await adapter.attachFile('..', file)).toMatchObject({ ok: false, reason: 'tracker-unknown' });
+    expect(api.attachments).toEqual([]);
   });
 
   it('names a status the list does not know', async () => {
@@ -429,7 +497,121 @@ describe('github only', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
-// 5. CLIPPING
+// 5. ISSUES ON A RULE
+// ───────────────────────────────────────────────────────────────────
+
+const RULE_TEXT = '- Use two spaces for indentation.';
+
+/** The issue the factory would file on one rule. Without a trigger label it is a report. */
+function ruleIssue(triggerLabel: string | null = 'ready', over: { ruleText?: string; why?: string } = {}): RuleIssue {
+  const input: RuleIssueInput = {
+    report: {
+      commit: 'a'.repeat(40),
+      finding: {
+        verdict: 'rule-outdated', basis: 'practice', title: 'Tabs are used', ruleFile: 'docs/style.md', ruleText: RULE_TEXT,
+        proposedText: 'Use tabs.', evidence: [{ path: 'src/a.ts', line: 1, shows: 'A tab' }], why: 'The code uses tabs.', ...over,
+      },
+    },
+    repository: { host: 'github.com', owner: 'acme', name: 'widgets' },
+    isOwnRules: true,
+    triggerLabel,
+  };
+  const built = buildRuleIssue(input, new Map());
+  if (!built.ok) throw new Error(built.reason);
+  return built.value;
+}
+
+describe('own issues', () => {
+  it('lists the issues of its App alone, open and closed', async () => {
+    const { api, adapter } = await github();
+    addIssue(api, 1);
+    addIssue(api, 2, { author: 'fake-app[bot]', app: { id: APP_ID, slug: 'fake-app' }, state: 'closed' });
+    addIssue(api, 3, { author: 'fake-app[bot]', app: { id: APP_ID, slug: 'fake-app' } });
+    expect(await adapter.listOwnIssues()).toMatchObject({ ok: true, value: [{ number: 2, state: 'closed' }, { number: 3 }] });
+  });
+
+  it('files one issue per rule, also when the one there was closed or written below', async () => {
+    const { api, adapter } = await github();
+    const issue = ruleIssue();
+    const first = await adapter.fileIssue(issue);
+    expect(first).toMatchObject({ ok: true, value: { number: 1 } });
+    api.issues[0]!.state = 'closed';
+    api.issues[0]!.body = `${api.issues[0]!.body}\n\nI would keep this rule.`;
+    expect(await adapter.fileIssue(issue)).toEqual(first);
+    expect(await adapter.fileIssue(ruleIssue('ready', { ruleText: 'Another rule.' }))).toMatchObject({ value: { number: 2 } });
+    expect(api.issues).toHaveLength(2);
+  });
+
+  it('creates nothing when the list fails', async () => {
+    const { api, adapter } = await github();
+    api.failures.push({ method: 'GET', path: /\/issues$/, answer: 500 });
+    expect(await adapter.fileIssue(ruleIssue())).toMatchObject({ ok: false, reason: 'tracker-unknown' });
+    expect(api.requests.filter((request) => request.method === 'POST' && request.path.endsWith('/issues'))).toEqual([]);
+    expect(api.issues).toEqual([]);
+  });
+});
+
+describe('rule issue', () => {
+  const OWN = { author: 'fake-app[bot]', app: { id: APP_ID, slug: 'fake-app' } };
+
+  const startOf = async (adapter: TrackerAdapter) => {
+    const read = await adapter.getTicket('1');
+    if (!read.ok || read.value === null) throw new Error('no ticket');
+    return adapter.startAllowed(read.value);
+  };
+
+  const played = async (issue: Partial<FakeIssue>, labeler = 'maintainer', isOwnRules = true, appId: number | string = APP_ID) => {
+    const made = await github({}, appId, isOwnRules);
+    addIssue(made.api, 1, { ...OWN, body: ruleIssue().body, ...issue }, labeler);
+    return made;
+  };
+
+  it.each([
+    ['number', APP_ID, { id: APP_ID, slug: 'fake-app' }],
+    ['client id', 'Iv1.factory', { id: 5, slug: 'fake-app', client_id: 'Iv1.factory' }],
+  ])('starts with a label of an allowed person, the App configured by %s', async (_name, appId, app) => {
+    const { adapter } = await played({ app }, 'maintainer', true, appId);
+    expect(await startOf(adapter)).toEqual({ ok: true, value: true });
+  });
+
+  it('starts when a person changed the proposal', async () => {
+    const { adapter } = await played({ body: ruleIssue().body.replace('Use tabs.', 'Use one tab.') });
+    expect(await startOf(adapter)).toEqual({ ok: true, value: true });
+  });
+
+  it.each([
+    ['rule changes are off', {}, 'maintainer', false],
+    ['the label is of a person who may not', {}, 'stranger', true],
+    ['the factory App set the label', {}, 'fake-app[bot]', true],
+    ['another App wrote it', { author: 'other[bot]', app: { id: 7, slug: 'other' } }, 'maintainer', true],
+    ['a person copied it into their own issue', { author: 'stranger', app: null }, 'maintainer', true],
+    ['the current text was changed', { body: ruleIssue().body.replace('two spaces', 'four spaces') }, 'maintainer', true],
+    ['text stands below the marker', { body: `${ruleIssue().body}\nMore.` }, 'maintainer', true],
+    ['it is a report that quotes the marker of a change', { body: ruleIssue(null, { why: ruleIssue().body.split('\n').at(-1)! }).body }, 'maintainer', true],
+    ['it has no marker', { body: 'Do it' }, 'maintainer', true],
+  ] as const)('starts nothing when %s', async (_name, issue, labeler, isOwnRules) => {
+    const { adapter } = await played(issue, labeler, isOwnRules);
+    expect(await startOf(adapter)).toEqual({ ok: true, value: false });
+  });
+
+  it('starts no report of the App, also when its login may write and the list is empty', async () => {
+    const { api, adapter } = await github({ allowedAuthors: [] }, APP_ID, true);
+    api.permissions.set('fake-app[bot]', 'write');
+    addIssue(api, 1, { ...OWN, body: ruleIssue(null).body });
+    expect(await startOf(adapter)).toEqual({ ok: true, value: false });
+  });
+
+  it('answers a failed read with a failure', async () => {
+    const { api, adapter } = await played({});
+    const read = await adapter.getTicket('1');
+    if (!read.ok || read.value === null) throw new Error('no ticket');
+    api.failures.push({ path: /./, answer: 500 });
+    expect(await adapter.startAllowed(read.value)).toMatchObject({ ok: false, reason: 'tracker-unknown' });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 6. CLIPPING
 // ───────────────────────────────────────────────────────────────────
 
 describe('clipText', () => {

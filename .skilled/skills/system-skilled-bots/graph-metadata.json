@@ -181,7 +181,11 @@
     "bots list",
     "list my bots",
     "bots show",
-    "bot timeline"
+    "bot timeline",
+    "factory bot",
+    "factory recipe",
+    "software factory",
+    "setup factory"
   ],
   "derived": {
     "trigger_phrases": [
@@ -405,7 +409,11 @@
     "bots list",
     "list my bots",
     "bots show",
-    "bot timeline"
+    "bot timeline",
+    "factory bot",
+    "factory recipe",
+    "software factory",
+    "setup factory"
   ],
   "intent_signals_keep": [
     "drain the bot",

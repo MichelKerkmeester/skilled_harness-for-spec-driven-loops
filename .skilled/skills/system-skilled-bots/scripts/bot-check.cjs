@@ -135,6 +135,8 @@ const SKILL_INVARIANTS = Object.freeze({
  */
 async function loadRuntime() {
   const runtimeRequire = createRequire(join(RUNTIME_DIR, 'package.json'));
+  // SEC: tsx keeps compiled code in the temp folder, which a sandboxed bot may write, and loads it again (CWE-379).
+  process.env.TSX_DISABLE_CACHE = '1';
   const { register } = runtimeRequire('tsx/esm/api');
   // Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
   const loader = register({ namespace: 'bot-check', tsconfig: join(RUNTIME_DIR, 'tsconfig.json') });
@@ -602,6 +604,8 @@ async function main(argv) {
 }
 
 if (require.main === module) {
+  // A process that ends before the verdict must not read as a pass.
+  process.exitCode = 2;
   main(process.argv.slice(2)).then((code) => {
     process.exitCode = code;
   });

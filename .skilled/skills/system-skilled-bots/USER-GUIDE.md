@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.138.0
+version: 1.2.139.0
 ---
 
 # Skilled Bots User Guide
@@ -48,6 +48,7 @@ A bot is a folder `bots/<id>/` holding one `BOT.md`. Its frontmatter says when t
 | follow a chain the drain starts | 8. LOOPS AND WORKFLOWS, Recipe 7 |
 | give a bot memory, skills and secrets | 9. MEMORY, SKILLS AND SECRETS |
 | work out why a run failed | 10. TROUBLESHOOTING |
+| let bots turn tickets into pull requests | 15. RUN A SOFTWARE FACTORY |
 
 ---
 
@@ -627,7 +628,7 @@ FAIL: definition.cursor-invalid: bots/digest/BOT.md: cursor-invalid (expected tr
 
 ### 3.9 Start from a recipe
 
-Eight recipes ship with the runtime, each a complete bot definition in `bot.txt` with its parameters in `recipe.json`:
+These recipes ship with the runtime, each a complete bot definition in `bot.txt` with its parameters in `recipe.json`:
 
 | Recipe | Starts | What it is for |
 |---|---|---|
@@ -639,8 +640,14 @@ Eight recipes ship with the runtime, each a complete bot definition in `bot.txt`
 | `nightly-report` | cron `0 2 * * *` | writes a nightly report of merged commits, open pull requests and failing checks |
 | `review-then-fix` | manual | reviews a folder, asks before it fixes anything and applies the fixes after your answer |
 | `scheduled-deep-review` | cron `0 3 * * *` | runs one bounded `/deep:review` loop on a folder into the spec folder you name, inside the 3,600 s executor ceiling |
+| `factory-ticket` | queue `factory` | plans one ticket, waits for your approval and then builds it |
+| `factory-review` | queue `factory` | reads one pull request with read-only tools and reports findings |
+| `factory-fix` | queue `factory` | repairs one open pull request after a failed check or a finding |
+| `factory-upkeep` | queue `factory` | makes one small upkeep change with evidence, or none |
+| `factory-parity` | queue `factory` | edits code until a screen or a component matches its Figma design |
+| `factory-standards` | queue `factory` | holds one coding rule file against the code it governs |
 
-Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default. Two recipes are the exception, and the copy refuses `parameter-missing` for the required parameters they name with no default: `scheduled-deep-review`'s `spec_folder`, because the review keeps its state in a spec folder you already have, and `deep-loop-sweep`'s `topic_or_target` and `spec_folder`, because a deep-loop run needs both a target and a folder to bind.
+Every recipe declares `bot_id` and its own parameters, and every parameter except `bot_id` has a default. Apart from the `factory-` recipes two are the exception, and the copy refuses `parameter-missing` for the required parameters they name with no default: `scheduled-deep-review`'s `spec_folder`, because the review keeps its state in a spec folder you already have, and `deep-loop-sweep`'s `topic_or_target` and `spec_folder`, because a deep-loop run needs both a target and a folder to bind. The `factory-` recipes also require `job_file`, the absolute path of the job file in the factory's state folder. Do not fill them by hand. `bots setup factory` fills them and adds each bot to the factory's settings, which `/bots:create` alone does not do. Section 15 covers them.
 
 From an AI assistant, `/bots:create <bot-id> --recipe <name>` copies the recipe, fills its parameters and ends by printing the recipe's operator commands, running none of them. `:confirm` asks each parameter with its prompt and `:auto` uses its defaults.
 
@@ -2948,7 +2955,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `bots: <id> refused before dispatch (vibe-metered-key)` | off macOS a `cli-mistral-vibe` run would use a plain `MISTRAL_API_KEY`, which bills the Mistral API budget | set `metered: true` in the bot's `BOT.md` to choose that, or remove the key |
 | `bots: <id> refused before dispatch (metered-key-in-run)` | the run's child would start with a metered provider key its executor reads, such as `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, and the detail names the key, never its value | remove the key from the job's environment, or set `metered: true` in the bot's `BOT.md` to choose metered billing |
 | `bots: <id> refused before dispatch (result-ledger-unbound)` | the result ledger could not be opened, and the detail names the reason | check the state root's authority folder |
-| `bots: <id> refused before dispatch (worktree-refused)` | the worktree could not be made and nothing was kept, and the detail names the reason | check the worktree base in `bots/config.json` |
+| `bots: <id> refused before dispatch (worktree-refused)` | the worktree could not be made and nothing was kept, and the detail names the reason. A queued request may name a `workCommit`, the commit its tree starts at. The detail is then `work-commit-unsupported` for a bot that is `shared`, has `deliver: pull-request` or delegates to a cloud. It names the commit or a path for a tree that was refused as `work-commit-missing`, `work-commit-unrelated` or `work-commit-instructions` | check the worktree base in `bots/config.json`. For a work commit fetch it, use `isolation: worktree` and queue a commit that shares history with the checkout and leaves its instruction files alone |
 | `bots: <id> refused before dispatch (worktree-setup-failed)` | the worktree was half made and kept, and the detail names the reason | reclaim the kept tree with `.skilled/bin/worktree-reaper.sh --numbered` |
 | `bots: <id> refused before dispatch (parked-worktree-missing)` | the tree a parked run kept is gone, or was not kept for its answer | answer the item again, or remove it |
 | `bots: <id> refused before dispatch (resume-posture-changed)` | the isolation a resume would run differs from the parked run's, and the detail says which way | put `isolation` back, or run the bot by hand |
@@ -3053,7 +3060,7 @@ It prints `bots: setup removed` and exits 0. When the record holds no first-run 
 - [INSTALL-GUIDE.md](./INSTALL-GUIDE.md) sets the runtime up, builds the terminal screen and checks the install.
 - [README.md](./README.md) is the folder's front door and names the four modes.
 - [assets/bot-template.txt](./assets/bot-template.txt) is the `BOT.md` template with every key and its default.
-- [assets/recipes/README.md](./assets/recipes/README.md) is the recipe gallery: eight recipes, each with its `bot.txt` definition and its `recipe.json`, and the `/bots:create --recipe <name>` route that copies one.
+- [assets/recipes/README.md](./assets/recipes/README.md) is the recipe gallery, each recipe with its `bot.txt` definition and its `recipe.json`, and the `/bots:create --recipe <name>` route that copies one.
 - [skilled-bot-creation/references/bot-definition.md](./skilled-bot-creation/references/bot-definition.md) is every field a `BOT.md` may carry and what the runtime does with it.
 - [skilled-bot-creation/SKILL.md](./skilled-bot-creation/SKILL.md) writes or edits a `BOT.md` from that template.
 - [skilled-bot-execution/SKILL.md](./skilled-bot-execution/SKILL.md) starts a run, queues or drains a request and answers a needs-you item.
@@ -3129,3 +3136,279 @@ Each sample is paired with the baseline sample of the same fixture and index. `b
 - `lost-pass`: at least one pair that passed at the baseline fails now (`c` is above the cap of 0). The check exits 1 and leaves the previous baseline in place, so the lost pass is reported again until it is fixed.
 
 The report prints the Wilson interval of `b / (b + c)` from the shared deep-loop `trial-stats.cjs` function, and the bot's current definition digest beside each fixture's source digest, so a changed `BOT.md` is visible without hiding the run history. Neither a report nor a result file carries a fixture's prompt text or a secret value.
+
+---
+
+## 15. RUN A SOFTWARE FACTORY
+
+A software factory is one repository whose tickets become pull requests. A program called the feeder takes one piece of work at a time, runs one bot on it in a clone of its own, checks what the bot changed and pushes it through a GitHub App of yours. A person decides on every merge. The bots ask no one for network access and hold no key.
+
+The code is in [runtime/factory/](./runtime/factory/README.md). Its front door is `scripts/factory.cjs`. Factory bots are approved, answered and read with that program, never with `bots enable`, `bots answer` or `/bots:schedule`.
+
+No live run of the factory with a real model and a real GitHub repository is recorded here. The tests use stand-ins for both.
+
+### 15.1 Before you start
+
+- Skilled is in the repository and its runtime dependencies are installed.
+- The repository lives on `github.com` and CI runs its tests. The factory refuses a base branch whose newest 5 commits have no check run and no commit status.
+- `codex` and `claude` are both logged in on the host. The job install looks for both.
+- The host has a login keychain. No factory secret may lie in a file.
+- You use one factory host for one repository. The clone, the state and the lock live on that host, so a second host would not see them.
+
+Create a GitHub App with no webhook, install it only on the repositories the factory serves and download its key file. Give it these rights.
+
+| Repository permission | Level |
+|---|---|
+| Contents | Read and write |
+| Pull requests | Read and write |
+| Issues | Read and write |
+| Checks | Read-only |
+| Commit statuses | Read-only |
+| Actions | Read-only |
+| Metadata | Read-only, added by GitHub |
+
+### 15.2 From nothing to the first pull request
+
+| # | You do | The program does |
+|---|---|---|
+| 1 | Create the App, install it and download its key file | Nothing |
+| 2 | Run `node .skilled/bin/bots.cjs setup factory`, confirm the proposal and delete the downloaded key file once the key is stored | Reads your manifests, asks what it cannot know, writes `bots/factory.json` and the bots `factory-ticket`, `factory-review`, `factory-fix` and `factory-upkeep`, then stores the App key and the tracker token in the login keychain |
+| 3 | Commit `bots/` and the spec track folder and merge both to the base branch | Setup prints the commands and waits as `factory-not-on-base` |
+| 4 | Run the same command again and answer yes to each approval and to the job | Makes the clone, asks one yes for the settings and one per bot, then installs and starts the feeder job |
+| 5 | Give one ticket the trigger state | The feeder starts the ticket bot, which posts a plan |
+| 6 | Answer the plan with the command from the ticket comment | The bot builds and the publisher opens the pull request |
+
+The steps run in this order: `profile`, `bots`, `secrets`, `merge`, `clone`, `old-profile`, `approve` and `job`. Each one checks the real state first. A stopped run goes on where it was and a finished one asks nothing. `--check` reports the steps and changes nothing, and `--check --json` prints one document with the next command.
+
+A run without `--check` needs a terminal. Without one it prints the commands that wait and ends with exit 4, `setup-needs-tty`. A run inside a bot run ends with exit 2. `--remove` is refused, because `bots schedule uninstall factory` removes the job. Exit 0 means done, 5 means a step waits for you, 1 means something that may go well later and 4 means a refusal you have to look at.
+
+The App key is asked for as one line. This prints it from the key file, and the paragraph of [the factory README, section 7](./runtime/factory/README.md#7-storing-the-app-key-and-tracker-tokens) holds the full command that stores it by hand.
+
+```bash
+openssl rsa -in <key file> -outform DER | base64 | tr -d '\n'
+```
+
+Delete the downloaded key file once the key is stored.
+
+### 15.3 A fifth bot
+
+| # | You do | The program does |
+|---|---|---|
+| 1 | Run `node .skilled/bin/bots.cjs setup factory licence-check` and answer the recipe, the rule and the chores | Fills the recipe, checks the bot and adds its entry to the settings |
+| 2 | Commit `bots/` and the spec track folder when setup made it, then merge | Nothing |
+| 3 | Run `node .skilled/bin/bots.cjs setup factory` and answer yes | Shows what changed and asks you to approve every bot and settings file the edit touched |
+
+The recipe answer is a shipped recipe name or the absolute path of a recipe folder of your own. The default is `factory-upkeep`, which accepts the chores `dead-code`, `missing-tests`, `stale-docs` and `lint-debt` alone. For another chore copy `assets/recipes/factory-upkeep/`, explain the chore in its `bot.txt` and give that path. Only the `upkeep` rule may have more than one bot.
+
+### 15.4 What the settings file holds
+
+`bots/factory.json` is the settings file. Setup proposes it from your manifests and shows the whole file before it writes it. The bots runtime ignores it. The factory reads it from the HEAD commit of its clone, never from a working file. [The factory README, section 5](./runtime/factory/README.md#5-profile) lists every field and its default.
+
+Two things matter when you confirm it:
+
+- `commands.test` must leave out tests that open a local port, because the Codex sandbox refuses them.
+- Every reset of the clone removes each path git ignores, such as `node_modules` and build output. So `commands.setup` has to build everything a bot needs from them.
+
+Factory commits are unsigned. Where your base branch demands signed commits, only a person with the bypass right can merge them. The numbering script that names a numbered branch or worktree stops at 999 in one clone.
+
+### 15.5 Change a limit
+
+Edit `bots/factory.json`, commit it, merge it and run `setup factory` again. It shows the changed fields and asks for a yes. Until you give it, the factory runs no setup command and reports `profile-unapproved`. A change to a bot's `BOT.md` or to `bots/config.json` asks for a new approval of that bot and the cycle reports `approval-needed` with the command. The clone moves to a new commit only while no work is open, so an open question keeps the settings it was asked under.
+
+The limits are `openPullRequests` 3, `fixAttempts` 2, `runsPerDay` 6, `questionDays` 7, `runSeconds` 3600, `maxDiffLines` 1500 and `maxDiffFiles` 40. `questionDays` must equal `needsYou.expiryDays` of `bots/config.json`.
+
+The job keeps the `PATH`, the checkout and the Skilled tree of its install. After you add a program to a command or move the checkout, run `node .skilled/bin/bots.cjs schedule install factory` again. A command that finds its program only through an earlier part, such as `. .venv/bin/activate && pytest`, is refused at install. Write `.venv/bin/pytest` instead.
+
+### 15.6 Day to day
+
+Run these from your own checkout. `--repo` defaults to the current folder.
+
+```bash
+node .skilled/skills/system-skilled-bots/scripts/factory.cjs status
+node .skilled/skills/system-skilled-bots/scripts/factory.cjs answer <item> "approve"
+node .skilled/skills/system-skilled-bots/scripts/factory.cjs ui
+```
+
+`status` shows the heartbeat, the hold and every open item. `ui` opens the terminal app on the factory's bots. Do not start a factory bot from the app, because a run outside the feeder holds every cycle. Keep nothing of your own in the factory clone, since every reset removes it.
+
+### 15.7 Refusal words
+
+A word comes with a detail that names the field, the path or the command. Setup prints a refusal as `setup-step-failed` and a step that waits as `setup-waiting`, each with the step and then the word. These words are from setup.
+
+| Word | Exit | Meaning and what to do |
+|---|---|---|
+| `setup-needs-tty` | 4 | No terminal. Run it in one |
+| `setup-waiting` | 5 | You did not answer yes. Run it again |
+| `answer-missing`, `answer-unknown`, `allowed-paths-missing`, `secret-missing` | 5 | An answer was empty or not one of the choices |
+| `factory-not-on-base` | 5 | Commit and merge the files it names, or pull when your checkout is only behind |
+| `locked`, `clone-held` | 5 | Another process or open work holds the clone |
+| `factory-remote-missing`, `repository-mismatch`, `ci-missing`, `test-command-missing`, `manifest-unreadable` | 4 | Give the repository an origin on `github.com`, a workflow, a test command and readable manifests |
+| `profile-merged`, `profile-missing`, `profile-unreadable`, `profile-mode-unsafe`, `profile-conflict`, `unknown-key`, `field-missing`, `field-invalid`, `state-path-unsafe`, `path-outside` | 4 | Fix or pull `bots/factory.json`. `path-outside` is a link where setup would write |
+| `bot-id-invalid`, `bot-exists`, `recipe-unknown`, `recipe-path-invalid`, `chore-unknown`, `factory-rule-taken` | 4 | Choose another id, recipe, rule or chore |
+| `definition-invalid`, `launch-unlocked`, `checker-failed` | 4 | The filled bot may not be written. A factory bot may not set `delegate`, `apps`, `secrets`, `egress`, `precheck`, `postcheck`, `deliver` or `locked_start: false` and needs `cli-codex` or a read-only `cli-claude-code` |
+| `secret-in-file`, `secret-keychain-unavailable`, `github-app-key-missing` | 4 | A secret lies in a file, the host has no keychain or the text you gave is no App key. For the last one paste the one line of the command in 15.2 |
+| `clone-path-taken`, `backup-exists` | 4 | Move the folder or the old `profile.json.bak` away |
+| `skilled-tree-refused`, `runner-unresolved`, `factory-program-missing`, `factory-tool-unresolved`, `runtime-tree-writable`, `clone-job-installed` | 4 | The job install cannot use this tree, checkout or `PATH`. Run it from your primary checkout |
+| `clone-failed`, `fetch-failed`, `reset-failed`, `baseline-failed`, `baseline-missing`, `config-unreadable`, `questions-unreadable`, `factory-check-failed`, `install-step-failed`, `setup-busy`, `setup-record-malformed`, `github-auth`, `github-permission-missing`, `github-unavailable`, `secret-store-unreadable`, `secret-write-dropped` | 1 | Something broke. Fix the cause and run it again |
+
+A bot you approve from setup can also be refused with the words of `approve`.
+
+`factory.cjs` uses exit 0 for success, 1 for a failure, 2 for wrong arguments and 4 for a refusal.
+
+| Where | Words |
+|---|---|
+| `check` and every verb that loads the settings | `repository-unknown`, `state-path-unsafe`, `profile-missing`, `profile-unreadable`, `profile-mode-unsafe`, `profile-conflict`, `unknown-key`, `field-missing`, `field-invalid`, `repository-mismatch`, `secret-in-file`, `git-pointer`, `baseline-missing`, `secret-store-unreadable` |
+| `approve` | `bot-unknown`, `clone-missing`, `definition-missing`, `definition-invalid`, `approval-needs-terminal`, `approval-declined`, `definition-changed`, `actor-unknown`, `profile-changed` |
+| `answer`, `status`, `ui` | `item-unknown`, `item-unreadable`, `questions-unreadable`, `no-open-question`, `answer-word-unknown`, `actor-unknown`, `heartbeat-stale`, `runtime-tree-missing`, `clone-missing`, `bots-state-missing`, `clone-state-root-set`, `clone-job-installed`, `ui-failed` |
+| A cycle that waits, exit 0 | `question-open`, `resume-pending`, `request-pending`, `run-outside-feeder`, `day-cap`, `pull-request-cap`, `nothing-to-do` |
+| A cycle where the host failed, exit 1 | `unpublished-work`, `bot-job-invalid`, `questions-unreadable`, `item-unreadable`, `day-unreadable`, `packets-unreadable`, `review-unreadable`, `tracker-unknown`, `pull-requests-unknown`, `ci-unknown`, `bot-disabled`, `bot-paused`, `setup-failed`, `setup-timeout`, `setup-dirty`, `fetch-failed`, `reset-failed`, `baseline-failed`, `baseline-missing`, `config-unreadable`, `drain-stopped`, `host-not-active`, `claim-stuck`, `tree-build-timeout`, `host-file-invalid`, `queue-move-failed`, `request-vanished`, `secret-store-unreadable` |
+| A cycle that needs you, exit 4 | `no-ci`, `approval-needed`, `profile-unapproved`, `tracker-token-is-author`, `push-token-left`, `skilled-link-changed`, `git-pointer`, `git-config`, `field-invalid`, `secret-unknown`, `tracker-state-refused`, `standards-invalid`, `git-failed`, `ref-delete-failed`, `evidence-missing`, `locked`, `inside-bot-run`, `inside-ai-session` and every settings refusal |
+| Host check | `clone-missing`, `runtime-tree-missing`, `runtime-tree-writable`, `secret-in-file`, `drain-job-installed`, `clone-job-installed`, `identity-mismatch`, `clone-state-root-set`, `question-days-mismatch`, `codex-network-open`, `codex-web-search-live`, `connector-configured`, `launch-unlocked`, `run-limit-too-high` |
+| `publish`, the job stays open | `job-missing`, `job-unreadable`, `baseline-missing`, `tree-build-timeout`, `naming-failed`, `push-failed`, `github-auth`, `github-permission-missing`, `github-unavailable`, `secret-store-unreadable` |
+| `publish`, the job ends | `head-moved`, `not-approved`, `refused:` with `job-invalid`, `item-missing`, `item-invalid`, `launch-unlocked`, `branch`, `pull-request-closed`, `pull-request-foreign`, `git-head`, `git-pointer`, `git-config`, `git-filter`, `link-replaced`, `design-map-unreadable`, `tree-build-failed` or a guard word |
+| Guard on the changed files | `diff-size`, `file-size`, `submodule`, `symlink`, `secret-file`, `rule-file-edit`, `protected-path`, `path-not-allowed`, `measuring-attribute`, `fixture-switch`, `test-deleted`, `test-skipped`, `secret`, `packet-unfinished` |
+| Reading a pull request or a ticket | `pull-query-failed`, `checks-read-failed`, `diff-read-failed`, `spec-read-failed`, `ticket-read-failed`, `review-rules-read-failed` |
+| `parity <task id>` | `design-not-set`, `parity-not-set`, `task-unknown`, `author-not-allowed` with exit 4 and `tracker-unknown` with exit 1. See 15.8.4 |
+| Why `status` skipped something or what it could not tidy | `task-gone`, `arrivals-failed`, `issue-not-filed`, `chore-open`, `chore-paused`, `standards-open`, `nothing-due`, `governs-nothing`, `rule-file-missing`, `registry-unreadable`, `commit-unreadable`, `tree-not-removed`, `work-not-kept`, `check-not-started` |
+| Why a ticket or a pull request was passed over or ended | `author-not-allowed`, `item-id-unsafe`, `ticket-moved`, `tracker-pending`, `pull-request-open`, `person-pushed`, `fork-head`, `checks-pending`, `head-reviewed`, `review-failed-twice`, `diff-too-large`, `fix-attempts-spent`, `finding-survived`, `protected-path-in-branch`, `question-expired`, `question-withdrawn`, `parked-changed`, `result-word-not-allowed` |
+| A request `status` calls put away | `factory-unknown-request`, a queued request that no item of the factory names |
+| Why a run or its answer did not count | `no-result-line`, `unknown-result-word`, `nothing-to-publish`, `run-record-missing`, `runner-threw`, `review-block-missing`, `review-block-repeated`, `review-json-invalid`, `finding-outside-diff`, `finding-invalid` |
+
+Some words need a step from you:
+
+| Word | What it means and what to do |
+|---|---|
+| `issue-not-filed` | `status` prints it as `issue-not-filed: <word>: <rule file>` for an issue on a coding rule that was not filed. With `secret` or `rule-text-changed` it is not tried again. With a GitHub word an issue that waited for a free place is tried at the next cycle |
+| `rule-text-changed` | The rule text could not be read back from the finished issue, for example because it holds invisible characters. Compare the named rule file with its code by hand |
+| `secret`, after `issue-not-filed` | The text for the issue holds a stored secret or something shaped like a token. Take it out of the rule file or the code and replace the secret when it was a real one |
+| `evidence-missing` | A record the cycle needs for the item it names is gone, such as the first measurement of a design check. Look under `evidence/` in the state folder |
+| `arrivals-failed` | Taking up new design checks broke while a bot ran. The run goes on and the next cycle lists the tasks again. When ClickUp itself does not answer, `status` shows `tracker-unknown` instead, so check ClickUp and its token |
+| `task-gone` | A task you asked a check for no longer exists. The request is dropped |
+
+[The factory README](./runtime/factory/README.md) says more on the older words in sections 3, 8, 9 and 11.
+
+### 15.8 Design checks
+
+The bot `factory-parity` compares running code with its Figma design. A program freezes the design, runs a commit of your code on this Mac, takes pictures and measures them. The bot only edits code, the program measures again and a repair arrives as a separate pull request into your branch. It needs macOS, because a capture runs the preview and Chrome under `sandbox-exec`.
+
+A full check starts from a ClickUp task, as 15.8.4 says. A look from a terminal, as 15.8.3 says, only measures and writes a local page.
+
+#### 15.8.1 The design map
+
+Commit `bots/design-map.json` on your branch. It says which Figma node is shown at which address. The bots cannot change it, because `bots/` is protected.
+
+```json
+{
+  "version": 1,
+  "entries": {
+    "Checkout": {
+      "design": "https://www.figma.com/design/AbC123/Shop?node-id=12-340",
+      "at": "app:/checkout?fixture=basket",
+      "parts": { "Pay button": "[data-testid=pay]" }
+    },
+    "Button": {
+      "design": "https://www.figma.com/design/AbC123/Shop?node-id=7-10",
+      "root": "[data-component=button]",
+      "code": "src/components/Button.tsx",
+      "states": {
+        "Primary": { "at": "stories:button--primary" },
+        "Hover": { "at": "stories:button--primary", "force": "hover" }
+      }
+    }
+  }
+}
+```
+
+An entry without `states` is a page or a screen and needs `at`. An entry with `states` is a component set, one state per variant name of the set. An address starts with `app:` and a path or with `stories:` and a story id. `theme` is `light` or `dark`. `force` is `hover` or `focus`. `code` names the source of an approved component and needs `root`. `parts` pairs a layer name with a selector, `fonts` lists the names your build gives a font family and `accepted` lists differences a person accepted, each with `part`, `property`, `why`, `by` and `on`. An unknown key is refused by its dotted name.
+
+#### 15.8.2 Settings
+
+Add a `design` block to `bots/factory.json` and, for a ClickUp tracker, the tag and the status that start a check.
+
+```json
+"design": {
+  "tokenSecret": "figma-token",
+  "fileKeys": ["AbC123"],
+  "preview": "npm run preview -- --port {port}",
+  "stories": "npm run storybook -- -p {port}"
+}
+```
+
+```json
+"parity": { "tag": "design-check", "state": "review" }
+```
+
+The `parity` block sits inside a ClickUp entry of `trackers`. `limits.parityRounds` is 3 and `limits.parityEntries` is 20 unless you change them. Run `setup factory <id>` with the recipe `factory-parity`. The same run adds the bot and asks for the Figma token. The token needs `file_content:read` and `file_metadata:read` alone. A personal token lasts 90 days at most and nothing warns you before it ends.
+
+Confirm these before the first use:
+
+- The preview and story pages show fixture data and no real customer data, because their pictures leave your Mac.
+- The preview serves on this Mac at the port in place of `{port}` and needs no other network. The capture allows nothing else.
+- Your Figma seat allows enough calls. Some seats allow very few a month and one check costs at least two.
+- You accept how ClickUp shares the files. While the workspace setting **Private Attachment Links** is off, anyone with a link opens an attached picture without an account. Unreleased designs sit behind such links.
+- A branch that changes a lockfile cannot be checked and ends as `dependencies-changed`.
+
+The tolerances are fixed in the code and have not yet been calibrated on real screens.
+
+#### 15.8.3 Look at a branch from a terminal
+
+```bash
+node .skilled/skills/system-skilled-bots/scripts/factory.cjs parity Checkout --branch my-feature
+node .skilled/skills/system-skilled-bots/scripts/factory.cjs parity "https://www.figma.com/design/AbC123/Shop?node-id=12-340" --branch my-feature
+node .skilled/skills/system-skilled-bots/scripts/factory.cjs parity components --branch my-feature
+```
+
+The command takes an entry name, a Figma link of a mapped node or the word `components`, which checks how the approved components are used on every entry. It prints the path of a local page with the design, a picture of the branch and the findings. It starts no bot and writes no pull request, tracker or item. It needs approved settings and an approved clone, so run `setup factory` first. An entry named `components` is asked for by its Figma link. Ctrl-C ends it.
+
+The page also reports contrast, visible keyboard focus and overflow at 320 and 1920 pixels. These never count in the score. Icons, photos and gradients are listed for you and are not judged. A measurement that could not be made says `not checked`.
+
+Words of a look: `design-not-set`, `design-map-missing`, `design-map-unreadable`, `design-unreadable`, `design-missing`, `design-unavailable`, `entry-unknown`, `link-invalid`, `branch-invalid`, `branch-missing`, `merge-base-missing`, `dependencies-changed`, `export-failed`, `preview-failed`, `capture-invalid`, `capture-failed`, `capture-not-confined`, `selector-not-unique`, `unmapped`, `profile-unapproved` and `setup-failed`. A check of a task can also end with `no-design-link`, `task-gone`, `branch-unclear`, `fork-head`, `branch-instructions` or `previous-fix-open`.
+
+#### 15.8.4 A check of a ClickUp task
+
+A check needs the settings of 15.8.2, a `factory-parity` bot and exactly one open pull request that names the task. The task holds the Figma link. Its creator has to be in `allowedAuthors`. There are two ways to start one:
+
+- Give the task the tag of `parity` and move it into the status of `parity`.
+- Ask for it by its id, which is lower-case letters and digits, with or without the tag:
+
+```bash
+node .skilled/skills/system-skilled-bots/scripts/factory.cjs parity <task id>
+```
+
+The verb prints `asked for: parity-<task id>` and the next cycle takes the check up. It takes no lock, so it works beside a running feeder. When the feeder looks stopped it also prints `heartbeat-stale`, so start `run` or `cycle`. A request made during a check of the same task waits until that check is over.
+
+The task gets the comment `Design parity: queued`, with the word of what holds it when something does. A creator who may not start work gets `Design parity: not started: creator not allowed`.
+
+One arrival gives one check. A push to the pull request starts none. For another check move the task out of the status and back or ask by id. A task that leaves and comes back while the feeder is stopped, prepares, measures or publishes can be missed, so move it once more.
+
+At the end the task gets one closing comment. When something was measured, the page and its pictures are attached to it. A repair is a separate pull request into your branch and a person merges it. When CI fails on that pull request, one more comment says so. The check never changes the status or the tag of the task. A comment `not checked (<word>)` names the next step.
+
+### 15.9 Checks of the coding rules
+
+The bot `factory-standards` holds one rule file of `sk-code` against the code that file governs, so either the code drifted or the rule went stale. Add it with `setup factory <id>` and the recipe `factory-standards`. Its entry in `bots/factory.json` looks like this.
+
+```json
+"factory-standards": { "rule": "standards", "ruleChanges": false }
+```
+
+The feeder asks this rule last. It picks the rule file that waited longest and hands the bot a list of code files. The bot fixes one kind of drift, with no change in behaviour, and the program publishes that as a pull request. `factory.cjs status` lists each rule file with its last check and result.
+
+#### 15.9.1 Approval by label
+
+A rule is never edited by this bot. A stale rule becomes a GitHub issue for you. Approving one takes your label:
+
+1. Set `ruleChanges` to `true` in a repository that develops `sk-code` itself and let `allowedPaths` cover `.skilled/skills/sk-code/`. In a repository that only vendors Skilled every such issue is a report and the label starts nothing.
+2. Read the issue. To say no, close it. To shape the change, edit the proposed text and leave the quoted current text alone, because it carries the key that proves the issue is the App's.
+3. Set the trigger label of your GitHub tracker on it. The ticket bot then plans, asks and builds as for every ticket, so you approve the plan before anything changes.
+
+An issue of the App starts work only this way. The label has to be set by a person the tracker allows and never by a bot.
+
+The feeder files the issues of a check before it closes the item of that check. One rule text gets one issue, also after you closed it. An issue that finds no free place is filed by a later cycle without a run. GitHub Issues has to be on in the repository. An issue GitHub does not take keeps the item at `working`, and the cycle ends with the GitHub word until it goes through.
+
+#### 15.9.2 Limits
+
+- At most one check a day. A rule file rests 7 days after its check.
+- A check looks at 40 code files at most, 20 of them changed ones.
+- At most 3 issues from one check and none while 5 of them are open.
+- One kind of drift is fixed per run. Drift in a CI file, a bots file or a file of `sk-code` is reported and not fixed.
+- The bot has no network, so it compares nothing with practice outside the repository. A new language version or a new best practice shows only once your code or settings show it.

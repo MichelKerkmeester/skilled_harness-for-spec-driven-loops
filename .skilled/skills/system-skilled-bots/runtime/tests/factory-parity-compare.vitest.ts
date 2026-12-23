@@ -358,6 +358,11 @@ describe('the report only checks', () => {
     expect(result.notChecked).toContain('overflow at 320 px (the frame has that width)');
   });
 
+  it('report only names what could not be measured', () => {
+    const result = reportOnlyChecks({ ...input(), texts: [], focus: null, widths: [{ width: 320, scrollWidth: null }] });
+    expect(result).toEqual({ findings: [], notChecked: ['visible focus (it could not be measured)', 'overflow at 320 px (it could not be measured)'] });
+  });
+
   it('report only never reaches the score', () => {
     const page = cleanPage();
     // White on white cannot be read, and as it is what the design says it is still no difference.

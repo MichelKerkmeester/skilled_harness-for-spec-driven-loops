@@ -75,13 +75,13 @@ interface Patch {
 }
 
 /** Folders and files by their path from the root. */
-const PROTECTED_FROM_ROOT = [
+export const PROTECTED_FROM_ROOT = [
   '.github/', 'bots/', '.agents/', '.claude/', '.codex/', '.opencode/', '.pi/', '.vibe/', 'opencode.json',
   '.skilled/bin/', '.skilled/hooks/', '.skilled/scripts/git-hooks/', '.githooks/', '.husky/', '.mcp.json',
 ];
 
 /** File names that count in every folder. */
-const PROTECTED_NAMES = ['AGENTS.md', 'AGENTS.override.md', 'CLAUDE.md', 'CLAUDE.local.md', '.gitattributes', '.gitmodules'];
+export const PROTECTED_NAMES = ['AGENTS.md', 'AGENTS.override.md', 'CLAUDE.md', 'CLAUDE.local.md', '.gitattributes', '.gitmodules'];
 
 /** The push token has no right to write these, so an approval could only end in a failed push. */
 const WORKFLOWS = '.github/workflows/';
@@ -231,6 +231,16 @@ function touches(folded: string, entry: string): boolean {
 /** Whether a path is a test by its name or its folder, as the rules on deleted and skipped tests see it. */
 export function isTestPath(path: string): boolean {
   return TEST_PATH.test(path);
+}
+
+/**
+ * The whole protected list in one, for a bot that has to know it before it
+ * starts. `isProtectedPath` stays the judge.
+ *
+ * @param entries - The profile's `protectedPaths`.
+ */
+export function protectedPathsOf(entries: readonly string[]): string[] {
+  return [...new Set([...PROTECTED_FROM_ROOT, ...PROTECTED_NAMES, ...entries])];
 }
 
 /**

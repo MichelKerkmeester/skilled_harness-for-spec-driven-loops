@@ -107,6 +107,8 @@ export function gitEnv(place: Omit<WorkPlace, 'workFolder'>): NodeJS.ProcessEnv 
     GIT_NO_REPLACE_OBJECTS: '1',
     // The credential helper would otherwise load compiled code from a temp folder that a bot can write.
     TSX_DISABLE_CACHE: '1',
+    // Callers know a missing file by git's English words, which another language would replace.
+    LC_ALL: 'C',
   };
 }
 

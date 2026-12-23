@@ -1,0 +1,2 @@
+ARTIFACT: sk-code -> .skilled/skills/sk-code/ROUTER.md maps TypeScript, CommonJS and YAML to sk-code-skilled/references/typescript/ and javascript/ and config/
+ARTIFACT: sk-doc -> .skilled/skills/sk-doc/ROUTER.md maps catalogs, playbooks and changelogs to sk-create-feature-catalog, sk-create-manual-testing-playbook and sk-create-changelog

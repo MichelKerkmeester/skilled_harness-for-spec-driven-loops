@@ -164,9 +164,10 @@ export interface ReportOnlyInput {
   frameWidth: number;
   /** `backdrop` is the solid colour behind the text, or null when there is none. */
   texts: ReadonlyArray<{ where: string; color: Colour; backdrop: Colour | null; fontSize: number; fontWeight: number }>;
-  /** Each element the Tab key reached, compared with itself without focus. */
-  focus: { stops: ReadonlyArray<{ where: string; isPictureEqual: boolean; areStylesEqual: boolean }>; leftOut: number };
-  widths: ReadonlyArray<{ width: number; scrollWidth: number }>;
+  /** Each element the Tab key reached, compared with itself without focus. Null when that could not be measured. */
+  focus: { stops: ReadonlyArray<{ where: string; isPictureEqual: boolean; areStylesEqual: boolean }>; leftOut: number } | null;
+  /** The width the content needs at each width of the window, or null when the page did not come to rest there. */
+  widths: ReadonlyArray<{ width: number; scrollWidth: number | null }>;
 }
 
 export interface ReportOnlyFinding {
@@ -892,12 +893,14 @@ export function reportOnlyChecks(input: ReportOnlyInput): ReportOnlyResult {
       findings.push({ kind: 'contrast', where, value: `${(Math.floor(ratio * 10) / 10).toFixed(1)} to 1` });
     }
   }
-  for (const stop of input.focus.stops) {
+  for (const stop of input.focus?.stops ?? []) {
     if (stop.isPictureEqual && stop.areStylesEqual) findings.push({ kind: 'focus', where: stop.where, value: 'no visible focus' });
   }
-  if (input.focus.leftOut > 0) notChecked.push(`visible focus on ${input.focus.leftOut} more elements`);
+  if (input.focus === null) notChecked.push('visible focus (it could not be measured)');
+  else if (input.focus.leftOut > 0) notChecked.push(`visible focus on ${input.focus.leftOut} more elements`);
   for (const { width, scrollWidth } of input.widths) {
     if (width === input.frameWidth) notChecked.push(`overflow at ${width} px (the frame has that width)`);
+    else if (scrollWidth === null) notChecked.push(`overflow at ${width} px (it could not be measured)`);
     else if (scrollWidth > width) findings.push({ kind: 'overflow', where: `${width} px`, value: `${scrollWidth - width} px too wide` });
   }
   return { findings, notChecked };

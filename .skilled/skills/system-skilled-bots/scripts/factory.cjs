@@ -11,10 +11,13 @@
 //   node factory.cjs check [--repo <checkout>] [--json]
 //   node factory.cjs publish <job-id> [--repo <checkout>] [--json]
 //   node factory.cjs approve <bot> [--repo <checkout>] [--json]
+//   node factory.cjs approve --profile [--repo <checkout>] [--json]
 //   node factory.cjs cycle [--repo <checkout>] [--json]
 //   node factory.cjs run [--repo <checkout>] [--json]
 //   node factory.cjs answer <item> <text> [--repo <checkout>] [--json]
 //   node factory.cjs status [--repo <checkout>] [--json]
+//   node factory.cjs parity <task id> [--repo <checkout>] [--json]
+//   node factory.cjs parity <entry|link|components> --branch <name> [--repo <checkout>] [--json]
 //   node factory.cjs ui [--repo <checkout>]
 //
 // Output: the answer on stdout and a refusal as `<reason>: <detail>` on
@@ -41,13 +44,22 @@ const USAGE = [
   '  check             read the profile of the repository and print its values',
   '  publish <job-id>  run one publish job to its end, safe to repeat',
   '  approve <bot>     show the definition of a bot and approve it after a typed yes',
+  '  approve --profile show the changed settings of bots/factory.json and approve them after a typed yes',
   '  cycle             finish old work, then start at most one new run',
   '  run               repeat the cycle on the interval of the profile until stopped',
   '  answer <item> <text>',
   '                    answer the open question of an item, such as: answer github-12 "approve"',
-  '  status            print the heartbeat, the hold and every open item',
+  '  status            print the heartbeat, the hold, every open item and the checked rule files',
+  '  parity <task id>  ask for a full design check of a ClickUp task, which the next cycle takes up',
+  '  parity <entry or Figma link> --branch <name>',
+  '                    compare a branch with its design and print the path of a local page',
+  '  parity components --branch <name>',
+  '                    the same for the use of the approved components on every entry of the design map',
   '  ui                open the terminal app on the bots of the factory',
 ].join('\n');
+
+/** The form of a ClickUp task id. An entry or a link that lacks its branch mostly has another one. */
+const TASK_ID = /^(?!components$)[a-z0-9]{1,64}$/;
 
 /** The verbs that change nothing, so a bot run may start them. */
 const READ_VERBS = new Set(['check', 'status']);
@@ -60,7 +72,8 @@ const FAILURES = new Set([
   'tracker-unknown', 'pull-requests-unknown', 'ci-unknown', 'bot-disabled', 'bot-paused',
   'setup-failed', 'setup-timeout', 'setup-dirty', 'fetch-failed', 'reset-failed', 'baseline-failed', 'config-unreadable',
   'drain-stopped', 'host-not-active', 'claim-stuck', 'bot-job-invalid', 'host-file-invalid', 'queue-move-failed', 'request-vanished',
-  'heartbeat-stale', 'ui-failed',
+  'heartbeat-stale', 'ui-failed', 'design-unavailable', 'capture-failed', 'export-failed', 'diff-read-failed',
+  'pull-query-failed', 'checks-read-failed', 'spec-read-failed', 'ticket-read-failed', 'review-rules-read-failed',
 ]);
 
 // ───────────────────────────────────────────────────────────────────
@@ -132,6 +145,11 @@ async function runApprove(botId, repo, isJson) {
   return printResult(await approveBot({ checkout: repo, env: process.env, botId }), isJson, () => `approved: ${botId}`);
 }
 
+async function runApproveProfile(repo, isJson) {
+  const { approveProfile } = await factoryModule('person-verbs');
+  return printResult(await approveProfile({ checkout: repo, env: process.env }), isJson, () => 'approved: bots/factory.json');
+}
+
 async function runCycle(repo, isJson) {
   const { passOnInterrupt } = await factoryModule('person-verbs');
   const feeder = await factoryModule('feeder');
@@ -164,6 +182,18 @@ async function runStatus(repo, isJson) {
   return stale === null ? EXIT.ok : printRefusal({ reason: 'heartbeat-stale', detail: stale }, isJson);
 }
 
+async function runParity(target, branch, repo, isJson) {
+  const { measureParity } = await factoryModule('person-verbs');
+  return printResult(await measureParity({ checkout: repo, env: process.env, target, branch }), isJson, ({ page }) => page);
+}
+
+async function runAskParity(taskId, repo, isJson) {
+  const { askParity } = await factoryModule('person-verbs');
+  const asked = await askParity({ checkout: repo, env: process.env, taskId });
+  if (asked.ok && asked.value.stale !== null) process.stderr.write(`heartbeat-stale: ${asked.value.stale}\n`);
+  return printResult(asked, isJson, ({ itemId }) => `asked for: ${itemId}`);
+}
+
 async function runUi(repo, isJson) {
   const { openApp } = await factoryModule('person-verbs');
   const opened = openApp({ checkout: repo, env: process.env });
@@ -173,7 +203,7 @@ async function runUi(repo, isJson) {
 async function main(argv) {
   let parsed;
   try {
-    parsed = parseArgs({ args: argv, allowPositionals: true, options: { repo: { type: 'string' }, json: { type: 'boolean' } } });
+    parsed = parseArgs({ args: argv, allowPositionals: true, options: { repo: { type: 'string' }, json: { type: 'boolean' }, profile: { type: 'boolean' }, branch: { type: 'string' } } });
   } catch (error) {
     return printUsage(error.message.split('\n')[0]);
   }
@@ -185,17 +215,29 @@ async function main(argv) {
   if (!READ_VERBS.has(verb) && isInsideBotRun) return printRefusal({ reason: 'inside-bot-run' }, isJson);
 
   const repo = path.resolve(parsed.values.repo ?? '.');
+  const { branch } = parsed.values;
+  if (branch !== undefined && verb !== 'parity') return printUsage('--branch belongs to parity');
+  if (parsed.values.profile === true) {
+    return verb === 'approve' && rest.length === 0 ? runApproveProfile(repo, isJson) : printUsage('--profile stands alone after approve');
+  }
   if (verb === 'check') return rest.length === 0 ? runCheck(repo, isJson) : printUsage('check takes no argument');
   if (verb === 'publish') return rest.length === 1 ? runPublish(rest[0], repo, isJson) : printUsage('publish takes one job id');
-  if (verb === 'approve') return rest.length === 1 ? runApprove(rest[0], repo, isJson) : printUsage('approve takes one bot id');
+  if (verb === 'approve') return rest.length === 1 ? runApprove(rest[0], repo, isJson) : printUsage('approve takes one bot id or --profile');
   if (verb === 'cycle') return rest.length === 0 ? runCycle(repo, isJson) : printUsage('cycle takes no argument');
   if (verb === 'run') return rest.length === 0 ? runLoop(repo, isJson) : printUsage('run takes no argument');
   if (verb === 'answer') return rest.length === 2 ? runAnswer(rest, repo, isJson) : printUsage('answer takes one item id and one text in quotes');
   if (verb === 'status') return rest.length === 0 ? runStatus(repo, isJson) : printUsage('status takes no argument');
+  if (verb === 'parity') {
+    if (rest.length === 1 && branch !== undefined) return runParity(rest[0], branch, repo, isJson);
+    return rest.length === 1 && TASK_ID.test(rest[0]) ? runAskParity(rest[0], repo, isJson)
+      : printUsage('parity takes one task id, or one entry, one Figma link or components with --branch <name>');
+  }
   if (verb === 'ui') return rest.length === 0 ? runUi(repo, isJson) : printUsage('ui takes no argument');
   return printUsage(`unknown verb: ${verb}`);
 }
 
+// A process that ends before its verb answers must not read as success.
+process.exitCode = EXIT.failure;
 main(process.argv.slice(2)).then(
   (code) => {
     process.exitCode = code;

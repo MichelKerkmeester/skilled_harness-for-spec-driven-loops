@@ -138,7 +138,7 @@ The feeder takes the lock at step 1 and gives it back at the end. "Writes first"
 
 A resume counts in the day file and is never held by `runsPerDay`, because it finishes work a person approved.
 
-Step 13 checks the host again because the reset can bring another definition or Codex config. Step 3 reads the definitions at the HEAD commit and not from the working files. Otherwise a definition that a failed run changed would stop each cycle before the reset that restores it.
+Step 13 checks the host again because the reset can bring another definition or Codex config. Step 3 reads the definitions at the HEAD commit and not from the working files. Otherwise a definition that a failed run changed would stop each cycle before the reset that restores it. When step 3 refuses such a definition or config and nothing holds the clone, the feeder fetches the newest base, resets the clone to it once and checks again, so a repair on the base branch reaches a clone that stands on the old commit.
 
 Step 6 checks `parkedDigest` right before the drain. A match drains the resume. No match settles the resume request and ends the item `failed` with `parked-changed`.
 

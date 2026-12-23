@@ -48,8 +48,11 @@
       "goal.md",
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
+      ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+      ".skilled/skills/system-skilled-bots/scripts/factory.cjs",
       ".skilled/commands/bots/create.md",
-      ".skilled/skills/sk-code/ROUTER.md"
+      ".skilled/skills/sk-code/ROUTER.md",
+      "scratch/baseline.txt"
     ],
     "entities": [
       {
@@ -95,6 +98,18 @@
         "source": "derived"
       },
       {
+        "name": "bot-check.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "factory.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-skilled-bots/scripts/factory.cjs",
+        "source": "derived"
+      },
+      {
         "name": "create.md",
         "kind": "doc",
         "path": ".skilled/commands/bots/create.md",
@@ -104,6 +119,12 @@
         "name": "ROUTER.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-code/ROUTER.md",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
         "source": "derived"
       },
       {
@@ -177,29 +198,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Watch Set",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "After phase 006 the factory works, but a user has to write `profile.json` by hand in a hidden state folder, clone the repository, store the secrets under a special state root, approve four bots and keep the feeder running",
     "created_at": "2026-12-22T06:14:11Z",
-    "last_save_at": "2026-12-23T00:13:11.338Z",
+    "last_save_at": "2026-12-23T04:03:57.662Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,13 +213,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3d0c29ddc9b24d6685a952234d51b1ebe0c02544bc0bbc28fa2d360623caf4b3",
+    "source_fingerprint": "sha256:f97ee09019ccd269c3cc3bbfc4da670945284596896c94d79f3e62ab771784fa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "20592a96e138eb517fe7d0c9c5359c80c279617bbdc70fa96a496c2bd8014af2",
       "plan.md": "477cc56806298e915cbee4c2954fbdcaa47896c94033342774cd4fc0c48853e5",
-      "tasks.md": "ecfea0bdfd0581ffcfd172309ff714879ea8d9381e7a21020bd865d755d3f18d",
-      "implementation-summary.md": "055bd3ae47c2a89a789d5b488e0d74c39a23d06ea4e93d27c4b2f64970016f8f"
+      "tasks.md": "a2ad5b13d62c7a7343744dcff0f0c2e96a9cc268b7980bb311bd06fc76863041",
+      "implementation-summary.md": "6b4567e9900ce4cd7a0bc048f45efbf2353cf20dd4550701ce2d5bfe9219a144"
     },
     "last_active_child_id": null,
     "last_active_at": null

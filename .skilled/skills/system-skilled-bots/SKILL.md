@@ -2,12 +2,12 @@
 name: system-skilled-bots
 description: "Parent hub for file-defined headless bots: create, run, schedule and status modes, routed by workflowMode in mode-registry.json."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.0.4.0
+version: 1.1.0.0
 metadata:
   family: system
 ---
 
-<!-- Keywords: system-skilled-bots, mode-registry, hub-router, workflowMode, packetKind, skilled-bot-creation, skilled-bot-execution, skilled-bot-scheduling, skilled-bot-status, headless-bot, bot-md, bots-cli, launchd, bots chat, bots channel, bots remember, bots skill propose, bots activity, bots routines, bots ui, vault, memory, routines -->
+<!-- Keywords: system-skilled-bots, mode-registry, hub-router, workflowMode, packetKind, skilled-bot-creation, skilled-bot-execution, skilled-bot-scheduling, skilled-bot-status, headless-bot, bot-md, bots-cli, launchd, bots chat, bots channel, bots remember, bots skill propose, bots activity, bots routines, bots ui, vault, memory, routines, software factory, setup factory, factory bot, factory recipe -->
 
 # Skilled Bots Hub (system-skilled-bots)
 
@@ -40,9 +40,13 @@ Use this hub for a request about a file-defined bot: writing one, running one, p
 
 `bots schedule install listen:<channel>` belongs to schedule. It installs a kept-alive job that runs `bots channel listen <channel>` for one bot channel, and `bots status` prints one `listener` line per configured channel. `bots schedule install daemon:signal` and `bots schedule install tunnel:whatsapp` install the Signal daemon and the WhatsApp tunnel, and `bots enable`, `bots disable` and `bots schedule uninstall` take those ids too.
 
+The software factory takes the tickets of one repository to pull requests. `software factory` and `setup factory` route to run. `factory bot` and `factory recipe` route to create.
+
+A bot in `bots/factory.json` is approved, answered and read with `factory.cjs`, never with `bots enable`, `bots answer` or `/bots:schedule`. It is made with `bots setup factory <id>`. `/bots:create` alone does not add it. Print these commands for the person and run none of them.
+
 ### When NOT to Use
 
-- A request that never names a bot, such as running tests, scheduling a meeting or reading a build status. Those belong to other skills.
+- A request that names neither a bot nor the software factory, such as running tests, scheduling a meeting or reading a build status. Those belong to other skills.
 - Checking a repository's bot definitions as a doctor task. Use `/doctor:bots`, which runs the definition checker read-only. `bots workflow check` runs the same checker and prints only the workflow file lines.
 - Changing the bots runtime itself. That is code work under `runtime/`, not a mode of this hub.
 
@@ -52,7 +56,7 @@ Use this hub for a request about a file-defined bot: writing one, running one, p
 
 `hub-router.json` scores the request against its vocabulary classes. It then selects one `workflowMode`, an ordered bundle or a defer outcome. `mode-registry.json` maps that mode to its packet folder. The root [`ROUTER.md`](./ROUTER.md) holds the hub's routing directive and its fallback checklist, so read it before selecting a packet.
 
-Every signal but `~link chat` is anchored on the word bot or the bot-only term needs-you, because bare verbs like run, schedule and status also name unrelated work, and a noun that names no bot, such as messaging channel or skill proposal, would capture requests this hub cannot serve. A bot request that names no mode defers: ask which mode the reader means, using the table above.
+Every signal but `~link chat`, `software factory` and `setup factory` is anchored on the word bot or the bot-only term needs-you, because bare verbs like run, schedule and status also name unrelated work, and a noun that names no bot, such as messaging channel or skill proposal, would capture requests this hub cannot serve. A bot request that names no mode defers: ask which mode the reader means, using the table above.
 
 ---
 

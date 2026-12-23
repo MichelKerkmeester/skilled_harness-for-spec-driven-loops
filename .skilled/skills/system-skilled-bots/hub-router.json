@@ -1,6 +1,6 @@
 {
   "skill": "system-skilled-bots",
-  "version": "1.0.4.0",
+  "version": "1.1.0.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
@@ -50,13 +50,13 @@
       "keywords": ["system-skilled-bots", "headless bot", "headless bots", "file-defined bot", "bots/config.json"]
     },
     "skilled-bot-creation-aliases": {
-      "keywords": ["author a bot", "write a bot", "create a bot", "new bot.md", "bot definition", "edit a bot", "bot recipe", "a bot from a recipe", "make a bot that triggers when"]
+      "keywords": ["author a bot", "write a bot", "create a bot", "new bot.md", "bot definition", "edit a bot", "bot recipe", "a bot from a recipe", "make a bot that triggers when", "factory bot", "factory recipe"]
     },
     "skilled-bot-creation-workflow": {
       "keywords": ["bot.md", "new bot", "bots:create", "bot template"]
     },
     "skilled-bot-execution-aliases": {
-      "keywords": ["run the bot", "run a bot", "drain the bot queue", "drain the bot", "enqueue a bot run", "answer the bot", "bots answer", "bot's pending request", "bots chat", "chat with the bot", "chat with my bot", "send a chat message to the bot", "bot conversation", "bots channel", "link the bot to", "link a chat channel to the bot", "bot messaging channel", "bot channel roster", "bot answers on", "bots remember", "make the bot remember", "the bot remember", "bot memory", "fact for this bot", "bots skill propose", "bot skill proposal", "propose a bot skill from the run", "add a skill to my bot", "manage bot channels", "remember for the bot", "propose a bot skill", "bot's memory", "in the bot's memory", "keep the bot thread", "bot once now", "run the bot once", "bot once", "skill from the finished bot run", "skill from the bot run", "~answer needs-you", "~talk bot", "~chat the bot", "~chat bot", "~link chat", "~bot memory", "~bot remember", "bots grants", "standing grant", "revoke the grant", "bots workflow approve", "approve the workflow", "bots stop", "stop the bot run", "link my slack channel", "link my telegram chat", "link my signal chat", "link my whatsapp chat", "link my ntfy topic", "link my discord chat", "link my teams chat", "link my webpush chat", "link my imessage chat", "link my sms chat", "link my email thread", "link my matrix room"]
+      "keywords": ["run the bot", "run a bot", "drain the bot queue", "drain the bot", "enqueue a bot run", "answer the bot", "bots answer", "bot's pending request", "bots chat", "chat with the bot", "chat with my bot", "send a chat message to the bot", "bot conversation", "bots channel", "link the bot to", "link a chat channel to the bot", "bot messaging channel", "bot channel roster", "bot answers on", "bots remember", "make the bot remember", "the bot remember", "bot memory", "fact for this bot", "bots skill propose", "bot skill proposal", "propose a bot skill from the run", "add a skill to my bot", "manage bot channels", "remember for the bot", "propose a bot skill", "bot's memory", "in the bot's memory", "keep the bot thread", "bot once now", "run the bot once", "bot once", "skill from the finished bot run", "skill from the bot run", "software factory", "setup factory", "~answer needs-you", "~talk bot", "~chat the bot", "~chat bot", "~link chat", "~bot memory", "~bot remember", "bots grants", "standing grant", "revoke the grant", "bots workflow approve", "approve the workflow", "bots stop", "stop the bot run", "link my slack channel", "link my telegram chat", "link my signal chat", "link my whatsapp chat", "link my ntfy topic", "link my discord chat", "link my teams chat", "link my webpush chat", "link my imessage chat", "link my sms chat", "link my email thread", "link my matrix room"]
     },
     "skilled-bot-execution-workflow": {
       "keywords": ["~bots run", "bots drain", "bots enqueue", "bots:run", "bot run request", "answer a needs-you", "bot's needs-you", "run the nightly-digest bot", "run my nightly bot", "run the nightly bot", "kick off the nightly-digest bot", "queue a bot run", "~drain bot", "~run bot", "~start the bot", "~launch the bot"]

@@ -81,6 +81,14 @@ export interface Issue {
   state: 'open' | 'closed';
   labels: string[];
   commentCount: number;
+  /** This App wrote it. */
+  fromSelf: boolean;
+}
+
+/** The fields a new issue is made with. */
+export interface NewIssue {
+  title: string;
+  body: string;
 }
 
 /** A comment on an issue or pull request. */
@@ -103,6 +111,11 @@ export interface CheckRun {
   conclusion: string | null;
 }
 
+/** A check suite. `conclusion` is null until it has ended. */
+export interface CheckSuite {
+  conclusion: string | null;
+}
+
 /** The newest status of one context, in GitHub's own words. */
 export interface CommitStatus {
   context: string;
@@ -114,6 +127,23 @@ export interface CommitChecks {
   runs: CheckRun[];
   statuses: CommitStatus[];
 }
+
+/** What GitHub says about one failed check. */
+export interface CheckDetails {
+  /** Empty when the check wrote none. */
+  summary: string;
+  /** The end of its log, at most 16,384 bytes. A check without a log of its own fails here alone. */
+  log: Result<string>;
+}
+
+/** The two ids a person may name a task by in a branch or a title. */
+export interface TaskIds {
+  taskId: string;
+  customId: string | null;
+}
+
+/** Why the code of a task is not clear. A later try meets the same until a person changes the pull requests. */
+export type TaskPullProblem = 'branch-missing' | 'branch-unclear' | 'fork-head';
 
 /** The calls the factory makes. None of them throws for an API or network failure. */
 export interface GithubClient {
@@ -131,8 +161,16 @@ export interface GithubClient {
   createComment(issue: number, body: string): Promise<Result<{ id: number }>>;
   /** Every open pull request into this repository, whoever opened it, oldest first. */
   openPulls(): Promise<Result<PullRequest[]>>;
+  /**
+   * The one open pull request whose branch or title names a task, without the ones a design check
+   * opened. Fails with a `TaskPullProblem` when there is none, more than one or one from a fork.
+   */
+  pullOfTask(ids: TaskIds): Promise<Result<PullRequest>>;
   /** The open issues that carry a label, oldest first. Pull requests are left out. */
   listIssues(label: string): Promise<Result<Issue[]>>;
+  /** Every issue this App wrote, open or closed, oldest first. */
+  listOwnIssues(): Promise<Result<Issue[]>>;
+  createIssue(fields: NewIssue): Promise<Result<{ number: number; url: string }>>;
   /** One issue, or null when the number names none or names a pull request. */
   issue(number: number): Promise<Result<Issue | null>>;
   /** The login that put a label on an issue last, or null when nobody did or that account is gone. */
@@ -146,6 +184,12 @@ export interface GithubClient {
   permission(login: string): Promise<Result<RepositoryPermission>>;
   /** The latest run of each check on a commit and the newest status of each context. */
   commitChecks(commit: string): Promise<Result<CommitChecks>>;
+  /** The check suites of a commit. A workflow that never started shows only here and has no check run. */
+  checkSuites(commit: string): Promise<Result<CheckSuite[]>>;
+  /** The names of the checks a branch requires, by its protection or by a ruleset. Empty when it requires none. */
+  requiredChecks(branch: string): Promise<Result<string[]>>;
+  /** The details of the failed check run of this name on a commit. */
+  checkDetails(commit: string, name: string): Promise<Result<CheckDetails>>;
   /**
    * Run work while the publish token lies in the run token file, and remove the file when the
    * work ends, whether it returned or threw. A signal that ends the process leaves the file for
@@ -180,6 +224,14 @@ const API_TIMEOUT_MS = 10_000;
 const PAGE_SIZE = 100;
 const PAGE_LIMIT = 10;
 
+/** A log can be many megabytes, and its end is what says why the check failed. */
+const LOG_TAIL_BYTES = 16_384;
+
+const FAILED_CONCLUSIONS: readonly unknown[] = ['failure', 'timed_out'];
+
+/** The branch of a design check, by the start of its item id. */
+const CHECK_BRANCH = /(?<![\p{L}\p{N}])parity-/iu;
+
 // ───────────────────────────────────────────────────────────────────
 // 2. HELPERS
 // ───────────────────────────────────────────────────────────────────
@@ -206,17 +258,26 @@ function isPositiveInteger(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) > 0;
 }
 
+function headersOf(authorization: string): Record<string, string> {
+  return {
+    Accept: 'application/vnd.github+json',
+    Authorization: `Bearer ${authorization}`,
+    'Content-Type': 'application/json',
+    'User-Agent': 'skilled-bots',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+}
+
+function networkFailure(error: unknown): { ok: false; reason: GithubFailure; detail: string } {
+  const cause = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
+  return fail('github-unavailable', `network: ${typeof cause === 'string' ? cause : error instanceof Error ? error.name : 'failed'}`);
+}
+
 async function send(url: string, authorization: string, method: Method, timeoutMs: number, body?: unknown): Promise<Result<ApiAnswer>> {
   try {
     const response = await fetch(url, {
       method,
-      headers: {
-        Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${authorization}`,
-        'Content-Type': 'application/json',
-        'User-Agent': 'skilled-bots',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
+      headers: headersOf(authorization),
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
       signal: AbortSignal.timeout(timeoutMs),
       // Only a renamed repository or an issue moved to another one redirects. That lies outside the
@@ -235,8 +296,31 @@ async function send(url: string, authorization: string, method: Method, timeoutM
     const hasNext = /;\s*rel="next"/.test(response.headers.get('link') ?? '');
     return { ok: true, value: { status: response.status, body: parsed, rateLimited, hasNext } };
   } catch (error: unknown) {
-    const cause = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
-    return fail('github-unavailable', `network: ${typeof cause === 'string' ? cause : error instanceof Error ? error.name : 'failed'}`);
+    return networkFailure(error);
+  }
+}
+
+/** The end of a job's log. GitHub answers with the address of a file store, which gets no token. */
+async function fetchLogTail(url: string, authorization: string): Promise<Result<string>> {
+  try {
+    const signal = AbortSignal.timeout(API_TIMEOUT_MS);
+    const asked = await fetch(url, { headers: headersOf(authorization), redirect: 'manual', signal });
+    await asked.body?.cancel();
+    const location = asked.headers.get('location');
+    if (asked.status !== 302 || location === null) return fail('github-unavailable', `the log answered HTTP ${asked.status}`);
+    const stored = await fetch(location, { redirect: 'error', signal });
+    if (stored.status !== 200 || stored.body === null) {
+      await stored.body?.cancel();
+      return fail('github-unavailable', `the log store answered HTTP ${stored.status}`);
+    }
+    let tail = Buffer.alloc(0);
+    for await (const chunk of stored.body) tail = Buffer.concat([tail, chunk]).subarray(-LOG_TAIL_BYTES);
+    // The cut may fall inside a character, whose other bytes would read as noise.
+    let start = 0;
+    while (start < 3 && (tail[start] ?? 0) >> 6 === 0b10) start += 1;
+    return { ok: true, value: tail.subarray(start).toString('utf8') };
+  } catch (error: unknown) {
+    return networkFailure(error);
   }
 }
 
@@ -289,14 +373,24 @@ function loginOf(user: unknown): string | null {
   return isPlainObject(user) && typeof user.login === 'string' ? user.login : null;
 }
 
-function issueOf(value: unknown): Issue | null {
+/**
+ * Whether this App wrote an issue or a comment, by the entry as GitHub gives it. Nobody else can
+ * set that field, while a login or a marker in the text can be copied. The App may be configured
+ * by its number or by its client id.
+ */
+export function isOwnEntry(entry: Record<string, unknown>, appId: number | string): boolean {
+  const app = entry.performed_via_github_app;
+  return isPlainObject(app) && (String(app.id) === String(appId) || app.client_id === appId);
+}
+
+function issueOf(value: unknown, appId: number | string): Issue | null {
   if (!isPlainObject(value)) return null;
   const { number, title, body, html_url: url, state, labels, comments } = value;
   if (!isPositiveInteger(number) || typeof title !== 'string' || typeof url !== 'string' || !url.startsWith('https://')) return null;
   if ((typeof body !== 'string' && body !== null) || (state !== 'open' && state !== 'closed')) return null;
   if (!Array.isArray(labels) || typeof comments !== 'number') return null;
   const names = labels.map((label: unknown) => (isPlainObject(label) ? label.name : label)).filter((label) => typeof label === 'string');
-  return { number, title, body: body ?? '', url, author: loginOf(value.user), state, labels: names, commentCount: comments };
+  return { number, title, body: body ?? '', url, author: loginOf(value.user), state, labels: names, commentCount: comments, fromSelf: isOwnEntry(value, appId) };
 }
 
 function checkRunOf(value: unknown): CheckRun | null {
@@ -304,6 +398,31 @@ function checkRunOf(value: unknown): CheckRun | null {
   const { name, status, conclusion } = value;
   if (typeof name !== 'string' || typeof status !== 'string' || (typeof conclusion !== 'string' && conclusion !== null)) return null;
   return { name, status, conclusion };
+}
+
+function checkSuiteOf(value: unknown): CheckSuite | null {
+  if (!isPlainObject(value) || (typeof value.conclusion !== 'string' && value.conclusion !== null)) return null;
+  return { conclusion: value.conclusion };
+}
+
+/** The names in a list of required checks, or null when it does not read. */
+function contextsOf(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  const names = value.map((entry: unknown) => (isPlainObject(entry) ? entry.context : entry));
+  return names.every((name) => typeof name === 'string') ? names : null;
+}
+
+/** The checks one rule of a ruleset requires, none for a rule about something else. */
+function ruleContextsOf(value: unknown): string[] | null {
+  if (!isPlainObject(value) || typeof value.type !== 'string') return null;
+  if (value.type !== 'required_status_checks') return [];
+  return isPlainObject(value.parameters) ? contextsOf(value.parameters.required_status_checks) : null;
+}
+
+/** Whether a text holds an id as a word of its own, so `CU-86abc_name` holds `86abc` and `86abcd` does not. */
+function namesId(text: string, id: string): boolean {
+  const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return id !== '' && new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text);
 }
 
 function statusOf(value: unknown): CommitStatus | null {
@@ -386,15 +505,17 @@ export function createGithubClient(input: GithubClientInput): GithubClient {
     return fail('github-unavailable', `the list does not end within ${PAGE_LIMIT} pages of ${PAGE_SIZE}`);
   }
 
-  // The App may be configured by its number or by its client id.
-  function isOwn(comment: Record<string, unknown>): boolean {
-    const app = comment.performed_via_github_app;
-    return isPlainObject(app) && (String(app.id) === String(input.appId) || app.client_id === input.appId);
+  /** The issues of a list, without the pull requests GitHub lists among them. */
+  async function listIssuesAt(path: string): Promise<Result<Issue[]>> {
+    const listed = await list(path);
+    if (!listed.ok) return listed;
+    const issues = listed.value.filter((entry) => !isPlainObject(entry) || !isPlainObject(entry.pull_request));
+    return readAll(issues, (entry) => issueOf(entry, input.appId), 'issue');
   }
 
   function commentOf(value: unknown): IssueComment | null {
     if (!isPlainObject(value) || !isPositiveInteger(value.id) || typeof value.body !== 'string') return null;
-    return { id: value.id, body: value.body, author: loginOf(value.user), fromSelf: isOwn(value) };
+    return { id: value.id, body: value.body, author: loginOf(value.user), fromSelf: isOwnEntry(value, input.appId) };
   }
 
   async function issue(number: number): Promise<Result<Issue | null>> {
@@ -405,7 +526,7 @@ export function createGithubClient(input: GithubClientInput): GithubClient {
     if (status === 404 || status === 410) return { ok: true, value: null };
     if (status !== 200) return statusFailure(answer.value);
     if (isPlainObject(body) && isPlainObject(body.pull_request)) return { ok: true, value: null };
-    const read = issueOf(body);
+    const read = issueOf(body, input.appId);
     return read === null ? fail('github-unavailable', 'the issue answer is unreadable') : { ok: true, value: read };
   }
 
@@ -472,7 +593,7 @@ export function createGithubClient(input: GithubClientInput): GithubClient {
           return fail('github-unavailable', 'the comment list holds an unreadable entry');
         }
         // A marker further up is quoted text, and the comment belongs to the job its last line names.
-        if (isOwn(entry) && entry.body.trimEnd().split(/\r?\n/).at(-1) === marker) return { ok: true, value: { id: entry.id } };
+        if (isOwnEntry(entry, input.appId) && entry.body.trimEnd().split(/\r?\n/).at(-1) === marker) return { ok: true, value: { id: entry.id } };
       }
       return { ok: true, value: null };
     },
@@ -491,11 +612,52 @@ export function createGithubClient(input: GithubClientInput): GithubClient {
       return listed.ok ? readAll(listed.value, pullOf, 'pull request') : listed;
     },
 
-    async listIssues(label) {
-      const listed = await list(`/issues?state=open&labels=${encodeURIComponent(label)}&sort=created&direction=asc`);
+    async pullOfTask({ taskId, customId }) {
+      const listed = await list('/pulls?state=open&sort=created&direction=asc');
       if (!listed.ok) return listed;
-      // GitHub lists a pull request as an issue too.
-      return readAll(listed.value.filter((entry) => !isPlainObject(entry) || !isPlainObject(entry.pull_request)), issueOf, 'issue');
+      const found: PullRequest[] = [];
+      for (const entry of listed.value) {
+        const pull = pullOf(entry);
+        const { title, user } = isPlainObject(entry) ? entry : {};
+        if (pull === null || typeof title !== 'string') return fail('github-unavailable', 'the pull request list holds an unreadable entry');
+        const isNamed = [taskId, customId ?? ''].some((id) => namesId(pull.headRef, id) || namesId(title, id));
+        // A design check of any task names its branch after its own item, and its title may name this one. A person's
+        // branch may read the same, so the author counts too.
+        const isOfCheck = isPlainObject(user) && user.type === 'Bot' && CHECK_BRANCH.test(pull.headRef);
+        if (isNamed && !isOfCheck) found.push(pull);
+      }
+      const [pull] = found;
+      if (pull === undefined) return { ok: false, reason: 'branch-missing' satisfies TaskPullProblem, detail: `no open pull request names ${taskId}` };
+      if (found.length > 1) {
+        return { ok: false, reason: 'branch-unclear' satisfies TaskPullProblem, detail: found.map(({ number }) => `#${number}`).join(', ') };
+      }
+      if (pull.headRepository?.toLowerCase() !== input.repository.toLowerCase()) {
+        return { ok: false, reason: 'fork-head' satisfies TaskPullProblem, detail: `#${pull.number}` };
+      }
+      return { ok: true, value: pull };
+    },
+
+    listIssues: (label) => listIssuesAt(`/issues?state=open&labels=${encodeURIComponent(label)}&sort=created&direction=asc`),
+
+    async listOwnIssues() {
+      const key = parsePrivateKey(input.privateKey);
+      if (!key.ok) return fail('github-auth', key.detail ?? key.reason);
+      // Asked for by author, because the list of a busy repository would run past the page limit.
+      const answer = await send(`${apiBase}/app`, signAppJwt(input.appId, key.value, now()), 'GET', API_TIMEOUT_MS);
+      if (!answer.ok) return answer;
+      if (answer.value.status !== 200) return statusFailure(answer.value);
+      const slug = isPlainObject(answer.value.body) ? answer.value.body.slug : null;
+      if (typeof slug !== 'string' || slug === '') return fail('github-unavailable', 'the App answer is unreadable');
+      const issues = await listIssuesAt(`/issues?state=all&creator=${encodeURIComponent(`${slug}[bot]`)}&sort=created&direction=asc`);
+      return issues.ok ? { ok: true, value: issues.value.filter(({ fromSelf }) => fromSelf) } : issues;
+    },
+
+    async createIssue(fields) {
+      const answer = await call('issues', 'POST', '/issues', fields);
+      if (!answer.ok) return answer;
+      if (answer.value.status !== 201) return statusFailure(answer.value);
+      const made = issueOf(answer.value.body, input.appId);
+      return made === null ? fail('github-unavailable', 'the created issue is unreadable') : { ok: true, value: { number: made.number, url: made.url } };
     },
 
     issue,
@@ -572,6 +734,41 @@ export function createGithubClient(input: GithubClientInput): GithubClient {
       const newest = new Map<string, CommitStatus>();
       for (const status of statuses.value) if (!newest.has(status.context)) newest.set(status.context, status);
       return { ok: true, value: { runs: runs.value, statuses: [...newest.values()] } };
+    },
+
+    async checkSuites(commit) {
+      const listed = await list(`/commits/${commit}/check-suites`, 'check_suites');
+      return listed.ok ? readAll(listed.value, checkSuiteOf, 'check suite') : listed;
+    },
+
+    async requiredChecks(branch) {
+      // The protection's own route asks for a right over the settings. The branch itself names its checks too.
+      const answer = await call('read', 'GET', `/branches/${encodeURIComponent(branch)}`);
+      if (!answer.ok) return answer;
+      if (answer.value.status !== 200) return statusFailure(answer.value);
+      const protection = isPlainObject(answer.value.body) ? answer.value.body.protection : null;
+      if (!isPlainObject(protection)) return fail('github-unavailable', 'the branch answer is unreadable');
+      const required = protection.required_status_checks ?? { contexts: [] };
+      const names = isPlainObject(required) ? contextsOf(required.contexts) : null;
+      if (names === null) return fail('github-unavailable', 'the branch answer is unreadable');
+      const listed = await list(`/rules/branches/${encodeURIComponent(branch)}`);
+      if (!listed.ok) return listed;
+      const ofRules = readAll(listed.value, ruleContextsOf, 'rule');
+      return ofRules.ok ? { ok: true, value: [...new Set([...names, ...ofRules.value.flat()])] } : ofRules;
+    },
+
+    async checkDetails(commit, check) {
+      const listed = await list(`/commits/${commit}/check-runs?check_name=${encodeURIComponent(check)}`, 'check_runs');
+      if (!listed.ok) return listed;
+      // Two workflows may each have a job of this name, and one of them may have passed.
+      const run = listed.value.filter(isPlainObject).find((entry) => entry.name === check && FAILED_CONCLUSIONS.includes(entry.conclusion));
+      if (run === undefined || !isPositiveInteger(run.id)) return fail('github-unavailable', 'no failed check run of this name');
+      const summary = isPlainObject(run.output) && typeof run.output.summary === 'string' ? run.output.summary : '';
+      const minted = await token('read');
+      if (!minted.ok) return minted;
+      // GitHub Actions gives a job and its check run one number. A check of another App has no such job.
+      const log = await fetchLogTail(`${apiBase}/repos/${owner}/${name}/actions/jobs/${run.id}/logs`, minted.value.token);
+      return { ok: true, value: { summary, log } };
     },
 
     withPushToken: (place, work) => withToken('publish', place, work),

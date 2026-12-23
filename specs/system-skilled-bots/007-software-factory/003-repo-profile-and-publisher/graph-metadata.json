@@ -47,6 +47,8 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "scratch/github-app-steps.md",
       ".codex/config.toml",
       ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
       ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
@@ -58,9 +60,7 @@
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md",
       ".skilled/skills/system-skilled-bots/scripts/factory.cjs",
-      ".skilled/skills/system-skilled-bots/scripts/README.md",
-      ".skilled/bin/bots.cjs",
-      "scratch/baseline.txt"
+      ".skilled/skills/system-skilled-bots/scripts/README.md"
     ],
     "entities": [
       {
@@ -97,6 +97,18 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-run.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "github-app-steps.md",
+        "kind": "doc",
+        "path": "scratch/github-app-steps.md",
         "source": "derived"
       },
       {
@@ -160,18 +172,6 @@
         "source": "derived"
       },
       {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "baseline.txt",
-        "kind": "file",
-        "path": "scratch/baseline.txt",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "A Codex bot in the `workspace-write` sandbox can edit files but cannot commit, and the runtime's own delivery stops when there is no commit (research G2)",
     "created_at": "2026-12-22T06:14:03Z",
-    "last_save_at": "2026-12-23T00:13:11.365Z",
+    "last_save_at": "2026-12-23T04:03:57.817Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,13 +221,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:31587794d89a90f7fc25517d31ef54268a6be362110cc27c58b3e9e2d30666e9",
+    "source_fingerprint": "sha256:6afe3c1dd4fdee319912c5f2a0b37a0b9532069aaa5d97f93e81c3bc42f503bb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ca2b21394486db5de1f4cd030f792633a8d6debddaaa61783a0a4170c4556df7",
       "plan.md": "e3eb516be04996d6bc71fd9f9164bd7d5dc81145fd41e3820216a1f09cd79738",
-      "tasks.md": "5ff97f417a5495506979f452d6483c8a294b337c2b92261c94cc4134ecde9591",
-      "implementation-summary.md": "3a8379fbcec4af3d2bef9b3e08eadc1f1ca28504c62321005b389d5d390ca92c"
+      "tasks.md": "11755bad6c39689def7697dcb1a53b40a551d8d3786c3fdcb85f6374838c9b98",
+      "implementation-summary.md": "02f95cae35ced07065daf7a6be6688260528dab26644d9a34784e8c6c6c9b451"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -118,6 +118,10 @@ export interface BotJob {
   commands: { setup?: string; test: string; lint?: string; build?: string };
   inputs: string[];
   limits: Record<string, number>;
+  /** The profile's list, for the bot to plan by. The publisher reads the profile itself and never this copy. */
+  allowedPaths?: string[];
+  /** The whole protected list, as `protectedPathsOf` of the diff guard gives it. */
+  protectedPaths?: string[];
 }
 
 export interface PublishJob {
@@ -139,6 +143,10 @@ export interface PublishJob {
   baseBranch?: string;
   /** A commit that is already built, pushed instead of the content of the work folder. */
   sourceCommit?: string | null;
+  /** What the result is about, such as the refused path. A bot can have chosen the text, so it is shown as quoted code. */
+  detail?: string;
+  /** The files that a finding about a copied component names. Only there may a measuring attribute change. */
+  oneOffFiles?: string[];
 }
 
 /** The review of one head of a pull request. */
@@ -314,6 +322,8 @@ export function parseBotJob(raw: unknown): Result<BotJob> {
     commands: isCommands,
     inputs: isInputs,
     limits: isLimits,
+    allowedPaths: orAbsent(listOf(isWord)),
+    protectedPaths: orAbsent(listOf(isWord)),
   });
 }
 
@@ -342,6 +352,8 @@ export function parsePublishJob(raw: unknown): Result<PublishJob> {
     result: orNull(isResult),
     baseBranch: orAbsent(isBranchName),
     sourceCommit: orAbsent(orNull(isCommit)),
+    detail: orAbsent(isText),
+    oneOffFiles: orAbsent(listOf(isTreePath)),
   });
 }
 

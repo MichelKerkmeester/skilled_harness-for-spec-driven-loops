@@ -121,7 +121,7 @@ Task or command, then design snapshot, "before" capture and comparison. If somet
 
 | Start | What happens |
 |-------|--------------|
-| `factory.cjs parity <task id> [--branch <name>]` | Queues `parity-<task id>` for the next cycle and warns when the heartbeat is stale |
+| `factory.cjs parity <task id>` | Queues `parity-<task id>` for the next cycle and warns when the heartbeat is stale |
 | `factory.cjs parity <map entry or Figma link> --branch <name>` | Captures and compares at once under the factory lock and prints the page's path. No bot and no post, because a pull request without a task would have no place for the pictures |
 | `factory.cjs parity components --branch <name>` | The same for every mapped entry, with component findings only: each approved component, where it is used, copied or restyled, and how many entries were covered. On the base branch it shows what built up over time |
 | A tagged ClickUp task in the trigger status | Queues `parity-<task id>` on arrival |
@@ -273,9 +273,9 @@ Work in this order.
 2. Fix the cause in the product code. Use the project's tokens and components, never a pasted number where a token exists.
 3. Keep correct code. A distance may be made with padding, margin or gap, so change only what gives the wrong distance.
 4. Where a finding names an approved component, use that component as it is, with its own props. Remove a copy once nothing else uses it. Do this only in files the branch changed, and leave an older one with the reason older than this branch. Never add a prop or a style to the approved component for one screen. Fix the component itself only for a component-wrong finding.
-5. If a fix would change other screens in a way the design does not ask for, leave it and say why.
+5. If a fix would change other screens in a way the design does not ask for, leave it and say why. Change no file that allowedPaths does not cover. The same holds for a file that protectedPaths covers. If the right fix lies there, leave it and name the path. An entry that ends in a slash is a folder. A name without a slash counts in every folder. Any other entry is one path.
 6. Run the test command from the job file, then lint when it is given.
-7. Stay in your working folder and run node <folder of the pinned sk-code-quality>/scripts/quality-gate.cjs --files <the files you changed>. For the quality gate exit 0, 2 and 4 count as passed. Exit 2 means it had no code to check. Exit 4 names what it could not prove, so prove that with a command or name it in your answer. Exit 1 and 3 are failures. The commands in the job file are the verification commands sk-code asks for, so an unknown surface is no reason to stop.
+7. Stay in your working folder and run node <folder of the pinned sk-code-quality>/scripts/quality-gate.cjs --files <the files you changed>. For the quality gate exit 0, 2 and 4 count as passed. Exit 2 means it had no code to check. Exit 4 names what it could not prove, so prove that with a command or name it in your answer. Exit 1 and 3 are failures. If you edit a file to satisfy the gate, run the test command from step 6 again. The commands in the job file are the verification commands sk-code asks for, so an unknown surface is no reason to stop.
 
 Never do these things.
 - Never edit the design map, a fixture, a story, a preview route or a test to make a number match.
@@ -356,7 +356,7 @@ The command is `npx vitest run tests/factory-` in `runtime/`. It must report 0 f
 |------------|------|-------------------|
 | Phases 003 and 004 | Internal | T007 to T022 cannot finish |
 | Phase 006 | Internal | The repair loop, T023 to T027, cannot start |
-| Figma personal token with `file_content:read` and `file_metadata:read`, kept in the login keychain | External | No design. It lasts 90 days at most, so `check` warns 14 days before |
+| Figma personal token with `file_content:read` and `file_metadata:read`, kept in the login keychain | External | No design. It lasts 90 days at most and the operator renews it in time. No code warns before it ends |
 | Google Chrome and `sandbox-exec` | External | No capture. The host check refuses |
 | A project with a preview that needs no login and uses local fonts | External | Nothing to measure |
 | The operator's yes | External | T032 stays blocked |

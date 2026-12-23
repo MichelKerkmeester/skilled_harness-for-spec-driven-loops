@@ -5,10 +5,14 @@
 // The tracker interface over the issues of the profile's repository, where a
 // state is a label. Anyone may open an issue and more people than may push can
 // label one, so a run starts only when both its author and the person who set
-// the trigger label have write access.
+// the trigger label have write access. The one exception is the App's own issue
+// on a rule, which has no person as author and waits for the label of one.
+
+import { readRuleIssue, ruleKeyIn } from './outgoing-text.js';
 
 import type { Result } from '../lib/repo-config.js';
 import type { GithubClient, Issue } from './github-client.js';
+import type { RuleIssue } from './outgoing-text.js';
 import type { TrackerProfile } from './profile.js';
 import type { Ticket, TicketComment, TrackerAdapter } from './tracker.js';
 
@@ -24,9 +28,24 @@ export interface GithubTrackerInput {
   /** The `owner/name` the client is bound to. */
   repository: string;
   client: GithubClient;
+  /** Rule changes are on in this repository. Off when absent, so no issue of the App starts work. */
+  isOwnRules?: boolean;
+}
+
+/** The issues of a repository as a tracker, with what the factory needs to file its own. */
+export interface GithubTrackerAdapter extends TrackerAdapter {
+  /** Every issue this App wrote, open and closed, oldest first. */
+  listOwnIssues(): Promise<Result<Issue[]>>;
+  /**
+   * File an issue on a rule. Gives the one that is there when the App already filed this rule,
+   * closed or not, so a call repeated after a kill files one. A failed list creates nothing.
+   */
+  fileIssue(issue: Pick<RuleIssue, 'title' | 'body' | 'key'>): Promise<Result<{ number: number; url: string }>>;
 }
 
 const ISSUE_ID = /^[1-9][0-9]{0,8}$/;
+// No person's login holds a bracket.
+const APP_LOGIN = /\[bot\]$/i;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. HELPERS
@@ -55,7 +74,7 @@ function writeFailure(failure: { reason: string; detail?: string }): { ok: false
  *
  * @returns The adapter, or `field-invalid` when the tracker's scope is not the client's repository.
  */
-export function createGithubTracker(input: GithubTrackerInput): Result<TrackerAdapter> {
+export function createGithubTracker(input: GithubTrackerInput): Result<GithubTrackerAdapter> {
   const { tracker, client } = input;
   // The client reaches one repository only, so another scope would read and write the wrong issues.
   if (tracker.scope.toLowerCase() !== input.repository.toLowerCase()) {
@@ -87,7 +106,34 @@ export function createGithubTracker(input: GithubTrackerInput): Result<TrackerAd
     return { ok: true, value: may };
   }
 
-  const adapter: TrackerAdapter = {
+  async function listOwnIssues(): Promise<Result<Issue[]>> {
+    const listed = await client.listOwnIssues();
+    return listed.ok ? listed : fromClient(listed);
+  }
+
+  /** Whether the person who set the trigger label last may start work. */
+  async function labelerMayAct(number: number, seen: Map<string, boolean>): Promise<Result<boolean>> {
+    const labeler = await client.labeledBy(number, tracker.triggerState);
+    if (!labeler.ok) return fromClient(labeler);
+    return mayAct(labeler.value, seen);
+  }
+
+  /**
+   * The App's own issue asks a person to approve a rule change, so their label is the whole
+   * approval. It counts only while the rule file and current text still give the marker's key,
+   * which holds the person to the rule the factory asked about.
+   */
+  async function approvedRuleChange(number: number, body: string): Promise<Result<boolean>> {
+    const read = readRuleIssue(body);
+    if (input.isOwnRules !== true || read?.kind !== 'change' || !read.isUnchanged) return { ok: true, value: false };
+    const labeler = await client.labeledBy(number, tracker.triggerState);
+    if (!labeler.ok) return fromClient(labeler);
+    // The factory may not approve its own proposal, whatever its login may write.
+    if (labeler.value === null || APP_LOGIN.test(labeler.value)) return { ok: true, value: false };
+    return mayAct(labeler.value, new Map());
+  }
+
+  const adapter: GithubTrackerAdapter = {
     kind: 'github',
 
     async listTriggered() {
@@ -118,12 +164,27 @@ export function createGithubTracker(input: GithubTrackerInput): Result<TrackerAd
 
     async startAllowed(ticket) {
       if (!ISSUE_ID.test(ticket.id)) return unknown('the id is no issue number');
+      if (APP_LOGIN.test(ticket.author)) {
+        const issue = await client.issue(Number(ticket.id));
+        if (!issue.ok) return fromClient(issue);
+        // Settled by who GitHub says wrote it, because a marker or a login can be copied.
+        if (issue.value?.fromSelf === true) return approvedRuleChange(Number(ticket.id), ticket.body);
+      }
       const seen = new Map<string, boolean>();
       const author = await mayAct(ticket.author, seen);
       if (!author.ok || !author.value) return author;
-      const labeler = await client.labeledBy(Number(ticket.id), tracker.triggerState);
-      if (!labeler.ok) return fromClient(labeler);
-      return mayAct(labeler.value, seen);
+      return labelerMayAct(Number(ticket.id), seen);
+    },
+
+    listOwnIssues,
+
+    async fileIssue({ title, body, key }) {
+      const listed = await listOwnIssues();
+      if (!listed.ok) return listed;
+      const held = listed.value.find((issue) => ruleKeyIn(issue.body) === key);
+      if (held !== undefined) return { ok: true, value: { number: held.number, url: held.url } };
+      const created = await client.createIssue({ title, body });
+      return created.ok ? created : writeFailure(created);
     },
 
     async setState(id, state) {

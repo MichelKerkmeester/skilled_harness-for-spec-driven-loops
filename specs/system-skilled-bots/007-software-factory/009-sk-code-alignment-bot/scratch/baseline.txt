@@ -1,0 +1,2 @@
+ARTIFACT: sk-code -> .skilled/skills/sk-code/ROUTER.md maps the TypeScript and CommonJS files of this phase to sk-code-skilled/references/typescript/ and javascript/ (style guide and quality standards) and shared/references/universal/prevent-overengineering.md
+ARTIFACT: sk-doc -> .skilled/skills/sk-doc/ROUTER.md maps the gallery and factory READMEs, the catalog, the playbook and the changelog of this phase to sk-create-readme, sk-create-feature-catalog, sk-create-manual-testing-playbook and sk-create-changelog

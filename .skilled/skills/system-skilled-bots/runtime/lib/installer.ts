@@ -990,10 +990,24 @@ function commandPath(name: string, env: NodeJS.ProcessEnv): string {
   return run.status === 0 ? run.stdout.trim() : '';
 }
 
-/** The program a profile command starts with, past any leading assignments, quotes and subshell parentheses. */
-function firstProgram(command: string): string {
-  const word = command.trim().split(/\s+/).find((part) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(part)) ?? '';
-  return word.replace(/^[("']+|[)"';]+$/g, '');
+// Text the shell takes literally: an escaped character or a quoted string.
+const SHELL_LITERAL = String.raw`\\[^]|'[^']*'|"(?:\\[^]|[^"\\])*"`;
+// An `&` or a `|` beside an angle bracket belongs to a redirect, as in `2>&1`, and ends no command.
+const SHELL_SEPARATOR = new RegExp(String.raw`(${SHELL_LITERAL})|(?<![<>])[&|](?!>)|[;\n]`, 'g');
+const SHELL_WORD = new RegExp(String.raw`(?:${SHELL_LITERAL}|[^\s\\'"])+`, 'g');
+// An assignment, a reserved word or a bare parenthesis, which the shell reads before the program's own name.
+const BEFORE_PROGRAM = /^(?:|[A-Za-z_][A-Za-z0-9_]*=[^]*|!|\{|if|elif|then|else|while|until|do)$/;
+
+/** The programs a profile command starts, one for each part between `&&`, `||`, `;`, `|` and `&`, past any leading assignments, reserved words, quotes and subshell parentheses. */
+function programsOf(command: string): string[] {
+  const parts = command.replace(SHELL_SEPARATOR, (_mark, literal?: string) => literal ?? '\0').split('\0');
+  return parts.flatMap((part) => {
+    // A subshell can also open behind a reserved word, as in `! (`.
+    const words = (part.match(SHELL_WORD) ?? []).map((text) => text.replace(/^\(+/, ''));
+    const word = words.find((text) => !BEFORE_PROGRAM.test(text)) ?? '';
+    const name = word.replace(/\)+$/, '').replace(/\\([^])|["']/g, '$1');
+    return name === '' ? [] : [name];
+  });
 }
 
 function realOrResolved(path: string): string {
@@ -1051,9 +1065,8 @@ function resolveFactoryJob(pre: Preflight, env: NodeJS.ProcessEnv): Result<Facto
     programs.push(pin.path);
   }
   programs.push(pre.interpreter);
-  for (const command of Object.values(profile.commands ?? {})) {
-    if (typeof command !== 'string') continue;
-    const name = firstProgram(command);
+  const commands = Object.values(profile.commands ?? {}).filter((command) => typeof command === 'string');
+  for (const name of commands.flatMap(programsOf)) {
     // A script named by a relative path comes with the clone, so no PATH entry finds it.
     if (name.includes('/') && !isAbsolute(name)) continue;
     const found = isAbsolute(name) ? (isExecutableFile(name) ? name : '') : commandPath(name, env);
@@ -1110,6 +1123,18 @@ function readJobFile(seams: InstallerSeams, path: string): Record<string, unknow
 
 function plistPathFor(seams: InstallerSeams, label: string): string {
   return join(seams.agentsDir, `${label}.plist`);
+}
+
+/** Whether every job file an install record names is still there. A file deleted by hand leaves its record behind. */
+export function hasJobFiles(record: Pick<InstallRecord, 'labels'>, input: { seams?: Partial<InstallerSeams> }): boolean {
+  const seams = seamsFor(input);
+  return record.labels.every((label) => existsSync(plistPathFor(seams, label)));
+}
+
+/** Whether the scheduler holds every job an install record names. A load it refused leaves the record and the file behind. */
+export function areJobsLoaded(record: Pick<InstallRecord, 'labels'>, input: { seams?: Partial<InstallerSeams> }): boolean {
+  const seams = seamsFor(input);
+  return record.labels.every((label) => isLoaded(seams, label));
 }
 
 /**

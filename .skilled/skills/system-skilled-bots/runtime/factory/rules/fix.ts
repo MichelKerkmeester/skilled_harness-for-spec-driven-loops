@@ -42,6 +42,8 @@ export interface FixContext extends ReviewContext {
 
 const PULL_REQUEST_ITEM = 'pr-';
 const FAILED_CONCLUSIONS: readonly string[] = ['failure', 'timed_out'];
+/** GitHub gives a status `error` when the service behind it broke, and a merge on that would rest on nothing. */
+const FAILED_STATES: readonly string[] = ['failure', 'error'];
 const WORK_COMMIT_REFUSED = 'work-commit-';
 const NUMSTAT_ENTRY = /^(?:\d+|-)\t(?:\d+|-)\t([^]+)$/;
 const SHORT_COMMIT = 7;
@@ -91,7 +93,7 @@ const skip = (itemId: string, reason: string): Proposal => ({ kind: 'skip', item
 async function failedChecks(context: FixContext, { runs, statuses }: CommitChecks, base: string): Promise<Result<string[]>> {
   const failed = new Set([
     ...runs.filter(({ conclusion }) => conclusion !== null && FAILED_CONCLUSIONS.includes(conclusion)).map(({ name }) => name),
-    ...statuses.filter(({ state }) => FAILED_CONCLUSIONS.includes(state)).map(({ context: name }) => name),
+    ...statuses.filter(({ state }) => FAILED_STATES.includes(state)).map(({ context: name }) => name),
   ]);
   if (failed.size === 0) return { ok: true, value: [] };
   const required = await context.requiredChecks(base);

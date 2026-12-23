@@ -194,7 +194,7 @@ export function verdictOf(findings: ReadonlyArray<Pick<Finding, 'severity'>>): V
  */
 export function findingKey({ path, rule, title }: Pick<Finding, 'path' | 'rule' | 'title'>): string {
   const plain = title.normalize('NFKC').toLowerCase()
-    .replace(/\p{Nd}+|[^\p{L}]/gu, (part) => (/^\p{Nd}/u.test(part) ? '#' : ' '))
+    .replace(/\p{Nd}+|[^\p{L}\p{Nd}]+/gu, (part) => (/^\p{Nd}/u.test(part) ? '#' : ' '))
     .trim();
   return createHash('sha256').update([path, rule, plain].join('\0')).digest('hex');
 }

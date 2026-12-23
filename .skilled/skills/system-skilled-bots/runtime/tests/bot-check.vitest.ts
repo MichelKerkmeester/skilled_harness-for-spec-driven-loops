@@ -319,6 +319,19 @@ describe('bot-check.cjs', () => {
     expect(unresolved.stdout).toMatch(/^FAIL: worktree-shared-paths-unresolved: bots\/nightly-digest\/BOT\.md: /m);
   });
 
+  it('does not exit as a pass when it ends before its verdict', () => {
+    const preload = join(tempDir('bots-stall-'), 'stall.cjs');
+    // The loader never answers and nothing else keeps the process alive.
+    writeFileSync(preload, [
+      "const Module = require('node:module');",
+      'const load = Module._load;',
+      'const register = () => ({ import: () => new Promise(() => {}), unregister: async () => {} });',
+      "Module._load = function (request, ...rest) { return request === 'tsx/esm/api' ? { register } : load.call(this, request, ...rest); };",
+    ].join('\n'));
+    const result = spawnSync(process.execPath, ['--require', preload, CHECKER, copyFixture('clean')], { env: isolatedEnv(), encoding: 'utf8' });
+    expect(result.status, result.stdout + result.stderr).toBe(2);
+  });
+
   it('exits 2 on an unknown option', () => {
     expect(run(copyFixture('clean'), '--fast').status).toBe(2);
   });

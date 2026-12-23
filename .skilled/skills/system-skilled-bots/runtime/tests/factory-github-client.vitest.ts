@@ -12,7 +12,7 @@ import { createServer } from 'node:http';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createGithubClient } from '../factory/github-client.js';
+import { createGithubClient, isOwnEntry } from '../factory/github-client.js';
 import { readRunToken, REMINT_MARGIN_MS, runTokenFile } from '../lib/github-app.js';
 import { cleanupTemp, tempDir } from './support.js';
 import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
@@ -344,7 +344,7 @@ describe('issues', () => {
     const github = client(api);
     expect(await github.issue(3)).toEqual({
       ok: true,
-      value: { number: 3, title: 'Fix it', body: 'It broke.', url: 'https://github.com/acme/widgets/issues/3', author: 'ann', state: 'open', labels: ['Factory'], commentCount: 0 },
+      value: { number: 3, title: 'Fix it', body: 'It broke.', url: 'https://github.com/acme/widgets/issues/3', author: 'ann', state: 'open', labels: ['Factory'], commentCount: 0, fromSelf: false },
     });
     expect(await github.issue(4)).toMatchObject({ ok: true, value: { body: '', author: null, state: 'closed' } });
     expect(await github.issue(5)).toEqual({ ok: true, value: null });
@@ -420,6 +420,35 @@ describe('issues', () => {
   });
 });
 
+describe('own issues', () => {
+  it('lists the ones this App wrote, open and closed, and no pull request, person or other App', async () => {
+    const api = await fake();
+    const own = { ...ISSUE, author: 'fake-app[bot]', labels: [], app: { id: APP_ID, slug: 'fake-app' } };
+    api.issues.push(
+      { ...own, number: 1, state: 'closed' },
+      { ...own, number: 2, pullRequest: true },
+      { ...own, number: 3, app: { id: 9, slug: 'other' } },
+      { ...own, number: 4, app: null },
+      { ...ISSUE, number: 5 },
+    );
+    const github = client(api);
+    expect(await github.createIssue({ title: 'A rule', body: MARKER })).toEqual({ ok: true, value: { number: 6, url: 'https://github.com/acme/widgets/issues/6' } });
+    const listed = await github.listOwnIssues();
+    expect(listed.ok && listed.value.map(({ number, state, fromSelf }) => [number, state, fromSelf])).toEqual([[1, 'closed', true], [6, 'open', true]]);
+    expect(mintBodies(api)).toMatchObject([{ permissions: { issues: 'write' } }, { permissions: { issues: 'read' } }]);
+  });
+
+  it('is told by the App that GitHub names, by its number or its client id', () => {
+    const by = (app: unknown) => ({ body: MARKER, user: { login: 'fake-app[bot]' }, performed_via_github_app: app });
+    expect(isOwnEntry(by({ id: APP_ID }), APP_ID)).toBe(true);
+    expect(isOwnEntry(by({ id: 7, client_id: 'Iv1.abc' }), 'Iv1.abc')).toBe(true);
+    for (const app of [null, undefined, {}, { id: 9, client_id: 'Iv1.other' }]) {
+      expect(isOwnEntry(by(app), APP_ID)).toBe(false);
+      expect(isOwnEntry(by(app), 'Iv1.abc')).toBe(false);
+    }
+  });
+});
+
 // ───────────────────────────────────────────────────────────────────
 // 5. CHECKS
 // ───────────────────────────────────────────────────────────────────
@@ -453,6 +482,10 @@ describe('a failed read', () => {
     ['permission', /\/permission$/, (github) => github.permission('ann')],
     ['latestComments', /\/comments$/, (github) => github.latestComments(3)],
     ['openPulls', /\/pulls$/, (github) => github.openPulls()],
+    ['pullOfTask', /\/pulls$/, (github) => github.pullOfTask({ taskId: '86abc', customId: null })],
+    ['listOwnIssues, the App', /^\/app$/, (github) => github.listOwnIssues()],
+    ['listOwnIssues, the list', /\/issues$/, (github) => github.listOwnIssues()],
+    ['createIssue', /\/issues$/, (github) => github.createIssue({ title: 'A', body: 'B' })],
     ['commitChecks, the runs', /\/check-runs$/, (github) => github.commitChecks('c')],
     ['commitChecks, the statuses', /\/statuses$/, (github) => github.commitChecks('c')],
   ];
@@ -462,6 +495,7 @@ describe('a failed read', () => {
     api.issues.push({ ...ISSUE, number: 3 });
     api.permissions.set('ann', 'write');
     api.comments.push({ repository: REPOSITORY, issue: 3, id: 1, body: 'x', user: { login: 'ann', type: 'User' }, performed_via_github_app: null });
+    api.pulls.push({ repository: REPOSITORY, head: 'CU-86abc', base: 'main', title: 'A', number: 7 });
     const github = client(api);
     for (const [answer, reason] of [[500, 'github-unavailable'], [403, 'github-permission-missing'], ['cut-off', 'github-unavailable']] as const) {
       api.failures.splice(0, 1, { path, answer });

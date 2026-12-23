@@ -9,24 +9,33 @@
 // run a filter, unpublished work goes to a private ref, and after the reset no
 // file is left that the commit does not hold. The caller holds the repository
 // lock and says whether anything else holds the clone.
+//
+// It also brings in the head of a pull request or a named branch, installs the
+// packages a check of it runs with and removes the trees that no run needs any more.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, realpathSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 
+import { INSTRUCTION_FILES, releaseBotWorktree } from '../lib/isolation.js';
 import { gitPins, transportArgs } from '../lib/pull-request.js';
 import { liveRunFiles } from '../lib/run-control.js';
-import { writeStateFile } from '../lib/state-root.js';
+import { listRunHistory } from '../lib/run-history.js';
+import { AWAITING_DECISION, readRunRecord, writeRunRecord } from '../lib/run-record.js';
+import { STATE_DIR_MODE, writeGenerationStamp, writeStateFile } from '../lib/state-root.js';
 import { buildTree, checkCloneState, commitTree, gitEnv, readCommit, takeGitBaseline } from './commit-build.js';
 import { itemFile, readFactoryJson } from './factory-state.js';
+import { profileApproved } from './profile.js';
 import { parseBotJob, parseWorkItem } from './records.js';
 
 import type { Result } from '../lib/repo-config.js';
+import type { RunRecord, WorktreeEvidence } from '../lib/run-record.js';
 import type { WorkPlace } from './commit-build.js';
+import type { BranchFile } from './design-map.js';
 import type { GithubClient } from './github-client.js';
 import type { LoadedProfile } from './profile.js';
-import type { BotJob } from './records.js';
+import type { BotJob, PublishJob, WorkItem } from './records.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -60,6 +69,53 @@ export interface PreparedClone {
   notKept: string | null;
 }
 
+type FetchInput = Pick<PrepareInput, 'loaded' | 'env' | 'github' | 'fetchUrl'>;
+
+/** Which pull request to fetch. */
+export interface PullRequestHeadInput extends FetchInput {
+  number: number;
+  /** The head the factory knows. Left out where any head will do. */
+  headCommit?: string;
+}
+
+/** The pull request whose branch a design check looks at. */
+export interface BranchInput extends FetchInput, Pick<PrepareInput, 'setupTimeoutMs'> {
+  number: number;
+}
+
+/** A branch that a person looks at, which may have no pull request. */
+export interface NamedBranchInput extends FetchInput {
+  branch: string;
+}
+
+/** What a fetched branch changed since it left the base branch. */
+export interface BranchState {
+  commit: string;
+  /** Where the branch left the base branch. */
+  mergeBase: string;
+  changes: BranchFile[];
+}
+
+/** A branch that may be built and pictured. */
+export interface PreparedBranch {
+  /** The head of the pull request, where the check starts. */
+  commit: string;
+  /** Where the branch left the base branch. */
+  mergeBase: string;
+  /** The folder whose `node_modules` the commit runs with, or null when it needs none. */
+  packages: string | null;
+}
+
+/** What decides whether a kept tree can go. */
+export interface ReleaseInput extends Omit<WorkPlace, 'workFolder'> {
+  items: readonly WorkItem[];
+  jobs: readonly PublishJob[];
+  /** The numbers of the open pull requests, or null when they could not be read. */
+  openPullRequests: readonly number[] | null;
+}
+
+type TreeRecord = RunRecord & { evidence: { worktreePath: string; branch: string; worktree: WorktreeEvidence & { baseCommit: string } } };
+
 interface ProgramEnd {
   /** Null when a signal ended the program or it did not start. */
   status: number | null;
@@ -71,10 +127,19 @@ interface ProgramEnd {
 type CloneFailure = Extract<Result<never>, { ok: false }>;
 
 const FETCH_RUN_ID = 'clone-fetch';
+/** Keeps the commit of a named branch from being collected while it is pictured. */
+const LOOK_REF = 'refs/factory/look';
 const SKILLED_LINK = '.skilled';
 /** What a reset takes out of the git folder: a killed git's lock, and what could steer the git commands of the setup. */
 const GIT_FOLDER_LEFTOVERS = ['index', 'index.lock', 'hooks', 'modules'];
 const SUBMODULE_MODE = '160000 ';
+/** The files that fix which packages an install brings, by their name in any folder. */
+const LOCKFILES = [
+  'package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb',
+  'poetry.lock', 'uv.lock', 'pipfile.lock', 'cargo.lock', 'go.sum', 'gemfile.lock', 'composer.lock',
+];
+/** The rules whose bots work in a tree at a pull request. The trees of a design check belong to its own rule. */
+const TREE_RULES: readonly string[] = ['fix', 'review'];
 const SETUP_VARIABLES = ['PATH', 'HOME', 'LANG', 'TMPDIR'];
 
 const QUERY_TIMEOUT_MS = 120_000;
@@ -157,8 +222,8 @@ function lastWords(end: ProgramEnd): string {
   return text.slice(-DETAIL_MAX) || `ended with ${String(end.status)}`;
 }
 
-function git(place: WorkPlace, args: readonly string[], allowFileTransport = false): Promise<ProgramEnd> {
-  return runProgram('git', [...gitPins(allowFileTransport), ...args], { cwd: place.workFolder, env: gitEnv(place), timeoutMs: GIT_TIMEOUT_MS });
+function git(place: WorkPlace, args: readonly string[]): Promise<ProgramEnd> {
+  return runProgram('git', [...gitPins(), ...args], { cwd: place.workFolder, env: gitEnv(place), timeoutMs: GIT_TIMEOUT_MS });
 }
 
 /** What a short git query printed, or null when it failed. */
@@ -241,8 +306,9 @@ function refuse(reason: string, detail?: string): CloneFailure {
   return { ok: false, reason, detail };
 }
 
-/** Refuse a clone whose git folder or config a bot may have changed, else name its git folder. */
+/** Refuse a clone that is missing or whose git folder or config a bot may have changed, else name its git folder. */
 function checkClone(place: WorkPlace): Result<string> {
+  if (!existsSync(join(place.workFolder, '.git'))) return refuse('clone-missing', place.workFolder);
   if (existsSync(place.loaded.paths.gitBaseline)) {
     const state = checkCloneState(place, readCommit(place, 'HEAD') ?? '');
     // A HEAD without a commit is what the reset repairs.
@@ -256,23 +322,36 @@ function checkClone(place: WorkPlace): Result<string> {
   return { ok: true, value: gitFolder };
 }
 
-async function fetchBase(place: WorkPlace, input: PrepareInput): Promise<Result<string>> {
-  const { profile, paths, identity } = input.loaded;
+const baseRef = (place: WorkPlace): string => `refs/remotes/origin/${place.loaded.profile.base}`;
+const baseSpec = (place: WorkPlace): string => `+refs/heads/${place.loaded.profile.base}:${baseRef(place)}`;
+
+/** Fetch from GitHub into refs of the clone, with the read token. */
+async function fetchRefs(place: WorkPlace, input: FetchInput, refspecs: readonly string[]): Promise<Result<null>> {
+  const { paths, identity } = input.loaded;
   const { fetchUrl } = input;
   const url = fetchUrl ?? `https://github.com/${identity}.git`;
-  const ref = `refs/remotes/origin/${profile.base}`;
   const args = [
-    ...transportArgs(FETCH_RUN_ID),
+    ...gitPins(fetchUrl !== undefined), ...transportArgs(FETCH_RUN_ID),
     // Git would otherwise tidy up in the background, beside the reset and the run.
     '-c', 'gc.autoDetach=false', '-c', 'maintenance.autoDetach=false',
-    'fetch', '--quiet', '--no-tags', '--no-recurse-submodules', url, `+refs/heads/${profile.base}:${ref}`,
+    'fetch', '--quiet', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', url, ...refspecs,
   ];
-  const fetched = await input.github.withReadToken({ stateRoot: paths.botsState, runId: FETCH_RUN_ID }, () => git(place, args, fetchUrl !== undefined));
+  // In English, because the message is what tells a missing branch from a failed fetch.
+  const env = { ...gitEnv(place), LC_ALL: 'C' };
+  const fetched = await input.github.withReadToken({ stateRoot: paths.botsState, runId: FETCH_RUN_ID }, () =>
+    runProgram('git', args, { cwd: place.workFolder, env, timeoutMs: GIT_TIMEOUT_MS }));
   if (!fetched.ok) return refuse('fetch-failed', `${fetched.reason}: ${fetched.detail ?? ''}`);
-  if (fetched.value.status !== 0) return refuse('fetch-failed', lastWords(fetched.value));
-  const wanted = input.commit ?? ref;
+  return fetched.value.status === 0 ? { ok: true, value: null } : refuse('fetch-failed', lastWords(fetched.value));
+}
+
+function fetchedCommit(place: WorkPlace, wanted: string): Result<string> {
   const commit = readCommit(place, wanted);
   return commit === null ? refuse('fetch-failed', `the clone does not hold ${wanted}`) : { ok: true, value: commit };
+}
+
+async function fetchBase(place: WorkPlace, input: PrepareInput): Promise<Result<string>> {
+  const fetched = await fetchRefs(place, input, [baseSpec(place)]);
+  return fetched.ok ? fetchedCommit(place, input.commit ?? baseRef(place)) : fetched;
 }
 
 /**
@@ -289,11 +368,11 @@ function findSkilledLink(place: WorkPlace, commit: string, skilledTree: string):
 }
 
 /**
- * Give the owner every right on the folders of the clone, because neither git nor Node removes a file from a
- * read-only one. It follows no link. Where it fails, the reset says why.
+ * Give the owner every right on the folders below one, because neither git nor Node removes a file from a
+ * read-only one. It follows no link. Where it fails, the removal after it says why.
  */
-async function unlockFolders(place: WorkPlace): Promise<void> {
-  const args = ['-P', place.workFolder, '-type', 'd', '!', '-perm', '-700', '-exec', 'chmod', 'u+rwx', '{}', ';'];
+async function unlockFolders(place: WorkPlace, top: string): Promise<void> {
+  const args = ['-P', top, '-type', 'd', '!', '-perm', '-700', '-exec', 'chmod', 'u+rwx', '{}', ';'];
   await runProgram('/usr/bin/find', args, { cwd: place.workFolder, env: gitEnv(place), timeoutMs: GIT_TIMEOUT_MS });
 }
 
@@ -335,9 +414,15 @@ async function resetTo(place: WorkPlace, gitFolder: string, commit: string, skil
   return clean.status === 0 ? { ok: true, value: null } : refuse('reset-failed', lastWords(clean));
 }
 
-async function runSetup(place: WorkPlace, command: string, timeoutMs: number): Promise<Result<null>> {
-  const env = Object.fromEntries(SETUP_VARIABLES.flatMap((name) => (place.env[name] === undefined ? [] : [[name, place.env[name]]])));
-  const end = await runProgram('/bin/sh', ['-c', command], { cwd: place.workFolder, env, timeoutMs });
+/** Run the setup command in a folder that holds a merged commit. It runs on the host, so a person has to have approved it. */
+async function runSetup(input: Pick<PrepareInput, 'loaded' | 'env' | 'setupTimeoutMs'>, folder: string): Promise<Result<null>> {
+  const { loaded, env: hostEnv, setupTimeoutMs: timeoutMs = SETUP_TIMEOUT_MS } = input;
+  const { setup } = loaded.profile.commands;
+  if (setup === null) return { ok: true, value: null };
+  const approved = profileApproved(loaded, hostEnv);
+  if (!approved.ok) return approved;
+  const env = Object.fromEntries(SETUP_VARIABLES.flatMap((name) => (hostEnv[name] === undefined ? [] : [[name, hostEnv[name]]])));
+  const end = await runProgram('/bin/sh', ['-c', setup], { cwd: folder, env, timeoutMs });
   if (end.isTimeout) return refuse('setup-timeout', `no end after ${Math.round(timeoutMs / 1000)} seconds`);
   return end.status === 0 ? { ok: true, value: null } : refuse('setup-failed', lastWords(end));
 }
@@ -361,13 +446,13 @@ async function checkClean(place: WorkPlace, commit: string, skilledLink: string 
  *   `clone-missing`, `clone-held`, `run-outside-feeder`, `git-pointer`, `git-config`,
  *   `baseline-missing` for a damaged baseline file, `fetch-failed` and `skilled-link-changed`.
  *   After the reset began: `reset-failed`, `setup-failed`, `setup-timeout`, `setup-dirty`,
- *   `baseline-failed` and `config-unreadable`.
+ *   `baseline-failed` and `config-unreadable`. Also `profile-unapproved`, or why the approval
+ *   cannot be judged, when the profile has a setup command, which then did not run.
  */
 export async function prepareClone(input: PrepareInput): Promise<Result<PreparedClone>> {
   const { loaded, env } = input;
   const { profile, paths, identity } = loaded;
   const place: WorkPlace = { loaded, env, workFolder: profile.clone };
-  if (!existsSync(join(profile.clone, '.git'))) return refuse('clone-missing', profile.clone);
   if (input.hold !== null) return refuse('clone-held', input.hold);
   const live = liveRunFiles(paths.botsState, identity);
   if (live.length > 0) return refuse('run-outside-feeder', live.map(({ botId, runId }) => `${botId} ${runId}`).join(', '));
@@ -381,12 +466,11 @@ export async function prepareClone(input: PrepareInput): Promise<Result<Prepared
   if (!link.ok) return link;
 
   // Before the work is kept, because git also skips a folder it cannot read.
-  await unlockFolders(place);
+  await unlockFolders(place, profile.clone);
   const work = keepWork(place, link.value);
   const reset = await resetTo(place, checked.value, target.value, link.value);
   if (!reset.ok) return reset;
-  const { setup } = profile.commands;
-  const built = setup === null ? reset : await runSetup(place, setup, input.setupTimeoutMs ?? SETUP_TIMEOUT_MS);
+  const built = await runSetup(input, profile.clone);
   // Also after a failed setup. An install may add a git config key before it fails, and against an
   // older baseline that key would stop every later cycle as if a bot had added it.
   const baseline = takeGitBaseline({ loaded, env });
@@ -397,7 +481,251 @@ export async function prepareClone(input: PrepareInput): Promise<Result<Prepared
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 5. PARKED DIGEST
+// 5. PULL REQUEST HEAD
+// ───────────────────────────────────────────────────────────────────
+
+const cloneOf = ({ loaded, env }: Omit<WorkPlace, 'workFolder'>): WorkPlace => ({ loaded, env, workFolder: loaded.profile.clone });
+// A ref keeps the commit from being collected while a tree or a question needs it.
+const pullRef = (number: number): string => `refs/factory/pull/${number}`;
+
+/**
+ * Fetch the head of a pull request to a private ref of the clone. The files of
+ * the clone stay as they are.
+ *
+ * @returns The head, or `person-pushed` when it is not `headCommit`. Otherwise
+ *   `clone-missing`, `git-pointer`, `git-config`, `baseline-missing` or `fetch-failed`.
+ */
+export async function fetchPullRequestHead(input: PullRequestHeadInput): Promise<Result<string>> {
+  const { number, headCommit } = input;
+  const place = cloneOf(input);
+  const checked = checkClone(place);
+  if (!checked.ok) return checked;
+  const fetched = await fetchRefs(place, input, [`+refs/pull/${number}/head:${pullRef(number)}`]);
+  if (!fetched.ok) return fetched;
+  const head = fetchedCommit(place, pullRef(number));
+  if (!head.ok || headCommit === undefined || head.value === headCommit) return head;
+  return refuse('person-pushed', `the head is ${head.value} and not ${headCommit}`);
+}
+
+/** Delete the private ref of a pull request that closed. A ref that is gone already is no fault. */
+export function dropPullRequestHead(input: Omit<WorkPlace, 'workFolder'>, number: number): Result<null> {
+  const place = cloneOf(input);
+  const checked = checkClone(place);
+  if (!checked.ok) return checked;
+  return askGit(place, ['update-ref', '-d', pullRef(number)]) === null ? refuse('ref-delete-failed', pullRef(number)) : { ok: true, value: null };
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 6. TREES
+// ───────────────────────────────────────────────────────────────────
+
+function hasTree(record: RunRecord): record is TreeRecord {
+  const { worktree, worktreePath, branch } = record.evidence;
+  // A tree with another disposition is gone, or a run still works in it.
+  return worktree?.disposition === 'kept' && worktree.baseCommit !== null && worktreePath !== null && branch !== null;
+}
+
+/** The kept trees of the bots on pull requests, by path. A parked run and its resume name the same one. */
+function keptTrees({ loaded }: ReleaseInput): Map<string, TreeRecord[]> {
+  const { paths, profile, identity } = loaded;
+  const bots = new Set(Object.entries(profile.bots).filter(([, { rule }]) => TREE_RULES.includes(rule)).map(([botId]) => botId));
+  const trees = new Map<string, TreeRecord[]>();
+  for (const entry of listRunHistory(paths.botsState).entries) {
+    if (entry.identity !== identity || !bots.has(entry.botId)) continue;
+    const read = readRunRecord(paths.botsState, identity, entry.runId);
+    if (!read.ok || !hasTree(read.value.record)) continue;
+    const { worktreePath } = read.value.record.evidence;
+    trees.set(worktreePath, [...(trees.get(worktreePath) ?? []), read.value.record]);
+  }
+  return trees;
+}
+
+/** Whether nobody needs a tree any more. One whose item is unknown stays, because a person may still want to look at it. */
+function isDone({ items, jobs, openPullRequests }: ReleaseInput, path: string, records: readonly TreeRecord[]): boolean {
+  const runs = new Set(records.map(({ identity }) => identity.runId));
+  // By the run too: a clone that was made anew counts its trees from one again, so an old job can name this folder.
+  const own = jobs.filter(({ workFolder, runId }) => workFolder === path && runId !== null && runs.has(runId));
+  if (own.some(({ result }) => result === 'published' || result === 'nothing-to-publish')) return true;
+  const item = items.find(({ id, runId }) => (runId !== null && runs.has(runId))
+    || own.some(({ itemId }) => itemId === id)
+    // The key of the request starts with the item, also when a later attempt took the place of this run.
+    || records.some(({ request }) => request.eventKey?.startsWith(`${id}:`)));
+  if (item?.state === 'done') return true;
+  if (item?.state !== 'failed') return false;
+  // The question ended and no run went on in the tree, so it holds no result to look at.
+  if (records.every(({ evidence }) => evidence.worktree.keptReason === AWAITING_DECISION)) return true;
+  return openPullRequests !== null && item.pullRequest !== null && !openPullRequests.includes(item.pullRequest);
+}
+
+/**
+ * Remove the trees of the fix and review bots that are done with: published or
+ * empty, parked for a question that ended without a resume, or of a pull
+ * request that is closed. The caller holds the lock and has stored the results
+ * of the jobs. The run record is marked last, so a release that was killed is
+ * finished by the next call.
+ *
+ * @returns One line for each tree that should be gone and is still there, or
+ *   `run-outside-feeder` or a refusal of the clone, after which nothing was removed.
+ */
+export function releaseTrees(input: ReleaseInput): Result<string[]> {
+  const { loaded: { paths, profile, identity } } = input;
+  const place = cloneOf(input);
+  // A run started by hand can work in a tree that looks finished.
+  const live = liveRunFiles(paths.botsState, identity);
+  if (live.length > 0) return refuse('run-outside-feeder', live.map(({ botId, runId }) => `${botId} ${runId}`).join(', '));
+  const due = [...keptTrees(input)].filter(([path, records]) => isDone(input, path, records));
+  if (due.length === 0) return { ok: true, value: [] };
+  const checked = checkClone(place);
+  if (!checked.ok) return checked;
+
+  const problems: string[] = [];
+  for (const [path, records] of due) {
+    const { branch, worktree: { baseCommit, workCommit } } = records[0].evidence;
+    const links = [...new Set(records.flatMap(({ evidence }) => evidence.worktree.links))];
+    const freed = releaseBotWorktree(profile.clone, {
+      path, branch, baseCommit, links, createdDirs: [], ...(workCommit === undefined ? {} : { workCommit }),
+    }, gitEnv(place));
+    if (freed.disposition !== 'removed') {
+      problems.push(`${path}: ${freed.keptReason ?? 'kept'}: ${freed.detail ?? ''}`);
+      continue;
+    }
+    for (const record of records) {
+      const worktree: WorktreeEvidence = { ...record.evidence.worktree, disposition: 'removed', keptReason: null, detail: freed.detail };
+      const written = writeRunRecord(paths.botsState, { ...record, evidence: { ...record.evidence, worktree } });
+      if (!written.ok) problems.push(`${path}: ${written.reason}: ${written.detail ?? ''}`);
+    }
+    writeGenerationStamp(paths.botsState, identity);
+  }
+  return { ok: true, value: problems };
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 7. BRANCH OF A DESIGN CHECK
+// ───────────────────────────────────────────────────────────────────
+
+const isLockfile = (path: string): boolean => LOCKFILES.includes(basename(path).toLowerCase());
+
+/** Whether a coding CLI would load the path by itself. The run would be refused later, after all the pictures. */
+function isInstructionFile(path: string): boolean {
+  // Upper case first, because some letters meet only there on a disk that ignores case.
+  const folded = path.normalize('NFC').toUpperCase().toLowerCase();
+  if (!path.startsWith('bots/') && INSTRUCTION_FILES.anyFolder.some((name) => basename(folded) === name.toLowerCase())) return true;
+  return INSTRUCTION_FILES.fromRoot.some((entry) => folded === entry || (entry.endsWith('/') && folded.startsWith(entry))
+    // A link in the place of a parent folder replaces all that lies under it.
+    || entry.startsWith(`${folded}/`));
+}
+
+/** Write the files of a commit into a folder, through an index of its own. The clone keeps its files. */
+async function exportCommit(place: WorkPlace, commit: string, folder: string): Promise<Result<null>> {
+  const index = `${folder}.index`;
+  const env = { ...gitEnv(place), GIT_INDEX_FILE: index };
+  rmSync(index, { force: true });
+  try {
+    for (const args of [['read-tree', `${commit}^{tree}`], ['checkout-index', '--all', '--quiet', `--prefix=${folder}/`]]) {
+      const run = await runProgram('git', [...gitPins(), ...args], { cwd: place.workFolder, env, timeoutMs: GIT_TIMEOUT_MS });
+      if (run.status !== 0) return refuse('export-failed', lastWords(run));
+    }
+    return { ok: true, value: null };
+  } finally {
+    rmSync(index, { force: true });
+  }
+}
+
+/**
+ * Install the packages of a merged commit once, apart from the clone, whose own
+ * packages belong to a newer base and can be written by a bot.
+ *
+ * @returns The folder that holds `node_modules`, or null when the commit needs none.
+ *   Otherwise `diff-read-failed`, `export-failed`, `setup-failed`, `setup-timeout`,
+ *   `profile-unapproved` or why the approval cannot be judged.
+ */
+export async function installPackages(input: Pick<BranchInput, 'loaded' | 'env' | 'setupTimeoutMs'>, commit: string): Promise<Result<string | null>> {
+  const { loaded, env } = input;
+  const { paths, profile: { commands: { setup } } } = loaded;
+  if (setup === null) return { ok: true, value: null };
+  const place = cloneOf(input);
+  const listed = askGit(place, ['ls-tree', '-r', '-z', '--full-tree', commit]);
+  if (listed === null) return refuse('diff-read-failed', commit);
+  const locks = listed.split('\0').filter((line) => isLockfile(line.slice(line.indexOf('\t') + 1)));
+  // Without a lockfile nothing says that two commits need the same packages. Another setup command can install others.
+  const key = createHash('sha256').update(JSON.stringify([setup, locks.length === 0 ? commit : locks])).digest('hex');
+  const folder = join(paths.packages, key);
+  if (!existsSync(folder)) {
+    // Asked before the export too, so a refusal leaves no files behind.
+    const approved = profileApproved(loaded, env);
+    if (!approved.ok) return approved;
+    const partial = `${folder}.partial`;
+    if (existsSync(partial)) await unlockFolders(place, partial);
+    rmSync(partial, { recursive: true, force: true });
+    mkdirSync(partial, { recursive: true, mode: STATE_DIR_MODE });
+    const exported = await exportCommit(place, commit, partial);
+    if (!exported.ok) return exported;
+    const built = await runSetup(input, partial);
+    if (!built.ok) return built;
+    // The full name appears only after a whole install, so a killed one is never used.
+    renameSync(partial, folder);
+  }
+  return { ok: true, value: existsSync(join(folder, 'node_modules')) ? folder : null };
+}
+
+/**
+ * Fetch a branch beside its base and list what it changed, before anything of
+ * it runs. Only what the branch itself changed since it left the base branch
+ * counts. The files of the clone stay as they are.
+ *
+ * @returns The commit and its changes. Endings, with the path: `dependencies-changed`, and
+ *   for a pull request `branch-instructions`, because a bot starts on that one. A branch that
+ *   is not there is `branch-missing` by its name and `fetch-failed` by its number. Host failures:
+ *   `clone-missing`, `git-pointer`, `git-config`, `baseline-missing`, `fetch-failed`,
+ *   `merge-base-missing` and `diff-read-failed`.
+ */
+export async function readBranch(input: BranchInput | NamedBranchInput): Promise<Result<BranchState>> {
+  const place = cloneOf(input);
+  const checked = checkClone(place);
+  if (!checked.ok) return checked;
+  const { identity, profile: { base } } = input.loaded;
+  const named = 'branch' in input ? input.branch : null;
+  const [source, ref] = 'branch' in input ? [`refs/heads/${input.branch}`, LOOK_REF] : [`refs/pull/${input.number}/head`, pullRef(input.number)];
+  // The base too, or a change that the branch took over from a newer base would count as its own.
+  const fetched = await fetchRefs(place, input, [baseSpec(place), `+${source}:${ref}`]);
+  if (!fetched.ok) {
+    const isMissing = named !== null && fetched.detail?.includes(`couldn't find remote ref ${source}`);
+    return isMissing ? refuse('branch-missing', `${identity} has no branch ${named}`) : fetched;
+  }
+  const head = fetchedCommit(place, ref);
+  if (!head.ok) return head;
+  const commit = head.value;
+  const mergeBase = askGit(place, ['merge-base', baseRef(place), commit])?.trim();
+  if (mergeBase === undefined) return refuse('merge-base-missing', `${commit} shares no commit with ${base}`);
+  const diff = askGit(place, ['diff', '--name-status', '-z', '--no-renames', mergeBase, commit]);
+  if (diff === null) return refuse('diff-read-failed', commit);
+
+  const fields = diff.split('\0');
+  const changes: BranchFile[] = [];
+  for (let at = 0; at + 1 < fields.length; at += 2) changes.push({ status: fields[at], path: fields[at + 1] });
+  const instruction = named === null ? changes.find(({ path }) => isInstructionFile(path)) : undefined;
+  if (instruction !== undefined) return refuse('branch-instructions', instruction.path);
+  const lockfile = changes.find(({ path }) => isLockfile(path));
+  if (lockfile !== undefined) return refuse('dependencies-changed', lockfile.path);
+  return { ok: true, value: { commit, mergeBase, changes } };
+}
+
+/**
+ * Fetch the branch of a design check and settle whether its code can be
+ * pictured. The clone stands on the base branch.
+ *
+ * @returns The commit and its packages, or a refusal of `readBranch` or `installPackages`.
+ */
+export async function prepareBranch(input: BranchInput): Promise<Result<PreparedBranch>> {
+  const read = await readBranch(input);
+  if (!read.ok) return read;
+  const { commit, mergeBase } = read.value;
+  const packages = await installPackages(input, mergeBase);
+  return packages.ok ? { ok: true, value: { commit, mergeBase, packages: packages.value } } : packages;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 8. PARKED DIGEST
 // ───────────────────────────────────────────────────────────────────
 
 /**

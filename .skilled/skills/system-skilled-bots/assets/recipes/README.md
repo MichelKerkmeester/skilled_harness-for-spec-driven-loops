@@ -1,12 +1,12 @@
 ---
 title: "system-skilled-bots recipe gallery"
-description: "Eight BOT.md recipes that run on today's runtime, each copied into a new bot by /bots:create --recipe and kept valid by a gate."
+description: "BOT.md recipes, the software factory's included, each copied into a new bot by /bots:create --recipe and kept valid by a gate."
 trigger_phrases:
   - "recipe gallery"
   - "bot recipes"
   - "bots create --recipe"
   - "scheduled deep review recipe"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # system-skilled-bots / assets / recipes
@@ -15,7 +15,7 @@ version: 1.0.7.0
 
 ## 1. OVERVIEW
 
-A recipe is one folder under this one holding exactly two files: `bot.txt`, a complete bot definition, and `recipe.json`, the parameters that fill it. The definition is kept as plain text, not markdown, because its `{{token}}` placeholders are not valid YAML until they are filled; the filled copy is installed as `BOT.md`. Every recipe here runs on today's runtime. None of them needs a new key, a new verb or a new runtime module, so a bot made from one starts on the same runner as a hand-written bot.
+A recipe is one folder under this one holding exactly two files: `bot.txt`, a complete bot definition, and `recipe.json`, the parameters that fill it. The definition is kept as plain text, not markdown, because its `{{token}}` placeholders are not valid YAML until they are filled. The filled copy is installed as `BOT.md`. Every recipe here is a plain bot definition that starts on the same runner as a hand-written bot. The recipes whose name starts with `factory-` are the bots of the software factory. They take their work from the job file that the factory writes, so they do nothing useful without it.
 
 A recipe is copied when a bot is created. The copy replaces every `{{token}}` with its value, so no `BOT.md` in a repository points back at a recipe, and a later change to a recipe never reaches a bot already made from it.
 
@@ -33,10 +33,22 @@ A recipe is copied when a bot is created. The copy replaces every `{{token}}` wi
 | `nightly-report` | cron `0 2 * * *` | Writes a nightly report of merged commits, open pull requests and failing checks. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 | `review-then-fix` | manual | Reviews a folder, asks before it fixes anything and applies the fixes after your answer. | `bots run <bot-id>`, `bots inbox`, `bots answer <item-id> yes --scope once`, `bots drain` |
 | `scheduled-deep-review` | cron `0 3 * * *` | Runs one `/deep:review` loop on a folder into the spec folder you name, capped at a few iterations so it ends inside the 3,600 s executor ceiling. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
+| `factory-fix` | queue `factory` | Repairs one open pull request that has a failed check or a blocking review finding, in a tree of its own. | `node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve <bot-id> --repo <clone>` |
+| `factory-parity` | queue `factory` | Edits code in a tree of its own until it matches its design, from differences another program measured. | `node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve <bot-id> --repo <clone>` |
+| `factory-review` | queue `factory` | Reads one pull request at its head with read-only tools and reports findings for another program to post. | `node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve <bot-id> --repo <clone>` |
+| `factory-standards` | queue `factory` | Compares one file of coding rules with the code it governs. It may fix code and never edits a rule. | `node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve <bot-id> --repo <clone>` |
+| `factory-ticket` | queue `factory` | Plans one ticket, waits for a person's approval and then builds it. | `node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve <bot-id> --repo <clone>` |
+| `factory-upkeep` | queue `factory` | Makes one small upkeep change with evidence, or none. | `node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve <bot-id> --repo <clone>` |
+
+A factory bot is approved with `factory.cjs approve` and the path of the factory clone, not with the `bots` commands of the other recipes. `bots setup factory` writes the ticket, review, fix and upkeep bots and asks for the approvals. `bots setup factory <bot-id>` adds one more bot, such as a parity or a standards bot.
+
+`factory-ticket`, `factory-upkeep` and `factory-standards` declare `isolation: shared`, so they edit the checkout they run in. Run them only in a factory clone that nobody else works in, never in your own checkout.
+
+A design check starts when a ClickUp task with the tag of `parity` arrives in its status, or through `factory.cjs parity <task id>`. A check of the coding rules files a GitHub issue for a rule that is stale or unclear. In a repository that owns its `sk-code` rules and set `ruleChanges`, a person approves a proposed change by setting the trigger label of the GitHub tracker on the issue. Closing the issue says no. `factory-standards` has no network, so it compares a rule only with this repository and never with practice outside the repository.
 
 Each cron expression is that recipe's default. A create run that supplies its own `schedule` value replaces it.
 
-`clickup-code-review`, `review-then-fix` and `scheduled-deep-review` declare `isolation: worktree`, and the others declare `isolation: shared`. The first acts on ClickUp text it does not control, the second edits code and the third writes a whole review packet, so each runs in a numbered worktree of its own instead of your checkout. What such a run writes stays in that tree, and the run record names the tree's path and branch when the run keeps it.
+`clickup-code-review`, `review-then-fix`, `scheduled-deep-review`, `factory-fix`, `factory-parity` and `factory-review` declare `isolation: worktree`, and the others declare `isolation: shared`. `clickup-code-review` acts on ClickUp text it does not control, `review-then-fix` edits code and `scheduled-deep-review` writes a whole review packet, so each runs in a numbered worktree of its own instead of your checkout. `factory-fix`, `factory-parity` and `factory-review` run in a tree made at the commit the factory names in the request. What such a run writes stays in that tree, and the run record names the tree's path and branch when the run keeps it.
 
 `scheduled-deep-review` requires `spec_folder`, a folder under `specs/` that already holds `spec.md`, because `/deep:review` keeps its state under `<spec_folder>/review/`. The copy refuses `parameter-missing` without one, the bot binds it as its `spec_folder` and the body passes it as `--spec-folder`. The body also passes `--executor=cli-codex`: the bot is already the codex executor, so the workflow runs each iteration in that same process rather than starting a codex inside a codex run, which its recursion guard refuses. The recipe supports `cli-codex` only: the checker refuses a bot whose body passes `--executor=<kind>` to a deep-loop command while its `runtime.kind` is another kind, as `executor-runtime-mismatch`. The gate makes the sample's spec folder in its temp checkout.
 

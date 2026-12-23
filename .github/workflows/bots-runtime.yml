@@ -80,9 +80,14 @@ jobs:
     # osascript. The suites stub both, but the runner's process and path handling
     # is only proven on the platform it ships for.
     runs-on: macos-latest
-    # One local run of the suite takes about 65 seconds. The four installs take
-    # most of the job, so the limit leaves room for a cold npm cache.
+    # The whole suite took more than eight minutes in one job before the factory
+    # suites joined it. Vitest splits by file count, so each entry runs one third
+    # of the files and the limit leaves room for a cold npm cache.
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       # No suite in this job reads loop state, so the checkout skips the research, review,
       # scratch and archive folders under specs/.
@@ -118,12 +123,14 @@ jobs:
           npm --prefix .skilled/skills/system-skilled-bots/runtime ci
 
       - name: Typecheck the bots runtime
+        if: matrix.shard == 1
         run: npm --prefix .skilled/skills/system-skilled-bots/runtime run typecheck
 
       - name: Run the bots runtime suites
-        run: npm --prefix .skilled/skills/system-skilled-bots/runtime test
+        run: npm --prefix .skilled/skills/system-skilled-bots/runtime test -- --shard=${{ matrix.shard }}/3
 
       - name: Run the post-commit enqueue harness
+        if: matrix.shard == 1
         run: bash .skilled/skills/system-skilled-bots/runtime/tests/post-commit-leg.test.sh
 
   bots-systemd:

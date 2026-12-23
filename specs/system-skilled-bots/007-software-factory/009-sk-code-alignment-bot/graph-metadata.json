@@ -47,7 +47,8 @@
       "goal.md",
       "implementation-summary.md",
       ".codex/config.toml",
-      ".skilled/skills/sk-code/mode-registry.json"
+      ".skilled/skills/sk-code/mode-registry.json",
+      "scratch/baseline.txt"
     ],
     "entities": [
       {
@@ -96,6 +97,12 @@
         "name": "mode-registry.json",
         "kind": "config",
         "path": ".skilled/skills/sk-code/mode-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
         "source": "derived"
       },
       {
@@ -187,17 +194,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The sk-code modes tell every bot and session how code is written, but nobody checks on a schedule whether the code still follows them or whether a rule still fits the code",
     "created_at": "2026-12-22T08:35:19Z",
-    "last_save_at": "2026-12-23T00:13:11.323Z",
+    "last_save_at": "2026-12-23T04:03:57.708Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,13 +209,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a35db1dfd238b8abfee4b16bf0cd5583ad6a7c80c6c9210b10063a5af55f881a",
+    "source_fingerprint": "sha256:ba7ed3165589e8a43cdbabdec3013a87ee50dd616cf9f2474cc98efbbc816daa",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a936a4c77beaeda1e1ca8a3f551c5a327b7606090406c5526b66cc81c5c729c9",
-      "plan.md": "5219bd9e49059cd29512877030d8350aec42c1a635771e6fc106fc0dce76133f",
-      "tasks.md": "e8a890692e6d1e5aad8064a44ffa5a8959295ee07e493f1fd37cf8c404313f7e",
-      "implementation-summary.md": "e4917c6912ccabb0257871786097c5fd360bf770b18860213298ec636d9e264a"
+      "plan.md": "e892ad0afbf0bbc44e657a1427c59631f735760cf662297293eca4cf820700b3",
+      "tasks.md": "f05c70610d3f7885b1d7431c9595d143dea132551390f0d1c37ec480d2a48cd7",
+      "implementation-summary.md": "fd6a92b838fab4453f87a20f3c43ddcff660c5df6b1959eeaca3931f5d7b2dae"
     },
     "last_active_child_id": null,
     "last_active_at": null

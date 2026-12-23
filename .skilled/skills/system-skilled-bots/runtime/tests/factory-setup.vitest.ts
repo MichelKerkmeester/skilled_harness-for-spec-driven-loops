@@ -3,34 +3,45 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // The steps that fit a factory to a repository, from a checkout without a
-// settings file to a clone at the merged commit. The terminal, the vault and
-// the token are fakes, GitHub is a bare repository in a temporary folder and
-// every yes comes from the fake terminal.
+// settings file to an installed job, and one ticket that then becomes a pull
+// request. The terminal, the vault, the token and the scheduler are fakes,
+// GitHub is a bare repository in a temporary folder with a loopback server for
+// its API and every yes comes from the fake terminal. No case loads a job or
+// starts a real coding CLI.
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { acquireFactoryLock, factoryPaths } from '../factory/factory-state.js';
-import { parseProfile } from '../factory/profile.js';
+import { loadProfile, parseProfile } from '../factory/profile.js';
 import { FACTORY_SCOPE, factorySetupExit, factorySetupSteps } from '../factory/setup.js';
+import { digestOf } from '../lib/approval.js';
 import { parsePrivateKey } from '../lib/github-app.js';
+import { disableSchedule, FACTORY_ID, readInstallRecord } from '../lib/installer.js';
 import { queueFolders } from '../lib/request-queue.js';
 import { checkSteps, runSteps } from '../lib/setup-steps.js';
 import { filesUnder } from './runner-support.js';
-import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, writeConfig } from './support.js';
-import { worldGit, writeFiles } from './support/factory-support.js';
-import { generateTestKeyPair } from './support/fake-github.js';
+import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, tempSkilledTree, writeConfig } from './support.js';
+import { stubRuns, worldGit, writeFiles } from './support/factory-support.js';
+import { generateTestKeyPair, startFakeGithub } from './support/fake-github.js';
 
 import type { FactoryPaths } from '../factory/factory-state.js';
 import type { FactorySetupOptions, SetupVault } from '../factory/setup.js';
+import type { InstallerSeams } from '../lib/installer.js';
 import type { SecretBackend, SecretListing } from '../lib/secrets.js';
 import type { RunOutcome } from '../lib/setup-steps.js';
+import type { FakeGithub, TestKeyPair } from './support/fake-github.js';
 
-afterEach(cleanupTemp);
+const fakes: FakeGithub[] = [];
+
+afterEach(async () => {
+  for (const fake of fakes.splice(0)) await fake.close();
+  cleanupTemp();
+});
 
 // ───────────────────────────────────────────────────────────────────
 // 1. FIXTURES
@@ -55,13 +66,20 @@ const FILES = {
 /** What a person types for a tracker on GitHub and an App. */
 const REPLIES: Readonly<Record<string, string>> = { 'Allowed authors': 'maintainer', 'App id': '4242', 'Installation id': '77' };
 
-let keyText: string | undefined;
+/** The yes to every approval. Without it a setup stops at the first one. */
+const APPROVE = { 'Type yes to approve': 'yes' };
+const STUBS = resolve(import.meta.dirname, 'fixtures', 'stub-executor');
+const DRIVER = resolve(import.meta.dirname, 'support', 'factory-feeder-driver.cjs');
+const PROGRAM = resolve(RUNTIME, '..', 'scripts', 'factory.cjs');
+const JOB_LABEL = 'com.skilled.bots.acme_2fwidgets.factory';
+
+let keys: TestKeyPair | undefined;
 
 /** A throwaway App key in the form the setup line takes, so no value stands in this file. */
 function appKey(): string {
-  keyText ??= generateTestKeyPair().privateKey
+  keys ??= generateTestKeyPair();
+  return keys.privateKey
     .split('\n').filter((line) => !line.startsWith('-----')).join('');
-  return keyText;
 }
 
 interface World {
@@ -79,6 +97,30 @@ interface World {
   stores: unknown[];
   lines: string[];
   questions: string[];
+  /** The labels the stand-in scheduler runs, and the ones it holds. */
+  jobs: { loaded: Set<string>; disabled: Set<string> };
+}
+
+/** A scheduler in memory with a folder of its own, so no case can reach the one of this host. */
+function fakeScheduler({ loaded, disabled }: World['jobs']): Partial<InstallerSeams> {
+  return {
+    agentsDir: tempDir('factory-agents-'),
+    accountHome: tempDir('factory-account-'),
+    domain: 'gui/501',
+    plutil: (args) => spawnSync('/usr/bin/plutil', args, { encoding: 'utf8' }),
+    launchctl: ([verb, target = '', path = '']) => {
+      const label = target.split('/').slice(2).join('/');
+      const name = path.split('/').at(-1)?.replace(/\.plist$/, '') ?? '';
+      const answer = (isOk: boolean, stdout = '') => ({ status: isOk ? 0 : 5, stdout, stderr: '' });
+      if (verb === 'print-disabled') return answer(true, `disabled services = {\n${[...disabled].map((held) => `\t"${held}" => disabled\n`).join('')}}\n`);
+      if (verb === 'print') return answer(loaded.has(label));
+      if (verb === 'bootout') return answer(loaded.delete(label));
+      if (verb === 'enable') disabled.delete(label);
+      if (verb === 'disable') disabled.add(label);
+      if (verb === 'bootstrap' && !disabled.has(name)) loaded.add(name);
+      return answer(verb !== 'bootstrap' || loaded.has(name));
+    },
+  };
 }
 
 function world(files: Readonly<Record<string, string>> = FILES, origin: string | undefined = `https://github.com/${IDENTITY}.git`): World {
@@ -95,6 +137,7 @@ function world(files: Readonly<Record<string, string>> = FILES, origin: string |
   worldGit({ env }, remote, 'init', '-q', '--bare', '-b', 'main');
   const made: World = {
     repo, remote, env, replies: { ...REPLIES }, yes: true, rows: new Map(), stores: [], lines: [], questions: [],
+    jobs: { loaded: new Set(), disabled: new Set() },
     secrets: { 'github-app-key': appKey() },
     paths: factoryPaths(join(stateHome, 'system-skilled-bots', 'factory', ...IDENTITY.split('/'))),
     options: {} as FactorySetupOptions,
@@ -109,7 +152,7 @@ function world(files: Readonly<Record<string, string>> = FILES, origin: string |
     },
   };
   made.options = {
-    checkoutRoot: repo, skilledTree: REAL_CHECKOUT, env, actor: 'tester', vault, fetchUrl: remote,
+    checkoutRoot: repo, skilledTree: REAL_CHECKOUT, env, actor: 'tester', vault, fetchUrl: remote, installer: fakeScheduler(made.jobs),
     github: { withReadToken: async (_place, work) => ({ ok: true, value: await work() }) },
     io: {
       out: (line) => { made.lines.push(line); },
@@ -165,6 +208,45 @@ const settingsOf = (at: World): Record<string, unknown> => JSON.parse(readFileSy
 const botFolders = (at: World): string[] => readdirSync(join(at.repo, 'bots')).filter((name) => name !== 'factory.json' && name !== 'config.json').sort();
 const statusOf = (at: World): string => worldGit(at, at.repo, 'status', '--porcelain', '--untracked-files=all');
 const cloneHead = (at: World): string => worldGit(at, at.paths.clone, 'rev-parse', 'HEAD');
+
+/**
+ * A runtime tree with the programs of this checkout and only the skills the bots read. A run writes
+ * nothing here, and the installer refuses a linked worktree, which this checkout can be.
+ */
+function runtimeTree(): string {
+  const tree = tempSkilledTree(true);
+  const skills = join(REAL_CHECKOUT, '.skilled', 'skills');
+  for (const skill of ['system-spec-kit', 'sk-code']) {
+    mkdirSync(join(tree, '.skilled', 'skills', skill));
+    copyFileSync(join(skills, skill, 'SKILL.md'), join(tree, '.skilled', 'skills', skill, 'SKILL.md'));
+  }
+  symlinkSync(join(skills, 'system-skilled-bots'), join(tree, '.skilled', 'skills', 'system-skilled-bots'));
+  symlinkSync(join(REAL_CHECKOUT, '.skilled', 'bin'), join(tree, '.skilled', 'bin'));
+  return tree;
+}
+
+/** Link the checkout to a runtime tree of its own, as a host does. Git lists the link nowhere. */
+function linkCheckout(at: World): void {
+  at.options.skilledTree = runtimeTree();
+  appendFileSync(join(at.repo, '.git', 'info', 'exclude'), '\n/.skilled\n');
+  symlinkSync(join(at.options.skilledTree, '.skilled'), join(at.repo, '.skilled'));
+}
+
+/** Put the stand-ins for the coding CLIs first, with only node and the system folders behind them. */
+function useStubs(at: World): void {
+  at.env.PATH = [STUBS, dirname(process.execPath), '/usr/bin', '/bin'].join(':');
+}
+
+/** A merged world whose person says yes to every approval and whose checkout can hold a job. */
+async function ready(): Promise<World & { head: string }> {
+  const at = await merged();
+  linkCheckout(at);
+  useStubs(at);
+  at.replies = { ...at.replies, ...APPROVE };
+  return at;
+}
+
+const jobRecord = (at: World) => readInstallRecord(join(at.env.XDG_STATE_HOME as string, 'system-skilled-bots'), IDENTITY, FACTORY_ID);
 
 /** A private copy of a shipped recipe, with its text changed. */
 function privateRecipe(change: (text: string) => string, name = 'factory-upkeep'): string {
@@ -416,14 +498,32 @@ describe('merge step', () => {
     const seen = worldGit(at, at.repo, 'rev-parse', 'refs/remotes/origin/main');
     merge(at);
     worldGit(at, at.repo, 'update-ref', 'refs/remotes/origin/main', seen);
-    expect(await setup(at)).toMatchObject({ kind: 'done', exit: 0 });
-    expect(at.questions).toEqual([]);
+    expect(await setup(at)).toMatchObject({ kind: 'waiting', step: 'approve', exit: 5 });
+    expect(at.questions).toEqual([`Type yes to approve ${SETTINGS}: `]);
   }, TIMEOUT);
 
   it('waits when the merged settings are not the ones of the checkout', async () => {
     const at = await merged();
     writeFiles(at.repo, { [SETTINGS]: JSON.stringify({ ...settingsOf(at), pollSeconds: 60 }) });
     expect(await setup(at)).toMatchObject({ kind: 'waiting', step: 'merge', detail: `factory-not-on-base: ${SETTINGS}` });
+    expect(at.lines.join('\n')).toMatch(/commit the new files[^]*git push/);
+  }, TIMEOUT);
+
+  it('asks for a pull when the checkout is only behind the base branch', async () => {
+    const at = await merged();
+    writeFiles(at.repo, { [SETTINGS]: `${JSON.stringify({ ...settingsOf(at), pollSeconds: 60 }, null, 2)}\n` });
+    merge(at);
+    worldGit(at, at.repo, 'reset', '-q', '--hard', at.head);
+
+    expect(await setup(at)).toEqual({ kind: 'waiting', step: 'merge', detail: `factory-not-on-base: ${SETTINGS}`, exit: 5 });
+    expect(at.lines).toContain('  git pull --ff-only origin main');
+    expect(at.lines.join('\n')).not.toMatch(/git (add|commit|push)/);
+
+    // A change of the person's own still has to be merged, whatever the base branch holds.
+    writeFiles(at.repo, { [SETTINGS]: JSON.stringify({ ...settingsOf(at), pollSeconds: 90 }) });
+    expect(await setup(at)).toMatchObject({ kind: 'waiting', step: 'merge' });
+    expect(at.lines).toContain('  git push');
+    expect(at.lines.join('\n')).not.toContain('git pull');
   }, TIMEOUT);
 });
 
@@ -458,7 +558,7 @@ function killedSetup(at: World): NodeJS.Signals | null {
     });
   `);
   const env = { ...at.env, PATH: `${folder}:${at.env.PATH}` };
-  const input = JSON.stringify({ checkoutRoot: at.repo, skilledTree: REAL_CHECKOUT, env, fetchUrl: at.remote });
+  const input = JSON.stringify({ checkoutRoot: at.repo, skilledTree: at.options.skilledTree, env, fetchUrl: at.remote });
   return spawnSync(process.execPath, [driver, input], { env, encoding: 'utf8', timeout: 60_000 }).signal;
 }
 
@@ -470,7 +570,7 @@ describe('clone step', () => {
     expect(existsSync(at.paths.clone)).toBe(false);
     expect(readdirSync(at.paths.root).some((name) => name.startsWith('clone.partial-'))).toBe(true);
 
-    expect(await setup(at)).toMatchObject({ kind: 'done', exit: 0 });
+    expect(await setup(at)).toMatchObject({ kind: 'waiting', step: 'approve', exit: 5 });
     expect(readdirSync(at.paths.root).filter((name) => name.startsWith('clone'))).toEqual(['clone']);
     expect(cloneHead(at)).toBe(at.head);
     expect(worldGit(at, at.paths.clone, 'remote', 'get-url', 'origin')).toBe(`https://github.com/${IDENTITY}.git`);
@@ -479,9 +579,9 @@ describe('clone step', () => {
   }, TIMEOUT);
 
   it('asks nothing and changes no file in a run after the last one', async () => {
-    const at = await merged();
-    await setup(at);
-    const state = (): string[] => [...filesUnder(at.repo), ...filesUnder(at.paths.root)].filter((file) => !file.includes('/.git/')).map((file) => `${file}\n${readFileSync(file, 'utf8')}`);
+    const at = await ready();
+    expect(await setup(at)).toEqual({ kind: 'done', exit: 0 });
+    const state = (): string[] => [...filesUnder(at.repo), ...filesUnder(at.paths.root)].filter((file) => !file.includes('/.git/') && !file.endsWith('/.skilled')).map((file) => `${file}\n${readFileSync(file, 'utf8')}`);
     const before = state();
     expect(await setup(at)).toMatchObject({ kind: 'done' });
     expect(state()).toEqual(before);
@@ -495,7 +595,7 @@ describe('clone step', () => {
     expect(cloneHead(at)).toBe(at.head);
     writeFiles(at.repo, { [SETTINGS]: `${JSON.stringify({ ...settingsOf(at), pollSeconds: 60 }, null, 2)}\n` });
     const head = merge(at);
-    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect(await setup(at)).toMatchObject({ step: 'approve' });
     expect(cloneHead(at)).toBe(head);
     expect(existsSync(mark)).toBe(false);
   }, TIMEOUT);
@@ -534,7 +634,7 @@ describe('clone step', () => {
     // The move to a newer commit takes the baseline that names the real git folder.
     writeFiles(at.repo, { 'src/new.js': '1;\n' });
     merge(at);
-    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect(await setup(at)).toMatchObject({ step: 'approve' });
 
     const other = tempRepo();
     rmSync(join(at.paths.clone, '.git'), { recursive: true });
@@ -582,8 +682,299 @@ describe('old profile', () => {
     expect(at.lines.join('\n')).toMatch(/limits\.runsPerDay: 5[\s\S]*limits\.runsPerDay: 6/);
     expect(existsSync(at.paths.profile)).toBe(true);
     at.yes = true;
-    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect(await setup(at)).toMatchObject({ step: 'approve' });
     expect([existsSync(at.paths.profile), existsSync(`${at.paths.profile}.bak`)]).toEqual([false, true]);
+  }, TIMEOUT);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 6. APPROVE AND JOB
+// ───────────────────────────────────────────────────────────────────
+
+const approvals = (at: World): string[] => at.questions.filter((question) => question.startsWith('Type yes')).map((question) => question.replace(/^Type yes to approve (.*): $/, '$1'));
+
+describe('approve step', () => {
+  it('asks for the settings and then for each bot, and a stop between two of them asks none again', async () => {
+    const at = await ready();
+    at.replies = { 'Type yes to approve factory-review': 'no', ...at.replies };
+    expect(await setup(at)).toEqual({ kind: 'waiting', step: 'approve', detail: 'setup-waiting', exit: 5 });
+    expect(approvals(at)).toEqual([SETTINGS, 'factory-ticket', 'factory-review']);
+    expect(at.lines).toContain('commands.test: npm test');
+    expect(at.lines.join('\n')).toContain('You turn one ticket into one change');
+    expect(jobRecord(at)).toBeNull();
+
+    delete at.replies['Type yes to approve factory-review'];
+    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect(approvals(at)).toEqual(['factory-review', 'factory-fix', 'factory-upkeep']);
+  }, TIMEOUT);
+
+  it('asks again only for what an edit touched', async () => {
+    const at = await ready();
+    await setup(at);
+    const path = join(at.repo, 'bots/factory-upkeep/BOT.md');
+    writeFileSync(path, `${readFileSync(path, 'utf8')}\nLeave the changelog alone.\n`);
+    merge(at);
+    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect(at.questions).toEqual(['Type yes to approve factory-upkeep: ']);
+
+    writeFiles(at.repo, { [SETTINGS]: `${JSON.stringify({ ...settingsOf(at), pollSeconds: 60 }, null, 2)}\n` });
+    merge(at);
+    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect(at.questions).toEqual([`Type yes to approve ${SETTINGS}: `]);
+    expect(at.lines).toContain('+ pollSeconds: 60');
+  }, TIMEOUT);
+});
+
+describe('job step', () => {
+  it('installs and starts the job on the checkout after one yes, and starts a stopped one again', async () => {
+    const at = await ready();
+    at.yes = false;
+    expect(await setup(at)).toEqual({ kind: 'waiting', step: 'job', detail: 'setup-waiting', exit: 5 });
+    expect([jobRecord(at), [...at.jobs.loaded]]).toEqual([null, []]);
+
+    at.yes = true;
+    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect(at.questions).toEqual([expect.stringMatching(/^yes: .*schedule install factory, .*enable factory$/)]);
+    expect(jobRecord(at)).toMatchObject({ agent: 'factory', checkoutRoot: at.repo, hold: null });
+    expect([...at.jobs.loaded]).toEqual([JOB_LABEL]);
+    const agents = filesUnder(at.options.installer?.agentsDir ?? '');
+    expect(agents).toHaveLength(1);
+    const written = [...agents, ...filesUnder(at.repo), ...filesUnder(at.env.XDG_STATE_HOME as string)].filter((file) => !lstatSync(file).isSymbolicLink());
+    expect(written.filter((file) => readFileSync(file, 'utf8').includes(appKey()))).toEqual([]);
+    expect(at.lines.join('\n')).not.toContain(appKey());
+
+    // As `bots disable` leaves it, where a new install is refused.
+    const stopped = disableSchedule({ checkoutRoot: at.repo, botId: FACTORY_ID, env: at.env, seams: at.options.installer });
+    expect(stopped).toMatchObject({ ok: true });
+    expect([...at.jobs.loaded]).toEqual([]);
+    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect(at.questions).toEqual([expect.stringMatching(/^yes: node \S+ enable factory$/)]);
+    expect([...at.jobs.loaded]).toEqual([JOB_LABEL]);
+  }, TIMEOUT);
+
+  it('installs the job again when its file is gone, whether it was held or not', async () => {
+    const at = await ready();
+    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    const file = join(at.options.installer?.agentsDir ?? '', `${JOB_LABEL}.plist`);
+    for (const isHeld of [false, true]) {
+      if (isHeld) expect(disableSchedule({ checkoutRoot: at.repo, botId: FACTORY_ID, env: at.env, seams: at.options.installer })).toMatchObject({ ok: true });
+      rmSync(file);
+      at.jobs.loaded.clear();
+
+      expect(await setup(at), String(isHeld)).toMatchObject({ kind: 'done' });
+      expect(at.questions).toEqual([expect.stringMatching(/^yes: .*enable factory, .*schedule install factory$/)]);
+      expect([existsSync(file), [...at.jobs.loaded], jobRecord(at)?.hold]).toEqual([true, [JOB_LABEL], null]);
+      expect(await setup(at)).toMatchObject({ kind: 'done' });
+      expect(at.questions).toEqual([]);
+    }
+  }, TIMEOUT);
+
+  it('replaces a job that still runs without its file, and starts it later when the scheduler refused it', async () => {
+    const at = await ready();
+    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    const seams = at.options.installer ?? {};
+    const file = join(seams.agentsDir ?? '', `${JOB_LABEL}.plist`);
+    rmSync(file);
+    // The scheduler can refuse a load while the job it just stopped is still ending.
+    const refusing: typeof seams = {
+      ...seams,
+      launchctl: (args) => (args[0] === 'bootstrap' ? { status: 5, stdout: '', stderr: 'Input/output error' } : seams.launchctl?.(args) ?? { status: 1, stdout: '', stderr: '' }),
+    };
+    expect(await setup(at, { installer: refusing })).toMatchObject({ kind: 'failed', step: 'job', detail: expect.stringMatching(/^install-step-failed: bootstrap/), exit: 1 });
+    expect([existsSync(file), [...at.jobs.loaded]]).toEqual([true, []]);
+
+    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect(at.questions).toEqual([expect.stringMatching(/^yes: node \S+ enable factory$/)]);
+    expect([...at.jobs.loaded]).toEqual([JOB_LABEL]);
+    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect(at.questions).toEqual([]);
+
+    rmSync(file);
+    expect(await setup(at)).toMatchObject({ kind: 'done' });
+    expect([existsSync(file), [...at.jobs.loaded], jobRecord(at)?.hold]).toEqual([true, [JOB_LABEL], null]);
+  }, TIMEOUT);
+
+  it('names a program the job could not find, with exit 4 and no job', async () => {
+    const at = await ready();
+    at.env.PATH = '/usr/bin:/bin';
+    expect(await setup(at)).toEqual({ kind: 'failed', step: 'job', detail: expect.stringMatching(/^factory-tool-unresolved: codex/), exit: 4 });
+    expect(jobRecord(at)).toBeNull();
+  }, TIMEOUT);
+});
+
+/**
+ * Every file a setup leaves in the checkout and in the state folder. Folders, commits and times differ between
+ * two worlds, so names take their place. The digest of a bot is named only when it fits the file on disk.
+ */
+function endState(at: World): Record<string, string> {
+  const stateHome = at.env.XDG_STATE_HOME as string;
+  const digests = botFolders(at).map((bot): [string, string] => [digestOf(readFileSync(join(at.repo, 'bots', bot, 'BOT.md'))), `<digest of ${bot}>`]);
+  const names: Array<[string, string]> = [
+    ...digests, [at.repo, '<repo>'], [stateHome, '<state>'], [at.options.skilledTree, '<tree>'], [at.options.installer?.agentsDir ?? '', '<agents>'], [cloneHead(at), '<head>'],
+  ];
+  const plain = (text: string): string => names.reduce((left, [value, name]) => left.replaceAll(value, name), text)
+    .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<time>')
+    // The lock counts its uses, and a step that was done before the run has no words of its own.
+    .replace(/\/lock\/\d+\.json$/, '/lock/<count>.json')
+    .replace(/"detail": (?:null|"[^"]*")/g, '"detail": <words>');
+  return Object.fromEntries([...filesUnder(at.repo), ...filesUnder(stateHome)]
+    .filter((file) => !file.includes('/.git/') && !file.endsWith('/.skilled'))
+    .map((file) => [plain(file), plain(readFileSync(file, 'utf8'))]));
+}
+
+describe('resume', () => {
+  it('goes on after a stop in each step without repeating one, and ends asking nothing', async () => {
+    const at = world();
+    linkCheckout(at);
+    useStubs(at);
+    const { secrets } = at;
+    const stops: string[] = [];
+    const stop = async (): Promise<void> => {
+      const outcome = await setup(at);
+      stops.push(outcome.kind === 'done' ? 'done' : outcome.step);
+    };
+
+    at.yes = false;
+    await stop();
+    // The second yes is the one for the bots.
+    const answers = [true, false];
+    const confirm = at.options.io.confirm;
+    at.options.io.confirm = async (commands) => {
+      at.yes = answers.shift() ?? true;
+      return confirm(commands);
+    };
+    await stop();
+    expect([existsSync(join(at.repo, SETTINGS)), botFolders(at)]).toEqual([true, []]);
+    at.secrets = {};
+    await stop();
+    expect(botFolders(at)).toEqual(BOTS);
+    at.secrets = secrets;
+    await stop();
+    merge(at);
+    // An old profile that says something else, and a lock that keeps the clone away.
+    mkdirSync(at.paths.root, { recursive: true, mode: 0o700 });
+    writeFileSync(at.paths.profile, JSON.stringify({ ...settingsOf(at), pollSeconds: 60 }), { mode: 0o600 });
+    const lock = acquireFactoryLock(at.paths.lock);
+    if (!lock.ok) throw new Error(lock.reason);
+    await stop();
+    lock.value.release();
+    answers.push(false);
+    await stop();
+    await stop();
+    at.replies = APPROVE;
+    answers.push(false);
+    await stop();
+    expect(at.stores).toHaveLength(1);
+    await stop();
+    expect(at.questions).toEqual([expect.stringMatching(/^yes: .*install factory/)]);
+    await stop();
+    expect(at.questions).toEqual([]);
+    expect(stops).toEqual(['profile', 'bots', 'secrets', 'merge', 'clone', 'old-profile', 'approve', 'job', 'done', 'done']);
+  }, TIMEOUT);
+
+  it('ends in the state of one full run after a stop in each step and a kill during the clone', async () => {
+    const full = await ready();
+    expect(await setup(full)).toEqual({ kind: 'done', exit: 0 });
+
+    const at = world();
+    linkCheckout(at);
+    useStubs(at);
+    const { secrets } = at;
+    at.yes = false;
+    expect(await setup(at)).toMatchObject({ step: 'profile' });
+    at.yes = true;
+    at.secrets = {};
+    expect(await setup(at)).toMatchObject({ step: 'secrets' });
+    at.secrets = secrets;
+    expect(await setup(at)).toMatchObject({ step: 'merge' });
+    Object.assign(at, { head: merge(at) });
+    expect(killedSetup(at)).toBe('SIGKILL');
+    expect(await setup(at)).toMatchObject({ step: 'approve' });
+    at.replies = APPROVE;
+    at.yes = false;
+    expect(await setup(at)).toMatchObject({ step: 'job' });
+    at.yes = true;
+    expect(await setup(at)).toEqual({ kind: 'done', exit: 0 });
+
+    expect(endState(at)).toEqual(endState(full));
+    expect(cloneHead(at)).toBe(worldGit(at, at.repo, 'rev-parse', 'HEAD'));
+    expect([[...at.rows], [...at.jobs.loaded], [...at.jobs.disabled]]).toEqual([[...full.rows], [...full.jobs.loaded], [...full.jobs.disabled]]);
+  }, TIMEOUT);
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 7. SECOND REPOSITORY
+// ───────────────────────────────────────────────────────────────────
+
+/** One cycle in a process of its own, because the feeder, the bot and the publisher are processes and the fakes live here. */
+function cycle(at: World, github: FakeGithub): Promise<unknown> {
+  const loaded = loadProfile(at.repo, at.env);
+  if (!loaded.ok) throw new Error(loaded.reason);
+  const plan = {
+    module: 'factory/feeder.ts', call: 'runCycle', secrets: at.secrets, world: { env: at.env, loaded: loaded.value, remote: at.remote, skilledTree: at.options.skilledTree },
+    // The job names the person's checkout, so the cycle gets that one too.
+    input: { checkout: at.repo, githubApiBase: github.apiBase }, publish: { apiBase: github.apiBase },
+  };
+  return new Promise((settle, reject) => {
+    const child = spawn(process.execPath, [DRIVER, JSON.stringify(plan)], { env: { PATH: process.env.PATH, HOME: at.env.HOME }, stdio: ['ignore', 'pipe', 'inherit'] });
+    let output = '';
+    child.stdout.on('data', (chunk: Buffer) => { output += chunk.toString(); });
+    child.on('error', reject);
+    child.on('close', () => settle(output === '' ? null : JSON.parse(output)));
+  });
+}
+
+describe('second repository', () => {
+  it('takes a Python repository from setup to one pull request with the shipped recipes', async () => {
+    const at = world({
+      'pyproject.toml': '[project]\nname = "widgets"\nversion = "1.0.0"\n',
+      'AGENTS.md': '# Rules\n',
+      '.github/workflows/ci.yml': 'on: push\n',
+      'widgets/app.py': 'APP = 1\n',
+      'tests/test_app.py': 'import unittest\n',
+    });
+    linkCheckout(at);
+    useStubs(at);
+    at.env.TMPDIR = tempDir('factory-tmp-');
+    at.replies = { ...at.replies, ...APPROVE };
+
+    expect(await setup(at)).toMatchObject({ kind: 'waiting', step: 'merge' });
+    expect(settingsOf(at)).toMatchObject({ commands: { test: 'python3 -m unittest' }, allowedPaths: ['tests/', 'widgets/'] });
+    const head = merge(at);
+    expect(await setup(at)).toEqual({ kind: 'done', exit: 0 });
+    expect([...at.jobs.loaded]).toEqual([JOB_LABEL]);
+    for (const bot of BOTS) {
+      const body = (text: string): string => text.split('\n---\n').slice(1).join('\n---\n').trim();
+      const recipe = readFileSync(join(RECIPES, bot, 'bot.txt'), 'utf8').replaceAll('{{job_file}}', at.paths.currentJob);
+      expect(body(readFileSync(join(at.paths.clone, 'bots', bot, 'BOT.md'), 'utf8'))).toBe(body(recipe));
+    }
+
+    const github = await startFakeGithub({ appId: 4242, installationId: 77, publicKey: keys?.publicKey ?? '' });
+    fakes.push(github);
+    github.permissions.set('maintainer', 'write');
+    github.checkRuns.push({ repository: IDENTITY, commit: head, name: 'ci', status: 'completed', conclusion: 'success' });
+    const packet = `${TRACK}/001-github-12`;
+    github.issues.push({ repository: IDENTITY, number: 12, title: 'Add a feature', author: 'maintainer', labels: ['factory'], body: [
+      'STUB:write=widgets/new.py|ADDED = 1',
+      `STUB:write=${packet}/spec.md|| **Status** | Complete |`,
+      `STUB:write=${packet}/plan.md|Change one file.`,
+      'STUB:decide=Plan 001 is ready. Do you approve it?',
+      'STUB:option=approve',
+      'STUB:option=reject',
+      'STUB:last=FACTORY-RESULT: done: feature added',
+    ].join('\n') });
+    github.labelEvents.push({ repository: IDENTITY, issue: 12, event: 'labeled', label: 'factory', actor: 'maintainer', at: TIME });
+
+    expect(await cycle(at, github)).toEqual({ ok: true, value: { word: 'question', detail: 'github-12' } });
+    const answered = spawnSync(process.execPath, [PROGRAM, 'answer', 'github-12', 'approve', '--repo', at.repo], { env: at.env, encoding: 'utf8' });
+    expect(answered).toMatchObject({ status: 0, stderr: '' });
+    expect(await cycle(at, github)).toEqual({ ok: true, value: { word: 'published', detail: 'github-12' } });
+
+    expect(github.pulls).toHaveLength(1);
+    const branch = github.pulls[0]?.head ?? '';
+    expect(worldGit(at, at.remote, 'show', `${branch}:widgets/new.py`)).toBe('ADDED = 1');
+    expect(worldGit(at, at.remote, 'diff', '--name-only', 'main', branch).split('\n')).toEqual([`${packet}/plan.md`, `${packet}/spec.md`, 'widgets/new.py']);
+    expect(stubRuns(at)).toHaveLength(2);
   }, TIMEOUT);
 });
 
@@ -593,7 +984,7 @@ describe('check', () => {
     const rows = await checkSteps({ stateRoot: tempDir(), identity: IDENTITY, scope: FACTORY_SCOPE, steps: factorySetupSteps(at.options) });
     if (!rows.ok) throw new Error(rows.reason);
     expect(rows.value.map(({ id, state }) => `${id} ${state}`)).toEqual(
-      ['profile', 'bots', 'secrets', 'merge', 'clone', 'old-profile'].map((id) => `${id} missing`),
+      ['profile', 'bots', 'secrets', 'merge', 'clone', 'old-profile', 'approve', 'job'].map((id) => `${id} missing`),
     );
     expect([at.questions, statusOf(at)]).toEqual([[], '']);
   });

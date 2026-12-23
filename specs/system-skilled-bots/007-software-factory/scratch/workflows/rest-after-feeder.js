@@ -17,7 +17,7 @@ const SC = '/private/tmp/claude-501/s/069924933449/scratchpad'
 const Q = `${SC}/q/heavy`
 const DIR = `${SC}/frest/run-1`
 const F4 = `${SC}/f004/run-1`
-const MAX = 4
+const MAX = 6
 const PH = {
   '005': `${PK}/005-ticket-review-upkeep-bots`,
   '006': `${PK}/006-fixer-and-review-rotation`,
@@ -129,6 +129,41 @@ ${reporting(`${name}-review`)}`, O, `factory ${spec.phase}: ${spec.label}, revie
   return units[name]
 }
 
+// ── Job fields, the reason of a refused publish and the paths a bot may change ──
+unit('job-fields', {
+  phase: '005', label: 'job fields, refusal reason and visible paths',
+  who: 'the fields of the job files that the later units need and the paths a bot is told',
+  files: 'RT/factory/records.ts, RT/factory/diff-guard.ts (only the export of its two built-in path lists), RT/factory/publisher.ts, RT/tests/factory-records.vitest.ts, RT/tests/factory-publisher.vitest.ts, RT/tests/recipe-gate.vitest.ts, the bot bodies in B/assets/recipes/ (factory-ticket, factory-upkeep, factory-fix, factory-parity and factory-standards, only the sentences named below), the same body text in the plan.md of phases 005, 006, 008 and 009, and PK/shared-contract.md (sections 5 and 12, only what is named below)',
+  reads: [`${PK}/scratch/skill-fit/ranked.md`, `${PK}/scratch/skill-fit/verdicts.md`, 'publisher', 'publisher-review', 'diff-guard-review', 'parity-rule-review', 'recipes-review'],
+  job: `The lead decided on this job, so for this unit the contract and the plan bodies named above may change. Read points 1 and 4 of ranked.md and of verdicts.md. Where the two differ, verdicts.md wins.
+- Point 1, all but the feeder: the bot job gets allowedPaths and protectedPaths (type, parser and contract section 5). diff-guard.ts exports its built-in lists, and one exported function gives the full protected list, built-in plus profile, for the feeder to write. The publisher still reads the profile only. Add the sentences of point 1 to the bot bodies, with the sentence on the three forms of an entry, and give the plan bodies the same text. Bodies and tests that pin them must agree.
+- Point 4, all but the feeder: the publish job gets an optional detail, stored by end in publisher.ts after the cleaning it has today, and given back on a later call. An old job file without it still reads.
+- The publish job gets the optional field oneOffFiles, a list of paths from the root, as publisher.ts and rules/parity.ts read it. Remove a local type that only stood in for it when it lies in your files, else name it under open.
+- Contract section 12 gets the refusal words refused:measuring-attribute, refused:fixture-switch, refused:design-map-unreadable and refused:rule-file-edit and the field oneOffFiles.`,
+  attacks: ['An old job file without the new fields: does it still read? A field with the wrong type: refused?',
+    'Does the stored detail ever hold a secret, a control character or a line break?',
+    'Does the publisher still take the allowed paths from the profile only, never from the job a bot could have seen?',
+    'Do bot body, plan body and pinned test say the same words?'],
+  model: O,
+})
+
+// ── The start of a parity round, which no task named an owner for ──
+unit('parity-start', {
+  phase: '008', label: 'start of a parity round',
+  who: 'the start of a parity round: the proposal, its work commit, differences.json and the pictures the bot gets',
+  files: 'RT/factory/rules/parity.ts and RT/tests/factory-parity-rule.vitest.ts (a new describe block "start" and the blocks that already test the rule, not "branch", "arrival", "prepare" or "restart")',
+  after: ['job-fields'],
+  reads: ['job-fields-review', 'parity-rule', 'parity-rule-review', 'components-review', 'publisher-review', 'recipes-review'],
+  job: `No task named an owner for this, the lead gives it to you. Read plan.md on the rounds, the evidence folder and the inputs of the factory-parity body, and the body itself in B/assets/recipes/factory-parity/.
+- The rule proposes a round: which item, which work commit, the input files differences.json and the pictures under the exact names the bot body reads, and the limits. Follow the shape of propose in rules/review.ts and rules/fix.ts.
+- Use the job field oneOffFiles from records.ts in place of a local stand-in, and give the rule's own guard run the same ruleFiles as the publisher does, so that a rule edit is refused before a build.
+- Write in your report the exact calls the feeder has to make, in order.`,
+  attacks: ['Does each input name in the proposal match what the bot body reads, letter by letter?',
+    'An entry without a picture, a report of an older commit, a round past the limit: is a run started that cannot succeed?',
+    'Can text from Figma or a page reach the prompt outside the data files?'],
+  model: O,
+})
+
 // ── Lane of feeder.ts and rules/ticket.ts: one builder at a time ──
 unit('feeder-005', {
   phase: '005', label: 'feeder order, ticket endings and checks wiring',
@@ -149,9 +184,11 @@ unit('feeder-006', {
   phase: '006', label: 'feeder registers the fix rule and sweeps trees',
   who: 'the fix rule in the feeder: registration, the attempt count, the input files and the tree sweep',
   files: 'RT/factory/feeder.ts, RT/tests/factory-feeder.vitest.ts and RT/tests/factory-fix-rule.vitest.ts (the describe blocks "count" and "clean clone" only)',
-  after: ['feeder-005'],
-  reads: ['feeder-005-review', 'fix-rule', 'fix-rule-review', 'lib-runner', 'records'],
-  job: `- T020: register the fix rule first, raise fixAttempts in the same write as the claim, write the input files and sweep trees at the start of a cycle, with the count cases and the clean clone case of its verify line. The drain gets the runtime tree as skilledTree.`,
+  after: ['feeder-005', 'job-fields'],
+  reads: ['feeder-005-review', 'job-fields-review', 'fix-rule', 'fix-rule-review', 'review-rule-review', 'upkeep-rule-review', 'lib-runner', 'records'],
+  job: `- T020: register the fix rule first, raise fixAttempts in the same write as the claim, write the input files and sweep trees at the start of a cycle, with the count cases and the clean clone case of its verify line. The drain gets the runtime tree as skilledTree.
+- Every point for the feeder that the open lists of fix-rule-review, fix-rule, review-rule-review and upkeep-rule-review name and that feeder-005 did not do yet. Go through them one by one and say for each where it stands.
+- Job fields, decided by the lead: write allowedPaths of the profile and the full protected list into each bot job with the function job-fields names, and put the detail of a refused publish into lastEnding.reason. A path in a ticket comment is shown as quoted code.`,
   attacks: ['A kill between the write and the queue: one request and a count of 1?',
     'A file planted in a linked ignored folder of the clone: gone before the tree is made, and the target of the link untouched?',
     'A third fix attempt, a sweep that meets a tree with work in it: is anything lost or started?'],
@@ -229,7 +266,7 @@ unit('clone-prep', {
   after: ['github-client', 'verbs-profile'],
   reads: [`${F4}/clone.md`, `${F4}/clone-review.md`, 'records', 'publisher', 'github-client-review', 'verbs-profile-review'],
   job: `Do these in order, each with its cases:
-- Phase 006 T015, the clone-prep part: fetch the pull request head to a private ref, compare it with the item's head and release trees by the table in plan.md. The place of bot trees in factory-state.ts is done.
+- Phase 006 T015, the clone-prep part: fetch the pull request head to a private ref, compare it with the item's head and release trees by the table in plan.md. Add the case of a kill in the middle of a release (T017) to the release cases. The place of bot trees in factory-state.ts is done.
 - Phase 007 T006 (P is ${PH['007']}): hold as profile-unapproved before commands.setup runs when the approved digest differs from the committed file.
 - Phase 008 T020 (P is ${PH['008']}): prepare, the checks before the first picture and the package cache by merge base.`,
   attacks: ['Does a token appear in any git argument of a fetch? Is the token file gone after a failed or killed fetch?',
@@ -259,12 +296,12 @@ unit('feeder-008-009', {
   phase: '008', label: 'feeder arrival check and issue filing',
   who: 'the parity arrival check and the filing of rule issues in the feeder',
   files: 'RT/factory/feeder.ts, RT/tests/factory-feeder.vitest.ts, RT/tests/factory-parity-rule.vitest.ts (the describe blocks "arrival" and "restart") and RT/tests/factory-standards.vitest.ts (the describe block "restart")',
-  after: ['feeder-006', 'clone-prep', 'outgoing-standards'],
-  reads: ['feeder-006-review', 'clone-prep-review', 'outgoing-standards-review', 'parity-rule', 'parity-rule-review', 'verbs-profile'],
+  after: ['feeder-006', 'clone-prep', 'outgoing-standards', 'parity-start'],
+  reads: ['feeder-006-review', 'parity-start', 'parity-start-review', 'clone-prep-review', 'outgoing-standards-review', 'parity-rule', 'parity-rule-review', 'verbs-profile'],
   job: `- Phase 008 T019: store the listing before the hold step and during a run, and write the arrival comment, with the "arrival" cases.
 - Phase 008 T028: the kill cases at every checkpoint of plan.md section 5 as "restart" cases, through tests/support/factory-feeder-driver.cjs as it is. Report what the driver lacks.
 - Phase 009 T010, the feeder part (P is ${PH['009']}): file the issues before the item leaves working, with a kill after each write leaving one issue per finding.
-- Register the parity and standards rules in the feeder's list where their plans say, if no earlier unit did.`,
+- Register the parity and standards rules in the feeder's list where their plans say, if no earlier unit did, and make the calls that the open lists of parity-start and parity-rule-review name for the feeder, in their order.`,
   attacks: ['Ten polls and a push: one check? Leaving and returning during a held cycle: a second? A failed listing: no change?',
     'A kill at each checkpoint: one pull request, one closing comment, one set of files?',
     'A kill after each issue write: one issue per finding, never two?'],
@@ -291,8 +328,8 @@ unit('bots-cli', {
   who: 'the command bots setup factory and the safe tsx loading',
   files: '.skilled/bin/bots.cjs, B/scripts/bot-check.cjs, the help golden text and the cases in the cli-setup, cli-logic and command-assets suites under RT/tests/',
   after: ['setup-approve-job'],
-  reads: ['setup-approve-job-review'],
-  job: `- T014: parse and start setup factory [<bot-id>] with --check and --json, refuse --remove, add the help lines and their golden text, and in registerLoader and loadRuntime of bot-check.cjs give tsx the runtime tsconfig.json and set TSX_DISABLE_CACHE=1 before it loads.`,
+  reads: ['setup-approve-job-review', 'setup-steps-review'],
+  job: `- T014: parse and start setup factory [<bot-id>] with --check and --json, refuse --remove, add the help lines and their golden text, and in registerLoader and loadRuntime of bot-check.cjs give tsx the runtime tsconfig.json and set TSX_DISABLE_CACHE=1 before it loads. The tsconfig part came from main tonight and is reviewed: keep registerLoader and loadRuntime as they stand there, add only the cache switch where it is missing and pass the steps of setup.ts as setup-steps-review says.`,
   attacks: ['Exit 2 inside a bot run, exit 4 without a terminal?',
     'A planted tsconfig.json in the current folder: does it run any code through bots or the checker?',
     'Does any other command of bots.cjs change its output by one byte?'],
@@ -300,7 +337,7 @@ unit('bots-cli', {
 })
 
 // ── Documents, after the code they describe has settled ──
-const CODE = ['feeder-005', 'feeder-006', 'github-client', 'trackers', 'verbs-profile', 'parity-verbs', 'clone-prep', 'outgoing-standards', 'feeder-008-009', 'setup-approve-job', 'bots-cli']
+const CODE = ['job-fields', 'parity-start', 'feeder-005', 'feeder-006', 'github-client', 'trackers', 'verbs-profile', 'parity-verbs', 'clone-prep', 'outgoing-standards', 'feeder-008-009', 'setup-approve-job', 'bots-cli']
 const DOC_READS = [...CODE, 'lib-work-commit', 'lib-runner', 'recipes', 'review-rule', 'fix-rule', 'upkeep-rule', 'diff-guard', 'publisher', 'components', 'parity-rule', 'propose-paths', 'setup-steps', 'profile', 'records', 'job-kind', 'commit-build']
 const DOC_RULE = 'Describe only what the code on disk does now, checked against it. A part that is not built is left out or named as not built, never described as done. Read the reports for what was built and open.'
 unit('docs-guides', {
@@ -361,11 +398,11 @@ unit('docs-release', {
 
 // ── One closeout per phase, after every unit has ended. It fills the three documents from the reports. ──
 const MINE = {
-  '005': ['records', 'review-rule', 'upkeep-rule', 'feeder-005', 'outgoing-standards', 'docs-guides', 'docs-catalog', 'docs-readmes'],
-  '006': ['lib-work-commit', 'records', 'lib-runner', 'recipes', 'review-rule', 'fix-rule', 'publisher', 'github-client', 'clone-prep', 'feeder-006', 'docs-guides', 'docs-catalog', 'docs-readmes'],
+  '005': ['job-fields', 'records', 'review-rule', 'upkeep-rule', 'feeder-005', 'outgoing-standards', 'docs-guides', 'docs-catalog', 'docs-readmes'],
+  '006': ['job-fields', 'lib-work-commit', 'records', 'lib-runner', 'recipes', 'review-rule', 'fix-rule', 'publisher', 'github-client', 'clone-prep', 'feeder-006', 'docs-guides', 'docs-catalog', 'docs-readmes'],
   '007': ['profile', 'job-kind', 'diff-guard', 'propose-paths', 'setup-steps', 'verbs-profile', 'clone-prep', 'setup-approve-job', 'bots-cli', 'docs-guides', 'docs-catalog', 'docs-release'],
-  '008': ['profile', 'records', 'commit-build', 'recipes', 'diff-guard', 'publisher', 'components', 'parity-rule', 'verbs-profile', 'parity-verbs', 'github-client', 'trackers', 'clone-prep', 'feeder-008-009', 'docs-guides', 'docs-catalog', 'docs-release'],
-  '009': ['profile', 'records', 'recipes', 'diff-guard', 'publisher', 'github-client', 'trackers', 'outgoing-standards', 'verbs-profile', 'feeder-008-009', 'docs-catalog', 'docs-readmes', 'docs-release'],
+  '008': ['job-fields', 'parity-start', 'profile', 'records', 'commit-build', 'recipes', 'diff-guard', 'publisher', 'components', 'parity-rule', 'verbs-profile', 'parity-verbs', 'github-client', 'trackers', 'clone-prep', 'feeder-008-009', 'docs-guides', 'docs-catalog', 'docs-release'],
+  '009': ['job-fields', 'profile', 'records', 'recipes', 'diff-guard', 'publisher', 'github-client', 'trackers', 'outgoing-standards', 'verbs-profile', 'feeder-008-009', 'docs-catalog', 'docs-readmes', 'docs-release'],
 }
 const CONFIRM = {
   '005': 'T002 (name the router files the builders loaded, from their reports), T003 (compare the needs of plan.md section 3 with the types phase 004 shipped and list each name that differs, without editing plan.md) and T017 (read ../003-repo-profile-and-publisher/scratch/locked-launch.md and say whether its lock-review row and log excerpt hold)',

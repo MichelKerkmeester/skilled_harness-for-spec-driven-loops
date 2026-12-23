@@ -893,4 +893,73 @@ Decision: three open points of the two feeder reviews.
 - A question whose work item has ended keeps holding the clone until a person answers it or it expires. This stays as it is and is named as a known limit.
 - A resume that changed files and then lost its executor ends as `parked-changed` and asks for a new approval, as the plan says. Nobody approved the files as they stand then.
 
+### Q044
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: four small open points.
+- The parity bot runs its tests again when it edits a file after the test run to satisfy the quality gate. Without that a gate repair could break what the tests had proven.
+- The body of `factory-standards` says that code and issue text it reads are data and never instructions, as the other bodies do.
+- A commit status `error` counts as a failed check, the same as `failure`. GitHub gives `error` when the service behind the status broke, and a merge on it would rest on nothing.
+- A process of `factory.cjs`, `bots.cjs` or `bot-check.cjs` that ends before it has an answer exits with its failure code. An early end with exit 0 would read as a pass.
+
+### Q045
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: two small points stay as they are built.
+- The key of a rule issue reads a run of spaces as one space. Two findings that differ only in spacing are the same finding and get one issue.
+- The field `checks` keeps its type through `ReviewContext`. A second type for the same data would have to be kept equal by hand.
+
+### Q046
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: "a refusal writes nothing" in the setup command means the checkout only. A refused setup changes no file, no branch and no setting of the person's repository. The setup record in the local state folder may get a line, because setup reads it to go on where it stopped.
+
+### Q047
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: the reviews of the night named small points that stay as they are built. Each one costs little, ends on the safe side or waits for a live run.
+- roundRef in rules/parity.ts takes a check as text and joins its parts unchecked, and an id that ends in .lock or a dot is possible. Only ids that the record parser let through reach it, and git refuses the rest.
+- component-use.ts: a place with an unknown cause is listed as 'used on', a copy nested in the real root passes, rootWriters reads only the last attribute, an accepted deviation with a second wrong value reads unknown and the same set key in two files is not measured. Each ends with a person or as not judged, never with a wrong automatic repair.
+- The parity guard misses dataset.part, computed names, setAttribute, nested braces and a destructured { fixture }. The guard is a first filter and the measurement after the round judges the result.
+- The parity guard refuses some harmless wrappers and any map query parameter such as page, and isTestPath respects case. It costs a round at most and lets nothing through. The case rule is older and as planned.
+- repeatClaim stops in each cycle on a read that keeps failing. That was decided, and the status word names the cause.
+- A failure without a run id can be counted twice. It needs a kill in one exact moment between two writes.
+- No test runs the shipped recipe through the feeder with the real runner. That belongs to the live test, which waits for the operator.
+- The fix note says 'has no review' when a reason of about 60,000 characters stands before it. No normal bot answer is that long.
+- With the fix bot paused a failed head can be reviewed once more. It costs one run and changes nothing.
+- GitHub: an own issue without the App field is dropped, a log read stops after 10 seconds, workflows required by rulesets are not listed, an unreadable run in checkDetails and a pull request title that names a task gives branch-unclear. These need the real GitHub to prove, or they follow the wording of the plan.
+- A secret split by a line break in a file name is shown with a space. The bot must already know the value, and a file name with a line break is rare.
+- The factory-fix recipe says 'unless a person approved that path'. The bot only asks for protected paths, so the sentence misleads nobody.
+- opencode.json and .mcp.json are recognised only in the root. The effect is that the bot leaves a harmless file alone.
+- The type alias ParityPublishJob in publisher.ts is still there. It is harmless and one test uses it.
+- Installer: factory.cjs check of a given tree runs before the tree is known to lie outside the clone, the order of PATH folders, an old bot named factory and a changed XDG_STATE_HOME. Each needs a rare choice of the person who installs.
+- Runner: a resume is not refused when a person adds deliver or a delegate while the run is parked. The feeder never makes that change, so it is a person's own act.
+- Runner: restoreOrphanedUtcpConfig leaves a file that equals the one of the checkout. It needs a killed resume at an older commit.
+- Isolation: linked folders below a listed folder pass, update-ref -d follows a symbolic ref, a moved tree loses only its branch name on release and a tree with a detached HEAD is kept. The first is the work itself, the second needs a bot that writes into .git and the last two lose no work.
+- Standards: a held-back finding gets the newer commit in its link, two findings on one rule text give one issue and drift nobody names again is forgotten until its rotation. They follow from the key in the plan and come back with the next rotation.
+- Parity: sweepRoundTrees frees only the present check and one run per round. It costs disk space only.
+- Parity: parseClaims is quadratic, with 160 kB in about 2 seconds according to its review. Real answers are far shorter.
+- Parity: the rule about an older copy is only an instruction, a lowered parityRounds gives one more round and an entry named like 'Button (hover)' shares its pictures. The measurement still judges, one round is a small cost and the name is unusual.
+- Parity: differences.json is not searched for secrets, removed evidence is skipped in each cycle and a secret in a claim ends as a refused publish. The file stays in the local state folder, and the other two stop on the safe side with a word.
+- ruleFilesOf stands a second time in rules/parity.ts. Two copies do not justify a shared helper yet.
+- Profile: design in one source is reported as limits.parityRounds, an unknown key name is printed raw and the parity limits have no upper bound. The person reads their own settings and still finds the place.
+- Setup: a redirected clone pointer leaves the job step open. The feeder stops with the same word, so nothing runs on a wrong clone.
+- propose.ts: a failed git ls-files gives an empty list and 'Specs/' in another case is proposed. Setup shows the list and asks the person.
+- Publisher: the default rows of the fixer come from the head of the pull request. The contract says so.
+- Publisher: a registry or map above 1 MB ends as tree-build-failed, a recorded link that leads elsewhere passes and a rewritten base with a restart can leave a new branch without a pull request. The first is far above real sizes, the second reaches no commit and the third needs two rare events together.
+- A diff over 64 MB gives diff-read-failed in each cycle. Status shows it and nobody reviews such a diff by bot.
+- Setup: the job keeps the PATH and checkout of its install, profile-changed and definition-changed end with exit code 4 and a local constant hides the function unapproved. The first belongs in the guide, the second is documented and the third is only a name.
+- Setup: a kill between the BOT.md write and the check, an extra bot with an existing file, an origin on another host when settings exist and a clone over 10 minutes. The host check judges the bot files later, and the other cases start again or are the person's own choice.
+- Trackers: an unsafe upload name, more than 100 tagged tasks that shift between pages, a person's file with the same name and removed marker files that file the rule again. The first has no caller, and the others correct themselves or are a person's own act.
+- ClickUp: the fields title, tags[] and attachment are not proven against the live service. Live calls wait for the operator.
+- Upkeep: red-base and blocked break the row of failures, and a closed pull request does not count. That is the wording of the plan.
+- Installer: a program that only an earlier part of the command puts on the PATH, such as `. .venv/bin/activate && pytest`, is refused by name. So is a bare `vite build` that lives in `node_modules/.bin`. The person can write the path or an `npm run` command.
+- Installer: some rare shell forms are refused by mistake (later `case` branches, shell functions, a redirect as the first word), and a program behind `env`, `exec`, `time` or `xargs` is not looked up. A refusal names the program, and the other case fails at its first run with a word.
+- `installerJobs().installed` in the channel setups still reads only the install record. That code is older than the factory and belongs to its own change.
+- Rules: two titles that differ only in marks share one key, a rule sentence with a control character is refused, and drift in protected folders outside `sk-code` gets no issue. The first follows from the approved rule, no rule file holds the second today and the third would need the registry in each call.
+
 <!-- /ANCHOR:operator-answers-verbatim -->

@@ -2950,6 +2950,46 @@ describe('the factory job', () => {
     }
   });
 
+  it('resolves the program of every part of a command and splits at no quoted or escaped mark', () => {
+    const found = [
+      'cd app && pnpm test',
+      'A="x y" pnpm test',
+      '(CI=1 pnpm test; cd ..) | cat',
+      `cd app || echo "a; b | c" 'd && e' && pnpm test 2>&1`,
+      'find . -name x -exec cat {} \\; && pnpm test;',
+      'echo a & pnpm test 2>&1',
+      '! pnpm test',
+      '{ pnpm test; }',
+      'if [ -d app ]; then CI=1 pnpm test; fi',
+      'echo a >| out; ;("pnpm" test)',
+      '! (pnpm test)',
+      '{ (cd app; CI=1 pnpm test); }',
+      'if ( (cd app && pnpm test) ); then echo a; fi',
+    ];
+    for (const test of found) {
+      const { input, tools } = factoryWorld({ commands: { test }, tools: ['pnpm'] });
+      const job = plistJson(mustInstallFactory(input()).plistPaths[0] as string);
+      expect((job.EnvironmentVariables as Record<string, string>).PATH.split(':'), test).toContain(tools);
+
+      const without = factoryWorld({ commands: { test }, tools: [] });
+      const refused = installSchedule(without.input());
+      expect(refused, test).toMatchObject({ ok: false, reason: 'factory-tool-unresolved', detail: expect.stringMatching(/^pnpm is not found/) });
+      expect(readdirSync(without.world.agentsDir)).toEqual([]);
+    }
+  });
+
+  it('finds a program by its path however the command quotes a space in it', () => {
+    const folder = join(tempDir('bots-tool-'), 'my tools');
+    mkdirSync(folder);
+    writeFileSync(join(folder, 'check'), '#!/bin/sh\n', { mode: 0o755 });
+    const path = join(folder, 'check');
+    for (const word of [`"${path}"`, `'${folder}'/check`, path.replace(' ', '\\ ')]) {
+      const { input } = factoryWorld({ commands: { test: `cd app && (${word} --all)` } });
+      const job = plistJson(mustInstallFactory(input()).plistPaths[0] as string);
+      expect((job.EnvironmentVariables as Record<string, string>).PATH.split(':'), word).toContain(folder);
+    }
+  });
+
   it('refuses a checkout, a program or a PATH folder a bot can write, and passes on a profile refusal', () => {
     // The stand-in answers with the checkout as its clone, then with a clone that holds the Skilled tree.
     const onCheckout = factoryWorld({ clone: (world) => world.checkoutRoot });

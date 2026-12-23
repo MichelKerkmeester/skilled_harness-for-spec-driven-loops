@@ -5,7 +5,8 @@
 // A loopback stand-in for the GitHub REST endpoints bots calls: the
 // installation token exchange, opening, listing and reading pull requests,
 // issues with their comments, labels and events, a person's permission, the
-// checks of a commit, and reading a branch ref. It checks the App JWT the way
+// checks of a commit with the log of a job, the checks a branch requires, and
+// reading a branch ref. It checks the App JWT the way
 // GitHub does (RS256 under the App's public key, the right issuer, an expiry at
 // most ten minutes out), issues tokens of its own, and records every request so
 // a test can read what was sent. No test reaches the real API, and no real key
@@ -82,6 +83,8 @@ export interface FakePull {
   headSha?: string;
   /** The `owner/name` the head branch lives in, the pull request's own repository when absent. */
   headRepository?: string;
+  /** Set to play one that an App opened. */
+  byApp?: true;
 }
 
 /** A comment on an issue or pull request, shaped as the API returns one an App or a person wrote. */
@@ -107,6 +110,8 @@ export interface FakeIssue {
   state?: 'closed';
   /** Set to play the entry GitHub lists for a pull request. */
   pullRequest?: true;
+  /** The App that wrote it. Absent reads as a person's. */
+  app?: FakeComment['performed_via_github_app'];
 }
 
 /** A label put on or taken off an issue. The label routes add their own. */
@@ -126,6 +131,18 @@ export interface FakeCheckRun {
   commit: string;
   name: string;
   status: 'queued' | 'in_progress' | 'completed';
+  conclusion: string | null;
+  /** The number of the run and of its job, its place in the list when absent. */
+  id?: number;
+  summary?: string;
+  /** The log of its job. A run without one answers 404, as a run of another App does. */
+  log?: string;
+}
+
+/** A check suite of a commit. */
+export interface FakeCheckSuite {
+  repository: string;
+  commit: string;
   conclusion: string | null;
 }
 
@@ -157,6 +174,9 @@ export interface FakeGithub {
   permissions: Map<string, string>;
   checkRuns: FakeCheckRun[];
   statuses: FakeCommitStatus[];
+  checkSuites: FakeCheckSuite[];
+  /** The checks each branch requires, by its protection and by a ruleset. */
+  requiredChecks: Map<string, { protection?: string[]; ruleset?: string[] }>;
   /** Empty by default. A test adds and removes entries while the fake runs. */
   failures: FakeFailure[];
   close(): Promise<void>;
@@ -255,11 +275,15 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
   const permissions: FakeGithub['permissions'] = new Map();
   const checkRuns: FakeGithub['checkRuns'] = [];
   const statuses: FakeGithub['statuses'] = [];
+  const checkSuites: FakeGithub['checkSuites'] = [];
+  const requiredChecks: FakeGithub['requiredChecks'] = new Map();
   const failures: FakeGithub['failures'] = [];
   let failure = options.failOnce;
 
   const pullBody = (pull: FakePull) => ({
     number: pull.number,
+    title: pull.title,
+    user: pull.byApp === true ? { login: 'fake-app[bot]', type: 'Bot' } : { login: 'ann', type: 'User' },
     state: pull.state ?? 'open',
     merged_at: pull.merged === true ? '2026-01-02T00:00:00Z' : null,
     head: { ref: pull.head, sha: pull.headSha ?? '0'.repeat(40), repo: { full_name: pull.headRepository ?? pull.repository } },
@@ -277,6 +301,7 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
     comments: comments.filter((entry) => entry.repository === issue.repository && entry.issue === issue.number).length,
     html_url: `https://github.com/${issue.repository}/issues/${issue.number}`,
     ...(issue.pullRequest === true ? { pull_request: {} } : {}),
+    performed_via_github_app: issue.app ?? null,
   });
 
   // Answers the issue, label, event, permission and check routes, and says whether the path was one.
@@ -287,24 +312,59 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
     if (method === 'GET' && rest === 'issues') {
       const wanted = (query.get('labels') ?? '').toLowerCase().split(',').filter((label) => label !== '');
       const state = query.get('state') ?? 'open';
+      const creator = query.get('creator');
       const found = issues.filter((issue) => issue.repository === repository
+        && (creator === null || issue.author === creator)
         && (state === 'all' || (issue.state ?? 'open') === state)
         && wanted.every((label) => issue.labels.some((held) => held.toLowerCase() === label)));
       // Newest first unless the query asks otherwise, by number, which grows with the age of the repository.
       found.sort((a, b) => (query.get('direction') === 'asc' ? a.number - b.number : b.number - a.number));
       return ok(pageOf(found, query).map(issueBody));
     }
+    if (method === 'POST' && rest === 'issues') {
+      const { title, body } = request.body as { title: string; body: string };
+      const issue: FakeIssue = {
+        repository, title, body, number: Math.max(0, ...issues.map((entry) => entry.number)) + 1,
+        author: 'fake-app[bot]', labels: [], app: { id: options.appId, slug: 'fake-app' },
+      };
+      issues.push(issue);
+      send(response, 201, issueBody(issue));
+      return true;
+    }
     const permission = /^collaborators\/([^/]+)\/permission$/.exec(rest);
     if (method === 'GET' && permission !== null) {
       const held = permissions.get(decodeURIComponent(permission[1]!).toLowerCase());
       return held === undefined ? notFound() : ok({ permission: held });
     }
-    const commit = /^commits\/([^/]+)\/(check-runs|statuses)$/.exec(rest);
+    const commit = /^commits\/([^/]+)\/(check-runs|check-suites|statuses)$/.exec(rest);
     if (method === 'GET' && commit !== null) {
       const ofCommit = (entry: { repository: string; commit: string }): boolean => entry.repository === repository && entry.commit === commit[1];
       if (commit[2] === 'statuses') return ok(pageOf(statuses.filter(ofCommit).reverse(), query));
-      const runs = checkRuns.filter(ofCommit);
-      return ok({ total_count: runs.length, check_runs: pageOf(runs, query) });
+      if (commit[2] === 'check-suites') {
+        const suites = checkSuites.filter(ofCommit);
+        return ok({ total_count: suites.length, check_suites: pageOf(suites, query) });
+      }
+      const wanted = query.get('check_name');
+      const runs = checkRuns.filter((run) => ofCommit(run) && (wanted === null || run.name === wanted));
+      const bodies = pageOf(runs, query).map(({ summary, log: _log, ...run }) => (
+        { ...run, id: run.id ?? checkRuns.findIndex((entry) => entry.name === run.name && ofCommit(entry)) + 1, output: { summary: summary ?? null } }));
+      return ok({ total_count: runs.length, check_runs: bodies });
+    }
+    const guarded = /^(rules\/)?branches\/([^/]+)$/.exec(rest);
+    if (method === 'GET' && guarded !== null) {
+      const { protection, ruleset } = requiredChecks.get(decodeURIComponent(guarded[2]!)) ?? {};
+      if (guarded[1] === undefined) {
+        return ok({ protection: { enabled: protection !== undefined, required_status_checks: { contexts: protection ?? [], checks: [] } } });
+      }
+      const rule = { type: 'required_status_checks', parameters: { required_status_checks: (ruleset ?? []).map((context) => ({ context })) } };
+      return ok(ruleset === undefined ? [] : [{ type: 'deletion' }, rule]);
+    }
+    const job = /^actions\/jobs\/(\d+)\/logs$/.exec(rest);
+    if (method === 'GET' && job !== null) {
+      if (checkRuns.find((run) => run.repository === repository && run.id === Number(job[1]))?.log === undefined) return notFound();
+      response.writeHead(302, { Location: `${apiBase()}/log-store/${job[1]}` });
+      response.end();
+      return true;
     }
     const route = /^issues\/(\d+)(?:\/(events|labels)(?:\/([^/]+))?)?$/.exec(rest);
     if (route === null) return false;
@@ -336,6 +396,11 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
       return ok(issue.labels.map((name) => ({ name })));
     }
     return false;
+  };
+
+  const apiBase = (): string => {
+    const address = server.address();
+    return `http://127.0.0.1:${typeof address === 'object' && address !== null ? address.port : 0}`;
   };
 
   const tokenScope = (authorization: string | null): FakeToken | null => {
@@ -402,6 +467,16 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
         });
       }
 
+      if (request.method === 'GET' && path === '/app') {
+        const checked = checkJwt(authorization, options, Math.floor(now().getTime() / 1000));
+        return 'refusal' in checked ? send(response, 401, { message: checked.refusal }) : send(response, 200, { slug: 'fake-app' });
+      }
+      const stored = /^\/log-store\/(\d+)$/.exec(path);
+      if (request.method === 'GET' && stored !== null) {
+        response.writeHead(200, { 'Content-Type': 'text/plain' });
+        return response.end(checkRuns.find((run) => run.id === Number(stored[1]))?.log);
+      }
+
       const query = new URL(request.url ?? '/', 'http://fake').searchParams;
       const repoRoute = /^\/repos\/([^/]+)\/([^/]+)\/(pulls(?:\/(\d+))?|issues\/(\d+)\/comments|git\/ref\/heads\/(.+))$/.exec(path);
       if (repoRoute !== null) {
@@ -454,7 +529,7 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
           return send(response, 200, { ref: `refs/heads/${branch}`, object: { type: 'commit', sha: '0'.repeat(40) } });
         }
       }
-      const ticketRoute = /^\/repos\/([^/]+)\/([^/]+)\/((?:issues|collaborators|commits)(?:\/.+)?)$/.exec(path);
+      const ticketRoute = /^\/repos\/([^/]+)\/([^/]+)\/((?:issues|collaborators|commits|branches|rules|actions)(?:\/.+)?)$/.exec(path);
       if (ticketRoute !== null) {
         const [, owner, name, rest] = ticketRoute;
         const scope = tokenScope(authorization);
@@ -466,10 +541,8 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
   });
 
   await new Promise<void>((settle) => server.listen(0, '127.0.0.1', settle));
-  const address = server.address();
-  const port = typeof address === 'object' && address !== null ? address.port : 0;
   return {
-    apiBase: `http://127.0.0.1:${port}`,
+    apiBase: apiBase(),
     requests,
     tokens,
     pulls,
@@ -479,6 +552,8 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
     permissions,
     checkRuns,
     statuses,
+    checkSuites,
+    requiredChecks,
     failures,
     close: () => new Promise<void>((settle) => {
       server.closeAllConnections();

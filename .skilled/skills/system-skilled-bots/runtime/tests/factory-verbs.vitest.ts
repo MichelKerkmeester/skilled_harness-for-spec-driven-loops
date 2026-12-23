@@ -7,24 +7,31 @@
 // feeder driver, and one that needs a typed word calls the function.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { captureCommit, captureUnavailable } from '../factory/capture.js';
 import { acquireFactoryLock } from '../factory/factory-state.js';
-import { approveBot, openApp, pauseAfter, readStatus, runLoop } from '../factory/person-verbs.js';
+import { approveBot, measureParity, openApp, pauseAfter, readStatus, runLoop } from '../factory/person-verbs.js';
 import { readApproval } from '../lib/approval.js';
 import { PAYLOAD_CONTRACT } from '../lib/contract.js';
 import { LABEL_PREFIX } from '../lib/label.js';
 import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queueFolders, reasonFile } from '../lib/request-queue.js';
-import { writeStateFile } from '../lib/state-root.js';
+import { identityStatePaths, writeStateFile } from '../lib/state-root.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
-import { makeFactoryWorld, stubRuns, WORLD_APP, WORLD_IDENTITY, WORLD_TRACKERS, worldSecrets, writeFiles, writeItem } from './support/factory-support.js';
+import { commitToBase, makeFactoryWorld, stubRuns, WORLD_APP, WORLD_IDENTITY, WORLD_TRACKERS, worldGit, worldSecrets, worldVault, writeFiles, writeItem } from './support/factory-support.js';
 import { startFakeGithub } from './support/fake-github.js';
 
+import type { AddressInfo } from 'node:net';
+
+import type { CaptureInput } from '../factory/capture.js';
 import type { Heartbeat } from '../factory/feeder.js';
+import type { MeasureParityInput, ParityPage } from '../factory/person-verbs.js';
+import type { Result } from '../lib/repo-config.js';
 import type { FactoryWorld } from './support/factory-support.js';
 import type { FakeGithub } from './support/fake-github.js';
 
@@ -48,6 +55,8 @@ const botWorld = (): FactoryWorld => makeFactoryWorld({}, { bots: true });
 function program(world: FactoryWorld, args: string[], extra: NodeJS.ProcessEnv = {}): { code: number | null; out: string; err: string } {
   const run = spawnSync(process.execPath, [PROGRAM, ...args], {
     cwd: world.loaded.profile.clone, env: { ...world.env, ...extra }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    // A program that waits for good would otherwise hold the whole test run.
+    timeout: 60_000, killSignal: 'SIGKILL',
   });
   return { code: run.status, out: run.stdout, err: run.stderr };
 }
@@ -125,10 +134,12 @@ describe('verbs', () => {
   it('ask for their arguments', () => {
     const world = botWorld();
 
-    for (const args of [['answer'], ['answer', 'github-12'], ['approve'], ['cycle', 'now'], ['run', 'now'], ['status', 'now'], ['ui', 'now']]) {
+    for (const args of [['answer'], ['answer', 'github-12'], ['approve'], ['approve', BOT, '--profile'], ['status', '--profile'], ['cycle', 'now'], ['run', 'now'], ['status', 'now'], ['ui', 'now'],
+      ['parity'], ['parity', '--branch', 'main'], ['parity', 'Checkout'], ['parity', link('1-0')], ['parity', 'components'], ['parity', 'Checkout', 'Cart', '--branch', 'main'], ['status', '--branch', 'main']]) {
       const run = program(world, args);
       expect(run).toMatchObject({ code: 2, out: '' });
       expect(run.err).toContain('answer <item> <text>');
+      expect(run.err).toContain('parity <task id>');
     }
   });
 
@@ -140,7 +151,7 @@ describe('verbs', () => {
     parkItem(world);
     const before = stateFiles(world);
 
-    for (const args of [['approve', BOT], ['cycle'], ['run'], ['answer', 'github-12', 'approve'], ['ui']]) {
+    for (const args of [['approve', BOT], ['approve', '--profile'], ['cycle'], ['run'], ['answer', 'github-12', 'approve'], ['ui'], ['parity', 'Checkout', '--branch', 'main'], ['parity', '86abc']]) {
       expect(program(world, args, { [name]: value })).toEqual({ code: 4, out: '', err: 'inside-bot-run\n' });
     }
     expect(stateFiles(world)).toEqual(before);
@@ -156,6 +167,24 @@ describe('verbs', () => {
 
     expect(JSON.parse((await ended).output)).toEqual({ ok: false, reason: 'inside-ai-session' });
     expect(existsSync(at.world.loaded.paths.items)).toBe(false);
+  });
+});
+
+describe('check', () => {
+  it('refuses a design token that lies in a file, and takes one in the keychain or none yet', () => {
+    const world = makeFactoryWorld({ design: { tokenSecret: 'figma-token', fileKeys: ['AbC123'], preview: 'npm start' } });
+    const { paths, identity } = world.loaded;
+    const index = join(identityStatePaths(paths.botsState, identity).secrets, 'index.json');
+    const rows = JSON.parse(readFileSync(index, 'utf8')) as { entries: Record<string, object> };
+    const store = (backend: string): void => {
+      writeStateFile(index, { ...rows, entries: { ...rows.entries, 'figma-token': { ...rows.entries[WORLD_APP.keySecret], backend } } });
+    };
+
+    expect(program(world, ['check'])).toMatchObject({ code: 0, err: '' });
+    store('keychain');
+    expect(program(world, ['check'])).toMatchObject({ code: 0, err: '' });
+    store('file');
+    expect(program(world, ['check'])).toEqual({ code: 4, out: '', err: 'secret-in-file: figma-token\n' });
   });
 });
 
@@ -307,7 +336,96 @@ describe('status', () => {
     writeFileSync(reasonFile(folders, 'rq-late.json'), JSON.stringify({ reason: 'factory-unknown-request' }));
 
     expect(readStatus({ checkout: world.loaded.profile.clone, env: world.env })).toMatchObject({
-      ok: true, value: { heartbeat: null, stale: 'no cycle has run yet', unknownRequests: ['rq-late.json'] },
+      ok: true, value: { heartbeat: null, stale: 'no cycle has run yet', standards: null, unknownRequests: ['rq-late.json'] },
+    });
+  });
+
+  describe('of the rule files', () => {
+    const HUB = '.skilled/skills/sk-code';
+    const finding = { title: 'Tabs\u001b[2K are used', ruleFile: `${HUB}/ts/rules.md`, ruleText: 'Use spaces.', evidence: [{ path: 'src/a.ts', line: 1, shows: 'A tab' }], why: 'It breaks.' };
+    const entry = {
+      at: '2026-12-22', commit: null, ruleBlob: null, word: 'done', looked: 40, governed: 1987, offset: 40,
+      pending: [{ ...finding, verdict: 'code-drift', fixed: false }, { ...finding, verdict: 'unclear', title: 'Two readings' }],
+    };
+
+    /** A world whose standards bot has two rule files in the registry, one default row and one that holds in Skilled alone. */
+    function rulesWorld(bot: Record<string, unknown> = {}, profile: Record<string, unknown> = {}): FactoryWorld {
+      const world = makeFactoryWorld({ bots: { 'factory-standards': { rule: 'standards', ...bot } }, ...profile });
+      writeFiles(world.loaded.profile.clone, {
+        [`${HUB}/mode-registry.json`]: JSON.stringify({ modes: [
+          { workflowMode: 'ts', packetKind: 'surface', packet: 'ts', quality: { checklists: [{ file: 'ts/rules.md' }, { file: 'ts/rules.md' }, { file: 'ts/more.md' }] } },
+          { workflowMode: 'review', packetKind: 'workflow', packet: 'review' },
+        ] }),
+        [`${HUB}/sk-code-quality/assets/quality-defaults.json`]: JSON.stringify({ checklists: [
+          { file: 'hub:sk-code/shared/floor.md' }, { file: 'hub:spec-kit/spec.md', hubRepo: true },
+        ] }),
+      });
+      beat(world, 1);
+      return world;
+    }
+    const record = ({ loaded }: FactoryWorld, value: unknown): void => { writeStateFile(loaded.paths.standards, value as object); };
+
+    it('prints the last check, the result, the share and what is held back, and names a file that was never checked', () => {
+      const world = rulesWorld();
+      record(world, { version: 1, rules: { [`${HUB}/ts/rules.md`]: entry, [`${HUB}/ts/gone.md`]: { ...entry, pending: [] } } });
+      const before = stateFiles(world);
+
+      const run = program(world, ['status']);
+
+      expect(run).toMatchObject({ code: 0, err: '' });
+      expect(run.out).toContain([
+        'rule files: 4',
+        `  ${HUB}/ts/rules.md: checked 2026-12-22, result done, looked at 40 of 1987 governed files`,
+        '    not fixed: Tabs\\u001b[2K are used',
+        '    held back: unclear: Two readings',
+        `  ${HUB}/ts/more.md: never checked`,
+        `  ${HUB}/shared/floor.md: never checked`,
+        `  ${HUB}/ts/gone.md: checked 2026-12-22, result done, looked at 40 of 1987 governed files`,
+        '',
+      ].join('\n'));
+      expect(stateFiles(world)).toEqual(before);
+    });
+
+    it('adds the rules of the Skilled repository where rule changes are on', () => {
+      const run = program(rulesWorld({ ruleChanges: true }, { allowedPaths: ['src/', `${HUB}/`] }), ['status']);
+      expect(run.out).toContain('rule files: 5\n');
+      expect(run.out).toContain(`  ${HUB}/review/SKILL.md: never checked\n`);
+      expect(run.out).toContain('  .skilled/skills/spec-kit/spec.md: never checked\n');
+    });
+
+    it('leaves those rules out of a repository that only links the Skilled tree', () => {
+      const world = rulesWorld({ ruleChanges: true }, { allowedPaths: ['src/', `${HUB}/`] });
+      const tree = join(world.loaded.profile.clone, '.skilled');
+      const other = join(tempDir('factory-skilled-'), '.skilled');
+      renameSync(tree, other);
+      symlinkSync(other, tree);
+      const run = program(world, ['status']);
+      expect(run.out).toContain('rule files: 3\n');
+      expect(run.out).not.toContain('review/SKILL.md');
+    });
+
+    it('does not wait at a pipe that a bot left in the place of a file', () => {
+      const world = rulesWorld();
+      const registry = join(world.loaded.profile.clone, HUB, 'mode-registry.json');
+      rmSync(registry);
+      expect(spawnSync('mkfifo', [registry]).status).toBe(0);
+      const run = program(world, ['status']);
+      expect(run).toMatchObject({ code: 0, err: '' });
+      expect(run.out).toContain('rule files: registry-unreadable');
+    });
+
+    it('says what it cannot read and still prints the rest', () => {
+      const world = rulesWorld();
+      record(world, { version: 1, rules: { [`${HUB}/ts/rules.md`]: { ...entry, at: 'soon' } } });
+      const damaged = program(world, ['status']);
+      expect(damaged).toMatchObject({ code: 0, err: '' });
+      expect(damaged.out).toContain(`rule files: standards-invalid: ${HUB}/ts/rules.md.at\n`);
+
+      record(world, { version: 1, rules: { [`${HUB}/ts/rules.md`]: entry } });
+      writeFiles(world.loaded.profile.clone, { [`${HUB}/mode-registry.json`]: '{"modes": [null, {"quality": 1}, {"quality": {"checklists": [{}]}}]}' });
+      const unread = program(world, ['status']);
+      expect(unread.out).toContain('rule files: registry-unreadable');
+      expect(unread.out).toContain(`  ${HUB}/ts/rules.md: checked 2026-12-22`);
     });
   });
 });
@@ -444,5 +562,366 @@ describe('ui', () => {
 
     expect(openApp({ checkout: clone, env: world.env, skilledTree: world.skilledTree }))
       .toEqual({ ok: false, reason: 'runtime-tree-missing', detail: join(world.skilledTree as string, '.skilled', 'bin', 'bots.cjs') });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 8. PARITY
+// ───────────────────────────────────────────────────────────────────
+
+const FIGMA_TOKEN = 'figd-only-a-fake-takes-this';
+const BUTTON_FILE = 'src/ui/Button.tsx';
+const VARIANT = 'State=Default';
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const DESIGN = { tokenSecret: 'figma-token', fileKeys: ['APP'], preview: 'node server.mjs {port}', stories: 'node server.mjs {port}' };
+
+const solid = (r: number, g: number, b: number): unknown[] => [{ type: 'SOLID', color: { r, g, b, a: 1 } }];
+
+/** A button of 88 by 40 with a text in it, as Figma tells a component and an instance of it. */
+function drawnButton(id: string, type: string, x: number, label: string, more: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id, name: type === 'INSTANCE' ? 'Pay button' : VARIANT, type, fills: solid(0, 0, 1), cornerRadius: 8,
+    absoluteBoundingBox: { x, y: 16, width: 88, height: 40 }, ...more,
+    children: [{
+      id: type === 'INSTANCE' ? `I${id};5:22` : '5:22', name: 'Label', type: 'TEXT', characters: label, fills: solid(1, 1, 1),
+      absoluteBoundingBox: { x: x + 16, y: 24, width: 56, height: 24 },
+      style: { fontFamily: 'Helvetica', fontWeight: 400, fontSize: 16, lineHeightPx: 24, textAutoResize: 'WIDTH_AND_HEIGHT' },
+    }],
+  };
+}
+
+const drawnPage = (at: number, name: string): Record<string, unknown> => ({
+  document: {
+    id: `1:${at}`, name, type: 'FRAME', fills: solid(1, 1, 1), absoluteBoundingBox: { x: 0, y: 0, width: 400, height: 300 },
+    children: [drawnButton(`2:${at}`, 'INSTANCE', 16, 'Pay now', { componentId: '5:21' })],
+  },
+  components: { '5:21': { key: 'v1', name: VARIANT, componentSetId: '5:20' } }, componentSets: { '5:20': { key: 'set-button', name: 'Button' } },
+});
+
+const NODES: Record<string, unknown> = {
+  '1:0': drawnPage(0, 'Checkout'),
+  '1:1': drawnPage(1, 'Cart'),
+  '5:20': {
+    document: { id: '5:20', name: 'Button', type: 'COMPONENT_SET', children: [drawnButton('5:21', 'COMPONENT', 0, 'Button'), drawnButton('5:31', 'COMPONENT', 200, 'Off', { name: 'State=Off' })] },
+    components: { '5:21': { key: 'v1', name: VARIANT, componentSetId: '5:20' } }, componentSets: { '5:20': { key: 'set-button', name: 'Button' } },
+  },
+};
+
+const link = (node: string): string => `https://www.figma.com/design/APP/App?node-id=${node}`;
+const mapOf = (entries: Record<string, unknown> = {}): string => JSON.stringify({
+  version: 1,
+  entries: {
+    Checkout: { design: link('1-0'), at: 'app:/Checkout', parts: { 'Pay button': '[data-spot=pay]' } },
+    Cart: { design: link('1-1'), at: 'app:/Cart', parts: { 'Pay button': '[data-spot=pay]' } },
+    Button: { design: link('5-20'), root: '[data-part=button]', code: BUTTON_FILE, states: { [VARIANT]: { at: 'stories:button--primary' } } },
+    ...entries,
+  },
+});
+
+/** Serves the pages of the map. Cart holds a copy of the button, and Checkout has corners of 4 px on it. */
+const PREVIEW = `
+import http from 'node:http';
+http.createServer((req, res) => {
+  const name = req.url.slice(1), isStory = req.url.startsWith('/iframe.html');
+  const mark = isStory ? 'data-part="button"' : 'data-spot="pay"' + (name === 'Cart' ? '' : ' data-part="button"');
+  res.writeHead(200, { 'content-type': 'text/html' });
+  res.end('<!doctype html><body style="margin:0;background:#fff"><div ' + mark + ' style="position:absolute;left:16px;top:16px;width:88px;height:40px;background:#00f;border-radius:'
+    + (name === 'Checkout' ? 4 : 8) + 'px"><span style="position:absolute;left:16px;top:8px;font:16px/24px Helvetica;color:#fff;white-space:nowrap">' + (isStory ? 'Button' : 'Pay now') + '</span></div></body>');
+}).listen(Number(process.argv[2]), 'localhost');
+`;
+
+interface ParityWorld {
+  world: FactoryWorld;
+  github: FakeGithub;
+  /** The paths Figma was asked for, without the pictures. */
+  figmaCalls: string[];
+  figmaApiBase: string;
+  captures: CaptureInput[];
+  /** Radius of the button by address, 8 when absent, or null for a page that cannot be pictured. */
+  radius: Record<string, number | null>;
+}
+
+const servers: Array<() => void> = [];
+
+/** A repository with a design map on its base branch, a fake Figma and a capture that reads no page. */
+async function parityWorld(files: Record<string, string> = {}): Promise<ParityWorld> {
+  const world = makeFactoryWorld({ design: DESIGN });
+  commitToBase(world, { 'bots/design-map.json': mapOf(), [BUTTON_FILE]: 'export const Button = 1;\n', 'server.mjs': PREVIEW, ...files });
+  const github = await startFakeGithub({ appId: WORLD_APP.appId, installationId: WORLD_APP.installationId, publicKey: world.publicKey });
+  fakes.push(github);
+  const on: ParityWorld = { world, github, figmaCalls: [], figmaApiBase: '', captures: [], radius: { '/Checkout': 4 } };
+  const server = createServer((request, response) => {
+    const url = new URL(request.url ?? '/', on.figmaApiBase);
+    if (!url.pathname.startsWith('/v1/')) return response.writeHead(200, { 'content-type': 'image/png' }).end(PNG);
+    on.figmaCalls.push(url.pathname);
+    const ids = url.searchParams.get('ids')?.split(',') ?? [];
+    const answer = url.pathname.startsWith('/v1/images/')
+      ? { err: null, images: Object.fromEntries(ids.map((id) => [id, `${on.figmaApiBase}/picture`])) }
+      : { version: '7', lastModified: '2026-12-21T09:00:00Z', nodes: Object.fromEntries(ids.map((id) => [id, NODES[id] ?? null])) };
+    return response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(answer));
+  });
+  await new Promise<void>((settle) => { server.listen(0, '127.0.0.1', settle); });
+  servers.push(() => { server.closeAllConnections(); server.close(); });
+  on.figmaApiBase = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  return on;
+}
+
+/** Push a branch with these files from another checkout, as a person would. */
+function pushBranch({ world }: ParityWorld, branch: string, files: Record<string, string>): void {
+  const folder = tempDir('factory-person-');
+  worldGit(world, folder, 'clone', '-q', world.remote, '.');
+  worldGit(world, folder, 'checkout', '-q', '-b', branch);
+  writeFiles(folder, files);
+  worldGit(world, folder, 'add', '-A');
+  worldGit(world, folder, 'commit', '-q', '-m', 'feat: a branch');
+  worldGit(world, folder, 'push', '-q', 'origin', branch);
+}
+
+/** Answers each shot as the preview above would look. */
+function stubCapture(on: ParityWorld): typeof captureCommit {
+  return async (input) => {
+    on.captures.push(input);
+    mkdirSync(input.folder, { recursive: true });
+    const picture = join(input.folder, 'one.png');
+    writeFileSync(picture, PNG);
+    return {
+      ok: true,
+      value: {
+        shots: input.shots.map(({ id, at }) => {
+          const radius = on.radius[at.address];
+          if (radius === null) return { id, result: { ok: false, reason: 'capture-invalid', detail: 'the page did not settle' } };
+          const box = { background: [0, 0, 255, 255] as const, border: { widths: [0, 0, 0, 0] as const, color: [0, 0, 0, 255] as const }, shadows: [], opacity: 1 };
+          const corner = radius ?? 8;
+          const page = {
+            rootId: 'body', scrollWidth: 400,
+            matches: { '[data-spot=pay]': ['pay'], '[data-part=button]': at.address === '/Cart' ? [] : ['pay'] },
+            elements: [
+              { id: 'body', kind: 'box' as const, parent: null, box: { x: 0, y: 0, width: 400, height: 300 }, text: null, values: { ...box, background: [255, 255, 255, 255] as const, radius: [0, 0, 0, 0] as const } },
+              { id: 'pay', kind: 'box' as const, parent: 'body', box: { x: 16, y: 16, width: 88, height: 40 }, text: null, values: { ...box, radius: [corner, corner, corner, corner] as const } },
+              {
+                id: 'label', kind: 'text' as const, parent: 'pay', box: { x: 32, y: 24, width: 56, height: 24 }, text: at.preview === 'stories' ? 'Button' : 'Pay now',
+                values: { fontFamily: 'Helvetica', fontWeight: 400, fontSize: 16, lineHeight: 24, letterSpacing: 0, color: [255, 255, 255, 255] as const, opacity: 1 },
+              },
+            ],
+          };
+          return { id, result: { ok: true, value: { picture, valuesFile: picture, page: page as never, blocked: [] } } };
+        }),
+      },
+    };
+  };
+}
+
+function measure(on: ParityWorld, target: string, more: Partial<MeasureParityInput> = {}): Promise<Result<ParityPage>> {
+  const { world, github, figmaApiBase } = on;
+  const vault = worldVault(world);
+  return measureParity({
+    checkout: world.loaded.profile.clone, env: world.env, target, branch: 'main', fetchUrl: world.remote, githubApiBase: github.apiBase, figmaApiBase,
+    vault: {
+      ...vault,
+      read: (root, identity, name, options) => (name === DESIGN.tokenSecret ? { ok: true, value: FIGMA_TOKEN } : vault.read(root, identity, name, options)),
+      known: () => ({ ok: true, value: new Map([['vault:figma-token', FIGMA_TOKEN]]) }),
+    },
+    capture: stubCapture(on),
+    ...more,
+  });
+}
+
+async function pageOf(measured: Promise<Result<ParityPage>>): Promise<string> {
+  const result = await measured;
+  if (!result.ok) throw new Error(`${result.reason}: ${result.detail ?? ''}`);
+  return readFileSync(result.value.page, 'utf8');
+}
+
+const addresses = (on: ParityWorld): string[] => (on.captures[0]?.shots ?? []).map(({ at, width }) => `${at.address} ${width}`);
+
+describe('parity', () => {
+  afterEach(() => { for (const close of servers.splice(0)) close(); });
+
+  it('writes a local page for an entry and for its link, and nothing else', async () => {
+    const on = await parityWorld();
+    const { world } = on;
+    const rest = (): Record<string, string> => Object.fromEntries(Object.entries(stateFiles(world)).filter(([path]) => !/^(?:evidence|lock)\//.test(path)));
+    const refs = (): string => worldGit(world, world.remote, 'for-each-ref');
+    const before = { files: rest(), refs: refs(), status: worldGit(world, world.loaded.profile.clone, 'status', '--porcelain') };
+
+    const result = await measure(on, 'Checkout');
+
+    expect(result).toMatchObject({ ok: true, value: { page: expect.stringContaining(`${world.loaded.paths.evidence}/`) } });
+    const page = await pageOf(Promise.resolve(result));
+    expect(page).toContain('Design parity: Checkout');
+    expect(page).toContain('1 of 3 mapped entries checked');
+    expect(page).toContain('Button is right on its own');
+    expect(page).toContain('No change made');
+    expect(page).toContain('visible focus');
+    expect(page).not.toContain(FIGMA_TOKEN);
+    // The page, and the component alone at the width of the page, because only that settles the cause.
+    expect(addresses(on)).toEqual(['/Checkout 400', 'button--primary 400']);
+    expect({ files: rest(), refs: refs(), status: worldGit(world, world.loaded.profile.clone, 'status', '--porcelain') }).toEqual(before);
+    expect(on.github.requests.every(({ path }) => path.endsWith('/access_tokens'))).toBe(true);
+    expect(on.figmaCalls).toHaveLength(2);
+
+    expect(await pageOf(measure(on, link('1-0')))).toContain('Button is right on its own');
+  });
+
+  it('checks every entry that shows a component the branch changes, and names the changes first', async () => {
+    const on = await parityWorld();
+    pushBranch(on, 'feature/pay', {
+      [BUTTON_FILE]: 'export const Button = 2;\n', 'src/ui/Chip.tsx': 'export const Chip = 1;\n', 'src/Pay.tsx': '<a data-part="button">Pay</a>\n',
+      'bots/design-map.json': mapOf({ Cart: { design: link('1-1'), at: 'app:/Cart?fixture=design', parts: { 'Pay button': '[data-spot=pay]' } } }),
+    });
+
+    const page = await pageOf(measure(on, 'Checkout', { branch: 'feature/pay' }));
+
+    expect(page).toContain('this branch changes Button, shown on 2 mapped entries');
+    expect(page).toContain('3 of 3 mapped entries checked');
+    expect(page).toContain('src/ui/Chip.tsx');
+    expect(page).toContain('src/Pay.tsx writes the attribute that Button is found by');
+    expect(page).toContain('Cart: at was app:/Cart and is app:/Cart?fixture=design');
+    expect(page).toContain('Button (State=Off): no line in the map');
+  });
+
+  it('lists the component use on every mapped entry and says how many it covered', async () => {
+    const on = await parityWorld();
+    on.radius = { '/Checkout': null };
+
+    const page = await pageOf(measure(on, 'components'));
+
+    expect(page).toContain('2 of 3 mapped entries covered');
+    expect(page).toContain('copied on Cart');
+    expect(page).toContain('Checkout: capture-invalid: the page did not settle');
+    expect(page).toContain('<td>component</td><td>Button</td><td>copy</td>');
+    // Only findings about components stand here, and what the pages lack beside them is for a full check.
+    expect(page).not.toContain('visible focus');
+    expect(on.captures[0]?.shots.some(({ withReportOnly }) => withReportOnly)).toBe(false);
+    expect(on.github.pulls).toEqual([]);
+    expect(existsSync(on.world.loaded.paths.items)).toBe(false);
+  });
+
+  it('shows focus and overflow as the capture measured them, or that it could not', async () => {
+    const on = await parityWorld();
+    const inner = stubCapture(on);
+    const capture: typeof captureCommit = async (input) => {
+      const taken = await inner(input);
+      if (!taken.ok) return taken;
+      for (const { result } of taken.value.shots) {
+        if (result.ok) result.value.reportOnly = { focus: { stops: [{ where: 'Terms', isPictureEqual: true, areStylesEqual: true }], leftOut: 0 }, widths: [{ width: 320, scrollWidth: 380 }, { width: 1920, scrollWidth: 1920 }] };
+      }
+      return taken;
+    };
+
+    const page = await pageOf(measure(on, 'Checkout', { capture }));
+
+    // The button is measured only to tell a cause, so nothing beyond the design is asked of it.
+    expect(on.captures[0]?.shots.map(({ at, withReportOnly }) => [at.address, withReportOnly])).toEqual([['/Checkout', true], ['button--primary', false]]);
+    expect(page).toContain('focus on &quot;Terms&quot;: no visible focus');
+    expect(page).toContain('overflow on &quot;320 px&quot;: 60 px too wide');
+    expect(page).not.toContain('not checked: visible focus');
+    expect(page).not.toContain('not checked: overflow');
+
+    const unmeasured = await pageOf(measure(on, 'Checkout'));
+    for (const what of ['visible focus', 'overflow at 320 px', 'overflow at 1920 px']) expect(unmeasured).toContain(`not checked: ${what} (it could not be measured)`);
+  });
+
+  it('names contrast as not checked where the page behind the backdrop or the text itself is see-through', async () => {
+    const on = await parityWorld();
+    const inner = stubCapture(on);
+    // The body lies behind the solid button, the label is the text in it.
+    const capture = (at: number): typeof captureCommit => async (input) => {
+      const taken = await inner(input);
+      const shot = taken.ok ? taken.value.shots[0]?.result : undefined;
+      if (shot?.ok) shot.value.page.elements[at]!.values.opacity = 0.4;
+      return taken;
+    };
+
+    for (const at of [0, 2]) expect(await pageOf(measure(on, 'Checkout', { capture: capture(at) }))).toContain('not checked: contrast on &quot;Pay now&quot;');
+    expect(await pageOf(measure(on, 'Checkout'))).not.toContain('contrast on');
+  });
+
+  it('names in a component look why an entry could not be settled', async () => {
+    const on = await parityWorld();
+    on.radius = {};
+    const inner = stubCapture(on);
+    const capture: typeof captureCommit = async (input) => {
+      const taken = await inner(input);
+      if (!taken.ok) return taken;
+      const page = taken.value.shots[0]?.result;
+      if (page?.ok) page.value.page.elements.push({ ...page.value.page.elements[2], id: 'more', parent: 'body', text: 'Unplanned' });
+      return taken;
+    };
+    expect(await pageOf(measure(on, 'components', { capture }))).toContain('Checkout: extra text &quot;Unplanned&quot; (visible text that the design does not have)');
+  });
+
+  it('says how to ask for an entry that is named components', async () => {
+    const on = await parityWorld({ 'bots/design-map.json': mapOf({ components: { design: link('1-1'), at: 'app:/Cart' }, Cart: undefined }) });
+    expect(await pageOf(measure(on, 'components'))).toContain('ask for it by its Figma link');
+    const alone = await pageOf(measure(on, link('1-1')));
+    expect(alone).toContain('Design parity: components<');
+    expect(alone).not.toContain('ask for it by its Figma link');
+  });
+
+  it('reads the files that write the attribute of a component with one git process, and says when git cannot search', async () => {
+    const on = await parityWorld();
+    pushBranch(on, 'feature/many', Object.fromEntries(['One', 'Two ä', 'Three'].map((name) => [`src/${name}.tsx`, `<a data-part="button">${name}</a>\n`])));
+    const seen = tempDir('factory-seen-');
+    writeFiles(seen, {
+      'bin/git': `#!/bin/sh\necho "$*" >> '${join(seen, 'calls')}'\ncase " $* " in *" grep "*) [ -e '${join(seen, 'broken')}' ] && exit 128;; esac\nPATH="\${PATH#*:}" exec git "$@"\n`,
+    });
+    chmodSync(join(seen, 'bin/git'), 0o755);
+    const env = { ...on.world.env, PATH: `${join(seen, 'bin')}:${on.world.env.PATH}` };
+
+    const page = await pageOf(measure(on, 'Checkout', { branch: 'feature/many', env }));
+
+    for (const name of ['One', 'Two ä', 'Three']) expect(page).toContain(`src/${name}.tsx writes the attribute that Button is found by`);
+    const calls = readFileSync(join(seen, 'calls'), 'utf8').split('\n');
+    expect(calls.filter((call) => call.includes(' cat-file ') && !call.includes('design-map.json'))).toHaveLength(1);
+
+    writeFileSync(join(seen, 'broken'), '');
+    expect(await pageOf(measure(on, 'Checkout', { branch: 'feature/many', env }))).toContain('files that can pass as a component: git could not search the branch');
+  });
+
+  it('refuses before it asks Figma or runs the branch', async () => {
+    const on = await parityWorld({ 'package-lock.json': '{}\n' });
+    pushBranch(on, 'packages', { 'package-lock.json': '{ "a": 1 }\n' });
+
+    expect(await measure(on, 'Nowhere')).toMatchObject({ ok: false, reason: 'entry-unknown', detail: expect.stringContaining('Checkout, Cart, Button') });
+    expect(await measure(on, link('9-9'))).toMatchObject({ ok: false, reason: 'unmapped' });
+    expect(await measure(on, 'Checkout', { branch: 'gone' })).toMatchObject({ ok: false, reason: 'branch-missing' });
+    expect(await measure(on, 'Checkout', { branch: '--upload-pack=x' })).toMatchObject({ ok: false, reason: 'branch-invalid' });
+    expect(await measure(on, 'Checkout', { branch: 'packages' })).toMatchObject({ ok: false, reason: 'dependencies-changed', detail: 'package-lock.json' });
+    const lock = acquireFactoryLock(on.world.loaded.paths.lock);
+    if (!lock.ok) throw new Error(lock.reason);
+    expect(await measure(on, 'Checkout')).toMatchObject({ ok: false, reason: 'locked' });
+    lock.value.release();
+    expect(on).toMatchObject({ figmaCalls: [], captures: [] });
+    expect(await measure(on, 'http://www.figma.com.example.invalid/design/APP/App?node-id=1-0')).toMatchObject({ ok: false, reason: 'link-invalid' });
+
+    const capture: typeof captureCommit = async () => ({ ok: false, reason: 'preview-failed', detail: 'gone \u001b[2J' });
+    // The sign that starts a terminal command comes back as visible text.
+    expect(await measure(on, 'Checkout', { capture })).toEqual({ ok: false, reason: 'preview-failed', detail: 'gone \\u001b[2J' });
+
+    for (const args of [['parity', 'Checkout', '--branch', 'main'], ['parity', '86abc']]) {
+      expect(program(botWorld(), args)).toMatchObject({ code: 4, out: '', err: expect.stringContaining('design-not-set') });
+    }
+  });
+
+  it('refuses beside a live run, which the lock does not show', async () => {
+    const on = await parityWorld();
+    const { paths, identity } = on.world.loaded;
+    const { leases } = identityStatePaths(paths.botsState, identity);
+    writeStateFile(join(leases, 'one.lock'), { owner_pid: process.pid });
+    writeStateFile(join(leases, 'one.lock.run.json'), { ownerPid: process.pid, seed: { botId: 'by-hand', runId: 'run-9' } });
+
+    expect(await measure(on, 'Checkout')).toEqual({ ok: false, reason: 'run-outside-feeder', detail: 'by-hand run-9' });
+    expect(on.github.requests).toEqual([]);
+  });
+
+  it.skipIf(captureUnavailable() !== null)('measures the running branch with the real capture', { timeout: 180_000 }, async () => {
+    const on = await parityWorld();
+
+    const page = await pageOf(measure(on, 'components', { capture: undefined }));
+
+    expect(page).toContain('3 of 3 mapped entries covered');
+    expect(page).toContain('restyled on Checkout');
+    expect(page).toContain('copied on Cart');
   });
 });

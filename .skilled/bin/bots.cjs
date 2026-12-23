@@ -261,6 +261,11 @@ const USAGE = [
   '                 a recipe and the drain job, then the screen and channel offers,',
   '                 each host change after a typed yes; --check reports each step',
   '                 and changes nothing, --remove undoes what setup did',
+  '  setup factory [<bot-id>] [--check [--json]]',
+  '                 fit the software factory to this repository: its settings, bots, secrets,',
+  '                 clone, approvals and the job that keeps it running, each after a typed yes;',
+  '                 a stopped run goes on where it stopped, and a bot id adds one more bot;',
+  '                 --check reports each step and changes nothing',
   '  intake listen <provider> [--port <n>] [--secret <name>] [--team <id>]',
   '                 run one webhook listener on 127.0.0.1 until stopped, for clickup, github',
   '                 or linear; --port defaults to 47800 and --secret names the vault secret',
@@ -355,7 +360,8 @@ const SHORT_USAGE = [
   '  schedule install|uninstall|preview <bot>',
   '                                       a cron bot\'s schedule, or a drain, listener or intake job',
   '  enable|disable|pause|resume <bot>    the switches: stop or hold a bot\'s runs, and lift them',
-  '  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots',
+  '  setup [channel <channel>|factory [<bot-id>]] [--check]',
+  '                                       set this repository, one channel or the software factory up',
   '  ui                                   open the terminal screen',
   '',
   'bots help all lists every verb with its options, and the exit codes.',
@@ -1141,10 +1147,13 @@ function parseArgs(argv) {
     return { verb, id: undefined, args: ['run'], options };
   }
   if (verb === 'setup') {
-    if (ids.length > 0) return { error: `unexpected argument: ${ids[0]}` };
+    const isFactory = ids[0] === 'factory';
+    const extra = ids[isFactory ? 2 : 0];
+    if (extra !== undefined) return { error: `unexpected argument: ${extra}` };
+    if (isFactory && options.remove === true) return { error: 'setup factory takes no --remove; bots schedule uninstall factory removes its job' };
     if (options.check === true && options.remove === true) return { error: 'setup takes --check or --remove, not both' };
     if (options.json === true && options.check !== true) return { error: 'setup takes --json only with --check' };
-    return { verb, id: undefined, args: [], options };
+    return isFactory ? { verb, id: ids[1], args: ['factory'], options } : { verb, id: undefined, args: [], options };
   }
   if (verb === 'channel') return parseChannel(verb, ids, options);
   if (verb === 'secret') return parseSecret(verb, ids, options);
@@ -1214,6 +1223,8 @@ function runtimeModule(name) {
 let loaderRegistered = false;
 function registerLoader() {
   if (loaderRegistered) return;
+  // SEC: tsx keeps compiled code in the temp folder, which a sandboxed bot may write, and loads it again (CWE-379).
+  process.env.TSX_DISABLE_CACHE = '1';
   const { register } = require(require.resolve('tsx/esm/api', { paths: [RUNTIME] }));
   // Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
   register({ tsconfig: path.join(RUNTIME, 'tsconfig.json') });
@@ -3586,6 +3597,57 @@ async function runChannelVerb(argv, transports, io = {}) {
 }
 
 /**
+ * The body of bots setup factory: fit the software factory to this repository, or add one bot to it.
+ *
+ * The steps are the runtime's own. The approvals among them ask through the terminal of this run,
+ * so a missing terminal is refused here, before the first step.
+ *
+ * @param {Object} parsed - The parsed verb, with the extra bot in id
+ * @param {Object} context - The runtime, the checkout, the state root, the identity and whether there is a terminal
+ * @param {Object} fields - The remaining options of the steps, the env among them
+ * @param {Object} streams - The stdout and stderr to print on
+ * @returns {Promise<number>} The exit code
+ */
+async function setupFactory(parsed, context, fields, { stdout, stderr }) {
+  const { rt, steps, checkoutRoot, stateRoot, identity, tty } = context;
+  const factory = await import(pathToFileURL(path.join(RUNTIME, 'factory', 'setup.ts')).href);
+  const run = {
+    stateRoot,
+    identity,
+    scope: factory.FACTORY_SCOPE,
+    steps: factory.factorySetupSteps({ checkoutRoot, botId: parsed.id, ...fields }),
+  };
+  const isCheck = parsed.options.check === true;
+  if (isCheck || !tty) {
+    const json = parsed.options.json === true;
+    const checked = await steps.checkSteps(run);
+    if (!checked.ok) { writeRefusal(stderr, rt, checked, json); return rt.runner.EXIT_CODES.refused; }
+    const rows = checked.value;
+    if (!isCheck) {
+      for (const row of rows) for (const command of row.commands) stdout.write(`  ${command}\n`);
+      stderr.write('bots: setup-needs-tty: nothing changed\n');
+      return steps.SETUP_EXIT.needsTty;
+    }
+    if (json) {
+      const next = `bots setup factory${parsed.id === undefined ? '' : ` ${parsed.id}`}`;
+      stdout.write(`${JSON.stringify(steps.checkDocument(run.scope, rows, next))}\n`);
+    } else {
+      for (const row of rows) stdout.write(`${row.id} ${row.state}${row.detail === null ? '' : `: ${row.detail}`}\n`);
+    }
+    return steps.checkExit(rows);
+  }
+
+  const outcome = await steps.runSteps({ ...run, now: () => new Date() });
+  if (outcome.kind === 'done') {
+    stdout.write('bots: factory setup done\n');
+  } else {
+    const word = outcome.kind === 'failed' ? 'setup-step-failed' : 'setup-waiting';
+    stderr.write(`bots: ${word}: ${outcome.step}${outcome.detail === null ? '' : `: ${outcome.detail}`}\n`);
+  }
+  return factory.factorySetupExit(outcome);
+}
+
+/**
  * The body of bots setup: take one repository from nothing to a first bot, in two stages.
  *
  * Stage one needs no installed package, so it runs before the runtime loads and installs the two
@@ -3593,7 +3655,7 @@ async function runChannelVerb(argv, transports, io = {}) {
  * steps on the engine the channel setup uses. A --check run reads only local state, so it needs no
  * tty. Without a tty nobody can answer a yes, so the run prints every command a yes would run and
  * stops before the first write. It writes only to the streams it is given, so a test drives it in
- * process with fake seams.
+ * process with fake seams. Setup factory shares the first stage and then walks its own steps.
  *
  * @param {string[]} argv - The arguments after the script name, the setup verb first
  * @param {Object} [io] - Optional env, streams, tty and reader, plus the host, jobs, jobsFor, runInteractive, checker, channel, scheduler-environment and bootstrap seams a test fakes
@@ -3648,6 +3710,19 @@ async function runSetupVerb(argv, io = {}) {
     // writing an owner nobody answers to.
     const actor = rt.actor.resolveActor({ as: null, env, scheduled: false });
     const terminal = setupTerminal({ env, stdout, stderr, readLine });
+    // A question is answered on the line after it, with echo on, on the stream the yes prompt uses.
+    const ask = async (question) => {
+      stderr.write(question);
+      return readLine().replace(/\r+$/, '');
+    };
+    if (parsed.args[0] === 'factory') {
+      // The approvals pin files of this tree and the job runs from it, so a linked worktree stands back for its main checkout.
+      const flagged = parsed.options['skilled-tree'] || configuredSkilledTree(checkoutRoot);
+      const skilledTree = path.resolve(flagged || firstRun.configTreeFor(DEFAULT_SKILLED_TREE) || DEFAULT_SKILLED_TREE);
+      const context = { rt, steps, checkoutRoot, stateRoot, identity, tty };
+      const fields = { env, skilledTree, actor: actor.ok ? actor.value : null, io: { ...terminal, ask } };
+      return await setupFactory(parsed, context, fields, { stdout, stderr });
+    }
     // The job seam is built per call for the same reason, so a drain install reads the tree the
     // config now names.
     const jobsFor = io.jobsFor ?? ((tree) => channelSetup.installerJobs({ checkoutRoot, skilledTree: tree, stateRoot, identity, env }));
@@ -3665,11 +3740,7 @@ async function runSetupVerb(argv, io = {}) {
       io: {
         ...terminal,
         ...(io.runInteractive === undefined ? {} : { runInteractive: io.runInteractive }),
-        // A question is answered on the line after it, with echo on, on the stream the yes prompt uses.
-        ask: async (question) => {
-          stderr.write(question);
-          return readLine().replace(/\r+$/, '');
-        },
+        ask,
       },
       host: io.host ?? setupHostFor({ env, sleep: io.sleep, fetch: io.fetch }),
       jobs: io.jobs ?? {
@@ -5963,6 +6034,8 @@ if (require.main === module) {
   };
   process.on('uncaughtException', crash);
   process.on('unhandledRejection', crash);
+  // A process that ends before its verb answers must not read as success.
+  process.exitCode = INTERNAL_ERROR_EXIT;
   main(argv).then(
     (code) => {
       // The pointer to an old name's new verb comes last, so a refusal or a row a script reads

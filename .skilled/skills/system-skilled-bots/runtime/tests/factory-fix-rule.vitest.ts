@@ -5,20 +5,34 @@
 // These tests prove that a finding is known again in a later review and that
 // the next reviewer gets what the reviews before asked to repair. They also
 // go through each row that decides when a fix starts and what its end means.
-// They read no repository and no network.
+// All of these read no repository and no network. The last part runs whole
+// cycles in a temporary repository against a loopback fake of GitHub.
 
-import { describe, expect, it } from 'vitest';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { runCycle } from '../factory/feeder.js';
 import { fixRule } from '../factory/rules/fix.js';
 import { findingKey, reviewRule } from '../factory/rules/review.js';
-import { REAL_CHECKOUT } from './support.js';
+import { identityStatePaths } from '../lib/state-root.js';
+import { cleanupTemp, REAL_CHECKOUT } from './support.js';
+import {
+  approveWorldBots, commitToBase, makeFactoryWorld, WORLD_APP, WORLD_IDENTITY, worldGit, worldVault, writeFiles, writeItem,
+} from './support/factory-support.js';
+import { startFakeGithub } from './support/fake-github.js';
 
+import type { FeederInput } from '../factory/feeder.js';
 import type { FactoryProfile } from '../factory/profile.js';
 import type { CommitChecks, PullRequest } from '../factory/github-client.js';
 import type { PublishJob, PublishResult, ReviewRecord, WorkItem } from '../factory/records.js';
 import type { FixContext } from '../factory/rules/fix.js';
 import type { Finding, ReviewContext } from '../factory/rules/review.js';
 import type { Ending, Proposal, RuleResult } from '../factory/rules/ticket.js';
+import type { RunBotInput, RunOutcome } from '../lib/runner.js';
+import type { FactoryWorld } from './support/factory-support.js';
+import type { FakeGithub } from './support/fake-github.js';
 
 describe('finding', () => {
   const HEAD = 'a'.repeat(40);
@@ -33,6 +47,8 @@ describe('finding', () => {
     ['other digits', { title: 'Line 4087: empty list crashes' }],
     ['another letter case', { title: 'LINE 12: Empty List crashes' }],
     ['another mark and a blank end', { title: 'Line 12; empty list crashes ' }],
+    ['a mark less', { title: 'Line 12 empty list crashes' }],
+    ['a mark more', { title: 'Line 12: empty list - crashes' }],
     ['wide letters', { title: 'Ｌine 12: empty list crashes' }],
     ['another text', { case: 'x', evidence: 'y', fix: 'z' }],
   ])('keeps its key with %s', (_, change) => {
@@ -227,6 +243,7 @@ describe('fix start', () => {
   it.each<[string, CommitChecks]>([
     ['a timed out run', { runs: [run('test', 'timed_out')], statuses: [] }],
     ['a failed status', { runs: [], statuses: [{ context: 'ci', state: 'failure' }] }],
+    ['a broken status', { runs: [], statuses: [{ context: 'ci', state: 'error' }] }],
   ])('counts %s as failed', async (_, checks) => {
     expect((await startOf({}, checks)).kind).toBe('start');
   });
@@ -440,5 +457,131 @@ describe('fix ending', () => {
     const reviewed = fixContext({ items: [working], reviews: [reviewOf([BLOCKER])] });
 
     expect(ending(answer('FACTORY-RESULT: gave-up: too hard'), reviewed)).toEqual({ state: 'failed', word: 'gave-up', reason: 'too hard' });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// CYCLE
+// ───────────────────────────────────────────────────────────────────
+
+const fakes: FakeGithub[] = [];
+
+afterEach(async () => {
+  for (const fake of fakes.splice(0)) await fake.close();
+  cleanupTemp();
+});
+
+interface FixFactory {
+  world: FactoryWorld;
+  github: FakeGithub;
+  head: string;
+  cycle(overrides?: Partial<FeederInput>): ReturnType<typeof runCycle>;
+  item(): WorkItem;
+  /** The requests that wait for a run. */
+  inbox(): Array<{ workCommit?: string }>;
+}
+
+/** A provider that is away, so the request stays in the queue. */
+const AWAY: RunOutcome = { kind: 'failed', reason: 'provider-unavailable', class: 'environment', runId: 'run-away', recordPath: null, recursionGuard: false };
+
+/** A factory whose one open pull request has a failed check. */
+async function fixFactory(fields: Partial<WorkItem> = {}): Promise<FixFactory> {
+  const world = makeFactoryWorld({ bots: { 'factory-fix': { rule: 'fix', stops: ['protected-path'] } } }, { bots: true });
+  const { paths, profile, identity } = world.loaded;
+  const { clone } = profile;
+  const definition = readFileSync(join(clone, 'bots', 'factory-ticket', 'BOT.md'), 'utf8')
+    .replace('id: factory-ticket', 'id: factory-fix').replace('isolation: shared', 'isolation: worktree');
+  const base = commitToBase(world, { 'bots/factory-fix/BOT.md': definition });
+  approveWorldBots(world);
+  writeFiles(clone, { 'src/feature.ts': 'export const feature = 1;\n' });
+  worldGit(world, clone, 'add', '-A');
+  const head = worldGit(world, clone, 'commit-tree', '-p', base, '-m', 'feat: feature', worldGit(world, clone, 'write-tree'));
+  worldGit(world, clone, 'reset', '-q', '--hard', base);
+  worldGit(world, clone, 'push', '-q', world.remote, `${head}:refs/pull/7/head`);
+
+  const github = await startFakeGithub({ appId: WORLD_APP.appId, installationId: WORLD_APP.installationId, publicKey: world.publicKey });
+  fakes.push(github);
+  github.checkRuns.push(
+    { repository: WORLD_IDENTITY, commit: base, name: 'test', status: 'completed', conclusion: 'success' },
+    { repository: WORLD_IDENTITY, commit: head, name: 'test', status: 'completed', conclusion: 'failure', summary: '1 test failed' },
+  );
+  github.pulls.push({ repository: WORLD_IDENTITY, head: 'factory/x', base: 'main', title: 'Add a feature', number: 7, headSha: head });
+  writeItem(world, pullItem({ headCommit: head, ...fields }));
+
+  const input: FeederInput = {
+    checkout: clone, env: world.env, ancestors: [], vault: worldVault(world), githubApiBase: github.apiBase, fetchUrl: world.remote,
+    skilledTree: world.skilledTree, installer: { agentsDir: join(world.env.HOME as string, 'agents') }, runBot: async () => AWAY,
+  };
+  const { inbox } = identityStatePaths(paths.botsState, identity).requests;
+  const read = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
+  return {
+    world,
+    github,
+    head,
+    cycle: (overrides = {}) => runCycle({ ...input, ...overrides }),
+    item: () => read(join(paths.items, 'pr-7.json')),
+    inbox: () => (existsSync(inbox) ? readdirSync(inbox).filter((name) => name.endsWith('.json')).map((name) => read(join(inbox, name))) : []),
+  };
+}
+
+const stopAt = (point: string) => (name: string): void => {
+  if (name === point) throw new Error('stopped here');
+};
+
+describe('count', () => {
+  it.each([
+    [0, 'after-claim'], [0, 'after-handover'], [1, 'after-claim'],
+  ] as const)('goes up once from %i with the claim, and an end at %s leaves one request', async (before, point) => {
+    const { cycle, item, inbox, head, world } = await fixFactory({ fixAttempts: before });
+
+    await expect(cycle({ checkpoint: stopAt(point) })).rejects.toThrow('stopped here');
+    expect(item()).toMatchObject({ state: 'working', attempt: 1, fixAttempts: before + 1, claim: { botId: 'factory-fix', workCommit: head } });
+    expect(inbox()).toEqual([]);
+
+    expect(await cycle()).toMatchObject({ ok: true, value: { word: 'request-pending' } });
+    expect(item()).toMatchObject({ state: 'working', attempt: 1, fixAttempts: before + 1 });
+    expect(inbox()).toMatchObject([{ workCommit: head }]);
+    expect(readFileSync(join(world.loaded.paths.jobInput, 'failed-check-1.txt'), 'utf8')).toContain('1 test failed');
+  });
+
+  it('starts no third repair and tells the pull request once', async () => {
+    const { cycle, item, inbox, github, head } = await fixFactory({ fixAttempts: 2 });
+
+    await cycle();
+    await cycle();
+
+    expect(item()).toMatchObject({ state: 'failed', fixAttempts: 2, lastEnding: { word: 'fix-attempts-spent', tracker: 'written' } });
+    expect(inbox()).toEqual([]);
+    expect(github.comments.map(({ body }) => body)).toEqual([expect.stringContaining(`The last head ${head.slice(0, 7)} has no review.`)]);
+  });
+
+  it('spends nothing on a claim that is given back before its run', async () => {
+    const { cycle, item, inbox, world } = await fixFactory();
+    // The list still shows the old head, and only the fetch sees what a person pushed.
+    const theirs = worldGit(world, world.remote, 'commit-tree', '-p', 'refs/pull/7/head', '-m', 'feat: by a person', 'refs/pull/7/head^{tree}');
+    worldGit(world, world.remote, 'update-ref', 'refs/pull/7/head', theirs);
+
+    expect(await cycle()).toEqual({ ok: true, value: { word: 'nothing-to-do', detail: 'pr-7: person-pushed' } });
+
+    expect(item()).toMatchObject({ state: 'review', attempt: 1, fixAttempts: 0, claim: null });
+    expect(inbox()).toEqual([]);
+  });
+});
+
+describe('clean clone', () => {
+  it('has lost a file planted in an ignored folder before the run, which starts from the runtime tree', async () => {
+    const { cycle, world, head } = await fixFactory();
+    const { clone } = world.loaded.profile;
+    const planted = join(clone, 'node_modules', 'evil', 'index.js');
+    writeFiles(clone, { 'node_modules/evil/index.js': 'module.exports = 1;\n' });
+    const seen: Array<{ input: RunBotInput; isPlanted: boolean }> = [];
+
+    await cycle({ runBot: async (input) => {
+      seen.push({ input, isPlanted: existsSync(planted) });
+      return AWAY;
+    } });
+
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatchObject({ isPlanted: false, input: { skilledTree: world.skilledTree, request: { workCommit: head }, env: { SPECKIT_WORKTREE_BASE: world.loaded.paths.trees } } });
   });
 });

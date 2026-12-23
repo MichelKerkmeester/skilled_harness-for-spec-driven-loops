@@ -14,7 +14,8 @@ verbs:
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
   enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
-  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  setup [channel <channel>|factory [<bot-id>]] [--check]
+                                       set this repository, one channel or the software factory up
   ui                                   open the terminal screen
 
 bots help all lists every verb with its options, and the exit codes.
@@ -39,7 +40,8 @@ verbs:
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
   enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
-  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  setup [channel <channel>|factory [<bot-id>]] [--check]
+                                       set this repository, one channel or the software factory up
   ui                                   open the terminal screen
 
 bots help all lists every verb with its options, and the exit codes.
@@ -242,6 +244,11 @@ verbs:
                  a recipe and the drain job, then the screen and channel offers,
                  each host change after a typed yes; --check reports each step
                  and changes nothing, --remove undoes what setup did
+  setup factory [<bot-id>] [--check [--json]]
+                 fit the software factory to this repository: its settings, bots, secrets,
+                 clone, approvals and the job that keeps it running, each after a typed yes;
+                 a stopped run goes on where it stopped, and a bot id adds one more bot;
+                 --check reports each step and changes nothing
   intake listen <provider> [--port <n>] [--secret <name>] [--team <id>]
                  run one webhook listener on 127.0.0.1 until stopped, for clickup, github
                  or linear; --port defaults to 47800 and --secret names the vault secret
@@ -371,7 +378,8 @@ verbs:
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
   enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
-  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  setup [channel <channel>|factory [<bot-id>]] [--check]
+                                       set this repository, one channel or the software factory up
   ui                                   open the terminal screen
 
 bots help all lists every verb with its options, and the exit codes.
@@ -397,7 +405,8 @@ verbs:
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
   enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
-  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  setup [channel <channel>|factory [<bot-id>]] [--check]
+                                       set this repository, one channel or the software factory up
   ui                                   open the terminal screen
 
 bots help all lists every verb with its options, and the exit codes.
@@ -423,7 +432,8 @@ verbs:
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
   enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
-  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  setup [channel <channel>|factory [<bot-id>]] [--check]
+                                       set this repository, one channel or the software factory up
   ui                                   open the terminal screen
 
 bots help all lists every verb with its options, and the exit codes.
@@ -449,7 +459,8 @@ verbs:
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
   enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
-  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  setup [channel <channel>|factory [<bot-id>]] [--check]
+                                       set this repository, one channel or the software factory up
   ui                                   open the terminal screen
 
 bots help all lists every verb with its options, and the exit codes.
@@ -715,7 +726,8 @@ verbs:
   schedule install|uninstall|preview <bot>
                                        a cron bot's schedule, or a drain, listener or intake job
   enable|disable|pause|resume <bot>    the switches: stop or hold a bot's runs, and lift them
-  setup [channel <channel>] [--check]  set this repository, or one channel, up for bots
+  setup [channel <channel>|factory [<bot-id>]] [--check]
+                                       set this repository, one channel or the software factory up
   ui                                   open the terminal screen
 
 bots help all lists every verb with its options, and the exit codes.

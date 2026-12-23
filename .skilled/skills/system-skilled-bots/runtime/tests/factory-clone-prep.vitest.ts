@@ -3,16 +3,16 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // The refusals that leave the clone alone, the work kept before a reset, what
-// is left after it, the setup command and the digest of a parked clone. The
-// remote is a bare repository in a temporary folder.
+// is left after it, the setup command, the branch a check looks at and the
+// digest of a parked clone. The remote is a bare repository in a temporary folder.
 
-import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { jobRef } from '../factory/commit-build.js';
-import { parkedDigest, prepareClone } from '../factory/clone-prep.js';
+import { installPackages, parkedDigest, prepareClone, readBranch } from '../factory/clone-prep.js';
 import { itemFile, readFactoryJson } from '../factory/factory-state.js';
 import { runTokenFile } from '../lib/github-app.js';
 import { identityStatePaths, writeStateFile } from '../lib/state-root.js';
@@ -364,7 +364,71 @@ describe('the setup command', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
-// 5. PARKED DIGEST
+// 5. BRANCH OF A DESIGN CHECK
+// ───────────────────────────────────────────────────────────────────
+
+describe('a branch by its name', () => {
+  /** Push a branch with these files from another checkout, as a person would. */
+  function pushBranch(world: FactoryWorld, branch: string, files: Record<string, string>): string {
+    const folder = tempDir('factory-person-');
+    worldGit(world, folder, 'clone', '-q', world.remote, '.');
+    writeFiles(folder, files);
+    worldGit(world, folder, 'add', '-A');
+    worldGit(world, folder, 'commit', '-q', '-m', 'feat: a branch');
+    worldGit(world, folder, 'push', '-q', 'origin', `HEAD:refs/heads/${branch}`);
+    return worldGit(world, folder, 'rev-parse', 'HEAD');
+  }
+  const read = (world: FactoryWorld, branch: string): ReturnType<typeof readBranch> =>
+    readBranch({ loaded: world.loaded, env: world.env, github: readTokenOf(world), fetchUrl: world.remote, branch });
+
+  it('gives what it changes since it left the base, and leaves the clone alone', async () => {
+    const world = makeWorld();
+    // No bot starts in a look of a person, so a changed instruction file does not end it.
+    const commit = pushBranch(world, 'feature/pay', { 'src/pay.ts': 'pay\n', 'AGENTS.md': 'by the branch\n' });
+    moveRemoteBase(world, { 'src/other.ts': 'by someone else\n' });
+    const before = [inClone(world, 'rev-parse', 'HEAD'), inClone(world, 'status', '--porcelain')];
+
+    expect(await read(world, 'feature/pay')).toEqual({
+      ok: true, value: { commit, mergeBase: world.base, changes: [{ status: 'M', path: 'AGENTS.md' }, { status: 'A', path: 'src/pay.ts' }] },
+    });
+    expect([inClone(world, 'rev-parse', 'HEAD'), inClone(world, 'status', '--porcelain')]).toEqual(before);
+  });
+
+  it('refuses one that is not there or that changes a lockfile', async () => {
+    const world = makeWorld();
+    pushBranch(world, 'packages', { 'web/yarn.lock': 'new\n' });
+    expect(await read(world, 'gone')).toMatchObject({ ok: false, reason: 'branch-missing', detail: expect.stringContaining('gone') });
+    expect(await read(world, 'packages')).toEqual({ ok: false, reason: 'dependencies-changed', detail: 'web/yarn.lock' });
+  });
+});
+
+describe('the packages of a merged commit', () => {
+  const install = (world: FactoryWorld, loaded = world.loaded): ReturnType<typeof installPackages> => installPackages({ loaded, env: world.env }, world.base);
+  const cached = ({ loaded: { paths } }: FactoryWorld): string[] => (existsSync(paths.packages) ? readdirSync(paths.packages) : []);
+
+  it('writes nothing while the settings are not approved', async () => {
+    const world = makeWorld('mkdir node_modules');
+    const { profile } = world.loaded;
+    const changed = { ...world.loaded, profile: { ...profile, commands: { ...profile.commands, setup: 'mkdir node_modules other' } } };
+    expect(await install(world, changed)).toMatchObject({ ok: false, reason: 'profile-unapproved' });
+    expect(cached(world)).toEqual([]);
+  });
+
+  it('starts anew after a failed install that left a read-only folder', async () => {
+    const mark = join(tempDir('factory-mark-'), 'network');
+    const world = makeWorld(`mkdir node_modules && touch node_modules/x && chmod 500 node_modules && cat '${mark}'`);
+    expect(await install(world)).toMatchObject({ ok: false, reason: 'setup-failed' });
+    writeFileSync(mark, 'up\n');
+    const installed = await install(world);
+    // Writable again, so the temporary folder can be removed.
+    for (const name of cached(world)) chmodSync(join(world.loaded.paths.packages, name, 'node_modules'), 0o700);
+    expect(installed).toEqual({ ok: true, value: expect.stringMatching(/\/packages\/[0-9a-f]{64}$/) });
+    expect(cached(world)).toHaveLength(1);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 6. PARKED DIGEST
 // ───────────────────────────────────────────────────────────────────
 
 describe('the parked digest', () => {

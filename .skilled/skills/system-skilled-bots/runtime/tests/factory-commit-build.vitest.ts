@@ -77,6 +77,11 @@ function plantHooks(clone: string): string {
 // 2. CLONE STATE
 // ───────────────────────────────────────────────────────────────────
 
+it('lets git speak English whatever language the person set', () => {
+  const place = placeOf(makeFactoryWorld());
+  expect(gitEnv({ ...place, env: { ...place.env, LANG: 'nl_NL.UTF-8', LC_ALL: 'nl_NL.UTF-8' } }).LC_ALL).toBe('C');
+});
+
 describe('clone state', () => {
   it('writes head, git folder and config digests, and no config value', () => {
     const { world, clone } = setup('clone');

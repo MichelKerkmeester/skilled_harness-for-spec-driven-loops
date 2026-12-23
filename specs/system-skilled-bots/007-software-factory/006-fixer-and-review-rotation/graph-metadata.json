@@ -48,7 +48,8 @@
       "goal.md",
       "implementation-summary.md",
       ".codex/config.toml",
-      ".skilled/bin/bots.cjs"
+      ".skilled/bin/bots.cjs",
+      "scratch/baseline.txt"
     ],
     "entities": [
       {
@@ -97,6 +98,12 @@
         "name": "bots.cjs",
         "kind": "file",
         "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
         "source": "derived"
       },
       {
@@ -188,17 +195,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "A bot tree is always made at the checkout's HEAD, and the request has no field for another commit",
     "created_at": "2026-12-22T06:14:09Z",
-    "last_save_at": "2026-12-23T00:13:11.315Z",
+    "last_save_at": "2026-12-23T04:03:57.809Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,13 +210,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7965b3b7991bd180ffddd96d5ac33e36843cc53865cc6d673eb2a8c23731742e",
+    "source_fingerprint": "sha256:44575c3cf2a3f591c1cf7089e41f044dc1cb6d036ee1cf0dee89e4a7b8e57013",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "d9cfc0c9d915cbaf04398fece4255c30339d3442cee0ac80f882ae615d63fb32",
-      "plan.md": "7dbad03771aa198ba0a0a863e672c06ab4ba6044448b825ad9ba602615e67cee",
-      "tasks.md": "0e5316f5ef447ce81c488bbd4827759c79c37aa4ce247ff0aa90a19e6075251e",
-      "implementation-summary.md": "9b1d00406eeb3e7765c60990f23d0c9afa9e0b895061019d834ee9e43f968035"
+      "plan.md": "ee824a4f10741548e48fa64860dbd22172d8cff3785d509e206628eb7fb3e5c9",
+      "tasks.md": "685dfd5682606b89d620b501592158224ef20448f4efa8bb35fe7df7507fa8cd",
+      "implementation-summary.md": "652e9d2d7184046e965fb7e6db84a558898c6e1bc528220c3825b7b59a255efb"
     },
     "last_active_child_id": null,
     "last_active_at": null

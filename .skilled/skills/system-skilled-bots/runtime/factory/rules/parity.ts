@@ -24,19 +24,20 @@ import { compareMeasurements } from '../parity-compare.js';
 import { buildParityPage, buildPictureSheets, buildPullRequestPart, findingId } from '../parity-report.js';
 import { parityGuardOf } from '../publisher.js';
 import { parseResultLine } from '../records.js';
+import { CLIP_LIMITS, clipText } from '../tracker.js';
 import { ticketRule } from './ticket.js';
 
 import type { KnownSecrets } from '../../lib/dispatch.js';
 import type { Result } from '../../lib/repo-config.js';
 import type { WorkPlace } from '../commit-build.js';
+import type { ComponentFinding } from '../component-use.js';
 import type { BranchFile } from '../design-map.js';
 import type { FactoryPaths } from '../factory-state.js';
-import type { ComparedCheck, Comparison, ReportOnlyResult } from '../parity-compare.js';
+import type { Check, ComparedCheck, Comparison, ReportOnlyResult } from '../parity-compare.js';
 import type { Claim, ParityReportInput, Picture, ReportComponents, ReportEntry } from '../parity-report.js';
-import type { ParityPublishJob } from '../publisher.js';
-import type { ItemState, ParityBlock, WorkItem } from '../records.js';
+import type { ItemState, ParityBlock, PublishJob, WorkItem } from '../records.js';
 import type { TrackerAdapter } from '../tracker.js';
-import type { Ending, RuleContext, RuleResult } from './ticket.js';
+import type { Ending, Proposal, RuleContext, RuleResult } from './ticket.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -75,7 +76,7 @@ export interface CheckFacts {
   branchFiles: BranchFile[];
   /** One design picture per entry state of the task. `origin` is the corner of its frame in the design. */
   designs: Array<{ entry: string; state: string | null; picture: string; origin: { x: number; y: number } }>;
-  components?: Omit<ReportComponents, 'use'>;
+  components?: Omit<ReportComponents, 'use' | 'startFindings'>;
 }
 
 /** A Figma link that no entry of the map stands for. */
@@ -112,6 +113,8 @@ export interface EvidenceFiles {
   unmapped: UnmappedDesign;
   [measured: `measured-${number}`]: Measurement;
   [round: `round-${number}`]: RoundRecord;
+  /** How often this machine failed to measure the round. */
+  [tries: `tries-${number}`]: number;
 }
 
 /** What this rule reads beside the shared context. */
@@ -130,6 +133,17 @@ export interface ParityEnding extends Ending {
   parity: ParityBlock;
 }
 
+/**
+ * A run for a check. Without a `workCommit` the check has not found its code
+ * yet: it is claimed and prepared, and no bot starts from this proposal.
+ */
+export interface ParityStart extends Omit<Extract<Proposal, { kind: 'start' }>, 'inputs'> {
+  /** Files for the job's input folder. The pictures are bytes. */
+  inputs: Record<string, string | Uint8Array>;
+}
+
+export type ParityProposal = Exclude<Proposal, { kind: 'start' }> | ParityStart;
+
 /** What the handover needs of a tracker. */
 export interface HandoverTracker extends Pick<TrackerAdapter, 'postComment'> {
   /** Attach a file to a ticket. Uploads nothing when the ticket has a file of this name. */
@@ -142,10 +156,21 @@ const ROUNDS_MAX = 3;
 /** Beside the work that is kept from a clone. The publisher accepts no commit from here. */
 const REFUSED_REFS = 'refs/factory/kept/';
 const NUMSTAT_ENTRY = /^(?:\d+|-)\t(?:\d+|-)\t([^]+)$/;
+const SKILLS_FOLDER = '.skilled/skills/';
+const RULES_FOLDER = `${SKILLS_FOLDER}sk-code/`;
+const DEFAULT_ROWS_FILE = `${RULES_FOLDER}sk-code-quality/assets/quality-defaults.json`;
+const DEFAULT_ROW_PREFIX = 'hub:';
+/** Git's two ways to say that a commit does not hold a path. Any other message is a failed read. */
+const PATH_NOT_IN_COMMIT = /does not exist in|exists on disk, but not in/;
 const JSON_BLOCK = /^```json[^\S\n]*\n(.*?)\n[^\S\n]*```[^\S\n]*$/gms;
 
 /** Reasons that say nothing about the round, so the same step is tried again. */
 const RETRYABLE: readonly string[] = ['baseline-missing', 'tree-build-timeout'];
+
+/** Refusals of a measurement that come from the page. Every other one can be a fault of the machine, also before the capture. */
+const PAGE_FAULTS: readonly string[] = ['preview-failed'];
+/** A machine that never recovers must not hold the check for ever. */
+const MEASURE_TRIES_MAX = 3;
 
 /** The next step for a check that waits for a person. */
 const WAITING_STEPS: Readonly<Record<string, string>> = {
@@ -320,19 +345,45 @@ export function judgeRound(start: Measurement, best: { measurement: Measurement;
   return failing < before ? { isKept: true, failing, reason: '' } : { isKept: false, failing, reason: `${failing} checks fail, and ${before} failed before` };
 }
 
-/** The ids of the findings of the task that are still wrong in a measurement. */
-function openFindings(start: Measurement, now: Measurement, names: readonly string[]): string[] {
+/** One finding of the task that is still wrong. */
+interface OpenDifference {
+  /** The id a bot answers with. */
+  id: string;
+  entry: string;
+  state: string | null;
+  /** The last measurement that has it. Undefined when its entry was not measured. */
+  check: Check | undefined;
+  isLost: boolean;
+  component: ComponentFinding | undefined;
+  /** Why nobody may repair it here, or null when a bot may. */
+  leftBecause: string | null;
+}
+
+/** The findings of the task that are still wrong in a measurement. */
+function openDifferences(start: Measurement, now: Measurement, names: readonly string[]): OpenDifference[] {
   const isOwn = ({ entry }: { entry: string }): boolean => names.includes(entry);
+  const findings = now.components?.findings ?? [];
+  const differenceOf = ({ entry, state }: Pick<MeasuredEntry, 'entry' | 'state'>, checkId: string, check: Check | undefined, isLost: boolean): OpenDifference => {
+    const component = findings.find((one) => isSame(one, { entry, state }) && one.checkId === checkId);
+    return {
+      id: findingId({ name: entry, state }, checkId), entry, state, check, isLost, component,
+      // A patch on the page could hide a fault of the component.
+      leftBecause: component?.cause === 'unknown' ? `the cause is unknown, because ${component.component} was not measured alone like this` : null,
+    };
+  };
   const own = start.entries.filter(isOwn).flatMap((old) => {
     const entry = now.entries.find((one) => isSame(one, old));
     if (!old.result.ok || entry === undefined || !entry.result.ok) return [];
     return compareMeasurements(old.result.value, entry.result.value).rows
       .filter(({ after, isLost, outcome }) => isLost || outcome === 'broken' || after?.status === 'fail')
-      .map(({ id }) => findingId({ name: old.entry, state: old.state }, id));
+      .map(({ id, before, after, isLost }) => differenceOf(old, id, after ?? before ?? undefined, isLost));
   });
   // A fault of a component can be counted on its own entry while a page of the task shows it.
-  const elsewhere = (now.components?.findings ?? []).filter((one) => !isOwn(one) && one.shown.some(isOwn));
-  return [...own, ...elsewhere.map((one) => findingId({ name: one.entry, state: one.state }, one.checkId))];
+  const elsewhere = findings.filter((one) => !isOwn(one) && one.shown.some(isOwn)).map((one) => {
+    const result = now.entries.find((entry) => isSame(entry, one))?.result;
+    return differenceOf(one, one.checkId, result?.ok ? result.value.checks.find(({ id }) => id === one.checkId) : undefined, false);
+  });
+  return [...own, ...elsewhere];
 }
 
 /** Whether the program judged everything the task asks about. */
@@ -412,6 +463,8 @@ function claimsUntil(rounds: readonly RoundRecord[], shown: number): Claim[] {
 
 const refusedRef = (itemId: string, check: number, round: number): string => `${REFUSED_REFS}${itemId}-${check}-r${round}`;
 
+const roundsMax = ({ profile }: ParityContext): number => profile.limits.parityRounds ?? ROUNDS_MAX;
+
 const clonePlace = (context: ParityContext): WorkPlace => ({ ...context.place, workFolder: context.profile.clone });
 
 /**
@@ -424,10 +477,36 @@ function oneOffFiles(facts: CheckFacts, start: Measurement): string[] {
   return facts.branchFiles.filter(({ path, status }) => status !== 'D' && !isTestPath(path)).map(({ path }) => path);
 }
 
+/**
+ * The rule files a repair may not change while rules are developed in this
+ * repository, or undefined when they are not. It is the list the publisher
+ * holds the same commit against, so a round it would refuse is never built.
+ */
+function ruleFilesAt(context: ParityContext, commit: string): Result<string[] | undefined> {
+  if (!Object.values(context.profile.bots).some(({ ruleChanges }) => ruleChanges === true)) return { ok: true, value: undefined };
+  const text = context.readFile(commit, DEFAULT_ROWS_FILE);
+  if (!text.ok) {
+    if (PATH_NOT_IN_COMMIT.test(text.detail ?? '')) return { ok: true, value: [RULES_FOLDER] };
+    throw new ParityStop(text.reason, text.detail);
+  }
+  try {
+    const { checklists } = JSON.parse(text.value) as { checklists: Array<{ file: string }> };
+    return {
+      ok: true,
+      value: [RULES_FOLDER, ...checklists.map(({ file }) => {
+        if (!file.startsWith(DEFAULT_ROW_PREFIX)) throw new TypeError(file);
+        return `${SKILLS_FOLDER}${file.slice(DEFAULT_ROW_PREFIX.length)}`;
+      })],
+    };
+  } catch {
+    return { ok: false, reason: 'tree-build-failed', detail: `${DEFAULT_ROWS_FILE} names no rule files` };
+  }
+}
+
 type Answer = Extract<RuleResult, { kind: 'answer' }>;
 
 /** The publish job of a check. One id per check, so a run that died later cannot take an earlier good round with it. */
-function jobOf(context: ParityContext, at: CheckAt, runId: string | null, more: Partial<ParityPublishJob>): ParityPublishJob {
+function jobOf(context: ParityContext, at: CheckAt, runId: string | null, more: Partial<PublishJob>): PublishJob {
   const { item, block, folder } = at;
   return {
     version: 1,
@@ -485,6 +564,8 @@ function commitRound(context: ParityContext, at: CheckAt, round: number, result:
     ({ tree } = built.value);
   }
 
+  const ruleFiles = ruleFilesAt(context, block.startCommit);
+  if (!ruleFiles.ok) return refuse(held, ruleFiles);
   const job = jobOf(context, at, result.runId, {});
   const map = take(parseDesignMap(take(context.readFile(block.startCommit, DESIGN_MAP_FILE))));
   const guarded = checkDiff({
@@ -496,6 +577,7 @@ function commitRound(context: ParityContext, at: CheckAt, round: number, result:
     packetPath: item.packetPath,
     approvedQuestion: null,
     known: context.known,
+    ruleFiles: ruleFiles.value,
     parity: parityGuardOf(map, job.oneOffFiles ?? []),
   });
   if (held !== null) return guarded.ok ? { commit: held, refusal: made === null ? 'refused before' : null } : refuse(held, guarded);
@@ -523,6 +605,12 @@ async function judgeAnswer(context: ParityContext, at: CheckAt, round: number, r
   let measured = readEvidence(at.folder, `measured-${round}`);
   if (measured === null || measured.commit !== commit) {
     const taken = await context.measure(commit, round);
+    if (!taken.ok && !PAGE_FAULTS.includes(taken.reason)) {
+      const tries = (readEvidence(at.folder, `tries-${round}`) ?? 0) + 1;
+      writeEvidence(at.folder, `tries-${round}`, tries);
+      // The work of the bot is done and paid, so only the measurement is made again.
+      if (tries < MEASURE_TRIES_MAX) throw new ParityStop(taken.reason, taken.detail);
+    }
     // A page that a repair broke says so here, and the earlier round still counts.
     if (!taken.ok) return lost(commit, [taken.reason, taken.detail].filter(Boolean).join(': '));
     measured = taken.value;
@@ -575,10 +663,10 @@ async function endRound(context: ParityContext, item: WorkItem, result: RuleResu
   if (!record.isKept) return endLoop(context, at, record.word, record.reason);
 
   at.block.best = { round, commit: record.commit!, failing: record.failing! };
-  const left = openFindings(needEvidence(at.folder, 'measured-0'), needEvidence(at.folder, `measured-${round}`), at.block.entries);
+  const left = openDifferences(needEvidence(at.folder, 'measured-0'), needEvidence(at.folder, `measured-${round}`), at.block.entries);
   const reasons = new Set(claimsUntil([...rounds.filter((one) => one.round < round), record], round)
     .filter(({ leftBecause }) => leftBecause !== undefined).map(({ id }) => id));
-  const isOver = left.every((id) => reasons.has(id)) || round >= (context.profile.limits.parityRounds ?? ROUNDS_MAX);
+  const isOver = left.every(({ id, leftBecause }) => leftBecause !== null || reasons.has(id)) || round >= roundsMax(context);
   return isOver ? endLoop(context, at, 'gave-up', '') : { ...ended('queued', 'round'), parity: at.block };
 }
 
@@ -592,7 +680,7 @@ function endJob(context: ParityContext, item: WorkItem, jobResult: string): Pari
   if (jobResult !== 'published') return { ...ended('failed', jobResult, reason), parity: block };
   const best = bestOf(at)?.measurement;
   if (best === undefined) throw new ParityStop('evidence-missing', 'the job has no round');
-  const isClean = openFindings(needEvidence(folder, 'measured-0'), best, block.entries).length === 0
+  const isClean = openDifferences(needEvidence(folder, 'measured-0'), best, block.entries).length === 0
     && isFullyJudged(needEvidence(folder, 'facts'), best, block.entries);
   return { ...ended('review', isClean ? 'published' : 'partial', reason), parity: block };
 }
@@ -644,7 +732,129 @@ export function sweepRoundTrees(context: ParityContext, item: WorkItem): Promise
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 6. REPORT
+// 6. START OF A ROUND
+// ───────────────────────────────────────────────────────────────────
+
+/** The design and the picture at the start commit of an entry state that was measured. */
+function picturesOf(facts: CheckFacts, one: MeasuredEntry): { design: CheckFacts['designs'][number]; current: string } {
+  const design = facts.designs.find((known) => isSame(known, one));
+  if (design === undefined || one.picture === null) throw new ParityStop('evidence-missing', `a picture of ${stateName(one)}`);
+  return { design, current: one.picture };
+}
+
+/** The files a bot works from: what is still wrong at the commit it starts from, and one pair of pictures per entry state. */
+function roundInputs(at: CheckAt): ParityStart['inputs'] {
+  const { block, folder } = at;
+  const facts = needEvidence(folder, 'facts');
+  const start = needEvidence(folder, 'measured-0');
+  const now = bestOf(at)?.measurement ?? start;
+  const open = openDifferences(start, now, block.entries);
+  // The closing page needs both pictures of each entry, so without them the run would be for nothing.
+  for (const one of start.entries) {
+    if (block.entries.includes(one.entry) && one.result.ok) picturesOf(facts, one);
+  }
+
+  const files: ParityStart['inputs'] = {};
+  const pictures = new Map<string, { design?: string; current?: string }>();
+  for (const one of open) {
+    if (pictures.has(stateName(one))) continue;
+    // Numbered, because the name of an entry is no safe file name.
+    const number = pictures.size + 1;
+    const names: { design?: string; current?: string } = {};
+    const sources = { design: facts.designs.find((known) => isSame(known, one))?.picture, current: now.entries.find((known) => isSame(known, one))?.picture };
+    for (const kind of ['design', 'current'] as const) {
+      const path = sources[kind];
+      // The entry of a component that only a page of the task shows can lack one, and its values are enough.
+      if (path === undefined || path === null) continue;
+      names[kind] = `${kind}-${number}.png`;
+      files[names[kind]] = readPicture(path);
+    }
+    pictures.set(stateName(one), names);
+  }
+
+  const differences = open.map(({ id, entry, state, check, isLost, component, leftBecause }) => {
+    if (check === undefined) throw new ParityStop('evidence-missing', id);
+    return {
+      id, entry, state, place: check.where, property: check.property, design: check.design,
+      current: isLost ? 'can no longer be measured' : check.actual,
+      pictures: pictures.get(stateName({ entry, state })),
+      ...(component === undefined ? {} : { component: { name: component.component, finding: component.cause, code: component.code, alsoOn: component.alsoOn } }),
+      ...(leftBecause === null ? {} : { leftBecause }),
+    };
+  });
+  const branchFiles = differences.some(({ component }) => component !== undefined)
+    ? { branchFiles: facts.branchFiles.filter(({ status }) => status !== 'D').map(({ path }) => path) } : {};
+  return { 'differences.json': `${JSON.stringify({ differences, ...branchFiles }, null, 2)}\n`, ...files };
+}
+
+function proposalFor(context: ParityContext, item: WorkItem, block: ParityBlock, botId: string): ParityProposal {
+  const { paths } = context.place.loaded;
+  const skip = (reason: string): ParityProposal => ({ kind: 'skip', itemId: item.id, reason });
+  if (block.notBefore !== null && Date.parse(block.notBefore) > context.clock().getTime()) return skip('design-unavailable');
+  // Asked before the claim, because a claim forgets the pull request of the attempt before.
+  if (item.pullRequest !== null) {
+    if (!context.openPullRequests.ok) return skip('pull-query-failed');
+    if (context.openPullRequests.value.some(({ number }) => number === item.pullRequest)) {
+      return { kind: 'end', itemId: item.id, ending: endingBeforeRun('previous-fix-open', '') };
+    }
+  }
+
+  const round = block.rounds + 1;
+  const start: ParityStart = {
+    kind: 'start',
+    itemId: item.id,
+    botId,
+    requestKey: `${item.id}:${item.attempt + 1}`,
+    prompt: `Repair the differences from the design, round ${round} of ${Math.max(round, roundsMax(context))}: ${clipText(item.title, CLIP_LIMITS.title)}`,
+    inputs: {},
+    item: { kind: item.kind, source: item.source, title: item.title, url: item.url },
+  };
+  const measured = readEvidence(checkFolder(paths, item.id, block.check), 'measured-0');
+  // Also after a kill inside the preparation, which is then made again.
+  if (block.startCommit === null || block.branch === null || measured?.commit !== block.startCommit) {
+    // The rounds that ended stand on that measurement, so a new one could not be held against them.
+    if (block.rounds > 0) throw new ParityStop('evidence-missing', 'the measurement of the start commit');
+    return start;
+  }
+
+  const at = checkAt(paths, item);
+  if (block.rounds === 0) {
+    const ending = endingOfStart(needEvidence(at.folder, 'facts'), measured, block.entries);
+    if (ending !== null) return { kind: 'end', itemId: item.id, ending };
+    // The word a bot would end with, without its run.
+    if (openDifferences(measured, measured, block.entries).every(({ leftBecause }) => leftBecause !== null)) {
+      return { kind: 'end', itemId: item.id, ending: ended('failed', 'no-change', 'the cause of every difference is unknown') };
+    }
+  }
+  const workCommit = block.best?.commit ?? block.startCommit;
+  return { ...start, requestKey: `${item.id}:${workCommit}:${item.attempt + 1}`, inputs: roundInputs(at), workCommit };
+}
+
+/**
+ * Say what each queued check needs next. A new check gives a start without a
+ * `workCommit`. The caller claims the item, prepares it and stores the block
+ * with the commit as the claim's `workCommit`. Asked again with the item as it
+ * was before the claim, the rule then gives the whole start, or the ending of
+ * a check that needs no bot.
+ *
+ * Every later round starts at the best commit so far. Evidence that cannot be
+ * read skips its check and leaves the others alone.
+ */
+export async function proposeParity(context: ParityContext): Promise<ParityProposal[]> {
+  const botId = Object.entries(context.profile.bots).find(([, bot]) => bot.rule === 'parity')?.[0];
+  if (botId === undefined || context.profile.design === undefined) return [];
+  const proposals: ParityProposal[] = [];
+  for (const item of context.items) {
+    const { parity } = item;
+    if (!item.id.startsWith(PARITY_ITEM) || item.state !== 'queued' || parity === undefined) continue;
+    const proposal = await refusable(() => proposalFor(context, item, parity, botId));
+    proposals.push(proposal.ok ? proposal.value : { kind: 'skip', itemId: item.id, reason: proposal.reason });
+  }
+  return proposals;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 7. REPORT
 // ───────────────────────────────────────────────────────────────────
 
 const NO_REPORT_ONLY: ReportOnlyResult = { findings: [], notChecked: [] };
@@ -685,9 +895,8 @@ function reportOf(context: ParityContext, at: CheckAt, end: {
 
   const entries = start.entries.filter(isOwn).flatMap((one): ReportEntry[] => {
     if (!one.result.ok) return [];
-    const design = facts.designs.find((known) => isSame(known, one));
-    const before = shotOf(one.picture);
-    if (design === undefined || before === null) throw new ParityStop('evidence-missing', `a picture of ${stateName(one)}`);
+    const { design, current } = picturesOf(facts, one);
+    const before: Picture = { png: readPicture(current), origin: { x: 0, y: 0 } };
     const now = laterOf(one);
     const after = now?.result.ok ? now.result.value : null;
     return [{
@@ -728,12 +937,12 @@ function reportOf(context: ParityContext, at: CheckAt, end: {
     mapChanges: facts.mapChanges,
     accepted: facts.accepted,
     alsoChanged: [...new Set(alsoChanged)],
-    ...(facts.components === undefined || use === undefined ? {} : { components: { ...facts.components, use } }),
+    ...(facts.components === undefined || use === undefined ? {} : { components: { ...facts.components, use, startFindings: start.components?.findings ?? [] } }),
   };
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 7. HANDOVER
+// 8. HANDOVER
 // ───────────────────────────────────────────────────────────────────
 
 /** The last line of a comment is `Factory ref: <item id>/<this>`, by which a restart finds what it already posted. */

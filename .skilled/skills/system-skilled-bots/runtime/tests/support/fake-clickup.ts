@@ -3,8 +3,8 @@
 // ───────────────────────────────────────────────────────────────────
 //
 // A loopback stand-in for the ClickUp calls the factory makes: the tasks of a
-// list by state and page, one task, its comments, a status write, a new comment
-// and the user of the token. It keeps what was written, records every request
+// list by state, tag and page, one task, its comments, a status write, a new
+// comment, a new attachment and the user of the token. It keeps what was written, records every request
 // and fails on request, so a test can read what was sent and play a refused or
 // throttled call. It serves the `/api/v2` paths of the real API only, so a
 // wrong path reads as a 404. No test reaches ClickUp and no real token is used.
@@ -37,6 +37,14 @@ export interface FakeClickupTask {
   status: string;
   creatorId: number;
   dateUpdated: number;
+  tags: string[];
+}
+
+/** A file on a task. */
+export interface FakeClickupAttachment {
+  taskId: string;
+  title: string;
+  bytes: Uint8Array;
 }
 
 /** A comment on a task. */
@@ -94,6 +102,7 @@ export interface FakeClickup {
   requests: FakeClickupRequest[];
   tasks: FakeClickupTask[];
   comments: FakeClickupComment[];
+  attachments: FakeClickupAttachment[];
   /** Planned failures, which a test may add to at any time. */
   failures: FakeClickupFailure[];
   addTask(task: NewFakeClickupTask): FakeClickupTask;
@@ -114,10 +123,13 @@ function send(response: ServerResponse, status: number, body: unknown, headers: 
 async function readBody(request: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
-  const text = Buffer.concat(chunks).toString('utf8');
+  const bytes = Buffer.concat(chunks);
+  const type = request.headers['content-type'] ?? '';
+  if (/^multipart\/form-data\b/i.test(type)) return new Response(bytes, { headers: { 'Content-Type': type } }).formData();
+  const text = bytes.toString('utf8');
   if (text === '') return null;
   // Without the JSON type the real API sees no fields, so the text stays a text here.
-  if (!/^application\/json\b/i.test(request.headers['content-type'] ?? '')) return text;
+  if (!/^application\/json\b/i.test(type)) return text;
   try {
     return JSON.parse(text);
   } catch {
@@ -160,6 +172,7 @@ function taskBody(task: FakeClickupTask, withMarkdown: boolean): Record<string, 
     url: `https://app.clickup.com/t/${task.id}`,
     date_updated: String(task.dateUpdated),
     list: { id: task.listId },
+    tags: task.tags.map((name) => ({ name })),
   };
 }
 
@@ -184,6 +197,7 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
   const requests: FakeClickupRequest[] = [];
   const tasks: FakeClickupTask[] = [];
   const comments: FakeClickupComment[] = [];
+  const attachments: FakeClickupAttachment[] = [];
   const failures: FakeClickupFailure[] = [];
   let ticks = 0;
   const nextDate = (): number => FIRST_DATE_MS + 1000 * ticks++;
@@ -196,7 +210,9 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
 
   const listTasks = (listId: string, query: URLSearchParams): Record<string, unknown> => {
     const wanted = query.getAll('statuses[]');
+    const tags = query.getAll('tags[]');
     const found = tasks.filter((task) => task.listId === listId
+      && (tags.length === 0 || task.tags.some((tag) => tags.includes(tag)))
       && (wanted.length === 0 || wanted.some((status) => sameStatus(status, task.status))));
     if (query.get('order_by') === 'updated') found.sort((left, right) => right.dateUpdated - left.dateUpdated);
     if (query.get('reverse') === 'true') found.reverse();
@@ -208,7 +224,7 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
     };
   };
 
-  const answer = (response: ServerResponse, entry: FakeClickupRequest): void => {
+  const answer = async (response: ServerResponse, entry: FakeClickupRequest): Promise<void> => {
     const route = entry.path.startsWith(`${API_PREFIX}/`) ? entry.path.slice(API_PREFIX.length) : '';
     const fields = (typeof entry.body === 'object' && entry.body !== null ? entry.body : {}) as Record<string, unknown>;
 
@@ -217,10 +233,17 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
     const list = /^\/list\/([^/]+)\/task$/.exec(route);
     if (entry.method === 'GET' && list !== null) return send(response, 200, listTasks(decodeURIComponent(list[1]), entry.query));
 
-    const onTask = /^\/task\/([^/]+)(\/comment)?$/.exec(route);
+    const onTask = /^\/task\/([^/]+)(\/comment|\/attachment)?$/.exec(route);
     const task = onTask === null ? undefined : tasks.find((known) => known.id === decodeURIComponent(onTask[1]));
     if (onTask === null || task === undefined) return send(response, 404, { err: 'Not found', ECODE: 'ITEM_013' });
-    const ofComments = onTask[2] !== undefined;
+    const ofComments = onTask[2] === '/comment';
+
+    if (onTask[2] === '/attachment') {
+      const file = entry.body instanceof FormData ? entry.body.get('attachment') : null;
+      if (entry.method !== 'POST' || !(file instanceof File)) return send(response, 400, { err: 'No file', ECODE: 'GBUSED_005' });
+      attachments.push({ taskId: task.id, title: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
+      return send(response, 200, { id: `attachment-${attachments.length}`, title: file.name });
+    }
 
     if (ofComments && entry.method === 'GET') {
       // Newest first, the first page only: the factory never asks for an older one.
@@ -237,7 +260,8 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
       return send(response, 200, { id: added.id, date: added.date });
     }
     if (!ofComments && entry.method === 'GET') {
-      return send(response, 200, taskBody(task, entry.query.get('include_markdown_description') === 'true'));
+      const files = attachments.filter((file) => file.taskId === task.id).map(({ title }) => ({ title }));
+      return send(response, 200, { ...taskBody(task, entry.query.get('include_markdown_description') === 'true'), attachments: files });
     }
     if (!ofComments && entry.method === 'PUT') {
       const status = fields.status;
@@ -271,7 +295,7 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
         return send(response, failure.status, { err: 'Planned failure', ECODE: 'FAKE' }, headers);
       }
       if (entry.authorization !== options.token) return send(response, 401, { err: 'Token invalid', ECODE: 'OAUTH_025' });
-      return answer(response, entry);
+      return await answer(response, entry);
     })().catch(() => send(response, 500, { err: 'Fake failed', ECODE: 'FAKE' }));
   });
 
@@ -285,9 +309,10 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
     requests,
     tasks,
     comments,
+    attachments,
     failures,
     addTask: (task) => {
-      const added: FakeClickupTask = { name: `Task ${task.id}`, markdown: null, creatorId: 1001, dateUpdated: nextDate(), ...task };
+      const added: FakeClickupTask = { name: `Task ${task.id}`, markdown: null, creatorId: 1001, dateUpdated: nextDate(), tags: [], ...task };
       tasks.push(added);
       return added;
     },

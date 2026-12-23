@@ -260,7 +260,7 @@ At the start of each cycle the feeder reads the run records of the fix and revie
 
 ### One finding across two reviews
 
-`findingKey` in `rules/review.ts` is the SHA-256 of path, rule and normalised title, joined by a zero byte. The path is relative to the repository with forward slashes. The rule is the finding's `rule` field from phase 005 or an empty string. The title is put in Unicode form NFKC, lower case, with each run of digits as `#`, each other character that is not a letter as one space and the ends trimmed. The line and the severity stay out, because a fix moves lines and a reviewer may rate again.
+`findingKey` in `rules/review.ts` is the SHA-256 of path, rule and normalised title, joined by a zero byte. The path is relative to the repository with forward slashes. The rule is the finding's `rule` field from phase 005 or an empty string. The title is put in Unicode form NFKC, lower case, with each run of digits as `#`, each run of other characters that are not letters as one space and the ends trimmed. The line and the severity stay out, because a fix moves lines and a reviewer may rate again.
 
 The findings of each reviewed head are in `F/reviews/<item-id>-<head>.json`, which phase 005 writes. The rule compares the record of the current head with the record of the head before the last fix, which is the `workCommit` of that fix. A record that is absent or does not read means the early stop cannot be decided, so the loop goes on to its count. The second reviewer gets the earlier blocking findings as an input file and is told to repeat path, rule and title for one that is still there.
 
@@ -313,6 +313,8 @@ Never do these things.
 - Never start another agent or another coding CLI.
 
 Before you change a file under .github/ or bots/, an AGENTS.md, .gitattributes, .gitmodules, or a settings or hook file of a coding CLI, stop and ask. Print one line that starts with [NEEDS-DECISION] and names each file by its full path from the repository root in backticks and the reason. Under it print the lines [OPTION] approve and [OPTION] reject. Change nothing more until the answer arrives. After approve, change only the files you named. After any other answer, end with rejected.
+
+Ask the same way for every other file that protectedPaths covers. Change no other file outside the packet that allowedPaths does not cover, unless a person approved that path. If the right fix lies there, leave it and name the path. An entry that ends in a slash is a folder. A name without a slash counts in every folder. Any other entry is one path.
 
 End your answer with exactly one line in this form, as the last line:
 FACTORY-RESULT: <word>: <reason in one sentence>

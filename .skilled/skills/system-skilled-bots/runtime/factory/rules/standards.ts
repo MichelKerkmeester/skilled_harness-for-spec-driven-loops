@@ -17,9 +17,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join, posix, sep } from 'node:path';
 
 import { gitPins } from '../../lib/pull-request.js';
+import { isProtectedPath } from '../diff-guard.js';
+import { canQuoteRule, ruleIssueKey, ruleKeyIn } from '../outgoing-text.js';
 
 import type { Result } from '../../lib/repo-config.js';
-import type { WorkItem } from '../records.js';
+import type { Issue } from '../github-client.js';
+import type { StandardsReport, WorkItem } from '../records.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -137,6 +140,14 @@ export interface StandardsChoiceInput extends CommitPlace {
   state: StandardsState;
 }
 
+/** What decides which findings become issues now. */
+export interface IssueRoom extends CommitPlace {
+  /** Every issue the factory's App wrote, open and closed, or why they could not be listed. */
+  issues: Result<ReadonlyArray<Pick<Issue, 'body' | 'state'>>>;
+  /** The profile's `protectedPaths`. */
+  protectedPaths: readonly string[];
+}
+
 const SOURCE_FOLDER = '.skilled/';
 const SKILLS = `${SOURCE_FOLDER}skills/`;
 const HUB = `${SKILLS}sk-code/`;
@@ -156,6 +167,9 @@ const FILES_MAX = 40;
 /** The other places belong to the rotation, so a busy repository cannot fill a check with changed files alone. */
 const CHANGED_MAX = 20;
 const PRACTICE_FILES = 5;
+/** So that one check, or a month of them, does not bury the person who has to answer. */
+const RUN_ISSUES_MAX = 3;
+const OPEN_ISSUES_MAX = 5;
 
 const GIT_TIMEOUT_MS = 120_000;
 // The listing of a repository with very many files needs room. Node's own limit is 1 MiB.
@@ -425,6 +439,11 @@ function isVendoring(repository: string): boolean {
   }
 }
 
+/** Whether the coding rules are developed in this repository, so that a person can approve a change to one here. */
+export function hasOwnRules(input: { repository: string; ruleChanges: boolean }): boolean {
+  return input.ruleChanges && !isVendoring(input.repository);
+}
+
 /** The text files of the commit with a line that fits a pattern. Status 1 is git's word for no such file. */
 function filesWithLine(snapshot: Snapshot, pattern: string): Set<string> {
   const { commit } = snapshot.place;
@@ -538,8 +557,10 @@ function planCheck(input: StandardsChoiceInput, rule: RuleFile, ruleText: string
   // A changed file with no place in this check is only seen by a new round. So is one
   // that a shorter or longer list moved past the offset.
   const goesOn = isSameWork && entry.governed === governed.length && changed.every((path) => files.includes(path));
+  // One that was given back goes first, also on a later day, or it would wait in the queue for good.
+  const waiting = input.items.find(({ id, state }) => id.startsWith(ITEM_PREFIX) && state === 'queued');
   return {
-    itemId: `${ITEM_PREFIX}${input.today}`,
+    itemId: waiting?.id ?? `${ITEM_PREFIX}${input.today}`,
     commit: input.commit,
     ruleBlob,
     input: {
@@ -554,7 +575,7 @@ function planCheck(input: StandardsChoiceInput, rule: RuleFile, ruleText: string
 
 function chooseFromCommit(input: StandardsChoiceInput): StandardsChoice {
   const snapshot = readSnapshot(input);
-  const isOwnRules = input.ruleChanges && !isVendoring(input.repository);
+  const isOwnRules = hasOwnRules(input);
   const lastCheck = (rule: RuleFile): string => input.state.rules[rule.ruleFile]?.at ?? '';
   // The sort is stable, so files that were never checked stay in registry order.
   const registry = readRegistry(snapshot, isOwnRules);
@@ -591,10 +612,10 @@ export function chooseStandardsCheck(input: StandardsChoiceInput): StandardsChoi
   if (checks.some(({ pullRequest }) => pullRequest !== null && openPullRequests.value.includes(pullRequest))) {
     return { kind: 'skip', reason: 'standards-open', skipped: [] };
   }
-  // An item back in the queue never ran, so it is still today's check.
-  if (checks.some(({ id, state }) => id === `${ITEM_PREFIX}${input.today}` && state !== 'queued')) {
-    return { kind: 'skip', reason: 'nothing-due', skipped: [] };
-  }
+  // An item back in the queue never ran, so it is still to be checked. One of an earlier day can have been checked today.
+  const isRecordedToday = Object.values(input.state.rules).some(({ at }) => at === input.today);
+  const isMadeToday = checks.some(({ id, state }) => state !== 'queued' && (isRecordedToday || id === `${ITEM_PREFIX}${input.today}`));
+  if (isMadeToday) return { kind: 'skip', reason: 'nothing-due', skipped: [] };
   try {
     return chooseFromCommit(input);
   } catch (error: unknown) {
@@ -847,6 +868,14 @@ function hasOtherRule(snapshot: Snapshot, finding: StandardsFinding): boolean {
 /** The number of lines, where a line end at the end of a file starts no new one. */
 const lineCount = (text: string): number => (text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0));
 
+/** The index of the first line of evidence that the commit does not hold, or -1. */
+function wrongEvidence(snapshot: Snapshot, finding: StandardsFinding): number {
+  return finding.evidence.findIndex(({ path, line }) => {
+    const code = readText(snapshot, path);
+    return code === null || line > lineCount(code);
+  });
+}
+
 /** Hold one finding against the commit. Returns the field that is wrong, or the finding as it counts. */
 function judgeFinding(
   snapshot: Snapshot,
@@ -857,12 +886,9 @@ function judgeFinding(
   if (!isChosen && !isLinkedRule(chosen.ruleFile, chosen.text, finding.ruleFile)) return { fault: 'ruleFile' };
   const text = isChosen ? chosen.text : readText(snapshot, finding.ruleFile);
   if (text === null) return { fault: 'ruleFile' };
-  if (placesOf(text, finding.ruleText).length === 0) return { fault: 'ruleText' };
+  if (placesOf(text, finding.ruleText).length === 0 || !canQuoteRule(finding.ruleText)) return { fault: 'ruleText' };
 
-  const wrong = finding.evidence.findIndex(({ path, line }) => {
-    const code = readText(snapshot, path);
-    return code === null || line > lineCount(code);
-  });
+  const wrong = wrongEvidence(snapshot, finding);
   if (wrong !== -1) return { fault: `evidence[${wrong}]` };
 
   if (finding.basis === 'broken' && !isProvenMissing(snapshot, finding, text)) return { fault: 'missing' };
@@ -916,6 +942,116 @@ export function parseStandardsAnswer(
       findings.push(judged.finding);
     }
     return { ok: true, value: { findings, notJudged: block.notJudged } };
+  } catch (error: unknown) {
+    if (error instanceof ReadFailure) return { ok: false, reason: 'commit-unreadable', detail: error.message };
+    throw error;
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 8. ISSUES
+// ───────────────────────────────────────────────────────────────────
+
+const keyOf = ({ ruleFile, ruleText }: StandardsFinding): string => ruleIssueKey(ruleFile, ruleText);
+
+/** Whether a person has to settle a finding: a doubt about the rule, or drift in a path no bot may change. */
+export function needsIssue(finding: StandardsFinding, protectedPaths: readonly string[]): boolean {
+  if (finding.verdict !== 'code-drift') return true;
+  // The diff guard keeps the rules folder shut whatever the profile protects.
+  return finding.fixed !== true && finding.evidence.some(({ path }) => isProtectedPath(path, [...protectedPaths, HUB]));
+}
+
+/** The rules that have an issue already, whatever became of it, and how many more may be filed now. */
+function roomIn(issues: IssueRoom['issues']): { told: Set<string>; places: number } {
+  // Without the list nobody can tell what was filed, so nothing is.
+  if (!issues.ok) return { told: new Set(), places: 0 };
+  const marks = issues.value.flatMap(({ body, state }) => {
+    const key = ruleKeyIn(body);
+    return key === null ? [] : [{ key, state }];
+  });
+  const open = marks.filter(({ state }) => state === 'open').length;
+  return { told: new Set(marks.map(({ key }) => key)), places: Math.max(0, Math.min(RUN_ISSUES_MAX, OPEN_ISSUES_MAX - open)) };
+}
+
+/** The first report on each rule that has no issue yet. */
+function untold(reports: readonly StandardsReport[], told: ReadonlySet<string>): StandardsReport[] {
+  const seen = new Set(told);
+  return reports.filter(({ finding }) => {
+    const key = keyOf(finding);
+    return !seen.has(key) && seen.add(key);
+  });
+}
+
+/** Whether the commit still holds the rule and every line that shows the finding. */
+function stillStands(snapshot: Snapshot, finding: StandardsFinding): boolean {
+  const text = readText(snapshot, finding.ruleFile);
+  return text !== null && placesOf(text, finding.ruleText).length > 0 && wrongEvidence(snapshot, finding) === -1;
+}
+
+/**
+ * Divide the findings of a usable answer into the issues to file now and what
+ * the state keeps. A finding whose rule has an issue already is in neither.
+ *
+ * @param input - `findings` is what the answer holds and `earlier` what was
+ *   pending when the check started. An issue that was held back then and that
+ *   the answer does not name stays as long as the commit still holds it.
+ * @returns `reports` for the item's ending and `pending` for
+ *   `recordStandardsCheck`, or `commit-unreadable` when git failed.
+ */
+export function chooseReports(
+  input: IssueRoom & { findings: readonly StandardsFinding[]; earlier: readonly StandardsFinding[] },
+): Result<{ reports: StandardsReport[]; pending: StandardsFinding[] }> {
+  const { findings, earlier, protectedPaths, commit } = input;
+  const isForPerson = (finding: StandardsFinding): boolean => needsIssue(finding, protectedPaths);
+  const named = new Set(findings.map(keyOf));
+  const heldBack = earlier.filter((finding) => isForPerson(finding) && !named.has(keyOf(finding)));
+  try {
+    const snapshot = heldBack.length === 0 ? null : readSnapshot(input);
+    const kept = heldBack.filter((finding) => snapshot !== null && stillStands(snapshot, finding));
+    const { told, places } = roomIn(input.issues);
+    const wanted = untold([...kept, ...findings.filter(isForPerson)].map((finding) => ({ finding, commit })), told);
+    const drift = findings.filter((finding) => finding.verdict === 'code-drift' && finding.fixed !== true && !isForPerson(finding));
+    return { ok: true, value: { reports: wanted.slice(0, places), pending: [...drift, ...wanted.slice(places).map(({ finding }) => finding)] } };
+  } catch (error: unknown) {
+    if (error instanceof ReadFailure) return { ok: false, reason: 'commit-unreadable', detail: error.message };
+    throw error;
+  }
+}
+
+/**
+ * Take the held-back issues on these rules out of the state, because they are
+ * filed or can never be. Drift a bot can still fix stays.
+ *
+ * @returns A new state. The given one is not changed.
+ */
+export function withoutHeldBack(state: StandardsState, keys: ReadonlySet<string>, protectedPaths: readonly string[]): StandardsState {
+  const isLeft = (finding: StandardsFinding): boolean => !needsIssue(finding, protectedPaths) || !keys.has(keyOf(finding));
+  const rules = Object.entries(state.rules).map(([ruleFile, entry]) => [ruleFile, { ...entry, pending: entry.pending.filter(isLeft) }]);
+  return { version: 1, rules: Object.fromEntries(rules) as StandardsState['rules'] };
+}
+
+/**
+ * The held-back issues to file now, the oldest check first. No model runs.
+ *
+ * @param input - `commit` is the newest commit of the base. A finding it no
+ *   longer holds is not filed and waits for the next check of its rule file.
+ * @returns `reports` to file, which stay in `state` until their issues are on
+ *   the list, so a restart loses none. `commit-unreadable` when git failed.
+ */
+export function chooseHeldBack(input: IssueRoom & { state: StandardsState }): Result<{ reports: StandardsReport[]; state: StandardsState }> {
+  const { told, places } = roomIn(input.issues);
+  const state = withoutHeldBack(input.state, told, input.protectedPaths);
+  if (places === 0) return { ok: true, value: { reports: [], state } };
+  const waiting = Object.values(state.rules)
+    .sort((a, b) => (a.at < b.at ? -1 : Number(a.at > b.at)))
+    // The lines of the evidence count in the commit of the check that found them.
+    .flatMap(({ commit, pending }) => (commit === null ? [] : pending
+      .filter((finding) => needsIssue(finding, input.protectedPaths)).map((finding) => ({ finding, commit }))));
+  if (waiting.length === 0) return { ok: true, value: { reports: [], state } };
+  try {
+    const snapshot = readSnapshot(input);
+    const reports = untold(waiting.filter(({ finding }) => stillStands(snapshot, finding)), told).slice(0, places);
+    return { ok: true, value: { reports, state } };
   } catch (error: unknown) {
     if (error instanceof ReadFailure) return { ok: false, reason: 'commit-unreadable', detail: error.message };
     throw error;

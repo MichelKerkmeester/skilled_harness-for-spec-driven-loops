@@ -14,6 +14,7 @@ import { existsSync, lstatSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isAbsolute, join, relative, sep } from 'node:path';
 
+import { digestOf } from '../lib/approval.js';
 import { BOT_ID_PATTERN, BRANCH_NAME_PATTERN, SPECS_DIR } from '../lib/definition.js';
 import { gitPins } from '../lib/pull-request.js';
 import { repositoryIdentity } from '../lib/repo-config.js';
@@ -150,6 +151,17 @@ class FieldRefusal extends Error {
     super(`${reason}: ${field}`);
     this.name = 'FieldRefusal';
   }
+}
+
+/** What `profile-approval.json` holds. */
+export interface ProfileApproval {
+  version: 1;
+  /** SHA-256 of the settings file as committed. */
+  digest: string;
+  approvedAt: string;
+  approvedBy: string;
+  /** The approved file itself, so the next approval can show what changed. */
+  text: string;
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -578,4 +590,53 @@ export function profileLines(value: unknown, at = ''): string[] {
   const isLeaf = !isBlock || Object.keys(value).length === 0 || (Array.isArray(value) && typeof value[0] !== 'object');
   if (isLeaf) return [`${at}: ${typeof value === 'string' ? value : JSON.stringify(value)}`];
   return Object.entries(value).flatMap(([key, entry]) => profileLines(entry, entryName(value, at, key)));
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 7. APPROVAL
+// ───────────────────────────────────────────────────────────────────
+
+/** Where the last approval of the settings is recorded. */
+export const profileApprovalFile = (paths: FactoryPaths): string => join(paths.root, 'profile-approval.json');
+
+/** The last approval of the settings, or null. A damaged record approves nothing. */
+export function readProfileApproval(paths: FactoryPaths): ProfileApproval | null {
+  const read = readFactoryJson(profileApprovalFile(paths));
+  const approval = (read.ok ? read.value : null) as Partial<ProfileApproval> | null;
+  if (approval?.version !== 1 || typeof approval.approvedAt !== 'string' || typeof approval.text !== 'string') return null;
+  return approval.digest === digestOf(Buffer.from(approval.text)) ? (approval as ProfileApproval) : null;
+}
+
+/** The settings of a text line by line with every default filled in, or null when it is no profile. */
+export function settingLines(text: string, clone: string): string[] | null {
+  try {
+    const parsed = parseProfile(JSON.parse(text), clone);
+    return parsed.ok ? profileLines(parsed.value) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Ask whether a person approved the settings file as the clone's HEAD commit
+ * holds it. Its commands run as code, so none may start before that. The
+ * profile in the state folder needs no approval, because only its owner can
+ * write it.
+ *
+ * @param loaded - The profile whose commands are about to run. It has to be
+ *   the one that holds now, because the clone can have moved since it was read.
+ * @returns Null, `profile-unapproved` with what to do, or why the commit
+ *   cannot be read.
+ */
+export function profileApproved({ profile, paths, identity }: LoadedProfile, env: NodeJS.ProcessEnv = process.env): Result<null> {
+  const text = readCommittedProfile(paths, identity, env);
+  if (!text.ok) return text;
+  if (text.value !== null && readProfileApproval(paths)?.digest !== digestOf(Buffer.from(text.value))) {
+    return { ok: false, reason: 'profile-unapproved', detail: `read and approve ${COMMITTED_PROFILE} with factory.cjs approve --profile` };
+  }
+  const stored = readFactoryJson(paths.profile);
+  const current = settingLines(text.value ?? (stored.ok ? JSON.stringify(stored.value) : ''), paths.clone);
+  // A commit that went back to approved settings says nothing about the ones the caller read before that.
+  if (current?.join('\n') === profileLines(profile).join('\n')) return { ok: true, value: null };
+  return { ok: false, reason: 'profile-unapproved', detail: 'the settings changed after they were read, so the next cycle has to read them again' };
 }
