@@ -42,6 +42,7 @@ import { ensureRunToken, withRunToken } from './github-app.js';
 import { PINNED_IDENTITY_ENV } from './identity.js';
 import { PROCESS_STOPPING } from './process-stop.js';
 import { IDENTITY_PATTERN } from './repo-config.js';
+import { httpsAddress } from './run-record.js';
 import { identityStatePaths, PINNED_STATE_ROOT_ENV, writeStateFile } from './state-root.js';
 
 import type { SpawnSyncReturns } from 'node:child_process';
@@ -519,8 +520,8 @@ function pullOf(value: unknown): { number: number; url: string } | null {
   const pull = value as { number?: unknown; html_url?: unknown } | null;
   if (pull === null || typeof pull !== 'object') return null;
   if (!Number.isInteger(pull.number) || (pull.number as number) <= 0) return null;
-  if (typeof pull.html_url !== 'string' || !pull.html_url.startsWith('https://')) return null;
-  return { number: pull.number as number, url: pull.html_url };
+  const url = typeof pull.html_url === 'string' ? httpsAddress(pull.html_url) : null;
+  return url === null ? null : { number: pull.number as number, url };
 }
 
 function apiFailure(answer: ApiAnswer | { error: string }): string {

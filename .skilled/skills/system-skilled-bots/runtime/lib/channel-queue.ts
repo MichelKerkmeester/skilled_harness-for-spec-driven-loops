@@ -703,8 +703,8 @@ export interface DrainReport {
  * Send error kinds that mean the transport itself cannot be reached and
  * nothing left the host: a local daemon that refused the connection, or a
  * cloud provider the host could not reach before any chunk landed. The queue
- * keeps the entry with its attempt count unchanged and the whole pass stops,
- * so later entries of every channel wait for the next pass.
+ * keeps the entry with its attempt count unchanged and that channel sends no
+ * more in this pass, so its later entries wait for the next pass.
  */
 export const DRAIN_REFUSALS: readonly string[] = ['channel-daemon-unreachable', CHANNEL_OFFLINE];
 
@@ -1184,7 +1184,7 @@ function refusedOutright(error: ChannelSendError): boolean {
  * An entry is written as sending before the transport is called and its
  * outcome after, so a process that stops mid-send leaves a sending entry the
  * next drain turns into unknown rather than resending. A transport that cannot
- * be reached stops the pass, because no later entry could go out either.
+ * be reached holds its own later entries, and every other channel still sends.
  *
  * A drain claims an entry with an exclusive file before it writes it sending,
  * so two drains over one queue send it once. The claim is removed after the
@@ -1269,8 +1269,14 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
   const due = entries.filter((entry) => entry.state === 'queued' && isDue(entry, now));
   // Entries the hook held this pass, which never hold their chat.
   const waived = new Set<string>();
+  // Channels a send of this pass could not reach. Another try would fail the same way, so their later entries wait.
+  const unreachable = new Set<string>();
 
   for (const entry of due) {
+    if (unreachable.has(entry.channel)) {
+      report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: 'queued', note: 'channel unreachable in this pass' });
+      continue;
+    }
     const transport = input.transports[entry.channel];
     if (transport === undefined) {
       report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: 'queued', note: 'no transport' });
@@ -1541,14 +1547,16 @@ export async function drainQueue(input: DrainInput): Promise<DrainReport> {
           entry.nextAttemptAt = null;
           report.unknown.push(entry);
         } else if (DRAIN_REFUSALS.includes(error.kind)) {
-          // The transport is unreachable, so the whole pass stops here and the next pass tries again.
+          // The transport is unreachable, so its channel sends no more in this pass and the next pass tries again.
           advance(entry, 'queued');
           entry.attempts = before;
           entry.nextAttemptAt = now.toISOString();
-          report.refusal = { reason: error.kind, detail: error.message };
+          // The caller prints one refusal, so the first one stays when a second channel is down too.
+          report.refusal ??= { reason: error.kind, detail: error.message };
+          unreachable.add(entry.channel);
           write(entry);
           report.lines.push({ key: entry.idempotencyKey, channel: entry.channel, state: entry.state, note: error.message });
-          break;
+          continue;
         } else if ((error.retryable || repeatable) && entry.attempts < MAX_ATTEMPTS && !tooLong) {
           advance(entry, 'queued');
           entry.nextAttemptAt = new Date(now.getTime() + Math.max(BACKOFF_MS[entry.attempts], retryAfterMs)).toISOString();

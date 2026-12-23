@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.123.0
+version: 1.0.124.0
 ---
 
 # Architecture: system-skilled-bots
@@ -467,7 +467,7 @@ Five paths carry almost everything the system does. Each one starts outside a bo
 
 **Seven sources feed the queue today.** The `bots enqueue` verb, the commit hook through `bots enqueue --git-commit` and a chat message through a transport or `bots chat` (`runtime/lib/request-record.ts:47`, `runtime/lib/conversation.ts:41`). An answer adds the fourth source: one `resume` request (`runtime/lib/request-record.ts:44`). The event intake adds the fifth: one request per bot a signed clickup event matches, through the same seen marker `[built: event-intake]`. The drain adds the sixth: each ready step of an approved workflow, with the source `chain` (`runtime/lib/chain.ts:37`) `[built: declared-chain]`. The runner adds the seventh: the next run of a routine that continues until its count, with the source `continue` (`runtime/lib/runner.ts:281`).
 
-**Chain and event starts.** After a completed run, the drain asks the chain planner which steps of an approved workflow are ready and queues each with the source `chain` `[built: declared-chain]`. A routine may declare an event start, which renders no launchd job `[built: declared-workflows]`. The queue feeds it today for a clickup event, the only source `EVENT_SOURCES` names `[built: event-intake]`.
+**Chain and event starts.** After a completed run, the drain asks the chain planner which steps of an approved workflow are ready and queues each with the source `chain` `[built: declared-chain]`. A run handed off to a vendor cloud moves no chain on, because the next step needs work that is not in the checkout yet. A routine may declare an event start, which renders no launchd job `[built: declared-workflows]`. The queue feeds it today for a clickup event, the only source `EVENT_SOURCES` names `[built: event-intake]`.
 
 ### One run inside the runner
 
@@ -651,7 +651,7 @@ A run is one call of `runBot` and ends in exactly one record, even when somethin
 
 **Exits that wait rather than fail.** A marked usage-limit or outage failure records `provider-unavailable`, class `environment`, with the marker as `exit.detail`. A stop and a stall never count toward the failure streak (`STREAK_EXEMPT_REASONS`), and a provider refusal does not on a queued or resumed run, which the queue retries (`streakExempt`).
 
-**After a clean run.** A bot's `postcheck` runs in the run's working folder and a non-zero exit records `postcheck-failed`, class `author`. An answer line that starts `[NO-UPDATE]` sets `noUpdate` on the record and delivery skips the declared targets. A routine with `continue: <n>` whose until check is not met queues one continuation keyed by its series, up to the count, and a continuation that finds a newer run is refused `continuation-superseded`.
+**After a clean run.** A bot's `postcheck` runs in the run's working folder and a non-zero exit records `postcheck-failed`, class `author`. An answer line that starts `[NO-UPDATE]` sets `noUpdate` on the record and delivery skips the declared targets. A routine with `continue: <n>` whose until check is not met queues one continuation keyed by its series, up to the count, and a continuation that finds a newer run is refused `continuation-superseded`. A run handed off to a vendor cloud skips the postcheck, the spec validation, the until check and the continuation, because its work is not in the checkout yet.
 
 **Harness sessions.** A `cli-pi` or `cli-claude-code` run starts with a session id derived from its run id and records `harnessSession`. The resume of an answered run reopens it, `--session-id` for pi and `--resume` for Claude Code, when the kind and folder match and the harness still holds it.
 

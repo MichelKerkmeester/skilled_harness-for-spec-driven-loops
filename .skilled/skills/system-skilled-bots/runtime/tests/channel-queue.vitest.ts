@@ -1001,7 +1001,7 @@ describe('an offline send stays queued', () => {
         });
         expect(offline.refusal?.reason).toBe(CHANNEL_OFFLINE);
         expect(offline.unknown).toEqual([]);
-        // The pass stops at the first refusal, so the second entry is never tried against a network that is not there.
+        // The channel is held after its first refusal, so the second entry is never tried against a network that is not there.
         expect(offlineCalls).toHaveLength(1);
         for (const key of keys) {
           const entry = entryOf(world, key);
@@ -1027,6 +1027,39 @@ describe('an offline send stays queued', () => {
       });
     }
   }
+
+  it('sends the other channels when one is offline, and keeps the refusal of the first that is down', async () => {
+    const world = botWorld();
+    for (const held of cases) held.prepare(world);
+    const [telegram, slack, whatsapp] = cases as [OfflineCase, OfflineCase, OfflineCase];
+    const queue: Array<[string, OfflineCase]> = [['1', telegram], ['2', telegram], ['3', slack], ['4', whatsapp]];
+    const keyOf = (id: string): string => `send-${id.repeat(32)}`;
+    queue.forEach(([id, held], at) => {
+      const queued = enqueueChannel({
+        stateRoot: world.stateRoot, identity: IDENTITY, key: keyOf(id), channel: held.channel, conversationId: held.conversationId, text: 'hello', now: new Date(Date.now() - 60_000 + at),
+      });
+      expect(queued.ok).toBe(true);
+    });
+
+    const calls: Record<string, string[]> = { telegram: [], slack: [], whatsapp: [] };
+    const report = await drainQueue({
+      stateRoot: world.stateRoot,
+      identity: IDENTITY,
+      transports: {
+        telegram: telegram.transport(world, offlineFetch('ECONNREFUSED', calls.telegram as string[])),
+        slack: slack.transport(world, answering(slack.online, calls.slack as string[])),
+        whatsapp: whatsapp.transport(world, offlineFetch('ENOTFOUND', calls.whatsapp as string[])),
+      },
+    });
+
+    expect(entryOf(world, keyOf('3')).state).toBe('delivered');
+    for (const id of ['1', '2', '4']) expect(entryOf(world, keyOf(id))).toMatchObject({ state: 'queued', attempts: 0 });
+    expect(calls.telegram).toHaveLength(1);
+    expect(calls.whatsapp).toHaveLength(1);
+    expect(report.lines.find((line) => line.key === keyOf('2'))).toMatchObject({ state: 'queued', note: 'channel unreachable in this pass' });
+    expect(report.refusal).toMatchObject({ reason: CHANNEL_OFFLINE, detail: expect.stringMatching(/telegram|ECONNREFUSED/i) });
+    expect(report.lines).toHaveLength(4);
+  });
 
   it('keeps an offline code after a chunk landed queued, because the landed chunk is on record and is not sent again', async () => {
     const world = botWorld();

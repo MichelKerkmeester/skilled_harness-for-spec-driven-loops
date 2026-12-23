@@ -333,6 +333,16 @@ describe('a queued chat run is rendered at dispatch', () => {
     expect(runner.prompts[0]).toBe(['<conversation id="standup">', CONVERSATION_LABEL, '<human> H1-TEXT first question', '<bot> B1-TEXT answer to the first', '<human> H2-TEXT second question', '</conversation>'].join('\n'));
   }, 120_000);
 
+  it('answers a message whose task went to a vendor with the hand-off rather than an empty reply', async () => {
+    const world = botWorld();
+    seed(world, 'standup');
+    queueChat(world, 'standup', 'msg-h2');
+    const drained = await drain(world, { runBot: async () => ({ kind: 'completed', runId: 'run-handed-off', recordPath: null, answer: null, handedOff: true }) });
+    if (!drained.ok) throw new Error(drained.reason);
+
+    expect(drained.value.lines[0]?.reply?.text).toBe('(handed off to the vendor)');
+  }, 120_000);
+
   it('runs on its stored block and appends no reply when its message was cleared', async () => {
     const world = botWorld();
     queueChat(world, 'cleared', 'msg-gone');

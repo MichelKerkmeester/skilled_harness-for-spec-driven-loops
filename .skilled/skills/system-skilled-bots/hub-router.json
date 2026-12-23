@@ -1,6 +1,6 @@
 {
   "skill": "system-skilled-bots",
-  "version": "1.0.5.0",
+  "version": "1.0.6.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,

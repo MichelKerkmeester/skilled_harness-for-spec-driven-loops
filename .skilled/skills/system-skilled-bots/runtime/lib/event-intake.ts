@@ -21,7 +21,7 @@ import { definitionPath, readDefinition } from './definition.js';
 import { adapterFor, checkTimestamp, readEventId, readEventName, timestampSignedSources, verifySignature } from './event-adapters.js';
 import { enqueueRequest, pruneSeenMarkers, queueContext, queueFolders } from './request-queue.js';
 import { buildRequest, deriveIdempotencyKey, eventDigest, eventMatchesStart, renderEventFields, seenMarkerText } from './request-record.js';
-import { readRunRecord, writeRunRecord } from './run-record.js';
+import { httpsAddress, readRunRecord, writeRunRecord } from './run-record.js';
 import { checkStartsFloor, cronExpressions } from './routine.js';
 import { resolveSecret } from './secrets.js';
 import { schedulePeriodSeconds } from './slot-accounting.js';
@@ -211,14 +211,7 @@ export interface DelegatedPullRequestMatch {
 function pullRequestUrl(payload: Record<string, unknown>, identity: string, number: number | null): string | null {
   const pr = isPlainObject(payload.pull_request) ? payload.pull_request : null;
   const html = typeof pr?.html_url === 'string' ? pr.html_url.trim() : '';
-  if (html !== '') {
-    try {
-      if (new URL(html).protocol !== 'https:') return null;
-    } catch {
-      return null;
-    }
-    return html;
-  }
+  if (html !== '') return httpsAddress(html);
   if (pr?.html_url !== undefined && pr?.html_url !== null && typeof pr?.html_url !== 'string') return null;
   if (number === null) return null;
   const repository = isPlainObject(payload.repository) && typeof payload.repository.full_name === 'string'

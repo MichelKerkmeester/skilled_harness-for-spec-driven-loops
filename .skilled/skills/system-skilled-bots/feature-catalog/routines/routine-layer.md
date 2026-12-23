@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots routines"
   - "routine block"
   - "until outcome"
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # Routine layer
@@ -35,7 +35,7 @@ One source decides when a bot runs, so a routine beside a `trigger` key is refus
 
 `until` is prose. It is printed and never reaches a shell, so a shell metacharacter in it is refused `routine-until-shell-metacharacters` rather than escaped. `until_check` needs the `until` it measures, so a check with no outcome is refused `routine-until-check-without-outcome`.
 
-After a completed run the runner runs `until_check` in the bound checkout, or in the identity's state folder when the checkout is gone, with the precheck's own environment and timeout. Exit 0 is the outcome reached: the run record carries `until.met` true, `untilMetAt` is stamped in the bot's routine state file and the `completed` switch is set. A check that exits non-zero, times out or cannot spawn records `met` false and writes nothing, so a failed check never stops a bot and never clears an outcome already recorded. A later run of a completed bot is refused `routine-completed` with exit 4. A run with a terminal record also writes its `lastRunId`, `lastRunAt` and `lastRunOutcome` to the routine state file, and a refusal with no failure class never becomes the last run.
+After a completed run the runner runs `until_check` in the bound checkout, or in the identity's state folder when the checkout is gone, with the precheck's own environment and timeout. A run handed off to a vendor cloud skips it, because its work is not there yet. Exit 0 is the outcome reached: the run record carries `until.met` true, `untilMetAt` is stamped in the bot's routine state file and the `completed` switch is set. A check that exits non-zero, times out or cannot spawn records `met` false and writes nothing, so a failed check never stops a bot and never clears an outcome already recorded. A later run of a completed bot is refused `routine-completed` with exit 4. A run with a terminal record also writes its `lastRunId`, `lastRunAt` and `lastRunOutcome` to the routine state file, and a refusal with no failure class never becomes the last run.
 
 ### The fifteen-minute floor
 

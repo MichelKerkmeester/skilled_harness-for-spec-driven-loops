@@ -36,6 +36,9 @@
 // A ready step whose enqueue is refused is reported in one chain-step-lost
 // line after the ran line, with the refusal reason, and is left unqueued. It is
 // not marked started, so a later pass that follows the chain offers it again.
+// A run that handed its task to a vendor moves no chain on, because the next
+// step would work on a checkout without that task's result. The same line names
+// each step that waits for it, with the reason `handed-off`.
 //
 // The queue's identity and state root are resolved under `resolveEnv` when it
 // is given, and passed on to every run, while the runs execute under `env`. A
@@ -73,12 +76,12 @@ import {
   WAIT_BOUND_REASON,
   waitedPastBound,
 } from './request-queue.js';
-import { appendMessage, botMessage, CHAT_SOURCE, conversationFile, failedText, needsYouText, readConversationAtDispatch, renderDispatchBlock, replyText } from './conversation.js';
+import { appendMessage, botMessage, CHAT_SOURCE, conversationFile, failedText, HANDED_OFF_REPLY, needsYouText, readConversationAtDispatch, renderDispatchBlock, replyText } from './conversation.js';
 import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
-import { COST_CAPPED, GATEWAY_UNAVAILABLE, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
+import { COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
@@ -335,7 +338,8 @@ function appendReply(stateRoot: string, identity: string, request: QueuedRequest
   let text: string;
   if (route.kind === 'quarantine') text = failedText(route.reason);
   else if (outcome === null) text = failedText('runner-threw');
-  else if (outcome.kind === 'completed') text = replyText(outcome.answer);
+  // A hand-off has no answer to give, and the bare placeholder would read as a bot that had nothing to say.
+  else if (outcome.kind === 'completed') text = outcome.handedOff === true ? HANDED_OFF_REPLY : replyText(outcome.answer);
   else if (outcome.kind === 'awaiting-decision') {
     const item = readNeedsYouItem(stateRoot, identity, outcome.itemId);
     // A question a standing grant already answered resumes on its own, and that run's reply is the one the person gets.
@@ -550,7 +554,7 @@ export interface ChainContext {
   approvedDigest: (workflowId: string) => string | null;
 }
 
-/** A ready chain step whose enqueue was refused, reported in a drain notice line. */
+/** A chain step that will not be queued, for a refused enqueue or a hand-off, reported in a drain notice line. */
 export interface ChainStepLoss {
   workflowId: string;
   stepId: string;
@@ -649,6 +653,33 @@ export function followChain(context: ChainContext, request: QueuedRequest, runId
     }
     lost.push(...lostReady);
     return queued;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The steps a handed-off run leaves unqueued: each step of an approved, unchanged workflow that needs the step the
+ * run was. The run ended while its work goes on at a vendor, so nothing that needs that work may start.
+ *
+ * @returns One loss per waiting step, or an empty list for a run in no chain.
+ */
+export function stepsAfterHandOff(context: ChainContext, request: QueuedRequest): ChainStepLoss[] {
+  try {
+    const chained = chainLinkOf(context.checkoutRoot, request);
+    const startsChain = request.kind === 'run' && request.source !== CHAIN_SOURCE && request.source !== CHAT_SOURCE;
+    const started = startsChain ? workflowsStartedBy(context.checkoutRoot, request.workflowId) : [];
+    const steps = chained !== null
+      ? [{ read: chained.read, stepId: chained.link.stepId }]
+      : started.flatMap((read) => {
+          const start = chainStartStep(read.workflow);
+          return start === null ? [] : [{ read, stepId: start.id }];
+        });
+    return steps
+      .filter(({ read }) => context.approvedDigest(read.workflow.id) === read.digest)
+      .flatMap(({ read, stepId }) => read.workflow.steps
+        .filter((step) => step.needs.includes(stepId))
+        .map((step) => ({ workflowId: read.workflow.id, stepId: step.id, reason: HANDED_OFF })));
   } catch {
     return [];
   }
@@ -865,12 +896,13 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
         return { ok: false, reason: 'drain-stopped', detail: route.detail };
       }
       case 'done': {
-        // Only a completed run moves a chain on. A parked run waits for its answer and starts nothing.
+        // Only a completed run whose work is here moves a chain on. A parked run waits for its answer and starts nothing.
         // The chain moves on while the request is still claimed: no pass reads done/ again, so a drain
         // killed between the two must leave an orphaned claim the next pass reports, never a chain
         // that silently stops.
         const lost: ChainStepLoss[] = [];
-        if (outcome?.kind === 'completed') followChain(chainContext, request, outcome.runId, lost);
+        if (outcome?.kind === 'completed' && outcome.handedOff === true) lost.push(...stepsAfterHandOff(chainContext, request));
+        else if (outcome?.kind === 'completed') followChain(chainContext, request, outcome.runId, lost);
         const moved = finishRequest(folders, name);
         if (!moved.ok) return moved;
         lines.push({ requestId: request.id, outcome: 'ran', reason: null, runId, run: outcome, reply: appendReply(stateRoot, identity, request, outcome, route, dispatch) });

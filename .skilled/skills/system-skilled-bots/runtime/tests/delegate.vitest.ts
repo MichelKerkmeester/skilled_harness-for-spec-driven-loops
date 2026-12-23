@@ -13,13 +13,16 @@ import { dirname, delimiter, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { parseDefinition } from '../lib/definition.js';
-import { runDelegate, retryStatus } from '../lib/delegate.js';
-import { pullRequestLine, readRunRecord } from '../lib/run-record.js';
+import { runDelegate } from '../lib/delegate.js';
+import { deliveryMessage } from '../lib/delivery.js';
+import { mapDelegatedPullRequest } from '../lib/event-intake.js';
+import { pullRequestLine, readRunRecord, vendorFacts, writeRunRecord } from '../lib/run-record.js';
 import { readRepoConfig } from '../lib/repo-config.js';
-import { runBot } from '../lib/runner.js';
+import { runBot, specValidatorPath } from '../lib/runner.js';
 import { requestStop, STOPPED_BY_OPERATOR } from '../lib/run-control.js';
 import { identityStatePaths } from '../lib/state-root.js';
-import { botWorld, IDENTITY, STUB_DIR, waitFor, writeBot } from './runner-support.js';
+import { drain, entries, queueOf, records } from './queue-support.js';
+import { botWorld, commitAll, IDENTITY, runCli, STUB_DIR, waitFor, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir, writeConfig } from './support.js';
 
 import type { RunOutcome } from '../lib/runner.js';
@@ -144,8 +147,8 @@ describe('delegate definition and switch', () => {
 });
 
 describe('delegated runs through the fake vendors', () => {
-  it('claude-cloud: records the vendor session id and URL and ends finished with pr pending', async () => {
-    const world = delegateWorld({ enabled: true, extraEnv: { BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-') } });
+  it('claude-cloud: records the vendor session id and URL and ends handed-off with pr pending', async () => {
+    const world = delegateWorld({ enabled: true });
     const outcome = await runBot(world.input('delegate-claude'));
     expect(outcome.kind).toBe('completed');
     const record = recordOf(world, outcome);
@@ -153,6 +156,7 @@ describe('delegated runs through the fake vendors', () => {
       vendorTaskId: 'session_01FAKECLOUDSPIKE0001',
       vendorUrl: 'https://claude.ai/code/session_01FAKECLOUDSPIKE0001',
       vendorBranch: null,
+      vendorState: 'handed-off',
     });
     expect(record.evidence.pullRequest).toMatchObject({ state: 'pending', number: null, url: null });
     expect(pullRequestLine(record.evidence.pullRequest!)).toBe('pr: pending');
@@ -168,14 +172,26 @@ describe('delegated runs through the fake vendors', () => {
       vendorTaskId: 'task_e_fakecloudspike0001',
       vendorUrl: 'https://chatgpt.com/codex/tasks/task_e_fakecloudspike0001',
       vendorBranch: null,
+      vendorState: 'finished',
     });
     expect(pullRequestLine(record.evidence.pullRequest!)).toBe('pr: pending');
     expect(leases(world)).toEqual([]);
   });
 
-  it('timeout: a claude fake that never finishes ends timeout at the bot budget and the lease is free', async () => {
-    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_NO_REPLY: '1' } });
-    const outcome = await runBot(world.input('delegate-claude', { minuteMs: 100 }));
+  it('codex-cloud: a CLI that exits clean on a pending task ends handed-off with pr pending', async () => {
+    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CODEX_FINAL: 'PENDING' } });
+    const outcome = await runBot(world.input('delegate-codex'));
+    expect(outcome.kind).toBe('completed');
+    const record = recordOf(world, outcome);
+    expect(record.evidence).toMatchObject({ vendorTaskId: 'task_e_fakecloudspike0001', vendorState: 'handed-off' });
+    expect(record.evidence.pullRequest).toMatchObject({ state: 'pending' });
+    expect(leases(world)).toEqual([]);
+  });
+
+  it('timeout: a claude start that hangs ends timeout at the bot budget and the lease is free', async () => {
+    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_HANG: '1' } });
+    // The fake has to print its session before the deadline, which a busy machine cannot do in a tenth of a second.
+    const outcome = await runBot(world.input('delegate-claude', { minuteMs: 2_000 }));
     expect(outcome).toMatchObject({ kind: 'failed', reason: 'timeout' });
     const record = recordOf(world, outcome);
     expect(record.exit.reason).toBe('timeout');
@@ -193,21 +209,6 @@ describe('delegated runs through the fake vendors', () => {
     expect(leases(world)).toEqual([]);
   });
 
-  it('timeout: ends at the poll bound with a fake clock when the reply never appears', async () => {
-    const world = delegateWorld({ enabled: true });
-    let now = 0;
-    const result = await runDelegate({
-      kind: 'claude-cloud',
-      task: 'noop',
-      env: { ...world.env, FAKE_CLOUD_NO_REPLY: '1' },
-      maxDurationMs: 30_000,
-      now: () => now,
-      sleep: async (ms) => { now += ms; },
-    });
-    expect(result).toMatchObject({ state: 'timeout', finished: false, id: 'session_01FAKECLOUDSPIKE0001', polls: 2 });
-    expect(now).toBe(30_000);
-  });
-
   it('disabled: refuses delegate-disabled and starts no vendor binary when the switch is absent or false', async () => {
     for (const enabled of [undefined, false]) {
       const { binDir, probeFile } = probeBin('claude', join(FAKES, 'claude'));
@@ -217,7 +218,6 @@ describe('delegated runs through the fake vendors', () => {
           PATH: fakesPath(binDir),
           FAKE_DELEGATE_PROBE_FILE: probeFile,
           FAKE_DELEGATE_REAL_BIN: join(FAKES, 'claude'),
-          BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
         },
       });
       const outcome = await runBot(world.input('delegate-claude'));
@@ -252,13 +252,163 @@ describe('delegated runs through the fake vendors', () => {
   });
 
   it('keeps one active delegated run per bot under the lease', async () => {
-    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_NO_REPLY: '1' } });
+    // The hanging start holds the first run, and with it the lease, until the budget ends it.
+    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_HANG: '1' } });
     const first = runBot(world.input('delegate-claude', { minuteMs: 1000 }));
     await waitFor(() => leases(world).length > 0);
     const second = await runBot(world.input('delegate-claude'));
     expect(second).toMatchObject({ kind: 'refused', cause: 'lease-held' });
     expect(await first).toMatchObject({ kind: 'failed', reason: 'timeout' });
     expect(leases(world)).toEqual([]);
+  });
+});
+
+describe('what follows a hand-off', () => {
+  const SPEC_FOLDER = 'specs/demo/001-tidy';
+
+  /** A `claude` that counts its starts and writes into the bound spec folder before the real fake answers. */
+  function countingClaude(): { binDir: string; starts: () => number } {
+    const binDir = tempDir('delegate-counting-');
+    const log = join(binDir, 'starts');
+    const wrapper = join(binDir, 'claude');
+    writeFileSync(wrapper, `#!/bin/sh\necho start >> ${JSON.stringify(log)}\n[ -d ${SPEC_FOLDER} ] && echo new > ${SPEC_FOLDER}/notes.md\nexec ${JSON.stringify(join(FAKES, 'claude'))} "$@"\n`);
+    chmodSync(wrapper, 0o755);
+    return { binDir, starts: () => (existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').length : 0) };
+  }
+
+  function claudeBot(id: string, start: string[], extra: string[] = []): string {
+    return ['---', `id: ${id}`, ...start, 'runtime: {kind: cli-claude-code}', 'delegate: claude-cloud', 'isolation: shared', ...extra, 'budget: {maxDurationMinutes: 1, timeoutSeconds: 60}', '---', 'Tidy the notes in the cloud.', ''].join('\n');
+  }
+
+  function skips(world: BotWorld, outcome: RunOutcome): Array<[string, string | undefined]> {
+    const stream = recordOf(world, outcome).evidence.observabilityStream;
+    if (stream === null) throw new Error('no stream');
+    return readFileSync(stream, 'utf8').trim().split('\n')
+      .map((line) => (JSON.parse(line) as { payload: { event: string; status: string; reason?: string } }).payload)
+      .filter((row) => row.status === 'skipped')
+      .map((row) => [row.event, row.reason]);
+  }
+
+  it('starts one vendor session however often a routine with an unmet until check may continue', async () => {
+    const { binDir, starts } = countingClaude();
+    const world = delegateWorld({ enabled: true, extraEnv: { PATH: fakesPath(binDir) } });
+    const checked = join(world.home, 'until-checked');
+    writeBot(world, 'tidy-cloud', claudeBot('tidy-cloud', ['routine:', '  what: the tidy notes', '  starts:', '    - {kind: manual}', '  does: act', '  until: the notes are tidy', `  until_check: touch ${checked}; exit 1`, '  continue: 3']));
+    const outcome = await runBot(world.input('tidy-cloud'));
+    for (let pass = 0; pass < 5; pass += 1) {
+      const drained = await drain(world);
+      if (!drained.ok) throw new Error(drained.reason);
+      expect(drained.value.lines).toEqual([]);
+    }
+    expect(outcome).toMatchObject({ kind: 'completed', handedOff: true });
+    expect(starts()).toBe(1);
+    expect(existsSync(checked)).toBe(false);
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+    expect(records(world)).toHaveLength(1);
+    expect(recordOf(world, outcome).until).toBeNull();
+    expect(skips(world, outcome)).toEqual([['until-check', 'handed-off']]);
+  });
+
+  it('runs neither the postcheck nor the spec validator, which would judge work the vendor has only started', async () => {
+    const { binDir } = countingClaude();
+    const world = delegateWorld({ enabled: true, extraEnv: { PATH: fakesPath(binDir) } });
+    const postchecked = join(world.home, 'postchecked');
+    const validated = join(world.home, 'validated');
+    mkdirSync(join(world.checkoutRoot, SPEC_FOLDER), { recursive: true });
+    writeFileSync(join(world.checkoutRoot, SPEC_FOLDER, 'spec.md'), '# Spec\n');
+    commitAll(world.checkoutRoot);
+    const validator = specValidatorPath(world.skilledTree);
+    mkdirSync(dirname(validator), { recursive: true });
+    writeFileSync(validator, `#!/usr/bin/env bash\ntouch ${JSON.stringify(validated)}\necho 'RESULT: FAILED'\nexit 2\n`);
+    writeBot(world, 'checked-cloud', claudeBot('checked-cloud', ['trigger: {kind: manual}'], [`postcheck: touch ${postchecked}; exit 1`, `spec_folder: ${SPEC_FOLDER}`, 'spec_validate: true']));
+    const outcome = await runBot(world.input('checked-cloud'));
+    expect(outcome.kind).toBe('completed');
+    expect(existsSync(join(world.checkoutRoot, SPEC_FOLDER, 'notes.md'))).toBe(true);
+    expect(existsSync(postchecked)).toBe(false);
+    expect(existsSync(validated)).toBe(false);
+    expect(pullRequestLine(recordOf(world, outcome).evidence.pullRequest!)).toBe('pr: pending');
+    expect(skips(world, outcome)).toEqual([['postcheck', 'handed-off'], ['spec-validate', 'handed-off']]);
+  });
+
+  it('still runs the postcheck of a task the vendor reported finished', async () => {
+    const world = delegateWorld({ enabled: true });
+    const bot = DELEGATE_CODEX_BOT.replace('id: delegate-codex', 'id: finished-cloud').replace('isolation: shared', 'isolation: shared\npostcheck: exit 1');
+    writeBot(world, 'finished-cloud', bot);
+    expect(await runBot(world.input('finished-cloud'))).toMatchObject({ kind: 'failed', reason: 'postcheck-failed' });
+  });
+
+  it('shows the hand-off, the pending pull request and the vendor page until the pull request opens', async () => {
+    const url = 'https://claude.ai/code/session_01FAKECLOUDSPIKE0001';
+    const world = delegateWorld({ enabled: true });
+    const outcome = await runBot(world.input('delegate-claude'));
+    const runId = outcome.runId as string;
+    const bot = (output: string) => output.split('\n').find((line) => line.includes('delegate-claude')) ?? '';
+    const run = (output: string) => output.split('\n').find((line) => line.includes(runId)) ?? '';
+
+    expect(bot(runCli(world, ['list']).stdout)).toMatch(/^done\tdelegate-claude\topen 0\tlast handed-off /);
+    expect(run(runCli(world, ['show', 'delegate-claude']).stdout)).toBe(
+      `${recordOf(world, outcome).dispatch.dispatchedAt}\trun done\t${runId}\treason handed-off\tvendor handed-off, pr: pending, ${url}`,
+    );
+    const detail = runCli(world, ['runs', 'show', runId]).stdout.split('\n');
+    expect(detail).toContain(`vendor handed-off ${url}`);
+    expect(detail).toContain('pr: pending');
+    expect(deliveryMessage(recordOf(world, outcome), null, world.stateRoot, world.env).body).toContain(`Run ${runId}: handed off to the vendor`);
+
+    // The index is built before the pull request opens, so the later reads prove its kept row is not the source.
+    expect(runCli(world, ['status']).status).toBe(0);
+    const record = recordOf(world, outcome);
+    const written = writeRunRecord(world.stateRoot, { ...record, evidence: { ...record.evidence, vendorBranch: 'claude/tidy' } });
+    if (!written.ok) throw new Error(written.reason);
+    const pull = 'https://github.com/acme/widgets/pull/7';
+    const mapped = mapDelegatedPullRequest({ stateRoot: world.stateRoot, identity: IDENTITY }, {
+      number: 7,
+      repository: { full_name: IDENTITY },
+      pull_request: { html_url: pull, head: { ref: 'claude/tidy', repo: { full_name: IDENTITY } }, base: { ref: 'main' } },
+    });
+    expect(mapped).toMatchObject({ ok: true, value: [{ runId }] });
+    expect(bot(runCli(world, ['list']).stdout)).toMatch(/^done\tdelegate-claude\topen 0\tlast done /);
+    expect(run(runCli(world, ['show', 'delegate-claude']).stdout)).toMatch(new RegExp(`\\trun done\\t${runId}\\tvendor handed-off, pr: opened #7 ${pull}, ${url}$`));
+  }, 90_000);
+
+  it('shows the vendor page of a delegated run that failed, whose session may still be at work', async () => {
+    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_EXIT: '3' } });
+    const outcome = await runBot(world.input('delegate-claude'));
+    expect(outcome.kind).toBe('failed');
+    expect(runCli(world, ['list']).stdout).toMatch(/^failed\tdelegate-claude\topen 0\tlast failed /m);
+    expect(runCli(world, ['show', 'delegate-claude']).stdout).toContain('\treason error\tvendor started-unknown, pr: pending, https://claude.ai/code/session_01FAKECLOUDSPIKE0001');
+  }, 60_000);
+
+  it('records a pull request address without the control characters an event carried', async () => {
+    const world = delegateWorld({ enabled: true });
+    const outcome = await runBot(world.input('delegate-claude'));
+    const record = recordOf(world, outcome);
+    const written = writeRunRecord(world.stateRoot, { ...record, evidence: { ...record.evidence, vendorBranch: 'claude/tidy' } });
+    if (!written.ok) throw new Error(written.reason);
+    const mapped = mapDelegatedPullRequest({ stateRoot: world.stateRoot, identity: IDENTITY }, {
+      number: 7,
+      repository: { full_name: IDENTITY },
+      pull_request: {
+        html_url: 'https://github.com/acme/widgets/pull/7\n2026\tfake row\u001b[2J',
+        head: { ref: 'claude/tidy', repo: { full_name: IDENTITY } },
+        base: { ref: 'main' },
+      },
+    });
+    const url = 'https://github.com/acme/widgets/pull/72026fake%20row%1B[2J';
+    expect(mapped).toMatchObject({ ok: true, value: [{ url }] });
+    expect(recordOf(world, outcome).evidence.pullRequest?.url).toBe(url);
+    const shown = runCli(world, ['show', 'delegate-claude']).stdout;
+    expect(shown).toContain(`pr: opened #7 ${url}, `);
+    expect(shown).not.toContain('\u001b');
+  }, 60_000);
+
+  it('prints a vendor address only when it is https, with control characters written out of it', () => {
+    const facts = (vendorUrl: string | null) => vendorFacts({ vendorState: 'handed-off', vendorUrl })?.url;
+    expect(facts('https://claude.ai/code/a\u001b[2Jb')).toBe('https://claude.ai/code/a%1B[2Jb');
+    expect(facts('javascript:alert(1)')).toBeNull();
+    expect(facts('not an address')).toBeNull();
+    expect(facts(null)).toBeNull();
+    expect(vendorFacts({ vendorState: 'unavailable', vendorUrl: null })).toBeNull();
+    expect(vendorFacts({})).toBeNull();
   });
 });
 
@@ -269,7 +419,6 @@ describe('delegated argv and environment', () => {
       enabled: true,
       extraEnv: {
         PATH: fakesPath(binDir),
-        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
         FAKE_DELEGATE_PROBE_FILE: probeFile,
         FAKE_DELEGATE_REAL_BIN: join(FAKES, 'claude'),
         GITHUB_TOKEN: FAKE_GITHUB_TOKEN,
@@ -326,7 +475,6 @@ describe('delegated argv and environment', () => {
       enabled: true,
       extraEnv: {
         PATH: fakesPath(binDir),
-        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
         FAKE_DELEGATE_PROBE_FILE: probeFile,
         FAKE_DELEGATE_REAL_BIN: join(FAKES, 'claude'),
         FAKE_TEST_MARKER: 'reachable',
@@ -355,7 +503,6 @@ describe('delegated argv and environment', () => {
       enabled: true,
       extraEnv: {
         PATH: fakesPath(binDir),
-        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
         BOTS_DELEGATE_CODEX_ENV: 'env-fake',
         FAKE_DELEGATE_PROBE_FILE: probeFile,
         FAKE_DELEGATE_REAL_BIN: join(FAKES, 'codex'),
@@ -425,6 +572,14 @@ describe('delegated argv and environment', () => {
 });
 
 describe('delegated output handling and aborts', () => {
+  it('codex-cloud: a pending task without a usable id ends started-unknown, because nobody could find it again', async () => {
+    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CODEX_FINAL: 'PENDING', FAKE_CODEX_BAD_URL: '1' } });
+    const outcome = await runBot(world.input('delegate-codex'));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'error' });
+    expect(recordOf(world, outcome).evidence).toMatchObject({ vendorState: 'started-unknown', vendorTaskId: null });
+    expect(leases(world)).toEqual([]);
+  });
+
   it('claude-cloud FAKE_CLOUD_BAD_ID ends started-unknown, keeping its URL and no usable id', async () => {
     const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_BAD_ID: '1' } });
     const outcome = await runBot(world.input('delegate-claude'));
@@ -491,12 +646,11 @@ describe('delegated output handling and aborts', () => {
       env: {
         ...claudeWorld.env,
         PATH: fakesPath(),
-        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
         FAKE_PROBE_FILE: claudeProbe,
       },
       maxDurationMs: 5_000,
     });
-    expect(claude.state).toBe('finished');
+    expect(claude).toMatchObject({ state: 'handed-off', finished: false });
     expect(readFileSync(claudeProbe, 'utf8')).toContain(`task=${task}`);
 
     const codexProbe = tempDir('delegate-probe-') + '/codex.json';
@@ -507,7 +661,6 @@ describe('delegated output handling and aborts', () => {
       env: {
         ...codexWorld.env,
         PATH: fakesPath(join(FAKES)),
-        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
         FAKE_PROBE_FILE: codexProbe,
       },
       maxDurationMs: 5_000,
@@ -519,7 +672,7 @@ describe('delegated output handling and aborts', () => {
   it('timeout: a fake whose background child holds stdout open still ends timeout promptly', async () => {
     const world = delegateWorld({
       enabled: true,
-      extraEnv: { FAKE_CLOUD_BACKGROUND: '1', FAKE_CLOUD_NO_REPLY: '1' },
+      extraEnv: { FAKE_CLOUD_BACKGROUND: '1' },
     });
     const started = Date.now();
     // The fake has to start and print its session id before the deadline, which a busy machine
@@ -548,7 +701,7 @@ describe('delegated output handling and aborts', () => {
   });
 
   it('stall bound is not applied to a delegated run, which writes no stdout log', async () => {
-    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_NO_REPLY: '1' } });
+    const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_HANG: '1' } });
     writeBot(world, 'delegate-stalled', [
       '---',
       'id: delegate-stalled',
@@ -574,9 +727,7 @@ describe('delegated output handling and aborts', () => {
       enabled: true,
       extraEnv: {
         FAKE_CLOUD_HANG: '1',
-        FAKE_CLOUD_NO_REPLY: '1',
         FAKE_CHILD_PID_FILE: pidFile,
-        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
       },
     });
     const running = runBot(world.input('delegate-claude', { minuteMs: 1_000, controlPollMs: 20 }));
@@ -608,8 +759,6 @@ describe('delegated output handling and aborts', () => {
         ...world.env,
         PATH: fakesPath(),
         FAKE_CLOUD_HANG: '1',
-        FAKE_CLOUD_NO_REPLY: '1',
-        BOTS_SPIKE_REPLY_DIR: tempDir('delegate-replies-'),
       },
       maxDurationMs: 60_000,
       abortSignal: controller.signal,
@@ -630,32 +779,5 @@ describe('delegated output handling and aborts', () => {
         return true;
       }
     }, 5_000);
-  });
-});
-
-describe('retryStatus', () => {
-  it('retries a failing status read five times with doubling backoff and names the last error', async () => {
-    const delays: number[] = [];
-    let attempts = 0;
-    const result = await retryStatus(async () => {
-      attempts += 1;
-      throw new Error(`status failure ${attempts}`);
-    }, { sleep: async (ms) => { delays.push(ms); } });
-    expect(attempts).toBe(5);
-    expect(delays).toEqual([1_000, 2_000, 4_000, 8_000]);
-    expect(result).toEqual({ ok: false, reason: 'status-failed', detail: 'status failure 5', attempts: 5 });
-  });
-
-  it('returns the first good value and sleeps only between failures', async () => {
-    const delays: number[] = [];
-    let attempts = 0;
-    const result = await retryStatus(async () => {
-      attempts += 1;
-      if (attempts < 3) throw new Error(`not yet ${attempts}`);
-      return 'ready';
-    }, { sleep: async (ms) => { delays.push(ms); } });
-    expect(attempts).toBe(3);
-    expect(delays).toEqual([1_000, 2_000]);
-    expect(result).toEqual({ ok: true, value: 'ready' });
   });
 });
