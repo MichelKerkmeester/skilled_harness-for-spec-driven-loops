@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7386,
-    "ok": 22189,
+    "ok": 22195,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31200,
+  "documentsScanned": 31206,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "855735c8fb22b96e7eaf50f826fbe83be4111c1cdcccab4c338d0fa2ffb8f6f2",
+  "manifestHash": "c54038773fd11f87db0cc2457c87f25064549d8c7b5c8c3b52928b1ed5334c81",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48335,
+      "ok": 48343,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -66010,6 +66010,10 @@
     },
     {
       "path": "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/009-tsconfig-load-hole/scratch",
       "reason": "excluded directory"
     },
     {

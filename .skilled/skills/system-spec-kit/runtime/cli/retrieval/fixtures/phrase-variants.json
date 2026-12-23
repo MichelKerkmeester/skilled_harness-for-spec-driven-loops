@@ -1,5 +1,5 @@
 {
-  "manifestHash": "855735c8fb22b96e7eaf50f826fbe83be4111c1cdcccab4c338d0fa2ffb8f6f2",
+  "manifestHash": "c54038773fd11f87db0cc2457c87f25064549d8c7b5c8c3b52928b1ed5334c81",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -17312,6 +17312,9 @@
     ],
     "block pgrep fl": [
       "block pgrep -fl"
+    ],
+    "block pkill f": [
+      "block pkill -f"
     ],
     "block shell commands that print a process environment": [
       "block shell commands that print a process environment"
@@ -66168,6 +66171,9 @@
     "kill levels adr": [
       "kill levels ADR"
     ],
+    "kill processes by pattern": [
+      "kill processes by pattern"
+    ],
     "kill scoping plan": [
       "kill scoping plan"
     ],
@@ -69233,6 +69239,9 @@
     ],
     "llms txt templates": [
       "llms txt templates"
+    ],
+    "load bots code without the settings": [
+      "load bots code without the settings"
     ],
     "load collected data": [
       "load collected data"
@@ -138799,6 +138808,21 @@
     ],
     "tsconfig baseline standards": [
       "tsconfig baseline standards"
+    ],
+    "tsconfig load hole": [
+      "tsconfig load hole"
+    ],
+    "tsconfig load hole acceptance criteria": [
+      "tsconfig load hole acceptance criteria"
+    ],
+    "tsconfig load hole implementation summary": [
+      "tsconfig load hole implementation summary"
+    ],
+    "tsconfig load hole plan": [
+      "tsconfig load hole plan"
+    ],
+    "tsconfig load hole tasks": [
+      "tsconfig load hole tasks"
     ],
     "tsconfig quick reference": [
       "tsconfig quick reference"

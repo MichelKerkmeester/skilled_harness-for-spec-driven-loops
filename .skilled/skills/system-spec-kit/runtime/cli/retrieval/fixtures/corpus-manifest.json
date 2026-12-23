@@ -1,5 +1,5 @@
 {
-  "corpusHash": "5b385b69ece516f885922091e534edfc7f65bd00d1484259a1c382e9d7c5cbc9",
+  "corpusHash": "d3eece4b182e34b0c8266e21519875fb0b9d9a6df090fc3697467ce3be8e6ddc",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31200,
+  "includedPathCount": 31206,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22153,6 +22153,12 @@
     "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/plan.md",
     "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/spec.md",
     "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/tasks.md",
+    "specs/system-skilled-bots/009-tsconfig-load-hole/acceptance-criteria.md",
+    "specs/system-skilled-bots/009-tsconfig-load-hole/goal.md",
+    "specs/system-skilled-bots/009-tsconfig-load-hole/implementation-summary.md",
+    "specs/system-skilled-bots/009-tsconfig-load-hole/plan.md",
+    "specs/system-skilled-bots/009-tsconfig-load-hole/spec.md",
+    "specs/system-skilled-bots/009-tsconfig-load-hole/tasks.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/decision-record.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/goal.md",
@@ -31224,7 +31230,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "855735c8fb22b96e7eaf50f826fbe83be4111c1cdcccab4c338d0fa2ffb8f6f2",
+  "manifestHash": "c54038773fd11f87db0cc2457c87f25064549d8c7b5c8c3b52928b1ed5334c81",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41508,6 +41514,10 @@
     },
     {
       "path": "specs/system-skilled-bots/006-ordered-keyword-hyphen-parity/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/009-tsconfig-load-hole/scratch",
       "reason": "excluded directory"
     },
     {

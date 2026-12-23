@@ -1,5 +1,5 @@
 {
-  "manifestHash": "855735c8fb22b96e7eaf50f826fbe83be4111c1cdcccab4c338d0fa2ffb8f6f2",
+  "manifestHash": "c54038773fd11f87db0cc2457c87f25064549d8c7b5c8c3b52928b1ed5334c81",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -4245,6 +4245,7 @@
     "31104d6b2a": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/005-q4-quantization/plan.md",
     "31126d5a1c": "specs/commands/002-doctor-audit-and-fixes/001-doctor-command-audit/004-deep-loop/implementation-summary.md",
     "3118ec59ea": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/016-validate-sh-dist-freshness-and-repo-remediation/001-dist-freshness-enforcement/spec.md",
+    "311ddfcf02": "specs/system-skilled-bots/009-tsconfig-load-hole/implementation-summary.md",
     "311eaf27eb": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/003-routing-canon-and-tooling/tasks.md",
     "31232c81ba": "specs/sk-doc/authoring-modes-and-playbooks/007-playbook-run-recording/001-run-recorder-and-validator/acceptance-criteria.md",
     "3127547d74": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/004-novel-research/005-novel-typed-relation-kg/spec.md",
@@ -4551,6 +4552,7 @@
     "34ee63a36f": "specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research/acceptance-criteria.md",
     "34f259eb76": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/016-research-recommendations/010-upgrade-reversibility/implementation-summary.md",
     "34f52cc52f": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/002-deep-review/001-typed-ledger-schema/implementation-summary.md",
+    "34f6686164": "specs/system-skilled-bots/009-tsconfig-load-hole/acceptance-criteria.md",
     "3500c4e501": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/005-shared-engine-and-research/005-vague-query-improvement-research/plan.md",
     "350319349b": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/017-guard-index-and-parent-doc-fixes/spec.md",
     "35041bfa9e": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/006-operator-tooling/002-doctor-update-orchestrator/002-fix-deep-review-findings-for-doctor-update-orchestrator/implementation-summary.md",
@@ -8295,6 +8297,7 @@
     "5fbf1763e8": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/009-embedder-auto-resolution-fix/spec.md",
     "5fbf32a8cf": "specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/012-residual-reference-sweep/spec.md",
     "5fc37c76ba": ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.11.0.0.md",
+    "5fc44c8dd9": "specs/system-skilled-bots/009-tsconfig-load-hole/goal.md",
     "5fc6ddcc41": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/063-cli-codex-dispatch-rules/tasks.md",
     "5fc94d48ae": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/007-composer-extras/decision-record.md",
     "5fcb928f00": ".skilled/skills/system-deep-loop/deep-review/feature-catalog/state-management/config-management.md",
@@ -9936,6 +9939,7 @@
     "721a5aff74": "specs/agents/007-agent-alignment-follow-ups/023-agent-docs-fixes/plan.md",
     "721b9ad202": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/001-research-and-doctrine/001-peck-teachings-adoption/004-constitutional-rule-review/tasks.md",
     "721d280b9b": "specs/hooks-plugins-extensions/git-hooks/004-spec-metadata-auto-remint/plan.md",
+    "721ec6d44d": "specs/system-skilled-bots/009-tsconfig-load-hole/plan.md",
     "72231fb668": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/038-goal-and-workflow-resume/015-pi-mode-and-descendant-walk/implementation-summary.md",
     "722407da14": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/017-findings-remediation/009-overengineering-simplification/assessment.md",
     "7224870259": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/012-root-resolver-consolidation/plan.md",
@@ -14051,6 +14055,7 @@
     "a1fa19ffa5": "specs/system-skilled-advisor/host-integrations/001-mcp-decommission-cli-front-door/008-verification-and-closeout/goal.md",
     "a1fc249474": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/002-audit/005-memory-retention-policy-sweep/resource-map.md",
     "a1fca11393": "specs/mcp/mcp-tooling/mcp-obsidian/002-obsidian-plugin-reduction/001-plugin-doc-removal/implementation-summary.md",
+    "a1ff15b7e3": "specs/system-skilled-bots/009-tsconfig-load-hole/tasks.md",
     "a20162a12c": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/014-create-sh-parent-corruption-fix/implementation-summary.md",
     "a202b6d3a4": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/020-open-ends-research/006-ci-truth-checks/tasks.md",
     "a2061aa96f": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/005-verification-and-remediation/005-fresh-regression-remediation/007-consolidation-hardening/implementation-summary.md",
@@ -20954,6 +20959,7 @@
     "f0d8181461": "specs/sk-doc/document-standards/003-changelog-system/007-changelog-voice-rewrite/007-system-deep-loop-changelogs/tasks.md",
     "f0db718e7d": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/029-goal-operator-resync-rule/spec.md",
     "f0e1438907": "specs/sk-git/commit-standards/008-doctor-host-hook-acceptance/decision-record.md",
+    "f0e2f2ef4d": "specs/system-skilled-bots/009-tsconfig-load-hole/spec.md",
     "f0e592f296": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/002-substrate-and-orchestration/003-shared-evidence-and-control-services/spec.md",
     "f0e98c27f3": "specs/sk-git/commit-standards/005-git-setup-customization/009-second-review-remediation/plan.md",
     "f0ec483c36": "specs/sk-doc/authoring-modes-and-playbooks/002-create-goal-mode/013-claude-goal-copy-block/spec.md",
@@ -40277,6 +40283,9 @@
     "block pgrep fl": [
       "cf84b928d8"
     ],
+    "block pkill f": [
+      "cf84b928d8"
+    ],
     "block shell commands that print a process environment": [
       "652186bad3"
     ],
@@ -55712,6 +55721,7 @@
       "5eb444bcd4",
       "5f0bc0e65a",
       "5f218f4e7e",
+      "5fc44c8dd9",
       "6076904551",
       "610a94d64b",
       "61a02ded10",
@@ -72882,6 +72892,7 @@
       "5eb444bcd4",
       "5f0bc0e65a",
       "5f218f4e7e",
+      "5fc44c8dd9",
       "6045e675e3",
       "6076904551",
       "610a94d64b",
@@ -84638,6 +84649,7 @@
       "5e92ffb8c5",
       "5eb444bcd4",
       "5f218f4e7e",
+      "5fc44c8dd9",
       "6045e675e3",
       "6076904551",
       "610a94d64b",
@@ -93328,6 +93340,9 @@
     "kill levels adr": [
       "976d0df4a2"
     ],
+    "kill processes by pattern": [
+      "cf84b928d8"
+    ],
     "kill scoping plan": [
       "fd2736c66a"
     ],
@@ -96519,6 +96534,9 @@
     ],
     "llms txt templates": [
       "46c16f8d3f"
+    ],
+    "load bots code without the settings": [
+      "f0e2f2ef4d"
     ],
     "load collected data": [
       "ddd9676a71"
@@ -112604,6 +112622,7 @@
       "5eb444bcd4",
       "5f0bc0e65a",
       "5f218f4e7e",
+      "5fc44c8dd9",
       "6045e675e3",
       "6076904551",
       "610a94d64b",
@@ -169963,6 +169982,21 @@
     ],
     "tsconfig baseline standards": [
       "9742d60650"
+    ],
+    "tsconfig load hole": [
+      "f0e2f2ef4d"
+    ],
+    "tsconfig load hole acceptance criteria": [
+      "34f6686164"
+    ],
+    "tsconfig load hole implementation summary": [
+      "311ddfcf02"
+    ],
+    "tsconfig load hole plan": [
+      "721ec6d44d"
+    ],
+    "tsconfig load hole tasks": [
+      "a1ff15b7e3"
     ],
     "tsconfig quick reference": [
       "28bbc2047e"
