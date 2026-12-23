@@ -64,7 +64,8 @@
     "hooks-plugins-extensions/session-handover/002-session-handover-loop/058-ignore-artifact-watch-tasks",
     "hooks-plugins-extensions/session-handover/002-session-handover-loop/059-handover-max-tokens",
     "hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity",
-    "hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons"
+    "hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons",
+    "hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing"
   ],
   "manual": {
     "depends_on": [],
@@ -120,155 +121,10 @@
       "010-post-fix-research/goal.md",
       "011-post-fix-remediation/goal.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "review-report.md",
-        "kind": "doc",
-        "path": "review-archive/20261018T184826Z/review-report.md",
-        "source": "derived"
-      },
-      {
-        "name": "handover-review.md",
-        "kind": "doc",
-        "path": "036-review-remediation/scratch/handover-review.md",
-        "source": "derived"
-      },
-      {
-        "name": "before-relaunch.txt",
-        "kind": "file",
-        "path": "037-relaunch-test-speed/scratch/before-relaunch.txt",
-        "source": "derived"
-      },
-      {
-        "name": "verify-1.md",
-        "kind": "doc",
-        "path": "038-goal-and-workflow-resume/scratch/verify-1.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Packet",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Purpose The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decisions Frozen",
-        "kind": "proper_noun",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "Claude Code",
-        "kind": "proper_noun",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "Without Luna",
-        "kind": "proper_noun",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "History Lookup",
-        "kind": "proper_noun",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "Live Codex",
-        "kind": "proper_noun",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "a",
-        "kind": "key_phrase",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decision Record",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Operator Decisions",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verbatim Operator Answers Each",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "text",
-        "kind": "technology",
-        "path": "decision-record.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "A session near the context limit needs to write a handoff note, end and restart in the same terminal",
     "created_at": "2026-10-16T20:16:19Z",
-    "last_save_at": "2026-12-17T12:54:06.902Z",
+    "last_save_at": "2026-12-23T22:21:16.345Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -277,10 +133,10 @@
       "decision-record.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:fbc27f7e91b331b3949e691aa0341cd8c866c9d1b43b460f8238e7459cf9cfa7",
+    "source_fingerprint": "sha256:ebdd865e68769c80ffa02aac82aef6c7fd2528042db219b5fe83cb67e0f25cd8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "98acd8ff2503d05f6cafbb0489ef2487f60915c3e51789cf8824f00d1522ffe7",
+      "spec.md": "bf746d0c9fce15a70a0be34402bce4ef01a2e3cb3e109f6f62cf66055bc4fd97",
       "decision-record.md": "2074cb7ca1ccbf3f48d0b2ee7bcf99ee60dd455fce0f5c81d129b0c9a2c9fc35",
       "research/research.md": "cd715f66fe738274ad12d39730f4c477ce7e636d424fd5c75d0c9ad949f3d338"
     },

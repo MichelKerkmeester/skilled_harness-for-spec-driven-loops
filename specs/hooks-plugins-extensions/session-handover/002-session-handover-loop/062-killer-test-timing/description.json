@@ -1,0 +1,32 @@
+{
+  "level": "1",
+  "specFolder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing",
+  "description": "A CI run failed on `killer times out on a journal folder whose newest segment keeps changing` with `Error: kill ESRCH` at `process.kill`",
+  "keywords": [
+    "run",
+    "failed",
+    "killer",
+    "times",
+    "journal",
+    "folder",
+    "whose",
+    "newest",
+    "segment",
+    "keeps",
+    "changing",
+    "error",
+    "kill",
+    "esrch",
+    "process"
+  ],
+  "lastUpdated": "2026-12-23T22:14:58.458Z",
+  "specId": "062",
+  "folderSlug": "killer-test-timing",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover",
+    "002-session-handover-loop"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

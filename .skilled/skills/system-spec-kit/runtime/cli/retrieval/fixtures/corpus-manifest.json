@@ -1,5 +1,5 @@
 {
-  "corpusHash": "f3c50436de0ef76eebeb355416f2da26ec0d6af39142bc5123ed86937796df9f",
+  "corpusHash": "4495ea6f70a54816b4de7a513c573698a20f5c7cf6c3f5f017b69bae86d6575d",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31416,
+  "includedPathCount": 31420,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -11845,6 +11845,10 @@
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/tasks.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing/tasks.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/goal.md",
     "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/research/research.md",
@@ -31440,7 +31444,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "05cf3a147bce1ae31a76dd0580a521c06611c0879616ec046b897e5233c7be1c",
+  "manifestHash": "5d90b949f50757375439ea3ac3e68e2dbc02c5257619a6a8360203fb622cff40",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -34228,6 +34232,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/061-hapimatic-lessons/004-codex-app-server-research/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing/scratch",
       "reason": "excluded directory"
     },
     {

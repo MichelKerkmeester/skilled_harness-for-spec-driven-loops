@@ -1,5 +1,5 @@
 {
-  "manifestHash": "05cf3a147bce1ae31a76dd0580a521c06611c0879616ec046b897e5233c7be1c",
+  "manifestHash": "5d90b949f50757375439ea3ac3e68e2dbc02c5257619a6a8360203fb622cff40",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -66613,6 +66613,18 @@
     "killer test spawn race tasks": [
       "killer test spawn race tasks"
     ],
+    "killer test timing": [
+      "killer test timing"
+    ],
+    "killer test timing implementation summary": [
+      "killer test timing implementation summary"
+    ],
+    "killer test timing plan": [
+      "killer test timing plan"
+    ],
+    "killer test timing tasks": [
+      "killer test timing tasks"
+    ],
     "killer timeout": [
       "killer timeout",
       "killer-timeout"
@@ -90612,6 +90624,9 @@
     ],
     "phase 61 v4 0 0 13 changelog trim": [
       "phase 61 v4 0 0 13 changelog trim"
+    ],
+    "phase 62 killer test timing": [
+      "phase 62 killer test timing"
     ],
     "phase 62 opencode 2 primary v1 fallback": [
       "phase 62 opencode 2 primary v1 fallback"
