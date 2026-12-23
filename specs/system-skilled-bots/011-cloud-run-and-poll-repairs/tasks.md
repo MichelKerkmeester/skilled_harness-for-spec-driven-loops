@@ -53,7 +53,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T008 Run the whole bots suite and the type check. Verify: three parts exit 0.
-- [ ] T009 Merge to main and read the CI result. Verify: the bots job is green.
+- [x] T009 Merge to main and read the CI result. Verify: the bots job is green. Evidence: `b93a135c96e` on main, 20 of 20 CI runs passed, Bots Runtime Tests among them.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -61,9 +61,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Manual verification passed (whole suite and both commit harnesses run by hand, no live cloud run)
 <!-- /ANCHOR:completion -->
 
 ---

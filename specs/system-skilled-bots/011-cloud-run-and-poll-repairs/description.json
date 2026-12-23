@@ -8,14 +8,15 @@
     "poll",
     "repairs"
   ],
-  "lastUpdated": "2026-12-23T10:30:16.365Z",
+  "lastUpdated": "2026-12-23T11:06:05.491Z",
   "specId": "011",
   "folderSlug": "cloud-run-and-poll-repairs",
   "parentChain": [
     "system-skilled-bots"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "23-12-26_11-30__built-three-bot-fixes-every-clean-delegated-run.md"
+    "23-12-26_11-30__built-three-bot-fixes-every-clean-delegated-run.md",
+    "23-12-26_12-06__merged-the-bot-fixes-to-main-and-read-the-ci.md"
   ]
 }

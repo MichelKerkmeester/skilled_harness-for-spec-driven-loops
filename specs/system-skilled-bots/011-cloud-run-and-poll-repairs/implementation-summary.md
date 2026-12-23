@@ -8,17 +8,28 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/011-cloud-run-and-poll-repairs"
-    last_updated_at: "2026-12-23T10:19:25Z"
-    last_updated_by: "claude"
-    recent_action: "Built the fixes and docs"
-    next_safe_action: "Finish the suite, merge and read CI"
+    last_updated_at: "2026-12-23T11:06:05Z"
+    last_updated_by: "generate-context"
+    recent_action: "Merged to main and read CI, all runs passed"
+    next_safe_action: "Review a live cloud run when paid runs are allowed"
+    packet_purpose: "Purpose: One start of a cloud bot opens one vendor task, and a long ClickUp poll leaves the listener free to answer webhooks."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts"
+      - ".skilled/skills/system-skilled-bots/runtime/lib/event-intake.ts"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:afb5c0c632a594b2102068d15ab3995a5eb4c50868547053c86f7d1b12efdeb5"
       session_id: "scaffold-011-cloud-run-and-poll-repairs"
       parent_session_id: null
-    completion_pct: 80
+    session_ref:
+      runtime: "claude"
+      sessionId: "4490218f-932e-4bdc-9cf9-8bbdc99b4b6e"
+      workspace: "/Volumes/ExternalSSD/worktrees/skilled/811-cloud-run-and-poll-repairs"
+      savedAt: "2026-12-23T11:06:05Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -78,7 +89,6 @@ Each fix started with a test that failed on the old code. The affected suites, t
 | Work in a separate worktree | The operator answered "A) Create a git worktree (Recommended)" on 2026-12-23 |
 | Hold the fixes in this packet | The operator answered "B) specs/system-skilled-bots/011-cloud-run-and-poll-repairs (Recommended)" |
 | Repair the report script here too | The operator answered "Yes, repair it (Recommended)" for `ci-router-vocabulary-reach.cjs` |
-| Merge to main and push | The operator answered "Merge to main and push (Recommended)" on 2026-12-23, after the full suite passed |
 | Yield before every entry instead of every group | One entry takes about 13 ms, so the listener never waits longer than that for this pass |
 <!-- /ANCHOR:decisions -->
 
@@ -94,6 +104,8 @@ Each fix started with a test that failed on the old code. The affected suites, t
 | Type check | exit 0 |
 | `post-rewrite-leg.test.sh` | 38 passed, 0 failed |
 | Report suite | 4 passed, and the new test fails without the fix |
+| Affected suites after the merge with main | 312 passed, 1 skipped, exit 0 |
+| CI on main, commit `b93a135c96e` | 20 of 20 runs passed |
 <!-- /ANCHOR:verification -->
 
 ---

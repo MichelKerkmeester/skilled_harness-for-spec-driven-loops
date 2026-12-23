@@ -40,7 +40,7 @@ The runner treats every clean delegated run as work held elsewhere. The drain ge
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
+- [x] All acceptance criteria met
 - [x] `npm test` in the bots runtime prints no failed test and exits 0
 - [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->

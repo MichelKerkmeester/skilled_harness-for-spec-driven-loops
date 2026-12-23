@@ -14,6 +14,7 @@
       "cloud run and poll repairs",
       "cloud run and poll repairs plan",
       "cloud run and poll repairs tasks",
+      "011-cloud-run-and-poll-repairs operator decisions",
       "cloud run and poll repairs implementation summary"
     ],
     "key_topics": [
@@ -23,19 +24,20 @@
       "repairs",
       "plan",
       "tasks",
+      "011-cloud-run-and-poll-repairs",
+      "operator",
+      "decisions",
       "implementation",
       "summary",
-      "codex",
-      "task",
-      "ended",
-      "finished"
+      "codex"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".github/workflows/bots-runtime.yml",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
@@ -46,22 +48,24 @@
     "entities": [],
     "causal_summary": "A Codex cloud task that ended finished was judged in the local checkout, which never holds its work",
     "created_at": "2026-12-23T10:19:25Z",
-    "last_save_at": "2026-12-23T10:50:04.414Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-23T11:06:05.491Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:45a9fe4c00dded5ff6328710e0d9f915c110a942094b85254150a64e8389f955",
+    "source_fingerprint": "sha256:2289a757cd18d56508c425a3e450fc9bf5a486f074e4edc6b2838d8c4e634fd6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4cd7bb892ca2c6d10849d70bb798ce1c71c1073bf8365f9a0638d842cafa6b43",
-      "plan.md": "a27f869da6bc4704a7033a346802b7c0a49118501bbe51af3fc1e3bcad4fdca3",
-      "tasks.md": "4f81fe97a6b3fa6262835e89d4a35c0e4fb487e3f489b91a615ce272571387fb",
-      "implementation-summary.md": "2f4e70293e6557137ddeeeab6b57d55f603b591d3381b2e26a61f2f70d333f77"
+      "spec.md": "5b8c2d3d3554861b41153f017de2a6c027321b7b73280e3e382fd52eeb0f37b4",
+      "plan.md": "86158f4192fd64806e59ab76cb983aaf697b03e13d175f3665fa68a1f3e69110",
+      "tasks.md": "4adf8fab7c7cf0adac96c5d0a0c2732191f41ebbe138e717131c11fd19c2c90a",
+      "decision-record.md": "c953836394bf164ce6e093909339a5c673240a441b1abd03eaa3deaaa3ebd058",
+      "implementation-summary.md": "f1394240c7dbac858f59f260348304d2e67e02483c1964a6412079868b10e6cf"
     },
     "last_active_child_id": null,
     "last_active_at": null

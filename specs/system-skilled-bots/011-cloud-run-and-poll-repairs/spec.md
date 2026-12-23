@@ -19,7 +19,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/811-cloud-run-and-poll-repairs` |
 <!-- /ANCHOR:metadata -->
@@ -82,8 +82,6 @@ AssertionError: expected [] to deeply equal ArrayContaining [1, 2, 3]
 ---
 
 <!-- ANCHOR:watch-set -->
-### Watch Set
-
 ### Watch Set
 ```text
 .skilled/skills/system-skilled-bots/runtime/lib/runner.ts
