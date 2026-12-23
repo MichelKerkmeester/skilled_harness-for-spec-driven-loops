@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c54038773fd11f87db0cc2457c87f25064549d8c7b5c8c3b52928b1ed5334c81",
+  "manifestHash": "bf279a63b1331ec3fcfaecc9d54d2e7417d39ba26fee185d6987b8c301dab84f",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -8850,6 +8850,7 @@
     "65ff3230dd": "specs/system-skilled-bots/005-bots-refinement-research/011-open-work-loop/goal.md",
     "6600e616ae": "specs/sk-design/018-sk-design-parent-v2/009-router-conformance/plan.md",
     "66019f6ce9": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/004-vibe-contract-pin/goal.md",
+    "66037b4c2a": ".skilled/skills/system-spec-kit/changelog/v2.19.5.0.md",
     "66038ea575": ".skilled/skills/system-deep-loop/runtime/feature-catalog/validation/mk-deep-loop-guard.md",
     "6609445725": "specs/system-skilled-doctor/001-skill-and-overlay-build/011-restore-pinned-value-when-json-entry-set-leaves-overlay/spec.md",
     "660b6b1f4f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/006-bge-m3-hybrid-evaluation/plan.md",
@@ -15303,6 +15304,7 @@
     "afb1d79706": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/015-retrieval-gating-and-recall-recovery/implementation-summary.md",
     "afb53e3455": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/006-operator-tooling/011-enrichment-and-scan-shutdown-fence/implementation-summary.md",
     "afb71fd84d": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/006-runtime-docs-and-integrity-hardening/013-deep-loop-alignment-review/009-containment-promise-and-severity-scale/implementation-summary.md",
+    "afb86dd2c1": ".skilled/skills/system-skilled-advisor/changelog/v2.1.9.0.md",
     "afba9332cc": "specs/system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename/002-hub-and-track-rename/plan.md",
     "afbeb42505": "specs/system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation/008-hermes-playbook-and-catalog/tasks.md",
     "afc4c2202f": "specs/sk-code/hub-architecture/002-rust-standards-for-code-skilled/010-code-webflow-other-references/implementation-summary.md",
@@ -32517,6 +32519,9 @@
     ],
     "advisor folder merges": [
       "547667bae1"
+    ],
+    "advisor follows a refusal": [
+      "afb86dd2c1"
     ],
     "advisor freshness": [
       "0904262159",
@@ -58632,6 +58637,9 @@
     ],
     "corpus expansion and gallery tasks": [
       "827eedf907"
+    ],
+    "corpus hash over trigger phrases": [
+      "66037b4c2a"
     ],
     "corpus holdout parity": [
       "f091f24ae4"
@@ -121383,6 +121391,9 @@
     "plain offer reach tasks": [
       "7b9986f627"
     ],
+    "plain refusal is followed": [
+      "afb86dd2c1"
+    ],
     "plain run reasons in the bots screen": [
       "dece21112f"
     ],
@@ -164170,6 +164181,9 @@
     "system skilled advisor 2 1 8 0": [
       "126491f426"
     ],
+    "system skilled advisor 2 1 9 0": [
+      "afb86dd2c1"
+    ],
     "system skilled advisor cli trusted": [
       "65625ce062"
     ],
@@ -164229,6 +164243,9 @@
     ],
     "system skilled advisor v2 1 8 0": [
       "126491f426"
+    ],
+    "system skilled advisor v2 1 9 0": [
+      "afb86dd2c1"
     ],
     "system skilled bots": [
       "6356284a84"
@@ -164935,6 +164952,9 @@
     ],
     "system spec kit 2 19 4 0": [
       "87683788a2"
+    ],
+    "system spec kit 2 19 5 0": [
+      "66037b4c2a"
     ],
     "system spec kit 2 6 1 0": [
       "bc924b43ad"
@@ -165646,6 +165666,9 @@
     ],
     "system spec kit v2 19 4 0": [
       "87683788a2"
+    ],
+    "system spec kit v2 19 5 0": [
+      "66037b4c2a"
     ],
     "system spec kit v2 2 0 0": [
       "6a03f6b687"
@@ -169670,6 +169693,9 @@
     ],
     "trigger index tasks": [
       "1650b602ca"
+    ],
+    "trigger index unchanged after a text edit": [
+      "66037b4c2a"
     ],
     "trigger index zero hit fallback": [
       "31e783bfc0"

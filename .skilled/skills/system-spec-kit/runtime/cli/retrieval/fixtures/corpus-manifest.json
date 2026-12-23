@@ -1,6 +1,6 @@
 {
-  "corpusHash": "d3eece4b182e34b0c8266e21519875fb0b9d9a6df090fc3697467ce3be8e6ddc",
-  "corpusHashRecipe": "sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a",
+  "corpusHash": "819527a04b242627b85e46a55c6787e0ba19b4d8906d4d9d0170ef00b1e19998",
+  "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
     "**/node_modules/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31206,
+  "includedPathCount": 31208,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -7912,6 +7912,7 @@
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.6.0.md",
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.7.0.md",
     ".skilled/skills/system-skilled-advisor/changelog/v2.1.8.0.md",
+    ".skilled/skills/system-skilled-advisor/changelog/v2.1.9.0.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/doc-frontmatter-harvest.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/private-skill-containment.md",
     ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/provenance-and-trust-lanes.md",
@@ -8761,6 +8762,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.19.2.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.3.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.4.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.5.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.2.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.3.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.4.0.0.md",
@@ -31230,7 +31232,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "c54038773fd11f87db0cc2457c87f25064549d8c7b5c8c3b52928b1ed5334c81",
+  "manifestHash": "bf279a63b1331ec3fcfaecc9d54d2e7417d39ba26fee185d6987b8c301dab84f",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

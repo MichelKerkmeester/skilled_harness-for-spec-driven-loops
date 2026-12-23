@@ -1,5 +1,5 @@
 {
-  "manifestHash": "c54038773fd11f87db0cc2457c87f25064549d8c7b5c8c3b52928b1ed5334c81",
+  "manifestHash": "bf279a63b1331ec3fcfaecc9d54d2e7417d39ba26fee185d6987b8c301dab84f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -9819,6 +9819,9 @@
     ],
     "advisor folder merges": [
       "advisor folder merges"
+    ],
+    "advisor follows a refusal": [
+      "advisor follows a refusal"
     ],
     "advisor freshness": [
       "advisor freshness"
@@ -34374,6 +34377,9 @@
     ],
     "corpus expansion and gallery tasks": [
       "corpus expansion and gallery tasks"
+    ],
+    "corpus hash over trigger phrases": [
+      "corpus hash over trigger phrases"
     ],
     "corpus holdout parity": [
       "corpus holdout parity"
@@ -92582,6 +92588,9 @@
     "plain offer reach tasks": [
       "plain offer reach tasks"
     ],
+    "plain refusal is followed": [
+      "plain refusal is followed"
+    ],
     "plain run reasons in the bots screen": [
       "plain run reasons in the bots screen"
     ],
@@ -133507,6 +133516,9 @@
     "system skilled advisor 2 1 8 0": [
       "system-skilled-advisor 2.1.8.0"
     ],
+    "system skilled advisor 2 1 9 0": [
+      "system-skilled-advisor 2.1.9.0"
+    ],
     "system skilled advisor cli trusted": [
       "SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED"
     ],
@@ -133566,6 +133578,9 @@
     ],
     "system skilled advisor v2 1 8 0": [
       "system-skilled-advisor v2.1.8.0"
+    ],
+    "system skilled advisor v2 1 9 0": [
+      "system-skilled-advisor v2.1.9.0"
     ],
     "system skilled bots": [
       "system-skilled-bots"
@@ -134272,6 +134287,9 @@
     "system spec kit 2 19 4 0": [
       "system-spec-kit 2.19.4.0"
     ],
+    "system spec kit 2 19 5 0": [
+      "system-spec-kit 2.19.5.0"
+    ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
     ],
@@ -134976,6 +134994,9 @@
     ],
     "system spec kit v2 19 4 0": [
       "system-spec-kit v2.19.4.0"
+    ],
+    "system spec kit v2 19 5 0": [
+      "system-spec-kit v2.19.5.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
@@ -138519,6 +138540,9 @@
     ],
     "trigger index tasks": [
       "trigger index tasks"
+    ],
+    "trigger index unchanged after a text edit": [
+      "trigger index unchanged after a text edit"
     ],
     "trigger index zero hit fallback": [
       "trigger index zero-hit fallback"
