@@ -888,7 +888,13 @@ describe('session-handover Pi extension', () => {
   it('resolves a relative SESSION_HANDOVER_REPO_ROOT into an absolute note path', async () => {
     setupEnv();
     process.env.SKILLED_LOOP_ID = 'pi-nudge-loop-0001';
-    process.env.SESSION_HANDOVER_REPO_ROOT = 'relative-repo';
+    // setupEnv() points SESSION_HANDOVER_REPO_ROOT at its sandbox. The resolver mkdirs
+    // the note directory, so the relative value must land inside that sandbox, never
+    // in whatever folder the run started in.
+    const sandboxRepo = path.join(process.env.SESSION_HANDOVER_REPO_ROOT!, 'relative-repo');
+    const relativeRoot = path.relative(process.cwd(), sandboxRepo);
+    expect(path.isAbsolute(relativeRoot)).toBe(false);
+    process.env.SESSION_HANDOVER_REPO_ROOT = relativeRoot;
     const { api, handlers } = makeExtensionApi();
     sessionHandover(api);
     await emit(handlers, 'message_end', {
@@ -904,8 +910,7 @@ describe('session-handover Pi extension', () => {
     expect(path.isAbsolute(notePath)).toBe(true);
     expect(path.dirname(notePath)).toBe(
       path.join(
-        process.cwd(),
-        'relative-repo',
+        sandboxRepo,
         '.skilled', 'skills', '.state', 'session-handover', 'handoffs',
       ),
     );

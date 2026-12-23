@@ -1394,11 +1394,15 @@ test('the planned note path lands under the env repo root, not the session direc
 });
 
 test('a relative SESSION_HANDOVER_REPO_ROOT still yields an absolute planned note path', async (t) => {
-  setupEnv(t);
+  const root = setupEnv(t);
   process.env.SKILLED_LOOP_ID = 'opencode-nudge-loop-0001';
   stubSpawn(t);
   process.env.SESSION_HANDOVER_WINDOW_TOKENS = '100';
-  process.env.SESSION_HANDOVER_REPO_ROOT = 'relative-repo';
+  // The resolver mkdirs the note directory, so the relative value must land inside
+  // the sandbox that setupEnv removes, never in whatever folder the run started in.
+  const relativeRoot = path.relative(process.cwd(), path.join(root, 'relative-repo'));
+  assert.equal(path.isAbsolute(relativeRoot), false, relativeRoot);
+  process.env.SESSION_HANDOVER_REPO_ROOT = relativeRoot;
   const hooks = await loadPlugin({ directory: '/workspace/opencode' });
   const sessionID = 'ses-relative-root-0001';
 
@@ -1410,7 +1414,7 @@ test('a relative SESSION_HANDOVER_REPO_ROOT still yields an absolute planned not
   assert.equal(
     path.dirname(notePath),
     path.join(
-      process.cwd(),
+      root,
       'relative-repo',
       '.skilled', 'skills', '.state', 'session-handover', 'handoffs',
     ),
