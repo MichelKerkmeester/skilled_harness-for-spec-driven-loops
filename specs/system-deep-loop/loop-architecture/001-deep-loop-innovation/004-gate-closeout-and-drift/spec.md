@@ -40,7 +40,7 @@ Prove the program before it closes, through a whole-system gate, an integration 
 
 | Phase | Folder | Status | Adjacency |
 |-------|--------|--------|-----------|
-| 1 | `001-whole-system-gate` | planned | predecessor `none`; successor `002-integrate-latest-and-closeout` |
+| 1 | `001-whole-system-gate` | planned (closed 2026-12-22, will not be executed) | predecessor `none`; successor `002-integrate-latest-and-closeout` |
 | 2 | `002-integrate-latest-and-closeout` | planned | predecessor `001-whole-system-gate`; successor `003-drift-census-and-plan-revalidation` |
 | 3 | `003-drift-census-and-plan-revalidation` | in_progress | predecessor `002-integrate-latest-and-closeout`; successor `none` |
 

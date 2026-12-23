@@ -7,12 +7,12 @@
   "sourceDigests": [
     {
       "path": ".skilled/commands/deep/research.md",
-      "sha256": "de9a5f7d2ed6b968792a69e6d378aecf747bd95b1405b300b4e2a6e051c62e30",
+      "sha256": "ea24c93745f84ae0257fde49e69403f4b245fca31802d81dd4551727df79e2b6",
       "section": "full"
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
-      "sha256": "036569992cd8d9ab548354963fc84dffb997a90a9a006b8fd9572744b0ebf773",
+      "sha256": "b6867e4b7655948a72c6b8b1dd67bb63ae3112bf68f7cc33f9ae459fb025aa43",
       "section": "full"
     },
     {
@@ -27,17 +27,17 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "61f4666da40e8e35c1a9bc7256f35d1556d0dce43d4f0969373052f1aee05a3d",
+      "sha256": "4abc804bf8883d7c0f24d58a1e47b4cfc0c719ad661a1fee456c33b8211f4812",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "1e01be5a9e1812a46bdcc4abf4ccc081ea9de393059ecc5ef94d0bcd3f549661",
+      "sha256": "82f48ef61871714180aec64bb216204b1a13fe5e1735f0730392a19e80c533b0",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
-      "sha256": "287be4d9ab8b5eb320ef3f306b37ce038d3255464198dadfb15ea50b89163bcc",
+      "sha256": "30e8df822721b475cf61808312428b81ed22b4016c9a840f9a46ba2846e87449",
       "section": "full"
     },
     {
@@ -57,12 +57,12 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md",
-      "sha256": "93a113ef19ee6ef8014d13e8ee2551f8534c75d97fd0fe77aa5a7662e25dedf7",
+      "sha256": "59597bf2b6fae7f3ced32fc01e0948ab42a09bda53c084549974e276d8d0b3ab",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
-      "sha256": "56e49f39556727e3c97c105484af967a95114fba2769b4875e0bc4668e2cbf40",
+      "sha256": "4c7b6436d2e24f7780d2e31b6617b03eb92b7cfe497b060c15186053447450f9",
       "section": "full"
     },
     {

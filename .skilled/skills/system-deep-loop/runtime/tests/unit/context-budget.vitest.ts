@@ -622,6 +622,26 @@ echo "ok from $account"
     expect(calls()).not.toContain('disable_project_config=1');
   });
 
+  it('keeps the exit code of a CLI that ends without reading its stdin', () => {
+    const { root, run, calls } = setupFailover();
+    // The real failure is a race between the write and the end of the CLI, so the
+    // preload raises the same stream error on every run.
+    const preload = join(root, 'epipe.cjs');
+    writeFileSync(preload, `
+      const childProcess = require('node:child_process');
+      const spawn = childProcess.spawn;
+      childProcess.spawn = (...args) => {
+        const child = spawn(...args);
+        child.stdin.end = () => child.stdin.destroy(new Error('write EPIPE'));
+        return child;
+      };
+    `);
+    const result = run(['opencode', 'run', '-m', 'other/model', 'say ok'], { NODE_OPTIONS: `--require ${preload}` });
+    expect(result.stderr).not.toContain('EPIPE');
+    expect(result.status).toBe(0);
+    expect(calls()).toContain('argv=run -m other/model say ok');
+  });
+
   it('runs a call with no pool and no budget exactly as given', () => {
     const { run, calls } = setupFailover();
     const result = run(['opencode', 'run', '-m', 'other/model', 'say ok']);

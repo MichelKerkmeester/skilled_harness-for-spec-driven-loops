@@ -173,7 +173,7 @@ The following content lives only in `.skilled/commands/deep/assets/deep-research
 - `:auto` pre-bound setup answer schema, default resolution table, targeted-ask rules, and fail-fast display references.
 - Dashboard/checkpoint layout, workflow overview display, convergence-threshold explanation, and user-facing examples.
 - Success and failure result templates, error-handling display, and memory-integration result wording.
-- Next-step suggestions, command-chain wording, skill-reference text, and offline optimization notes.
+- Next-step suggestions, command-chain wording and skill-reference text.
 
 ---
 

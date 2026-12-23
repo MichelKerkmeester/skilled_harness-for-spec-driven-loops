@@ -1,7 +1,7 @@
 ---
 title: "DRV-032 -- Review graph convergence signals participate in legal-stop gates"
 description: "Verify that graph-backed dimension coverage can block premature STOP in deep review."
-version: 1.11.0.15
+version: 1.11.1.0
 ---
 
 # DRV-032 -- Review graph convergence signals participate in legal-stop gates
@@ -50,11 +50,11 @@ Validate the graph-backed legal-stop gate and report whether blocked-stop state 
 ### Commands
 1. `bash: rg -n 'blockedStop|dimensionCoverage|buildReviewLegalStop|graphEvents|graph-aware review convergence' .skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md`
 2. `bash: rg -n 'dimensionCoverage|threshold|STOP_BLOCKED|blocking' .skilled/skills/system-deep-loop/runtime/lib/coverage-graph/coverage-graph-signals.ts`
-3. `bash: rg -n 'blocked_stop|blockedStop|dimensionCoverage' .skilled/skills/system-spec-kit/runtime/cli/tests/fixtures/deep-loop-optimizer/sample-040-corpus.jsonl`
+3. `bash: rg -n 'blocked_stop|blockedStop|dimensionCoverage' .skilled/skills/system-deep-loop/deep-review/scripts/tests/fixtures/blocked-stop-session/review/deep-review-state.jsonl`
 ### Expected
-Legal-stop docs map failed gate evaluation to `blockedStop`. The graph convergence handler evaluates review `dimensionCoverage`. Fixture evidence shows persisted `blocked_stop` blocked by `dimensionCoverage`.
+Legal-stop docs map failed gate evaluation to `blockedStop`. The graph convergence handler evaluates review `dimensionCoverage`. Fixture evidence shows persisted `blocked_stop` blocked by `dimensionCoverageGate`.
 ### Evidence
-Capture the review convergence legal-stop wording, the handler threshold/check for review `dimensionCoverage`, and the sample blocked-stop JSONL record naming `dimensionCoverage` in `blockedBy`.
+Capture the review convergence legal-stop wording, the handler threshold/check for review `dimensionCoverage`, and the sample blocked-stop JSONL record naming `dimensionCoverageGate` in `blockedBy`.
 ### Pass/Fail
 PASS if the review docs, graph convergence handler, and blocked-stop fixture all agree that dimension-coverage failure prevents STOP even when other signals are favorable. FAIL if dimension-coverage failure is only advisory or not persisted.
 ### Failure Triage
@@ -75,7 +75,7 @@ Privilege `references/convergence/convergence.md` for the review stop contract a
 |---|---|
 | `.skilled/skills/system-deep-loop/deep-review/references/convergence/convergence.md` | Canonical review legal-stop and graph-aware convergence contract |
 | `.skilled/skills/system-deep-loop/runtime/lib/coverage-graph/coverage-graph-signals.ts` | Graph convergence handler, review `dimensionCoverage` threshold and blocking behavior |
-| `.skilled/skills/system-spec-kit/runtime/cli/tests/fixtures/deep-loop-optimizer/sample-040-corpus.jsonl` | Concrete blocked-stop fixture showing `dimensionCoverage` in `blockedBy` |
+| `.skilled/skills/system-deep-loop/deep-review/scripts/tests/fixtures/blocked-stop-session/review/deep-review-state.jsonl` | Concrete blocked-stop fixture showing `dimensionCoverageGate` in `blockedBy` |
 
 ---
 

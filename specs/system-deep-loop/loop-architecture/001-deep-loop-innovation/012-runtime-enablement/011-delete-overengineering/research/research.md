@@ -61,6 +61,8 @@ Grep across `runtime/scripts` + `runtime/lib`, excluding each candidate's own mo
 
 Authorized-ledger substrate, mode-append gateway (`append-mode-event`), event envelopes / canonical hashing, `legacy-projections/`, replay-fingerprint, the 8 per-mode reducers, sealed-artifacts, blinded-adjudication / provenance, `authority-root/` + `cutover-binding/` + `verify-authority.cjs`, the fail-closed check CLIs, `deep-research-ledger-schema/legacy-compatibility.ts` (live at `append-mode-event.cjs:453`), and `mode-contracts/mode-contract-types.ts` (imported `import type` by all 8 reducers).
 
+> **Correction, 2026-12-22.** "Provenance" in this list named `runtime/lib/provenance-reduction/`. No live loop called that library. Its only users were its own tests and two type imports in `mode-contracts/substrate-ports.ts`. It is deleted. `blinded-adjudication/` is used by the deep-review self-check and stays.
+
 The F7 read path — `AuthorityRegistry.read()`, `readDefault()`, `isValidAuthorityRecord()`, `selectAuthorityRoute()` — is load-bearing and stays.
 
 ---

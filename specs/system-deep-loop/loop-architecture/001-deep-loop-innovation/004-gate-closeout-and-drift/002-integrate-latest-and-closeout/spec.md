@@ -28,7 +28,7 @@ _memory:
 
 # Feature Specification: Integrate Latest & Closeout
 
-> **SUPERSEDED** by `009-innovation-gap-remediation/005-closeout-and-drift-reconcile` (operator decision 2026-08-18; recorded authoritatively in the `004-gate-closeout-and-drift/003-drift-census-and-plan-revalidation` verdict). This phase-017 integrate-and-closeout plan will not be executed as a standalone phase; 009/005 performs the integrate/re-census/epic-completion reconcile. The whole-system gate (`001-whole-system-gate`, phase 016) is retained as the final gate.
+> **SUPERSEDED** by `009-innovation-gap-remediation/005-closeout-and-drift-reconcile` (operator decision 2026-08-18; recorded authoritatively in the `004-gate-closeout-and-drift/003-drift-census-and-plan-revalidation` verdict). This phase-017 integrate-and-closeout plan will not be executed as a standalone phase; 009/005 performs the integrate/re-census/epic-completion reconcile. The whole-system gate (`001-whole-system-gate`, phase 016) was retained as the final gate and is closed without a run since 2026-12-22.
 
 > Phase adjacency under the `036-deep-loop-innovation` parent (grouping order, not a runtime dependency): predecessor `001-whole-system-gate`; successor `003-drift-census-and-plan-revalidation`.
 

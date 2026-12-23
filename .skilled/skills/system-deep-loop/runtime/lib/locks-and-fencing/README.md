@@ -37,7 +37,6 @@ Runtime primitives that stop two concurrent `system-deep-loop` processes from wr
 Many runtime library domains import this module. Consumers include:
 
 - `../authorized-ledger/`
-- `../transactional-projections/`
 - `../legacy-projections/shadow-projection-store.ts`
 - `../receipts-and-effect-recovery/`
 - `../mode-contracts/`

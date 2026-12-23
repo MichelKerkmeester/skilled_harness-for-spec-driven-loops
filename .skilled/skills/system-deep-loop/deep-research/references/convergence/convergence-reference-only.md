@@ -6,10 +6,9 @@ trigger_phrases:
   - "research segment model"
   - "research dead-end coverage"
   - "semantic convergence signals"
-  - "optimizer managed convergence fields"
 importance_tier: normal
 contextType: planning
-version: 1.14.0.3
+version: 1.14.1.0
 ---
 
 # Convergence Reference-Only Models
@@ -76,27 +75,6 @@ These are not active workflow signals. Do not route implementation decisions thr
 
 ---
 
-## 5. OPTIMIZER-MANAGED FIELDS
-
-The offline loop optimizer may propose advisory changes to:
-
-| Field | Default | Range |
-|-------|---------|-------|
-| `convergenceThreshold` | `0.05` | `0.01-0.20` |
-| `stuckThreshold` | `3` | `1-5` |
-| `maxIterations` | `10` | `3-20` |
-
-Locked fields are not optimizer-tunable:
-
-- `stopReason` enum values and semantics;
-- `legalStop` structure;
-- lineage fields such as `sessionId`, `lineageMode`, and `generation`;
-- reducer ownership and file protection policies.
-
-The canonical optimizer manifest is `.skilled/skills/system-spec-kit/runtime/cli/optimizer/optimizer-manifest.json`.
-
----
-
-## 6. SIBLING MODE NOTE
+## 5. SIBLING MODE NOTE
 
 Review convergence belongs to `deep-review`, not this reference set. Keep sibling review algorithms, dimensions, gates, and report schemas in the `deep-review` skill.

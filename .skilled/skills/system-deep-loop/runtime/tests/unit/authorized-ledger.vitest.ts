@@ -1049,6 +1049,63 @@ describe('locked ordering and immutable integrity', () => {
       .rejects.toMatchObject({ code: AuthorizedLedgerErrorCodes.AUTHORIZATION_INVALID });
   });
 
+  it('rejects a recomputed frame whose receipt names another event', async () => {
+    const { harness } = await committedHarness(1);
+    const { record_hash: ignoredHash, ...frame } = readFrame(harness.rootDirectory, 1);
+    void ignoredHash;
+    writeFrame(harness.rootDirectory, 1, withRecomputedHash({
+      ...frame,
+      receipt: { ...frame.receipt, event_id: 'another-event' },
+    }));
+
+    await expect(createHarness(harness.rootDirectory).ledger.readVerifiedEvents())
+      .rejects.toMatchObject({ code: AuthorizedLedgerErrorCodes.FRAME_EVENT_HASH_MISMATCH });
+  });
+
+  it('rejects a frame whose stored record hash does not match its content', async () => {
+    const { harness } = await committedHarness(1);
+    const frame = readFrame(harness.rootDirectory, 1);
+
+    writeFrame(harness.rootDirectory, 1, { ...frame, record_hash: 'f'.repeat(64) });
+
+    await expect(createHarness(harness.rootDirectory).ledger.readVerifiedEvents())
+      .rejects.toMatchObject({ code: AuthorizedLedgerErrorCodes.FRAME_HASH_MISMATCH });
+  });
+
+  it('rejects a recomputed frame that does not follow the previous record', async () => {
+    const { harness } = await committedHarness(1);
+    const { record_hash: ignoredHash, ...frame } = readFrame(harness.rootDirectory, 1);
+    void ignoredHash;
+    writeFrame(harness.rootDirectory, 1, withRecomputedHash({
+      ...frame,
+      prev_record_hash: 'f'.repeat(64),
+    }));
+
+    await expect(createHarness(harness.rootDirectory).ledger.readVerifiedEvents())
+      .rejects.toMatchObject({ code: AuthorizedLedgerErrorCodes.FRAME_HASH_MISMATCH });
+  });
+
+  it('rejects a recomputed frame linked to another audit record', async () => {
+    const { harness } = await committedHarness(1);
+    const { record_hash: ignoredHash, ...frame } = readFrame(harness.rootDirectory, 1);
+    void ignoredHash;
+    writeFrame(harness.rootDirectory, 1, withRecomputedHash({
+      ...frame,
+      authorization_ref: { ...frame.authorization_ref, audit_record_hash: 'a'.repeat(64) },
+    }));
+
+    await expect(createHarness(harness.rootDirectory).ledger.readVerifiedEvents())
+      .rejects.toMatchObject({ code: AuthorizedLedgerErrorCodes.AUTHORIZATION_INVALID });
+  });
+
+  it('rejects a complete frame line that is not JSON', async () => {
+    const { harness } = await committedHarness(1);
+    writeFileSync(framePath(harness.rootDirectory, 1), '{"sequence":\n', { mode: FILE_MODE });
+
+    await expect(createHarness(harness.rootDirectory).ledger.readVerifiedEvents())
+      .rejects.toMatchObject({ code: AuthorizedLedgerErrorCodes.FRAME_MALFORMED });
+  });
+
   const lockHolderRecord = {
     token: 'holder-token',
     owner_pid: 4_242,

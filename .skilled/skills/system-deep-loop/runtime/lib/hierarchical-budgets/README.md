@@ -28,10 +28,6 @@ Runtime primitives for `system-deep-loop` that reserve, settle, release and canc
 
 ## 3. CONSUMERS
 
-- `../voc-allocation/`
-- `../stopping-clocks/`
-- `../conditional-fanin/`
-- `../health-degeneration-harness/`
 - `../mode-contracts/substrate-ports.ts`
 
 ---
@@ -39,7 +35,7 @@ Runtime primitives for `system-deep-loop` that reserve, settle, release and canc
 ## 4. TESTS
 
 - `../../tests/hierarchical-budgets/hierarchical-budgets.vitest.ts`
-- Also exercised by `conditional-fanin.vitest.ts`, `health-degeneration-harness.vitest.ts`, `stopping-clocks.vitest.ts` and `voc-allocation.vitest.ts`.
+- `../../tests/unit/hierarchical-budgets-errors.vitest.ts`
 
 ---
 

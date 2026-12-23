@@ -30,15 +30,6 @@ Resume-identity substrate for `system-deep-loop`, so a session that stops and re
 
 Non-test modules that import this folder:
 
-- `../../claim-continuity/claim-continuity-events.ts`
-- `../../claim-continuity/claim-continuity-types.ts`
-- `../../claim-continuity/claim-frontier.ts`
-- `../../claim-continuity/claim-matching.ts`
-- `../../claim-continuity/claim-reducer.ts`
-- `../../claim-continuity/claim-replay.ts`
-- `../../claim-continuity/claim-service.ts`
-- `../../cycle-detection/cycle-detection-types.ts`
-- `../../cycle-detection/cycle-observation.ts`
 - `../../mode-contracts/mode-contract-types.ts`
 - `../../mode-contracts/substrate-ports.ts`
 
@@ -54,4 +45,3 @@ Non-test modules that import this folder:
 
 - [`deep-loop README`](../README.md)
 - [`runtime/lib README`](../../README.md)
-- [`claim-continuity`](../../claim-continuity/README.md)

@@ -7,7 +7,7 @@ trigger_phrases:
   - "manage research config"
   - "runtime capability matrix"
   - "immutable loop contract"
-version: 1.14.2.0
+version: 1.14.3.0
 ---
 
 # Config management
@@ -34,11 +34,11 @@ The config also points at the runtime capability matrix and resolver script. `ru
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json` | Asset | Defines the default config fields, reducer paths, file protections, and optimizer-managed knobs. |
+| `.skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json` | Asset | Defines the default config fields, reducer paths and file protections. |
 | `.skilled/skills/system-deep-loop/deep-research/references/state/state-format.md` | Reference | Defines the config schema, field meanings, and file-protection map. |
 | `.skilled/skills/system-deep-loop/deep-research/assets/runtime-capabilities.json` | Asset | Defines the machine-readable runtime capability matrix for supported mirrors. |
 | `.skilled/skills/system-deep-loop/deep-research/scripts/runtime-capabilities.cjs` | Script | Loads and validates the capability matrix and resolves runtime records by ID. |
-| `.skilled/skills/system-deep-loop/deep-research/SKILL.md` | Skill | Publishes the live lifecycle modes, capability-path references, and optimizer-managed config fields. |
+| `.skilled/skills/system-deep-loop/deep-research/SKILL.md` | Skill | Publishes the live lifecycle modes and capability-path references. |
 
 ### Validation And Tests
 

@@ -30,6 +30,7 @@ const testDir = dirname(fileURLToPath(import.meta.url));
 const skillRoot = resolve(testDir, '..', '..', '..');
 const baselineDir = resolve(testDir, '..', 'fixtures', 'golden-review-default');
 const templatePath = join(skillRoot, 'deep-review', 'assets', 'prompt-pack-iteration.md.tmpl');
+const shippedConfigPath = join(skillRoot, 'deep-review', 'assets', 'deep-review-config.json');
 
 const { reduceReviewState } = nodeRequire(join(skillRoot, 'runtime', 'scripts', 'reduce-state.cjs')) as {
   reduceReviewState: (specFolder: string, options?: Record<string, unknown>) => {
@@ -334,6 +335,15 @@ function renderArtifacts(variant: Variant): Record<Artifact, string> {
     'stop-decision-config.json': `${JSON.stringify(decisionInput.config, null, 2)}\n`,
   };
 }
+
+// The byte comparison below only covers real runs while the shipped config
+// starts them on the default depth mode.
+describe('shipped review config', () => {
+  it('starts a review on the default depth mode', () => {
+    const config = JSON.parse(readFileSync(shippedConfigPath, 'utf8'));
+    expect(config.antiConvergence.depthMode).toBe('default');
+  });
+});
 
 describe('review default path stays byte-identical without --depth-mode=expansive', () => {
   if (process.env.GOLDEN_UPDATE === '1') {

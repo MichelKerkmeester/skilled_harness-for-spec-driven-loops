@@ -6,7 +6,7 @@ trigger_phrases:
   - "legacy-projection"
   - "legacy projection runtime"
   - "state safety legacy projection"
-version: 1.4.0.15
+version: 1.4.1.0
 ---
 
 # Legacy projection
@@ -49,7 +49,6 @@ The implementation is source-backed and covered by runtime-owned tests under `.s
 | File | Type | Role |
 |---|---|---|
 | `tests/unit/legacy-projections.test.ts` | Automated test | Primary regression coverage for Legacy projection. |
-| `tests/unit/transactional-projections.vitest.ts` | Automated test | Transactional projection refresh coverage. |
 
 ---
 

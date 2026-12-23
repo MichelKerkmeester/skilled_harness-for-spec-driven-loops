@@ -1697,6 +1697,23 @@ describe('buildAttributionMd — active-disposition verdict', () => {
   });
 });
 
+describe('buildAttributionMd — salvaged iterations', () => {
+  it('counts an iteration rebuilt from stdout in the Salvaged column, apart from Iterations', () => {
+    const md = buildAttributionMd([{
+      label: 'glm',
+      kind: 'cli-opencode',
+      model: 'glm-5.1',
+      registry: { keyFindings: [], metrics: { convergenceScore: 0.8 } },
+      stateRecords: [
+        { type: 'iteration', run: 2, newInfoRatio: 0.8 },
+        { type: 'event', event: 'salvaged_from_stdout' },
+      ],
+    }], 'research');
+
+    expect(md).toContain('| glm | cli-opencode | glm-5.1 | 1 | 0.8 | 1 | n/a |');
+  });
+});
+
 describe('buildAttributionMd — severity disagreements', () => {
   const reviewAttribution = (labels: string[]) => labels.map((label) => ({
     label,
@@ -1828,6 +1845,28 @@ describe('reconstructReviewRegistryFromState — leaf-only lineage fallback', ()
     expect(registry!.openFindings[0]).toMatchObject({ findingId: 'P1-1', severity: 'P1', status: 'active', _lineages: ['glm'] });
   });
 
+  it('keeps the finding title and marks the registry and the finding as rebuilt', () => {
+    const registry = reconstructReviewRegistryFromState([
+      { type: 'iteration', iteration: 1, findingDetails: [
+        { id: 'P1-1', severity: 'P1', title: 'gap', disposition: 'active' },
+      ] },
+    ], 'glm');
+
+    expect(registry).toEqual({
+      openFindings: [{
+        findingId: 'P1-1',
+        title: 'gap',
+        severity: 'P1',
+        status: 'active',
+        _lineages: ['glm'],
+        _reconstructed_from_state: true,
+      }],
+      resolvedFindings: [],
+      findingsBySeverity: { P0: 0, P1: 1, P2: 0 },
+      _reconstructed: true,
+    });
+  });
+
   it('returns null when the state log carries no findings, so the lineage stays skipped', () => {
     const registry = reconstructReviewRegistryFromState(
       [{ type: 'iteration', findingDetails: [] }] as never,
@@ -1865,6 +1904,35 @@ describe('reconstructResearchRegistryFromState — leaf-only lineage fallback', 
     expect(registry!.keyFindings).toHaveLength(2);
     expect(registry!.metrics).toMatchObject({ iterationsCompleted: 1, keyFindings: 2, convergenceScore: 0.8 });
     expect(registry!.keyFindings[0]).toMatchObject({ title: 'cache TTL is never refreshed', addedAtIteration: 2, _lineages: ['glm'] });
+  });
+
+  it('gives a text-only finding a stable id and leaves the gap counters out of the registry', () => {
+    const registry = reconstructResearchRegistryFromState([
+      { type: 'iteration', run: 2, newInfoRatio: 0.8, findings: ['cache TTL is never refreshed'] },
+    ], 'glm');
+
+    expect(registry).toEqual({
+      keyFindings: [{
+        id: 'state-finding-2-1-f32641ec7346',
+        title: 'cache TTL is never refreshed',
+        text: 'cache TTL is never refreshed',
+        addedAtIteration: 2,
+        _reconstructed_from_state: true,
+        _lineages: ['glm'],
+      }],
+      openQuestions: [],
+      resolvedQuestions: [],
+      ruledOutDirections: [],
+      metrics: {
+        iterationsCompleted: 1,
+        openQuestions: 0,
+        resolvedQuestions: 0,
+        keyFindings: 1,
+        convergenceScore: 0.8,
+        coverageBySources: {},
+      },
+      _reconstructed: true,
+    });
   });
 
   it('returns null when the state log carries no findings, so the lineage stays skipped', () => {

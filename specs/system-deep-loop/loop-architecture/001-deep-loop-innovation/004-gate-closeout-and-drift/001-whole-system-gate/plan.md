@@ -11,10 +11,10 @@ parent: "system-deep-loop/loop-architecture/001-deep-loop-innovation/001-whole-s
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/001-deep-loop-innovation/004-gate-closeout-and-drift/001-whole-system-gate"
-    last_updated_at: "2026-08-18T23:59:00Z"
-    last_updated_by: "orchestrator"
-    recent_action: "Mapped whole-system evidence to exact-SHA gate stages"
-    next_safe_action: "Assemble the immutable gate manifest after the 009/004 fleet cutover"
+    last_updated_at: "2026-12-22T19:00:00Z"
+    last_updated_by: "claude"
+    recent_action: "Closed the gate plan without running it"
+    next_safe_action: "None, 012-runtime-enablement/005-whole-system-gate holds the gate result"
     blockers: []
     key_files: []
     completion_pct: 0
@@ -25,6 +25,8 @@ _memory:
 
 <!-- SPECKIT_LEVEL: 2 -->
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.2 -->
+
+> **CLOSED, not executed** (operator decision 2026-12-22). The reason and the gate that ran instead are in the note at the top of `spec.md`. The text below is history and gives no work.
 
 <!-- ANCHOR:summary -->
 ## 1. SUMMARY

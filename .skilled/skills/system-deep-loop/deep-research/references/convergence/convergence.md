@@ -9,7 +9,7 @@ trigger_phrases:
   - "research convergence decision order"
 importance_tier: important
 contextType: implementation
-version: 1.14.18.0
+version: 1.14.19.0
 ---
 
 # Convergence Detection Reference
@@ -170,7 +170,7 @@ The reducer surfaces legal-stop evidence through the findings registry and dashb
 | `convergence-signals.md` | Need scoring, `newInfoRatio`, `stuckCount`, MAD, entropy, report fields, or threshold tuning |
 | `convergence-recovery.md` | Need stuck recovery, recovery strategy selection, tiered errors, or escalation behavior |
 | `convergence-graph.md` | Need graph-aware STOP gates, graph convergence events, or coverage graph fallback behavior |
-| `convergence-reference-only.md` | Need future/reference-only models such as segment filtering, semantic convergence, or optimizer metadata |
+| `convergence-reference-only.md` | Need future/reference-only models such as segment filtering, dead-end coverage or semantic convergence |
 | `../state/state-jsonl.md` | Need JSONL event shapes persisted by the convergence workflow |
 | `../state/state-reducer-registry.md` | Need reducer-owned registry/dashboard fields derived from convergence |
 

@@ -28,7 +28,7 @@ Base substrate for the `system-deep-loop` runtime library. Every sibling domain 
 
 ## 3. CONSUMERS
 
-Every sibling domain in [`../`](../README.md) builds on this module for canonical bytes, envelope validation and the schema registry. Direct import sites include `authorized-ledger`, `blinded-adjudication`, `claim-continuity`, `conditional-fanin`, `contradiction-supersession`, `cycle-detection`, `deep-loop/continuity-identity` and `dispatch-receipts`.
+Every sibling domain in [`../`](../README.md) builds on this module for canonical bytes, envelope validation and the schema registry. Direct import sites include `authorized-ledger`, `blinded-adjudication` and `deep-loop/continuity-identity`.
 
 ---
 
