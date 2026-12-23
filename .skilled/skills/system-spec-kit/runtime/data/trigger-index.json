@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a92956a5299bd63b5e108d59331c484179cde632397089d6c2bf8b8ac534d965",
+  "manifestHash": "dadf82d24ee62645af7a70a969b0ab31512ead6ab3b4800110a26d9b12c8351d",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -11251,6 +11251,7 @@
     "80510b47c3": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-003-skill-docs-alignment-root.md",
     "8053bc038f": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/016-research-recommendations/016-phrase-cleanup-hardening/implementation-summary.md",
     "8054dd5e8e": "specs/agents-md/repo-rule-operations/006-repo-rule-system-slimdown/004-reference-routing-wiring/tasks.md",
+    "8058ec7b1a": ".skilled/skills/sk-git/changelog/v1.11.21.0.md",
     "805a3fb5e4": "specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/015-mockup-gap-followups/plan.md",
     "805b893531": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/001-visual-proof-and-forks/plan.md",
     "805ec52722": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/024-ollama-lane-removal/006-prose-docs-and-changelogs/tasks.md",
@@ -152585,6 +152586,9 @@
     "sk git 1 11 20 0": [
       "e1fce7ac7c"
     ],
+    "sk git 1 11 21 0": [
+      "8058ec7b1a"
+    ],
     "sk git 1 11 3 0": [
       "4f15f5af9d"
     ],
@@ -152940,6 +152944,9 @@
     ],
     "sk git v1 11 20 0": [
       "e1fce7ac7c"
+    ],
+    "sk git v1 11 21 0": [
+      "8058ec7b1a"
     ],
     "sk git v1 11 3 0": [
       "4f15f5af9d"
@@ -177860,6 +177867,9 @@
     "worktree provisioning tasks": [
       "381df2f968"
     ],
+    "worktree prune skipped": [
+      "8058ec7b1a"
+    ],
     "worktree reaper": [
       "41de5340fb"
     ],
@@ -177953,6 +177963,10 @@
     ],
     "worktrees directory naming": [
       "2b51b63b9d"
+    ],
+    "worktrees on an unplugged drive": [
+      "0a4a3c0ad0",
+      "8058ec7b1a"
     ],
     "worktrees outside primary checkout": [
       "cf4fc8ed92"
