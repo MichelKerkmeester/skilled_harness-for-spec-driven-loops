@@ -55,6 +55,10 @@ Commit 7af52ef940 put nine phrases into the `vocabularyClasses` of two `hub-rout
 
 Two files were edited by hand. The other eleven changed because a generator or `create.sh` wrote them. Each of the four generators listed under How It Was Delivered ran only after a guard named its file as stale. The work is commit bc86b64c79 on branch `worktrees/372-hub-vocabulary-drift`. During that commit the pre-commit gate `doc-version-bump` raised the frontmatter version line of both `ROUTER.md` files by itself.
 
+### Stage-one hubs pass the check, added 2026-12-23
+
+A hub can pick a mode and leave the files to each packet. The check failed such a hub on every mode term, which Barter's `sk-git` hub showed. A router that declares `router_state: stage1-only` and carries no intents now skips the stage-two comparison, and the report says why. One that still carries intents is judged as before. Both cases have a test. No hub in Skilled uses the declaration today.
+
 ### Files Changed
 
 | File | Action | Purpose |
