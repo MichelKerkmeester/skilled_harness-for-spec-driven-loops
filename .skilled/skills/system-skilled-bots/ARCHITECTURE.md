@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.127.0
+version: 1.0.128.0
 ---
 
 # Architecture: system-skilled-bots
@@ -296,7 +296,7 @@ The library is flat: every module sits in `runtime/lib/` and imports a sibling b
 | Module | What it owns | Calls into | Called by | Evidence |
 |---|---|---|---|---|
 | `status-index.ts` | The derived SQLite index built from run records and items | `identity`, `needs-you`, `repo-config`, `run-record`, `state-root` | `run-history`, `status` | `runtime/lib/status-index.ts:26-50` |
-| `status.ts` | Joins the index, the install records and `launchctl print` into the status and activity reports | `activity`, `channel`, `conversation`, `cron-translator`, `definition`, `event-poll-clickup`, `identity`, `installer`, `label`, `launchctl-print`, `repo-config`, `request-queue`, `request-record`, `routine`, `run-control`, `slot-lister`, `state-root`, `status-index`, `switches`. Types only: `runner`. Outside the library: `system-deep-loop` | no sibling | `runtime/lib/status.ts:23-72` |
+| `status.ts` | Joins the index, the install records and `launchctl print` into the status and activity reports | `activity`, `channel`, `conversation`, `cron-translator`, `definition`, `event-poll-clickup`, `identity`, `installer`, `label`, `launchctl-print`, `repo-config`, `request-queue`, `request-record`, `routine`, `run-control`, `slot-lister`, `state-root`, `status-index`, `switches`. Types only: `runner`. Outside the library: `system-deep-loop` | no sibling | `runtime/lib/status.ts:23-74` |
 | `activity.ts` | Groups runs, items, leases, requests and fires into the activity payload. Reads no file | no sibling. Types only: `status-index` | `status` | `runtime/lib/activity.ts:20` |
 | `run-history.ts` | Reads every run record under the state root, newest first, and names one that does not read. The CLI's `bots runs` verb reads it | `state-root`, `status-index`. Types only: `run-record` | no sibling | `runtime/lib/run-history.ts:17-27` |
 | `run-follow.ts` | Follows one run's `events.jsonl` and prints its lines or readable rows until `end`, a gone runner or a stopped reader. It refuses a link and a newer version | no sibling. Types only: `run-steps` | `bots.cjs` | `runtime/lib/run-follow.ts` |
@@ -330,7 +330,7 @@ The library is flat: every module sits in `runtime/lib/` and imports a sibling b
 
 **Calls the routine clock added.** `routine-state.ts`, `slot-accounting.ts` and `status.ts` supply the next fire, the last run and the missed slots of a routine `[built: routine-clock]`.
 
-**Calls the channel health phase added.** `status.ts` reads each configured channel's listener health from the listen lease `channel.ts` writes, so a lease whose process is gone reads as down and one taken since boot reads as up (`runtime/lib/channel.ts:1212`, `runtime/lib/status.ts:752`) `[built: channel-health]`.
+**Calls the channel health phase added.** `status.ts` reads each configured channel's listener health from the listen lease `channel.ts` writes, so a lease whose process is gone reads as down and one taken since boot reads as up (`runtime/lib/channel.ts:1223`, `runtime/lib/status.ts:752`) `[built: channel-health]`.
 
 **Calls between modules.**
 
@@ -341,7 +341,7 @@ The library is flat: every module sits in `runtime/lib/` and imports a sibling b
 - `answer.ts` calls `skill-proposal.ts` to install a confirmed draft into the bots-owned skill folder, which checks the draft with `skills.ts` and where `skills.ts` loads it (`runtime/lib/answer.ts:262`, `runtime/lib/skill-proposal.ts:26`, `runtime/lib/skill-proposal.ts:815`) `[built: grants-and-skills]`.
 - `event-intake.ts` verifies a signature with the row `event-adapters.ts` supplies, builds the event key through `request-record.ts` and queues through `request-queue.ts` `[built: event-intake]`.
 - `routine.ts` lists every cron start a definition schedules, `cron-translator.ts` merges them into one calendar, `installer.ts` writes that calendar into the bot's one job and `slot-accounting.ts` reads a fire against the merged slots (`runtime/lib/routine.ts:208`, `runtime/lib/cron-translator.ts:386`, `runtime/lib/installer.ts:945`, `runtime/lib/runner.ts:2004`). `definition.ts` reads a `cursor` flag (`runtime/lib/definition.ts:813`) `[built: trigger-extensions]`.
-- `event-poll-clickup.ts` runs a ClickUp poll pass inside the intake job on each slot of the poll starts `event-intake.ts` lists, and hands what it found to the poll leg in `event-intake.ts`, which enqueues through `request-queue.ts` under the key the webhook leg also claims (`runtime/lib/event-poll-clickup.ts:554`, `runtime/lib/event-intake.ts:823`, `.skilled/bin/bots.cjs:3778`) `[built: trigger-extensions]`.
+- `event-poll-clickup.ts` runs a ClickUp poll pass inside the intake job on each slot of the poll starts `event-intake.ts` lists, and hands what it found to the poll leg in `event-intake.ts`, which enqueues through `request-queue.ts` under the key the webhook leg also claims (`runtime/lib/event-poll-clickup.ts:553`, `runtime/lib/event-intake.ts:816`, `.skilled/bin/bots.cjs:3941`) `[built: trigger-extensions]`.
 - `channel-whatsapp.ts` ends a WhatsApp send outside the 24-hour window before any network call, reading the chat's last inbound through `channel.ts`. `channel.ts` marks every channel whose `CAPABILITY_MATRIX` row declares edit (Telegram, Slack, Discord, Teams and Matrix) as able to edit a sent prompt, `channel-approval.ts` queues the rewrite of an answered prompt and the CLI's drain hooks queue it for an answer given on the host. `channel-queue.ts` posts a Slack run's later messages under its first one `[built: channel-messages]`.
 
 ### The state root and its records
@@ -423,7 +423,7 @@ A run folder is the one piece of bot state inside the Skilled tree: `.skilled/sk
 | The workflow file `bots/<workflow-id>.workflow.yaml`. It lives in the repository, beside the bots | `workflow.ts` reads it | `[built: declared-workflows]` |
 | New fields on the run record for the workflow and the event key, and the surface an answer came from | `run-record.ts`, `answer.ts` | `[built: record-provenance]` |
 | The last run and its outcome in `routines/<bot>.json` | `routine-state.ts` | `[built: routine-clock]` |
-| A stored cursor per polling bot, one owner-only `cursors/<botId>.json`, and one ClickUp poll cursor per team under `intake-poll/`, beside `clickup-refusal.json` for the last refused pass | `state-root.ts` names the bot's file and reads and writes it, and `event-poll-clickup.ts` keeps the team's and the refusal (`runtime/lib/state-root.ts:1347`, `runtime/lib/event-poll-clickup.ts:136`) | `[built: trigger-extensions]` |
+| A stored cursor per polling bot, one owner-only `cursors/<botId>.json`, and one ClickUp poll cursor per team under `intake-poll/`, beside `clickup-refusal.json` for the last refused pass | `state-root.ts` names the bot's file and reads and writes it, and `event-poll-clickup.ts` keeps the team's and the refusal (`runtime/lib/state-root.ts:1575`, `runtime/lib/event-poll-clickup.ts:136`) | `[built: trigger-extensions]` |
 | The last inbound instant of each WhatsApp chat, under `channels/inbound/whatsapp/` | `channel-whatsapp.ts` records it through `channel.ts`, and `bots channel list` reads it | `[built: channel-messages]` |
 | A prune of old markers in `requests/seen/`, for the sources that sign a timestamp, once as the listener starts and only when `retention.seenMarkerDays` is set | `request-queue.ts` | `[built: event-intake]` |
 
@@ -619,7 +619,7 @@ launchd starts `bots run <id> --schedule-index <n>` with a pinned environment. T
 - **Pinned environment.** A job file carries the state root, the identity and the operator name as fixed values, so a job never depends on a login shell (`runtime/lib/state-root.ts:46`, `runtime/lib/identity.ts:28`, `runtime/lib/actor.ts:31`). A schedule job also carries the fire marker that lets `--schedule-index` through (`runtime/lib/plist-render.ts:40`).
 - **Cron.** `cron-translator.ts` is the only cron reader. It turns a cron string into launchd calendar entries or an interval (`runtime/lib/cron-translator.ts:274`). A routine may not fire more often than every 900 seconds (`runtime/lib/routine.ts:50`).
 - **Reserved ids.** `drain`, `memory-proposals`, `skill-proposals`, `gateway`, `fixture-candidates` and `factory` are not bot ids (`runtime/lib/label.ts:70`).
-- **Reads.** `bots status` joins the install records with three fields of `launchctl print` and answers unknown for the rest (`runtime/lib/launchctl-print.ts:108`, `runtime/lib/status.ts:400`).
+- **Reads.** `bots status` joins the install records with three fields of `launchctl print` and answers unknown for the rest (`runtime/lib/launchctl-print.ts:108`, `runtime/lib/status.ts:412`).
 - **One listener job per channel.** `bots schedule install listen:<channel>` writes `installs/listen.<channel>.json` and a job that starts `bots channel listen <channel>`, the same command an operator runs in the foreground (`.skilled/bin/bots.cjs:2966`, `runtime/lib/installer.ts:230`) `[built: channel-health]`.
 
 **The intake job.** `bots schedule install intake:<provider>` writes `installs/intake.<provider>.json` and the intake row's job. The listener reads its signing secret from the vault as it starts, so the job file holds no secret value `[built: event-intake]`. Each intake job binds the port its install recorded, from 1024 to 65535 and 47800 by default, and an install whose port another installed intake job in the same state root holds is refused `intake-port-taken` (`runtime/lib/installer.ts:1043`, `runtime/lib/installer.ts:1413`) `[built: event-intake]`.

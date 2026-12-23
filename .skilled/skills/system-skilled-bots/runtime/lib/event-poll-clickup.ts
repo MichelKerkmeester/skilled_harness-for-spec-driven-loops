@@ -16,7 +16,7 @@ import { translateCronStarts } from './cron-translator.js';
 import { pollIntake, pollLeftOut, pollStartExpressions, STATUS_TASK_ID_PATTERN } from './event-intake.js';
 import { queueContext } from './request-queue.js';
 import { nextSlots } from './slot-lister.js';
-import { identityStatePaths, STATE_DIR_MODE } from './state-root.js';
+import { identityStatePaths, STATE_DIR_MODE, writeStateFile } from './state-root.js';
 
 import type { ReconcileResult, StatusEntry } from './event-intake.js';
 import type { Result } from './repo-config.js';
@@ -233,8 +233,7 @@ function recordPollRefusal(path: string, refusal: PollRefusal | null): void {
       rmSync(path, { force: true });
       return;
     }
-    mkdirSync(dirname(path), { recursive: true, mode: STATE_DIR_MODE });
-    writeStateAtomic(path, { schemaVersion: 1, ...refusal });
+    writeStateFile(path, { schemaVersion: 1, ...refusal });
   } catch {
     // The listener's log still carries the reason, so the pass keeps its own answer.
   }

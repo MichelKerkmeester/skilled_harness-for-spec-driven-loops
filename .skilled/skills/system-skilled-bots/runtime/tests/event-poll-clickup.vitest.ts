@@ -6,7 +6,7 @@
 // reaches the network and no real token is ever needed. The token is a
 // planted string kept in a temp file vault.
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -20,6 +20,7 @@ import {
   POLL_TIMER_MAX_MS,
   pollClickUp,
   pollCursorFile,
+  pollRefusalFile,
   readPollRefusal,
   startPollSchedule,
 } from '../lib/event-poll-clickup.js';
@@ -578,6 +579,7 @@ describe('WF-17 ClickUp poll fetcher reads the provider and fails closed', () =>
 
     await pollClickUp(options(w, backlogProvider(5_000, asked)));
     expect(readPollRefusal(w.stateRoot, IDENTITY)).toEqual({ reason: 'intake-poll-backlog', at: NOW.toISOString() });
+    expect(statSync(pollRefusalFile(w.stateRoot, IDENTITY)).mode & 0o777).toBe(0o600);
 
     await pollClickUp(options(w, fakeFetch([{ status: 503, body: TOKEN }], [])));
     expect(readPollRefusal(w.stateRoot, IDENTITY)).toEqual({ reason: 'intake-poll-failed', at: NOW.toISOString() });
