@@ -4385,6 +4385,9 @@ def _apply_doctor_surface_disambiguation(
                 "_graph_boost_count": 0,
             })
         recommendations.append(doctor)
+    # A raised row rests on the surface rule, not on the scorer's floor.
+    if float(doctor.get("confidence", 0.0)) < 0.95:
+        doctor.pop("confidenceFloored", None)
     doctor["confidence"] = max(float(doctor.get("confidence", 0.0)), 0.95)
     doctor["uncertainty"] = min(float(doctor.get("uncertainty", 1.0)), 0.20)
     if fallback_style:

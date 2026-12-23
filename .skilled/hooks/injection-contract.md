@@ -43,7 +43,7 @@ Claude, Codex, OpenCode, Pi and Vibe wire the shared cores through their native 
 
 ### Skill Advisor Brief
 
-**Injects:** `Advisor: {live|stale}; use {skill} {confidence}/{uncertainty} pass.`, followed by the fixed comment-hygiene directive. A deep-loop command with policy `ask` also names its offer options. A dispatched child gets `(parent-named only)` instead. A command typed with a mode suffix prints plain `(ask)` because the reader already chose.
+**Injects:** `Advisor: {live|stale}; use {skill} {confidence}/{uncertainty} pass.`, followed by the fixed comment-hygiene directive. The line ends in `pass, weak match.` when the scorer raised the confidence to its floor because the total score stayed below it, unless the reader typed the command. A CLI hub that a resolved executor lifts to 0.95 carries no mark. A deep-loop command with policy `ask` also names its offer options. A dispatched child gets `(parent-named only)` instead. A command typed with a mode suffix prints plain `(ask)` because the reader already chose.
 
 The governor and proof-over-appearance directives were retired because they repeated dispositions already carried by the system prompt and AGENTS.md. The hygiene directive stays because a pre-commit gate enforces its specific prohibition.
 
@@ -144,7 +144,7 @@ The Codex nudge reads the latest transcript `token_count` record and emits the s
 
 ### Session Stop and Pre-Compact Cache
 
-Session stop performs autosave and cleanup with no injected content. Pre-compact computes and caches a recovery payload for the next compacted-session start.
+Session stop records queued operator answers in the bound packet and injects nothing into the model. On Claude it can show the operator one message about those answers. Pre-compact computes and caches a recovery payload for the next compacted-session start.
 
 - **Channel:** `[NONE]` at fire time. Cached recovery becomes `[SYS]` on the next session start.
 

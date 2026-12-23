@@ -637,6 +637,11 @@ export function renderAdvisorBrief(
     return `${capText(head, cap)}${companionFits ? companionText : ''}`;
   };
 
+  // A floored row passes because the scorer raised it, while its own total score
+  // stayed below the floor, so the head keeps it from reading as a firm route. A
+  // typed command is the reader's own choice, which no score makes weak.
+  const verdict = top.confidenceFloored === true && top.typed !== true ? 'pass, weak match.' : 'pass.';
+
   const precomputedAmbiguous = typeof result.ambiguous === 'boolean' ? result.ambiguous : undefined;
   if (tokenCap > DEFAULT_TOKEN_CAP && second && hasAdvisorAmbiguitySignal(recommendations, precomputedAmbiguous)) {
     // The scorer names its own tie partners, which can sit below the second passing
@@ -654,7 +659,7 @@ export function renderAdvisorBrief(
     if (vsLabel) {
       const head = `Advisor: ${result.freshness}; ambiguous: ${headLabel} `
         + `${formatScore(top.confidence)}/${formatScore(top.uncertainty)} vs ${vsLabel} `
-        + `${formatScore(vs.confidence)}/${formatScore(vs.uncertainty)} pass.`;
+        + `${formatScore(vs.confidence)}/${formatScore(vs.uncertainty)} ${verdict}`;
       const rendered = capWithCompanion(
         head,
         companionLine(vs.skill, vs.command ?? commandRowFor(vs.skill)?.command),
@@ -666,7 +671,7 @@ export function renderAdvisorBrief(
   }
 
   const head = `Advisor: ${result.freshness}; use ${headLabel} `
-    + `${formatScore(top.confidence)}/${formatScore(top.uncertainty)} pass.`;
+    + `${formatScore(top.confidence)}/${formatScore(top.uncertainty)} ${verdict}`;
   const rendered = capWithCompanion(
     head,
     companionLine(undefined),

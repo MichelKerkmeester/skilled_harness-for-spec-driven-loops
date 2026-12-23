@@ -398,6 +398,29 @@ describe('executor delegation never overrides a workflow-owned route', () => {
     expect(result.recommendations[0]?.skill).toBe('system-cli-orchestration');
   });
 
+  // The hub reaches these prompts on the confidence floor. Naming the executor is
+  // evidence of its own, so the lifted row must not read as a weak pick.
+  it.each([
+    'use codex to review the diff',
+    'dispatch codex to implement the plan',
+    'delegate this task to opencode',
+  ])('drops the floor flag from a hub row the resolved executor lifts: %s', (prompt) => {
+    const [first] = scoreAdvisorPrompt(prompt, options).recommendations;
+    expect(first?.skill).toBe('system-cli-orchestration');
+    expect(first?.confidence).toBe(0.95);
+    expect(first?.reason).toContain('[delegation:');
+    expect(first?.confidenceFloored).not.toBe(true);
+  });
+
+  it('keeps a lifted floored hub from reading as a rival to the workflow owner', () => {
+    const result = scoreAdvisorPrompt('run a deep research loop with the codex executor', options);
+    const [first, second] = result.recommendations;
+    expect(first?.skill).toBe('system-deep-loop');
+    expect(second?.skill).toBe('system-cli-orchestration');
+    expect(second?.confidenceFloored).not.toBe(true);
+    expect(result.ambiguous).toBe(false);
+  });
+
   it('routes an imperative prompt-improvement request for a CLI executor to sk-prompt', () => {
     const result = scoreAdvisorPrompt('Improve this prompt for a Codex CLI executor', options);
     expect(result.recommendations[0]?.skill).toBe('sk-prompt');

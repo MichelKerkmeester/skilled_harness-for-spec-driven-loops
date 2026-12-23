@@ -6,7 +6,7 @@ trigger_phrases:
   - "age haircut derived"
   - "age decay"
   - "lifecycle age"
-version: 0.8.4.0
+version: 0.8.5.0
 id: LC-001
 category: lifecycle_routing
 stage: routing
@@ -29,7 +29,7 @@ Validate that `lib/lifecycle/age-haircut.ts` applies age-based decay only to the
 
 ## 2. SCENARIO CONTRACT
 
-- Repo root with at least one older skill (modification timestamp >30 days) and one recently modified skill.
+- Repo root with at least one older skill (`derived.generated_at` in its `graph-metadata.json` more than 30 days ago) and one with a recent time there.
 - Advisor runtime built. Daemon reachable.
 - Option flags for `advisor_recommend` include `includeAttribution: true`.
 
@@ -39,7 +39,7 @@ Validate that `lib/lifecycle/age-haircut.ts` applies age-based decay only to the
 
 ### Commands
 
-1. Identify one old skill and one recent skill by `stat` on `SKILL.md`.
+1. Identify one old skill and one recent skill by `derived.generated_at` in their `graph-metadata.json`.
 2. Call `advisor_recommend` with prompts that match each:
 
 ```text
@@ -60,7 +60,7 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "<prompt matching
 ### Evidence
 
 - Capture the output and exit status from both advisor_recommend commands.
-- Record the selected old and recent skill paths and modification timestamps.
+- Record the selected old and recent skill paths and their `derived.generated_at` values.
 - Capture laneBreakdown values for every lane, including rawScore, weight and weightedScore, the recommendation ordering and the derived-lane decay comparison.
 
 ### Pass / Fail
@@ -73,7 +73,7 @@ node .skilled/bin/skill-advisor.cjs advisor_recommend --prompt "<prompt matching
 | Symptom | Detection | Action |
 | --- | --- | --- |
 | Haircut affects other lanes | Lexical or author `weightedScore` < `rawScore * weight` | Block release. Audit `age-haircut.ts` lane filter. |
-| No haircut applied | Old and recent skills show identical decay behavior | Verify mtime probe and decay constants. |
+| No haircut applied | Old and recent skills show identical decay behavior | Verify `derived.generated_at` of both skills and the decay constants. |
 | Recommendation regression | Accuracy regresses on corpus due to over-aggressive haircut | Tune decay parameters and rerun validate. |
 
 ---

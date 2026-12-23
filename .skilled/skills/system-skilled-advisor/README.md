@@ -7,7 +7,7 @@ trigger_phrases:
   - "advisor_recommend"
   - "which skill should handle this"
   - "route this request"
-version: 0.12.33.0
+version: 0.12.34.0
 ---
 
 # system-skilled-advisor
@@ -64,7 +64,7 @@ Expected output: a `status: ok` envelope with `trustState.state`, `skillCount` a
 node .skilled/bin/skill-advisor.cjs advisor_recommend --json '{"prompt":"create a new agent"}' --format json
 ```
 
-Expected output: `data.recommendations[]` in rank order, each with `skillId`, `score`, `confidence` and `uncertainty`, plus `effectiveThresholds` for the call. A recommendation whose confidence the scorer raises to the task-intent floor also includes `confidenceFloored: true`. The prompt text does not appear in the response.
+Expected output: `data.recommendations[]` in rank order, each with `skillId`, `score`, `confidence` and `uncertainty`, plus `effectiveThresholds` for the call. A recommendation whose confidence the scorer raises to a confidence floor also includes `confidenceFloored: true`. A CLI hub that a named executor then lifts to 0.95 does not carry it. The prompt text does not appear in the response.
 
 **Step 3: Rebuild when the index is not live.**
 
