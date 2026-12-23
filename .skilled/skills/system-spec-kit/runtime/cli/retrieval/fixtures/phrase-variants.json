@@ -1,5 +1,5 @@
 {
-  "manifestHash": "aa4851f6ce82c6300ed505b5a21fd3f4f5b361fbc3ed1c243414d530b1f60d32",
+  "manifestHash": "7612c3c5fc5401a78d7fb008a65d1f9a093db44424089e04f9fd293a8aeb3025",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -10528,6 +10528,9 @@
     ],
     "advisor session warm": [
       "advisor session warm"
+    ],
+    "advisor shadow layers": [
+      "advisor shadow layers"
     ],
     "advisor shared lib": [
       "advisor shared lib"
@@ -39441,9 +39444,6 @@
     "deep loop repeated state detector plan": [
       "deep-loop repeated-state detector plan"
     ],
-    "deep loop replay": [
-      "deep loop replay"
-    ],
     "deep loop replay digest implementation": [
       "deep-loop replay digest implementation"
     ],
@@ -40172,6 +40172,9 @@
     "deep research 1 16 2 0": [
       "deep-research 1.16.2.0"
     ],
+    "deep research 1 16 3 0": [
+      "deep-research 1.16.3.0"
+    ],
     "deep research 1 2 0 0": [
       "deep-research 1.2.0.0"
     ],
@@ -40490,6 +40493,9 @@
     ],
     "deep research offline certificate verification": [
       "deep research offline certificate verification"
+    ],
+    "deep research optimizer block": [
+      "deep-research optimizer block"
     ],
     "deep research opus 5 plus 5 search output": [
       "deep research opus 5 plus 5 search output"
@@ -40879,6 +40885,9 @@
     "deep research v1 16 2 0": [
       "deep-research v1.16.2.0"
     ],
+    "deep research v1 16 3 0": [
+      "deep-research v1.16.3.0"
+    ],
     "deep research v1 2 0 0": [
       "deep-research v1.2.0.0"
     ],
@@ -41020,6 +41029,9 @@
     ],
     "deep review 1 13 2 0": [
       "deep-review 1.13.2.0"
+    ],
+    "deep review 1 13 3 0": [
+      "deep-review 1.13.3.0"
     ],
     "deep review 1 2 0 0": [
       "deep-review 1.2.0.0"
@@ -41404,6 +41416,9 @@
     ],
     "deep review offline certificate verification": [
       "deep review offline certificate verification"
+    ],
+    "deep review optimizer block": [
+      "deep-review optimizer block"
     ],
     "deep review p1 findings": [
       "deep-review P1 findings"
@@ -41891,6 +41906,9 @@
     ],
     "deep review v1 13 2 0": [
       "deep-review v1.13.2.0"
+    ],
+    "deep review v1 13 3 0": [
+      "deep-review v1.13.3.0"
     ],
     "deep review v1 2 0 0": [
       "deep-review v1.2.0.0"
@@ -62258,6 +62276,9 @@
     "highest branch number": [
       "highest branch number"
     ],
+    "highest documentation level": [
+      "highest documentation level"
+    ],
     "highest priority review dimension": [
       "highest-priority review dimension"
     ],
@@ -63314,6 +63335,9 @@
     ],
     "hostile locale child vitest": [
       "hostile locale child vitest"
+    ],
+    "hostserviceport": [
+      "HostServicePort"
     ],
     "hot file breadcrumbs": [
       "hot file breadcrumbs"
@@ -68191,6 +68215,9 @@
     ],
     "level 3 execution recommendation": [
       "level 3 execution recommendation"
+    ],
+    "level 3 removed": [
+      "level 3+ removed"
     ],
     "level agnostic file path ledger": [
       "level-agnostic file path ledger"
@@ -80964,9 +80991,6 @@
     "offline mode flag": [
       "offline mode flag"
     ],
-    "offline optimizer": [
-      "offline optimizer"
-    ],
     "offline replay certificate verifier": [
       "offline replay certificate verifier"
     ],
@@ -83052,17 +83076,11 @@
     "optimization workflows index": [
       "optimization workflows index"
     ],
-    "optimizer invariant group": [
-      "optimizer invariant group"
-    ],
-    "optimizer managed convergence fields": [
-      "optimizer managed convergence fields"
-    ],
-    "optimizer manifest": [
-      "optimizer manifest"
-    ],
     "optimizer manifest configpaths rename": [
       "optimizer manifest configpaths rename"
+    ],
+    "optimizermanaged removed": [
+      "_optimizerManaged removed"
     ],
     "option b fts5 guardrails": [
       "option b fts5 guardrails"
@@ -128440,6 +128458,9 @@
     "speckit ac coverage": [
       "SPECKIT_AC_COVERAGE"
     ],
+    "speckit advisor bm25 lexical shadow removed": [
+      "SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW removed"
+    ],
     "speckit allow remote push": [
       "SPECKIT_ALLOW_REMOTE_PUSH"
     ],
@@ -132883,6 +132904,9 @@
     "system deep loop 2 3 15 0": [
       "system-deep-loop 2.3.15.0"
     ],
+    "system deep loop 2 3 16 0": [
+      "system-deep-loop 2.3.16.0"
+    ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
@@ -133218,6 +133242,9 @@
     ],
     "system deep loop v2 3 15 0": [
       "system-deep-loop v2.3.15.0"
+    ],
+    "system deep loop v2 3 16 0": [
+      "system-deep-loop v2.3.16.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -133894,6 +133921,9 @@
     "system skilled advisor 2 1 10 0": [
       "system-skilled-advisor 2.1.10.0"
     ],
+    "system skilled advisor 2 1 11 0": [
+      "system-skilled-advisor 2.1.11.0"
+    ],
     "system skilled advisor 2 1 2 0": [
       "system-skilled-advisor 2.1.2.0"
     ],
@@ -133959,6 +133989,9 @@
     ],
     "system skilled advisor v2 1 10 0": [
       "system-skilled-advisor v2.1.10.0"
+    ],
+    "system skilled advisor v2 1 11 0": [
+      "system-skilled-advisor v2.1.11.0"
     ],
     "system skilled advisor v2 1 2 0": [
       "system-skilled-advisor v2.1.2.0"
@@ -134719,6 +134752,9 @@
     "system spec kit 2 19 6 0": [
       "system-spec-kit 2.19.6.0"
     ],
+    "system spec kit 2 19 7 0": [
+      "system-spec-kit 2.19.7.0"
+    ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
     ],
@@ -135429,6 +135465,9 @@
     ],
     "system spec kit v2 19 6 0": [
       "system-spec-kit v2.19.6.0"
+    ],
+    "system spec kit v2 19 7 0": [
+      "system-spec-kit v2.19.7.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
@@ -140399,6 +140438,9 @@
     ],
     "unused backend dependencies": [
       "unused backend dependencies"
+    ],
+    "unused deep loop libraries": [
+      "unused deep-loop libraries"
     ],
     "unused dependency removal": [
       "unused dependency removal"
