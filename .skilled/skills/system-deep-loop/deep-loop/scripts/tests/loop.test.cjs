@@ -1173,17 +1173,19 @@ test('a timed out trial counts as a failure', (t) => {
     "const file = 'slow-runs.txt';",
     "const runs = Number(fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : 0) + 1;",
     'fs.writeFileSync(file, String(runs));',
-    'if (runs === 2) setTimeout(() => process.exit(0), 5000);',
+    'if (runs === 2) setTimeout(() => process.exit(0), 10000);',
   ].join('\n'), 'utf8');
 
-  const next = runCli(['next', '--packet', packetDir], { env: { LOOP_VERIFY_TIMEOUT_MS: '300' } });
+  // The limit covers the start of node itself, so it leaves a loaded machine room to start the
+  // fast runs, and the slow run outlasts it several times over.
+  const next = runCli(['next', '--packet', packetDir], { env: { LOOP_VERIFY_TIMEOUT_MS: '2000' } });
   assert.equal(next.status, 0, next.stderr);
   const baseline = JSON.parse(fs.readFileSync(path.join(packetDir, 'loop-state.jsonl'), 'utf8').trim());
   // The second run times out, so it has no exit code and the other three pass.
   assert.deepEqual(baseline.verify.trials.exits, [0, null, 0, 0]);
   assert.equal(baseline.verify.trials.passes, 3);
 
-  const recorded = runCli(runRecordArgs(packetDir, 'inspect'), { env: { LOOP_VERIFY_TIMEOUT_MS: '300' } });
+  const recorded = runCli(runRecordArgs(packetDir, 'inspect'), { env: { LOOP_VERIFY_TIMEOUT_MS: '2000' } });
   assert.equal(recorded.status, 0, recorded.stderr);
   const row = readJsonResult(recorded);
   assert.equal(row.status, 'failed');

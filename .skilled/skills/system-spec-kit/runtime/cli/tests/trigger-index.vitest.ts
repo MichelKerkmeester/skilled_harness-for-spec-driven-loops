@@ -554,6 +554,89 @@ describe('generate', () => {
     expect(manifest.ignoredPaths).toEqual([]);
   });
 
+  describe('corpus hash', () => {
+    const DOC = 'specs/track/a.md';
+    const OTHER = 'specs/track/b.md';
+
+    /** The four files a routine rebuild commits, in one comparable value. */
+    function generatedFiles(options: ReturnType<typeof generationPaths>): Record<string, string> {
+      return Object.fromEntries(
+        [options.indexPath, options.manifestPath, options.diagnosticsPath, options.variantsPath]
+          .map((file) => [path.basename(file), fs.readFileSync(file, 'utf8')]),
+      );
+    }
+
+    /** Publishes a corpus and returns the hash its manifest pins. */
+    function corpusHashOf(documents: Record<string, string>): string {
+      const root = makeTempDir('speckit-trigger-corpushash-');
+      for (const [relativePath, content] of Object.entries(documents)) writeDoc(root, relativePath, content);
+      const options = generationPaths(root);
+      expect(generate(options).published).toBe(true);
+      return JSON.parse(fs.readFileSync(options.manifestPath, 'utf8')).corpusHash;
+    }
+
+    it('leaves all four files byte identical after an edit below the frontmatter', () => {
+      const root = makeTempDir('speckit-trigger-bodyedit-');
+      // One document per shape that publishes a diagnostics row, so a line number
+      // that followed the body would show up here.
+      const documents: Record<string, string> = {
+        [DOC]: frontmatter(['spec folder question', 'gate three']),
+        'specs/track/duplicate.md': frontmatter(['same phrase', 'Same Phrase']),
+        'specs/track/empty.md': '---\ntitle: "D"\ntrigger_phrases: []\n---\n\n# Doc\n',
+        'specs/track/nokey.md': '---\ntitle: "D"\n---\n\n# Doc\n',
+        'specs/track/plain.md': '# Doc\n\nNo frontmatter.\n',
+      };
+      for (const [relativePath, content] of Object.entries(documents)) writeDoc(root, relativePath, content);
+      const options = generationPaths(root);
+      expect(generate(options).published).toBe(true);
+      const before = generatedFiles(options);
+      expect(JSON.parse(before['generation-diagnostics.json']).rows).toHaveLength(4);
+
+      for (const [relativePath, content] of Object.entries(documents)) {
+        writeDoc(root, relativePath, content.replace('# Doc\n', '# Renamed heading\n\nNew text.\n\n---\n\nMore text.\n'));
+      }
+      expect(generate(options).published).toBe(true);
+
+      expect(generatedFiles(options)).toEqual(before);
+    });
+
+    it('ignores the order phrases are declared in, which no generated file records', () => {
+      expect(corpusHashOf({ [DOC]: frontmatter(['gate three', 'spec folder question']) }))
+        .toBe(corpusHashOf({ [DOC]: frontmatter(['spec folder question', 'gate three']) }));
+    });
+
+    const base = { [DOC]: frontmatter(['spec folder question']), [OTHER]: frontmatter(['gate three']) };
+    it.each<[string, Record<string, string>]>([
+      ['a changed phrase', { ...base, [DOC]: frontmatter(['spec folder answer']) }],
+      ['a changed raw spelling', { ...base, [DOC]: frontmatter(['Spec Folder Question']) }],
+      ['a new document without phrases', { ...base, 'specs/track/c.md': '# Doc\n' }],
+      ['a deleted document', { [DOC]: base[DOC] }],
+      ['a renamed path', { [DOC]: base[DOC], 'specs/track/renamed.md': base[OTHER] }],
+      ['a phrase moved to another document', {
+        [DOC]: '---\ntitle: "Doc"\ntrigger_phrases: []\n---\n',
+        [OTHER]: frontmatter(['spec folder question', 'gate three']),
+      }],
+      ['phrases swapped between two documents', { [DOC]: base[OTHER], [OTHER]: base[DOC] }],
+      ['one phrase split in two', { ...base, [DOC]: frontmatter(['spec folder', 'question']) }],
+      ['a phrase list that became a diagnostics row', {
+        ...base,
+        [DOC]: frontmatter(['spec folder question', 'Spec Folder Question']),
+      }],
+    ])('changes on %s', (_change, documents) => {
+      expect(corpusHashOf(documents)).not.toBe(corpusHashOf(base));
+    });
+
+    it('keeps the border between phrases that join to the same words', () => {
+      expect(corpusHashOf({ [DOC]: frontmatter(['gate', 'gate gate']) }))
+        .not.toBe(corpusHashOf({ [DOC]: frontmatter(['gate gate gate']) }));
+    });
+
+    it('covers the line a diagnostics row publishes', () => {
+      expect(corpusHashOf({ [DOC]: '---\ntrigger_phrases: []\ntitle: "D"\n---\n' }))
+        .not.toBe(corpusHashOf({ [DOC]: '---\ntitle: "D"\ntrigger_phrases: []\n---\n' }));
+    });
+  });
+
   it('leaves the previous index untouched when the corpus turns malformed', () => {
     const root = makeTempDir('speckit-trigger-failclosed-');
     writeDoc(root, 'specs/track/a.md', frontmatter(['spec folder question']));

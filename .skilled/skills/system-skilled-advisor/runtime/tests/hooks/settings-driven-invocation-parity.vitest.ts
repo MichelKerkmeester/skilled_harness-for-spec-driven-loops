@@ -38,7 +38,7 @@
 //     (NOT `dist/hooks/copilot/...` — the F23.1 wrong-adapter trigger).
 //
 // The `Stop` hook additionally must be `async: true` with a timeout that
-// allows the session-stop handler to flush state (>= 10s).
+// allows the session-stop handler to record the queued answers (>= 10s).
 //
 // An anti-regression grep over the raw JSON file asserts ZERO occurrences of
 // the substring `hooks/copilot/` — defense-in-depth against shape changes we
@@ -218,7 +218,7 @@ describe('settings-driven invocation parity (F23.1 / F25 / F46 / F56)', () => {
         expect(stop?.async).toBe(true);
         // We assert the floor (10s) but NOT an exact value — Claude may relax
         // this upward without breaking the contract. The floor is load-bearing
-        // because session-stop must have time to write continuity state.
+        // because session-stop must have time to record the queued answers.
         expect(stop?.timeout).toBeTypeOf('number');
         expect(stop?.timeout ?? 0).toBeGreaterThanOrEqual(10);
       });

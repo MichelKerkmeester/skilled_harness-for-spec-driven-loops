@@ -6,7 +6,7 @@ trigger_phrases:
   - "derived age decay"
   - "age weighted derived"
   - "lifecycle age"
-version: 0.8.3.0
+version: 0.8.4.0
 ---
 
 # Derived-Lane-Only Age Haircut
@@ -19,7 +19,7 @@ Keep routing sensitive to currency without discounting author-declared signals. 
 
 ## 2. HOW IT WORKS
 
-`lib/lifecycle/age-haircut.ts` reads each skill's source modification time and applies a documented decay curve to the derived lane only. The `explicit_author`, `lexical` and `graph_causal` lanes are untouched. The haircut shows up as a gap between `rawScore` and `weightedScore` in lane attribution for the derived lane.
+`lib/lifecycle/age-haircut.ts` ages the derived lane by the author time in the skill's `graph-metadata.json`, `derived.generated_at`, with a half-life of 90 days and a floor of 0.1. A skill without that time is not aged. The `explicit_author`, `lexical` and `graph_causal` lanes are untouched. The haircut shows up as a gap between `rawScore` and `weightedScore` in lane attribution for the derived lane.
 
 ---
 

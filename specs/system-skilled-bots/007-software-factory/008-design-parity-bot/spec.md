@@ -32,7 +32,7 @@ Nobody in the factory looks at the running interface, so a screen that drifts fr
 |-------|-------|
 | **Level** | 3 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-22 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |

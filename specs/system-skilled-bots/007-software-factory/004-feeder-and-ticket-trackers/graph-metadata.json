@@ -39,7 +39,7 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -54,155 +54,10 @@
       "scratch/build-notes.md",
       ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "runtime/tests/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "config.toml",
-        "kind": "file",
-        "path": ".codex/config.toml",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "SKILL.md",
-        "kind": "doc",
-        "path": ".skilled/skills/sk-code/SKILL.md",
-        "source": "derived"
-      },
-      {
-        "name": "build-notes.md",
-        "kind": "doc",
-        "path": "scratch/build-notes.md",
-        "source": "derived"
-      },
-      {
-        "name": "fanout-run.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview This",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Restart",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Endings These",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The bots runtime cannot start a bot from a GitHub issue, gives a ClickUp bot only a task id and keeps no attempt count, daily cap or hold over a shared clone",
     "created_at": "2026-12-22T06:14:05Z",
-    "last_save_at": "2026-12-23T04:03:57.807Z",
+    "last_save_at": "2026-12-23T04:07:14.113Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,10 +68,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9517feb08c0f0c479861100899288b7c5c18c5235b967a09b1e2ac09d6e3f0b7",
+    "source_fingerprint": "sha256:f2506f47a7d7fa7fdc8877b27db8ee3638a8138243ab996b42db3057e779572f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d89eab3eb6c82f5c9610aad4a4c1f63d99f89b6e617988552084b2840c865a59",
+      "spec.md": "178e485ade08670182077962715172b0572fa19f0bb41ad5f60c5dbe65678a9d",
       "plan.md": "2a9b578e2d19b7dc8c402d06eb1e7e5cf621a152388d6b9f95e46b44dab9e0a6",
       "tasks.md": "e0ab88f17b82dc705d8c39121f66781f34b376c63bcbad3f095506eb712f3d47",
       "implementation-summary.md": "a34f557d2ede6a2f5986d8cc8e44d1213ba5552ce894bc771b2261bfbbf58d3e"

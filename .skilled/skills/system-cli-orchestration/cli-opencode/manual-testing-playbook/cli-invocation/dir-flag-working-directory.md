@@ -1,12 +1,12 @@
 ---
 title: "CO-003 -- Working directory from the spawn directory"
 description: "This scenario validates the spawn directory for `CO-003`. It focuses on confirming the dispatched session's working directory matches the directory the dispatch started in, so the session loads the correct repository's plugins, skills, and MCP servers."
-version: 1.4.13.0
+version: 1.4.14.0
 ---
 
 # CO-003 -- Working directory from the spawn directory
 
-**Version note.** These commands target OpenCode 2 (2.3.2). `run` has no directory flag, so the spawn directory carries the working directory: `cd <repo-root> && opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --format json "<prompt>" </dev/null`. Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first; `opencode-go/deepseek-v4.1-flash` is the default, while `opencode-go/` stays selectable and needs its own login (`opencode auth login opencode-go`).
+**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). `run` has no directory flag, so the spawn directory carries the working directory: `cd <repo-root> && opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --format json "<prompt>" </dev/null`. Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first; `opencode-go/deepseek-v4.1-flash` is the default, while `opencode-go/` stays selectable and needs its own login (`opencode auth login opencode-go`).
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-003`.
 

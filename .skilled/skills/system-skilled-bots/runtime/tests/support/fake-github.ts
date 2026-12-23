@@ -60,6 +60,8 @@ export interface FakeGithubOptions {
   redirectTokenTo?: string;
   /** Answer every create-pull-request call with this status and no pull, to play a refused create. */
   refuseCreate?: number;
+  /** Text added to the page address the create call answers with. */
+  pullUrlSuffix?: string;
   /** Hold the answer to every token request after the first this long, to play a slow re-mint. */
   slowRemintMs?: number;
   /** A permission the installation lacks, so a token request that asks for it is refused. */
@@ -523,7 +525,7 @@ export async function startFakeGithub(options: FakeGithubOptions): Promise<FakeG
           const fields = (body ?? {}) as { head?: string; base?: string; title?: string };
           const pull = { repository: `${owner}/${name}`, head: String(fields.head), base: String(fields.base), title: String(fields.title), number: pulls.length + 1 };
           pulls.push(pull);
-          return send(response, 201, { number: pull.number, html_url: `https://github.com/${owner}/${name}/pull/${pull.number}` });
+          return send(response, 201, { number: pull.number, html_url: `https://github.com/${owner}/${name}/pull/${pull.number}${options.pullUrlSuffix ?? ''}` });
         }
         if (request.method === 'GET' && branch !== undefined) {
           return send(response, 200, { ref: `refs/heads/${branch}`, object: { type: 'commit', sha: '0'.repeat(40) } });

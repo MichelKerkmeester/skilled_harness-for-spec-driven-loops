@@ -1,12 +1,12 @@
 ---
 title: "CO-028 -- Ablation suite via parallel detached sessions"
 description: "This scenario validates the ablation suite pattern for `CO-028`. It focuses on confirming TEMPLATE 7 from prompt-templates.md (CIDI framework, parallel detached) can drive a small ablation comparison with results captured to per-session state files."
-version: 1.4.8.0
+version: 1.4.9.0
 ---
 
 # CO-028 -- Ablation suite via parallel detached sessions
 
-**Version note.** The commands in this scenario target OpenCode 2 (2.3.2). The effort level rides on the model id as `-m provider/model#<level>`, and `run` has no port flag, so each worker reaches a headless server started with `opencode serve` through `--server <url>`.
+**Version note.** The commands in this scenario target OpenCode 2 (pinned at 2.5.1). The effort level rides on the model id as `-m provider/model#<level>`, and `run` has no port flag, so each worker reaches a headless server started with `opencode serve` through `--server <url>`.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-028`.
 

@@ -4,15 +4,15 @@
 //
 // Pi-specific adapter utilities that proxy into the Claude lifecycle-hook
 // dist files under `system-spec-kit/runtime/dist/hooks/claude/`. The shared
-// lifecycle owner keeps session-prime, session-stop and user-prompt-submit
-// state and transcript semantics consistent for Pi.
+// lifecycle owner keeps session-prime and user-prompt-submit state and
+// transcript semantics consistent for Pi.
 
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
 const MAX_STDIO_BYTES = 1024 * 1024;
 
-type ClaudeHookAdapterFilename = "session-prime.js" | "user-prompt-submit.js" | "session-stop.js";
+type ClaudeHookAdapterFilename = "session-prime.js" | "user-prompt-submit.js";
 
 /** Bounded payload shape accepted by the Claude lifecycle-hook dist files. */
 export interface ClaudeHookPayload {

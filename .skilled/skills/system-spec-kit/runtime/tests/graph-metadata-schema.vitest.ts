@@ -727,103 +727,23 @@ describe('graph metadata schema and parser', () => {
     ]));
   });
 
-  it('prefers canonical path-like key file entities over basename duplicates', () => {
+  it('writes an empty entity list, and an older file that carries entries still validates and merges', () => {
     const specFolder = createSpecFolder({
-      implementationSummaryReferences: [
-        'specs/system-spec-kit/900-graph-metadata/spec.md',
-        'spec.md',
-        'specs/system-spec-kit/900-graph-metadata/plan.md',
-        'plan.md',
-      ],
+      implementationSummaryReferences: ['scripts/entities/entity-1.ts'],
     });
+    const derived = deriveGraphMetadata(specFolder, null, { now: '2026-04-12T12:00:00.000Z' });
+    expect(derived.derived.key_files).toContain('scripts/entities/entity-1.ts');
+    expect(derived.derived.entities).toEqual([]);
 
-    const metadata = deriveGraphMetadata(specFolder, null, { now: '2026-04-12T12:00:00.000Z' });
-    const specEntity = metadata.derived.entities.find((entity) => entity.name === 'spec.md');
-    const planEntity = metadata.derived.entities.find((entity) => entity.name === 'plan.md');
-
-    expect(specEntity?.path).toBe('specs/system-spec-kit/900-graph-metadata/spec.md');
-    expect(planEntity?.path).toBe('specs/system-spec-kit/900-graph-metadata/plan.md');
-    expect(metadata.derived.entities.filter((entity) => entity.name === 'spec.md')).toHaveLength(1);
-    expect(metadata.derived.entities.filter((entity) => entity.name === 'plan.md')).toHaveLength(1);
-  });
-
-  it('does not treat sibling packet paths as canonical entity matches', () => {
-    const specFolder = createSpecFolder({
-      implementationSummaryReferences: [
-        'specs/system-spec-kit/901-sibling/spec.md',
-        'spec.md',
-      ],
-    });
-
-    const metadata = deriveGraphMetadata(specFolder, null, { now: '2026-04-12T12:00:00.000Z' });
-    const specEntity = metadata.derived.entities.find((entity) => entity.name === 'spec.md');
-
-    expect(specEntity?.path).toBe('spec.md');
-  });
-
-  it('limits canonical entity preference to the current spec-folder path prefix', () => {
-    const specFolder = createSpecFolder({
-      implementationSummaryReferences: [
-        'specs/system-spec-kit/900-graph-metadata/spec.md',
-        'specs/system-spec-kit/900-other-packet/spec.md',
-        'spec.md',
-      ],
-      extraFiles: [
-        'specs/system-spec-kit/900-other-packet/spec.md',
-      ],
-    });
-
-    const metadata = deriveGraphMetadata(specFolder, null, { now: '2026-04-12T12:00:00.000Z' });
-    const specEntity = metadata.derived.entities.find((entity) => entity.name === 'spec.md');
-
-    expect(specEntity?.path).toBe('specs/system-spec-kit/900-graph-metadata/spec.md');
-    expect(metadata.derived.entities.filter((entity) => entity.path === 'specs/system-spec-kit/900-other-packet/spec.md')).toHaveLength(0);
-  });
-
-  it('drops external canonical packet docs instead of surfacing them as entity leaks', () => {
-    const specFolder = createSpecFolder({
-      implementationSummaryReferences: [
-        'specs/system-spec-kit/900-other-packet/handover.md',
-      ],
-      extraFiles: [
-        'specs/system-spec-kit/900-other-packet/handover.md',
-      ],
-    });
-
-    const metadata = deriveGraphMetadata(specFolder, null, { now: '2026-04-12T12:00:00.000Z' });
-
-    expect(metadata.derived.entities.some((entity) => entity.path === 'specs/system-spec-kit/900-other-packet/handover.md')).toBe(false);
-    expect(metadata.derived.entities.some((entity) => entity.name === 'handover.md')).toBe(false);
-  });
-
-  // drift: verified against shipped behavior during Unit H
-  it('keeps the current 24-entity cap and rejects bare runtime names', () => {
-    const specFolder = createSpecFolder({
-      implementationSummaryReferences: Array.from({ length: 30 }, (_, index) => `scripts/entities/entity-${index + 1}.ts`),
-    });
-
-    const metadata = deriveGraphMetadata(specFolder, null, { now: '2026-04-12T12:00:00.000Z' });
-
-    expect(metadata.derived.entities).toHaveLength(24);
-    expect(graphMetadataParserTestables.shouldKeepEntityName('python')).toBe(false);
-    expect(graphMetadataParserTestables.shouldKeepEntityName('node')).toBe(false);
-    expect(graphMetadataParserTestables.shouldKeepEntityName('tsc')).toBe(false);
-    expect(graphMetadataParserTestables.shouldKeepEntityName('GraphMetadataParser')).toBe(true);
-  });
-
-  it('caps entities at 24 keeping the top of the existing ranking and dropping the tail', () => {
-    const specFolder = createSpecFolder({
-      implementationSummaryReferences: Array.from({ length: 30 }, (_, index) => `scripts/entities/entity-${index + 1}.ts`),
-    });
-
-    const metadata = deriveGraphMetadata(specFolder, null, { now: '2026-04-12T12:00:00.000Z' });
-
-    expect(metadata.derived.entities).toHaveLength(24);
-    const names = metadata.derived.entities.map((entity) => entity.name);
-    // Key-file-derived entities lead the ranking, so the earliest reference survives the
-    // clamp while the tail beyond the cap is dropped rather than the set being reordered.
-    expect(names).toContain('entity-1.ts');
-    expect(names).not.toContain('entity-30.ts');
+    const older: GraphMetadata = {
+      ...derived,
+      derived: {
+        ...derived.derived,
+        entities: [{ name: 'spec.md', kind: 'doc', path: 'spec.md', source: 'derived' }],
+      },
+    };
+    expect(graphMetadataSchema.parse(older).derived.entities).toHaveLength(1);
+    expect(mergeGraphMetadata(older, derived).derived.entities).toEqual([]);
   });
 
   it('caps derived trigger_phrases at 12 entries', () => {

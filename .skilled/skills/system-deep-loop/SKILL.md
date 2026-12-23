@@ -1,6 +1,6 @@
 ---
 name: system-deep-loop
-version: 2.3.12.0
+version: 2.3.15.0
 description: "Routes research, review and loop modes through registry-selected packets."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, Task, WebFetch]
 ---
@@ -51,7 +51,7 @@ Resolve the mode with `node .skilled/bin/compiled-route.cjs --hub system-deep-lo
 Compiled routing is the default. `route` loads its `targets`, `clarify` and `defer` ask, `reject` refuses.
 An unclear deep-loop intent asks for disambiguation, because `routerPolicy.defaultMode` is `null`.
 The `routerPolicy.defaultResource` list is only a defer-time suggestion, never a silent default.
-Run the compiled-routing directive in [`ROUTER.md`](./ROUTER.md) before selecting hub resources.
+When the decision lists `resources`, read those files and each target packet's `SKILL.md`, and skip [`ROUTER.md`](./ROUTER.md). Without that key, read `ROUTER.md` first.
 
 ---
 

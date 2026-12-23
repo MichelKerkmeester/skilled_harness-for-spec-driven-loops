@@ -9,7 +9,7 @@ trigger_phrases:
   - "stall watchdog"
   - "runs show"
   - "activity explain"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Run control and recovery
@@ -30,7 +30,7 @@ A run whose executor printed a usage-limit, rate-limit or outage marker on a fai
 
 ### Postcheck
 
-A bot may declare `postcheck: <command>`. After a clean run the runner runs it in the run's working folder with the precheck's rules. A non-zero exit records the run as failed with reason `postcheck-failed`, class `author` and the check's output as detail, and the drain does not retry it.
+A bot may declare `postcheck: <command>`. After a clean run the runner runs it in the run's working folder with the precheck's rules. A non-zero exit records the run as failed with reason `postcheck-failed`, class `author` and the check's output as detail, and the drain does not retry it. A run handed off to a vendor cloud skips the postcheck, because its work is not in the checkout yet.
 
 ### No-Update Answers
 
@@ -62,7 +62,7 @@ A `cli-pi` or `cli-claude-code` run starts its harness with a session id derived
 
 ### Until Continuation
 
-A routine block may carry `continue: <1..10>`, which needs an `until_check`. After a completed run whose check is not met, the runner queues one continuation with source `continue` and key `continue:<first run>:<count>:<previous run>`, and the series stops at the count or when the check passes. A continuation that finds a newer run of its bot than the one it continues is refused as `continuation-superseded`; an older last run, which the run that queued it has not yet replaced, does not refuse it. A resume of a parked continuation keeps its series and count.
+A routine block may carry `continue: <1..10>`, which needs an `until_check`. After a completed run whose check is not met, the runner queues one continuation with source `continue` and key `continue:<first run>:<count>:<previous run>`, and the series stops at the count or when the check passes. A continuation that finds a newer run of its bot than the one it continues is refused as `continuation-superseded`; an older last run, which the run that queued it has not yet replaced, does not refuse it. A resume of a parked continuation keeps its series and count. A run handed off to a vendor cloud runs no until check and queues no continuation, so one start opens one vendor session.
 
 ### Reads
 

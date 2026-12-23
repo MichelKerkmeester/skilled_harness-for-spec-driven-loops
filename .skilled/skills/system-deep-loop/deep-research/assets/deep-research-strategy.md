@@ -10,7 +10,7 @@ trigger_phrases:
   - "ruled out research directions"
 importance_tier: normal
 contextType: planning
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # Deep Research Strategy - Session Tracking Template
@@ -173,7 +173,7 @@ Do not inline full source bodies. Do not dispatch the retired standalone context
 ## 13. RESEARCH BOUNDARIES
 - Max iterations: [from config]
 - Convergence threshold: [from config]
-- Per-iteration budget: [from config.maxToolCallsPerIteration] tool calls, [from config.maxMinutesPerIteration] minutes
+- Per-iteration budget: [from config.maxToolCallsPerIteration] tool calls, [from config.executor.timeoutSeconds] seconds
 - Progressive synthesis: true (default)
 - research/research.md ownership: workflow-owned canonical synthesis output
 - Lifecycle branches: `new`, `resume`, `restart`, `completed-continue` through `--extend=N` and `--extend-minutes=M` (live)

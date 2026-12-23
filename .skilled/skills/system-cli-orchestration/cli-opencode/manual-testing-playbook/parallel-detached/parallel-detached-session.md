@@ -1,12 +1,12 @@
 ---
 title: "CO-026 -- Parallel detached session (use case 2)"
 description: "This scenario validates the parallel detached session pattern (use case 2) for `CO-026`. It focuses on confirming an in-OpenCode operator can spawn a SEPARATE OpenCode session through a headless server reached with `--server <url>`, with its own session id, independently exportable via `opencode session export`."
-version: 1.4.8.0
+version: 1.4.9.0
 ---
 
 # CO-026 -- Parallel detached session (use case 2)
 
-**Version note.** The commands in this scenario target OpenCode 2 (2.3.2). `run` has no port flag, so a detached session is started with `opencode serve` and reached with `--server <url>`.
+**Version note.** The commands in this scenario target OpenCode 2 (pinned at 2.5.1). `run` has no port flag, so a detached session is started with `opencode serve` and reached with `--server <url>`.
 
 **Status: [unverified] on OpenCode 2.** No v2 run of this procedure has been recorded. The steps below follow the 2.3.2 help text (`opencode serve`, the global `--server` flag, `opencode session export`), but nobody has run them end to end, so the expected signals and the pass condition are the intended contract, not observed results. Record the first v2 run before treating a PASS as evidence.
 

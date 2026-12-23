@@ -2,12 +2,12 @@
 name: cli-mistral-vibe
 description: "Mistral Vibe (vibe) CLI executor for pinned one-task print-mode dispatch: DeepSeek V4.1 Flash and Mistral 5 Flash."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Mistral Vibe CLI Orchestrator - Cross-AI Task Delegation
 
-> **Experimental mode.** Print mode is pinned on vibe 3.2.4 from captures in this repository.
+> **Experimental mode.** Print mode is pinned on vibe 3.2 from 3.2.4, with captures in this repository.
 > The roster row is hand-written, `allowed_models` closes the roster by model name, and ACP
 > (`vibe-acp`) is deferred.
 
@@ -37,7 +37,7 @@ Each live result applies only to the route and behavior the saved capture exerci
 ### When NOT to Use
 
 - **You ARE Vibe already.** If `VIBE_SESSION=1` is set, or `vibe-rs` or `vibe-app-server` is in the process ancestry, this skill refuses to load. Self-invocation creates a circular dispatch loop and burns tokens for no value. Do the work in the current session instead.
-- `vibe` is not on PATH, or `vibe --version` does not print `vibe 3.2.4`.
+- `vibe` is not on PATH, or `vibe --version` does not print `vibe 3.2.4` or a later 3.2 patch.
 - No Vibe sign-in is present in the shared macOS Keychain entry `ai.mistral.vibe.oidc`. Sign in once with `vibe --setup`.
 - The task needs ACP (`vibe-acp`), an interactive session, a human answer mid-run or a persistent client.
 - The task needs a model outside `deepseek-flash` and `mistral-5-flash`, or reasoning effort other than the row's `max`.
@@ -48,7 +48,7 @@ Each live result applies only to the route and behavior the saved capture exerci
 
 ## 2. SMART ROUTING
 
-The hub routes here through its `cli-mistral-vibe` entries in `mode-registry.json` and `hub-router.json`, on compound signals such as "mistral vibe in print mode", "vibe -p", "delegate to vibe" and "vibe print mode"; neither the bare word "vibe" nor Mistral Vibe without print-mode wording routes here, because it is ordinary design language. Naming this packet's path also reaches the contract.
+The hub routes here through its `cli-mistral-vibe` entries in `mode-registry.json` and `hub-router.json`, on signals such as "mistral vibe", "ask vibe to", "use vibe to", "vibe -p", "delegate to vibe" and "vibe print mode". The bare word "vibe" does not route here, because it is ordinary design language. Naming this packet's path also reaches the contract.
 `command -v vibe` and `vibe --version` decide whether a local dispatch can run, and both run before every dispatch.
 Every run loads [cli-reference.md](./references/cli-reference.md) and [prompt-quality-card.md](./assets/prompt-quality-card.md) first, before any intent selection.
 Read [`ROUTER.md`](./ROUTER.md) before selecting skill-local resources, and open only the matched files.
@@ -77,7 +77,7 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 ### Dispatch Lifecycle
 
 1. Create the scratch cwd, point `VIBE_HOME` at a fresh directory inside it, copy `$REPO/.vibe/config.toml` to `$VIBE_HOME/config.toml`, and render the repository hooks into the home with `render-home-hooks.cjs`. Do not copy a token file into the home: the run reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc`.
-2. Run the child without `MISTRAL_API_KEY` and leave `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset. Run `command -v vibe` and `vibe --version </dev/null`, and refuse anything but `vibe 3.2.4`.
+2. Run the child without `MISTRAL_API_KEY` and leave `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset. Run `command -v vibe` and `vibe --version </dev/null`, and refuse anything but `vibe 3.2.4` or a later 3.2 patch.
 3. Pick exactly one roster alias and confirm the run's home carries its row.
 4. Compose the prompt with [prompt-quality-card.md](./assets/prompt-quality-card.md): the child preamble first, then the inlined persona, then the task.
 5. Run the dispatch shape, keeping stdout, stderr and the exit code apart.
@@ -88,7 +88,7 @@ cd "$RUN_DIR" && node "$REPO/.vibe/plugins/repo-guards/render-home-hooks.cjs" "$
 - **A clean stdout proves nothing.** `--output` carries no exit code, and a denied tool call returns to the model as a tool error while the turn continues, so a run whose tool calls were denied can still exit 0. Read `export.json`.
 - **`--thinking` overrides the row, so a dispatch omits it.** Effort is the model row's `thinking` field, and the row carries `max`. Vibe 3.2.4 added `--thinking <LEVEL>`, and a `--thinking low` run recorded row `thinking` `low` in `export.json`. The dispatch passes no `--thinking`, and `vibe-closed-roster` refuses any value but `max`. A run that passed `--thinking max` beside the row finished with the row at `max`.
 - **Print mode approves by policy, and the policy is `accept-edits`.** `write_file` and `edit` run with no flag, and `bash` is denied with `Tool call denied: file_system.bash (needs approval, which a headless run cannot give)` while the run still exits 0 and records `finished`. `--auto-approve` lets `bash` run, and `config.tools` in `export.json` shows which posture applied: `write_file` and `edit` at `always` by default, `{}` under `--auto-approve`. `--approval-policy` is not adopted, because `--auto-approve` already says the same thing and the lineage runner uses it.
-- **Vibe can upgrade itself.** `enable_auto_update` and `enable_update_checks` default to `true`, and the installed binary moved from 3.1.2 to 3.2.4 with no re-pin. The cause of that upgrade is UNKNOWN. The version preflight is what catches a move. Both keys written at the top of a `config.toml` recorded `false` in `export.json`, so an operator can set them in `~/.vibe/config.toml`, though whether that stops an upgrade is UNKNOWN. The repository's `.vibe/config.toml` is unchanged.
+- **Vibe can upgrade itself.** `enable_auto_update` and `enable_update_checks` default to `true`, and the installed binary moved from 3.1.2 to 3.2.4 with no re-pin. The cause of that upgrade is UNKNOWN. A later patch of 3.2 no longer stops a run. The version preflight refuses an older patch, a pre-release and any other minor or major release. Both keys written at the top of a `config.toml` recorded `false` in `export.json`, so an operator can set them in `~/.vibe/config.toml`, though whether that stops an upgrade is UNKNOWN. The repository's `.vibe/config.toml` is unchanged.
 - **An empty home offers only catalog rows.** A fresh `VIBE_HOME` with no `config.toml` answers `Available: deepseek-v4-1-flash-1017, mistral-large-4-0, zai-glm-5-3, zai-glm-5-3-flash`, so `--model deepseek-flash` exits 1 with `usage_error`. The home a dispatch uses must carry the roster row, so the caller copies the repository's `.vibe/config.toml` into it first: `cp "$REPO/.vibe/config.toml" "$VIBE_HOME/config.toml"`. That copy also brings `allowed_models`, which names the roster rows.
 - **The typed command leaves the process table.** `vibe` is a Python launcher that execs the bundled Rust `vibe-rs`, which talks to `vibe-app-server`, so a recursion guard matches `vibe-rs` and `vibe-app-server`.
 - **Interactive Vibe exits 1.** A bare `vibe`, or a pipe with no `-p`, fails with `Error: Interactive mode needs a terminal. Use -p/--prompt to run without one.`
@@ -103,7 +103,7 @@ Every dispatch still runs in its own fresh disposable `VIBE_HOME` with the repos
 
 A missing sign-in fails closed with an error that ends with `sign in with vibe --setup`. The check reads the keychain entry's presence with `security find-generic-password -s ai.mistral.vibe.oidc` and never prints the secret. A usage limit ends the run with a clear message. There is one account and no rotation. The full setup and the limits are in [providers-and-models.md](./references/providers-and-models.md) §8.
 
-Fail closed when the keychain entry is absent, when `command -v vibe` fails, or when `vibe --version` does not print `vibe 3.2.4`. Surface the missing item and stop. Never pass a key in a prompt or write one into the checkout.
+Fail closed when the keychain entry is absent, when `command -v vibe` fails, or when `vibe --version` does not print `vibe 3.2.4` or a later 3.2 patch. Surface the missing item and stop. Never pass a key in a prompt or write one into the checkout.
 
 ---
 
@@ -113,7 +113,7 @@ The eight fail-closed rules live in [hard-rules.json](./hard-rules.json): `print
 
 ### ✅ ALWAYS
 
-1. Run `command -v vibe` and `vibe --version </dev/null` before every dispatch, and refuse anything but `vibe 3.2.4`.
+1. Run `command -v vibe` and `vibe --version </dev/null` before every dispatch, and refuse anything but `vibe 3.2.4` or a later 3.2 patch.
 2. Keep `VIBE_HOME` fresh and leave `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset, so the run reads the shared keychain sign-in. Never carry `MISTRAL_API_KEY` in the child env.
 3. Dispatch print mode: `vibe -p TEXT ... </dev/null`, a pipe into a bare `vibe -p`, or `vibe --prompt-file PATH ... </dev/null`.
 4. Set `VIBE_HOME` to a fresh directory outside the checkout, on the same command line as the run, and render the repository hooks into it before the run.
@@ -142,7 +142,7 @@ The eight fail-closed rules live in [hard-rules.json](./hard-rules.json): `print
 
 ### ⚠️ ESCALATE IF
 
-1. `vibe` is missing from PATH or `vibe --version` does not print `vibe 3.2.4`.
+1. `vibe` is missing from PATH or `vibe --version` does not print `vibe 3.2.4` or a later 3.2 patch.
 2. The shared keychain sign-in entry is missing, or a run ends on a usage limit message or with `402 API budget exhausted`.
 3. The task needs a model outside the roster aliases, or reasoning effort other than the row's `max`.
 4. The task needs ACP, a hook, the `.vibe/` runtime folder or the deep-loop executor kind.
@@ -175,7 +175,7 @@ The eight fail-closed rules live in [hard-rules.json](./hard-rules.json): `print
 
 ### Dispatch Completion
 
-- `vibe` is on PATH at `vibe 3.2.4`, the shared keychain sign-in entry `ai.mistral.vibe.oidc` is present and no token-store switch is set.
+- `vibe` is on PATH at `vibe 3.2.4` or a later 3.2 patch, the shared keychain sign-in entry `ai.mistral.vibe.oidc` is present and no token-store switch is set.
 - The argv carries print mode, one roster alias, `--output-dir`, `</dev/null`, a disposable `VIBE_HOME`, `AI_SESSION_CHILD=1` and a scratch cwd, and the home holds the rendered `hooks.toml`.
 - `export.json` records `exit_code` 0 and `outcome` `finished`, and the workspace changes pass the caller's verification gates.
 

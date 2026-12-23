@@ -109,7 +109,7 @@ runtime/cli/core/
 +-- index.ts                     # Barrel exports
 +-- memory-metadata.ts           # Memory classification and evidence snapshots
 +-- post-save-review.ts          # Post-save frontmatter drift review
-+-- quality-gates.ts             # Save and indexing gate decisions
++-- quality-gates.ts             # Sufficiency abort message for the save
 +-- save-context-path.ts         # Save target path helpers
 +-- spec-root-canonical-resolver.ts     # Canonical-first spec-folder resolution (explicit paths preserved)
 +-- spec-root-collision-classifier.ts   # Fail-closed root/packet collision classifier
@@ -144,7 +144,7 @@ runtime/cli/core/
 | `memory-metadata.ts` | Builds metadata used by memory records, deduplication, causal links and evidence snapshots. |
 | `frontmatter-editor.ts` | Injects quality and spec-doc-health metadata and renders trigger-phrase frontmatter. |
 | `post-save-review.ts` | Compares saved frontmatter with JSON payloads and reports drift findings. |
-| `quality-gates.ts` | Decides whether save and indexing quality gates pass or abort. |
+| `quality-gates.ts` | Formats the `INSUFFICIENT_CONTEXT_ABORT` message that `workflow.ts` throws. The two save stops themselves are in `workflow.ts`, and nothing calls the index decision `shouldIndexMemory`. |
 | `index.ts` | Exposes the modules that callers can import from `core`. |
 
 ---

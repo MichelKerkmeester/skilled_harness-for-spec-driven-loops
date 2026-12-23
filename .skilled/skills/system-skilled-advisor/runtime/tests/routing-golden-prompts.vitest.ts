@@ -139,3 +139,29 @@ describe('routing-golden-prompts', () => {
     });
   }
 });
+
+// A golden case skips its mode when the hub does not answer with a route, so a request that
+// must reach one CLI, and one that must reach none, are both held here without a skip.
+describe('plain CLI requests on the CLI hub', () => {
+  it.each([
+    ['ask mistral vibe to write the tests', 'route', ['cli-mistral-vibe']],
+    ['ask vibe to write the tests', 'route', ['cli-mistral-vibe']],
+    ['ask vibe for a second look at this diff', 'route', ['cli-mistral-vibe']],
+    ['ask vibe what this error means', 'route', ['cli-mistral-vibe']],
+    ['ask vibe whether this lock is needed', 'route', ['cli-mistral-vibe']],
+    ['use vibe to review this', 'route', ['cli-mistral-vibe']],
+    ['use pi to review this', 'route', ['cli-pi']],
+    ['ask pi to review this', 'route', ['cli-pi']],
+    ['use cli-opencode with deepseek-v4.1-flash', 'route', ['cli-opencode']],
+    ['use deepseek flash to review this', 'defer', []],
+    ['ask deepseek to review this plan', 'defer', []],
+    ['use vibe colors for the hero', 'defer', []],
+    ['ask vibe questions during the user interview', 'defer', []],
+    ['ask vibe related questions on the dating profile form', 'defer', []],
+    ['give this landing page a calmer vibe', 'defer', []],
+  ])('"%s" answers %s', (prompt, action, modes) => {
+    const route = compiledRouteFor('system-cli-orchestration', prompt);
+    expect(route.action).toBe(action);
+    expect((route.targets ?? []).map((target) => target.workflowMode)).toEqual(modes);
+  });
+});

@@ -6,7 +6,7 @@ trigger_phrases:
   - "mobbin screen examples"
   - "mobbin search screens"
   - "mobbin ui patterns"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Screens (search_screens, the documented tool)
@@ -15,13 +15,13 @@ version: 1.0.0.0
 
 Carries concrete UI-pattern research from real shipped apps: screen types, states, and jobs ("iOS subscription cancellation confirmation", "web empty-state dashboard"), for both `ios` and `web` platforms. This is the home domain of the **single documented tool** — every other intent (apps, flows, elements) is a query design over it.
 
-The capability is READ-ONLY. The live-declared result schema (2026-07-16 fixture) is `{ query, screens[{id, app_name, mobbin_url, image_url, platform}] }`; no detail or image-download tool exists. The formerly disputed `deep` parameter is confirmed as the client-settable `mode` input (`"deep" | "standard" | "fast"`), alongside `limit`, `exclude_screen_ids`, and `image_format`; the actual authenticated response shape is unexercised until a live call.
+The capability is READ-ONLY. The live-declared result schema (2026-07-16 fixture) is `{ query, screens[{id, app_name, mobbin_url, image_url, platform}] }`; no detail or image-download tool exists. The formerly disputed `deep` parameter is confirmed as the client-settable `mode` input (`"deep" | "standard" | "fast"`), alongside `limit`, `exclude_screen_ids`, and `image_format`; no live search response is recorded yet.
 
 ---
 
 ## 2. HOW IT WORKS
 
-The inferred callable `mobbin.mobbin_search_screens({ query, platform, limit? })` takes a natural-language `query` derived from the user's actual words, the required-in-practice `platform: "ios"|"web"` (infer from context; unclear -> ask), and `limit` defaulting to 5 (~15 ceiling guidance; ask before widening materially). It returns `screens: [{ index, id, app_name, mobbin_url, image_url, platform }]`, a `failed[]` list, and inline images in the same order as the metadata — `index` correlates image to record. Follow the official operating sequence: announce a short search plan, call in the same turn, visually inspect the returned references (content, structure, styling, interaction; compare repeats and meaningful differences), and answer from evidence tied to returned screens. Cite by `mobbin_url`; report `failed[]` and missing images as partial success; preserve unknown response fields untouched.
+The confirmed callable `mobbin.mobbin_search_screens({ query, platform, limit? })` takes a natural-language `query` derived from the user's actual words, the required-in-practice `platform: "ios"|"web"` (infer from context; unclear -> ask), and `limit` defaulting to 5 (~15 ceiling guidance; ask before widening materially). It returns `screens: [{ index, id, app_name, mobbin_url, image_url, platform }]`, a `failed[]` list, and inline images in the same order as the metadata — `index` correlates image to record. Follow the official operating sequence: announce a short search plan, call in the same turn, visually inspect the returned references (content, structure, styling, interaction; compare repeats and meaningful differences), and answer from evidence tied to returned screens. Cite by `mobbin_url`; report `failed[]` and missing images as partial success; preserve unknown response fields untouched.
 
 ### Query-intent recipes
 
@@ -47,7 +47,7 @@ The inferred callable `mobbin.mobbin_search_screens({ query, platform, limit? })
 | File | Layer | Role |
 |---|---|---|
 | `references/tool-surface.md` | Shared | Inputs, response shape, inline-image ordering, and the resolved `deep` mode |
-| `references/mcp-wiring.md` | Shared | Inferred callable naming and the discovery-first contract |
+| `references/mcp-wiring.md` | Shared | Callable naming and the discovery-first contract |
 
 ### Validation And Tests
 

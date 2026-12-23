@@ -8,7 +8,7 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/007-software-factory/003-repo-profile-and-publisher"
-    last_updated_at: "2026-12-23T03:20:00Z"
+    last_updated_at: "2026-12-23T04:10:00Z"
     last_updated_by: "close-003"
     recent_action: "Closed the records of the phase after its build"
     next_safe_action: "Run the final gate, then the operator runs T027, T028 and T034"
@@ -25,7 +25,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "close-003-2026-12-23"
       parent_session_id: null
-    completion_pct: 82
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -74,7 +74,7 @@ Paths below `RT` stand for `.skilled/skills/system-skilled-bots/runtime`. Later 
 | `RT/factory/README.md` and three folder READMEs | Created and modified | Setup, example profile, App permissions and known limits |
 | `RT/tests/factory-*.vitest.ts`, `RT/tests/support/` | Created and modified | The suites, the fake GitHub and the kill driver |
 
-The build is in the commits `9ea5a447cfb`, `b160677c04d` and `c01de445678`. Later repairs on the same files are uncommitted on `f14c25187a2`. The first of the three holds the lock together with the private recipe change, so the lock cannot be reverted alone as T033 asked.
+The build is in the commits `9ea5a447cfb`, `b160677c04d` and `c01de445678`. Later repairs on the same files are in the checkpoint `3c808a2ad0a`. The first of the three holds the lock together with the private recipe change, so the lock cannot be reverted alone as T033 asked.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -128,17 +128,24 @@ The reports of these reviews list P2 points that stay as built. Decision Q047 in
 <!-- ANCHOR:verification -->
 ## Verification
 
-Test runs of 2026-12-23, on a worktree where other work was still in progress.
+Test runs of 2026-12-23, 04:03 to 04:12, before the merge of `main`. Each of the six runs exited 0. Together they hold 1199 passed tests and 1 skipped.
 
 | Check | Result |
 |-------|--------|
-| RUNROWS | pending |
+| `factory-diff-guard`, `factory-profile`, `factory-records`, `factory-state` | 68, 163, 24 and 15 passed |
+| `factory-commit-build`, `factory-github-client`, `factory-outgoing-text`, `github-app` | 40, 64, 44 and 27 passed |
+| `factory-publisher` with its `-guard`, `-pull-request` and `-start` files | 41, 41, 35 and 32 passed |
+| `definition`, `dispatch`, `pull-request`, `sandbox` | 65, 59 and 46 passed, `sandbox` 30 passed and 1 skipped |
+| `posture`, `bot-check`, `run-record` | 19, 94 and 27 passed |
+| `fanout-run`, `combo-matrix` in `DL` | 263 and 2 passed |
+| `npm run typecheck` in `RT` | exit 0 |
+| Search for packet references in the factory code, and for an import of `factory/` in `RT/lib` | nothing found |
 
-Not run: the whole suites from the final state, the `sk-code` quality gate on the changed files, any live run against GitHub, any paid run of Claude or Codex, `validate-message.mjs` on a comment (it has no rule kind for one).
+Not run: the whole suites from the final state, any test after the merge of `main`, the `sk-code` quality gate on the changed files, any live run against GitHub, any paid run of Claude or Codex, `validate-message.mjs` on a comment (it has no rule kind for one).
 
 The one whole-suite run of the phase, 2026-12-23 00:25 to 01:00, was taken while `RT` still changed. `DL` passed with 4701 tests and 10 skipped. `RT` had a failing type check and 14 failed tests of 4821. The files of those 14 passed when run again in two smaller runs. No whole `RT` run has exit 0.
 
-`acceptance-criteria.md` has 27 rows Met. AC-018, AC-025 and AC-031 wait for the operator. AC-019 waits for the documents.
+`acceptance-criteria.md` has 28 of 31 rows Met. AC-018, AC-025 and AC-031 wait for the operator.
 <!-- /ANCHOR:verification -->
 
 ---
@@ -149,9 +156,7 @@ The one whole-suite run of the phase, 2026-12-23 00:25 to 01:00, was taken while
 1. **The lock is not proven live.** T034 needs two paid runs that the operator starts. The bot files and the diff are in `scratch/lock-proof/`.
 2. **No live publish.** T027 and T028 need the operator's GitHub App and a push. The click steps are in `scratch/github-app-steps.md`.
 3. **The final gate is open.** T024 and T033 need both whole suites from the final state.
-4. **`USER-GUIDE.md` section 9.4 still stores `github-app-key` with `--store file`.** The factory refuses a file row with `secret-in-file`. Use the command in `RT/factory/README.md`, which stores base64 of DER in the keychain. T004 stays open for this.
-5. **A redirected pointer of the clone leaves the job open.** The profile reader ends first with `git-pointer`, so the job gets no `refused:git-pointer` result. Nothing is pushed. A review found this by reading.
-6. **A check of a tree that a bot changed can lag behind a rewritten branch.** When the source commit is pushed and the checked branch is rewritten before a restart, the job ends as `head-moved` and the new branch stays without a pull request.
+4. **A redirected pointer of the clone leaves the job open.** The profile reader ends first with `git-pointer`, so the job gets no `refused:git-pointer` result. Nothing is pushed. A review found this by reading.
+5. **A check of a tree that a bot changed can lag behind a rewritten branch.** When the source commit is pushed and the checked branch is rewritten before a restart, the job ends as `head-moved` and the new branch stays without a pull request.
 <!-- /ANCHOR:limitations -->
 
----

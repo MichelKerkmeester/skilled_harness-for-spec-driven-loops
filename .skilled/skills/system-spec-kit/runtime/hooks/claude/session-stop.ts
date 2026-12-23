@@ -2,25 +2,19 @@
 // ───────────────────────────────────────────────────────────────────
 // MODULE: Stop Hook — Session Stop
 // ───────────────────────────────────────────────────────────────────
-// Runs on Claude Code Stop event (async). Parses transcript for
-// token usage, stores a snapshot, and updates lightweight session state.
+// Runs on the Claude Code Stop event (async). Records queued operator answers
+// in the bound packet and reports the ones that still wait for a save.
 
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, openSync, fstatSync, readSync, closeSync, realpathSync, type Stats } from 'node:fs';
+import { existsSync, openSync, fstatSync, readSync, closeSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
-import { createInterface } from 'node:readline';
+import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  parseHookStdin, hookLog, withTimeout, HOOK_TIMEOUT_MS, getRequiredSessionId,
+  parseHookStdin, hookLog, withTimeout, HOOK_TIMEOUT_MS,
   type HookInput,
 } from './shared.js';
-import {
-  ensureStateDir, loadState, updateState, cleanStaleStates,
-  type HookState, type HookProducerMetadata, type PersistedHookState,
-} from './hook-state.js';
-import { estimateCost, type TranscriptUsage } from './claude-transcript.js';
+import { cleanStaleStates, ensureStateDir } from './hook-state.js';
 import { isMainModule } from '../../lib/esm-entry.js';
 
 const require = createRequire(import.meta.url);
@@ -51,8 +45,6 @@ const SPEC_FOLDER_PREFIXES = ['.opencode/specs/', 'specs/'] as const;
 const SPEC_FOLDER_CANONICAL_PREFIX = 'specs/';
 const SPEC_FOLDER_SEGMENT_RE = /^\d{2,3}(?:--|-)[\w-]+$/;
 const SPEC_FOLDER_NAMESPACE_SEGMENT_RE = /^[a-z][\w-]+$/i;
-const HOOK_DIR = dirname(fileURLToPath(import.meta.url));
-const AUTOSAVE_TIMEOUT_MS = 4000;
 const STOP_PROJECT_DIR_GIT_TIMEOUT_MS = 1_000;
 const IS_CLI_ENTRY = isMainModule(import.meta.url);
 
@@ -86,37 +78,6 @@ export function resolveStopProjectDir(
   const projectDir = env.CLAUDE_PROJECT_DIR;
   if (typeof projectDir === 'string' && projectDir.length > 0) return projectDir;
   return process.cwd();
-}
-
-function resolveGenerateContextScriptPath(): string | null {
-  // Test-only env override: SPECKIT_GENERATE_CONTEXT_SCRIPT is honored only when
-  // NODE_ENV='test' or SPECKIT_TEST='true'. In production, the env var is ignored
-  // to prevent malformed/hostile values from redirecting autosave script execution
-  // before workflow path resolution.
-  const isTestMode =
-    process.env.NODE_ENV === 'test' || process.env.SPECKIT_TEST === 'true';
-  const explicitPath = isTestMode
-    ? process.env.SPECKIT_GENERATE_CONTEXT_SCRIPT
-    : undefined;
-  const candidates = [
-    explicitPath?.trim(),
-    resolve(HOOK_DIR, '../../cli/dist/continuity/generate-context.js'),
-    resolve(HOOK_DIR, '../../../cli/dist/continuity/generate-context.js'),
-    resolve(process.cwd(), '.skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js'),
-    resolve(process.cwd(), 'runtime/cli/dist/continuity/generate-context.js'),
-  ].filter((candidate): candidate is string => typeof candidate === 'string' && candidate.length > 0);
-
-  for (const candidate of candidates) {
-    try {
-      const fileHandle = openSync(candidate, 'r');
-      closeSync(fileHandle);
-      return candidate;
-    } catch {
-      // Candidate missing or unreadable — continue.
-    }
-  }
-
-  return null;
 }
 
 // A captured answer only becomes durable once a decision record quotes it, so the
@@ -271,7 +232,7 @@ export async function autoRecordDecisions(
       return { status: 'skipped', count: 0, reason: 'no_transcript' };
     }
 
-    const tail = collectTailSpecFolders(transcriptPath, resolveSpecFolderTailBytes(), { trimTrailingPunctuation: true });
+    const tail = collectTailSpecFolders(transcriptPath, resolveSpecFolderTailBytes());
     const folders = [...new Set(tail.folders)];
     if (tail.ioFailed || folders.length !== 1) {
       return { status: 'skipped', count: 0, reason: 'not_one_packet' };
@@ -365,137 +326,7 @@ export function composeStopMessage(
   return parts.length > 0 ? parts.join(' ') : null;
 }
 
-export type SessionStopAutosaveOutcome = 'ran' | 'skipped' | 'failed';
-export type SessionStopRetargetReason =
-  | 'detected_different_packet'
-  | 'no_previous_packet'
-  | 'ambiguous_transcript'
-  | 'transcript_io_failed'
-  | null;
-
-type SpecFolderDetectionReason =
-  | 'current_packet'
-  | 'detected_single_packet'
-  | 'ambiguous_transcript'
-  | 'transcript_io_failed'
-  | 'no_match';
-
-interface DetectSpecFolderOptions {
-  tailBytes?: number;
-}
-
-interface SpecFolderDetectionResult {
-  specFolder: string | null;
-  reason: SpecFolderDetectionReason;
-}
-
-/**
- * Run context autosave using the in-memory merged state returned by the
- * single atomic `updateState()` call.
- *
- * Autosave reads from the merged state carried in-process — NOT from a fresh
- * disk reload. A disk reload here would
- * create a torn-state window where interleaved writers could re-compose
- * fields between the stop hook's atomic write and the autosave spawn.
- */
-async function runContextAutosave(
-  sessionId: string,
-  state: PersistedHookState,
-): Promise<SessionStopAutosaveOutcome> {
-  const specFolder = state.lastSpecFolder?.trim();
-  const summary = state.sessionSummary?.text?.trim();
-
-  if (!specFolder || !summary) {
-    return 'skipped';
-  }
-
-  const scriptPath = resolveGenerateContextScriptPath();
-  if (!scriptPath) {
-    hookLog('warn', 'session-stop', 'Auto-save skipped: generate-context.js not found; no save occurred');
-    return 'skipped';
-  }
-
-  const payload = {
-    specFolder,
-    sessionSummary: summary,
-    observations: [`Auto-saved from Claude Stop hook for session ${sessionId}.`],
-    recent_context: [summary],
-    user_prompts: [],
-    exchanges: [],
-    toolCalls: [],
-  };
-
-  const result = spawnSync(
-    process.execPath,
-    [scriptPath, '--json', JSON.stringify(payload)],
-    {
-      cwd: process.cwd(),
-      encoding: 'utf-8',
-      timeout: AUTOSAVE_TIMEOUT_MS,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      maxBuffer: 1024 * 1024,
-    },
-  );
-
-  if (typeof result.status === 'number' && result.status === 0) {
-    hookLog('info', 'session-stop', `Context auto-save completed for ${specFolder}`);
-    return 'ran';
-  }
-
-  const stderr = (result.stderr ?? '').trim();
-  const stdout = (result.stdout ?? '').trim();
-  const errorText = stderr || stdout || result.error?.message || `exit=${String(result.status)}`;
-  hookLog('warn', 'session-stop', `Context auto-save failed: ${errorText}`);
-  return 'failed';
-}
-
-export interface SessionStopProcessOptions {
-  autosaveMode?: 'enabled' | 'disabled';
-}
-
-export interface OperationResult<T = void> {
-  status: 'ran' | 'skipped' | 'failed';
-  reason?: string;
-  detail?: string;
-  value?: T;
-}
-
-export interface SessionStopProcessResult {
-  touchedPaths: string[];
-  parsedMessageCount: number;
-  autosaveMode: 'enabled' | 'disabled';
-  autosaveOutcome: SessionStopAutosaveOutcome;
-  retargetReason: SessionStopRetargetReason;
-  producerMetadataWritten: boolean;
-  transcriptOutcome: OperationResult<{ parsedMessageCount: number; lastTranscriptOffset: number }>;
-  producerMetadataOutcome: OperationResult<HookProducerMetadata>;
-}
-
-function selectDetectedSpecFolder(
-  normalizedMatches: string[],
-  currentSpecFolder: string | null,
-): string | null {
-  const uniqueMatches = [...new Set(normalizedMatches)];
-  if (uniqueMatches.length === 0) {
-    return null;
-  }
-
-  if (currentSpecFolder && uniqueMatches.includes(currentSpecFolder)) {
-    return currentSpecFolder;
-  }
-
-  if (uniqueMatches.length === 1) {
-    return uniqueMatches[0];
-  }
-
-  return null;
-}
-
-function resolveSpecFolderTailBytes(explicitTailBytes?: number): number {
-  if (Number.isInteger(explicitTailBytes) && explicitTailBytes && explicitTailBytes > 0) {
-    return explicitTailBytes;
-  }
-
+function resolveSpecFolderTailBytes(): number {
   const configuredTailBytes = Number.parseInt(process.env[SPEC_FOLDER_TAIL_BYTES_ENV] ?? '', 10);
   if (Number.isInteger(configuredTailBytes) && configuredTailBytes > 0) {
     return configuredTailBytes;
@@ -504,381 +335,8 @@ function resolveSpecFolderTailBytes(explicitTailBytes?: number): number {
   return DEFAULT_SPEC_FOLDER_TAIL_BYTES;
 }
 
-/**
- * Extract a brief summary from the last assistant message.
- * Truncates to ~200 chars at the nearest sentence boundary.
- */
-function extractSessionSummary(message: string): string {
-  const trimmed = message.trim();
-  if (trimmed.length <= 200) return trimmed;
-
-  // Find the last sentence-ending punctuation within 200 chars
-  const slice = trimmed.slice(0, 200);
-  const lastSentenceEnd = Math.max(
-    slice.lastIndexOf('. '),
-    slice.lastIndexOf('.\n'),
-    slice.lastIndexOf('! '),
-    slice.lastIndexOf('?\n'),
-    slice.lastIndexOf('? '),
-  );
-
-  if (lastSentenceEnd > 80) {
-    // Found a reasonable sentence boundary (at least 80 chars in)
-    return slice.slice(0, lastSentenceEnd + 1);
-  }
-
-  // No good sentence boundary — hard truncate at 200
-  return slice + '...';
-}
-
-/** Log token snapshot details after transcript parsing succeeds. */
-function logTokenSnapshot(
-  usage: { promptTokens: number; completionTokens: number; totalTokens: number; model: string | null },
-  cost: number,
-): void {
-  hookLog('info', 'session-stop', `Token snapshot: ${usage.totalTokens} total (${usage.model ?? 'unknown'}), est. $${cost}`);
-}
-
-/**
- * Build producer metadata from the descriptor snapshot used for parsing.
- *
- * The parser is bounded to this stat's size so usage, cursor, and metadata
- * always describe one transcript generation.
- */
-function buildProducerMetadata(
-  transcriptPath: string,
-  transcriptStat: Stats,
-  usage: TranscriptUsage,
-): HookProducerMetadata {
-  const fingerprint = createHash('sha256')
-    .update(`${transcriptPath}:${transcriptStat.size}:${transcriptStat.mtimeMs}`)
-    .digest('hex')
-    .slice(0, 16);
-
-  return {
-    lastClaudeTurnAt: transcriptStat.mtime.toISOString(),
-    transcript: {
-      path: transcriptPath,
-      fingerprint,
-      sizeBytes: transcriptStat.size,
-      modifiedAt: transcriptStat.mtime.toISOString(),
-    },
-    cacheTokens: {
-      cacheCreationInputTokens: usage.cacheCreationTokens,
-      cacheReadInputTokens: usage.cacheReadTokens,
-    },
-  };
-}
-
-function emptyTranscriptUsage(): TranscriptUsage {
-  return {
-    promptTokens: 0,
-    completionTokens: 0,
-    cacheCreationTokens: 0,
-    cacheReadTokens: 0,
-    totalTokens: 0,
-    messageCount: 0,
-    model: null,
-  };
-}
-
-async function parseTranscriptSnapshot(
-  transcriptPath: string,
-  fileDescriptor: number,
-  startOffset: number,
-  endOffset: number,
-): Promise<{ usage: TranscriptUsage; newOffset: number }> {
-  const usage = emptyTranscriptUsage();
-  if (startOffset >= endOffset) {
-    return { usage, newOffset: endOffset };
-  }
-
-  const stream = createReadStream(transcriptPath, {
-    fd: fileDescriptor,
-    autoClose: false,
-    encoding: 'utf-8',
-    start: startOffset,
-    end: endOffset - 1,
-  });
-  const lineReader = createInterface({ input: stream, crlfDelay: Infinity });
-  for await (const line of lineReader) {
-    if (!line.trim()) continue;
-    try {
-      const parsed = JSON.parse(line) as {
-        message?: {
-          model?: string;
-          usage?: {
-            input_tokens?: number;
-            output_tokens?: number;
-            cache_creation_input_tokens?: number;
-            cache_read_input_tokens?: number;
-          };
-        };
-      };
-      const message = parsed.message;
-      if (message?.usage) {
-        const prompt = message.usage.input_tokens ?? 0;
-        const completion = message.usage.output_tokens ?? 0;
-        usage.promptTokens += prompt;
-        usage.completionTokens += completion;
-        usage.cacheCreationTokens += message.usage.cache_creation_input_tokens ?? 0;
-        usage.cacheReadTokens += message.usage.cache_read_input_tokens ?? 0;
-        usage.totalTokens += prompt + completion;
-        usage.messageCount += 1;
-      }
-      if (message?.model && !usage.model) {
-        usage.model = message.model;
-      }
-    } catch {
-      // Malformed transcript rows do not block Stop processing.
-    }
-  }
-
-  return { usage, newOffset: endOffset };
-}
-
 // ───────────────────────────────────────────────────────────────────
-// 3. MAIN PROCESSING
-// ───────────────────────────────────────────────────────────────────
-
-export async function processStopHook(
-  input: HookInput,
-  options: SessionStopProcessOptions = {},
-): Promise<SessionStopProcessResult> {
-  const autosaveMode = options.autosaveMode ?? 'enabled';
-  let parsedMessageCount = 0;
-  let producerMetadataWritten = false;
-  let autosaveOutcome: SessionStopAutosaveOutcome = 'skipped';
-  let retargetReason: SessionStopRetargetReason = null;
-  let transcriptOutcome: OperationResult<{ parsedMessageCount: number; lastTranscriptOffset: number }> = {
-    status: 'skipped',
-    reason: 'no_transcript_path',
-  };
-  let producerMetadataOutcome: OperationResult<HookProducerMetadata> = {
-    status: 'skipped',
-    reason: 'no_transcript_path',
-  };
-
-  // Guard: only run if stop hook is actively being processed
-  if (input.stop_hook_active === false) {
-    hookLog('info', 'session-stop', 'Stop hook not active, skipping');
-    return {
-      touchedPaths: [],
-      parsedMessageCount,
-      autosaveMode,
-      autosaveOutcome,
-      retargetReason,
-      producerMetadataWritten,
-      transcriptOutcome,
-      producerMetadataOutcome,
-    };
-  }
-
-  const sessionId = getRequiredSessionId(input.session_id, 'session-stop');
-  hookLog('info', 'session-stop', `Stop hook fired for session ${sessionId}`);
-
-  // ────────────────────────────────────────────────────────────────
-  // ACCUMULATE PATCH — do NOT write state mid-flight
-  // ────────────────────────────────────────────────────────────────
-  // Collapse what were previously three
-  // independent `recordStateUpdate()` calls (transcript/metrics+producer,
-  // spec folder retarget, session summary) into a single atomic
-  // `updateState()` at the end of this function. Intermediate writes
-  // would create a torn-state window visible to interleaved writers and
-  // to the autosave process that previously re-read from disk.
-  const stateBeforeStopResult = loadState(sessionId);
-  const stateBeforeStop = stateBeforeStopResult.ok ? stateBeforeStopResult.state : null;
-  const patch: Partial<HookState> = {};
-  let producerMetadata: HookProducerMetadata | null = null;
-
-  // Parse transcript for token usage
-  if (input.transcript_path) {
-    const transcriptPath = input.transcript_path as string;
-    const startOffset = stateBeforeStop?.metrics?.lastTranscriptOffset ?? 0;
-    let fileDescriptor: number | null = null;
-    try {
-      const openedDescriptor = openSync(transcriptPath, 'r');
-      fileDescriptor = openedDescriptor;
-      const transcriptStat = fstatSync(openedDescriptor);
-      const { usage, newOffset } = await parseTranscriptSnapshot(
-        transcriptPath,
-        openedDescriptor,
-        startOffset,
-        transcriptStat.size,
-      );
-
-      parsedMessageCount = usage.messageCount;
-      if (usage.messageCount > 0) {
-        const cost = estimateCost(usage);
-        logTokenSnapshot(usage, cost);
-        transcriptOutcome = {
-          status: 'ran',
-          value: {
-            parsedMessageCount: usage.messageCount,
-            lastTranscriptOffset: newOffset,
-          },
-        };
-
-        try {
-          producerMetadata = buildProducerMetadata(transcriptPath, transcriptStat, usage);
-          producerMetadataOutcome = {
-            status: 'ran',
-            value: producerMetadata,
-          };
-        } catch (err: unknown) {
-          producerMetadataOutcome = {
-            status: 'failed',
-            reason: 'producer_metadata_failed',
-            detail: err instanceof Error ? err.message : String(err),
-          };
-          hookLog('warn', 'session-stop', `Producer metadata build failed: ${producerMetadataOutcome.detail}`);
-        }
-
-        patch.metrics = {
-          estimatedPromptTokens: usage.promptTokens,
-          estimatedCompletionTokens: usage.completionTokens,
-          lastTranscriptOffset: newOffset,
-        };
-        if (producerMetadata) {
-          patch.producerMetadata = producerMetadata;
-        }
-
-        hookLog('info', 'session-stop',
-          `Parsed ${usage.messageCount} messages: ${usage.promptTokens} prompt + ${usage.completionTokens} completion = ${usage.totalTokens} total tokens`);
-      } else {
-        transcriptOutcome = {
-          status: 'skipped',
-          reason: 'no_new_messages',
-        };
-        producerMetadataOutcome = {
-          status: 'skipped',
-          reason: 'no_new_messages',
-        };
-      }
-    } catch (err: unknown) {
-      const detail = err instanceof Error ? err.message : String(err);
-      transcriptOutcome = {
-        status: 'failed',
-        reason: 'transcript_parse_failed',
-        detail,
-      };
-      producerMetadataOutcome = {
-        status: 'failed',
-        reason: 'transcript_parse_failed',
-        detail,
-      };
-      hookLog('warn', 'session-stop', `Transcript parsing failed: ${detail}`);
-    } finally {
-      if (fileDescriptor !== null) {
-        closeSync(fileDescriptor);
-      }
-    }
-  }
-
-  // ────────────────────────────────────────────────────────────────
-  // Auto-detect spec folder from transcript paths
-  // ────────────────────────────────────────────────────────────────
-  // Refresh lastSpecFolder from a fresh state read
-  // immediately before detection, so the "prefer currentSpecFolder"
-  // preference inside selectDetectedSpecFolder does not lock in a stale
-  // generation if another writer advanced the packet target between
-  // handler entry and this step.
-  if (input.transcript_path) {
-    const refreshedStateResult = loadState(sessionId);
-    const refreshedState = refreshedStateResult.ok ? refreshedStateResult.state : null;
-    const currentSpecFolder = refreshedState?.lastSpecFolder ?? stateBeforeStop?.lastSpecFolder ?? null;
-    const detectedSpec = detectSpecFolderResult(
-      input.transcript_path as string,
-      currentSpecFolder,
-    );
-    if (!currentSpecFolder && detectedSpec.specFolder) {
-      patch.lastSpecFolder = detectedSpec.specFolder;
-      retargetReason = 'no_previous_packet';
-      hookLog('info', 'session-stop', `Auto-detected spec folder: ${detectedSpec.specFolder}`);
-    } else if (currentSpecFolder && detectedSpec.specFolder === currentSpecFolder) {
-      hookLog('info', 'session-stop', `Validated active spec folder from transcript: ${detectedSpec.specFolder}`);
-    } else if (
-      currentSpecFolder
-      && detectedSpec.specFolder
-      && detectedSpec.specFolder !== currentSpecFolder
-    ) {
-      retargetReason = 'detected_different_packet';
-      patch.lastSpecFolder = detectedSpec.specFolder;
-      hookLog(
-        'info',
-        'session-stop',
-        `Retargeted autosave spec folder from ${currentSpecFolder} to ${detectedSpec.specFolder}`,
-      );
-    } else if (detectedSpec.reason === 'ambiguous_transcript') {
-      retargetReason = 'ambiguous_transcript';
-      hookLog('warn', 'session-stop', 'Spec folder detection was ambiguous; preserving existing autosave target.');
-    } else if (detectedSpec.reason === 'transcript_io_failed') {
-      retargetReason = 'transcript_io_failed';
-      hookLog('warn', 'session-stop', 'Spec folder detection skipped: transcript I/O failed; preserving existing autosave target.');
-    }
-  }
-
-  // Extract session summary from last assistant message
-  if (input.last_assistant_message) {
-    const text = extractSessionSummary(input.last_assistant_message);
-    patch.sessionSummary = { text, extractedAt: new Date().toISOString() };
-    hookLog('info', 'session-stop', `Session summary extracted (${text.length} chars)`);
-  }
-
-  // ────────────────────────────────────────────────────────────────
-  // Single atomic state write
-  // ────────────────────────────────────────────────────────────────
-  // Apply accumulated patch exactly once.
-  // Consume `persisted: false` — if the write was
-  // attempted but did not land on disk, the autosave MUST abort;
-  // spawning the continuity script would otherwise persist stale disk
-  // state (or a mix of fields from separate generations). When there is
-  // nothing to patch (no transcript, no summary, no retarget), no write
-  // is attempted and autosave falls through to its own skip logic using
-  // the pre-handler state snapshot.
-  const touchedPaths: string[] = [];
-  let autosaveState: PersistedHookState | null = stateBeforeStop;
-  let stateWriteFailed = false;
-
-  if (Object.keys(patch).length > 0) {
-    const updateResult = updateState(sessionId, patch);
-    autosaveState = updateResult.merged;
-    if (updateResult.persisted) {
-      touchedPaths.push(updateResult.path);
-      if (patch.producerMetadata) {
-        producerMetadataWritten = true;
-      }
-    } else {
-      stateWriteFailed = true;
-    }
-  }
-
-  if (autosaveMode === 'enabled') {
-    if (stateWriteFailed) {
-      autosaveOutcome = 'failed';
-    } else if (!autosaveState || !patch.sessionSummary) {
-      // Autosave only content extracted by this Stop invocation.
-      autosaveOutcome = 'skipped';
-    } else {
-      autosaveOutcome = await runContextAutosave(sessionId, autosaveState);
-    }
-  }
-
-  hookLog('info', 'session-stop', `Session ${sessionId} stop processing complete`);
-  return {
-    touchedPaths,
-    parsedMessageCount,
-    autosaveMode,
-    autosaveOutcome,
-    retargetReason,
-    producerMetadataWritten,
-    transcriptOutcome,
-    producerMetadataOutcome,
-  };
-}
-
-// ───────────────────────────────────────────────────────────────────
-// 4. MAIN
+// 3. MAIN
 // ───────────────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
@@ -901,7 +359,6 @@ async function main(): Promise<void> {
     hookLog('warn', 'session-stop', 'No stdin input received');
     return;
   }
-  await processStopHook(input);
 
   if (typeof input.session_id === 'string' && input.session_id.length > 0) {
     const projectDir = resolveStopProjectDir(input);
@@ -916,42 +373,16 @@ async function main(): Promise<void> {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 5. SPEC FOLDER DETECTION
+// 4. SPEC FOLDER DETECTION
 // ───────────────────────────────────────────────────────────────────
-
-/** Detect active spec folder from transcript content */
-function detectSpecFolderResult(
-  transcriptPath: string,
-  currentSpecFolder: string | null = null,
-  options: DetectSpecFolderOptions = {},
-): SpecFolderDetectionResult {
-  const tail = collectTailSpecFolders(transcriptPath, resolveSpecFolderTailBytes(options.tailBytes));
-  if (tail.ioFailed) {
-    return { specFolder: null, reason: 'transcript_io_failed' };
-  }
-  if (tail.folders.length === 0) {
-    return { specFolder: null, reason: 'no_match' };
-  }
-
-  const detectedSpecFolder = selectDetectedSpecFolder(tail.folders, currentSpecFolder);
-  if (detectedSpecFolder) {
-    return {
-      specFolder: detectedSpecFolder,
-      reason: detectedSpecFolder === currentSpecFolder ? 'current_packet' : 'detected_single_packet',
-    };
-  }
-
-  return { specFolder: null, reason: 'ambiguous_transcript' };
-}
 
 /** Read the transcript tail and return every spec folder path it names, normalized. */
 // A path that ends a sentence carries its punctuation and would not normalize. The
-// auto-record check trims it, so a second packet named that way still counts against
-// the one-packet rule instead of silently dropping out.
-function collectTailSpecFolders(
+// punctuation is trimmed, so a second packet named that way still counts against the
+// one-packet rule instead of silently dropping out.
+export function collectTailSpecFolders(
   transcriptPath: string,
   tailBytes: number,
-  options: { trimTrailingPunctuation?: boolean } = {},
 ): { folders: string[]; ioFailed: boolean } {
   let fileDescriptor: number | undefined;
 
@@ -969,8 +400,7 @@ function collectTailSpecFolders(
     const content = buffer.toString('utf-8', 0, bytesRead);
     const folders: string[] = [];
     for (const rawPath of content.match(SPEC_FOLDER_PATH_RE) ?? []) {
-      const candidate = options.trimTrailingPunctuation ? rawPath.replace(/[.,;:!?)\]}>]+$/, '') : rawPath;
-      const normalizedPath = normalizeSpecFolderPath(candidate);
+      const normalizedPath = normalizeSpecFolderPath(rawPath.replace(/[.,;:!?)\]}>]+$/, ''));
       if (normalizedPath) {
         folders.push(normalizedPath);
       }
@@ -983,15 +413,6 @@ function collectTailSpecFolders(
       closeSync(fileDescriptor);
     }
   }
-}
-
-/** Detect active spec folder from transcript content */
-export function detectSpecFolder(
-  transcriptPath: string,
-  currentSpecFolder: string | null = null,
-  options: DetectSpecFolderOptions = {},
-): string | null {
-  return detectSpecFolderResult(transcriptPath, currentSpecFolder, options).specFolder;
 }
 
 function normalizeSpecFolderPath(rawPath: string): string | null {
@@ -1033,7 +454,7 @@ function normalizeSpecFolderPath(rawPath: string): string | null {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 6. ENTRYPOINT
+// 5. ENTRYPOINT
 // ───────────────────────────────────────────────────────────────────
 
 // Run — exit cleanly even on error (async hook, but still must not crash)

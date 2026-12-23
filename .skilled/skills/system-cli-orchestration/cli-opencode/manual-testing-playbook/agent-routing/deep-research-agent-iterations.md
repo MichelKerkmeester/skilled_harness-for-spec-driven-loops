@@ -1,12 +1,12 @@
 ---
 title: "CO-032 -- Deep-research command-owned iteration loop"
 description: "This scenario validates the deep-research loop for `CO-032`. It focuses on confirming `/deep:research:auto` (never a raw `--agent deep-research` dispatch) drives a single iteration against a pre-bound spec packet and persists the real packet-local JSONL/strategy/dashboard state."
-version: 1.4.5.0
+version: 1.4.6.0
 ---
 
 # CO-032 -- Deep-research command-owned iteration loop
 
-**Version note.** This scenario targets OpenCode 2 (2.3.2). `run` has no flag for a registered command, so a command runs through the server API (`POST /api/session/{id}/command`) instead.
+**Version note.** This scenario targets OpenCode 2 (pinned at 2.5.1). `run` has no flag for a registered command, so a command runs through the server API (`POST /api/session/{id}/command`) instead.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-032`.
 

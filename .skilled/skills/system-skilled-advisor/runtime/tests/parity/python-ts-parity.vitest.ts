@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { REFUSED_SKILL_BY_ROW } from '../../scripts/routing-accuracy/capture-command-routing-baseline.mjs';
 import { findAdvisorWorkspaceRoot } from '../../lib/utils/workspace-root.js';
 
 // Private `local-*` skills linked in through this variable live outside the
@@ -32,6 +33,8 @@ process.env.SPECKIT_SKILL_ADVISOR_FORCE_LOCAL = '1';
 delete process.env[PRIVATE_SKILL_ROOTS_ENV];
 
 const { scoreAdvisorPrompt } = await import('../../lib/scorer/fusion.js');
+const { loadAdvisorProjection } = await import('../../lib/scorer/projection.js');
+const { maskRefusedMentions } = await import('../../lib/scorer/refused-mentions.js');
 
 interface CorpusRow {
   readonly id: string;
@@ -39,9 +42,16 @@ interface CorpusRow {
   readonly skill_top_1: string;
 }
 
+interface RefusalRow {
+  readonly id: string;
+  readonly prompt: string;
+  readonly decline_kind?: string;
+}
+
 interface PythonRow {
   readonly prompt: string;
   readonly top: string | null;
+  readonly masked: string;
 }
 
 // Reviewed-accepted top-1 divergences (Python-correct, native scorer diverges),
@@ -93,12 +103,25 @@ function findWorkspaceRoot(): string {
 const WORKSPACE_ROOT = findWorkspaceRoot();
 const SPECKIT_BENCH_CORPUS_PATH = '.skilled/skills/system-skilled-advisor/runtime/scripts/routing-accuracy/labeled-prompts.jsonl';
 const CORPUS_PATH = resolve(WORKSPACE_ROOT, SPECKIT_BENCH_CORPUS_PATH);
+const REFUSED_SKILL_CASES_PATH = resolve(import.meta.dirname, '../fixtures/refused-skill-cases.json');
+const COMMAND_CORPUS_PATH = resolve(dirname(CORPUS_PATH), 'command-prompts.jsonl');
 
 function loadCorpus(): CorpusRow[] {
   return readFileSync(CORPUS_PATH, 'utf8')
     .trim()
     .split('\n')
     .map((line) => JSON.parse(line) as CorpusRow);
+}
+
+// The capture script is plain JavaScript with no declaration file of its own.
+const refusedSkillByRow = REFUSED_SKILL_BY_ROW as unknown as ReadonlyMap<string, string>;
+
+function loadRefusalRows(): RefusalRow[] {
+  return readFileSync(COMMAND_CORPUS_PATH, 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line) as RefusalRow)
+    .filter((row) => row.decline_kind === 'refusal');
 }
 
 function goldSkill(row: CorpusRow): string | null {
@@ -117,7 +140,7 @@ prompts = json.loads(sys.stdin.read())
 out = []
 for prompt in prompts:
     recs = mod.analyze_prompt(prompt=prompt, confidence_threshold=0.8, uncertainty_threshold=0.35, confidence_only=False, show_rejections=False)
-    out.append({'prompt': prompt, 'top': recs[0]['skill'] if recs else None})
+    out.append({'prompt': prompt, 'top': recs[0]['skill'] if recs else None, 'masked': mod._mask_refused_mentions(prompt)})
 print(json.dumps(out))
 `;
   const result = spawnSync('python3', ['-c', script, WORKSPACE_ROOT], {
@@ -285,5 +308,33 @@ describe('027/003 AC-1/AC-2 regression-protection parity and §11 gates', () => 
     // rows removed). The stratified holdout's 40-row sample shifted strata; net accuracy
     // dropped by 1 row. Threshold lowered to track the new baseline.
     expect(holdoutCorrect).toBeGreaterThanOrEqual(17);
+  });
+
+  it('blanks the same refused words in both scorers', () => {
+    const projection = loadAdvisorProjection(WORKSPACE_ROOT);
+    const cases = JSON.parse(readFileSync(REFUSED_SKILL_CASES_PATH, 'utf8')) as Record<string, readonly { readonly prompt: string }[]>;
+    const prompts = [...Object.values(cases).flat(), ...loadRefusalRows()].map((row) => row.prompt);
+    expect(prompts.length).toBeGreaterThan(100);
+    const typescript = prompts.map((prompt) => maskRefusedMentions(prompt, projection));
+    expect(typescript.filter((masked, index) => masked !== prompts[index]).length).toBeGreaterThan(30);
+    expect(runPython(prompts).map((row) => row.masked)).toEqual(typescript);
+  });
+
+  it('drops a refused skill in both scorers', () => {
+    const rows = loadRefusalRows();
+    expect(rows.length).toBe(6);
+    // The control asks for one of the refused skills, so a scorer that answers
+    // nothing at all cannot pass this case.
+    const control = 'do not skip the deep review';
+    const python = runPython([...rows.map((row) => row.prompt), control]);
+    const picked = rows.flatMap((row, index) => [
+      ...(python[index].top === refusedSkillByRow.get(row.id) ? [`${row.id}: python`] : []),
+      ...(scoreAdvisorPrompt(row.prompt, { workspaceRoot: WORKSPACE_ROOT }).topSkill === refusedSkillByRow.get(row.id)
+        ? [`${row.id}: typescript`]
+        : []),
+    ]);
+    expect(picked).toEqual([]);
+    expect(python[rows.length].top).toBe('system-deep-loop');
+    expect(scoreAdvisorPrompt(control, { workspaceRoot: WORKSPACE_ROOT }).topSkill).toBe('system-deep-loop');
   });
 });

@@ -6,7 +6,7 @@ trigger_phrases:
   - "mobbin ux flow"
   - "mobbin user journey"
   - "mobbin flow references"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Flows (flow-intent queries over search_screens)
@@ -47,7 +47,7 @@ Compose the query as one user journey — for example `"onboarding with personal
 | File | Layer | Role |
 |---|---|---|
 | `references/tool-surface.md` | Shared | The flow-intent workflow and the reconstruction-as-inference rule |
-| `references/mcp-wiring.md` | Shared | Inferred callable naming and the discovery-first contract |
+| `references/mcp-wiring.md` | Shared | Callable naming and the discovery-first contract |
 
 ### Validation And Tests
 

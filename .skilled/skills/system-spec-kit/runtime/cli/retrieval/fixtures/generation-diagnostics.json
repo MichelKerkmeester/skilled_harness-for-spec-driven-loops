@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7387,
-    "ok": 22252,
+    "missing-frontmatter": 7391,
+    "ok": 22276,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31264,
+  "documentsScanned": 31292,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "dde4ae0d1b7549da11c60e2e47b231d3bc38a784b19dbe7bb87a3c60eb7fcec9",
+  "manifestHash": "aa4851f6ce82c6300ed505b5a21fd3f4f5b361fbc3ed1c243414d530b1f60d32",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -26,7 +26,7 @@
       "generic-workflow-word": 71,
       "numeric-only": 38,
       "prose-sentence": 15,
-      "single-token": 345,
+      "single-token": 344,
       "stop-word-only": 9,
       "template-default": 22
     },
@@ -35,9 +35,9 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48420,
+      "ok": 48505,
       "prose-sentence": 24,
-      "single-token": 151,
+      "single-token": 150,
       "stop-word-only": 1,
       "template-default": 19
     }
@@ -31870,6 +31870,30 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/factory/declined-proposal-python.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/factory/factory-recipes-pass-the-gate.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/factory/private-recipe-folder.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/factory/wrong-settings-field.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-skilled-bots/manual-testing-playbook/foundations/first-run-setup-declined-step-waits.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -56032,10 +56056,6 @@
     },
     {
       "path": ".skilled/hooks/session-lifecycle/pi/session-start-context.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/pi/session-stop-context.ts",
       "reason": "symlink not followed"
     },
     {

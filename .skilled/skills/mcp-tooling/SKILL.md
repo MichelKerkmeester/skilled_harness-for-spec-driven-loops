@@ -2,7 +2,7 @@
 name: mcp-tooling
 description: "Parent hub for five modes: two workflow modes and three read-only design transports routed by workflowMode."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob, mcp__code_mode__call_tool_chain]
-version: 1.10.4.0
+version: 1.10.5.0
 metadata:
   family: mcp
 ---
@@ -47,12 +47,12 @@ Use this hub for any request that names one of its five tool-bridge surfaces. Th
 Stage one scores `hub-router.json` `routerSignals` against `vocabularyClasses` and reads `mode-registry.json` to select one mode, an ordered bundle, or a defer outcome.
 Stage two lives in the root [`ROUTER.md`](./ROUTER.md), which maps each mode's tool intent to the packet-qualified leaf resources it loads.
 The hub selects a mode, and `ROUTER.md` selects that mode's leaves.
-Run the compiled-routing directive in [`ROUTER.md`](./ROUTER.md) before selecting hub resources.
 
 The advisor routes every MCP tool-bridge request to the single identity `mcp-tooling`.
 Resolve a mode with `node .skilled/bin/compiled-route.cjs --hub mcp-tooling --prompt-file <task-file>` (write the task there with your file tool, never a heredoc).
 Follow the decision: `route` loads `targets`, and `clarify` or `defer` asks for the missing tool identity.
 A scored route loads only the selected mode's resources, so the fallback resource is never added to it.
+When the decision lists `resources`, read those files and each target packet's `SKILL.md`, and skip [`ROUTER.md`](./ROUTER.md). Without that key, read `ROUTER.md` first.
 
 ---
 

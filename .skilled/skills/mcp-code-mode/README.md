@@ -7,7 +7,7 @@ trigger_phrases:
   - "mcp tools"
   - "tool orchestration"
   - "context reduction"
-version: 1.0.10.0
+version: 1.0.10.1
 ---
 
 # mcp-code-mode
@@ -182,6 +182,9 @@ The [mcp-browser-use](../mcp-browser-use/SKILL.md) hub dispatches three browser 
 | `TypeError: <manual>.<manual> is not a function` | A double dot where an underscore belongs | Use one dot, then the repeated manual name and an underscore |
 | A missing-variable error that names a prefixed key | `.env` holds the plain key. Code Mode reads the prefixed name | Prefix the key with the manual name and double each underscore in that name |
 | A call stops at about 30 seconds | The default `timeout` is 30,000 ms | Set `timeout` on `call_tool_chain` for the size of the flow |
+| The first call of a session takes up to a minute | The server connects at once and registers its manuals after that. A tool server that never answers is dropped after 60 seconds, and servers that hang in one manual add up | Read the server log for `Failed to discover tools`, then repair or disable that manual |
+| `Code Mode could not start from <path>` | The config is valid JSON but breaks the schema | Correct the field the error names. The next call reads the file again |
+| `list_tools()` returns no tools at all | The config is not valid JSON, so the server logged a warning and started without manuals | Run `jq . .utcp_config.json`, correct the file and restart the session |
 | A manual is missing from `list_tools()` | The entry is `disabled` or the server is registered natively in the runtime config | Check `disabled` in `.utcp_config.json`, else call the native tool by its own name |
 
 ---

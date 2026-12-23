@@ -24,7 +24,7 @@ import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync
 import { join } from 'node:path';
 
 import { ownerAlive } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
-import { buildActivity, formatSinceApproval, sinceApprovalOf, withdrawnKey } from './activity.js';
+import { buildActivity, formatSinceApproval, runKey, sinceApprovalOf, withdrawnKey } from './activity.js';
 import { approvalKeyOf, readApproval } from './approval.js';
 import { listNeedsYouItems } from './needs-you.js';
 import { leaseStartToken, leftoverChildOf, readRunProgress } from './run-control.js';
@@ -40,6 +40,7 @@ import { DEFAULT_RETENTION, IDENTITY_PATTERN } from './repo-config.js';
 import { validateRequest } from './request-record.js';
 import { quarantineByReason, queuePaths } from './request-queue.js';
 import { describeStart } from './routine.js';
+import { readRunRecord, vendorFacts } from './run-record.js';
 import { listSlots } from './slot-lister.js';
 import { readSpendWindowState } from './spend-window.js';
 import { identityStatePaths, isSafeSegment, readRegisteredRoots, readRetiredIdentities, recordFile, retireIdentityRoots } from './state-root.js';
@@ -67,6 +68,7 @@ import type { WithdrawnCause } from './needs-you.js';
 import type { InstallCheck, InstallerSeams, InstallRecord } from './installer.js';
 import type { LaunchdPrint } from './launchctl-print.js';
 import type { Result } from './repo-config.js';
+import type { VendorFacts } from './run-record.js';
 import type { LeaseSideFile } from './runner.js';
 import type { BuildReport, IndexOptions, IndexSnapshot, RunRow, RunSummary, StatusIndex } from './status-index.js';
 
@@ -992,7 +994,29 @@ export function activityReport(input: ActivityInput): Result<ActivityPayload> {
     queued.push(...queuedRequestsFor(input, identity));
     fires.push(...scheduleFiresFor(input, identity, key, snapshot, now));
   }
-  return { ok: true, value: buildActivity({ snapshot, live, queued, fires, now, describe: input.describe ?? describeStart, withdrawn }) };
+  const vendors = delegatedRuns(input.stateRoot, snapshot);
+  return { ok: true, value: buildActivity({ snapshot, live, queued, fires, now, describe: input.describe ?? describeStart, withdrawn, vendors }) };
+}
+
+/**
+ * The vendor facts of every delegated run the index holds, read from the run records. The index
+ * never rewrites a run's row, and a pull request that opens later is written on the record alone.
+ */
+function delegatedRuns(stateRoot: string, snapshot: IndexSnapshot): Map<string, VendorFacts> {
+  const vendors = new Map<string, VendorFacts>();
+  for (const row of snapshot.runs) {
+    let state: string | undefined;
+    try {
+      state = (JSON.parse(row.summary) as RunSummary).vendorState;
+    } catch {
+      // A summary that does not parse draws no run row, so there is nothing to add to it.
+    }
+    if (state === undefined) continue;
+    const read = readRunRecord(stateRoot, row.identity, row.runId);
+    const facts = vendorFacts(read.ok ? read.value.record.evidence : { vendorState: state });
+    if (facts !== null) vendors.set(runKey(row.identityKey, row.runId), facts);
+  }
+  return vendors;
 }
 
 /** Drop the index and build it again from the run records and needs-you items. */

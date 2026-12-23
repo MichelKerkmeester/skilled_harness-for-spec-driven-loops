@@ -59,6 +59,8 @@ export interface RunEntry {
   reason: string | null;
   detail: string | null;
   progress: RunProgress | null;
+  /** The vendor task of a delegated run as one line. Absent on a local run. */
+  vendor?: string;
 }
 
 /** One question, with its answer once it has one. */
@@ -165,6 +167,7 @@ function runEntries(sources: TimelineSources): { runs: RunEntry[]; truncated: bo
       kind: 'run', at: row.at, runId: row.runId, state, actor: row.actor,
       trigger: row.trigger ?? null, durationMs: row.durationMs ?? null,
       reason: row.reason, detail: row.detail, progress: row.progress,
+      ...(row.vendor === undefined ? {} : { vendor: row.vendor }),
     });
   }
   runs.sort((left, right) => Date.parse(right.at) - Date.parse(left.at));
@@ -251,7 +254,7 @@ export function formatTimeline(payload: TimelinePayload): string[] {
   for (const entry of payload.entries) {
     if (entry.kind === 'schedule') lines.push(`schedule\t${entry.summary ?? '-'}\tnext ${entry.nextFireAt ?? '-'}`);
     else if (entry.kind === 'message') lines.push(`${entry.at}\t${entry.role === 'human' ? entry.by : payload.botId}\t${entry.text.split('\n')[0]}`);
-    else if (entry.kind === 'run') lines.push(`${entry.at}\trun ${entry.state}\t${entry.runId ?? '-'}${entry.reason === null ? '' : `\treason ${entry.reason}`}`);
+    else if (entry.kind === 'run') lines.push(`${entry.at}\trun ${entry.state}\t${entry.runId ?? '-'}${entry.reason === null ? '' : `\treason ${entry.reason}`}${entry.vendor === undefined ? '' : `\t${entry.vendor}`}`);
     else lines.push(`${entry.at}\titem ${entry.state}\t${entry.id}\t${entry.question}${typeof entry.withdrawnCause === 'string' ? `\twithdrawn ${entry.withdrawnCause}` : ''}`);
   }
   return lines;

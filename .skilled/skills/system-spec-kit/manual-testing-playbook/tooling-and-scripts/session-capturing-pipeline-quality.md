@@ -1,7 +1,7 @@
 ---
 title: "M-007 -- Session Capturing Pipeline Quality"
 description: "This snippet preserves the canonical memory/spec-kit operator workflow for `M-007`."
-version: 1.6.0.26
+version: 1.6.1.0
 id: tooling-and-scripts-session-capturing-pipeline-quality
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -19,12 +19,12 @@ This snippet preserves the canonical memory/spec-kit operator workflow for `M-00
 
 
 - Objective: This snippet preserves the canonical memory/spec-kit operator workflow for `M-007`.
-- Real user request: `` Please validate Session Capturing Pipeline Quality against grep -n 'crypto.randomBytes' .skilled/skills/system-spec-kit/runtime/cli/extractors/session-extractor.ts and tell me whether the expected signals are present: Part I hardening remains active.; Native fallback ordering behaves deterministically across all five configured capture backends.; Direct-mode caller preference can reorder the first attempt without changing JSON authority or the rest of the fallback chain.; Native discovery uses canonical `.opencode` workspace identity rather than raw path equality.; Same-workspace generic infrastructure activity is not sufficient evidence for saving into a specific spec folder.; Explicit CLI targeting can warn on missing same-workspace spec anchors without bypassing later hard overlap, contamination, sufficiency, or quality checks.; Rich saves score materially above thin saves.; Thin aligned saves fail explicitly with `INSUFFICIENT_CONTEXT_ABORT`.; V10-only captured-session validation failures warn and continue, while V8/V9 hard-block contamination still aborts.; `--stdin` and `--json` preserve file-mode structured-input semantics with the documented target-authority rules, including `toolCalls` / `exchanges` preservation.; File-backed JSON remains on the authoritative structured path and does not reopen the abandoned hybrid-enrichment branch.; Claude `tool title with path` content no longer forces the 0.60 cap, while non-Claude sources still follow the capped path.; Phase 018 output-quality fixes keep decision rendering distinct, status recovery accurate, blocker detection specific, trigger/code-pattern noise lower, separator parsing broader, tree thinning bounded, and structured-data conversation output richer.; Direct positional saves exit non-zero with clear migration guidance to the structured JSON contract.; Rendered files preserve ANCHOR tags and frontmatter trigger phrases are session-specific.; Indexing succeeds when validation passes. ``
+- Real user request: `` Please validate Session Capturing Pipeline Quality against grep -n 'crypto.randomBytes' .skilled/skills/system-spec-kit/runtime/cli/extractors/session-extractor.ts and tell me whether the expected signals are present: Part I hardening remains active.; A `capture` save whose files do not belong to the target spec folder fails.; A `capture` save without a spec anchor warns, and the file overlap, sufficiency and score checks still run after it.; Rich saves score materially above thin saves.; Thin aligned saves fail explicitly with `INSUFFICIENT_CONTEXT_ABORT`.; A failed V10 costs 0.01 and a failed V8 or V9 costs 0.10 each, and a save aborts with `QUALITY_GATE_ABORT` only below the 0.15 limit.; `--stdin` and `--json` preserve file-mode structured-input semantics with the documented target-authority rules, including `toolCalls` / `exchanges` preservation.; File-backed JSON remains on the authoritative structured path and does not reopen the abandoned hybrid-enrichment branch.; The save command always uses the `file` source profile, so `tool title with path` content gets no downgrade.; Phase 018 output-quality fixes keep decision rendering distinct, status recovery accurate, blocker detection specific, trigger/code-pattern noise lower, separator parsing broader, tree thinning bounded, and structured-data conversation output richer.; Direct positional saves exit non-zero with clear migration guidance to the structured JSON contract.; A completed save writes `description.json` and `graph-metadata.json` in the packet. ``
 - Prompt: `Validate Session Capturing Pipeline Quality against grep -n 'crypto.randomBytes' .skilled/skills/system-spec-kit/runtime/cli/extractors/session-extractor.ts and report cited pass/fail evidence.`
 - Expected execution process: Run the documented TEST EXECUTION command sequence, capture the transcript and evidence, compare the observed output against the expected signals, and return the pass/fail verdict.
-- Expected signals: Part I hardening remains active.; Native fallback ordering behaves deterministically across all five configured capture backends.; Direct-mode caller preference can reorder the first attempt without changing JSON authority or the rest of the fallback chain.; Native discovery uses canonical `.opencode` workspace identity rather than raw path equality.; Same-workspace generic infrastructure activity is not sufficient evidence for saving into a specific spec folder.; Explicit CLI targeting can warn on missing same-workspace spec anchors without bypassing later hard overlap, contamination, sufficiency, or quality checks.; Rich saves score materially above thin saves.; Thin aligned saves fail explicitly with `INSUFFICIENT_CONTEXT_ABORT`.; V10-only captured-session validation failures warn and continue, while V8/V9 hard-block contamination still aborts.; `--stdin` and `--json` preserve file-mode structured-input semantics with the documented target-authority rules, including `toolCalls` / `exchanges` preservation.; File-backed JSON remains on the authoritative structured path and does not reopen the abandoned hybrid-enrichment branch.; Claude `tool title with path` content no longer forces the 0.60 cap, while non-Claude sources still follow the capped path.; Phase 018 output-quality fixes keep decision rendering distinct, status recovery accurate, blocker detection specific, trigger/code-pattern noise lower, separator parsing broader, tree thinning bounded, and structured-data conversation output richer.; Direct positional saves exit non-zero with clear migration guidance to the structured JSON contract.; Rendered files preserve ANCHOR tags and frontmatter trigger phrases are session-specific.; Indexing succeeds when validation passes
+- Expected signals: Part I hardening remains active.; A `capture` save whose files do not belong to the target spec folder fails.; A `capture` save without a spec anchor warns, and the file overlap, sufficiency and score checks still run after it.; Rich saves score materially above thin saves.; Thin aligned saves fail explicitly with `INSUFFICIENT_CONTEXT_ABORT`.; A failed V10 costs 0.01 and a failed V8 or V9 costs 0.10 each, and a save aborts with `QUALITY_GATE_ABORT` only below the 0.15 limit.; `--stdin` and `--json` preserve file-mode structured-input semantics with the documented target-authority rules, including `toolCalls` / `exchanges` preservation.; File-backed JSON remains on the authoritative structured path and does not reopen the abandoned hybrid-enrichment branch.; The save command always uses the `file` source profile, so `tool title with path` content gets no downgrade.; Phase 018 output-quality fixes keep decision rendering distinct, status recovery accurate, blocker detection specific, trigger/code-pattern noise lower, separator parsing broader, tree thinning bounded, and structured-data conversation output richer.; Direct positional saves exit non-zero with clear migration guidance to the structured JSON contract.; A completed save writes `description.json` and `graph-metadata.json` in the packet
 - Desired user-visible outcome: A concise pass/fail verdict with the main reason and cited evidence.
-- Pass/fail: All automated commands pass.; Package-clean MCP verification passes alongside the scripts-side closure suite.; `M-007a` validates and lands the canonical save.; `M-007b` proves thin aligned JSON now fails `INSUFFICIENT_CONTEXT_ABORT` with lower diagnostic quality than `M-007a` and with no new spec-doc record file written.; `M-007c` proves the explicit-CLI same-workspace captured-session run warns on missing anchors and still hard-fails `ALIGNMENT_BLOCK` when file overlap is too low.; `M-007d` shows provenance-tagged enrichment.; `M-007d` also proves ANCHOR preservation, rendered-memory contract compliance, and frontmatter trigger-phrase quality.; `M-007e` proves OpenCode precedence does not override the later save-path gates.; `M-007f` through `M-007h` prove per-backend native capture selection and save-gate behavior under canonical `.opencode` workspace identity, the direct-mode caller hint, and the tightened alignment plus insufficiency gates without malformed trigger rendering or `V5` corruption. They are not, by themselves, full Hydra end-to-end proof for those CLIs.; `M-007j` proves final `NO_DATA_FILE` behavior.; `M-007k` through `M-007q` prove the Phase 017 captured-session soft-warning vs hard-block split, structured-input authority, shipped `toolCalls` / `exchanges` support, file-backed JSON authority, Claude-only contamination downgrade, and the Phase 018 output-quality hardening.
+- Pass/fail: All automated commands pass.; Package-clean MCP verification passes alongside the scripts-side closure suite.; `M-007a` validates and lands the canonical save.; `M-007b` proves thin aligned JSON now fails `INSUFFICIENT_CONTEXT_ABORT` with lower diagnostic quality than `M-007a` and with no new spec-doc record file written.; `M-007c` proves the `capture` save warns on missing anchors and still hard-fails `ALIGNMENT_BLOCK` when file overlap is too low.; `M-007d` shows the enrichment step of a `capture` save.; `M-007j` proves final `NO_DATA_FILE` behavior.; `M-007k` through `M-007q` prove the score effect of a failed V10, V8 or V9, structured-input authority, shipped `toolCalls` / `exchanges` support, file-backed JSON authority, the `file` source profile of the save command, and the Phase 018 output-quality hardening.
 
 ---
 
@@ -33,33 +33,26 @@ This snippet preserves the canonical memory/spec-kit operator workflow for `M-00
 ### Prompt
 
 `Validate Session Capturing Pipeline Quality against grep -n 'crypto.randomBytes' .skilled/skills/system-spec-kit/runtime/cli/extractors/session-extractor.ts and report cited pass/fail evidence.`
-- Canonical workspace rule:
-  - Native capture targets the repo-local `.opencode` workspace identity.
-  - Backend-native repo-root, `.opencode`, and git-root path forms count as equivalent only when they normalize to the same workspace.
 - Shared durability rule:
   - Save success now requires more than discovery and alignment.
-  - The generated memory must preserve enough durable evidence to pass the shared semantic sufficiency contract.
+  - The saved content must preserve enough durable evidence to pass the shared semantic sufficiency contract.
   - Thin aligned saves are expected to fail with `INSUFFICIENT_CONTEXT_ABORT`.
-- Render quality rule:
-  - Successful saves must also satisfy the shared rendered-memory template contract.
-  - Generated memory files must preserve ANCHOR comments through cleanup.
-  - Missing mandatory anchors or HTML ids, raw Mustache leakage, and duplicate top-of-body separators must hard-fail before indexing.
-  - Frontmatter `trigger_phrases` must come from session-specific extraction and never fall back to generic placeholders.
+- Gate rule:
+  - Two evidence gates stop a save: `INSUFFICIENT_CONTEXT_ABORT`, and `QUALITY_GATE_ABORT` below the 0.15 quality limit.
+  - A failed validation rule only lowers the quality score. The write and index dispositions of the validator are not used by the save.
+  - The save renders no memory file and has no index step.
 - Scenario set:
-  - `M-007a` JSON authority and successful indexing
+  - `M-007a` JSON authority and a completed save
   - `M-007b` Thin JSON insufficiency rejection and lower-score behavior
-  - `M-007c` Explicit-CLI mis-scoped captured-session warning and overlap-block path
-  - `M-007d` Spec-folder and git-context enrichment presence
-  - `M-007e` OpenCode precedence
-  - `M-007f` Claude fallback
-  - `M-007g` OpenCode fallback
-  - `M-007h` Copilot fallback
+  - `M-007c` Mis-scoped `capture` save: warning and overlap block
+  - `M-007d` Enrichment step of a `capture` save
+  - `M-007e` to `M-007h` tested the choice between native capture backends. Those backends no longer exist, so the scenarios were removed
   - `M-007j` Final `NO_DATA_FILE` hard-fail
-  - `M-007k` V10-only captured-session save warns and proceeds
-  - `M-007l` V8/V9 captured-session contamination still aborts
+  - `M-007k` A failed V10 costs 0.01 and does not stop a save
+  - `M-007l` A failed V8 or V9 costs 0.10 each and does not stop a save on its own
   - `M-007m` `--stdin` structured JSON with explicit CLI target precedence
   - `M-007n` `--json` structured JSON with payload-target fallback
-  - `M-007o` Claude tool-path downgrade vs non-Claude capped path
+  - `M-007o` `file` source profile without a tool-path downgrade
   - `M-007p` Structured-summary JSON coverage and file-backed authority
   - `M-007q` Phase 018 output-quality hardening
 - Latest automated baseline refresh:
@@ -75,7 +68,6 @@ This snippet preserves the canonical memory/spec-kit operator workflow for `M-00
     - `grep -n 'claude-code-capture\|opencode-cli-capture\|copilot-cli-capture' .skilled/skills/system-spec-kit/runtime/cli/loaders/data-loader.ts .skilled/skills/system-spec-kit/runtime/cli/utils/input-normalizer.ts`
     - `grep -n 'INSUFFICIENT_CONTEXT_ABORT\|evaluateMemorySufficiency' .skilled/skills/system-spec-kit/runtime/cli/core/workflow.ts .skilled/skills/system-spec-kit/shared/parsing/memory-sufficiency.ts`
     - `grep -n 'WORKFLOW_HTML_COMMENT_RE\|stripWorkflowHtmlOutsideCodeFences' .skilled/skills/system-spec-kit/runtime/cli/core/workflow.ts`
-    - `grep -n 'SYSTEM_SPEC_KIT_CAPTURE_SOURCE\|trigger_phrases' .skilled/skills/system-spec-kit/runtime/cli/loaders/data-loader.ts .skilled/skills/system-spec-kit/runtime/cli/continuity/generate-context.ts`
   - Targeted automated closure suite:
     - `cd .skilled/skills/system-spec-kit/runtime/cli && npm run check`
     - `cd .skilled/skills/system-spec-kit/runtime/cli && npm run build`
@@ -91,41 +83,33 @@ This snippet preserves the canonical memory/spec-kit operator workflow for `M-00
     - `python3 .skilled/skills/sk-code/sk-code-quality/scripts/verify_alignment_drift.py --root .skilled/skills/system-spec-kit/runtime/cli`
     - `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <spec-folder>`
   - Manual/e2e scenarios:
-    - `M-007a` Rich JSON-mode save: run `node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js <json-data-file> 009-perfect-session-capturing` with a populated synthetic or sandbox JSON file and verify `qualityValidation.valid === true`, indexing succeeds, and a spec-doc record ID is returned.
-    - `M-007a` Rich JSON-mode save: use the documented snake_case JSON contract or camelCase equivalent, then verify `qualityValidation.valid === true`, indexing succeeds, and a spec-doc record ID is returned.
+    - `M-007a` Rich JSON-mode save: run `node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js <json-data-file> <sandbox-spec-folder>` with a populated synthetic or sandbox JSON file. Verify exit 0 and that `description.json` and `graph-metadata.json` in the packet are written.
+    - `M-007a` Rich JSON-mode save: repeat it with the documented snake_case JSON contract or its camelCase equivalent, and verify the same result.
     - `M-007b` Thin JSON insufficiency: rerun `generate-context.js` with intentionally thin JSON input using the documented snake_case contract and verify it now fails `INSUFFICIENT_CONTEXT_ABORT` before file write, with a materially lower diagnostic score than `M-007a`.
-    - `M-007c` Explicit-CLI mis-scoped captured-session warning: run a same-workspace captured-session save whose prompts, tool metadata, and file hints do not contain any target-spec anchor and verify it emits `ALIGNMENT_WARNING`. If the file-path overlap remains below the hard threshold, verify the run still fails `ALIGNMENT_BLOCK`.
-    - `M-007d` Git/spec-folder enrichment and render quality: inspect generated output and confirm provenance-tagged observations/files from both git and spec-folder enrichment are present, ANCHOR comments remain in the rendered file, frontmatter `trigger_phrases` no longer contain `memory dashboard`, `session summary`, or `context template`, and the rendered-memory contract remains valid.
-    - `M-007e` OpenCode precedence: when a usable OpenCode session exists, verify the loader selects OpenCode first. If the session is same-workspace but off-spec, discovery may still succeed, but the run must still pass the later alignment, contamination, sufficiency, and quality gates before indexing.
-    - `M-007f` Claude fallback: temporarily force the OpenCode path empty and run direct mode with `SYSTEM_SPEC_KIT_CAPTURE_SOURCE=claude`, then verify a matching Claude transcript is selected when its stored repo-root or `.opencode` path resolves to the same workspace identity. After selection, the save outcome must be driven by the later gates: missing spec anchors should warn when the CLI target is explicit, low file-path overlap may still `ALIGNMENT_BLOCK`, foreign-spec-dominated output may still `QUALITY_GATE_ABORT` via `V8`, and sufficiently rich aligned output may index.
-    - `M-007g` OpenCode fallback: temporarily force OpenCode and Claude empty and run direct mode with `SYSTEM_SPEC_KIT_CAPTURE_SOURCE=opencode`, then verify a matching OpenCode transcript is selected when `session_meta.payload.cwd` resolves to the same workspace identity. For an aligned tool-rich transcript, verify the run no longer false-fails `V7` and may validate/index if it is otherwise sufficient.
-    - `M-007h` Copilot fallback: temporarily force OpenCode, Claude, and OpenCode empty and run direct mode with `SYSTEM_SPEC_KIT_CAPTURE_SOURCE=copilot`, then verify a matching Copilot workspace/session is selected when `cwd` or `git_root` resolves to the same workspace identity. The save must then follow the normal later gates: thin sessions fail `INSUFFICIENT_CONTEXT_ABORT`, while sufficiently rich aligned sessions may validate/index.
-    - `M-007j` Full hard-fail: ensure no usable JSON input or native backend is available and verify the loader returns explicit `NO_DATA_FILE` rather than partial or contaminated output.
-    - `M-007k` V10-only captured-session quality warning: verify a captured-session save whose only failed validation rule is V10 now continues with `QUALITY_GATE_WARN` and can still complete the save path.
-    - `M-007l` V8/V9 hard-block retention: verify a captured-session save with foreign-spec contamination still aborts with `QUALITY_GATE_ABORT`.
+    - `M-007c` Mis-scoped `capture` save: run a JSON save with `"saveMode": "capture"` whose text and `filesChanged` name only files outside the target spec folder. Verify that it prints `ALIGNMENT_WARNING`, fails with `ALIGNMENT_BLOCK` and exits 1.
+    - `M-007d` Enrichment: run a JSON save with `"saveMode": "capture"` whose `filesChanged` names a file inside the target spec folder. Verify that the log prints `Enriching captured-session data` and `Enrichment complete`. A save in the default mode does not run this step.
+    - `M-007j` Full hard-fail: run `generate-context.js` without an input and verify that it fails with `NO_DATA_FILE` and exits 1 instead of saving partial output.
+    - `M-007k` V10 score: run `scoreMemoryQuality` from `runtime/cli/dist/extractors/quality-scorer.js` with V10 as the only failed rule and verify a score of 0.99.
+    - `M-007l` V8 and V9 score: run the same scorer with V8 failed and then with V8 and V9 failed, and verify 0.90 and 0.80. Then run a JSON save whose summary names one foreign spec id at least three times. Verify that the log shows `failed_rules:V8` and that the save still exits 0.
     - `M-007m` `--stdin` structured input: pipe valid structured JSON into `node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js --stdin <target-spec-folder>` and confirm the explicit CLI target wins over any payload `specFolder`, while `toolCalls` and `exchanges` survive into the generated output.
     - `M-007n` `--json` structured input: run `node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js --json '<payload>'` and confirm the payload target is used when no explicit CLI target is provided, while file-backed JSON remains on the authoritative structured path instead of entering runtime-derived reconstruction.
-    - `M-007o` Claude contamination downgrade: compare a Claude structured/captured-session input containing `tool title with path` content against a non-Claude source with the same text and verify Claude avoids the old 0.60 cap while the non-Claude path remains capped.
+    - `M-007o` Source profile: run `node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js <json-data-file> <sandbox-spec-folder>` with a JSON file that sets `"_source": "claude-code-capture"` and carries `tool title with path` content. Use the file form, because `--stdin` and `--json` replace `_source` with `file` and save in `json` mode. Name at least one file inside the target spec folder in `filesChanged`, because in a JSON file this `_source` also selects `capture` mode and its alignment check aborts with `ALIGNMENT_BLOCK` when too few files belong to the packet. Verify that only the contamination profile is `file`, so the high-severity contamination cap of 0.60 still applies. `contamination-filter.vitest.ts` covers the downgrade of the capture profiles.
     - `M-007p` Structured-summary and file-authority verification: run a rich structured JSON save and confirm `toolCalls` and `exchanges` are accepted and preserved, then verify a file-backed payload remains on the structured path rather than reopening the runtime-derived enrichment branch. Also run a structured JSON save with a legacy payload that omits `toolCalls` and `exchanges` entirely and confirm it still succeeds through backward-compatible defaults.
     - `M-007q` Phase 018 output-quality hardening: inspect a generated memory or targeted regression evidence and confirm decision fields are no longer duplicated, completion status can recover from normalized `Next Steps`, blocker extraction ignores generic failure words, trigger/code-pattern filler is suppressed, `key_files` parsing accepts em dash/en dash/colon separators, tree thinning uses the `150`-token and `3`-child safeguards, and structured-data conversation synthesis adds assistant content when prompts are sparse.
 ### Expected
 
 - Part I hardening remains active.
-  - Native fallback ordering behaves deterministically across all five configured capture backends.
-  - Direct-mode caller preference can reorder the first attempt without changing JSON authority or the rest of the fallback chain.
-  - Native discovery uses canonical `.opencode` workspace identity rather than raw path equality.
-  - Same-workspace generic infrastructure activity is not sufficient evidence for saving into a specific spec folder.
-  - Explicit CLI targeting can warn on missing same-workspace spec anchors without bypassing later hard overlap, contamination, sufficiency, or quality checks.
+  - A `capture` save whose files do not belong to the target spec folder fails.
+  - A `capture` save without a spec anchor warns, and the file overlap, sufficiency and score checks still run after it.
   - Rich saves score materially above thin saves.
   - Thin aligned saves fail explicitly with `INSUFFICIENT_CONTEXT_ABORT`.
-  - V10-only captured-session validation failures warn and continue, while V8/V9 hard-block contamination still aborts.
+  - A failed V10 costs 0.01 and a failed V8 or V9 costs 0.10 each, and a save aborts with `QUALITY_GATE_ABORT` only below the 0.15 limit.
   - `--stdin` and `--json` preserve file-mode structured-input semantics with the documented target-authority rules, including `toolCalls` / `exchanges` preservation.
   - File-backed JSON remains on the authoritative structured path and does not reopen the abandoned hybrid-enrichment branch.
-  - Claude `tool title with path` content no longer forces the 0.60 cap, while non-Claude sources still follow the capped path.
+  - The save command always uses the `file` source profile, so `tool title with path` content gets no downgrade.
   - Phase 018 output-quality fixes keep decision rendering distinct, status recovery accurate, blocker detection specific, trigger/code-pattern noise lower, separator parsing broader, tree thinning bounded, and structured-data conversation output richer.
   - Direct positional saves exit non-zero with clear migration guidance to the structured JSON contract.
-  - Rendered files preserve ANCHOR tags and frontmatter trigger phrases are session-specific.
-  - Indexing succeeds when validation passes.
+  - A completed save writes `description.json` and `graph-metadata.json` in the packet.
 ### Evidence
 
 Capture, for every step in the Commands sequence above:
@@ -137,17 +121,16 @@ Capture, for every step in the Commands sequence above:
 
 ### Pass/Fail
 
-- **Pass**: All automated commands pass.; Package-clean MCP verification passes alongside the scripts-side closure suite.; `M-007a` validates and lands the canonical save.; `M-007b` proves thin aligned JSON now fails `INSUFFICIENT_CONTEXT_ABORT` with lower diagnostic quality than `M-007a` and with no new spec-doc record file written.; `M-007c` proves the explicit-CLI same-workspace captured-session run warns on missing anchors and still hard-fails `ALIGNMENT_BLOCK` when file overlap is too low.; `M-007d` shows provenance-tagged enrichment.; `M-007d` also proves ANCHOR preservation, rendered-memory contract compliance, and frontmatter trigger-phrase quality.; `M-007e` proves OpenCode precedence does not override the later save-path gates.; `M-007f` through `M-007h` prove per-backend native capture selection and save-gate behavior under canonical `.opencode` workspace identity, the direct-mode caller hint, and the tightened alignment plus insufficiency gates without malformed trigger rendering or `V5` corruption. They are not, by themselves, full Hydra end-to-end proof for those CLIs.; `M-007j` proves final `NO_DATA_FILE` behavior.; `M-007k` through `M-007q` prove the Phase 017 captured-session soft-warning vs hard-block split, structured-input authority, shipped `toolCalls` / `exchanges` support, file-backed JSON authority, Claude-only contamination downgrade, and the Phase 018 output-quality hardening.
+- **Pass**: All automated commands pass.; Package-clean MCP verification passes alongside the scripts-side closure suite.; `M-007a` validates and lands the canonical save.; `M-007b` proves thin aligned JSON now fails `INSUFFICIENT_CONTEXT_ABORT` with lower diagnostic quality than `M-007a` and with no new spec-doc record file written.; `M-007c` proves the `capture` save warns on missing anchors and still hard-fails `ALIGNMENT_BLOCK` when file overlap is too low.; `M-007d` shows the enrichment step of a `capture` save.; `M-007j` proves final `NO_DATA_FILE` behavior.; `M-007k` through `M-007q` prove the score effect of a failed V10, V8 or V9, structured-input authority, shipped `toolCalls` / `exchanges` support, file-backed JSON authority, the `file` source profile of the save command, and the Phase 018 output-quality hardening.
 - **Fail**: The Pass condition above is not met, or any command in the sequence errors unexpectedly.
 
 ### Failure Triage
 
-- Check `data-loader.ts` fallback ordering.
-  - Check project-matching logic inside the relevant native extractor.
+- Check the structured-input path in `data-loader.ts`.
   - Check `shared/parsing/memory-sufficiency.ts` evidence counting rules.
   - Check `quality-scorer.ts` scoring heuristics versus sufficiency and boolean validation.
   - Check `workflow.ts` abort/alignment/insufficiency thresholds.
-  - Check test fixtures for backend-specific transcript assumptions and captured-session input coverage.
+  - Check test fixtures for `capture` save input coverage.
 
 ---
 

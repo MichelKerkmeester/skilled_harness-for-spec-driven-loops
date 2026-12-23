@@ -129,6 +129,110 @@
       "branch": "runtime-surface"
     }
   ],
+  "plainNameCases": [
+    {
+      "id": "plain-name-ask-vibe",
+      "prompt": "ask vibe to write the tests",
+      "expectedTop": "system-cli-orchestration",
+      "branch": "plain-name"
+    },
+    {
+      "id": "plain-name-use-vibe-to",
+      "prompt": "use vibe to review this",
+      "expectedTop": "system-cli-orchestration",
+      "branch": "plain-name"
+    },
+    {
+      "id": "plain-name-vibe-as-design-word",
+      "prompt": "use vibe colors for the hero",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-ask-vibe-whether",
+      "prompt": "ask vibe whether this lock is needed",
+      "expectedTop": "system-cli-orchestration",
+      "branch": "plain-name"
+    },
+    {
+      "id": "plain-name-vibe-questions",
+      "prompt": "ask vibe questions during the user interview",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-deepseek-in-question",
+      "prompt": "why do people use deepseek instead of chatgpt",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-deepseek-support",
+      "prompt": "ask deepseek support why my invoice is wrong",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-deepseek-colors-short",
+      "prompt": "use deepseek colors",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-deepseek-prices-short",
+      "prompt": "use deepseek prices",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-deepseek-support-short",
+      "prompt": "ask deepseek support",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-deepseek-we-use",
+      "prompt": "we use deepseek",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-deepseek-ask-why",
+      "prompt": "ask deepseek why this fails",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-deepseek-in-survey",
+      "prompt": "a survey on how students use deepseek to cheat",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-bare-use",
+      "prompt": "use a sandbox",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-bare-ask",
+      "prompt": "ask before the export",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-bare-whether",
+      "prompt": "check whether the export finished",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    },
+    {
+      "id": "plain-name-vibe-of-brand",
+      "prompt": "ask for the vibe of the brand",
+      "expectedTop": "none",
+      "branch": "plain-name-negative"
+    }
+  ],
   "promptImprovementCases": [
     {
       "id": "prompt-improvement-codex-cli-executor",

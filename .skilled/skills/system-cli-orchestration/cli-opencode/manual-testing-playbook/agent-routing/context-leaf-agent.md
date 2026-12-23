@@ -1,12 +1,12 @@
 ---
 title: "CO-014 -- Context LEAF agent (read-only)"
 description: "This scenario validates the context LEAF agent for `CO-014`. It focuses on confirming `--agent context` enforces read-only behavior with no sub-dispatches and no writes."
-version: 1.4.13.0
+version: 1.4.14.0
 ---
 
 # CO-014 -- Context LEAF agent (read-only)
 
-**Version note.** These commands target OpenCode 2 (2.3.2). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. On OpenCode 2.0.32, `--agent <slug>` runs the session as that agent, and an unknown slug exits 1.
+**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. On OpenCode 2.0.32, `--agent <slug>` runs the session as that agent, and an unknown slug exits 1.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-014`.
 

@@ -22,7 +22,7 @@ speckit_retrieval_doctor_invariant: |
   This doctor is read-only by contract and needs no background service. It treats the
   generated trigger index at .skilled/skills/system-spec-kit/runtime/data/trigger-index.json as
   the artifact it diagnoses but never regenerates. Regeneration is one generator run over the
-  whole corpus (node .skilled/skills/system-spec-kit/runtime/cli/retrieval/generate-trigger-index.mjs), which the pre-commit hook also runs when spec docs change.
+  whole corpus (node .skilled/skills/system-spec-kit/runtime/cli/retrieval/generate-trigger-index.mjs), which .github/workflows/trigger-index-rebuild.yml also runs after a push to main or a skilled/** branch. No git hook runs it.
 
 upstream_assets:
   contract: "local command design contract"

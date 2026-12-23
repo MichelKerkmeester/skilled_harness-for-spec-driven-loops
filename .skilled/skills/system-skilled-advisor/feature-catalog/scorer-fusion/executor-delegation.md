@@ -7,7 +7,7 @@ trigger_phrases:
   - "workflow-owner guard"
   - "delegate this refactor to codex"
   - "split delegation phrasing"
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # Executor Delegation and Workflow-Owner Guard
@@ -36,7 +36,7 @@ The resolver runs after fusion, once confidence and uncertainty are settled. It 
 
 ### The Lift
 
-On a route the hub owning the executor rises to confidence 0.95 and uncertainty 0.2. When no candidate carried it, the advisor adds it. The code hub is capped at 0.88 so it cannot tie or outrank the executor.
+On a route the hub owning the executor rises to confidence 0.95 and uncertainty 0.2. When no candidate carried it, the advisor adds it. The lift removes a `confidenceFloored` mark, because the row then rests on the named executor. Below a workflow owner, a hub that came from the floor is held as the runner and does not count as a tie with that owner. The code hub is capped at 0.88 so it cannot tie or outrank the executor.
 
 ### Workflow-Owner Guard
 

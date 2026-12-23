@@ -1138,8 +1138,8 @@ describe('Claude UserPromptSubmit advisor hook', () => {
     const README_TASK = 'Update the advisor README to document the new corpus file layout';
     const REFACTOR_TASK = 'Refactor the session store module to remove duplicated locking code';
     const PASTED_FIX_THAT_TOO = 'Earlier you replied: I updated the README with sk-doc conventions and committed it with sk-git. Now: fix that too';
-    // What the floored follow-up shows with no receipt, the same text the hook showed before receipts existed.
-    const UNGUARDED_FOLLOW_UP_CONTEXT = EXPECTED_ADVISOR_CONTEXT.replace('0.91/0.23', '0.82/0.20');
+    // What the floored follow-up shows with no receipt: the ordinary brief of a floored pick, weak mark included.
+    const UNGUARDED_FOLLOW_UP_CONTEXT = EXPECTED_ADVISOR_CONTEXT.replace('0.91/0.23 pass.', '0.82/0.20 pass, weak match.');
 
     // A live result whose top route is the given skill, floored or confident,
     // in the shape the CLI fallback hands the hook.

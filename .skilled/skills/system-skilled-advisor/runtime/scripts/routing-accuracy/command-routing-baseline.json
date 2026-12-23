@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "2529e95758b",
+  "capturedAtSha": "70ecc7a6558",
   "corpusSha256": "sha256:7b43a2d49ecd3273e6658a5cffa87fde04c132065edc5357889f4b302ef1e329",
   "bridgeCounts": {
     "commandMetadata": 31,
@@ -52,6 +52,16 @@
     "agreement": {
       "correct": 4,
       "total": 11
+    }
+  },
+  "declinePicks": {
+    "refusal": {
+      "refusedPicked": 0,
+      "total": 6
+    },
+    "question": {
+      "picked": 6,
+      "total": 6
     }
   },
   "unreachable": [
@@ -2310,11 +2320,11 @@
         "total": 24
       },
       "decline": {
-        "carried": 7,
+        "carried": 5,
         "total": 24,
         "byKind": {
           "refusal": {
-            "carried": 2,
+            "carried": 0,
             "total": 6
           },
           "question": {

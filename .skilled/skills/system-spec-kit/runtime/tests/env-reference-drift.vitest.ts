@@ -26,16 +26,11 @@ const FLAG_REGISTRY_PATHS = [
   'lib/config/capability-flags.ts',
 ] as const;
 
-// Tokens read only inside runtime code that is gated behind a test-mode guard
-// (NODE_ENV='test' / SPECKIT_TEST='true') or that exist solely to let suites
-// steer internal behavior. They are intentionally NOT operator-facing config,
-// so they are excluded from the doc instead of being documented. Each entry
-// carries the runtime read site that justifies the exemption.
+// Tokens one runtime process sets for another. They are intentionally NOT
+// operator-facing config, so they are excluded from the doc instead of being
+// documented. Each entry carries the runtime read site that justifies the
+// exemption.
 const INTENTIONALLY_INTERNAL = new Set<string>([
-  // Test-mode master switch (only meaningful alongside NODE_ENV='test').
-  'SPECKIT_TEST', // hooks/claude/session-stop.ts
-  // Autosave-script override honored only in test mode; ignored in production.
-  'SPECKIT_GENERATE_CONTEXT_SCRIPT', // hooks/claude/session-stop.ts
   // Set by the Codex bridge to label the Claude adapter it spawns.
   'SPECKIT_RUNTIME', // hooks/claude/hook-state.ts
 ]);

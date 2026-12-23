@@ -209,10 +209,6 @@ NONSTANDARD_DIVIDER_RE = re.compile(
 TEST_FILE_RE = re.compile(r"\.(?:test|spec|vitest)\.[cm]?[jt]sx?$")
 CODE_FOLDER_EXTENSIONS = {".ts", ".tsx", ".mts", ".js", ".mjs", ".cjs", ".py", ".sh", ".rs"}
 DUNDER_FOLDER_RE = re.compile(r"^__.+__$")
-KNOWN_MALFORMED_JSON_FIXTURE_SUFFIXES = (
-    "/.opencode/specs/system-spec-kit/z_archive/001-fix-command-dispatch/"
-    "z_archive/044-speckit-test-suite/scratch/001-test-agent-08/malformed.json",
-)
 
 
 @dataclass
@@ -434,11 +430,6 @@ def is_test_heavy_path(path: str) -> bool:
 def is_ts_pattern_asset(path: str) -> bool:
     normalized = normalize_path(path)
     return "/assets/" in normalized and "/patterns/" in normalized
-
-
-def is_known_malformed_json_fixture(path: str) -> bool:
-    normalized = normalize_path(path)
-    return any(normalized.endswith(suffix) for suffix in KNOWN_MALFORMED_JSON_FIXTURE_SUFFIXES)
 
 
 def should_skip_ts_module_header(path: str) -> bool:
@@ -859,9 +850,6 @@ def is_jsonl(content: str) -> bool:
 
 def check_json(path: str, content: str) -> List[Finding]:
     findings: List[Finding] = []
-    if is_known_malformed_json_fixture(path):
-        return findings
-
     try:
         json.loads(content)
     except json.JSONDecodeError as error:

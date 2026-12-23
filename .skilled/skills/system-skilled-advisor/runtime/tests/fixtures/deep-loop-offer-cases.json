@@ -143,6 +143,8 @@
     { "id": "negated-refusal-dont-avoid", "prompt": "don't avoid deep research, do it thoroughly", "asksForLoopRun": true, "stuckRun": false, "writingAbout": false },
     { "id": "negated-refusal-never-skip", "prompt": "never skip the deep review on a risky change", "asksForLoopRun": true, "stuckRun": false, "writingAbout": false },
     { "id": "negated-refusal-do-not-refuse", "prompt": "do not refuse a deep review when I ask for one", "asksForLoopRun": true, "stuckRun": false, "writingAbout": false },
+    { "id": "refusal-verb-hold-off-on", "prompt": "hold off on the deep review for now", "asksForLoopRun": false, "stuckRun": false, "writingAbout": false },
+    { "id": "negated-refusal-do-not-hold-off-on", "prompt": "do not hold off on the deep review, run it today", "asksForLoopRun": true, "stuckRun": false, "writingAbout": false },
     { "id": "negated-refusal-control-skip", "prompt": "skip the deep review", "asksForLoopRun": false, "stuckRun": false, "writingAbout": false },
     { "id": "negated-refusal-control-no-need-for", "prompt": "no need for a deep review", "asksForLoopRun": false, "stuckRun": false, "writingAbout": false },
     { "id": "run-refused-stuck-dont-run", "prompt": "the deep research run is stuck. please don't run anything", "asksForLoopRun": false, "stuckRun": true, "writingAbout": false, "doctorWithheld": true },

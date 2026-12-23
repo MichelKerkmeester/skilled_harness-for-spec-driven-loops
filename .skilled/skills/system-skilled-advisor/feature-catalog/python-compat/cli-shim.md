@@ -6,7 +6,7 @@ trigger_phrases:
   - "skill_advisor.py"
   - "compat shim advisor"
   - "native first shim"
-version: 0.8.1.0
+version: 0.8.2.0
 ---
 
 # Python CLI Shim (skill_advisor.py)
@@ -30,7 +30,9 @@ Keep pre-Phase-027 Python consumers working while moving routing to the native a
 | `SPECKIT_SKILL_ADVISOR_HOOK_DISABLED=1` | Disable advisor invocation entirely. |
 | `SPECKIT_SKILL_ADVISOR_FORCE_LOCAL=1` | Env-level force-local toggle for plugin/script diagnostics. |
 
-The local scorer keeps a deep-loop command row, `/deep:research`, `/deep:review` or `/doctor:deep-loop`, only when the prompt types that command. It reads no loop ask, refusal, question or stuck-run complaint around it, because the row is an `ask` the reader can decline and the native advisor reads that wording when it is available. A doc path such as `/deep:review.md` is not a typed command, so it keeps no row. The CLI drops the `typed` mark such a row carries when the prompt only mentions or refuses the command, so the degraded brief never prints a refused command as the reader's own choice.
+The local scorer keeps a deep-loop command row, `/deep:research`, `/deep:review` or `/doctor:deep-loop`, only when the prompt types that command. For that row it reads no loop ask, refusal, question or stuck-run complaint, because the row is an `ask` the reader can decline and the native advisor reads that wording when it is available. A doc path such as `/deep:review.md` is not a typed command, so it keeps no row. The CLI drops the `typed` mark such a row carries when the prompt only mentions or refuses the command, so the degraded brief never prints a refused command as the reader's own choice.
+
+A skill named in plain words follows the same plain refusals as the native scorer. `_mask_refused_mentions()` blanks "skip the deep review" before any boost reads the prompt, with copies of the lists and patterns in `lib/scorer/refused-mentions.ts`. A refusal phrased another way, such as "stop the deep review", and one with anything but plain orders beside it score as before in both. [Analytical Lane Fusion](../scorer-fusion/lane-fusion.md) lists what counts. `python-ts-constant-parity.vitest.ts` fails when a copy differs, and `python-ts-parity.vitest.ts` checks that both scorers blank the same words and holds the six refusal rows of `command-prompts.jsonl`.
 
 ---
 

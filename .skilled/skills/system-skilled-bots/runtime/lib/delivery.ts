@@ -44,7 +44,7 @@ import { NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
 import { readNeedsYouItem } from './needs-you.js';
-import { AWAITING_DECISION, postRunCausesOf, PROVIDER_UNAVAILABLE, pullRequestLine, readRunRecord, writeRunRecord } from './run-record.js';
+import { AWAITING_DECISION, HANDED_OFF, postRunCausesOf, PROVIDER_UNAVAILABLE, pullRequestLine, readRunRecord, writeRunRecord } from './run-record.js';
 import { deliveryClaimFolder, recordFile, STATE_DIR_MODE, writeGenerationStamp } from './state-root.js';
 
 import type { EscalationTarget } from './channel-approval.js';
@@ -256,6 +256,7 @@ function pointer(path: string, stateRoot: string, home: string): string {
 
 function outcomeWord(record: RunRecord): string {
   if (record.exit.reason === AWAITING_DECISION) return 'needs your decision';
+  if (record.exit.class === null && record.evidence.vendorState === HANDED_OFF) return 'handed off to the vendor';
   if (record.exit.class === null) return record.exit.refusal ? 'did not start' : 'completed';
   return `failed (${record.exit.class})`;
 }

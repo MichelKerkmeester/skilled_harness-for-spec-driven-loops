@@ -70,14 +70,11 @@ describe('session-prime hook', () => {
         claudeSessionId: testSessionId,
         speckitSessionId: null,
         lastSpecFolder: null,
-        sessionSummary: null,
         pendingCompactPrime: {
           payload: '## Active Files\n- /test.ts',
           cachedAt: now,
           payloadContract: testPayloadContract('## Active Files\n- /test.ts'),
         },
-        producerMetadata: null,
-        metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
         createdAt: now,
         updatedAt: now,
       };
@@ -150,10 +147,7 @@ describe('session-prime hook', () => {
         claudeSessionId: testSessionId,
         speckitSessionId: null,
         lastSpecFolder: null,
-        sessionSummary: null,
         pendingCompactPrime: null,
-        producerMetadata: null,
-        metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -173,10 +167,7 @@ describe('session-prime hook', () => {
           claudeSessionId: testSessionId,
           speckitSessionId: null,
           lastSpecFolder: relative(WORKSPACE, packetDir),
-          sessionSummary: null,
           pendingCompactPrime: null,
-          producerMetadata: null,
-          metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
           createdAt: now,
           updatedAt: now,
         });
@@ -204,10 +195,7 @@ describe('session-prime hook', () => {
           claudeSessionId: testSessionId,
           speckitSessionId: null,
           lastSpecFolder: relative(WORKSPACE, emptyDir),
-          sessionSummary: null,
           pendingCompactPrime: null,
-          producerMetadata: null,
-          metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
           createdAt: now,
           updatedAt: now,
         });
@@ -235,10 +223,7 @@ describe('session-prime hook', () => {
           claudeSessionId: testSessionId,
           speckitSessionId: null,
           lastSpecFolder: outsideDir,
-          sessionSummary: null,
           pendingCompactPrime: null,
-          producerMetadata: null,
-          metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
           createdAt: now,
           updatedAt: now,
         });
@@ -267,10 +252,7 @@ describe('session-prime hook', () => {
           claudeSessionId: testSessionId,
           speckitSessionId: null,
           lastSpecFolder: null,
-          sessionSummary: null,
           pendingCompactPrime: { payload, cachedAt: now, payloadContract: testPayloadContract(payload) },
-          producerMetadata: null,
-          metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
           createdAt: now,
           updatedAt: now,
         });
@@ -298,10 +280,7 @@ describe('session-prime hook', () => {
           claudeSessionId: testSessionId,
           speckitSessionId: null,
           lastSpecFolder: null,
-          sessionSummary: null,
           pendingCompactPrime: { payload, cachedAt: '2020-01-01T00:00:00.000Z', payloadContract: testPayloadContract(payload) },
-          producerMetadata: null,
-          metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
           createdAt: now,
           updatedAt: now,
         });
@@ -340,10 +319,7 @@ describe('session-prime hook', () => {
           claudeSessionId: testSessionId,
           speckitSessionId: null,
           lastSpecFolder: relative(WORKSPACE, packetDir),
-          sessionSummary: null,
           pendingCompactPrime: null,
-          producerMetadata: null,
-          metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
           createdAt: now,
           updatedAt: now,
         });
@@ -435,10 +411,7 @@ describe('session-prime hook', () => {
         claudeSessionId: testSessionId,
         speckitSessionId: null,
         lastSpecFolder: null,
-        sessionSummary: null,
         pendingCompactPrime: { payload, cachedAt: now, payloadContract: testPayloadContract(payload) },
-        producerMetadata: null,
-        metrics: { estimatedPromptTokens: 0, estimatedCompletionTokens: 0, lastTranscriptOffset: 0 },
       } as HookState);
       let output = '';
       await runSessionStartHook({ source: 'compact', session_id: testSessionId }, async (text) => { output = text; }, root);

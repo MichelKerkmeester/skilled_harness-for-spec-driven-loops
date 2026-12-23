@@ -54,7 +54,9 @@ A bot in `bots/factory.json` is approved, answered and read with `factory.cjs`, 
 
 ## 2. SMART ROUTING
 
-`hub-router.json` scores the request against its vocabulary classes. It then selects one `workflowMode`, an ordered bundle or a defer outcome. `mode-registry.json` maps that mode to its packet folder. The root [`ROUTER.md`](./ROUTER.md) holds the hub's routing directive and its fallback checklist, so read it before selecting a packet.
+`hub-router.json` scores the request against its vocabulary classes. It then selects one `workflowMode`, an ordered bundle or a defer outcome. `mode-registry.json` maps that mode to its packet folder. The root [`ROUTER.md`](./ROUTER.md) holds the hub's routing directive and its fallback checklist.
+
+Take the mode from the compiled front door first: `node .skilled/bin/compiled-route.cjs --hub system-skilled-bots --prompt-file <task-file>` (write the task there with your file tool, never a heredoc). Act on the decision: `route` loads its targets, `clarify` and `defer` ask, `reject` refuses. When the decision lists `resources`, read those files and each target packet's `SKILL.md`, and skip [`ROUTER.md`](./ROUTER.md). Without that key, read `ROUTER.md` first.
 
 Every signal but `~link chat`, `software factory` and `setup factory` is anchored on the word bot or the bot-only term needs-you, because bare verbs like run, schedule and status also name unrelated work, and a noun that names no bot, such as messaging channel or skill proposal, would capture requests this hub cannot serve. A bot request that names no mode defers: ask which mode the reader means, using the table above.
 

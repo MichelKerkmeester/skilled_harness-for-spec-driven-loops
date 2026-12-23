@@ -2,7 +2,7 @@
 name: system-cli-orchestration
 description: "Parent hub for external CLI dispatch: routes to five workflow modes through mode-registry.json; dispatches by workflowMode."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 2.1.9.0
+version: 2.1.11.0
 metadata:
   family: cli
 ---
@@ -27,7 +27,7 @@ Use this skill (through the hub) for any cross-AI CLI dispatch. Invoke it as `sy
 | **cli-claude-code** | workflow | Claude Code CLI orchestration: Anthropic-backed extended thinking, surgical code editing, structured JSON-schema output, agent delegation, cross-AI second opinions | `system-cli-orchestration/cli-claude-code/` |
 | **cli-codex** | workflow | Codex CLI orchestration: OpenAI-backed coding, review, and web research; fails closed when `codex` is absent | `system-cli-orchestration/cli-codex/` |
 | **cli-pi** | workflow | Pi CLI orchestration: guarded headless print, JSON event, RPC, native-resource, and community-package dispatch; fails closed when `pi` is absent | `system-cli-orchestration/cli-pi/` |
-| **cli-mistral-vibe** | workflow | Mistral Vibe (`vibe`) CLI orchestration: pinned print-mode one-task dispatch (`vibe -p`) over a closed two-alias roster (`deepseek-flash` and `mistral-5-flash`), `export.json` outcome record, cross-AI second opinions. Experimental: the pin is `vibe 3.2.4`, ACP (`vibe-acp`) is deferred, and behavior outside the saved captures stays UNKNOWN. Fails closed when `vibe` is absent, not the pinned version, or the shared macOS Keychain sign-in entry `ai.mistral.vibe.oidc` is absent (sign in with `vibe --setup`) | `system-cli-orchestration/cli-mistral-vibe/` |
+| **cli-mistral-vibe** | workflow | Mistral Vibe (`vibe`) CLI orchestration: pinned print-mode one-task dispatch (`vibe -p`) over a closed two-alias roster (`deepseek-flash` and `mistral-5-flash`), `export.json` outcome record, cross-AI second opinions. Experimental: the pin is `vibe` 3.2 from 3.2.4, ACP (`vibe-acp`) is deferred, and behavior outside the saved captures stays UNKNOWN. Fails closed when `vibe` is absent, outside the pinned range, or the shared macOS Keychain sign-in entry `ai.mistral.vibe.oidc` is absent (sign in with `vibe --setup`) | `system-cli-orchestration/cli-mistral-vibe/` |
 
 ### When NOT to Use
 
@@ -50,7 +50,7 @@ The advisor routes external CLI dispatch to the single identity `system-cli-orch
 Resolve a mode with `node .skilled/bin/compiled-route.cjs --hub system-cli-orchestration --prompt-file <task-file>` (write the task there with your file tool, never a heredoc).
 Follow the decision: `route` loads `targets`, `clarify` and `defer` ask for disambiguation, and `reject` refuses.
 `routerPolicy.defaultMode` is `null`, so a request with no dominant executor defers for clarification rather than selecting a default.
-Run the compiled-routing directive in [`ROUTER.md`](./ROUTER.md) before selecting hub resources.
+When the decision lists `resources`, read those files and each target packet's `SKILL.md`, and skip [`ROUTER.md`](./ROUTER.md). Without that key, read `ROUTER.md` first.
 
 ---
 

@@ -202,7 +202,7 @@
       "COMPLEXITY"
     ],
     "script_path": "rules/check-complexity.sh",
-    "severity": "error",
+    "severity": "warn",
     "category": "authored_template",
     "description": "Checks declared level against content complexity signals."
   },

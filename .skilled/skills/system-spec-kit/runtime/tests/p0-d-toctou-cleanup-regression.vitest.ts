@@ -59,18 +59,13 @@ describe.sequential('P0-D TOCTOU cleanup regression', () => {
       claudeSessionId: sessionId,
       speckitSessionId: 'stale-session',
       lastSpecFolder: 'specs/system-spec-kit/026-graph-and-context-optimization/016-foundational-runtime/001-initial-research',
-      sessionSummary: { text: 'stale state', extractedAt: new Date(0).toISOString() },
       pendingCompactPrime: null,
-      producerMetadata: null,
-      metrics: { estimatedPromptTokens: 10, estimatedCompletionTokens: 5, lastTranscriptOffset: 64 },
       createdAt: new Date(0).toISOString(),
       updatedAt: new Date(0).toISOString(),
     };
     const freshState: HookState = {
       ...staleState,
       speckitSessionId: 'fresh-session',
-      sessionSummary: { text: 'fresh state survives finalize', extractedAt: new Date().toISOString() },
-      metrics: { estimatedPromptTokens: 120, estimatedCompletionTokens: 45, lastTranscriptOffset: 2048 },
     };
 
     expect(saveState(sessionId, staleState)).toBe(true);
@@ -116,8 +111,7 @@ describe.sequential('P0-D TOCTOU cleanup regression', () => {
         throw new Error('expected fresh replacement state to survive cleanup');
       }
       expect(recovered.errors).toEqual([]);
-      expect(recovered.state.sessionSummary?.text).toBe('fresh state survives finalize');
-      expect(recovered.state.metrics.lastTranscriptOffset).toBe(2048);
+      expect(recovered.state.speckitSessionId).toBe('fresh-session');
     } finally {
       openSpy.mockRestore();
       stderrSpy.mockRestore();

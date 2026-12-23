@@ -2,7 +2,7 @@
 name: sk-doc
 description: "Documentation & component authoring hub: skills, agents, commands, READMEs, catalogs, playbooks, changelogs, goals, frontmatter."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 4.0.0.0
+version: 4.0.1.0
 metadata:
   family: documentation
 ---
@@ -55,14 +55,13 @@ Routing is **registry-driven at runtime and authored in `hub-router.json`** in t
 Stage 1 (hub → mode) selects a mode: `hub-router.json` `vocabularyClasses` is the one authored routing vocabulary.
 The `mode-registry.json` aliases, each packet's `Keyword triggers:` line and the root `ROUTER.md` intents are checked against it.
 `sk-create-skill/scripts/ci-hub-vocabulary-source.cjs` fails on the `alias`, `stage-two`, `triggers` and `packets` legs; its `stage-two-reverse` leg only reports.
-Stage 2 (mode → leaves) lives in the root [`ROUTER.md`](./ROUTER.md), which maps the request's authoring intent to the packet-local leaf resources that mode loads.
-The two layers stay separate: the hub never emits leaf paths, and the surface router never re-decides the mode.
+Stage 2 (mode → leaves) lives in the root [`ROUTER.md`](./ROUTER.md), which maps the authoring intent to that mode's leaves.
+The route command copies the picks of `ROUTER.md`, and that router never re-decides the mode.
 The advisor routes every documentation and authoring query to the single identity `sk-doc`.
 Resolve the mode with `node .skilled/bin/compiled-route.cjs --hub sk-doc --prompt-file <task-file>` (write the task there with your file tool, never a heredoc).
 Act on the decision: `route` loads its `targets`, `clarify` and `defer` ask, `reject` refuses.
-Compiled routing is the default.
 An unclear documentation intent asks for disambiguation, because `routerPolicy.defaultMode` is `null`.
-Run the compiled-routing directive in [`ROUTER.md`](./ROUTER.md) before selecting hub resources.
+When the decision lists `resources`, read those files and each target packet's `SKILL.md`, and skip [`ROUTER.md`](./ROUTER.md). Without that key, read `ROUTER.md` first.
 
 ---
 

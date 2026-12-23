@@ -6,7 +6,7 @@ trigger_phrases:
   - "sk-code-quality routing"
 importance_tier: normal
 contextType: general
-version: 1.0.3.0
+version: 1.0.4.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -54,7 +54,7 @@ QUALITY TASK
     |
     +- Surface identity -> ../shared/references/stack-detection.md
     +- Phase lifecycle  -> ../shared/references/phase-detection.md
-    +- Resource routing -> ../ROUTER.md
+    +- Resource routing -> the `resources` of the route decision, or ../ROUTER.md without them
     |
     +- Quality runner     -> node scripts/quality-gate.cjs (one verdict for the change)
     |     +- any surface  -> the universal floor plus the runner's built-in checks

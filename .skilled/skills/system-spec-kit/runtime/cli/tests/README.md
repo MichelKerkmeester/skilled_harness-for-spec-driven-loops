@@ -101,6 +101,10 @@ bash .skilled/skills/system-spec-kit/runtime/cli/tests/test-validation.sh
 Use narrower Vitest files for focused changes, then run the shell validation
 suite when spec folder behavior changes.
 
+A `test-*.js` script runs in CI only when `test:legacy` in `../package.json`
+names it, because no runner collects these files by pattern. Add a new script
+there and make it exit non-zero when a check fails.
+
 ---
 
 ## 6. RELATED

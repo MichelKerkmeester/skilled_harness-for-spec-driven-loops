@@ -2,8 +2,8 @@
 # Runs every sk-doc script test the way it is written: pytest for a file that
 # defines test functions, python for a file that runs itself, and node for the
 # self-running node scripts named in NODE_TESTS. The node scripts are listed by
-# name because the shared node runner collects only *.test.mjs and *.test.cjs,
-# and its run is advisory, so a glob-free list here is the one place they block.
+# name because a workflow that selects sk-doc suites by pattern collects only
+# *.test.mjs and *.test.cjs, so the test-*.mjs files block nowhere else.
 # Space-separated names in SKIP_TESTS are left out; ONLY_TESTS, when set, runs
 # just those.
 set -uo pipefail

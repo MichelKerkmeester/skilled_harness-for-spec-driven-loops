@@ -47,3 +47,36 @@ describe('validator-registry.json versus the documented rule count', () => {
     }
   });
 });
+
+// The registry severity caps what a failing rule may report, and the script header is where a
+// reader looks it up. A rule without a fail branch that is registered as an error promises a
+// block it can never produce.
+describe('validator-registry.json versus the shell rule scripts', () => {
+  const shellRules = (JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8')) as Array<{
+    rule_id: string;
+    script_path?: string;
+    severity: string;
+  }>)
+    .filter((rule) => rule.script_path?.startsWith('rules/') && rule.script_path.endsWith('.sh'))
+    .map((rule) => ({
+      id: rule.rule_id,
+      severity: rule.severity,
+      source: fs.readFileSync(path.join(CLI_ROOT, rule.script_path as string), 'utf8'),
+    }));
+
+  it('keeps every "# Severity:" header equal to the registered severity', () => {
+    const headed = shellRules.flatMap(({ id, severity, source }) => {
+      const header = source.match(/^# Severity:\s*(\w+)/m)?.[1];
+      return header ? [{ id, severity, header }] : [];
+    });
+    expect(headed.length, 'at least one severity header must exist to guard').toBeGreaterThan(0);
+    expect(headed.filter(({ severity, header }) => severity !== header)).toEqual([]);
+  });
+
+  it('registers a rule as an error only when its script can fail', () => {
+    const cannotFail = shellRules
+      .filter(({ severity, source }) => severity === 'error' && !source.includes('RULE_STATUS="fail"'))
+      .map(({ id }) => id);
+    expect(cannotFail).toEqual([]);
+  });
+});

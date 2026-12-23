@@ -41,10 +41,9 @@ export const PRE_CONNECT_CODES: readonly string[] = Object.freeze([
 /**
  * The send error kind a cloud transport returns when the host could not reach
  * the provider and no chunk of the entry landed. The drain keeps the entry
- * queued with its attempt count unchanged and stops the whole pass, every
- * channel's later entries included: a host that cannot reach one provider is
- * likely offline, and the next pass tries again. A channel's listener drains
- * only its own channel, so there the stop holds back no other channel.
+ * queued with its attempt count unchanged and holds that channel's later
+ * entries for the next pass. Every other channel still sends, because one
+ * provider can be down while the host is online.
  */
 export const CHANNEL_OFFLINE = 'channel-offline';
 

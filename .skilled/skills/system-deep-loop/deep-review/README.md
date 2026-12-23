@@ -8,7 +8,7 @@ trigger_phrases:
   - "release readiness"
   - "convergence detection"
   - "/deep:review"
-version: 1.11.37.0
+version: 1.11.38.0
 ---
 
 # deep-review
@@ -294,7 +294,7 @@ The skill ships a feature catalog and a manual testing playbook. The catalog gro
 | [`assets/review-mode-contract.yaml`](./assets/review-mode-contract.yaml) | Source of truth for target types, dimensions, severities, verdicts, gates and lifecycle modes. The severity meanings come from [`review-core.md`](../../sk-code/sk-code-review/references/review-core.md) |
 | [`assets/deep-review-config.json`](./assets/deep-review-config.json) | Config template with defaults for iterations, thresholds, anti-convergence and executor |
 | [`assets/prompt-pack-iteration.md.tmpl`](./assets/prompt-pack-iteration.md.tmpl) | The per-iteration prompt rendered for the LEAF agent |
-| [`assets/runtime-capabilities.json`](./assets/runtime-capabilities.json) | Capability manifest checked at runtime for parity validation |
+| [`assets/runtime-capabilities.json`](./assets/runtime-capabilities.json) | Capability manifest that tests check |
 | [`../runtime/scripts/reduce-state.cjs`](../runtime/scripts/reduce-state.cjs) | The state reducer that writes the registry, the dashboard and the strategy updates |
 | [`../runtime/scripts/convergence.cjs`](../runtime/scripts/convergence.cjs) | The stop decision, computed once per pass from config, log, registry and coverage graph |
 | [`scripts/runtime-capabilities.cjs`](./scripts/runtime-capabilities.cjs) | Capability lookup bound to this packet |

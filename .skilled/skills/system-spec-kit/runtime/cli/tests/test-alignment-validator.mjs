@@ -20,9 +20,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const TEST_ROOT = path.resolve(__dirname, '..');
-const SKILL_ROOT = path.resolve(TEST_ROOT, '..');
 const ALIGNMENT_VALIDATOR_TS = path.join(TEST_ROOT, 'spec-folder', 'alignment-validator.ts');
-const TYPESCRIPT_MODULE_PATH = path.join(SKILL_ROOT, 'node_modules', 'typescript');
 
 const results = {
   passed: 0,
@@ -54,10 +52,11 @@ function assert(condition, message) {
 }
 
 async function loadAlignmentValidatorModule() {
-  // typescript ships as CommonJS; load via createRequire.
+  // typescript ships as CommonJS; load via createRequire. The bare name lets the
+  // module resolver find it, because npm hoists it to a parent of this package.
   const { createRequire } = await import('node:module');
   const req = createRequire(import.meta.url);
-  const typescript = req(TYPESCRIPT_MODULE_PATH);
+  const typescript = req('typescript');
 
   let source = fs.readFileSync(ALIGNMENT_VALIDATOR_TS, 'utf8');
 

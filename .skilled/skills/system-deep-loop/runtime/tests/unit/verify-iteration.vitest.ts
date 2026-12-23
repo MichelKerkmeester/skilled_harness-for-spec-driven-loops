@@ -1376,4 +1376,23 @@ describe('workflow redispatch rule skips reasons only a landed iteration returns
       expect(rule).toContain('Never re-dispatch a given iteration more than once');
     });
   }
+
+  // Every operator-facing recovery row describes this one rule. A row that promises a smaller
+  // retry or a timeout status sends the operator looking for state the workflow never writes.
+  const deepLoop = path.resolve(__dirname, '..', '..', '..');
+  const recoveryRows: Array<[label: string, file: string]> = [
+    ['research presentation', path.join(assets, 'deep-research-presentation.txt')],
+    ['review presentation', path.join(assets, 'deep-review-presentation.txt')],
+    ['research protocol', path.join(deepLoop, 'deep-research', 'references', 'protocol', 'loop-protocol.md')],
+    ['review protocol', path.join(deepLoop, 'deep-review', 'references', 'protocol', 'loop-state-and-gates.md')],
+  ];
+
+  it.each(recoveryRows)('the %s states the same repeat and the error record', (_label, file) => {
+    const row = fs.readFileSync(file, 'utf8')
+      .split(/\r?\n/)
+      .find((candidate) => candidate.startsWith('| Agent dispatch timeout |'));
+    expect(row).toContain('Dispatch the same iteration once more. If it still fails, record it as');
+    expect(row).toMatch(/record it as `?"?error/);
+    expect(row).not.toMatch(/reduced scope|mark timeout/);
+  });
 });

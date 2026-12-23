@@ -110,7 +110,7 @@ import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES as BASE_REFUSAL_CAUSES, 
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
 import { costSourceBasis, readRunCost } from './run-cost.js';
-import { AWAITING_DECISION, COST_CAPPED, GATEWAY_UNAVAILABLE, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
+import { AWAITING_DECISION, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
 import { createSecretMatcher, encodedSecretForms, unwrapEncodedRuns } from './secret-matcher.js';
@@ -409,6 +409,8 @@ export type RunOutcome =
       recordPath: string | null;
       /** The final answer text, read from the copy the post-run scan already redacted, or null when none was read. */
       answer: string | null;
+      /** Present when a vendor took the task over, so the run is done while its work is not. */
+      handedOff?: true;
     }
   | { kind: 'awaiting-decision'; runId: string; recordPath: string | null; itemId: string };
 
@@ -3057,6 +3059,9 @@ async function runSeeded(
     }
     const signal = answer !== null ? parseDecisionMarker(answer) : { kind: 'none' as const };
 
+    // A vendor that took the task over has only just started, so the checkout does not hold its work yet.
+    // Every step that would judge that work, or start more of it, is left out of this run.
+    const handedOff = outcome.clean && outcome.delegate?.state === HANDED_OFF;
     let exit: RunRecord['exit'];
     let result: RunOutcome;
     if (signal.kind === 'question') {
@@ -3202,11 +3207,13 @@ async function runSeeded(
       result = { kind: 'failed', reason: exit.reason, class: 'author', runId, recordPath: null, recursionGuard: false };
     } else if (outcome.clean) {
       exit = { reason: STOP.converged as string, class: null, needsYouItemId: null, refusal: null };
-      result = { kind: 'completed', runId, recordPath: null, answer };
+      result = { kind: 'completed', runId, recordPath: null, answer, ...(handedOff ? { handedOff: true } : {}) };
       // A run that says it succeeded is checked by the bot's own postcheck, in the folder it worked in, with
       // the precheck's environment and bound. Only the exit code counts. A failed check is the bot's failure
       // and counts toward the streak; the work it did stays on disk, so its request is never run again.
-      if (definition.postcheck !== null) {
+      if (definition.postcheck !== null && handedOff) {
+        observe(seed, 'postcheck', 'skipped', { reason: HANDED_OFF });
+      } else if (definition.postcheck !== null) {
         const checked = await runPrecheck(definition.postcheck, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (group) => {
           watch.child(group);
           if (group !== null) postcheckChild = { ...group, startToken: processStartToken(group.pid) };
@@ -3221,7 +3228,9 @@ async function runSeeded(
       // A bot that opted in has the spec folder it changed checked by the spec validator, under the
       // same bound. Only its RESULT: PASSED line passes; a validator missing from the tree fails too,
       // because the operator asked for the check.
-      if (result.kind === 'completed' && specValidateFolder !== null && specBefore !== null && folderFingerprint(specValidateFolder) !== specBefore) {
+      if (handedOff && specValidateFolder !== null) {
+        observe(seed, 'spec-validate', 'skipped', { reason: HANDED_OFF });
+      } else if (result.kind === 'completed' && specValidateFolder !== null && specBefore !== null && folderFingerprint(specValidateFolder) !== specBefore) {
         const validator = specValidatorPath(context.skilledTree);
         const checked = existsSync(validator)
           ? await runPrecheck(SPEC_VALIDATE_SCRIPT, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (group) => {
@@ -3490,7 +3499,10 @@ async function runSeeded(
     // state folder when the checkout is gone, with the precheck's own environment and bound.
     let until: UntilObservation | null = null;
     const untilCheck = definition.routine?.untilCheck ?? null;
-    if (result.kind === 'completed' && untilCheck !== null && !stoppingAfterEvent) {
+    if (result.kind === 'completed' && untilCheck !== null && handedOff) {
+      // An unmet check would queue a continuation, and each one opens another vendor session for the same task.
+      observe(seed, 'until-check', 'skipped', { reason: HANDED_OFF });
+    } else if (result.kind === 'completed' && untilCheck !== null && !stoppingAfterEvent) {
       const cwd = existsSync(context.checkoutRoot) ? context.checkoutRoot : identityStatePaths(context.stateRoot, context.identity).base;
       const checked = await runPrecheck(untilCheck, cwd, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, watch.child);
       // The helper reports a printed [SILENT] marker as precheck-silent, but for this check only the exit code counts.

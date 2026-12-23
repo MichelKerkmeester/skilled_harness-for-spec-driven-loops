@@ -1,6 +1,6 @@
 {
   "skill": "mcp-browser-use",
-  "version": "1.2.3.0",
+  "version": "1.2.4.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,

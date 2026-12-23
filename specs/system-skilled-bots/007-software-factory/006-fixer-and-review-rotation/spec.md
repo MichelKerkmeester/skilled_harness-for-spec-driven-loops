@@ -30,7 +30,7 @@ A bot run always starts from the checkout's HEAD, so no bot can work on an open 
 |-------|-------|
 | **Level** | 3 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-22 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |

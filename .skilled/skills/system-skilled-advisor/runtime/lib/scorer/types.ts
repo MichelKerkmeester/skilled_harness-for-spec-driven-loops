@@ -145,8 +145,9 @@ export interface AdvisorScoredRecommendation {
   readonly dominantLane: ScorerLane | null;
   readonly ambiguousWith?: readonly string[];
   /**
-   * The typed slash-command skill whose lent graph support was capped so this
-   * skill sorts just below it. The cap already decided that order, so the
+   * The skill this one was placed just below: a typed slash-command skill whose
+   * lent graph support was capped, or the workflow owner above a CLI hub that only
+   * the confidence floor carried. The placement already decided that order, so the
    * ambiguity check does not cluster this skill with that one.
    */
   readonly heldBelow?: string;

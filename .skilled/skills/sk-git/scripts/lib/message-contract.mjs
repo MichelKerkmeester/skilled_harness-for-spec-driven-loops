@@ -504,7 +504,7 @@ export function validateCommit(raw, contract, ctx = {}) {
     }
   } else {
     const shape = contract.help?.expected || 'type(scope)[!]: summary';
-    err('subject.format', `Authored subject must match ${shape} using an allowed type${types.length ? ` (${types.join(', ')})` : ''}.`);
+    err('subject.format', `Authored subject does not fit the expected form: ${shape}.${types.length ? ` Allowed types: ${types.join(', ')}.` : ''}`);
   }
 
   const subjectLength = [...subject].length;

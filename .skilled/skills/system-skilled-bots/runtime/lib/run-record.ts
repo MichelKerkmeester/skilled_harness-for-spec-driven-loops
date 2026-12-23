@@ -289,7 +289,7 @@ export interface EvidenceLocations {
   vendorUrl?: string | null;
   /** The branch the vendor reported for the task, which intake matches a pull_request event against. */
   vendorBranch?: string | null;
-  /** The delegated vendor's last state (`finished`, `failed`, `timeout`, `started-unknown` or `unavailable`). */
+  /** The delegated vendor's last state (`finished`, `handed-off`, `failed`, `timeout`, `started-unknown` or `unavailable`). */
   vendorState?: string | null;
   /** Every CONNECT the egress proxy refused for this run, each with its host, port and time. Absent when none was refused. */
   egressRefusals?: EgressRefusal[];
@@ -335,6 +335,49 @@ export function pullRequestLine(pull: PullRequestEvidence): string {
   if (pull.state === 'opened' || pull.state === 'updated') return `pr: ${pull.state} #${pull.number ?? '?'} ${pull.url ?? ''}`.trimEnd();
   if (pull.state === 'none') return `pr: none (${(pull.reason ?? 'nothing to push').replace(/-/g, ' ')})`;
   return `pr-${pull.state}${pull.pushed ? ' (branch pushed)' : ''}: ${cause}`;
+}
+
+/** The vendor state of a delegated run whose vendor took the task over and works on without the run. */
+export const HANDED_OFF = 'handed-off';
+
+/** What a reader is told about the vendor task of a delegated run. */
+export interface VendorFacts {
+  state: string;
+  /** The vendor's page of the task, or null when it printed no usable https address. */
+  url: string | null;
+  /** The pull request step as its one line, or null when the record holds none. */
+  pullRequest: string | null;
+  /** True while the vendor holds the work: the run handed it off and no pull request has reported back. */
+  working: boolean;
+}
+
+/** The vendor task of a delegated run, or null for a local run and for one whose vendor started nothing. */
+export function vendorFacts(evidence: Pick<EvidenceLocations, 'vendorState' | 'vendorUrl' | 'pullRequest'>): VendorFacts | null {
+  const state = evidence.vendorState ?? null;
+  if (state === null || state === 'unavailable') return null;
+  const pull = evidence.pullRequest ?? null;
+  return {
+    state,
+    url: httpsAddress(evidence.vendorUrl ?? null),
+    pullRequest: pull === null ? null : pullRequestLine(pull),
+    working: state === HANDED_OFF && (pull === null || pull.state === 'pending'),
+  };
+}
+
+/** The address as the URL parser writes it, so no control character of its sender reaches a terminal, or null when it is not https. */
+export function httpsAddress(value: string | null): string | null {
+  if (value === null) return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The facts as one line: the vendor state, the pull request line and the vendor's page. */
+export function vendorLine(facts: VendorFacts): string {
+  return [`vendor ${facts.state}`, facts.pullRequest, facts.url].filter((part) => part !== null).join(', ');
 }
 
 /** Where a bot worktree stands: still in use by its run, removed, or kept for the operator. */

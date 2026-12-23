@@ -64,10 +64,13 @@ match = "re:write_file|edit"
 command = "node \"$(git rev-parse --show-toplevel)/.vibe/plugins/repo-guards/overlay-guard.mjs\""
 
 # Refuses a native external MCP call whose family has a Code Mode manual registered.
+# Vibe puts each MCP server's tools in a group named mcp_<server>, so the match keeps
+# the guard from starting a process on every other tool call.
 [[hooks]]
 name = "mcp-route-guard"
 type = "pre_tool"
 strict = true
+match = "mcp_*"
 command = "node \"$(git rev-parse --show-toplevel)/.vibe/plugins/repo-guards/mcp-route-guard.mjs\""
 
 # Refuses a commit message, PR description or branch name that breaks the sk-git templates.

@@ -14,7 +14,7 @@ trigger_phrases:
   - "delegate to vibe"
   - "cli dispatch"
   - "cross-ai delegation"
-version: 1.8.18.0
+version: 1.8.19.0
 ---
 
 # system-cli-orchestration
@@ -71,7 +71,7 @@ node .skilled/bin/compiled-route.cjs --hub system-cli-orchestration --prompt "de
 The reply is one JSON line. `action` reads `route` and `targets[0].workflowMode` reads `cli-codex`:
 
 ```json
-{"hubId":"system-cli-orchestration","action":"route","selectionKind":"single","targets":[{"backendKind":"cli-dispatch","packetId":"cli-codex","packetKind":"workflow","skillId":"system-cli-orchestration","workflowMode":"cli-codex"}],"effectivePolicyHash":"…","generation":…}
+{"hubId":"system-cli-orchestration","action":"route","selectionKind":"single","targets":[{"backendKind":"cli-dispatch","packetId":"cli-codex","packetKind":"workflow","skillId":"system-cli-orchestration","workflowMode":"cli-codex"}],"effectivePolicyHash":"…","generation":…,"resources":[".skilled/skills/system-cli-orchestration/cli-codex/references/cli-reference.md",".skilled/skills/system-cli-orchestration/cli-codex/references/integration-patterns.md"]}
 ```
 
 The `effectivePolicyHash` and `generation` values change whenever the routing files are re-minted, so compare `action` and `targets` only.
@@ -92,7 +92,7 @@ The run prints `PASS` and `INFO` lines and ends with `OK: parent-skill-check`. I
 
 ## 3. HOW IT WORKS
 
-Routing runs in two stages. The hub scores the request against the vocabulary in `hub-router.json` and picks a workflow mode. `ROUTER.md` then maps that mode's intent to the leaf files the packet loads. The hub never emits a leaf path, and the surface router never picks a mode.
+Routing runs in two stages. The hub scores the request against the vocabulary in `hub-router.json` and picks a workflow mode. `ROUTER.md` then maps that mode's intent to the leaf files the packet loads. `hub-router.json` never names a leaf file, the route command copies the picks of the `ROUTER.md` map, and the surface router never picks a mode.
 
 ```text
 ┌────────────────────────┐

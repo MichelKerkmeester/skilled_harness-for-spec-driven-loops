@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.139.0
+version: 1.2.140.0
 ---
 
 # Skilled Bots User Guide
@@ -215,7 +215,7 @@ A bot starts from a `trigger` key or from a `routine` block, never both. The fiv
 | `manual` | you run `bots run <id>` | nothing |
 | `event` | the intake enqueues a request for a matching provider event | `source` and `events`, plus an optional `field` |
 
-A `routine` block replaces the trigger. It says `what` the bot is for, holds its `starts` entries and says whether it `does` `act` or `tell`. It may also name the `until` outcome in prose with an `until_check` command whose exit 0 switches the bot off once the outcome holds. `what`, `starts` and `does` are required, and `until` is optional. `continue: <n>`, from 1 to 10, keeps going without waiting for the next start: after a completed run whose `until_check` is not met, the run queues one continuation, and the series stops at `n` continuations or when the check passes. `continue` needs an `until_check`, and a continuation that finds a newer run of the bot is refused `continuation-superseded`.
+A `routine` block replaces the trigger. It says `what` the bot is for, holds its `starts` entries and says whether it `does` `act` or `tell`. It may also name the `until` outcome in prose with an `until_check` command whose exit 0 switches the bot off once the outcome holds. `what`, `starts` and `does` are required, and `until` is optional. `continue: <n>`, from 1 to 10, keeps going without waiting for the next start: after a completed run whose `until_check` is not met, the run queues one continuation, and the series stops at `n` continuations or when the check passes. A run handed off to a vendor cloud queues none, see section 9.6. `continue` needs an `until_check`, and a continuation that finds a newer run of the bot is refused `continuation-superseded`.
 
 `starts` holds one start, several cron starts or one cron start beside one event start. Several cron starts merge into one job, and the floor is read over their merged slots.
 
@@ -520,7 +520,7 @@ bots: digest refused before dispatch (precheck-silent): printed [SILENT]
 
 A precheck that runs past 60 seconds prints `bots: digest refused before dispatch (precheck-failed): timed out after 60000 ms; its process group was ended`.
 
-`postcheck` is the same kind of command, run after a run that completed cleanly, in the folder the run worked in. A non-zero exit turns the run into a failure with reason `postcheck-failed` and class `author`, and the queue does not retry it:
+`postcheck` is the same kind of command, run after a run that completed cleanly, in the folder the run worked in. A run handed off to a vendor cloud skips it, see section 9.6. A non-zero exit turns the run into a failure with reason `postcheck-failed` and class `author`, and the queue does not retry it:
 
 ```text
 bots: digest run <run-id> failed: postcheck-failed (class author)
@@ -782,7 +782,7 @@ bots drain
 <request-id> ran
 ```
 
-`bots drain` claims every queued request once, runs it and routes the outcome. The line names the request and what happened to it: `<request-id> ran`, `<request-id> retry`, `<request-id> deferred`, `<request-id> quarantined: <reason>` or `<request-id> lost-claim`. The parked run continues from the answer. When a completed run moves a workflow chain on and queueing a ready step fails, the drain adds one line after the `ran` line: `chain step lost: <workflow-id>/<step-id> (<reason>)`, joining several lost steps in plan order with `, `. The step stays unqueued and is not retried; queueing a step otherwise adds no line of its own.
+`bots drain` claims every queued request once, runs it and routes the outcome. The line names the request and what happened to it: `<request-id> ran`, `<request-id> retry`, `<request-id> deferred`, `<request-id> quarantined: <reason>` or `<request-id> lost-claim`. The parked run continues from the answer. When a completed run moves a workflow chain on and queueing a ready step fails, the drain adds one line after the `ran` line: `chain step lost: <workflow-id>/<step-id> (<reason>)`, joining several lost steps in plan order with `, `. A step that waits for a run handed off to a vendor cloud is named the same way with the reason `handed-off`. The step stays unqueued and is not retried; queueing a step otherwise adds no line of its own.
 
 A request for a bot that is already busy waits rather than fails. The bot is busy while another run of it holds the lease, and while an answered question of it waits for its resume. The drain puts the request back in the watched folder with one more deferral and a `notBefore` 30 seconds out, doubling with each deferral up to 15 minutes. The line reads `<request-id> deferred`, and the request spends no attempt, so a long run cannot use up the request's three attempts. A later drain that finds the time has not come prints no line for it and leaves it there, so `bots drain` prints the count left in the watched folder and exits 1. A chat message waits the same way: `bots chat` prints its working line and no reply, and exits 6 because the line was saved and waits, and the drain that runs the message after the busy run appends its one reply to the conversation. Read it with `bots chat <id> --transcript`. A request still waiting 6 hours after it was enqueued is quarantined `wait-bound`, with `<cause> after <n> deferrals` as its detail. A failed run counts an attempt, and the request waits before its next try too: 30 seconds after the first failure and 60 after the second, and the third quarantines the request `retry-bound`.
 
@@ -2586,7 +2586,7 @@ bots: 1 request(s) remain in the watched folder for the next pass
 <time>	<identity>	triage	<run-id>	converged	duration 0m	cost -
 ```
 
-The first drain runs `triage` and queues the second step itself, so it exits 1 with one request left for the next pass. The second drain claims that request and runs `review`. The drain prints one line per request it claims and adds no line for the step it queues, except one `chain step lost: <workflow-id>/<step-id> (<reason>)` notice after the `ran` line when that enqueue fails. The two older rows in `bots runs` are the by-hand runs that approved each definition. The chain run takes the id of the first step's run.
+The first drain runs `triage` and queues the second step itself, so it exits 1 with one request left for the next pass. The second drain claims that request and runs `review`. The drain prints one line per request it claims and adds no line for the step it queues, except one `chain step lost: <workflow-id>/<step-id> (<reason>)` notice after the `ran` line when that enqueue fails or the run was handed off to a vendor cloud. The two older rows in `bots runs` are the by-hand runs that approved each definition. The chain run takes the id of the first step's run.
 
 Only a queued run starts a chain. A `bots run`, a scheduled fire and a chat message start none. An intake event and a commit start one, because both arrive as queued requests. The chain request's source is `chain`. `bots enqueue --source chain` is refused `bots: enqueue --source chain is written only by the drain` and exits 2. The sources `answer` and `git-commit` are refused the same way, `bots: enqueue --source answer is written only by bots answer` and `bots: enqueue --source git-commit is written only by bots enqueue --git-commit`, because a resume and a commit request each have one producer.
 
@@ -2756,10 +2756,10 @@ The block is checked when the config loads:
 - An `apiBase` over plain http to anything but a loopback IP is refused `github.apiBase-invalid`.
 - Any other key is refused `unknown-key` as `github.<key>`.
 
-A private key file holds many lines and the vault reads one, so store the key as base64. Use the file store: the encoded key is larger than the macOS keychain holds.
+A private key file holds many lines and the vault reads one, so store the key as base64 of its DER form. That form fits the macOS keychain, where the encoded PEM text does not.
 
 ```bash
-printf '%s\n' "$(base64 < app.private-key.pem | tr -d '\n')" | bots secret set github-app-key --store file
+printf '%s\n' "$(openssl rsa -in app.private-key.pem -outform DER | base64 | tr -d '\n')" | bots secret set github-app-key --store keychain
 ```
 
 The token asks GitHub for `contents: write` and `pull_requests: write` and nothing more. The answer is checked too: it must name exactly the run's repository and grant those two permissions, plus the `metadata: read` every App token carries. A wider grant is refused and the token is never stored.
@@ -2858,9 +2858,17 @@ The bot opts in with one field in `BOT.md`, and may also write it inside the `ru
 delegate: claude-cloud   # or codex-cloud
 ```
 
-A delegated bot with the switch absent or false is refused `delegate-disabled` before any vendor binary runs. A missing vendor CLI is refused `delegate-unavailable` with the reason, and no lease is left held. Both vendors start with a bounded task and no bypass or skip-permission flag: Claude runs `claude --cloud=<task> --output-format json` and reads its session id and URL, then waits for the Stop-hook reply file under `BOTS_SPIKE_REPLY_DIR` (or a reply file the harness writes) while polling every 30 seconds, never faster than once per 10 seconds; Codex runs `codex exec --cloud --env=<id> -- <task>` with the validated environment id from `BOTS_DELEGATE_CODEX_ENV`, and only the OpenAI provider is used. The task text that starts with `-` is bound to its own flag or follows `--`, so it is never read as a vendor flag.
+A delegated bot with the switch absent or false is refused `delegate-disabled` before any vendor binary runs. A missing vendor CLI is refused `delegate-unavailable` with the reason, and no lease is left held. Both vendors start with a bounded task and no bypass or skip-permission flag: Claude runs `claude --cloud=<task> --output-format json` and reads its session id and URL, and the run ends there, because the Claude CLI has no status call for a cloud session; Codex runs `codex exec --cloud --env=<id> -- <task>` with the validated environment id from `BOTS_DELEGATE_CODEX_ENV`, and only the OpenAI provider is used. The task text that starts with `-` is bound to its own flag or follows `--`, so it is never read as a vendor flag.
 
-A run polls up to the bot's `maxDurationMinutes` and ends `finished`, `failed` or `timeout`; a timeout ends the run as `timeout` and releases its lease, and the lease keeps one active run per bot as today. A vendor status error is retried with backoff and fails with the last error after five tries. The run record keeps the vendor's id, URL and branch in `evidence.vendorTaskId`, `evidence.vendorUrl` and `evidence.vendorBranch`; until its pull request event arrives the record shows `pr: pending`.
+`evidence.vendorState` in the run record names how the task ended for the run. `handed-off` means the vendor holds the work and the run no longer waits for it: every clean Claude start with a usable session id ends so, and so does a Codex run whose CLI exits while its task is still pending. The run then counts as completed. A Codex run whose CLI reports the end is `finished` or `failed`. The vendor CLI has at most the bot's `maxDurationMinutes`, and a Claude start at most one minute of it. Past that the run ends as `timeout` and releases its lease, and the lease keeps one active run per bot as today. After a hand-off the lease is free, so the next run can start while the vendor still works on the first task. The run record also keeps the vendor's id, URL and branch in `evidence.vendorTaskId`, `evidence.vendorUrl` and `evidence.vendorBranch`; until its pull request event arrives the record shows `pr: pending`.
+
+A handed-off run has no result in your checkout yet, so nothing that would judge one runs. `postcheck`, `spec_validate` and `until_check` are skipped, each with one `skipped` row and the reason `handed-off` in the run's observability stream. No `continue` run is queued, so one start opens one vendor session, and the next scheduled fire starts a run as usual. A workflow chain stops there too: the drain prints `chain step lost: <workflow-id>/<step-id> (handed-off)` for each step that waits for the work, and you start those by hand once the pull request is in. The delivery message says `handed off to the vendor` instead of `completed`. A chat message to such a bot gets the reply `(handed off to the vendor)`. A run that ends `finished` is checked like any other.
+
+`bots list` prints `last handed-off <time>` for a bot whose last run was handed off, until a pull request event matches the run, and `last done <time>` after that. `bots show <bot>` prints the vendor state, the pull request line and the vendor's page on the run's line:
+
+```text
+2026-12-22T20:05:11.000Z	run done	<run-id>	reason handed-off	vendor handed-off, pr: pending, https://claude.ai/code/<session-id>
+```
 
 When GitHub sends an opened `pull_request` event through intake to a GitHub listener (`bots intake listen github`), the handler matches the event's head branch against each delegated run's recorded vendor branch. A matching run records `pr: opened #<number> <url>` in `evidence.pullRequest` and its delivery gets the pull request URL marked delivered; an event on any other branch changes no run. The vendor VM does not enforce the bot's local posture, which is why this opt-in is for PR-only bots with no secrets and no provider keys.
 

@@ -622,7 +622,7 @@ readme_workflow:
         source: "sk-doc"
         validators: "validate_document.py + extract_structure.py"
         precedence: "Template compliance and DQI quality checks are mandatory before completion."
-      rule_reference: "AGENTS.md §3 — sk-doc template alignment and quality validation"
+      rule_reference: "AGENTS.md §2, Gate 2 artifact trigger: sk-doc template alignment and quality validation"
       condition: "ONLY when this step is actively executing"
       blocking: false
       not_for: "reviewing this workflow prompt or any pre-step activity"

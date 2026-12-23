@@ -282,6 +282,9 @@ export function replyText(answer: string | null): string {
   return text;
 }
 
+/** The reply of a run whose task went on in a vendor cloud, which prints no answer the run could pass on. */
+export const HANDED_OFF_REPLY = '(handed off to the vendor)';
+
 /** The text of a parked question, in the one form a reader can tell from an answer. */
 export function needsYouText(question: string, itemId: string): string {
   return `${NEEDS_YOU_PREFIX}${question} (item ${itemId})`;

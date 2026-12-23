@@ -30,6 +30,17 @@ function copyFixture(label, mutate, source = fixtureSource) {
   return packageRoot;
 }
 
+/**
+ * Report whether the folder that holds the fixtures treats two spellings of a name as one file.
+ *
+ * @param {string} packageRoot - A copied fixture package
+ * @returns {boolean} True when the filesystem folds case
+ */
+function foldsCase(packageRoot) {
+  const upperCased = path.basename(rootPath(packageRoot)).toUpperCase();
+  return fs.existsSync(path.join(packageRoot, upperCased));
+}
+
 function scenarioPath(packageRoot) {
   return path.join(packageRoot, 'scenarios', 'clean-scenario.md');
 }
@@ -310,7 +321,10 @@ function run() {
   assert(census.report.packages[0].warnings.some((warning) => warning.code === 'CENSUS_MISMATCH'), 'census mismatch should be a warning');
   expectViolation('missing-path', (root) => writeScenario(root, `${readScenario(root)}\nMissing source: [not-here](../assets/not-here.md)\n`), 'PATH_MISSING');
   expectViolation('outside-path', (root) => writeScenario(root, `${readScenario(root)}\nOutside source: [outside](../../../../etc/passwd)\n`), 'PATH_OUTSIDE_REPO');
-  expectViolation('case-path', (root) => writeScenario(root, `${readScenario(root)}\nCase check: [root](../MANUAL-TESTING-PLAYBOOK.md)\n`), 'PATH_CASE_MISMATCH');
+  // The validator sees a case mismatch only when the wrong spelling opens a file. Where the
+  // filesystem keeps the two spellings apart, the same link is a missing path.
+  const caseLinkCode = foldsCase(copyFixture('case-probe')) ? 'PATH_CASE_MISMATCH' : 'PATH_MISSING';
+  expectViolation('case-path', (root) => writeScenario(root, `${readScenario(root)}\nCase check: [root](../MANUAL-TESTING-PLAYBOOK.md)\n`), caseLinkCode);
   expectViolation('developer-path', (root) => writeScenario(root, `${readScenario(root)}\nObserved path: /Users/operator/project/output.txt\n`), 'DEVELOPER_ABSOLUTE_PATH');
   expectViolation('dated-transcript', (root) => writeScenario(root, `${readScenario(root)}\nRun result on 2026-08-02: PASS\n`), 'BAKED_RUN_TRANSCRIPT');
   expectViolation('placeholder', (root) => writeScenario(root, readScenario(root).replace(/[\s\S]*?---\n\n# FX-001/, (match) => match.split('\n').slice(0, 8).join('\n') + '\n\n# Retired Backend Scenario').replace(/## 1\. OVERVIEW[\s\S]*$/, 'This placeholder remains only to keep the directory stable; no execution contract remains.')), 'PLACEHOLDER_SCENARIO');

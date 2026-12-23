@@ -9,7 +9,7 @@ trigger_phrases:
   - "review synthesis phase"
 importance_tier: important
 contextType: implementation
-version: 1.11.59.0
+version: 1.11.60.0
 ---
 
 # Deep Review Loop Protocol
@@ -308,7 +308,7 @@ Two containment rules bind every CLI lineage (any `cli-*` executor kind):
   - A path that was already dirty when the lineage started and changed again during it is the one exception to attribution: it has a second writer on record, so under the default remedy it is reported as contested, as a `containment_contested` ledger event and a `containmentContested` field on the lineage output, with a note that the tree shows the bytes changed, not who wrote them. A single-lineage run reports the same path the same way, as a `containment_contested` event in its state log, and the dispatch step prints the paths and the note beside any violations. No quarantine copy, patch or revert is made for it, and its pre-dispatch bytes stay in the baseline capture.
   - A path the lane itself quarantined on an earlier pass stays the lane's, restore keeps the single-owner reading, and a path that was clean at the baseline is still attributed.
   - One exemption still applies to attribution: another run's lineage directory under the same top-level packet is treated as that run's own write surface while its loop lock is live, so two lineages can run in sibling phases of one packet at the same time; a directory with no lock, or a stale one, is still attributed here.
-  - The runtime records each finding's diff under the lineage directory at `containment/quarantine/<iteration>[-attempt-<n>]/`, in a `containment-out-of-scope/` subdirectory on the default preserve path and `containment-reverted/` only under restore, where bytes really were rolled back; each pass keeps its own directory so a retry never overwrites an earlier pass's evidence. The pre-dispatch baseline bytes go to `<lineage dir>/containment/baseline/`, so an out-of-scope change stays recoverable either way.
+  - The runtime records each finding's diff under the lineage directory at `containment/quarantine/<iteration>[-attempt-<n>]/`, in a `containment-out-of-scope/` subdirectory on the default preserve path and `containment-reverted/` only under restore, where bytes really were rolled back; each pass keeps its own directory so a retry never overwrites an earlier pass's evidence. The pre-dispatch baseline bytes go to `<lineage dir>/containment/baseline/`, so an out-of-scope change stays recoverable either way. A copy is never replaced: when a retry finds other bytes at a path, it stores them under `.later/<n>/` in the same folder. A fan-out lane that passed without a finding, an advisory, a contested path or a check lost to git lock contention in any attempt drops that folder when it closes, but only when every copy still has the same bytes and the same kind at the same path in the tree. Every other lane keeps it. When a copy differs, is missing from the tree or cannot be read, when a `.later` folder exists, when the comparison takes longer than two seconds or when the removal fails, one `containment_baseline_kept` warning on the status ledger says why, and the lane's result does not change.
 
 Failure handling is unchanged: `schema_mismatch` → conflict event → retry. Three consecutive failures stop the loop with stop reason `error`.
 

@@ -40,6 +40,19 @@ describe('scripts package sources', () => {
   });
 });
 
+describe('cli build records', () => {
+  // An entry the build never attests stays stale once package.json changes, because the
+  // compiler skips unchanged output, and the printed rebuild command cannot clear it.
+  it.each(['prepare-build', 'record-build'])('runs %s for every dist entry the freshness registry declares', (script) => {
+    const id = 'system-spec-kit/runtime/cli';
+    const { scripts } = require('../package.json') as { scripts: Record<string, string> };
+    const declared = DIST_PACKAGES.find((entry: { id: string }) => entry.id === id).distEntries;
+    const attested = [...scripts[script].matchAll(new RegExp(`${script} --package ${id} --entry (\\S+)`, 'g'))]
+      .map((match) => match[1]);
+    expect(attested.sort()).toEqual(Object.keys(declared).sort());
+  });
+});
+
 describe('collectSourceFiles and symlinks', () => {
   it('collects regular sources under the root', () => {
     const root = makePackageRoot();

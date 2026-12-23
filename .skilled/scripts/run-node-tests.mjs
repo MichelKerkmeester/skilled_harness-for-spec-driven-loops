@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // Discover and run every Node test file in the live codebase.
 //
-// This exists because the repository has multiple Node test dialects and a fixed discovery
-// contract is needed to keep live suites from silently falling out of the gate.
+// A local convenience: one command that finds and runs every suite on a developer's machine,
+// because the repository has multiple Node test dialects. No workflow runs it. Each workflow
+// selects its own suites and installs what they need, so a green run here gates nothing. A run
+// here also reports the visible test of the ofx-loop-001 benchmark fixture as failed, because
+// that test fails until a benchmark subject repairs the fixture.
 //
 // Scope is the live runtime only. Vendored third-party code and archived fixtures under the
 // spec tree carry their own suites with their own dependencies; running them here would fail

@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.29.0
+version: 1.0.30.0
 ---
 
 # Skilled Bots
@@ -255,6 +255,9 @@ Releases live in `changelog/` with one file per release, named `v[version].md`.
 | Release | Entry |
 |---|---|
 | 1.1.0.0 | [`changelog/v1.1.0.0.md`](./changelog/v1.1.0.0.md) |
+| 1.0.7.0 | [`changelog/v1.0.7.0.md`](./changelog/v1.0.7.0.md) |
+| 1.0.6.0 | [`changelog/v1.0.6.0.md`](./changelog/v1.0.6.0.md) |
+| 1.0.5.0 | [`changelog/v1.0.5.0.md`](./changelog/v1.0.5.0.md) |
 | 1.0.4.0 | [`changelog/v1.0.4.0.md`](./changelog/v1.0.4.0.md) |
 | 1.0.3.0 | [`changelog/v1.0.3.0.md`](./changelog/v1.0.3.0.md) |
 | 1.0.2.0 | [`changelog/v1.0.2.0.md`](./changelog/v1.0.2.0.md) |

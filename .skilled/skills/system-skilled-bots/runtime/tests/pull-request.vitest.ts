@@ -619,6 +619,13 @@ describe('pull request step', () => {
     expect(remoteHeads(remote)['bots/fix']).toBe(git(repo, ['rev-parse', 'bots/fix']));
   });
 
+  it('records the page address of an answer without its control characters', async () => {
+    const api = await fake({ pullUrlSuffix: '\n\u001b[2J' });
+    const { repo, baseCommit } = botBranch();
+    const pull = await deliverPullRequest(stepInput(repo, baseCommit, api, bareRemote()));
+    expect(pull).toMatchObject({ state: 'opened', number: 1, url: 'https://github.com/acme/tool/pull/1%1B[2J' });
+  });
+
   it('refuses a checkout whose own config could reroute the push, before any token is minted', async () => {
     const api = await fake();
     for (const [key, value] of [

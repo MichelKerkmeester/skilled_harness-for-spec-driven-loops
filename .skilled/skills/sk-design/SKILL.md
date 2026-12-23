@@ -2,7 +2,7 @@
 name: sk-design
 description: "Design parent hub. Routes one design identity to the mode that owns the artifact: a measured Style Reference, a chart or a diagram."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 3.0.5.0
+version: 3.0.6.0
 metadata:
   family: design
 ---
@@ -48,11 +48,11 @@ Stage one picks a mode from this hub.
 `vocabularyClasses` holds the terms, and `routerSignals` maps each mode to the classes it scores.
 The three modes are `sk-design-md-generator`, `sk-design-chart` and `sk-design-diagram`.
 Stage two maps the chosen mode to its leaves in the root [`ROUTER.md`](./ROUTER.md).
-The two layers stay separate: the hub never emits leaf paths, and the surface router never re-decides the mode.
+The route command copies the picks of `ROUTER.md`, and that router never re-decides the mode.
 The advisor routes every design query to the single identity `sk-design`.
-Run the compiled-routing directive in [`ROUTER.md`](./ROUTER.md) before selecting hub resources.
 Resolve the mode with `node .skilled/bin/compiled-route.cjs --hub sk-design --prompt-file <task-file>` (write the task there with your file tool, never a heredoc).
 Act on the decision: `route` loads its targets, `clarify` and `defer` ask, `reject` refuses.
+When the decision lists `resources`, read those files and each target packet's `SKILL.md`, and skip [`ROUTER.md`](./ROUTER.md). Without that key, read `ROUTER.md` first.
 With no signal at all, `routerPolicy.defaultMode` is `null`, so the request defers and asks which artifact is wanted.
 
 ---

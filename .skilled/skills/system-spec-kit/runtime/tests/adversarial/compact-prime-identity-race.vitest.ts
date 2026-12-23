@@ -79,16 +79,9 @@ describe.sequential('adversarial: R33-001 compact-prime identity race', () => {
       claudeSessionId: sessionId,
       speckitSessionId: null,
       lastSpecFolder: null,
-      sessionSummary: null,
       pendingCompactPrime: {
         payload: 'OLDER payload — consumer has already read this',
         cachedAt: olderCachedAt,
-      },
-      producerMetadata: null,
-      metrics: {
-        estimatedPromptTokens: 0,
-        estimatedCompletionTokens: 0,
-        lastTranscriptOffset: 0,
       },
       createdAt: olderCachedAt,
       updatedAt: olderCachedAt,
@@ -139,16 +132,9 @@ describe.sequential('adversarial: R33-001 compact-prime identity race', () => {
       claudeSessionId: sessionId,
       speckitSessionId: null,
       lastSpecFolder: null,
-      sessionSummary: null,
       pendingCompactPrime: {
         payload: 'Only payload — no concurrent producer',
         cachedAt,
-      },
-      producerMetadata: null,
-      metrics: {
-        estimatedPromptTokens: 0,
-        estimatedCompletionTokens: 0,
-        lastTranscriptOffset: 0,
       },
       createdAt: cachedAt,
       updatedAt: cachedAt,

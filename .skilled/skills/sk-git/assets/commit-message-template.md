@@ -9,7 +9,7 @@ trigger_phrases:
   - "commit subject length rules"
 importance_tier: normal
 contextType: implementation
-version: 1.3.6.0
+version: 1.3.7.0
 ---
 
 # Commit Message Template - Repository-Specific Contract
@@ -226,8 +226,8 @@ Git-generated subjects listed in `passthroughSubjects` skip every rule.
   "kind": "commit",
   "version": 1,
   "help": {
-    "expected": "type(scope): imperative summary",
-    "example": "fix(code-graph): consume invalidation markers after commits"
+    "expected": "type(scope): imperative summary, a blank line, then a body that says why",
+    "example": "fix(code-graph): consume invalidation markers after commits\n\nThe markers were written but never read, so a clean checkout kept a stale graph."
   },
   "passthroughSubjects": ["^Merge ", "^Revert \".*\"$", "^fixup! ", "^squash! ", "^amend! "],
   "subject": {

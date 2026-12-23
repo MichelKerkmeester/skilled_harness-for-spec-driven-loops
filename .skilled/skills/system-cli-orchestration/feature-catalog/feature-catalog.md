@@ -9,7 +9,7 @@ trigger_phrases:
   - "cross-runtime goal isolation"
   - "Mistral Vibe Dispatch Mode"
 last_updated: "2026-11-19"
-version: 1.7.21.0
+version: 1.7.22.0
 ---
 
 # system-cli-orchestration: Feature Catalog
@@ -120,11 +120,11 @@ See [`opencode-version-dispatch/opencode-version-dispatch.md`](opencode-version-
 
 #### Description
 
-`cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed single-alias DeepSeek V4.1 Flash roster, and it remains experimental. Print mode is pinned on vibe 3.2.4 from captures in this repository; the roster row is hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred.
+`cli-mistral-vibe` is the fifth workflow mode. It composes and checks a one-task `vibe -p` print-mode dispatch over a closed single-alias DeepSeek V4.1 Flash roster, and it remains experimental. Print mode is pinned on vibe 3.2 from 3.2.4, with captures in this repository; the roster row is hand-written, `allowed_models` closes the roster by model name, and ACP (`vibe-acp`) is deferred.
 
 #### Current Reality
 
-The mode routes on Vibe vocabulary only: `mistral vibe in print mode`, `vibe -p`, `vibe print mode` and `delegate to vibe`. The bare word "vibe" stays ordinary design language and selects nothing. A dispatch runs from a scratch cwd with a disposable `VIBE_HOME` carrying the repository config and rendered hooks, reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc` with no token-store switch and no token file copy, names a roster alias (`deepseek-flash` or `mistral-5-flash`), and counts as complete only when `export.json` records `exit_code` 0 and `outcome` `finished`. The shared dispatch inspector classifies a Vibe print run as `direct cli-mistral-vibe`, and the rule engine judges it against the packet's eight hard rules before it spawns.
+The mode routes on Vibe vocabulary only: `mistral vibe`, `ask vibe to`, `use vibe to`, `vibe -p`, `vibe print mode` and `delegate to vibe`. The bare word "vibe" stays ordinary design language and selects nothing. A dispatch runs from a scratch cwd with a disposable `VIBE_HOME` carrying the repository config and rendered hooks, reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc` with no token-store switch and no token file copy, names a roster alias (`deepseek-flash` or `mistral-5-flash`), and counts as complete only when `export.json` records `exit_code` 0 and `outcome` `finished`. The shared dispatch inspector classifies a Vibe print run as `direct cli-mistral-vibe`, and the rule engine judges it against the packet's eight hard rules before it spawns.
 
 #### Source Files
 

@@ -9,7 +9,7 @@ trigger_phrases:
   - "vibe prompt sources"
 importance_tier: important
 contextType: implementation
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Mistral Vibe CLI - Print-Mode Command Reference
@@ -51,12 +51,12 @@ The flag list and the exit taxonomy are a source read of the installed package a
 
 | Field | Value | Source |
 |---|---|---|
-| Version | `3.2.4` | `export.json` field `vibe_version`, saved in `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/025-vibe-3-2-1-repin/evidence/export-first-turn.json` |
+| Version | `3.2.4`, the lowest accepted release. A later patch of 3.2 is accepted | `export.json` field `vibe_version`, saved in `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/025-vibe-3-2-1-repin/evidence/export-first-turn.json` |
 | Launcher | `~/.local/bin/vibe` | `specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/001-deep-research/research/lineages/mistral-deepseek/research.md` |
 | Install | uv tool venv, package `mistral-vibe` | `research.md` section 2 |
 | Record schema | `schema_version` `1` | `export.json` |
 
-This table is the packet's one pin record. A new release is re-pinned from a fresh capture before any dispatch uses it.
+This table is the packet's one pin record. Vibe updates itself, so a later patch of 3.2 runs without a new capture, and its `export.json` names the exact version. An older patch, a pre-release such as `3.2.5rc1` and any other minor or major release are refused. Another minor is re-pinned from a fresh capture before any dispatch uses it.
 
 ---
 

@@ -30,6 +30,7 @@ scorer/
 +-- advisor-quality-049-003.vitest.ts       # Advisor quality-card scorer coverage
 +-- native-scorer.vitest.ts                 # Native scorer behavior tests
 +-- projection-fallback-049-005.vitest.ts   # Projection fallback regression coverage
++-- refused-skill-mentions.vitest.ts        # Skills a prompt refuses
 +-- same-owner-ambiguity.vitest.ts          # Command row and owner skill ambiguity
 `-- README.md
 ```
@@ -43,6 +44,7 @@ scorer/
 | `native-scorer.vitest.ts` | Exercises native scorer behavior and expected ranking signals. |
 | `advisor-quality-049-003.vitest.ts` | Covers quality-card scoring behavior for advisor results. |
 | `projection-fallback-049-005.vitest.ts` | Verifies fallback projection data remains usable when richer metadata is absent. |
+| `refused-skill-mentions.vitest.ts` | Scores the rows of `../fixtures/refused-skill-cases.json`: a plain refusal stops the skill from scoring, a prompt that asks for the skill keeps it and a refusal phrased another way scores as before. It also checks that a long prompt of refusals is read in bounded time. |
 | `same-owner-ambiguity.vitest.ts` | Checks that a command row and the skill that owns it never read as ambiguous, while two unrelated skills or a command next to a non-owner still do. |
 
 The meaning anchor for command rows in `fusion.ts` is tested one level up, in `../command-meaning-anchor.vitest.ts`.

@@ -71,7 +71,7 @@ utils, config and parsing do not import domain modules
 | Generated metadata | `graph/`, `description/`, `search/` | Derive, merge, write and gate `graph-metadata.json` and `description.json`. |
 | Continuity | `continuity/`, `resume/`, `context/` | Own continuity records, the resume ladder and the shared payload envelope. |
 | Discovery | `discovery/`, `config/` | Locate spec documents and name the canonical spec-document set. |
-| Content | `parsing/`, `extraction/` | Normalize markdown and extract entities from it. |
+| Content | `parsing/` | Normalize markdown. |
 | Support | `utils/` | Shared plumbing: path identity, index scope, sanitizers. |
 
 ---
@@ -85,7 +85,6 @@ lib/
 ├── continuity/      # Authored continuity snapshots and thin continuity records
 ├── description/     # description.json schema, merge, synopsis and repair
 ├── discovery/       # Lib seam over spec-document discovery
-├── extraction/      # Rule-based entity extraction and its denylist
 ├── graph/           # graph-metadata.json schema, parser, drift gate, access telemetry
 ├── parsing/         # Markdown content normalization
 ├── resume/          # Resume ladder construction

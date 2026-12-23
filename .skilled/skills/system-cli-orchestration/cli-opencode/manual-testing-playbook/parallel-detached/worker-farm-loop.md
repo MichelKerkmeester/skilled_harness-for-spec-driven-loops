@@ -1,12 +1,12 @@
 ---
 title: "CO-027 -- Worker farm loop with </dev/null background dispatch"
 description: "This scenario validates the worker-farm loop pattern for `CO-027`. It focuses on confirming N parallel detached sessions can be spawned in a `while read` loop with the documented `</dev/null` redirect to prevent silent stdin consumption."
-version: 1.4.8.0
+version: 1.4.9.0
 ---
 
 # CO-027 -- Worker farm loop with `</dev/null` background dispatch
 
-**Version note.** The commands in this scenario target OpenCode 2 (2.3.2). `run` has no port flag, so each worker reaches a headless server started with `opencode serve` through `--server <url>`.
+**Version note.** The commands in this scenario target OpenCode 2 (pinned at 2.5.1). `run` has no port flag, so each worker reaches a headless server started with `opencode serve` through `--server <url>`.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-027`.
 

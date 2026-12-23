@@ -49,7 +49,7 @@ contextType: "general"
 
 ### Other setup
 - [x] T003 Add `factory/**/*.ts` to `include` (`RT/tsconfig.json`). Verify: `rg -c 'factory/\*\*' RT/tsconfig.json` prints 1. Result: the count is 1. `npm run typecheck` in `RT` exits 0.
-- [ ] T004 Export `parsePrivateKey`, let it also read base64 of DER as PKCS#1 and PKCS#8, name that form in its refusal text and change nothing else. Correct the App key command in `USER-GUIDE.md`, which says that the key needs the file store (`RT/lib/github-app.ts`). Verify: `npx vitest run tests/github-app.vitest.ts` passes with one new case for each DER form, and `rg -c 'github-app-key --store file' .skilled/skills/system-skilled-bots/USER-GUIDE.md` prints nothing. Result so far: the code and both DER cases are done and pass in `tests/github-app.vitest.ts`. The `USER-GUIDE.md` half is open, because that file belongs to the lock work. On 2026-12-23 `USER-GUIDE.md` still holds that command once, after the document work of the night. Waits for the documents.
+- [x] T004 Export `parsePrivateKey`, let it also read base64 of DER as PKCS#1 and PKCS#8, name that form in its refusal text and change nothing else. Correct the App key command in `USER-GUIDE.md`, which says that the key needs the file store (`RT/lib/github-app.ts`). Verify: `npx vitest run tests/github-app.vitest.ts` passes with one new case for each DER form, and `rg -c 'github-app-key --store file' .skilled/skills/system-skilled-bots/USER-GUIDE.md` prints nothing. Result so far: the code and both DER cases are done and pass in `tests/github-app.vitest.ts`. `USER-GUIDE.md` section 9.4 stores the key as base64 of its DER form in the keychain, and the search prints nothing.
 - [x] T005 Extend the fake with comment create and list, one pull request by number with its head, closed pull requests, a refused permission and one failing answer, all off by default (`RT/tests/support/fake-github.ts`). Verify: `npx vitest run tests/pull-request.vitest.ts tests/github-app.vitest.ts` prints `73 passed`, the 71 of before and the two of T004. Result: the two suites print `73 passed`.
 <!-- /ANCHOR:phase-1 -->
 
@@ -92,7 +92,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T024 Run the type check and the whole suite from the final state, and compare with the baseline (`P/003-repo-profile-and-publisher/scratch/baseline.txt`). Verify: `npm run typecheck && npm test` exits 0 in `RT` and in `DL`, and each count of passed tests is its baseline plus the new ones. Not closed. Whole suites ran once on 2026-12-23, 00:25 to 01:00, while other work still changed `RT`. DL: type check exit 0, 4 shards exit 0, 4711 tests, 4701 passed and 10 skipped. RT: type check exit 2, 4821 tests, 4798 passed, 14 failed and 9 skipped. Afterwards the type check of RT exits 0, and the files of all 14 failures passed when run again in two smaller runs (231 passed with 1 skipped, and 379 passed). No whole RT run has exit 0 yet. Waits for the final gate. On 2026-12-23 at 03:58 the type check of `RT` exits 0.
+- [ ] T024 Run the type check and the whole suite from the final state, and compare with the baseline (`P/003-repo-profile-and-publisher/scratch/baseline.txt`). Verify: `npm run typecheck && npm test` exits 0 in `RT` and in `DL`, and each count of passed tests is its baseline plus the new ones. Not closed. Whole suites ran once on 2026-12-23, 00:25 to 01:00, while other work still changed `RT`. DL: type check exit 0, 4 shards exit 0, 4711 tests, 4701 passed and 10 skipped. RT: type check exit 2, 4821 tests, 4798 passed, 14 failed and 9 skipped. Afterwards the type check of RT exits 0, and the files of all 14 failures passed when run again in two smaller runs (231 passed with 1 skipped, and 379 passed). No whole RT run has exit 0 yet. Waits for the final gate. On 2026-12-23 at 04:12, before the merge of `main`, the type check of `RT` exits 0 and 21 test files of this phase pass in six runs: 1199 passed and 1 skipped.
 - [x] T025 Write the code folder README with module table, first-time setup, the commands that make the clone at `F/clone`, example profile, App permissions, the command that turns the key into base64 of DER and stores it with `--store keychain`, and the known limits of the guard (`RT/factory/README.md`). Verify: `npx vitest run tests/factory-profile.vitest.ts -t 'README example'` passes, reading the example out of the README, and `rg -c 'store file' RT/factory/README.md` prints nothing. Done: the README was checked sentence by sentence against the code, one claim was narrowed (a foreign head is refused for `update` only). The `README example` test passes (1 test) and `rg -c 'store file'` prints nothing.
 - [x] T026 [P] Add one row each for the folder, the suites and the program (`RT/README.md`, `RT/tests/README.md`, `S/README.md`). Verify: `rg -l 'factory' RT/README.md RT/tests/README.md S/README.md | wc -l` prints 3. Done: `rg -l 'factory'` over the three READMEs prints 3.
 - [ ] T027 Operator: create the GitHub App with Contents write, Pull requests write, Issues write, Checks read, Commit statuses read and Actions read, no webhook, install it on the scratch repository only, and store the key in the login keychain with the command of the README (`RT/factory/README.md`). Run `bots.cjs` from this checkout and never from the clone. Verify: `SKILLED_BOTS_STATE_ROOT=<F>/bots-state node .skilled/bin/bots.cjs secret list --repo <F>/clone` prints the name in `identity.keySecret` with `keychain`. Waits for the operator. The click steps are in `scratch/github-app-steps.md`.
@@ -156,15 +156,15 @@ T001 blocks all code. T029 to T033 and T037 come before every other code task, w
 - [x] CHK-010 [P0] `cd RT && npm run typecheck` exits 0 [EVIDENCE: `npm run typecheck` in `RT` exit 0 on 2026-12-23]
 - [x] CHK-011 [P0] `rg -n 'REQ-|phase 0|specs/system-skilled-bots' RT/factory S/factory.cjs` prints nothing outside the README. The default `specTrack` is a value and may stand in the code [EVIDENCE: the command printed nothing on 2026-12-23]
 - [x] CHK-012 [P1] `rg -n 'factory/' RT/lib` prints no import [EVIDENCE: the command printed nothing on 2026-12-23]
-- [ ] CHK-013 [P1] The `sk-code` quality gate passes on the changed files Not run.
+- [ ] CHK-013 [P1] The `sk-code` quality gate passes on the changed files. Not run.
 <!-- /ANCHOR:code-quality -->
 
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is met AC-018, AC-025 and AC-031 wait for the operator, AC-019 for the documents.
-- [ ] CHK-021 [P0] The live publish is recorded (T028) Waits for the operator.
-- [ ] CHK-024 [P0] Both paid runs of the locked starts are recorded as `go` (T034) Waits for the operator.
+- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is met. 28 of 31 are met. AC-018, AC-025 and AC-031 wait for the operator.
+- [ ] CHK-021 [P0] The live publish is recorded (T028). Waits for the operator.
+- [ ] CHK-024 [P0] Both paid runs of the locked starts are recorded as `go` (T034). Waits for the operator.
 - [x] CHK-022 [P1] The edge cases of `spec.md` each have a test [EVIDENCE: empty input, size limits, missing item, ignored file, nested repository and closed pull request each have a passing case in the publisher, commit-build and diff-guard suites]
 - [x] CHK-023 [P1] Every failure word of `plan.md` section 3 has a test that leaves `result` null [EVIDENCE: the `failure` cases of `tests/factory-publisher-guard.vitest.ts` pass and leave `result` null]
 <!-- /ANCHOR:testing -->
@@ -178,25 +178,25 @@ N/A: this phase builds new code and fixes no reported finding.
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No test key, token or App id is a real one, and no key is in the repository Not checked over the whole repository.
+- [ ] CHK-030 [P0] No test key, token or App id is a real one, and no key is in the repository. Not checked over the whole repository.
 - [x] CHK-031 [P0] Each guard word has a planted test that also shows an unchanged remote [EVIDENCE: the `refused tree` cases of `tests/factory-publisher.vitest.ts` pass for each of the eleven words with no push and no write]
-- [ ] CHK-033 [P0] `check` and `publish` refuse a file row (T036, T018), and no document of this phase tells a person to use the file store for a factory secret The refusal of a file row passes in both programs. `USER-GUIDE.md` still stores `github-app-key` with `--store file`. Waits for the documents.
+- [x] CHK-033 [P0] `check` and `publish` refuse a file row (T036, T018), and no document of this phase tells a person to use the file store for a factory secret. The refusal of a file row passes in both programs. `USER-GUIDE.md` section 9.4 uses the keychain since 2026-12-23.
 - [x] CHK-032 [P1] A test searches the job, the item, the output and the error text for the token and finds none [EVIDENCE: `leaves no token in the job, the item or the answer, and none in a file` passes]
 <!-- /ANCHOR:security -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same reason words Not checked.
+- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same reason words. Not checked.
 - [x] CHK-041 [P1] Code comments say why and hold no packet name [EVIDENCE: the search for requirement, decision, task and phase ids in the factory files of this phase printed nothing]
-- [ ] CHK-042 [P2] The three README rows exist (T026) Waits for the documents.
+- [x] CHK-042 [P2] The three README rows exist (T026) [EVIDENCE: `rg -c factory` finds a match in each of the three READMEs on 2026-12-23]
 <!-- /ANCHOR:docs -->
 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files are in `scratch/` or a test's own temp folder Not checked.
-- [ ] CHK-051 [P1] `scratch/` holds only `baseline.txt`, `locked-launch.md` and `live-publish.md` at the end `scratch/` also holds `github-app-steps.md`, `lock-proof/`, `lock-proof.sh` and `workflows/`, and the two result files do not exist yet.
+- [ ] CHK-050 [P1] Temporary files are in `scratch/` or a test's own temp folder. Not checked.
+- [ ] CHK-051 [P1] `scratch/` holds only `baseline.txt`, `locked-launch.md` and `live-publish.md` at the end. `scratch/` also holds `github-app-steps.md`, `lock-proof/`, `lock-proof.sh` and `workflows/`, and the two result files do not exist yet.
 <!-- /ANCHOR:file-org -->
 
 <!-- ANCHOR:summary -->
@@ -204,9 +204,9 @@ N/A: this phase builds new code and fixes no reported finding.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 10 | 6/10 |
+| P0 Items | 10 | 5/10 |
 | P1 Items | 10 | 5/10 |
-| P2 Items | 1 | 0/1 |
+| P2 Items | 1 | 1/1 |
 
 **Verification Date**: 2026-12-23, in part
 <!-- /ANCHOR:summary -->

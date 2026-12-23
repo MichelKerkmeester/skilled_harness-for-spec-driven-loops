@@ -185,7 +185,9 @@
     "factory bot",
     "factory recipe",
     "software factory",
-    "setup factory"
+    "setup factory",
+    "stop the bot",
+    "stop my bot"
   ],
   "derived": {
     "trigger_phrases": [

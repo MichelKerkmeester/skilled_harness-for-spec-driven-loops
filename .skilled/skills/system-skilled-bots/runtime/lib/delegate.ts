@@ -9,22 +9,19 @@
 // `--`, the child receives no GitHub credential, and no argument carries a
 // bypass or skip-permission flag.
 //
-// This module starts the task, keeps the id, URL and branch the vendor
-// reports, polls for its end on a bounded interval up to the bot's duration
-// budget, and returns one typed outcome. The caller owns the run record and
-// the lease: a refusal before a task exists leaves nothing to release, and an
-// end of finished, failed or timeout returns so the run can release it.
+// This module starts the task within the bot's duration budget, keeps the id,
+// URL and branch the vendor reports and returns one typed outcome. The caller
+// owns the run record and the lease: a refusal before a task exists leaves
+// nothing to release, and every other end returns so the run can release it.
 //
-// A Claude session has no status call. Its completion stands in as the reply
-// file a Stop hook writes at `<reply dir>/<session_id>.txt`, or the file the
-// tests' fake CLI writes there. A Codex cloud task is synchronous on the
-// current CLI: `codex exec --cloud` stays with the task and reports its final
-// state as it ends. A status error is retried with backoff up to five times
-// and ends failed with the last error.
+// A Claude session has no status call, so a clean start with a usable id ends
+// the run handed-off: the vendor holds the work from there and its pull
+// request reports the result. `codex exec --cloud` stays with its task and
+// reports the final state as it ends. When it exits clean while the task is
+// still pending, that run ends handed-off too.
 
 import { spawn } from 'node:child_process';
-import { accessSync, constants, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { accessSync, constants, readFileSync, realpathSync, statSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 
 import { DELEGATE_KINDS, delegateBaseKind, isDelegateKind } from './definition.js';
@@ -37,28 +34,13 @@ import type { RepoConfig, Result } from './repo-config.js';
 // 1. TYPES & CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-/** The default wait between two vendor status checks: thirty seconds. */
-export const DEFAULT_POLL_INTERVAL_MS = 30_000;
-
-/** Alias for the default poll interval. */
-export const DELEGATE_POLL_INTERVAL_MS = DEFAULT_POLL_INTERVAL_MS;
-
-/** The shortest gap between two status calls: ten seconds. */
-export const MIN_STATUS_INTERVAL_MS = 10_000;
-
 /** The default bound on one start CLI call. */
 export const DEFAULT_CALL_TIMEOUT_MS = 60_000;
-
-/** How many times a vendor status error is tried before the run fails with the last error. */
-export const DELEGATE_STATUS_RETRIES = 5;
-
-/** The first backoff between status retries; doubles each try. */
-export const DELEGATE_STATUS_BACKOFF_MS = 1_000;
 
 /** The most vendor output retained for the result's reason and raw fields. */
 const OUTPUT_CAP_BYTES = 64 * 1024;
 
-/** Session, task and environment ids become file names and argv entries, so only plain id characters pass. */
+/** Session and task ids go into the run record and an environment id into argv, so only plain id characters pass. */
 export const DELEGATE_ID_PATTERN = /^[A-Za-z0-9_-]{1,200}$/;
 
 /** Environment variables the vendor child may inherit: only what the CLI needs to start, never host credentials or provider overrides. */
@@ -90,8 +72,8 @@ const CODEX_LABEL = /^\s*\[(PENDING|READY|APPLIED|ERROR|DONE|RUNNING|QUEUED|FAIL
 
 const SAFE_ID = DELEGATE_ID_PATTERN;
 
-/** The end state of one delegated vendor task. */
-export type DelegateState = 'finished' | 'failed' | 'timeout' | 'unavailable' | 'started-unknown';
+/** The end state of one delegated vendor task; `handed-off` is a session that started and works on without the run. */
+export type DelegateState = 'finished' | 'handed-off' | 'failed' | 'timeout' | 'unavailable' | 'started-unknown';
 
 /** What one delegated task run reports back to the runtime. */
 export interface DelegateResult {
@@ -103,7 +85,6 @@ export interface DelegateResult {
   state: DelegateState;
   finished: boolean;
   sent: boolean;
-  polls: number;
   completion: string | null;
   binary: string | null;
   raw?: string;
@@ -119,8 +100,6 @@ export interface DelegateInput {
   cwd?: string;
   /** The bot's duration budget in milliseconds. */
   maxDurationMs?: number;
-  /** Tests and callers may shorten the polling interval; production clamps it to the minimum. */
-  pollMs?: number;
   /** The bound on one CLI call. */
   callMs?: number;
   /** The Codex cloud environment id; falls back to the delegate environment variables. */
@@ -130,7 +109,6 @@ export interface DelegateInput {
   /** Called with the vendor child's pid once it is spawned. */
   onSpawn?: (pid: number) => void;
   now?: () => number;
-  sleep?: (ms: number) => Promise<void>;
 }
 
 interface CommandResult {
@@ -165,10 +143,6 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function sleepDefault(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 /** Find the first executable named `name` on PATH, resolving links, or null. */
 export function findDelegateBinary(name: string, envPath: string | undefined): string | null {
   for (const dir of (envPath ?? '').split(delimiter)) {
@@ -186,18 +160,18 @@ export function findDelegateBinary(name: string, envPath: string | undefined): s
 
 /**
  * The vendor CLI's environment: only the allowlisted keys the CLI needs to
- * start, the vendor's own login token, and test fake keys, with the reply
- * folder the Stop-hook fake uses added when given. No provider credential,
- * base URL, Codex home or arbitrary host secret ever reaches a vendor command.
+ * start, the vendor's own login token, and test fake keys. No provider
+ * credential, base URL, Codex home or arbitrary host secret ever reaches a
+ * vendor command.
  */
-export function delegateChildEnv(env: NodeJS.ProcessEnv, extras: Record<string, string> = {}, kind: DelegateKind | null = null): NodeJS.ProcessEnv {
+export function delegateChildEnv(env: NodeJS.ProcessEnv, kind: DelegateKind | null = null): NodeJS.ProcessEnv {
   const clean: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(env)) {
     if (value === undefined) continue;
     if (!allowedEnvKey(key, kind)) continue;
     clean[key] = value;
   }
-  return { ...clean, ...extras };
+  return clean;
 }
 
 /** The environment variable names a Codex cloud environment id may come from, in order. */
@@ -254,37 +228,9 @@ function baseResult(kind: DelegateKind, binary: string | null): DelegateResult {
     state: 'unavailable',
     finished: false,
     sent: false,
-    polls: 0,
     completion: null,
     binary,
   };
-}
-
-/**
- * Retry one vendor status read with exponential backoff. Five tries by
- * default; after the last failure the result names the last error so the run
- * can end failed with it.
- */
-export async function retryStatus<T>(
-  check: () => Promise<T> | T,
-  options: { retries?: number; delayMs?: number; sleep?: (ms: number) => Promise<void> } = {},
-): Promise<{ ok: true; value: T } | { ok: false; reason: 'status-failed'; detail: string; attempts: number }> {
-  const retries = options.retries ?? DELEGATE_STATUS_RETRIES;
-  const sleep = options.sleep ?? sleepDefault;
-  let delay = options.delayMs ?? DELEGATE_STATUS_BACKOFF_MS;
-  let lastError = 'status failed';
-  for (let attempt = 1; attempt <= retries; attempt += 1) {
-    try {
-      return { ok: true, value: await check() };
-    } catch (error: unknown) {
-      lastError = error instanceof Error ? error.message : String(error);
-      if (attempt < retries) {
-        await sleep(delay);
-        delay *= 2;
-      }
-    }
-  }
-  return { ok: false, reason: 'status-failed', detail: lastError, attempts: retries };
 }
 
 /** Signal a vendor child's own process group, falling back to the child itself when the group is gone. */
@@ -413,61 +359,6 @@ function runCommand(
     }
     if (!settled && isAborted()) onAbort();
   });
-}
-
-/** Wait one poll interval, waking early when the run's abort signal fires. */
-async function waitForPoll(ms: number, sleep: (ms: number) => Promise<void>, signal: AbortSignal | undefined): Promise<boolean> {
-  if (signal === undefined) {
-    await sleep(ms);
-    return false;
-  }
-  if (signal.aborted) return true;
-  let waiting: Promise<void>;
-  try {
-    waiting = Promise.resolve(sleep(ms));
-  } catch {
-    waiting = Promise.resolve();
-  }
-  return new Promise<boolean>((resolve) => {
-    let settled = false;
-    const onAbort = (): void => {
-      if (settled) return;
-      settled = true;
-      signal.removeEventListener('abort', onAbort);
-      resolve(true);
-    };
-    signal.addEventListener('abort', onAbort, { once: true });
-    waiting.then(() => {
-      if (settled) return;
-      settled = true;
-      signal.removeEventListener('abort', onAbort);
-      resolve(false);
-    });
-  });
-}
-
-/** Poll `check` now and then every pollMs until it stops returning pending, the deadline passes or the run aborts. */
-async function pollUntil(
-  check: () => { state: 'pending' | 'done' | 'failed'; reason?: string },
-  pollMs: number,
-  deadline: number,
-  now: () => number,
-  sleep: (ms: number) => Promise<void>,
-  abortSignal?: AbortSignal,
-): Promise<{ polls: number; state: 'done' | 'failed' | 'timeout'; reason?: string }> {
-  let polls = 0;
-  for (;;) {
-    if (abortSignal?.aborted === true) return { polls, state: 'timeout', reason: 'aborted' };
-    polls += 1;
-    const answer = check();
-    if (answer.state === 'done' || answer.state === 'failed') {
-      return { polls, state: answer.state, ...(answer.reason !== undefined ? { reason: answer.reason } : {}) };
-    }
-    if (now() + pollMs > deadline) {
-      return { polls, state: 'timeout', reason: 'not finished within the duration budget' };
-    }
-    if (await waitForPoll(pollMs, sleep, abortSignal)) return { polls, state: 'timeout', reason: 'aborted' };
-  }
 }
 
 /** The session id, URL, branch and ok:false line a Claude cloud start printed. */
@@ -599,14 +490,6 @@ function usableId(id: string | null): string | null {
   return id !== null && SAFE_ID.test(id) ? id : null;
 }
 
-function makeReplyDir(env: NodeJS.ProcessEnv): { dir: string; temp: boolean } {
-  if (typeof env.BOTS_SPIKE_REPLY_DIR === 'string' && env.BOTS_SPIKE_REPLY_DIR !== '') {
-    return { dir: env.BOTS_SPIKE_REPLY_DIR, temp: false };
-  }
-  const dir = mkdtempSync(join(env.TMPDIR ?? tmpdir(), 'skilled-bot-delegate-replies-'));
-  return { dir, temp: true };
-}
-
 /**
  * Why the host's Codex config cannot run an OpenAI-only cloud task, or null
  * when no other provider is configured. Only a top-level model_provider counts;
@@ -651,96 +534,65 @@ function topLevelCodexProvider(configPath: string): string | null {
 // 3. VENDOR ADAPTERS
 // ───────────────────────────────────────────────────────────────────
 
-async function runClaude(input: DelegateInput, now: () => number, sleep: (ms: number) => Promise<void>, deadline: number): Promise<DelegateResult> {
+async function runClaude(input: DelegateInput, now: () => number, deadline: number): Promise<DelegateResult> {
   const binary = findDelegateBinary('claude', input.env.PATH);
   const base = baseResult('claude-cloud', binary);
   if (binary === null) return unavailable(base, 'claude was not found on PATH');
 
-  const reply = makeReplyDir(input.env);
-  try {
-    const pollMs = Math.max(input.pollMs ?? DEFAULT_POLL_INTERVAL_MS, MIN_STATUS_INTERVAL_MS);
-    const callBudget = Math.max(1, Math.min(input.callMs ?? DEFAULT_CALL_TIMEOUT_MS, deadline - now()));
-    const call = await runCommand(
-      binary,
-      delegateArgv('claude-cloud', input.task),
-      delegateChildEnv(input.env, { BOTS_SPIKE_REPLY_DIR: reply.dir }, 'claude-cloud'),
-      input.cwd,
-      callBudget,
-      undefined,
-      {
-        ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
-        ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
-      },
-    );
-    const learned = parseClaudeStart(call.stdout);
-    const id = usableId(learned.id);
-    const url = learned.url;
-    const branch = learned.branch;
-    const raw = call.stdout.replace(ANSI, '').trim();
-    if (!call.spawned) {
-      if (call.aborted || input.abortSignal?.aborted === true) {
-        return { ...base, state: 'timeout', finished: false, reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
-      }
-      return unavailable(base, callFailure('claude --cloud', call));
-    }
-    const sent: DelegateResult = { ...base, sent: true };
-    const learnedFields: Partial<DelegateResult> = {
-      ...(id !== null ? { id } : {}),
-      ...(url !== null ? { url } : {}),
-      ...(branch !== null ? { branch } : {}),
-    };
+  const callBudget = Math.max(1, Math.min(input.callMs ?? DEFAULT_CALL_TIMEOUT_MS, deadline - now()));
+  const call = await runCommand(
+    binary,
+    delegateArgv('claude-cloud', input.task),
+    delegateChildEnv(input.env, 'claude-cloud'),
+    input.cwd,
+    callBudget,
+    undefined,
+    {
+      ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
+      ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+    },
+  );
+  const learned = parseClaudeStart(call.stdout);
+  const id = usableId(learned.id);
+  const url = learned.url;
+  const branch = learned.branch;
+  const raw = call.stdout.replace(ANSI, '').trim();
+  if (!call.spawned) {
     if (call.aborted || input.abortSignal?.aborted === true) {
-      return { ...sent, ...learnedFields, state: 'timeout', finished: false, reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
+      return { ...base, state: 'timeout', finished: false, reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
     }
-    if (call.timedOut) {
-      return {
-        ...sent,
-        ...learnedFields,
-        state: 'timeout',
-        finished: false,
-        reason: `claude --cloud did not finish its start within ${callBudget / 1000}s`,
-        ...(raw !== '' ? { raw } : {}),
-      };
-    }
-    const clean = call.error === null && call.code === 0;
-    if (!(clean && id !== null)) {
-      const reason = clean ? 'claude --cloud exited 0 but printed no usable session id' : callFailure('claude --cloud', call);
-      if (id !== null || url !== null) return startedUnknown({ ...sent, ...learnedFields }, reason, raw);
-      if (learned.okFalse !== null) return unavailable(sent, `claude --cloud answered ok: false: ${learned.okFalse}`);
-      return startedUnknown(sent, reason, raw);
-    }
-    const started: DelegateResult = {
-      ...sent,
-      id,
-      url,
-      branch,
-      polls: 0,
-    };
-    const replyFile = join(reply.dir, `${id}.txt`);
-    const outcome = await pollUntil(
-      () => ({ state: existsSync(replyFile) ? 'done' as const : 'pending' as const }),
-      pollMs,
-      deadline,
-      now,
-      sleep,
-      input.abortSignal,
-    );
-    const finalBase: DelegateResult = { ...started, polls: outcome.polls, completion: 'reply-file' };
-    if (outcome.state === 'done') return { ...finalBase, state: 'finished', finished: true };
-    if (outcome.state === 'failed') return { ...finalBase, state: 'failed', finished: true, reason: String(outcome.reason ?? 'vendor session failed') };
-    return { ...finalBase, state: 'timeout', finished: false, reason: String(outcome.reason ?? 'not finished within the duration budget'), raw };
-  } finally {
-    if (reply.temp) {
-      try {
-        rmSync(reply.dir, { recursive: true, force: true });
-      } catch {
-        // A leftover temp folder never changes a run's end.
-      }
-    }
+    return unavailable(base, callFailure('claude --cloud', call));
   }
+  const sent: DelegateResult = { ...base, sent: true };
+  const learnedFields: Partial<DelegateResult> = {
+    ...(id !== null ? { id } : {}),
+    ...(url !== null ? { url } : {}),
+    ...(branch !== null ? { branch } : {}),
+  };
+  if (call.aborted || input.abortSignal?.aborted === true) {
+    return { ...sent, ...learnedFields, state: 'timeout', finished: false, reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
+  }
+  if (call.timedOut) {
+    return {
+      ...sent,
+      ...learnedFields,
+      state: 'timeout',
+      finished: false,
+      reason: `claude --cloud did not finish its start within ${callBudget / 1000}s`,
+      ...(raw !== '' ? { raw } : {}),
+    };
+  }
+  const clean = call.error === null && call.code === 0;
+  if (!(clean && id !== null)) {
+    const reason = clean ? 'claude --cloud exited 0 but printed no usable session id' : callFailure('claude --cloud', call);
+    if (id !== null || url !== null) return startedUnknown({ ...sent, ...learnedFields }, reason, raw);
+    if (learned.okFalse !== null) return unavailable(sent, `claude --cloud answered ok: false: ${learned.okFalse}`);
+    return startedUnknown(sent, reason, raw);
+  }
+  return { ...sent, ...learnedFields, state: 'handed-off', finished: false, ...(raw !== '' ? { raw } : {}) };
 }
 
-async function runCodex(input: DelegateInput, now: () => number, sleep: (ms: number) => Promise<void>, deadline: number): Promise<DelegateResult> {
+async function runCodex(input: DelegateInput, now: () => number, deadline: number): Promise<DelegateResult> {
   const binary = findDelegateBinary('codex', input.env.PATH);
   const base = baseResult('codex-cloud', binary);
   if (binary === null) return unavailable(base, 'codex was not found on PATH');
@@ -751,94 +603,73 @@ async function runCodex(input: DelegateInput, now: () => number, sleep: (ms: num
   const providerRefusal = codexProviderRefusal(input.env);
   if (providerRefusal !== null) return unavailable(base, providerRefusal);
 
-  const reply = makeReplyDir(input.env);
-  try {
-    const pollMs = Math.max(input.pollMs ?? DEFAULT_POLL_INTERVAL_MS, MIN_STATUS_INTERVAL_MS);
-    const timeoutMs = Math.max(1, deadline - now());
-    const call = await runCommand(
-      binary,
-      delegateArgv('codex-cloud', input.task, { codexEnv: envId }),
-      delegateChildEnv(input.env, { BOTS_SPIKE_REPLY_DIR: reply.dir }, 'codex-cloud'),
-      input.cwd,
-      timeoutMs,
-      /\[(?:READY|APPLIED|ERROR|DONE|FAILED|COMPLETED)\]/,
-      {
-        ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
-        ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
-      },
-    );
-    const learned = parseCodexStart(call.stdout);
-    const url = learned.url;
-    const id = usableId(learned.id) ?? (url !== null ? usableId(codexTaskId(url)) : null);
-    const branch = learned.branch;
-    const raw = call.stdout.replace(ANSI, '').trim();
-    if (!call.spawned) {
-      if (call.aborted || input.abortSignal?.aborted === true) {
-        return { ...base, state: 'timeout', finished: false, reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
-      }
-      return unavailable(base, callFailure('codex exec --cloud', call));
-    }
-    const sent: DelegateResult = { ...base, sent: true };
-    const withLearned: DelegateResult = {
-      ...sent,
-      ...(id !== null ? { id } : {}),
-      ...(url !== null ? { url } : {}),
-      ...(branch !== null ? { branch } : {}),
-      polls: 1,
-    };
+  const timeoutMs = Math.max(1, deadline - now());
+  const call = await runCommand(
+    binary,
+    delegateArgv('codex-cloud', input.task, { codexEnv: envId }),
+    delegateChildEnv(input.env, 'codex-cloud'),
+    input.cwd,
+    timeoutMs,
+    /\[(?:READY|APPLIED|ERROR|DONE|FAILED|COMPLETED)\]/,
+    {
+      ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
+      ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
+    },
+  );
+  const learned = parseCodexStart(call.stdout);
+  const url = learned.url;
+  const id = usableId(learned.id) ?? (url !== null ? usableId(codexTaskId(url)) : null);
+  const branch = learned.branch;
+  const raw = call.stdout.replace(ANSI, '').trim();
+  if (!call.spawned) {
     if (call.aborted || input.abortSignal?.aborted === true) {
-      return { ...withLearned, state: 'timeout', finished: false, completion: 'codex-status', reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
+      return { ...base, state: 'timeout', finished: false, reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
     }
-    if (call.timedOut) {
-      return { ...withLearned, state: 'timeout', finished: false, completion: 'codex-status', reason: `not finished within ${(input.maxDurationMs ?? timeoutMs) / 1000}s`, ...(raw !== '' ? { raw } : {}) };
-    }
-    if (learned.status === 'failed') {
-      return { ...withLearned, state: 'failed', finished: true, completion: 'codex-status', reason: callFailure('codex exec --cloud', call), ...(raw !== '' ? { raw } : {}) };
-    }
-    if (learned.status === 'pending' && call.error === null && call.code === 0) {
-      // The Codex CLI has no status read: wait for the bound without a vendor status retry.
-      const outcome = await pollUntil(() => ({ state: 'pending' as const }), pollMs, deadline, now, sleep, input.abortSignal);
-      return {
-        ...withLearned,
-        polls: 1 + outcome.polls,
-        state: 'timeout',
-        finished: false,
-        completion: 'codex-status',
-        reason: outcome.reason ?? 'not finished within the duration budget',
-        ...(raw !== '' ? { raw } : {}),
-      };
-    }
-    const clean = (call.error === null && call.code === 0) || call.finalSeen;
-    if (clean) {
-      if (id !== null) {
-        return { ...withLearned, state: 'finished', finished: true, completion: 'codex-status', ...(raw !== '' ? { raw } : {}) };
-      }
-      return startedUnknown(withLearned, 'codex exec --cloud exited 0 but printed no usable task id', raw);
-    }
-    const usageError = call.code === 2 && id === null && url === null;
-    if (usageError) {
-      return unavailable(sent, `${callFailure('codex exec --cloud', call)} (a usage error, before any network call)`);
-    }
-    const reason = callFailure('codex exec --cloud', call);
-    if (id !== null || url !== null) return startedUnknown(withLearned, reason, raw);
-    return startedUnknown(sent, reason, raw);
-  } finally {
-    if (reply.temp) {
-      try {
-        rmSync(reply.dir, { recursive: true, force: true });
-      } catch {
-        // A leftover temp folder never changes a run's end.
-      }
-    }
+    return unavailable(base, callFailure('codex exec --cloud', call));
   }
+  const sent: DelegateResult = { ...base, sent: true };
+  const withLearned: DelegateResult = {
+    ...sent,
+    ...(id !== null ? { id } : {}),
+    ...(url !== null ? { url } : {}),
+    ...(branch !== null ? { branch } : {}),
+  };
+  if (call.aborted || input.abortSignal?.aborted === true) {
+    return { ...withLearned, state: 'timeout', finished: false, completion: 'codex-status', reason: 'aborted', ...(raw !== '' ? { raw } : {}) };
+  }
+  if (call.timedOut) {
+    return { ...withLearned, state: 'timeout', finished: false, completion: 'codex-status', reason: `not finished within ${(input.maxDurationMs ?? timeoutMs) / 1000}s`, ...(raw !== '' ? { raw } : {}) };
+  }
+  if (learned.status === 'failed') {
+    return { ...withLearned, state: 'failed', finished: true, completion: 'codex-status', reason: callFailure('codex exec --cloud', call), ...(raw !== '' ? { raw } : {}) };
+  }
+  if (learned.status === 'pending' && call.error === null && call.code === 0) {
+    if (id === null) return startedUnknown(withLearned, 'codex exec --cloud left its task pending and printed no usable task id', raw);
+    return { ...withLearned, state: 'handed-off', finished: false, completion: 'codex-status', ...(raw !== '' ? { raw } : {}) };
+  }
+  const clean = (call.error === null && call.code === 0) || call.finalSeen;
+  if (clean) {
+    if (id !== null) {
+      return { ...withLearned, state: 'finished', finished: true, completion: 'codex-status', ...(raw !== '' ? { raw } : {}) };
+    }
+    return startedUnknown(withLearned, 'codex exec --cloud exited 0 but printed no usable task id', raw);
+  }
+  const usageError = call.code === 2 && id === null && url === null;
+  if (usageError) {
+    return unavailable(sent, `${callFailure('codex exec --cloud', call)} (a usage error, before any network call)`);
+  }
+  const reason = callFailure('codex exec --cloud', call);
+  if (id !== null || url !== null) return startedUnknown(withLearned, reason, raw);
+  return startedUnknown(sent, reason, raw);
 }
 
 /**
- * Start one vendor cloud task and wait for its end within the duration budget.
+ * Start one vendor cloud task within the duration budget. A task the vendor
+ * still works on when its CLI exits clean is handed off, never waited for.
  *
  * @returns The vendor, id, URL, branch and state, with `finished` true for a
- *   vendor-reported done or failed end and false for timeout, unavailable or
- *   started-unknown.
+ *   vendor-reported done or failed end and false for handed-off, timeout,
+ *   unavailable or started-unknown.
  */
 export async function runDelegate(input: DelegateInput): Promise<DelegateResult> {
   if (!isDelegateKind(input.kind)) {
@@ -846,11 +677,10 @@ export async function runDelegate(input: DelegateInput): Promise<DelegateResult>
     return { ...base, state: 'unavailable', reason: `unknown delegate kind: ${String(input.kind)}` };
   }
   const now = input.now ?? (() => Date.now());
-  const sleep = input.sleep ?? sleepDefault;
   const deadline = now() + (input.maxDurationMs ?? 120 * 60_000);
   return input.kind === 'claude-cloud'
-    ? runClaude(input, now, sleep, deadline)
-    : runCodex(input, now, sleep, deadline);
+    ? runClaude(input, now, deadline)
+    : runCodex(input, now, deadline);
 }
 
 /** Alias for callers that name the action rather than the module. */

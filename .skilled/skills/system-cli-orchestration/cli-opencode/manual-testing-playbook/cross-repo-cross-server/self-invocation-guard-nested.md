@@ -1,12 +1,12 @@
 ---
 title: "CO-031 -- Self-invocation guard fires on nested cross-repo dispatch"
 description: "This scenario validates the self-invocation guard contract for nested dispatches in `CO-031`. It focuses on confirming the layered detection (env + ancestry + lockfile) refuses a nested opencode dispatch from inside an existing OpenCode session, even when the nested target is a different repo."
-version: 1.4.8.0
+version: 1.4.9.0
 ---
 
 # CO-031 -- Self-invocation guard fires on nested cross-repo dispatch
 
-**Version note.** This scenario targets OpenCode 2 (2.3.2). A cross-repo dispatch starts in the other repo's directory, and the guard contract is the same either way.
+**Version note.** This scenario targets OpenCode 2 (pinned at 2.5.1). A cross-repo dispatch starts in the other repo's directory, and the guard contract is the same either way.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-031`.
 

@@ -46,20 +46,6 @@ const SharedPayloadEnvelopeSchema = z.custom<SharedPayloadEnvelope>(
   { message: 'Expected shared payload envelope object' },
 );
 
-const HookProducerMetadataSchema = z.object({
-  lastClaudeTurnAt: z.string().nullable(),
-  transcript: z.object({
-    path: z.string().min(1),
-    fingerprint: z.string().min(1),
-    sizeBytes: z.number().finite().nonnegative(),
-    modifiedAt: z.string().min(1),
-  }).nullable(),
-  cacheTokens: z.object({
-    cacheCreationInputTokens: z.number().finite().nonnegative(),
-    cacheReadInputTokens: z.number().finite().nonnegative(),
-  }).nullable(),
-});
-
 export type PendingCompactPrimeRejectionReason =
   | 'missing_payload_contract'
   | 'missing_provenance'
@@ -356,20 +342,10 @@ export const HookStateSchema = z.object({
   claudeSessionId: z.string().min(1),
   speckitSessionId: z.string().min(1).nullable(),
   lastSpecFolder: z.string().min(1).nullable(),
-  sessionSummary: z.object({
-    text: z.string().min(1),
-    extractedAt: z.string().min(1),
-  }).nullable(),
   pendingCompactPrime: PendingCompactPrimeSchema.nullable(),
   // A malformed locator is inert, not fatal: the compact summary it travelled
   // with must survive, so this field degrades to null instead of poisoning state.
   historyLocator: HistoryLocatorSchema.nullable().default(null).catch(null),
-  producerMetadata: HookProducerMetadataSchema.nullable(),
-  metrics: z.object({
-    estimatedPromptTokens: z.number().finite().nonnegative(),
-    estimatedCompletionTokens: z.number().finite().nonnegative(),
-    lastTranscriptOffset: z.number().int().nonnegative(),
-  }),
   createdAt: z.string().min(1),
   updatedAt: z.string().min(1),
 });
@@ -378,7 +354,6 @@ export const HookStateSchema = z.object({
 // 3. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-export type HookProducerMetadata = z.output<typeof HookProducerMetadataSchema>;
 export type HookState = z.input<typeof HookStateSchema>;
 export type PersistedHookState = z.output<typeof HookStateSchema>;
 
@@ -529,15 +504,9 @@ function prepareStateForPersist(
   existing: PersistedHookState | null = null,
 ): PersistedHookState {
   const now = new Date().toISOString();
-  const existingMetrics = existing?.metrics ?? {
-    estimatedPromptTokens: 0,
-    estimatedCompletionTokens: 0,
-    lastTranscriptOffset: 0,
-  };
   const {
     schemaVersion: _ignoredSchemaVersion,
     claudeSessionId: _ignoredSessionId,
-    metrics: patchMetrics,
     createdAt: patchCreatedAt,
     updatedAt: _ignoredUpdatedAt,
     ...restState
@@ -545,24 +514,12 @@ function prepareStateForPersist(
   const candidate = {
     speckitSessionId: null,
     lastSpecFolder: null,
-    sessionSummary: null,
     pendingCompactPrime: null,
     historyLocator: null,
-    producerMetadata: null,
     ...existing,
     ...restState,
     schemaVersion: CURRENT_HOOK_STATE_SCHEMA_VERSION,
     claudeSessionId: sessionId,
-    metrics: patchMetrics
-      ? {
-        ...existingMetrics,
-        ...patchMetrics,
-        lastTranscriptOffset: Math.max(
-          existingMetrics.lastTranscriptOffset ?? 0,
-          patchMetrics.lastTranscriptOffset ?? 0,
-        ),
-      }
-      : existingMetrics,
     createdAt: existing?.createdAt ?? patchCreatedAt ?? now,
     updatedAt: existing?.updatedAt ?? now,
   };

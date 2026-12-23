@@ -15,7 +15,7 @@ trigger_phrases:
 
 `.pi/extensions/` is where Pi finds the hook adapters this repository registers. Pi scans the top-level `*.ts` files in the folder and calls each file's default export with an `ExtensionAPI` handle. Nothing here needs a line in the `extensions` list of [`.pi/settings.json`](../settings.json).
 
-All 23 entries are plain files that `sync-hook-registrations.cjs` renders from one template. Each imports its adapter inside an async factory and hands Pi to it. The adapter holds the handlers, so a behavior change belongs in the adapter or in the core it calls, and a change to the entry belongs in the template. When the import fails, because the Skilled checkout is missing or out of date, the entry turns its hook off. Pi then shows one notice for the session that names every such entry and the first error, in place of one load error per entry. An adapter that throws while it registers is not caught, so Pi still reports it as a load error. The folder holds one symlink, `lib/claude-hook-adapter.ts`, and Pi never loads it as an entry. The two session bridges import the same adapter at its real path under `.skilled/`, so the link is there for browsing only.
+All 22 entries are plain files that `sync-hook-registrations.cjs` renders from one template. Each imports its adapter inside an async factory and hands Pi to it. The adapter holds the handlers, so a behavior change belongs in the adapter or in the core it calls, and a change to the entry belongs in the template. When the import fails, because the Skilled checkout is missing or out of date, the entry turns its hook off. Pi then shows one notice for the session that names every such entry and the first error, in place of one load error per entry. An adapter that throws while it registers is not caught, so Pi still reports it as a load error. The folder holds one symlink, `lib/claude-hook-adapter.ts`, and Pi never loads it as an entry. `session-start-context.ts` imports the same adapter at its real path under `.skilled/`, so the link is there for browsing only.
 
 The adapters live with the concern that owns them. The guard adapters sit under `.skilled/hooks/<concern>/pi/`, and the rest sit in a `pi/` folder under the skill that owns them. The shared cores and the link folders are indexed in the [hook library README](../../.skilled/hooks/README.md).
 
@@ -75,7 +75,6 @@ extensions/
 +-- task-dispatch-guard.ts         # Returns the dispatch-guard text for a subagent call
 +-- session-start-context.ts       # Bridges session-prime context
 +-- session-start-advisories.ts    # Runs the startup advisory checks
-+-- session-stop-context.ts        # Runs the quit autosave and state cleanup
 +-- session-handover.ts            # Nudges a handover and arms the relaunch record
 +-- session-compact-context.ts     # Rehydrates continuity after a compaction
 +-- prompt-advisor.ts              # Appends the advisor brief to the visible prompt
@@ -111,7 +110,6 @@ extensions/
 | `task-dispatch-guard.ts` | `tool_call` on `subagent` | `.skilled/hooks/subagent-dispatch-guard/lib/subagent-dispatch-guard.cjs` | Returns the guard's text as a `reason` and always lets the call run. Direct `subagent` calls only. |
 | `session-start-context.ts` | `session_start` | `.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/session-prime.js` through `lib/claude-hook-adapter.ts` | Adds the session-prime context to model context with `display: false`. |
 | `session-start-advisories.ts` | `session_start` on `startup` and `new` | six checks under `.skilled/bin/` and `.skilled/skills/sk-code/sk-code-quality/scripts/` | Runs each check through `ctx.exec()` and shows a warning through the UI. Silent in print mode. |
-| `session-stop-context.ts` | `session_shutdown` with reason `quit` | `.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/session-stop.js` through `lib/claude-hook-adapter.ts` | Runs the autosave and state cleanup. Adds no context. |
 | `session-handover.ts` | `message_end`, `before_agent_start`, `turn_end`, `agent_end`, `agent_settled`, `agent_start`, `tool_call`, `session_compact` | `.skilled/hooks/session-handover/lib/relaunch-core.cjs` | Nudges a handover near the context limit, steers a held nudge into a running loop, refuses a question dialog while the record can be armed and arms the record. |
 | `session-compact-context.ts` | `session_compact` | in-process port that reads `.skilled/skills/system-spec-kit/runtime/dist/lib/spec/packet-purpose.js` | Adds the compaction summary and the packet purpose to model context with `display: false`, followed by the active spec folder. |
 | `prompt-advisor.ts` | `input`, with a reset on `session_start` and `session_compact` | `.skilled/skills/system-skilled-advisor/runtime/dist/hooks/claude/user-prompt-submit.js` | Appends the advisor brief to the visible prompt on the first turn and after a boundary. A proven same-content repeat is left untouched. |
@@ -198,7 +196,7 @@ The third command proves that every entry still resolves. It reads the hook regi
 node .skilled/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs --check
 ```
 
-Expected result: `[hook-registration-sync] PASS: 2 registration files match the 35-hook registry; 23 Pi extensions resolve.` with exit code 0.
+Expected result: `[hook-registration-sync] PASS: 2 registration files match the 35-hook registry; 22 Pi extensions resolve.` with exit code 0.
 
 ---
 
@@ -206,7 +204,7 @@ Expected result: `[hook-registration-sync] PASS: 2 registration files match the 
 
 - [Pi settings](../settings.json): the `packages` list and the empty `extensions` list.
 - [The Pi extension sync manifest](../SYNC.md): what in this folder is generated, linked or authored.
-- [The lib adapter README](lib/README.md): the spawn proxy the two session bridges import.
+- [The lib adapter README](lib/README.md): the spawn proxy `session-start-context.ts` imports.
 - [The hook library README](../../.skilled/hooks/README.md): the shared cores and the coverage matrix.
 - [The injection contract](../../.skilled/hooks/injection-contract.md): what each bridge injects and how visible it is per runtime.
 - [The spec-kit Pi hook README](../../.skilled/skills/system-spec-kit/runtime/hooks/pi/README.md): the adapters for the gate and the session.

@@ -2,7 +2,7 @@
 name: sk-code
 description: "Implement, debug and verify code: TypeScript, Python, shell, Rust, JSON; quality and review workflow modes with stack surface packets."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 3.12.14.0
+version: 3.12.15.0
 metadata:
   family: sk-code
 ---
@@ -69,11 +69,11 @@ Stage 1 (hub → mode) uses `hub-router.json` as the authored mode vocabulary. `
 Stage 2 (mode → leaves) uses the root [`ROUTER.md`](./ROUTER.md) as the authored leaf-set router.
 Both files point back here instead of restating the split.
 
-The advisor routes every code query to the single identity `sk-code`. Resolve the mode with `node .skilled/bin/compiled-route.cjs --hub sk-code --prompt-file <task-file>` (write the task there with your file tool, never a heredoc) and follow the decision: `route` loads its `targets`, `clarify` and `defer` ask, `reject` refuses.
-Compiled routing is the default. The legacy fallback, the kill-switch and the `UNKNOWN_FALLBACK_CHECKLIST` live in the compiled-routing section of [`ROUTER.md`](./ROUTER.md).
+The advisor routes every code query to the single identity `sk-code`. Resolve the mode with `node .skilled/bin/compiled-route.cjs --hub sk-code --prompt-file <task-file> --surface-hint <SURFACE>` (write the task there with your file tool, never a heredoc) and follow the decision: `route` loads its `targets`, `clarify` and `defer` ask, `reject` refuses.
+`<SURFACE>` is what [`stack-detection.md`](shared/references/stack-detection.md) detects for the files you work on.
 
 A bare implement, debug or verify request with no workflow mode becomes a pure surface bundle, and an unclear code intent asks for disambiguation. Neither path forces a stale default.
-Run the compiled-routing directive in [`ROUTER.md`](./ROUTER.md) before selecting hub resources.
+When the decision lists `resources`, read those files and each target packet's `SKILL.md`, and skip [`ROUTER.md`](./ROUTER.md). Without that key, read `ROUTER.md` first. Its section 5 still applies before you report completion.
 
 ---
 

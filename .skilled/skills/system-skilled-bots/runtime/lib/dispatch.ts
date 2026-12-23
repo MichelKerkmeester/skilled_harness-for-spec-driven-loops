@@ -35,7 +35,7 @@ import { EGRESS_UNAVAILABLE, egressProxyEnv } from './egress.js';
 import { prepareGatewayRun } from './gateway.js';
 import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
-import { COST_CAPPED, GATEWAY_UNAVAILABLE, PROVIDER_UNAVAILABLE } from './run-record.js';
+import { COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, PROVIDER_UNAVAILABLE } from './run-record.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
 import { readRepoConfig } from './repo-config.js';
 import { runSandboxedDispatch } from './sandbox.js';
@@ -1207,7 +1207,7 @@ async function dispatchDelegate(input: DispatchInput, kind: DelegateKind): Promi
     ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
   });
   const elapsedMs = Date.now() - started;
-  const clean = result.state === 'finished';
+  const clean = result.state === 'finished' || result.state === HANDED_OFF;
   const reason = clean ? null : result.state === 'timeout' ? 'timeout' : result.state === 'failed' || result.state === 'started-unknown' ? 'error' : null;
   const failureClass = clean ? null : result.state === 'timeout' || result.state === 'failed' || result.state === 'started-unknown' ? 'environment' : null;
   return {
