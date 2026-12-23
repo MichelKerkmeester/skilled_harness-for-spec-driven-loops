@@ -1,5 +1,5 @@
 {
-  "manifestHash": "bf279a63b1331ec3fcfaecc9d54d2e7417d39ba26fee185d6987b8c301dab84f",
+  "manifestHash": "6e9b1f5227d53c0fae6cd53cc366e8a833a340b00cf4b536bfa8242ea5f86622",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -14625,6 +14625,9 @@
     "ask user question hook": [
       "ask user question hook"
     ],
+    "ask vibe or pi in plain words": [
+      "ask vibe or pi in plain words"
+    ],
     "askuserquestion capture": [
       "askuserquestion capture"
     ],
@@ -25986,6 +25989,9 @@
     "cli mistral vibe 1 0 5 0": [
       "cli-mistral-vibe 1.0.5.0"
     ],
+    "cli mistral vibe 1 0 6 0": [
+      "cli-mistral-vibe 1.0.6.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -26042,6 +26048,9 @@
     ],
     "cli mistral vibe v1 0 5 0": [
       "cli-mistral-vibe v1.0.5.0"
+    ],
+    "cli mistral vibe v1 0 6 0": [
+      "cli-mistral-vibe v1.0.6.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -26216,6 +26225,9 @@
     ],
     "cli opencode 2 0 8 0": [
       "cli-opencode 2.0.8.0"
+    ],
+    "cli opencode 2 0 9 0": [
+      "cli-opencode 2.0.9.0"
     ],
     "cli opencode authoring complete": [
       "cli-opencode authoring complete"
@@ -26510,6 +26522,9 @@
     ],
     "cli opencode v2 0 8 0": [
       "cli-opencode v2.0.8.0"
+    ],
+    "cli opencode v2 0 9 0": [
+      "cli-opencode v2.0.9.0"
     ],
     "cli opencode version detection": [
       "cli-opencode version detection"
@@ -29361,6 +29376,9 @@
     ],
     "code mode fresh clone build tasks": [
       "code mode fresh clone build tasks"
+    ],
+    "code mode handshake timeout": [
+      "code mode handshake timeout"
     ],
     "code mode js yaml override": [
       "code mode js yaml override"
@@ -61139,6 +61157,9 @@
     "hanging process reporter named handle": [
       "hanging-process reporter named handle"
     ],
+    "hanging tool server startup": [
+      "hanging tool server startup"
+    ],
     "hapimatic core recommendations build": [
       "hapimatic-core recommendations build"
     ],
@@ -66718,6 +66739,9 @@
     "latent failure untraveled path": [
       "latent failure untraveled path"
     ],
+    "later vibe patch accepted": [
+      "later vibe patch accepted"
+    ],
     "latest iteration record merge": [
       "latest iteration record merge"
     ],
@@ -71926,6 +71950,9 @@
     "mcp code mode 1 0 25 0": [
       "mcp-code-mode 1.0.25.0"
     ],
+    "mcp code mode 1 0 26 0": [
+      "mcp-code-mode 1.0.26.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -72066,6 +72093,9 @@
     ],
     "mcp code mode v1 0 25 0": [
       "mcp-code-mode v1.0.25.0"
+    ],
+    "mcp code mode v1 0 26 0": [
+      "mcp-code-mode v1.0.26.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -82050,6 +82080,9 @@
     ],
     "opencode pi handover parity tasks": [
       "opencode pi handover parity tasks"
+    ],
+    "opencode pinned at 2 5 1": [
+      "opencode pinned at 2.5.1"
     ],
     "opencode plugin": [
       "opencode plugin"
@@ -130294,6 +130327,9 @@
     "stop switches": [
       "stop switches"
     ],
+    "stop the bot in plain words": [
+      "stop the bot in plain words"
+    ],
     "stop the handover live shell check from counting": [
       "stop the handover live shell check from counting"
     ],
@@ -132034,6 +132070,9 @@
     "system cli orchestration 2 1 1 0": [
       "system-cli-orchestration 2.1.1.0"
     ],
+    "system cli orchestration 2 1 10 0": [
+      "system-cli-orchestration 2.1.10.0"
+    ],
     "system cli orchestration 2 1 2 0": [
       "system-cli-orchestration 2.1.2.0"
     ],
@@ -132219,6 +132258,9 @@
     ],
     "system cli orchestration v2 1 1 0": [
       "system-cli-orchestration v2.1.1.0"
+    ],
+    "system cli orchestration v2 1 10 0": [
+      "system-cli-orchestration v2.1.10.0"
     ],
     "system cli orchestration v2 1 2 0": [
       "system-cli-orchestration v2.1.2.0"
@@ -132495,6 +132537,9 @@
     ],
     "system deep loop 2 3 12 0": [
       "system-deep-loop 2.3.12.0"
+    ],
+    "system deep loop 2 3 13 0": [
+      "system-deep-loop 2.3.13.0"
     ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
@@ -132822,6 +132867,9 @@
     ],
     "system deep loop v2 3 12 0": [
       "system-deep-loop v2.3.12.0"
+    ],
+    "system deep loop v2 3 13 0": [
+      "system-deep-loop v2.3.13.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -133600,6 +133648,9 @@
     "system skilled bots 1 0 4 0": [
       "system-skilled-bots 1.0.4.0"
     ],
+    "system skilled bots 1 0 5 0": [
+      "system-skilled-bots 1.0.5.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -133647,6 +133698,9 @@
     ],
     "system skilled bots v1 0 4 0": [
       "system-skilled-bots v1.0.4.0"
+    ],
+    "system skilled bots v1 0 5 0": [
+      "system-skilled-bots v1.0.5.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -143069,6 +143123,9 @@
     "vibe parity with opencode extensions hooks plugins": [
       "vibe parity with opencode extensions hooks plugins"
     ],
+    "vibe patch update": [
+      "vibe patch update"
+    ],
     "vibe post agent": [
       "vibe post_agent"
     ],
@@ -143345,6 +143402,9 @@
     ],
     "vibe unified session folder": [
       "vibe unified session folder"
+    ],
+    "vibe version rule": [
+      "vibe version rule"
     ],
     "vibehome quota pool": [
       "vibeHome quota pool"
@@ -144601,6 +144661,9 @@
     ],
     "why compaction loses the purpose": [
       "why compaction loses the purpose"
+    ],
+    "why did my bot fail": [
+      "why did my bot fail"
     ],
     "why did the bot ask": [
       "why did the bot ask"

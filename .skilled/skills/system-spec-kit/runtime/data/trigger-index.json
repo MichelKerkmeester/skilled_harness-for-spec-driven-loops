@@ -1,5 +1,5 @@
 {
-  "manifestHash": "bf279a63b1331ec3fcfaecc9d54d2e7417d39ba26fee185d6987b8c301dab84f",
+  "manifestHash": "6e9b1f5227d53c0fae6cd53cc366e8a833a340b00cf4b536bfa8242ea5f86622",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -2088,6 +2088,7 @@
     "1892ef084a": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/005-verification-and-remediation/changelog-005-001-003-search-and-triggers.md",
     "1894eb79e9": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-001-002-fix-additional-release-readiness-findings.md",
     "189860b7e6": "specs/sk-git/commit-standards/006-standards-template-round-trip/tasks.md",
+    "189b64ae01": ".skilled/skills/mcp-code-mode/changelog/v1.0.26.0.md",
     "189ebacecb": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/070-opencode-v1-removal/review-archive/20261119T155645Z/deep-review-strategy.md",
     "189fcf326d": "specs/sk-doc/document-standards/003-changelog-system/002-skill-changelog-retrofit/007-sk-code/implementation-summary.md",
     "18a31def9d": ".skilled/skills/system-spec-kit/templates/README.md",
@@ -3218,6 +3219,7 @@
     "257dc62c0d": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/051-handover-doc-alignment-3/acceptance-criteria.md",
     "257fc9472d": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/002-retroactive-automation/001-scheduled-dq-sweep/tasks.md",
     "25812cd8cb": ".skilled/skills/system-spec-kit/changelog/v2.16.0.0.md",
+    "2585b1f15f": ".skilled/skills/system-deep-loop/changelog/v2.3.13.0.md",
     "2586a08813": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/000-release-cleanup/009-skill-frontmatter-alignment/spec.md",
     "2586de1e7d": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/068-retire-opencode2-name/tasks.md",
     "2587606355": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/021-host-root-marker-refresh/decision-record.md",
@@ -4580,6 +4582,7 @@
     "35596c1a9e": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/025-external-surface-priority-research/goal.md",
     "355c3f55b9": "specs/system-skilled-advisor/routing-and-scoring/003-doctor-command-surfacing/spec.md",
     "355cee7e85": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/changelog/changelog-054-018-benchmark-redesign-and-remeasure.md",
+    "355f080413": ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/changelog/v1.0.6.0.md",
     "356168bdd7": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/006-doctor-update-fixes/acceptance-criteria.md",
     "356be221ae": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/003-deep-ai-council/006-shadow-parity/plan.md",
     "356c38802d": "specs/sk-doc/document-standards/006-readme-template-conformance/005-runtime-plugin-readmes/implementation-summary.md",
@@ -6075,6 +6078,7 @@
     "45e266d437": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/015-readme-alignment/implementation-summary.md",
     "45e4e5d671": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/044-skill-advisor-stress-ci/plan.md",
     "45e7d5e286": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/032-recorded-findings-closure/006-lifecycle-command-asset-merge/plan.md",
+    "45e88dbfe9": ".skilled/skills/system-skilled-bots/changelog/v1.0.5.0.md",
     "45efaf8799": "specs/commands/002-doctor-audit-and-fixes/001-doctor-command-audit/006-fable-mode/spec.md",
     "45fdf7d951": "specs/hooks-plugins-extensions/pi-cache-optimizer/004-cache-optimizer-absorbs-deep-pi/006-reconcile-extension-documentation/plan.md",
     "45fe5d5f8c": ".skilled/skills/sk-doc/changelog/v2.3.8.0.md",
@@ -11302,6 +11306,7 @@
     "81d723f383": "specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/004-routine-clock/tasks.md",
     "81df963533": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/008-env-example-dead-flags/spec.md",
     "81dfdb68a2": ".skilled/hooks/mcp-route-guard/pi/README.md",
+    "81e4015fe6": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.9.0.md",
     "81e8d6b636": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/005-agent-improvement/006-shadow-parity/tasks.md",
     "81f19f7364": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/011-post-fix-remediation/tasks.md",
     "81f4d65575": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/000-release-cleanup/changelog-000-009-002-cli-claude-code.md",
@@ -12990,6 +12995,7 @@
     "9552102e59": ".skilled/skills/sk-code/sk-code-quality/changelog/v1.13.12.0.md",
     "9552d7eaf0": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/023-cross-runtime-dispatch/tasks.md",
     "9553b9b148": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/009-deep-loop-executor-kind/acceptance-criteria.md",
+    "9559bb84de": ".skilled/skills/system-cli-orchestration/changelog/v2.1.10.0.md",
     "9562cee12c": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/009-authoring-benchmark-and-closeout/acceptance-criteria.md",
     "9566786a12": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/002-listener-credentials/review/review.md",
     "9567082169": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/052-core-template-canonical-markers/spec.md",
@@ -37517,6 +37523,9 @@
     "ask user question hook": [
       "787aa1b4cd"
     ],
+    "ask vibe or pi in plain words": [
+      "9559bb84de"
+    ],
     "askuserquestion capture": [
       "124cc5cfdd",
       "69e616544f"
@@ -49256,6 +49265,9 @@
     "cli mistral vibe 1 0 5 0": [
       "0d223e7b27"
     ],
+    "cli mistral vibe 1 0 6 0": [
+      "355f080413"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "b082a0fc32"
     ],
@@ -49312,6 +49324,9 @@
     ],
     "cli mistral vibe v1 0 5 0": [
       "0d223e7b27"
+    ],
+    "cli mistral vibe v1 0 6 0": [
+      "355f080413"
     ],
     "cli opencode": [
       "56ddfabe35"
@@ -49486,6 +49501,9 @@
     ],
     "cli opencode 2 0 8 0": [
       "d3af8f5ebe"
+    ],
+    "cli opencode 2 0 9 0": [
+      "81e4015fe6"
     ],
     "cli opencode authoring complete": [
       "775faba6f5"
@@ -49780,6 +49798,9 @@
     ],
     "cli opencode v2 0 8 0": [
       "d3af8f5ebe"
+    ],
+    "cli opencode v2 0 9 0": [
+      "81e4015fe6"
     ],
     "cli opencode version detection": [
       "73f94316eb"
@@ -52695,6 +52716,9 @@
     ],
     "code mode fresh clone build tasks": [
       "a6693e215c"
+    ],
+    "code mode handshake timeout": [
+      "189b64ae01"
     ],
     "code mode js yaml override": [
       "583bdc1f52"
@@ -87972,6 +87996,9 @@
     "hanging process reporter named handle": [
       "1a6eb200d5"
     ],
+    "hanging tool server startup": [
+      "189b64ae01"
+    ],
     "hapimatic core recommendations build": [
       "dcdacdaee2"
     ],
@@ -93924,6 +93951,9 @@
     "latent failure untraveled path": [
       "5eda3ecf44"
     ],
+    "later vibe patch accepted": [
+      "355f080413"
+    ],
     "latest iteration record merge": [
       "d7123157a1"
     ],
@@ -99326,6 +99356,9 @@
     "mcp code mode 1 0 25 0": [
       "b046cd0a7d"
     ],
+    "mcp code mode 1 0 26 0": [
+      "189b64ae01"
+    ],
     "mcp code mode 1 0 3 0": [
       "e370383359"
     ],
@@ -99466,6 +99499,9 @@
     ],
     "mcp code mode v1 0 25 0": [
       "b046cd0a7d"
+    ],
+    "mcp code mode v1 0 26 0": [
+      "189b64ae01"
     ],
     "mcp code mode v1 0 3 0": [
       "e370383359"
@@ -109919,6 +109955,9 @@
     ],
     "opencode pi handover parity tasks": [
       "9b5dac28b0"
+    ],
+    "opencode pinned at 2 5 1": [
+      "81e4015fe6"
     ],
     "opencode plugin": [
       "c6d812ccbf",
@@ -160814,6 +160853,9 @@
     "stop switches": [
       "476ff5a6d5"
     ],
+    "stop the bot in plain words": [
+      "45e88dbfe9"
+    ],
     "stop the handover live shell check from counting": [
       "f3c63e3f5f"
     ],
@@ -162678,6 +162720,9 @@
     "system cli orchestration 2 1 1 0": [
       "7577f4a836"
     ],
+    "system cli orchestration 2 1 10 0": [
+      "9559bb84de"
+    ],
     "system cli orchestration 2 1 2 0": [
       "a01bb51a19"
     ],
@@ -162869,6 +162914,9 @@
     ],
     "system cli orchestration v2 1 1 0": [
       "7577f4a836"
+    ],
+    "system cli orchestration v2 1 10 0": [
+      "9559bb84de"
     ],
     "system cli orchestration v2 1 2 0": [
       "a01bb51a19"
@@ -163147,6 +163195,9 @@
     ],
     "system deep loop 2 3 12 0": [
       "cadbb268a2"
+    ],
+    "system deep loop 2 3 13 0": [
+      "2585b1f15f"
     ],
     "system deep loop 2 3 2 0": [
       "95edf7c15e"
@@ -163480,6 +163531,9 @@
     ],
     "system deep loop v2 3 12 0": [
       "cadbb268a2"
+    ],
+    "system deep loop v2 3 13 0": [
+      "2585b1f15f"
     ],
     "system deep loop v2 3 2 0": [
       "95edf7c15e"
@@ -164265,6 +164319,9 @@
     "system skilled bots 1 0 4 0": [
       "6b05f8e0c1"
     ],
+    "system skilled bots 1 0 5 0": [
+      "45e88dbfe9"
+    ],
     "system skilled bots architecture": [
       "4a6d5e62f7"
     ],
@@ -164313,6 +164370,9 @@
     ],
     "system skilled bots v1 0 4 0": [
       "6b05f8e0c1"
+    ],
+    "system skilled bots v1 0 5 0": [
+      "45e88dbfe9"
     ],
     "system skilled doctor 1 0 0 0": [
       "87c5b13187"
@@ -174399,6 +174459,9 @@
     "vibe parity with opencode extensions hooks plugins": [
       "d9a3789afe"
     ],
+    "vibe patch update": [
+      "2585b1f15f"
+    ],
     "vibe post agent": [
       "ff6fe59c14"
     ],
@@ -174684,6 +174747,9 @@
     ],
     "vibe unified session folder": [
       "5e88e6f3ff"
+    ],
+    "vibe version rule": [
+      "2585b1f15f"
     ],
     "vibehome quota pool": [
       "00fc8d824c"
@@ -175986,6 +176052,9 @@
     ],
     "why compaction loses the purpose": [
       "fbef628540"
+    ],
+    "why did my bot fail": [
+      "45e88dbfe9"
     ],
     "why did the bot ask": [
       "8140f8e93f"
