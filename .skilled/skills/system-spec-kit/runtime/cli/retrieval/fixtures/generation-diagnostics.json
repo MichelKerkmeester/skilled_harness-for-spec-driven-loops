@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7374,
-    "ok": 22345,
+    "ok": 22350,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31344,
+  "documentsScanned": 31349,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "fe237a6520a2f581a9f47d1353069ee00b41f0a4f9c9bb4b0c107bc624b96751",
+  "manifestHash": "79fb64088a9e50bc0803ca2b4e5b24d294dc744a95b6c60138553093a1dba147",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48618,
+      "ok": 48626,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -66046,6 +66046,10 @@
     },
     {
       "path": "specs/system-skilled-bots/009-tsconfig-load-hole/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/scratch",
       "reason": "excluded directory"
     },
     {

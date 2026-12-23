@@ -1,5 +1,5 @@
 {
-  "manifestHash": "fe237a6520a2f581a9f47d1353069ee00b41f0a4f9c9bb4b0c107bc624b96751",
+  "manifestHash": "79fb64088a9e50bc0803ca2b4e5b24d294dc744a95b6c60138553093a1dba147",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -863,6 +863,7 @@
     "0a5ee2cca6": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-001-playbook-quality-audit-root.md",
     "0a60afda43": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/019-fix-rerank-sidecar-accumulation-with-three-layer-reaper/004-implement-env-knobs-and-skill-docs/tasks.md",
     "0a653e1034": "specs/system-deep-loop/loop-architecture/004-workflow-logic-hardening/006-ai-council-mode-deprecation/004-advisor-council-removal/acceptance-criteria.md",
+    "0a6ae7db13": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/spec.md",
     "0a6e6b16ce": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/002-history-core-relocation/plan.md",
     "0a74aefe93": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/007-executor-and-cli-hardening/003-write-containment-hardening/changelog-003-write-containment-concurrent-safety.md",
     "0a76fb8f52": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-003-008-mcp-daemon-rebuild-protocol.md",
@@ -10457,6 +10458,7 @@
     "775faba6f5": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/000-release-cleanup/009-skill-frontmatter-alignment/004-cli-opencode/implementation-summary.md",
     "7762bb494b": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/008-rerank-sidecar-arc/003-ensure-sidecar-from-launchers/tasks.md",
     "7763bc52b1": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/017-over-engineering-cuts/tasks.md",
+    "776ce4aea9": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/tasks.md",
     "7775a7c90a": "specs/system-deep-loop/loop-architecture/007-bounded-re-review-loops/006-finished-lineage-reap/acceptance-criteria.md",
     "777e7468c1": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/026-embedded-style-reference/goal.md",
     "777fb36c97": "specs/system-deep-loop/loop-architecture/007-bounded-re-review-loops/002-blocking-goal-loop-lint/spec.md",
@@ -12043,6 +12045,7 @@
     "898fcc2c7f": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/006-model-benchmark/changelog-004-certificates-and-receipts.md",
     "8990af9e4b": "specs/hooks-plugins-extensions/directive-lifecycle/001-injection-bloat-reduction/013-pi-local-directive-dedup/spec.md",
     "899b876e8f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-003-embedder-testing-and-architecture-root.md",
+    "899bb73359": ".skilled/skills/system-skilled-bots/changelog/v1.2.2.0.md",
     "899cc39636": "specs/system-skilled-doctor/007-overlay-framework-root-layout/017-overlay-alignment-follow-ups/tasks.md",
     "899dfcf3a8": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/003-comparison-measure/plan.md",
     "899e355c83": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/011-typed-command-delivery-and-guards/acceptance-criteria.md",
@@ -15551,6 +15554,7 @@
     "b1740f1f0b": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/027-surface-tie-order-warning/tasks.md",
     "b1754e06da": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/034-query-expansion-context-size/plan.md",
     "b1758ffec7": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/004-write-recipe-fixes/004-fix-write-recipe-post-checks/plan.md",
+    "b175bd5b6b": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/plan.md",
     "b17791724b": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/023-deep-research-arc-blind-spots/001-request-budget-hardening/tasks.md",
     "b177ceb471": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/014-skill-router-files/014-align-mcp-tooling/implementation-summary.md",
     "b179dd9048": "specs/system-skilled-advisor/host-integrations/001-mcp-decommission-cli-front-door/002-daemon-transport-decision/goal.md",
@@ -17227,6 +17231,7 @@
     "c415dc99a2": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/009-memory-leak-remediation/020-fix-investigation-deferred-p2s-for-behavior-and-api-changes/005-fix-deferred-p2s-for-runtime-process-lifecycle/decision-record.md",
     "c417ad3d62": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/030-spec-kit-simplification-research/005-overengineering-simplification/goal.md",
     "c41c13b9a1": "specs/hooks-plugins-extensions/directive-lifecycle/002-fable-governor-pi-hook/007-dispatch-validation-evidence/spec.md",
+    "c41cd1f4cb": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/implementation-summary.md",
     "c42352399b": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/001-research-inputs-and-architecture/003-baseline-taxonomy-and-state-census/tasks.md",
     "c425bc200a": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/026-runtime-code-standards-research/implementation-summary.md",
     "c4263a21a8": ".skilled/skills/sk-code/changelog/v3.9.6.0.md",
@@ -51351,6 +51356,18 @@
     "cloud reranker footgun removal": [
       "38128004ba"
     ],
+    "cloud run and poll repairs": [
+      "0a6ae7db13"
+    ],
+    "cloud run and poll repairs implementation summary": [
+      "c41cd1f4cb"
+    ],
+    "cloud run and poll repairs plan": [
+      "b175bd5b6b"
+    ],
+    "cloud run and poll repairs tasks": [
+      "776ce4aea9"
+    ],
     "cluster a to e code graph": [
       "3053d76d93"
     ],
@@ -67296,6 +67313,9 @@
     ],
     "delegated readme refresh": [
       "d76a580772"
+    ],
+    "delegated run checks skipped": [
+      "899bb73359"
     ],
     "delegation eligibility gate": [
       "3df9016167"
@@ -161009,6 +161029,9 @@
     "started row rollback row tasks": [
       "ee41646b32"
     ],
+    "started unknown quarantine": [
+      "899bb73359"
+    ],
     "starter guides setup": [
       "f436735eac"
     ],
@@ -165214,6 +165237,9 @@
     "system skilled bots 1 2 1 0": [
       "cdc4b7fac6"
     ],
+    "system skilled bots 1 2 2 0": [
+      "899bb73359"
+    ],
     "system skilled bots architecture": [
       "4a6d5e62f7"
     ],
@@ -165280,6 +165306,9 @@
     ],
     "system skilled bots v1 2 1 0": [
       "cdc4b7fac6"
+    ],
+    "system skilled bots v1 2 2 0": [
+      "899bb73359"
     ],
     "system skilled doctor 1 0 0 0": [
       "87c5b13187"

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "fe237a6520a2f581a9f47d1353069ee00b41f0a4f9c9bb4b0c107bc624b96751",
+  "manifestHash": "79fb64088a9e50bc0803ca2b4e5b24d294dc744a95b6c60138553093a1dba147",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -27920,6 +27920,18 @@
     "cloud reranker footgun removal": [
       "cloud reranker footgun removal"
     ],
+    "cloud run and poll repairs": [
+      "cloud run and poll repairs"
+    ],
+    "cloud run and poll repairs implementation summary": [
+      "cloud run and poll repairs implementation summary"
+    ],
+    "cloud run and poll repairs plan": [
+      "cloud run and poll repairs plan"
+    ],
+    "cloud run and poll repairs tasks": [
+      "cloud run and poll repairs tasks"
+    ],
     "cluster a to e code graph": [
       "cluster a to e code graph"
     ],
@@ -42533,6 +42545,9 @@
     ],
     "delegated readme refresh": [
       "delegated readme refresh"
+    ],
+    "delegated run checks skipped": [
+      "delegated run checks skipped"
     ],
     "delegation eligibility gate": [
       "delegation eligibility gate"
@@ -130285,6 +130300,9 @@
     "started row rollback row tasks": [
       "started row rollback row tasks"
     ],
+    "started unknown quarantine": [
+      "started-unknown quarantine"
+    ],
     "starter guides setup": [
       "starter guides setup"
     ],
@@ -134321,6 +134339,9 @@
     "system skilled bots 1 2 1 0": [
       "system-skilled-bots 1.2.1.0"
     ],
+    "system skilled bots 1 2 2 0": [
+      "system-skilled-bots 1.2.2.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -134386,6 +134407,9 @@
     ],
     "system skilled bots v1 2 1 0": [
       "system-skilled-bots v1.2.1.0"
+    ],
+    "system skilled bots v1 2 2 0": [
+      "system-skilled-bots v1.2.2.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
