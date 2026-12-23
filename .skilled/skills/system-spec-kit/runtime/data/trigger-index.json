@@ -1,5 +1,5 @@
 {
-  "manifestHash": "6fcb8655830455bd3b13fdd1ad208e128f6aac9dd1ef741c8c3393f5f1174f12",
+  "manifestHash": "435fa2e69d98f82f3cdbc08a0fc29e8352026f923f9a5be38a5bd7f3c623d3f3",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -851,7 +851,6 @@
     "0a3ec123b9": "specs/sk-code/code-surfaces/006-frontend-upstream-proposals/002-tooling-fixes/plan.md",
     "0a42cf10b0": "specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/005-tellurion-picks/002-menu-and-failure-draft/acceptance-criteria.md",
     "0a43a7574f": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/008-validation-integrity-hardening/plan.md",
-    "0a4a3c0ad0": ".skilled/changelog/skilled/v4.2.2.2.md",
     "0a4dff6373": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/001-research-and-baseline/changelog-001-003-contextador.md",
     "0a511f7e8d": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/008-doctor-and-ci/plan.md",
     "0a546de8e9": "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/design/refusals.md",
@@ -59654,6 +59653,9 @@
     "create diagram workflow mode": [
       "408eb7d209"
     ],
+    "create diff command removed": [
+      "61605ca38d"
+    ],
     "create doc page": [
       "43668cad6e"
     ],
@@ -89557,7 +89559,7 @@
       "4b811ee36c"
     ],
     "history lookup opens busy sessions": [
-      "0a4a3c0ad0"
+      "61605ca38d"
     ],
     "history lookup p2 fixes": [
       "377e7b5082"
@@ -121687,7 +121689,7 @@
       "48e04e7b8a"
     ],
     "pi reads state the line count": [
-      "0a4a3c0ad0"
+      "61605ca38d"
     ],
     "pi recommendation dedup receipt": [
       "7cab7a7106"
@@ -127550,7 +127552,7 @@
       "fa23f409fb"
     ],
     "read your env file": [
-      "0a4a3c0ad0"
+      "61605ca38d"
     ],
     "readability refinement": [
       "0491402304",
@@ -156463,9 +156465,6 @@
     "skilled v4 2 2 1": [
       "61605ca38d"
     ],
-    "skilled v4 2 2 2": [
-      "0a4a3c0ad0"
-    ],
     "skilled verification phase goal": [
       "0b7f47d4d2"
     ],
@@ -157002,6 +157001,9 @@
     ],
     "software factory code folder": [
       "c79459cce6"
+    ],
+    "software factory for one repository": [
+      "61605ca38d"
     ],
     "software factory loop bots": [
       "0faddcb49e"
@@ -173434,9 +173436,6 @@
     "v4 2 2 1 release notes": [
       "61605ca38d"
     ],
-    "v4 2 2 2 release notes": [
-      "0a4a3c0ad0"
-    ],
     "v4 changelog": [
       "780ba972f4"
     ],
@@ -177988,7 +177987,7 @@
       "2b51b63b9d"
     ],
     "worktrees on an unplugged drive": [
-      "0a4a3c0ad0",
+      "61605ca38d",
       "8058ec7b1a"
     ],
     "worktrees outside primary checkout": [

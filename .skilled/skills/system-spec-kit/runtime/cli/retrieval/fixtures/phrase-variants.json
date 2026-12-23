@@ -1,5 +1,5 @@
 {
-  "manifestHash": "6fcb8655830455bd3b13fdd1ad208e128f6aac9dd1ef741c8c3393f5f1174f12",
+  "manifestHash": "435fa2e69d98f82f3cdbc08a0fc29e8352026f923f9a5be38a5bd7f3c623d3f3",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -35187,6 +35187,9 @@
     ],
     "create diagram workflow mode": [
       "create-diagram workflow mode"
+    ],
+    "create diff command removed": [
+      "create:diff command removed"
     ],
     "create doc page": [
       "create doc page"
@@ -125992,9 +125995,6 @@
     "skilled v4 2 2 1": [
       "skilled v4.2.2.1"
     ],
-    "skilled v4 2 2 2": [
-      "skilled v4.2.2.2"
-    ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
     ],
@@ -126506,6 +126506,9 @@
     ],
     "software factory code folder": [
       "software factory code folder"
+    ],
+    "software factory for one repository": [
+      "software factory for one repository"
     ],
     "software factory loop bots": [
       "software factory loop bots"
@@ -141957,9 +141960,6 @@
     ],
     "v4 2 2 1 release notes": [
       "v4.2.2.1 release notes"
-    ],
-    "v4 2 2 2 release notes": [
-      "v4.2.2.2 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"
