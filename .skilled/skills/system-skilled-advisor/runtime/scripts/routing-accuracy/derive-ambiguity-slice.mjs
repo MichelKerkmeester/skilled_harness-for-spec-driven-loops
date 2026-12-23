@@ -48,7 +48,6 @@ process.env.SPECKIT_SKILL_ADVISOR_FORCE_LOCAL = '1';
 process.env.PYTHONDONTWRITEBYTECODE = '1';
 delete process.env.SPECKIT_ADVISOR_LANE_WEIGHTS_JSON;
 delete process.env.SPECKIT_ADVISOR_LANE_SHADOW_WEIGHTS_JSON;
-delete process.env.SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW;
 
 const { scoreAdvisorPrompt } = await import(join(DIST, 'lib/scorer/fusion.js'));
 const { findAdvisorWorkspaceRoot } = await import(join(DIST, 'lib/utils/workspace-root.js'));

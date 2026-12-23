@@ -66,7 +66,6 @@ const DEFAULT_THRESHOLD_UNCERTAINTY = 0.35;
 const DEFAULT_MAX_TOKENS = 80;
 const AMBIGUOUS_TOKEN_CAP = 120;
 const DEFAULT_BRIDGE_TIMEOUT_MS = 2500;
-const OBSERVED_ADVISOR_POLICY_CANDIDATE = '004';
 const DEFAULT_NODE_BINARY = 'node';
 const DEFAULT_MAX_PROMPT_BYTES = 64 * 1024;
 // advisor_recommend refuses a longer prompt, so a longer one is sent as its head
@@ -176,15 +175,15 @@ const ADVISOR_SCRIPT_RELATIVE_PATHS = [
   join(ADVISOR_ROOT_RELATIVE_PATH, 'scripts', 'skill_advisor_runtime.py'),
   join(ADVISOR_ROOT_RELATIVE_PATH, 'scripts', 'skill_graph_compiler.py'),
 ];
-const SHADOW_RENDERER_URL = new URL(
+const ADVISOR_RENDERER_URL = new URL(
   '../skills/system-skilled-advisor/runtime/dist/runtime/lib/render.js',
   import.meta.url,
 );
-let shadowRendererPromise;
+let advisorRendererPromise;
 
-function loadShadowRenderer() {
-  shadowRendererPromise ??= import(SHADOW_RENDERER_URL).catch(() => null);
-  return shadowRendererPromise;
+function loadAdvisorRenderer() {
+  advisorRendererPromise ??= import(ADVISOR_RENDERER_URL).catch(() => null);
+  return advisorRendererPromise;
 }
 
 async function loadConfig() {
@@ -659,7 +658,7 @@ async function parseCliResponse(stdout, options) {
     ? data.freshness
     : (parsed.degraded === true ? 'stale' : 'unavailable');
   const tokenCap = data.ambiguous === true ? AMBIGUOUS_TOKEN_CAP : options.maxTokens;
-  const renderer = freshness === 'unavailable' ? null : await loadShadowRenderer();
+  const renderer = freshness === 'unavailable' ? null : await loadAdvisorRenderer();
   const renderBrief = typeof renderer?.renderAdvisorBrief === 'function' ? renderer.renderAdvisorBrief : null;
   const rendered = renderBrief
     ? renderBrief({
@@ -927,7 +926,7 @@ function eventTypeFrom(event) {
   return typeof payload?.type === 'string' ? payload.type : null;
 }
 
-function lifecycleEventFrom(input, eventType = null) {
+function lifecycleEventFrom(input) {
   const candidates = [
     input?.lifecycleEvent,
     input?.lifecycle_event,
@@ -941,82 +940,7 @@ function lifecycleEventFrom(input, eventType = null) {
       return candidate;
     }
   }
-  if (eventType === 'session.created') return 'startup';
-  if (eventType === 'session.compacted') return 'compact';
   return undefined;
-}
-
-function rawSessionValueFrom(input) {
-  return input?.sessionID
-    ?? input?.sessionId
-    ?? input?.session?.id
-    ?? input?.properties?.sessionID
-    ?? input?.properties?.sessionId;
-}
-
-function shadowDeliveryStateFor(input, sessionID, lifecycleEvent, deliveryConfirmed) {
-  const rawSession = rawSessionValueFrom(input);
-  const ambiguous = Boolean(
-    input?.sessionIdentityAmbiguous
-      || input?.session_identity_ambiguous
-      || (rawSession && typeof rawSession === 'object'),
-  );
-  const explicitConfirmation = input?.sessionIdentityConfirmed
-    ?? input?.session_identity_confirmed;
-  const sessionKnown = sessionID !== '__global__'
-    && !ambiguous
-    && explicitConfirmation !== false;
-  return {
-    sessionId: sessionKnown ? sessionID : undefined,
-    sessionIdentityConfirmed: sessionKnown,
-    sessionIdentityAmbiguous: ambiguous,
-    lifecycleEvent,
-    scopeChanged: input?.scopeChanged === true || input?.scope_changed === true,
-    policySetChanged: input?.policySetChanged === true || input?.policy_set_changed === true,
-    goalChanged: input?.goalChanged === true || input?.goal_changed === true,
-    deliveryConfirmed,
-  };
-}
-
-async function observeShadowDeliveryForRuntime(
-  rendered,
-  input,
-  sessionID,
-  lifecycleEvent,
-  deliveryConfirmed = false,
-) {
-  try {
-    const renderer = await loadShadowRenderer();
-    if (typeof renderer?.observeShadowDelivery !== 'function') return;
-    renderer.observeShadowDelivery(
-      typeof rendered === 'string' ? rendered : null,
-      shadowDeliveryStateFor(input, sessionID, lifecycleEvent, deliveryConfirmed),
-    );
-  } catch {
-    // Shadow planning must never alter the active OpenCode transform.
-  }
-}
-
-async function observeEmittedAdvisorBlock(
-  rendered,
-  input,
-  sessionID,
-  lifecycleEvent,
-) {
-  try {
-    const renderer = await loadShadowRenderer();
-    if (typeof renderer?.observeEmittedAdvisorPolicy !== 'function') return;
-    renderer.observeEmittedAdvisorPolicy(
-      typeof rendered === 'string' ? rendered : null,
-      {
-        ...shadowDeliveryStateFor(input, sessionID, lifecycleEvent, true),
-        runtime: 'OpenCode',
-        candidate: OBSERVED_ADVISOR_POLICY_CANDIDATE,
-      },
-    );
-  } catch {
-    // Host observation must never alter the active OpenCode transform.
-  }
 }
 
 function transformContributionDecision(input, options, blockId, content, order) {
@@ -1489,23 +1413,7 @@ async function MkSkillAdvisorPlugin(ctx, rawOptions) {
       let prompt = extractPrompt(input);
       const sessionID = sessionIdFrom(input);
       const directiveIdentity = directiveSessionIdentityFrom(input);
-      let pendingShadowLifecycle = lifecycleEventFrom(input);
-      const observeBlock = async (rendered) => {
-        const lifecycleEvent = pendingShadowLifecycle;
-        pendingShadowLifecycle = undefined;
-        await observeShadowDeliveryForRuntime(
-          rendered,
-          input,
-          sessionID,
-          lifecycleEvent,
-        );
-        await observeEmittedAdvisorBlock(
-          rendered,
-          input,
-          sessionID,
-          lifecycleEvent,
-        );
-      };
+      const lifecycleEvent = lifecycleEventFrom(input);
       if (!prompt && sessionID !== '__global__') {
         try {
           const result = await ctx?.client?.session?.messages?.({
@@ -1557,9 +1465,6 @@ async function MkSkillAdvisorPlugin(ctx, rawOptions) {
         deliverTransformContribution(fallbackDecision, () => {
           output.system.push(missingPromptFallback);
         });
-        if (fallbackDecision.shouldDeliver) {
-          await observeBlock(missingPromptFallback);
-        }
         return;
       }
 
@@ -1599,7 +1504,7 @@ async function MkSkillAdvisorPlugin(ctx, rawOptions) {
         const lifecycleDecision = decideOpenCodeDirectiveLifecycle(
           advisorBlock,
           directiveIdentity,
-          pendingShadowLifecycle,
+          lifecycleEvent,
           state,
         );
         if (lifecycleDecision.suppressed && lifecycleDecision.reduced) {
@@ -1609,9 +1514,6 @@ async function MkSkillAdvisorPlugin(ctx, rawOptions) {
       deliverTransformContribution(advisorDecision, () => {
         output.system.push(deliveredAdvisorBlock);
       });
-      if (advisorDecision.shouldDeliver) {
-        await observeBlock(deliveredAdvisorBlock);
-      }
       // The head entry already names the hub, its command and its policy. The
       // route summary keeps string targets only while the routes carry objects,
       // so a second entry repeated the head with `targets=none`.
@@ -1633,9 +1535,6 @@ async function MkSkillAdvisorPlugin(ctx, rawOptions) {
           deliverTransformContribution(errorFallbackDecision, () => {
             output.system.push(errorFallback);
           });
-          if (errorFallbackDecision.shouldDeliver) {
-            await observeBlock(errorFallback);
-          }
         }
       } catch {
         // A hostile output container must not turn advisor failure into prompt failure.
@@ -1652,14 +1551,7 @@ async function MkSkillAdvisorPlugin(ctx, rawOptions) {
         if (options.enabled) {
           state.runtimeReady = true;
           state.lastBridgeStatus = 'ready';
-          const identity = advanceOpenCodeDirectiveBoundary(state, eventPayload);
-          await observeShadowDeliveryForRuntime(
-            null,
-            eventPayload,
-            identity.sessionID,
-            'startup',
-            false,
-          );
+          advanceOpenCodeDirectiveBoundary(state, eventPayload);
         }
         return;
       }
@@ -1667,15 +1559,8 @@ async function MkSkillAdvisorPlugin(ctx, rawOptions) {
       if (eventType === 'session.compacted') {
         const identity = advanceOpenCodeDirectiveBoundary(state, eventPayload);
         const sessionID = identity.sessionID;
-        if (options.enabled) {
-          if (identity.confirmed) messageIdentity.clearTransformDedupSession(sessionID);
-          await observeShadowDeliveryForRuntime(
-            null,
-            eventPayload,
-            sessionID,
-            lifecycleEventFrom(eventPayload, eventType),
-            false,
-          );
+        if (options.enabled && identity.confirmed) {
+          messageIdentity.clearTransformDedupSession(sessionID);
         }
         return;
       }
@@ -1687,9 +1572,6 @@ async function MkSkillAdvisorPlugin(ctx, rawOptions) {
         // accumulate one leak per deleted session on a long-lived host.
         state.directiveEpochBySession.delete(sessionID);
         cancelAdvisorRunWaitersForSession(sessionID);
-        if (options.enabled) {
-          await observeShadowDeliveryForRuntime(null, eventPayload, sessionID, 'compact', false);
-        }
         state.epoch += 1;
         for (const key of [...state.advisorCache.keys()]) {
           if (key.startsWith(`${sessionID}::`)) {

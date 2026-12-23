@@ -3,7 +3,6 @@
 // ───────────────────────────────────────────────────────────────
 
 import type { LaneDampingConfig } from './types.js';
-import { ADVISOR_BM25_LEXICAL_SHADOW_LANE_ID } from './lanes/bm25.js';
 
 const LANE_DEFINITIONS = [
   { id: 'explicit_author', defaultWeight: 0.42, defaultShadowWeight: 0.40, live: true },
@@ -17,22 +16,9 @@ const LANE_DEFINITIONS = [
   readonly live: boolean;
 }[];
 
-export const SHADOW_SCORER_LANE_DEFINITIONS = [
-  {
-    id: ADVISOR_BM25_LEXICAL_SHADOW_LANE_ID,
-    defaultWeight: 0,
-    defaultShadowWeight: 0.10,
-    live: false,
-    envFlag: 'SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW',
-  },
-] as const;
-
 export type ScorerLaneId = (typeof LANE_DEFINITIONS)[number]['id'];
 
-// Env keys for the resolved lane-weight channels. The shadow channel is the ONLY
-// writable target for the out-of-process promoter; the live channel is never
-// written from the shadow learning loop (liveWeightsFrozen). Exporting both lets
-// the promoter and its guardrail test assert "shadow only, never live".
+// Env keys that override the live and the shadow lane weights, each as a partial JSON object.
 export const LIVE_LANE_WEIGHTS_ENV_KEY = 'SPECKIT_ADVISOR_LANE_WEIGHTS_JSON';
 export const SHADOW_LANE_WEIGHTS_ENV_KEY = 'SPECKIT_ADVISOR_LANE_SHADOW_WEIGHTS_JSON';
 

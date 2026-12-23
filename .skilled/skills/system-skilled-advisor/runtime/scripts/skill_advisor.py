@@ -242,17 +242,14 @@ NATIVE_BRIDGE_ENV_ALLOWLIST = {
     "SPECKIT_OPENCODE_HOOK_TIMEOUT_MS",
     "SPECKIT_ADVISOR_WORKSPACE_ALLOWLIST",
     "SPECKIT_METRICS_ENABLED",
-    # Location overrides the native scorer reads; without them the bridge child
-    # falls back to the packaged defaults and ignores the operator's setting.
-    "SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_PATH",
+    # Location override the native scorer reads; without it the bridge child
+    # falls back to the packaged default and ignores the operator's setting.
     "SPECKIT_ADVISOR_ROUTE_EXCLUSIONS_DIR",
     # The bridge child scores in its own process, so every scorer setting the
     # launcher hands the daemon has to reach it too, or the fallback answer
     # quietly differs from the daemon's.
     "SPECKIT_ADVISOR_LANE_WEIGHTS_JSON",
     "SPECKIT_ADVISOR_LANE_SHADOW_WEIGHTS_JSON",
-    "SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW",
-    "SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_SHADOW",
     "SPECKIT_ADVISOR_CONFIDENCE_THRESHOLD",
     "SPECKIT_ADVISOR_UNCERTAINTY_THRESHOLD",
     "SPECKIT_ADVISOR_DOC_TRIGGERS",

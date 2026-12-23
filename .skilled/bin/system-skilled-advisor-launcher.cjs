@@ -155,12 +155,9 @@ const CHILD_ENV_ALLOWLIST = new Set([
   // Trusted roots for private `local-*` skill links. The daemon resolves each
   // link against these roots, so without the key it indexes no private skill.
   'SPECKIT_PRIVATE_SKILL_ROOTS',
-  'SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW',
-  'SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_SHADOW',
-  // Documented location overrides the daemon reads: the feedback records file and
-  // the folder holding the route denylist. Without them the daemon uses the
-  // packaged defaults and ignores the operator's setting.
-  'SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_PATH',
+  // Documented location override the daemon reads: the folder holding the route
+  // denylist. Without it the daemon uses the packaged default and ignores the
+  // operator's setting.
   'SPECKIT_ADVISOR_ROUTE_EXCLUSIONS_DIR',
   // The disable switch is read by each caller in its own process and never by the
   // shared daemon, so a flagged call cannot silence every later caller.

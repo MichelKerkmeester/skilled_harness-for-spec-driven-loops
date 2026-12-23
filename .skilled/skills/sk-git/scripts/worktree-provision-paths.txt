@@ -40,9 +40,9 @@
 # printed command refuses with core_unavailable.
 .skilled/hooks/session-handover/history  dist/cli.js  .skilled/skills/system-spec-kit/runtime
 
-# The advisor daemon and CLI front door. The spec-gate hook core imports its
-# built policy plan directly.
-.skilled/skills/system-skilled-advisor/runtime  dist/runtime/lib/policy-plan.js  .skilled/skills/system-skilled-advisor/hooks  .skilled/skills/system-spec-kit/shared
+# The advisor daemon and CLI front door. The OpenCode advisor plugin imports its
+# built renderer directly.
+.skilled/skills/system-skilled-advisor/runtime  dist/runtime/lib/render.js  .skilled/skills/system-skilled-advisor/hooks  .skilled/skills/system-spec-kit/shared
 
 # The deep-loop skill root, whose only dependency links the spec-kit shared
 # package for the mode packets' scripts outside runtime/. The agent-mirror commit

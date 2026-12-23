@@ -50,7 +50,6 @@ function freezeEvalEnv(): void {
   process.env.SPECKIT_SKILL_ADVISOR_FORCE_LOCAL = '1';
   delete process.env.SPECKIT_ADVISOR_LANE_WEIGHTS_JSON;
   delete process.env.SPECKIT_ADVISOR_LANE_SHADOW_WEIGHTS_JSON;
-  delete process.env.SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW;
 }
 
 let scoreAdvisorPrompt: (prompt: string, options: AdvisorScoringOptions) => AdvisorScoringResult;

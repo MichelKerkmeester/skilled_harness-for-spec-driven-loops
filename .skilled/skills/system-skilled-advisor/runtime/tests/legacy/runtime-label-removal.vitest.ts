@@ -17,7 +17,6 @@ import {
   readAdvisorHookDiagnosticRecords,
   readAdvisorHookOutcomeRecords,
   serializeAdvisorHookDiagnosticRecord,
-  validateSkillExecutionOutcomeRecord,
 } from '../../lib/metrics.js';
 import type { AdvisorHookDiagnosticRecord } from '../../lib/metrics.js';
 import { AdvisorValidateInputSchema } from '../../schemas/advisor-tool-schemas.js';
@@ -105,18 +104,6 @@ describe('advisor runtime label removal', () => {
     } as unknown as AdvisorHookDiagnosticRecord;
 
     expect(() => serializeAdvisorHookDiagnosticRecord(record)).toThrow(/closed-schema/);
-  });
-
-  it('rejects an execution outcome record carrying a retired runtime label', () => {
-    const record = {
-      timestamp: '2026-04-19T10:00:00.000Z',
-      runtime: 'copilot',
-      skillId: 'sk-code',
-      success: true,
-      eventId: 'event-1',
-    };
-
-    expect(validateSkillExecutionOutcomeRecord(record)).toBe(false);
   });
 
   it('rejects a validate input outcome event carrying a retired runtime label', () => {

@@ -9,7 +9,7 @@ trigger_phrases:
   - "prompt isolation safety"
 importance_tier: "normal"
 contextType: "implementation"
-version: 0.8.11.0
+version: 0.8.12.0
 ---
 
 # Advisor Scorer: Lane Attribution and Confidence Calibration
@@ -53,7 +53,7 @@ Four lanes are registered for scoring. Their live weights are held in the regist
 | graph_causal | 0.13 | 0.20 | Skill graph edge propagation |
 | derived_generated | 0.12 | 0.10 | Derived trigger metadata |
 
-Lane weights live in `runtime/lib/scorer/lane-registry.ts:8-18`. The derived-dominant check fires when derived lane evidence exceeds combined explicit plus lexical evidence, triggering a confidence ceiling (`runtime/lib/scorer/attribution.ts:26-34`).
+Lane weights live in `LANE_DEFINITIONS` in `runtime/lib/scorer/lane-registry.ts`. The derived-dominant check fires when derived lane evidence exceeds combined explicit plus lexical evidence, triggering a confidence ceiling (`runtime/lib/scorer/attribution.ts:26-34`).
 
 ### Shadow vs live weight mechanics
 
@@ -66,9 +66,9 @@ Shadow weights live alongside live weights as `DEFAULT_SHADOW_SCORER_LANE_WEIGHT
 
 ## 3. LEXICAL LANE
 
-Before the lanes score the prompt, `scoreAdvisorPrompt` calls `stripLeadingPastedReply` from `runtime/lib/prompt-policy.ts` to remove a recognized earlier reply pasted ahead of the task (`runtime/lib/scorer/fusion.ts:1275-1277,1291-1297`). The lexical lane performs token-based matching between prompt text and skill metadata covering name, description, domains, keywords and intent signals. Tokens expand through a synonym map (e.g., `branch` expands to `git`, `worktree`, `merge`) and category hints add skill-specific boosts (`runtime/lib/scorer/lanes/lexical.ts:8-37`).
+Before the lanes score the prompt, `scoreAdvisorPrompt` calls `stripLeadingPastedReply` from `runtime/lib/prompt-policy.ts` to remove a recognized earlier reply pasted ahead of the task (`runtime/lib/scorer/fusion.ts:1275-1277,1291-1297`). The lexical lane performs token-based matching between prompt text and skill metadata covering name, description, domains, keywords and intent signals. Tokens expand through a synonym map (e.g., `branch` expands to `git`, `worktree`, `merge`) and category hints add skill-specific boosts (`SYNONYMS` and `CATEGORY_HINTS` in `runtime/lib/scorer/lanes/lexical.ts`).
 
-Category hints route well-known phrases. The phrase `deep research` maps to the deep-research skill with a 0.38 boost (`runtime/lib/scorer/lanes/lexical.ts:25-37`). Evidence tokens are capped at 5 hits per skill and the lane score is clamped to 1.0 (`runtime/lib/scorer/lanes/lexical.ts:73-86`).
+Category hints route well-known phrases. The phrase `deep research` maps to the deep-research skill with a 0.38 boost (`CATEGORY_HINTS` in `runtime/lib/scorer/lanes/lexical.ts`). Evidence tokens are capped at 5 hits per skill and the lane score is clamped to 1.0 (`scoreLexicalLane` in `runtime/lib/scorer/lanes/lexical.ts`).
 
 ---
 
@@ -142,4 +142,4 @@ Direct evidence discount of -0.06 applies when `directScore >= 0.75`. Low-confid
 
 Lane attribution is safety-critical. It must provide explainable routing without exposing raw prompt text in advisor metadata or outputs. Attribution reason strings use lane identifiers and evidence labels (e.g., `lexical=0.85 (token:git; hint:worktree)`) instead of quoting prompt text (`runtime/lib/scorer/attribution.ts:13-24`).
 
-Evidence arrays contain structured labels (`token:`, `hint:`, `phrase:`, `explicit:`, `author:`, `derived:`, `edge:`) that reference match patterns rather than raw prompt substrings (`runtime/lib/scorer/lanes/lexical.ts:66-77`). The boundary is enforced at attribution assembly so downstream consumers receive only prompt-safe artifacts.
+Evidence arrays contain structured labels (`token:`, `hint:`, `phrase:`, `explicit:`, `author:`, `derived:`, `edge:`) that reference match patterns rather than raw prompt substrings (`scoreLexicalLane` in `runtime/lib/scorer/lanes/lexical.ts`). The boundary is enforced at attribution assembly so downstream consumers receive only prompt-safe artifacts.

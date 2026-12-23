@@ -152,37 +152,15 @@ describe('system-skilled-advisor launcher bootstrap', () => {
     });
   });
 
-  it('passes advisor shadow feature flags through to the child env', () => {
+  it('passes the documented route-denylist location through to the child env', () => {
     configureTempLauncher();
     const memoryDbPath = launcher.advisorDbPath();
     const socketDir = expectedChildSocketDir(memoryDbPath);
     const sourceEnv = {
-      SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW: 'true',
-      SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_SHADOW: 'true',
-      AWS_SECRET_ACCESS_KEY: 'should-not-leak',
-    };
-    expect(launcher.createChildEnv(sourceEnv)).toEqual({
-      SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW: 'true',
-      SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_SHADOW: 'true',
-      // The server must use the launcher's database directory, so the child env
-      // always carries it even when the parent did not set one.
-      SYSTEM_SKILLED_ADVISOR_DB_DIR: dirname(memoryDbPath),
-      SYSTEM_SKILLED_ADVISOR_LAUNCHER_PID: String(process.pid),
-      SPECKIT_IPC_SOCKET_DIR: socketDir,
-    });
-  });
-
-  it('passes the documented feedback-records and route-denylist locations through to the child env', () => {
-    configureTempLauncher();
-    const memoryDbPath = launcher.advisorDbPath();
-    const socketDir = expectedChildSocketDir(memoryDbPath);
-    const sourceEnv = {
-      SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_PATH: '/tmp/advisor-feedback.jsonl',
       SPECKIT_ADVISOR_ROUTE_EXCLUSIONS_DIR: '/tmp/advisor-route-config',
       AWS_SECRET_ACCESS_KEY: 'should-not-leak',
     };
     expect(launcher.createChildEnv(sourceEnv)).toEqual({
-      SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_PATH: '/tmp/advisor-feedback.jsonl',
       SPECKIT_ADVISOR_ROUTE_EXCLUSIONS_DIR: '/tmp/advisor-route-config',
       SYSTEM_SKILLED_ADVISOR_DB_DIR: dirname(memoryDbPath),
       SYSTEM_SKILLED_ADVISOR_LAUNCHER_PID: String(process.pid),

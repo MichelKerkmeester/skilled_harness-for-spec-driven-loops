@@ -32,9 +32,7 @@ scorer/
 +-- aliases.ts               # Narrow command/skill alias canonicalization
 +-- ambiguity.ts             # Ambiguity detection and handling
 +-- attribution.ts           # Lane attribution assembly
-+-- beta-reliability.ts      # Beta-posterior reliability primitive for the shadow learning loop
 +-- command-bridge-loader.ts # Reads the generated command-bridge JSON at runtime
-+-- feedback-calibration.ts  # Advisor feedback calibration reducer
 +-- fusion.ts                # Score fusion logic
 +-- lane-registry.ts         # Lane registration
 +-- lanes/                   # Lane-specific scoring modules
@@ -58,7 +56,6 @@ scorer/
 | `aliases.ts` | Canonicalizes explicit command/skill alias groups for route comparisons. |
 | `attribution.ts` | Builds prompt-safe lane attribution details. |
 | `ambiguity.ts` | Detects close or unclear recommendation states. A command row and its `ownerSkill` count as one answer, so they never make each other ambiguous. |
-| `feedback-calibration.ts` | Reduces advisor feedback into shadow calibration reports. |
 | `projection.ts` | Projects scorer internals into caller-facing output. Its `COMMAND_BRIDGES` list comes from `command-bridges.generated.json` at runtime through `command-bridge-loader.ts`, and falls back to the generated block that `derive-command-bridges.cjs` writes. Each row carries an `ownerSkill`. Regenerating the JSON changes the bridges without a rebuild, and a running daemon needs a restart. |
 | `refused-mentions.ts` | Blanks a plain refusal of a skill, such as "skip the deep review", before any lane reads the prompt. A refusal that runs past the skill name, has anything but plain orders beside it or is phrased another way stays and scores as before. `scripts/skill_advisor.py` mirrors its lists and patterns. |
 | `weights-config.ts` | Stores configurable lane and scorer weights. |

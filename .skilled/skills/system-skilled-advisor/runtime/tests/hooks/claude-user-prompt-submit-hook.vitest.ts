@@ -19,7 +19,6 @@ import {
 import * as userPromptSubmitHook from '../../../hooks/claude/user-prompt-submit.js';
 import { DIRECTIVE_LIFECYCLE_DEDUP_ENV, InMemoryDirectiveLifecycleStore } from '../../../hooks/lib/directive-lifecycle.js';
 import { InMemoryRouteReceiptStore, type RouteReceiptStore } from '../../../hooks/lib/route-receipt.js';
-import { clearPolicyObservationSink, getPolicyObservationRecords } from '../../lib/policy-plan.js';
 import { renderAdvisorBrief } from '../../lib/render.js';
 import { validateAdvisorHookDiagnosticRecord } from '../../lib/metrics.js';
 import type { AdvisorHookResult } from '../../lib/skill-advisor-brief.js';
@@ -234,40 +233,6 @@ describe('Claude UserPromptSubmit advisor hook', () => {
     expect(writeDiagnostic).toHaveBeenCalledOnce();
     expect(diagnostic.runtime).toBe(expectedRuntime);
     expect(diagnostic.emittedBytes).toBe(Buffer.byteLength(additionalContext, 'utf8'));
-  });
-
-  it.each([
-    { runtime: 'claude' as const, label: 'Claude Code' },
-    { runtime: 'pi' as const, label: 'pi' },
-    { runtime: 'vibe' as const, label: 'vibe' },
-    { environmentRuntime: 'codex', label: 'codex' },
-  ])('labels a recorded policy observation for $label', async ({ label, runtime, environmentRuntime }) => {
-    if (environmentRuntime === undefined) delete process.env.SPECKIT_RUNTIME;
-    else process.env.SPECKIT_RUNTIME = environmentRuntime;
-
-    clearPolicyObservationSink();
-    const diagnostics = diagnosticsSink();
-    const buildBrief = vi.fn(async () => fixture('livePassingSkill.json'));
-    const dependencies = {
-      buildBrief,
-      renderBrief: renderAdvisorBrief,
-      writeDiagnostic: diagnostics.writeDiagnostic,
-      directiveLifecycleStore: new InMemoryDirectiveLifecycleStore(),
-      ...(runtime === undefined ? {} : { runtime }),
-    };
-    // A startup event gives the shadow session its epoch, without which the
-    // sink holds no record to read a label from.
-    await handleClaudeUserPromptSubmit({
-      session_id: `policy-label-${label}`,
-      hook_event_name: 'UserPromptSubmit',
-      prompt: 'implement a TypeScript hook',
-      cwd: '/workspace/project',
-      lifecycle_event: 'startup',
-    }, dependencies);
-
-    const records = getPolicyObservationRecords();
-    expect(records.length).toBeGreaterThan(0);
-    expect(records.every((record) => record.binding.runtime === label)).toBe(true);
   });
 
   it('AS2 emits the skipped fallback head for an empty prompt skipped by the producer', async () => {
@@ -1010,42 +975,6 @@ describe('Claude UserPromptSubmit advisor hook', () => {
     });
   });
 
-  it('records the crash fallback policy once under the runtime', async () => {
-    // A startup event gives each shadow session its epoch, without which the
-    // sink holds no record to count.
-    const turn = (sessionId: string) => ({
-      session_id: sessionId,
-      hook_event_name: 'UserPromptSubmit',
-      prompt: 'implement a TypeScript hook',
-      cwd: '/workspace/project',
-      lifecycle_event: 'startup',
-    });
-
-    clearPolicyObservationSink();
-    await handleClaudeUserPromptSubmit(turn('crash-policy'), {
-      runtime: 'pi',
-      buildCliBrief: vi.fn(async () => fixture('livePassingSkill.json')),
-      renderBrief: throwingRender,
-      writeDiagnostic: diagnosticsSink().writeDiagnostic,
-      directiveLifecycleStore: new InMemoryDirectiveLifecycleStore(),
-    });
-    const crashRecords = getPolicyObservationRecords();
-
-    clearPolicyObservationSink();
-    await handleClaudeUserPromptSubmit(turn('timeout-policy'), {
-      runtime: 'pi',
-      buildCliBrief: vi.fn(async () => fixture('failOpenTimeout.json')),
-      renderBrief: renderAdvisorBrief,
-      writeDiagnostic: diagnosticsSink().writeDiagnostic,
-      directiveLifecycleStore: new InMemoryDirectiveLifecycleStore(),
-    });
-    const timeoutRecords = getPolicyObservationRecords();
-
-    expect(crashRecords.length).toBeGreaterThan(0);
-    expect(crashRecords.length).toBe(timeoutRecords.length);
-    expect(crashRecords.every((record) => record.binding.runtime === 'pi')).toBe(true);
-  });
-
   it('returns the outage fallback when the clock throws', async () => {
     const output = await handleClaudeUserPromptSubmit({
       hook_event_name: 'UserPromptSubmit',
@@ -1450,26 +1379,6 @@ describe('Claude UserPromptSubmit advisor hook', () => {
   });
 
   describe('crash path and output handoff', () => {
-    it('records the policy observation with the session when the brief build throws', async () => {
-      clearPolicyObservationSink();
-      await handleClaudeUserPromptSubmit({
-        session_id: 'crash-policy-session',
-        hook_event_name: 'UserPromptSubmit',
-        prompt: 'implement a TypeScript hook',
-        cwd: '/workspace/project',
-        lifecycle_event: 'startup',
-      }, {
-        buildBrief: vi.fn(async () => {
-          throw new Error('brief build failed');
-        }),
-        renderBrief: renderAdvisorBrief,
-        writeDiagnostic: () => {},
-        directiveLifecycleStore: new InMemoryDirectiveLifecycleStore(),
-      });
-
-      expect(getPolicyObservationRecords().length).toBeGreaterThan(0);
-    });
-
     it('stays silent for an invalid payload when the working directory is gone', async () => {
       const cwd = vi.spyOn(process, 'cwd').mockImplementation(() => {
         throw new Error('cwd');

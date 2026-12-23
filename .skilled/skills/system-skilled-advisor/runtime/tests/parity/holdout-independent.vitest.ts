@@ -25,7 +25,6 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AdvisorScoringOptions, AdvisorScoringResult } from '../../lib/scorer/types.js';
 import { HARDER_INTENT_PROMPT_CORPUS } from '../scorer/fixtures/harder-intent-prompt-corpus.js';
-import { INTENT_PROMPT_CORPUS } from '../scorer/fixtures/intent-prompt-corpus.js';
 
 // Independence floor: the honest holdout is meaningfully larger than a token
 // sample even after dedup and training-collision removal.
@@ -34,7 +33,7 @@ const SOURCE_TYPES = ['holdout-harder', 'holdout-regression', 'holdout-delegatio
 const VALID_SOURCE_TYPES = new Set<string>(SOURCE_TYPES);
 
 type SourceType = typeof SOURCE_TYPES[number];
-type CorpusId = 'labeled' | 'ambiguity' | 'intent' | 'harder' | 'golden' | 'regression' | 'delegation';
+type CorpusId = 'labeled' | 'ambiguity' | 'harder' | 'golden' | 'regression' | 'delegation';
 
 interface HoldoutRow {
   readonly id: string;
@@ -70,12 +69,10 @@ const BASELINE_PATH = join(ROUTING, 'scorer-eval-baseline.json');
 const HOLDOUT_PATH = join(ROUTING, 'holdout-prompts.jsonl');
 const SENTINEL = '.skilled/skills/system-spec-kit/SKILL.md';
 
-// The text that marks a file as reading each corpus. The intent pattern
-// excludes the harder corpus, whose name contains it.
+// The text that marks a file as reading each corpus.
 const CORPUS_REFERENCE: Readonly<Record<CorpusId, RegExp>> = {
   labeled: /labeled-prompts/,
   ambiguity: /ambiguity-prompts/,
-  intent: /(?<![-_A-Za-z])(?:intent-prompt-corpus|INTENT_PROMPT_CORPUS)/,
   harder: /harder-intent-prompt-corpus|HARDER_INTENT_PROMPT_CORPUS/,
   golden: /gate2-golden-prompts/,
   regression: /skill-advisor-regression-cases/,
@@ -133,17 +130,6 @@ const SCORING_SURFACES: readonly ScoringSurface[] = [
       'holdout-harder': {
         via: ['harder'],
         reason: 'it compares the two scorers on the harder corpus; it tunes nothing',
-      },
-    },
-  },
-  {
-    id: 'bm25-lexical-shadow',
-    consumers: ['tests/scorer/bm25-lexical-shadow.vitest.ts'],
-    corpora: ['intent'],
-    allowedOverlap: {
-      'holdout-delegation': {
-        via: ['intent'],
-        reason: 'two intent-corpus prompts are also executor-delegation cases',
       },
     },
   },
@@ -221,7 +207,6 @@ const NON_SCORING_REFERENCES: Readonly<Record<string, string>> = {
   'scripts/routing-accuracy/build-holdout.mjs': 'assembles the holdout from its source fixtures and scores nothing',
   'tests/parity/holdout-independent.vitest.ts': 'this gate',
   'tests/scorer/fixtures/harder-intent-prompt-corpus.ts': 'defines the harder corpus',
-  'tests/scorer/fixtures/intent-prompt-corpus.ts': 'defines the intent corpus',
 };
 
 const SCANNED_EXTENSIONS = /\.(?:ts|mts|cts|mjs|cjs|js|py)$/;
@@ -248,7 +233,6 @@ function loadCorpusFamilies(): Record<CorpusId, Set<string>> {
   return {
     labeled: families(jsonlPrompts(join(ROUTING, 'labeled-prompts.jsonl'))),
     ambiguity: families(jsonlPrompts(join(ROUTING, 'ambiguity-prompts.jsonl'))),
-    intent: families(INTENT_PROMPT_CORPUS.map((item) => item.prompt)),
     harder: families(HARDER_INTENT_PROMPT_CORPUS.map((item) => item.prompt)),
     golden: families(jsonlPrompts(join(RUNTIME_ROOT, 'scripts/fixtures/gate2-golden-prompts.jsonl'))),
     regression: families(jsonlPrompts(join(RUNTIME_ROOT, 'scripts/fixtures/skill-advisor-regression-cases.jsonl'))),
@@ -288,7 +272,6 @@ function freezeEvalEnv(): void {
   process.env.SPECKIT_SKILL_ADVISOR_FORCE_LOCAL = '1';
   delete process.env.SPECKIT_ADVISOR_LANE_WEIGHTS_JSON;
   delete process.env.SPECKIT_ADVISOR_LANE_SHADOW_WEIGHTS_JSON;
-  delete process.env.SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW;
   delete process.env[PRIVATE_SKILL_ROOTS_ENV];
 }
 

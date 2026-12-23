@@ -7,16 +7,18 @@
 // 1. IMPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-import {
-  hashPolicyBlock as hashCanonicalPolicyBlock,
-  POLICY_BLOCK_IDS,
-} from '../../skills/system-skilled-advisor/runtime/dist/runtime/lib/policy-plan.js';
+import { createHash } from 'node:crypto';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const OPENCODE_TRANSFORM_DEDUP_ENV = 'SYSTEM_OPENCODE_TRANSFORM_DEDUP';
+/** Stable ids of the blocks the advisor plugin adds to a transform. */
+export const POLICY_BLOCK_IDS = Object.freeze({
+  COMMENT_HYGIENE: 'policy.comment-hygiene.v1',
+  ADVISOR_ROUTE: 'route.advisor.v1',
+});
 const UNKNOWN_TRANSFORM_NAME = 'unknown-transform';
 const UNKNOWN_SESSION_ID = '__global__';
 const IDENTITY_SEPARATOR = '\u001f';
@@ -422,15 +424,13 @@ export function getMultiTransformReceipt(identity, state = SHARED_TRANSFORM_DEDU
   };
 }
 
-/** Hash one contribution with the canonical policy planner's block algorithm. */
+/** Hash one contribution over its id, its content and its place in the message. */
 export function hashPolicyBlockContent(blockId, content, order = 0) {
   if (typeof blockId !== 'string' || !blockId || typeof content !== 'string') return null;
   if (!Number.isInteger(order) || order < 0) return null;
-  try {
-    return hashCanonicalPolicyBlock({ id: blockId, content, order }, order);
-  } catch {
-    return null;
-  }
+  return createHash('sha256')
+    .update(JSON.stringify({ id: blockId, content, order }), 'utf8')
+    .digest('hex');
 }
 
 /** Clear all in-process transform state at an OpenCode lifecycle boundary. */
@@ -460,5 +460,3 @@ export function clearTransformDedupSession(sessionId, state = SHARED_TRANSFORM_D
     }
   }
 }
-
-export { POLICY_BLOCK_IDS };

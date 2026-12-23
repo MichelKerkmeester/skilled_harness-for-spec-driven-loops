@@ -58,7 +58,7 @@ tests/
 +-- cache/                   # Cache behavior coverage
 +-- compat/                  # Compatibility contract checks
 +-- fixtures/                # Prompt, graph and routing fixtures
-+-- helpers/                 # Test-only helpers (env snapshot, activation-matrix evidence)
++-- helpers/                 # Test-only helpers (env snapshot)
 +-- handlers/                # Handler tests
 +-- hooks/                   # Hook integration tests
 +-- legacy/                  # Legacy compatibility coverage
@@ -138,9 +138,6 @@ tests/
 +-- migration-lineage-identity.vitest.ts
 +-- name-mention-scoring.vitest.ts
 +-- parent-skill-check-fixtures.vitest.ts
-+-- policy-observation-sink.vitest.ts
-+-- policy-plan-negative-controls.vitest.ts
-+-- policy-plan.vitest.ts
 +-- private-skill-target.vitest.ts
 +-- prompt-policy-gold-replay.vitest.ts
 +-- rename-invariants.vitest.ts

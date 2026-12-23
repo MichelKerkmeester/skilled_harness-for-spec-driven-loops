@@ -41,9 +41,7 @@ import {
   renderAdvisorBrief,
   renderAdvisorFallbackDirective,
   renderAdvisorTimeoutFallback,
-  observeEmittedAdvisorPolicy,
 } from '../../runtime/lib/render.js';
-import type { ShadowDeliveryRenderOptions } from '../../runtime/lib/render.js';
 import {
   createAdvisorHookDiagnosticRecord,
   persistAdvisorHookDiagnosticRecord,
@@ -124,10 +122,6 @@ export interface ClaudeUserPromptSubmitInput {
   readonly lifecycle_event?: string;
   readonly lifecycle_source?: string;
   readonly source?: string;
-  readonly scope_changed?: boolean;
-  readonly policy_set_changed?: boolean;
-  readonly goal_changed?: boolean;
-  readonly delivery_receipt_status?: 'configured' | 'observed' | 'unobserved' | 'unknown';
   readonly prompt?: string;
   readonly cwd?: string;
   readonly transcript_path?: string;
@@ -181,7 +175,6 @@ interface HookDiagnosticInput {
 
 export const DEFAULT_CLAUDE_HOOK_TIMEOUT_MS = 2500;
 const MAX_PROMPT_BYTES = 64 * 1024;
-const OBSERVED_ADVISOR_POLICY_CANDIDATE = '004';
 const DIRECTIVE_RECEIPT_COMMIT = Symbol('directiveReceiptCommit');
 const pendingDiagnosticWrites = new Set<Promise<unknown>>();
 
@@ -258,23 +251,6 @@ function lifecycleEventFor(input: ClaudeUserPromptSubmitInput): string | undefin
     return input.source;
   }
   return undefined;
-}
-
-/** Convert runtime-owned identity and lifecycle fields into shadow-only signals. */
-export function deliveryStateOptionsFor(
-  input: ClaudeUserPromptSubmitInput,
-): ShadowDeliveryRenderOptions {
-  const hasSessionId = typeof input.session_id === 'string' && input.session_id.trim().length > 0;
-  return {
-    sessionId: input.session_id,
-    sessionIdentityConfirmed: input.session_identity_confirmed ?? hasSessionId,
-    sessionIdentityAmbiguous: input.session_identity_ambiguous === true,
-    lifecycleEvent: lifecycleEventFor(input),
-    scopeChanged: input.scope_changed === true,
-    policySetChanged: input.policy_set_changed === true,
-    goalChanged: input.goal_changed === true,
-    deliveryConfirmed: false,
-  };
 }
 
 export function emitDiagnostic(
@@ -511,13 +487,11 @@ function applyDirectiveLifecycle(
   }
 }
 
-// Builds the hook output, attaches the deferred receipt when there is one and
-// records the emitted policy once, so a normal turn and a crash deliver alike.
+// Builds the hook output and attaches the deferred receipt when there is one, so
+// a normal turn and a crash deliver alike.
 function finishAdvisorDelivery(
   additionalContext: string,
   commitFullReceipt: (() => boolean) | undefined,
-  deliveryState: ShadowDeliveryRenderOptions,
-  runtime: AdvisorRuntime,
 ): ClaudeUserPromptSubmitOutput {
   const output: ClaudeUserPromptSubmitOutput = {
     hookSpecificOutput: {
@@ -532,13 +506,6 @@ function finishAdvisorDelivery(
       value: commitFullReceipt,
     });
   }
-  observeEmittedAdvisorPolicy(additionalContext, {
-    ...deliveryState,
-    // Claude keeps its display label and every other caller is recorded under
-    // the runtime it named, so no other runtime's delivery is counted as Claude's.
-    runtime: runtime === 'claude' ? 'Claude Code' : runtime,
-    candidate: OBSERVED_ADVISOR_POLICY_CANDIDATE,
-  });
   return output;
 }
 
@@ -561,7 +528,6 @@ export async function handleClaudeUserPromptSubmit(
   let prompt: string | null = null;
   let workspaceRoot: string | undefined;
   let skippedResult: AdvisorHookResult | null = null;
-  let deliveryState: ShadowDeliveryRenderOptions = {};
   const writeDiagnostic = dependencies.writeDiagnostic;
   // Read before the try, so a crash in a hook the operator switched off stays as
   // silent as the hook itself.
@@ -614,9 +580,6 @@ export async function handleClaudeUserPromptSubmit(
       }, writeDiagnostic);
       return {};
     }
-    // Set before the brief build, so a crash below records its fallback against
-    // this session instead of an anonymous one.
-    deliveryState = deliveryStateOptionsFor(input);
 
     const renderBrief = dependencies.renderBrief ?? renderAdvisorBrief;
     // The CLI owns the warm-daemon probe and local-scorer fallback.
@@ -647,9 +610,9 @@ export async function handleClaudeUserPromptSubmit(
         durationMs: elapsed(),
       },
     };
-    const brief = renderBrief(result, { deliveryState });
+    const brief = renderBrief(result);
     const routeReceiptAction = routeReceiptActionFor(result, brief, input, dependencies);
-    const renderOptions = { deliveryState, setupWording: !brief && SETUP_WORDING.test(prompt) };
+    const renderOptions = { setupWording: !brief && SETUP_WORDING.test(prompt) };
     const emitted = brief ?? renderAdvisorFallbackDirective(renderOptions, result);
     const { effectiveEmitted, commitFullReceipt } = applyDirectiveLifecycle(emitted, input, dependencies);
     const commitReceipts = deliveryCommitFor(commitFullReceipt, routeReceiptAction, dependencies);
@@ -668,7 +631,7 @@ export async function handleClaudeUserPromptSubmit(
       directivesSuppressed: effectiveEmitted !== emitted,
     }, writeDiagnostic);
 
-    return finishAdvisorDelivery(effectiveEmitted, commitReceipts, deliveryState, runtime);
+    return finishAdvisorDelivery(effectiveEmitted, commitReceipts);
   } catch {
     // process.cwd() throws when the working directory was removed, and a lost
     // diagnostic must not cost the model its fallback.
@@ -692,12 +655,12 @@ export async function handleClaudeUserPromptSubmit(
     // A crash shows the model what a timeout would show for this turn, deduplicated the
     // same way. If any of that throws as well, there is nothing safe left to show.
     try {
-      const renderOptions = { deliveryState, setupWording: prompt !== null && SETUP_WORDING.test(prompt) };
+      const renderOptions = { setupWording: prompt !== null && SETUP_WORDING.test(prompt) };
       const emitted = skippedResult
         ? renderAdvisorFallbackDirective(renderOptions, skippedResult)
         : renderAdvisorTimeoutFallback(renderOptions);
       const delivery = applyDirectiveLifecycle(emitted, input, dependencies);
-      return finishAdvisorDelivery(delivery.effectiveEmitted, delivery.commitFullReceipt, deliveryState, runtime);
+      return finishAdvisorDelivery(delivery.effectiveEmitted, delivery.commitFullReceipt);
     } catch {
       return {};
     }
