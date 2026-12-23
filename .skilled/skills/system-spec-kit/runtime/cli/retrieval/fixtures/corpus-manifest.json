@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e7c3e97c54a13b57d31c24372f86c3a0f84df214b7b9a49f23f561ac0e865398",
+  "corpusHash": "a08aa26eafee8c4fad08080ce7a6cdcddcadc35f99fca22c46dd2ef262fea12b",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31336,
+  "includedPathCount": 31337,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -8113,6 +8113,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.0.7.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.1.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
@@ -31360,7 +31361,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "4b8bbabb51b00fad37cd9cdb3079d79a60b5e38329d9f4ba860d914e31ed8cbb",
+  "manifestHash": "01be77f4c2173bfda00cb05c7a0c560a9a23bc921dde4594d16ad87c8ad9ba17",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

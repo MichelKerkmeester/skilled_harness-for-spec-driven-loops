@@ -1,5 +1,5 @@
 {
-  "manifestHash": "4b8bbabb51b00fad37cd9cdb3079d79a60b5e38329d9f4ba860d914e31ed8cbb",
+  "manifestHash": "01be77f4c2173bfda00cb05c7a0c560a9a23bc921dde4594d16ad87c8ad9ba17",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -27243,6 +27243,9 @@
     ],
     "clickup auth failed": [
       "clickup auth failed"
+    ],
+    "clickup backlog": [
+      "clickup backlog"
     ],
     "clickup browser first writer markdown table support": [
       "clickup browser first writer markdown table support"
@@ -65399,6 +65402,9 @@
     ],
     "intake lock": [
       "intake lock"
+    ],
+    "intake poll backlog": [
+      "intake-poll-backlog"
     ],
     "intake tunnel job": [
       "intake tunnel job"
@@ -134290,6 +134296,9 @@
     "system skilled bots 1 2 0 0": [
       "system-skilled-bots 1.2.0.0"
     ],
+    "system skilled bots 1 2 1 0": [
+      "system-skilled-bots 1.2.1.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -134352,6 +134361,9 @@
     ],
     "system skilled bots v1 2 0 0": [
       "system-skilled-bots v1.2.0.0"
+    ],
+    "system skilled bots v1 2 1 0": [
+      "system-skilled-bots v1.2.1.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"

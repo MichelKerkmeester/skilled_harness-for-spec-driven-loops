@@ -1,5 +1,5 @@
 {
-  "manifestHash": "4b8bbabb51b00fad37cd9cdb3079d79a60b5e38329d9f4ba860d914e31ed8cbb",
+  "manifestHash": "01be77f4c2173bfda00cb05c7a0c560a9a23bc921dde4594d16ad87c8ad9ba17",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -18040,6 +18040,7 @@
     "cdbb6a1a0e": "specs/sk-doc/doc-validation-tooling/002-readme-validation-debt/001-repo-doc-debt/001-broken-references/spec.md",
     "cdbc110314": "specs/sk-design/020-chart-and-diagram-review/001-chart-review/plan.md",
     "cdc0cfb90f": "specs/sk-doc/document-standards/003-changelog-system/002-skill-changelog-retrofit/007-sk-code/plan.md",
+    "cdc4b7fac6": ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
     "cdc65a963c": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/002-speckit-memory/019-mem0-ranking-tweaks/tasks.md",
     "cdc7200d49": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/010-round-three-remediation/007-spec-kit-hook-deadlines/tasks.md",
     "cdc73054d1": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/034-emphasis-budget/goal.md",
@@ -50657,6 +50658,9 @@
     ],
     "clickup auth failed": [
       "9465a43981"
+    ],
+    "clickup backlog": [
+      "cdc4b7fac6"
     ],
     "clickup browser first writer markdown table support": [
       "f3e72c26e1"
@@ -92730,6 +92734,9 @@
     ],
     "intake lock": [
       "c53fb2f7e5"
+    ],
+    "intake poll backlog": [
+      "cdc4b7fac6"
     ],
     "intake tunnel job": [
       "ebc3bf7c5f"
@@ -165175,6 +165182,9 @@
     "system skilled bots 1 2 0 0": [
       "7b983c73f3"
     ],
+    "system skilled bots 1 2 1 0": [
+      "cdc4b7fac6"
+    ],
     "system skilled bots architecture": [
       "4a6d5e62f7"
     ],
@@ -165238,6 +165248,9 @@
     ],
     "system skilled bots v1 2 0 0": [
       "7b983c73f3"
+    ],
+    "system skilled bots v1 2 1 0": [
+      "cdc4b7fac6"
     ],
     "system skilled doctor 1 0 0 0": [
       "87c5b13187"
