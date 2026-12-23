@@ -20,6 +20,7 @@ import { readRunAnswer, runBot } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { ensureIdentityState, recordFile } from '../lib/state-root.js';
 import { approveBots, botWorld, commitAll, filesUnder, IDENTITY, startCli, stubReceipt, waitFor, writeBot } from './runner-support.js';
+import { stressIt } from './stress-support.js';
 import { cleanupTemp, tempDir, writeConfig } from './support.js';
 
 import type { DeliveryMessage } from '../lib/delivery.js';
@@ -102,6 +103,27 @@ function slowChild(then = 'setTimeout(() => {}, 60000);'): CommandBuilder {
       for (let count = 0; count < 12; count += 1) say(slow);
       require('node:fs').writeFileSync(process.env.HOME + '/printed', '');
       ${then}`);
+}
+
+/** Stop a run whose recorder is far behind, and tell how long the whole run took to end. */
+async function stopSlowRun(world: BotWorld): Promise<{ outcome: RunOutcome; ms: number }> {
+  rmSync(join(world.home, 'printed'), { force: true });
+  const running = runBot(world.input('manual-ok', { buildCommand: slowChild(), controlPollMs: 50 }));
+  await waitFor(() => existsSync(join(world.home, 'printed')));
+  const asked = Date.now();
+  expect(requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', by: 'ada' }).ok).toBe(true);
+  return { outcome: await running, ms: Date.now() - asked };
+}
+
+/** When the child of a run was gone, by the receipt its dispatch wrote. */
+function childEnd(world: BotWorld, runId: string): number {
+  const receipt = filesUnder(world.stateRoot).find((path) => path.includes(runId) && path.endsWith('.completion.json'));
+  return Date.parse((JSON.parse(readFileSync(receipt as string, 'utf8')) as { issuedAt: string }).issuedAt);
+}
+
+/** How long after a moment a run gave up on its recorder. Not a number when it never did. */
+function recorderWait(recorded: StepRecord[], from: number): number {
+  return Date.parse(recorded.find((step) => step.why === 'recorder-behind')?.at ?? '') - from;
 }
 
 /** Start a run in a process of its own, which can be signalled. The child takes Codex's place by name. */
@@ -231,31 +253,28 @@ describe('recording the steps of a run', () => {
   });
 
   it('ends on a stop in time while its recorder cleans a slow text', async () => {
-    /** How long a run takes to end once it was asked to. */
-    const stopped = async (world: BotWorld): Promise<{ outcome: RunOutcome; ms: number }> => {
-      rmSync(join(world.home, 'printed'), { force: true });
-      const running = runBot(world.input('manual-ok', { buildCommand: slowChild(), controlPollMs: 50 }));
-      await waitFor(() => existsSync(join(world.home, 'printed')));
-      const asked = Date.now();
-      expect(requestStop({ stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', by: 'ada' }).ok).toBe(true);
-      return { outcome: await running, ms: Date.now() - asked };
-    };
-    const plain = botWorld();
-    writeConfig(plain.checkoutRoot, { identity: IDENTITY, live_steps: false });
     const world = botWorld();
-    let slow = await stopped(world);
-    let usual = await stopped(plain);
-    // Ending the child and writing the record take longer now and then on a busy computer, so one of several pairs must be in time.
-    for (let count = 1; count < 3 && slow.ms >= usual.ms + 2000; count += 1) {
-      slow = await stopped(world);
-      usual = await stopped(plain);
+    let recorded: StepRecord[] = [];
+    let waited = Number.POSITIVE_INFINITY;
+    // Only the wait for the recorder is measured, because the rest of a stop takes as long as the computer is busy.
+    // A thread that got no core for a moment is late once, a recorder without its limit is late every time.
+    for (let count = 0; count < 3 && waited >= 1500; count += 1) {
+      const { outcome } = await stopSlowRun(world);
+      expect(outcome).toMatchObject({ kind: 'failed', reason: 'stopped-by-operator' });
+      recorded = stepsOf(world, outcome);
+      waited = recorderWait(recorded, childEnd(world, outcome.runId as string));
     }
-    expect(slow.ms).toBeLessThan(usual.ms + 2000);
-    const { outcome } = slow;
-    expect(outcome).toMatchObject({ kind: 'failed', reason: 'stopped-by-operator' });
-    const recorded = stepsOf(world, outcome);
+    expect(waited).toBeLessThan(1500);
     expect(recorded.at(-2)).toMatchObject({ type: 'gap', why: 'recorder-behind' });
     expect(recorded.at(-1)).toMatchObject({ type: 'end', outcome: 'failed', reason: 'stopped-by-operator' });
+  });
+
+  stressIt('ends on a stop about as fast with its steps as without them', async () => {
+    const plain = botWorld();
+    writeConfig(plain.checkoutRoot, { identity: IDENTITY, live_steps: false });
+    const slow = await stopSlowRun(botWorld());
+    const usual = await stopSlowRun(plain);
+    expect(slow.ms).toBeLessThan(usual.ms + 2000);
   });
 
   it('keeps the tokens made for one run out of its steps', async () => {
@@ -291,19 +310,27 @@ describe('recording the steps of a run', () => {
   it('counts no piece of an answer against the output ceiling and keeps none in the saved log', async () => {
     const world = botWorld();
     const bot = (extra: string): string => codexBot('pieces', `sandbox: read-only\nmax_output_mib: 1\n${extra}`).replace('cli-codex', 'cli-claude-code');
-    // The child works on after its pieces, so the runner looks at the log while it could still end the run.
+    const recordedPiece = join(tempDir(), 'recorded-piece');
+    // The child works on after its pieces until the test has seen one recorded, however long that takes here.
     const child = codexChild(`
       const block = { type: 'text', text: 'The notes are tidy.' };
       say({ type: 'stream_event', event: { type: 'message_start', message: { id: 'msg_1' } } });
       say({ type: 'stream_event', event: { type: 'content_block_start', index: 0, content_block: { type: 'text' } } });
       say({ type: 'stream_event', event: { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'The notes ' } } });
       for (let count = 0; count < 300; count += 1) say({ type: 'stream_event', event: { type: 'ping', filler: 'x'.repeat(5000) } });
-      setTimeout(() => {
+      const waiting = setInterval(() => {
+        if (!require('node:fs').existsSync(${JSON.stringify(recordedPiece)})) return;
+        clearInterval(waiting);
         say({ type: 'assistant', session_id: 's1', uuid: 'u1', message: { id: 'msg_1', content: [block] } });
         say({ type: 'result', session_id: 's1', subtype: 'success', is_error: false, result: 'The notes are tidy.' });
-      }, 1500);`);
+      }, 50);`);
     writeBot(world, 'pieces', bot(''));
-    const outcome = await runBot(world.input('pieces', { buildCommand: child, controlPollMs: 50 }));
+    const running = runBot(world.input('pieces', { buildCommand: child, controlPollMs: 50 }));
+    await waitFor(() => filesUnder(world.skilledTree).some((path) => path.endsWith('/events.jsonl') && readFileSync(path, 'utf8').includes('"add":')), 60_000);
+    // Longer than many looks at the log, so a piece that counts would have ended the run by now.
+    await new Promise((done) => setTimeout(done, 1000));
+    writeFileSync(recordedPiece, '');
+    const outcome = await running;
     expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'completed', answer: 'The notes are tidy.' });
     const record = recordOf(world, outcome);
     const log = readFileSync(join(record.evidence.runFolder, 'stdout.log'), 'utf8');
@@ -312,7 +339,8 @@ describe('recording the steps of a run', () => {
     expect(readRunAnswer(world.stateRoot, record, world.env)).toBe('The notes are tidy.');
     expect(stepsOf(world, outcome).filter((step) => step.type === 'say')).toMatchObject([{ id: 'msg_1:0', add: 'The notes' }, { id: 'msg_1:0', text: 'The notes are tidy.' }]);
 
-    // Nobody asked for pieces here, so whatever the child prints counts.
+    // Nobody asked for pieces here, so whatever the child prints counts, and the run ends while the child still waits.
+    rmSync(recordedPiece);
     writeBot(world, 'pieces', bot('live_steps: false\n'));
     expect(await runBot(world.input('pieces', { buildCommand: child, controlPollMs: 50 }))).toMatchObject({ kind: 'failed', reason: 'output-capped' });
   });

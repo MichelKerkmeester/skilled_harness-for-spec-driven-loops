@@ -720,7 +720,7 @@ const MEASURE = String.raw`(selectors) => {
   };
 }`;
 
-// The next three run in that same world. `stop` holds the element the Tab key reached last, `seen` all of them.
+// The next four run in that same world. `stop` holds the element the Tab key reached last, `seen` all of them.
 // A frame is one element for the page around it, however many the Tab key reaches inside.
 const NEXT_STOP = String.raw`() => {
   const seen = globalThis.seen ??= new Set();
@@ -760,6 +760,13 @@ const FOCUS_LOOK = String.raw`async () => {
 }`;
 
 const LEAVE_STOP = '() => { globalThis.stop.blur(); }';
+
+// A page that scrolls smoothly is still moving when the picture with focus is taken, and then every stop looks different without it.
+const JUMP_TO_STOPS = String.raw`() => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync('* { scroll-behavior: auto !important; }');
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+}`;
 
 // ───────────────────────────────────────────────────────────────────
 // 7. ONE SHOT
@@ -880,6 +887,7 @@ async function walkFocus({ send, ask }: OpenPage): Promise<NonNullable<ReportOnl
   };
   // A page in the background shows no focus.
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await ask(JUMP_TO_STOPS);
   const stops: { where: string; isPictureEqual: boolean; areStylesEqual: boolean }[] = [];
   let leftOut = 0;
   let isOnPage = false;
