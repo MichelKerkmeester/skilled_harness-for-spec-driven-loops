@@ -105,12 +105,23 @@ test('input that is not a command line is never named', () => {
   }
 });
 
-test('the refusal names the three safe replacements', () => {
+test('the refusal names a safe replacement for each use, and the rule allows each one', () => {
   const message = processEnvDumpMessage('pgrep -fl');
   assert.match(message, /pgrep -f <pattern> without -l/);
+  assert.match(message, /run ps -Ao pid=,etime=,command= \| grep <pattern>/);
   assert.match(message, /kill -0 <pid>/);
   assert.match(message, /\[ -n "\$\{NAME-\}" \] && echo set/);
   assert.match(message, /awk 'BEGIN\{for\(k in ENVIRON\) print k\}' \| grep <pattern>/);
+
+  // A refusal that names a refused command sends the agent in a circle.
+  const named = [
+    'pgrep -f node',
+    'ps -Ao pid=,etime=,command= | grep node',
+    'kill -0 123',
+    '[ -n "${NAME-}" ] && echo set',
+    "awk 'BEGIN{for(k in ENVIRON) print k}' | grep NAME",
+  ];
+  for (const command of named) assert.equal(processEnvDumpTarget(command), null, command);
 });
 
 test('evaluateDispatch carries the verdict as one blocking violation, with no dispatch in the command', () => {
