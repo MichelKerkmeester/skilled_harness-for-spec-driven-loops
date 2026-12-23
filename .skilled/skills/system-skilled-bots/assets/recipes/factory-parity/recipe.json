@@ -1,0 +1,25 @@
+{
+  "name": "factory-parity",
+  "version": "1.0.0.0",
+  "summary": "A factory queue bot that edits code in a tree of its own until it matches its design, from differences another program measured.",
+  "parameters": [
+    {
+      "name": "bot_id",
+      "prompt": "Bot id: lowercase letters, digits and hyphens",
+      "required": true
+    },
+    {
+      "name": "job_file",
+      "prompt": "Absolute path of job/current.json in the factory state folder",
+      "required": true
+    }
+  ],
+  "defaults": {},
+  "samples": {
+    "bot_id": "factory-parity",
+    "job_file": "/srv/factory/owner/repo/job/current.json"
+  },
+  "commands": [
+    "node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve {{bot_id}} --repo <clone>"
+  ]
+}

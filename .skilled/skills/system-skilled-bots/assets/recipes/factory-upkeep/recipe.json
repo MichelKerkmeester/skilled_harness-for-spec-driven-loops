@@ -1,0 +1,33 @@
+{
+  "name": "factory-upkeep",
+  "version": "1.0.0.0",
+  "summary": "A factory queue bot that makes one small upkeep change with evidence in the factory clone, or none.",
+  "parameters": [
+    {
+      "name": "bot_id",
+      "prompt": "Bot id: lowercase letters, digits and hyphens",
+      "required": true
+    },
+    {
+      "name": "job_file",
+      "prompt": "Absolute path of job/current.json in the factory state folder",
+      "required": true
+    },
+    {
+      "name": "spec_folder",
+      "prompt": "The profile's spec track, relative to the repository root, holding spec.md",
+      "required": false
+    }
+  ],
+  "defaults": {
+    "spec_folder": "specs/factory/001-tickets"
+  },
+  "samples": {
+    "bot_id": "factory-upkeep",
+    "job_file": "/srv/factory/owner/repo/job/current.json",
+    "spec_folder": "specs/factory/001-tickets"
+  },
+  "commands": [
+    "node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve {{bot_id}} --repo <clone>"
+  ]
+}

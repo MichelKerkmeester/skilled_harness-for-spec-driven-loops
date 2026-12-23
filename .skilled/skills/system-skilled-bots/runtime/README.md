@@ -52,6 +52,7 @@ Dependency direction: callers import `lib/`. `lib/` imports the deep-loop runtim
 runtime/
 ├── assets/              # Web push client pages, app script and service worker
 ├── bots-tui/            # Rust crate that builds bots-ui, the terminal screen
+├── factory/             # Software factory: profile, guard and publisher, see factory/README.md
 ├── lib/                 # Domain modules, one concern per file
 ├── state-service/       # HTTP service over one SQLite file that holds bot run leases
 ├── tests/               # Vitest suites, the post-commit hook harness and fixtures

@@ -218,6 +218,16 @@ describe('bot-check.cjs', () => {
     });
   }
 
+  it('fails a bot named factory as reserved-id, the id the factory job takes', () => {
+    const repo = copyFixture('clean');
+    renameSync(join(repo, 'bots', 'nightly-digest'), join(repo, 'bots', 'factory'));
+    const file = join(repo, 'bots', 'factory', 'BOT.md');
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/^id: .*$/m, 'id: factory'));
+    const result = run(repo);
+    expect(result.status).toBe(1);
+    expect(result.lines).toContain("FAIL: reserved-id: bots/factory/BOT.md: id factory is reserved for the repository's own agent");
+  });
+
   it('fails a remote-less repository with no identity, and passes it once identity is set', () => {
     const repo = copyFixture('no-identity');
     const missing = run(repo);
@@ -243,6 +253,22 @@ describe('bot-check.cjs', () => {
     const priced = run(repo);
     expect(priced.lines.some((line) => line.startsWith('FAIL:')), priced.lines.join('\n')).toBe(false);
     expect(priced.lines).toContain('PASS: cost-cap: bots/capped/BOT.md: each request spends at most $0.5 through the gateway');
+  });
+
+  it('prints one INFO line for each bot that opted out of the locked start, and none for a locked one', () => {
+    const repo = copyFixture('clean');
+    const bot = (id: string, ...lines: string[]) => {
+      mkdirSync(join(repo, 'bots', id));
+      writeFileSync(join(repo, 'bots', id, 'BOT.md'), ['---', `id: ${id}`, 'trigger: {kind: manual}', ...lines, 'isolation: shared', '---', 'Answer.', ''].join('\n'));
+    };
+    bot('open-codex', 'runtime: {kind: cli-codex}', 'locked_start: false');
+    bot('open-claude', 'runtime: {kind: cli-claude-code}', 'sandbox: read-only', 'locked_start: false');
+    bot('locked', 'runtime: {kind: cli-codex}', 'locked_start: true');
+    const result = run(repo);
+    expect(result.status, result.lines.join('\n')).toBe(0);
+    expect(result.lines.filter((line) => line.includes('locked-start'))).toEqual(['open-claude', 'open-codex'].map((id) => (
+      `INFO: locked-start: bots/${id}/BOT.md: locked_start is false, so its runs load your own CLI config, servers and web search`
+    )));
   });
 
   it('exits 2 when the target or its bots folder is missing', () => {

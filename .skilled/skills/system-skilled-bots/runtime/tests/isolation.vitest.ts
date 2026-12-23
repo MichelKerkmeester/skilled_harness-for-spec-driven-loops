@@ -27,23 +27,26 @@ import {
   createBotWorktree,
   finishBotWorktree,
   inspectWorktree,
+  INSTRUCTION_FILES,
   NAMING_SCRIPT,
+  releaseBotWorktree,
   resolveSharedPaths,
   resolveWorktreeBase,
   worktreeSlug,
 } from '../lib/isolation.js';
 import { approvalKeyOf, readApproval } from '../lib/approval.js';
-import { checkoutLine, WORKING_PLACE_PREFIX, workingPlaceLine } from '../lib/dispatch.js';
+import { checkoutLine, RUN_END_PREFIX, WORKING_PLACE_PREFIX, workingPlaceLine } from '../lib/dispatch.js';
 import { leaseFile, leaseKey, runBot } from '../lib/runner.js';
 import { readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, recordFile } from '../lib/state-root.js';
 import { cleanupTemp, isolatedEnv, REAL_CHECKOUT, tempDir, tempRepo, tempSkilledTree } from './support.js';
-import { approveBots, botWorld, IDENTITY, stubReceipt, waitFor, writeBot } from './runner-support.js';
+import { approveBots, botWorld, commitAll, IDENTITY, stubReceipt, stubRunCount, waitFor, writeBot } from './runner-support.js';
 
-import type { CreateWorktreeInput } from '../lib/isolation.js';
+import type { BotWorktree, CreateWorktreeInput } from '../lib/isolation.js';
 import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
+import type { RunRequest } from '../lib/runner.js';
 import type { BotWorld } from './runner-support.js';
 
 const FIXTURES = resolve(import.meta.dirname, 'fixtures');
@@ -363,6 +366,22 @@ describe('worktree removal', () => {
     expect(readdirSync(join(second.root, 'node_modules')).sort()).toEqual(['alpha', 'beta', 'gamma']);
   });
 
+  it('keeps a tree whose folder of links was replaced by a link into the main checkout', () => {
+    const main = mainCheckout();
+    // Every entry is a link, so each recorded link still looks like one through the replaced folder.
+    rmSync(join(main.root, 'node_modules'), { recursive: true });
+    mkdirSync(join(main.root, 'node_modules', '@ws'), { recursive: true });
+    symlinkSync('../../pkgs/own', join(main.root, 'node_modules', '@ws', 'own'));
+    symlinkSync('../pkgs/own', join(main.root, 'node_modules', 'own'));
+    const tree = made(main);
+    rmSync(join(tree.path, 'node_modules'), { recursive: true });
+    symlinkSync(join(main.root, 'node_modules'), join(tree.path, 'node_modules'));
+
+    expect(finishBotWorktree(main.root, tree, main.env)).toMatchObject({ disposition: 'kept', keptReason: 'link-replaced' });
+    expect(readdirSync(join(main.root, 'node_modules')).sort()).toEqual(['@ws', 'own']);
+    expect(readdirSync(join(main.root, 'node_modules', '@ws'))).toEqual(['own']);
+  });
+
   it('leaves every non-clean bot tree to the reaper numbered lane, which judges it as a numbered pair', () => {
     const main = mainCheckout();
     const make = (botId: string) => made(main, { botId, config: { worktreeSharedPaths: [] } });
@@ -415,12 +434,248 @@ describe('worktree removal', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
+// Tree at a given commit
+// ───────────────────────────────────────────────────────────────────
+
+/** Commit file changes on top of a parent without touching the checkout. Null deletes, and `link` writes a symlink. */
+function commitOn(root: string, parent: string | null, files: Record<string, string | null | { link: string }>): string {
+  const env = { ...isolatedEnv(), GIT_INDEX_FILE: join(tempDir('bots-index-'), 'index') };
+  if (parent !== null) git(root, ['read-tree', parent], env);
+  for (const [path, content] of Object.entries(files)) {
+    if (content === null) {
+      git(root, ['update-index', '--force-remove', path], env);
+      continue;
+    }
+    const source = join(tempDir('bots-blob-'), 'blob');
+    writeFileSync(source, typeof content === 'string' ? content : content.link);
+    const blob = git(root, ['hash-object', '-w', source], env).trim();
+    // Without this a file could not take the place of a folder, or the other way round.
+    git(root, ['update-index', '--add', '--replace', '--cacheinfo', `${typeof content === 'string' ? '100644' : '120000'},${blob},${path}`], env);
+  }
+  const tree = git(root, ['write-tree'], env).trim();
+  return git(root, ['commit-tree', tree, ...(parent === null ? [] : ['-p', parent]), '-m', 'pull request work'], env).trim();
+}
+
+function headOf(folder: string): string {
+  return git(folder, ['rev-parse', 'HEAD']).trim();
+}
+
+function branchTip(main: MainCheckout, tree: Pick<BotWorktree, 'branch'>): string {
+  return git(main.root, ['for-each-ref', '--format=%(objectname)', `refs/heads/${tree.branch}`]).trim();
+}
+
+/** A checkout, a pull request head ahead of it and a tree at that head. */
+function treeAtCommit(files: Record<string, string> = { 'src.txt': 'pull request\n' }) {
+  const main = mainCheckout();
+  const commit = commitOn(main.root, headOf(main.root), files);
+  return { main, commit, tree: made(main, { workCommit: commit }) };
+}
+
+describe('tree at a work commit', () => {
+  it('starts at the commit on a new numbered branch, with the hooks of the checkout off', () => {
+    const main = mainCheckout();
+    const log = join(tempDir('bots-hook-'), 'ran');
+    writeFileSync(join(main.root, '.git', 'hooks', 'post-checkout'), `#!/bin/sh\necho ran >> '${log}'\n`, { mode: 0o755 });
+    const commit = commitOn(main.root, headOf(main.root), { 'src.txt': 'pull request\n' });
+
+    const tree = made(main, { workCommit: commit });
+    expect(headOf(tree.path)).toBe(commit);
+    expect(tree).toMatchObject({ baseCommit: commit, workCommit: commit, branch: 'worktrees/001-bot-nightly' });
+    expect(readFileSync(join(tree.path, 'src.txt'), 'utf8')).toBe('pull request\n');
+    expect(tree.links).toEqual([join(tree.path, 'node_modules')]);
+    expect(existsSync(log)).toBe(false);
+
+    // A tree without the key starts at HEAD as before, and there the same hook does run.
+    const plain = made(main);
+    expect(headOf(plain.path)).toBe(headOf(main.root));
+    expect(plain).not.toHaveProperty('workCommit');
+    expect(existsSync(log)).toBe(true);
+  });
+
+  it('keeps the hooks off and the repository its own whatever git settings the caller carries', () => {
+    const main = mainCheckout();
+    const log = join(tempDir('bots-hook-'), 'ran');
+    const hooks = tempDir('bots-hooks-');
+    writeFileSync(join(hooks, 'post-checkout'), `#!/bin/sh\necho ran >> '${log}'\n`, { mode: 0o755 });
+    const commit = commitOn(main.root, headOf(main.root), { 'src.txt': 'pull request\n' });
+    const callers: NodeJS.ProcessEnv[] = [
+      { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.hooksPath', GIT_CONFIG_VALUE_0: hooks },
+      // What a hook started by `git -c core.hooksPath=...` finds in its environment.
+      { GIT_CONFIG_PARAMETERS: `'core.hookspath'='${hooks}'` },
+    ];
+    for (const caller of callers) {
+      const env = { ...main.env, ...caller, GIT_DIR: join(tempRepo(), '.git') };
+      const tree = made(main, { workCommit: commit, env });
+      expect(headOf(tree.path)).toBe(commit);
+      expect(worktreePaths(main.root)).toContain(tree.path);
+      expect(finishBotWorktree(main.root, tree, env)).toEqual({ disposition: 'removed', keptReason: null, detail: null });
+    }
+    expect(existsSync(log)).toBe(false);
+  });
+
+  it('refuses a commit that is absent, not a full id or without shared history, and never falls back to HEAD', () => {
+    const main = mainCheckout();
+    const head = headOf(main.root);
+    const cases: Array<[string, string]> = [
+      ['work-commit-missing', '1'.repeat(40)],
+      ['work-commit-missing', head.slice(0, 12)],
+      ['work-commit-missing', 'HEAD'],
+      ['work-commit-unrelated', commitOn(main.root, null, { 'other.txt': 'other\n' })],
+    ];
+    for (const [reason, workCommit] of cases) {
+      expect(createBotWorktree(main.input({ workCommit })), workCommit).toEqual({ ok: false, reason, detail: workCommit, kept: null });
+    }
+    expect(worktreePaths(main.root)).toEqual([main.root]);
+    expect(git(main.root, ['branch', '--list', 'worktrees/*'])).toBe('');
+  });
+
+  it('refuses a branch that changes a file the coding CLI loads, and leaves no tree or branch', () => {
+    const main = mainCheckout();
+    const base = commitOn(main.root, headOf(main.root), { 'AGENTS.md': 'rules\n', '.claude/settings.json': '{}\n', 'docs/CLAUDE.md': 'docs rules\n' });
+    git(main.root, ['reset', '-q', '--hard', base]);
+    const listed: Array<[string, Record<string, string | null | { link: string }>]> = [
+      ...INSTRUCTION_FILES.anyFolder.flatMap((name): Array<[string, Record<string, string>]> => [[name, { [name]: 'new\n' }], [`src/deep/${name}`, { [`src/deep/${name}`]: 'new\n' }]]),
+      ...INSTRUCTION_FILES.fromRoot.map((entry): [string, Record<string, string>] => {
+        const path = entry.endsWith('/') ? `${entry}planted` : entry;
+        return [path, { [path]: 'new\n' }];
+      }),
+      ['agents.MD', { 'agents.MD': 'new\n' }],
+      ['.Claude/Settings.json', { '.Claude/Settings.json': 'new\n' }],
+      // A rename shows as the file that is gone.
+      ['AGENTS.md', { 'AGENTS.md': null, 'docs/rules.txt': 'rules\n' }],
+      ['docs/CLAUDE.md', { 'docs/CLAUDE.md': null }],
+      ['AGENTS.md', { 'AGENTS.md': { link: 'README.md' } }],
+      // A link in the place of a folder replaces everything under it.
+      ['.codex', { '.codex': { link: 'pkgs' } }],
+      ['.skilled', { '.skilled': { link: 'pkgs' } }],
+    ];
+    for (const [path, files] of listed) {
+      const workCommit = commitOn(main.root, base, files);
+      expect(createBotWorktree(main.input({ workCommit })), path).toEqual({ ok: false, reason: 'work-commit-instructions', detail: path, kept: null });
+    }
+    expect(worktreePaths(main.root)).toEqual([main.root]);
+    expect(git(main.root, ['branch', '--list', 'worktrees/*'])).toBe('');
+  });
+
+  it('refuses a branch that changes what stands behind a linked instruction file, and leaves other links alone', () => {
+    const main = mainCheckout();
+    const base = commitOn(main.root, headOf(main.root), {
+      'docs/rules.md': 'rules\n',
+      'docs/chain.md': { link: 'rules.md' },
+      'AGENTS.md': { link: 'docs/chain.md' },
+      'conf/claude/settings.json': '{}\n',
+      '.claude': { link: 'conf/claude' },
+      'conf/codex.toml': 'x = 1\n',
+      '.codex/config.toml': { link: '../conf/codex.toml' },
+      'skills/one/SKILL.md': 'one\n',
+      '.codex/skills': { link: '../skills' },
+      'bots/fixer/AGENTS.md': { link: '../../notes.md' },
+      'notes.md': 'notes\n',
+    });
+    git(main.root, ['reset', '-q', '--hard', base]);
+    for (const [link, path] of [['AGENTS.md', 'docs/rules.md'], ['.claude', 'conf/claude/settings.json'], ['.codex/config.toml', 'conf/codex.toml']] as const) {
+      const workCommit = commitOn(main.root, base, { [path]: 'steered\n' });
+      expect(createBotWorktree(main.input({ workCommit })), path).toEqual({ ok: false, reason: 'work-commit-instructions', detail: link, kept: null });
+    }
+    // A linked folder of skills is the work itself in some repositories, so an edit there is no refusal.
+    const workCommit = commitOn(main.root, base, { 'skills/one/SKILL.md': 'better\n', 'notes.md': 'more\n' });
+    expect(headOf(made(main, { workCommit }).path)).toBe(workCommit);
+  });
+
+  it('takes a branch that edits only bots/, look-alike names or stands behind a changed base', () => {
+    const main = mainCheckout();
+    const start = headOf(main.root);
+    const workCommit = commitOn(main.root, start, { 'bots/fixer/AGENTS.md': 'bot\n', 'docs/AGENTS.md.txt': 'text\n', 'src/.claude/note.txt': 'text\n' });
+    // The base moved on and changed its own rules, which is no change of the branch.
+    git(main.root, ['reset', '-q', '--hard', commitOn(main.root, start, { 'AGENTS.md': 'newer rules\n' })]);
+    expect(headOf(made(main, { workCommit }).path)).toBe(workCommit);
+  });
+
+  it('removes a clean tree with its branch, which no merged check would allow, and keeps a changed one', () => {
+    const { main, commit, tree } = treeAtCommit();
+    expect(finishBotWorktree(main.root, tree, main.env)).toEqual({ disposition: 'removed', keptReason: null, detail: null });
+    expect(existsSync(tree.path)).toBe(false);
+    expect(branchTip(main, tree)).toBe('');
+
+    const changed = made(main, { workCommit: commit });
+    writeFileSync(join(changed.path, 'src.txt'), 'fixed\n');
+    expect(finishBotWorktree(main.root, changed, main.env)).toEqual({ disposition: 'kept', keptReason: 'dirty', detail: 'src.txt' });
+    expect(branchTip(main, changed)).toBe(commit);
+  });
+});
+
+describe('release of a bot tree', () => {
+  const REMOVED = { disposition: 'removed', keptReason: null, detail: null };
+
+  it('removes a changed tree with its branch, leaves the linked folder whole and can be repeated', () => {
+    const { main, tree } = treeAtCommit();
+    writeFileSync(join(tree.path, 'src.txt'), 'fixed\n');
+    writeFileSync(join(tree.path, 'new.txt'), 'new\n');
+
+    expect(releaseBotWorktree(main.root, tree, main.env)).toEqual(REMOVED);
+    expect(existsSync(tree.path)).toBe(false);
+    expect(worktreePaths(main.root)).toEqual([main.root]);
+    expect(branchTip(main, tree)).toBe('');
+    expect(readFileSync(join(main.root, 'node_modules', 'beta', 'index.js'), 'utf8')).toBe('// beta\n');
+    expect(releaseBotWorktree(main.root, tree, main.env)).toEqual(REMOVED);
+  });
+
+  it('finishes a release that was killed after the folder went or halfway through it', () => {
+    const gone = treeAtCommit();
+    rmSync(gone.tree.path, { recursive: true });
+    expect(releaseBotWorktree(gone.main.root, gone.tree, gone.main.env)).toEqual(REMOVED);
+    expect(worktreePaths(gone.main.root)).toEqual([gone.main.root]);
+    expect(branchTip(gone.main, gone.tree)).toBe('');
+
+    // Git deletes in folder order, so its own pointer file can go before the rest.
+    const half = treeAtCommit();
+    rmSync(join(half.tree.path, '.git'));
+    expect(releaseBotWorktree(half.main.root, half.tree, half.main.env)).toEqual(REMOVED);
+    expect(existsSync(half.tree.path)).toBe(false);
+    expect(readdirSync(join(half.main.root, 'node_modules')).sort()).toEqual(['alpha', 'beta', 'gamma']);
+  });
+
+  it('keeps a branch that moved, and a folder git lists on another branch or not at all', () => {
+    const moved = treeAtCommit();
+    git(moved.tree.path, ['commit', '-q', '--no-verify', '--allow-empty', '-m', 'bot commit']);
+    const tip = headOf(moved.tree.path);
+    const released = releaseBotWorktree(moved.main.root, moved.tree, moved.main.env);
+    expect(released).toMatchObject({ disposition: 'removed', keptReason: null, detail: expect.stringMatching(/^branch kept: /) });
+    expect(existsSync(moved.tree.path)).toBe(false);
+    expect(branchTip(moved.main, moved.tree)).toBe(tip);
+
+    const other = treeAtCommit();
+    git(other.tree.path, ['checkout', '-q', '-b', 'someone-else']);
+    expect(releaseBotWorktree(other.main.root, other.tree, other.main.env)).toMatchObject({ disposition: 'kept', keptReason: 'not-registered' });
+    expect(lstatSync(join(other.tree.path, 'node_modules')).isSymbolicLink()).toBe(true);
+    expect(branchTip(other.main, other.tree)).toBe(other.commit);
+
+    const unlisted = { ...other.tree, path: tempDir('bots-unlisted-') };
+    expect(releaseBotWorktree(other.main.root, unlisted, other.main.env)).toMatchObject({ disposition: 'kept', keptReason: 'not-registered' });
+    expect(existsSync(unlisted.path)).toBe(true);
+  });
+
+  it('never unlinks through a link the bot put in the place of a folder', () => {
+    const main = mainCheckout();
+    mkdirSync(join(main.root, 'node_modules', '@ws'));
+    symlinkSync('../../pkgs/own', join(main.root, 'node_modules', '@ws', 'own'));
+    const tree = made(main, { workCommit: commitOn(main.root, headOf(main.root), { 'src.txt': 'pull request\n' }) });
+    rmSync(join(tree.path, 'node_modules'), { recursive: true });
+    symlinkSync(join(main.root, 'node_modules'), join(tree.path, 'node_modules'));
+
+    expect(releaseBotWorktree(main.root, tree, main.env)).toEqual(REMOVED);
+    expect(lstatSync(join(main.root, 'node_modules', '@ws', 'own')).isSymbolicLink()).toBe(true);
+    expect(readdirSync(join(main.root, 'node_modules')).sort()).toEqual(['@ws', 'alpha', 'beta', 'gamma']);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
 // Runner integration
 // ───────────────────────────────────────────────────────────────────
 
 /** Run a bot in its own node process, which is itself the lease owner, so killing it kills the owner. */
-function startChild(world: BotWorld, botId: string) {
-  const input = { checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, botId, env: world.env };
+function startChild(world: BotWorld, botId: string, request?: RunRequest) {
+  const input = { checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, botId, env: world.env, ...(request !== undefined ? { request } : {}) };
   return spawn(process.execPath, ['--import', 'tsx', CHILD, JSON.stringify(input)], { cwd: RUNTIME, env: world.env, stdio: 'ignore' });
 }
 
@@ -433,6 +688,18 @@ function stubCwd(world: BotWorld, runId: string): string {
 function receiptFor(world: BotWorld, count: number): string[] {
   const dir = join(world.home, 'stub-receipts');
   return existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith('.json')).map((name) => name.replace(/\.json$/, '')).slice(0, count) : [];
+}
+
+/** The queued request of a run whose tree starts at a commit. A queued run needs approved bots. */
+function requestAt(workCommit: string): RunRequest {
+  return { kind: 'queued', requestId: `rq-${workCommit.slice(0, 8)}`, source: 'factory', firedSlot: null, prompt: '', workCommit };
+}
+
+/** The record of a run, read back whole. */
+function recordOf(world: BotWorld, runId: string | null): RunRecord {
+  const read = readRunRecord(world.stateRoot, IDENTITY, runId as string);
+  if (!read.ok) throw new Error(read.reason);
+  return read.value.record;
 }
 
 describe('worktree runs through the runner', () => {
@@ -573,21 +840,122 @@ describe('worktree runs through the runner', () => {
     expect(worktreePaths(world.checkoutRoot)).toContain(tree);
     expect(readdirSync(identityStatePaths(world.stateRoot, IDENTITY).leases)).toEqual([]);
   }, 90_000);
+
+  it('keeps the work commit in the record of a run that was killed', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    approveBots(world);
+    const commit = commitOn(world.checkoutRoot, headOf(world.checkoutRoot), { 'src.txt': 'pull request\n' });
+    const child = startChild(world, 'worktree-slow', requestAt(commit));
+    orphans.push(child.pid as number);
+    await waitFor(() => receiptFor(world, 1).length === 1, 40_000);
+    const runId = receiptFor(world, 1)[0] as string;
+    const stubPid = stubReceipt(world, runId)?.pid as number;
+    orphans.push(stubPid);
+    const tree = stubCwd(world, runId);
+    expect(headOf(tree)).toBe(commit);
+
+    const exited = new Promise<void>((done) => child.once('exit', () => done()));
+    child.kill('SIGKILL');
+    await exited;
+    // Its executor child still works in its own group and would keep the bot busy.
+    process.kill(-stubPid, 'SIGKILL');
+    await waitFor(() => {
+      try {
+        process.kill(-stubPid, 0);
+        return false;
+      } catch {
+        return true;
+      }
+    });
+
+    writeFileSync(join(world.home, 'fast-flag'), '');
+    expect((await runBot(world.input('worktree-slow', { senders: {} }))).kind).toBe('completed');
+    const { evidence } = recordOf(world, runId);
+    expect(evidence.worktreePath).toBe(tree);
+    // The runner's own connector config is still in the tree, because a killed run never puts it back.
+    expect(evidence.worktree).toMatchObject({ disposition: 'kept', keptReason: 'dirty', workCommit: commit, baseCommit: commit });
+  }, 90_000);
+});
+
+describe('a run at a work commit takes nothing from the branch', () => {
+  const BOT = '---\nid: fixer\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: worktree\n---\nFix the notes.\n';
+
+  /** What the run was given and allowed, with the four values that differ from run to run replaced. */
+  function givenTo(world: BotWorld, runId: string) {
+    const { identity, posture, evidence } = recordOf(world, runId);
+    const receipt = stubReceipt(world, runId) as unknown as { argv: string[]; prompt: string };
+    const plain = (text: string) => text
+      .replaceAll(evidence.worktreePath as string, '<tree>')
+      .replaceAll(evidence.branch as string, '<branch>')
+      .replaceAll(runId, '<run>')
+      .replace(new RegExp(`${RUN_END_PREFIX}\\S+`), `${RUN_END_PREFIX}<end>`);
+    return {
+      definitionDigest: identity.definitionDigest,
+      approvalKey: identity.approvalKey,
+      posture,
+      argv: receipt.argv.map(plain),
+      prompt: plain(receipt.prompt),
+    };
+  }
+
+  it('starts equal runs at a work commit that edits bots/, and refuses one that edits the root AGENTS.md', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    writeBot(world, 'fixer', BOT);
+    writeFileSync(join(world.checkoutRoot, 'bots', 'fixer', 'AGENTS.md'), 'RULES-OF-THE-CHECKOUT\n');
+    writeFileSync(join(world.checkoutRoot, 'src.txt'), 'base\n');
+    commitAll(world.checkoutRoot);
+    approveBots(world);
+    const base = headOf(world.checkoutRoot);
+    const runAt = (files: Record<string, string>) => runBot(world.input('fixer', {
+      senders: {},
+      request: requestAt(commitOn(world.checkoutRoot, base, { 'src.txt': 'pull request\n', ...files })),
+    }));
+    const completedAt = async (files: Record<string, string>) => {
+      const outcome = await runAt(files);
+      expect(outcome.kind, JSON.stringify(outcome)).toBe('completed');
+      return givenTo(world, outcome.runId as string);
+    };
+
+    const control = await completedAt({});
+    expect(control.prompt).toContain('RULES-OF-THE-CHECKOUT');
+    expect(control.argv).toEqual(expect.arrayContaining(['--ignore-rules', '--ignore-user-config', 'web_search="disabled"']));
+    const planted = BOT.replace('---\nFix', 'sandbox: read-only\n---\nPLANTED');
+    expect(await completedAt({ 'bots/fixer/BOT.md': planted, 'bots/fixer/AGENTS.md': 'PLANTED-RULES\n' })).toEqual(control);
+    expect(await completedAt({ 'bots/config.json': JSON.stringify({ identity: 'planted/repo', defaultIsolation: 'shared' }) })).toEqual(control);
+    expect(await completedAt({ 'bots/config.json': JSON.stringify({ identity: IDENTITY, plantedKey: true }) })).toEqual(control);
+
+    const started = stubRunCount(world);
+    expect(await runAt({ 'AGENTS.md': 'PLANTED\n' })).toMatchObject({ kind: 'refused', cause: 'worktree-refused', detail: 'work-commit-instructions: AGENTS.md' });
+    expect(stubRunCount(world)).toBe(started);
+    expect(worktreePaths(world.checkoutRoot)).toEqual([world.checkoutRoot]);
+    expect(git(world.checkoutRoot, ['branch', '--list', 'worktrees/*'])).toBe('');
+
+    // The same edit in the checkout itself does change the run, so the equal results above say something.
+    writeBot(world, 'fixer', planted);
+    approveBots(world);
+    const edited = await completedAt({});
+    expect(edited.definitionDigest).not.toBe(control.definitionDigest);
+    expect(edited.approvalKey).not.toBe(control.approvalKey);
+    expect(edited.posture).not.toEqual(control.posture);
+    expect(edited.argv).not.toEqual(control.argv);
+    expect(edited.prompt).not.toBe(control.prompt);
+  }, 120_000);
 });
 
 describe('a parked worktree run and its resume', () => {
   const VIBE_TREE_BOT = '---\nid: vibe-tree\ntrigger: {kind: manual}\nruntime: {kind: cli-mistral-vibe, model: deepseek-flash}\nisolation: worktree\nsandbox: read-only\n---\nReview the notes and ask before deleting any.\nSTUB:decide=Delete the stale notes?\n';
   const PARK_EDIT_BOT = '---\nid: park-edit\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: worktree\n---\nEdit the notes and ask before keeping them.\nSTUB:park-edit=parked.md\n';
 
-  /** Park a worktree bot, answer its item, and run the resume. */
-  async function parkAnswerResume(world: BotWorld, botId: string) {
-    const parked = await runBot(world.input(botId, { senders: {} }));
+  /** Park a worktree bot, answer its item, and run the resume. `request` starts the first run, and `beforeResume` sees its record. */
+  async function parkAnswerResume(world: BotWorld, botId: string, request?: RunRequest, beforeResume?: (parkedRunId: string) => void) {
+    const parked = await runBot(world.input(botId, { senders: {}, ...(request !== undefined ? { request } : {}) }));
     if (parked.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${parked.kind}`);
     const item = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
     if (!item.ok) throw new Error(item.reason);
     writeNeedsYouItem(world.stateRoot, answeredAs(item.value, 'keep it'));
     const parkedRecord = readRunRecord(world.stateRoot, IDENTITY, parked.runId);
     if (!parkedRecord.ok) throw new Error(parkedRecord.reason);
+    beforeResume?.(parked.runId);
     const resumed = await runBot(world.input(botId, { senders: {}, request: { kind: 'resume', requestId: 'rq-resume', itemId: parked.itemId } }));
     return { parked, parkedRecord: parkedRecord.value.record, resumed };
   }
@@ -611,6 +979,52 @@ describe('a parked worktree run and its resume', () => {
     // The resume ends the tree by the normal rules: the bot's edits keep it.
     expect(record.value.record.evidence.worktree).toMatchObject({ disposition: 'kept', keptReason: 'dirty' });
     expect(worktreePaths(world.checkoutRoot)).toEqual([world.checkoutRoot, tree]);
+  }, 90_000);
+
+  it('resumes in the parked tree of a work commit, and records the same commit', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    writeBot(world, 'park-edit', PARK_EDIT_BOT);
+    approveBots(world);
+    const commit = commitOn(world.checkoutRoot, headOf(world.checkoutRoot), { 'src.txt': 'pull request\n' });
+    const { parkedRecord, resumed } = await parkAnswerResume(world, 'park-edit', requestAt(commit));
+    const tree = parkedRecord.evidence.worktreePath as string;
+    expect(parkedRecord.evidence.worktree).toMatchObject({ disposition: 'kept', keptReason: 'awaiting-decision', workCommit: commit });
+    expect(resumed.kind, JSON.stringify(resumed)).toBe('completed');
+    expect(headOf(tree)).toBe(commit);
+    expect(readFileSync(join(tree, 'parked.md.resumed'), 'utf8')).toBe('continued\n');
+    const { evidence } = recordOf(world, resumed.runId);
+    expect(evidence.worktreePath).toBe(tree);
+    expect(evidence.worktree).toMatchObject({ disposition: 'kept', keptReason: 'dirty', workCommit: commit, baseCommit: commit });
+  }, 90_000);
+
+  it('removes the tree of a work commit with its branch when the resume changed nothing', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    writeBot(world, 'park-ask', PARK_EDIT_BOT.replace('id: park-edit', 'id: park-ask').replace('STUB:park-edit=parked.md', 'STUB:decide=Go on?\nSTUB:last=nothing to do'));
+    approveBots(world);
+    const commit = commitOn(world.checkoutRoot, headOf(world.checkoutRoot), { 'src.txt': 'pull request\n' });
+    const { resumed } = await parkAnswerResume(world, 'park-ask', requestAt(commit));
+    expect(resumed.kind, JSON.stringify(resumed)).toBe('completed');
+    expect(recordOf(world, resumed.runId).evidence.worktree).toMatchObject({ disposition: 'removed', workCommit: commit });
+    expect(worktreePaths(world.checkoutRoot)).toEqual([world.checkoutRoot]);
+    expect(git(world.checkoutRoot, ['branch', '--list', 'worktrees/*'])).toBe('');
+  }, 90_000);
+
+  it('resumes from a record that names no work commit as it did before the field', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    writeBot(world, 'park-edit', PARK_EDIT_BOT);
+    approveBots(world);
+    const commit = commitOn(world.checkoutRoot, headOf(world.checkoutRoot), { 'src.txt': 'pull request\n' });
+    const { parkedRecord, resumed } = await parkAnswerResume(world, 'park-edit', requestAt(commit), (runId) => {
+      const file = recordFile(world.stateRoot, IDENTITY, runId);
+      const stored = JSON.parse(readFileSync(file, 'utf8')) as RunRecord;
+      delete stored.evidence.worktree?.workCommit;
+      writeFileSync(file, JSON.stringify(stored));
+    });
+    expect(resumed.kind, JSON.stringify(resumed)).toBe('completed');
+    const { evidence } = recordOf(world, resumed.runId);
+    expect(evidence.worktreePath).toBe(parkedRecord.evidence.worktreePath);
+    expect(evidence.worktree).toMatchObject({ disposition: 'kept', keptReason: 'dirty', baseCommit: commit });
+    expect(evidence.worktree).not.toHaveProperty('workCommit');
   }, 90_000);
 
   it('refuses a resume whose parked tree is gone, and never makes a fresh one', async () => {

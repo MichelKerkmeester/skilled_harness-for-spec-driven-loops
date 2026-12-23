@@ -114,7 +114,7 @@ export function kindConfinable(kind: ExecutorKind, sandbox: SandboxMode): boolea
  *   `executor-runtime-mismatch`, `posture-unhonorable` or `seatbelt-unavailable`.
  */
 export function validatePosture(
-  definition: Pick<BotDefinition, 'posture' | 'runtime' | 'budget' | 'runtimeUndeclared'> & { readonly body?: string; readonly delegate?: unknown },
+  definition: Pick<BotDefinition, 'posture' | 'runtime' | 'budget' | 'runtimeUndeclared'> & { readonly body?: string; readonly delegate?: unknown; readonly lockedStart?: boolean },
   config: Pick<RepoConfig, 'defaultIsolation' | 'allowedExecutorKinds'> & { readonly seatbelt?: SeatbeltMode },
   access: { fullAccess: boolean } = { fullAccess: false },
   platform: NodeJS.Platform = process.platform,
@@ -216,6 +216,7 @@ export function validatePosture(
         model: executor.model,
         apps: [],
         ...(confine ? { confinement: 'seatbelt' as const } : {}),
+        ...(definition.lockedStart === false ? { lockedStart: false as const } : {}),
       },
       executor,
     },

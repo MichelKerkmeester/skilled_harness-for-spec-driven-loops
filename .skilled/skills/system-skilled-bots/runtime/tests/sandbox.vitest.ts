@@ -208,6 +208,7 @@ async function directDispatch(
     parentEnv?: NodeJS.ProcessEnv;
     config?: SandboxConfig;
     gateway?: import('../lib/gateway.js').GatewayRoute;
+    lockedStart?: boolean;
   } = {},
 ) {
   const read = readRepoConfig(world.checkoutRoot);
@@ -231,6 +232,7 @@ async function directDispatch(
     ...(options.receiptDir !== undefined ? { receiptDir: options.receiptDir } : {}),
     ...(options.stateLogPath !== undefined ? { stateLogPath: options.stateLogPath } : {}),
     ...(options.gateway !== undefined ? { gateway: options.gateway } : {}),
+    ...(options.lockedStart !== undefined ? { lockedStart: options.lockedStart } : {}),
   });
 }
 
@@ -578,6 +580,70 @@ describe('the sandboxed dispatch path through the runner', () => {
     expect(spawns).toBe(0);
     expect(refused.reason).toBe('config-invalid');
   });
+});
+
+describe('the start a sandboxed bot gets', () => {
+  /** A PATH whose stand-in CLI writes the arguments it got to a file, once per real start. */
+  function argvStub(cli: 'codex' | 'claude'): { path: string; args: () => string[] } {
+    const dir = tempDir('sandbox-argv-stub-');
+    const file = join(dir, 'argv.txt');
+    writeFileSync(join(dir, cli), `#!/bin/sh\nif [ "$1" = "--version" ]; then echo 0.0.0; exit 0; fi\nprintf '%s\\n' "$@" > '${file}'\necho done\n`);
+    chmodSync(join(dir, cli), 0o755);
+    return {
+      path: [dir, STUB_DIR, dirname(process.execPath), '/usr/bin', '/bin'].join(':'),
+      args: () => readFileSync(file, 'utf8').split('\n').slice(0, -1),
+    };
+  }
+
+  const LOCKED_CODEX = [
+    '-c', 'web_search="disabled"',
+    '--ignore-rules', '--ignore-user-config',
+    '-c', 'features.apps=false', '-c', 'features.plugins=false', '-c', 'features.memories=false',
+  ];
+  const codex = (added: string[], sandbox: string) => ['-c', 'approval_policy=never', ...added, '--sandbox', sandbox, '-'];
+  const LOCKED_CLAUDE = ['--strict-mcp-config', '--restricted', '--tools', 'Read,Grep,Glob'];
+
+  /** The arguments one direct sandboxed dispatch gave its CLI. */
+  async function sandboxedArgs(cli: 'codex' | 'claude', extra: { env?: NodeJS.ProcessEnv; lockedStart?: boolean } = {}): Promise<string[]> {
+    const stub = argvStub(cli);
+    const { world, fakeRoot } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false, extraEnv: { PATH: stub.path, ...extra.env } });
+    const { provider } = recordingProvider(fakeRoot);
+    const outcome = await directDispatch(world, {
+      provider,
+      executor: parseExecutorConfig({ kind: cli === 'codex' ? 'cli-codex' : 'cli-claude-code', sandboxMode: 'read-only', timeoutSeconds: 60 }),
+      ...(extra.lockedStart !== undefined ? { lockedStart: extra.lockedStart } : {}),
+    });
+    expect(outcome.dispatched, JSON.stringify(outcome)).toBe(true);
+    return stub.args();
+  }
+
+  it('starts codex locked inside the sandbox', async () => {
+    const args = await sandboxedArgs('codex');
+    expect(args.slice(args.indexOf('approval_policy=never') - 1)).toEqual(codex(LOCKED_CODEX, 'read-only'));
+  });
+
+  it('starts read-only claude locked inside the sandbox, with no read folder, because the host folder is not there', async () => {
+    const args = await sandboxedArgs('claude', { env: { SKILLED_BOTS_READ_DIR: tempDir('sandbox-job-') } });
+    expect(args.slice(args.indexOf('AskUserQuestion') + 1)).toEqual(LOCKED_CLAUDE);
+  });
+
+  it('gives an opted-out bot its old start inside the sandbox, except that codex still ignores the operator rules', async () => {
+    const codexArgs = await sandboxedArgs('codex', { lockedStart: false });
+    expect(codexArgs.slice(codexArgs.indexOf('approval_policy=never') - 1)).toEqual(codex(['--ignore-rules'], 'read-only'));
+    const claudeArgs = await sandboxedArgs('claude', { lockedStart: false });
+    expect(claudeArgs.slice(claudeArgs.indexOf('AskUserQuestion') + 1)).toEqual([]);
+  });
+
+  it('carries the opt-out of a bot through the runner into the sandbox', async () => {
+    const stub = argvStub('codex');
+    const { world } = await sandboxWorld({ config: { sandbox: { provider: 'fake' } }, withGithub: false, extraEnv: { PATH: stub.path } });
+    writeBot(world, 'open-start', '---\nid: open-start\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\nlocked_start: false\n---\nAnswer.\n');
+    commitAll(world.checkoutRoot);
+    const outcome = await runBot(world.input('open-start'));
+    expect(outcome.kind, JSON.stringify(outcome)).toBe('completed');
+    const args = stub.args();
+    expect(args.slice(args.indexOf('approval_policy=never') - 1)).toEqual(codex(['--ignore-rules'], 'workspace-write'));
+  }, 120_000);
 });
 
 describe('the sandbox isolation boundary', () => {

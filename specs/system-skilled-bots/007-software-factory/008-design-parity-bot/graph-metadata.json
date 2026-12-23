@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/008-design-parity-bot",
+  "spec_folder": "system-skilled-bots/007-software-factory/008-design-parity-bot",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design parity bot",
+      "phase 8 design parity bot",
+      "figma to code parity bot",
+      "design parity bot plan",
+      "design parity bot tasks",
+      "design parity bot acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "design parity bot implementation summary"
+    ],
+    "key_topics": [
+      "design",
+      "parity",
+      "bot",
+      "phase",
+      "figma",
+      "code",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/scripts/factory.cjs",
+      "scratch/baseline.txt"
+    ],
+    "entities": [],
+    "causal_summary": "The factory reviews code and repairs checks, but it never opens the interface it changes",
+    "created_at": "2026-12-22T07:31:32Z",
+    "last_save_at": "2026-12-23T04:29:00.938Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4a5f1f7eb3a76ecef570f0c8bcb027830ac527c4a2a1dc16848401909c30dfb4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8ca0c233073a5f54a6c7d31864cb52c05fb4d410bf8d3ff618c6931259796161",
+      "plan.md": "2c7d59deaa2c4b37e015c369af07c496cf4913586108d9de82c56c425e00e864",
+      "tasks.md": "6e8d50790823cfd2f852ee62b8a2d4d666e7db5b4e393488462a866f252a11be",
+      "implementation-summary.md": "2027ffed8c19287d619a93c27167093bba677a61eef0f6bdccc8e9cb0e4cddb1"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

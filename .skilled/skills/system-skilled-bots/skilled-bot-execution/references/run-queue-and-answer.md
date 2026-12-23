@@ -7,7 +7,7 @@ trigger_phrases:
   - "answer the bot"
 importance_tier: normal
 contextType: reference
-version: 1.0.31.0
+version: 1.0.32.0
 ---
 
 # Bot Runs: Run, Queue, Drain and Answer
@@ -102,8 +102,8 @@ A run dispatches a real executor, which may call a model and, under shared isola
 
 ### Secrets: one OS user, separation by detection
 
-Every bot child runs as the same OS user as the operator, so any child can read any stored value, whether it sits in the 0600 file store or in the keychain. Bots are not kept apart by access control. They are kept apart by detection: the runtime checks text against every stored value, not only the ones a bot declares, before a delivery, an answer, a prompt and a memory fact, and the post-run scan redacts a run's output. A stored value of at least 12 bytes is also matched as lowercase and uppercase hex, base64 and base64url at each of the three byte offsets, so base64 of `user:<value>` (HTTP Basic) or `KEY=<value>` is caught, and percent-encoding. Encoder output wrapped over several lines, such as GNU `base64` at 76 characters, PEM at 64 and `xxd -p` at 60, with `\n` or `\r\n`, is read as one run. A value cut into pieces some other way, or hex with a separator between bytes, is not caught.
+Every bot child runs as the same OS user as the operator, so any child can read a value in the 0600 file store, and one in the keychain unless its executor's sandbox closes it, as the last paragraph of this part describes for Codex. Bots are not kept apart by access control. They are kept apart by detection: the runtime checks text against every stored value, not only the ones a bot declares, before a delivery, an answer, a prompt and a memory fact, and the post-run scan redacts a run's output. A stored value of at least 12 bytes is also matched as lowercase and uppercase hex, base64 and base64url at each of the three byte offsets, so base64 of `user:<value>` (HTTP Basic) or `KEY=<value>` is caught, and percent-encoding. Encoder output wrapped over several lines, such as GNU `base64` at 76 characters, PEM at 64 and `xxd -p` at 60, with `\n` or `\r\n`, is read as one run. A value cut into pieces some other way, or hex with a separator between bytes, is not caught.
 
 `bots secret set <name>` with no `--store` puts a new name in the keychain when the host has one, and leaves a name already stored in the store that holds it. `--store keychain` or `--store file` moves it. Under a test runner (`VITEST` or `SKILLED_BOTS_TEST` set) the store reaches no keychain at all, so a test's values land in the file store.
 
-Whether the Codex executor's OS sandbox denies a bot child reads of the state root, or network egress, is UNKNOWN. An operator probe settles it: a `workspace-write` bot that tries to read a file-store value and open a socket, with Codex on the GPT provider only and no bypass or skip-permission mode. Until then, treat a bot child as able to read every stored value and to send it out without going through delivery.
+The Codex sandbox does not keep the file store from a bot. A live `workspace-write` run on 2026-12-22 read a value from the 0600 file store. The same run got no value from the login keychain, where `security` exited 44, and an earlier one could not resolve a host with `curl`. The keychain stays closed only while the sandbox has no network access: with network on, a lookup of the same item answered. Web search is a separate way out that works without network access. The locked start is planned to switch it off, which no live run has confirmed yet, and a bot with `locked_start: false` may have it back. So keep a value no bot may read in the keychain and out of the file store, and treat a bot child as able to read every file-store value and to send it out without going through delivery wherever it has web search or network access.

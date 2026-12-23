@@ -43,6 +43,10 @@ const RECIPE_FILE = 'recipe.json';
 const RECIPE_DEFINITION_FILE = 'bot.txt';
 const DEFINITION_FILE = 'BOT.md';
 const RECIPE_KEYS = Object.freeze(['name', 'version', 'summary', 'parameters', 'defaults', 'samples', 'commands']);
+// The programs an operator command may start with. The factory program is named by
+// its whole path, because a factory bot's approval lives in a state root that only
+// that program writes to.
+const COMMAND_PREFIXES = Object.freeze(['bots ', 'node .skilled/skills/system-skilled-bots/scripts/factory.cjs ']);
 const PARAMETER_KEYS = Object.freeze(['name', 'prompt', 'required']);
 const VERSION_PATTERN = /^\d+\.\d+\.\d+\.\d+$/;
 // The bot id rule, copied from BOT_ID_PATTERN in runtime/lib/definition.ts, which
@@ -169,8 +173,8 @@ function loadRecipe(recipesDir, name) {
   }
   for (let index = 0; index < recipe.commands.length; index += 1) {
     const command = recipe.commands[index];
-    if (typeof command !== 'string' || !command.startsWith('bots ')) {
-      return refuse('commands-invalid', `commands[${index}] does not start with "bots "`);
+    if (typeof command !== 'string' || !COMMAND_PREFIXES.some((prefix) => command.startsWith(prefix))) {
+      return refuse('commands-invalid', `commands[${index}] does not start with ${COMMAND_PREFIXES.map((prefix) => `"${prefix}"`).join(' or ')}`);
     }
   }
 

@@ -4,7 +4,7 @@ description: "Read-only BOT.md definition checker that audits a repository's bot
 trigger_phrases:
   - "bot-check.cjs"
   - "bots definition checker"
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # system-skilled-bots / scripts
@@ -24,6 +24,7 @@ The checker only reads. It writes no state, installs nothing and never dispatche
 ```text
 scripts/
 ├── bot-check.cjs            # The definition checker CLI
+├── factory.cjs              # Software factory front door, the verbs check and publish
 ├── recipe-instantiate.cjs   # Fills a recipe into a new bot, and its --check gate runs the checker on every shipped recipe
 ├── bots-ui-release.cjs      # Writes and verifies the prebuilt screen's release manifest, and downloads a verified binary
 ├── capability-report.cjs    # One row per catalog feature, joined to vitest and cargo results

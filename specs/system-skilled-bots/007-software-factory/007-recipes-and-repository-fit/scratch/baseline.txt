@@ -1,0 +1,6 @@
+ARTIFACT: sk-code -> .skilled/skills/sk-code/ROUTER.md maps TypeScript, CommonJS and YAML to sk-code-skilled/references/typescript/ and javascript/ and config/
+ARTIFACT: sk-doc -> .skilled/skills/sk-doc/ROUTER.md maps catalogs, playbooks and changelogs to sk-create-feature-catalog, sk-create-manual-testing-playbook and sk-create-changelog
+
+Starting numbers, taken over from ../003-repo-profile-and-publisher/scratch/baseline.txt: 2026-12-22, commit 8d2317fcf78, before any factory code in this worktree. Type check exit 0.
+Test Files 148 (1 skipped)
+Tests 3559 passed, 9 skipped, 0 failed, with one test that failed under load and passed alone.

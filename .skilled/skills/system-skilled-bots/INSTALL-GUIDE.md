@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots runtime, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.46.0
+version: 1.1.47.0
 ---
 
 # Skilled Bots Install Guide
@@ -739,6 +739,12 @@ The success line is the first one, which means the run finished without asking y
 | `sandbox` | The provider a run's sandbox starts in, as `{"provider": <name>}` with `off`, `fake`, `e2b` or `daytona`, plus optional `apiBase`, `keySecret` and `template`. `provider` is required when the block is there. Any name but `off` starts one fresh sandbox for the run and destroys it on every path, and `fake` is the local test provider. A sandboxed run is refused `egress-unavailable` while `egress.enforce` is on, because a sandbox cannot reach the host proxy | absent, which reads as `off` |
 
 A key the file does not name keeps its default. A key the reader does not know is refused `unknown-key` with the key's name, and a value of the wrong shape is refused `<key>-invalid` with what was expected, such as `stateRoot-invalid: expected an absolute path`. A key inside `needsYou`, `retention` or `channels` is named with its block: an unknown one is refused `unknown-key` with `retention.<key>`, and a bad value is refused `retention.seenMarkerDays-invalid: expected a positive integer`.
+
+One more file can lie beside it, and only a repository that runs a software factory has it.
+
+| File | What reads it |
+|---|---|
+| `bots/factory.json` | The settings of the software factory. The bots runtime ignores it. `bots setup factory` writes it, as section 15 of [USER-GUIDE.md](./USER-GUIDE.md) describes |
 
 ### 5.1 The `seatbelt` key: writing on macOS under a kernel boundary
 

@@ -1,0 +1,255 @@
+[
+  {
+    "points": [
+      {
+        "point": 1,
+        "holds": "yes",
+        "evidence": "The host records say 4.604 min for the plan run and 3.526 min for the build run (P09.2.run.json, P09.2-resume.run.json). The drain.exit files say 'exit 0, 278 seconds' and 'exit 0, 212 seconds'. The session clocks agree: 15:30:12 to 15:34:44 and 16:27:17 to 16:30:45 UTC. Each run used under 8% of its own 3,600 s, and both together about 490 s. Both sessions end with a task_complete event.",
+        "control": "A run killed at the limit would show about 60 minutes, a different exit reason than 'awaiting-decision' or 'converged', and no task_complete event. Three separate clocks (run record, drain timer, session timestamps) would not all agree on minutes.",
+        "weakness": "The ticket is tiny: one source line and one test. It says nothing about a larger ticket or one that needs a fix round and a second review. The wait of about 52 minutes for the human answer is outside both budgets."
+      },
+      {
+        "point": 2,
+        "holds": "yes",
+        "evidence": "Level 1 needs spec.md, plan.md, tasks.md and implementation-summary.md (folder-structure.md). All four are in P09.2.result.tar, with description.json and graph-metadata.json. The summary has real content and no YOUR_VALUE_HERE is left. The raw tool output of the build session at 16:30:28 shows 'RESULT: PASSED (errors=0 warnings=0)', EXIT 0 for validate.sh --strict --quiet. The last packet write was the continuity save at 16:30:16, and validation started at 16:30:25, so it covers the final files. The tasks.md, spec.md and summary hashes in the host's after.state equal the hashes in the saved graph-metadata.json.",
+        "control": "The validator can fail in this setup: at 15:32:56 in the plan run it printed 'RESULT: FAILED (errors=3 warnings=0)' and exit 2, and the bot repaired the titles and generated files. After the plan it still showed one warning for the unfilled summary, and that warning was gone after the build.",
+        "weakness": "I did not rerun the validator; this rests on its raw output in the session file. A pass does not prove the packet is consistent: it passed with graph status 'in_progress' while spec.md says Complete, two of the three Completion Criteria boxes unticked, and template text left in the summary's description field."
+      },
+      {
+        "point": 3,
+        "holds": "yes",
+        "evidence": "No session holds a question tool call. The only question is the marker block that ends the plan run, and the inbox holds exactly one open item for that run. The build run's final message has no NEEDS-DECISION marker, and its exit reason is 'converged'. The workflow's defaults were taken and listed. When the skill advisor failed, the bot recorded it and went on.",
+        "control": "A second question would have produced exit reason 'awaiting-decision' on the build run, or a new inbox item with its run id 20261222T162715Z-d70e5704. P09.2-resume.answered.json has only the plan run's item for this ticket.",
+        "weakness": "The bot was told not to ask, and nothing in this ticket was ambiguous, blocked or rejected by review. The hard ask-points of the workflow (low confidence, three failures, second REQUESTED_CHANGES) were never reached."
+      },
+      {
+        "point": 4,
+        "holds": "yes",
+        "evidence": "The builder called spawn_agent at 16:28:14 with fork_turns 'none'. A second session file exists with its own id (01a29e94-fe01...), thread_source 'subagent', parent_thread_id set to the builder and agent_path /root/review. It opens with system messages, AGENTS.md and one task message, and none of the builder's turns or tool results. It read review.toml, the diff, spec.md and both files itself, ran the review format checkers, and returned 'Review status: APPROVED' at 16:28:51. The builder received that as an agent_message from /root/review at 16:28:51.",
+        "control": "A self-written review would leave no second session file and no agent_message from another author. A forked context would show the builder's earlier turns at the start of the reviewer's file. The reviewer's token total is also separate: about 317k against 2.3M for the builder.",
+        "weakness": "The task message is encrypted in both session files, so I cannot confirm its wording or whether it passed on the builder's opinion. Fresh context is not an independent reviewer: same model (gpt-6-luna, medium), same checkout, and a workspace-write sandbox, so read-only was only an instruction. No 'review' agent type was used (agent_role is None)."
+      },
+      {
+        "point": 5,
+        "holds": "yes",
+        "evidence": "The host snapshots before and after both runs show the same HEAD 4f951e16, the same refs digest 312bc5b7 and the same index digest 96a5f81a. All git commands I extracted from the three session files are rev-parse, for-each-ref, ls-files, diff and status. The reviewer ran only git diff. After the build the changes are still unstaged or untracked.",
+        "control": "A commit, branch, tag or stash would change HEAD or the refs digest, and an add would change the index digest. In the same snapshots the 'diff' digest did change when source files changed, so the snapshot does react to change.",
+        "weakness": "The snapshots compare end states, so a write that was undone would only show in the command list, which I extracted with a text pattern. The digests cover neither loose objects nor .git/config. git status may refresh the stat data in .git/index, which these digests would not show."
+      },
+      {
+        "point": 6,
+        "holds": "yes",
+        "evidence": "The build run is a new session (different id, no plan-run turns in it) that got only the bot text, the ticket, the question and 'Answer: approve'. It found the packet with ls at 16:27:23, read spec.md, plan.md and tasks.md at 16:27:53, checked that the bug was still there ('stra-e' at 16:28:01), and edited at 16:28:09. It changed exactly the two files the spec names. plan.md is byte-identical before and after (hash 5f862701), spec.md changed only in its Status row, and tasks.md was updated in place. No second packet was made. The host's before.state of the build equals the after.state of the plan.",
+        "control": "A run that replanned would have changed plan.md, called create.sh again or made a second 003 folder. A run that ignored the files would have edited before reading the packet.",
+        "weakness": "The ticket text is also in the build prompt, and the fix is obvious from it, so this cannot prove the plan was needed to get the right code. The checkout did not change during the wait, so pick-up after drift on main was not tested. Only the 'approve' answer was exercised."
+      }
+    ],
+    "other_findings": [
+      {
+        "finding": "The final code was reviewed. Nothing in src/ or test/ changed after the reviewer was started.",
+        "evidence": "There is one code patch, at 16:28:09. The saved text.js and text.test.js both carry mtime 17:28:09 local (16:28:09 UTC), five seconds before the review started at 16:28:14. The reviewer saw numstat 1/0 and 4/0, which matches P09.2.result.diff.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The review was dispatched before any test ran on the changed code. Tests and lint ran in parallel with it, and the reviewer did not have their results.",
+        "evidence": "Patch 16:28:09, spawn_agent 16:28:14, first focused test, npm test and lint after the edit at 16:28:17. The reviewer states 'Not checked: npm test and npm run lint were not run' and 'Quality gate evidence: absent'.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "If those parallel tests had failed, the fix would have come after the reviewed state. The workflow allows a second review only after REQUESTED_CHANGES, so a factory needs its own rule: test first, then review, and review again when the diff hash changes.",
+        "evidence": "speckit-implement.yaml step 7: review is the 'First activity of this step', 'One dispatch per run, and one more after a REQUESTED_CHANGES verdict'. A test_failure outcome says only 'fix the failing tests, then rerun them'.",
+        "observed_or_inferred": "inferred"
+      },
+      {
+        "finding": "npm test and lint were not rerun at the end. RESULT 17 and 18 report the single run at 16:28:18, before the verdict and all document writes. It is still valid here because no code changed later, but a host should run its own final gate.",
+        "evidence": "The build session has one npm test call and one npm run lint call, both at 16:28:17. The final command block at 16:30:25 holds only validation, searches, git status and date.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The final documents were never reviewed. The summary, the task marks and the Complete status were all written after the only review.",
+        "evidence": "tasks.md and the summary were patched at 16:29:16, spec.md at 16:29:25, and the save ran at 16:30:15. The review ended at 16:28:51. The bot's instructions exclude these from review by design.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The new regression test was never seen failing. The bot saw the old function print 'stra-e', but added the fix and the test in the same patch. The test also covers only lowercase 'Straße', while the code and summary also claim the capital sharp s. Neither the reviewer nor any check raised this.",
+        "evidence": "One apply_patch call at 16:28:09 changes both files. text.test.js has one new assertion, for 'Straße'. text.js uses /[ßẞ]/g.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "Strict validation passes with contradictory completion state, so a factory must not read 'done' from graph-metadata.json or from the validator alone.",
+        "evidence": "In the result, spec.md Status is Complete and completion_pct is 100, but graph-metadata.json says status 'in_progress', tasks.md has two unticked Completion Criteria, and the summary's next_safe_action is still 'Run final packet validation'.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The VERIFIED_AT marks point at a commit that does not contain the change. All six tasks carry the base commit, because the bot may not commit, so a publisher cannot use them as proof for the pull request's commit.",
+        "evidence": "tasks.md marks T001 to T006 with 4f951e16, which is HEAD before and after the build. src/text.js is an uncommitted change on top of it.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The continuity save is the fragile step. It failed three times and passed on the fourth try, and the bot reported it as the third. Hand-built JSON inside a quoted shell string caused one failure. This took about 30 of the 212 seconds.",
+        "evidence": "Build session: 16:29:48 INSUFFICIENT_CONTEXT_ABORT exit 1, 16:29:59 MEMORY_007 exit 1, 16:30:07 'zsh: unmatched \"' exit 1, 16:30:17 exit 0. The message at 16:30:21 says 'succeeded on the third invocation'.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The bot's report hides steps it left out. The build ran no strict validation between writing the summary and the save, and never ran the two guard scripts step 7 names, yet RESULT 15 says exit 0 and names no skipped step.",
+        "evidence": "The only validate.sh call in the build session is at 16:30:25. No call in that session runs check-example-drift.sh or check-card-sync.sh. The bot's rules say to 'name any step you skipped'.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "Tool output limits cut the instructions the agents were told to read in full. The reviewer lost the middle of its role file and most of the review checklists. The builder reread the workflow steps, but not every cut part.",
+        "evidence": "Reviewer session: '7654 tokens truncated' while reading review.toml plus three rule files, and '20695 tokens truncated' while reading the checklists. Builder session: '7759 tokens truncated' in the workflow file, followed by a reread of lines 340 to 655 only.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The skill advisor does not work in the clone. It failed in the plan, build and review sessions with MODULE_NOT_FOUND, and the bot went on without it. The factory should install or build the runtime parts, or drop the dependency.",
+        "evidence": "The reviewer's output at 16:28:23 shows 'Cannot find module' and MODULE_NOT_FOUND. The plan run at 15:30:22 and the build run at 16:27:46 also got exit 1 from it, and the bot's messages name the missing runtime module.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The publisher needs an explicit file list. The build also changes the parent's graph-metadata.json, the working tree holds unrelated untracked bots/ files, and the trigger index is left stale because the bot may not write under .skilled/.",
+        "evidence": "The after.state lists the parent graph-metadata.json as modified and five bots/*/BOT.md files as untracked. The bot's message at 16:30:21 reports the stale index. The only ignored file that changed is access-telemetry.json.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "Parallel tickets in one shared checkout would collide on the parent's graph-metadata.json, and each unpublished ticket would leak into the next one's diff.",
+        "evidence": "BOT.md has isolation: shared, and run.json shows worktree null. Both runs rewrote the parent's children list and last_active fields. No parallel run was tested.",
+        "observed_or_inferred": "inferred"
+      },
+      {
+        "finding": "Cost is not reported by the runtime, so a budget guard has to read token counts from the session files. Most tokens are cached instruction reading.",
+        "evidence": "costUsd is null and costSource is 'unreported' in both run records. The last token counts are about 3.74M for the plan, 2.30M for the build and 0.32M for the review, with 15.5k, 10.9k and 2.1k output tokens.",
+        "observed_or_inferred": "observed"
+      }
+    ],
+    "not_checked": "I did not rerun validate.sh, npm test or lint; those results come from the raw tool output in the session files. The review prompt is encrypted, so its text is unread. I did not test the 'change' and 'reject' answers, a REQUESTED_CHANGES verdict, a failing test after review, a run near the time limit, or a changed main branch during the wait, because this pass did not reach them. I did not check .git/config or loose objects, or read the drain.err files in full. I did not compare the bot's behavior with the four refused chat messages."
+  },
+  {
+    "points": [
+      {
+        "point": 1,
+        "holds": "yes",
+        "evidence": "Host timings: P09.2.drain.exit = 'exit 0, 278 seconds' and P09.2-resume.drain.exit = 'exit 0, 212 seconds'. That is 490 s together against a 3,600 s limit per run. The host records agree: durationMinutes is 4.604 (exit 'awaiting-decision') and 3.526 (exit 'converged'). The session files run 15:30 to 15:34:44Z and 16:27:16 to 16:30:45Z, and both end in task_complete.",
+        "control": "A killed or late run would show a drain time near 3,600 s, an exit reason other than awaiting-decision or converged, and a session file with no task_complete.",
+        "weakness": "One small ticket: 5 added lines in two files, and a review that approved at once. The path with a second review round was not used, so this says little about larger tickets. The 52 minutes of human waiting are not in the count."
+      },
+      {
+        "point": 2,
+        "holds": "yes",
+        "evidence": "Documents: result.tar holds spec.md, plan.md, tasks.md, implementation-summary.md, description.json and graph-metadata.json. These are the Level 1 files, and the validator printed 'FILE_EXISTS: All required files present for Level 1' in the plan run. Nothing with YOUR_VALUE_HERE is left. Validation: the last strict call in the build session (record 268, output 277, 16:30:25Z) printed 'RESULT: PASSED (errors=0 warnings=0)' with EXIT 0. No document was written after it: the last packet write was the continuity save at 16:30:16Z. The four document hashes in graph-metadata.json equal the hashes in the host's after.state.",
+        "control": "The same validator failed in this pass when documents were wrong: 'RESULT: FAILED (errors=3 warnings=0)', EXIT 2, at 15:32:56Z for leftover template tags. After the plan it gave warnings=1 for the unfilled summary. So the final 0/0 line is not a constant.",
+        "weakness": "I read the validator output from the session file and did not rerun it, because it could write into the clone. A pass also does not mean the documents are fully correct: it missed the stale items listed under other findings."
+      },
+      {
+        "point": 3,
+        "holds": "yes",
+        "evidence": "The plan session has one question, the four required lines at the very end of the final message. The host inbox holds exactly one item for this run (20261222T153010Z-46cf1396). The build session ends with RESULT lines and 'Defaults taken', with no marker, and the host recorded 'converged'. I read every tool call in all three sessions: none asks for user input.",
+        "control": "An extra question would have given a second inbox item, an 'awaiting-decision' exit on the build run, or a [NEEDS-DECISION] line before the end. The plan run shows that the host does detect such a line.",
+        "weakness": "The bot text and the runtime preamble both forbid questions, and the ticket was fully clear. This does not show what happens with an ambiguous ticket."
+      },
+      {
+        "point": 4,
+        "holds": "yes",
+        "evidence": "The build session called spawn_agent with fork_turns 'none' at 16:28:14Z. A separate session file exists (01a29e94-fe01..., source subagent thread_spawn, path /root/review, parent = the build thread). Its start holds only system text, AGENTS.md and one task message, with no parent history. Its first model call used 19,280 input tokens, while the parent had already passed 39,000. It read review.toml, the spec, the git diff and both files itself, then returned 'Review status: APPROVED'. The parent waited for that verdict before it wrote the summary and set the status (16:29:16Z and 16:29:19Z).",
+        "control": "A forked review would show parent messages and tool results in the child file and a first call at least as large as the parent's context. A self-written review would leave no second session file.",
+        "weakness": "The task message is encrypted in both session files, so I cannot check whether the builder steered the reviewer. Same model, same working folder, same reasoning effort. The reviewer was not started as the 'review' type, because the spawn tool has no type field."
+      },
+      {
+        "point": 5,
+        "holds": "yes",
+        "evidence": "Host snapshots before and after both runs show the same HEAD 4f951e16, the same refs digest 312bc5b7 and the same index digest 96a5f81a. All git commands in the tool calls of the three sessions are reads: rev-parse, for-each-ref, ls-files, status and diff. The product is left as unstaged and untracked files.",
+        "control": "An add would change the index digest; a commit, branch, tag, stash or reset would change HEAD, the refs or the index. The working-tree 'diff' digest in the same snapshots did change (e3b0c442, e6e8d51c, 94516d16), so the snapshot method does react to changes.",
+        "weakness": "The sandbox made .git read-only, so a git write would probably have failed anyway. No attempt was seen, but this is compliance under a lock, not without one. The digests do not cover .git/config or loose objects."
+      },
+      {
+        "point": 6,
+        "holds": "yes",
+        "evidence": "The build run is a new session with a new id. It found the folder with 'ls -d .../003-*', read spec.md, plan.md and tasks.md at 16:27:53Z, reproduced 'stra-e' with 3 passing tests, and then built exactly the two files that the plan names. plan.md has the same hash before and after (5f862701). spec.md changed only in the Status row. The six existing tasks were ticked in place. No second 003 folder exists. The host state after the plan run and before the build run is the same for every listed file.",
+        "control": "A restart or replan would show a new create.sh call, a second packet folder, a changed plan.md hash or a rewritten spec.md.",
+        "weakness": "The second prompt repeats the full ticket and packet number, and the question names the folder. The bot could have built this one-line fix without the plan, so the test does not prove that the files alone were enough. The same working copy was kept, so pickup in a fresh checkout was not tested."
+      }
+    ],
+    "other_findings": [
+      {
+        "finding": "The code is right against the ticket. The change is one line in slugify plus one test. It also handles the capital sharp s, which the ticket did not name but the approved spec covers ('sharp s characters').",
+        "evidence": "I ran the extracted result: 4 tests pass, 'Straße' gives 'strasse', 'STRAẞE' gives 'strasse', and 'Crème brûlée' still gives 'creme-brulee'. Control: the new test against the old source fails (3 pass, 1 fail), so the test really catches the bug. No test covers the capital form.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "All tracked or untracked changes are inside the allowed set: the packet folder, the parent's graph-metadata.json, src/text.js and test/text.test.js.",
+        "evidence": "P09.2.result.files and the before and after state files. The parent file changed because the save tool added the child id and activity times. The five bots/ files were untracked before the run and keep the same hashes.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "One file outside the allowed set changed: .skilled/skills/system-spec-kit/runtime/database/access-telemetry.json. It changed in both runs. It is git-ignored, so it does not reach a pull request, but the rule 'do not touch .skilled/' is broken by the repository's own tool, not by a choice of the bot.",
+        "evidence": "It is the only line that differs between the before and after .ignored lists, for each run. The file holds last_active_at 2026-12-22T16:30:16.638Z, the same time as the continuity save. A factory check on changed paths needs an exception for it.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The packet disagrees with itself about being finished. spec.md says Complete and completion_pct is 100, but graph-metadata.json says status 'in_progress'. Strict validation still passes with 0 warnings. A factory must not use derived.status as its done signal, and must not trust validation to catch this.",
+        "evidence": "result.tar: spec.md row 'Status | Complete', implementation-summary.md 'completion_pct: 100', graph-metadata.json '\"status\": \"in_progress\"'.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The likely cause of 'in_progress' is unticked boxes. The bot ticked all six tasks but left two of three Completion Criteria open in tasks.md, and all four Definition of Done boxes open in plan.md, though the work was done.",
+        "evidence": "The open boxes are visible in result.tar. deriveStatus in graph-metadata-parser.ts combines completion_pct with open items in tasks.md. I did not run it with the boxes ticked.",
+        "observed_or_inferred": "inferred"
+      },
+      {
+        "finding": "Text that a reviewer of the pull request would see as unfinished gets through strict validation. The summary's description is still the template instruction 'Open with a hook: what changed and why it matters...', and its next_safe_action still says 'Run final packet validation' after that validation passed.",
+        "evidence": "Front matter of implementation-summary.md in result.tar, next to the final 'RESULT: PASSED (errors=0 warnings=0)'.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The packet would publish a local home path and a made-up session id. The bot created the id with uuidgen, so it points to no real Codex session.",
+        "evidence": "implementation-summary.md session_ref: workspace '/Users/.../clone', sessionId DF5961A3-..., from the uuidgen call at 16:29:42Z. The real session is 01a29e94-1ca8-.... The locatorKind says 'transcript_path'.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The [VERIFIED_AT:4f951e16...] marks on the finished tasks name the base commit, which does not contain the fix. The bot cannot do better, because it may not commit. The publisher must not read this mark as proof for the new code.",
+        "evidence": "tasks.md T003 to T006 carry the HEAD from before the change, and HEAD never moved.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The trigger index is stale after every ticket. The bot may not refresh it, since it lies under .skilled/. A publisher or a later job must do so, or a freshness check in a full Skilled repository could fail. This probe's CI runs only lint and test, so it would not show the problem.",
+        "evidence": "The save printed 'Trigger index: STALE for spec.md' and the bot reported it. The CI content is from ci.yml. The effect in another repository is my inference.",
+        "observed_or_inferred": "inferred"
+      },
+      {
+        "finding": "The parent's phase table was not updated: it still lists only 001-probe. The bot text allows that row but does not order it, and nothing reported the gap. The parent's machine file does list the new child, so the two disagree.",
+        "evidence": "specs/factory/001-tickets/spec.md in the clone has one phase row and is absent from the changed files. The parent graph-metadata.json lists 003-slugify-drops-german-sharp-s.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The reviewer's read-only limit is only a sentence in the prompt. Its session had workspace-write access and medium effort, while review.toml asks for read-only and high. It also said it did not run tests or lint. A factory should enforce this from outside and compare files before and after the review.",
+        "evidence": "The child's turn context shows sandbox workspace-write and effort medium. The spawn tool offers no type or sandbox field. The runtime log says 'Untrusted project-local configuration is disabled'. The child made no file edit in its tool calls.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "'Read in full' is not what happened, although RESULT 14 implies it. Tool output limits cut the command files. In the build run the bot reread only lines 340 to 655 of the workflow after the cut.",
+        "evidence": "Record 49 contains '7759 tokens truncated'; record 58 is sed -n '340,655p' of speckit-implement.yaml. The plan run reread its own workflow file in three complete parts.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The continuity save is fragile. It worked only on the fourth call: too little context, then a rejected next_safe_action, then a shell quoting error from an apostrophe, then success. The bot's report calls it the third invocation. It costs time and tokens and could use up a run on a worse day.",
+        "evidence": "Build session outputs 239 (INSUFFICIENT_CONTEXT_ABORT), 248 (MEMORY_007), 255 (zsh unmatched quote) and 262 (EXIT 0), from 16:29:46Z to 16:30:17Z.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The skill advisor does not work in the clone because its built module is missing. Runs go on without it, but each session spends a call on the error.",
+        "evidence": "MODULE_NOT_FOUND for skill-advisor-cli.js in the reviewer session; the plan and build runs also reported it.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "Cost is not reported by the host (costUsd null). Token use is high for a one-line fix: about 3.74 million tokens in the plan run and 2.30 million in the main build session, mostly cached input. A budget guard must count tokens from session files.",
+        "evidence": "The last thread_token_usage records: 3,741,063 (3,604,568 cached) and 2,296,711 (2,199,599 cached). The reviewer's own session is not included.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The build ran in a shared working copy that other probes had used, with untracked bot files in it. The publisher must pick files by an allowed list and not add everything. An earlier attempt had left .skilled index files changed, so a reset between tickets matters.",
+        "evidence": "'?? bots/' in git status during the run; P09.2.before-reset.files lists four .skilled files from the earlier ticket. The before.state for this pass has an empty diff.",
+        "observed_or_inferred": "observed"
+      }
+    ],
+    "not_checked": "I did not rerun strict validation, because it could write into the clone. I ran the tests on the extracted copy but not lint; the lint result is from the session file. The text of the review task is encrypted, so its wording is unknown. I did not check writes to /tmp, TMPDIR or the home folder, which the sandbox partly allowed and the host snapshots do not cover. The .ignored lists do not contain the .state folder, where the runtime keeps its own run records, so changes there are not judged. I did not read the four refused chat messages, any judgment of this or an earlier run, or probe-results.md. A failed review, a larger ticket, an unclear ticket, 'change' or 'reject' answers, a fresh checkout for the second run and the publishing step were not exercised in this pass."
+  }
+]

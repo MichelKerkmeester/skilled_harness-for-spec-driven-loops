@@ -1,0 +1,115 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 3,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "4c99f5c8b1c626dee9659e2568b82195c8991ac1545d6cb05d5aed7a68582bb8",
+      "qualified_digest": "sha256:4c99f5c8b1c626dee9659e2568b82195c8991ac1545d6cb05d5aed7a68582bb8",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "8537e54a974746b2ca5b66db825c8c2f7d3849d53e1dd8ea8cd43dc8569c6fe7"
+    },
+    "files": {
+      "narrative": "8f316d2e956600d8da7419fca270601d660ea195b18688bf1c1c7da82c9f7d43",
+      "delta": "c512f747262425467d852e137e31db5df4d9d6247e41020f494c918449dfa4c2"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "8f316d2e956600d8da7419fca270601d660ea195b18688bf1c1c7da82c9f7d43",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "c512f747262425467d852e137e31db5df4d9d6247e41020f494c918449dfa4c2",
+      "evidenceDigests": [
+        "8f316d2e956600d8da7419fca270601d660ea195b18688bf1c1c7da82c9f7d43",
+        "c512f747262425467d852e137e31db5df4d9d6247e41020f494c918449dfa4c2"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": null
+  },
+  "findings": [
+    {
+      "findingId": "f-iter003-001",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-002",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-003",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-004",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-005",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-006",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-007",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-008",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-009",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-010",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-011",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-012",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter003-013",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

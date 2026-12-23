@@ -1,0 +1,26 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots",
+  "description": "After phase 004 the factory can claim a ticket and publish a diff, but only a stub does the work in between",
+  "keywords": [
+    "phase",
+    "factory",
+    "claim",
+    "ticket",
+    "publish",
+    "diff",
+    "only",
+    "stub",
+    "work",
+    "between"
+  ],
+  "lastUpdated": "2026-12-22T11:47:59.000Z",
+  "specId": "005",
+  "folderSlug": "ticket-review-upkeep-bots",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

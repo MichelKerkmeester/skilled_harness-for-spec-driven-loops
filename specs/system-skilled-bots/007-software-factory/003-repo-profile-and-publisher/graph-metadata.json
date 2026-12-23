@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/003-repo-profile-and-publisher",
+  "spec_folder": "system-skilled-bots/007-software-factory/003-repo-profile-and-publisher",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "repo profile and publisher",
+      "phase 3 repo profile and publisher",
+      "repo profile and publisher plan",
+      "repo profile and publisher tasks",
+      "repo profile and publisher acceptance criteria",
+      "factory publisher closure gate",
+      "factory diff guard acceptance",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "repo profile and publisher implementation summary"
+    ],
+    "key_topics": [
+      "repo",
+      "profile",
+      "publisher",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "factory",
+      "closure",
+      "gate",
+      "diff"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      "scratch/github-app-steps.md",
+      ".codex/config.toml",
+      ".skilled/skills/system-skilled-bots/scripts/bot-check.cjs",
+      ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/README.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md",
+      ".skilled/skills/system-skilled-bots/feature-catalog/definition/bot-definition-contract.md",
+      ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
+      ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-execution/references/run-queue-and-answer.md",
+      ".skilled/skills/system-skilled-bots/scripts/factory.cjs",
+      ".skilled/skills/system-skilled-bots/scripts/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "A Codex bot in the `workspace-write` sandbox can edit files but cannot commit, and the runtime's own delivery stops when there is no commit (research G2)",
+    "created_at": "2026-12-22T06:14:03Z",
+    "last_save_at": "2026-12-23T04:29:01.170Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2b8fbae0471da60f878335e48f116c6676f2ac06f7489150092af9829d9ced58",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "eccf3977b04fe89e0bd59431c330a70ed30e0e72203902d98a8365cdccdf0a89",
+      "plan.md": "e3eb516be04996d6bc71fd9f9164bd7d5dc81145fd41e3820216a1f09cd79738",
+      "tasks.md": "b7537001d0856a1644548df7b056241d457c1b2e3bd63443653d973b20ea9000",
+      "implementation-summary.md": "c4958db08307e37c5d7d3e1923bed8d64ea3f2de971f91bee9d495fc7311cf9b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

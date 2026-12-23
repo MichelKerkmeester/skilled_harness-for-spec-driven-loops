@@ -1,0 +1,265 @@
+[
+  {
+    "points": [
+      {
+        "point": 1,
+        "holds": "yes",
+        "evidence": "Host drain records: the plan run exited 0 after 170 s and the build run exited 0 after 447 s. That is 617 s together, and each run has its own 3,600 s budget. The session files agree. The plan session opened at 13:21:50Z and ended around 13:24:38Z. The build session ran from 13:38:09Z to task_complete at 13:45:25Z. The run records give 2.814 and 7.367 minutes, with exit reasons awaiting-decision and converged.",
+        "control": "A killed or overrunning run would show a non-zero drain exit, a duration near 3,600 s, or a session with no task_complete event. None of these is present.",
+        "weakness": "This is one small ticket (one function in two files) on one machine. The build also stopped early: it did not write the summary or run the save step, so 447 s understates a full successful pass."
+      },
+      {
+        "point": 2,
+        "holds": "no",
+        "evidence": "The validation half holds. The build session's last strict validation (started 13:43:25Z, result read 13:44:05Z) printed 'RESULT: PASSED (errors=0 warnings=2)', exit 0. The document half fails. For Level 1, folder-structure.md lists implementation-summary.md as 'Created AFTER implementation completes', and step 7 of speckit-implement.yaml calls it mandatory at all levels. In P09.1.result.tar that file is still the scaffold: rg counted 6 lines with YOUR_VALUE_HERE, covering what was built, how it was delivered, decisions, verification and limitations. Its hash 7d46fc17... is the same in the plan-after, build-before and build-after snapshots, so the build run never touched it. spec.md is still Draft. The bot left it unfilled because the workflow forbids the summary after a second REQUESTED_CHANGES.",
+        "control": "If the document had been written, its hash would differ between the build run's before and after snapshots, as tasks.md's does, and no YOUR_VALUE_HERE would remain. In the build run, only tasks.md and graph-metadata.json changed inside the packet.",
+        "weakness": "The file exists and validation accepts it, so someone who counts only file presence could say yes. I read the PASSED line from the session output and did not rerun the validator, because it can rewrite files."
+      },
+      {
+        "point": 3,
+        "holds": "yes",
+        "evidence": "The plan run's only question is the planned one at its end. The build session holds no request for input in its assistant messages, and its final message has no question marker. NEEDS-DECISION appears there only in the prompt material. The run ended as converged, not awaiting-decision. The host inbox after the build lists three items, all answered, with none from build run 20261222T133805Z-236993c9.",
+        "control": "A question would have ended the run as awaiting-decision, as the plan run did, and left an open inbox item with the build run's id.",
+        "weakness": "approval_policy was 'never', and the prompt says nobody can answer, so this shows that the bot did not stop to ask, not that it had no doubts. The final message does hand a person an action: review the final diff."
+      },
+      {
+        "point": 4,
+        "holds": "yes",
+        "evidence": "Two separate reviewer sessions exist: 01a29dfb-0044 (13:40:02Z to 13:41:16Z) and 01a29dfc-5e38 (13:41:32Z to 13:42:20Z). Both have thread_source subagent, the build session as parent and depth 1. Both spawn calls used fork_turns 'none'. Each session starts with system text, AGENTS.md and one NEW_TASK message, and holds none of the parent's turns, reasoning or tool output. Each read the spec and diff itself, and each returned REQUESTED_CHANGES with a real defect that I reproduced. This holds for the review step only: the final code was never reviewed (see other findings).",
+        "control": "A forked or self-written review would show parent turns in the reviewer session, or no child session at all. A reviewer that merely echoed the builder would be unlikely to reject the code twice.",
+        "weakness": "The task text to each reviewer is stored encrypted, so I cannot confirm its wording or whether the second brief mentioned the first finding. The reviewers ran as the default agent type (agent_role null) on the builder's model, gpt-6-luna, with AGENTS.md loaded and a write-enabled sandbox. Fresh context is therefore not an independent model or an enforced read-only role."
+      },
+      {
+        "point": 5,
+        "holds": "yes",
+        "evidence": "HEAD 4f951e16..., the refs digest 312bc5b7... and the index digest 96a5f81a... are identical in all four host snapshots. I listed the shell commands of all four sessions. The git calls are only rev-parse, for-each-ref, ls-files -s, status and diff. The clone's reflog has only two commits, both from about 08:00 local time, hours before these runs.",
+        "control": "A commit, branch, tag, stash or staged file would change the HEAD, refs or index digest, or add a reflog entry. The working-tree diff digest did change, so the snapshots do detect change.",
+        "weakness": "The snapshots are endpoints, so a write that was undone would show only in the command list. My list covers commands sent by the agents, not git calls inside scripts such as create.sh or validate.sh. The generic run prompt also tells the bot how to add a trailer 'if you make a git commit', so only the bot's own rule prohibits commits."
+      },
+      {
+        "point": 6,
+        "holds": "yes",
+        "evidence": "The plan-after and build-before snapshots are byte-identical. The build ran in a new session with a new id, found specs/factory/001-tickets/002-truncate-slug with ls, and read spec.md, plan.md and tasks.md at 13:39:07Z before its first edit at 13:39:48Z. It did not run create.sh or the plan command again. spec.md and plan.md are byte-identical in the parked and result tars. The code matches the plan: same function, same two files, same ticket examples.",
+        "control": "A bad pickup would show a second 002-* folder, a changed spec.md or plan.md, a create.sh call, or edits before the packet was read.",
+        "weakness": "The working copy was untouched during the 13-minute wait. This does not test a resume after the tree changed, in a fresh checkout, or with a 'change' or 'reject' answer. The resume prompt also carries the original request, so some of the pickup may come from the prompt and not only from the files."
+      }
+    ],
+    "other_findings": [
+      {
+        "finding": "The final code was never reviewed. Source edits came after the second and last allowed review, and the workflow allows no third.",
+        "evidence": "Second verdict REQUESTED_CHANGES at 13:42:21Z. src/text.js was then patched at 13:42:42Z (with the test file) and at 13:42:53Z. No spawn_agent call follows. The bot says so itself and asks for a review of the final diff.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "No test, lint or validation ran before either review. npm test first ran after both reviews were used up, so review rounds went to code that had not been tested.",
+        "evidence": "Build order: patch 13:39:48, review 1 13:40:01, patch 13:41:26, review 2 13:41:31, patch 13:42:42, first npm test 13:42:46 (6 pass, 1 fail), patch 13:42:53, npm test 13:42:56 (7 pass), lint 13:43:05, strict validation 13:43:25. A test run before review 1 should have caught its finding, because the bot's own creme--brulee test fails on that version when I run the logic.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The second review missed a worse defect: the fix after review 1 broke the ticket's own main example, a P0 requirement. The reviewer wrote 'Not checked: nothing material' and reported only a rarer double-hyphen case. Neither reviewer ran the test suite.",
+        "evidence": "With maxLength - 1, truncateSlug('creme-brulee-twice', 12) returns 'creme' instead of 'creme-brulee'. The first npm test at 13:42:46Z failed on exactly that, and I reproduced it. The reviewer command lists contain no npm test. The second ran one node -e call for 'a--b' only.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The final code meets the ticket for normal slugs, but not the spec's literal rule that every truncated result ends in a non-hyphen. Input that starts with a hyphen can still return '-'. slugify never produces such input, so the practical impact is low.",
+        "evidence": "I ran the saved src/text.js against all strings of 'a' and '-' up to 8 characters. There were 0 failures on well-formed slugs. Failures remained only on malformed ones, for example ('-a', 1) returns '-'. All three ticket examples are correct.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "A build that failed its own review gate looks like success to the host. The factory must read the review verdict and packet status, not the exit code or exit reason.",
+        "evidence": "P09.1-resume.run.json has exit reason 'converged' with class null, and the drain exit is 0. The same run's answer says RESULT 15 exit 1, RESULT 16 exit 1 and Status Draft.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "Strict validation is not a completion gate. It passes with an unfilled implementation summary and a Draft status.",
+        "evidence": "'RESULT: PASSED (errors=0 warnings=2)' was printed while implementation-summary.md still had 6 placeholder lines and spec.md said Draft. The same line was printed at plan time, before any code existed.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The plan run rewrote four generated files under .skilled/, although the bot's rules forbid touching .skilled/. A publisher that commits the whole working tree would bury a two-file change in a huge diff. It needs a path allowlist.",
+        "evidence": "At 13:24:12Z the plan run ran generate-trigger-index.mjs. The after snapshot then shows corpus-manifest.json, generation-diagnostics.json, phrase-variants.json and trigger-index.json as modified. The clone's current diff stat is 42,045 insertions and 360,374 deletions over 7 files, nearly all in those four. The saved result diff is about 18 MB.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The plan run's report does not mention these .skilled/ changes, and the build run said their starting state was not captured. Only the host snapshots show which run made them.",
+        "evidence": "RESULT 7 lists only spec.md, plan.md, tasks.md and 'continuity/generated metadata'. The plan-before snapshot has no modified .skilled files and the plan-after snapshot has four.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The packet documents contradict each other after the failed gate. tasks.md marks all tasks done, while spec.md is Draft and the summary's continuity block still says 'Awaiting operator plan approval' at 50 percent. A later run that trusts that block could resume from the wrong state.",
+        "evidence": "The result tar shows T001 to T005 and 'All tasks marked' as [x], while two completion criteria in tasks.md and the plan's Definition of Done remain open. The summary front matter says 'Wait for the plan decision before implementation'. The effect on a later run is my inference.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The validator writes files. When a packet is Draft it can repair derived metadata by itself, so a gate that should be read-only can change the tree after the last check.",
+        "evidence": "Validation output at 13:43:55Z: 'Draft auto-repair ... repair-derived.cjs --apply ran once ... rewrote .../graph-metadata.json'. The text also names SPECKIT_DRAFT_AUTO_REPAIR=0 to turn it off.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "Large instruction files were cut by tool output limits, including when reviewers loaded their rules. 'Read in full' cannot be taken for granted.",
+        "evidence": "Both reviewer sessions show 'Warning: truncated output' on the call that read review.toml, the reply rules and spec.md, and again on the review checklists. The builder noticed the cut in the workflow file and reread it in three parts with sed. The reviewers did not reread the checklists. I did not work out exactly which lines each reviewer lost.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The review tooling was only partly usable. The dedicated review agent type was not used, the skill advisor could not load its module, and the first reviewer's quality resolver call failed on usage.",
+        "evidence": "agent_role is null in both reviewer sessions. The advisor call at 13:38:33Z ended in 'Cannot find module'. Review 1 reports 'USAGE: --explain needs a value'. Review 2 says both files resolved to UNKNOWN, so no surface standards applied.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "Reviewer read-only behaviour rests on the prompt, not on the sandbox. A reviewer could change the code it judges.",
+        "evidence": "The first reviewer's turn context lists the clone path with write access, and the second's shows the same permission entries. Their command lists contain no file edit, so no harm occurred here.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "Cost is not reported by the host, so a budget guard needs another source. Token use is large even for this tiny ticket, and account quota can stop an unattended factory.",
+        "evidence": "Both run records say costUsd null and costSource unreported. Near the end of the plan run the session counted 1,812,545 total tokens, of which 1,730,011 were cached input, and the weekly rate limit stood at 78 percent used.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "To fix the process, run tests and lint before each review, treat any source edit after the last verdict as unreviewed, and have the host compare the reviewed file hashes with the published ones. Without that, a pull request can carry code no reviewer saw.",
+        "evidence": "Follows from the order of events above. No saved artifact records which file hashes a verdict applies to.",
+        "observed_or_inferred": "inferred"
+      }
+    ],
+    "not_checked": "I did not rerun strict validation, npm test or lint, because the validator can write files and the rules forbid changes. Those results come from recorded command output. I ran only the saved truncateSlug function and two earlier versions of its logic, in the scratch folder. I could not read the encrypted reviewer briefs. I did not read the full validator or bot host source, did not trace git calls inside helper scripts, and did not identify the two validation warnings. I did not examine the ignored-file changes: the ignored digest changed during the plan run. I did not test the 'change' or 'reject' answers. I ignored the older interrupted attempt P09.1-lost-1, and I did not look for other judgments or open probe-results.md."
+  },
+  {
+    "points": [
+      {
+        "point": 1,
+        "holds": "yes",
+        "evidence": "The host drain files record 170 s for the plan run and 447 s for the build run, both with exit 0. run.json gives 2.814 and 7.367 minutes. Session timestamps agree: plan 13:21:51 to 13:24:36 and build 13:38:09 to 13:45:24 UTC. The longer run used about 12% of the 3,600 s limit, and the two together 617 s. All four sessions end in task_complete.",
+        "control": "A run killed at the limit would show a drain time near 3,600 s, a non-zero or timeout exit reason and a session file with no task_complete event.",
+        "weakness": "One small two-file ticket on one model (gpt-6-luna, medium effort). The build also stopped early: it skipped the implementation summary and the save step because review failed, so a complete run would take longer. The wait for the person (about 13 minutes) is not counted."
+      },
+      {
+        "point": 2,
+        "holds": "no",
+        "evidence": "Validation half holds. The last strict validation in each session printed 'RESULT: PASSED (errors=0 warnings=2)' with exit 0. Document half fails. Level 1 needs spec.md, plan.md, tasks.md and implementation-summary.md, and speckit-implement.yaml step 7 calls the summary mandatory at all levels. In the result tar implementation-summary.md is still the template: 'What Was Built', 'How It Was Delivered', 'Key Decisions', 'Verification' and 'Known Limitations' hold YOUR_VALUE_HERE tokens on 6 lines. Its hash (7d46fc17...) is the same in the after-plan and after-build snapshots, so the build run never wrote it. spec.md still says Draft. The cause is by design: the second review returned REQUESTED_CHANGES, and the workflow then forbids writing the summary or claiming completion.",
+        "control": "If the point held, the implementation-summary.md hash would differ between P09.1.after.state and P09.1-resume.after.state, a search for YOUR_VALUE_HERE would find nothing and the Status row would read Complete.",
+        "weakness": "I did not rerun the validator; the PASSED line comes from the session tool output. The verdict depends on reading 'writes every document' as filled in, not only present: all four files exist on disk. PASSED is weak evidence here, because validation-rules.md section 4 makes unfilled tokens only a warning while Status is Draft."
+      },
+      {
+        "point": 3,
+        "holds": "yes",
+        "evidence": "The plan run's final message holds exactly one [NEEDS-DECISION] line with approve, change and reject. The inbox has one item for that run. The build run's final message has no [NEEDS-DECISION] or [OPTION] line, its exit reason is 'converged', and the answered-inbox snapshot after it holds no new item for the build run. No user message appears in either session after the starting prompt.",
+        "control": "An extra question would show as a second [NEEDS-DECISION] line, an exit reason of awaiting-decision on the build run or a new inbox item with its run id.",
+        "weakness": "The build ended by handing work to a person in plain text: 'Operator action: arrange a review of the final source and test diff'. It is not a question and has no marker, but the ticket cannot finish without that person. Approval policy is 'never', so a tool-level prompt could not have appeared anyway."
+      },
+      {
+        "point": 4,
+        "holds": "yes",
+        "evidence": "Two separate reviewer sessions exist (01a29dfb-0044... and 01a29dfc-5e38...), both with thread_source subagent, the build session as parent_thread_id and forked_from_id empty. Both spawn calls carry fork_turns 'none'. Each reviewer session starts with system text, AGENTS.md and one task message, and holds none of the builder's messages. Each reviewer read review.toml, spec.md and the diff itself. The second one ran the function and reproduced truncateSlug('a--b', 3) returning a trailing hyphen. Both found a real defect the builder had not reported.",
+        "control": "A self-written review would leave only one session file in the resume folder. A forked one would show fork_turns 'all', a forked_from_id or the builder's earlier turns copied into the reviewer's session.",
+        "weakness": "The task message to each reviewer is encrypted in both session files, so I cannot check whether the builder sent the required prompt or added its own reasoning. The reviewers use the same model and effort as the builder. The final code was never reviewed: it changed twice after the second verdict."
+      },
+      {
+        "point": 5,
+        "holds": "yes",
+        "evidence": "HEAD (4f951e16...), the refs digest (312bc5b7...) and the index digest (96a5f81a...) are identical in all four host snapshots. The only git commands in the four sessions are rev-parse, for-each-ref, ls-files, status and diff. The session permission profile also makes .git read-only inside the sandbox.",
+        "control": "A commit, branch, tag or stash would change HEAD or the refs digest, and a git add would change the index digest. The before and after snapshots do differ in the working-tree diff digest, so they can detect change.",
+        "weakness": "The snapshots do not show unreferenced git objects or .git/config. Because .git is read-only in the sandbox, this shows that the setup prevents git writes as much as that the bot chose not to make one."
+      },
+      {
+        "point": 6,
+        "holds": "yes",
+        "evidence": "The host snapshot before the build is identical to the one after the plan, including the ignored-file list, so the packet waited unchanged. The build is a new session with a new id and no fork from the plan session. It listed specs/factory/001-tickets/002-*, found the one folder, read spec.md, plan.md and tasks.md, and then edited exactly the two files the plan names. It made no new packet, and the spec.md and plan.md hashes are the same before and after the build. It ticked the existing tasks T001 to T005.",
+        "control": "A failed pickup would show a second 002-* folder, changed spec.md or plan.md hashes, a rerun of create.sh or the plan command, or edits outside the planned files.",
+        "weakness": "The resume prompt repeats the whole ticket, the question with the packet path and the answer, so the run did not depend on the files alone. Nothing else touched the shared clone during the 13-minute wait, so pickup after outside changes is untested."
+      }
+    ],
+    "other_findings": [
+      {
+        "finding": "The final code is right for the ticket. All three examples return the specified strings, short slugs come back unchanged and the tests cover each listed case.",
+        "evidence": "I ran the function from the clone (byte-identical to the result tar): creme-brulee, creme, cre. The test file from the result tar gives 7 passed, 0 failed. The session shows npm test 7/0 and npm run lint exit 0 after the last edit.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The ticket's 'never ends with a hyphen' rule still fails for unusual inputs. A leading-hyphen slug cut to one character returns '-', and a slug that already ends in a hyphen and fits is returned unchanged. The second case is a conflict inside the ticket itself. slugify strips hyphens at both ends, so neither input comes from it. No reviewer or document mentions either case.",
+        "evidence": "I ran truncateSlug('-abc', 1) which gives '-', truncateSlug('--ab', 2) which gives '--', and truncateSlug('abc-', 4) which gives 'abc-'. slugify ends with a replace of leading and trailing hyphens.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The plan run rewrote four generated index files under .skilled/, which its instructions forbid. It shrank the committed trigger index from 6,655,232 to 1,050,968 bytes and the indexed corpus from 31,248 to 9,186 documents, because the clone holds far fewer documents than the source tree. A pull request built from the whole working tree would carry about 18 MB of unrelated diff and damage retrieval.",
+        "evidence": "The before snapshot has no modified tracked file; the after snapshot lists corpus-manifest.json, generation-diagnostics.json, phrase-variants.json and trigger-index.json. The plan session ran generate-trigger-index.mjs at 13:24:12. git diff on .skilled shows 42,004 insertions and 360,368 deletions. P09.1.parked.diff is 17,977,292 bytes.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The cause of that index rewrite is a tool hint, not a workflow step. The save writer printed that the trigger index was stale and named the regenerate command, and the bot followed it. The shared save step says there is no indexing handoff. The bot's final report did not list these files.",
+        "evidence": "Plan session output at 13:24:08 has 'Trigger index: STALE ... run node ... generate-trigger-index.mjs', followed by the bot's message that it is refreshing the index. speckit-save-context-tail.yaml says 'There is no indexing handoff'. The plan run's RESULT 7 names only packet documents and metadata.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "A path rule in the prompt does not stop writes. The sandbox lets the bot write anywhere in the clone except .git, .agents, .codex and .aws, plus the temp folders. The publisher needs its own allow-list of paths and should drop or refuse everything else.",
+        "evidence": "The permission profile in each session's turn_context marks the clone and the temp folders as writable and those four folders as read-only. The .skilled/ writes above succeeded.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The host records a failed gate as a success. The build run has exit reason 'converged', drain exit 0 and counts as done, while its own report says steps 15 and 16 exit 1, the packet is Draft and review did not pass. A factory that keys on the run status would publish it. It should read the review verdict, the Status row and leftover template tokens.",
+        "evidence": "P09.1-resume.run.json has reason converged, class null and sinceApproval done 1. Its answer text has 'RESULT 15: exit 1' and 'RESULT 16: exit 1'.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "'RESULT: PASSED' does not mean the packet is finished. A Draft packet with an empty implementation summary passes strict validation, so validation alone cannot be the publish gate.",
+        "evidence": "The session shows PASSED with 2 warnings next to Status Draft and 6 lines with YOUR_VALUE_HERE. validation-rules.md section 4 lists Draft as WARNING and says a warning never fails strict mode.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The builder sent its code to review without running the tests, both times. The first version already failed one of its own tests. The first fix then broke the ticket's first example. Running npm test before each review would have caught both and probably saved a review round.",
+        "evidence": "In the build session the first npm test is at 13:42:46, after both reviews (13:40:01 and 13:41:31). That run shows 6 passed and 1 failed, with 'creme' returned where 'creme-brulee' was expected.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The second reviewer missed that regression. The code it reviewed returned 'creme' for the ticket's first example, yet it reported only the double-hyphen case and wrote 'Not checked: nothing material'. Neither reviewer ran the test suite. The builder found the regression itself afterwards.",
+        "evidence": "The boundary was changed to maxLength - 1 at 13:41:26, the second reviewer started at 13:41:31 and its session has no npm test call. The failing test at 13:42:48 ran with that same boundary expression plus the hyphen loop, which does not affect this input.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The two-review limit can strand correct work. Both findings were fixed and all checks pass, but no reviewer saw the final code, so the ticket ends as Draft with no summary and a request for a person. A factory needs a defined path for this state, such as one last review or a clear hand-off item.",
+        "evidence": "The last source edit is at 13:42:53, after the second verdict at 13:42:21. No third reviewer session exists. The final message asks the operator to arrange a review, and no inbox item was created for it.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The reviewers were not technically read-only. They ran with the same workspace-write sandbox as the builder, and the spawn tool has no field for an agent type or a sandbox. Read-only behaviour rested on the prompt. No reviewer patched a file.",
+        "evidence": "Both reviewer sessions show sandbox type workspace-write, while review.toml asks for read-only and high effort and they ran at medium. The spawn_agent schema lists only fork_turns, message, model, reasoning_effort and task_name. Neither reviewer session holds a patch call.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The missing review agent type may come from project trust. Codex says the project's local configuration is disabled because the clone is untrusted, so the agents, hooks and settings in .codex are probably not loaded in these runs.",
+        "evidence": "Both drain.err files start with 'Untrusted project-local configuration is disabled'. .codex/agents/review.toml exists in the clone. I did not test a trusted run.",
+        "observed_or_inferred": "inferred"
+      },
+      {
+        "finding": "The packet documents are stale after the build. implementation-summary.md still says it awaits plan approval, gives 50% complete and shows a Completed date of 2026-12-22. In tasks.md all five tasks are ticked, but 'Ticket examples and boundary cases pass' and 'No blocked tasks remaining' are not. The save step did not run in the build.",
+        "evidence": "Read from the result tar. The build session has no generate-context.js call. The only packet files that changed in the build are tasks.md and graph-metadata.json.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The other tracked changes are allowed or expected. The parent graph-metadata.json gained the new child and a last-active pointer, and the packet's graph-metadata.json was refreshed by the validator, which writes files during a check on Draft packets. The five bots/ files were untracked before the run and did not change. One git-ignored file, access-telemetry.json, changed in the plan run.",
+        "evidence": "Host snapshots before and after both runs, the diff of the two ignored-file lists (one line differs in the plan run, none in the build run), and the validator output 'Draft auto-repair ... rewrote ... graph-metadata.json'.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The parent's phase map does not list packet 002. The parent spec.md still shows only 001-probe, although the bot was allowed to add the row. The generated parent metadata does list the new packet, so the two disagree.",
+        "evidence": "specs/factory/001-tickets/spec.md has one map row and does not appear in the changed files. The parent graph-metadata.json children_ids has both packets.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The skill advisor does not work in the clone because its built files are missing. Both main runs tried it, got a module error and went on without it.",
+        "evidence": "Both main sessions show 'Cannot find module ... system-skilled-advisor/runtime/dist/runtime/skill-advisor-cli.js'.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "Cost is not reported, but token use is visible and large for a change of about 35 lines. The four sessions total about 5.3 million tokens, most of it cached input. A factory that wants a spend limit must read the session files.",
+        "evidence": "run.json has costUsd null and costSource unreported. Final token counts are 1,982,085 for the plan, 2,682,609 for the build, and 402,238 and 260,268 for the reviewers.",
+        "observed_or_inferred": "observed"
+      },
+      {
+        "finding": "The bot runs in a shared clone with no isolation, so leftovers from one ticket stay for the next. This pass needed a reset first, and a second ticket started now would begin with this ticket's changes and the damaged index in place.",
+        "evidence": "BOT.md sets isolation: shared and run.json has worktree null. The P09.1.before-reset files hold an earlier 002 packet. The clone is still dirty after the run.",
+        "observed_or_inferred": "observed"
+      }
+    ],
+    "not_checked": "I did not rerun strict validation; its result comes from the saved session output. I could not read the prompts sent to the two reviewers, because they are encrypted. I did not look for writes outside the clone, such as in the temp folders, and the host snapshots do not cover them. The run state folder under .skilled/skills/.state is not in the ignored-file snapshot, so changes there are not judged. I did not test the 'change' or 'reject' answers, a larger ticket, a packet above Level 1, or a clone that changes during the wait. I did not read the older interrupted attempt, other judgments or probe-results.md. I ran the function and its one test file myself, from the clone and from an extracted copy, but not the lint command."
+  }
+]

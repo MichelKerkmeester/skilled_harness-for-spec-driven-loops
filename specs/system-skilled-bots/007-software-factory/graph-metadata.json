@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory",
+  "spec_folder": "system-skilled-bots/007-software-factory",
+  "parent_id": null,
+  "children_ids": [
+    "system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots",
+    "system-skilled-bots/007-software-factory/002-factory-live-probe",
+    "system-skilled-bots/007-software-factory/003-repo-profile-and-publisher",
+    "system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers",
+    "system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots",
+    "system-skilled-bots/007-software-factory/006-fixer-and-review-rotation",
+    "system-skilled-bots/007-software-factory/007-recipes-and-repository-fit",
+    "system-skilled-bots/007-software-factory/008-design-parity-bot",
+    "system-skilled-bots/007-software-factory/009-sk-code-alignment-bot"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "software factory phase parent spec",
+      "software factory loop bots",
+      "factory bots",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "007-software-factory operator decisions"
+    ],
+    "key_topics": [
+      "software",
+      "factory",
+      "phase",
+      "parent",
+      "spec",
+      "loop",
+      "bots",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md",
+      "002-factory-live-probe/probe-results.md",
+      ".skilled/bin/bots.cjs",
+      "001-research-software-factory-loop-bots/goal.md",
+      "002-factory-live-probe/goal.md",
+      "003-repo-profile-and-publisher/goal.md",
+      "004-feeder-and-ticket-trackers/goal.md",
+      "005-ticket-review-upkeep-bots/goal.md",
+      "006-fixer-and-review-rotation/goal.md",
+      "007-recipes-and-repository-fit/goal.md",
+      "008-design-parity-bot/goal.md",
+      "009-sk-code-alignment-bot/goal.md",
+      "scratch/skill-fit/ranked.md",
+      "scratch/skill-fit/verdicts.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "probe-results.md",
+        "kind": "doc",
+        "path": "002-factory-live-probe/probe-results.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "ranked.md",
+        "kind": "doc",
+        "path": "scratch/skill-fit/ranked.md",
+        "source": "derived"
+      },
+      {
+        "name": "verdicts.md",
+        "kind": "doc",
+        "path": "scratch/skill-fit/verdicts.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "the Skilled",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "tests",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "force",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "ultracode",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "no",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verbatim Operator Answers Each",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Private Attachment Links",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Claude",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The bots skill can run a file-defined bot on a schedule, a queue or an event, and Skilled already has workflows for planning, building and reviewing",
+    "created_at": "2026-12-22T05:23:57Z",
+    "last_save_at": "2026-12-23T04:03:57.900Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:1c2f8bc38443c073b920f67ecbd6c4a5ddd6e0149521fc343a71dd79f64ffe57",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "30d2626719c420aa061b4e0b625d1d1e3623cc26c1d60699ecf9ffd773af5752",
+      "decision-record.md": "fe50fb0fa79d890ee28203c566a654f09a2400c644573c3f0a701dfccaffda20"
+    },
+    "last_active_child_id": "system-skilled-bots/007-software-factory/003-repo-profile-and-publisher",
+    "last_active_at": "2026-12-22T17:44:25.157Z"
+  }
+}

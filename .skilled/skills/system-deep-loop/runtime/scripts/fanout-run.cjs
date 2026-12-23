@@ -4732,6 +4732,14 @@ function finalizeLineageCommand(input) {
   };
 }
 
+// A locked start skips the operator's config file, and these are off only because such a file
+// says so. The start carries them itself, so skipping the file turns nothing on.
+const CODEX_LOCKED_SETTINGS = Object.freeze([
+  'features.apps=false',
+  'features.plugins=false',
+  'features.memories=false',
+]);
+
 function buildCodexLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
   if (!isCodexBinaryAvailable(options.env || process.env)) {
     throw new ExecutorUnavailableError('cli-codex executor unavailable: command -v codex failed');
@@ -4753,7 +4761,19 @@ function buildCodexLineageCommand(lineage, prompt, resolvedSandbox, resolvedPerm
   if (lineage.serviceTier) {
     args.push('-c', `service_tier=${lineage.serviceTier}`);
   }
-  args.push('-c', 'approval_policy=never', '--sandbox', resolvedSandbox, '-');
+  args.push('-c', 'approval_policy=never');
+  if (webSearch === 'disabled') {
+    args.push('-c', 'web_search="disabled"');
+  }
+  // An operator rule can allow a command outside the sandbox, so a run that names its
+  // start ignores the rules in both cases. A run that names none keeps them.
+  if (options.lockedStart !== undefined) {
+    args.push('--ignore-rules');
+  }
+  if (options.lockedStart === true) {
+    args.push('--ignore-user-config', ...CODEX_LOCKED_SETTINGS.flatMap((setting) => ['-c', setting]));
+  }
+  args.push('--sandbox', resolvedSandbox, '-');
   // Budget argv entries land before the trailing stdin marker.
   const budget = contextBudgetTranslation(lineage);
   const budgeted = spliceBudgetArgs(args, budget, args.length - 1);
@@ -4798,6 +4818,16 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
     '--disallowedTools',
     'AskUserQuestion',
   ];
+  if (resolvedSandbox === 'read-only') {
+    // Plan mode is no sandbox, so a read-only run starts without a shell, the operator's
+    // connectors or a settings file, each of which could write or send something out.
+    if (options.lockedStart !== false) {
+      args.push('--strict-mcp-config', '--restricted', '--tools', 'Read,Grep,Glob');
+    }
+    if (options.readDir) {
+      args.push('--add-dir', options.readDir);
+    }
+  }
   if (lineage.reasoningEffort) {
     args.push('--effort', lineage.reasoningEffort);
   }

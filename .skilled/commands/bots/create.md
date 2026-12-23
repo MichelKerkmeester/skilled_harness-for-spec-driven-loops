@@ -1,6 +1,6 @@
 ---
 description: Write or edit a bot's BOT.md from the template or a recipe, then hand the check to /doctor:bots. :auto/:confirm.
-argument-hint: "<bot-id> [--repo <path>] [--recipe <name>] [:auto|:confirm]"
+argument-hint: "<bot-id> [--repo <path>] [--recipe <name>] [--recipes-dir <path>] [:auto|:confirm]"
 allowed-tools: Read, Write, Edit, Grep, Glob
 ---
 
@@ -16,7 +16,7 @@ This command is a thin router. It separates execution routing from user-facing p
 
 ## 1. ROUTER CONTRACT
 
-Route /bots:create to its presentation contract and workflow YAML. Write or edit one bots/<id>/BOT.md from the shipped template. With --recipe <name> it instead copies one recipe from the gallery at `.skilled/skills/system-skilled-bots/assets/recipes/`, fills the recipe's parameters and ends by printing the recipe's operator commands, running none of them.
+Route /bots:create to its presentation contract and workflow YAML. Write or edit one bots/<id>/BOT.md from the shipped template. With --recipe <name> it instead copies one recipe from the gallery at `.skilled/skills/system-skilled-bots/assets/recipes/`, fills the recipe's parameters and ends by printing the recipe's operator commands, running none of them. With --recipes-dir <path> beside --recipe, it reads the recipe from that private folder instead of the gallery. A missing folder or a recipe folder that is a link ends the run.
 
 Do not run a shell command or the bots CLI from this document. This command grants no Bash, so the definition check is not run here: `/doctor:bots` runs it read-only. The `skilled-bot-creation` packet of `system-skilled-bots` owns the create workflow, and the workflow YAML owns setup, execution mode and every step it runs.
 
