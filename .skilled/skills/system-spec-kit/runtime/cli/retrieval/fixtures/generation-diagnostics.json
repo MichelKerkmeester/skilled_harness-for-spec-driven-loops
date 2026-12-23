@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7386,
-    "ok": 22203,
+    "ok": 22208,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31214,
+  "documentsScanned": 31219,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "6e9b1f5227d53c0fae6cd53cc366e8a833a340b00cf4b536bfa8242ea5f86622",
+  "manifestHash": "a44eae9db8565e1b78afb52e1e7e13af35a56dc7be500d3edc84635cbbcd96e6",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -26,7 +26,7 @@
       "generic-workflow-word": 71,
       "numeric-only": 38,
       "prose-sentence": 15,
-      "single-token": 345,
+      "single-token": 344,
       "stop-word-only": 9,
       "template-default": 22
     },
@@ -35,9 +35,9 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48372,
+      "ok": 48397,
       "prose-sentence": 24,
-      "single-token": 151,
+      "single-token": 150,
       "stop-word-only": 1,
       "template-default": 19
     }
@@ -56026,10 +56026,6 @@
     },
     {
       "path": ".skilled/hooks/session-lifecycle/pi/session-start-context.ts",
-      "reason": "symlink not followed"
-    },
-    {
-      "path": ".skilled/hooks/session-lifecycle/pi/session-stop-context.ts",
       "reason": "symlink not followed"
     },
     {

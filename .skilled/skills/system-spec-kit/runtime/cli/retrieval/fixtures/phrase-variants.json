@@ -1,5 +1,5 @@
 {
-  "manifestHash": "6e9b1f5227d53c0fae6cd53cc366e8a833a340b00cf4b536bfa8242ea5f86622",
+  "manifestHash": "a44eae9db8565e1b78afb52e1e7e13af35a56dc7be500d3edc84635cbbcd96e6",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -17637,6 +17637,9 @@
     "bot checker every refusal": [
       "bot checker every refusal"
     ],
+    "bot cloud hand off": [
+      "bot cloud hand-off"
+    ],
     "bot commit trailer": [
       "bot commit trailer"
     ],
@@ -31357,6 +31360,9 @@
     "commit grammar decision": [
       "commit grammar decision"
     ],
+    "commit hint example": [
+      "commit hint example"
+    ],
     "commit hook checks": [
       "commit hook checks"
     ],
@@ -31426,6 +31432,9 @@
     ],
     "commit identifier minting": [
       "commit identifier minting"
+    ],
+    "commit message body hint": [
+      "commit message body hint"
     ],
     "commit message contract json": [
       "commit message contract json"
@@ -32498,6 +32507,9 @@
     "confidence floor counter": [
       "confidence floor counter"
     ],
+    "confidence floor mark": [
+      "confidence floor mark"
+    ],
     "confidence floored follow up": [
       "confidence-floored follow-up"
     ],
@@ -33067,6 +33079,9 @@
     ],
     "containment auto scope tasks": [
       "containment auto-scope tasks"
+    ],
+    "containment baseline cleanup": [
+      "containment baseline cleanup"
     ],
     "containment baseline prune": [
       "containment baseline prune"
@@ -40142,6 +40157,9 @@
     "deep research 1 16 1 0": [
       "deep-research 1.16.1.0"
     ],
+    "deep research 1 16 2 0": [
+      "deep-research 1.16.2.0"
+    ],
     "deep research 1 2 0 0": [
       "deep-research 1.2.0.0"
     ],
@@ -40378,6 +40396,9 @@
     ],
     "deep research install scripts doctor": [
       "deep research install scripts doctor"
+    ],
+    "deep research iteration timeout": [
+      "deep research iteration timeout"
     ],
     "deep research iterations": [
       "deep research iterations"
@@ -40843,6 +40864,9 @@
     "deep research v1 16 1 0": [
       "deep-research v1.16.1.0"
     ],
+    "deep research v1 16 2 0": [
+      "deep-research v1.16.2.0"
+    ],
     "deep research v1 2 0 0": [
       "deep-research v1.2.0.0"
     ],
@@ -40981,6 +41005,9 @@
     ],
     "deep review 1 13 1 0": [
       "deep-review 1.13.1.0"
+    ],
+    "deep review 1 13 2 0": [
+      "deep-review 1.13.2.0"
     ],
     "deep review 1 2 0 0": [
       "deep-review 1.2.0.0"
@@ -41302,6 +41329,9 @@
     ],
     "deep review iteration recorded": [
       "deep_review.iteration_recorded"
+    ],
+    "deep review iteration timeout": [
+      "deep review iteration timeout"
     ],
     "deep review leaf agent": [
       "deep-review leaf agent"
@@ -41846,6 +41876,9 @@
     ],
     "deep review v1 13 1 0": [
       "deep-review v1.13.1.0"
+    ],
+    "deep review v1 13 2 0": [
+      "deep-review v1.13.2.0"
     ],
     "deep review v1 2 0 0": [
       "deep-review v1.2.0.0"
@@ -49155,6 +49188,9 @@
     "empty packet closure gate": [
       "empty packet closure gate"
     ],
+    "empty packet entity list": [
+      "empty packet entity list"
+    ],
     "empty parent purpose backfill": [
       "empty parent purpose backfill"
     ],
@@ -49556,12 +49592,6 @@
     ],
     "entity density routing plan": [
       "entity density routing plan"
-    ],
-    "entity denylist": [
-      "entity denylist"
-    ],
-    "entity extraction": [
-      "entity extraction"
     ],
     "entity linker noise": [
       "entity linker noise"
@@ -52220,6 +52250,9 @@
     ],
     "fan out automation task breakdown": [
       "fan-out automation task breakdown"
+    ],
+    "fan out baseline copies": [
+      "fan-out baseline copies"
     ],
     "fan out budget table": [
       "fan-out budget table"
@@ -62772,9 +62805,6 @@
     "hook rename tasks": [
       "hook rename tasks"
     ],
-    "hook replay harness": [
-      "hook replay harness"
-    ],
     "hook routing smoke test": [
       "hook-routing smoke test"
     ],
@@ -65381,9 +65411,6 @@
     ],
     "internal spec references": [
       "internal spec references"
-    ],
-    "interprocess lock": [
-      "interprocess lock"
     ],
     "interrupted migration fixture tasks": [
       "interrupted migration fixture tasks"
@@ -72588,6 +72615,9 @@
     "mcp mobbin 1 1 1 0": [
       "mcp-mobbin 1.1.1.0"
     ],
+    "mcp mobbin 1 1 10 0": [
+      "mcp-mobbin 1.1.10.0"
+    ],
     "mcp mobbin 1 1 2 0": [
       "mcp-mobbin 1.1.2.0"
     ],
@@ -72647,6 +72677,9 @@
     ],
     "mcp mobbin v1 1 1 0": [
       "mcp-mobbin v1.1.1.0"
+    ],
+    "mcp mobbin v1 1 10 0": [
+      "mcp-mobbin v1.1.10.0"
     ],
     "mcp mobbin v1 1 2 0": [
       "mcp-mobbin v1.1.2.0"
@@ -77530,6 +77563,12 @@
     "mobbin search screens": [
       "mobbin search screens"
     ],
+    "mobbin ships enabled": [
+      "mobbin ships enabled"
+    ],
+    "mobbin sign in": [
+      "mobbin sign-in"
+    ],
     "mobbin tool surface": [
       "mobbin tool surface"
     ],
@@ -80762,6 +80801,9 @@
     ],
     "offline certificate verifier tasks": [
       "offline certificate verifier tasks"
+    ],
+    "offline chat channel drain": [
+      "offline chat channel drain"
     ],
     "offline cli smoke": [
       "offline CLI smoke"
@@ -110861,9 +110903,6 @@
     "save from a linked repository": [
       "save from a linked repository"
     ],
-    "save handler": [
-      "save handler"
-    ],
     "save handler readme doc sync": [
       "save handler readme doc sync"
     ],
@@ -113179,6 +113218,9 @@
     ],
     "session deduplication": [
       "session deduplication"
+    ],
+    "session end save removed": [
+      "session-end save removed"
     ],
     "session extraction and enrichment": [
       "session extraction and enrichment"
@@ -121639,6 +121681,9 @@
     "sk git 1 11 2 0": [
       "sk-git 1.11.2.0"
     ],
+    "sk git 1 11 20 0": [
+      "sk-git 1.11.20.0"
+    ],
     "sk git 1 11 3 0": [
       "sk-git 1.11.3.0"
     ],
@@ -121986,6 +122031,9 @@
     ],
     "sk git v1 11 2 0": [
       "sk-git v1.11.2.0"
+    ],
+    "sk git v1 11 20 0": [
+      "sk-git v1.11.20.0"
     ],
     "sk git v1 11 3 0": [
       "sk-git v1.11.3.0"
@@ -126662,9 +126710,6 @@
     "spec folder move destination": [
       "spec folder move destination"
     ],
-    "spec folder mutex": [
-      "spec folder mutex"
-    ],
     "spec folder names": [
       "spec folder names"
     ],
@@ -130267,9 +130312,6 @@
     "stop hook reap ownerless daemon": [
       "stop hook reap ownerless daemon"
     ],
-    "stop hook sandbox": [
-      "stop hook sandbox"
-    ],
     "stop main protection violation logging": [
       "stop main-protection violation logging"
     ],
@@ -132541,6 +132583,9 @@
     "system deep loop 2 3 13 0": [
       "system-deep-loop 2.3.13.0"
     ],
+    "system deep loop 2 3 14 0": [
+      "system-deep-loop 2.3.14.0"
+    ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
@@ -132870,6 +132915,9 @@
     ],
     "system deep loop v2 3 13 0": [
       "system-deep-loop v2.3.13.0"
+    ],
+    "system deep loop v2 3 14 0": [
+      "system-deep-loop v2.3.14.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -133543,6 +133591,9 @@
     "system skilled advisor 2 1 1 0": [
       "system-skilled-advisor 2.1.1.0"
     ],
+    "system skilled advisor 2 1 10 0": [
+      "system-skilled-advisor 2.1.10.0"
+    ],
     "system skilled advisor 2 1 2 0": [
       "system-skilled-advisor 2.1.2.0"
     ],
@@ -133606,6 +133657,9 @@
     "system skilled advisor v2 1 1 0": [
       "system-skilled-advisor v2.1.1.0"
     ],
+    "system skilled advisor v2 1 10 0": [
+      "system-skilled-advisor v2.1.10.0"
+    ],
     "system skilled advisor v2 1 2 0": [
       "system-skilled-advisor v2.1.2.0"
     ],
@@ -133650,6 +133704,9 @@
     ],
     "system skilled bots 1 0 5 0": [
       "system-skilled-bots 1.0.5.0"
+    ],
+    "system skilled bots 1 0 6 0": [
+      "system-skilled-bots 1.0.6.0"
     ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
@@ -133701,6 +133758,9 @@
     ],
     "system skilled bots v1 0 5 0": [
       "system-skilled-bots v1.0.5.0"
+    ],
+    "system skilled bots v1 0 6 0": [
+      "system-skilled-bots v1.0.6.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -134343,6 +134403,9 @@
     ],
     "system spec kit 2 19 5 0": [
       "system-spec-kit 2.19.5.0"
+    ],
+    "system spec kit 2 19 6 0": [
+      "system-spec-kit 2.19.6.0"
     ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
@@ -135051,6 +135114,9 @@
     ],
     "system spec kit v2 19 5 0": [
       "system-spec-kit v2.19.5.0"
+    ],
+    "system spec kit v2 19 6 0": [
+      "system-spec-kit v2.19.6.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
@@ -137413,6 +137479,12 @@
     ],
     "timeout sizing tasks": [
       "timeout sizing tasks"
+    ],
+    "timeoutseconds deep research": [
+      "timeoutSeconds deep research"
+    ],
+    "timeoutseconds deep review": [
+      "timeoutSeconds deep review"
     ],
     "timer status": [
       "timer status"
@@ -144023,6 +144095,9 @@
     "weak follow up session receipt": [
       "weak follow-up session receipt"
     ],
+    "weak match advisor line": [
+      "weak match advisor line"
+    ],
     "weak model authoring baseline": [
       "weak model authoring baseline"
     ],
@@ -144808,9 +144883,6 @@
     ],
     "withhold a command where none fits": [
       "withhold a command where none fits"
-    ],
-    "withspecfolderlock": [
-      "withSpecFolderLock"
     ],
     "wobble strokes": [
       "wobble strokes"
