@@ -1,0 +1,20 @@
+long after-locked-yes: no answer sent
+c46 after-grey-send: no answer sent
+c46 after-slide-off: no answer sent
+c46 after-one-click: no answer sent
+c46 after-send-slide-off: no answer sent
+c46 after-second-click: answer --scope once --hold 10 --repo /private/tmp/claude-501/s/775468380162/scratchpad/pics/run-c46 -- q-hello approve
+c120 after-grey-send: no answer sent
+c120 after-slide-off: no answer sent
+c120 after-one-click: no answer sent
+c120 after-send-slide-off: no answer sent
+c120 after-second-click: answer --scope once --hold 10 --repo /private/tmp/claude-501/s/775468380162/scratchpad/pics/run-c120 -- q-hello approve
+c80 after-grey-send: no answer sent
+c80 after-slide-off: no answer sent
+c80 after-one-click: no answer sent
+c80 after-send-slide-off: no answer sent
+c80 after-second-click: answer --scope once --hold 10 --repo /private/tmp/claude-501/s/775468380162/scratchpad/pics/run-c80 -- q-hello approve
+
+The same card at 80x24, sent through the footer:
+foot80 after-one-click: no answer sent
+foot80 after-second-click: answer --scope once --hold 10 --repo /private/tmp/claude-501/s/775468380162/scratchpad/pics/run-foot80 -- q-hello approve

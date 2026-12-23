@@ -33,13 +33,14 @@
       "lines"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
+      "scratch/mouse-run.txt",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs",
@@ -51,13 +52,15 @@
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
-      ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/mouse-click-targets.md"
+      ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/mouse-click-targets.md",
+      "scratch/baseline-tests.txt",
+      "pictures/long-locked.png"
     ],
     "entities": [],
     "causal_summary": "The answers on a card are lines of text that nobody can tell from buttons, and the button that sends hides in the footer",
     "created_at": "2026-12-23T11:51:07Z",
-    "last_save_at": "2026-12-23T11:55:43.256Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-23T12:55:42.796Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -66,13 +69,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:586c61d0c7fc1baff56fbe98a7e073445d66dc0bf0fd6e7c52b17f49f968c2dc",
+    "source_fingerprint": "sha256:5cd874bdfc90c6ad6eb0dd7f6043a186bf3aa99f57d69f86ac8ad9dd5d566108",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a451c15a3447c29219d1867bc1ed6adf7c8102bee9b2d105c2c98cb37d625527",
+      "spec.md": "48a4dd29210e11d3b81f8daf06fd544098290863b08938f15331e326c75ee943",
       "plan.md": "271a7538c44d3c560677d64a89030f9ac93c393b87ee520109b09e7932dca13f",
-      "tasks.md": "9b252de9d5cf702986abe8bd344f8d4b6ac7b9db685cf414882f7a30836dc010",
-      "implementation-summary.md": "25b3c8e9c5ec36bb3acbcddeb041a4931b8b46e06d573a8ccbbc61e256ad8c96"
+      "tasks.md": "b394868aca9131348d3211312efabea0e42200f2ffa72ea33426b31026bdef30",
+      "implementation-summary.md": "9b148352e58362c696417a9745d94f850562b49902aba737a5e30aa2f98475d7"
     },
     "last_active_child_id": null,
     "last_active_at": null

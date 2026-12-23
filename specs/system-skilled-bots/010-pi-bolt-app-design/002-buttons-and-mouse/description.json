@@ -6,15 +6,16 @@
     "phase",
     "buttons-and-mouse"
   ],
-  "lastUpdated": "2026-12-23T11:56:26.490Z",
+  "lastUpdated": "2026-12-23T12:55:23.199Z",
   "specId": "002",
   "folderSlug": "buttons-and-mouse",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 1,
+  "memorySequence": 2,
   "memoryNameHistory": [
-    "23-12-26_12-56__the-four-build-phases-002-to-005-are-planned-from.md"
+    "23-12-26_12-56__the-four-build-phases-002-to-005-are-planned-from.md",
+    "23-12-26_13-55__phase-2-is-built-and-closed-two-clicks-on-real.md"
   ]
 }
