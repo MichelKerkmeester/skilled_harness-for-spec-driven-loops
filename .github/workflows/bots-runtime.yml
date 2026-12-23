@@ -29,7 +29,9 @@ on:
       - '.skilled/scripts/git-hooks/lib/autostash-orphan-guard.sh'
       - '.opencode/scripts/git-hooks/lib/autostash-orphan-guard.sh'
       - '.skilled/scripts/git-hooks/post-commit'
+      - '.skilled/scripts/git-hooks/post-rewrite'
       - '.opencode/scripts/git-hooks/post-commit'
+      - '.opencode/scripts/git-hooks/post-rewrite'
       - '.skilled/bin/bots.cjs'
       - '.opencode/bin/bots.cjs'
       - '.github/workflows/bots-runtime.yml'
@@ -57,7 +59,9 @@ on:
       - '.skilled/scripts/git-hooks/lib/autostash-orphan-guard.sh'
       - '.opencode/scripts/git-hooks/lib/autostash-orphan-guard.sh'
       - '.skilled/scripts/git-hooks/post-commit'
+      - '.skilled/scripts/git-hooks/post-rewrite'
       - '.opencode/scripts/git-hooks/post-commit'
+      - '.opencode/scripts/git-hooks/post-rewrite'
       - '.skilled/bin/bots.cjs'
       - '.opencode/bin/bots.cjs'
       - '.github/workflows/bots-runtime.yml'
@@ -132,6 +136,10 @@ jobs:
       - name: Run the post-commit enqueue harness
         if: matrix.shard == 1
         run: bash .skilled/skills/system-skilled-bots/runtime/tests/post-commit-leg.test.sh
+
+      - name: Run the amend and rebase harness
+        if: matrix.shard == 1
+        run: bash .skilled/skills/system-skilled-bots/runtime/tests/post-rewrite-leg.test.sh
 
   bots-systemd:
     name: Bots systemd user timer backend on Linux

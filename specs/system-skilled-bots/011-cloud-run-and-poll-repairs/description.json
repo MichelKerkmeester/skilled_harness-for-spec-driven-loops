@@ -1,0 +1,21 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/011-cloud-run-and-poll-repairs",
+  "description": "Cloud run and poll repairs",
+  "keywords": [
+    "cloud",
+    "run",
+    "poll",
+    "repairs"
+  ],
+  "lastUpdated": "2026-12-23T10:30:16.365Z",
+  "specId": "011",
+  "folderSlug": "cloud-run-and-poll-repairs",
+  "parentChain": [
+    "system-skilled-bots"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "23-12-26_11-30__built-three-bot-fixes-every-clean-delegated-run.md"
+  ]
+}

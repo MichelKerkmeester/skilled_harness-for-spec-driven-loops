@@ -351,6 +351,9 @@ export function pullRequestLine(pull: PullRequestEvidence): string {
 /** The vendor state of a delegated run whose vendor took the task over and works on without the run. */
 export const HANDED_OFF = 'handed-off';
 
+/** The vendor state of a delegated run whose start may have opened a task the run could not confirm. */
+export const STARTED_UNKNOWN = 'started-unknown';
+
 /** What a reader is told about the vendor task of a delegated run. */
 export interface VendorFacts {
   state: string;

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/011-cloud-run-and-poll-repairs",
+  "spec_folder": "system-skilled-bots/011-cloud-run-and-poll-repairs",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cloud run and poll repairs",
+      "cloud run and poll repairs plan",
+      "cloud run and poll repairs tasks",
+      "cloud run and poll repairs implementation summary"
+    ],
+    "key_topics": [
+      "cloud",
+      "run",
+      "poll",
+      "repairs",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "codex",
+      "task",
+      "ended",
+      "finished"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".github/workflows/bots-runtime.yml",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/event-intake.ts",
+      ".skilled/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "A Codex cloud task that ended finished was judged in the local checkout, which never holds its work",
+    "created_at": "2026-12-23T10:19:25Z",
+    "last_save_at": "2026-12-23T10:50:04.414Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:45a9fe4c00dded5ff6328710e0d9f915c110a942094b85254150a64e8389f955",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4cd7bb892ca2c6d10849d70bb798ce1c71c1073bf8365f9a0638d842cafa6b43",
+      "plan.md": "a27f869da6bc4704a7033a346802b7c0a49118501bbe51af3fc1e3bcad4fdca3",
+      "tasks.md": "4f81fe97a6b3fa6262835e89d4a35c0e4fb487e3f489b91a615ce272571387fb",
+      "implementation-summary.md": "2f4e70293e6557137ddeeeab6b57d55f603b591d3381b2e26a61f2f70d333f77"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

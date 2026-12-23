@@ -112,7 +112,7 @@ import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES as BASE_REFUSAL_CAUSES, 
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
 import { costSourceBasis, readRunCost } from './run-cost.js';
-import { ANSWER_UNREADABLE, AWAITING_DECISION, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
+import { ANSWER_UNREADABLE, AWAITING_DECISION, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STARTED_UNKNOWN, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { endSteps, findPiSessionFile, startStepRecorder } from './run-steps-recorder.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
@@ -417,14 +417,24 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
 /** The outcome of one run, which is a refusal, a failure, a completed run or a parked run. */
 export type RunOutcome =
   | { kind: 'refused'; cause: RunRefusalCause; detail: string | null; runId: string | null; recordPath: string | null; itemId: string | null }
-  | { kind: 'failed'; reason: string; class: FailureClass | null; runId: string; recordPath: string | null; recursionGuard: boolean; resetAt?: number }
+  | {
+      kind: 'failed';
+      reason: string;
+      class: FailureClass | null;
+      runId: string;
+      recordPath: string | null;
+      recursionGuard: boolean;
+      resetAt?: number;
+      /** Present when a vendor may hold a task this run could not confirm, so a second start could open another one. */
+      startedUnknown?: true;
+    }
   | {
       kind: 'completed';
       runId: string;
       recordPath: string | null;
       /** The final answer text, read from the copy the post-run scan already redacted, or null when none was read. */
       answer: string | null;
-      /** Present when a vendor took the task over, so the run is done while its work is not. */
+      /** Present when the task ran at a vendor, so the run is done while its work is not in this checkout. */
       handedOff?: true;
     }
   | { kind: 'awaiting-decision'; runId: string; recordPath: string | null; itemId: string };
@@ -3183,9 +3193,10 @@ async function runSeeded(
     }
     const signal = answer !== null ? parseDecisionMarker(answer) : { kind: 'none' as const };
 
-    // A vendor that took the task over has only just started, so the checkout does not hold its work yet.
-    // Every step that would judge that work, or start more of it, is left out of this run.
-    const handedOff = outcome.clean && outcome.delegate?.state === HANDED_OFF;
+    // A vendor works on its own branch, so this checkout never holds the work of a delegated run, not even
+    // once the vendor reports the task finished. Every step that would judge that work, or start more of
+    // it, is left out of this run.
+    const handedOff = outcome.clean && outcome.delegate !== undefined;
     let exit: RunRecord['exit'];
     let result: RunOutcome;
     if (signal.kind === 'question') {
@@ -3369,6 +3380,7 @@ async function runSeeded(
         recordPath: null,
         recursionGuard: outcome.runnerExit === EXIT_CODES.recursionGuard,
         ...(reason === PROVIDER_UNAVAILABLE && outcome.resetAt !== undefined ? { resetAt: outcome.resetAt } : {}),
+        ...(outcome.delegate?.state === STARTED_UNKNOWN ? { startedUnknown: true } : {}),
       };
     }
 
