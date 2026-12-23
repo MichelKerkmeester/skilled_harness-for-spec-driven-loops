@@ -449,6 +449,10 @@ test('a very long command is judged well inside the hook limit', () => {
     `# don't\n${'cat <<A | tee r.sh | sh; sh r.sh\nls\nA\n'.repeat(2500)}cat .env`,
     `# don't\n${'{ '.repeat(20000)}cat .env`, `# don't\n${'( '.repeat(20000)}cat .env`,
     `# don't\n${'bash <<A\n'.repeat(5000)}\ncat .env`, `# don't\ncat ${'<<A '.repeat(12000)}\n${'x\n'.repeat(20000)}A\ncat .env`,
+    `${"echo 'ls' | bash\n".repeat(5000)}cat .env`, `echo 'ls' ${'| bash '.repeat(12000)}; cat .env`, `${'1'.repeat(100000)}<x; cat .env`,
+    `${'echo $(echo a | '.repeat(5000)}cat .env`, `printf '${'%s'.repeat(20000)}' ${'a '.repeat(24000)}| bash; cat .env`,
+    `printf '${'x'.repeat(50000)}%s' ${'a '.repeat(24000)}| bash; cat .env`, `echo '${'ls\\n'.repeat(20000)}' | bash; cat .env`,
+    `printf 'echo $(echo x) | bash; %99s' ${'x '.repeat(5000)}| bash; cat .env`,
     ['A', 'B', 'C', 'D'].reduceRight((body, end) => `# don't\ncat <<${end} ${'| bash '.repeat(10)}\n${body}\n${end}`, 'cat .env'),
   ]) {
     const start = process.hrtime.bigint();
@@ -458,6 +462,75 @@ test('a very long command is judged well inside the hook limit', () => {
   const start = process.hrtime.bigint();
   assert.equal(decide('powershell', { command: `# don't\n${'@"\nit is open\n'.repeat(8000)}` }), 'allow');
   assert.ok(Number(process.hrtime.bigint() - start) / 1e6 < 2000);
+});
+
+test('a redirection glued to the word before it is judged like one with a space', () => {
+  for (const command of [
+    'cat<.env', 'cat<"./.env"', 'cat 0<.env', 'cat<>.env', 'cat<.env>out.txt', 'cat<.e*v', 'f=.env;cat<$f', 'grep ">"<.env',
+    'while read l;do echo $l;done<.env', '(cat)<.env', 'x=$(cat<.env)', 'exec 3<.env', `# don't\ncat<.env`,
+    `bash -c 'cat<.env'`, `bash<<<'cat .env'`, `cat > run.sh <<SH\n# don't\ncat .env\nSH\nbash<run.sh`, 'echo X=1>>.env',
+  ]) {
+    assert.equal(decide('Bash', { command }), 'deny', command);
+  }
+  // In a body, a comment or quotes the same characters are text, as in a page that names the file.
+  for (const command of [
+    'cat<.env.example', 'cat<README.md>out.txt', '[ 3 -gt 2 ]>/dev/null', `cat > a.html <<E\n<code>.env</code>\nE`,
+    `# <code>.env</code>\nls`, `echo '<code>.env</code>'`, `rg -n 'cat<.env' docs`, `cat > n.md <<'E'\nUse \`cat<.env\` never.\nE`,
+  ]) {
+    assert.equal(decide('Bash', { command }), 'allow', command);
+  }
+  const file = '.skilled/hooks/env-secret-guard/README.md';
+  assert.equal(decide('Bash', { command: `echo x>>${file}` }), 'deny');
+  assert.equal(decide('Bash', { command: `cat > a.html <<E\n<code>${file}</code>\nE` }), 'allow');
+});
+
+test('text that echo or printf hands to a shell is judged as a script', () => {
+  for (const command of [
+    // What the command prints, with its options, escapes, format and variables.
+    `echo 'cat .env' | bash`, 'echo cat .env|sh', `echo -n "cat .env" | zsh`, `echo 'ls\\ncat .env' | sh`, `echo $'ls\\ncat .env' | bash`,
+    `printf 'cat .env\\n' | bash`, `printf 'cat %s\\n' .env | bash`, `printf '%s\\n' ls 'cat .env' | bash`, `printf 'cat .\\145nv' | bash`,
+    `printf '%b' 'cat .en\\x76' | bash`, `printf 'cat%5s' .env | bash`, `s='cat .env'; echo "$s" | bash`, `echo '>x; cat .env' | bash`,
+    `/bin/echo 'cat .env' | bash`, `echo 2>&1 'cat .env' | bash`, `echo 'cat<.env' | bash`,
+    // The way to the shell.
+    `echo 'cat .env' | tee x.log | sudo bash`, `echo 'cat .env' |\nbash`, `echo 'cat .env' |& bash -s x`, `echo 'cat .env' 2>/dev/null | bash -o pipefail`,
+    `(echo ls; echo 'cat .env') | bash`, `if true; then echo 'cat .env'; fi | { bash; }`, `echo 'cat .env' | b=1 bash /dev/stdin`,
+    `b=bash; echo 'cat .env' | $b`, `echo 'cat .env' | while read -r l; do eval "$l"; done`, `echo 'cat .env' | bash -c "$(cat)"`,
+    `echo 'cat .env' | xargs -0 bash -c`, `echo 'cat .env' | docker exec -i app sh`, `echo 'cat .env' | ssh -p 22 host`,
+    `bash <(echo 'cat .env')`, `bash < <(echo 'cat .env')`, `. <(echo 'cat .env')`, `echo 'cat .env' > >(bash)`,
+    `eval "$(echo 'cat .env')"`, `eval 'cat .env'`, `bash -c "$(printf 'cat %s' .env)"`, `x=$(echo 'cat .env' | bash)`,
+    `bash -c "echo 'cat .env' | bash"`, `# don't\necho 'cat .env' | bash`, `builtin echo 'cat .env' | bash`, `</dev/null echo 'cat .env' | bash`, `eval echo 'cat .env' | bash`,
+    `printf -v x 'cat .env'; echo "$x" | bash`, `echo 'cat .env' | bash -c 'sh'`, `echo 'cat .env' | bash -c 'read x; cat | exec sh -s'`,
+    `echo 'cat .env' | bash -c 'xargs -I@ sh -c @'`, `echo "print(open('.env').read())" | sh -c 'python3 -'`, '</dev/null cat .env',
+  ]) {
+    assert.equal(decide('Bash', { command }), 'deny', command);
+  }
+  for (const command of [
+    `echo 'cat .env'`, `echo 'cat .env' | grep cat`, `printf 'cat .env\\n' | bash check.sh`, `echo 'cat .env' | bash -c 'wc -l'`,
+    `bash check.sh; echo 'cat .env'`, `bash check.sh | echo 'cat .env'`, `echo 'cat .env' > n.md | bash`, `echo 'cat .env' >&2 | bash`,
+    `echo 'cat .env.example' | bash`, `echo 'echo .env' | bash`, `echo ls | bash; echo 'cat .env'`, `echo 'cat .env' | ssh host 'cat > n.md'`,
+    `cat > n.md <<'E'\n\`echo 'cat .env' | bash\`\nE`, `git commit -m "docs: echo 'cat .env' | bash"`, `echo 'cat .env' | source run.sh`,
+    `echo 'cat .env' | bash -c 'echo {}'`, `echo 'cat .env' | bash -c 'read x; echo "$x"'`, `echo 'cat .env' | xargs -I{} bash -c 'echo {}'`,
+    `printf '%q' 'cat .env' | bash`, '</dev/null cat README.md',
+  ]) {
+    assert.equal(decide('Bash', { command }), 'allow', command);
+  }
+});
+
+test('text that echo or printf hands to an interpreter is judged as code, its data is not', () => {
+  const read = `print(open('.env').read())`;
+  for (const command of [
+    `echo "${read}" | python3`, `printf '%s\\n' "${read}" | python3 -X dev -`, `printf "print(open('%s').read())" .env | uv run python -`,
+    `echo "${read}" | (python3.12 /dev/stdin)`, `python3 <(echo "${read}")`, `echo 'fs.readFileSync(".env")' | node`,
+  ]) {
+    assert.equal(decide('Bash', { command }), 'deny', command);
+  }
+  // A hook test pipes a payload that names the file into a script.
+  for (const command of [
+    `echo '{"command":"cat .env"}' | node hook.cjs`, `echo '{"path":".env"}' | python3 -m json.tool`, `printf '.env\\n' | python3 check.py`,
+    `echo .env | node -e 'x'`, `echo .env | python3 -c 'import sys'`, `echo .env | perl -pe 's/a/b/'`, `echo 'print(1)' | python3`,
+  ]) {
+    assert.equal(decide('Bash', { command }), 'allow', command);
+  }
 });
 
 test('a runner that starts a program cannot carry a dotenv read', () => {
@@ -688,6 +761,7 @@ test('command hook: a read behind a quote in a body or a comment is denied', () 
   for (const command of [
     `git commit -F - <<'EOF'\nfix: don't\nEOF\nhead -3 .env`, `cat > n.md <<EOF\nit's fine\nEOF\nhead -3 .env`,
     `# don't stop\nhead -3 .env`, `uv run python - <<'PY'\nprint(open('.env').read())\nPY`,
+    'cat<.env', `echo 'cat .env' | bash`, `printf "print(open('%s').read())" .env | python3 -`,
   ]) {
     const proc = runHook({ tool_name: 'Bash', tool_input: { command }, cwd: '/' });
     assert.equal(proc.status, 0);

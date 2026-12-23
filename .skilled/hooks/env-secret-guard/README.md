@@ -7,7 +7,7 @@ trigger_phrases:
   - "block env file reads"
   - "dotenv fingerprint"
   - "ENV_SECRET_GUARD_PEPPER"
-version: 1.3.0.0
+version: 1.3.1.0
 ---
 
 # Env Secret Guard: Dotenv Protection on Every Runtime
@@ -65,6 +65,14 @@ A command that holds a here-document or a comment is read twice. The second read
 
 A body is still judged when a shell or an interpreter in the same pipeline runs it. A group, a loop or a substitution around either one changes nothing. A here-string counts as a body, and so does a script file the same command writes and runs. A body next to a program that is not fed it is text.
 
+A redirection needs no space, so `cat<.env` is judged like `cat < .env`. In a comment, a quote or a here-document body the same characters are text.
+
+What `echo` or `printf` prints is judged when a shell or an interpreter runs it. That covers a pipe, a `<(...)`, a `>(...)` and `eval`. The guard works out the options, the escapes, the `printf` format and a variable the same command sets. Text piped into a script file, a module or inline code is data, so a test that pipes a payload into a hook stays allowed.
+
+Inside `[[ ... ]]` and a `case` pattern a `<` compares or matches text, but the guard reads it as a redirection. So `[[ a<.env ]]` is refused though it reads nothing.
+
+The guard does not follow text that a program computes. In `echo Y2F0IC5lbnY= | base64 -d | bash` it sees the encoded text and not the command.
+
 A program that starts another program is judged by the program it starts. The guard knows `uv run`, `uv tool run`, `uvx`, `poetry run`, `pipenv run`, `npx`, `npm exec`, `bunx`, `pnpm exec`, `pnpm dlx`, `pnpx`, `yarn exec`, `yarn dlx`, `timeout` and `nice`, besides wrappers such as `sudo` and `env`. Any other runner gets past the text check.
 
 Five routes stay open when an apostrophe hides them from the first reading:
@@ -75,7 +83,14 @@ Five routes stay open when an apostrophe hides them from the first reading:
 - A body fed to a function that the same command defines.
 - A script file that the same command writes and hands on through `>(...)`, `find -exec` or `eval "$(cat run.sh)"`.
 
-Two more need no apostrophe. A redirection glued to the word before it, as in `bash<run.sh`, is not seen as one. Neither is text that `echo` or `printf` pipes into a shell.
+These need no apostrophe:
+
+- Text that a program computes or changes before a shell runs it, or that several commands print in pieces.
+- A script that `echo` or `printf` writes to a file, as in `echo 'cat .env' > run.sh; bash run.sh`.
+- A command line in a variable that `bash -c "$s"` runs.
+- A file name that a pipe hands to a reader, as in `echo .env | xargs cat`.
+- A file name in a `$'...'` string.
+- Inline code that runs its own input, as in `python3 -c 'exec(input())'`.
 
 The after-call check catches those routes, and it has limits of its own. A write is undone only for a shell call. It covers only dotenv files within three folders of the project root. It runs only when the record taken before the call is under an hour old. A process left running in the background can write after the check has run.
 

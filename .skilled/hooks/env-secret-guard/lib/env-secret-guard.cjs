@@ -67,7 +67,7 @@ const READ_VERBS = new Set([
   'get-content', 'gc', 'type', 'select-string', 'copy-item', 'set-content', 'add-content',
 ]);
 // Words that run the next word as the program, so `sudo cat .env` is judged as `cat`.
-const PASS_THROUGH = new Set(['sudo', 'command', 'exec', 'nohup', 'time', 'env', 'xargs']);
+const PASS_THROUGH = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'xargs']);
 // Options of those wrappers that take the following word as their value, so
 // `sudo -u root cat .env` skips `root` and still finds `cat`.
 const WRAPPER_VALUE_OPTIONS = {
@@ -151,6 +151,23 @@ const MAX_SHELL_NESTING = 4;
 const PRODUCERS = new Set(['echo', 'printf', 'realpath', 'readlink', 'basename']);
 // Programs that write their operands to the output, so a loaded variable handed to one is printed.
 const PRINTERS = new Set(['echo', 'printf', 'print', 'write-output', 'write-host']);
+// One escape that `echo -e` and the format of `printf` decode, and one `printf` directive.
+const PRINT_ESCAPE = String.raw`\\(?:x[\da-fA-F]{1,2}|u[\da-fA-F]{1,4}|U[\da-fA-F]{1,8}|0?[0-7]{1,3}|[\s\S])`;
+const PRINT_ESCAPES = new RegExp(PRINT_ESCAPE, 'g');
+const PRINTF_PARTS = new RegExp(String.raw`%%|%([-+ #0]*)(\*|\d+)?(?:\.(\*|\d*))?[hlLqjzt]*([a-zA-Z])|${PRINT_ESCAPE}`, 'g');
+const ESCAPED_CHARACTERS = { a: '\x07', b: '\b', c: '', e: '\x1b', E: '\x1b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v' };
+// A format repeats for every operand, so a short command can print a long text. It is followed this far past the
+// length of the command's own words.
+const MAX_PRINTED_GROWTH = 16 * 1024;
+const MAX_PRINTED_WIDTH = 100;
+// Printed text is followed out of this many nested groups, so deep nesting costs no time.
+const MAX_PRINT_LEVELS = 6;
+// The names of a program's standard input.
+const STANDARD_INPUT = /^(?:-|\/dev\/stdin|\/dev\/fd\/0|\/proc\/self\/fd\/0)$/;
+// Options that take the next word, so `bash -o pipefail` and `python3 -X dev` name no script file.
+const SHELL_VALUES = new Set(['-o', '+o', '-O', '+O', '--rcfile', '--init-file']);
+const INTERPRETER_VALUES = new Set(['-W', '-X', '-r', '--require', '--import', '--input-type', '-C', '--conditions', '-I']);
+const SSH_VALUES = /^-[A-Za-z]*[BbcDEeFIiJLlmOoPpQRSWw]$/;
 // Shell builtins that list every variable when given no name.
 const VARIABLE_LISTERS = new Set(['export', 'declare', 'typeset', 'set']);
 // PowerShell's directory listers, which list the environment when pointed at `Env:`.
@@ -158,6 +175,9 @@ const POWERSHELL_LISTERS = new Set(['get-childitem', 'gci', 'dir', 'ls']);
 // Stands in for a `$` the shell keeps literal; a control character no command
 // line uses, so it never collides with a real word.
 const LITERAL_DOLLAR = '\u0001';
+// Stand in for a quoted `<` and `>`, which are text and no redirection.
+const LITERAL_LESS = '\u0003';
+const LITERAL_GREATER = '\u0004';
 // Marks the pipeline a simple command belongs to, as a word of its own before
 // the command: this character and the pipeline's number.
 const PIPELINE_MARK = '\u0002';
@@ -288,13 +308,19 @@ function pathsFromToolInput(input, depth = 0) {
  * `.env`. A pattern such as `"API_KEY|PORT"` therefore stays one word.
  * PowerShell escapes with a backtick, so there a backslash is a path separator.
  * @param {string} command
+ * A redirection starts a word of its own, so `cat<.env` splits like `cat <.env`.
  * @param {string} [escape] - The escape character: `\` for POSIX shells, `` ` `` for PowerShell.
+ * @param {{splitRedirects?: boolean, holdOperators?: boolean}} [options] - `splitRedirects` is off for a text that
+ *   may hold prose, where `<code>.env</code>` is no redirection. `holdOperators` marks each quoted `<` and `>`.
  */
-function simpleCommands(command, escape = '\\') {
+function simpleCommands(command, escape = '\\', { splitRedirects = true, holdOperators = false } = {}) {
   const commands = [];
   let words = [];
   let word = null;
   let quote = null;
+  // True while the word is only an unquoted redirection, such as `2>` or `<<`.
+  let opening = false;
+  let afterOperator = false;
   const endWord = () => {
     if (word !== null) words.push(word);
     word = null;
@@ -306,7 +332,8 @@ function simpleCommands(command, escape = '\\') {
   };
   // A `$` the shell keeps literal, inside single quotes or escaped, is held as
   // LITERAL_DOLLAR so expandVariables never expands it.
-  const literal = (ch) => (ch === '$' ? LITERAL_DOLLAR : ch);
+  const held = (ch) => (holdOperators && ch === '<' ? LITERAL_LESS : holdOperators && ch === '>' ? LITERAL_GREATER : ch);
+  const literal = (ch) => (ch === '$' ? LITERAL_DOLLAR : held(ch));
   for (let i = 0; i < command.length; i += 1) {
     const c = command[i];
     if (quote === "'") {
@@ -315,11 +342,13 @@ function simpleCommands(command, escape = '\\') {
     } else if (quote === '"') {
       if (c === '"') quote = null;
       else if (c === escape && i + 1 < command.length) word += literal(command[++i]);
-      else word += c;
+      else word += held(c);
     } else if (c === "'" || c === '"') {
       quote = c;
       word = word ?? '';
+      opening = false;
     } else if (c === escape && i + 1 < command.length) {
+      opening = false;
       word = (word ?? '') + literal(command[++i]);
     } else if (c === '|' || c === ';' || c === '&' || c === '\n') {
       endCommand();
@@ -329,6 +358,15 @@ function simpleCommands(command, escape = '\\') {
     } else if (/\s/.test(c)) {
       endWord();
     } else {
+      const isOperator = c === '<' || c === '>';
+      if (isOperator && splitRedirects && word !== null && !opening) endWord();
+      if (word === null) {
+        opening = true;
+        afterOperator = false;
+      }
+      // Only a file number can stand before the operator, and what follows it is the target.
+      if (!isOperator && (afterOperator || c < '0' || c > '9')) opening = false;
+      afterOperator = isOperator;
       word = (word ?? '') + c;
     }
   }
@@ -349,6 +387,7 @@ function substitutionBodies(command, escape = '\\') {
  * Every command substitution in a command line with its position: `start` is
  * the index of its `$`, `<`, `>` or opening backtick and `end` the index just
  * past its close. `kind` is `$` for `$(...)` and backticks, else `<` or `>`.
+ * `quoted` is set inside double quotes, where the output stays one word.
  */
 function substitutionSpans(command, escape = '\\') {
   const bodies = [];
@@ -370,7 +409,7 @@ function substitutionSpans(command, escape = '\\') {
     } else if (c === '`') {
       const end = command.indexOf('`', i + 1);
       if (end < 0) break;
-      bodies.push({ body: command.slice(i + 1, end), start: i, end: end + 1, kind: '$' });
+      bodies.push({ body: command.slice(i + 1, end), start: i, end: end + 1, kind: '$', quoted: quote === '"' });
       i = end;
     } else if (c === '(' && i > 0 && '$<>'.includes(command[i - 1])) {
       let depth = 1;
@@ -379,7 +418,7 @@ function substitutionSpans(command, escape = '\\') {
         if (command[j] === '(') depth += 1;
         else if (command[j] === ')') depth -= 1;
       }
-      bodies.push({ body: command.slice(i + 1, depth === 0 ? j - 1 : j), start: i - 1, end: j, kind: command[i - 1] });
+      bodies.push({ body: command.slice(i + 1, depth === 0 ? j - 1 : j), start: i - 1, end: j, kind: command[i - 1], quoted: quote === '"' });
       i = j - 1;
     }
   }
@@ -399,6 +438,10 @@ function substitutionSpans(command, escape = '\\') {
  * is. What a group holds is fed to the programs after its `|`, and what a
  * substitution holds to the whole pipeline it stands in. When there is a body,
  * each command starts with the mark of its pipeline.
+ *
+ * What `echo` or `printf` prints is a body too, fed to the programs after its
+ * `|` or in the substitution around it. It is held as an object from
+ * printedCommand, because its text can depend on variables.
  * @param {string} command
  * @param {{powershell?: boolean, carried?: {bodies: string[], pipelines: object[]}, isBody?: boolean, depth?: number}} [options]
  *   `isBody` reads `command` as an unquoted body, where only substitutions count.
@@ -406,7 +449,7 @@ function substitutionSpans(command, escape = '\\') {
  */
 function commandLinesOnly(command, { powershell = false, carried = { bodies: [], pipelines: [] }, isBody = false, depth = 0 } = {}) {
   if (depth > MAX_SHELL_NESTING) return '';
-  if (!isBody && !(powershell ? /#|@['"]/ : /#|<</).test(command)) return command;
+  if (!isBody && !(powershell ? /[#|]|@['"]/ : /[#|]|<<|[<>]\(/).test(command)) return command;
   const { bodies, pipelines } = carried;
   const escape = powershell ? '`' : '\\';
   const length = command.length;
@@ -421,13 +464,25 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
   let unfinished = null;
   let lastHereStringEnd = null;
   let atWordStart = true;
+  let i = 0;
 
   const addPipeline = (parent, fed = []) => pipelines.push({ parent, fed }) - 1;
   const openLevel = (closer) => {
     const parent = levels[levels.length - 1]?.pipeline;
-    levels.push({ parent, pipeline: addPipeline(parent), closer, held: [], firstBody: bodies.length, atCommand: true });
+    levels.push({ parent, pipeline: addPipeline(parent), closer, held: [], firstBody: bodies.length, atCommand: true, commandStart: null });
+  };
+  /** Hold what the command that ends at `end` prints for the programs its output goes to. */
+  const endCommand = (level, end) => {
+    const start = level.commandStart;
+    level.commandStart = null;
+    if (start === null || levels.length > MAX_PRINT_LEVELS) return;
+    const printed = printedCommand(command.slice(start, end), escape);
+    if (!printed) return;
+    const index = bodies.push(printed) - 1;
+    (printed.toSubstitution ? pipelines[level.pipeline].fed : level.held).push([index, index + 1]);
   };
   const closeLevel = (index, isSubstitution) => {
+    endCommand(levels[levels.length - 1], i);
     // Bodies are numbered in order, so what a level holds is one range.
     const range = [levels[index].firstBody, bodies.length];
     levels.length = index;
@@ -435,7 +490,10 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
     const around = levels[index - 1];
     (isSubstitution ? pipelines[around.pipeline].fed : around.held).push(range);
   };
-  const endPipeline = (level) => Object.assign(level, { pipeline: addPipeline(level.parent), held: [], atCommand: true });
+  const endPipeline = (level) => {
+    endCommand(level, i);
+    Object.assign(level, { pipeline: addPipeline(level.parent), held: [], atCommand: true });
+  };
   /** Go on in the same pipeline, where the output of a closed group now arrives. */
   const passOn = (level) => {
     if (level.held.length) Object.assign(level, { pipeline: addPipeline(level.pipeline, level.held), held: [] });
@@ -488,7 +546,6 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
   };
 
   openLevel();
-  let i = 0;
   while (i < length) {
     const c = command[i];
     const frame = frames[frames.length - 1];
@@ -511,6 +568,8 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
       level.atCommand = false;
       SHELL_WORD.lastIndex = i;
       shellWord = powershell ? null : SHELL_WORD.exec(command)?.[0];
+      // After `2>&1` the same command goes on, so its start stays.
+      if (!shellWord) level.commandStart ??= i;
     }
     if (shellWord) {
       taken = shellWord;
@@ -615,6 +674,7 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
     } else if (c === '|' && command[i + 1] !== '|') {
       atWordStart = true;
       if (command[i + 1] === '&') taken += '&';
+      endCommand(level, i);
       passOn(level);
     } else if (c === ';' || command.startsWith('||', i) || command.startsWith('&&', i)) {
       atWordStart = true;
@@ -637,6 +697,7 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
     i += taken.length;
   }
   for (const frame of frames) if (frame.hereString) endHereString(frame, length);
+  endCommand(levels[levels.length - 1], length);
   // A body with an unfinished substitution is an error in the shell, and its open end would swallow what follows.
   if (isBody) return frames.length > 1 ? '' : out;
   return bodies.length ? out : withoutMarks(out);
@@ -653,11 +714,104 @@ function producedText(body, escape, depth) {
   const [program, ...args] = commands[0];
   const verb = baseName(program).toLowerCase();
   if (!PRODUCERS.has(verb)) return null;
-  const operands = args.filter((word) => !word.startsWith('-'));
-  if (verb === 'printf') {
-    return operands.length > 1 && operands[0].includes('%') ? operands.slice(1).join('') : (operands[0] ?? '');
+  // The shell drops the newlines at the end of a substitution.
+  if (PRINTERS.has(verb)) return (printedTexts(verb, args)[0] ?? '').replace(/\n+$/, '');
+  return args.filter((word) => !word.startsWith('-')).join(' ');
+}
+
+/** The character one escape of `echo -e` or `printf` stands for, or the escape as it is when it stands for none. */
+function decodeEscape(escape) {
+  const code = escape.slice(1);
+  if (code in ESCAPED_CHARACTERS) return ESCAPED_CHARACTERS[code];
+  if (/^[xuU]./.test(code)) return String.fromCodePoint(Math.min(parseInt(code.slice(1), 16), 0x10ffff));
+  if (/^[0-7]/.test(code)) return String.fromCharCode(parseInt(code, 8) % 256);
+  return /^[\\'"]$/.test(code) ? code : escape;
+}
+
+/** What `printf` prints for a format and its operands. The format repeats until every operand is used. */
+function printfText([format = '', ...operands]) {
+  let text = '';
+  let used = 0;
+  let work = 0;
+  const most = operands.reduce((sum, word) => sum + word.length, format.length) + MAX_PRINTED_GROWTH;
+  const next = () => operands[used++] ?? '';
+  for (let before = -1; before < used && (before < 0 || used < operands.length) && work < most; work += format.length) {
+    before = used;
+    text += format.replace(PRINTF_PARTS, (part, flags, width, precision, type) => {
+      if (part === '%%') return '%';
+      if (!type) return decodeEscape(part);
+      const wide = Math.min(Number(width === '*' ? next() : width) || 0, MAX_PRINTED_WIDTH);
+      const kept = precision === '*' ? next() : precision;
+      let value = next();
+      if (type === 'b') value = value.replace(PRINT_ESCAPES, decodeEscape);
+      if (type === 'c') value = value.slice(0, 1);
+      if (type === 'q') value = value.replace(/[^\w./-]/g, '\\$&');
+      if (type === 's' && kept !== undefined) value = value.slice(0, Number(kept) || 0);
+      return flags.includes('-') ? value.padEnd(wide) : value.padStart(wide);
+    });
   }
-  return operands.join(' ');
+  return text.slice(0, most);
+}
+
+/**
+ * The texts `echo` or `printf` can print for its operands. Shells differ in
+ * whether a plain `echo` decodes `\n`, so a text with an escape gives both.
+ */
+function printedTexts(verb, args) {
+  if (verb === 'printf') {
+    if (args[0] === '-v') return [];
+    return [printfText(args[0] === '--' ? args.slice(1) : args)];
+  }
+  const first = args.findIndex((word) => !/^-[A-Za-z]*$/.test(word));
+  const text = (first < 0 ? [] : args.slice(first)).join(' ');
+  const decoded = text.replace(PRINT_ESCAPES, decodeEscape);
+  return decoded === text ? [text] : [text, decoded];
+}
+
+/**
+ * The `echo` or `printf` a command line runs, with the operands it prints, or
+ * null for any other program and for output that goes to a file. Its
+ * substitutions are left out, since a program computes what they print.
+ * `toSubstitution` is set when the output goes to a `>(...)`.
+ */
+function printedCommand(line, escape, depth = 0) {
+  const noVars = new Map();
+  // The start of a line shows its program, so a long line of another program is not read.
+  const program = resolveProgram(simpleCommands(line.slice(0, 200), escape).flat(), '/', noVars).verb;
+  if (program === 'eval' && depth < MAX_SHELL_NESTING) {
+    const evaluated = resolveProgram(simpleCommands(line, escape).flat(), '/', noVars).args.join(' ');
+    return printedCommand(restoreDollar(evaluated), escape, depth + 1);
+  }
+  if (!PRINTERS.has(program)) return null;
+  const expanded = expandProducers(escape === '\\' ? withoutAnsiQuotes(line) : line, escape);
+  let text = '';
+  let last = 0;
+  let toSubstitution = false;
+  for (const { start, end, kind } of substitutionSpans(expanded, escape)) {
+    text += expanded.slice(last, start);
+    last = end;
+    toSubstitution ||= kind === '>';
+  }
+  const words = simpleCommands(text + expanded.slice(last), escape, { holdOperators: true }).flat();
+  const { verb, args } = resolveProgram(words, '/', noVars);
+  if (!PRINTERS.has(verb)) return null;
+  const operands = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const redirect = args[i].match(/^(\d*)(<>?|>>?)([\s\S]*)$/);
+    if (!redirect) {
+      operands.push(args[i]);
+      continue;
+    }
+    const target = redirect[3] || args[i += 1];
+    const leaves = redirect[2][0] === '>' && /^1?$/.test(redirect[1]) && target && !/^(?:1|\/dev\/(?:stdout|fd\/1))$/.test(target);
+    if (leaves && !toSubstitution) return null;
+  }
+  return { verb, operands, toSubstitution, texts: [] };
+}
+
+/** A command line with each `$'...'` decoded and written as a plain quoted word. */
+function withoutAnsiQuotes(line) {
+  return line.replace(/\$'((?:[^'\\]|\\[\s\S])*)'/g, (_, text) => `'${text.replace(PRINT_ESCAPES, decodeEscape).replaceAll("'", `'\\''`)}'`);
 }
 
 /**
@@ -675,7 +829,8 @@ function expandProducers(command, escape = '\\', depth = 0) {
     if (span.kind !== '$') continue;
     const text = producedText(span.body, escape, depth);
     if (text === null) continue;
-    const escaped = [...text].map((ch) => (/[\w./$\s-]/.test(ch) ? ch : escape + ch)).join('');
+    // Outside quotes a newline in the output splits words like a space.
+    const escaped = [...(span.quoted ? text : text.replaceAll('\n', ' '))].map((ch) => (/[\w./$\s-]/.test(ch) ? ch : escape + ch)).join('');
     result += command.slice(last, span.start) + escaped;
     last = span.end;
   }
@@ -696,6 +851,11 @@ function expandVariables(word, vars) {
 /** A word with each literal `$` held by simpleCommands put back. */
 function restoreDollar(word) {
   return word.split(LITERAL_DOLLAR).join('$');
+}
+
+/** A word with each quoted `<` and `>` held by simpleCommands put back. */
+function restoreOperators(word) {
+  return word.replaceAll(LITERAL_LESS, '<').replaceAll(LITERAL_GREATER, '>');
 }
 
 /** A text without the pipeline marks commandLinesOnly put in it. */
@@ -892,6 +1052,12 @@ function resolveProgram(words, cwd, vars) {
       if (started.python) return { index, viaRunner, verb: 'python', args: words.slice(index) };
       continue;
     }
+    // A redirection can stand before the program, as in `</dev/null cat file`.
+    const redirect = word.match(/^\d*[<>]+(?!\()(.*)$/);
+    if (redirect) {
+      index += redirect[1] ? 1 : 2;
+      continue;
+    }
     if (!PASS_THROUGH.has(word)) break;
     const valueOptions = WRAPPER_VALUE_OPTIONS[word] || new Set();
     const wrapper = word;
@@ -918,7 +1084,7 @@ function resolveProgram(words, cwd, vars) {
   }
   const verb = baseName(words[index] || '').toLowerCase();
   // `python3.12` and `node22` are the interpreter without its version.
-  const unversioned = verb.replace(/[\d.]+$/, '');
+  const unversioned = verb.replace(/(?<![\d.])[\d.]+$/, '');
   return { index, viaRunner, verb: INLINE_CODE[unversioned] ? unversioned : verb, args: words.slice(index + 1) };
 }
 
@@ -987,15 +1153,19 @@ function writtenScripts(commands, pipelines, vars) {
 /**
  * The first hit `judge` gives for a body fed to a pipeline or to one around it,
  * or null. `clean` holds what this judge already passed, so a body is judged
- * once however many programs are fed it.
+ * once however many programs are fed it. With `printed` it judges what `echo`
+ * and `printf` print and no other body, without it the other way round.
  */
-function fedTarget(pipeline, { bodies, pipelines }, clean, judge) {
+function fedTarget(pipeline, { bodies, pipelines }, clean, judge, printed = false) {
   for (let at = pipeline; pipelines[at] && !clean.has(pipelines[at]); at = pipelines[at].parent) {
     for (const [from, to] of pipelines[at].fed) {
       for (let index = from; index < to; index += 1) {
-        if (clean.has(index)) continue;
-        const hit = judge(bodies[index]);
-        if (hit) return hit;
+        const body = bodies[index];
+        if (clean.has(index) || (typeof body !== 'string') !== printed) continue;
+        for (const text of printed ? body.texts : [body]) {
+          const hit = judge(text);
+          if (hit) return hit;
+        }
         clean.add(index);
       }
     }
@@ -1032,36 +1202,105 @@ function startsShell(verb, words) {
 }
 
 /**
- * The dotenv path a shell command reads or redirects into, or null.
- * @param {string|string[]} command - A command string, or an argv array as Codex sends it.
- * @param {string} [cwd] - Directory relative paths and globs resolve against.
- * @param {number} [depth] - Nesting level of a substitution or `-c` script; callers pass 0.
- * @param {{powershell?: boolean, carried?: {bodies: string[], pipelines: object[]}|null}} [options] -
- *   `powershell` makes the backtick the escape character. `carried` is set on the second look, over the
- *   output of commandLinesOnly.
- * @returns {string|null} The word or name that targets a dotenv file.
+ * True when a program with these arguments runs what it reads on its standard
+ * input. A script file, a module or inline code makes that input plain data.
+ * A shell's `-c` script is judged by runsPipedText.
  */
-function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell = false, carried = null } = {}) {
-  const text = Array.isArray(command) ? argvScript(command) : command;
-  // No substring pre-filter: the shell joins `.e"nv"` into `.env` only after tokenizing.
-  if (typeof text !== 'string' || !text || depth > MAX_SHELL_NESTING) return null;
-  if (depth === 0 && !carried) listedDotenvNames.clear();
-  const escape = powershell ? '`' : '\\';
-  for (const body of substitutionBodies(text, escape)) {
-    const hit = shellDotenvTarget(body, cwd, depth + 1, { powershell, carried });
-    if (hit) return hit;
+function runsItsInput(args, codeOptions) {
+  const values = codeOptions ? INTERPRETER_VALUES : SHELL_VALUES;
+  for (let i = 0; i < args.length; i += 1) {
+    const word = args[i];
+    const redirect = word.match(/^\d*[<>]+(?!\()(.*)$/);
+    // `bash <(echo ...)` runs the output of the substitution, and `bash < <(echo ...)` too.
+    if (word.startsWith('<(') || (redirect && args[i + 1]?.startsWith('<('))) return true;
+    if (redirect) {
+      if (!redirect[1]) i += 1;
+    } else if (STANDARD_INPUT.test(word)) {
+      return true;
+    } else if (codeOptions?.has(word)) {
+      // `xargs python3 -c` hands its input over as the code.
+      return i + 1 >= args.length;
+    } else if (codeOptions ? word === '-m' : /^-[A-Za-z]*s[A-Za-z]*$/.test(word)) {
+      return !codeOptions;
+    } else if (/^[-+]/.test(word)) {
+      if (values.has(word)) i += 1;
+    } else if (word !== 'run' || !codeOptions) {
+      return false;
+    }
   }
-  // `f=.env; cat "$f"` reads the file through a variable, so every assignment
-  // in the line is remembered before any word is judged.
+  return true;
+}
+
+/** How a simple command runs text piped into it: as `code` of an interpreter, as a shell `script` or not at all, null. */
+function runsPipedText(verb, args, words) {
+  if (INLINE_CODE[verb]) return runsItsInput(args, INLINE_CODE[verb]) ? 'code' : null;
+  if (!startsShell(verb, words)) return null;
+  if (verb === 'eval') return 'script';
+  if (verb === 'source' || verb === '.') return STANDARD_INPUT.test(args[0] ?? '') || args[0]?.startsWith('<(') ? 'script' : null;
+  if (verb === 'ssh') {
+    const [, ...remote] = args.filter((word, i) => !word.startsWith('-') && !SSH_VALUES.test(args[i - 1] ?? ''));
+    return !remote.length || SHELL_NAMED.test(remote.join(' ')) ? 'script' : null;
+  }
+  const shell = SCRIPT_SHELLS.has(verb) || verb.startsWith('$') ? -1 : words.findLastIndex((word) => SCRIPT_SHELLS.has(baseName(word)));
+  const given = shell < 0 ? args : words.slice(shell + 1);
+  const flag = given.findIndex((word) => /^-[A-Za-z]*c$/.test(word));
+  if (flag < 0) return runsItsInput(given) ? 'script' : null;
+  // `xargs bash -c` hands its input over as the script.
+  if (flag + 1 >= given.length) return 'script';
+  // A `-c` script gets the input too. It runs it through a program of its own, or as a command that an
+  // expansion or the placeholder of xargs stands for.
+  for (const inner of simpleCommands(restoreDollar(given[flag + 1]))) {
+    const program = resolveProgram(inner, '/', new Map());
+    if (/^[$`{}@%]/.test(program.verb ?? '')) return 'script';
+    const runs = program.verb ? runsPipedText(program.verb, program.args, inner) : null;
+    if (runs) return runs;
+  }
+  return null;
+}
+
+/** Every assignment in the commands of one line, so a later `$NAME` can be read. */
+function assignedVariables(commands) {
   const vars = new Map();
-  const marked = simpleCommands(expandProducers(text, escape), escape);
-  const commands = carried ? marked.map((words) => words.filter((word) => !PIPELINE_WORD.test(word))) : marked;
   for (const words of commands) {
     for (const word of words) {
       const assignment = word.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/);
       if (assignment) vars.set(assignment[1], expandVariables(assignment[2], vars));
     }
+    const at = words.indexOf('printf');
+    if (at >= 0 && words[at + 1] === '-v') vars.set(words[at + 2], printfText(words.slice(at + 3).map((word) => expandVariables(word, vars))));
   }
+  return vars;
+}
+
+/**
+ * The dotenv path a shell command reads or redirects into, or null.
+ * @param {string|string[]} command - A command string, or an argv array as Codex sends it.
+ * @param {string} [cwd] - Directory relative paths and globs resolve against.
+ * @param {number} [depth] - Nesting level of a substitution or `-c` script; callers pass 0.
+ * @param {{powershell?: boolean, carried?: {bodies: (string|object)[], pipelines: object[]}|null, prose?: boolean}} [options] -
+ *   `powershell` makes the backtick the escape character. `carried` is set on the second look, over the
+ *   output of commandLinesOnly. `prose` is set for a part of a text that may be a comment or a body, where
+ *   only the second look on the whole text can tell a redirection or a pipe from words.
+ * @returns {string|null} The word or name that targets a dotenv file.
+ */
+function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell = false, carried = null, prose = false } = {}) {
+  const text = Array.isArray(command) ? argvScript(command) : command;
+  // No substring pre-filter: the shell joins `.e"nv"` into `.env` only after tokenizing.
+  if (typeof text !== 'string' || !text || depth > MAX_SHELL_NESTING) return null;
+  if (depth === 0 && !carried) listedDotenvNames.clear();
+  const escape = powershell ? '`' : '\\';
+  const second = { bodies: [], pipelines: [] };
+  const lines = carried ? text : commandLinesOnly(text, { powershell, carried: second });
+  const mayHoldProse = prose || lines !== text;
+  for (const body of substitutionBodies(text, escape)) {
+    const hit = shellDotenvTarget(body, cwd, depth + 1, { powershell, carried, prose: mayHoldProse });
+    if (hit) return hit;
+  }
+  // `f=.env; cat "$f"` reads the file through a variable, so every assignment
+  // in the line is remembered before any word is judged.
+  const marked = simpleCommands(expandProducers(text, escape), escape, { splitRedirects: !mayHoldProse });
+  const commands = carried ? marked.map((words) => words.filter((word) => !PIPELINE_WORD.test(word))) : marked;
+  const vars = assignedVariables(commands);
   // Each word costs file lookups, so a word that repeats is looked up once.
   const known = new Map();
   const namesDotenv = (word) => {
@@ -1069,13 +1308,13 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
     return known.get(word);
   };
   const scripts = carried ? writtenScripts(marked, carried.pipelines, vars) : null;
-  const clean = { code: new Set(), opened: new Set(), script: new Set() };
+  const clean = { code: new Set(), opened: new Set(), script: new Set(), printedCode: new Set(), printedScript: new Set() };
   let namedInText;
   const asCode = (body) => dotenvNamedInCode(body);
   const asScript = (body) => shellDotenvTarget(body, cwd, depth + 1);
   for (const [position, words] of commands.entries()) {
     for (let i = 0; i < words.length; i += 1) {
-      const redirect = words[i].match(/^\d*(?:<|>>?)(.*)$/);
+      const redirect = words[i].match(/^\d*(?:<>?|>>?)(.*)$/);
       if (!redirect) continue;
       const target = redirect[1] || words[i + 1];
       if (target && namesDotenv(target)) return target;
@@ -1086,7 +1325,7 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
       if (looped) return looped;
     }
     const split = envSplitString(words);
-    const splitHit = split ? shellDotenvTarget(restoreDollar(withoutMarks(split)), cwd, depth + 1) : null;
+    const splitHit = split ? shellDotenvTarget(restoreDollar(withoutMarks(split)), cwd, depth + 1, { prose: mayHoldProse }) : null;
     if (splitHit) return splitHit;
     const program = resolveProgram(words, cwd, vars);
     if (program.hit) return program.hit;
@@ -1098,6 +1337,14 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
       const hit = (INLINE_CODE[verb] ? fedTarget(pipeline, carried, clean.code, asCode) : null)
         ?? (startsShell(verb, words) ? fedTarget(pipeline, carried, clean.script, asScript) : null);
       if (hit) return hit;
+      if (carried.printed && !prose) {
+        // What `echo` or `printf` prints counts only for a program that runs its input. Elsewhere it is data.
+        const named = verb.startsWith('$') ? baseName(expandVariables(verb, vars)).toLowerCase() || verb : verb;
+        const runs = runsPipedText(named, args, words);
+        const printed = (runs === 'code' && fedTarget(pipeline, carried, clean.printedCode, asCode, true))
+          || (runs === 'script' && fedTarget(pipeline, carried, clean.printedScript, asScript, true));
+        if (printed) return printed;
+      }
       // Only the file a program runs is a script. A later argument is its data. Code in a
       // file counts when it opens the name, since scripts that only mention it are common.
       const takesScript = INLINE_CODE[verb] || SCRIPT_SHELLS.has(verb) || SHELL_FED.has(verb);
@@ -1135,7 +1382,7 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
     if (SCRIPT_SHELLS.has(verb)) {
       const flag = args.findIndex((word) => /^-[A-Za-z]*c$/.test(word));
       const script = flag >= 0 && args[flag + 1] ? restoreDollar(withoutMarks(args[flag + 1])) : null;
-      const hit = script ? shellDotenvTarget(script, cwd, depth + 1) : null;
+      const hit = script ? shellDotenvTarget(script, cwd, depth + 1, { prose: mayHoldProse }) : null;
       if (hit) return hit;
       // `bash -c 'cat "$1"' _ .env` hands the file to the script as an argument.
       // `bash append.sh .env` hands it to a script file the same way.
@@ -1160,6 +1407,11 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
       if (passed) return passed;
       continue;
     }
+    if (verb === 'eval' && args.length) {
+      // `eval "$(echo 'cat file')"` runs the text it is handed.
+      const evaluated = shellDotenvTarget(restoreDollar(withoutMarks(args.join(' '))), cwd, depth + 1, { prose: mayHoldProse });
+      if (evaluated) return evaluated;
+    }
     if (!READ_VERBS.has(verb)) continue;
     const hit = fileArguments(verb, args).find((word) => namesDotenv(word));
     if (hit) return hit;
@@ -1167,10 +1419,16 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
   // A quote in a comment or a here-document body opens a string for the split
   // above, which then swallows every later command. So a text that holds either
   // is judged once more on its command lines alone. This can only add a refusal.
-  if (carried) return null;
-  const second = { bodies: [], pipelines: [] };
-  const lines = commandLinesOnly(text, { powershell, carried: second });
-  return lines === text ? null : shellDotenvTarget(lines, cwd, depth, { powershell, carried: second });
+  if (carried || lines === text) return null;
+  const printed = second.bodies.filter((body) => typeof body !== 'string');
+  if (printed.length) {
+    second.printed = true;
+    const known = assignedVariables(simpleCommands(expandProducers(lines, escape), escape));
+    for (const body of printed) {
+      body.texts = printedTexts(body.verb, body.operands.map((word) => restoreOperators(expandVariables(word, known))));
+    }
+  }
+  return shellDotenvTarget(lines, cwd, depth, { powershell, carried: second, prose });
 }
 
 /** Every key the dotenv files directly in `cwd` define. Names only, never a value. */
@@ -1308,10 +1566,10 @@ function evaluateToolCall({ tool, input, cwd = process.cwd(), hint, loadedEnv = 
       if (target) return deny(refusal(target, hint));
     }
     const text = Array.isArray(command) ? argvScript(command) : command;
-    const lines = typeof text === 'string' ? commandLinesOnly(text, { powershell }) : text;
     // The second look, for the reason shellDotenvTarget gives. These two checks need no body, so the marks go too.
-    const second = lines === text ? null : withoutMarks(lines);
-    const guarded = shellGuardFolderTarget(command, powershell) ?? shellGuardFolderTarget(second, powershell);
+    const lines = typeof text === 'string' ? withoutMarks(commandLinesOnly(text, { powershell })) : text;
+    const second = lines === text ? null : lines;
+    const guarded = shellGuardFolderTarget(command, powershell, { splitRedirects: second === null }) ?? shellGuardFolderTarget(second, powershell);
     if (guarded) return deny(guardFolderRefusal(guarded));
     const keys = loadedEnv ? loadedDotenvKeys(cwd) : null;
     const printed = keys && keys.size
@@ -1351,10 +1609,10 @@ function guardFolderRefusal(target) {
 }
 
 /** The guard file a shell command redirects output into, or null. Reading the guard's code stays allowed. */
-function shellGuardFolderTarget(command, powershell) {
+function shellGuardFolderTarget(command, powershell, options) {
   const text = Array.isArray(command) ? argvScript(command) : command;
   if (typeof text !== 'string' || !text) return null;
-  for (const words of simpleCommands(text, powershell ? '`' : '\\')) {
+  for (const words of simpleCommands(text, powershell ? '`' : '\\', options)) {
     for (let i = 0; i < words.length; i += 1) {
       const redirect = words[i].match(/^\d*>>?(.*)$/);
       const target = redirect ? restoreDollar(redirect[1] || words[i + 1] || '') : '';
