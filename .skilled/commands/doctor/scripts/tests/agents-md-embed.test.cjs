@@ -339,7 +339,7 @@ test('the foreign shape keeps its whole original document inside the block', (t)
   const { planned, applied } = planAndApply(dir);
   trackBackup(t, applied.out);
   assert.equal(applied.code, 0, `${applied.err}${applied.out}`);
-  assert.match(applied.out, new RegExp(`preservation: kept \\d+, carried \\d+, shipped-replaced ${manifest.sections.length}, dropped 0`, 'u'));
+  assert.match(applied.out, new RegExp(`preservation: kept \\d+, carried \\d+, shipped-replaced ${manifest.sections.length}, retired 0, dropped 0`, 'u'));
   assert.match(applied.out, /STATUS=OK/u);
 
   const composed = readInside(dir, manifest.root_file);
@@ -365,7 +365,7 @@ test('the forked shape carries its unmarked section before its edited section', 
   const applied = planAndApply(dir).applied;
   trackBackup(t, applied.out);
   assert.equal(applied.code, 0, `${applied.err}${applied.out}`);
-  assert.match(applied.out, new RegExp(`preservation: kept \\d+, carried 0, shipped-replaced ${manifest.sections.length}, dropped 0`, 'u'));
+  assert.match(applied.out, new RegExp(`preservation: kept \\d+, carried 0, shipped-replaced ${manifest.sections.length}, retired 0, dropped 0`, 'u'));
 
   const composed = readInside(dir, manifest.root_file);
   const block = blockIn(composed);
@@ -407,7 +407,7 @@ test('a block placed between shipped sections is carried into the block at the e
   trackBackup(t, applied.out);
   assert.equal(applied.code, 0, `${applied.err}${applied.out}`);
   assert.match(applied.out, /\(state: adopted\)/u, 'the sections below the block are recognised as the template\'s');
-  assert.match(applied.out, new RegExp(`preservation: kept \\d+, carried \\d+, shipped-replaced ${manifest.sections.length}, dropped 0`, 'u'));
+  assert.match(applied.out, new RegExp(`preservation: kept \\d+, carried \\d+, shipped-replaced ${manifest.sections.length}, retired 0, dropped 0`, 'u'));
 
   const composed = readInside(dir, manifest.root_file);
   assert.equal(occurrences(composed, manifest.markers.start), 1, 'exactly one block survives');
@@ -1141,4 +1141,81 @@ test('the plan names the backup apply uses, and a taken directory is re-planned'
   assert.doesNotMatch(path.basename(secondBackup), /-\d+$/u, 'and it is not a suffixed copy of it');
   assert.equal(fs.existsSync(secondBackup), false, 'the second plan creates nothing');
   assert.notEqual(field(again.out, 'plan-digest'), digest, 'the digest covers which backup directory the plan takes');
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RETIRED SECTIONS AND ADAPTED DOCUMENTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+const RETIRED_BODY = '#### GATE 99: A GATE THE TEMPLATE DROPPED\n\nOpen the router before the first write.\n\n';
+
+function plantRetired(dir, body) {
+  const text = readInside(dir, 'AGENTS.md');
+  assert.ok(text.includes('\n## 6. '), 'the composed document has a place for the planted section');
+  writeInside(dir, 'AGENTS.md', text.replace('\n## 6. ', `\n${body}## 6. `));
+}
+
+// The engine reads one fixed manifest, and a real released body leaves it once its tag
+// leaves the window. So the run happens in this process with that one file read answered by
+// a manifest whose history holds the planted body.
+function runWithRetiredHistory(args) {
+  const patched = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+  patched.derived.history.push({ sha256: crypto.createHash('sha256').update(RETIRED_BODY).digest('hex'), body: RETIRED_BODY });
+  const text = JSON.stringify(patched);
+  const original = fs.readFileSync;
+  const lines = [];
+  const collect = (line) => lines.push(line);
+  fs.readFileSync = (file, ...rest) => (file === MANIFEST_PATH ? text : original.call(fs, file, ...rest));
+  let code;
+  try {
+    code = embed.main(args, { log: collect, warn: collect });
+  } finally {
+    fs.readFileSync = original;
+  }
+  return { code, out: lines.join('\n') };
+}
+
+function planAndApplyRetired(t, dir) {
+  const planned = runWithRetiredHistory(['plan', '--root', dir]);
+  assert.equal(planned.code, 0, planned.out);
+  const applied = runWithRetiredHistory(['apply', '--root', dir, '--plan-digest', field(planned.out, 'plan-digest')]);
+  trackBackup(t, applied.out);
+  assert.equal(applied.code, 0, applied.out);
+  return { planned, applied };
+}
+
+test('a retired section leaves the document and is named in the plan and the result', (t) => {
+  const dir = composeTree(t, 'pure');
+  plantRetired(dir, RETIRED_BODY);
+  const { planned, applied } = planAndApplyRetired(t, dir);
+
+  assert.equal(readInside(dir, 'AGENTS.md').includes('GATE 99'), false, 'the released text is neither shipped nor carried');
+  for (const run_ of [planned, applied]) {
+    assert.equal(field(run_.out, 'retired'), '"#### GATE 99: A GATE THE TEMPLATE DROPPED"');
+    assert.match(field(run_.out, 'preservation'), /retired 1, dropped 0$/u);
+  }
+});
+
+test('a retired section with one edited line is carried in the block', (t) => {
+  const dir = composeTree(t, 'pure');
+  plantRetired(dir, RETIRED_BODY.replace('the first write.', 'the first write, always.'));
+  const { applied } = planAndApplyRetired(t, dir);
+
+  assert.match(blockIn(readInside(dir, 'AGENTS.md')), /Open the router before the first write, always\./u);
+  assert.equal(field(applied.out, 'retired'), null);
+});
+
+test('an adapted document is refused by plan and apply, and nothing is written', (t) => {
+  const dir = composeTree(t, 'forked');
+  const text = readInside(dir, 'AGENTS.md');
+  const end = text.indexOf('\n') + 1;
+  writeInside(dir, 'AGENTS.md', `${text.slice(0, end)}\n${manifest.markers.adapted}\n${text.slice(end)}`);
+  const before = treeDigest(dir);
+
+  for (const refused of [plan(dir), apply(dir, '0'.repeat(64))]) {
+    assert.equal(refused.code, 2, refused.out);
+    assert.match(refused.err, /declares itself adapted/u);
+    assert.match(refused.err, /git merge-file/u);
+  }
+  assert.equal(treeDigest(dir), before, 'the refused runs leave the tree byte for byte');
 });

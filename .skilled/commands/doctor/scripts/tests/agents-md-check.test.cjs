@@ -235,7 +235,6 @@ test('forked: A8 lists the unmarked section with its byte range and A9 lists the
   assert.ok(section.byte_start > 0 && section.byte_end > section.byte_start, 'A8 gives the section a byte range');
   assert.equal(section.line_start, fixture.document.split('\n').indexOf('## Local release checklist') + 1,
     'A8 gives the section a line range that a reader can open');
-  assert.equal(section.in_prefix, false, 'the section sits outside the delivery prefix');
 
   const edits = rowOf(run.report, 'A9');
   assert.equal(edits.state, 'FINDING');
@@ -361,6 +360,108 @@ test('A7 counts marker lines, not the marker text quoted inside a sentence', (t)
   const block = rowOf(run.report, 'A7');
   assert.equal(block.state, 'PASS', `a sentence quoting both markers is prose, not a block: ${block.lines.join(' | ')}`);
   assert.match(block.detail, /no block/u, 'the document carries no block, because neither marker is a line of its own');
+});
+
+// The heading leaves the template between two releases while its body stays in the history,
+// so the case plants a released body no authored entry matches. The history entry is
+// synthetic, because a real one leaves the manifest once its tag leaves the window.
+const RETIRED_BODY = '#### GATE 99: A GATE THE TEMPLATE DROPPED\n\nOpen the router before the first write.\n\n';
+
+function withRetiredBody(t, fixture) {
+  const anchor = '\n## 6. ';
+  assert.ok(fixture.document.includes(anchor), 'the composed document has a place for the planted section');
+  rewriteDocument(fixture, fixture.document.replace(anchor, `\n${RETIRED_BODY}${anchor.slice(1)}`));
+  const entry = { sha256: crypto.createHash('sha256').update(RETIRED_BODY).digest('hex'), body: RETIRED_BODY };
+  return writeManifest(t, { derived: { ...manifest.derived, history: [...manifest.derived.history, entry] } });
+}
+
+test('a released section the template dropped is retired, and the repository is stale rather than forked', (t) => {
+  const fixture = buildFixture(t, 'pure');
+  const patched = withRetiredBody(t, fixture);
+  const run = runJson(['--root', fixture.dir, '--manifest', patched]);
+
+  assert.equal(run.code, 1, 'a section the next embed removes is still a finding');
+  const install = rowOf(run.report, 'A1');
+  assert.equal(install.detail, 'stale');
+  assert.ok(install.lines.includes('retired section "#### GATE 99: A GATE THE TEMPLATE DROPPED"'), JSON.stringify(install.lines));
+  const currency = rowOf(run.report, 'A4');
+  assert.match(currency.detail, /, 1 retired$/u);
+  assert.equal(currency.entries.filter((entry) => entry.state === 'retired').length, 1);
+  assert.equal(rowOf(run.report, 'A8').state, 'PASS', 'released text is not repository content');
+});
+
+test('one edited line makes a retired section repository content again', (t) => {
+  const fixture = buildFixture(t, 'pure');
+  const patched = withRetiredBody(t, fixture);
+  const file = path.join(fixture.dir, manifest.root_file);
+  rewriteDocument(fixture, fs.readFileSync(file, 'utf8').replace('before the first write.', 'before the first write, always.'));
+  const run = runJson(['--root', fixture.dir, '--manifest', patched]);
+
+  assert.equal(rowOf(run.report, 'A1').detail, 'forked');
+  assert.match(rowOf(run.report, 'A4').detail, /, 0 retired$/u);
+  assert.equal(rowOf(run.report, 'A8').entries.length, 1, 'the edited section is reported as unmarked');
+});
+
+const ADAPTED = manifest.markers.adapted;
+
+// The marker goes under the title, which is the only place it counts.
+function adapt(text, gap = '\n') {
+  const end = text.indexOf('\n') + 1;
+  return `${text.slice(0, end)}${gap}${ADAPTED}\n${text.slice(end)}`;
+}
+
+for (const [label, gap] of [['with', '\n'], ['without', '']]) {
+  test(`adapted: a marked rewrite passes ${label} a blank line above the marker`, (t) => {
+    const fixture = buildFixture(t, 'forked');
+    rewriteDocument(fixture, adapt(fixture.document, gap));
+    const run = runJson(['--root', fixture.dir]);
+
+    assert.equal(run.report.state, 'adapted');
+    assert.equal(rowOf(run.report, 'A1').state, 'PASS');
+    for (const id of ['A4', 'A8', 'A9']) assert.equal(rowOf(run.report, id).state, 'INFO', `${id} reports the rewrite and judges nothing`);
+    assert.equal(run.code, 0, run.out);
+  });
+}
+
+for (const [label, change, reason] of [
+  ['written twice', (text) => adapt(adapt(text)), /stands on lines \d+, \d+, and one is expected/u],
+  ['only quoted in a sentence', (text) => `${text}\nThe line ${ADAPTED} marks a rewrite.\n`, /only quoted inside line \d+/u],
+  ['below the first paragraph', (text) => `${text}\n${ADAPTED}\n`, /has to be the first non-blank line after the title/u],
+]) {
+  test(`adapted: a marker ${label} does not count and says why`, (t) => {
+    const fixture = buildFixture(t, 'pure');
+    rewriteDocument(fixture, change(fixture.document));
+    const run = runJson(['--root', fixture.dir]);
+
+    assert.notEqual(run.report.state, 'adapted');
+    assert.ok(rowOf(run.report, 'A1').lines.some((line) => reason.test(line)), JSON.stringify(rowOf(run.report, 'A1').lines));
+  });
+}
+
+test('adapted: a quoted marker beside the real one changes nothing', (t) => {
+  const fixture = buildFixture(t, 'pure');
+  rewriteDocument(fixture, `${adapt(fixture.document)}\nThe line ${ADAPTED} marks a rewrite.\n`);
+  assert.equal(runJson(['--root', fixture.dir]).report.state, 'adapted');
+});
+
+test('adapted: a missing pin still fails', (t) => {
+  const fixture = buildFixture(t, 'pure');
+  rewriteDocument(fixture, adapt(fixture.document).replace('**The Iron Law:** NO completion claims', '**The Iron Law:** NO claims'));
+  const run = runJson(['--root', fixture.dir]);
+
+  assert.equal(run.report.state, 'adapted');
+  assert.equal(rowOf(run.report, 'A5').state, 'FINDING');
+  assert.equal(run.code, 1);
+});
+
+test('adapted: a file over the ceiling still fails', (t) => {
+  const fixture = buildFixture(t, 'pure');
+  rewriteDocument(fixture, `${adapt(fixture.document)}\n${'filler '.repeat(1200)}\n`);
+  const run = runJson(['--root', fixture.dir]);
+
+  assert.equal(run.report.state, 'adapted');
+  assert.equal(rowOf(run.report, 'A6').state, 'FINDING');
+  assert.equal(run.code, 1);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

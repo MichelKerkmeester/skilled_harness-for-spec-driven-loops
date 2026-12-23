@@ -347,7 +347,7 @@ test('derived key: --write composes the same derived key and writes only the man
 // ─────────────────────────────────────────────────────────────────────────────
 
 test('pins: every consumer file still holds the text its pin promises', () => {
-  assert.ok(manifest.pins.length >= 27, 'the pin set covers the canary strings, the delivery anchors and the tooling reads');
+  assert.ok(manifest.pins.length >= 7, 'the pin set covers the canary strings and the tooling reads');
   for (const pin of manifest.pins) {
     const consumerPath = path.join(REPO_ROOT, pin.consumer);
     assert.ok(fs.existsSync(consumerPath), `${pin.id}: consumer ${pin.consumer} exists`);
@@ -380,16 +380,16 @@ test('pins: every pinned string still sits inside the section it names', { skip:
   }
 });
 
-test('pins: the rule-copy canary finds every AGENTS.md string inside the pin set', { skip: NOT_SOURCE }, (t) => {
+test('pins: the rule-copy canary finds every AGENTS.md string inside the shipped bodies', { skip: NOT_SOURCE }, (t) => {
   const dir = scratch(t);
   linkSkills(dir);
-  // Every pin text, one per line, and nothing else, so a canary string the pin set misses
-  // has no other place to come from.
-  fs.writeFileSync(path.join(dir, manifest.root_file), `${manifest.pins.flatMap((pin) => pin.texts).join('\n')}\n`);
+  // The shipped bodies and nothing else, so a clause the canary requires and the manifest
+  // does not ship has no other place to come from.
+  fs.writeFileSync(path.join(dir, manifest.root_file), manifest.sections.map((entry) => manifest.derived.sections[entry.id].body).join(''));
 
   const result = spawnSync(process.execPath, [CANARY, '--root', dir], { encoding: 'utf8' });
   const output = `${result.stdout}${result.stderr}`;
-  assert.equal(result.status, 0, `the canary passes on the pin set alone:\n${output}`);
+  assert.equal(result.status, 0, `the canary passes on the shipped bodies alone:\n${output}`);
   assert.match(output, /OK: all rule invariants present/);
   assert.doesNotMatch(output, /MISSING: AGENTS\.md/);
 });
@@ -402,52 +402,6 @@ test('pins: the gate 2 direct call reads the request from stdin', { skip: NOT_SO
   assert.ok(line, 'the gate 2 section documents the direct call');
   assert.ok(line.includes('--json - --format json'), 'the documented call passes the request on stdin');
   assert.ok(!line.includes("--json '{"), 'the documented call passes no request in argv');
-});
-
-test('pins: each delivery anchor ends inside the delivery prefix', { skip: NOT_SOURCE }, () => {
-  const { sections } = segment(rootText, manifest.markers, manifest.sections);
-  const anchors = manifest.pins.filter((pin) => pin.kind === 'delivery-anchor');
-  assert.equal(anchors.length, manifest.budget.anchor_count, 'the pinned anchor count matches the budget key');
-
-  let deepest = null;
-  for (const anchor of anchors) {
-    const end = anchorEndByte(anchor, sections);
-    assert.notEqual(end, null, `${anchor.id}: the anchor text is present in ${anchor.section}`);
-    assert.ok(end <= manifest.budget.prefix_bytes, `${anchor.id}: ends at ${end}, inside ${manifest.budget.prefix_bytes}`);
-    if (deepest === null || end > deepest.end) deepest = { id: anchor.id, end };
-  }
-  assert.equal(deepest.id, manifest.budget.last_anchor_id, 'the deepest anchor is the one the budget names');
-  assert.equal(deepest.id, 'anchor-blast-radius-management', 'the deepest anchor is the blast-radius section');
-});
-
-function anchorEndByte(anchor, sections) {
-  const section = sections.find((candidate) => candidate.id === anchor.section);
-  if (!section) return null;
-  if (anchor.scope !== 'line') return section.end;
-
-  let byte = section.start;
-  for (const line of section.body.split('\n')) {
-    const next = byte + Buffer.byteLength(line, 'utf8') + 1;
-    if (line.includes(anchor.texts[0])) return next;
-    byte = next;
-  }
-  return null;
-}
-
-test('pins: the recorded delivery-prefix end is the one the canary reports', { skip: NOT_SOURCE }, () => {
-  const result = spawnSync(process.execPath, [CANARY], { encoding: 'utf8', cwd: REPO_ROOT });
-  assert.equal(result.status, 0, `the canary passes:\n${result.stdout}${result.stderr}`);
-
-  const rows = result.stdout
-    .split('\n')
-    .map((line) => line.match(/^\s*(\d+)\s+(\S.*)$/u))
-    .filter((match) => match !== null)
-    .map((match) => ({ bytes: Number(match[1]), text: match[2] }));
-  assert.ok(rows.length >= manifest.budget.anchor_count, 'the canary reports at least every pinned anchor');
-
-  const deepest = rows.reduce((best, row) => (best === null || row.bytes > best.bytes ? row : best), null);
-  assert.equal(deepest.text, '#### Blast-Radius Management', 'the deepest anchor is still the blast-radius clause');
-  assert.equal(deepest.bytes, manifest.derived.budget.prefix_end_bytes, 'the manifest records the byte the canary measured');
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -561,7 +515,7 @@ test('manifest: the measured budget is recorded and inside the canary ceiling', 
   assert.equal(limits.ok, true, `the canary's ceilings are readable: ${limits.reason}`);
   assert.deepEqual(
     Object.keys(manifest.budget).sort(),
-    ['anchor_count', 'last_anchor_id', 'max_bytes', 'prefix_bytes'],
+    ['max_bytes'],
     'the authored budget names decisions; the document size is only ever measured',
   );
   assert.equal(manifest.budget.max_bytes, limits.maxBytes, 'the authored ceiling is the one the canary enforces');
@@ -569,17 +523,11 @@ test('manifest: the measured budget is recorded and inside the canary ceiling', 
   const total = Buffer.byteLength(rootText, 'utf8');
   assert.equal(manifest.derived.budget.total_bytes, total, 'the recorded document size is the live one');
   assert.ok(total <= limits.maxBytes, `${total} bytes is inside the canary's ${limits.maxBytes}-byte ceiling`);
-
-  const { sections } = segment(rootText, manifest.markers, manifest.sections);
-  const blast = sections.find((section) => section.id === 'blast-radius');
-  assert.equal(manifest.derived.budget.prefix_end_bytes, blast.end, 'the recorded delivery-prefix end is the live one');
-  assert.ok(blast.end <= manifest.budget.prefix_bytes, `the delivery prefix ends at ${blast.end}, inside ${manifest.budget.prefix_bytes}`);
 });
 
 test('limits: the canary states the ceiling and the concepts the pins claim', { skip: NOT_SOURCE }, () => {
   const limits = readCanaryLimits();
   assert.equal(limits.ok, true, limits.reason);
-  assert.equal(manifest.budget.prefix_bytes, limits.prefixBytes, 'the authored delivery prefix is the canary prefixBytes');
 
   const ceiling = manifest.pins.find((pin) => pin.id === 'max-bytes');
   assert.equal(ceiling.limit_key, 'max_bytes', 'the byte-ceiling pin names the budget key it is about');

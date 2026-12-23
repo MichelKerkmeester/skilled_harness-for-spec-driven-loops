@@ -5,8 +5,8 @@
 'use strict';
 
 // The manifest's authored keys are decisions: which headings the template ships, which
-// strings tooling greps out of it, what each runtime is expected to load and where the
-// delivery budget sits. The `derived` key is not a decision. It is a copy of the shipped
+// strings tooling greps out of it, what each runtime is expected to load and how many
+// bytes the document may hold. The `derived` key is not a decision. It is a copy of the shipped
 // bodies and their hashes, taken from the root document, so a consumer
 // has a machine-readable copy of what it was shipped and the check engine can tell a
 // released body from a locally edited one.
@@ -50,7 +50,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { deliveryAnchorEnd, matchSections, segment, sha256 } = require('./lib/agents-md-sections.cjs');
+const { matchSections, segment, sha256 } = require('./lib/agents-md-sections.cjs');
 const {
   currentRepository,
   normalizeRemote,
@@ -69,7 +69,7 @@ const GIT_TIMEOUT_MS = 10000;
 // file rather than from `--root`, which relocates only the root documents.
 const CANARY_RELATIVE = '.skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js';
 // An authored budget key a pin may name, and the field the canary states the same ceiling in.
-const CANARY_LIMIT_FIELDS = { max_bytes: 'maxBytes', prefix_bytes: 'prefixBytes' };
+const CANARY_LIMIT_FIELDS = { max_bytes: 'maxBytes' };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. ARGUMENTS
@@ -274,23 +274,13 @@ function composeDerived({ root, manifest, history = null }) {
     };
   }
 
-  // The deepest delivery anchor decides how much of the document a truncating runtime
-  // still receives, so it is measured from the anchors rather than from the file size.
-  let prefixEnd = 0;
-  for (const pin of (manifest.pins || []).filter((entry) => entry.kind === 'delivery-anchor')) {
-    const section = bodies[pin.section];
-    if (!section) continue;
-    const end = deliveryAnchorEnd(section, pin);
-    if (end !== null) prefixEnd = Math.max(prefixEnd, end);
-  }
-
   const currentHashes = new Set(Object.values(bodies).map((entry) => entry.sha256));
   return {
     ok: true,
     errors: [],
     derived: {
       root_sha256: sha256(rootFile.text),
-      budget: { total_bytes: Buffer.byteLength(rootFile.text, 'utf8'), prefix_end_bytes: prefixEnd },
+      budget: { total_bytes: Buffer.byteLength(rootFile.text, 'utf8') },
       sections: bodies,
       history: history === null ? [] : dedupeBodies(history, currentHashes),
     },
@@ -305,10 +295,8 @@ function composeDerived({ root, manifest, history = null }) {
 function drift(stored, fresh, { compareHistory }) {
   const diffs = [];
   if (stored.root_sha256 !== fresh.root_sha256) diffs.push('the root document hash differs');
-  for (const key of ['total_bytes', 'prefix_end_bytes']) {
-    if (!stored.budget || stored.budget[key] !== fresh.budget[key]) {
-      diffs.push(`budget ${key}: stored ${stored.budget && stored.budget[key]}, measured ${fresh.budget[key]}`);
-    }
+  if (!stored.budget || stored.budget.total_bytes !== fresh.budget.total_bytes) {
+    diffs.push(`budget total_bytes: stored ${stored.budget && stored.budget.total_bytes}, measured ${fresh.budget.total_bytes}`);
   }
 
   const storedIds = Object.keys(stored.sections || {});
@@ -349,7 +337,7 @@ function drift(stored, fresh, { compareHistory }) {
  * own — a consumer may install this command without the review skill beside it — so the
  * caller reports the skip instead of failing on it.
  *
- * @returns {{ok: boolean, maxBytes: number|null, prefixBytes: number|null, ironLawRequired: Array<string>|null, reason: string}}
+ * @returns {{ok: boolean, maxBytes: number|null, ironLawRequired: Array<string>|null, reason: string}}
  */
 function readCanaryLimits() {
   const missing = [];
@@ -358,7 +346,6 @@ function readCanaryLimits() {
     return {
       ok: false,
       maxBytes: null,
-      prefixBytes: null,
       ironLawRequired: null,
       reason: `cannot read ${CANARY_RELATIVE} under ${REPO_ROOT}`,
     };
@@ -370,9 +357,7 @@ function readCanaryLimits() {
     return match === null ? null : Number(match[1]);
   };
   const maxBytes = number('maxBytes');
-  const prefixBytes = number('prefixBytes');
   if (maxBytes === null) missing.push('maxBytes');
-  if (prefixBytes === null) missing.push('prefixBytes');
 
   const list = /IRON_LAW_REQUIRED\s*=\s*\[([^\]]*)\]/u.exec(text);
   const ironLawRequired = list === null
@@ -383,7 +368,6 @@ function readCanaryLimits() {
   return {
     ok: missing.length === 0,
     maxBytes,
-    prefixBytes,
     ironLawRequired,
     reason: missing.length === 0 ? '' : `${CANARY_RELATIVE} states no ${missing.join(', ')}`,
   };
@@ -530,7 +514,7 @@ function main(argv, hooks = {}) {
   if (!compareHistory) console.log(`${TAG} NOTE: history was not compared because no release tags are available (${history.reason})`);
   if (!limits.ok) console.log(`${TAG} NOTE: the canary's ceilings were not compared because ${limits.reason}`);
   console.log(`${TAG} PASS: ${Object.keys(composed.derived.sections).length} sections, ${manifest.pins.length} pins, derived matches ${manifest.root_file}`);
-  console.log(`${TAG} Budget: ${composed.derived.budget.prefix_end_bytes} / ${manifest.budget.prefix_bytes} bytes to the last anchor, ${composed.derived.budget.total_bytes} / ${manifest.budget.max_bytes} bytes total, ${composed.derived.history.length} history bodies`);
+  console.log(`${TAG} Budget: ${composed.derived.budget.total_bytes} / ${manifest.budget.max_bytes} bytes total, ${composed.derived.history.length} history bodies`);
   return 0;
 }
 

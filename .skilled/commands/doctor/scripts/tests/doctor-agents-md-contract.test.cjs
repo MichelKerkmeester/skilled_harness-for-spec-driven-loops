@@ -707,6 +707,7 @@ const PRINTED_FIELDS = new Map([
   ['block-end', { shown: /^Block: /mu, kept: /`block:` and `block-end:`/u }],
   ['budget', { shown: /^Budget: /mu, kept: /the budget line/u }],
   ['finding', { shown: /^Findings: /mu, kept: /each finding line/u }],
+  ['retired', { shown: /^Retired: /mu, kept: /each retired line/u }],
   ['preservation', { shown: /^Preservation: /mu, kept: /the preservation line/u }],
   ['backup', { shown: /^Backup folder: /mu, kept: /the backup line/u }],
   ['backup-fallback', { shown: /^Backup note: /mu, kept: /the backup-fallback line/u }],

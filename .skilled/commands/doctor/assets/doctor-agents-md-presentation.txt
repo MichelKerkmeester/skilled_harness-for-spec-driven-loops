@@ -61,14 +61,14 @@ The engine prints one line per row, A1 to A12, each carrying its own status and 
 ```text
 Agents instruction check: [the root the engine read]
 
-A1  [PASS|FINDING|UNKNOWN|INFO]  install state: [pure|adopted|stale|forked|foreign|claude-only|absent]
+A1  [PASS|FINDING|UNKNOWN|INFO]  install state: [pure|adopted|adapted|stale|forked|foreign|claude-only|absent]
 A2  [PASS|FINDING|UNKNOWN|INFO]  sections present: [n]/[n] matched
 ...
 A12 [PASS|FINDING|UNKNOWN|INFO]  template purity: [detail]
 STATUS=[OK|FINDINGS|UNKNOWN]
 ```
 
-The twelve rows are A1 install state, A2 sections present, A3 order and numbering, A4 section currency, A5 pins, A6 delivery budget, A7 repo-local block, A8 unmarked repo-unique content, A9 unmarked local edits, A10 runtime copies, A11 retired router and A12 template purity. Read A1 first: it says which state the repository is in, and every other row is a detail of that state. A8 and A9 are the two rows that name a line somebody wrote, so quote them in full.
+The twelve rows are A1 install state, A2 sections present, A3 order and numbering, A4 section currency, A5 pins, A6 size ceiling, A7 repo-local block, A8 unmarked repo-unique content, A9 unmarked local edits, A10 runtime copies, A11 retired router and A12 template purity. Read A1 first: it says which state the repository is in, and every other row is a detail of that state. `retired` in A1 and A4 names a section Skilled released before and no longer ships: it is still word for word the released text, so an embed removes it. `adapted` means the document declares itself a rewrite with the line `<!-- skilled:adapted -->` as the first non-blank line after its title: A2, A3, A4, A8 and A9 then report differences as `INFO`, while the pins, the ceiling and the block still fail. A8 and A9 are the two rows that name a line somebody wrote, so quote them in full.
 
 With `--json` print the engine's JSON and nothing else: no table, no summary, no next-step line. The JSON carries the state, the twelve rows with their own status and detail, and the finding and unknown counts.
 
@@ -115,17 +115,18 @@ Next: run the plan, which writes nothing
 
 ### The Plan The Operator Approves
 
-The plan section quotes the engine's own lines: its `[agents-md-embed] plan for <root> (state: <state>)` line, one `target <path>: <create|replace|remove|unchanged>` line per path, its `note:` lines, a `diff` per path it would write, the new block between its `block:` and `block-end:` markers, the `budget:` line, each `finding:` line, the `preservation:` line, the `backup:` folder, its `backup-fallback:` line when one prints, the `undo:` command and the `plan-digest:` line.
+The plan section quotes the engine's own lines: its `[agents-md-embed] plan for <root> (state: <state>)` line, one `target <path>: <create|replace|remove|unchanged>` line per path, its `note:` lines, a `diff` per path it would write, the new block between its `block:` and `block-end:` markers, the `budget:` line, each `finding:` line, one `retired:` line per released section the run removes, the `preservation:` line, the `backup:` folder, its `backup-fallback:` line when one prints, the `undo:` command and the `plan-digest:` line.
 
 ```text
 AGENTS INSTRUCTION EMBED PLAN
 Root: [the repository]
-State: [pure|adopted|stale|forked|foreign|claude-only|absent]
+State: [pure|adopted|adapted|stale|forked|foreign|claude-only|absent]
 Targets: [one line per target the engine printed, in its order]
 Notes: [one bullet per note, or none]
 Block: [the composed block, quoted whole]
 Budget: [the engine's budget line]
 Findings: [one bullet per finding line, or none]
+Retired: [one bullet per retired line, or none]
 Preservation: [the engine's preservation line]
 Backup folder: [the engine's backup line]
 Backup note: [the engine's backup-fallback line, or none: it says why the folder sits outside the repository]
@@ -183,6 +184,7 @@ Files changed: [each path the apply printed as wrote or removed]
 Pointer sync: [the engine's pointer-sync line]
 Backup: [the engine's backup line]
 Re-read: [the check engine's result line and any row that still reports FINDING]
+Retired: [one bullet per retired line, or none]
 Preservation: [the engine's preservation line]
 Undo: [the engine's undo block, quoted whole: its Undo: line, its restore command and one copy line per overwritten file]
 Next: [the repair the lines above name, or none: a nonzero pointer-sync ends here with /doctor:runtime-mirrors]
@@ -260,8 +262,10 @@ A check that exits 2 prints its message and ends `STATUS=ERROR ERROR="[message]"
 | A check row reports `FINDING` | Read that row's detail, fix that one requirement, then rerun `/doctor:agents-md check` |
 | A check row reports `UNKNOWN` | The row could not be answered, not failed. Rerun when its precondition is back, and never report an `UNKNOWN` row as a pass |
 | `A1` reports `stale`, `forked` or `foreign` | `/doctor:agents-md embed` shows what the run would compose and what it would carry before anything is written |
+| `A1` reports `adapted`, or an embed refuses because the document declares itself adapted | Nothing was written. Merge the new release by hand with `git merge-file <current> <old base> <new base>`, then run the check again |
 | `A8` or `A9` reports content | The lines are the repository's own. An embed carries them into the block. A line that must stay routed belongs in a rule file authored through the create-repo-rule route |
-| `A6` reports a budget finding | The composed document is past the byte ceiling a truncating runtime stops at. Every carried line is still kept, and the finding is the operator's to resolve |
+| `A6` reports a missing required clause | The document lost a line that has to bind on every runtime. Put the clause back in the section the check names |
+| `A6` reports the ceiling | The composed document is past the byte ceiling a truncating runtime stops at. Every carried line is still kept, and the finding is the operator's to resolve |
 | `A11` reports that `REPO RULES.md` is still present | Delete it by hand. Nothing loads it any more: action rules travel with the skill that owns the action and the reply rules arrive as session-brief cards. `/doctor:agents-md embed` never writes or removes it |
 | The embed question was answered no | Nothing was written. Rerun `/doctor:agents-md embed` when the plan is acceptable |
 | The apply reports a digest that does not match | The tree changed after the plan. Rerun `/doctor:agents-md embed` so the plan and the digest describe the tree in front of you |

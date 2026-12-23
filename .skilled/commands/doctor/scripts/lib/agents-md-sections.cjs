@@ -12,7 +12,7 @@
 // module is the only splitter, and the rules a section obeys are written down here once.
 //
 // A section starts at a heading line of level 1 to 4 and runs to the next heading or to
-// the end of the document. Offsets are bytes, not characters, because the delivery budget
+// the end of the document. Offsets are bytes, not characters, because the size ceiling
 // is a byte count and the emoji headings are multi-byte.
 //
 // The whole document is segmented, not only the part above the repository block. Reading
@@ -158,13 +158,13 @@ function bodyRows(lines, from, to, hole) {
 }
 
 /**
- * The text of one body, the byte offset of every one of its lines, and where it ends.
+ * The text of one body and the byte offset where it ends.
  *
  * @param {string[]} lines - The document's lines.
  * @param {number[]} byteStarts - The first byte of every line, plus one past the last.
  * @param {number[]} rows - The line indexes the body is made of.
  * @param {number} docBytes - The document's length in bytes.
- * @returns {{text: string, lineStarts: number[], end: number}}
+ * @returns {{text: string, end: number}}
  */
 function bodyOf(lines, byteStarts, rows, docBytes) {
   const last = rows[rows.length - 1];
@@ -174,7 +174,7 @@ function bodyOf(lines, byteStarts, rows, docBytes) {
   const terminated = last + 1 < lines.length;
   const text = `${rows.map((index) => lines[index]).join('\n')}${terminated ? '\n' : ''}`;
   const end = terminated ? byteStarts[last + 1] : docBytes;
-  return { text, lineStarts: rows.map((index) => byteStarts[index]), end };
+  return { text, end };
 }
 
 /**
@@ -226,7 +226,6 @@ function segment(text, markers, authored = []) {
       heading: lines[lineIndex],
       body: body.text,
       rows,
-      lineStarts: body.lineStarts,
       sha256: sha256(body.text),
     };
   });
@@ -342,36 +341,38 @@ function matchSections(sections, authored, prelude = null) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6. DELIVERY ANCHORS
+// 6. ADAPTED DOCUMENTS
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * The byte offset where one delivery anchor's clause ends.
+ * Whether a repository declared its document an adaptation of the shipped one.
  *
- * A section anchor runs to the next heading or divider; a line anchor is the line that
- * carries the clause. Both are measured in bytes because the delivery budget is a byte
- * count, and a runtime that cuts the document mid-clause still dropped the clause.
+ * The declaration switches section comparison off, so a marker that is only quoted, sits
+ * somewhere else or stands twice never counts. Each of those names its reason instead,
+ * because an owner who wrote the marker expects it to work.
  *
- * A line's own offset is used when the section carries it, because a section the block
- * interrupts holds text on both sides of the hole and adding up line lengths would measure
- * the hole as content.
- *
- * @param {{start: number, end: number, body: string, lineStarts?: number[]}} section
- * @param {{scope: string, texts: string[]}} pin - The anchor pin.
- * @returns {number|null} Null when a line anchor's text is not in the section.
+ * @param {string|null} text - The whole root document.
+ * @param {string|undefined} marker - The adapted marker of the manifest.
+ * @returns {{adapted: boolean, reason: string}} An empty reason when no marker was written.
  */
-function deliveryAnchorEnd(section, pin) {
-  if (pin.scope !== 'line') return section.end;
-  const offsets = section.lineStarts || null;
-  const lines = section.body.split('\n');
-  let byte = section.start;
-  for (let index = 0; index < lines.length; index += 1) {
-    const at = offsets !== null && offsets[index] !== undefined ? offsets[index] : byte;
-    const next = at + Buffer.byteLength(lines[index], 'utf8') + 1;
-    if (lines[index].includes(pin.texts[0])) return next;
-    byte = next;
+function adaptedState(text, marker) {
+  if (!marker || !text || !text.includes(marker)) return { adapted: false, reason: '' };
+  const lines = text.split('\n');
+  const own = [];
+  lines.forEach((line, index) => { if (line.trim() === marker) own.push(index); });
+  if (own.length === 0) {
+    const quoted = lines.findIndex((line) => line.includes(marker)) + 1;
+    return { adapted: false, reason: `the adapted marker is only quoted inside line ${quoted}, and it has to be a line of its own` };
   }
-  return null;
+  if (own.length > 1) {
+    return { adapted: false, reason: `the adapted marker stands on lines ${own.map((index) => index + 1).join(', ')}, and one is expected` };
+  }
+  const title = lines.findIndex((line) => line.startsWith('# '));
+  const first = title === -1 ? -1 : lines.findIndex((line, index) => index > title && line.trim() !== '');
+  if (own[0] !== first) {
+    return { adapted: false, reason: `the adapted marker stands on line ${own[0] + 1}, and it has to be the first non-blank line after the title` };
+  }
+  return { adapted: true, reason: '' };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -426,8 +427,8 @@ function classifyBody(body, known) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 module.exports = {
+  adaptedState,
   classifyBody,
-  deliveryAnchorEnd,
   findBlock,
   matchSections,
   segment,

@@ -10,5 +10,5 @@
   ],
   "block": null,
   "files": {},
-  "notes": "A repository line naming the trigger-index lookup ahead of Gate 1. Anything downstream that reads the first such line would follow this one instead, and the byte it adds also pushes the last anchor past the delivery prefix, which is the second finding the same defect earns."
+  "notes": "A repository line naming the trigger-index lookup ahead of Gate 1. Anything downstream that reads the first such line would follow this one instead."
 }

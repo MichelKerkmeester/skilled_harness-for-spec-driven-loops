@@ -1,7 +1,7 @@
 ---
 title: "DOC-404 -- Doctor agents md check"
 description: "Manual scenario validating that /doctor:agents-md check reports one repository's root instruction files as twelve rows, names the repair for every finding, and writes nothing on either the repository or a composed fixture."
-version: 1.0.2.0
+version: 1.0.3.0
 id: doctor-commands-doctor-agents-md-check
 expected_workflow_mode: UNKNOWN
 expected_leaf_resources: []
@@ -83,7 +83,7 @@ Does my root AGENTS.md still match what Skilled ships?
 
 ### Expected
 
-The repository run reports what the repository holds. A1 reads the state that tree is in — `pure` when its shipped sections are current and its repository block carries nothing — and the remaining rows report what each one probes: the sections that survived, their order, the pins each tooling consumer greps for, the delivery budget, the block's own size, the runtime copies, any retired router left behind, and template purity. When no row finds anything the engine exits 0, and the route ends `STATUS=OK` with its recommendation reading `none`; a row that does find something is a real finding about the repository, quoted with the repair it names, and the route ends `STATUS=FINDINGS` to match that exit code. A row that reports `INFO` is a fact the row does not grade, and an `UNKNOWN` row names what it could not answer rather than something it passed.
+The repository run reports what the repository holds. A1 reads the state that tree is in — `pure` when its shipped sections are current and its repository block carries nothing — and the remaining rows report what each one probes: the sections that survived, their order, the pins each tooling consumer greps for, the size ceiling, the block's own size, the runtime copies, any retired router left behind, and template purity. When no row finds anything the engine exits 0, and the route ends `STATUS=OK` with its recommendation reading `none`; a row that does find something is a real finding about the repository, quoted with the repair it names, and the route ends `STATUS=FINDINGS` to match that exit code. A row that reports `INFO` is a fact the row does not grade, and an `UNKNOWN` row names what it could not answer rather than something it passed.
 
 The fixture run is the same engine on a tree that is not this repository. A1 reads `adopted`, because the composed block carries content. A10 finds the divergent `CLAUDE.md`: it is one of the runtime copies the manifest expects, and the lines only it carries are the difference an operator has to decide about. A11 passes, because the fixture carries no retired router. A12 reports `INFO` and says template purity runs only in the source repository, because the fixture has another origin. The engine exits 1 with one finding and no unknown row, so the route ends `Status: FINDINGS` with that row quoted in full and its repair named.
 
