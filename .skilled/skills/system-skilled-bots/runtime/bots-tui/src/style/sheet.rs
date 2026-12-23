@@ -90,6 +90,17 @@ pub const SHEET: Sheet = Sheet {
         // or the choice is on it.
         button: tiers(DEFAULT, idx(236), hex("#332f2d")),
         button_lit: tiers(DEFAULT, idx(239), hex("#4a4441")),
+        // A thought and the boxes of the tools take the greys, the green and the red Pi draws them
+        // in. The nearest entries of the 256 table are three greys nobody could tell apart, so that
+        // tier takes its darkest green and its darkest red.
+        thought: tiers(DEFAULT, idx(247), hex("#96a0a4")),
+        // Lighter at 256 colours, where the green and the red are stronger than Pi's.
+        box_text: tiers(DEFAULT, idx(251), hex("#acacac")),
+        // The page's red is too dark to read on the red and the green ground.
+        box_error: tiers(RED, idx(210), hex("#ff8a8c")),
+        box_running: tiers(DEFAULT, idx(237), hex("#34383a")),
+        box_done: tiers(DEFAULT, idx(22), hex("#254131")),
+        box_failed: tiers(DEFAULT, idx(52), hex("#5b282a")),
     },
 
     // Roles: the ink a part is drawn in, then its weights.
@@ -171,6 +182,14 @@ pub const SHEET: Sheet = Sheet {
         row_picked: on_top().bold().reversed16(),
         turn_band: role(Text).on(Band),
         panel_dash: role(Dash).dim16(),
+        thought: role(Thought).italic().dim16(),
+        box_text: role(BoxText).dim16(),
+        box_error: role(BoxError),
+        // A ground patches the rows it lies under, so each keeps its own ink.
+        box_running: on_top().on(BoxRunning),
+        box_done: on_top().on(BoxDone),
+        box_failed: on_top().on(BoxFailed),
+        word_changed: on_top().reversed(),
     },
 
     // Glyphs: the glyph, then its --ascii stand-in.
@@ -338,7 +357,7 @@ mod tests {
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 63] {
+    fn every_role() -> [(&'static str, Role); 70] {
         let Roles {
             app_title,
             flag_failed,
@@ -403,6 +422,13 @@ mod tests {
             row_picked,
             turn_band,
             panel_dash,
+            thought,
+            box_text,
+            box_error,
+            box_running,
+            box_done,
+            box_failed,
+            word_changed,
         } = SHEET.roles;
         [
             ("app_title", app_title),
@@ -468,6 +494,13 @@ mod tests {
             ("row_picked", row_picked),
             ("turn_band", turn_band),
             ("panel_dash", panel_dash),
+            ("thought", thought),
+            ("box_text", box_text),
+            ("box_error", box_error),
+            ("box_running", box_running),
+            ("box_done", box_done),
+            ("box_failed", box_failed),
+            ("word_changed", word_changed),
         ]
     }
 
@@ -667,6 +700,12 @@ mod tests {
             ("error_surface", inks.error_surface, 234, (0x22, 0x1a, 0x1a)),
             ("button", inks.button, 236, (0x33, 0x2f, 0x2d)),
             ("button_lit", inks.button_lit, 239, (0x4a, 0x44, 0x41)),
+            ("thought", inks.thought, 247, (0x96, 0xa0, 0xa4)),
+            ("box_text", inks.box_text, 251, (0xac, 0xac, 0xac)),
+            ("box_error", inks.box_error, 210, (0xff, 0x8a, 0x8c)),
+            ("box_running", inks.box_running, 237, (0x34, 0x38, 0x3a)),
+            ("box_done", inks.box_done, 22, (0x25, 0x41, 0x31)),
+            ("box_failed", inks.box_failed, 52, (0x5b, 0x28, 0x2a)),
         ] {
             assert_eq!(ink.c256, Color::Indexed(c256), "{name} at 256 colours");
             assert_eq!(
@@ -733,6 +772,12 @@ mod tests {
             inks.error_surface,
             inks.button,
             inks.button_lit,
+            inks.thought,
+            inks.box_text,
+            inks.box_error,
+            inks.box_running,
+            inks.box_done,
+            inks.box_failed,
         ] {
             for word in [
                 Color::Cyan,

@@ -14,8 +14,8 @@ use ratatui::layout::Position;
 use crate::ids::{BotId, ItemId};
 use crate::keys::{Action, Key};
 use crate::layout::live::{
-    areas, folded_words, has_clock, has_thoughts, match_row, matching_lines, note_rows,
-    step_rows_within, text_column,
+    areas, has_clock, has_thoughts, match_row, matching_lines, note_rows, step_rows_within,
+    text_column, window_fold,
 };
 use crate::model::StepRecord;
 use crate::screens::live_run::newest_cells;
@@ -367,7 +367,7 @@ fn lay_out(state: &mut State) {
     let area = areas(state).steps;
     let room = usize::from(area.width).saturating_sub(text_column(area.width));
     let notes = note_rows(state, area.width, room.max(1));
-    let words = folded_words(state.size);
+    let fold = window_fold(state);
     let withheld = has_thoughts(state);
     let over = state.live_over();
     let steps = &state.steps;
@@ -391,20 +391,20 @@ fn lay_out(state: &mut State) {
             .filter(|_| held)
             .map_or(withheld, |rows| rows.withheld);
         let same = known.is_some_and(|rows| {
-            (rows.seq, rows.width, rows.open, rows.words, rows.withheld)
-                == (seq, width, open, words, withheld)
+            (rows.seq, rows.width, rows.open, rows.fold, rows.withheld)
+                == (seq, width, open, fold, withheld)
         });
         if same {
             continue;
         }
-        let lines = step_rows_within(step, open, width, words, withheld);
+        let lines = step_rows_within(step, open, width, fold, withheld);
         live.rows.insert(
             step.number,
             StepRows {
                 seq,
                 width,
                 open,
-                words,
+                fold,
                 withheld,
                 lines,
                 ..StepRows::default()
@@ -646,10 +646,11 @@ fn fold(state: &mut State) {
 }
 
 /// The place of a step's first row over the rows of every step. The sentences about the run stand
-/// with the rows of the first step.
+/// with the rows of the first step, and the box of a tool may open on a blank row.
 fn head_row(live: &LiveView, step: u64) -> usize {
     let rows = live.rows.get(&step).map_or(&[][..], |rows| &rows.lines);
-    live.rows_before(step) + rows.iter().take_while(|line| line.is_note()).count()
+    let over = |line: &&StepLine| line.is_note() || line.kind == StepLineKind::Air;
+    live.rows_before(step) + rows.iter().take_while(over).count()
 }
 
 /// Opens every step, or folds every one again. The picked step stays on its row of the window. A
@@ -809,6 +810,8 @@ fn edit_query(find: &mut LiveFind, edit: impl FnOnce(&mut String)) {
 /// Looks the text of an open find up in the steps that are new or changed since the last time.
 fn look_up(state: &mut State) {
     let wide = has_clock(areas(state).steps.width);
+    let fold = window_fold(state);
+    let boxed = fold.boxed;
     let steps = &state.steps;
     let Some(find) = state.live.as_mut().and_then(|live| live.find.as_mut()) else {
         return;
@@ -818,12 +821,17 @@ fn look_up(state: &mut State) {
     for step in &steps.steps {
         let seq = step.record.seq;
         let known = find.found.get(&step.number);
-        if known.is_some_and(|found| (found.seq, found.wide) == (seq, wide)) {
+        if known.is_some_and(|found| (found.seq, found.wide, found.boxed) == (seq, wide, boxed)) {
             continue;
         }
-        let lines = matching_lines(step, &find.query, wide);
-        find.found
-            .insert(step.number, FoundLines { seq, wide, lines });
+        let lines = matching_lines(step, &find.query, wide, fold);
+        let found = FoundLines {
+            seq,
+            wide,
+            boxed,
+            lines,
+        };
+        find.found.insert(step.number, found);
     }
 }
 
@@ -844,6 +852,7 @@ fn step_match(state: &mut State, older: bool) {
 /// further than the match needs to be in the window.
 fn go_to_match(state: &mut State, to: (u64, usize)) {
     let area = areas(state).steps;
+    let fold = window_fold(state);
     let (number, line) = to;
     let mut steps = state.steps.steps.iter();
     let step = steps.find(|step| step.number == number);
@@ -854,7 +863,7 @@ fn go_to_match(state: &mut State, to: (u64, usize)) {
         return;
     };
     find.at = Some(to);
-    let row = match_row(step, line, &find.query, area.width);
+    let row = match_row(step, line, &find.query, area.width, fold);
     live.picked = Some(number);
     if row > 0 {
         live.set_open(number, true);
@@ -1188,7 +1197,8 @@ mod tests {
             assert_eq!(live(&state).place, Place::Follow, "{back:?}");
         }
         press(&mut state, Key::PageUp);
-        let first = 60 - rows - (rows - 1);
+        // Each step stands in a box with a blank row under it, which the last one leaves out.
+        let first = (2 * 60 - 1 - rows - (rows - 1)) / 2;
         assert_eq!(drawn(&state).first(), Some(&first));
         assert_eq!(live(&state).pick(), Some(first));
         press(&mut state, Key::Home);
@@ -1335,7 +1345,7 @@ mod tests {
         assert_eq!(follows(&effects), []);
     }
 
-    /// Lands steps of four rows each: the title, two lines and the blank under them.
+    /// Lands steps of a few rows each: the title, what the command printed and the blank under it.
     fn land_tall(state: &mut State, count: usize) {
         let steps: Vec<serde_json::Value> = (0..count)
             .map(|n| {
@@ -1492,10 +1502,10 @@ mod tests {
     fn last_step_ends_the_view() {
         let mut state = watching(1);
         land_tall(&mut state, 1);
-        assert!(!live(&state).rows[&1].lines[2].is_blank());
-        assert_eq!(live(&state).rows[&1].lines.len(), 3);
+        assert!(!live(&state).rows[&1].lines[4].is_blank());
+        assert_eq!(live(&state).rows[&1].lines.len(), 5);
         land_steps(&mut state, 1);
-        assert!(live(&state).rows[&1].lines[3].is_blank());
+        assert!(live(&state).rows[&1].lines[5].is_blank());
         assert_eq!(live(&state).rows[&2].lines.len(), 1);
     }
 

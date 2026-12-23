@@ -135,6 +135,18 @@ pub enum Ink {
     Button,
     /// The fill behind the chosen button and the one under the pointer.
     ButtonLit,
+    /// A bot's thinking.
+    Thought,
+    /// What a tool printed, on the ground of its box.
+    BoxText,
+    /// A failure and a removed line, on the ground of a box.
+    BoxError,
+    /// The ground of a tool that runs.
+    BoxRunning,
+    /// The ground of a tool that worked.
+    BoxDone,
+    /// The ground of a tool that did not.
+    BoxFailed,
 }
 
 /// One colour per ink, so a role names a meaning and the palette decides the value.
@@ -198,6 +210,18 @@ pub struct Inks {
     /// The fill behind the chosen button and the one under the pointer, none at the 16-colour
     /// tier.
     pub button_lit: Colour,
+    /// A bot's thinking.
+    pub thought: Colour,
+    /// What a tool printed, on the ground of its box.
+    pub box_text: Colour,
+    /// A failure and a removed line, on the ground of a box.
+    pub box_error: Colour,
+    /// The ground of a tool that runs, none at the 16-colour tier.
+    pub box_running: Colour,
+    /// The ground of a tool that worked, none at the 16-colour tier.
+    pub box_done: Colour,
+    /// The ground of a tool that did not, none at the 16-colour tier.
+    pub box_failed: Colour,
 }
 
 /// A plane a part draws on, from the frame's chrome to a raised panel.
@@ -396,6 +420,20 @@ pub struct Roles {
     pub turn_band: Role,
     /// The dashed rules a prompt draws above and below the text it asks about.
     pub panel_dash: Role,
+    /// A bot's thinking.
+    pub thought: Role,
+    /// What a tool printed, on the ground of its box.
+    pub box_text: Role,
+    /// A failure and a removed line, on the ground of a box.
+    pub box_error: Role,
+    /// The ground of a tool that runs.
+    pub box_running: Role,
+    /// The ground of a tool that worked.
+    pub box_done: Role,
+    /// The ground of a tool that failed, was refused or never ended.
+    pub box_failed: Role,
+    /// A word an edit changed inside its line.
+    pub word_changed: Role,
 }
 
 /// A glyph, the stand-in an ASCII terminal draws in its place and the Nerd Font icon a terminal
@@ -771,6 +809,12 @@ impl Inks {
             Ink::ErrorSurface => self.error_surface,
             Ink::Button => self.button,
             Ink::ButtonLit => self.button_lit,
+            Ink::Thought => self.thought,
+            Ink::BoxText => self.box_text,
+            Ink::BoxError => self.box_error,
+            Ink::BoxRunning => self.box_running,
+            Ink::BoxDone => self.box_done,
+            Ink::BoxFailed => self.box_failed,
         }
     }
 }
@@ -1066,6 +1110,11 @@ impl Look {
         }
     }
 
+    /// The cell that says a row is picked where the row keeps the ground of its state.
+    pub(crate) fn picked_cell(&self) -> Style {
+        self.role(|roles| roles.turn_head.reversed())
+    }
+
     /// The style for one role.
     ///
     /// The picker names the field, `|roles| roles.row`, so no lookup by string exists and a
@@ -1131,6 +1180,11 @@ impl Look {
     /// an ASCII frame, where the mark in front of the turn carries it alone.
     pub fn banded(&self, pick: impl Fn(&Roles) -> Role) -> bool {
         !self.ascii && self.filled(pick)
+    }
+
+    /// The ground a role draws behind a whole block, absent where no band draws.
+    pub fn ground(&self, pick: impl Fn(&Roles) -> Role) -> Option<Style> {
+        self.banded(&pick).then(|| self.role(&pick))
     }
 
     /// The glyph for one sheet entry: its ASCII stand-in under `ascii`, its Nerd Font icon on a look

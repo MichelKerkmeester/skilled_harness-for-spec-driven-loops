@@ -7,6 +7,8 @@
 
 /// The age formatters.
 pub mod age;
+/// The words that differ between two versions of a line.
+pub mod changed_words;
 /// The draft's rows, its caret and the paste chips it stands in for.
 pub mod draft;
 /// The runs a fenced block's code splits into, by language.

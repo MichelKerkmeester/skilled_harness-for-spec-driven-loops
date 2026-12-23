@@ -8,6 +8,8 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use std::ops::Range;
+
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
@@ -16,12 +18,12 @@ use crate::components::markdown::{md_spans, thought_spans};
 use crate::components::status_mark::{marker, state_color};
 use crate::ids::EpochMs;
 use crate::layout::live::{
-    body_column, cut_to, has_clock, head_room, head_words, is_final, text_column, verb_column,
-    words_column,
+    body_column, cut_to, drawn_head, has_bar, has_clock, head_room, is_boxed, is_final,
+    text_column, verb_column, words_column,
 };
 use crate::model::{PlanItem, RunState, StepRecord};
-use crate::state::{RunStep, StepLine, StepLineKind, StepRows};
-use crate::style::look::{Look, Surface};
+use crate::state::{Fold, RunStep, StepLine, StepLineKind, StepRows};
+use crate::style::look::{Look, Roles, Surface};
 use crate::style::sheet::THINKING;
 use crate::text::age::elapsed_label;
 use crate::text::pad;
@@ -30,7 +32,21 @@ use crate::text::pad;
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// One step drawn from its rows, one line for each of them.
+/// How the first row of a step is drawn.
+#[derive(Clone, Copy)]
+struct HeadForm {
+    /// The width whose facts the row carries, absent on a row without any.
+    facts: Option<u16>,
+    /// The form its words are chosen for, which leaves out the time a row under it gives.
+    fold: Fold,
+    /// Whether it stands in the box of a tool.
+    boxed: bool,
+    /// Whether that box has a ground, which then says the state of the picked step as well.
+    grounded: bool,
+}
+
+/// One step drawn from its rows, one line for each of them. The rows of a tool's box stand on the
+/// ground of its state from edge to edge, the picked one's as well.
 pub fn step_lines(
     step: &RunStep,
     rows: &StepRows,
@@ -42,61 +58,133 @@ pub fn step_lines(
 ) -> Vec<Line<'static>> {
     let record = &step.record;
     let column = body_column(record, width);
-    let room = usize::from(width).saturating_sub(words_column(record, width));
+    let room = usize::from(width).saturating_sub(words_column(record, width, rows.fold));
     let thinks = record.record == "thinking";
+    let bar = has_bar(record, rows.fold);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let boxed = is_boxed(record, rows.fold);
+    let ground = box_ground(record, rows.fold, look);
     let mut items = step.record.items.iter().flatten();
     let mut item = None;
+    let form = HeadForm {
+        facts: Some(width),
+        // Without the row that gives the time the first one says it itself.
+        fold: match rows.lines.iter().any(|row| row.kind == StepLineKind::Took) {
+            true => rows.fold,
+            false => Fold::default(),
+        },
+        boxed,
+        grounded: ground.is_some(),
+    };
+    let mut draw = |row: &StepLine| {
+        if row.kind == StepLineKind::Head {
+            return head_row(step, picked, now, offset, width, look, form);
+        }
+        if row.kind == StepLineKind::Air && !thinks {
+            return Line::default();
+        }
+        let mut spans = vec![Span::raw(" ".repeat(column))];
+        if bar {
+            // The bar says that a row is thought where neither the ink nor the head can.
+            spans.push(Span::styled(
+                look.glyph(|glyphs| glyphs.divider),
+                look.role(|roles| roles.pane_rule),
+            ));
+            spans.push(Span::raw(" "));
+        }
+        if let Some(md) = &row.md {
+            spans.extend(match thinks {
+                true => thought_spans(look, md),
+                false => md_spans(look, md, !rows.plain_code),
+            });
+            return Line::from(spans);
+        }
+        let mut left = room;
+        let mut ink = match boxed {
+            true => box_ink(&step.record, row.kind, look),
+            false => row_ink(&step.record, rows.open, row.kind, look),
+        };
+        let mut mark = None;
+        if step.record.record == "plan" {
+            // The rows an item wraps to open on a space, so any other row is the next item.
+            if !row.text.starts_with(' ') {
+                item = items.next();
+                mark = item.map(|item| item_mark(item, look));
+            }
+            ink = item.map_or(ink, |item| item_ink(item, look));
+        } else if row.kind == StepLineKind::More && !rows.open && !is_final(&step.record) {
+            mark = Some((look.glyph(|glyphs| glyphs.fold_closed), ink));
+        }
+        if let Some((glyph, ink)) = mark {
+            spans.push(Span::styled(glyph, ink));
+            spans.push(Span::raw(" "));
+            left = left.saturating_sub(glyph.width() + 1);
+        }
+        let text = cut_to(&row.text, left, ellipsis);
+        spans.extend(marked_spans(&row.text, text, &row.changed, ink, look));
+        Line::from(spans)
+    };
     rows.lines
         .iter()
         .map(|row| {
-            if row.kind == StepLineKind::Head {
-                return head_row(step, picked, now, offset, width, look, Some(width));
-            }
             if row.is_note() {
                 return note_line(row, offset, width, look);
             }
             if row.is_blank() && step.record.record != "plan" {
                 return Line::default();
             }
-            let mut spans = vec![Span::raw(" ".repeat(column))];
-            if thinks {
-                // The bar says that a row is thought where neither the ink nor the head can.
-                spans.push(Span::styled(
-                    look.glyph(|glyphs| glyphs.divider),
-                    look.role(|roles| roles.pane_rule),
-                ));
-                spans.push(Span::raw(" "));
-            }
-            if let Some(md) = &row.md {
-                spans.extend(match thinks {
-                    true => thought_spans(look, md),
-                    false => md_spans(look, md, !rows.plain_code),
-                });
-                return Line::from(spans);
-            }
-            let mut left = room;
-            let mut ink = row_ink(&step.record, rows.open, row.kind, look);
-            let mut mark = None;
-            if step.record.record == "plan" {
-                // The rows an item wraps to open on a space, so any other row is the next item.
-                if !row.text.starts_with(' ') {
-                    item = items.next();
-                    mark = item.map(|item| item_mark(item, look));
-                }
-                ink = item.map_or(ink, |item| item_ink(item, look));
-            } else if row.kind == StepLineKind::More && !rows.open && !is_final(&step.record) {
-                mark = Some((look.glyph(|glyphs| glyphs.fold_closed), ink));
-            }
-            if let Some((glyph, ink)) = mark {
-                spans.push(Span::styled(glyph, ink));
-                spans.push(Span::raw(" "));
-                left = left.saturating_sub(glyph.width() + 1);
-            }
-            spans.push(Span::styled(cut_to(&row.text, left, ellipsis), ink));
-            Line::from(spans)
+            on_ground(draw(row), width, ground)
         })
         .collect()
+}
+
+/// The ground of a tool's box: one while it runs, one when it worked and one when it did not. None
+/// where no ground can draw, and the mark of the step then says it alone.
+pub fn box_ground(record: &StepRecord, fold: Fold, look: &Look) -> Option<Style> {
+    let pick = |roles: &Roles| match record.state.as_deref() {
+        Some("running") => roles.box_running,
+        Some("ok") => roles.box_done,
+        _ => roles.box_failed,
+    };
+    is_boxed(record, fold).then(|| look.ground(pick)).flatten()
+}
+
+/// A line over a ground that reaches from edge to edge. A run of the line that brings a fill of its
+/// own keeps it.
+pub fn on_ground(mut line: Line<'static>, width: u16, ground: Option<Style>) -> Line<'static> {
+    let Some(ground) = ground else {
+        return line;
+    };
+    let blanks = usize::from(width).saturating_sub(line.width());
+    line.spans.push(Span::raw(" ".repeat(blanks)));
+    for span in &mut line.spans {
+        span.style = ground.patch(span.style);
+    }
+    line
+}
+
+/// The words of a row in its ink, the parts an edit changed in reverse video. `text` is the row as
+/// it was cut to its cells, so a part ends where the cut does.
+fn marked_spans(
+    whole: &str,
+    text: String,
+    changed: &[Range<usize>],
+    ink: Style,
+    look: &Look,
+) -> Vec<Span<'static>> {
+    let same = whole.chars().zip(text.chars()).take_while(|(a, b)| a == b);
+    let kept: usize = same.map(|(c, _)| c.len_utf8()).sum();
+    let mark = ink.patch(look.role(|roles| roles.word_changed));
+    let mut spans = Vec::new();
+    let mut from = 0;
+    for part in changed.iter().filter(|part| part.start < kept) {
+        let end = part.end.min(kept);
+        spans.push(Span::styled(text[from..part.start].to_string(), ink));
+        spans.push(Span::styled(text[part.start..end].to_string(), mark));
+        from = end;
+    }
+    spans.push(Span::styled(text[from..].to_string(), ink));
+    spans
 }
 
 /// One row the view says about the run, in the columns of the steps around it.
@@ -173,7 +261,9 @@ fn run_line(
 /// and the fact pinned to the right edge.
 ///
 /// The time of a running step is worked out here, so the rows a caller keeps stay valid while it
-/// counts. The picked step stands on the band every picked row of the app stands on. The talk names
+/// counts. The picked step stands on the band every picked row of the app stands on, but in a box
+/// it keeps the ground of its state, and its bold row and its clock time in reverse video say it is
+/// picked, or its verb where a narrow row has no time. The talk names
 /// each step with its shortest fact at every width, and the steps view has the rest.
 pub fn head_line(
     step: &RunStep,
@@ -183,11 +273,16 @@ pub fn head_line(
     width: u16,
     look: &Look,
 ) -> Line<'static> {
-    let facts = (step.record.record != "thinking").then_some(0);
-    head_row(step, picked, now, offset, width, look, facts)
+    let form = HeadForm {
+        facts: (step.record.record != "thinking").then_some(0),
+        fold: Fold::default(),
+        boxed: false,
+        grounded: false,
+    };
+    head_row(step, picked, now, offset, width, look, form)
 }
 
-/// `head_line` with the facts a row of the width in `facts` has room for, or without any. A place
+/// `head_line` with the facts a row of the width in `form` has room for, or without any. A place
 /// that sets the words of a thought on its first row has no room for them.
 fn head_row(
     step: &RunStep,
@@ -196,15 +291,23 @@ fn head_row(
     offset: fn(EpochMs) -> i64,
     width: u16,
     look: &Look,
-    facts: Option<u16>,
+    form: HeadForm,
 ) -> Line<'static> {
     let band = look.on(Surface::Selection);
-    let look = if picked { &band } else { look };
+    let banded = picked && !form.grounded;
+    let look = if banded { &band } else { look };
     let record = &step.record;
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let meta = look.role(|roles| roles.row_meta);
-    let mut words = head_words(record, width);
-    words.facts = facts.map_or_else(Vec::new, |width| head_words(record, width).facts);
+    let boxed = form.boxed;
+    let meta = match boxed {
+        // Where no band marks the picked step its whole row leads.
+        true if picked && !banded => look.role(|roles| roles.turn_head),
+        true => look.role(|roles| roles.box_text),
+        false => look.role(|roles| roles.row_meta),
+    };
+    let mut words = drawn_head(record, width, form.fold);
+    let facts = form.facts;
+    words.facts = facts.map_or_else(Vec::new, |width| drawn_head(record, width, form.fold).facts);
     let state = record.state.as_deref().filter(|_| record.record == "tool");
     let (fact, fact_ink) = match state {
         Some("running") => (
@@ -216,6 +319,7 @@ fn head_row(
                 .facts
                 .join(&format!(" {} ", look.glyph(|glyphs| glyphs.separator))),
             match state {
+                Some("failed") if boxed => look.role(|roles| roles.box_error),
                 Some("failed") => look.role(|roles| roles.turn_failed),
                 _ => meta,
             },
@@ -232,7 +336,9 @@ fn head_row(
     let fact = cut_to(&fact, fact_room, ellipsis);
 
     let mut title_ink = match record.record.as_str() {
-        "thinking" | "gap" => look.role(|roles| roles.hint),
+        "thinking" => look.role(|roles| roles.thought),
+        "gap" => look.role(|roles| roles.hint),
+        _ if boxed => look.role(|roles| roles.turn_head),
         _ => look.role(|roles| roles.row),
     };
     if picked {
@@ -240,14 +346,25 @@ fn head_row(
             .patch(look.role(|roles| roles.row_selected))
             .patch(look.role(|roles| roles.row_picked));
     }
-    let (glyph, mark_ink) = step_mark(record, look);
+    let (glyph, mark_ink) = match (step_mark(record, look), state) {
+        ((glyph, _), Some("failed")) if boxed => (glyph, look.role(|roles| roles.box_error)),
+        (mark, _) => mark,
+    };
     let mut spans = Vec::new();
+    // A mark of its own would touch the verb or move the row, so a cell the row has anyway says it.
+    let pick = match picked && !banded {
+        true => look.picked_cell(),
+        false => meta,
+    };
     if has_clock(width) {
-        spans.push(Span::styled(clock(step.since, offset), meta));
+        spans.push(Span::styled(clock(step.since, offset), pick));
         spans.push(Span::raw("  "));
     }
     let nested = look.glyph(|glyphs| glyphs.nested);
-    let hint = look.role(|roles| roles.hint);
+    let hint = match boxed {
+        true => meta,
+        false => look.role(|roles| roles.hint),
+    };
     let glyph = match record.parent {
         Some(_) if has_clock(width) => {
             spans.push(Span::styled(nested, hint));
@@ -259,13 +376,17 @@ fn head_row(
         None => Span::styled(glyph, mark_ink),
     };
     spans.push(glyph);
-    // The blank after the mark holds the focus mark on a frame that can draw no band.
-    spans.push(Span::raw(if picked { look.focus_mark() } else { " " }));
+    // The blank after the mark holds the focus mark where neither a band nor a ground draws.
+    spans.push(match banded {
+        true => Span::raw(look.focus_mark()),
+        false => Span::raw(" "),
+    });
     if !words.verb.is_empty() {
-        spans.push(Span::styled(
-            pad(words.verb, verb_column(width)),
-            look.role(|roles| roles.hint),
-        ));
+        let cells = pad(words.verb, verb_column(width));
+        let (verb, blanks) = cells.split_at(words.verb.len());
+        let ink = if has_clock(width) { hint } else { pick };
+        spans.push(Span::styled(verb.to_string(), ink));
+        spans.push(Span::styled(blanks.to_string(), hint));
     }
     spans.push(Span::styled(title, title_ink));
     let used: usize = spans.iter().map(Span::width).sum();
@@ -274,7 +395,7 @@ fn head_row(
         spans.push(Span::raw(" ".repeat(gap)));
         spans.push(Span::styled(fact, fact_ink));
     }
-    if picked {
+    if banded {
         // The blanks take the fill too, so the row reads as one band.
         for span in &mut spans {
             span.style = look.surface_style(Surface::Selection).patch(span.style);
@@ -361,12 +482,25 @@ fn item_ink(item: &PlanItem, look: &Look) -> Style {
     }
 }
 
+/// The ink of a row in a tool's box. What it printed is quiet in every state, since the ground and
+/// the mark already say how it ended.
+fn box_ink(record: &StepRecord, kind: StepLineKind, look: &Look) -> Style {
+    match (kind, record.state.as_deref()) {
+        (StepLineKind::Removed, _) => look.role(|roles| roles.box_error),
+        (StepLineKind::Added, _) => row_ink(record, true, kind, look),
+        (StepLineKind::Body, Some("denied")) => look.role(|roles| roles.turn_text),
+        _ => look.role(|roles| roles.box_text),
+    }
+}
+
 /// The ink of a row under the first one.
 fn row_ink(record: &StepRecord, open: bool, kind: StepLineKind, look: &Look) -> Style {
     match kind {
         StepLineKind::Added => look.role(|roles| roles.code_added),
         StepLineKind::Removed => look.role(|roles| roles.code_removed),
-        StepLineKind::More => look.role(|roles| roles.row_meta),
+        StepLineKind::More | StepLineKind::Air | StepLineKind::Took => {
+            look.role(|roles| roles.row_meta)
+        }
         StepLineKind::Note | StepLineKind::NoThinking | StepLineKind::Busy | StepLineKind::Asks => {
             look.role(|roles| roles.hint)
         }
@@ -391,9 +525,9 @@ fn row_ink(record: &StepRecord, open: bool, kind: StepLineKind, look: &Look) -> 
 mod tests {
     use super::*;
 
-    use crate::layout::live::step_rows;
+    use crate::layout::live::{fold_of, step_rows, step_rows_within};
     use crate::model::parse_utc;
-    use crate::state::StepStore;
+    use crate::state::{Size, StepStore};
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
     use crate::text::plain_output;
@@ -713,6 +847,182 @@ mod tests {
                             "path": text, "change": text, "patch": format!("+{text}"),
                         }]);
                         for line in drawn(record, open, width) {
+                            assert_eq!(plain_output(&line), line);
+                            assert!(!line.contains("[31m"), "{line:?}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// One folded step as a window of this height draws it, with the ground its box stands on.
+    fn drawn_in(
+        record: serde_json::Value,
+        height: u16,
+        width: u16,
+        look: &Look,
+    ) -> (Vec<Line<'static>>, Option<Style>) {
+        let mut store = StepStore::default();
+        store.add(serde_json::from_value(record).expect("a record"));
+        let step = store.steps.pop_front().expect("a step");
+        let fold = fold_of(Size {
+            cols: width + 2,
+            rows: height,
+        });
+        let rows = StepRows {
+            width,
+            fold,
+            lines: step_rows_within(&step, false, width, fold, false),
+            ..StepRows::default()
+        };
+        let lines = step_lines(&step, &rows, false, 0, |_| 0, width, look);
+        (lines, box_ground(&step.record, fold, look))
+    }
+
+    /// A tool that runs, one that worked and one that failed stand on three grounds, and each ground
+    /// covers every row of its box from edge to edge. Without colour the mark says the state.
+    #[test]
+    fn step_lines_ground_a_box_to_the_edge() {
+        let record = |state: &str| {
+            let mut record = tool("command", "npm test", state);
+            record["output"] = "one\ntwo\nthree\nfour\nfive\nsix\nseven".into();
+            record["ms"] = 1_100.into();
+            record
+        };
+        let states = ["running", "ok", "failed"];
+        for tier in [Tier::C256, Tier::Rgb] {
+            let look = Look::new(&SHEET, tier, false, false);
+            for (height, width) in [(24, 38), (24, 78), (40, 38), (40, 78)] {
+                let mut grounds = Vec::new();
+                for state in states {
+                    let (mut lines, ground) = drawn_in(record(state), height, width, &look);
+                    let ground = ground.and_then(|ground| ground.bg).expect("a ground");
+                    let apart = lines.pop().expect("the row that sets the box apart");
+                    assert_eq!(apart, Line::default(), "{state}");
+                    assert!(lines.len() > 6, "{state}: {lines:?}");
+                    for line in &lines {
+                        assert_eq!(line.width(), usize::from(width), "{state}: {line}");
+                        let same = line.spans.iter().all(|span| span.style.bg == Some(ground));
+                        assert!(same, "{state}: {line:?}");
+                    }
+                    grounds.push(ground);
+                }
+                assert_ne!(grounds[0], grounds[1]);
+                assert_ne!(grounds[1], grounds[2]);
+                assert_ne!(grounds[0], grounds[2]);
+            }
+        }
+        let plain = Look::new(&SHEET, Tier::C16, false, true);
+        let marks = states.map(|state| {
+            let (lines, ground) = drawn_in(record(state), 24, 38, &plain);
+            assert_eq!(ground, None);
+            lines[0].to_string().chars().next()
+        });
+        assert!(marks[0] != marks[1] && marks[1] != marks[2] && marks[0] != marks[2]);
+    }
+
+    /// The label of an edit that holds all changes so far stands once in its box, and no dots over
+    /// the first lines say that others went before them. Two parts of a patch have dots between them.
+    #[test]
+    fn step_lines_label_an_edit_once_in_a_box() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let mut edit = tool("edit", "one.rs", "ok");
+        edit["files"] = serde_json::json!([{
+            "path": "one.rs", "change": "update",
+            "patch": "# all changes so far\n@@ -1 +1 @@\n-old\n+new\n@@ -20 +20 @@\n-a\n+b",
+        }]);
+        let (lines, _) = drawn_in(edit, 24, 38, &look);
+        let rows = lines.iter().map(|line| line.to_string());
+        let rows: Vec<String> = rows.map(|row| row.trim_end().to_string()).collect();
+        assert_eq!(
+            rows[1..],
+            [
+                "  all changes so far",
+                "  - 1 old",
+                "  + 1 new",
+                "      ...",
+                "  -20 a",
+                "  +20 b",
+                ""
+            ]
+        );
+    }
+
+    /// The picked box keeps the ground of its state on every row. Its clock time stands in reverse
+    /// video, or its verb on a narrow row, and no mark touches the verb. Without a ground it is
+    /// picked as every other row is.
+    #[test]
+    fn step_lines_keep_the_ground_of_a_picked_box() {
+        use ratatui::style::Modifier;
+        for (tier, ascii, width) in [
+            (Tier::Rgb, false, 78),
+            (Tier::C256, false, 78),
+            (Tier::Rgb, false, 38),
+            (Tier::C16, false, 78),
+            (Tier::Rgb, true, 78),
+        ] {
+            let look = Look::new(&SHEET, tier, false, ascii);
+            for state in ["running", "ok", "failed"] {
+                let mut store = StepStore::default();
+                let record = tool("command", "npm test", state);
+                store.add(serde_json::from_value(record).expect("a record"));
+                let step = store.steps.pop_front().expect("a step");
+                let fold = fold_of(Size { cols: 80, rows: 24 });
+                let rows = StepRows {
+                    width,
+                    fold,
+                    lines: step_rows_within(&step, false, width, fold, false),
+                    ..StepRows::default()
+                };
+                let draw = |picked| step_lines(&step, &rows, picked, 0, |_| 0, width, &look);
+                let head = draw(true).remove(0);
+                let plain = draw(false).remove(0);
+                assert_ne!(head, plain, "{tier:?} {state}");
+                let Some(ground) = box_ground(&step.record, fold, &look) else {
+                    continue;
+                };
+                assert_eq!(head.to_string(), plain.to_string(), "{state}");
+                let same = head.spans.iter().all(|span| span.style.bg == ground.bg);
+                assert!(same, "{tier:?} {state}: {head:?}");
+                let turned = head.spans.iter();
+                let turned =
+                    turned.filter(|span| span.style.add_modifier.contains(Modifier::REVERSED));
+                let turned: Vec<&str> = turned.map(|span| span.content.as_ref()).collect();
+                let wanted = if width == 78 { "     " } else { "Run" };
+                assert_eq!(turned, [wanted], "{state}");
+            }
+        }
+    }
+
+    /// Text of a run that stands in a box stays plain, keeps to the width and hides no direction mark.
+    #[test]
+    fn step_lines_hold_hostile_text_in_a_box() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let texts: [String; 3] = [
+            serde_json::from_str(
+                r#""a\u001b[31mred\u001b[0m\u202etxt.exe\u200f\n\u001b]0;t\u0007b""#,
+            )
+            .expect("a text"),
+            serde_json::from_str::<String>(r#""e\u0301\u2764\ufe0f""#)
+                .expect("a text")
+                .repeat(60),
+            format!("宽{}", "字".repeat(80)),
+        ];
+        for text in &texts {
+            for (height, width) in [(24, 22), (40, 38), (24, 78), (40, 118)] {
+                for state in ["running", "ok", "failed", "denied", "ended", "new"] {
+                    for kind in ["command", "edit", "read"] {
+                        let mut record = tool(kind, &format!("src/{text}"), state);
+                        record["output"] = text.as_str().into();
+                        record["why"] = text.as_str().into();
+                        record["files"] = serde_json::json!([{
+                            "path": text, "change": text,
+                            "patch": format!("@@ -1 +1 @@\n-{text}\n+x{text}"),
+                        }]);
+                        for line in drawn_in(record, height, width, &look).0 {
+                            assert!(line.width() <= usize::from(width), "{width}: {line}");
+                            let line = line.to_string();
                             assert_eq!(plain_output(&line), line);
                             assert!(!line.contains("[31m"), "{line:?}");
                         }

@@ -8,6 +8,7 @@
 
 use bots_tui::ids::{BotId, ItemId};
 use bots_tui::keys::Key;
+use bots_tui::layout::chat::block::block_rows;
 use bots_tui::layout::chat::{card_drawn, chat_width, chat_window, chat_window_rows, ChatLine};
 use bots_tui::model::{
     ItemEntry, ItemState, KeptTree, Message, Role, RunDelivery, RunDetail, RunEntry, RunExit,
@@ -15,8 +16,8 @@ use bots_tui::model::{
     Transcript,
 };
 use bots_tui::state::{
-    AnswerOk, ChatOk, ChatSending, Effect, FollowEnd, Msg, OverlayView, Payload, Read, Scope,
-    State, TakeBack,
+    AnswerOk, ChatOk, ChatSending, Effect, FileList, FollowEnd, Msg, OverlayView, Payload, Read,
+    Scope, State, TakeBack, TranscriptSearch,
 };
 use bots_tui::update::update;
 use bots_tui::Options;
@@ -908,24 +909,23 @@ fn follow_effects(effects: &[Effect]) -> (usize, usize) {
     )
 }
 
-/// A run at work draws one head with its time, its step count and the key, its newest thought in
-/// two rows and its last steps, in place of the row its log gave. The task, which is the turn
+/// A run at work in a small window draws one head with its time, its step count and the key, its
+/// newest thought in one row and its last steps, in place of the row its log gave. The task, which is the turn
 /// above, and a thought without words are not among them, and no Markdown sign is drawn.
 #[test]
 fn a_run_at_work_draws_its_last_four_steps() {
-    let state = watched(80, 24);
-    let rows = rows_from(&state, "Ctrl+T Steps", 6);
+    let state = watched(80, 20);
+    let rows = rows_from(&state, "Ctrl+T Steps", 5);
     assert!(rows[0].contains("◐ working 12m · 5 steps "), "{rows:#?}");
     assert!(rows[0].ends_with("Ctrl+T Steps"), "{rows:#?}");
     assert!(
         rows[1].starts_with("✻ Think I will check how the"),
         "{rows:#?}"
     );
-    assert!(rows[2].starts_with("reports a timeout"), "{rows:#?}");
     let cells = |row: &str| row.split_whitespace().collect::<Vec<_>>().join(" ");
-    assert_eq!(cells(&rows[3]), "✓ Edit address-form.tsx +3 -1");
-    assert_eq!(cells(&rows[4]), "× Run npm run lint exit 1");
-    assert_eq!(cells(&rows[5]), "◐ Run npm run build 41s");
+    assert_eq!(cells(&rows[2]), "✓ Edit address-form.tsx +3 -1");
+    assert_eq!(cells(&rows[3]), "× Run npm run lint exit 1");
+    assert_eq!(cells(&rows[4]), "◐ Run npm run build 41s");
     let page = page_rows(&state).join("\n");
     for gone in ["run working", "last event", "git status", "Fix the empty"] {
         assert!(!page.contains(gone), "{gone:?} is drawn:\n{page}");
@@ -937,16 +937,15 @@ fn a_run_at_work_draws_its_last_four_steps() {
 #[test]
 fn the_steps_line_up_with_their_head() {
     for cols in [38, 52, 59, 60, 80, 100, 120, 200] {
-        let state = watched(cols, 24);
-        let (body, _) = draw_body(&state, cols, 24, Options::default());
+        let state = watched(cols, 23);
+        let (body, _) = draw_body(&state, cols, 23, Options::default());
         let head = body.iter().position(|row| row.contains("working 12m"));
         let head = head.unwrap_or_else(|| panic!("no head at {cols}: {body:#?}"));
         let wide = bots_tui::layout::chat::text_column(&state) == 7;
         let last = body.iter().position(|row| row.contains("npm run b"));
         let last = last.unwrap_or_else(|| panic!("no last step at {cols}: {body:#?}"));
-        // A small pane has three steps, a wide one four and a second row where the thought needs it.
-        let rows = if wide { 4..=5 } else { 3..=3 };
-        assert!(rows.contains(&(last - head)), "{cols}: {body:#?}");
+        let rows = if wide { 4 } else { 3 };
+        assert!(last - head == rows, "{cols}: {body:#?}");
         let block = &body[head..=last];
         let end = |row: &String| row.trim_end().chars().count();
         let build = block.last().expect("the last step");
@@ -1005,7 +1004,7 @@ fn a_run_without_held_steps_keeps_its_rows() {
 /// the view on a bot that rests ends the read.
 #[test]
 fn one_follow_reads_the_shown_run() {
-    let mut state = page_with(80, 24, Vec::new());
+    let mut state = page_with(80, 23, Vec::new());
     assert_eq!(state.steps.reader_id, 0);
     let effects = land_run(&mut state, run_at_work("working"));
     assert_eq!(follow_effects(&effects), (1, 0));
@@ -1047,18 +1046,18 @@ fn an_old_runtime_keeps_the_rows_and_is_asked_once() {
 /// under it with no second head. A question on the page keeps those rows for itself.
 #[test]
 fn a_send_draws_the_steps_under_its_working_line() {
-    let mut state = watched(80, 24);
+    let mut state = watched(80, 20);
     state.chat_view.sending = Some(ChatSending {
         bot: BotId("hello".to_string()),
         text: "Question 0".to_string(),
         removed: 0,
         started_at: state.now - 13 * 60_000,
     });
-    let rows = rows_from(&state, "working 12m · 5 steps", 6);
+    let rows = rows_from(&state, "working 12m · 5 steps", 5);
     assert!(rows[0].ends_with("Ctrl+T Steps"), "{rows:#?}");
     assert!(!rows[0].contains('◐'), "{rows:#?}");
     assert!(rows[1].starts_with("✻ Think I will check"), "{rows:#?}");
-    assert!(rows[5].starts_with("◐ Run"), "{rows:#?}");
+    assert!(rows[4].starts_with("◐ Run"), "{rows:#?}");
     let page = page_rows(&state).join("\n");
     assert_eq!(page.matches("Ctrl+T Steps").count(), 1, "{page}");
     assert!(!page.contains("Esc to stop"), "{page}");
@@ -1307,8 +1306,8 @@ fn drawing(rows: &str) -> Vec<String> {
 
 /// The run of a sent message with the steps of the drawing: a thought, an edit, a failed command
 /// and a running one.
-fn sent(cols: u16) -> State {
-    let mut state = watched(cols, 24);
+fn sent(cols: u16, rows: u16) -> State {
+    let mut state = watched(cols, rows);
     let mut records = five_steps();
     records[4]["text"] =
         "**Reading the form**\n\nThe lookup can time out. I will check how the lookup \
@@ -1321,15 +1320,14 @@ fn sent(cols: u16) -> State {
 }
 
 #[test]
-fn a_run_at_work_equals_the_drawing() {
+fn a_run_at_work_in_a_small_window_equals_the_drawing() {
     for (cols, words, drawn) in [
         (
             120,
             "working 12m",
             "
         21:02  ◐ working 12m · 5 steps                                       Ctrl+T Steps
-               ✻ Think  I will check how the lookup client reports a timeout before I
-                        change the form.
+               ✻ Think  I will check how the lookup client reports a timeout before I ch…
                ✓ Edit   src/checkout/address-form.tsx                               +3 -1
                × Run    npm run lint                                               exit 1
                ◐ Run    npm run build                                                 41s",
@@ -1339,8 +1337,7 @@ fn a_run_at_work_equals_the_drawing() {
             "working 12m",
             "
         21:02  ◐ working 12m · 5 steps          Ctrl+T Steps
-               ✻ Think I will check how the lookup client
-                       reports a timeout before I change th…
+               ✻ Think I will check how the lookup client r…
                ✓ Edit  address-form.tsx                +3 -1
                × Run   npm run lint                   exit 1
                ◐ Run   npm run build                     41s",
@@ -1374,9 +1371,606 @@ fn a_run_at_work_equals_the_drawing() {
         ),
     ] {
         let drawn = drawing(drawn);
-        let state = sent(cols);
+        let state = sent(cols, 20);
         assert_eq!(drawn_from(&state, words, drawn.len()), drawn, "{cols}");
     }
+}
+
+/// In a window with room a run at work reads as in Pi: the thought whole and without a title, then a
+/// box for each tool with the lines around an edit and the end of what a command printed.
+#[test]
+fn a_run_at_work_equals_the_drawing() {
+    for (cols, rows, drawn) in [
+        (
+            120,
+            40,
+            "
+        21:02  ◐ working 12m · 5 steps                                       Ctrl+T Steps
+               ▸ 1 step not shown
+               ✻ Reading the form
+
+                 The lookup can time out. I will check how the lookup client reports a
+                 timeout before I change the form.
+
+
+               ✓ Edit   src/checkout/address-form.tsx                               +3 -1
+                 - 1 a
+                 + 1 b
+                 + 2 c
+                 + 3 d
+
+
+
+               × Run    npm run lint                                               exit 1
+                 ▸ 20 earlier lines
+                 line 21
+                 line 22
+                 line 23
+                 line 24
+                 line 25
+                 Took 1.1s
+
+
+
+               ◐ Run    npm run build                                         running 41s",
+        ),
+        (
+            80,
+            24,
+            "
+        21:02  ◐ working 12m · 5 steps          Ctrl+T Steps
+               ▸ 1 step not shown
+               ✻ Reading the form
+
+                 The lookup can time out. I will check how
+                 the lookup client reports a timeout before
+                 I change the form.
+
+               ✓ Edit  address-form.tsx                +3 -1
+
+               × Run   npm run lint                   exit 1
+
+               ◐ Run   npm run build                     41s",
+        ),
+        (
+            80,
+            32,
+            "
+        21:02  ◐ working 12m · 5 steps          Ctrl+T Steps
+               ▸ 1 step not shown
+               ✻ Reading the form
+
+                 The lookup can time out. I will check how
+                 the lookup client reports a timeout before
+                 I change the form.
+
+               ✓ Edit  address-form.tsx                +3 -1
+
+               × Run   npm run lint                   exit 1
+                 ▸ 20 earlier lines
+                 line 21
+                 line 22
+                 line 23
+                 line 24
+                 line 25
+                 Took 1.1s
+
+               ◐ Run   npm run build                     41s",
+        ),
+        (
+            46,
+            32,
+            "
+        21:02  ◐ working 12m            Ctrl+T Steps
+          ▸ 1 step not shown
+          ✻ Reading the form
+
+            The lookup can time out. I will check
+            how the lookup client reports a timeout
+            before I change the form.
+
+          ✓ Edit  address-form.tsx             +3 -1
+
+          × Run   npm run lint                exit 1
+            ▸ 20 earlier lines
+            line 21
+            line 22
+            line 23
+            line 24
+            line 25
+            Took 1.1s
+
+          ◐ Run   npm run build                  41s",
+        ),
+        (
+            32,
+            32,
+            "
+        21:02  ◐ working 12m    Ctrl+T
+          ▸ 1 step not shown
+          ✻ Reading the form
+
+            The lookup can time out. I
+            will check how the lookup
+            client reports a timeout
+            before I change the form.
+
+          ✓ Edit  address-form…  +3 -1
+
+          × Run   npm run lint  exit 1
+            ▸ 20 earlier lines
+            line 21
+            line 22
+            line 23
+            line 24
+            line 25
+            Took 1.1s
+
+          ◐ Run   npm run build    41s",
+        ),
+    ] {
+        let drawn = drawing(drawn);
+        let mut state = sent(cols, rows);
+        land_records(&mut state, &[printed()]);
+        assert_eq!(
+            drawn_from(&state, "working 12m", drawn.len()),
+            drawn,
+            "{cols} {rows}"
+        );
+    }
+}
+
+/// The run at work after one thought with these words and a command that runs.
+fn thinking(cols: u16, rows: u16, words: &str) -> State {
+    let mut state = watched(cols, rows);
+    state.steps = bots_tui::state::StepStore::default();
+    land_run(&mut state, run_at_work("working"));
+    let thought = serde_json::json!({"type": "thinking", "id": "b", "form": "full", "text": words});
+    let begun = serde_json::json!({"type": "run", "runId": RUN, "at": "2026-11-25T21:02:04.000Z"});
+    let build = command("d", "npm run build", "running");
+    land_records(&mut state, &[begun, thought, build]);
+    state
+}
+
+/// Every paragraph of a thought stands in the chat, with the blanks between them, while the window
+/// has the rows.
+#[test]
+fn a_thought_stands_whole_in_the_chat() {
+    let words = "**Reading the form**\n\nIt has no error state.\n\nThree things can fail:\n\n\
+        - the server\n- the wait\n\nI will start with the wait.";
+    for cols in [120, 80, 46] {
+        let state = thinking(cols, 36, words);
+        let wanted = [
+            "✻ Reading the form",
+            "",
+            "  It has no error state.",
+            "",
+            "  Three things can fail:",
+            "",
+            "  • the server",
+            "  • the wait",
+            "",
+            "  I will start with the wait.",
+        ];
+        assert_eq!(drawn_from(&state, "Reading the form", 10), wanted, "{cols}");
+    }
+}
+
+/// A thought longer than the window keeps its end, under the count of exactly the rows above it.
+#[test]
+fn a_thought_too_long_for_the_chat_keeps_its_end() {
+    let words: Vec<String> = (1..=60).map(|n| format!("thought {n}")).collect();
+    let state = thinking(80, 24, &words.join("\n\n"));
+    let rows = page_rows(&state);
+    let count = rows
+        .iter()
+        .position(|row| row.contains("earlier lines") && row.contains('▸'));
+    let count = count.unwrap_or_else(|| panic!("no count: {rows:#?}"));
+    let hidden: usize = rows[count]
+        .split_whitespace()
+        .find_map(|word| word.parse().ok())
+        .expect("a number");
+    let shown: Vec<&String> = rows.iter().filter(|row| row.contains("thought ")).collect();
+    assert_eq!(shown.last().map(|row| row.as_str()), Some("thought 60"));
+    assert!(shown.len() > 3, "{rows:#?}");
+    // Each thought but the last has a blank row under it. A blank right under the count is left out.
+    let first = 60 - shown.len() + 1;
+    assert_eq!(*shown[0], format!("thought {first}"));
+    assert_eq!(hidden, (first - 1) * 2, "{rows:#?}");
+    assert!(rows.iter().any(|row| row.contains("npm run build")));
+}
+
+/// Speech between a thought and the newest command keeps its first line where there is no room for
+/// all of it, so its mark never stands alone, and the steps that found no room are counted.
+#[test]
+fn speech_without_room_keeps_its_first_line() {
+    let mut test = command("t", "npm test", "ok");
+    test["output"] = "one\ntwo\nthree\nfour\nfive".into();
+    test["ms"] = 900.into();
+    let records = [
+        five_steps().remove(0),
+        serde_json::json!({"type": "thinking", "id": "b", "form": "summary",
+            "text": "I will read the form first."}),
+        serde_json::json!({"type": "say", "id": "s",
+            "text": "I found the cause.\n\nThe form drops it.\n\nI add a retry state."}),
+        test,
+    ];
+    let mut spoke = 0;
+    for rows in 24..=40 {
+        for cols in [120, 80, 46] {
+            let mut state = watched(cols, rows);
+            state.steps = bots_tui::state::StepStore::default();
+            land_run(&mut state, run_at_work("working"));
+            land_records(&mut state, &records);
+            let drawn = page_rows(&state);
+            assert!(drawn.iter().all(|row| row.trim() != "●"), "{drawn:#?}");
+            let speech = drawn.iter().any(|row| row.contains("● I found the cause."));
+            let count = drawn.iter().any(|row| row.contains("1 step not shown"));
+            assert!(speech != count, "{cols}x{rows}: {drawn:#?}");
+            spoke += usize::from(speech);
+        }
+    }
+    assert!(spoke > 20, "{spoke}");
+}
+
+/// A window without room for every step counts the ones it leaves out and says how many of them
+/// failed. A click on that row leads to the newest of them.
+#[test]
+fn steps_without_room_are_counted() {
+    let mut state = watched(80, 24);
+    state.mouse = true;
+    let mut records = five_steps();
+    let words = ["The lint rule is right, so I remove the name and build again."; 6].join("\n\n");
+    let thought = serde_json::json!({"type": "thinking", "id": "n", "form": "summary",
+        "text": words});
+    records.insert(7, thought);
+    state.steps = bots_tui::state::StepStore::default();
+    land_run(&mut state, run_at_work("working"));
+    land_records(&mut state, &records);
+    let drawn = page_rows(&state);
+    let count = "4 steps not shown, 1 failed";
+    assert!(drawn.iter().any(|row| row.contains(count)), "{drawn:#?}");
+    assert!(!drawn.iter().any(|row| row.contains("npm run lint")));
+    let (column, row) = cell_of(&state, count);
+    update(&mut state, Msg::Click { column, row });
+    assert!(state.live.is_some(), "the steps view opens");
+    let picked = draw_frame(&state, 80, 24, Options::default());
+    assert!(
+        picked.iter().any(|row| row.contains("npm run lint")),
+        "{picked:#?}"
+    );
+}
+
+/// In the smallest window with boxes the newest finished tool keeps every row of its box, so the
+/// reason of a failure is read, and the thought before it ends in the rows that are left.
+#[test]
+fn a_finished_box_goes_before_an_older_thought() {
+    let words: Vec<String> = (1..=14).map(|n| format!("thought {n}")).collect();
+    for (rows, running) in [(24, false), (28, true)] {
+        let mut state = thinking(80, rows, &words.join("\n\n"));
+        state.steps = bots_tui::state::StepStore::default();
+        land_run(&mut state, run_at_work("working"));
+        let thought =
+            serde_json::json!({"type": "thinking", "id": "b", "text": words.join("\n\n")});
+        let mut records = vec![five_steps().remove(0), thought, printed()];
+        if running {
+            records.push(command("d", "npm run build", "running"));
+        }
+        land_records(&mut state, &records);
+        let drawn = page_rows(&state);
+        let at = drawn.iter().position(|row| row.contains("npm run lint"));
+        let at = at.unwrap_or_else(|| panic!("no box: {drawn:#?}"));
+        assert_eq!(drawn[at + 1], "▸ 20 earlier lines", "{drawn:#?}");
+        assert_eq!(drawn[at + 6], "line 25", "{drawn:#?}");
+        assert_eq!(drawn[at + 7], "Took 1.1s", "{drawn:#?}");
+        assert!(drawn[at - 1].contains("thought 14"), "{drawn:#?}");
+        assert!(drawn
+            .iter()
+            .any(|row| row.starts_with("▸ ") && row != "▸ 20 earlier lines"));
+    }
+}
+
+/// Whatever a longer draft leaves of the smallest window with boxes, a finished box that fits keeps
+/// all its rows, also where it takes every one of them. A thought that then has no room for a line
+/// goes, and is counted where a row is free.
+#[test]
+fn a_finished_box_that_fits_is_never_cut() {
+    let thought = serde_json::json!({"type": "thinking", "id": "b", "form": "summary",
+        "text": "thought 1\n\nthought 2\n\nthought 3"});
+    // The head, the count, five lines and the time.
+    let whole = 8;
+    let mut rooms = Vec::new();
+    for lines in 1..=6 {
+        let mut state = watched(80, 24);
+        state.steps = bots_tui::state::StepStore::default();
+        land_run(&mut state, run_at_work("working"));
+        let records = [five_steps().remove(0), thought.clone(), printed()];
+        land_records(&mut state, &records);
+        state.chat_view.draft = vec!["word"; lines].join("\n");
+        state.chat_view.caret = state.chat_view.draft.chars().count();
+        // The head of the run and the two rows of a cut window go off.
+        let room = chat_window_rows(&state) - 3;
+        if room < whole {
+            continue;
+        }
+        rooms.push(room);
+        let drawn = page_rows(&state);
+        let has = |words: &str| drawn.iter().any(|row| row.contains(words));
+        assert!(has("▸ 20 earlier lines"), "{room}: {drawn:#?}");
+        assert!(has("line 25") && has("Took 1.1s"), "{room}: {drawn:#?}");
+        let free = room - whole;
+        assert_eq!(has("thought 3"), free >= 3, "{room}: {drawn:#?}");
+        assert_eq!(has("1 step not shown"), (1..3).contains(&free), "{room}");
+    }
+    assert!(rooms.contains(&whole), "{rooms:?}");
+}
+
+/// The run at work never takes more rows than its window has, however few a long draft, an open
+/// file list and a search leave it.
+#[test]
+fn the_block_never_outgrows_its_window() {
+    let say = serde_json::json!({"type": "say", "id": "s", "text": "one\n\ntwo"});
+    let thought = serde_json::json!({"type": "thinking", "id": "b", "text": "why\n\nso"});
+    let mut rooms = std::collections::BTreeSet::new();
+    for last in [say, printed(), command("d", "npm run build", "running")] {
+        for (lines, listed) in (1..=6).flat_map(|lines| [(lines, false), (lines, true)]) {
+            let mut state = watched(80, 24);
+            state.steps = bots_tui::state::StepStore::default();
+            land_run(&mut state, run_at_work("working"));
+            let records = [five_steps().remove(0), thought.clone(), last.clone()];
+            land_records(&mut state, &records);
+            state.chat_view.draft = vec!["word"; lines].join("\n");
+            if listed {
+                let files = (1..=5).map(|n| format!("file-{n}.ts")).collect();
+                state.file_list = Some(FileList {
+                    files: Some(files),
+                    ..FileList::default()
+                });
+                state.transcript_search = Some(TranscriptSearch::default());
+            }
+            // The head of the run and the two rows of a cut window go off.
+            let room = chat_window_rows(&state).saturating_sub(3).max(1);
+            let rows = block_rows(&state, chat_width(&state)).len();
+            assert!(rows <= room, "{lines} {listed}: {rows} of {room}");
+            rooms.insert(room);
+        }
+    }
+    assert!(rooms.contains(&1) && rooms.len() > 6, "{rooms:?}");
+}
+
+/// An item of a plan without words keeps its own mark, so no later item takes it and an open one
+/// never reads as done. That holds on a narrow page too, where the page sets the rows in.
+#[test]
+fn a_plan_item_without_words_keeps_its_mark() {
+    let plan = serde_json::json!({"type": "plan", "id": "p", "items": [
+        {"text": "first", "state": "done"},
+        {"text": "", "state": "done"},
+        {"text": "third", "state": "now"},
+        {"text": "fourth", "state": "open"},
+    ]});
+    for (cols, rows) in [(120, 40), (80, 30), (80, 24), (46, 30)] {
+        let mut state = watched(cols, rows);
+        state.steps = bots_tui::state::StepStore::default();
+        land_run(&mut state, run_at_work("working"));
+        land_records(&mut state, &[five_steps().remove(0), plan.clone()]);
+        let drawn = page_rows(&state);
+        let at = drawn.iter().position(|row| row.contains("first"));
+        let at = at.unwrap_or_else(|| panic!("no plan: {drawn:#?}"));
+        assert_eq!(drawn[at..at + 4], ["✓ first", "✓", "◐ third", "◌ fourth"]);
+        let screen = draw_frame(&state, cols, rows, Options::default());
+        let column = |words: &str| {
+            let row = screen
+                .iter()
+                .find_map(|row| row.find(words).map(|at| &row[..at]));
+            row.map(|before| before.chars().count())
+        };
+        let empty = screen
+            .iter()
+            .position(|row| row.contains("✓ first"))
+            .expect("the plan")
+            + 1;
+        let mark = screen[empty]
+            .rfind('✓')
+            .map(|at| screen[empty][..at].chars().count());
+        assert_eq!(mark, column("◐ third"), "{cols}: {screen:#?}");
+    }
+}
+
+/// Speech and a thought that show nothing draw no row, so no mark stands alone. A rule and the
+/// words inside a block of code show.
+#[test]
+fn words_that_show_nothing_draw_no_mark() {
+    let marks = |kind: &str, text: &str| {
+        let mut state = watched(80, 30);
+        state.steps = bots_tui::state::StepStore::default();
+        land_run(&mut state, run_at_work("working"));
+        let step = serde_json::json!({"type": kind, "id": "s", "text": text});
+        let build = command("d", "npm run build", "running");
+        land_records(&mut state, &[five_steps().remove(0), step, build]);
+        let rows = page_rows(&state);
+        rows.iter()
+            .filter(|row| row.starts_with(['●', '✻']))
+            .count()
+    };
+    for kind in ["say", "thinking"] {
+        let fences = vec!["```"; 90].join("\n");
+        for text in [
+            "```\n```",
+            "```rust\n```",
+            " \n ",
+            "\u{200b}",
+            "#",
+            "##\n``",
+            &fences,
+        ] {
+            assert_eq!(marks(kind, text), 0, "{kind} {text:?}");
+        }
+        for text in [
+            "---",
+            "```\ncode\n```",
+            "...",
+            "Words",
+            "**",
+            ">",
+            "```\n\u{200b}\n```\n!",
+        ] {
+            assert_eq!(marks(kind, text), 1, "{kind} {text:?}");
+        }
+    }
+}
+
+/// The count of the steps not shown takes in the ones the store let go.
+#[test]
+fn dropped_steps_count_as_not_shown() {
+    let mut state = watched(80, 24);
+    let count = |state: &State| {
+        let rows = page_rows(state);
+        let row = rows.iter().find(|row| row.contains("not shown"));
+        let row = row.unwrap_or_else(|| panic!("no count: {rows:#?}"));
+        let words = row.split_whitespace();
+        let number = words.filter_map(|word| word.parse::<usize>().ok()).next();
+        number.expect("a number")
+    };
+    land_records(&mut state, &[printed()]);
+    let before = count(&state);
+    state.steps.dropped_counted = 40;
+    assert_eq!(count(&state), before + 40);
+}
+
+/// The cell of the window these words start at.
+fn cell_of(state: &State, words: &str) -> (u16, u16) {
+    let rows = draw_frame(state, state.size.cols, state.size.rows, Options::default());
+    let found = rows.iter().enumerate().find_map(|(row, text)| {
+        let at = text.find(words)?;
+        Some((text[..at].chars().count(), row))
+    });
+    let (column, row) = found.unwrap_or_else(|| panic!("no row says {words:?}: {rows:#?}"));
+    let fits = |n| u16::try_from(n).expect("a small frame");
+    (fits(column), fits(row))
+}
+
+/// A click on any row of a thought folds it to one line, and a click on that line opens it again as
+/// it was. A small window has no whole thought to fold, so a click there leads to the steps.
+#[test]
+fn a_click_folds_a_thought_and_opens_it_again() {
+    for (cols, rows) in [(120, 40), (80, 24), (46, 30)] {
+        let mut state = sent(cols, rows);
+        state.mouse = true;
+        let before = draw_frame(&state, cols, rows, Options::default());
+        for words in ["Reading the form", "The lookup can"] {
+            let (column, row) = cell_of(&state, words);
+            assert_eq!(update(&mut state, Msg::Click { column, row }), []);
+            let folded = page_rows(&state);
+            assert!(folded.contains(&"✻ Thinking...".to_string()), "{folded:#?}");
+            assert!(!folded.concat().contains("The lookup can"), "{folded:#?}");
+            assert!(state.live.is_none());
+            let (column, row) = cell_of(&state, "Thinking...");
+            update(&mut state, Msg::Click { column, row });
+            let after = draw_frame(&state, cols, rows, Options::default());
+            assert_eq!(after, before, "{cols} {rows}");
+        }
+    }
+    let mut state = sent(80, 20);
+    state.mouse = true;
+    let (column, row) = cell_of(&state, "Think");
+    update(&mut state, Msg::Click { column, row });
+    assert!(state.live.is_some());
+}
+
+/// The ground of a box reaches over the indent to the end of the text column at every width.
+#[test]
+fn a_box_in_the_chat_has_one_ground_from_edge_to_edge() {
+    for (cols, rows) in [(120, 40), (80, 32), (46, 32), (32, 32)] {
+        let mut state = sent(cols, rows);
+        land_records(&mut state, &[printed()]);
+        let opts = Options {
+            tier: bots_tui::style::look::Tier::Rgb,
+            ..Options::default()
+        };
+        let backend = ratatui::backend::TestBackend::new(cols, rows);
+        let mut terminal = ratatui::Terminal::new(backend).expect("the test terminal opens");
+        terminal
+            .draw(|frame| bots_tui::screens::draw(frame, &state, &opts))
+            .expect("the frame draws");
+        let buffer = terminal.backend().buffer();
+        let (_, head) = cell_of(&state, "◐ working 12m");
+        let mut spans = Vec::new();
+        for words in [
+            "npm run lint",
+            "earlier lines",
+            "line 25",
+            "Took 1.1s",
+            "npm run build",
+        ] {
+            let (column, row) = cell_of(&state, words);
+            assert!(row > head);
+            let ground = buffer[(column, row)].bg;
+            let filled: Vec<u16> = (0..cols)
+                .filter(|x| buffer[(*x, row)].bg == ground)
+                .collect();
+            let (first, last) = (filled[0], filled[filled.len() - 1]);
+            assert_eq!(
+                usize::from(last - first) + 1,
+                filled.len(),
+                "{cols} {words}"
+            );
+            spans.push((first, last, ground));
+        }
+        assert!(spans
+            .windows(2)
+            .all(|two| (two[0].0, two[0].1) == (two[1].0, two[1].1)));
+        assert!(
+            usize::from(spans[0].1 - spans[0].0) + 1 >= chat_width(&state),
+            "{cols}: {spans:?}"
+        );
+        assert_eq!(spans[0].2, spans[3].2, "one box, one ground");
+        assert_ne!(
+            spans[0].2, spans[4].2,
+            "a failed one and a running one differ"
+        );
+    }
+}
+
+/// No thought, output or path in the chat steers the terminal or draws past the window.
+#[test]
+fn the_steps_of_a_run_hold_hostile_text() {
+    let texts: [String; 3] = [
+        serde_json::from_str(r#""a\u001b[31mred\u001b[0m\u202etxt.exe\u200f\n\u001b]0;t\u0007b""#)
+            .expect("a text"),
+        serde_json::from_str::<String>(r#""e\u0301\u2764\ufe0f""#)
+            .expect("a text")
+            .repeat(60),
+        "字".repeat(200),
+    ];
+    for text in &texts {
+        for (cols, rows) in [(120, 40), (80, 24), (46, 30), (32, 24), (80, 20)] {
+            let mut state = thinking(cols, rows, text);
+            let mut lint = command("c", text, "failed");
+            lint["output"] = text.as_str().into();
+            let edit = serde_json::json!({"type": "tool", "id": "e", "kind": "edit", "state": "ok",
+                "title": text, "files": [{"path": text, "change": text,
+                    "patch": format!("@@ -1 +1 @@\n-{text}\n+x{text}")}]});
+            let say = serde_json::json!({"type": "say", "id": "s", "text": text});
+            land_records(&mut state, &[lint, edit, say]);
+            for row in draw_frame(&state, cols, rows, Options::default()) {
+                assert!(!row.contains("[31m") && !row.contains("]0;"), "{row:?}");
+                let hidden = |c: char| {
+                    c.is_control() || matches!(c, '\u{202a}'..='\u{202e}' | '\u{200e}' | '\u{200f}')
+                };
+                assert!(!row.contains(hidden), "{row:?}");
+            }
+        }
+    }
+}
+
+/// The failed command of the run with what it printed and how long it took.
+fn printed() -> serde_json::Value {
+    let mut lint = command("c", "npm run lint", "failed");
+    lint["exit"] = 1.into();
+    lint["ms"] = 1_100.into();
+    let lines: Vec<String> = (1..=25).map(|n| format!("line {n}")).collect();
+    lint["output"] = lines.join("\n").into();
+    lint
 }
 
 /// A finished run with its reply, at the three widths of the drawing.

@@ -133,6 +133,10 @@ impl<'t, B: Backend> App<'t, B> {
             // fire is a time the operator has to act on.
             local_offset: crate::local_offset,
             mouse: opts.mouse,
+            flat_boxes: crate::style::Theme::new(&opts)
+                .look()
+                .ground(|roles| roles.box_done)
+                .is_none(),
             editor: crate::external_editor::resolve_editor_command().ok(),
             select: opts.select,
             settings: crate::state::Settings {

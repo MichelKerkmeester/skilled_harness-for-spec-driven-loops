@@ -353,3 +353,76 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Pi
+
+`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/changed_words.rs` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` take the look of a tool step from Pi, by Earendil Inc., at `https://github.com/earendil-works/pi`, read at commit `4f4f7d5ec94635090f7449293a53b10142cac5bf`.
+
+What was lifted is the following, each item with its path in the Pi source:
+
+- the rule for which words of a replaced line are marked, from `renderIntraLineDiff` in `packages/coding-agent/src/modes/interactive/components/diff.ts`: whole words are compared, the blanks in front of a change stay unmarked and the changed words are drawn inverted
+- the colours of a thought, of a tool's output and of the grounds behind a running, a finished and a failed tool, from `packages/coding-agent/src/modes/interactive/theme/dark.json`
+
+What changed: the word comparison is written fresh in Rust and returns byte ranges, where the source calls the `diff` package and returns styled text. The colours stand in the sheet as named inks, and each has a value for 256 colours beside it. At 16 colours no ground is drawn.
+
+The licence is MIT. The full text follows, copied verbatim from the source project's `LICENSE` file.
+
+```text
+MIT License
+
+Copyright (c) 2026 Earendil Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Pi-Bolt
+
+`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/changed_words.rs` takes one limit from Pi-Bolt, by OpenSec, at `https://github.com/opensec-git/Pi-Bolt`, read at commit `d574416f20ca7a0c9b101e58847f1f3bee4e2946`.
+
+What was lifted is `MAX_INTRA_LINE_DIFF_CHARS` from `packages/coding-agent/src/modes/interactive/components/diff.ts`: two lines that hold more than 4,096 letters together are not compared word by word.
+
+What changed: the limit counts Unicode characters, where the source counts UTF-16 units. A pair above it draws with no word marked.
+
+The licence is MIT. The full text follows, copied verbatim from the source project's `LICENSE` file.
+
+```text
+MIT License
+
+Copyright (c) 2025 Mario Zechner
+Copyright (c) 2026 Earendil Inc.
+Copyright (c) 2026 OpenSec (Pi-Bolt)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

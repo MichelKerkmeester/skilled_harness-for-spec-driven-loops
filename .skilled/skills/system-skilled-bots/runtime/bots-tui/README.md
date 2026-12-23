@@ -209,6 +209,7 @@ The screen is one view: the grouped bots panel and the open bot's page, with one
 | Question card | A click on an answer | Choose it, while the screen holds the mouse. It sends nothing |
 | Question card | A click on `Send` | Send the chosen answer, so an answer by mouse takes two clicks. `Send` is grey until an answer is chosen. A card without room for its row sends from the `Enter Send` hint in the footer |
 | Question card | A click on `Change` | Let go of the chosen answer, as `Esc` does |
+| Page, a run of the shown bot at work, from 24 rows | A click on a thought | Fold it to `Thinking...`, or open it again |
 | Any button or footer hint | Press and release | It lights up under the pointer and acts when the mouse button comes up on it. Moving off it before letting go does nothing. A press within 300 ms after the window came to the front, or on a button that only just came to stand there, does nothing either |
 | Question card | `Left` and `Right` | Change how long the chosen permission stands |
 | Question card | `Ctrl+O` | Open the folded text, or fold it again |
@@ -274,7 +275,7 @@ A waiting question of the shown bot opens by itself on its page while the page h
 You also see the current step without the view:
 
 - In the bots list the second line of a working bot names its current step, such as `Run cargo test`. A step that has ended opens on `Last: `. After more than five minutes without a new step the line says so, as `No new step for 6m`.
-- In the chat the newest steps stand under the row of the run at work, four on a wide page and three on a narrower one. The newest thought is always one of them. `Ctrl+T` stands at the right edge of the row.
+- In the chat the newest steps stand under the row of the run at work, and `Ctrl+T` stands at the right edge of that row. From 24 rows the chat shows as many steps as fit. A row such as `6 steps not shown, 1 failed` counts the ones that do not, and a click on it opens the live view. The newest thought stands whole while the window has room, else its last lines stand under a count of the earlier ones. Click a thought to fold it to `Thinking...` and click again to open it. Each tool stands in a box: grey while it runs, green when it worked and red when it did not. A command shows its last five lines and how long it took, and an edit shows its diff with the changed words inverted. Below 24 rows a tool takes one row and no box, four steps show on a wide page and three on a narrower one.
 
 The steps are cleaned before they are stored, so the screen only reads clean text. The cleaning removes the secrets the bots runtime knows. Three kinds can slip through:
 

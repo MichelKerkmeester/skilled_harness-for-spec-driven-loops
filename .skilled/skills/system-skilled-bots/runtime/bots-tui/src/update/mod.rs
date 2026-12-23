@@ -1251,6 +1251,10 @@ fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
                 live::open_at(state, number);
                 Vec::new()
             }
+            TalkHit::Thought(number) => {
+                reads::holding_page(state, |state| state.steps.fold_thought(number));
+                Vec::new()
+            }
             TalkHit::Answer(_) => apply(state, Action::OpenViewer),
         });
     }

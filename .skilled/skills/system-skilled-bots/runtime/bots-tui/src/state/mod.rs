@@ -102,9 +102,9 @@ pub use identity::{
 };
 
 pub use live::{
-    live_matches, newer_run, step_count, step_place, step_text, FindRestore, FoundLines, LiveFind,
-    LiveView, Place, ReaderState, RunStep, StepLine, StepLineKind, StepRows, StepStore, Usage,
-    STEPS_KEPT,
+    live_matches, newer_run, step_count, step_place, step_text, FindRestore, Fold, FoundLines,
+    LiveFind, LiveView, Place, ReaderState, RunStep, StepLine, StepLineKind, StepRows, StepStore,
+    Usage, STEPS_KEPT,
 };
 
 pub(crate) use live::{newest_run, working_run};
@@ -325,6 +325,9 @@ pub struct State {
     pub chat_detail: bool,
     /// The mouse is captured under `--mouse`, so help names the wheel and the click.
     pub mouse: bool,
+    /// The screen draws no ground behind the box of a tool: without colour, in ASCII and at 16
+    /// colours.
+    pub flat_boxes: bool,
     /// The editor command `Ctrl+G` runs, read from `VISUAL` or `EDITOR` at start, absent when
     /// neither names one.
     pub editor: Option<Vec<String>>,
@@ -461,6 +464,7 @@ impl Default for State {
             settings: Settings::default(),
             focus: Focus::Unknown,
             chat_detail: false,
+            flat_boxes: false,
             mouse: false,
             editor: None,
             file_list: None,

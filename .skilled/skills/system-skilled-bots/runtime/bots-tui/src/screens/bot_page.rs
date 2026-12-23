@@ -21,22 +21,23 @@ use crate::components::question_card::open_line;
 use crate::components::schedule_line::{permissions_line, schedule_line, unread_line};
 use crate::components::scroll_marker;
 use crate::components::timeline_event::{
-    day_line, day_line_marked, event_line, expired_line, step_line, stop_line, talk_line,
+    block_lines, day_line, day_line_marked, event_line, expired_line, stop_line, talk_line,
 };
 use crate::components::turn;
 use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target};
 use crate::components::working_line;
 use crate::ids::{BotId, ItemId};
+use crate::layout::chat::block::block_rows;
 use crate::layout::chat::talk::{
     back_words, leads_to_steps, page_answer, PageAnswer, TalkKind, TalkRow,
 };
 use crate::layout::chat::{
-    block_rows, card_overlay, chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows,
-    chat_draft_width, chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice,
-    chat_notice_row, chat_permissions, chat_schedule_row, chat_search_line, chat_top_rows,
-    chat_transcript_rows, chat_window, chat_window_rows, file_list_window, page_has_composer,
-    page_holds_card, page_previewed, question_page, question_rect, rename_line, talk_rows,
-    text_column, viewer_lines, viewer_max, viewer_rows, viewer_width, ChatLine,
+    card_overlay, chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
+    chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice, chat_notice_row,
+    chat_permissions, chat_schedule_row, chat_search_line, chat_top_rows, chat_transcript_rows,
+    chat_window, chat_window_rows, file_list_window, page_has_composer, page_holds_card,
+    page_previewed, question_page, question_rect, rename_line, talk_rows, text_column,
+    viewer_lines, viewer_max, viewer_rows, viewer_width, ChatLine,
 };
 use crate::layout::overlay::card::card_view;
 use crate::layout::pane::geometry;
@@ -63,17 +64,24 @@ const STALE_NOTE: &str = "  Messages from the last successful read stay on scree
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// One page line, styled by the entry it belongs to: a turn's line here, and a day line, a run or
-/// a question's line through the bot page, out of the page's items. `whole` leaves nothing folded.
-fn chat_line(
-    state: &State,
-    look: &Look,
-    items: &[PageItem],
-    line: &ChatLine,
-    bot: &BotId,
+/// What every line of one drawing of the page shares.
+struct PageDraw<'a> {
+    /// The page's entries.
+    items: &'a [PageItem],
+    /// The bot the page belongs to.
+    bot: &'a BotId,
+    /// The cells of a line.
     width: usize,
+    /// Whether nothing is left folded.
     whole: bool,
-) -> Line<'static> {
+    /// The lines of the run at work, laid out once for all of them.
+    block: Vec<Line<'static>>,
+}
+
+/// One page line, styled by the entry it belongs to: a turn's line here, and a day line, a run or
+/// a question's line through the bot page, out of the page's items.
+fn chat_line(state: &State, look: &Look, page: &PageDraw, line: &ChatLine) -> Line<'static> {
+    let width = page.width;
     match line {
         ChatLine::Earlier(n, lines) => {
             // The newest operator line among the messages wholly above the window. A turn the
@@ -103,9 +111,7 @@ fn chat_line(
         | ChatLine::Step(_)
         | ChatLine::Card(..)
         | ChatLine::Answer(..)
-        | ChatLine::Expired(_) => {
-            timeline_line(state, look, items, line, &bot.0, width, whole).unwrap_or_default()
-        }
+        | ChatLine::Expired(_) => timeline_line(state, look, page, line).unwrap_or_default(),
         ChatLine::Blank => Line::from(""),
     }
 }
@@ -152,27 +158,30 @@ pub fn top_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static>>
 
 /// One timeline line the transcript does not draw itself: a day line, a run, a line of a
 /// question or of an answer, absent for every other line.
-pub fn timeline_line(
+fn timeline_line(
     state: &State,
     look: &Look,
-    items: &[PageItem],
+    page: &PageDraw,
     line: &ChatLine,
-    bot: &str,
-    width: usize,
-    whole: bool,
 ) -> Option<Line<'static>> {
+    let (items, width) = (page.items, page.width);
     match line {
         ChatLine::Day(day) => Some(day_line(state, look, *day, width)),
         ChatLine::DayMarked(day, hidden) => {
             Some(day_line_marked(state, look, *day, *hidden, width))
         }
         ChatLine::Event(at, row) => match items.get(*at)? {
+            PageItem::Run(run) if *row > 0 && run.run_id == state.steps.run_id => page
+                .block
+                .get(*row - 1)
+                .cloned()
+                .or_else(|| Some(event_line(state, look, run, *row, width))),
             PageItem::Run(run) => Some(event_line(state, look, run, *row, width)),
             _ => None,
         },
-        ChatLine::Step(row) => Some(step_line(state, look, *row, width)),
+        ChatLine::Step(row) => page.block.get(*row).cloned(),
         ChatLine::Card(at, row) | ChatLine::Answer(at, row) => {
-            let rows = talk_rows(state, items.get(*at)?, width, whole);
+            let rows = talk_rows(state, items.get(*at)?, width, page.whole);
             Some(talk_line(look, rows.get(*row)?, width))
         }
         ChatLine::Expired(at) => match items.get(*at)? {
@@ -182,7 +191,7 @@ pub fn timeline_line(
                     look,
                     expired,
                     withdrawn,
-                    state.timelines.expired_open.contains(bot),
+                    state.timelines.expired_open.contains(&page.bot.0),
                     width,
                 ))
             }
@@ -209,6 +218,13 @@ fn transcript_lines(
         true => card_view(state).filter(|open| open.boxed),
         false => None,
     };
+    let page = PageDraw {
+        items: &items,
+        bot,
+        width,
+        whole: false,
+        block: block_lines(state, look, width),
+    };
     window
         .iter()
         .map(|line| match (line, &open) {
@@ -216,7 +232,7 @@ fn transcript_lines(
                 open_line(look, open, *row, width)
             }
             _ => {
-                let drawn = chat_line(state, look, &items, line, bot, width, false);
+                let drawn = chat_line(state, look, &page, line);
                 lit_take_back(state, look, &items, line, drawn, width)
             }
         })
@@ -369,6 +385,8 @@ pub fn card_reply_at(
 pub enum TalkHit {
     /// The steps of the newest run, at the step of this number where the row belongs to one.
     Steps(Option<u64>),
+    /// A whole thought, which a click folds to one line and opens again.
+    Thought(u64),
     /// The way back from the answer to this question.
     TakeBack(ItemId),
     /// An answered question, which the whole talk shows with nothing folded.
@@ -389,8 +407,13 @@ pub fn talk_hit_at(
     page_line_at(state, look, area, column, row, |items, line| {
         let step = |row: usize| {
             let rows = block_rows(state, width);
-            rows.get(row)
-                .map(|row| TalkHit::Steps(Some(row.step.number)))
+            rows.get(row).map(|row| {
+                let number = row.step.number;
+                match row.line.is_some() && !row.about && row.step.record.record == "thinking" {
+                    true => TalkHit::Thought(number),
+                    false => TalkHit::Steps(Some(number)),
+                }
+            })
         };
         match line {
             ChatLine::Working => Some(TalkHit::Steps(None)),
@@ -896,11 +919,18 @@ pub fn viewer_body(state: &State, look: &Look) -> Vec<Line<'static>> {
     let lines = viewer_lines(state);
     let items = page_items(state);
     let top = state.viewer.unwrap_or(0).min(viewer_max(state));
+    let page = PageDraw {
+        items: &items,
+        bot,
+        width,
+        whole: true,
+        block: block_lines(state, look, width),
+    };
     lines
         .iter()
         .skip(top)
         .take(viewer_rows(state))
-        .map(|line| chat_line(state, look, &items, line, bot, width, true))
+        .map(|line| chat_line(state, look, &page, line))
         .collect()
 }
 

@@ -25,6 +25,7 @@ use bots_tui::state::{
     ChatMode, Effect, FollowEnd, Health, Msg, Payload, Read, ReaderState, RunRead, State, Zone,
     STEPS_KEPT,
 };
+use bots_tui::style::look::Tier;
 use bots_tui::update::update;
 use bots_tui::Options;
 
@@ -160,13 +161,13 @@ fn question_that_waits_is_named_beside_the_find() {
 #[test]
 fn find_marks_only_the_words_of_the_steps() {
     let marked = |query: &str| {
-        let mut state = working(120, 36);
+        let mut state = working(120, 60);
         press(&mut state, Key::Ctrl('f'));
         for c in query.chars() {
             press(&mut state, Key::Char(c));
         }
         let draw = |state: &State| {
-            let mut terminal = Terminal::new(TestBackend::new(120, 36)).expect("a test terminal");
+            let mut terminal = Terminal::new(TestBackend::new(120, 60)).expect("a test terminal");
             let options = Options::default();
             terminal
                 .draw(|frame| bots_tui::screens::draw(frame, state, &options))
@@ -288,14 +289,27 @@ fn the_working_view_reads_as_drawn() {
     assert_eq!(status(&working(24, 24)), " ◐ working 12m   newest ");
 }
 
-/// The steps read as in the approved drawings at each drawn width: the bar in front of a thought,
-/// what each step gave and, while no tool runs, the row that says what happens now.
+/// A window under 24 rows keeps the short form of the approved drawings at each drawn width: the bar
+/// in front of a thought, what each step gave and, while no tool runs, the row that says what
+/// happens now. It ends on the newest step, so the drawing is compared from its end.
 #[test]
-fn the_steps_read_as_drawn() {
-    let drawn = drawn_from(&between(80, 32), "Thinking");
-    assert_eq!(
-        drawn[..21],
-        [
+fn the_short_steps_read_as_drawn() {
+    let compare = |cols: u16, drawing: &[&str]| {
+        for rows in [20, 23] {
+            let drawn = step_rows(&between(cols, rows));
+            let drawn: Vec<&str> = drawn.iter().map(|row| row.trim_end()).collect();
+            let from = drawing.len().saturating_sub(drawn.len());
+            assert!(drawn.len() > 9, "{cols} by {rows}");
+            assert_eq!(
+                drawn[..drawing.len() - from],
+                drawing[from..],
+                "{cols} by {rows}"
+            );
+        }
+    };
+    compare(
+        80,
+        &[
             " 12:41  ✻ Thinking                                                summary · 12s",
             "          │ Looking at the address form",
             "          │ The address form has no error state yet. I will check how the",
@@ -317,12 +331,11 @@ fn the_steps_read_as_drawn() {
             "          ▸ 25 more lines",
             "",
             " 12:45  ◐ Model  thinking or writing                                        41s",
-        ]
+        ],
     );
-    let drawn = drawn_from(&between(46, 30), "Thinking");
-    assert_eq!(
-        drawn[..22],
-        [
+    compare(
+        46,
+        &[
             " ✻ Thinking                     summary · 12s",
             "   │ Looking at the address form",
             "   │ The address form has no error state yet.",
@@ -345,25 +358,13 @@ fn the_steps_read_as_drawn() {
             "   ▸ 25 more lines",
             "",
             " ◐ Model thinking or writing              41s",
-        ]
+        ],
     );
-    let drawn = drawn_from(&between(32, 31), "Thinking");
+    let narrow = step_rows(&between(32, 23));
     assert_eq!(
-        drawn[..10],
-        [
-            " ✻ Thinking                 12s",
-            "   │ Looking at the address",
-            "   │ form",
-            "   │ The address form has no",
-            "   │ error state yet. I will",
-            "   │ check how the lookup",
-            "   │ client reports a timeout",
-            "   │ before I change the form.",
-            "",
-            " ✓ Read  address-fo…  212 lines",
-        ]
+        narrow.last().map(|row| row.trim_end()),
+        Some(" ◐ Model at work            41s")
     );
-    assert_eq!(drawn[23], " ◐ Model at work            41s");
 }
 
 /// The whole screen at the widths the drawings show it, with the list beside the steps or the tabs
@@ -376,22 +377,66 @@ fn the_whole_steps_view_reads_as_drawn() {
         (60, STEPS_60, &TABBED[..]),
     ] {
         let wanted: Vec<&str> = drawing.trim_matches('\n').lines().collect();
-        let rows = u16::try_from(wanted.len()).expect("a short drawing");
+        // Under 36 rows a box has no blank row of its own.
+        let rows = 35;
         let drawn = rows_of(&between_among(cols, rows, bots));
         let drawn: Vec<&str> = drawn.iter().map(|row| row.trim_end()).collect();
         assert_eq!(drawn, wanted, "{cols}:\n{}", drawn.join("\n"));
     }
 }
 
-/// A thought keeps its mark, its bar and its italic words when its run is over, and no sign of its
+/// The ground of a box reaches one cell past its words on both sides, and neither the rows without a
+/// box nor the bots beside them take it. The picked box shows its clock time in reverse video.
+#[test]
+fn a_box_has_a_margin_on_both_sides() {
+    for (cols, rows) in [(120, 60), (80, 60), (46, 60)] {
+        let state = between(cols, rows);
+        let options = Options {
+            tier: Tier::Rgb,
+            ..Options::default()
+        };
+        let mut terminal = Terminal::new(TestBackend::new(cols, rows)).expect("a test terminal");
+        terminal
+            .draw(|frame| bots_tui::screens::draw(frame, &state, &options))
+            .expect("the frame draws");
+        let buffer = terminal.backend().buffer();
+        let area = bots_tui::layout::live::areas(&state).steps;
+        let sides = |y: u16| {
+            let ground = |x: u16| buffer[(x, y)].bg;
+            (ground(area.x - 1), ground(area.x), ground(area.right()))
+        };
+        let drawn = rows_of(&state);
+        let at = |words: &str| {
+            let row = drawn.iter().position(|row| row.contains(words));
+            let row = row.unwrap_or_else(|| panic!("{cols}: no {words:?}: {drawn:#?}"));
+            u16::try_from(row).expect("a short frame")
+        };
+        let (left, inside, right) = sides(at("npm run lint"));
+        assert!(left == inside && inside == right, "{cols}");
+        let (left, plain, right) = sides(at("Looking at the address"));
+        assert_ne!(plain, inside, "{cols}");
+        assert!(left == plain && plain == right, "{cols}");
+        if area.x > 1 {
+            assert_ne!(buffer[(area.x - 2, at("npm run lint"))].bg, inside);
+        }
+        let (left, plain, right) = sides(at("Model "));
+        assert!(plain != inside, "{cols}");
+        assert!(
+            left == plain && plain == right,
+            "{cols}: a row about the run"
+        );
+    }
+}
+
+/// A thought keeps its mark, its place and its italic words when its run is over, and no sign of its
 /// text shows.
 #[test]
 fn a_thought_looks_alike_at_work_and_after_the_run() {
     for cols in [120, 80, 60, 46, 32] {
-        for state in [between(cols, 40), thought_over(cols, 40)] {
+        for state in [between(cols, 60), thought_over(cols, 60)] {
             let over = state.steps.end.is_some();
             let mut terminal =
-                Terminal::new(TestBackend::new(cols, 40)).expect("the test terminal opens");
+                Terminal::new(TestBackend::new(cols, 60)).expect("the test terminal opens");
             terminal
                 .draw(|frame| bots_tui::screens::draw(frame, &state, &Options::default()))
                 .expect("the frame draws");
@@ -400,11 +445,11 @@ fn a_thought_looks_alike_at_work_and_after_the_run() {
             assert!(!rows.concat().contains("**"), "{cols} {over}: {rows:#?}");
             let head = rows.iter().position(|row| row.contains("✻ Thinking"));
             let head = head.unwrap_or_else(|| panic!("{cols} {over}: {rows:#?}"));
-            // The bar stands right in front of the words, behind the list where that is drawn.
+            // The words stand under the title, behind the list where that is drawn.
             let row = &rows[head + 1];
             let words = "Looking at the address";
             let at = row.find(words).unwrap_or_else(|| panic!("{cols}: {row}"));
-            assert!(row[..at].ends_with("│ "), "{cols} {over}: {row}");
+            assert!(row[..at].ends_with("  "), "{cols} {over}: {row}");
             let column = row[..at].chars().count();
             let y = u16::try_from(head + 1).expect("a short frame");
             for x in column..column + words.len() {
@@ -424,21 +469,25 @@ fn a_thought_looks_alike_at_work_and_after_the_run() {
 fn a_long_thought_folds_and_opens_as_drawn() {
     let mut state = long_thought(46, 24);
     let folded = drawn_from(&state, "Thinking");
-    assert_eq!(folded[2], "   │ The address form has no error state yet.");
-    assert_eq!(folded[7], "   │ ▸ 5 more lines");
+    assert_eq!(folded[3], "   The address form has no error state yet.");
+    assert_eq!(folded[7], "   ▸ 6 more lines");
     press(&mut state, Key::Enter);
     let opened = drawn_from(&state, "Thinking");
-    assert_eq!(opened[11], "   │ each of them.");
+    assert_eq!(opened[12], "   them.");
     // At 80 columns only one row would be hidden, so it is shown.
     let whole = frame(&long_thought(80, 24));
     assert!(!whole.contains('▸'), "{whole}");
-    assert!(whole.contains("│ then add one state for all three and write a test for each of them."));
+    let words = whole.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(
+        words.contains("then add one state for all three and write a test for each of them."),
+        "{whole}"
+    );
 }
 
 /// A run that asked ends on its question, and the status and the key line lead there.
 #[test]
 fn a_question_is_the_last_row_as_drawn() {
-    let state = asking(80, 24);
+    let state = asking(80, 23);
     let drawn = drawn_from(&state, "npm run lint");
     assert_eq!(
         drawn[..5],
@@ -577,18 +626,21 @@ fn one_run_has_one_set_of_words_on_every_surface() {
 fn a_subagent_reads_as_drawn() {
     let drawn = drawn_from(&subagent(80, 24), "Agent");
     assert_eq!(
-        drawn[..3],
+        drawn[..5],
         [
             " 12:44  ◐ Agent  check the lookup client                         running 1m 02s",
+            "",
             " 12:44  ⎿ ✓ Read   src/lookup/client.ts                                88 lines",
+            "",
             " 12:45  ⎿ ◐ Search timedOut in src/lookup                            running 4s",
         ]
     );
     let drawn = drawn_from(&subagent(32, 24), "Agent");
     assert_eq!(
-        drawn[..2],
+        drawn[..3],
         [
             " ◐ Agent check the loo…  1m 02s",
+            "",
             " ⎿ Read  client.ts     88 lines",
         ]
     );
@@ -1260,35 +1312,82 @@ fn gaps_hold_no_hostile_text() {
 // 7. FOLD AND OPEN
 // ───────────────────────────────────────────────────────────────────
 
-/// A failed command shows its last line and an edit its first changed ones, and Enter opens
+/// A failed command shows its last lines in its box and an edit its first ones, and Enter opens
 /// the picked step whole.
 #[test]
 fn fold_shows_the_news_and_enter_the_whole_step() {
-    for (cols, changed) in [(80, 4), (40, 2)] {
+    for cols in [80, 40] {
         let mut long = edit();
-        let lines: String = (1..=10).map(|n| format!("\n+line {n}")).collect();
-        long["files"][0]["patch"] = format!("@@ -0,0 +1,10 @@{lines}").into();
+        let lines: String = (1..=20).map(|n| format!("\n+line {n}")).collect();
+        long["files"][0]["patch"] = format!("@@ -0,0 +1,20 @@{lines}").into();
         let records = vec![run_record("cli-codex", "summary", true), long, lint()];
-        let mut state = watching(cols, 60, records);
+        let mut state = watching(cols, 80, records);
         let drawn = frame(&state);
-        assert!(drawn.contains(&format!("+ line {changed}")), "{drawn}");
-        assert!(!drawn.contains(&format!("+ line {}", changed + 1)));
-        assert!(drawn.contains(&format!("▸ {} more lines", 10 - changed)));
-        assert!(!drawn.contains("61:3   warn"), "{drawn}");
+        assert!(drawn.contains("+12 line 12"), "{drawn}");
+        assert!(!drawn.contains("+13 line 13"), "{drawn}");
+        assert!(drawn.contains("▸ 8 more lines"), "{drawn}");
+        // A narrow box wraps two of the lines, and their rows count toward the five.
+        let earlier = if cols == 80 { 21 } else { 23 };
+        assert!(
+            drawn.contains(&format!("▸ {earlier} earlier lines")),
+            "{drawn}"
+        );
+        assert!(drawn.contains("61:3   warn"), "{drawn}");
         assert!(drawn.contains("1 error, 1 warning"), "{drawn}");
-        assert!(drawn.contains("▸ 25 more lines"), "{drawn}");
+        assert!(drawn.contains("Took 4.0s"), "{drawn}");
+        assert!(!drawn.contains("exit 1 · 4.0s"), "{drawn}");
         press(&mut state, Key::Enter);
         let opened = frame(&state);
-        assert!(!opened.contains("▸ 25 more lines"), "{opened}");
+        assert!(!opened.contains("earlier lines"), "{opened}");
         assert_eq!(opened.matches("checked a file").count(), 22, "{opened}");
         press(&mut state, Key::Up);
         press(&mut state, Key::Enter);
-        assert!(frame(&state).contains("+ line 10"));
+        assert!(frame(&state).contains("+20 line 20"));
         for key in [Key::Enter, Key::Down, Key::Enter, Key::End] {
             press(&mut state, key);
         }
         assert_eq!(frame(&state), drawn, "folded again");
     }
+}
+
+/// The three states of a tool are told apart by their marks alone where no colour and no sign but
+/// plain letters can draw, and each has a ground of its own where one can.
+#[test]
+fn a_tool_says_its_state_with_and_without_colour() {
+    let named = |id: &str, title: &str, state: &str| {
+        serde_json::json!({"type": "tool", "id": id, "kind": "command", "title": title,
+            "state": state, "at": "2026-11-25T12:44:00.000Z"})
+    };
+    let state = watching(
+        80,
+        40,
+        vec![
+            run_record("cli-codex", "summary", true),
+            named("a", "make one", "ok"),
+            named("b", "make two", "failed"),
+            named("c", "make six", "running"),
+        ],
+    );
+    let plain = Options {
+        mono: true,
+        ascii: true,
+        ..Options::default()
+    };
+    let drawn = rows_with(&state, &plain);
+    let mark = |title: &str| {
+        let row = drawn.iter().find(|row| row.contains(title));
+        let row = row.unwrap_or_else(|| panic!("{title}: {drawn:#?}"));
+        assert!(row.is_ascii(), "{row}");
+        row.trim_start_matches([' ', ':'])
+            .split_whitespace()
+            .nth(1)
+            .map(str::to_string)
+    };
+    let marks = [mark("make one"), mark("make two"), mark("make six")];
+    assert!(marks.iter().all(Option::is_some), "{marks:?}");
+    assert_ne!(marks[0], marks[1]);
+    assert_ne!(marks[1], marks[2]);
+    assert_ne!(marks[0], marks[2]);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -1567,25 +1666,32 @@ const STEPS_120: &str = r#"
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  5                            │ LIVE    checkout-builder    Claude Code · 12m
 ────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  1                       │ 12:41  ✻ Thinking                                                   summary · 12s
-  ? digest                          │          │ Looking at the address form
-     9m  Which channel?             │          │ The address form has no error state yet. I will check how the lookup
-                                    │          │ client reports a timeout before I change the form.
- FAILED  1                          │
-  × nightly-report                  │ 12:41  ✓ Read   src/checkout/address-form.tsx                           212 lines
-     4m  error                      │ 12:42  ✓ Run    npm test -- address-form                            exit 0 · 8.2s
-                                    │          31 tests passed
- WORKING  2                         │          ▸ 46 more lines
-❯ ◐ checkout-builder                │
-     12m  Last: Run npm run lint    │ 12:43  ✓ Edit   src/checkout/address-form.tsx                               +3 -1
-  ◐ docs-sweep                      │            42 - if (!result) return null;
-     3m  Think The install page st… │            42 + if (result.timedOut) {
-                                    │            43 +   return <AddressRetry />;
- IDLE  1                            │            44 + }
-  ○ archive                         │
-     disabled                       │ 12:44  × Run    npm run lint                                        exit 1 · 4.0s
+ NEEDS YOU  1                       │          ▸ 42 earlier lines
+  ? digest                          │            ✓ a test
+     9m  Which channel?             │            ✓ a test
+                                    │            ✓ a test
+ FAILED  1                          │            ✓ a test
+  × nightly-report                  │          31 tests passed
+     4m  error                      │          Took 8.2s
+                                    │
+ WORKING  2                         │ 12:43  ✓ Edit   src/checkout/address-form.tsx                               +3 -1
+❯ ◐ checkout-builder                │           40   const result = await lookup(postcode);
+     12m  Last: Run npm run lint    │           41
+  ◐ docs-sweep                      │          -42   if (!result) return null;
+     3m  Think The install page st… │          +42   if (result.timedOut) {
+                                    │          +43     return <AddressRetry />;
+ IDLE  1                            │          +44   }
+  ○ archive                         │           45   return <AddressFields value={result} />;
+     disabled                       │           46 }
+                                    │
+                                    │ 12:44  × Run    npm run lint                                               exit 1
+                                    │          ▸ 21 earlier lines
+                                    │          checked a file
+                                    │          src/checkout/address-form.tsx
+                                    │            18:9   error  'retries' is assigned but never used
+                                    │            61:3   warn   Unexpected console statement
                                     │          1 error, 1 warning
-                                    │          ▸ 25 more lines
+                                    │          Took 4.0s
                                     │
                                     │ 12:45  ◐ Model  thinking or writing                                           41s
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1599,26 +1705,32 @@ const STEPS_100: &str = r#"
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  BOTS  5                      │ LIVE    checkout-builder    Claude Code · 12m
 ──────────────────────────────┼─────────────────────────────────────────────────────────────────────
- NEEDS YOU  1                 │ 12:41  ✻ Thinking                                     summary · 12s
-  ? digest                    │          │ Looking at the address form
-     9m  Which channel?       │          │ The address form has no error state yet. I will check
-                              │          │ how the lookup client reports a timeout before I change
- FAILED  1                    │          │ the form.
-  × nightly-report            │
-     4m  error                │ 12:41  ✓ Read   src/checkout/address-form.tsx             212 lines
-                              │ 12:42  ✓ Run    npm test -- address-form              exit 0 · 8.2s
- WORKING  2                   │          31 tests passed
-❯ ◐ checkout-builder          │          ▸ 46 more lines
-     12m  Last: Run npm run … │
-  ◐ docs-sweep                │ 12:43  ✓ Edit   src/checkout/address-form.tsx                 +3 -1
-     3m  Think The install p… │            42 - if (!result) return null;
-                              │            42 + if (result.timedOut) {
- IDLE  1                      │            43 +   return <AddressRetry />;
-  ○ archive                   │            44 + }
-     disabled                 │
-                              │ 12:44  × Run    npm run lint                          exit 1 · 4.0s
+ NEEDS YOU  1                 │          ▸ 42 earlier lines
+  ? digest                    │            ✓ a test
+     9m  Which channel?       │            ✓ a test
+                              │            ✓ a test
+ FAILED  1                    │            ✓ a test
+  × nightly-report            │          31 tests passed
+     4m  error                │          Took 8.2s
+                              │
+ WORKING  2                   │ 12:43  ✓ Edit   src/checkout/address-form.tsx                 +3 -1
+❯ ◐ checkout-builder          │           40   const result = await lookup(postcode);
+     12m  Last: Run npm run … │           41
+  ◐ docs-sweep                │          -42   if (!result) return null;
+     3m  Think The install p… │          +42   if (result.timedOut) {
+                              │          +43     return <AddressRetry />;
+ IDLE  1                      │          +44   }
+  ○ archive                   │           45   return <AddressFields value={result} />;
+     disabled                 │           46 }
+                              │
+                              │ 12:44  × Run    npm run lint                                 exit 1
+                              │          ▸ 21 earlier lines
+                              │          checked a file
+                              │          src/checkout/address-form.tsx
+                              │            18:9   error  'retries' is assigned but never used
+                              │            61:3   warn   Unexpected console statement
                               │          1 error, 1 warning
-                              │          ▸ 25 more lines
+                              │          Took 4.0s
                               │
                               │ 12:45  ◐ Model  thinking or writing                             41s
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1632,26 +1744,32 @@ const STEPS_60: &str = r#"
 ────────────────────────────────────────────────────────────
   ◐ checkout-builder    ? digest   ◐ docs-sweep   +4
 
- 12:41  ✻ Thinking                            summary · 12s
-          │ Looking at the address form
-          │ The address form has no error state yet. I will
-          │ check how the lookup client reports a timeout
-          │ before I change the form.
-
- 12:41  ✓ Read   src/checkout/address-form.tsx    212 lines
- 12:42  ✓ Run    npm test -- address-form     exit 0 · 8.2s
+          ▸ 42 earlier lines
+            ✓ a test
+            ✓ a test
+            ✓ a test
+            ✓ a test
           31 tests passed
-          ▸ 46 more lines
+          Took 8.2s
 
  12:43  ✓ Edit   src/checkout/address-form.tsx        +3 -1
-            42 - if (!result) return null;
-            42 + if (result.timedOut) {
-            43 +   return <AddressRetry />;
-            44 + }
+           40   const result = await lookup(postcode);
+           41
+          -42   if (!result) return null;
+          +42   if (result.timedOut) {
+          +43     return <AddressRetry />;
+          +44   }
+           45   return <AddressFields value={result} />;
+           46 }
 
- 12:44  × Run    npm run lint                 exit 1 · 4.0s
+ 12:44  × Run    npm run lint                        exit 1
+          ▸ 22 earlier lines
+          src/checkout/address-form.tsx
+            18:9   error  'retries' is assigned but never
+            used
+            61:3   warn   Unexpected console statement
           1 error, 1 warning
-          ▸ 25 more lines
+          Took 4.0s
 
  12:45  ◐ Model  thinking or writing                    41s
 ────────────────────────────────────────────────────────────

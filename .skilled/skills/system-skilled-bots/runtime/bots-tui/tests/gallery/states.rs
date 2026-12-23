@@ -19,7 +19,7 @@ use bots_tui::components::pane_frame::{paint, Body};
 use bots_tui::components::step_row::step_lines;
 use bots_tui::components::tab_strip;
 use bots_tui::ids::BotId;
-use bots_tui::layout::live::step_rows;
+use bots_tui::layout::live::{fold_of, step_rows, step_rows_within};
 use bots_tui::model::StatusPayload;
 use bots_tui::state::{Payload, Size, State, StepRows, StepStore};
 use bots_tui::style::look::Look;
@@ -122,6 +122,30 @@ fn step_entries() -> Vec<Entry> {
             r#"{"type":"tool","kind":"command","title":"npm run lint","state":"failed","exit":1,"ms":4000,"output":"address-form.tsx\n  18:9  error  'retries' is assigned but never used\n  61:3  warn   Unexpected console statement\n\n1 error, 1 warning"}"#,
         ),
         step_entry("edit open", 78, 9, true, &edit),
+        boxed_entry(
+            "box running",
+            78,
+            3,
+            r#"{"type":"tool","kind":"command","title":"npm run build","state":"running"}"#,
+        ),
+        boxed_entry(
+            "box done",
+            78,
+            10,
+            r#"{"type":"tool","kind":"command","title":"npm test","state":"ok","exit":0,"ms":8200,"output":"one\ntwo\nthree\nfour\nfive\nsix\n31 tests passed"}"#,
+        ),
+        boxed_entry(
+            "box failed",
+            38,
+            6,
+            r#"{"type":"tool","kind":"command","title":"npm run lint","state":"failed","exit":1,"ms":4000,"output":"address-form.tsx\n1 error, 1 warning"}"#,
+        ),
+        boxed_entry(
+            "box changed word",
+            78,
+            5,
+            r#"{"type":"tool","kind":"edit","title":"src/lookup/client.ts","state":"ok","files":[{"path":"src/lookup/client.ts","change":"update","patch":"@@ -7 +7 @@\n-const wait = 5000;\n+const wait = 8000;"}]}"#,
+        ),
         step_entry(
             "thinking",
             78,
@@ -162,6 +186,30 @@ fn step_entries() -> Vec<Entry> {
 
 /// One step 41 seconds after it began, drawn from the record it opened with.
 fn step_entry(state: &'static str, cols: u16, rows: u16, open: bool, record: &str) -> Entry {
+    entry_in(None, state, cols, rows, open, record)
+}
+
+/// The same step in the box a window of 40 rows gives a tool.
+fn boxed_entry(state: &'static str, cols: u16, rows: u16, record: &str) -> Entry {
+    entry_in(
+        Some(Size { cols: 80, rows: 40 }),
+        state,
+        cols,
+        rows,
+        false,
+        record,
+    )
+}
+
+/// One step laid out for a window of this size, or for one of a common height.
+fn entry_in(
+    window: Option<Size>,
+    state: &'static str,
+    cols: u16,
+    rows: u16,
+    open: bool,
+    record: &str,
+) -> Entry {
     let mut store = StepStore::default();
     store.add(serde_json::from_str(record).expect("a step record"));
     let mut step = store.steps.pop_front().expect("a step");
@@ -172,9 +220,14 @@ fn step_entry(state: &'static str, cols: u16, rows: u16, open: bool, record: &st
         cols,
         rows,
         draw: Box::new(move |frame, area, look| {
+            let fold = window.map(fold_of);
             let rows = StepRows {
                 open,
-                lines: step_rows(&step, open, area.width),
+                fold: fold.unwrap_or_default(),
+                lines: match fold {
+                    Some(fold) => step_rows_within(&step, open, area.width, fold, false),
+                    None => step_rows(&step, open, area.width),
+                },
                 ..StepRows::default()
             };
             let now = pane_support::now();

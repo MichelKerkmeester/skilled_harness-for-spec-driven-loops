@@ -14,15 +14,20 @@ use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
+use crate::components::markdown::{md_spans, thought_spans};
 use crate::components::status_mark::{marker, standing_mark, state_color};
-use crate::components::step_row::head_line;
+use crate::components::step_row::{box_ground, head_line, on_ground, step_lines};
+use crate::layout::chat::block::{block_rows, is_spoken, step_cells, BlockRow, MARK_CELLS};
 use crate::layout::chat::talk::{
     leads_to_steps, Back, TalkKind, TalkRow, RUNS_NEXT, TAKE_BACK, TAKE_BACK_KEY,
 };
-use crate::layout::chat::{block_rows, page_form, text_column, PageForm};
-use crate::layout::live::{cut_to, has_clock, verb_column};
+use crate::layout::chat::{page_form, text_column, PageForm};
+use crate::layout::live::{cut_to, has_clock, verb_column, window_fold};
 use crate::model::{RunEntry, RunState};
-use crate::state::{bot_name, local_day, run_standing, step_count, RunStanding, State};
+use crate::state::{
+    bot_name, local_day, run_standing, step_count, RunStanding, State, StepLine, StepLineKind,
+    StepRows,
+};
 use crate::style::look::Look;
 use crate::style::sheet::THINKING;
 use crate::text::age::local_clock;
@@ -77,8 +82,8 @@ pub fn split_line(
     line
 }
 
-/// One row of a run's entry: the head row, one row of its last steps, or the detail row under a
-/// head that has no steps, indented to the head's words.
+/// One row of a run's entry: the head row, or the detail row under a head that has no steps,
+/// indented to the head's words.
 pub fn event_line(
     state: &State,
     look: &Look,
@@ -88,9 +93,6 @@ pub fn event_line(
 ) -> Line<'static> {
     if row == 0 {
         return run_head(state, look, run, width);
-    }
-    if run.run_id == state.steps.run_id && !block_rows(state, width).is_empty() {
-        return step_line(state, look, row - 1, width);
     }
     let Some(detail) = run.detail.as_deref() else {
         return Line::from("");
@@ -256,16 +258,156 @@ pub(crate) fn stop_line(
     ))
 }
 
-/// One row of the last steps of the run at work, as the steps view draws a step, under the words of
-/// the head. Its fact ends where the head's key does.
+/// The rows of the run at work under the words of its head, one line for each row of the block, so
+/// a page lays the block out once for all of them.
+pub fn block_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
+    let rows = block_rows(state, width);
+    let mut lines = Vec::with_capacity(rows.len());
+    for of_step in rows.chunk_by(|a, b| (a.step.number, a.about) == (b.step.number, b.about)) {
+        let whole: Vec<StepLine> = of_step.iter().filter_map(|row| row.line.clone()).collect();
+        match of_step.first() {
+            Some(_) if whole.is_empty() => {
+                lines.extend(
+                    of_step
+                        .iter()
+                        .map(|row| short_line(state, look, row, width)),
+                );
+            }
+            Some(row) if row.about => {
+                let rows = whole.iter();
+                lines.extend(rows.map(|row| about_line(look, row, text_column(state), width)));
+            }
+            Some(row) if is_spoken(row.step) => {
+                let thinks = row.step.record.record == "thinking";
+                lines.extend(spoken_lines(
+                    look,
+                    &whole,
+                    thinks,
+                    text_column(state),
+                    width,
+                ));
+            }
+            Some(row) => lines.extend(tool_lines(state, look, row, whole, width)),
+            None => {}
+        }
+    }
+    lines
+}
+
+/// A row about the block: how many steps it leaves out, on the mark of what a key opens, or a blank.
+fn about_line(look: &Look, row: &StepLine, column: usize, width: usize) -> Line<'static> {
+    if row.is_blank() {
+        return Line::default();
+    }
+    let ink = look.role(|roles| roles.row_meta);
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let room = width.saturating_sub(column + MARK_CELLS);
+    Line::from(vec![
+        Span::raw(" ".repeat(column)),
+        Span::styled(look.glyph(|glyphs| glyphs.fold_closed), ink),
+        Span::raw(" "),
+        Span::styled(cut_to(&row.text, room, ellipsis), ink),
+    ])
+}
+
+/// The rows of a thought or of speech: its mark in front of the first one, and no title, since the
+/// ink says already which of the two it is.
+fn spoken_lines(
+    look: &Look,
+    rows: &[StepLine],
+    thinks: bool,
+    column: usize,
+    width: usize,
+) -> Vec<Line<'static>> {
+    let ink = match thinks {
+        true => look.role(|roles| roles.thought),
+        false => look.role(|roles| roles.turn_text),
+    };
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let room = width.saturating_sub(column + MARK_CELLS);
+    let line = |(at, row): (usize, &StepLine)| {
+        if row.is_blank() && at > 0 {
+            return Line::default();
+        }
+        let mark = match (at, thinks) {
+            // The count above the end of a cut text would read as its first words behind its mark.
+            (0, _) if row.kind == StepLineKind::More => Span::styled(
+                look.glyph(|glyphs| glyphs.fold_closed),
+                look.role(|roles| roles.row_meta),
+            ),
+            (0, true) => Span::styled(look.glyph(|_| THINKING), look.role(|roles| roles.hint)),
+            (0, false) => Span::styled(look.glyph(|glyphs| glyphs.reply), ink),
+            _ => Span::raw(" "),
+        };
+        let mut spans = vec![Span::raw(" ".repeat(column)), mark, Span::raw(" ")];
+        match &row.md {
+            Some(md) if thinks => spans.extend(thought_spans(look, md)),
+            Some(md) => spans.extend(md_spans(look, md, true)),
+            None => {
+                let ink = match row.kind {
+                    StepLineKind::More => look.role(|roles| roles.row_meta),
+                    _ => ink,
+                };
+                spans.push(Span::styled(cut_to(&row.text, room, ellipsis), ink));
+            }
+        }
+        Line::from(spans)
+    };
+    rows.iter().enumerate().map(line).collect()
+}
+
+/// The rows of any other step as the steps view draws them. The head of the run already gives the
+/// time, so the clock column stays blank, and the ground of a box covers the indent as well.
+fn tool_lines(
+    state: &State,
+    look: &Look,
+    row: &BlockRow,
+    rows: Vec<StepLine>,
+    width: usize,
+) -> Vec<Line<'static>> {
+    let cells = step_cells(state, width);
+    let full = u16::try_from(width).unwrap_or(u16::MAX);
+    let fold = window_fold(state);
+    let heads: Vec<bool> = rows
+        .iter()
+        .map(|row| row.kind == StepLineKind::Head)
+        .collect();
+    let rows = StepRows {
+        width: cells,
+        fold,
+        lines: rows,
+        ..StepRows::default()
+    };
+    let mut lines = step_lines(
+        row.step,
+        &rows,
+        false,
+        state.now,
+        state.local_offset,
+        cells,
+        look,
+    );
+    let ground = box_ground(&row.step.record, fold, look);
+    for (line, head) in lines.iter_mut().zip(heads) {
+        if has_clock(full) {
+            if let Some(clock) = line.spans.first_mut().filter(|_| head) {
+                clock.content = " ".repeat(clock.width()).into();
+            }
+        } else if !line.spans.is_empty() {
+            line.spans
+                .insert(0, Span::raw(" ".repeat(text_column(state))));
+            *line = on_ground(std::mem::take(line), full, ground);
+        }
+    }
+    lines
+}
+
+/// One row of the block of a small window, as the steps view draws the first row of a step. Its
+/// fact ends where the head's key does.
 ///
 /// A thought and a word said have one verb here and then what was thought or said, so the row says
 /// more than the name of the step. A thought is quiet and in italics, as in the steps view.
-pub fn step_line(state: &State, look: &Look, row: usize, width: usize) -> Line<'static> {
-    let rows = block_rows(state, width);
-    let Some(row) = rows.get(row) else {
-        return Line::default();
-    };
+fn short_line(state: &State, look: &Look, row: &BlockRow, width: usize) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let column = text_column(state);
     let cells = u16::try_from(width).unwrap_or(u16::MAX);

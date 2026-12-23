@@ -9,6 +9,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::ops::Range;
 
 use crate::ids::{BotId, EpochMs, ItemId};
 use crate::model::{parse_utc, InboxItem, RunEntry, StepCut, StepRecord, TimelineEntry};
@@ -65,6 +66,8 @@ pub struct StepStore {
     /// Whether the last read broke and no record came since. A read that is tried again keeps it,
     /// so the words about it do not flicker.
     pub failing: bool,
+    /// The numbers of the thoughts the operator folded on the page.
+    pub folded: BTreeSet<u64>,
 }
 
 /// Whether a follow is out.
@@ -160,6 +163,8 @@ pub struct FoundLines {
     pub seq: u64,
     /// Whether the steps were wide enough for the line numbers of a patch.
     pub wide: bool,
+    /// Whether they were counted for a window whose tools stand in boxes.
+    pub boxed: bool,
     /// The lines, top to bottom.
     pub lines: Vec<usize>,
 }
@@ -190,8 +195,8 @@ pub struct StepRows {
     pub width: u16,
     /// Whether the step was open.
     pub open: bool,
-    /// How many rows of a thought or of speech were kept folded.
-    pub words: usize,
+    /// The form the rows were laid out in.
+    pub fold: Fold,
     /// Whether a thought without words had a row of its own.
     pub withheld: bool,
     /// Whether the blank row under the step was left out, because nothing stands below it.
@@ -200,6 +205,21 @@ pub struct StepRows {
     pub plain_code: bool,
     /// The rows.
     pub lines: Vec<StepLine>,
+}
+
+/// The form a window of one size gives its steps.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Fold {
+    /// How many rows of a thought or of speech a folded step keeps.
+    pub words: usize,
+    /// Whether a tool stands in a box of its own, with the end of its output and its time.
+    pub boxed: bool,
+    /// Whether a blank row opens and closes that box.
+    pub air: bool,
+    /// Whether a blank row also stands over what the tool printed and over its time.
+    pub loose: bool,
+    /// Whether the screen draws no ground behind the box, whose blank edge rows then show nothing.
+    pub flat: bool,
 }
 
 /// One row of a step: plain text and what it is, never a color.
@@ -213,6 +233,8 @@ pub struct StepLine {
     pub text: String,
     /// The same words with what each run of them means, on a row of a thought or of speech.
     pub md: Option<MdLine>,
+    /// The parts of the words an edit changed inside their line, as byte ranges.
+    pub changed: Vec<Range<usize>>,
     /// The instant a row about the run stands for.
     pub at: Option<EpochMs>,
     /// The word that opens a row about the run.
@@ -235,6 +257,10 @@ pub enum StepLineKind {
     Removed,
     /// The count of rows that are folded or were cut.
     More,
+    /// A blank row inside a step, which never sets it apart from the next one.
+    Air,
+    /// How long a tool took, under what it printed.
+    Took,
     /// A sentence of the view about the run, over the first step or under the last one. A row that
     /// opens on a space goes on with the sentence above it.
     Note,
@@ -275,6 +301,13 @@ impl StepLine {
 }
 
 impl StepStore {
+    /// Folds a thought of the page to one line, or opens it again.
+    pub fn fold_thought(&mut self, number: u64) {
+        if !self.folded.remove(&number) {
+            self.folded.insert(number);
+        }
+    }
+
     /// Takes one record in: it updates the step with its type and id, or becomes a new one.
     ///
     /// Every text but the ids is cleaned here, so nothing the store hands to a drawing can steer the

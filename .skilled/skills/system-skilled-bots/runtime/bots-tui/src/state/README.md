@@ -60,7 +60,7 @@ state/
 | `health.rs` | `Health`, `Settings`, `HealthRow`, `RunRead`, `CALM_LINE`, `health_rows`, `settings_rows`, `run_rows` |
 | `help.rs` | `Help`, `help_groups`, `help_lines`, `help_key_rows` |
 | `identity.rs` | `RenamePrompt`, `trusted_aliases`, `rebuild_aliases`, `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title`, `shown_title` |
-| `live.rs` | `STEPS_KEPT`, `StepStore`, `ReaderState`, `RunStep`, `Usage`, `LiveView`, `LiveFind`, `FindRestore`, `Place`, `StepRows`, `StepLine`, `StepLineKind`, `newest_run`, `working_run`, `newer_run`, `step_count`, `step_place`, `live_matches`, `step_text` |
+| `live.rs` | `STEPS_KEPT`, `StepStore`, `ReaderState`, `RunStep`, `Usage`, `LiveView`, `LiveFind`, `FindRestore`, `Place`, `StepRows`, `Fold`, `StepLine`, `StepLineKind`, `newest_run`, `working_run`, `newer_run`, `step_count`, `step_place`, `live_matches`, `step_text` |
 | `messages.rs` | `Msg`, `Read`, `Payload`, `AnswerOk`, `ReadError`, `AnswerError`, `ChatOk`, `ChatError`, `FailKind`, `Effect`, `Scope`, `Verb`, `Verb::word` |
 | `overlay.rs` | `Overlay`, `OverlayView`, `Phase`, `Sent`, `Given`, `TakeBackOffer`, `State::take_back_offer`, `State::permission_kept`, `State::card_facts`, `State::note_read`, `State::was_read`, `State::card_answer`, `bypass_expiry` |
 | `palette.rs` | `Palette`, `Palette::confirming`, `Command`, `MenuEntry`, `Command::name`, `menu_bot`, `palette_listed`, `palette_armed`, `expired_count`, `initials_at`, `pass_offer`, `PASS_HOURS` |

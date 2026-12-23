@@ -91,7 +91,7 @@ const STATES: [(&str, usize); 35] = [
     ("sidebar", 4),
     ("status_line", 7),
     ("status_mark", 8),
-    ("step_row", 9),
+    ("step_row", 13),
     ("tab_strip", 3),
     ("timeline_event", 5),
     ("too_small", 1),
@@ -284,7 +284,7 @@ fn pick_reaches<T: Copy + Debug + PartialEq, S: Copy>(lines: &[Line<T, S>], shee
 }
 
 /// Every ink line of the sheet, destructured so an ink the sheet gains fails to compile here.
-fn every_ink() -> [Line<Colour, Inks>; 24] {
+fn every_ink() -> [Line<Colour, Inks>; 30] {
     let Inks {
         text,
         dim,
@@ -317,8 +317,14 @@ fn every_ink() -> [Line<Colour, Inks>; 24] {
         error_surface: _,
         button,
         button_lit,
+        thought,
+        box_text,
+        box_error,
+        box_running,
+        box_done,
+        box_failed,
     } = SHEET.colors;
-    let lines: [Line<Colour, Inks>; 24] = [
+    let lines: [Line<Colour, Inks>; 30] = [
         ("text", text, |inks| &mut inks.text),
         ("dim", dim, |inks| &mut inks.dim),
         ("accent", accent, |inks| &mut inks.accent),
@@ -345,13 +351,19 @@ fn every_ink() -> [Line<Colour, Inks>; 24] {
         ("hover", hover, |inks| &mut inks.hover),
         ("button", button, |inks| &mut inks.button),
         ("button_lit", button_lit, |inks| &mut inks.button_lit),
+        ("thought", thought, |inks| &mut inks.thought),
+        ("box_text", box_text, |inks| &mut inks.box_text),
+        ("box_error", box_error, |inks| &mut inks.box_error),
+        ("box_running", box_running, |inks| &mut inks.box_running),
+        ("box_done", box_done, |inks| &mut inks.box_done),
+        ("box_failed", box_failed, |inks| &mut inks.box_failed),
     ];
     pick_reaches(&lines, SHEET.colors);
     lines
 }
 
 /// Every role line of the sheet, destructured so a role the sheet gains fails to compile here.
-fn every_role() -> [Line<Role, Roles>; 60] {
+fn every_role() -> [Line<Role, Roles>; 67] {
     let Roles {
         app_title,
         flag_failed,
@@ -423,8 +435,15 @@ fn every_role() -> [Line<Role, Roles>; 60] {
         // The day heading no longer draws dashed rules, this role's only draw. A change that
         // paints with it adds its line to the array below.
         panel_dash: _,
+        thought,
+        box_text,
+        box_error,
+        box_running,
+        box_done,
+        box_failed,
+        word_changed,
     } = SHEET.roles;
-    let lines: [Line<Role, Roles>; 60] = [
+    let lines: [Line<Role, Roles>; 67] = [
         ("app_title", app_title, |roles| &mut roles.app_title),
         ("flag_failed", flag_failed, |roles| &mut roles.flag_failed),
         ("flag_stale", flag_stale, |roles| &mut roles.flag_stale),
@@ -529,6 +548,15 @@ fn every_role() -> [Line<Role, Roles>; 60] {
         }),
         ("row_picked", row_picked, |roles| &mut roles.row_picked),
         ("turn_band", turn_band, |roles| &mut roles.turn_band),
+        ("thought", thought, |roles| &mut roles.thought),
+        ("box_text", box_text, |roles| &mut roles.box_text),
+        ("box_error", box_error, |roles| &mut roles.box_error),
+        ("box_running", box_running, |roles| &mut roles.box_running),
+        ("box_done", box_done, |roles| &mut roles.box_done),
+        ("box_failed", box_failed, |roles| &mut roles.box_failed),
+        ("word_changed", word_changed, |roles| {
+            &mut roles.word_changed
+        }),
     ];
     pick_reaches(&lines, SHEET.roles);
     lines

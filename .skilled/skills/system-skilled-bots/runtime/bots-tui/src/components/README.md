@@ -124,8 +124,8 @@ src/components/
 | `markdown.rs` | `md_spans` | The spans of one rendered reply line: the sheet's list mark in place of the typed marker and each block run in its kind's role while highlighting is on. |
 | `highlight.rs` | `token_style`, `code_spans` | `token_style` is the one place a kind of code meets its role, and a rendered reply's block runs reach it through `md_spans`. `code_spans` tokenizes one standalone line by its tag. No screen calls it: the gallery and this file's tests draw with it. |
 | `health_page.rs` | `row_line`, `wrapped_rows`, `draw_health` | The sheet the health page, the settings and one run's detail share, titled `Health`, `Settings` or `RUN DETAIL`, its rows in their roles and its draw: a bot's heading in the panel's bold, a listener that is down in the failure role, the calm line in the hint role, and a window of rows under the kept title. |
-| `step_row.rs` | `step_lines`, `head_line`, `note_line` | One step as the live view draws it, its first row alone as the page draws it under a run at work and a sentence about the run. |
-| `timeline_event.rs` | `event_line`, `step_line`, `talk_line`, `standing_line` | The row of a run, one of its newest steps, one row of a question and the one form every row of a run takes. |
+| `step_row.rs` | `step_lines`, `box_ground`, `on_ground`, `head_line`, `note_line` | One step as the live view draws it, the ground of a tool's box and a row laid on it to the edge, its first row alone as the page draws it under a run at work and a sentence about the run. |
+| `timeline_event.rs` | `event_line`, `block_lines`, `talk_line`, `standing_line` | The row of a run, the rows of its newest steps, one row of a question and the one form every row of a run takes. |
 | `key_fit.rs` | `fit_keys`, `Fitted` | Fits the keys of a footer into its width, so no screen shortens or drops a key in its own way. |
 | `permissions_page.rs` | `draw`, `page_rect`, `permission_at`, `page_keys` | The page of standing permissions and the row a click names. |
 | `elsewhere_page.rs` | `draw` | The page that says where to answer a question of another repository. |

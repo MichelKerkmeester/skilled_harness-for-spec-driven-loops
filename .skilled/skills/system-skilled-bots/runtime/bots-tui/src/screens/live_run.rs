@@ -12,23 +12,24 @@
 use std::collections::HashSet;
 
 use ratatui::layout::Rect;
+use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
 use crate::components::sidebar::bot_mark;
 use crate::components::status_mark::{standing_mark, state_color};
-use crate::components::step_row::{note_line, step_lines};
+use crate::components::step_row::{box_ground, note_line, step_lines};
 use crate::components::{clip_spans, rule};
 use crate::layout::live::{
-    areas, body_column, find_title, has_clock, head_room, head_words, note_rows, runtime_name,
-    text_column, verb_column, words_column,
+    areas, body_column, drawn_head, find_title, has_clock, head_room, note_rows, runtime_name,
+    text_column, verb_column, window_fold, words_column,
 };
 use crate::model::{parse_utc, RunEntry, RunState};
 use crate::state::{
     bot_name, bots_by_attention, group_of, live_matches, newer_run, run_standing, shown_bot,
-    step_count, step_place, waiting_items, FollowEnd, LiveFind, LiveView, Place, ReaderState,
-    RunStanding, RunStep, State, StepLineKind,
+    step_count, step_place, waiting_items, Fold, FollowEnd, LiveFind, LiveView, Place, ReaderState,
+    RunStanding, RunStep, State, StepLine, StepLineKind,
 };
 use crate::style::look::{Look, Tier};
 use crate::style::metrics::{LIVE_PANEL_FROM, RULED_SIDEBAR_FROM};
@@ -315,6 +316,8 @@ fn draw_steps(frame: &mut Frame, area: Rect, state: &State, live: &LiveView, loo
     let mut lines: Vec<Line<'static>> = Vec::with_capacity(usize::from(area.height));
     // The rows of a step stand together, so each step in the window is drawn once.
     let mut drawn: Option<(u64, Vec<Line<'static>>)> = None;
+    let mut grounds: Vec<Option<Style>> = Vec::with_capacity(usize::from(area.height));
+    let mut ground = None;
     for (number, row) in live.window(usize::from(area.height)) {
         if drawn.as_ref().map(|(of, _)| *of) != Some(number) {
             let step = usize::try_from(number.saturating_sub(oldest))
@@ -323,17 +326,33 @@ fn draw_steps(frame: &mut Frame, area: Rect, state: &State, live: &LiveView, loo
             let block = step.zip(live.rows.get(&number)).map(|(step, rows)| {
                 let picked = picked == Some(number);
                 let offset = state.local_offset;
+                ground = box_ground(&step.record, rows.fold, look);
                 step_lines(step, rows, picked, state.now, offset, area.width, look)
             });
             drawn = Some((number, block.unwrap_or_default()));
         }
         let line = drawn.as_mut().and_then(|(_, block)| block.get_mut(row));
-        lines.push(line.map(std::mem::take).unwrap_or_default());
+        let line = line.map(std::mem::take).unwrap_or_default();
+        let laid_out = live.rows.get(&number).and_then(|rows| rows.lines.get(row));
+        // The blank row under a box and a row about the run stand on no ground.
+        let is_note = laid_out.is_some_and(StepLine::is_note);
+        grounds.push(ground.filter(|_| !is_note && !line.spans.is_empty()));
+        lines.push(line);
     }
     if lines.is_empty() {
         return draw_sentences(frame, area, state, look);
     }
     frame.render_widget(Paragraph::new(lines), area);
+    // The ground of a box takes the margin on both sides, so its words stand one cell inside it.
+    let sides = [area.x.checked_sub(1), Some(area.right())];
+    for (y, ground) in (area.y..).zip(grounds) {
+        let Some(ground) = ground else { continue };
+        for x in sides.into_iter().flatten() {
+            if let Some(cell) = frame.buffer_mut().cell_mut((x, y)) {
+                cell.set_style(ground);
+            }
+        }
+    }
 }
 
 /// The sentences about a run that has no step to draw, from the first row on.
@@ -378,9 +397,9 @@ pub fn word_cells(state: &State, live: &LiveView) -> Vec<Rect> {
             continue;
         };
         let (start, width) = match line.kind {
-            StepLineKind::Head => title_cells(step, area.width),
+            StepLineKind::Head => title_cells(step, area.width, window_fold(state)),
             StepLineKind::Body | StepLineKind::Added | StepLineKind::Removed => (
-                words_column(&step.record, area.width),
+                words_column(&step.record, area.width, window_fold(state)),
                 usize::from(area.width),
             ),
             _ => continue,
@@ -395,11 +414,11 @@ pub fn word_cells(state: &State, live: &LiveView) -> Vec<Rect> {
 
 /// The column the title of a first row starts on and the cells it takes, none for a step the view
 /// names itself.
-fn title_cells(step: &RunStep, width: u16) -> (usize, usize) {
+fn title_cells(step: &RunStep, width: u16, fold: Fold) -> (usize, usize) {
     if find_title(&step.record).is_none() {
         return (0, 0);
     }
-    let words = head_words(&step.record, width);
+    let words = drawn_head(&step.record, width, fold);
     let verb = if words.verb.is_empty() {
         0
     } else {

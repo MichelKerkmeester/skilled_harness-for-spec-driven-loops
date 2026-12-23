@@ -5,6 +5,7 @@
 //! The files lifted from OpenAI Codex quote the source project's NOTICE byte for byte.
 //! Its copyright line joins its words with two no-break spaces, which a hand-typed copy loses
 //! without any visible change, so the quote is held here rather than by eye.
+//! What was taken from Pi and from Pi-Bolt is held too: the section of each, with its whole licence.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -26,6 +27,52 @@ const LIFTED: &[&str] = &[
     "src/paste_burst.rs",
     "src/external_editor.rs",
 ];
+
+/// The MIT licence below its title and its copyright lines, as both projects ship it.
+const MIT_TERMS: &str = "\
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the \"Software\"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.";
+
+/// One project whose section stands in the notices file.
+struct Section {
+    title: &'static str,
+    commit: &'static str,
+    copyright: &'static [&'static str],
+    used_in: &'static [&'static str],
+}
+
+const PI: Section = Section {
+    title: "Pi",
+    commit: "4f4f7d5ec94635090f7449293a53b10142cac5bf",
+    copyright: &["Copyright (c) 2026 Earendil Inc."],
+    used_in: &["src/text/changed_words.rs", "src/style/sheet.rs"],
+};
+
+const PI_BOLT: Section = Section {
+    title: "Pi-Bolt",
+    commit: "d574416f20ca7a0c9b101e58847f1f3bee4e2946",
+    copyright: &[
+        "Copyright (c) 2025 Mario Zechner",
+        "Copyright (c) 2026 Earendil Inc.",
+        "Copyright (c) 2026 OpenSec (Pi-Bolt)",
+    ],
+    used_in: &["src/text/changed_words.rs"],
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 3. TESTS
@@ -52,4 +99,31 @@ fn lifted_files_quote_the_notice_line_byte_for_byte() {
         LIFTED.len(),
         "each Codex entry in THIRD-PARTY-NOTICES.md quotes the NOTICE line byte for byte"
     );
+}
+
+/// Pi and Pi-Bolt each have a section with the commit that was read, the files here that use it and
+/// the whole licence.
+#[test]
+fn pi_and_pi_bolt_stand_with_their_whole_licences() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let notices = root.join("../../THIRD-PARTY-NOTICES.md");
+    let notices = fs::read_to_string(notices).expect("the notices file is readable");
+    for section in [PI, PI_BOLT] {
+        let title = section.title;
+        let heading = format!("\n## {title}\n");
+        let (_, text) = notices
+            .split_once(&heading)
+            .unwrap_or_else(|| panic!("no section for {title}"));
+        let text = text.split("\n## ").next().unwrap_or_default();
+        assert!(text.contains(section.commit), "{title} names its commit");
+        for file in section.used_in {
+            assert!(root.join(file).is_file(), "{file} exists");
+            assert!(text.contains(file), "{title} names {file}");
+        }
+        let licence = format!(
+            "```text\nMIT License\n\n{}\n\n{MIT_TERMS}\n```",
+            section.copyright.join("\n")
+        );
+        assert!(text.contains(&licence), "{title} holds its whole licence");
+    }
 }

@@ -68,9 +68,7 @@ pub fn md_spans(look: &Look, line: &MdLine, highlight: bool) -> Vec<Span<'static
 /// The spans of one rendered line of a bot's thinking: the same marks, all of them quiet and
 /// italic, so a thought never reads as speech.
 pub fn thought_spans(look: &Look, line: &MdLine) -> Vec<Span<'static>> {
-    let quiet = look
-        .role(|roles| roles.hint)
-        .patch(look.role(|roles| roles.code_comment));
+    let quiet = look.role(|roles| roles.thought);
     let mut spans = md_spans(look, line, false);
     let reply = look.glyph(|glyphs| glyphs.list_bullet);
     let own = look.glyph(|_| THOUGHT_BULLET);
@@ -168,7 +166,7 @@ mod tests {
     fn a_thought_is_quiet_and_italic() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
         let line = &render("**b** plain `c`", 40)[0];
-        let quiet = look.role(|roles| roles.hint).fg;
+        let quiet = look.role(|roles| roles.thought).fg;
         let spans = thought_spans(&look, line);
         for span in &spans {
             assert_eq!(span.style.fg, quiet, "{span:?}");

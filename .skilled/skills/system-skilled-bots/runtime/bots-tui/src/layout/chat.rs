@@ -11,25 +11,26 @@
 use ratatui::layout::Rect;
 use unicode_width::UnicodeWidthStr;
 
+/// The rows of the run at work.
+pub mod block;
 /// The rows of a question in the talk and what the page keeps of a thought.
 pub mod talk;
 
+use self::block::block_rows;
 use self::talk::{
-    active_permissions, answer_rows, page_answer, resting_rows, spoken_words, taken_back_rows,
-    thought_words, TalkRow,
+    active_permissions, answer_rows, page_answer, resting_rows, taken_back_rows, TalkRow,
 };
 use crate::ids::Surface;
-use crate::layout::live::verb_column;
 use crate::layout::overlay::card::{card_view, saw, CardView};
 use crate::model::{parse_utc, ItemEntry, Role, RunEntry};
 use crate::state::card::Card;
 use crate::state::{
     chat_held_step_words, chat_queued_line, file_list_matches, history_matches, is_notice,
     local_day, page_item_at, page_items, page_schedule, page_unread, working_run, ChatFailed,
-    ChatMode, NoticeKey, Overlay, PageItem, PaneState, RunStep, Source, State, StatusLine, Zone,
+    ChatMode, NoticeKey, Overlay, PageItem, PaneState, Source, State, StatusLine, Zone,
 };
 use crate::style::metrics::{
-    BODY_MARGIN, COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS, RULED_SIDEBAR_FROM, TITLE_ROW_FROM_ROWS,
+    BODY_MARGIN, COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS, RULED_SIDEBAR_FROM,
 };
 use crate::text::draft::wrap_draft;
 use crate::text::wrap_joined;
@@ -609,88 +610,6 @@ pub fn chat_turn_lines(state: &State, index: usize, width: usize) -> Vec<TextLin
 // 5. THE STEPS OF THE HELD RUN
 // ───────────────────────────────────────────────────────────────────
 
-/// The most entries the page draws of the run at work, and the most in a narrow pane.
-const BLOCK_STEPS: usize = 4;
-const BLOCK_STEPS_NARROW: usize = 3;
-
-/// One row of the run at work: a step, or a further row of its newest thought.
-#[derive(Clone, Debug, PartialEq)]
-pub struct BlockRow<'a> {
-    /// The step the row belongs to.
-    pub step: &'a RunStep,
-    /// What was thought or said, absent on a step that is neither.
-    pub words: Option<String>,
-    /// Whether the row goes on with the thought of the one above.
-    pub continued: bool,
-}
-
-/// The rows of the run the shown bot works on, oldest first: its newest thought and its last steps.
-/// Empty while the steps held are those of another run, so the page never draws an older run's
-/// steps as the current ones.
-///
-/// They are taken from the newest end, so a long run costs a frame no more than a short one.
-pub fn block_rows(state: &State, width: usize) -> Vec<BlockRow<'_>> {
-    let steps = &state.steps;
-    let working = working_run(state).is_some_and(|run| run.run_id == steps.run_id);
-    if !working || steps.bot != state.chat_view.bot {
-        return Vec::new();
-    }
-    let wide = page_form(state) == PageForm::Wide;
-    let most = if wide {
-        BLOCK_STEPS
-    } else {
-        BLOCK_STEPS_NARROW
-    };
-    let drawn = || steps.steps.iter().rev().filter(|step| in_block(step));
-    let thinks = |step: &&RunStep| step.record.record == "thinking";
-    let thought = drawn().find(thinks);
-    let mut block: Vec<&RunStep> = drawn().take(most).collect();
-    // The newest thought always stands, since it says why the steps after it are taken.
-    if let Some(thought) = thought.filter(|thought| {
-        block.len() == most && block.iter().all(|step| step.number != thought.number)
-    }) {
-        block.pop();
-        block.push(thought);
-    }
-    block.reverse();
-    let cells = u16::try_from(width).unwrap_or(u16::MAX);
-    let room = width.saturating_sub(text_column(state) + 2 + verb_column(cells));
-    let two = wide && state.size.rows >= TITLE_ROW_FROM_ROWS;
-    let mut rows = Vec::new();
-    for step in block {
-        let text = step.record.text.as_deref().unwrap_or_default();
-        let newest = thought.is_some_and(|thought| thought.number == step.number);
-        let words = match step.record.record.as_str() {
-            "thinking" => Some(thought_words(text)),
-            "say" => Some(spoken_words(text)),
-            _ => None,
-        };
-        let mut parts = Vec::from_iter(words);
-        if newest && two {
-            let lines = parts
-                .first()
-                .map(|words| crate::text::wrap(words, room.max(1)));
-            if let Some((first, rest)) = lines.as_deref().and_then(|lines| lines.split_first()) {
-                if !rest.is_empty() {
-                    parts = vec![first.clone(), rest.join(" ")];
-                }
-            }
-        }
-        let mut parts = parts.into_iter();
-        rows.push(BlockRow {
-            step,
-            words: parts.next(),
-            continued: false,
-        });
-        rows.extend(parts.map(|words| BlockRow {
-            step,
-            words: Some(words),
-            continued: true,
-        }));
-    }
-    rows
-}
-
 /// Whether the run at work began after the send that is out. The page can still name the run before
 /// that send as working, and a busy bot works on a run of somebody else.
 pub fn sent_run_works(state: &State) -> bool {
@@ -699,17 +618,6 @@ pub fn sent_run_works(state: &State) -> bool {
     began
         .zip(sent)
         .is_some_and(|(began, sent)| began >= sent.started_at)
-}
-
-/// Whether the block draws this step. The task is the turn above it, and a thought the model does
-/// not share has no words.
-fn in_block(step: &RunStep) -> bool {
-    let words = step.record.text.as_deref().unwrap_or_default();
-    match step.record.record.as_str() {
-        "task" => false,
-        "thinking" => !words.trim().is_empty(),
-        _ => true,
-    }
 }
 
 // ───────────────────────────────────────────────────────────────────
