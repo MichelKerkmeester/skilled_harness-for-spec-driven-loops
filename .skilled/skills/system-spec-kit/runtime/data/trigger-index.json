@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a7db8fce2fb5cda818bbdd66e0269ca27e34a13ea7a86f719948610302bcfa5a",
+  "manifestHash": "a92956a5299bd63b5e108d59331c484179cde632397089d6c2bf8b8ac534d965",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -851,6 +851,7 @@
     "0a3ec123b9": "specs/sk-code/code-surfaces/006-frontend-upstream-proposals/002-tooling-fixes/plan.md",
     "0a42cf10b0": "specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/005-tellurion-picks/002-menu-and-failure-draft/acceptance-criteria.md",
     "0a43a7574f": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/008-validation-integrity-hardening/plan.md",
+    "0a4a3c0ad0": ".skilled/changelog/skilled/v4.2.2.2.md",
     "0a4dff6373": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/001-research-and-baseline/changelog-001-003-contextador.md",
     "0a511f7e8d": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/008-doctor-and-ci/plan.md",
     "0a546de8e9": "specs/system-skilled-bots/003-openbot-parity-build/004-computer-exposure/design/refusals.md",
@@ -21168,6 +21169,7 @@
     "f19b2dc478": "specs/sk-doc/document-standards/003-changelog-system/007-changelog-voice-rewrite/003-sk-doc-changelogs/spec.md",
     "f19b77766f": ".skilled/skills/system-spec-kit/templates/examples/level-1/implementation-summary.md",
     "f19e4702a0": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/019-causal-relation-coverage-honesty/plan.md",
+    "f1a22422bf": ".skilled/skills/system-deep-loop/changelog/v2.3.18.0.md",
     "f1a3719fc2": "specs/sk-code/code-surfaces/003-sk-code-obsidian-surface/006-assets-checklists/goal.md",
     "f1a5e94b17": "specs/mcp/mcp-browser-use/001-mcp-browser-use-hub/006-verification/plan.md",
     "f1a6c0a1d6": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/006-mcp-launcher-concurrency/011-sun-path-and-stale-lease-followups/tasks.md",
@@ -39872,6 +39874,9 @@
     "benchmark report worked example": [
       "9a0fa43035",
       "b58b604302"
+    ],
+    "benchmark requires pi 1 11 0": [
+      "f1a22422bf"
     ],
     "benchmark result provenance": [
       "d172c8c6c0"
@@ -89548,6 +89553,9 @@
     "history lookup handover integration": [
       "4b811ee36c"
     ],
+    "history lookup opens busy sessions": [
+      "0a4a3c0ad0"
+    ],
     "history lookup p2 fixes": [
       "377e7b5082"
     ],
@@ -121665,6 +121673,9 @@
     ],
     "pi question capture": [
       "48e04e7b8a"
+    ],
+    "pi reads state the line count": [
+      "0a4a3c0ad0"
     ],
     "pi recommendation dedup receipt": [
       "7cab7a7106"
@@ -156425,6 +156436,9 @@
     "skilled v4 2 2 1": [
       "61605ca38d"
     ],
+    "skilled v4 2 2 2": [
+      "0a4a3c0ad0"
+    ],
     "skilled verification phase goal": [
       "0b7f47d4d2"
     ],
@@ -164106,6 +164120,9 @@
     "system deep loop 2 3 17 0": [
       "ac68ebf532"
     ],
+    "system deep loop 2 3 18 0": [
+      "f1a22422bf"
+    ],
     "system deep loop 2 3 2 0": [
       "95edf7c15e"
     ],
@@ -164453,6 +164470,9 @@
     ],
     "system deep loop v2 3 17 0": [
       "ac68ebf532"
+    ],
+    "system deep loop v2 3 18 0": [
+      "f1a22422bf"
     ],
     "system deep loop v2 3 2 0": [
       "95edf7c15e"
@@ -173383,6 +173403,9 @@
     ],
     "v4 2 2 1 release notes": [
       "61605ca38d"
+    ],
+    "v4 2 2 2 release notes": [
+      "0a4a3c0ad0"
     ],
     "v4 changelog": [
       "780ba972f4"

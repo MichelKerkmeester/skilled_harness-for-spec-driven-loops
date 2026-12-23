@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a7db8fce2fb5cda818bbdd66e0269ca27e34a13ea7a86f719948610302bcfa5a",
+  "manifestHash": "a92956a5299bd63b5e108d59331c484179cde632397089d6c2bf8b8ac534d965",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -16751,6 +16751,9 @@
     ],
     "benchmark report worked example": [
       "benchmark report worked example"
+    ],
+    "benchmark requires pi 1 11 0": [
+      "benchmark requires Pi 1.11.0"
     ],
     "benchmark result provenance": [
       "benchmark result provenance"
@@ -62467,6 +62470,9 @@
     "history lookup handover integration": [
       "history lookup handover integration"
     ],
+    "history lookup opens busy sessions": [
+      "history lookup opens busy sessions"
+    ],
     "history lookup p2 fixes": [
       "history lookup p2 fixes"
     ],
@@ -92643,6 +92649,9 @@
     ],
     "pi question capture": [
       "pi question capture"
+    ],
+    "pi reads state the line count": [
+      "Pi reads state the line count"
     ],
     "pi recommendation dedup receipt": [
       "pi recommendation dedup receipt"
@@ -125959,6 +125968,9 @@
     "skilled v4 2 2 1": [
       "skilled v4.2.2.1"
     ],
+    "skilled v4 2 2 2": [
+      "skilled v4.2.2.2"
+    ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
     ],
@@ -133214,6 +133226,9 @@
     "system deep loop 2 3 17 0": [
       "system-deep-loop 2.3.17.0"
     ],
+    "system deep loop 2 3 18 0": [
+      "system-deep-loop 2.3.18.0"
+    ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
@@ -133555,6 +133570,9 @@
     ],
     "system deep loop v2 3 17 0": [
       "system-deep-loop v2.3.17.0"
+    ],
+    "system deep loop v2 3 18 0": [
+      "system-deep-loop v2.3.18.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -141912,6 +141930,9 @@
     ],
     "v4 2 2 1 release notes": [
       "v4.2.2.1 release notes"
+    ],
+    "v4 2 2 2 release notes": [
+      "v4.2.2.2 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"
