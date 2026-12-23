@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e73cfb860e293a5c14e1b1cdc6663685c5e08162fb190a7ac0bc8953e9f3b732",
+  "manifestHash": "a7db8fce2fb5cda818bbdd66e0269ca27e34a13ea7a86f719948610302bcfa5a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3175,6 +3175,9 @@
     ],
     "011 cli matrix adapter runners resource map": [
       "011-cli-matrix-adapter-runners resource map"
+    ],
+    "011 cloud run and poll repairs operator decisions": [
+      "011-cloud-run-and-poll-repairs operator decisions"
     ],
     "011 decisions rule delivery operator decisions": [
       "011-decisions-rule-delivery operator decisions"

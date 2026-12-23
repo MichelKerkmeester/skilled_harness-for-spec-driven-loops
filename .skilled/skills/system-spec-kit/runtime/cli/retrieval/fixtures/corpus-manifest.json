@@ -1,5 +1,5 @@
 {
-  "corpusHash": "2c389c038e10c85c0fe63e7c9c28c808fe759430e2c6c4f79b3df87e49e7d232",
+  "corpusHash": "78f085001ae5c13ee0805ea6f30663484aa57b2ebb768d8838c62505f1e93cf5",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31355,
+  "includedPathCount": 31356,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22304,6 +22304,7 @@
     "specs/system-skilled-bots/009-tsconfig-load-hole/plan.md",
     "specs/system-skilled-bots/009-tsconfig-load-hole/spec.md",
     "specs/system-skilled-bots/009-tsconfig-load-hole/tasks.md",
+    "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/decision-record.md",
     "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/implementation-summary.md",
     "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/plan.md",
     "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/spec.md",
@@ -31379,7 +31380,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "e73cfb860e293a5c14e1b1cdc6663685c5e08162fb190a7ac0bc8953e9f3b732",
+  "manifestHash": "a7db8fce2fb5cda818bbdd66e0269ca27e34a13ea7a86f719948610302bcfa5a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

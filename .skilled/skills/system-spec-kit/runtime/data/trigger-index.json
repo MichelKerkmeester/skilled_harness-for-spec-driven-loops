@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e73cfb860e293a5c14e1b1cdc6663685c5e08162fb190a7ac0bc8953e9f3b732",
+  "manifestHash": "a7db8fce2fb5cda818bbdd66e0269ca27e34a13ea7a86f719948610302bcfa5a",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -19397,6 +19397,7 @@
     "dd94380c40": "specs/hooks-plugins-extensions/hook-platform/006-file-relative-adapter-imports/spec.md",
     "dd9e7f354b": "specs/system-speckit/runtime-and-release/007-v4-2-0-0-release-audit-research/spec.md",
     "dd9f48eb68": "specs/sk-code/verification-guards/004-drift-guard-cleanup/tasks.md",
+    "dd9fecace6": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/decision-record.md",
     "dda30d7d02": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/001-shared-mode-contracts-and-fixtures/004-write-set-conflict-graph/implementation-summary.md",
     "dda42422d7": ".skilled/skills/system-skilled-advisor/feature-catalog/auto-indexing/private-skill-containment.md",
     "dda676cb19": "specs/system-speckit/spec-authoring-and-continuity/001-goal-parent-single-limit/plan.md",
@@ -25697,6 +25698,9 @@
     ],
     "011 cli matrix adapter runners resource map": [
       "db2ed8eb3b"
+    ],
+    "011 cloud run and poll repairs operator decisions": [
+      "dd9fecace6"
     ],
     "011 decisions rule delivery operator decisions": [
       "a9ee274a5b"
