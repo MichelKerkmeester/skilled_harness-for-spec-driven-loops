@@ -15,7 +15,8 @@
     "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/009-deep-review-p2-remediation",
     "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/010-history-secret-redaction",
     "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/011-opencode-pi-handover-parity",
-    "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry"
+    "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry",
+    "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results"
   ],
   "manual": {
     "depends_on": [],
@@ -55,135 +56,20 @@
       "runtime/hooks/claude/compact-inject.ts",
       "review/review-report.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "session-handover.cjs",
-        "kind": "file",
-        "path": ".skilled/hooks/session-handover/bin/session-handover.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "hook-state.ts",
-        "kind": "code",
-        "path": "runtime/hooks/claude/hook-state.ts",
-        "source": "derived"
-      },
-      {
-        "name": "handoff.md",
-        "kind": "doc",
-        "path": ".skilled/commands/speckit/handoff.md",
-        "source": "derived"
-      },
-      {
-        "name": "compact-inject.ts",
-        "kind": "code",
-        "path": "runtime/hooks/claude/compact-inject.ts",
-        "source": "derived"
-      },
-      {
-        "name": "review-report.md",
-        "kind": "doc",
-        "path": "review/review-report.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Packet",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Claude Code",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decision Record",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Operator Decisions",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verbatim Operator Answers Each",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Add Bash",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "text",
-        "kind": "technology",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "full",
-        "kind": "key_phrase",
-        "path": "decision-record.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "A model can search and load its own earlier turns through the history lookup, but the lookup is offered only after a compaction",
     "created_at": "2026-11-15T06:24:14Z",
-    "last_save_at": "2026-12-18T10:19:38.069Z",
+    "last_save_at": "2026-12-23T10:22:05.226Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:1e37d22ee627b53e58bd19f193d55899e1063c9ebca1c05907855aeac86c480f",
+    "source_fingerprint": "sha256:40cf11f5a6b9e477e2c3eed0dd48f1f67f8f726817855e8f01d6650e3af34eb4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fde018e89f6564bcbaaedd6863d017f7cccbdcd86b859a144b9a55d062039f86",
+      "spec.md": "5508038f2fb4e2ed8e58ed440b8e5f3a16b41c398ab096ac066e077ef05469fc",
       "decision-record.md": "4acef999fa8a2e5bc81df116aed1a57153a26e58ca951eabec665e228bff6f8a"
     },
     "last_active_child_id": "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/010-history-secret-redaction",

@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results",
+  "spec_folder": "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results",
+  "parent_id": "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "split message and missing results",
+      "read a claude session whose tool results arrive",
+      "split message and missing results plan",
+      "split message and missing results tasks",
+      "split message and missing results acceptance criteria",
+      "split message and missing results implementation summary"
+    ],
+    "key_topics": [
+      "split",
+      "message",
+      "missing",
+      "results",
+      "read",
+      "claude",
+      "session",
+      "whose",
+      "tool",
+      "arrive",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/hooks/shared/session-readers/claude.mjs",
+      ".skilled/hooks/shared/session-readers/project.mjs",
+      ".skilled/hooks/session-handover/history/lib/history.ts",
+      ".skilled/hooks/shared/session-readers/README.md",
+      ".skilled/hooks/session-handover/history/README.md",
+      ".skilled/hooks/session-handover/history/package.json"
+    ],
+    "entities": [],
+    "causal_summary": "A fresh session could not look up 66 of 892 stored Claude Code sessions",
+    "created_at": "2026-12-23T10:04:17Z",
+    "last_save_at": "2026-12-23T10:24:32.278Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8bf9cb72ee33f6fa183f8a9ea72f4e39e13ca39ef0473495f15232d9388f3405",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "be8ab0319203ad1d558a56623dbfaf0cb9e3b1b89ba40da19ba0c6a9f8b7c283",
+      "plan.md": "1436e9d4b8b3ca2191ad80d1083436144f16c8c0cb247b8338227f5a08465a31",
+      "tasks.md": "347b31e8b3f3182fcffb2c5d16c824dd2035c5093ad090458a7797ff7da3d447",
+      "implementation-summary.md": "e65e2451f0b5802bd013d81b847a94b7b9da1579e39cb47e58a233b9a43564f5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

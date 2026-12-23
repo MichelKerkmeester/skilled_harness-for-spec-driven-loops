@@ -1,5 +1,5 @@
 {
-  "manifestHash": "fe237a6520a2f581a9f47d1353069ee00b41f0a4f9c9bb4b0c107bc624b96751",
+  "manifestHash": "f7a2edca33d653dbe33e30f743bdcde62bf31cca238e8a6718fe7c4656ed0d0e",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -5442,6 +5442,7 @@
     "3ea515c870": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/005-agent-improvement/002-reducers-and-projections/plan.md",
     "3eac960fc2": "specs/agents-md/repo-rule-operations/006-repo-rule-system-slimdown/004-reference-routing-wiring/spec.md",
     "3eb01762be": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/006-model-benchmark/006-shadow-parity/plan.md",
+    "3eb12f0121": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/implementation-summary.md",
     "3eb479b5d7": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/012-runtime-enablement/005-whole-system-gate/plan.md",
     "3eb49fe787": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/005-dark-flag-graduation/007-graduation-follow-ups/001-search-append-citation-probe/implementation-summary.md",
     "3ebeafe534": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/changelog/003-spec-data-quality/changelog-003-030-improvement-research.md",
@@ -10522,6 +10523,7 @@
     "784d1505a3": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/009-chart-visual-overhaul/005-dark-theme/decision-record.md",
     "784e5469a4": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/014-changelog-alignment/implementation-summary.md",
     "78546d94e5": ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.16.0.md",
+    "7858379ab5": ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.10.0.md",
     "785a037719": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/007-skill-benchmark/007-rollback-and-mode-gate/plan.md",
     "78603de3f7": "specs/system-skilled-doctor/007-overlay-framework-root-layout/016-upstream-code-alignment/tasks.md",
     "786591e6cf": ".skilled/skills/system-spec-kit/runtime/cli/evals/README.md",
@@ -13939,6 +13941,7 @@
     "9fb642401d": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/013-vibe-audit-fixes/implementation-summary.md",
     "9fba77fe5f": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/014-skill-router-files/goal.md",
     "9fc04e1618": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-002-causal-graph-channel-routing-root.md",
+    "9fc51d390f": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/tasks.md",
     "9fc995a69b": ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.5.0.0.md",
     "9fcb55aa47": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/acceptance-criteria.md",
     "9fce0035be": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/002-substrate-and-orchestration/004-compatibility-shadow-and-rollback-bridge/changelog-002-legacy-projections.md",
@@ -15296,6 +15299,7 @@
     "aea010137a": "specs/agents/006-agent-contract-and-registry-alignment/006-codex-persona-tool-mapping/spec.md",
     "aeaaa0982f": "specs/system-cli-orchestration/model-rosters/009-openscale-deepseek-provider/plan.md",
     "aeaceba598": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/002-memory-store-and-search/changelog-002-016-002-request-quality-aggregation.md",
+    "aeaf45f469": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/acceptance-criteria.md",
     "aeb0deadc2": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/context-index.md",
     "aeb37f966b": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/008-sk-doc/007-sk-create-feature-catalog/goal.md",
     "aeb8cccd30": "specs/sk-doc/authoring-modes-and-playbooks/002-create-goal-mode/007-hub-routing-integration/acceptance-criteria.md",
@@ -16544,6 +16548,7 @@
     "bcbfc04138": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/018-benchmark-redesign-and-remeasure/plan.md",
     "bcc0755732": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/051-save-writer-continuity-fields/tasks.md",
     "bcc45d1c51": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/009-test-findings-remediation/implementation-summary.md",
+    "bcc80f5c8c": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/spec.md",
     "bcc92a120d": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/007-follow-up-fixes/005-router-sync-guard/tasks.md",
     "bcca30ece5": "specs/system-skilled-bots/005-bots-refinement-research/031-open-ends-closeout/decision-record.md",
     "bccb8d193e": "specs/system-skilled-bots/005-bots-refinement-research/006-answer-send-safety/tasks.md",
@@ -21110,6 +21115,7 @@
     "f0fe914ab2": "specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/006-runtime-libraries-and-tests/acceptance-criteria.md",
     "f10aab677f": "specs/system-speckit/repo-operations/002-ci-workflow-efficiency/004-setup-caching-provisioning/acceptance-criteria.md",
     "f10e931107": "specs/system-cli-orchestration/runtime-lifecycle/001-cli-hermes-creation/005-hermes-runtime-folder/goal.md",
+    "f1109f6bb7": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/plan.md",
     "f11315a0e4": ".skilled/skills/system-deep-loop/deep-research/feature-catalog/loop-lifecycle/iteration-dispatch.md",
     "f116088ec7": "specs/commands/005-doctor-symlink-install/003-integration-and-docs/spec.md",
     "f11c417b7c": "specs/hooks-plugins-extensions/hook-platform/008-hook-library-cleanup-and-readme-rewrite/001-dead-hook-file-removal/acceptance-criteria.md",
@@ -49684,6 +49690,9 @@
     "cli opencode 2 0 1 0": [
       "cdfaa5c92b"
     ],
+    "cli opencode 2 0 10 0": [
+      "7858379ab5"
+    ],
     "cli opencode 2 0 2 0": [
       "25226b36dd"
     ],
@@ -49980,6 +49989,9 @@
     ],
     "cli opencode v2 0 1 0": [
       "cdfaa5c92b"
+    ],
+    "cli opencode v2 0 10 0": [
+      "7858379ab5"
     ],
     "cli opencode v2 0 2 0": [
       "25226b36dd"
@@ -110502,6 +110514,9 @@
     "opencode pinned at 2 5 1": [
       "81e4015fe6"
     ],
+    "opencode pinned at 2 6 7": [
+      "7858379ab5"
+    ],
     "opencode plugin": [
       "c6d812ccbf",
       "f2506206f5"
@@ -127344,6 +127359,9 @@
     ],
     "reactive eof idle kill mitigation": [
       "2efc6f7237"
+    ],
+    "read a claude session whose tool results arrive": [
+      "bcc80f5c8c"
     ],
     "read a notion data source s schema": [
       "96ce6599d1"
@@ -160073,6 +160091,21 @@
     ],
     "split fanout run tasks": [
       "3032acec3e"
+    ],
+    "split message and missing results": [
+      "bcc80f5c8c"
+    ],
+    "split message and missing results acceptance criteria": [
+      "aeaf45f469"
+    ],
+    "split message and missing results implementation summary": [
+      "3eb12f0121"
+    ],
+    "split message and missing results plan": [
+      "f1109f6bb7"
+    ],
+    "split message and missing results tasks": [
+      "9fc51d390f"
     ],
     "split oversized sk code references": [
       "8b3fc1b474"

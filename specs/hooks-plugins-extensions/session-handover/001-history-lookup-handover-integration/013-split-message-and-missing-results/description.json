@@ -1,0 +1,29 @@
+{
+  "specFolder": "hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results",
+  "description": "Read a Claude session whose tool results arrive in the middle of a message, and mark a call that has no result",
+  "keywords": [
+    "read",
+    "claude",
+    "session",
+    "whose",
+    "tool",
+    "results",
+    "arrive",
+    "middle",
+    "message",
+    "mark",
+    "call",
+    "result"
+  ],
+  "lastUpdated": "2026-12-23T10:04:18.040Z",
+  "specId": "013",
+  "folderSlug": "split-message-and-missing-results",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "session-handover",
+    "001-history-lookup-handover-integration"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
