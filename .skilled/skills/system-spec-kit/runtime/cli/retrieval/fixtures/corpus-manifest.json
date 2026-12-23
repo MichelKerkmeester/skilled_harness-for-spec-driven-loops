@@ -1,5 +1,5 @@
 {
-  "corpusHash": "86378e6727eced092f200536470b202e19eb94469232c6459e6967217b21d6ff",
+  "corpusHash": "ded0670e6bf7e42e50cf078f05d81c8448369644cce77af5e960e2349f6b7ce0",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31276,
+  "includedPathCount": 31278,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -5553,6 +5553,7 @@
     ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.5.0.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.6.0.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.7.0.md",
+    ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.8.0.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/manual-testing-playbook/scope-gate/accuracy-outranks-the-standard.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/manual-testing-playbook/scope-gate/code-and-quotations-untouched.md",
@@ -8784,6 +8785,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.19.6.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.7.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.8.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.9.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.2.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.3.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.4.0.0.md",
@@ -31300,7 +31302,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "2afab224c406c621b766b5bfc236fec5da35039c604548fb8155e236df34419e",
+  "manifestHash": "91c44bd0d16f99f76815a23ccbc4825e702eaaf8f9df82a02cf79c7c2ebaa6e2",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

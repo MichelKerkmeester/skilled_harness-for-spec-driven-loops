@@ -1,5 +1,5 @@
 {
-  "manifestHash": "2afab224c406c621b766b5bfc236fec5da35039c604548fb8155e236df34419e",
+  "manifestHash": "91c44bd0d16f99f76815a23ccbc4825e702eaaf8f9df82a02cf79c7c2ebaa6e2",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -34657,6 +34657,9 @@
     "council resume continuity projection": [
       "council resume continuity projection"
     ],
+    "council separate seats": [
+      "council separate seats"
+    ],
     "council shadow parity rollback tasks": [
       "council shadow parity rollback tasks"
     ],
@@ -68875,6 +68878,9 @@
     ],
     "list notion workspace users": [
       "list Notion workspace users"
+    ],
+    "list of three items": [
+      "list of three items"
     ],
     "list open operator decisions": [
       "list open operator decisions"
@@ -120284,6 +120290,9 @@
     "sk create with human voice 1 2 7 0": [
       "sk-create-with-human-voice 1.2.7.0"
     ],
+    "sk create with human voice 1 2 8 0": [
+      "sk-create-with-human-voice 1.2.8.0"
+    ],
     "sk create with human voice implementation summary": [
       "sk create with human voice implementation summary"
     ],
@@ -120325,6 +120334,9 @@
     ],
     "sk create with human voice v1 2 7 0": [
       "sk-create-with-human-voice v1.2.7.0"
+    ],
+    "sk create with human voice v1 2 8 0": [
+      "sk-create-with-human-voice v1.2.8.0"
     ],
     "sk deep research cli codex dispatch": [
       "sk-deep-research cli-codex dispatch"
@@ -134785,6 +134797,9 @@
     "system spec kit 2 19 8 0": [
       "system-spec-kit 2.19.8.0"
     ],
+    "system spec kit 2 19 9 0": [
+      "system-spec-kit 2.19.9.0"
+    ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
     ],
@@ -135502,6 +135517,9 @@
     "system spec kit v2 19 8 0": [
       "system-spec-kit v2.19.8.0"
     ],
+    "system spec kit v2 19 9 0": [
+      "system-spec-kit v2.19.9.0"
+    ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
     ],
@@ -135885,6 +135903,9 @@
     ],
     "task summary": [
       "task summary"
+    ],
+    "task template commit stamp": [
+      "task template commit stamp"
     ],
     "task with comments": [
       "task with comments"
