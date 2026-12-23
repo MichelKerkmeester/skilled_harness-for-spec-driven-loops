@@ -1,12 +1,12 @@
 ---
 title: "CO-030 -- Cross-server dispatch via --server"
 description: "This scenario validates cross-server dispatch for `CO-030`. It focuses on confirming the documented `--server <url>` flag is documented and reachable; live remote server execution is out-of-scope (operator-environment-dependent)."
-version: 1.4.6.0
+version: 1.4.7.0
 ---
 
 # CO-030 -- Cross-server dispatch via --server
 
-**Version note.** The commands in this scenario target OpenCode 2 (pinned at 2.5.1). `run` reaches a running server through `--server <url>`, and the spawn directory carries the working directory. OpenCode 2.3.2 has no `opencode attach` subcommand: `opencode attach --help` prints the top-level help.
+**Version note.** The commands in this scenario target OpenCode 2 (pinned at 2.6.7). `run` reaches a running server through `--server <url>`, and the spawn directory carries the working directory. OpenCode 2.3.2 has no `opencode attach` subcommand: `opencode attach --help` prints the top-level help.
 
 **Status: [unverified] on OpenCode 2.** No v2 run of this procedure has been recorded, so the expected signals and the pass condition below are the intended contract, not observed results. The current `SKILL.md` has no `cross-server` line, so step 5 now greps for `cross-repo`, and the current `references/opencode-tools.md` has no `remote opencode server` line, so step 6 would not match as written. Record the first v2 run, and fix those anchors, before treating a PASS as evidence.
 

@@ -1,12 +1,12 @@
 ---
 title: "CO-037 -- MiniMax design build dispatch carries a measured Style Reference"
 description: "Verifies that MiniMax-M3 design/UI build dispatches use the profiled small-model prompt shape and carry a measured Style Reference (extracted via sk-design-md-generator), required files, measured-token manifest, and fidelity proof instead of thin generic design context."
-version: 1.4.9.0
+version: 1.4.10.0
 ---
 
 # CO-037 -- MiniMax design build dispatch carries a measured Style Reference
 
-**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first.
+**Version note.** These commands target OpenCode 2 (pinned at 2.6.7). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-037`.
 

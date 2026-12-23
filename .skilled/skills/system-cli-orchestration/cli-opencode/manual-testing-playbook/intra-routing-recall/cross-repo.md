@@ -8,12 +8,12 @@ expected_intent: CROSS_REPO
 expected_resources: 
   - references/cli-reference.md
   - references/opencode-tools.md
-version: 1.4.7.0
+version: 1.4.8.0
 ---
 
 # CO-R05: Cross-repo routing
 
-**Version note.** This scenario's routing prompt targets OpenCode 2 (pinned at 2.5.1): a cross-repo checkout is reached by starting the dispatch in the target directory, since `run` has no directory flag.
+**Version note.** This scenario's routing prompt targets OpenCode 2 (pinned at 2.6.7): a cross-repo checkout is reached by starting the dispatch in the target directory, since `run` has no directory flag.
 
 This document captures the routing-recall contract, execution process, source anchors, and metadata for `CO-R05`.
 

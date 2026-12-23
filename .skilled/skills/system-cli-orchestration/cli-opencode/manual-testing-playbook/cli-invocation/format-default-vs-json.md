@@ -1,12 +1,12 @@
 ---
 title: "CO-002 -- Output format default vs json"
 description: "This scenario validates `--format default` vs `--format json` for `CO-002`. It focuses on confirming the formatted log and the newline-delimited JSON event stream both run successfully and produce the expected output shape."
-version: 1.4.12.0
+version: 1.4.13.0
 ---
 
 # CO-002 -- Output format default vs json
 
-**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first.
+**Version note.** These commands target OpenCode 2 (pinned at 2.6.7). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-002`.
 

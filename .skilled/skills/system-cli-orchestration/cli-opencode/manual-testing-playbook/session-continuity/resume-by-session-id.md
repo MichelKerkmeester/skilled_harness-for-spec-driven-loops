@@ -1,12 +1,12 @@
 ---
 title: "CO-019 -- Resume specific session by id (-s / --session)"
 description: "This scenario validates the `-s <id>` / `--session <id>` flag for `CO-019`. It focuses on confirming a specific session can be resumed by id and the resumed turn has access to that session's prior context."
-version: 1.4.15.0
+version: 1.4.16.0
 ---
 
 # CO-019 -- Resume specific session by id (-s / --session)
 
-**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first; `opencode-go/deepseek-v4.1-flash` is the default, while `opencode-go/` stays selectable and needs its own login (`opencode auth login opencode-go`).
+**Version note.** These commands target OpenCode 2 (pinned at 2.6.7). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first; `opencode-go/deepseek-v4.1-flash` is the default, while `opencode-go/` stays selectable and needs its own login (`opencode auth login opencode-go`).
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-019`.
 

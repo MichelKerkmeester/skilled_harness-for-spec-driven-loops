@@ -1,6 +1,6 @@
 ---
 title: "OpenCode CLI - Install and Versions"
-description: "Install reference for OpenCode 2: the pinned @opencode/cli 2.5.1 target, the setup helper's v2 mode, version detection, upgrade and uninstall."
+description: "Install reference for OpenCode 2: the pinned @opencode/cli 2.6.7 target, the setup helper's v2 mode, version detection, upgrade and uninstall."
 trigger_phrases:
   - "opencode install"
   - "opencode version detection"
@@ -9,7 +9,7 @@ trigger_phrases:
   - "opencode setup helper"
 importance_tier: important
 contextType: implementation
-version: 1.0.18.0
+version: 1.0.19.0
 ---
 
 # OpenCode CLI - Install and Versions
@@ -22,7 +22,7 @@ How to put OpenCode 2 on a machine and confirm which version a name runs.
 
 ### Purpose
 
-This reference is the skill's install guidance. OpenCode 2 is the only supported version: the repository pins `@opencode/cli` at 2.5.1, and the binary that package installs is named `opencode`. A dispatch needs a known binary: a deep-loop lineage refuses anything that reports a major other than 2, while the dispatch guard applies every rule to a binary it cannot treat as supported.
+This reference is the skill's install guidance. OpenCode 2 is the only supported version: the repository pins `@opencode/cli` at 2.6.7, and the binary that package installs is named `opencode`. A dispatch needs a known binary: a deep-loop lineage refuses anything that reports a major other than 2, while the dispatch guard applies every rule to a binary it cannot treat as supported.
 
 ### When to Use
 
@@ -49,7 +49,7 @@ Claims in the prose carry one of three labels.
 | `../scripts/opencode-setup.sh` | The helper that installs OpenCode 2 and reports what each name resolves to |
 | `./cli-reference.md` | Subcommands, `run` flags and the version-drift section |
 
-**Pinned target.** The repository pins `@opencode/cli` at 2.5.1, and the helper installs that pin unless a newer 2.x release is already there. The binary it writes is named `opencode`, and `opencode --version` prints `opencode v2.5.1`. Flag observations that name 2.0.32 or 2.3.2 were read on that release and have not been re-read on 2.5.1.
+**Pinned target.** The repository pins `@opencode/cli` at 2.6.7, and the helper installs that pin unless a newer 2.x release is already there. The binary it writes is named `opencode`, and `opencode --version` prints `opencode v2.6.7`. Flag observations that name 2.0.32, 2.3.2 or 2.5.1 were read on that release and have not been re-read on 2.6.7.
 
 **Two subcommands moved in 2.3.0** [confirmed: `opencode --help` and the commands below, on 2.3.0, 2026-11-15]. There is no `providers` subcommand: `opencode providers` is read as a directory argument and fails. Credentials are under `opencode auth` (`list`, `login [<provider>]`, `logout`, `switch`). There is no `agent` subcommand either: `opencode debug agents` lists every agent with its resolved prompt, and `debug` has no `skill` subcommand.
 
@@ -68,7 +68,7 @@ Claims in the prose carry one of three labels.
 
 | Version | Package | Pin | Binary |
 |---------|---------|-----|--------|
-| v2 (only supported) | `@opencode/cli` | `2.5.1` | `opencode` |
+| v2 (only supported) | `@opencode/cli` | `2.6.7` | `opencode` |
 
 The pin is what the helper installs. The resolvers accept any 2.x release. A binary that reports any major other than 2 is `unknown`, and the deep-loop resolver refuses it.
 
@@ -82,7 +82,7 @@ The pin is what the helper installs. The resolvers accept any 2.x release. A bin
 
 | Mode | What it does |
 |------|--------------|
-| `v2` | Installs `@opencode/cli@2.5.1` into `$HOME/.local`, then verifies that `$HOME/.local/bin/opencode` reports a v2 shape. Skips the install when the pinned version is already present, and leaves a newer 2.x release in place. |
+| `v2` | Installs `@opencode/cli@2.6.7` into `$HOME/.local`, then verifies that `$HOME/.local/bin/opencode` reports a v2 shape. Skips the install when the pinned version is already present, and leaves a newer 2.x release in place. |
 | `check` | Changes nothing. Reports the resolved path and the version shape for each name, and lists the database files. |
 
 Exit codes are 0 for success, 1 for a refusal or failure, and 2 for a usage error.
@@ -98,7 +98,7 @@ The helper warns when a database already exists at `$HOME/.local/share/opencode/
 The `v2` mode runs this install:
 
 ```bash
-npm install -g --prefix "$HOME/.local" "@opencode/cli@2.5.1"
+npm install -g --prefix "$HOME/.local" "@opencode/cli@2.6.7"
 ```
 
 The prefix is the part that matters. `$HOME/.local/bin` is where the helper looks for `opencode`, and the helper verifies that path rather than whatever a bare `opencode` resolves to on the caller's `PATH`.
@@ -140,15 +140,15 @@ OpenCode 2 reads its global config from `~/.config/opencode` [documented: [https
 ### Detect by Output Shape
 
 ```bash
-opencode --version    # opencode v2.5.1   -> v2
+opencode --version    # opencode v2.6.7   -> v2
 ```
 
 That line is the shape the helper verifies after an install. Classify by what the binary prints, not by the name it answers to:
 
-- an `opencode v2.5.1` shape, a word before the number, is v2
+- an `opencode v2.6.7` shape, a word before the number, is v2
 - anything else, including a three-part number with another major, is `unknown`
 
-Anchor the pattern. A string like `2.5.1garbage` must not pass as a version, and the committed resolver rejects it [documented: the resolver's anchored pattern].
+Anchor the pattern. A string like `2.6.7garbage` must not pass as a version, and the committed resolver rejects it [documented: the resolver's anchored pattern].
 
 ### What `--version` Proves
 

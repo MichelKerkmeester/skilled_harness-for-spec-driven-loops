@@ -1,12 +1,12 @@
 ---
 title: "CO-034 -- Orchestrate agent multi-agent coordination"
 description: "This scenario validates the orchestrate agent for `CO-034`. It focuses on confirming `--agent orchestrate` produces a sequenced multi-agent decomposition without nested opencode run invocations."
-version: 1.4.17.0
+version: 1.4.18.0
 ---
 
 # CO-034 -- Orchestrate agent multi-agent coordination
 
-**Version note.** The commands in this scenario target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first; `opencode-go/deepseek-v4.1-flash` is the default, while `opencode-go/` stays selectable and needs its own login (`opencode auth login opencode-go`). `--agent <slug>` runs the session as that agent, and an unknown slug exits 1. How the agent then routes subagents is untested there.
+**Version note.** The commands in this scenario target OpenCode 2 (pinned at 2.6.7). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first; `opencode-go/deepseek-v4.1-flash` is the default, while `opencode-go/` stays selectable and needs its own login (`opencode auth login opencode-go`). `--agent <slug>` runs the session as that agent, and an unknown slug exits 1. How the agent then routes subagents is untested there.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-034`.
 

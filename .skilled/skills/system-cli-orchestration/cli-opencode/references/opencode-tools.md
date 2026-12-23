@@ -9,12 +9,12 @@ trigger_phrases:
   - "opencode vs sibling cli skills"
 importance_tier: normal
 contextType: general
-version: 1.4.21.0
+version: 1.4.22.0
 ---
 
 # OpenCode CLI - Unique Capabilities
 
-What `opencode run` brings that the sibling cli-* dispatches do not. Each capability includes the invocation shape and the use case where it pays off. Each shape is shown for OpenCode 2 (pinned at 2.5.1).
+What `opencode run` brings that the sibling cli-* dispatches do not. Each capability includes the invocation shape and the use case where it pays off. Each shape is shown for OpenCode 2 (pinned at 2.6.7).
 
 ---
 
@@ -42,7 +42,7 @@ The cli-opencode skill exists because no sibling provides this. It is the bridge
 - The dispatch must run as a named agent definition (§5)
 - The dispatch must target another repository's runtime (§6)
 
-**Version baseline.** This reference is pinned to OpenCode 2 at 2.5.1, the only supported version. Observations that name 2.0.32 or 2.3.2 were read on that release and have not been re-read on 2.5.1. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
+**Version baseline.** This reference is pinned to OpenCode 2 at 2.6.7, the only supported version. Observations that name 2.0.32, 2.3.2 or 2.5.1 were read on that release and have not been re-read on 2.6.7. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
 
 ---
 
