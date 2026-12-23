@@ -49,6 +49,7 @@ Current state:
 
 - `compiled-route-manifest.cjs` is the activation-manifest library. It mints and refreshes a hub's manifest, answers whether that manifest still matches what the hub's routing inputs compile to, and holds a writer lease so a manifest write cannot race a runtime publication. The 89-line `bin/compiled-route-manifest.cjs` is a CLI over this module, not a second copy of it.
 - `compiled-route-layout.cjs` resolves which internal generation a runtime root serves. It accepts one complete generation and refuses a root that mixes two, so a probe never reads one generation's activation state through another generation's resolver. It also exports `AUTHORED_PROGRAM_DIR`, the path of the spec packet that holds the authored routing manifest, which the pre-commit hook, the route guard and the sync tool all read.
+- `compiled-route-resources.cjs` names the files a hub's `ROUTER.md` map picks for a routed prompt. It returns nothing when the map picks no file of a chosen mode or names a path it cannot use, which tells the caller to read `ROUTER.md`. It loads the router parser from `sk-code` and the intent scorer from `sk-doc` on first use.
 - `compiled-routing/` is **generated output**, not source. `compiled-route-sync.cjs` traces the runtime closure from an authored resolver, stages a candidate, verifies every hub against it, and renames it over this directory. Anything written here by hand is erased by the next publication and cannot be promoted back, because only files the trace touches are copied. Change the authored program directory under `specs/` instead, then republish. The directory carries no README for the same reason.
 
 ---
@@ -62,6 +63,7 @@ lib/
 +-- compiled-route-manifest.cjs    # Activation-manifest library: mint, refresh, freshness, writer lease
 +-- compiled-route-layout.cjs      # Selects one coherent runtime generation, refuses a mixed root
 +-- compiled-route-admission.cjs   # Scores a hub's compiled decisions against its playbook routing gold
++-- compiled-route-resources.cjs   # Names the files a hub's ROUTER.md map picks for a routed prompt
 +-- mirror-sync-verify.cjs         # Verifies each runtime's agent mirrors against their source
 +-- node-engine-resolver.cjs       # Finds a Node interpreter that satisfies a package's engines range
 +-- node-engine-resolver.test.cjs  # node:test suite for the resolver
@@ -84,7 +86,7 @@ lib/
 
 | Boundary | Rule |
 |---|---|
-| Imports | Every module here depends only on Node core (`fs`, `net`, `http`, `path`, `child_process`). No third-party packages. |
+| Imports | Every module here depends only on Node core (`fs`, `net`, `http`, `path`, `child_process`). No third-party packages. `compiled-route-resources.cjs` is the exception: it loads two skill libraries, and one of them needs the built shared package. |
 | Exports | Each file uses `module.exports`. Launchers in `bin/` import these, and the daemon-backed CLI dist entrypoints require `launcher-ipc-bridge.cjs`. nothing here imports a launcher or a CLI. |
 | Ownership | This folder owns IPC bridging and the compiled-routing serving library. It does not own MCP request handling or per-server build logic, which live in each launcher and skill. |
 

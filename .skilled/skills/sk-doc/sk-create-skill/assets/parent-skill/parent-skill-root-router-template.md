@@ -9,7 +9,7 @@ trigger_phrases:
   - "stage1-only router"
 importance_tier: normal
 contextType: general
-version: 1.2.4.0
+version: 1.2.5.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -41,8 +41,9 @@ State that this is the hub's second-layer (surface) router, first-class at the
 hub root as `ROUTER.md`. `hub-router.json` selects the workflow mode while this
 document maps a request's intent to the exact packet-local leaf resources that
 mode loads. Routing is two-stage: the hub picks the MODE, this router picks the
-LEAVES within it, and the layers stay separate (the hub never emits leaf paths,
-this router never re-decides the mode). Every `RESOURCE_MAP` path is
+LEAVES within it, and the layers stay separate (`hub-router.json` never names a
+leaf, the route command copies the picks of this map, this router never
+re-decides the mode). Every `RESOURCE_MAP` path is
 packet-qualified (`<packet>/references|assets/…`) or a shared-alias disk path
 (`shared/…` listed in `leaf-aliases.json`), and both convert to the canonical
 `(workflowMode, leafResourceId)` pair at the one contract boundary.

@@ -11,6 +11,10 @@
 // decision when the hub is compiled-serving and the flag permits it; otherwise a
 // legacy sentinel so the caller falls back to the prose smart-router. Never throws
 // into a routing path — any failure resolves to the legacy sentinel.
+//
+// A `resources` key names the files the hub's ROUTER.md map picks for the prompt.
+// It appears only when that map agrees with the chosen mode, so a missing key
+// tells the caller to read ROUTER.md.
 
 const path = require('path');
 const fs = require('fs');
@@ -71,7 +75,9 @@ function main() {
   try {
     if (!RESOLVER) throw new Error('no coherent compiled-routing layout');
     const { resolveRoute } = require(RESOLVER);
-    route = resolveRoute(hub, promptFromStdin ? fs.readFileSync(0, 'utf8') : prompt, { surfaceHint });
+    // Stdin can be read once, and the resource list needs the same prompt.
+    if (promptFromStdin) prompt = fs.readFileSync(0, 'utf8');
+    route = resolveRoute(hub, prompt, { surfaceHint });
   } catch (err) {
     // Emit-only, stderr, debug-gated: never reaches stdout (the routing channel)
     // or the TUI, and never changes the fallback outcome (still legacy sentinel).
@@ -79,6 +85,19 @@ function main() {
       process.stderr.write(`[compiled-routing] front door fell back to legacy for hub=${hub}: ${err && err.message}\n`);
     }
     route = null;
+  }
+  if (route) {
+    // Loaded here and not at the top, because a missing or broken library must
+    // never cost the caller its route.
+    try {
+      const { resourcesForRoute } = require('./lib/compiled-route-resources.cjs');
+      const resources = resourcesForRoute(hub, prompt, route);
+      if (resources) route = { ...route, resources };
+    } catch (err) {
+      if (process.env.SPECKIT_COMPILED_ROUTING_DEBUG) {
+        process.stderr.write(`[compiled-routing] no resource list for hub=${hub}: ${err && err.message}\n`);
+      }
+    }
   }
   process.stdout.write(`${JSON.stringify(route || { servingAuthority: 'legacy', hubId: hub })}\n`);
 }

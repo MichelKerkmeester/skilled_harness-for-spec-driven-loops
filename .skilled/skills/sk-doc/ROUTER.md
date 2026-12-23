@@ -8,7 +8,7 @@ trigger_phrases:
   - "surface router pattern"
 importance_tier: important
 contextType: implementation
-version: 2.4.20.0
+version: 2.4.21.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -36,8 +36,9 @@ contract boundary (`sk-doc/sk-create-skill/scripts/lib/leaf-resource-contract.cj
 enumerates the whole hub.
 
 Routing is two stages: the hub picks the WORKFLOW mode (mode telemetry), this
-router picks the LEAVES within it. The two layers stay separate — the hub never
-emits leaf paths, and this router never re-decides the mode.
+router picks the LEAVES within it. The two layers stay separate: `hub-router.json`
+never names a leaf, the route command copies the picks of the map below, and this
+router never re-decides the mode.
 
 ---
 

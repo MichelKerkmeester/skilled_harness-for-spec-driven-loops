@@ -2,7 +2,7 @@
 name: system-cli-orchestration
 description: "Parent hub for external CLI dispatch: routes to five workflow modes through mode-registry.json; dispatches by workflowMode."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 2.1.10.0
+version: 2.1.11.0
 metadata:
   family: cli
 ---
@@ -50,7 +50,7 @@ The advisor routes external CLI dispatch to the single identity `system-cli-orch
 Resolve a mode with `node .skilled/bin/compiled-route.cjs --hub system-cli-orchestration --prompt-file <task-file>` (write the task there with your file tool, never a heredoc).
 Follow the decision: `route` loads `targets`, `clarify` and `defer` ask for disambiguation, and `reject` refuses.
 `routerPolicy.defaultMode` is `null`, so a request with no dominant executor defers for clarification rather than selecting a default.
-Run the compiled-routing directive in [`ROUTER.md`](./ROUTER.md) before selecting hub resources.
+When the decision lists `resources`, read those files and each target packet's `SKILL.md`, and skip [`ROUTER.md`](./ROUTER.md). Without that key, read `ROUTER.md` first.
 
 ---
 
