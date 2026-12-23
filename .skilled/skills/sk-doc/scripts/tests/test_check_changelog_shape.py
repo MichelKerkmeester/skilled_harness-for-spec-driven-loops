@@ -4,9 +4,8 @@
 # ---------------------------------------------------------------------------
 """Each shape rule passes at its ceiling and fails one past it.
 
-The published v4.1.0.0 release entry is the model for readability and for the
-testing section, so it must pass every rule as it stands. A ceiling it breaks
-is the wrong ceiling.
+The published v4.2.0.0 and v4.2.1.0 release entries are the models, so they must
+pass every rule as they stand. A rule one of them breaks is the wrong rule.
 
 Run: python3 -m pytest -q test_check_changelog_shape.py
 """
@@ -18,10 +17,10 @@ from pathlib import Path
 SK_DOC = Path(__file__).resolve().parents[2]
 REPO_ROOT = Path(__file__).resolve().parents[5]
 CHECKER = SK_DOC / "sk-create-changelog" / "scripts" / "check_changelog_shape.py"
-MODEL_ENTRY = REPO_ROOT / ".skilled" / "changelog" / "skilled" / "v4.1.0.0.md"
+MODEL_ENTRIES = [REPO_ROOT / ".skilled" / "changelog" / "skilled" / f"v{v}.md" for v in ("4.2.0.0", "4.2.1.0")]
 
 sys.path.insert(0, str(CHECKER.parent))
-from check_changelog_shape import check_entry  # type: ignore  # noqa: E402
+from check_changelog_shape import check_all, check_entry, check_layout  # type: ignore  # noqa: E402
 
 FRONTMATTER = '---\ntitle: "demo v1.0.0.0"\n---\n'
 
@@ -46,6 +45,133 @@ def expanded(glance=None, sections=None, spec="> Spec folder: `specs/demo/001-de
     return text + "\n&nbsp;\n\n" + spec + "\n"
 
 
+HEAD = """---
+title: "demo v1.0.0.0, One Gain"
+description: "One gain."
+trigger_phrases:
+  - "demo v1.0.0.0"
+importance_tier: "normal"
+contextType: "general"
+---
+
+# v1.0.0.0, One Gain
+
+"""
+
+COMPACT = HEAD + """You get one gain.
+
+&nbsp;
+
+## What's New at a Glance
+
+- One change.
+  - One detail.
+
+&nbsp;
+
+## Upgrade
+
+No migration required.
+
+&nbsp;
+
+> Spec folder: `specs/demo/001-demo`
+"""
+
+EXPANDED = HEAD + """Alpha gets faster.
+
+- It starts at once.
+
+Beta gets safer.
+
+- It asks first.
+
+> [!IMPORTANT]
+> One change can break an existing setup. Read it before you update.
+>
+> 1. Beta asks first. [Beta asks](#c-beta-asks)
+
+&nbsp;
+
+## Why This Release
+
+Alpha was slow.
+
+- It took a minute.
+
+&nbsp;
+
+## What's New at a Glance
+
+| Change | What It Means | Section |
+|---|---|---|
+| [Alpha starts at once](#c-alpha-starts) | You wait less. | Alpha |
+| [Beta asks](#c-beta-asks) | You decide. | Beta |
+
+&nbsp;
+
+## Alpha
+
+Alpha starts the work.
+
+#### Alpha Starts at Once <a id="c-alpha-starts"></a>
+
+- It took a minute.
+- It now takes a second.
+
+&nbsp;
+
+## Beta
+
+Beta removes files.
+
+#### Beta Asks <a id="c-beta-asks"></a>
+
+> [!WARNING]
+> Beta stops without an answer. Pass `--yes` in a script.
+
+- It asks before it removes a file.
+
+<details>
+<summary><b>Smaller fixes</b></summary>
+
+- A typo is gone.
+
+</details>
+
+&nbsp;
+
+## How It Was Checked
+
+Both were run.
+
+#### Before and After <a id="c-before-and-after"></a>
+
+| Check | Before | After |
+|---|---|---|
+| `alpha` | 60 seconds | 1 second |
+
+&nbsp;
+
+## Upgrade Notes
+
+Pass `--yes` in a script.
+
+&nbsp;
+
+> Spec folder: `specs/demo/001-demo`
+"""
+
+
+def layout(text, version="v1.0.0.0"):
+    return sorted({rule for rule, _message in check_layout(text, version)})
+
+
+def swap(text, old, new):
+    assert text.count(old) >= 1, old
+    return text.replace(old, new, 1)
+
+
 def rules(text):
     violations, _notes = check_entry(text)
     return [rule for rule, _message in violations]
@@ -56,9 +182,10 @@ def body_lines(text):
 
 
 def test_the_model_entry_passes_every_rule():
-    violations, notes = check_entry(MODEL_ENTRY.read_text(encoding="utf-8"))
-    assert violations == []
-    assert notes == []
+    for entry in MODEL_ENTRIES:
+        violations, notes = check_all(entry.read_text(encoding="utf-8"), entry.as_posix())
+        assert violations == [], entry
+        assert notes == [], entry
 
 
 def test_an_expanded_entry_has_no_line_ceiling():
@@ -126,9 +253,9 @@ def test_one_spec_block_per_dated_section_may_precede_the_next_heading():
 
 def test_the_command_line_exits_0_1_and_2(tmp_path):
     good = tmp_path / "good.md"
-    good.write_text(expanded(), encoding="utf-8")
+    good.write_text(EXPANDED, encoding="utf-8")
     bad = tmp_path / "bad.md"
-    bad.write_text(expanded(spec="> Spec folder: `specs/demo` (Level 1)"), encoding="utf-8")
+    bad.write_text(EXPANDED.replace("`specs/demo/001-demo`", "`specs/demo` (Level 1)"), encoding="utf-8")
 
     def run(*args):
         return subprocess.run([sys.executable, str(CHECKER), *args], capture_output=True, text=True, check=False)
@@ -266,3 +393,104 @@ def test_html_tag_lines_are_not_prose():
 def test_consecutive_spec_lines_are_one_block():
     two = "> Spec folder: `specs/demo/001-a`\n> Spec folder: `specs/demo/002-b`"
     assert rules(expanded(spec=two)) == []
+
+
+def test_a_compact_and_an_expanded_entry_in_the_layout_pass():
+    assert check_all(COMPACT, "changelog/v1.0.0.0.md")[0] == []
+    assert check_all(EXPANDED, "changelog/v1.0.0.0.md")[0] == []
+
+
+def test_the_layout_rules_both_formats_share():
+    for entry in (COMPACT, EXPANDED):
+        assert layout(swap(entry, "# v1.0.0.0, One Gain\n\n", "")) == ["title"]
+        assert layout(entry, "v1.0.0.1") == ["title"]
+        assert layout(swap(entry, 'importance_tier: "normal"\n', "")) == ["frontmatter"]
+        assert layout(swap(entry, "&nbsp;\n\n## What's New", "## What's New")) == ["separator"]
+        assert layout(swap(entry, "\n&nbsp;\n", "\n---\n\n&nbsp;\n")) == ["separator"]
+        assert layout(swap(entry, "&nbsp;\n\n## What's New", "### Extra\n\n&nbsp;\n\n## What's New")) == ["heading"]
+    assert layout(swap(COMPACT, "- One change.", "- **One** change.")) == ["bold"]
+    assert layout(swap(COMPACT, "You get one gain.", "You get\none gain.")) == ["one-line"]
+    assert layout(swap(EXPANDED, "</summary>\n\n", "</summary>\n")) == ["folded"]
+
+
+def test_a_compact_entry_keeps_its_sections_and_its_size():
+    assert layout(swap(COMPACT, "You get one gain.\n\n", "")) == ["opening"]
+    assert layout(swap(COMPACT, "## Upgrade", "## Migration")) == ["sections"]
+    assert layout(swap(COMPACT, "- One change.", "\n".join(["- One change."] * 9))) == []
+    assert layout(swap(COMPACT, "- One change.", "\n".join(["- One change."] * 10))) == ["tier"]
+    assert layout(swap(COMPACT, "No migration required.", "> [!WARNING]\n> It breaks.")) == ["tier"]
+
+
+def test_an_expanded_entry_keeps_its_table_links_and_items():
+    assert layout(swap(EXPANDED, "- It starts at once.\n\n", "")) == ["opening"]
+    assert layout(swap(EXPANDED, "| What It Means |", "| Meaning |")) == ["glance-table"]
+    assert layout(swap(EXPANDED, "[Alpha starts at once](#c-alpha-starts)", "Alpha starts at once")) == ["glance-table"]
+    assert layout(swap(EXPANDED, "(#c-alpha-starts)", "(#c-nowhere)")) == ["anchor"]
+    assert layout(swap(EXPANDED, ' <a id="c-before-and-after"></a>', "")) == ["anchor"]
+    assert layout(swap(EXPANDED, "Alpha starts the work.\n\n", "")) == ["item"]
+    assert layout(swap(EXPANDED, "## Why This Release", "## Background")) == ["sections"]
+
+
+def test_items_open_the_same_way_in_the_whole_entry():
+    one = swap(EXPANDED, "- It took a minute.\n- It now", "You wait less.\n\n- It took a minute.\n- It now")
+    assert layout(one) == ["item"]
+    both = swap(one, "- It asks before", "You decide.\n\n- It asks before")
+    # The warning box may come first, so the lead of that item stands above it.
+    both = swap(both, "> [!WARNING]\n", "You decide first.\n\n> [!WARNING]\n").replace("You decide.\n\n- It asks", "- It asks")
+    assert layout(both) == []
+
+
+def test_every_break_is_listed_linked_and_counted():
+    box = EXPANDED[EXPANDED.index("> [!IMPORTANT]"):EXPANDED.index("&nbsp;\n\n## Why")]
+    assert layout(swap(EXPANDED, box, "")) == ["breaking"]
+    assert layout(swap(EXPANDED, "[Beta asks](#c-beta-asks)\n\n&nbsp;", "\n\n&nbsp;")) == ["breaking"]
+    assert layout(swap(EXPANDED, "> One change can", "> Two changes can")) == ["breaking"]
+
+
+def test_a_changed_entry_fails_only_on_what_the_change_adds(tmp_path):
+    def git(*args):
+        subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com",
+                        "-c", "core.hooksPath=/dev/null", *args], check=True, capture_output=True)
+
+    def run(*args):
+        return subprocess.run([sys.executable, str(CHECKER), *args], capture_output=True, text=True, check=False, cwd=tmp_path)
+
+    folder = tmp_path / "skills" / "demo" / "changelog"
+    folder.mkdir(parents=True)
+    old, new = folder / "v0.9.0.0.md", folder / "v1.0.0.0.md"
+    old.write_text("# Old\n\n### Wrong\n\n**Bold** text.\n", encoding="utf-8")
+    git("init", "-q")
+    git("add", ".")
+    git("commit", "-q", "-m", "old")
+
+    old.write_text(old.read_text(encoding="utf-8").replace("text", "words"), encoding="utf-8")
+    new.write_text(COMPACT, encoding="utf-8")
+    git("add", ".")
+    staged = run("--staged")
+    assert staged.returncode == 0, staged.stdout + staged.stderr
+    assert "SUMMARY files=2 pass=2 fail=0" in staged.stdout
+
+    old.write_text(old.read_text(encoding="utf-8") + "\n### Another\n", encoding="utf-8")
+    new.write_text(swap(COMPACT, "# v1.0.0.0, One Gain\n\n", ""), encoding="utf-8")
+    git("add", ".")
+    git("commit", "-q", "-m", "new")
+    since = run("--since", "HEAD~1")
+    assert since.returncode == 1
+    assert since.stdout.count("[heading]") == 1
+    assert since.stdout.count("[title]") == 1
+    assert "SUMMARY files=2 pass=0 fail=2" in since.stdout
+    assert run("--since", "no-such-ref").returncode == 2
+
+
+def test_the_template_opening_ceiling_matches_the_checker():
+    import check_changelog_shape as shape
+
+    template = (SK_DOC / "sk-create-changelog" / "assets" / "changelog-template.md").read_text(encoding="utf-8")
+    assert f"| {shape.OPENING_MAX_PARTS} parts |" in template
+
+
+def test_the_worked_compact_example_passes():
+    """Writers copy the example, so a rule it breaks spreads."""
+    examples = (SK_DOC / "sk-create-changelog" / "references" / "worked-examples.md").read_text(encoding="utf-8")
+    entry = examples.split("```markdown\n", 1)[1].split("\n```", 1)[0] + "\n"
+    assert check_all(entry)[0] == []

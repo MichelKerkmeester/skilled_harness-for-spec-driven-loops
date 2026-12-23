@@ -1,5 +1,5 @@
 {
-  "corpusHash": "78f085001ae5c13ee0805ea6f30663484aa57b2ebb768d8838c62505f1e93cf5",
+  "corpusHash": "ee66c6b0ba6a1d44beb999e9d6a4944c11622cf25a2441ccb3b4874e65ff36a2",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31356,
+  "includedPathCount": 31361,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -531,6 +531,7 @@
     ".skilled/skills/mcp-code-mode/changelog/v1.0.24.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.25.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.26.0.md",
+    ".skilled/skills/mcp-code-mode/changelog/v1.0.27.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.3.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.4.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.5.0.md",
@@ -5147,6 +5148,7 @@
     ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.5.3.0.md",
     ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.5.4.0.md",
     ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.6.0.0.md",
+    ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.7.0.0.md",
     ".skilled/skills/sk-doc/sk-create-changelog/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/sk-doc/sk-create-changelog/manual-testing-playbook/release-and-boundaries/pause-on-ambiguous-component-conversation.md",
     ".skilled/skills/sk-doc/sk-create-changelog/manual-testing-playbook/release-and-boundaries/pause-on-ambiguous-component.md",
@@ -5483,6 +5485,7 @@
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.16.2.0.md",
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.16.3.0.md",
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.16.4.0.md",
+    ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.16.5.0.md",
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.2.0.0.md",
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.3.0.0.md",
     ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.4.0.0.md",
@@ -5617,6 +5620,7 @@
     ".skilled/skills/sk-git/changelog/v1.11.19.0.md",
     ".skilled/skills/sk-git/changelog/v1.11.2.0.md",
     ".skilled/skills/sk-git/changelog/v1.11.20.0.md",
+    ".skilled/skills/sk-git/changelog/v1.11.21.0.md",
     ".skilled/skills/sk-git/changelog/v1.11.3.0.md",
     ".skilled/skills/sk-git/changelog/v1.11.4.0.md",
     ".skilled/skills/sk-git/changelog/v1.11.5.0.md",
@@ -7148,6 +7152,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.15.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.16.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.17.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.18.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
@@ -31380,7 +31385,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "a7db8fce2fb5cda818bbdd66e0269ca27e34a13ea7a86f719948610302bcfa5a",
+  "manifestHash": "856c6fabf3a43c14658a01c1172f61bf953dce18387e2c02fd41e157792f207c",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

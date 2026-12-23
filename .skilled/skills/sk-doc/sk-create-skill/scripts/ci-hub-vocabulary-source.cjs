@@ -51,6 +51,16 @@ const STAGE_TWO_EXEMPT = Object.freeze({
   'sk-code': 'a surface and phase router: every route loads DEFAULT_RESOURCE and its intents span packets; verify-router-sync.cjs owns its mode-to-leaf agreement',
 });
 
+// A router that declares stage1-only leaves leaf selection to each packet, so it
+// has no stage-two vocabulary to compare. The declaration counts only while the
+// router carries no intents: one that has started a stage two is still judged.
+const STAGE1_ONLY_REASON = 'router_state is stage1-only and the router carries no intents, so each packet selects its own leaves';
+
+function declaresStage1Only(text) {
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  return Boolean(frontmatter) && /^router_state:[ \t]*["']?stage1-only["']?[ \t]*$/m.test(frontmatter[1]);
+}
+
 const fold = (term) => String(term).toLowerCase();
 
 function termSet() {
@@ -235,7 +245,9 @@ function evaluateHub(skillsRoot, hub) {
   const dir = path.join(skillsRoot, hub);
   const registry = readJson(path.join(dir, 'mode-registry.json'));
   const router = readJson(path.join(dir, 'hub-router.json'));
-  const intents = parseRouter(fs.readFileSync(path.join(dir, 'ROUTER.md'), 'utf8'));
+  const routerText = fs.readFileSync(path.join(dir, 'ROUTER.md'), 'utf8');
+  const intents = parseRouter(routerText);
+  const stage1Only = intents.size === 0 && declaresStage1Only(routerText);
   const report = {
     hub,
     alias: [],
@@ -243,7 +255,7 @@ function evaluateHub(skillsRoot, hub) {
     stageTwoReverse: [],
     triggers: [],
     packets: [],
-    stageTwoExempt: STAGE_TWO_EXEMPT[hub] || null,
+    stageTwoExempt: STAGE_TWO_EXEMPT[hub] || (stage1Only ? STAGE1_ONLY_REASON : null),
   };
 
   for (const mode of registry.modes || []) {

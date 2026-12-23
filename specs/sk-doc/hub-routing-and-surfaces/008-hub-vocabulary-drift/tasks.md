@@ -76,6 +76,7 @@ contextType: "general"
 - [x] T023 Recapture the scorer baseline (`A/scripts/routing-accuracy/scorer-eval-baseline.json`). Verify: `capture-scorer-eval-baseline.mjs` then reads holdout 51 against 51.
 - [x] T024 Correct the reason of ledger entry `harder:4c8fe4462488` (`A/tests/parity/fixtures/local-native-approved-divergences.json`). Verify: the reason names the single words stop and several.
 - [x] T025 Recapture the routing corpus pin against main's corpus (`specs/system-deep-loop/loop-architecture/003-deprecate-improvement-modes/013-drift-guard-repairs/baseline/routing-baseline.json`): `skill_graph_compiler.py --validate-only`, `score-routing-corpus.py --out`, `capture-scorer-eval-baseline.mjs` and `capture-top3.mjs`, stdout only. Verify: every run step of `.github/workflows/routing-registry-drift.yml` exits 0 locally, 15 of 15.
+- [x] T026 Skip the stage-two leg for a stage1-only router without intents (`S/ci-hub-vocabulary-source.cjs`). Verify: `node --test S/tests/ci-hub-vocabulary-source.test.cjs` prints 0 fail, and the new skip case fails without the change.
 <!-- /ANCHOR:phase-3 -->
 
 ---

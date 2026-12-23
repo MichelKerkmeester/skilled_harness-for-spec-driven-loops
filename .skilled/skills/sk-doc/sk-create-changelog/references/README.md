@@ -9,7 +9,7 @@ trigger_phrases:
   - "github release changelog option"
 importance_tier: normal
 contextType: implementation
-version: 1.1.5.0
+version: 1.1.6.0
 ---
 
 # create-changelog References. Overflow Map
@@ -47,5 +47,5 @@ Open a reference here when the workflow is clear but you need a filled-in exampl
 - `.skilled/commands/create/assets/create-changelog-presentation.txt` - setup fields, release prompt and result display
 
 ### Real entries to model
-- `.skilled/changelog/skilled/v4.0.1.0.md` - the model for length, selection and a release with many changes
-- `.skilled/changelog/skilled/v4.0.0.0.md` - the model for voice and how a major release opens
+- `.skilled/changelog/skilled/v4.2.1.0.md` - the model for the layout, sentence length and plain words
+- `.skilled/changelog/skilled/v4.2.0.0.md` - the model for a release with breaking changes

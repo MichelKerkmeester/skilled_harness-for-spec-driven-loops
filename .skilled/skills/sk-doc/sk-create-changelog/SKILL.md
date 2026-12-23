@@ -2,7 +2,7 @@
 name: sk-create-changelog
 description: Author global component changelogs in the v4 narrative style, with placement, versioning, lean content and release notes.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.6.0.0
+version: 1.7.0.0
 ---
 
 # create-changelog
@@ -299,9 +299,9 @@ Global changelog checks:
 6. No Files Changed, Test Impact or Schema Changes section. Any table outside How It Was Checked passes the earned-evidence rule.
 7. Omission applied: no file inventories, process detail or housekeeping items, and no test counts outside How It Was Checked. No internal labels (task, requirement, scenario or finding IDs, packet or phase numbers) appear outside the spec-folder line.
 8. Each fact appears once: no sentence restates one from another section, and each glance row adds something the opening did not.
-9. The template's ceilings hold: opening within 5 parts, prose near its word budgets (guidance, counted in words, never sentences), glance rows one line each and H4 headings within 10 words. Every paragraph and bullet is one source line. No line, H4 item or glance row ceiling applies.
+9. The template's ceilings hold: opening of two to six parts, prose near its word budgets (guidance, counted in words, never sentences), glance rows one line each and H4 headings within 10 words. Every paragraph and bullet is one source line. No line, H4 item or glance row ceiling applies.
 10. H4 headings are benefit-led and never numbered or sentence-length, and no H3 sits inside a topical section.
-11. `scripts/check_changelog_shape.py` passes the draft. It fails glance rows or tagged glance bullets out of section order, a spec-folder line with a level label and a spec-folder line that does not close the entry after an `&nbsp;` line. It also fails a sentence past 22 words, an average past 10 words a sentence and an expanded entry with no `## How It Was Checked`.
+11. `scripts/check_changelog_shape.py` passes the draft. It holds the layout of the published v4.2 releases for both tiers and every component: title, sections in order, separators, glance table, anchors, item style, breaking-change boxes, the spec-folder line and the sentence ceilings. The commit hook and CI run the same check, so an entry written without this workflow is held to it too.
 
 Voice gate, run on the draft before writing:
 
@@ -312,22 +312,13 @@ python3 .skilled/skills/sk-doc/sk-create-with-human-voice/scripts/hvr_scan.py <d
 The scan must report zero hard blockers (banned punctuation or words).
 Deductions below that threshold are acceptable.
 If the scanner is unavailable, apply the rules by hand and record that the scan was skipped.
-Structural checks complement it:
-- a glance table with a Section column, and item anchors its links resolve to.
-- an `&nbsp;` line before every H2.
-- no bold text outside a folded block's summary header.
-- no `---` rule in the body.
-- no `**Problem:**`/`**Fix:**` labels.
-- `> [!WARNING]` boxes in place of inline breaking markers.
-- no paragraph or bullet wrapped across source lines.
-
 Shape gate, run on the draft before writing:
 
 ```bash
 python3 .skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py <draft-file>
 ```
 
-Exit 1 prints one line per broken rule and blocks the write. Cut at the H4 level (template section 3) and run it again. The order rule is skipped, with a note, when no glance row or bullet names a section.
+Save the draft as `changelog/v{VERSION}.md` in a temporary folder, so the check can compare the title with the file version. Exit 1 prints one line per broken rule and blocks the write. Cut at the H4 level (template section 3) and run it again. The order rule is skipped, with a note, when no glance row or bullet names a section.
 
 After writing, run the shared markdown checks:
 
@@ -382,7 +373,7 @@ Packet-local files are deprecated, so no new one is validated here. `validate_do
 ## 11. REFERENCES
 
 1. `assets/changelog-template.md`: the canonical format, selection, voice and length rules.
-2. `scripts/check_changelog_shape.py`: the shape gate that enforces the expanded ceilings, the glance order and the spec-folder line.
+2. `scripts/check_changelog_shape.py`: the gate that enforces the layout and the ceilings. `--staged` reads the entries staged for commit and `--since <ref>` the entries changed since a ref.
    `scripts/build_release_notes.py`: builds the GitHub release body from an entry, for a publish and for keeping a published release in step.
 3. `references/README.md`: the route map to `worked-examples.md` (filled-in entries), `version-bump-rules.md` (concrete version choices) and `topology-edge-cases.md` (placement, back-dating, source conflicts and the release flow).
 4. `.skilled/commands/create/changelog.md`: the thin `/create:changelog` router.
@@ -396,7 +387,7 @@ The workflow succeeds when:
 
 1. The file lands at its global component path, and a `--nested` request is refused with a global entry offered instead.
 2. Global versioning is sequential, unique and four-part, and an untagged `skilled` release is extended rather than followed by a second untagged entry.
-3. The entry follows the template's compact or expanded shape in the v4.1.0.0 layout: why first, short bullets under short paragraphs, benefit-led headings, short plain sentences, how each feature works, every fix, the evidence in How It Was Checked and each fact said once.
+3. The entry follows the template's compact or expanded shape in the layout of the v4.2 releases: why first, short bullets under short paragraphs, benefit-led headings, short plain sentences, how each feature works, every fix, the evidence in How It Was Checked and each fact said once.
 4. A release body uses the entry and appends the full changelog path, and a published release never shows older text than its entry.
 5. Validation passes, or the remaining issue is escalated with exact evidence.
 6. No other file changes unless the user asked for it.

@@ -113,6 +113,42 @@ jobs:
           done
           exit "$failed"
 
+  # The commit hook runs the same check, but a commit can bypass it or come from a
+  # clone without hooks. A new entry meets every layout rule, an edited older one
+  # only what the change adds.
+  changelog-layout:
+    name: Changelog entries keep the shared layout
+    if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_FRESHNESS != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The comparison needs the base commit, so the full history is fetched.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Check the changelog entries this change adds or edits
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE="$(git merge-base "$PR_BASE" HEAD)"
+          elif git cat-file -e "$PUSH_BASE^{commit}" 2>/dev/null; then
+            BASE="$PUSH_BASE"
+          else
+            # A new branch or a rewritten one names no usable base.
+            BASE="$(git merge-base origin/main HEAD)"
+          fi
+          python3 .skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py --since "$BASE"
+
   citation-drift:
     name: No new broken citations
     if: vars.SKILLED_CI != 'off' && vars.SKILLED_CI_FRESHNESS != 'off'

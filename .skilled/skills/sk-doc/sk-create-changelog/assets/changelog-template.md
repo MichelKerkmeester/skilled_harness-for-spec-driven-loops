@@ -9,7 +9,7 @@ trigger_phrases:
   - "changelog omission rules"
 importance_tier: normal
 contextType: general
-version: 1.4.1.0
+version: 1.4.2.0
 ---
 
 # Changelog & Release Notes Templates - Format Reference
@@ -28,25 +28,30 @@ The `/create:changelog` workflow reads this template at step 4. Section 5 picks 
 
 ### The Model Entries
 
-Three published entries show the house style. Each one teaches something different, so read all three before writing.
+The published v4.2 releases are the house style. Every changelog follows them, a component entry as much as a Skilled release. Read the first two before writing.
 
-- `.skilled/changelog/skilled/v4.1.0.0.md` is the model for the layout. Copy its four-part opening of lead sentences and bullets, its breaking-change box and its glance table. Copy its one-paragraph section openings, its short bullets and its warning boxes. Copy its folded blocks for smaller fixes, the costs, the tests, the upgrade groups and the spec folders. It is also the model for sentence length, plain words, feature detail and How It Was Checked.
-- `.skilled/changelog/skilled/v4.0.1.0.md` is the model for selection. It keeps what a reader would notice and cuts items rather than sections. Its layout is older: bold lead-in bullets, one paragraph per item and inline breaking markers. Do not copy that layout.
-- `.skilled/changelog/skilled/v4.0.0.0.md` is the model for voice and for how a major release frames a large change. Copy that framing, never its length or its layout.
+- `.skilled/changelog/skilled/v4.2.1.0.md` is the model for the layout, sentence length and plain words. Copy its opening of lead sentences with bullets, its glance table, its short bullets under each item and its folded blocks.
+- `.skilled/changelog/skilled/v4.2.0.0.md` is the model for a release that breaks things. Copy its numbered important box and its warning boxes.
+- `.skilled/changelog/skilled/v4.2.2.0.md` is the model for the second item style, where each item opens with one sentence on what the reader can now do. Do not copy its length: some of its sentences run past the ceiling.
+- Section 2 below holds the compact skeleton for a small component entry. It uses the same parts in the same order.
 
-When this template and a model entry disagree on how a section reads, v4.1.0.0 wins. When they disagree on how long an entry runs, this template's length guidance wins (section 4). Record the discrepancy either way. Older entries in the same folders predate this style, so do not copy them.
+When this template and a model entry disagree, this template wins. Older entries in the same folders predate this style, so do not copy them.
+
+### What Is Enforced
+
+`scripts/check_changelog_shape.py` holds the layout, for every component. It runs in `/create:changelog`, in the commit hook and in CI. A new entry meets every rule. An older entry you edit fails only on what the edit adds. The check cannot judge voice, selection or truth, so sections 3 and 4 stay yours to apply.
 
 ---
 
 ## 2. THE TWO TIERS
 
-Every entry opens with the frontmatter block that SKILL.md section 5 defines. An editorial title H1 may follow it, and then the prose starts. The retired machine header (a bare version title, a backlink, a version-date line) stays gone.
+Every entry opens with the frontmatter block that SKILL.md section 5 defines. The title H1 follows in both formats, as `# v{VERSION}, {Editorial Title}` with the version of the file, and then the prose starts. The retired machine header (a bare version title, a backlink, a version-date line) stays gone.
 
 ### Compact Format (under 10 changes, non-breaking)
 
 ```markdown
 ---
-title: "{component} v{VERSION}"
+title: "{component} v{VERSION}, {Editorial Title}"
 description: "{What the release changed, in one or two plain sentences of 250 characters at most.}"
 trigger_phrases:
   - "{component} v{VERSION}"
@@ -55,6 +60,8 @@ trigger_phrases:
 importance_tier: "normal"
 contextType: "general"
 ---
+
+# v{VERSION}, {Editorial Title}
 
 {Summary: one short paragraph, about 60 words, on what the release does for the reader and why it matters.}
 
@@ -76,7 +83,7 @@ contextType: "general"
 > Spec folder: `{path}`
 ```
 
-Include the spec-folder line only when the release has a spec folder. It closes the entry, after the last section and an `&nbsp;` line, so the reader meets the change before the bookkeeping. Add a short `## Why This Release` section after the summary only when the summary does not already say why, with an `&nbsp;` line before it like every other H2.
+Include the spec-folder line only when the release has a spec folder. It closes the entry, after the last section and an `&nbsp;` line, so the reader meets the change before the bookkeeping. Add a short `## Why This Release` section after the summary only when the summary does not already say why. Add a short `## How It Was Checked` section before Upgrade only when a result matters to the reader. Each takes an `&nbsp;` line before it like every other H2. No other section belongs in a compact entry. Ten changes, a warning box or an important box make it an expanded one.
 
 ### Expanded Format (10+ changes, major or breaking)
 
@@ -122,6 +129,8 @@ Include the spec-folder line only when the release has a spec folder. It closes 
 {One or two short paragraphs: what this area does and what changed in it.}
 
 #### {Benefit-led heading} <a id="c-{item-slug}"></a>
+
+{Release style only, in every item or in none: one sentence on what the reader can now do.}
 
 - {Short bullet: one fact, about 8 words.}
 - {A bullet that shows a real line of output, such as `RESULT: PASSED`.}
@@ -196,9 +205,10 @@ Include the spec-folder line only when the release has a spec folder. It closes 
 **Field guidelines**:
 
 - **One line per paragraph and per bullet.** A GitHub release page turns every newline into a line break, so a paragraph wrapped across source lines breaks early on a phone. Write each paragraph, bullet and alert line as one source line, and never force a break with two trailing spaces or a backslash.
-- **Short bullets prevail.** A bullet carries one fact in one short sentence, about 8 words. Prose stays to one or two short paragraphs where a section opens. An H4 item is bullets only, with no paragraph of its own.
-- **Opening.** Two to four parts. Each part is one lead sentence that names a theme, then two to four short bullets under it. The parts follow what matters most to the reader. A release with a breaking change ends its opening with the `[!IMPORTANT]` box.
-- **`> [!IMPORTANT]` box.** It lists every breaking change as a numbered line, each linked to the item that explains it. It sits after the opening, so a reader sees it before any section. Leave it out when nothing breaks.
+- **Short bullets prevail.** A bullet carries one fact in one short sentence, about 8 words. Prose stays to one or two short paragraphs where a section opens. An H4 item is bullets.
+- **Item style.** Pick one style and keep it through the whole entry. The default is bullets only. The other opens every item with one short sentence that starts with what the reader can do, such as "You can now set the budget once.". An entry that mixes the two fails the check, and so does a second sentence paragraph.
+- **Opening.** Two to six parts, usually four. Each part is one lead sentence that names a theme, then two to four short bullets under it. The parts follow what matters most to the reader. A release with a breaking change ends its opening with the `[!IMPORTANT]` box.
+- **`> [!IMPORTANT]` box.** It lists every breaking change as a numbered line, each linked to the item that explains it. The count in its first line matches the list. It sits after the opening, so a reader sees it before any section. Leave it out when nothing breaks.
 - **`> [!WARNING]` box.** It replaces the inline breaking marker. It sits inside the item where the change is described, says what breaks and gives the exact step to take.
 - **`## What's New at a Glance` table.** One row per change a reader would notice. The Change cell is a short phrase that links to its item. What It Means adds one short sentence the Change cell does not say. The Section cell names the topical H2 in plain text, spelled as that H2. Rows follow the order of those sections. A section may go without a row.
 - **Item anchors.** Every H4 ends with `<a id="c-{item-slug}"></a>`, because a release page renders headings without anchors. The slug is the heading in lowercase, with punctuation dropped and spaces as hyphens. The glance table and the important box link to these anchors.
@@ -307,17 +317,17 @@ These rules apply to changelog files and GitHub release notes. The Human Voice R
 | Element | Usually | Ceiling |
 |---|---|---|
 | Summary paragraph | 1-3 short sentences | About 60 words |
-| Expanded opening | 2-4 lead sentences, each with 2-4 bullets | 5 parts |
+| Expanded opening | 4 lead sentences, each with 2-5 bullets | 6 parts |
 | Section opening | 1 short paragraph | 2 paragraphs |
 | Why This Release | 1 short paragraph and a few gap bullets | About 120 words |
 | What's New at a Glance | 3-6 bullets compact, one row per change expanded | One line each |
 | Glance row | A short phrase and one short sentence | About 20 words |
-| H4 item | 3-8 short bullets | No paragraph |
+| H4 item | 3-8 short bullets | 1 lead sentence, the same in every item |
 | H4 heading | 2-7 words | 10 words |
 | Sentence | About 8 words | 22 words |
 | Sentence average | About 8 words | 10 words |
 
-Validation checks the ceilings, and each one is set from the entry a reader needs, never from a model entry's length. `scripts/check_changelog_shape.py` fails glance rows and tagged bullets that run out of section order and a spec-folder line that carries a level label or does not close the entry. It also fails a sentence past its ceiling, an average past its ceiling and an expanded entry with no How It Was Checked section. An entry has no line, H4 item or glance row ceiling: its size follows from what the release changed. The usual column is the target. A release with one fix reads short. Paragraph and section word counts are guidance, not gates, so more short sentences are always fine. The two sentence ceilings are gates. Go past a word budget when a reader needs the fact, and record why.
+Each ceiling is set from the entry a reader needs, never from a model entry's length. `scripts/check_changelog_shape.py` fails an entry past the two sentence ceilings or the opening ceiling. It also fails an entry that breaks the layout of section 2: the title, the sections and their order, the separators, the glance table, the anchors and links, the item style and the breaking-change boxes. An entry has no line, H4 item or glance row ceiling: its size follows from what the release changed. The usual column is the target. A release with one fix reads short. Paragraph and section word counts are guidance, not gates, so more short sentences are always fine. The two sentence ceilings are gates. Go past a word budget when a reader needs the fact, and record why.
 
 ---
 
@@ -365,10 +375,10 @@ Existing `changelog-<packet>-root.md` and `changelog-<packet>-<phase-folder>.md`
 
 ## 8. RELATED RESOURCES
 
-- `.skilled/changelog/skilled/v4.1.0.0.md` - the model for the layout, sentence length, plain words, feature detail and the How It Was Checked section
-- `.skilled/changelog/skilled/v4.0.1.0.md` - the model for selection in a release with many changes
-- `.skilled/changelog/skilled/v4.0.0.0.md` - the model for voice and for how a major release opens
-- [check_changelog_shape.py](../scripts/check_changelog_shape.py) - the shape check that enforces the glance order, the spec-folder line and the sentence ceilings
+- `.skilled/changelog/skilled/v4.2.1.0.md` - the model for the layout, sentence length and plain words
+- `.skilled/changelog/skilled/v4.2.0.0.md` - the model for a release with breaking changes
+- `.skilled/changelog/skilled/v4.2.2.0.md` - the model for items that open with one sentence
+- [check_changelog_shape.py](../scripts/check_changelog_shape.py) - the check that enforces the layout, the glance order, the spec-folder line and the sentence ceilings
 - [hvr-rules.md](../../sk-create-with-human-voice/references/hvr-rules.md) - Human Voice Rules (banned words, punctuation, structure)
 - [core-standards.md](../../shared/references/core-standards.md) - Markdown structure and naming conventions
 - [worked-examples.md](../references/worked-examples.md) - a filled-in v4-style entry with annotations

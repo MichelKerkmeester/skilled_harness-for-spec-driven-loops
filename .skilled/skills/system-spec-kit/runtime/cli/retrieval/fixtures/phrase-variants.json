@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a7db8fce2fb5cda818bbdd66e0269ca27e34a13ea7a86f719948610302bcfa5a",
+  "manifestHash": "856c6fabf3a43c14658a01c1172f61bf953dce18387e2c02fd41e157792f207c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -16752,6 +16752,9 @@
     "benchmark report worked example": [
       "benchmark report worked example"
     ],
+    "benchmark requires pi 1 11 0": [
+      "benchmark requires Pi 1.11.0"
+    ],
     "benchmark result provenance": [
       "benchmark result provenance"
     ],
@@ -21205,6 +21208,9 @@
     ],
     "changelog judgment lanes": [
       "changelog judgment lanes"
+    ],
+    "changelog layout gate": [
+      "changelog layout gate"
     ],
     "changelog layout retrofit goal": [
       "changelog layout retrofit goal"
@@ -35184,6 +35190,9 @@
     ],
     "create diagram workflow mode": [
       "create-diagram workflow mode"
+    ],
+    "create diff command removed": [
+      "create:diff command removed"
     ],
     "create doc page": [
       "create doc page"
@@ -62467,6 +62476,9 @@
     "history lookup handover integration": [
       "history lookup handover integration"
     ],
+    "history lookup opens busy sessions": [
+      "history lookup opens busy sessions"
+    ],
     "history lookup p2 fixes": [
       "history lookup p2 fixes"
     ],
@@ -72293,6 +72305,9 @@
     "mcp code mode 1 0 26 0": [
       "mcp-code-mode 1.0.26.0"
     ],
+    "mcp code mode 1 0 27 0": [
+      "mcp-code-mode 1.0.27.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -72436,6 +72451,9 @@
     ],
     "mcp code mode v1 0 26 0": [
       "mcp-code-mode v1.0.26.0"
+    ],
+    "mcp code mode v1 0 27 0": [
+      "mcp-code-mode v1.0.27.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -85640,6 +85658,9 @@
     "patch a notion page s properties": [
       "patch a Notion page's properties"
     ],
+    "patched axios and hono": [
+      "patched axios and hono"
+    ],
     "patched node releases required": [
       "patched node releases required"
     ],
@@ -92644,6 +92665,9 @@
     "pi question capture": [
       "pi question capture"
     ],
+    "pi reads state the line count": [
+      "Pi reads state the line count"
+    ],
     "pi recommendation dedup receipt": [
       "pi recommendation dedup receipt"
     ],
@@ -98183,6 +98207,9 @@
     ],
     "read time hash verify": [
       "read time hash verify"
+    ],
+    "read your env file": [
+      "read your .env file"
     ],
     "readability refinement": [
       "readability refinement"
@@ -119023,6 +119050,9 @@
     "sk create changelog 1 6 0 0": [
       "sk-create-changelog 1.6.0.0"
     ],
+    "sk create changelog 1 7 0 0": [
+      "sk-create-changelog 1.7.0.0"
+    ],
     "sk create changelog concise default": [
       "sk-create-changelog concise default"
     ],
@@ -119145,6 +119175,9 @@
     ],
     "sk create changelog v1 6 0 0": [
       "sk-create-changelog v1.6.0.0"
+    ],
+    "sk create changelog v1 7 0 0": [
+      "sk-create-changelog v1.7.0.0"
     ],
     "sk create changelog v4 style changelog": [
       "sk create changelog v4 style changelog"
@@ -120225,6 +120258,9 @@
     "sk create skill 1 16 4 0": [
       "sk-create-skill 1.16.4.0"
     ],
+    "sk create skill 1 16 5 0": [
+      "sk-create-skill 1.16.5.0"
+    ],
     "sk create skill 1 2 0 0": [
       "sk-create-skill 1.2.0.0"
     ],
@@ -120383,6 +120419,9 @@
     ],
     "sk create skill v1 16 4 0": [
       "sk-create-skill v1.16.4.0"
+    ],
+    "sk create skill v1 16 5 0": [
+      "sk-create-skill v1.16.5.0"
     ],
     "sk create skill v1 2 0 0": [
       "sk-create-skill v1.2.0.0"
@@ -122198,6 +122237,9 @@
     "sk git 1 11 20 0": [
       "sk-git 1.11.20.0"
     ],
+    "sk git 1 11 21 0": [
+      "sk-git 1.11.21.0"
+    ],
     "sk git 1 11 3 0": [
       "sk-git 1.11.3.0"
     ],
@@ -122548,6 +122590,9 @@
     ],
     "sk git v1 11 20 0": [
       "sk-git v1.11.20.0"
+    ],
+    "sk git v1 11 21 0": [
+      "sk-git v1.11.21.0"
     ],
     "sk git v1 11 3 0": [
       "sk-git v1.11.3.0"
@@ -129650,6 +129695,9 @@
     "stage dangling link blocked": [
       "stage dangling link blocked"
     ],
+    "stage one hub vocabulary": [
+      "stage-one hub vocabulary"
+    ],
     "stage one stage two routing proof": [
       "stage one stage two routing proof"
     ],
@@ -133214,6 +133262,9 @@
     "system deep loop 2 3 17 0": [
       "system-deep-loop 2.3.17.0"
     ],
+    "system deep loop 2 3 18 0": [
+      "system-deep-loop 2.3.18.0"
+    ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
@@ -133555,6 +133606,9 @@
     ],
     "system deep loop v2 3 17 0": [
       "system-deep-loop v2.3.17.0"
+    ],
+    "system deep loop v2 3 18 0": [
+      "system-deep-loop v2.3.18.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -146203,6 +146257,9 @@
     "worktree provisioning tasks": [
       "worktree provisioning tasks"
     ],
+    "worktree prune skipped": [
+      "worktree prune skipped"
+    ],
     "worktree reaper": [
       "worktree reaper"
     ],
@@ -146289,6 +146346,9 @@
     ],
     "worktrees directory naming": [
       ".worktrees directory naming"
+    ],
+    "worktrees on an unplugged drive": [
+      "worktrees on an unplugged drive"
     ],
     "worktrees outside primary checkout": [
       "worktrees outside primary checkout"

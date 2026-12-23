@@ -75,6 +75,7 @@ The Problem Statement quotes `drift=9` from the `checked=7 hub(s), drift=9` line
 - Regenerate the two hub `graph-metadata.json` files, because the step "Router intent-signal carry" requires every multi-word `ROUTER.md` phrase in the hub's `intent_signals`.
 - Refresh the system-deep-loop compiled-route manifest and its archive copy, because `compiled-route-guard.cjs` reports a stale manifest once the `ROUTER.md` changes.
 - Recompile the advisor skill graph and recapture the local-native divergence ledger, because both are derived from the hub intent signals.
+- Added 2026-12-23: skip the stage-two comparison for a hub whose root `ROUTER.md` declares `router_state: stage1-only` and carries no intents.
 
 ### Out of Scope
 - `scorer-eval-baseline.json`, `routing-baseline.json` and the three corpus files - the session that owns packet `system-skill-advisor/routing-and-scoring/008-command-surfacing-build` edits them on its unpushed branch.

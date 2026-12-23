@@ -32,7 +32,8 @@ export GIT_CONFIG_GLOBAL=/dev/null
 export SPECKIT_SKIP_COMMENT_HYGIENE=1 SPECKIT_SKIP_MIRROR_PARITY=1 \
        SPECKIT_SKIP_CARD_SYNC=1 SPECKIT_SKIP_MCP_MUTATION_CLASS=1 \
        SPECKIT_SKIP_DOC_MODEL_VALIDATE=1 SPECKIT_SKIP_SKILL_AUTHORING=1 \
-       SPECKIT_SKIP_DOC_VERSION_BUMP=1 SPECKIT_SKIP_README_MANIFEST=1
+       SPECKIT_SKIP_DOC_VERSION_BUMP=1 SPECKIT_SKIP_README_MANIFEST=1 \
+       SPECKIT_SKIP_CHANGELOG_LAYOUT=1
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -1383,6 +1384,49 @@ git -C "$TMP" rm -q --cached "$MANIFEST_TOOL"; rm "$TMP/$MANIFEST_TOOL"
 mkdir -p "$TMP/widgets"; echo "widgets" > "$TMP/widgets/README.md"; git -C "$TMP" add widgets
 run_hook; RC=$?
 check "a missing manifest writer blocks and names its path" 1 "$RC" "the manifest writer is missing"
+
+# The changelog gate runs the shipped checker on the staged content.
+# The manifest gate above has no writer in this fixture, so it stays off here.
+export SPECKIT_SKIP_README_MANIFEST=1
+CHECKER_REL=".opencode/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py"
+ENTRY=".opencode/skills/demo/changelog/v1.0.0.0.md"
+setup_changelog() {
+  setup_fixture
+  mkdir -p "$TMP/$(dirname "$CHECKER_REL")" "$TMP/$(dirname "$ENTRY")"
+  mkdir -p "$TMP/.opencode/skills/system-spec-kit"
+  echo "name: system-spec-kit" > "$TMP/.opencode/skills/system-spec-kit/SKILL.md"
+  cp "$REPO_ROOT/$CHECKER_REL" "$TMP/$CHECKER_REL"
+  git -C "$TMP" add "$CHECKER_REL" .opencode/skills/system-spec-kit; git -C "$TMP" commit -q -m "checker"
+}
+good_entry() {
+  printf '%s\n' '---' 'title: "demo v1.0.0.0, One Gain"' 'description: "One gain."' 'trigger_phrases:' '  - "demo v1.0.0.0"' \
+    'importance_tier: "normal"' 'contextType: "general"' '---' '' '# v1.0.0.0, One Gain' '' 'You get one gain.' '' '&nbsp;' '' \
+    "## What's New at a Glance" '' '- One change.' '' '&nbsp;' '' '## Upgrade' '' 'No migration required.' > "$TMP/$ENTRY"
+}
+
+setup_changelog; good_entry; git -C "$TMP" add "$ENTRY"
+SPECKIT_SKIP_CHANGELOG_LAYOUT=0 run_hook; RC=$?
+check "a changelog entry in the shared layout passes" 0 "$RC"
+
+setup_changelog; good_entry; sed -i.bak '/^# v1/d' "$TMP/$ENTRY"; rm "$TMP/$ENTRY.bak"; git -C "$TMP" add "$ENTRY"
+SPECKIT_SKIP_CHANGELOG_LAYOUT=0 run_hook; RC=$?
+check "a new changelog entry with no title blocks" 1 "$RC" "\[title\]"
+check "the changelog refusal names its bypass" 1 "$RC" "SPECKIT_SKIP_CHANGELOG_LAYOUT=1"
+run_hook; RC=$?
+check "the changelog bypass passes the same entry" 0 "$RC"
+
+git -C "$TMP" commit -q -m "old layout"
+printf "\nOne more line.\n" >> "$TMP/$ENTRY"; git -C "$TMP" add "$ENTRY"
+SPECKIT_SKIP_CHANGELOG_LAYOUT=0 run_hook; RC=$?
+check "an old entry stays editable" 0 "$RC"
+printf '\n### Wrong Level\n' >> "$TMP/$ENTRY"; git -C "$TMP" add "$ENTRY"
+SPECKIT_SKIP_CHANGELOG_LAYOUT=0 run_hook; RC=$?
+check "an edit that adds a break to an old entry blocks" 1 "$RC" "\[heading\]"
+
+setup_changelog; good_entry; git -C "$TMP" add "$ENTRY"
+git -C "$TMP" rm -q --cached "$CHECKER_REL"; rm "$TMP/$CHECKER_REL"
+SPECKIT_SKIP_CHANGELOG_LAYOUT=0 run_hook; RC=$?
+check "a missing changelog check blocks and names its path" 1 "$RC" "the changelog check is missing"
 
 echo "pre-commit gates: $PASS passed, $FAIL failed"
 [[ "$FAIL" -eq 0 ]]

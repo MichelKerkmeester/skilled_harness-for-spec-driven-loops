@@ -343,15 +343,15 @@ changelog_template:
   #     newline into a line break
   #   - No Oxford commas, em dashes, or semicolons
   #
-  # Model entries: .skilled/changelog/skilled/v4.1.0.0.md for the layout,
-  # .skilled/changelog/skilled/v4.0.1.0.md for selection and
-  # .skilled/changelog/skilled/v4.0.0.0.md for voice and how a major release
-  # opens. Length comes from the template's ceilings, never from an entry.
+  # Model entries: .skilled/changelog/skilled/v4.2.1.0.md for the layout and
+  # voice, .skilled/changelog/skilled/v4.2.0.0.md for breaking changes and
+  # .skilled/changelog/skilled/v4.2.2.0.md for items that open with a sentence.
+  # Every component entry follows them too. Length comes from the template's ceilings, never from an entry.
   # Read the template file at Step 4 before generating content.
   # ─────────────────────────────────────────────────────────────────
   template_file: ".skilled/skills/sk-doc/sk-create-changelog/assets/changelog-template.md"
-  style_reference: ".skilled/changelog/skilled/v4.0.1.0.md"
-  voice_reference: ".skilled/changelog/skilled/v4.0.0.0.md"
+  style_reference: ".skilled/changelog/skilled/v4.2.1.0.md"
+  voice_reference: ".skilled/changelog/skilled/v4.2.0.0.md"
   shape_check: ".skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py"
 
 # ─────────────────────────────────────────────────────────────────
@@ -360,14 +360,14 @@ changelog_template:
 section_naming:
   # Name H2 sections for the domain they change, the way the model entries name
   # sections like "Spec Kit" and "Doctor Commands". Three to six domains for most
-  # releases and eight at most. Add one past six only when a reader would look
+  # releases and twelve at most. Add one past six only when a reader would look
   # for it by name.
   h2_topical_domain: "## {Domain Name}"
   h4_benefit_led_item: "#### {Benefit-led heading, usually 2-7 words}"
   note: |
     Fixed change-type labels (New Features, Bug Fixes) are retired as section
     names when a domain name says more. Expanded-format items are H4 headings
-    with merged narrative paragraphs, never Problem/Fix labels.
+    over short bullets, never Problem/Fix labels.
     Read .skilled/skills/sk-doc/sk-create-changelog/assets/changelog-template.md for full format reference.
 
 # ─────────────────────────────────────────────────────────────────
@@ -626,7 +626,7 @@ workflow:
           IF source_type = component or git_history:
             Synthesize from commit messages and changed files
           Compact: one paragraph of 1-2 sentences, 3 at most.
-          Expanded: two to four parts, 5 at most, told at the level of themes. Each part is one lead sentence and 2-4 short bullets.
+          Expanded: two to six parts, usually four, told at the level of themes. Each part is one lead sentence and 2-4 short bullets.
           With a breaking change, end the opening with a > [!IMPORTANT] box: one numbered line per break, linked to its item anchor.
           Write every paragraph and bullet as one source line.
           Lead with WHY, not technical stats.
@@ -637,7 +637,7 @@ workflow:
             ## What's New at a Glance
             - {One change, as one short sentence.}
 
-          EXPANDED FORMAT (the layout of .skilled/changelog/skilled/v4.1.0.0.md):
+          EXPANDED FORMAT (the layout of .skilled/changelog/skilled/v4.2.1.0.md):
             ## Why This Release
               {One short paragraph on the gap}, then one short bullet per gap
             ## What's New at a Glance
@@ -648,7 +648,7 @@ workflow:
               {One or two short paragraphs: what this area does and what changed in it}
               #### {Benefit-led heading, usually 2-7 words} <a id="c-{item-slug}"></a>
               - {Short bullet: one fact, about 8 words}
-              (bullets only, 3-8 of them; one shows a real line of output or a command in code)
+              (3-8 bullets; one shows a real line of output or a command in code. Bullets only by default. An entry may open every item with one short sentence instead, never only some of them)
               (a > [!WARNING] box inside the item where a change breaks something, with the exact step)
               <details> / <summary><b>Smaller fixes</b></summary> / one bullet per fix / </details>
               (optional, last in its section, a blank line after the summary line and before </details>)

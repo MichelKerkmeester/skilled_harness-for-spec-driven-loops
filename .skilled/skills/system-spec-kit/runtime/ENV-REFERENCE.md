@@ -284,6 +284,7 @@ Each `SPECKIT_SKIP_*` gate below can also stay off permanently: git config `spec
 |----------|---------|------|-------------|--------|
 | `SPECKIT_SKIP_COMMENT_HYGIENE` | unset | `=1` | Skips the pre-commit comment-hygiene gate for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
 | `SPECKIT_SKIP_PHRASE_LINT` | unset | `=1` | Skips the pre-commit template phrase lint gate for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
+| `SPECKIT_SKIP_CHANGELOG_LAYOUT` | unset | `=1` | Skips the pre-commit changelog layout gate for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
 | `SPECKIT_SKIP_MIRROR_PARITY` | unset | `=1` | Skips the pre-commit mirror-parity gate for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
 | `SPECKIT_SKIP_CARD_SYNC` | unset | `=1` | Skips the pre-commit prompt-quality-card sync gate for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
 | `SPECKIT_SKIP_MCP_MUTATION_CLASS` | unset | `=1` | Skips the pre-commit MCP mutation-class gate for this commit. | `.skilled/scripts/git-hooks/pre-commit` |
