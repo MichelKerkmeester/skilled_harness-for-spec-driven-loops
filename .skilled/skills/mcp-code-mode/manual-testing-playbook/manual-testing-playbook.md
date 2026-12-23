@@ -1,7 +1,7 @@
 ---
 title: "MCP Code Mode: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review/orchestration guidance, execution expectations, and per-feature validation files for the mcp-code-mode skill."
-version: 1.0.7.2
+version: 1.0.7.3
 ---
 
 # MCP Code Mode: Manual Testing Playbook
@@ -438,15 +438,15 @@ Expected signals: Step 1: response holds a `collections` array; Step 2: each ent
 
 This category covers 6 scenario summaries while the linked feature files remain the canonical execution contract.
 
-### CM-021 | Invalid .utcp_config.json triggers a structured error **(DESTRUCTIVE)**
+### CM-021 | Invalid .utcp_config.json leaves Code Mode without tools **(DESTRUCTIVE)**
 
 #### Description
-Verify Code Mode reports a deterministic config-validation error when `.utcp_config.json` has malformed JSON. Restore original after.
+Verify Code Mode warns on stderr and starts without tools when `.utcp_config.json` has malformed JSON. Restore original after.
 
 #### Scenario Contract
-Prompt summary: As a manual-testing orchestrator, back up `.utcp_config.json`, corrupt it (delete a closing brace), restart Code Mode, observe the error, then restore through Code Mode against the corrupted then-restored config. Verify the error names the config file and the JSON parse failure. Return a concise user-facing pass/fail verdict with the main reason.
+Prompt summary: As a manual-testing orchestrator, back up `.utcp_config.json`, corrupt it (delete a closing brace), restart Code Mode, list the tools and read the server log, then restore and list again. Verify the corrupted run lists no tools and logs a warning with the config file and the JSON parse failure. Return a concise user-facing pass/fail verdict with the main reason.
 
-Expected signals: Step 2: Code Mode startup fails with JSON parse error referencing `.utcp_config.json`; Step 4: after restore, `list_tools()` succeeds again.
+Expected signals: Step 3: Code Mode connects, its log names `.utcp_config.json` and the JSON parse error, and `list_tools()` returns `{ "tools": [] }`. Step 6: after restore, `list_tools()` returns the configured tools again.
 
 #### Test Execution
 > **Feature File:** [CM-021](../manual-testing-playbook/recovery-and-config/invalid-config-error.md)

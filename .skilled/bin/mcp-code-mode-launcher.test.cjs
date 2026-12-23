@@ -17,6 +17,7 @@ const { spawnSync } = require('node:child_process');
 const { describe, test } = require('node:test');
 const {
   main,
+  runServer,
   SERVER_ENTRYPOINT_PATH,
   SERVER_MANIFEST_PATH,
 } = require('./mcp-code-mode-launcher.cjs');
@@ -28,6 +29,8 @@ const { resolveNodeInterpreter } = require('./lib/node-engine-resolver.cjs');
 
 const REPOSITORY_ROOT = path.resolve(__dirname, '..', '..');
 const LAUNCHER_PATH = path.join(__dirname, 'mcp-code-mode-launcher.cjs');
+// The server waits 1 second for its transports and then twice 2 seconds for its children.
+const LONGEST_SERVER_SHUTDOWN_MS = 5_000;
 const REQUIRED_NODE_RANGE = '>=24.22.1 <25.0.0';
 const INITIALIZE_REQUEST = JSON.stringify({
   jsonrpc: '2.0',
@@ -72,6 +75,27 @@ function createClosingChild(exitCode, signal = null) {
   };
   queueMicrotask(() => child.emit('close', exitCode, signal));
   return child;
+}
+
+// Starts the launcher on a child that records its signals, with mocked timers, and
+// hands back the launcher's own SIGTERM handler. A real signal would end the test run.
+function launchRecordedChild(t) {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const signals = [];
+  const child = new EventEmitter();
+  child.killed = false;
+  child.kill = (signal) => {
+    child.killed = true;
+    signals.push(signal);
+  };
+  const exitCode = runServer({
+    nodePath: process.execPath,
+    entrypointPath: SERVER_ENTRYPOINT_PATH,
+    serverArguments: [],
+    spawnProcess: () => child,
+    terminateOnSignal: false,
+  });
+  return { child, signals, exitCode, sendSigterm: process.listeners('SIGTERM').at(-1) };
 }
 
 // The server's build output is untracked, so a checkout that has not installed
@@ -165,6 +189,32 @@ describe('mcp code mode launcher', () => {
     });
 
     assert.equal(exitCode, 37);
+  });
+
+  test('kills a server that ignores a forwarded signal, once its own shutdown had time', async (t) => {
+    const { child, signals, exitCode, sendSigterm } = launchRecordedChild(t);
+
+    sendSigterm();
+    t.mock.timers.tick(LONGEST_SERVER_SHUTDOWN_MS);
+    sendSigterm();
+    assert.deepEqual(signals, ['SIGTERM']);
+
+    t.mock.timers.tick(LONGEST_SERVER_SHUTDOWN_MS);
+    assert.deepEqual(signals, ['SIGTERM', 'SIGKILL']);
+
+    child.emit('close', null, 'SIGKILL');
+    assert.equal(await exitCode, 1);
+  });
+
+  test('sends no SIGKILL after a server that ended in time', async (t) => {
+    const { child, signals, exitCode, sendSigterm } = launchRecordedChild(t);
+
+    sendSigterm();
+    child.emit('close', 0, null);
+    t.mock.timers.tick(LONGEST_SERVER_SHUTDOWN_MS * 10);
+
+    assert.equal(await exitCode, 0);
+    assert.deepEqual(signals, ['SIGTERM']);
   });
 });
 

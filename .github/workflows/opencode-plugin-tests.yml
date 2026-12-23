@@ -199,3 +199,21 @@ jobs:
       - name: Run the .skilled/bin vitest suites
         working-directory: .skilled
         run: node_modules/.bin/vitest run --config vitest.config.bin.ts
+
+      # The Code Mode server runs on Node 24 only, because its isolate addon has no build
+      # for the majors after it. These steps come last, because every step after this one
+      # runs on that Node.
+      - name: Setup the Node the Code Mode server needs
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .skilled/skills/mcp-code-mode/mcp-server/.nvmrc
+
+      # The launcher suite skips its live launches in a checkout without a built server,
+      # so it runs again here, where the build exists.
+      - name: Build the Code Mode server and run its startup and launcher suites
+        run: |
+          set -euo pipefail
+          bash .github/scripts/npm-ci-retry.sh .skilled/skills/mcp-code-mode/mcp-server
+          npm --prefix .skilled/skills/mcp-code-mode/mcp-server run build
+          npm --prefix .skilled/skills/mcp-code-mode/mcp-server test
+          node --test .skilled/bin/mcp-code-mode-launcher.test.cjs
