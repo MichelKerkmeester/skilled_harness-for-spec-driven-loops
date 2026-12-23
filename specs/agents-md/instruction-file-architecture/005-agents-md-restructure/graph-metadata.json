@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "agents-md/instruction-file-architecture/005-agents-md-restructure",
+  "spec_folder": "agents-md/instruction-file-architecture/005-agents-md-restructure",
+  "parent_id": "agents-md/instruction-file-architecture",
+  "children_ids": [
+    "agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract",
+    "agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite",
+    "agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison",
+    "agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "agents md restructure phase parent spec",
+      "agents md restructure goal"
+    ],
+    "key_topics": [
+      "agents",
+      "restructure",
+      "phase",
+      "parent",
+      "spec",
+      "goal",
+      "every",
+      "session",
+      "project",
+      "skilled",
+      "starts",
+      "reading"
+    ],
+    "importance_tier": "important",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      ".skilled/commands/doctor/assets/agents-md-manifest.json",
+      ".skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js",
+      "001-checks-and-contract/goal.md",
+      "002-agents-md-rewrite/goal.md",
+      "003-behaviour-comparison/goal.md",
+      "004-docs-and-release/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "Every session of every project that uses Skilled starts by reading `AGENTS.md`",
+    "created_at": "2026-12-23T21:11:03Z",
+    "last_save_at": "2026-12-23T21:52:01.081Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:11d1e564e399738e4e71d5fd26ca1f361db9715f2455bca7ea22a565d0528ff4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6ccaa5223d270d9f4a7d45b6419d41dd9eaa2ee8b0371a8762375d8c2831fb9e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

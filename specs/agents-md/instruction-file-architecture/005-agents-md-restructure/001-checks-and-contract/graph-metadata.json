@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "packet_id": "agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract",
+  "spec_folder": "agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract",
+  "parent_id": "agents-md/instruction-file-architecture/005-agents-md-restructure",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "checks and contract",
+      "phase 1 checks and contract",
+      "checks and contract plan",
+      "checks and contract tasks",
+      "checks and contract acceptance criteria",
+      "checks and contract goal",
+      "checks and contract implementation summary"
+    ],
+    "key_topics": [
+      "checks",
+      "contract",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "manifest",
+      "names"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/commands/doctor/assets/agents-md-manifest.json",
+      ".skilled/commands/doctor/scripts/agents-md-manifest.cjs",
+      ".skilled/commands/doctor/scripts/agents-md-check.cjs",
+      ".skilled/commands/doctor/scripts/agents-md-embed.cjs",
+      ".skilled/commands/doctor/scripts/lib/agents-md-sections.cjs",
+      ".skilled/commands/doctor/agents-md.md",
+      ".skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js",
+      ".skilled/skills/sk-code/sk-code-review/scripts/tests/check-rule-copies.test.sh",
+      ".skilled/skills/sk-code/sk-code-review/scripts/README.md",
+      ".github/ISSUE_TEMPLATE/config.yml",
+      ".skilled/bin/bots.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "The manifest names a repository that does not exist under that name, so 21 of its 112 tests skip themselves and nobody sees that its release history is out of date",
+    "created_at": "2026-12-23T21:11:03Z",
+    "last_save_at": "2026-12-23T21:52:04.987Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4da07f34d526c706d3a90255fe23113b37d8261f92c867011f6979d1f7d6b1e9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2049014c7eb05476fd1eca1ea1a89e34b836b673f2903fa6b2b8d84f216053be",
+      "plan.md": "e57737dd4e2f09f6bdd8411e6cc26f3e4b974ec23a94eeb5e128a4bda09d555e",
+      "tasks.md": "49dbae54ee56daa8745d1ef121593124cdecfa7a94d95c0d8cb9a29ad19e51e7",
+      "implementation-summary.md": "7848f690c4f4746a75037fd94eb64cd501068227536efd4f81bad33b60dfbc59"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
