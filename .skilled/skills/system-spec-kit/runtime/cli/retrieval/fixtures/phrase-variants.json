@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a3c930ffbd0777b86f500180e457372187fa578fdf5a372632c6f98f76805c9d",
+  "manifestHash": "2afab224c406c621b766b5bfc236fec5da35039c604548fb8155e236df34419e",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -91159,6 +91159,9 @@
     "phase map and prearchive rewrites tasks": [
       "phase map and prearchive rewrites tasks"
     ],
+    "phase map date": [
+      "phase map date"
+    ],
     "phase map repair evidence": [
       "phase map repair evidence"
     ],
@@ -130326,6 +130329,9 @@
     "status compatibility": [
       "status compatibility"
     ],
+    "status complete warning": [
+      "status complete warning"
+    ],
     "status completion consistency gate on ignored": [
       "STATUS_COMPLETION_CONSISTENCY_GATE on ignored"
     ],
@@ -134776,6 +134782,9 @@
     "system spec kit 2 19 7 0": [
       "system-spec-kit 2.19.7.0"
     ],
+    "system spec kit 2 19 8 0": [
+      "system-spec-kit 2.19.8.0"
+    ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
     ],
@@ -135489,6 +135498,9 @@
     ],
     "system spec kit v2 19 7 0": [
       "system-spec-kit v2.19.7.0"
+    ],
+    "system spec kit v2 19 8 0": [
+      "system-spec-kit v2.19.8.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a3c930ffbd0777b86f500180e457372187fa578fdf5a372632c6f98f76805c9d",
+  "manifestHash": "2afab224c406c621b766b5bfc236fec5da35039c604548fb8155e236df34419e",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -20670,6 +20670,7 @@
     "ed2fb8cded": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/033-visual-verification/acceptance-criteria.md",
     "ed32b09815": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/026-external-surface-priority-build/004-router-version-parity/tasks.md",
     "ed331dbecb": "specs/system-speckit/spec-authoring-and-continuity/007-speckit-command-gates-step-order-drift/spec.md",
+    "ed34357533": ".skilled/skills/system-spec-kit/changelog/v2.19.8.0.md",
     "ed3571c908": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/006-generated-metadata-build/002-scoped-backfill-boundary/plan.md",
     "ed36807ac2": "specs/system-speckit/runtime-and-release/002-align-runtime-code-with-sk-code-skilled/plan.md",
     "ed372e2501": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/050-handover-doc-alignment-2/implementation-summary.md",
@@ -120020,6 +120021,9 @@
     "phase map and prearchive rewrites tasks": [
       "f2393ea685"
     ],
+    "phase map date": [
+      "ed34357533"
+    ],
     "phase map repair evidence": [
       "503abb6249"
     ],
@@ -160948,6 +160952,9 @@
       "24e77d3ea1",
       "f8147f3cd7"
     ],
+    "status complete warning": [
+      "ed34357533"
+    ],
     "status completion consistency gate on ignored": [
       "0c0239b42c",
       "a73b0612cb",
@@ -165565,6 +165572,9 @@
     "system spec kit 2 19 7 0": [
       "ce8b5558fe"
     ],
+    "system spec kit 2 19 8 0": [
+      "ed34357533"
+    ],
     "system spec kit 2 6 1 0": [
       "bc924b43ad"
     ],
@@ -166284,6 +166294,9 @@
     ],
     "system spec kit v2 19 7 0": [
       "ce8b5558fe"
+    ],
+    "system spec kit v2 19 8 0": [
+      "ed34357533"
     ],
     "system spec kit v2 2 0 0": [
       "6a03f6b687"
