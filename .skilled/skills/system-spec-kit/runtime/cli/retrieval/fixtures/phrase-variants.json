@@ -1,5 +1,5 @@
 {
-  "manifestHash": "7612c3c5fc5401a78d7fb008a65d1f9a093db44424089e04f9fd293a8aeb3025",
+  "manifestHash": "fe632a16efe460903c645e34a511bb54415f887fb20aa778ba7e28d86e286d91",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -70296,6 +70296,9 @@
     "machine routing moves": [
       "machine routing moves"
     ],
+    "machine text filter": [
+      "machine text filter"
+    ],
     "macos daemon ipc sock einval": [
       "macOS daemon-ipc.sock einval"
     ],
@@ -133924,6 +133927,9 @@
     "system skilled advisor 2 1 11 0": [
       "system-skilled-advisor 2.1.11.0"
     ],
+    "system skilled advisor 2 1 12 0": [
+      "system-skilled-advisor 2.1.12.0"
+    ],
     "system skilled advisor 2 1 2 0": [
       "system-skilled-advisor 2.1.2.0"
     ],
@@ -133992,6 +133998,9 @@
     ],
     "system skilled advisor v2 1 11 0": [
       "system-skilled-advisor v2.1.11.0"
+    ],
+    "system skilled advisor v2 1 12 0": [
+      "system-skilled-advisor v2.1.12.0"
     ],
     "system skilled advisor v2 1 2 0": [
       "system-skilled-advisor v2.1.2.0"
@@ -135831,6 +135840,9 @@
     ],
     "task marker stripping": [
       "task marker stripping"
+    ],
+    "task notice advisor line": [
+      "task notice advisor line"
     ],
     "task notification spec gate": [
       "task notification spec gate"
