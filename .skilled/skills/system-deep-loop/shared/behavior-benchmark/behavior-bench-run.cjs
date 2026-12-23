@@ -15,6 +15,10 @@ const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const { spawn, spawnSync, execFileSync } = require('node:child_process');
 const { ARTIFACTS, loadOutcomeKey, scoreOutcome } = require(path.join(__dirname, 'outcome-score.cjs'));
+// The fan-out runner loads the same rule, so both accept and refuse the same Vibe releases.
+const { isSupportedVibeVersion, readVibeVersion, VIBE_VERSION_RANGE } = require(
+  path.join(__dirname, '../../runtime/scripts/vibe-version.cjs'),
+);
 
 // ── Exit codes ───────────────────────────────────────────────────────────────
 const EXIT_OK = 0; // result JSON written (even for failed/killed runs)
@@ -552,14 +556,13 @@ const LEG_PREFLIGHT = {
   'opencode-go-flash': {
     binary: 'opencode',
     versionKind: 'opencode-v2',
-    baselineVersion: '2.3.2',
+    baselineVersion: '2.5.1',
     helpArgs: ['run', '--help'],
     flags: ['--standalone', '-m', '--auto', '--format'],
   },
   'vibe-flash': {
     binary: 'vibe',
-    versionKind: 'exact',
-    version: '3.2.1',
+    versionKind: 'vibe-patch-floor',
     helpArgs: ['--help'],
     flags: [
       '--prompt-file',
@@ -602,7 +605,7 @@ function resolveBinaryOnPath(binary, searchPath) {
   return null;
 }
 
-function probeBinaryVersion(binaryPath, env) {
+function probeBinaryVersion(binaryPath, spec, env) {
   const result = spawnSync(binaryPath, ['--version'], {
     encoding: 'utf8',
     timeout: PROBE_TIMEOUT_MS,
@@ -613,7 +616,11 @@ function probeBinaryVersion(binaryPath, env) {
   if (result.status !== 0) {
     throw new Error('--version exited with status ' + result.status);
   }
-  const output = [result.stdout || '', result.stderr || ''].join('\n');
+  // The fan-out runner reads the Vibe version from stdout alone, so this probe does too.
+  const streams = spec.versionKind === 'vibe-patch-floor'
+    ? [result.stdout]
+    : [result.stdout, result.stderr];
+  const output = streams.map((stream) => stream || '').join('\n');
   const line = output.split(/\r?\n/).map((value) => value.trim()).find((value) => value.length > 0);
   return line || '';
 }
@@ -638,6 +645,9 @@ function probeUnconfirmedFlags(binaryPath, spec, env) {
 }
 
 function versionMatchesPreflight(spec, versionOutput) {
+  if (spec.versionKind === 'vibe-patch-floor') {
+    return isSupportedVibeVersion(readVibeVersion(versionOutput));
+  }
   const normalized = String(versionOutput || '').trim();
   const match = /(?:^|\s)v?(\d+)\.(\d+)\.(\d+)(?:[-+][\w.-]+)?(?=$|\s)/.exec(normalized);
   if (!match) return false;
@@ -691,7 +701,7 @@ function preflightLeg(legName, options = {}) {
   try {
     version = typeof probes.probeVersion === 'function'
       ? probes.probeVersion(binaryPath, context)
-      : probeBinaryVersion(binaryPath, env);
+      : probeBinaryVersion(binaryPath, spec, env);
   } catch (error) {
     throw preflightError(
       legName,
@@ -703,9 +713,12 @@ function preflightLeg(legName, options = {}) {
     throw preflightError(legName, 'binary "' + spec.binary + '" --version returned no version');
   }
   if (!versionMatchesPreflight(spec, version)) {
-    const expected = spec.versionKind === 'opencode-v2'
-      ? 'an OpenCode v2 version (baseline ' + spec.baselineVersion + ')'
-      : 'version "' + spec.version + '"';
+    let expected = 'version "' + spec.version + '"';
+    if (spec.versionKind === 'opencode-v2') {
+      expected = 'an OpenCode v2 version (baseline ' + spec.baselineVersion + ')';
+    } else if (spec.versionKind === 'vibe-patch-floor') {
+      expected = 'vibe ' + VIBE_VERSION_RANGE;
+    }
     throw preflightError(
       legName,
       'binary "' + spec.binary + '" reported version "' + version + '", expected ' + expected,

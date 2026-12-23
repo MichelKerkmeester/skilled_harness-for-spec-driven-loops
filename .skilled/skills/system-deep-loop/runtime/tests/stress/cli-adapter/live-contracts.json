@@ -48,6 +48,6 @@
     "version": "3.2.4",
     "models": ["deepseek-flash"],
     "credentialEnv": "MISTRAL_API_KEY",
-    "contract": "Vibe 3.2.4 is enforced before dispatch and the model must be the deepseek-flash roster alias. Each lineage gets its own VIBE_HOME, and the run's export.json decides the verdict: exit 0 with a finished record is success, exit 3 with a record is partial, and a missing or non-zero record is failure."
+    "contract": "Vibe 3.2.4 or a later 3.2 patch is enforced before dispatch and the model must be the deepseek-flash roster alias. Each lineage gets its own VIBE_HOME, and the run's export.json decides the verdict: exit 0 with a finished record is success, exit 3 with a record is partial, and a missing or non-zero record is failure."
   }
 }

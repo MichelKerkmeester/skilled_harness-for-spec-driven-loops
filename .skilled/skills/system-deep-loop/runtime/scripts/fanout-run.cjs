@@ -17,6 +17,12 @@ const { spawn, spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 
 const { resolveOpencodeBinary } = require('./opencode-version.cjs');
+const {
+  isSupportedVibeVersion,
+  readVibeVersion,
+  VIBE_VERSION,
+  VIBE_VERSION_RANGE,
+} = require('./vibe-version.cjs');
 const { STOP_REASONS } = require('../lib/deep-loop/lifecycle-taxonomy.cjs');
 const { SECRET_PATTERNS } = require('../lib/deep-loop/secret-redaction.cjs');
 
@@ -5150,7 +5156,6 @@ function buildPiLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermiss
   });
 }
 
-const VIBE_VERSION = '3.2.4';
 // Mirrors VIBE_SUPPORTED_MODELS in lib/deep-loop/executor-config.ts; the runner and the
 // config validator must refuse the same aliases, and a test asserts the copies agree.
 const VIBE_ALLOWED_MODELS = new Set(['deepseek-flash', 'mistral-5-flash']);
@@ -5260,11 +5265,10 @@ function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermi
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   fs.rmSync(probeHome, { recursive: true, force: true });
-  const versionOutput = typeof versionResult.stdout === 'string' ? versionResult.stdout.trim() : '';
-  const reportedVersion = versionOutput.replace(/^vibe\s+/i, '').split(/\s+/)[0] || '';
-  if (versionResult.error || versionResult.status !== 0 || reportedVersion !== VIBE_VERSION) {
+  const reportedVersion = readVibeVersion(versionResult.stdout);
+  if (versionResult.error || versionResult.status !== 0 || !isSupportedVibeVersion(reportedVersion)) {
     throw inputError(
-      `cli-mistral-vibe requires vibe ${VIBE_VERSION}; found '${reportedVersion || 'unknown'}'`,
+      `cli-mistral-vibe requires vibe ${VIBE_VERSION_RANGE}; found '${reportedVersion || 'unknown'}'`,
     );
   }
 

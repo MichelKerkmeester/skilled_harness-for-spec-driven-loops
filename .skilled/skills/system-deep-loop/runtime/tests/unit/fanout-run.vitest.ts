@@ -1609,11 +1609,18 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     VIBE_ROSTER_ALIASES: ReadonlySet<string>;
   };
 
-  function writeVibeStub(binDir: string, version = '3.2.4'): string {
+  const { preflightLeg } = requireCjs('../../../shared/behavior-benchmark/behavior-bench-run.cjs') as {
+    preflightLeg: (
+      legName: string,
+      options: { probes: Record<string, () => unknown> },
+    ) => { version: string };
+  };
+
+  function writeVibeStub(binDir: string, stdout = 'vibe 3.2.4\n', stderr = ''): string {
     const stubPath = join(binDir, 'vibe');
     writeFileSync(
       stubPath,
-      `#!/bin/sh\nif [ "$1" = "--version" ]; then printf 'vibe %s\\n' '${version}'; exit 0; fi\nexit 0\n`,
+      `#!/bin/sh\nif [ "$1" = "--version" ]; then printf '%s' '${stdout}'; printf '%s' '${stderr}' >&2; exit 0; fi\nexit 0\n`,
       { mode: 0o755 },
     );
     writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
@@ -1741,10 +1748,28 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     )).toThrow(/command -v vibe failed/);
   });
 
-  it('rejects a vibe version other than the pinned release', () => {
-    const binDir = makeTempDir('fanout-run-vibe-wrong-version-');
-    writeVibeStub(binDir, '3.0.0');
-    expect(() => buildLineageCommand(
+  // One table runs through the runner and the behavior benchmark, so neither can accept
+  // output the other refuses. It varies the stream and the line too, because sharing the
+  // version rule alone does not make both scripts read the same text.
+  it.each([
+    { name: 'the lowest accepted release', stdout: 'vibe 3.2.4\n', found: '3.2.4', accepted: true },
+    { name: 'a later patch', stdout: 'vibe 3.2.7\n', found: '3.2.7', accepted: true },
+    { name: 'a two-digit patch', stdout: 'vibe 3.2.10\n', found: '3.2.10', accepted: true },
+    { name: 'an older patch', stdout: 'vibe 3.2.3\n', found: '3.2.3', accepted: false },
+    { name: 'a pre-release', stdout: 'vibe 3.2.5rc1\n', found: '3.2.5rc1', accepted: false },
+    { name: 'a dashed pre-release', stdout: 'vibe 3.2.5-rc1\n', found: '3.2.5-rc1', accepted: false },
+    { name: 'a later minor', stdout: 'vibe 3.3.0\n', found: '3.3.0', accepted: false },
+    { name: 'an older minor', stdout: 'vibe 3.0.0\n', found: '3.0.0', accepted: false },
+    { name: 'another major', stdout: 'vibe 4.2.5\n', found: '4.2.5', accepted: false },
+    { name: 'a version on stderr only', stdout: '', stderr: 'vibe 3.2.5\n', found: '', accepted: false },
+    { name: 'a version on the line after the name', stdout: 'vibe\n3.2.5\n', found: 'vibe', accepted: false },
+    { name: 'a notice line before the version', stdout: 'Update ready\nvibe 3.2.5\n', found: 'Update', accepted: false },
+    { name: 'empty lines before the version', stdout: '\n\nvibe 3.2.5\n', found: '3.2.5', accepted: true },
+    { name: 'a warning on stderr', stdout: 'vibe 3.2.5\n', stderr: 'warning\n', found: '3.2.5', accepted: true },
+  ])('gives $name the same answer in the runner and the behavior benchmark', ({ stdout, stderr, found, accepted }) => {
+    const binDir = makeTempDir('fanout-run-vibe-version-');
+    writeVibeStub(binDir, stdout, stderr);
+    const buildWithRunner = () => buildLineageCommand(
       { kind: 'cli-mistral-vibe', model: 'deepseek-flash' },
       'p',
       'workspace-write',
@@ -1752,9 +1777,30 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
       {
         env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
         repoRoot: makeVibeRepo(),
-        lineageDir: makeTempDir('fanout-run-vibe-wrong-version-lineage-'),
+        lineageDir: makeTempDir('fanout-run-vibe-version-lineage-'),
       },
-    )).toThrow(/requires vibe 3\.2\.4; found '3\.0\.0'/);
+    );
+    const preflightBenchmark = () => preflightLeg('vibe-flash', {
+      probes: {
+        resolveBinary: () => join(binDir, 'vibe'),
+        confirmFlags: () => [],
+      },
+    });
+    const reportedLine = stdout.trim().split('\n')[0];
+
+    if (accepted) {
+      expect(buildWithRunner().command).toBe('vibe');
+      expect(preflightBenchmark().version).toBe(reportedLine);
+    } else {
+      expect(buildWithRunner).toThrow(
+        `requires vibe 3.2.4 or a later 3.2 patch; found '${found || 'unknown'}'`,
+      );
+      expect(preflightBenchmark).toThrow(
+        found
+          ? `reported version "${reportedLine}", expected vibe 3.2.4 or a later 3.2 patch`
+          : '--version returned no version',
+      );
+    }
   });
 
   it('rejects an off-roster model alias', () => {

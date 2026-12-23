@@ -14,7 +14,7 @@ trigger_phrases:
 
 This folder contains the CommonJS scripts for graph operations, state reduction, convergence, executor dispatch, fan-out and loop locking. Most are CLI entry points. Each one validates its command boundary and emits the documented result or exit code.
 
-Many scripts delegate domain behavior to `../lib/`. Some carry their domain logic in place, such as `fanout-run.cjs`, `reduce-state.cjs`, `convergence.cjs` and `fanout-merge.cjs`. Some have no CLI entry and are shared script-side modules: `fanout-pool.cjs`, `fanout-salvage.cjs`, `opencode-version.cjs` and `runtime-bootstrap.cjs`. Deep-loop mode workflows consume the scripts.
+Many scripts delegate domain behavior to `../lib/`. Some carry their domain logic in place, such as `fanout-run.cjs`, `reduce-state.cjs`, `convergence.cjs` and `fanout-merge.cjs`. Some have no CLI entry and are shared script-side modules: `fanout-pool.cjs`, `fanout-salvage.cjs`, `opencode-version.cjs`, `runtime-bootstrap.cjs` and `vibe-version.cjs`. Deep-loop mode workflows consume the scripts.
 
 ---
 
@@ -83,6 +83,7 @@ The `lib/` child contains CLI-only guards and writer-lock helpers.
 | `workflow-steps.cjs` | Carries the multi-line step programs the research and review workflows once ran inline as `node -e` bodies, one subcommand each, so a workflow step makes one plain call: `prior-lineage`, `extend-research`, `extend-review`, `generation`, `run-open-research`, `run-open-review`, `max-duration` and `replay-legacy-review`. A malformed state-log line is skipped with a warning on stderr, and a read failure other than a missing file fails the step. |
 | `verify-authority.cjs` | Read-only verifier that reads each mode's `authority-<mode>.json` record straight from disk, independent of the flip runner. A missing record is reported as source `default` and an unparsable one as `malformed`. Takes `[--authority-root <path>]` and prints JSON with `allOnLedger`. Exits 0 when every mode is on the ledger with the dark writer, 2 when one is not and 1 on a script error. |
 | `verify-iteration.cjs` | Validates iteration artifacts and their required evidence. |
+| `vibe-version.cjs` | Holds the one Vibe version rule: `vibe 3.2.4` or a later 3.2 patch, compared as numbers, with pre-releases and every other minor or major refused. It reads the first non-empty line of stdout. `fanout-run.cjs` and `../../shared/behavior-benchmark/behavior-bench-run.cjs` both load it. |
 
 ---
 
