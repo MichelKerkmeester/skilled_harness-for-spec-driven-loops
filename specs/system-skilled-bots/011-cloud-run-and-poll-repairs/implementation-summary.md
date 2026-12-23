@@ -78,6 +78,7 @@ Each fix started with a test that failed on the old code. The affected suites, t
 | Work in a separate worktree | The operator answered "A) Create a git worktree (Recommended)" on 2026-12-23 |
 | Hold the fixes in this packet | The operator answered "B) specs/system-skilled-bots/011-cloud-run-and-poll-repairs (Recommended)" |
 | Repair the report script here too | The operator answered "Yes, repair it (Recommended)" for `ci-router-vocabulary-reach.cjs` |
+| Merge to main and push | The operator answered "Merge to main and push (Recommended)" on 2026-12-23, after the full suite passed |
 | Yield before every entry instead of every group | One entry takes about 13 ms, so the listener never waits longer than that for this pass |
 <!-- /ANCHOR:decisions -->
 
