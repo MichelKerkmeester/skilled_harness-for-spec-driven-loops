@@ -195,7 +195,7 @@
     ],
     "causal_summary": "After phase 004 the factory can claim a ticket and publish a diff, but only a stub does the work in between",
     "created_at": "2026-12-22T06:14:07Z",
-    "last_save_at": "2026-12-22T22:40:47.293Z",
+    "last_save_at": "2026-12-23T00:13:11.324Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,12 +205,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a05df3b205ca100c83362fd9af3ffa2e4913d87a655d81565bcb85297abd0587",
+    "source_fingerprint": "sha256:11b06f43fc7e2e114508872ba6127e018e5a7b62ca34befbdf232a76a4bdca16",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "54d8affb04f3ad161ae4a2e08af59b8859220e1ae6942a6b6ec137a704c28a33",
       "plan.md": "5fafabf807e51461df273cccf6499f267edd7e5674efd8106f08a99ce88aef10",
-      "tasks.md": "585ee4d2c26cbba648845f329c4106c120e66fc2b09111b9806af594f7f53df2",
+      "tasks.md": "0de12c2efc576a40f56c82809652fff66684ff03bf49d40e2d3910c720b92420",
       "implementation-summary.md": "0abde41970875264e361d4e0ff495bbb1ca68d14ac90005f1f2d7c25647de997"
     },
     "last_active_child_id": null,

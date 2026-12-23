@@ -332,6 +332,13 @@ describe('fields', () => {
     expect(parseProfile(changed(path, value, widerProfile()), CLONE)).toEqual({ ok: false, reason, detail });
   });
 
+  it('refuses a second tracker of the same kind', () => {
+    const [clickup, github] = fullProfile().trackers as Json[];
+    const trackers = [clickup, github, { ...github, scope: 'acme/gadgets' }];
+
+    expect(parseProfile({ ...fullProfile(), trackers }, CLONE)).toEqual({ ok: false, reason: 'field-invalid', detail: 'trackers[2].kind' });
+  });
+
   it.each([
     [['src/', '.skilled/skills/sk-code/'], true],
     [['.skilled/'], true],

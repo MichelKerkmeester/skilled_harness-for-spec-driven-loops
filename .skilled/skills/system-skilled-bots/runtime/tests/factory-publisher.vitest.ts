@@ -13,7 +13,8 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { jobRef, readCommit, takeGitBaseline } from '../factory/commit-build.js';
+import { commitTree, jobRef, readCommit, roundRef, takeGitBaseline } from '../factory/commit-build.js';
+import { DESIGN_MAP_FILE } from '../factory/design-map.js';
 import { acquireFactoryLock, itemFile, jobFile } from '../factory/factory-state.js';
 import { commentMarker } from '../factory/outgoing-text.js';
 import { publishJob } from '../factory/publisher.js';
@@ -27,9 +28,9 @@ import { startFakeGithub } from './support/fake-github.js';
 import {
   addPullRequestTree, makeFactoryWorld, placeOf, secretReader, WORLD_APP, WORLD_IDENTITY, worldGit, writeFiles, writeItem, writeJob, writeSharedRun,
 } from './support/factory-support.js';
-import { cleanupTemp } from './support.js';
+import { cleanupTemp, tempDir } from './support.js';
 
-import type { PublishInput, PublishPoint } from '../factory/publisher.js';
+import type { ParityPublishJob, PublishInput, PublishPoint } from '../factory/publisher.js';
 import type { PublishJob, WorkItem } from '../factory/records.js';
 import type { NeedsYouAnswer } from '../lib/needs-you.js';
 import type { FakeGithub, FakeGithubOptions, FakeRequest } from './support/fake-github.js';
@@ -349,7 +350,8 @@ describe('refused tree', () => {
     ['git-config', (world, clone) => worldGit(world, clone, 'config', 'core.sshCommand', 'touch x')],
     ['git-filter', (_, clone) => writeFiles(clone, { 'src/.gitattributes': '*.ts filter=x\n', 'src/a.ts': 'a\n' })],
     ['tree-build-failed', (world, clone) => {
-      const tree = worldGit(world, clone, 'rev-parse', `${world.base}^{tree}`);
+      // A folder's tree, because without the root tree the profile read refuses before the build starts.
+      const tree = worldGit(world, clone, 'rev-parse', `${world.base}:src`);
       rmSync(join(clone, '.git', 'objects', tree.slice(0, 2), tree.slice(2)));
     }],
   ];
@@ -864,5 +866,208 @@ describe('kill', () => {
       expect(item).toMatchObject({ pullRequest: 1, branch: BRANCH, headCommit: worldGit(world, world.remote, 'rev-parse', BRANCH) });
       expect(tokenFiles(world)).toEqual([]);
     }
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 11. RULE FILES
+// ───────────────────────────────────────────────────────────────────
+
+describe('rule-file-edit', () => {
+  const HUB = '.skilled/skills/sk-code/';
+  const REGISTRY = `${HUB}sk-code-quality/assets/quality-defaults.json`;
+  const CHECKLIST = '.skilled/skills/system-spec-kit/references/workflows/spec-folder-authoring-checklist.md';
+  const ROW = { file: `hub:${CHECKLIST.slice('.skilled/skills/'.length)}`, hubRepo: true };
+  const BOTS = { 'factory-ticket': { rule: 'ticket', stops: ['plan'] }, 'factory-fix': { rule: 'fix' }, 'factory-upkeep': { rule: 'upkeep' } };
+
+  /** A finished run of a bot in a repository that holds the rules. */
+  function ruleWorld(input: { botId: string; ruleChanges: boolean; files: Record<string, string>; registry?: string }): FactoryWorld {
+    const bots = { ...BOTS, 'factory-standards': { rule: 'standards', ruleChanges: input.ruleChanges } };
+    const world = makeFactoryWorld({ bots, allowedPaths: ['src/', '.skilled/skills/'] });
+    addToBase(world, { [REGISTRY]: input.registry ?? JSON.stringify({ checklists: [ROW] }), [CHECKLIST]: '# Checklist\n', [`${HUB}SKILL.md`]: '# Rules\n' });
+    writeSharedRun(world, 'run-1', input.botId);
+    writeItem(world);
+    writeJob(world, { botId: input.botId, baseCommit: worldGit(world, world.loaded.profile.clone, 'rev-parse', 'HEAD') });
+    writeFiles(world.loaded.profile.clone, input.files);
+    return world;
+  }
+
+  it.each<[string, string, boolean, Record<string, string>]>([
+    ['the rule bot under .skilled/ without an entry', 'factory-standards', false, { '.skilled/notes.md': 'x\n' }],
+    ['the rule bot under .skilled/bin/', 'factory-standards', false, { '.skilled/bin/x.cjs': 'x\n' }],
+    ['the rule bot on a rule where rules may change', 'factory-standards', true, { [`${HUB}SKILL.md`]: 'x\n' }],
+    ['the rule bot on a default row that the same tree takes out', 'factory-standards', true, { [CHECKLIST]: 'x\n', [REGISTRY]: '{"checklists":[]}' }],
+    ['the upkeep bot on a rule', 'factory-upkeep', true, { [`${HUB}SKILL.md`]: 'x\n' }],
+    ['the fixer on the file of a default row', 'factory-fix', true, { [CHECKLIST]: 'x\n' }],
+  ])('refuses %s', async (_, botId, ruleChanges, files) => {
+    const world = ruleWorld({ botId, ruleChanges, files });
+    const github = await fakeGithub(world);
+    expect(await publish(world, github)).toMatchObject({ ok: false, reason: 'refused:rule-file-edit' });
+    expect(remoteRefs(world).split('\n')).toHaveLength(1);
+    expect(github.requests).toEqual([]);
+  });
+
+  it.each<[string, string, boolean, Record<string, string>]>([
+    ['an approved ticket', 'factory-ticket', true, { [`${HUB}SKILL.md`]: 'x\n', [CHECKLIST]: 'x\n' }],
+    ['the fixer where no rule is developed', 'factory-fix', false, { [CHECKLIST]: 'x\n' }],
+    ['a code fix of the rule bot', 'factory-standards', true, { 'src/feature.ts': 'export const feature = 1;\n' }],
+  ])('publishes the tree of %s', async (_, botId, ruleChanges, files) => {
+    const world = ruleWorld({ botId, ruleChanges, files });
+    parkQuestion(world, {}, 'May I change the rule?', botId);
+    writeJob(world, { ...storedJob(world), questionId: 'ask-1' });
+    expect(await publish(world, await fakeGithub(world))).toEqual({ ok: true, value: 'published' });
+  });
+
+  it('publishes nothing when the base commit has a registry it cannot read', async () => {
+    const world = ruleWorld({ botId: 'factory-standards', ruleChanges: true, files: { 'src/a.ts': 'a\n' }, registry: '{"checklists":[{"file":"x.md"}]}' });
+    expect(await publish(world, await fakeGithub(world))).toMatchObject({ ok: false, reason: 'refused:tree-build-failed' });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 12. A COMMIT THAT IS ALREADY BUILT
+// ───────────────────────────────────────────────────────────────────
+
+describe('source commit', () => {
+  const CHECKED = 'feature/checkout';
+  const FIX_BRANCH = 'factory/parity-86abc-1';
+  const JOB = 'parity-86abc-1';
+  const PAGE = 'src/Page.tsx';
+  const COPY = '<main>\n  <span data-part="total" className="a">x</span>\n</main>\n';
+  const MAP = JSON.stringify({
+    version: 1,
+    entries: {
+      Checkout: { design: 'https://www.figma.com/design/abc/x?node-id=1-2', at: 'app:/checkout?fixture=design', root: 'main', parts: { Total: '[data-part="total"]' } },
+    },
+  });
+
+  interface SourceWorld {
+    world: FactoryWorld;
+    github: FakeGithub;
+    /** The commit of the person's branch that was checked. */
+    start: string;
+    source: string;
+  }
+
+  /** A kept repair round on a person's branch, while the clone stands on the base. */
+  async function sourceWorld(files: Record<string, string>, job: Partial<ParityPublishJob> = {}): Promise<SourceWorld> {
+    const world = makeFactoryWorld({ bots: { 'factory-parity': { rule: 'parity' } } });
+    const { clone } = world.loaded.profile;
+    addToBase(world, { [DESIGN_MAP_FILE]: MAP });
+    const folder = join(tempDir('factory-round-'), 'tree');
+    worldGit(world, clone, 'worktree', 'add', '-q', '--detach', folder, 'HEAD');
+    writeFiles(folder, { [PAGE]: COPY });
+    worldGit(world, folder, 'add', '-A');
+    worldGit(world, folder, 'commit', '-q', '-m', 'feat: checkout');
+    worldGit(world, folder, 'push', '-q', world.remote, `HEAD:refs/heads/${CHECKED}`);
+    const start = worldGit(world, folder, 'rev-parse', 'HEAD');
+    writeFiles(folder, files);
+    worldGit(world, folder, 'add', '-A');
+    const built = commitTree(placeOf(world), {
+      tree: worldGit(world, folder, 'write-tree'), parent: start, message: 'fix: round', ref: roundRef('parity-86abc', '1', 1),
+    });
+    if (!built.ok) throw new Error(built.reason);
+    writeSharedRun(world, 'run-1', 'factory-parity');
+    writeItem(world, { id: 'parity-86abc', kind: 'parity', source: 'clickup' });
+    const fields: Partial<ParityPublishJob> = {
+      id: JOB, itemId: 'parity-86abc', botId: 'factory-parity', workFolder: '/nonexistent-tree', baseCommit: start,
+      baseBranch: CHECKED, sourceCommit: built.value, text: 'Two layers fixed.', ...job,
+    };
+    writeJob(world, fields);
+    return { world, github: await fakeGithub(world), start, source: built.value };
+  }
+
+  const FIXED = { [PAGE]: COPY.replace('"a"', '"b"') };
+  const send = ({ world, github }: SourceWorld): ReturnType<typeof publishJob> => publish(world, github, { jobId: JOB });
+  const bodyOf = (github: FakeGithub): string => (writes(github)[0].body as { body: string }).body;
+
+  /** What a person does to the checked branch from another computer. */
+  function pushElsewhere({ world }: SourceWorld, from: string, ...force: string[]): string {
+    const folder = tempDir('factory-person-');
+    worldGit(world, folder, 'clone', '-q', world.remote, '.');
+    worldGit(world, folder, 'checkout', '-q', '-B', 'own', from);
+    worldGit(world, folder, 'commit', '-q', '--allow-empty', '-m', 'feat: more');
+    worldGit(world, folder, 'push', '-q', ...force, 'origin', `HEAD:refs/heads/${CHECKED}`);
+    return worldGit(world, folder, 'rev-parse', 'HEAD');
+  }
+
+  it('pushes that very commit to a new branch and asks to merge it into the checked one', async () => {
+    const made = await sourceWorld(FIXED);
+    const { world, github, start, source } = made;
+    const { clone } = world.loaded.profile;
+    const head = worldGit(world, clone, 'rev-parse', 'HEAD');
+    expect(await send(made)).toEqual({ ok: true, value: 'published' });
+    expect(worldGit(world, world.remote, 'rev-parse', FIX_BRANCH, CHECKED).split('\n')).toEqual([source, start]);
+    expect(github.pulls).toMatchObject([{ head: FIX_BRANCH, base: CHECKED }]);
+    expect(bodyOf(github)).not.toContain('branch is now at');
+    expect(storedItem(world, 'parity-86abc')).toMatchObject({ branch: FIX_BRANCH, headCommit: source, pullRequest: 1 });
+    expect(readCommit(placeOf(world), jobRef(JOB))).toBeNull();
+    expect(worldGit(world, clone, 'rev-parse', 'HEAD')).toBe(head);
+    expect(tokenFiles(world)).toEqual([]);
+  });
+
+  it('names both commits once when the checked branch moved on, also after a restart', async () => {
+    const made = await sourceWorld(FIXED);
+    const { world, github, start } = made;
+    const now = pushElsewhere(made, `origin/${CHECKED}`);
+    await breakAt(world, github, 'before:opened', { jobId: JOB });
+    expect(await send(made)).toEqual({ ok: true, value: 'published' });
+    expect(bodyOf(github).split(`checked at ${start}, branch is now at ${now}`)).toHaveLength(2);
+    expect(bodyOf(github)).toContain('Two layers fixed.');
+    expect(worldGit(world, world.remote, 'rev-parse', CHECKED)).toBe(now);
+  });
+
+  it.each<[string, (made: SourceWorld) => void]>([
+    ['rewritten', (made) => void pushElsewhere(made, 'origin/main', '--force')],
+    ['deleted', ({ world }) => void worldGit(world, world.remote, 'update-ref', '-d', `refs/heads/${CHECKED}`)],
+  ])('ends as head-moved when the checked branch was %s', async (_, arrange) => {
+    const made = await sourceWorld(FIXED);
+    arrange(made);
+    const before = remoteRefs(made.world);
+    expect(await send(made)).toMatchObject({ ok: false, reason: 'head-moved' });
+    expect(remoteRefs(made.world)).toBe(before);
+    expect(writes(made.github)).toEqual([]);
+  });
+
+  it.each<PublishPoint>(['after:checked', 'before:pushed', 'after:pushed', 'after:opened', 'after:linked'])('is published once after a stop at %s', async (point) => {
+    const made = await sourceWorld(FIXED);
+    await breakAt(made.world, made.github, point, { jobId: JOB });
+    expect(await send(made)).toEqual({ ok: true, value: 'published' });
+    expect(worldGit(made.world, made.world.remote, 'rev-parse', FIX_BRANCH)).toBe(made.source);
+    expect(made.github.pulls).toHaveLength(1);
+  });
+
+  it.each<[string, Record<string, string>]>([
+    ['measuring-attribute', { [PAGE]: COPY.replace('<span data-part="total"', '<b data-part="total"') }],
+    ['fixture-switch', { ...FIXED, 'src/data.ts': "export const isWide = location.search.includes('fixture=design');\n" }],
+    ['protected-path', { ...FIXED, [DESIGN_MAP_FILE]: '{}' }],
+  ])('runs the guard again and refuses a round as %s', async (word, files) => {
+    const made = await sourceWorld(files);
+    expect(await send(made)).toMatchObject({ ok: false, reason: `refused:${word}` });
+    expect(made.github.requests).toEqual([]);
+  });
+
+  it('lets a measuring attribute move in a file that the job lists for a copied component', async () => {
+    const made = await sourceWorld({ [PAGE]: COPY.replace('<span data-part="total"', '<b data-part="total"') }, { oneOffFiles: [PAGE] });
+    expect(await send(made)).toEqual({ ok: true, value: 'published' });
+  });
+
+  it.each<[string, string, (made: SourceWorld) => void]>([
+    ['job-invalid', 'a commit that no round made', ({ world, start }) => {
+      const other = worldGit(world, world.loaded.profile.clone, 'commit-tree', `${start}^{tree}`, '-p', start, '-m', 'x');
+      writeJob(world, { ...storedJob(world, JOB), sourceCommit: other });
+    }],
+    ['job-invalid', 'a job that writes to a pull request', ({ world, start }) => {
+      writeJob(world, { ...storedJob(world, JOB), mode: 'update', pullRequest: 1, expectedHead: start });
+    }],
+    ['tree-build-failed', 'a round on another start commit', ({ world }) => writeJob(world, { ...storedJob(world, JOB), baseCommit: worldGit(world, world.loaded.profile.clone, 'rev-parse', 'HEAD') })],
+    ['git-head', 'a clone that left its recorded commit', ({ world }) => worldGit(world, world.loaded.profile.clone, 'commit', '-q', '--allow-empty', '-m', 'chore: bot')],
+  ])('refuses as %s %s', async (word, _, arrange) => {
+    const made = await sourceWorld(FIXED);
+    arrange(made);
+    const before = remoteRefs(made.world);
+    expect(await send(made)).toMatchObject({ ok: false, reason: `refused:${word}` });
+    expect(remoteRefs(made.world)).toBe(before);
+    expect(made.github.requests).toEqual([]);
   });
 });

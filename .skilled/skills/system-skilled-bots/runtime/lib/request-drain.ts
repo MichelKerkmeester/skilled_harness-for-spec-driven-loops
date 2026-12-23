@@ -815,7 +815,7 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
         // The runner writes the request join in the run's one record. The drain only sets the workflow group of a run it queued for a chain.
         request: request.kind === 'resume'
           ? { kind: 'resume', requestId: request.id, itemId: request.idempotencyKey, conversationId: request.conversationId ?? null, delivery: request.delivery ?? null, askedMessageId: dispatch.messageId }
-          : { kind: 'queued', requestId: request.id, source: request.source, firedSlot: request.firedSlot, prompt: dispatch.prompt, delivery: request.delivery, conversationId: request.conversationId ?? null, eventKey: request.idempotencyKey, ...(request.recovery !== undefined && request.recovery !== null ? { recoveryOf: request.recovery.runId } : {}), ...(request.injectionWarnings !== undefined ? { injectionWarnings: request.injectionWarnings } : {}) },
+          : { kind: 'queued', requestId: request.id, source: request.source, firedSlot: request.firedSlot, prompt: dispatch.prompt, delivery: request.delivery, conversationId: request.conversationId ?? null, eventKey: request.idempotencyKey, ...(request.workCommit !== undefined && request.workCommit !== null ? { workCommit: request.workCommit } : {}), ...(request.recovery !== undefined && request.recovery !== null ? { recoveryOf: request.recovery.runId } : {}), ...(request.injectionWarnings !== undefined ? { injectionWarnings: request.injectionWarnings } : {}) },
         ...input.runOptions,
       });
     } catch {

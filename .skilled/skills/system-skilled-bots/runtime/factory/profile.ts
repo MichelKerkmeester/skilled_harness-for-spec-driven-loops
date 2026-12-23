@@ -181,7 +181,7 @@ function isFilledListOf<T>(check: Check<T>): Check<T[]> {
 }
 
 /** A folder that ends in `/`, a file name for any depth or a path from the root. There are no wildcards. */
-const isPathEntry = (value: unknown): value is string => {
+export const isPathEntry = (value: unknown): value is string => {
   if (!isText(value) || /[*?\\]/.test(value)) return false;
   const segments = value.replace(/\/$/, '').split('/');
   return segments.every((segment) => segment !== '' && segment !== '.' && segment !== '..');
@@ -356,6 +356,10 @@ function parseFields(value: unknown, defaultClone: string): FactoryProfile {
     },
     ...(Object.hasOwn(fields, 'design') ? { design: parseDesign(fields) } : {}),
   };
+  // A work item stores only the kind of its tracker, so two of one kind could not be told apart.
+  const kinds = profile.trackers.map(({ kind }) => kind);
+  const repeated = kinds.findIndex((kind, index) => kinds.indexOf(kind) < index);
+  if (repeated >= 0) throw new FieldRefusal('field-invalid', `trackers[${repeated}].kind`);
   // The publisher would refuse every approved rule change, so the profile is refused before one is made.
   const isRulesOpen = profile.allowedPaths.some((entry) => entry.endsWith('/') && RULES_FOLDER.startsWith(entry));
   if (!isRulesOpen && Object.values(profile.bots).some((bot) => bot.ruleChanges)) throw new FieldRefusal('field-invalid', 'allowedPaths');

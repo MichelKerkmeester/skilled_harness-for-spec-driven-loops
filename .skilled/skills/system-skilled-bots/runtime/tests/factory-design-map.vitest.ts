@@ -8,8 +8,11 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { designMapChanges, parseDesignMap, parseFigmaLink, uncheckedVariants } from '../factory/design-map.js';
+import {
+  approvedComponents, componentChanges, designMapChanges, entriesShowing, parseDesignMap, parseFigmaLink, uncheckedVariants,
+} from '../factory/design-map.js';
 
+import type { DesignFile, FigmaAnswer, FigmaLayer } from '../factory/design-figma.js';
 import type { DesignMap } from '../factory/design-map.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -209,5 +212,74 @@ describe('designMapChanges', () => {
     expect(designMapChanges(null, parsed()).map(({ entry, change }) => [entry, change])).toEqual([
       ['Checkout', 'added'], ['Checkout, card refused', 'added'], ['Button', 'added'],
     ]);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 6. APPROVED COMPONENTS
+// ───────────────────────────────────────────────────────────────────
+
+describe('approved components', () => {
+  const instance = (more: Record<string, unknown> = {}): FigmaLayer => ({ id: '2:1', name: 'Pay', type: 'INSTANCE', componentId: '9:1', ...more });
+  const shows = (id: string, children: FigmaLayer[], key = 'set-button'): FigmaAnswer => ({
+    document: { id, name: 'Page', type: 'FRAME', children },
+    components: { '9:1': { key: 'v1', name: 'State=Default, Size=M', componentSetId: '9:0' } },
+    componentSets: { '9:0': { key, name: key === 'set-button' ? 'Button' : 'Chip' } },
+  });
+  const library = (): FigmaAnswer => ({
+    document: {
+      id: '5:20', name: 'Button', type: 'COMPONENT_SET',
+      children: ['State=Default, Size=M', 'State=Hover, Size=M'].map((name, at) => ({ id: `5:2${at + 1}`, name, type: 'COMPONENT' })),
+    },
+    components: {}, componentSets: { '5:20': { key: 'set-button', name: 'Button' } },
+  });
+  const frozen = (pages: Record<string, FigmaAnswer>): DesignFile[] => [
+    { fileKey: 'KEY', version: '1', lastModified: '', nodes: pages }, { fileKey: 'LIB', version: '1', lastModified: '', nodes: { '5:20': library() } },
+  ];
+  const deep = (child: FigmaLayer): FigmaLayer => ({ id: '3:1', name: 'Card', type: 'FRAME', children: [child] });
+
+  it('lists the approved ones and the entries that show each, also inside another layer', () => {
+    const files = frozen({ '12:340': shows('12:340', [deep(instance())]), '12:341': shows('12:341', [instance({ visible: false })]) });
+    const [button, ...others] = approvedComponents(parsed(), files);
+    expect(others).toEqual([]);
+    expect(button).toMatchObject({ name: 'Button', setName: 'Button', key: 'set-button' });
+    expect(button === undefined ? null : entriesShowing(parsed(), files, button)).toEqual(['Checkout']);
+  });
+
+  it('expects a component without code nowhere, so it is no approved one', () => {
+    const map = parsed(withFields('Button', { code: undefined }));
+    const files = frozen({ '12:340': shows('12:340', [instance()]), '12:341': shows('12:341', []) });
+    expect(approvedComponents(map, files)).toEqual([]);
+    expect(componentChanges(map, files, [{ path: 'src/ui/Button.tsx', status: 'M' }]).changed).toEqual([]);
+  });
+
+  it('takes two entries of one component set as one approved component', () => {
+    const map = parsed({ ...entries(), 'Button, dark': { ...entries().Button, theme: 'dark' } });
+    const approved = approvedComponents(map, frozen({}));
+    expect(approved.map(({ name, entries: own }) => [name, own.map((entry) => entry.name)])).toEqual([['Button', ['Button', 'Button, dark']]]);
+  });
+
+  it('names the approved component a branch changes, what shows it and each new component file', () => {
+    const files = frozen({ '12:340': shows('12:340', [instance()]), '12:341': shows('12:341', [instance()], 'set-chip') });
+    const branch = [
+      { path: 'src/ui/Button.tsx', status: 'M' }, { path: 'src/ui/Button.tsx.md', status: 'A' }, { path: 'src/cart/PayButton.tsx', status: 'A' },
+      { path: 'src/cart/PayButton.test.tsx', status: 'A' }, { path: 'src/cart/Total.tsx', status: 'M' },
+    ];
+    expect(componentChanges(parsed(), files, branch)).toEqual({
+      changed: [{ component: 'Button', entries: ['Button'], files: ['src/ui/Button.tsx'], shownOn: ['Checkout'] }],
+      added: ['src/cart/PayButton.tsx'],
+    });
+  });
+
+  it('finds every file in the folder of an approved component and no folder with a longer name', () => {
+    const map = parsed(withFields('Button', { code: 'src/ui/Button/' }));
+    const files = frozen({ '12:340': shows('12:340', []), '12:341': shows('12:341', []) });
+    const branch = ['src/ui/Button/index.tsx', 'src/ui/ButtonGroup/index.tsx'].map((path) => ({ path, status: 'A' }));
+    expect(componentChanges(map, files, branch)).toMatchObject({ changed: [{ files: ['src/ui/Button/index.tsx'] }], added: ['src/ui/ButtonGroup/index.tsx'] });
+  });
+
+  it('stops when the design of an entry was not read, which is no proof that it shows nothing', () => {
+    const files = frozen({ '12:340': shows('12:340', []) });
+    expect(() => componentChanges(parsed(), files, [{ path: 'src/ui/Button.tsx', status: 'M' }])).toThrow('design-not-frozen: 12:341');
   });
 });

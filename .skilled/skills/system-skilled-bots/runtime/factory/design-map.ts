@@ -9,6 +9,7 @@
 // served on a port that is chosen for each capture.
 
 import type { Result } from '../lib/repo-config.js';
+import type { DesignFile, FigmaAnswer, FigmaLayer } from './design-figma.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -26,6 +27,9 @@ const STORY_ID = /^[\p{L}\p{N}_-]+$/u;
 const FILE_KEY = /^[A-Za-z0-9]+$/;
 const NODE_ID = /^I?\d+:\d+(?:;\d+:\d+)*$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** Files that hold a component in every framework that writes them. */
+const COMPONENT_EXTENSIONS = ['.tsx', '.jsx', '.vue', '.svelte'];
+const TEST_OR_STORY = /\.(?:test|spec|stories|story)\.[^./]+$/;
 
 /** One node of one Figma file. The id is in the form the API uses, `12:340`. */
 export interface FigmaNode {
@@ -93,6 +97,45 @@ export interface EntryChange {
   change: 'added' | 'removed' | 'changed';
   /** The changed fields, empty for an entry that is new or gone. */
   fields: FieldChange[];
+}
+
+/** A component that other places have to use, because its entries name its source. */
+export interface ApprovedComponent {
+  /** The name of its first entry. */
+  name: string;
+  /** Every entry of the same component set, such as one per theme. */
+  entries: Array<DesignEntry & { root: string; code: string }>;
+  /** The name of the component set in the design. */
+  setName: string;
+  /** What Figma knows the component set by in every file, or null when its answer names none. */
+  key: string | null;
+}
+
+/** One visible instance of a component in a design. */
+export interface DesignInstance {
+  node: FigmaLayer;
+  setName: string;
+  variant: string;
+  /** Null when no approved component has the key of this one. */
+  component: ApprovedComponent | null;
+  /** An approved component with another key and the same name. It is a hint for a person and proves nothing. */
+  namesake: ApprovedComponent | null;
+  /** It stands inside another instance. */
+  isNested: boolean;
+}
+
+/** One file a branch touches, with the status letter git gives it when renames are off. */
+export interface BranchFile {
+  path: string;
+  status: string;
+}
+
+/** An approved component whose source a branch changes. Its entries and the ones that show it have to be checked. */
+export interface ComponentChange {
+  component: string;
+  entries: string[];
+  files: string[];
+  shownOn: string[];
 }
 
 type Fields = Record<string, unknown>;
@@ -339,4 +382,129 @@ export function designMapChanges(before: DesignMap | null, after: DesignMap | nu
     if (old.every((entry) => entry.name !== name)) changes.push({ entry: name, change: 'added', fields: [] });
   }
   return changes;
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 6. APPROVED COMPONENTS
+// ───────────────────────────────────────────────────────────────────
+
+/** Throws when the design is absent, because an entry that was not read would seem to show no component. */
+function frozenAnswer(files: readonly DesignFile[], { fileKey, nodeId }: FigmaNode): FigmaAnswer {
+  const answer = files.find((file) => file.fileKey === fileKey)?.nodes[nodeId];
+  if (answer === undefined) throw new Error(`design-not-frozen: ${nodeId}`);
+  return answer;
+}
+
+/** Read one text field of what Figma tells about a component or a set. */
+function metadata(list: Record<string, unknown>, id: string | null, field: string): string | null {
+  const about = id === null ? undefined : list[id];
+  const value = typeof about === 'object' && about !== null ? (about as Fields)[field] : undefined;
+  return typeof value === 'string' ? value : null;
+}
+
+/** What names a component in its design: the set of a variant, or the component itself when it has no set. */
+function componentIdentity(answer: FigmaAnswer, id: string): { key: string | null; setName: string | null; variant: string | null } {
+  const setId = metadata(answer.components, id, 'componentSetId');
+  const variant = metadata(answer.components, id, 'name');
+  return setId === null
+    ? { key: metadata(answer.components, id, 'key'), setName: variant, variant }
+    : { key: metadata(answer.componentSets, setId, 'key'), setName: metadata(answer.componentSets, setId, 'name'), variant };
+}
+
+/**
+ * List the approved components, which are the entries with a `code` line.
+ *
+ * @param files - The frozen design, with the node of every entry that has `code`.
+ * @throws When one of these nodes is absent.
+ */
+export function approvedComponents(map: DesignMap, files: readonly DesignFile[]): ApprovedComponent[] {
+  const approved: ApprovedComponent[] = [];
+  for (const entry of map.entries) {
+    const { root, code } = entry;
+    if (root === null || code === null) continue;
+    const answer = frozenAnswer(files, entry.design);
+    const { id, name, type } = answer.document;
+    const { key, setName } = type === 'COMPONENT_SET'
+      ? { key: metadata(answer.componentSets, id, 'key'), setName: name }
+      : componentIdentity(answer, id);
+    const known = key === null ? undefined : approved.find((one) => one.key === key);
+    if (known === undefined) approved.push({ name: entry.name, entries: [{ ...entry, root, code }], setName: setName ?? name, key });
+    else known.entries.push({ ...entry, root, code });
+  }
+  return approved;
+}
+
+/** The frozen layer of one state of an entry. Throws when the design does not hold it. */
+export function designNode(files: readonly DesignFile[], entry: DesignEntry, variant: string | null): FigmaLayer {
+  const { document } = frozenAnswer(files, entry.design);
+  if (variant === null || document.type !== 'COMPONENT_SET') return document;
+  const node = document.children?.find((child) => child.name === variant);
+  if (node === undefined) throw new Error(`design-not-frozen: ${entry.name}, ${variant}`);
+  return node;
+}
+
+/** List the visible instances in one state of an entry, each one before the instances inside of it. */
+export function designInstances(
+  approved: readonly ApprovedComponent[], files: readonly DesignFile[], entry: DesignEntry, variant: string | null,
+): DesignInstance[] {
+  const answer = frozenAnswer(files, entry.design);
+  const instances: DesignInstance[] = [];
+  const visit = (node: FigmaLayer, isNested: boolean): void => {
+    if (node.visible === false || node.opacity === 0) return;
+    const isInstance = node.type === 'INSTANCE' && typeof node.componentId === 'string';
+    if (isInstance) {
+      const identity = componentIdentity(answer, node.componentId as string);
+      const setName = identity.setName ?? node.name;
+      const component = approved.find(({ key }) => key !== null && key === identity.key) ?? null;
+      const namesake = component === null ? approved.find((one) => one.setName === setName) ?? null : null;
+      instances.push({ node, setName, variant: identity.variant ?? '', component, namesake, isNested });
+    }
+    for (const child of node.children ?? []) visit(child, isNested || isInstance);
+  };
+  visit(designNode(files, entry, variant), false);
+  return instances;
+}
+
+/**
+ * List the other entries whose design shows an approved component, also inside another one.
+ *
+ * @throws When the design of an entry is absent from `files`.
+ */
+export function entriesShowing(map: DesignMap, files: readonly DesignFile[], component: ApprovedComponent): string[] {
+  const own = component.entries.map(({ name }) => name);
+  return map.entries
+    .filter((entry) => !own.includes(entry.name) && entry.states.some(({ variant }) =>
+      // By a name alone too, because a check too many costs less than a page that was passed over.
+      designInstances([component], files, entry, variant).some((one) => one.component !== null || one.namesake !== null)))
+    .map(({ name }) => name);
+}
+
+/**
+ * Find what a branch does to the approved components, and the component files it adds beside them.
+ *
+ * @param files - The frozen design of every entry of the map.
+ */
+export function componentChanges(
+  map: DesignMap, files: readonly DesignFile[], branch: readonly BranchFile[],
+): { changed: ComponentChange[]; added: string[] } {
+  const approved = approvedComponents(map, files);
+  const sources = approved.flatMap(({ entries }) => entries.map(({ code }) => code));
+  const changed = approved.flatMap((component) => {
+    const touched = branch.filter(({ path }) => component.entries.some(({ code }) => isUnder(path, code))).map(({ path }) => path);
+    if (touched.length === 0) return [];
+    return [{ component: component.name, entries: component.entries.map(({ name }) => name), files: touched, shownOn: entriesShowing(map, files, component) }];
+  });
+  // A project may keep its components in files of another kind, and its own sources tell which.
+  const extensions = new Set([...COMPONENT_EXTENSIONS, ...sources.flatMap((code) => /\.[^./]+$/.exec(code)?.[0] ?? [])]);
+  const added = branch
+    .filter(({ path, status }) => status === 'A' && !TEST_OR_STORY.test(path) && !sources.some((code) => isUnder(path, code)))
+    .filter(({ path }) => [...extensions].some((extension) => path.endsWith(extension)))
+    .map(({ path }) => path);
+  return { changed, added };
+}
+
+/** Whether a path is the source of a component or lies in its folder. */
+export function isUnder(path: string, code: string): boolean {
+  const base = code.replace(/\/$/, '');
+  return path === base || path.startsWith(`${base}/`);
 }

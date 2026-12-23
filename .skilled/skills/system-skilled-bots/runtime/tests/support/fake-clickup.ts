@@ -43,7 +43,9 @@ export interface FakeClickupTask {
 export interface FakeClickupComment {
   taskId: string;
   id: string;
+  /** The text as it was written. One sent as markdown is read back rendered, as plain text. */
   text: string;
+  isMarkdown: boolean;
   userId: number;
   date: number;
 }
@@ -64,6 +66,7 @@ export interface FakeClickupFailure {
   method?: string;
   /** Matched against the whole path, `/api/v2` included. */
   path?: RegExp;
+  /** Added to the answer. A 429 has the rate limit headers without them, with a reset that is due. */
   headers?: Record<string, string>;
   /** How many matching calls fail, one when absent. */
   times?: number;
@@ -113,12 +116,26 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
   for await (const chunk of request) chunks.push(chunk as Buffer);
   const text = Buffer.concat(chunks).toString('utf8');
   if (text === '') return null;
+  // Without the JSON type the real API sees no fields, so the text stays a text here.
+  if (!/^application\/json\b/i.test(request.headers['content-type'] ?? '')) return text;
   try {
     return JSON.parse(text);
   } catch {
     return text;
   }
 }
+
+/**
+ * Markdown as ClickUp shows it in its plain text fields, without quote marks, headings, bold and
+ * code marks. A caller that needs the markdown back has to ask for the field that holds it.
+ */
+const renderedText = (markdown: string): string => markdown.replace(/^(?:> ?|#+ )+/gm, '').replace(/[*`]/g, '');
+
+const rateLimitHeaders = (): Record<string, string> => ({
+  'X-RateLimit-Limit': '100',
+  'X-RateLimit-Remaining': '0',
+  'X-RateLimit-Reset': String(Math.floor(Date.now() / 1000)),
+});
 
 /** ClickUp takes status names without regard to case. */
 const sameStatus = (left: string, right: string): boolean => left.toLowerCase() === right.toLowerCase();
@@ -136,7 +153,7 @@ function taskBody(task: FakeClickupTask, withMarkdown: boolean): Record<string, 
   return {
     id: task.id,
     name: task.name,
-    description: task.markdown ?? '',
+    description: renderedText(task.markdown ?? ''),
     ...(withMarkdown ? { markdown_description: task.markdown ?? '' } : {}),
     status: { status: task.status },
     creator: { id: task.creatorId, username: `user-${task.creatorId}` },
@@ -149,7 +166,8 @@ function taskBody(task: FakeClickupTask, withMarkdown: boolean): Record<string, 
 function commentBody(comment: FakeClickupComment): Record<string, unknown> {
   return {
     id: comment.id,
-    comment_text: comment.text,
+    // Rich text ends its last line, so the plain text of it closes on a line end.
+    comment_text: comment.isMarkdown ? `${renderedText(comment.text)}\n` : comment.text,
     user: { id: comment.userId, username: `user-${comment.userId}` },
     date: String(comment.date),
   };
@@ -170,8 +188,8 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
   let ticks = 0;
   const nextDate = (): number => FIRST_DATE_MS + 1000 * ticks++;
 
-  const addComment = (taskId: string, text: string, userId: number = selfId): FakeClickupComment => {
-    const comment = { taskId, id: `comment-${comments.length + 1}`, text, userId, date: nextDate() };
+  const addComment = (taskId: string, text: string, userId: number = selfId, isMarkdown = false): FakeClickupComment => {
+    const comment = { taskId, id: `comment-${comments.length + 1}`, text, isMarkdown, userId, date: nextDate() };
     comments.push(comment);
     return comment;
   };
@@ -210,9 +228,12 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
       return send(response, 200, { comments: newest.map(commentBody) });
     }
     if (ofComments && entry.method === 'POST') {
+      if (typeof fields.notify_all !== 'boolean' || (fields.comment_markdown !== undefined && fields.comment_text !== undefined)) {
+        return send(response, 400, { err: 'Comment fields invalid', ECODE: 'INPUT_005' });
+      }
       const text = fields.comment_markdown ?? fields.comment_text;
       if (typeof text !== 'string' || text === '') return send(response, 400, { err: 'Comment is empty', ECODE: 'INPUT_005' });
-      const added = addComment(task.id, text);
+      const added = addComment(task.id, text, selfId, fields.comment_markdown !== undefined);
       return send(response, 200, { id: added.id, date: added.date });
     }
     if (!ofComments && entry.method === 'GET') {
@@ -221,9 +242,10 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
     if (!ofComments && entry.method === 'PUT') {
       const status = fields.status;
       if (status !== undefined) {
-        const known = options.statuses === undefined || options.statuses.some((name) => typeof status === 'string' && sameStatus(name, status));
-        if (typeof status !== 'string' || !known) return send(response, 400, { err: 'Status not found', ECODE: 'CRTSK_001' });
-        task.status = status;
+        // The list's own spelling is kept, so a caller that compares names by case is found out.
+        const known = options.statuses === undefined ? status : options.statuses.find((name) => typeof status === 'string' && sameStatus(name, status));
+        if (typeof known !== 'string') return send(response, 400, { err: 'Status not found', ECODE: 'CRTSK_001' });
+        task.status = known;
         task.dateUpdated = nextDate();
       }
       return send(response, 200, taskBody(task, false));
@@ -244,7 +266,10 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
       requests.push(entry);
 
       const failure = takeFailure(failures, entry.method, entry.path);
-      if (failure !== null) return send(response, failure.status, { err: 'Planned failure', ECODE: 'FAKE' }, failure.headers);
+      if (failure !== null) {
+        const headers = { ...(failure.status === 429 ? rateLimitHeaders() : {}), ...failure.headers };
+        return send(response, failure.status, { err: 'Planned failure', ECODE: 'FAKE' }, headers);
+      }
       if (entry.authorization !== options.token) return send(response, 401, { err: 'Token invalid', ECODE: 'OAUTH_025' });
       return answer(response, entry);
     })().catch(() => send(response, 500, { err: 'Fake failed', ECODE: 'FAKE' }));
@@ -266,7 +291,7 @@ export async function startFakeClickup(options: FakeClickupOptions): Promise<Fak
       tasks.push(added);
       return added;
     },
-    addComment,
+    addComment: (taskId, text, userId) => addComment(taskId, text, userId),
     close: () => new Promise<void>((done) => {
       server.closeAllConnections();
       server.close(() => done());

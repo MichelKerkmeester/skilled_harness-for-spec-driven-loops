@@ -74,6 +74,9 @@ _memory:
 | Q038 | Twelve amendments of the skill fit study go into the plans of phases 004 to 009 and into the shared contract. Decided by the lead under the operator's standing order of 2026-12-22. | A second review checked each one against the code. The appendix names its evidence. | None | shared-contract.md |
 | Q039 | Commits of the factory stay unsigned, and a person with the bypass right merges. Decided by the lead under the operator's standing order of 2026-12-22. | The publisher builds and pushes with git. Signing through GitHub's Commits API changes reviewed code and can only be proven once the App exists. | None | shared-contract.md |
 | Q040 | `rule-file-edit` of phase 009 also protects every file that a `default` row of the checklist registry names, wherever it lies. Decided by the lead under the operator's standing order of 2026-12-22. | One of these rules belongs to `system-spec-kit` and lies outside the sk-code folder. | None | 009-sk-code-alignment-bot |
+| Q041 | The work so far goes to its own branch as a checkpoint and not to main. | The factory is not finished and its full gate has not run. | None | goal.md |
+| Q042 | Three open points of the publisher review: a guard that runs out of time can be tried again, a refusal GitHub repeats stays open and visible, and a second tracker of the same kind is refused. Decided by the lead under the operator's standing order of 2026-12-22. | The appendix names the reason of each. | None | 003-repo-profile-and-publisher |
+| Q043 | When the newest base of the target repository repairs a refused bot definition or config, the feeder fetches it once and checks again. A question whose work item has ended still holds the clone. Decided by the lead under the operator's standing order of 2026-12-22. | Without the first a bad base locks the factory until a person repairs the clone by hand. The second is today's behavior and an answer frees it. | None | 004-feeder-and-ticket-trackers |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -865,5 +868,29 @@ Decided by the lead under the operator's standing order of 2026-12-22. The opera
 Decision: `rule-file-edit` protects `.skilled/skills/sk-code/` and every file that a `default` row of the checklist registry names, wherever it lies. The bot still checks code against these files. The list comes from the registry at the base commit of the job and never from the bot's tree.
 
 Reason: Q036 lets the bot check code against the spec folder checklist, which `system-spec-kit` owns. Without this the bot could edit a rule it checks, where `allowedPaths` covers that file.
+
+### Q041
+
+Operator, 2026-12-22 about 23:36: "Commit push all work so far, k going back to sleep continue autonomously as discussed dont ask questions or wait for me to answer it"
+
+Decision of the lead on how: the work so far is pushed to the branch `worktrees/792-software-factory` as a checkpoint. It is not merged to main, because the factory is not finished and its full gate has not run.
+
+### Q042
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: three open points of the publisher review.
+- A git command of the diff guard that runs out of time gives `tree-build-timeout`, so the job stays open and can be tried again.
+- A refusal that GitHub repeats, such as HTTP 422, leaves the job open and visible in the status until a person acts. Ending it could leave a pushed branch without a pull request.
+- The profile refuses a second tracker of the same kind as `field-invalid`, because a work item stores only the kind of its tracker.
+
+### Q043
+
+Decided by the lead under the operator's standing order of 2026-12-22. The operator was not asked.
+
+Decision: three open points of the two feeder reviews.
+- The first host check judges the bot definitions and the config at the commit the clone stands on. When one of these refuses and nothing holds the clone, the feeder fetches the newest base, resets the clone to it once and checks again. It stops when the second check refuses too. A refusal about the host itself stops at once, as before.
+- A question whose work item has ended keeps holding the clone until a person answers it or it expires. This stays as it is and is named as a known limit.
+- A resume that changed files and then lost its executor ends as `parked-changed` and asks for a new approval, as the plan says. Nobody approved the files as they stand then.
 
 <!-- /ANCHOR:operator-answers-verbatim -->

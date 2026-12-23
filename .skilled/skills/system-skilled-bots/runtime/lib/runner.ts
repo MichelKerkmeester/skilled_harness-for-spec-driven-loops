@@ -253,6 +253,8 @@ export type RunRequest =
       conversationId?: string | null;
       /** The idempotency key of the queued request, written on the record so a run names the event that started it. */
       eventKey?: string | null;
+      /** The full id of the commit the bot's own tree starts at. Absent for the checkout's HEAD. */
+      workCommit?: string;
       /**
        * Present only when the request is run again as a recovery: the run a dead drain had started
        * for it, or null when the evidence named no run.
@@ -875,6 +877,7 @@ function activeTreeEvidence(tree: BotWorktree, postureSource: WorktreeEvidence['
   return {
     postureSource,
     baseCommit: tree.baseCommit,
+    ...(tree.workCommit !== undefined ? { workCommit: tree.workCommit } : {}),
     links: tree.links,
     createdDirs: tree.createdDirs,
     setupMs: tree.setupMs,
@@ -1373,6 +1376,8 @@ function parkedTreeFor(
         branch: evidence.branch,
         baseSource: null,
         baseCommit: kept.baseCommit ?? '',
+        // Without it an unchanged tree would end by the merged check, which refuses a pull request head's branch.
+        ...(kept.workCommit !== undefined ? { workCommit: kept.workCommit } : {}),
         links: kept.links,
         createdDirs: kept.createdDirs,
         skipped: [],
@@ -2339,6 +2344,13 @@ async function runSeeded(
     }
     seed.posture = posture.value.posture;
 
+    // Only a tree of its own can start at another commit. A bot that opens its own pull request would open
+    // a second one from there, and a cloud delegate works on a vendor branch and never in the tree.
+    const workCommit = request.kind === 'queued' ? request.workCommit : undefined;
+    if (workCommit !== undefined && (posture.value.posture.isolation !== 'worktree' || definition.pullRequest !== undefined || delegateKind !== null)) {
+      return await refusalRecord(context.stateRoot, seed, 'worktree-refused', 'work-commit-unsupported', null, nonce);
+    }
+
     // A filtered config narrows only a child that starts in its own tree, because the project
     // pin resolves against the child's working folder. A declaration anywhere else is refused
     // before any config is read, so the refusal names the isolation the author can change.
@@ -2544,6 +2556,7 @@ async function runSeeded(
         botId: input.botId,
         config: context.config,
         env,
+        ...(workCommit !== undefined ? { workCommit } : {}),
         ...(input.namingScript !== undefined ? { namingScript: input.namingScript } : {}),
       });
       if (!made.ok) {
@@ -3481,6 +3494,8 @@ async function runSeeded(
             key: `${CONTINUE_SOURCE}:${next.root}:${next.count}:${runId}`,
             origin: `run:${runId}`,
             target: { identity: context.identity, path: context.checkoutRoot },
+            // The next run goes on from this one, so it starts where this one's tree did and not at HEAD.
+            ...(tree?.workCommit !== undefined ? { workCommit: tree.workCommit } : {}),
           });
           const sent = built.ok ? enqueueRequest(context.stateRoot, built.value) : built;
           observe(seed, 'until-continue', sent.ok ? 'queued' : 'refused', sent.ok ? { request: sent.value.requestId, count: next.count } : { reason: sent.reason });

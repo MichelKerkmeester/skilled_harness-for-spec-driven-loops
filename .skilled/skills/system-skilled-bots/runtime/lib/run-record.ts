@@ -17,6 +17,7 @@ import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loo
 import { ALL_ACTION_KINDS } from './action-kind.js';
 import { isInjectionWarningList } from './injection-scan.js';
 import { IDENTITY_PATTERN } from './repo-config.js';
+import { WORK_COMMIT_PATTERN } from './request-record.js';
 import { ensureIdentityState, isSafeSegment, recordFile, writeGenerationStamp } from './state-root.js';
 
 import type { ActionKind } from './action-kind.js';
@@ -352,6 +353,8 @@ export interface WorktreeEvidence {
   postureSource: 'definition' | 'repository-default';
   /** The commit the tree was branched from; "unchanged" means its tip still equals it. */
   baseCommit: string | null;
+  /** The commit the request asked the tree to start at. Absent for a tree made at the checkout's HEAD. */
+  workCommit?: string;
   /** Absolute paths of every link made in the tree, unlinked before any removal. */
   links: string[];
   /** Absolute paths of folders made in the tree to hold links, in creation order. */
@@ -710,6 +713,9 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
       || !isNullableString(worktree.keptReason)
     ) {
       return { ok: false, reason: 'record-field-invalid', detail: 'evidence.worktree' };
+    }
+    if (worktree.workCommit !== undefined && (typeof worktree.workCommit !== 'string' || !WORK_COMMIT_PATTERN.test(worktree.workCommit))) {
+      return { ok: false, reason: 'record-field-invalid', detail: 'evidence.worktree.workCommit' };
     }
     if (worktree.disposition === 'kept' && (typeof worktree.keptReason !== 'string' || worktree.keptReason === '')) {
       return { ok: false, reason: 'worktree-kept-without-reason' };

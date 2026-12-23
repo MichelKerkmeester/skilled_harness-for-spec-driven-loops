@@ -80,6 +80,8 @@ export const INSTRUCTION_FILES = {
 const NO_HOOKS = ['-c', 'core.hooksPath=/dev/null'];
 
 const GIT_TIMEOUT_MS = 30_000;
+/** The full file list of a large repository is far above the one MiB a child may print by default. */
+const TREE_LIST_BYTES = 256 * 1024 * 1024;
 const CREATE_TIMEOUT_MS = 120_000;
 
 /** The exit the numbering script returns when the tree exists but provisioning failed. */
@@ -200,11 +202,17 @@ function gitEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return out;
 }
 
-function git(cwd: string, args: string[], env: NodeJS.ProcessEnv): { status: number | null; stdout: string; stderr: string } {
+function git(
+  cwd: string,
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  options: { input?: string; maxBuffer?: number } = {},
+): { status: number | null; stdout: string; stderr: string } {
   const run = spawnSync('git', ['-C', cwd, '-c', 'core.fsmonitor=false', ...args], {
     encoding: 'utf8',
     env: gitEnv(env),
     timeout: GIT_TIMEOUT_MS,
+    ...options,
   });
   return {
     status: run.error !== undefined ? null : run.status,
@@ -522,6 +530,35 @@ function isInstructionFile(path: string): boolean {
 }
 
 /**
+ * Find an instruction file that is a link and whose target the commit changed.
+ * The diff names only the target, but the CLI loads it through the link. A
+ * linked folder below a listed one, such as linked skills, is left alone,
+ * because in some repositories that folder is the work itself.
+ *
+ * @returns The link, undefined when there is none, or null when git did not answer.
+ */
+function changedBehindLink(checkoutRoot: string, base: string, commit: string, env: NodeJS.ProcessEnv): string | undefined | null {
+  const listed = git(checkoutRoot, ['ls-tree', '-r', '-z', commit], env, { maxBuffer: TREE_LIST_BYTES });
+  if (listed.status !== 0) return null;
+  for (const line of listed.stdout.split('\0')) {
+    if (!line.startsWith('120000 ')) continue;
+    const path = line.slice(line.indexOf('\t') + 1);
+    const isNamed = INSTRUCTION_FILES.anyFolder.some((name) => basename(fold(path)) === fold(name));
+    if (!isInstructionFile(path) || (!isNamed && path.split('/').length > 2)) continue;
+    const targets: string[] = [];
+    for (const rev of [base, commit]) {
+      const read = git(checkoutRoot, ['cat-file', '-z', '--follow-symlinks', '--batch-check=%(objecttype) %(objectname)'], env, { input: `${rev}:${path}\0` });
+      if (read.status !== 0) return null;
+      // A link that leads nowhere is answered with the name that was asked, which holds the commit.
+      targets.push(read.stdout.replaceAll(rev, ''));
+    }
+    const isListedFolder = INSTRUCTION_FILES.fromRoot.some((entry) => entry.startsWith(`${fold(path)}/`));
+    if (targets[0] !== targets[1] && (isListedFolder || !targets[1]?.startsWith('tree '))) return path;
+  }
+  return undefined;
+}
+
+/**
  * Check a commit before a tree is made at it. Only the changes since the
  * merge base count, so a base that moved on is no change of the commit's.
  *
@@ -531,20 +568,26 @@ function workCommitRefusal(checkoutRoot: string, commit: string, env: NodeJS.Pro
   if (!WORK_COMMIT_PATTERN.test(commit) || git(checkoutRoot, ['cat-file', '-e', `${commit}^{commit}`], env).status !== 0) {
     return { reason: 'work-commit-missing', detail: commit };
   }
-  if (git(checkoutRoot, ['merge-base', 'HEAD', commit], env).status !== 0) return { reason: 'work-commit-unrelated', detail: commit };
+  const base = git(checkoutRoot, ['merge-base', 'HEAD', commit], env);
+  if (base.status !== 0) return { reason: 'work-commit-unrelated', detail: commit };
   // Without rename detection a moved instruction file still shows under its old name.
   const diff = git(checkoutRoot, ['diff', '--name-only', '-z', '--no-renames', `HEAD...${commit}`], env);
   if (diff.status !== 0) return { reason: 'work-commit-instructions', detail: 'git diff did not answer' };
   const changed = diff.stdout.split('\0').find((path) => path !== '' && isInstructionFile(path));
-  return changed === undefined ? null : { reason: 'work-commit-instructions', detail: changed };
+  if (changed !== undefined) return { reason: 'work-commit-instructions', detail: changed };
+  const linked = changedBehindLink(checkoutRoot, base.stdout.trim(), commit, env);
+  if (linked === null) return { reason: 'work-commit-instructions', detail: 'git did not answer for the linked files' };
+  return linked === undefined ? null : { reason: 'work-commit-instructions', detail: linked };
 }
 
-/** Add one setting after any the caller passes the same way, so both hold for every git the child starts. */
+/** Add one setting after any the caller passes, so it wins for every git the child starts. */
 function addGitConfig(env: NodeJS.ProcessEnv, key: string, value: string): void {
   const count = Number(env.GIT_CONFIG_COUNT ?? 0) || 0;
   env[`GIT_CONFIG_KEY_${count}`] = key;
   env[`GIT_CONFIG_VALUE_${count}`] = value;
   env.GIT_CONFIG_COUNT = String(count + 1);
+  // Git reads the settings of an outer `git -c` last, so one from there would win over the count.
+  if (env.GIT_CONFIG_PARAMETERS) env.GIT_CONFIG_PARAMETERS += ` '${key}=${value}'`;
 }
 
 /**
@@ -756,8 +799,10 @@ function strayInCreatedDirs(tree: TreeHandle): WorktreeVerdict | null {
  */
 export function inspectWorktree(checkoutRoot: string, tree: TreeHandle, env: NodeJS.ProcessEnv): WorktreeVerdict {
   if (!existsSync(tree.path)) return { keptReason: 'tree-missing', detail: tree.path };
+  const treeReal = canonicalPath(tree.path);
   for (const link of tree.links) {
-    if (!isSymlink(link)) return { keptReason: 'link-replaced', detail: link };
+    // Through a folder the bot replaced by a link, the unlink would reach the main checkout.
+    if (!isSymlink(link) || !isWithin(canonicalPath(dirname(link)), treeReal)) return { keptReason: 'link-replaced', detail: link };
   }
   const stray = strayInCreatedDirs(tree);
   if (stray !== null) return stray;

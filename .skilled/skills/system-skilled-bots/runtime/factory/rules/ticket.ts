@@ -172,7 +172,8 @@ async function propose(context: RuleContext): Promise<Proposal[]> {
   for (const tracker of context.trackers) {
     const tickets = await tracker.listTriggered();
     if (!tickets.ok) {
-      proposals.push(skip(null, 'tracker-unknown'));
+      // Every other failure may be gone in the next cycle. This one waits for a person.
+      proposals.push(skip(null, tickets.reason === 'tracker-token-is-author' ? tickets.reason : 'tracker-unknown'));
       continue;
     }
     for (const ticket of tickets.value) proposals.push(await proposalFor(context, tracker, ticket, botId));

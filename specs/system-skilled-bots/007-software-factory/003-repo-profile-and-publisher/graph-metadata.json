@@ -210,7 +210,7 @@
     ],
     "causal_summary": "A Codex bot in the `workspace-write` sandbox can edit files but cannot commit, and the runtime's own delivery stops when there is no commit (research G2)",
     "created_at": "2026-12-22T06:14:03Z",
-    "last_save_at": "2026-12-22T22:17:32.082Z",
+    "last_save_at": "2026-12-23T00:13:11.365Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,12 +221,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:80c2048bf493f8093f01b00b966d1532c5681fe74ead1ef62b7c08ff75d33d1e",
+    "source_fingerprint": "sha256:31587794d89a90f7fc25517d31ef54268a6be362110cc27c58b3e9e2d30666e9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ca2b21394486db5de1f4cd030f792633a8d6debddaaa61783a0a4170c4556df7",
       "plan.md": "e3eb516be04996d6bc71fd9f9164bd7d5dc81145fd41e3820216a1f09cd79738",
-      "tasks.md": "568834463b67efdfb70c10d91f910694d68c36ce696eb5c426d012f4ece1ebfe",
+      "tasks.md": "5ff97f417a5495506979f452d6483c8a294b337c2b92261c94cc4134ecde9591",
       "implementation-summary.md": "3a8379fbcec4af3d2bef9b3e08eadc1f1ca28504c62321005b389d5d390ca92c"
     },
     "last_active_child_id": null,

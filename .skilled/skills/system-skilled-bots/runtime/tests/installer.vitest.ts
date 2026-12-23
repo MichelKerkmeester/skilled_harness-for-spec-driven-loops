@@ -2966,4 +2966,19 @@ describe('the factory job', () => {
     expect(installSchedule(refused.input())).toEqual({ ok: false, reason: 'profile-missing', detail: 'no settings file' });
     for (const made of [onCheckout, holding, planted, refused]) expect(readdirSync(made.world.agentsDir)).toEqual([]);
   });
+
+  it('refuses an executor or a setup tool that is a link into the clone', () => {
+    for (const name of ['codex', 'pnpm']) {
+      const clone = toolFolder(name);
+      const made = factoryWorld({ clone: () => clone });
+      // The folder on PATH is the person's own, and only the program in it leads to a file a bot can write.
+      const linked = join(name === 'codex' ? made.executors : made.tools, name);
+      rmSync(linked);
+      symlinkSync(join(clone, name), linked);
+      const result = installSchedule(made.input());
+      expect(result, name).toMatchObject({ ok: false, reason: 'runtime-tree-writable' });
+      expect(result.ok ? '' : result.detail).toContain(linked);
+      expect(readdirSync(made.world.agentsDir)).toEqual([]);
+    }
+  });
 });

@@ -10,10 +10,17 @@
 // Usage:
 //   node factory.cjs check [--repo <checkout>] [--json]
 //   node factory.cjs publish <job-id> [--repo <checkout>] [--json]
+//   node factory.cjs approve <bot> [--repo <checkout>] [--json]
+//   node factory.cjs cycle [--repo <checkout>] [--json]
+//   node factory.cjs run [--repo <checkout>] [--json]
+//   node factory.cjs answer <item> <text> [--repo <checkout>] [--json]
+//   node factory.cjs status [--repo <checkout>] [--json]
+//   node factory.cjs ui [--repo <checkout>]
 //
 // Output: the answer on stdout and a refusal as `<reason>: <detail>` on
-// stderr, or with --json one document on stdout for both. Exit 0 on success,
-// 1 on a failure, 2 on wrong arguments and 4 on a refusal.
+// stderr, or with --json one document on stdout for both. `run` prints one
+// answer per cycle. Exit 0 on success, 1 on a failure, 2 on wrong arguments
+// and 4 on a refusal. `ui` exits with the status of the app.
 
 'use strict';
 
@@ -33,15 +40,27 @@ const USAGE = [
   'verbs:',
   '  check             read the profile of the repository and print its values',
   '  publish <job-id>  run one publish job to its end, safe to repeat',
+  '  approve <bot>     show the definition of a bot and approve it after a typed yes',
+  '  cycle             finish old work, then start at most one new run',
+  '  run               repeat the cycle on the interval of the profile until stopped',
+  '  answer <item> <text>',
+  '                    answer the open question of an item, such as: answer github-12 "approve"',
+  '  status            print the heartbeat, the hold and every open item',
+  '  ui                open the terminal app on the bots of the factory',
 ].join('\n');
 
 /** The verbs that change nothing, so a bot run may start them. */
-const READ_VERBS = new Set(['check']);
+const READ_VERBS = new Set(['check', 'status']);
 
 /** The reasons that say the work itself broke and may go well later. Every other one is a decision. */
 const FAILURES = new Set([
   'job-missing', 'job-unreadable', 'baseline-missing', 'tree-build-timeout', 'naming-failed', 'push-failed',
   'github-auth', 'github-permission-missing', 'github-unavailable', 'secret-store-unreadable',
+  'unpublished-work', 'questions-unreadable', 'item-unreadable', 'day-unreadable', 'packets-unreadable', 'review-unreadable',
+  'tracker-unknown', 'pull-requests-unknown', 'ci-unknown', 'bot-disabled', 'bot-paused',
+  'setup-failed', 'setup-timeout', 'setup-dirty', 'fetch-failed', 'reset-failed', 'baseline-failed', 'config-unreadable',
+  'drain-stopped', 'host-not-active', 'claim-stuck', 'bot-job-invalid', 'host-file-invalid', 'queue-move-failed', 'request-vanished',
+  'heartbeat-stale', 'ui-failed',
 ]);
 
 // ───────────────────────────────────────────────────────────────────
@@ -99,6 +118,58 @@ async function runPublish(jobId, repo, isJson) {
   return EXIT.ok;
 }
 
+/** Print a good result as one line, or as one document that holds it whole. */
+function printResult(result, isJson, line) {
+  if (!result.ok) return printRefusal(result, isJson);
+  process.stdout.write(`${isJson ? JSON.stringify({ ok: true, result: result.value }) : line(result.value)}\n`);
+  return EXIT.ok;
+}
+
+const cycleLine = ({ word, detail }) => (detail === undefined ? word : `${word}: ${detail}`);
+
+async function runApprove(botId, repo, isJson) {
+  const { approveBot } = await factoryModule('person-verbs');
+  return printResult(await approveBot({ checkout: repo, env: process.env, botId }), isJson, () => `approved: ${botId}`);
+}
+
+async function runCycle(repo, isJson) {
+  const { passOnInterrupt } = await factoryModule('person-verbs');
+  const feeder = await factoryModule('feeder');
+  passOnInterrupt();
+  return printResult(await feeder.runCycle({ checkout: repo, env: process.env }), isJson, cycleLine);
+}
+
+async function runLoop(repo, isJson) {
+  const personVerbs = await factoryModule('person-verbs');
+  const print = (end) => printResult(end, isJson, cycleLine);
+  return print(await personVerbs.runLoop({ checkout: repo, env: process.env, report: print }));
+}
+
+async function runAnswer([itemId, text], repo, isJson) {
+  const { answerQuestion } = await factoryModule('person-verbs');
+  return printResult(answerQuestion({ checkout: repo, env: process.env, itemId, text }), isJson, ({ requestId }) => `answered: ${requestId}`);
+}
+
+async function runStatus(repo, isJson) {
+  const { readStatus, statusLines } = await factoryModule('person-verbs');
+  const read = readStatus({ checkout: repo, env: process.env });
+  if (!read.ok) return printRefusal(read, isJson);
+  const { stale } = read.value;
+  if (isJson) {
+    const refusal = stale === null ? { ok: true } : { ok: false, reason: 'heartbeat-stale', detail: stale };
+    process.stdout.write(`${JSON.stringify({ ...refusal, status: read.value })}\n`);
+    return stale === null ? EXIT.ok : EXIT.failure;
+  }
+  process.stdout.write(`${statusLines(read.value).join('\n')}\n`);
+  return stale === null ? EXIT.ok : printRefusal({ reason: 'heartbeat-stale', detail: stale }, isJson);
+}
+
+async function runUi(repo, isJson) {
+  const { openApp } = await factoryModule('person-verbs');
+  const opened = openApp({ checkout: repo, env: process.env });
+  return opened.ok ? opened.value : printRefusal(opened, isJson);
+}
+
 async function main(argv) {
   let parsed;
   try {
@@ -116,6 +187,12 @@ async function main(argv) {
   const repo = path.resolve(parsed.values.repo ?? '.');
   if (verb === 'check') return rest.length === 0 ? runCheck(repo, isJson) : printUsage('check takes no argument');
   if (verb === 'publish') return rest.length === 1 ? runPublish(rest[0], repo, isJson) : printUsage('publish takes one job id');
+  if (verb === 'approve') return rest.length === 1 ? runApprove(rest[0], repo, isJson) : printUsage('approve takes one bot id');
+  if (verb === 'cycle') return rest.length === 0 ? runCycle(repo, isJson) : printUsage('cycle takes no argument');
+  if (verb === 'run') return rest.length === 0 ? runLoop(repo, isJson) : printUsage('run takes no argument');
+  if (verb === 'answer') return rest.length === 2 ? runAnswer(rest, repo, isJson) : printUsage('answer takes one item id and one text in quotes');
+  if (verb === 'status') return rest.length === 0 ? runStatus(repo, isJson) : printUsage('status takes no argument');
+  if (verb === 'ui') return rest.length === 0 ? runUi(repo, isJson) : printUsage('ui takes no argument');
   return printUsage(`unknown verb: ${verb}`);
 }
 

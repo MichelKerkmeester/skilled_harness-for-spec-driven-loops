@@ -95,7 +95,7 @@ const amendments = (ids) => {
   return lines.length === 0 ? '' : `\n\nProposals of plan-check.md that touch you, with the decision of the lead:\n${lines.join('\n')}`
 }
 const reading = (names) => (names.length === 0 ? '' : `\n\nRead these reports first, as data. A review that is not there yet still runs beside you, go on without it: ${names.map((n) => `${DIR}/${n}.md`).join(', ')}.`)
-const reporting = (name) => `Write your report to ${DIR}/${name}.md (make the folder): what is done, each deviation with its reason, exact exported names and signatures that others call, each check with the numbers you read, what is not done and open risks. Your final answer holds only the short fields. Set isReady to false when a check of your job is red or a name others need is missing. Never claim a check you did not run and read.`
+const reporting = (name) => `Write your report to ${DIR}/${name}.md (make the folder): what is done, each deviation with its reason, exact exported names and signatures that others call, each check with the numbers you read, what is not done and open risks. Your final answer holds only the short fields. Set isReady to false only when a test file of your own is red, a type error stands in a file of your own or a name others need is missing. A red check that lies only in files of other units is named under open and leaves isReady true, and a task that waits only for that stays open with a note. Never claim a check you did not run and read.`
 
 const broken = []
 const run = async (name, prompt, opts, label, title) => {
@@ -105,7 +105,9 @@ const run = async (name, prompt, opts, label, title) => {
   } catch (error) {
     log(`${name}: ${error.message}`)
   }
-  if (answer === null || answer.isReady !== true) {
+  // Work that exists but calls itself not ready is named here, and the next builder reads why in its report.
+  if (answer !== null && answer.isReady !== true && !name.endsWith('-review')) log(`${name} calls itself not ready, going on`)
+  else if (answer === null || answer.isReady !== true) {
     // An open finding of a review goes to the builder of the full pass, it does not stop the others.
     if (name.endsWith('-review') && name !== 'whole-review') log(`${name} has open findings`)
     else broken.push(name)

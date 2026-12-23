@@ -15,6 +15,8 @@ import { compareMeasurements } from './parity-compare.js';
 
 import type { KnownSecrets } from '../lib/dispatch.js';
 import type { Result } from '../lib/repo-config.js';
+import type { ComponentFinding, ComponentPlace, ComponentUse, RootWriter } from './component-use.js';
+import type { ComponentChange } from './design-map.js';
 import type { Box, Check, Comparison, Gap, ReportOnlyResult } from './parity-compare.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -45,6 +47,16 @@ export interface Claim {
   leftBecause?: string;
 }
 
+/** What is told about the approved components beside their findings in the table. */
+export interface ReportComponents {
+  /** Of the last measurement, so of the fix when there is one. */
+  use: Pick<ComponentUse, 'approved' | 'missing' | 'places' | 'findings'>;
+  changed: ComponentChange[];
+  /** New component files. A person judges them, so they get no verdict and no count. */
+  added: string[];
+  rootWriters: RootWriter[];
+}
+
 export interface ParityReportInput {
   title: string;
   designVersion: string;
@@ -63,6 +75,7 @@ export interface ParityReportInput {
   noAfterReason: string | null;
   /** `none` means that no CI runs on this branch. Null without a pull request. */
   ci: 'pending' | 'none' | 'passed' | 'failed' | null;
+  /** Entries whose every state was compared. A refused one is not counted here and stands in `notChecked` with its reason. */
   entriesChecked: number;
   entriesTotal: number;
   entries: ReportEntry[];
@@ -73,6 +86,8 @@ export interface ParityReportInput {
   accepted: Array<{ part: string; property: string; by: string; on: string }>;
   /** Other mapped entries that look different after the fix. */
   alsoChanged: string[];
+  /** Left out when the check judged no components, as for a link without a map entry. */
+  components?: ReportComponents;
 }
 
 interface Row {
@@ -96,6 +111,7 @@ interface Pixels {
 const CI_TEXT = { pending: 'pending', none: 'does not run on this branch', passed: 'passed', failed: 'failed' } as const;
 const CELL_MAX = 40;
 const RESULT_MAX = 100;
+const OLDER = /^older than this branch\W*/i;
 
 const PNG_SIGNATURE = Buffer.from('89504e470d0a1a0a', 'hex');
 // A page that grows without end must not take the memory of the machine.
@@ -145,8 +161,17 @@ function resultText(outcome: Row['outcome'], isLost: boolean, claim: Claim | und
   return input.fix === null ? 'left: no change made' : 'left: still wrong';
 }
 
+function causeText({ cause, component, alsoOn }: ComponentFinding): string {
+  const also = alsoOn.length === 0 ? '' : `, also on ${alsoOn.join(', ')}`;
+  if (cause === 'component-wrong') return ` (${component} itself is wrong${also})`;
+  if (cause === 'used-wrong') return ` (${component} is right on its own)`;
+  // The row of a copy already says so.
+  return cause === 'unknown' ? ` (cause unknown, ${component} was not measured alone like this)` : '';
+}
+
 function reportRows(input: ParityReportInput): Row[] {
   const claims = new Map(input.claims.map((claim) => [claim.id, claim]));
+  const causes = new Map(input.components?.use.findings.map((one) => [findingId({ name: one.entry, state: one.state }, one.checkId), one]));
   const rows: Row[] = [];
   for (const entry of input.entries) {
     const compared = entry.after === null
@@ -157,11 +182,12 @@ function reportRows(input: ParityReportInput): Row[] {
       if (check === null || change === 'same' || (change === 'new' && check.status !== 'fail')) continue;
       const outcome = change === 'new' ? 'left' : change;
       const id = findingId(entry, checkId);
+      const cause = outcome === 'fixed' ? undefined : causes.get(id);
       rows.push({
         number: rows.length + 1, id, entry, check, outcome,
         before: before?.actual ?? 'not measured',
         after: after?.actual ?? (entry.after === null ? '-' : 'not measured'),
-        result: resultText(outcome, isLost, claims.get(id), input),
+        result: `${resultText(outcome, isLost, claims.get(id), input)}${cause === undefined ? '' : causeText(cause)}`,
         boxes: { design: check.designBox, before: before?.actualBox ?? null, after: after?.actualBox ?? null },
       });
     }
@@ -214,8 +240,46 @@ function changeLines(input: ParityReportInput, rows: readonly Row[]): string[] {
   });
 }
 
+const PLACE_NAMES: Readonly<Record<ComponentPlace['use'], string>> = {
+  used: 'used on', copied: 'copied on', restyled: 'restyled on', accepted: 'accepted copy on', 'not-judged': 'not judged on',
+};
+
+/** One line per approved component: where the design shows it and what the code has there. */
+function componentLine(name: string, { places, findings }: ReportComponents['use']): string {
+  const own = places.filter(({ component }) => component === name);
+  const uses = (Object.keys(PLACE_NAMES) as Array<ComponentPlace['use']>).flatMap((use) => {
+    const names = own.filter((place) => place.use === use).map(({ entry, state, reason }) =>
+      `${entry}${state === null ? '' : ` (${state})`}${reason === null ? '' : ` (${reason})`}`);
+    return names.length === 0 ? [] : [`${PLACE_NAMES[use]} ${[...new Set(names)].join(', ')}`];
+  });
+  const isWrong = findings.some(({ component, cause }) => component === name && cause === 'component-wrong');
+  const parts = [...(isWrong ? ['wrong in itself'] : []), ...uses];
+  return `${name}: ${parts.length === 0 ? 'not shown on a covered entry' : parts.join(' · ')}`;
+}
+
+function componentSections(input: ParityReportInput, rows: readonly Row[]): Array<[title: string, lines: string[]]> {
+  const { components } = input;
+  if (components === undefined) return [];
+  const older = new Map(input.claims.filter(({ leftBecause }) => leftBecause !== undefined && OLDER.test(leftBecause)).map((claim) => [claim.id, claim.leftBecause ?? '']));
+  return [
+    ['Approved components', [
+      `${input.entriesChecked} of ${input.entriesTotal} mapped entries covered`,
+      ...components.use.approved.map((name) => componentLine(name, components.use)),
+    ]],
+    ['New component files', components.added],
+    ['Files that can pass as a component', components.rootWriters.map(({ component, path }) => `${path} writes the attribute that ${component} is found by`)],
+    ['No code line in the map', components.use.missing],
+    ['Older than this branch', rows.filter((row) => row.outcome === 'left' && older.has(row.id)).map((row) => {
+      const what = row.check.property === 'component' ? `copy of ${row.check.design}` : `${row.check.property} of "${row.check.where}"`;
+      const detail = (older.get(row.id) ?? '').replace(OLDER, '');
+      return `${what} on ${entryName(row.entry)}${detail === '' ? '' : ` (${detail})`}`;
+    })],
+  ];
+}
+
 function sections(input: ParityReportInput, rows: readonly Row[]): Array<[title: string, lines: string[]]> {
   return [
+    ...componentSections(input, rows),
     ['What changed', changeLines(input, rows)],
     ['Not checked', uncheckedLines(input)],
     ['UI/UX, not repaired', reportOnlyLines(input)],
@@ -224,6 +288,11 @@ function sections(input: ParityReportInput, rows: readonly Row[]): Array<[title:
     ['Look at this yourself', lookLines(input)],
     ['Also changed by this fix', input.alsoChanged],
   ];
+}
+
+function componentHead({ changed }: ReportComponents): string {
+  const names = changed.map(({ component, shownOn }) => `${component}, shown on ${shownOn.length} mapped ${shownOn.length === 1 ? 'entry' : 'entries'}`);
+  return `Approved components: this branch changes ${names.length === 0 ? 'none' : names.join(' · ')}`;
 }
 
 function headLines(input: ParityReportInput, rows: readonly Row[]): string[] {
@@ -241,6 +310,7 @@ function headLines(input: ParityReportInput, rows: readonly Row[]): string[] {
     versions.join(' · '),
     ...(input.branchHead === input.startCommit ? [] : [`checked at ${short(input.startCommit)}, branch is now at ${short(input.branchHead)}`]),
     `CI: ${input.ci === null ? 'no pull request' : CI_TEXT[input.ci]}`,
+    ...(input.components === undefined ? [] : [componentHead(input.components)]),
   ];
 }
 

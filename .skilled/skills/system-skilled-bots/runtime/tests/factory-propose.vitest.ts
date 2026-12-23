@@ -7,7 +7,7 @@
 // Every proposal goes through the real profile parser once the fields that
 // only a person knows are filled in.
 
-import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -268,22 +268,107 @@ describe('a profile in the state folder', () => {
   it('is the proposal as it was written, with nothing filled in', () => {
     const proposal = propose(withOld(OLD));
 
-    expect(proposal).toEqual({ profile: OLD, matches: [], oldClone: null });
+    expect(proposal).toEqual({ profile: OLD, matches: [], oldClone: null, rootCode: [] });
     expect(parsed(proposal).commands.setup).toBeNull();
   });
 
   it('loses its clone, and another folder than the default is named', () => {
-    expect(propose(withOld({ ...OLD, clone: '/work/clone' }))).toEqual({ profile: OLD, matches: [], oldClone: '/work/clone' });
+    expect(propose(withOld({ ...OLD, clone: '/work/clone' }))).toEqual({ profile: OLD, matches: [], oldClone: '/work/clone', rootCode: [] });
 
     const made = withOld(OLD);
     writeFiles(made.folder, { 'profile.json': JSON.stringify({ ...OLD, clone: join(made.folder, 'clone') }) });
-    expect(propose(made)).toEqual({ profile: OLD, matches: [], oldClone: null });
+    expect(propose(made)).toEqual({ profile: OLD, matches: [], oldClone: null, rootCode: [] });
   });
 
   it('is refused by the name of its wrong field', () => {
     const made = withOld({ ...OLD, limits: { runsPerDay: 0 } });
 
     expect(proposeProfile(made.repo, made.env)).toEqual({ ok: false, reason: 'field-invalid', detail: 'limits.runsPerDay' });
+  });
+});
+
+describe('the allowed paths', () => {
+  /** A world whose files are tracked, because only what git tracks is looked at. */
+  function tracked(files: Files): World {
+    const made = world(files);
+    worldGit(made, made.repo, 'add', '-A');
+    return made;
+  }
+
+  it('are the source, test and documentation folders of the root', () => {
+    const made = tracked({
+      'package.json': scripts({ test: 'node --test' }),
+      'src/index.ts': '',
+      'tests/index.js': '',
+      'docs/guide.md': '',
+      'assets/logo.svg': '',
+      'specs/factory/001-tickets/spec.md': '',
+      '.github/README.md': '',
+      '.skilled/tool.js': '',
+      'bots/notes.md': '',
+    });
+    writeFiles(made.repo, { 'untracked/index.js': '' });
+    const proposal = propose(made);
+
+    expect(proposal.profile.allowedPaths).toEqual(['docs/', 'src/', 'tests/']);
+    expect(proposal.rootCode).toEqual([]);
+    expect(parsed(proposal).allowedPaths).toEqual(['docs/', 'src/', 'tests/']);
+  });
+
+  it('take a source folder of any name in the language of the suggested manifest', () => {
+    const made = tracked({ 'pyproject.toml': '[project]\n', 'widgets/__init__.py': '', 'web/app.js': '' });
+
+    expect(propose(made).profile.allowedPaths).toEqual(['widgets/']);
+  });
+
+  it('take a source folder of any known language without a manifest that names one', () => {
+    const made = tracked({ Makefile: 'test:\n\ttrue\n', 'lib/a.c': '', 'cmd/main.go': '', 'data/a.csv': '' });
+
+    expect(propose(made).profile.allowedPaths).toEqual(['cmd/', 'lib/']);
+  });
+
+  it('follow the manifest a person chose, and so do the commands', () => {
+    const made = tracked({ 'package.json': scripts({ test: 'vitest' }), 'pyproject.toml': '[project]\n', 'widgets/a.py': '', 'web/app.js': '' });
+    const chosen = proposeProfile(made.repo, made.env, 'pyproject.toml');
+
+    expect(propose(made).profile).toMatchObject({ allowedPaths: ['web/'], commands: { test: 'npm test' } });
+    expect(chosen).toMatchObject({ ok: true, value: { profile: { allowedPaths: ['widgets/'], commands: { test: UNITTEST } } } });
+  });
+
+  it('hold no link and no name the profile refuses, and keep a space', () => {
+    const made = tracked({
+      'package.json': scripts({ test: 'node --test' }),
+      ' lead/a.js': '',
+      'my app/a.js': '',
+      'a..b/a.js': '',
+      '..up/a.js': '',
+      'wild*/a.js': '',
+      'line\nbreak/a.js': '',
+      'esc\u001b[2K.js': '',
+    });
+    symlinkSync('my app', join(made.repo, 'linked'));
+    worldGit(made, made.repo, 'add', '-A');
+    const proposal = propose(made);
+
+    expect(proposal.profile.allowedPaths).toEqual([' lead/', 'a..b/', 'my app/']);
+    expect(proposal.rootCode).toEqual([]);
+    expect(parsed(proposal).allowedPaths).toEqual([' lead/', 'a..b/', 'my app/']);
+  });
+
+  it('name the code in the root and propose no entry for it', () => {
+    const made = tracked({ 'go.mod': 'module acme/widgets\n', 'main.go': '', 'main_test.go': '', 'README.md': '' });
+    const proposal = propose(made);
+
+    expect(proposal.profile).not.toHaveProperty('allowedPaths');
+    expect(proposal.rootCode).toEqual(['main.go', 'main_test.go']);
+  });
+
+  it('are left out when the only code lies under .skilled/', () => {
+    const made = tracked({ '.skilled/tool.js': '', '.skilled/README.md': '' });
+    const proposal = propose(made);
+
+    expect(proposal.profile).not.toHaveProperty('allowedPaths');
+    expect(proposal.rootCode).toEqual([]);
   });
 });
 

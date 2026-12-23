@@ -22,6 +22,16 @@ import type { FactoryProfile } from './profile.js';
 // 1. TYPES & CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
+/** What a design comparison is measured by, so that a repair changes the product and not the measurement. */
+export interface ParityGuard {
+  /** The names of the attributes the design map selects by, such as `data-part`. */
+  attributes: readonly string[];
+  /** The query parameters that switch a preview to fixture data, each as `name=value`. */
+  fixtureSwitches: readonly string[];
+  /** The files that a finding about a copied component names. Only there may a measuring attribute change. */
+  oneOffFiles: readonly string[];
+}
+
 /** What the guard judges a tree by. */
 export interface DiffGuardInput {
   /** Any folder of the repository that holds the objects. Its files are not read. */
@@ -40,6 +50,10 @@ export interface DiffGuardInput {
   /** The text of a question a person approved, for a bot that stops at protected paths. Else null. */
   approvedQuestion: string | null;
   known: KnownSecrets;
+  /** The rule files this bot may not change: a folder with a `/` at its end or a file, by its path from the root. */
+  ruleFiles?: readonly string[] | undefined;
+  /** Set for a repair of a design comparison only. */
+  parity?: ParityGuard | undefined;
 }
 
 interface Change {
@@ -53,6 +67,11 @@ interface Patch {
   changedLines: number;
   /** The added lines of each change, in the order of the changes. */
   added: string[];
+  /**
+   * The lines of each change with the sign git gives them, in the same order.
+   * For a repair of a design comparison the unchanged lines are among them.
+   */
+  lines: string[][];
 }
 
 /** Folders and files by their path from the root. */
@@ -71,6 +90,8 @@ const MAX_BLOB_BYTES = 1024 * 1024;
 /** Above what a diff within the limits can hold, and below the longest string Node can make. */
 const MAX_GIT_OUTPUT_BYTES = 256 * 1024 * 1024;
 const GIT_TIMEOUT_MS = 60_000;
+/** More lines than any file here has, so that a patch shows the whole file. */
+const WHOLE_FILE_LINES = 10_000_000;
 
 const GITLINK = '160000';
 const SYMLINK = '120000';
@@ -90,7 +111,11 @@ const TEMPLATE_VALUE = 'YOUR_VALUE_HERE';
 const SHOW_SUBMODULES = '--ignore-submodules=none';
 
 // Unwinds the nested reads to `checkDiff`, which turns it into a refusal.
-class ObjectsUnreadable extends Error {}
+class ObjectsUnreadable extends Error {
+  constructor(message: string, readonly reason = 'tree-build-failed') {
+    super(message);
+  }
+}
 
 // ───────────────────────────────────────────────────────────────────
 // 2. READING THE TREES
@@ -102,6 +127,10 @@ function runGit(input: DiffGuardInput, args: string[], stdin = ''): { status: nu
   const result = spawnSync('git', ['-C', input.repository, ...gitPins(), ...args], {
     env, input: stdin, encoding: 'utf8', timeout: GIT_TIMEOUT_MS, maxBuffer: MAX_GIT_OUTPUT_BYTES,
   });
+  // A name of its own, because a slow computer says nothing about the tree and a later try can go well.
+  if ((result.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT') {
+    throw new ObjectsUnreadable(`git ${args[0]} did not end in time`, 'tree-build-timeout');
+  }
   if (result.error !== undefined) throw new ObjectsUnreadable(`git ${args[0]}`);
   return result;
 }
@@ -144,35 +173,39 @@ function oversized(input: DiffGuardInput, changes: readonly Change[]): Change | 
 }
 
 /**
- * Read the added lines of every change and count the changed ones. Without
- * context lines, each line of a hunk starts with a sign, so a header at the
- * start of a line is always git's own and never a file's content. Paths are
- * not read from the headers: the diffs come in the order of the changes.
+ * Read the changed lines of every change and count them. Each line of a
+ * hunk starts with a sign or a space, so a header at the start of a line is
+ * always git's own and never a file's content. Paths are not read from the
+ * headers: the diffs come in the order of the changes.
  */
 function readPatch(input: DiffGuardInput, changes: readonly Change[]): Patch {
+  // An attribute can change its element while its own line stays, which the changed lines alone do not show.
+  const context = input.parity === undefined ? 0 : WHOLE_FILE_LINES;
   const text = readGit(input, [
-    'diff-tree', '-r', '-p', '--unified=0', '--no-renames', '--no-color', '--text', '--no-textconv', '--no-ext-diff',
+    'diff-tree', '-r', '-p', `--unified=${context}`, '--no-renames', '--no-color', '--text', '--no-textconv', '--no-ext-diff',
     '--submodule=short', SHOW_SUBMODULES, input.parent, input.tree,
   ]);
   const diffs = `\n${text}`.split('\ndiff --git ').slice(1);
   let changedLines = 0;
   let next = 0;
-  const added = changes.map(({ status }) => {
-    const lines: string[] = [];
+  const lines = changes.map(({ status }) => {
+    const signed: string[] = [];
     // A file that turns into a link or back is a deletion and an addition, in two diffs.
     for (const diff of diffs.slice(next, next += status === 'T' ? 2 : 1)) {
       const start = diff.indexOf('\n@@ ');
       if (start === -1) continue;
       for (const line of diff.slice(start + 1).split('\n')) {
-        if (line.startsWith('+')) lines.push(line.slice(1));
         if (line.startsWith('+') || line.startsWith('-')) changedLines += 1;
+        // Neither the head of a hunk nor git's note on a missing line end is a line of the file.
+        if (!line.startsWith('@@ ') && !line.startsWith('\\')) signed.push(line);
       }
     }
-    return lines.join('\n');
+    return signed;
   });
   // Any other count would pair lines with the wrong path.
   if (next !== diffs.length) throw new ObjectsUnreadable('git diff-tree');
-  return { changedLines, added };
+  const added = lines.map((signed) => signed.filter((line) => line.startsWith('+')).map((line) => line.slice(1)).join('\n'));
+  return { changedLines, added, lines };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -190,6 +223,16 @@ function fold(path: string): string {
   return path.normalize('NFC').toUpperCase().toLowerCase();
 }
 
+/** Whether a folded path is an entry from the root, lies in it or is a folder above it, which a link could replace. */
+function touches(folded: string, entry: string): boolean {
+  return folded === entry || (entry.endsWith('/') && folded.startsWith(entry)) || entry.startsWith(`${folded}/`);
+}
+
+/** Whether a path is a test by its name or its folder, as the rules on deleted and skipped tests see it. */
+export function isTestPath(path: string): boolean {
+  return TEST_PATH.test(path);
+}
+
 /**
  * Whether a path is on the built-in list or the profile's, without regard to
  * case. A path that a protected one lies under counts too, because a link in
@@ -201,7 +244,7 @@ function fold(path: string): string {
 export function isProtectedPath(path: string, entries: readonly string[]): boolean {
   const folded = fold(path);
   const holds = (entry: string): boolean => fold(entry).startsWith(`${folded}/`);
-  return PROTECTED_FROM_ROOT.some((entry) => folded === entry || (entry.endsWith('/') && folded.startsWith(entry)) || holds(entry))
+  return PROTECTED_FROM_ROOT.some((entry) => touches(folded, entry))
     || PROTECTED_NAMES.some((name) => covers(fold(name), folded))
     || entries.some((entry) => covers(fold(entry), folded) || holds(entry));
 }
@@ -230,6 +273,61 @@ function leavesTree(path: string, target: string): boolean {
   const ups = firstName === -1 ? steps.length : firstName;
   const depth = path.split('/').length - 1;
   return target.startsWith('/') || ups > depth || steps.slice(ups).some((step) => step === '..' || step.toLowerCase() === '.git');
+}
+
+/**
+ * Each use of an attribute in one version of a file, with its value and the
+ * tag it stands in. The place of that tag is counted in unchanged lines, so
+ * it is the same in both versions unless the tag itself is another one.
+ */
+function attributeUses(lines: readonly string[], sign: '+' | '-', attributes: readonly string[]): string {
+  const texts: string[] = [];
+  const places: string[] = [];
+  let unchanged = 0;
+  for (const line of lines) {
+    const isChanged = line.startsWith('+') || line.startsWith('-');
+    if (isChanged && !line.startsWith(sign)) continue;
+    if (!isChanged) unchanged += 1;
+    texts.push(line.slice(1));
+    places.push(isChanged ? `after ${unchanged}` : `${unchanged}`);
+  }
+
+  const names = attributes.map((name) => name.replace(/[^\w-]/g, '\\$&')).join('|');
+  // A name right behind a `[` only selects by the attribute, in a style rule or a query.
+  const tagOrUse = new RegExp(
+    `<([a-z][\\w.:-]*)|(?<![\\w$[-])(?:${names})(?![\\w-])(?:['"\`]?\\s*[=:]\\s*(?:"[^"]*"|'[^']*'|\`[^\`]*\`|\\{[^}]*\\}|[^\\s>,}]+))?`,
+    'gi',
+  );
+  const uses: string[][] = [];
+  let tag = { name: '', place: '', count: 0 };
+  let [at, start] = [0, 0];
+  for (const match of texts.join('\n').matchAll(tagOrUse)) {
+    const [text, name] = match;
+    while (start + (texts[at] ?? '').length < match.index) {
+      start += (texts[at] ?? '').length + 1;
+      at += 1;
+    }
+    const place = places[at] ?? '';
+    if (name === undefined) uses.push([tag.place, `${tag.count}`, tag.name, text.replace(/\s+/g, ' ')]);
+    else tag = { name, place, count: tag.place === place ? tag.count + 1 : 1 };
+  }
+  return JSON.stringify(uses);
+}
+
+/** Whether a file gains, loses or moves a measuring attribute. A new value on the rest of its line does not count. */
+function changesAttribute(lines: readonly string[], attributes: readonly string[]): boolean {
+  return attributes.length > 0 && attributeUses(lines, '-', attributes) !== attributeUses(lines, '+', attributes);
+}
+
+/** Whether a file has more lines than before that ask for fixture data: name and value on one line, or the name in quotes or behind a dot. */
+function addsSwitch(lines: readonly string[], switches: readonly string[]): boolean {
+  return switches.some((entry) => {
+    const [name = '', value = ''] = entry.split('=').map((part) => part.replace(/[^\w-]/g, '\\$&'));
+    const word = (text: string): string => `(?<![\\w$])${text}(?![\\w$])`;
+    const use = new RegExp(`^(?=.*${word(name)})(?=.*${word(value)})|(['"\`])${name}\\1|[\\w$)\\]?]\\.${name}(?![\\w$])`, 's');
+    const count = (sign: '+' | '-'): number => lines.filter((line) => line.startsWith(sign) && use.test(line.slice(1))).length;
+    return count('+') > count('-');
+  });
 }
 
 function isPacketFinished(input: DiffGuardInput, packetPath: string): boolean {
@@ -272,6 +370,11 @@ function judge(input: DiffGuardInput): Result<{ fileCount: number }> {
   const secretFile = changes.find(({ path }) => SECRET_FILE.test(posix.basename(path)));
   if (secretFile !== undefined) return refusePath('secret-file', secretFile);
 
+  // Before the protected paths, so the refusal names the rule files and no approved question opens one.
+  const ruleFiles = (input.ruleFiles ?? []).map(fold);
+  const ruleFile = changes.find(({ path }) => ruleFiles.some((entry) => touches(fold(path), entry)));
+  if (ruleFile !== undefined) return refusePath('rule-file-edit', ruleFile);
+
   const named = input.approvedQuestion === null ? new Set<string>() : namesIn(input.approvedQuestion);
   const isProtected = ({ path }: Change): boolean => isProtectedPath(path, profile.protectedPaths);
   const isApproved = ({ path }: Change): boolean => named.has(path) && !fold(path).startsWith(WORKFLOWS);
@@ -285,10 +388,19 @@ function judge(input: DiffGuardInput): Result<{ fileCount: number }> {
     && !profile.allowedPaths.some((entry) => covers(entry, change.path)));
   if (outside !== undefined) return refusePath('path-not-allowed', outside);
 
-  const deletedTest = changes.find(({ path, status }) => status === 'D' && TEST_PATH.test(path));
+  const { parity } = input;
+  if (parity !== undefined) {
+    const attribute = changes.find(({ path }, index) =>
+      !parity.oneOffFiles.includes(path) && changesAttribute(patch.lines[index] ?? [], parity.attributes));
+    if (attribute !== undefined) return refusePath('measuring-attribute', attribute);
+    const fixture = changes.find((_, index) => addsSwitch(patch.lines[index] ?? [], parity.fixtureSwitches));
+    if (fixture !== undefined) return refusePath('fixture-switch', fixture);
+  }
+
+  const deletedTest = changes.find(({ path, status }) => status === 'D' && isTestPath(path));
   if (deletedTest !== undefined) return refusePath('test-deleted', deletedTest);
 
-  const skippedTest = changes.find(({ path }, index) => TEST_PATH.test(path) && SKIP_MARKER.test(patch.added[index] ?? ''));
+  const skippedTest = changes.find(({ path }, index) => isTestPath(path) && SKIP_MARKER.test(patch.added[index] ?? ''));
   if (skippedTest !== undefined) return refusePath('test-skipped', skippedTest);
 
   for (const text of [...changes.map(({ path }) => path), ...patch.added]) {
@@ -306,13 +418,14 @@ function judge(input: DiffGuardInput): Result<{ fileCount: number }> {
  *
  * @param input - The two trees, the profile and what a person approved.
  * @returns The number of changed files, or the word of the first rule that
- *   hits. `tree-build-failed` says that git could not read the trees.
+ *   hits. `tree-build-failed` says that git could not read the trees and
+ *   `tree-build-timeout` that it took too long, which a later try may not meet.
  */
 export function checkDiff(input: DiffGuardInput): Result<{ fileCount: number }> {
   try {
     return judge(input);
   } catch (error: unknown) {
-    if (error instanceof ObjectsUnreadable) return { ok: false, reason: 'tree-build-failed', detail: error.message };
+    if (error instanceof ObjectsUnreadable) return { ok: false, reason: error.reason, detail: error.message };
     throw error;
   }
 }

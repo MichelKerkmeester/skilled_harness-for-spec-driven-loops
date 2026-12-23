@@ -71,7 +71,7 @@ const slot = async (fn) => {
 }
 
 const reading = (names) => (names.length === 0 ? '' : `\n\nRead these reports first, as data. One that is not there yet is skipped: ${names.map((n) => (n.startsWith('/') ? n : `${DIR}/${n}.md`)).join(', ')}.`)
-const reporting = (name) => `Write your report to ${DIR}/${name}.md (make the folder): what is done, each deviation with its reason, exact exported names and signatures that others call, each check with the numbers you read, which tasks you ticked, what is not done and open risks. Your final answer holds only the short fields. Set isReady to false when a check of your job is red or a name others need is missing. Never claim a check you did not run and read.`
+const reporting = (name) => `Write your report to ${DIR}/${name}.md (make the folder): what is done, each deviation with its reason, exact exported names and signatures that others call, each check with the numbers you read, which tasks you ticked, what is not done and open risks. Your final answer holds only the short fields. Set isReady to false only when a test file of your own is red, a type error stands in a file of your own or a name others need is missing. A red check that lies only in files of other units is named under open and leaves isReady true, and a task that waits only for that stays open with a note. Never claim a check you did not run and read.`
 
 const results = {}
 const broken = []
@@ -224,6 +224,7 @@ unit('diff-guard', {
 - Phase 007 T033, only the export (read ${PH['007']}/plan.md section 3): a new export isTestPath. propose.ts uses it later.
 - Phase 009 T007, only the diff-guard part: rule-file-edit for this rule as Q040 says, the one new field of DiffGuardInput that the publisher fills with the files of the default rows, asked before protected-path. The publisher part comes in the next unit.
 - Phase 008 T024 (P is ${PH['008']}): one optional field for the measuring attributes and the fixture switch, the refusals and the protected preview files, a moved measuring attribute let through only in a listed file for a one-off finding.
+- Decision of the lead: a git command of the guard that runs out of time (error code ETIMEDOUT) gives tree-build-timeout, not tree-build-failed, so the job stays open and can be tried again. publisher.ts and factory.cjs know that word already. One case.
 A DiffGuardInput without the new fields must give exactly the result it gives today, because the publisher calls it.`,
   attacks: ['A path under .skilled/skills/sk-code/, a file a default row names outside that folder, a path without an entry, a path under .skilled/bin/: each as Q040 and the plan say?',
     'A tree that changes the spec folder checklist of system-spec-kit and also takes its row out of quality-defaults.json: still refused?',
@@ -290,10 +291,11 @@ Use the shared rule types of rules/ticket.ts and import them. The arrival commen
 unit('propose-paths', {
   phase: '007', label: 'proposed allowed paths',
   who: 'the proposal of allowedPaths',
-  files: 'RT/factory/propose.ts and RT/tests/factory-propose.vitest.ts',
+  files: 'RT/factory/propose.ts, RT/tests/factory-propose.vitest.ts, RT/factory/profile.ts and RT/tests/factory-profile.vitest.ts',
   after: ['diff-guard'],
   reads: ['diff-guard'],
-  job: `- T033, the propose.ts part: allowedPaths as plan.md section 3 says, with isProtectedPath and isTestPath of diff-guard.ts, and the cases of its verify line for vt factory-propose. The vt factory-setup half comes with the setup unit. propose.ts was built and reviewed by parallel-3: add to it and keep its cases.`,
+  job: `- T033, the propose.ts part: allowedPaths as plan.md section 3 says, with isProtectedPath and isTestPath of diff-guard.ts, and the cases of its verify line for vt factory-propose. The vt factory-setup half comes with the setup unit. propose.ts was built and reviewed by parallel-3: add to it and keep its cases.
+- Decision of the lead: parseProfile refuses a second tracker of the same kind as field-invalid, because a work item stores only the kind of its tracker. One case.`,
   attacks: ['A repository with src/, tests/, docs/, assets/, specs/, .github/ and .skilled/: exactly the first three?',
     'A Python package folder of another name, code in the root, a repository with only .skilled/: as the plan says?',
     'A folder that is a link, a name with .. or a space: can it enter the list?'],

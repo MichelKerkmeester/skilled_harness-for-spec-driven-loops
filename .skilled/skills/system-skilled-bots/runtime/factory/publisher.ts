@@ -13,17 +13,20 @@
 // the host, the network or GitHub leaves the job open for the next start.
 
 import { spawnSync } from 'node:child_process';
+import { lstatSync, realpathSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 
 import { BRANCH_NAME_PATTERN } from '../lib/definition.js';
 import { collectAllKnownSecrets, findSecretLiteral } from '../lib/dispatch.js';
 import { sweepRunTokens } from '../lib/github-app.js';
-import { NAMING_SCRIPT } from '../lib/isolation.js';
+import { NAMING_SCRIPT, reopenBotWorktree } from '../lib/isolation.js';
 import { readNeedsYouItem } from '../lib/needs-you.js';
-import { gitPins, protectedBranches } from '../lib/pull-request.js';
+import { gitPins, protectedBranches, transportArgs } from '../lib/pull-request.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { listSecrets, resolveSecret } from '../lib/secrets.js';
 import { isSafeSegment, writeStateFile } from '../lib/state-root.js';
-import { buildTree, checkCloneState, commitTree, gitEnv, jobRef, pushCommit, readCommit } from './commit-build.js';
+import { buildTree, checkCloneState, commitTree, gitEnv, jobRef, PARITY_REFS, pushCommit, readCommit } from './commit-build.js';
+import { DESIGN_MAP_FILE, parseDesignMap } from './design-map.js';
 import { checkDiff } from './diff-guard.js';
 import { acquireFactoryLock, itemFile, jobFile, readFactoryJson } from './factory-state.js';
 import { createGithubClient } from './github-client.js';
@@ -31,10 +34,14 @@ import { buildComment, buildCommitMessage, buildPullRequestText, commentMarker }
 import { loadProfile, refuseFileSecrets } from './profile.js';
 import { parsePublishJob, parseWorkItem } from './records.js';
 
+import type { SpawnSyncReturns } from 'node:child_process';
+
 import type { KnownSecrets } from '../lib/dispatch.js';
 import type { Result } from '../lib/repo-config.js';
 import type { RunRecord } from '../lib/run-record.js';
-import type { WorkPlace } from './commit-build.js';
+import type { GitBaseline, WorkPlace } from './commit-build.js';
+import type { DesignMap } from './design-map.js';
+import type { ParityGuard } from './diff-guard.js';
 import type { GithubClient, PullRequest } from './github-client.js';
 import type { PacketText } from './outgoing-text.js';
 import type { BotProfile, LoadedProfile } from './profile.js';
@@ -69,6 +76,12 @@ export interface PublishInput {
 
 /** The results that end a job well. */
 export type PublishSuccess = Extract<PublishResult, 'published' | 'commented' | 'nothing-to-publish'>;
+
+/** A job of a design repair. */
+export type ParityPublishJob = PublishJob & {
+  /** The files that a finding about a copied component names. Only there may a measuring attribute change. */
+  oneOffFiles?: string[];
+};
 
 /** One job at work, with all that its steps read. */
 interface Publish {
@@ -109,6 +122,15 @@ const STEP_ORDER: readonly PublishStep[] = ['checked', 'committed', 'pushed', 'o
 /** The naming script waits up to half a minute for its own lock. */
 const NAMING_TIMEOUT_MS = 60_000;
 const GIT_TIMEOUT_MS = 30_000;
+/** A branch that moved far on takes minutes to fetch. */
+const FETCH_TIMEOUT_MS = 300_000;
+
+const SKILLED_FOLDER = '.skilled/';
+const SKILLS_FOLDER = `${SKILLED_FOLDER}skills/`;
+const RULES_FOLDER = `${SKILLS_FOLDER}sk-code/`;
+/** The checklist rows that hold on every surface. Each names its file as `hub:<skill>/<path>`. */
+const DEFAULT_ROWS_FILE = `${RULES_FOLDER}sk-code-quality/assets/quality-defaults.json`;
+const DEFAULT_ROW_PREFIX = 'hub:';
 
 // Unwinds the steps to `publishJob`, which decides from the reason whether the job ends.
 class PublishStop extends Error {
@@ -137,14 +159,37 @@ function saveItem(run: Publish, fields: Pick<WorkItem, 'branch' | 'headCommit' |
   writeStateFile(itemFile(run.loaded.paths, run.item.id), run.item);
 }
 
-function begin(run: Publish, step: PublishStep): void {
-  saveJob(run, { step });
+function begin(run: Publish, step: PublishStep, fields: Partial<PublishJob> = {}): void {
+  saveJob(run, { ...fields, step });
   run.onPoint(`before:${step}`);
 }
 
 /** Whether an earlier start got beyond a step. */
 function isPast(job: PublishJob, step: PublishStep): boolean {
   return job.step !== null && STEP_ORDER.indexOf(job.step) > STEP_ORDER.indexOf(step);
+}
+
+/** Run git in the work folder. A run that was cut off throws, because it says nothing about the job. */
+function git(run: Publish, args: readonly string[], pins = gitPins(), timeout = GIT_TIMEOUT_MS): SpawnSyncReturns<string> {
+  const { place } = run;
+  const ended = spawnSync('git', ['-C', place.workFolder, ...pins, ...args], { env: gitEnv(place), encoding: 'utf8', timeout });
+  if (ended.error === undefined) return ended;
+  const isTimeout = (ended.error as NodeJS.ErrnoException).code === 'ETIMEDOUT';
+  throw new PublishStop(isTimeout ? 'tree-build-timeout' : 'tree-build-failed', ended.error.message);
+}
+
+const lastLine = (text: string): string | undefined => text.trim().split('\n').at(-1);
+
+/** The text of one file of a commit, or null when the commit has no such file. */
+function fileAt(run: Publish, commit: string, path: string): string | null {
+  const read = (args: string[]): string => {
+    const { status, stdout, stderr } = git(run, args);
+    if (status !== 0) throw new PublishStop('tree-build-failed', lastLine(stderr));
+    return stdout;
+  };
+  // Asked first, so that an object git cannot read does not pass for a file that is not there.
+  if (read(['ls-tree', '-z', '--full-tree', commit, '--', path]) === '') return null;
+  return read(['cat-file', 'blob', `${commit}:${path}`]);
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -180,6 +225,58 @@ function approvedQuestion(run: Publish): string | null {
   return isByPerson && answer.scope !== 'deny' && isApproval ? read.value.question : null;
 }
 
+/** The files that the default rows of the checklist registry name, as the job's base commit holds them. */
+function defaultRuleFiles(run: Publish): string[] {
+  // Never from the bot's tree, or a bot could take a file off the list and edit it in one change.
+  const text = fileAt(run, run.job.baseCommit, DEFAULT_ROWS_FILE);
+  if (text === null) return [];
+  try {
+    const { checklists } = JSON.parse(text) as { checklists: Array<{ file: string }> };
+    return checklists.map(({ file }) => {
+      if (!file.startsWith(DEFAULT_ROW_PREFIX)) throw new TypeError(file);
+      return `${SKILLS_FOLDER}${file.slice(DEFAULT_ROW_PREFIX.length)}`;
+    });
+  } catch {
+    throw new PublishStop('tree-build-failed', `${DEFAULT_ROWS_FILE} names no rule files`);
+  }
+}
+
+/** The rule files this bot may not change, or undefined when a person approves each of its plans or no rule is developed here. */
+function ruleFilesOf(run: Publish): string[] | undefined {
+  const { bot, loaded } = run;
+  const isRulesOpen = Object.values(loaded.profile.bots).some(({ ruleChanges }) => ruleChanges === true);
+  if (bot.rule === 'standards') return [isRulesOpen ? RULES_FOLDER : SKILLED_FOLDER, ...defaultRuleFiles(run)];
+  return isRulesOpen && !bot.stops.includes('plan') ? [RULES_FOLDER, ...defaultRuleFiles(run)] : undefined;
+}
+
+/**
+ * What a design comparison is measured by, for the guard on a repair.
+ *
+ * @param map - The design map at the commit the check started from.
+ * @param oneOffFiles - The files that a finding about a copied component names.
+ */
+export function parityGuardOf(map: DesignMap, oneOffFiles: readonly string[]): ParityGuard {
+  const selectors = map.entries.flatMap(({ root, parts }) => [...(root === null ? [] : [root]), ...parts.map(({ selector }) => selector)]);
+  // A quoted value can hold a bracket of its own.
+  const attributes = selectors.flatMap((selector) =>
+    [...selector.replace(/"[^"]*"|'[^']*'/g, '""').matchAll(/\[\s*([^\s\]=~|^$*]+)/g)].map(([, name = '']) => name));
+  const addresses = map.entries.flatMap(({ states }) => states.map(({ at }) => at)).filter(({ preview }) => preview === 'app');
+  // The base only makes the path a full address. Nothing is asked there.
+  const switches = addresses.flatMap(({ address }) =>
+    [...new URL(address, 'http://localhost').searchParams].map(([name, value]) => `${name}=${value}`));
+  return { attributes: [...new Set(attributes)], fixtureSwitches: [...new Set(switches)], oneOffFiles };
+}
+
+function parityOf(run: Publish): ParityGuard | undefined {
+  const job: ParityPublishJob = run.job;
+  if (run.bot.rule !== 'parity' && typeof job.sourceCommit !== 'string') return undefined;
+  const files: unknown = job.oneOffFiles ?? [];
+  if (!Array.isArray(files) || !files.every((file) => typeof file === 'string')) throw new PublishStop('job-invalid', 'oneOffFiles');
+  const text = fileAt(run, job.baseCommit, DESIGN_MAP_FILE);
+  if (text === null) throw new PublishStop('design-map-unreadable', `${DESIGN_MAP_FILE} is not in ${job.baseCommit}`);
+  return parityGuardOf(take(parseDesignMap(text)), files);
+}
+
 /** Run the guard on a tree or commit and return the number of changed files. */
 function guard(run: Publish, parent: string, tree: string): number {
   const { place, item, bot, known, loaded } = run;
@@ -195,6 +292,8 @@ function guard(run: Publish, parent: string, tree: string): number {
     packetPath: item.packetPath,
     approvedQuestion: stopsAtProtected ? question : null,
     known,
+    ruleFiles: ruleFilesOf(run),
+    parity: parityOf(run),
   });
   if (!checked.ok && checked.reason === 'protected-path' && stopsAtProtected && question === null) {
     throw new PublishStop('not-approved', checked.detail);
@@ -227,9 +326,54 @@ function commentText(run: Publish): string | null {
   return take(buildComment({ job }, known));
 }
 
+/** Whether a link the runner made still stands there, in a folder that is no link itself. */
+function isLinkInPlace(workFolder: string, link: string): boolean {
+  const folder = dirname(link);
+  try {
+    return lstatSync(link).isSymbolicLink() && realpathSync(folder) === join(realpathSync(workFolder), relative(workFolder, folder));
+  } catch {
+    return false;
+  }
+}
+
+/** Hold the tree of a run against its record. The clone state was checked before, so git may be asked. */
+function checkBotTree(run: Publish): void {
+  const { loaded, place, record } = run;
+  const worktree = record?.evidence.worktree ?? null;
+  if (record === null || worktree === null) return;
+  if (worktree.workCommit !== undefined) {
+    const tree = { path: place.workFolder, branch: record.evidence.branch ?? '' };
+    const listed = reopenBotWorktree(loaded.profile.clone, tree, gitEnv(place));
+    if (!listed.ok) throw new PublishStop('git-pointer', listed.detail);
+  }
+  // The build leaves a link out by its name, so what a bot put in its place would be lost without a word.
+  const replaced = worktree.links.find((link) => !isLinkInPlace(place.workFolder, link));
+  if (replaced !== undefined) throw new PublishStop('link-replaced', relative(place.workFolder, replaced));
+}
+
+/** The commit the clone was recorded at, where it still has to stand while a commit made elsewhere is published. */
+function baselineHead(run: Publish): string {
+  const path = run.loaded.paths.gitBaseline;
+  const read = readFactoryJson(path);
+  const head = read.ok ? (read.value as Partial<GitBaseline> | null)?.head : undefined;
+  if (typeof head !== 'string') throw new PublishStop('baseline-missing', path);
+  return head;
+}
+
+/** Check a commit that is already built and return the number of files it changes. */
+function checkSource(run: Publish, source: string): number {
+  // Only a repair round makes these refs, so no other commit of the clone can be sent through a job.
+  const held = git(run, ['for-each-ref', '--format=%(refname)', `--points-at=${source}`, PARITY_REFS]);
+  if (held.status !== 0 || held.stdout === '') throw new PublishStop('job-invalid', 'sourceCommit');
+  const fileCount = guard(run, run.job.baseCommit, source);
+  pullRequestText(run, source);
+  return fileCount;
+}
+
 /** Check everything that needs no network, or return null when the work folder holds no change. */
 function checkWork(run: Publish, parent: string): CheckedTree | null {
   const { place, job, item, record, known } = run;
+  checkBotTree(run);
   const built = take(buildTree(place, parent, record?.evidence.worktree ?? undefined));
   if (built.isEmpty) return null;
   const fileCount = guard(run, parent, built.tree);
@@ -264,7 +408,8 @@ function checkBranch(run: Publish, branch: string): void {
     : { '{item}': '[A-Za-z0-9._-]+', '{attempt}': '\\d+', '{number}': '\\d{3,}' };
   const pattern = loaded.profile.branchTemplate.split(/(\{\w+\})/).map((part) => forms[part] ?? escaped(part)).join('');
   const isOwn = BRANCH_NAME_PATTERN.test(branch) && new RegExp(`^${pattern}$`).test(branch)
-    && !protectedBranches(place.workFolder, loaded.profile.base, gitEnv(place)).includes(branch);
+    && !protectedBranches(place.workFolder, loaded.profile.base, gitEnv(place)).includes(branch)
+    && branch !== job.baseBranch;
   if (!isOwn) throw new PublishStop('branch', branch);
 }
 
@@ -305,14 +450,46 @@ async function push(run: Publish, input: { branch: string; commit: string; expec
   })));
 }
 
+/**
+ * Refuse a job whose start commit is no longer part of the branch it goes to.
+ *
+ * @returns A line that names both commits when the branch moved on, else null.
+ */
+async function checkBaseBranch(run: Publish): Promise<string | null> {
+  const { loaded, job, github, pushUrl } = run;
+  const branch = job.baseBranch ?? loaded.profile.base;
+  const ref = `refs/heads/${branch}`;
+  const url = pushUrl ?? `https://github.com/${loaded.identity}.git`;
+  const ask = (args: string[]): string => {
+    const asked = git(run, args, [...gitPins(pushUrl !== undefined), ...transportArgs(job.id)], FETCH_TIMEOUT_MS);
+    if (asked.status !== 0) throw new PublishStop('push-failed', lastLine(asked.stderr));
+    return asked.stdout;
+  };
+  const head = take(await github.withReadToken({ stateRoot: loaded.paths.botsState, runId: job.id }, () => {
+    // Git also lists a longer name that ends the same way.
+    const [found] = ask(['ls-remote', url, ref]).split('\n').map((line) => line.split('\t')).find(([, name]) => name === ref) ?? [];
+    // By its id and into no ref, so the branches the clone knows stay as they were.
+    if (found !== undefined && found !== job.baseCommit) {
+      ask(['fetch', '--quiet', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--no-auto-maintenance', url, found]);
+    }
+    return found;
+  }));
+  if (head === undefined) throw new PublishStop('head-moved', `${branch} is gone`);
+  if (head === job.baseCommit) return null;
+  const { status, stderr } = git(run, ['merge-base', '--is-ancestor', job.baseCommit, head]);
+  if (status === 1) throw new PublishStop('head-moved', `${branch} is at ${head}, which does not hold ${job.baseCommit}`);
+  if (status !== 0) throw new PublishStop('tree-build-failed', lastLine(stderr));
+  return `checked at ${job.baseCommit}, branch is now at ${head}`;
+}
+
 /** The number of the branch's pull request, which is opened when there is none. */
 async function pullRequestOf(run: Publish, branch: string, commit: string): Promise<number> {
-  const { github, loaded } = run;
+  const { github, loaded, job } = run;
   const own = take(await github.pullsOfBranch(branch)).filter((pull) => pull.headRepository?.toLowerCase() === loaded.identity);
   const open = own.find((pull) => pull.state === 'open');
   if (open !== undefined) return open.number;
   if (own.length > 0) throw new PublishStop('pull-request-closed', `pull request ${own[0].number} of ${branch}`);
-  const created = await github.createPull({ head: branch, base: loaded.profile.base, ...pullRequestText(run, commit) });
+  const created = await github.createPull({ head: branch, base: job.baseBranch ?? loaded.profile.base, ...pullRequestText(run, commit) });
   return take(created).number;
 }
 
@@ -328,11 +505,15 @@ async function publishChange(run: Publish): Promise<PublishSuccess> {
   const isOpen = job.mode === 'open';
   // The parser refuses an update without the head it was made for.
   const parent = isOpen ? job.baseCommit : job.expectedHead as string;
+  const source = job.sourceCommit ?? null;
   const isResumed = isPast(job, 'checked');
   if (!isResumed) begin(run, 'checked');
 
-  take(checkCloneState(place, parent));
-  const held = isResumed ? readCommit(place, jobRef(job.id)) : null;
+  // The runtime takes a tree away at the end of a run only when its bot left it as it was.
+  if (source === null && !isResumed && run.record?.evidence.worktree?.disposition === 'removed') return 'nothing-to-publish';
+  take(checkCloneState(place, source === null ? parent : baselineHead(run)));
+  if (source !== null && !isResumed && checkSource(run, source) === 0) return 'nothing-to-publish';
+  const held = source ?? (isResumed ? readCommit(place, jobRef(job.id)) : null);
   const work = held === null ? checkWork(run, parent) : null;
   if (held === null && work === null) return 'nothing-to-publish';
 
@@ -360,10 +541,12 @@ async function publishChange(run: Publish): Promise<PublishSuccess> {
   const commit = held ?? take(commitTree(place, { ...work as CheckedTree, parent, ref: jobRef(job.id) }));
   if (work !== null) onPoint('after:committed');
 
+  let movedLine: string | null = null;
   if (!isPast(job, 'pushed')) {
     saveJob(run, { step: 'pushed' });
     // The commit may be from an earlier start, and what is checked has to be what is sent.
     guard(run, parent, commit);
+    if (source !== null) movedLine = await checkBaseBranch(run);
     await push(run, { branch, commit, expectedHead: isOpen ? null : parent });
   }
 
@@ -372,7 +555,9 @@ async function publishChange(run: Publish): Promise<PublishSuccess> {
     // Linked by an earlier start, so a person may have merged or closed it since.
     pullRequest = item.pullRequest;
   } else if (isOpen) {
-    if (!isPast(job, 'opened')) begin(run, 'opened');
+    // Saved together with the step, so a restart neither loses the line nor writes it twice.
+    // It stands first, because a long text is cut at its end.
+    if (!isPast(job, 'opened')) begin(run, 'opened', movedLine === null ? {} : { text: `${movedLine}\n\n${job.text}` });
     pullRequest = await pullRequestOf(run, branch, commit);
     onPoint('after:opened');
   }
@@ -419,6 +604,9 @@ function prepare(input: PublishInput, loaded: LoadedProfile, job: PublishJob): P
   const record = lockedRecord(loaded, job);
   // Without its entry nothing says where this bot has to stop for a person.
   if (!Object.hasOwn(profile.bots, job.botId)) throw new PublishStop('job-invalid', 'botId');
+  const hasSource = typeof job.sourceCommit === 'string';
+  // It goes to a branch of its own, and never onto the pull request of a person.
+  if (hasSource && job.mode !== 'open') throw new PublishStop('job-invalid', 'sourceCommit');
 
   const known = take(vault.known(input.env, profile.clone, paths.botsState, identity));
   const key = vault.read(paths.botsState, identity, profile.identity.keySecret, { env: input.env });
@@ -426,7 +614,7 @@ function prepare(input: PublishInput, loaded: LoadedProfile, job: PublishJob): P
   const { appId, installationId } = profile.identity;
   return {
     loaded, job, item, record, known,
-    place: { loaded, workFolder: job.workFolder, env: input.env, treeTimeoutMs: input.treeTimeoutMs },
+    place: { loaded, workFolder: hasSource ? profile.clone : job.workFolder, env: input.env, treeTimeoutMs: input.treeTimeoutMs },
     bot: profile.bots[job.botId],
     github: createGithubClient({ appId, installationId, repository: identity, privateKey: key.value, apiBase: input.apiBase }),
     pushUrl: input.pushUrl,

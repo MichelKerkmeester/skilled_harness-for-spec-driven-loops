@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The bots skill can run a file-defined bot on a schedule, a queue or an event, and Skilled already has workflows for planning, building and reviewing",
     "created_at": "2026-12-22T05:23:57Z",
-    "last_save_at": "2026-12-22T22:16:33.368Z",
+    "last_save_at": "2026-12-23T00:13:11.336Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,11 +220,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:93d02f481c765a67f8451ab95a6821be7172942720b11247431f2de6f0f39741",
+    "source_fingerprint": "sha256:ec80458f28c765c11117da2d94cb84bfe88f9f39239e53703531691cfde248f4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "30d2626719c420aa061b4e0b625d1d1e3623cc26c1d60699ecf9ffd773af5752",
-      "decision-record.md": "2c6e9b6f73867d3d3c14907ec22036c0ff6098d48fc595bf5221c4e3e8dee33d"
+      "decision-record.md": "ca077aae665886e8faa98f686cea6975294d7cfc4e7d1648c74465a93273573b"
     },
     "last_active_child_id": "system-skilled-bots/007-software-factory/003-repo-profile-and-publisher",
     "last_active_at": "2026-12-22T17:44:25.157Z"

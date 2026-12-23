@@ -41,11 +41,19 @@ const ATTRIBUTION = /Generated with \[Claude Code\]|claude\.ai\/code\/session/gi
 // 2. HELPERS
 // ───────────────────────────────────────────────────────────────────
 
+// A reader joins a value again that a bot broke over two lines or indented.
+function joinLines(text: string): string {
+  return text.split(/[\r\n]/).map((line) => line.trim()).join('');
+}
+
 // Scans what came in as well as what goes out: cleaning, clipping or quoting can
-// change a stored value so that the sent text no longer matches it.
+// change a stored value so that the sent text no longer matches it. With the lines
+// joined only stored values count, because two harmless lines can make a token shape.
 function scanned<T>(value: T, texts: readonly string[], known: KnownSecrets): Result<T> {
+  const joinedKnown = new Map([...known].map(([key, stored]) => [key, joinLines(stored)]));
   for (const text of texts) {
-    const match = findSecretLiteral(text, known);
+    const joined = findSecretLiteral(joinLines(text), joinedKnown);
+    const match = findSecretLiteral(text, known) ?? (joined?.kind === 'key' ? joined : null);
     if (match !== null) return { ok: false, reason: 'secret', detail: match.name };
   }
   return { ok: true, value };

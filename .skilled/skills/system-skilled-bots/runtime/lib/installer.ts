@@ -121,10 +121,7 @@ export const BRIDGE_ID = 'bridge';
 export const FACTORY_ID = FACTORY_SUFFIX;
 
 /** The label parts of a bridge or factory job, kept beside the shared label parser so neither needs a label change. */
-interface SingleLabelParts {
-  kind: 'bridge' | 'factory';
-  identity: string;
-}
+type SingleLabelParts = { kind: 'bridge'; identity: string } | { kind: 'factory'; identity: string };
 
 type HubLabel = ParsedLabel | SingleLabelParts;
 
@@ -1045,15 +1042,15 @@ function resolveFactoryJob(pre: Preflight, env: NodeJS.ProcessEnv): Result<Facto
   }
 
   const missing = (name: string): Result<never> => ({ ok: false, reason: 'factory-tool-unresolved', detail: `${name} is not found on this shell's PATH; install it or run this from a shell that finds it. Nothing changed` });
-  const folders: string[] = [];
+  const programs: string[] = [];
   const executors: ExecutorPin[] = [];
   for (const kind of FACTORY_EXECUTORS) {
     const pin = pinExecutor(kind, env);
     if (pin === null || pin.path === null) return missing(EXECUTOR_ADAPTER_CAPABILITIES[kind].binary as string);
     executors.push(pin);
-    folders.push(dirname(pin.path));
+    programs.push(pin.path);
   }
-  folders.push(dirname(pre.interpreter));
+  programs.push(pre.interpreter);
   for (const command of Object.values(profile.commands ?? {})) {
     if (typeof command !== 'string') continue;
     const name = firstProgram(command);
@@ -1062,12 +1059,14 @@ function resolveFactoryJob(pre: Preflight, env: NodeJS.ProcessEnv): Result<Facto
     const found = isAbsolute(name) ? (isExecutableFile(name) ? name : '') : commandPath(name, env);
     if (found === '' || (found.includes('/') && !isAbsolute(found))) return missing(name);
     // A shell builtin answers with its bare name and needs no folder.
-    if (isAbsolute(found)) folders.push(dirname(found));
+    if (isAbsolute(found)) programs.push(found);
   }
-  const planted = folders.find((folder) => folder.includes(':') || isWritable(folder));
+  // The program is checked beside its folder, because a link in a safe folder can lead to a file in the clone.
+  const planted = programs.find((path) => dirname(path).includes(':') || isWritable(dirname(path)) || isWritable(path));
   if (planted !== undefined) {
-    return { ok: false, reason: 'runtime-tree-writable', detail: `${planted} cannot go on the job's PATH, since a bot can write it or it holds a colon. Nothing changed` };
+    return { ok: false, reason: 'runtime-tree-writable', detail: `${planted} cannot be found through the job's PATH, since a bot can write it or its folder, or the folder's name holds a colon. Nothing changed` };
   }
+  const folders = programs.map((path) => dirname(path));
   return { ok: true, value: { program, path: [...new Set([...folders, ...LAUNCHD_PATH.split(':')])].join(':'), executors } };
 }
 

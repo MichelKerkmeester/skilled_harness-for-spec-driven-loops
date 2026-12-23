@@ -197,7 +197,7 @@
     ],
     "causal_summary": "The sk-code modes tell every bot and session how code is written, but nobody checks on a schedule whether the code still follows them or whether a rule still fits the code",
     "created_at": "2026-12-22T08:35:19Z",
-    "last_save_at": "2026-12-22T22:40:47.376Z",
+    "last_save_at": "2026-12-23T00:13:11.323Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,12 +208,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d3bfb3896dd0dd1679b474785a555c9ff73f172ec8549d1a611185bd8a1f213c",
+    "source_fingerprint": "sha256:a35db1dfd238b8abfee4b16bf0cd5583ad6a7c80c6c9210b10063a5af55f881a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a936a4c77beaeda1e1ca8a3f551c5a327b7606090406c5526b66cc81c5c729c9",
       "plan.md": "5219bd9e49059cd29512877030d8350aec42c1a635771e6fc106fc0dce76133f",
-      "tasks.md": "67ba67af6902b00850da4c835b1b98572f1c7c78aeb9004a867e66236c5a31b3",
+      "tasks.md": "e8a890692e6d1e5aad8064a44ffa5a8959295ee07e493f1fd37cf8c404313f7e",
       "implementation-summary.md": "e4917c6912ccabb0257871786097c5fd360bf770b18860213298ec636d9e264a"
     },
     "last_active_child_id": null,

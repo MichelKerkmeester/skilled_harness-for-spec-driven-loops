@@ -63,7 +63,7 @@ export interface FactoryWorld {
 export interface WorldOptions {
   /**
    * Commit and approve a stub ticket bot on Codex and a read-only stub review bot on Claude
-   * Code, name both in the profile and leave only the stubs on PATH.
+   * Code, name both in the profile and put the stubs first on PATH.
    */
   bots?: boolean;
   /** Put this tracker in the profile, with a vault row for its token. */
@@ -191,7 +191,8 @@ export function makeFactoryWorld(profile: Record<string, unknown> = {}, options:
     GIT_COMMITTER_EMAIL: 'person@example.invalid',
   };
   if (options.bots) {
-    // No real coding CLI is on this PATH, so no run of a world can call a model.
+    // The stubs come first and only node and system folders follow, so neither bot can start a
+    // real coding CLI, even one that is installed beside node.
     env.PATH = [STUB_DIR, dirname(process.execPath), '/usr/bin', '/bin'].join(':');
     env.TMPDIR = tempDir('factory-tmp-');
   }

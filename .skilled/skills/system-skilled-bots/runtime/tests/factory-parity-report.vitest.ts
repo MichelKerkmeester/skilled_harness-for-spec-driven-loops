@@ -231,6 +231,80 @@ describe('the page', () => {
   });
 });
 
+describe('the component lines', () => {
+  const components = (): NonNullable<ParityReportInput['components']> => ({
+    use: {
+      approved: ['Button', 'Card', 'Chip'],
+      missing: ['Badge'],
+      places: [
+        { component: 'Button', entry: 'Checkout', state: null, layer: 'Pay', use: 'used', reason: null },
+        { component: 'Button', entry: 'Checkout', state: null, layer: 'Back', use: 'used', reason: null },
+        { component: 'Button', entry: 'Cart', state: null, layer: 'Pay', use: 'copied', reason: null },
+        { component: 'Button', entry: 'Terms', state: null, layer: 'Pay', use: 'restyled', reason: null },
+        { component: 'Card', entry: 'Cart', state: null, layer: 'Sum', use: 'not-judged', reason: 'none of its layers is paired with the code' },
+      ],
+      findings: [
+        { entry: 'Checkout', state: null, checkId: 'Summary card:radius', cause: 'component-wrong', component: 'Card', code: ['src/ui/Card.tsx'], alsoOn: ['Cart'],
+          shown: [{ entry: 'Cart', state: null, checkId: 'Sum:radius' }] },
+      ],
+    },
+    changed: [{ component: 'Button', entries: ['Button'], files: ['src/ui/Button.tsx'], shownOn: ['Checkout', 'Cart'] }],
+    added: ['src/cart/PayButton.tsx'],
+    rootWriters: [{ component: 'Button', path: 'src/cart/Pay.tsx' }],
+  });
+
+  it('name the changed component first, each use and the covered entries', () => {
+    const text = seen(page({ ...report(), components: components() }));
+    expect(text).toContain('Approved components: this branch changes Button, shown on 2 mapped entries');
+    expect(text.indexOf('this branch changes Button')).toBeLessThan(text.indexOf('Where Property'));
+    expect(text).toContain('6 of 9 mapped entries covered');
+    expect(text).toContain('Button: used on Checkout · copied on Cart · restyled on Terms');
+    expect(text).toContain('Card: wrong in itself · not judged on Cart (none of its layers is paired with the code)');
+    expect(text).toContain('Chip: not shown on a covered entry');
+    expect(text).toContain('No code line in the map Badge');
+    expect(text).toContain('src/cart/Pay.tsx writes the attribute that Button is found by');
+  });
+
+  it('list a new component file without a verdict and with the same score', () => {
+    const [plain, listed] = [report(), { ...report(), components: components() }].map((input) => seen(page(input)));
+    expect(listed).toContain('New component files src/cart/PayButton.tsx');
+    expect(plain).toContain('1 fixed · 1 left · 2 not checked');
+    expect(listed).toContain('1 fixed · 1 left · 2 not checked');
+  });
+
+  it('give the cause of a finding and say when a component is changed nowhere', () => {
+    const input = { ...report(), components: { ...components(), changed: [] } };
+    const text = seen(page(input));
+    expect(text).toContain('left: card is shared by 6 screens (Card itself is wrong, also on Cart)');
+    expect(text).toContain('Approved components: this branch changes none');
+    expect(buildPullRequestPart(input)).toContain('Button: used on Checkout');
+  });
+
+  it('list a copy that is older than the branch', () => {
+    const input = { ...report(), components: components() };
+    const copy = { ...check('2:1:component', 'fail', 'copy'), id: '2:1:component', where: 'Pay', property: 'component', design: 'Button' };
+    for (const side of [input.entries[0]!.before, input.entries[0]!.after!]) side.checks.push({ ...copy });
+    input.claims = [{ id: 'Checkout/2:1:component', leftBecause: 'older than this branch: src/cart/Pay.tsx' }];
+    expect(seen(page(input))).toContain('Older than this branch copy of Button on Checkout (src/cart/Pay.tsx)');
+  });
+
+  it('show a component named as a script as text', () => {
+    const evil = '<script>alert(1)</script> @ann';
+    const input = { ...report(), components: components() };
+    const { use, changed, added, rootWriters } = input.components;
+    Object.assign(use, { approved: [evil], missing: [evil] });
+    for (const one of [...use.places, ...use.findings, ...changed, ...rootWriters]) one.component = evil;
+    added.push(evil);
+    const html = page(input);
+    expect(html).not.toMatch(/<script/i);
+    expect(html).toContain('this branch changes &lt;script&gt;alert(1)&lt;/script&gt; @ann, shown on');
+  });
+
+  it('are left out when no component was judged', () => {
+    expect(page(report())).not.toMatch(/approved component/i);
+  });
+});
+
 describe('the pull request part', () => {
   it('is plain text in columns', () => {
     const lines = buildPullRequestPart(report()).split('\n');

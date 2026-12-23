@@ -274,6 +274,26 @@ describe('secret scan', () => {
     expect(buildComment({ job: long }, KNOWN)).toMatchObject({ ok: false, reason: 'secret' });
   });
 
+  it.each([
+    ['a line feed early in it', 8, '\n'],
+    ['a lone carriage return', 20, '\r'],
+    ['an indented next line', 20, '  \n    '],
+  ])('refuses a stored value split by %s', (_label, at, lineBreak) => {
+    const text = `here ${STORED.slice(0, at)}${lineBreak}${STORED.slice(at)}`;
+    const refused = { ok: false, reason: 'secret', detail: 'vault:github-app-key' };
+    expect(buildTicketComment({ itemId: 'github-12', refId: 'question-1', lines: [], botText: text }, KNOWN)).toEqual(refused);
+    expect(buildComment({ job: { ...JOB, text } }, KNOWN)).toEqual(refused);
+  });
+
+  it('refuses a stored value of several lines that comes with other line ends', () => {
+    const known = new Map([['vault:note', 'first-half-of-it\nsecond-half-of-it\n']]);
+    expect(buildComment({ job: { ...JOB, text: 'first-half-of-it\r\n  second-half-of-it' } }, known)).toMatchObject({ ok: false, reason: 'secret' });
+  });
+
+  it('sends a text whose joined lines only look like a token', () => {
+    expect(buildComment({ job: { ...JOB, text: 'The prefix is ghp_\nabcdefghijklmnopqrstuvwxyz' } }, KNOWN)).toMatchObject({ ok: true });
+  });
+
   it('clips a text GitHub would refuse for its length on every try', () => {
     const built = buildComment({ job: { ...JOB, text: 'y'.repeat(70_000) } }, KNOWN);
     if (!built.ok) throw new Error(built.reason);

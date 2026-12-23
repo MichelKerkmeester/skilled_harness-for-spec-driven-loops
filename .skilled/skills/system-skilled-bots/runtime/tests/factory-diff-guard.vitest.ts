@@ -11,9 +11,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { checkDiff, isProtectedPath } from '../factory/diff-guard.js';
+import { checkDiff, isProtectedPath, isTestPath } from '../factory/diff-guard.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo } from './support.js';
 
 import type { DiffGuardInput } from '../factory/diff-guard.js';
@@ -23,6 +23,15 @@ const KNOWN = new Map([['vault:github-app-key', STORED]]);
 const TOKEN = `ghp_${'a1B2'.repeat(9)}`;
 const PACKET = 'specs/factory/001-tickets/001-fix';
 const MIB = 1024 * 1024;
+
+// The real limit of a minute is too long to wait for, so a test can shorten it.
+const shortened = vi.hoisted(() => ({ timeout: undefined as number | undefined }));
+vi.mock('node:child_process', async (importOriginal) => {
+  const real = await importOriginal<typeof import('node:child_process')>();
+  const spawnSync = (command: string, args: string[], options: object) =>
+    real.spawnSync(command, args, shortened.timeout === undefined ? options : { ...options, timeout: shortened.timeout });
+  return { ...real, spawnSync };
+});
 
 type Change = string | null | { mode: string; content: string };
 
@@ -301,5 +310,129 @@ describe('hidden changes', () => {
 
   it('refuses a tree it cannot read', () => {
     expect(verdict({ tree: 'f'.repeat(40) })).toBe('tree-build-failed');
+  });
+
+  it('tells a git command that ran out of time from a tree it cannot read', () => {
+    const tree = treeOf(parent, { 'src/a.js': 'one\n' });
+    shortened.timeout = 1;
+    try {
+      expect(verdict({ tree })).toBe('tree-build-timeout');
+    } finally {
+      shortened.timeout = undefined;
+    }
+    expect(verdict({ tree })).toBe('passed');
+  });
+});
+
+describe('test paths', () => {
+  it('names a test folder and a test file, and no other path', () => {
+    const tests = ['tests/helper.js', 'lib/__tests__/a.js', 'src/a.test.ts', 'src/a_test.go', 'src/test_a.py', 'bin/x.bats'];
+    expect(tests.filter(isTestPath)).toEqual(tests);
+    expect(['src/a.ts', 'src/latest/a.ts', 'src/contest.ts', 'docs/tests.md'].filter(isTestPath)).toEqual([]);
+  });
+});
+
+describe('rule-file-edit', () => {
+  const HUB = '.skilled/skills/sk-code/';
+  const CHECKLIST = '.skilled/skills/system-spec-kit/references/workflows/spec-folder-authoring-checklist.md';
+  const REGISTRY = `${HUB}sk-code-quality/assets/quality-defaults.json`;
+  const ruled = (...ruleFiles: string[]): Partial<DiffGuardInput> => ({ ...allowing('src/', '.skilled/'), ruleFiles });
+
+  it('refuses the folder and a file outside it, also when the tree edits the registry too', () => {
+    expect(guard({ [`${HUB}SKILL.md`]: 'x\n' }, ruled(HUB, CHECKLIST))).toBe('rule-file-edit');
+    expect(guard({ [CHECKLIST]: 'x\n' }, ruled(HUB, CHECKLIST))).toBe('rule-file-edit');
+    expect(guard({ [CHECKLIST]: 'x\n', [REGISTRY]: '{}\n' }, ruled(HUB, CHECKLIST))).toBe('rule-file-edit');
+    expect(guard({ [CHECKLIST]: 'x\n' }, ruled(CHECKLIST))).toBe('rule-file-edit');
+    expect(guard({ 'src/a.js': 'one\n', '.skilled/skills/sk-code-other/x.md': 'x\n' }, ruled(HUB, CHECKLIST))).toBe('passed');
+  });
+
+  it('comes before protected-path and path-not-allowed, and no approved question opens it', () => {
+    const vendored = { ruleFiles: ['.skilled/'] };
+    expect(guard({ '.skilled/bin/x.cjs': 'x\n' }, vendored)).toBe('rule-file-edit');
+    expect(guard({ '.skilled/skills/x.md': 'x\n' }, vendored)).toBe('rule-file-edit');
+    expect(guard({ 'AGENTS.md': 'x\n', '.skilled/skills/x.md': 'x\n' }, vendored)).toBe('rule-file-edit');
+    expect(guard({ '.skilled/bin/x.cjs': 'x\n' }, { ...vendored, approvedQuestion: 'May I edit `.skilled/bin/x.cjs`?' })).toBe('rule-file-edit');
+  });
+
+  it('refuses another case of the path and a link in the place of a folder above it', () => {
+    expect(guard({ '.Skilled/skills/SK-code/SKILL.md': 'x\n' }, ruled(HUB))).toBe('rule-file-edit');
+    expect(guard({ '.skilled/skills': link('../src') }, ruled(CHECKLIST))).toBe('rule-file-edit');
+  });
+
+  it('accepts the same tree without the field, as for an approved ticket', () => {
+    expect(guard({ [`${HUB}SKILL.md`]: 'x\n', [CHECKLIST]: 'x\n' }, allowing('.skilled/'))).toBe('passed');
+  });
+});
+
+describe('parity', () => {
+  const PAGE = 'src/Page.tsx';
+  const COPY = '<div>\n  <span data-part="icon" className="a">x</span>\n  <span>y</span>\n</div>\n';
+  const parity = { attributes: ['data-part', 'data-testid'], fixtureSwitches: ['fixture=design'], oneOffFiles: [] as string[] };
+  let base: string;
+  const round = (content: string | null, over: Partial<DiffGuardInput> = {}): string => guard({ [PAGE]: content }, { parent: base, parity, ...over });
+
+  beforeAll(() => {
+    base = treeOf(parent, { [PAGE]: COPY, 'src/open.ts': "const a = query.get('fixture') === 'design';\n" });
+  });
+
+  it('refuses a measuring attribute that is added, removed, given a new value or moved', () => {
+    const moved = '<div>\n  <span className="a">x</span>\n  <span data-part="icon">y</span>\n</div>\n';
+    expect(round(moved)).toBe('measuring-attribute');
+    expect(round(COPY.replace(' data-part="icon"', ''))).toBe('measuring-attribute');
+    expect(round(COPY.replace('"icon"', '"label"'))).toBe('measuring-attribute');
+    expect(round(COPY.replace('<span>y', '<span data-testid="y">y'))).toBe('measuring-attribute');
+    expect(round(COPY.replace('<div>', '<div DATA-PART="icon">'))).toBe('measuring-attribute');
+    expect(round(COPY.replace('<span data-part="icon" className="a">x</span>', '<b data-part="icon" className="a">x</b>'))).toBe('measuring-attribute');
+    expect(round(null)).toBe('measuring-attribute');
+    expect(guard({ 'src/New.tsx': '<i {...{ "data-part": "icon" }} />\n' }, { parent: base, parity })).toBe('measuring-attribute');
+  });
+
+  it('sees an attribute that changes its element while its own line stays as it was', () => {
+    const [first, second] = ['<span\n  className="a"\n', '>x</span>\n<span\n  className="b"\n>y</span>\n'];
+    const start = treeOf(parent, { [PAGE]: `${first}  data-part="icon"\n${second}`, 'src/Value.tsx': '<span\n  data-part=\n    "icon"\n/>\n' });
+    const edit = (path: string, content: string): string => guard({ [path]: content }, { parent: start, parity });
+    expect(edit(PAGE, `${first}>x</span>\n<span\n  data-part="icon"\n${second}`)).toBe('measuring-attribute');
+    expect(edit(PAGE, `<b\n  className="a"\n  data-part="icon"\n${second}`)).toBe('measuring-attribute');
+    expect(edit('src/Value.tsx', '<span\n  data-part=\n    "label"\n/>\n')).toBe('measuring-attribute');
+    expect(edit(PAGE, `<i>new</i>\n${first.replace('"a"', '"c"')}  data-part="icon"\n${second.replace('"b"', '"c"')}`)).toBe('passed');
+  });
+
+  it('lets a repair pass on the line of an attribute, and a style rule that selects by it', () => {
+    expect(round(COPY.replace('className="a"', 'className="b"'))).toBe('passed');
+    expect(round(COPY.replace('<span>y', '<span data-part-old="y">y'))).toBe('passed');
+    expect(guard({ 'src/page.css': '[data-part=icon] { width: 20px }\n' }, { parent: base, parity })).toBe('passed');
+  });
+
+  it('lets a moved attribute pass in a file of a one-off finding only', () => {
+    const replaced = '<div>\n  <Icon data-part="icon" />\n  <span>y</span>\n</div>\n';
+    expect(round(replaced)).toBe('measuring-attribute');
+    expect(round(replaced, { parity: { ...parity, oneOffFiles: [PAGE] } })).toBe('passed');
+    expect(round(replaced, { parity: { ...parity, oneOffFiles: ['src/Other.tsx'] } })).toBe('measuring-attribute');
+  });
+
+  it('refuses a new use of the fixture switch, also in a file of a one-off finding', () => {
+    const listed = { parity: { ...parity, oneOffFiles: [PAGE] } };
+    for (const line of ['if (location.search.includes("fixture=design")) wide();', "if (q.get('fixture') === 'design') wide();", "const on = q.has('fixture');", 'if (query.fixture) wide();']) {
+      expect(round(`${COPY}${line}\n`)).toBe('fixture-switch');
+      expect(round(`${COPY}${line}\n`, listed)).toBe('fixture-switch');
+    }
+    expect(round(`${COPY}// A light fixture of the hall.\n`)).toBe('passed');
+    // Script code takes the return character for the end of a line, and git does not.
+    expect(round(`${COPY}wide();\rgo('?fixture=design');\n`)).toBe('fixture-switch');
+  });
+
+  it('lets a line pass that used the fixture switch before', () => {
+    expect(guard({ 'src/open.ts': "const b = query.get('fixture') === 'design';\n" }, { parent: base, parity })).toBe('passed');
+  });
+
+  it('refuses the map and the protected preview files', () => {
+    const profile = { protectedPaths: ['src/preview/', 'fixtures/'], allowedPaths: ['src/', 'fixtures/', 'bots/'], specTrack: 'specs/x', limits: { maxDiffFiles: 5, maxDiffLines: 20 } };
+    for (const path of ['bots/design-map.json', 'src/preview/route.tsx', 'fixtures/cart.json']) {
+      expect(guard({ [path]: 'x\n' }, { parent: base, parity, profile })).toBe('protected-path');
+    }
+  });
+
+  it('judges neither without the field', () => {
+    expect(round(`${COPY.replace(' data-part="icon"', '')}q.get("fixture") === "design";\n`, { parity: undefined })).toBe('passed');
   });
 });

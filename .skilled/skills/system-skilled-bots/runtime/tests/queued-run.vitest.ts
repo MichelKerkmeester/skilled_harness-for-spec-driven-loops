@@ -6,6 +6,7 @@
 // record is written once, by the runner. A CLI pass also says out loud what it
 // left untouched, so an entry it skipped or deferred is never silent.
 
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -18,9 +19,9 @@ import { enqueueFromCheckout } from '../lib/request-queue.js';
 import { buildRequest, requestIdFor, validateRequest } from '../lib/request-record.js';
 import { EXIT_CODES, generationStampFile, runBot } from '../lib/runner.js';
 import { recordFile } from '../lib/state-root.js';
-import { approveBots, botWorld, IDENTITY, runCli, stubReceipt, stubRunCount } from './runner-support.js';
-import { drain, entries, queueOf, records, writeItem } from './queue-support.js';
-import { cleanupTemp } from './support.js';
+import { approveBots, botWorld, commitAll, deadPid, IDENTITY, runCli, stubReceipt, stubRunCount, writeBot } from './runner-support.js';
+import { drain, entries, plantDispatchEvidence, queueOf, records, writeItem } from './queue-support.js';
+import { cleanupTemp, isolatedEnv, tempDir, writeConfig } from './support.js';
 
 import type { RunBotInput, RunOutcome } from '../lib/runner.js';
 import type { BotWorld } from './runner-support.js';
@@ -564,5 +565,115 @@ describe('a request that leaves the pass early still holds its conversation', ()
 
     expect(prompts.some((prompt) => prompt.includes('LATER-LINE'))).toBe(false);
     expect(entries(queueOf(world).inbox)).toContain(`${later}.json`);
+  }, 120_000);
+});
+
+describe('a queued run at a work commit', () => {
+  function git(cwd: string, args: string[]): string {
+    return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', env: isolatedEnv() }).trim();
+  }
+
+  /** A world with one bot and a commit that is ahead of the checkout's HEAD, as a fetched pull request head is. */
+  function worldAhead(botId: string, frontmatter: string[], body: string, starts: string[] = ['trigger: {kind: manual}']): { world: BotWorld; commit: string } {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
+    writeBot(world, botId, ['---', `id: ${botId}`, ...starts, ...frontmatter, '---', body, ''].join('\n'));
+    commitAll(world.checkoutRoot);
+    writeFileSync(join(world.checkoutRoot, 'src.txt'), 'pull request\n');
+    commitAll(world.checkoutRoot);
+    const commit = git(world.checkoutRoot, ['rev-parse', 'HEAD']);
+    git(world.checkoutRoot, ['reset', '-q', '--hard', 'HEAD~1']);
+    return { world, commit };
+  }
+
+  function enqueueAt(world: BotWorld, botId: string, workCommit: string): string {
+    const sent = enqueueFromCheckout(world.checkoutRoot, { workflowId: botId, source: 'webhook', eventId: `evt-${workCommit}`, workCommit }, world.env);
+    if (!sent.ok) throw new Error(sent.reason);
+    return sent.value.requestId;
+  }
+
+  const TREE_BOT = ['runtime: {kind: cli-codex}', 'isolation: worktree'];
+  const HOUR_MS = 60 * 60_000;
+
+  it('starts the tree at the commit, and a retry after a failed run starts a second tree at the same one', async () => {
+    const { world, commit } = worldAhead('fixer', TREE_BOT, 'Fix the notes.\nSTUB:write=fix.txt\nSTUB:exit=3');
+    enqueueAt(world, 'fixer', commit);
+    for (const later of [0, HOUR_MS]) {
+      const drained = await drain(world, { clock: () => new Date(Date.now() + later) });
+      if (!drained.ok) throw new Error(`${drained.reason}: ${drained.detail ?? ''}`);
+      expect(drained.value.lines).toMatchObject([{ outcome: 'retry' }]);
+    }
+    const evidence = records(world).map((record) => record.evidence);
+    expect(evidence).toHaveLength(2);
+    expect(new Set(evidence.map((entry) => entry.worktreePath)).size).toBe(2);
+    for (const entry of evidence) {
+      expect(entry.worktree).toMatchObject({ workCommit: commit, baseCommit: commit, disposition: 'kept', keptReason: 'dirty' });
+      expect(git(entry.worktreePath as string, ['rev-parse', 'HEAD'])).toBe(commit);
+    }
+  }, 120_000);
+
+  it('keeps the commit through a deferral and a recovery', async () => {
+    const { world, commit } = worldAhead('fixer', [...TREE_BOT, 'recovery: true'], 'Fix the notes.');
+    const requestId = enqueueAt(world, 'fixer', commit);
+    const seen: Array<RunBotInput['request']> = [];
+    const answering = (outcome: RunOutcome) => async (input: RunBotInput): Promise<RunOutcome> => {
+      seen.push(input.request);
+      return outcome;
+    };
+    const busy = { kind: 'refused', cause: 'lease-held', detail: null, runId: null } as RunOutcome;
+    const deferred = await drain(world, { runBot: answering(busy) });
+    expect(deferred.ok && deferred.value.lines).toMatchObject([{ outcome: 'deferred' }]);
+
+    // The next drain claimed the request, started its run and died.
+    const folders = queueOf(world);
+    const name = `${requestId}.json`;
+    renameSync(join(folders.inbox, name), join(folders.claimed, name));
+    writeFileSync(join(folders.claimed, `${name}.owner.json`), JSON.stringify({ pid: deadPid(), claimedAt: new Date(Date.now() - 60_000).toISOString() }));
+    plantDispatchEvidence(world, requestId, deadPid(), 'fixer.lock');
+    const recovered = await drain(world, { runBot: answering(busy), clock: () => new Date(Date.now() + HOUR_MS) });
+    expect(recovered.ok && recovered.value.lines).toMatchObject([{ outcome: 'retry', reason: 'claim-recovered' }]);
+    const last = await drain(world, { runBot: answering(busy), clock: () => new Date(Date.now() + 2 * HOUR_MS) });
+    expect(last.ok, JSON.stringify(last)).toBe(true);
+    expect(seen).toMatchObject([{ kind: 'queued', workCommit: commit }, { kind: 'queued', workCommit: commit, recoveryOf: expect.any(String) }]);
+  }, 120_000);
+
+  it('starts the continuation of a routine at the commit of the run it goes on from', async () => {
+    const routine = ['routine:', '  what: the notes', '  starts:', '    - {kind: manual}', '  does: act', '  until: the notes are tidy', '  until_check: exit 1', '  continue: 1'];
+    const { world, commit } = worldAhead('fixer', TREE_BOT, 'Fix the notes.', routine);
+    enqueueAt(world, 'fixer', commit);
+    for (let pass = 0; pass < 2; pass += 1) {
+      const drained = await drain(world);
+      if (!drained.ok) throw new Error(`${drained.reason}: ${drained.detail ?? ''}`);
+      expect(drained.value.lines).toMatchObject([{ outcome: 'ran' }]);
+    }
+    const ran = records(world);
+    expect(ran.map((record) => record.dispatch.source).sort()).toEqual(['continue', 'webhook']);
+    for (const { evidence } of ran) expect(evidence.worktree).toMatchObject({ workCommit: commit, baseCommit: commit });
+  }, 120_000);
+
+  it.each([
+    ['shared isolation', ['runtime: {kind: cli-codex}', 'isolation: shared']],
+    ['its own pull request', [...TREE_BOT, 'deliver: pull-request', 'base: main']],
+    ['a cloud delegate', ['runtime: {kind: cli-claude-code}', 'delegate: claude-cloud', 'isolation: worktree']],
+  ])('refuses a bot with %s, which cannot honor the commit, before any tree or child', async (_label, frontmatter) => {
+    const { world, commit } = worldAhead('fixer', frontmatter, 'Fix the notes.');
+    writeConfig(world.checkoutRoot, { identity: IDENTITY, delegate: { enabled: true } });
+    enqueueAt(world, 'fixer', commit);
+    const drained = await drain(world);
+    if (!drained.ok) throw new Error(`${drained.reason}: ${drained.detail ?? ''}`);
+    expect(drained.value.lines).toMatchObject([{ outcome: 'quarantined', reason: 'worktree-refused', run: { detail: 'work-commit-unsupported' } }]);
+    expect(records(world)[0]?.exit.refusal).toMatchObject({ cause: 'worktree-refused', detail: 'work-commit-unsupported' });
+    expect(stubRunCount(world)).toBe(0);
+    expect(git(world.checkoutRoot, ['branch', '--list', 'worktrees/*'])).toBe('');
+  }, 120_000);
+
+  it('refuses a commit the checkout does not hold and never starts at HEAD instead', async () => {
+    const { world } = worldAhead('fixer', TREE_BOT, 'Fix the notes.');
+    const absent = 'd'.repeat(40);
+    enqueueAt(world, 'fixer', absent);
+    const drained = await drain(world);
+    if (!drained.ok) throw new Error(`${drained.reason}: ${drained.detail ?? ''}`);
+    expect(drained.value.lines).toMatchObject([{ outcome: 'quarantined', reason: 'worktree-refused', run: { detail: `work-commit-missing: ${absent}` } }]);
+    expect(stubRunCount(world)).toBe(0);
+    expect(git(world.checkoutRoot, ['branch', '--list', 'worktrees/*'])).toBe('');
   }, 120_000);
 });

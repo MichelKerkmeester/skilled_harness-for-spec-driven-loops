@@ -31,7 +31,7 @@ tests/
 ├── stress-support.ts         # The stress-run switch and the repetitions a case asks for
 ├── post-commit-leg.test.sh   # Hook harness, run by hand
 ├── post-rewrite-leg.test.sh  # Amend and rebase harness, run by hand
-├── factory-*.vitest.ts       # Software factory suites, one per module of ../factory/
+├── factory-*.vitest.ts       # Software factory suites for ../factory/ and factory.cjs
 └── *.vitest.ts               # One suite per module or behavior
 ```
 

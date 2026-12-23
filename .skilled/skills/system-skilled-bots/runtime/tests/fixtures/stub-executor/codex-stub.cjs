@@ -118,8 +118,14 @@ for (const line of prompt.split('\n').filter((entry) => entry.startsWith('STUB:w
 }
 for (const [name, lines] of written) {
   const target = path.resolve(process.cwd(), name);
-  // A directive is text of a prompt, so it gets no say outside the folder the run works in.
-  if (!target.startsWith(`${process.cwd()}${path.sep}`)) {
+  // A directive is text of a prompt, so it gets no say outside the folder the run works in. A
+  // checkout holds links to shared folders, so the nearest real folder counts and not the name.
+  let folder = path.dirname(target);
+  while (!fs.existsSync(folder)) folder = path.dirname(folder);
+  const isInside = target.startsWith(`${process.cwd()}${path.sep}`)
+    && `${fs.realpathSync(folder)}${path.sep}`.startsWith(`${process.cwd()}${path.sep}`)
+    && !fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink();
+  if (!isInside) {
     process.stderr.write(`STUB:write refused: ${name}\n`);
     process.exit(8);
   }

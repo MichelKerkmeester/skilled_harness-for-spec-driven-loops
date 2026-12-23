@@ -4,18 +4,47 @@
 //
 // When a ticket starts a run, what the bot is told and how each end of a run
 // is recorded. The ticket rule cases read no disk: trackers and records are
-// plain objects.
+// plain objects. The cycle cases work in a temporary repository against
+// loopback fakes of ClickUp and GitHub, and no real account is reached.
 
-import { describe, expect, it } from 'vitest';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
-import { parsePublishJob } from '../factory/records.js';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { parkedDigest } from '../factory/clone-prep.js';
+import { runCycle } from '../factory/feeder.js';
+import { factoryRunEnv } from '../factory/host-check.js';
+import { parseBotJob, parsePublishJob, planDigest } from '../factory/records.js';
 import { ticketRule } from '../factory/rules/ticket.js';
 import { clipText } from '../factory/tracker.js';
+import { answerItem } from '../lib/answer.js';
+import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
+import { claimRequest, enqueueRequest, queueFolders } from '../lib/request-queue.js';
+import { buildRequest } from '../lib/request-record.js';
+import { identityStatePaths, setHostRole, writeStateFile } from '../lib/state-root.js';
+import { runTokenFile } from '../lib/github-app.js';
+import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
+import { setSwitch } from '../lib/switches.js';
+import { cleanupTemp } from './support.js';
+import {
+  approveWorldBots, commitToBase, makeFactoryWorld, moveRemoteBase, stubRuns, WORLD_APP, WORLD_CLICKUP_TOKEN, WORLD_IDENTITY, WORLD_TRACKERS, worldRunBot,
+  worldSecrets, worldVault, writeFiles, writeItem, writeJob, writeSharedRun,
+} from './support/factory-support.js';
+import { startFakeClickup } from './support/fake-clickup.js';
+import { startFakeGithub } from './support/fake-github.js';
 
-import type { FactoryProfile } from '../factory/profile.js';
-import type { LastEnding, WorkItem } from '../factory/records.js';
-import type { Proposal, RuleContext, RuleResult } from '../factory/rules/ticket.js';
+import type { FeederInput, Heartbeat } from '../factory/feeder.js';
+import type { FactoryProfile, TrackerProfile } from '../factory/profile.js';
+import type { LastEnding, PublishJob, PublishResult, WorkItem } from '../factory/records.js';
+import type { FactoryRule, Proposal, RuleContext, RuleResult } from '../factory/rules/ticket.js';
 import type { Ticket, TicketComment, TrackerAdapter } from '../factory/tracker.js';
+import type { NeedsYouItem } from '../lib/needs-you.js';
+import type { RunBotInput, RunOutcome } from '../lib/runner.js';
+import type { FactoryWorld } from './support/factory-support.js';
+import type { FakeClickup } from './support/fake-clickup.js';
+import type { FakeGithub } from './support/fake-github.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TICKET RULE FIXTURES
@@ -148,6 +177,12 @@ describe('ticket rule', () => {
       .toEqual({ kind: 'skip', itemId, reason: 'tracker-unknown' });
   });
 
+  it('passes on that a tracker token belongs to an allowed author', async () => {
+    const refusing = { ...tracker(), listTriggered: async () => ({ ok: false as const, reason: 'tracker-token-is-author' }) };
+
+    expect(await onlyProposal({ trackers: [refusing] })).toEqual({ kind: 'skip', itemId: null, reason: 'tracker-token-is-author' });
+  });
+
   it.each([
     ['is working', { state: 'working' }, 'item-working'],
     ['has an open question', { state: 'waiting', claim: { botId: 'factory-ticket', workCommit: null } }, 'question-open'],
@@ -269,5 +304,984 @@ describe('ticket rule', () => {
     [null, 'failed', 'no-result-line', ''],
   ] as const)('ends a run that answered %j', (answer, state, word, reason) => {
     expect(ticketRule.onResult(context(), answered(answer))).toEqual({ state, word, reason });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 3. CYCLE FIXTURES
+// ───────────────────────────────────────────────────────────────────
+
+const NOW = new Date('2026-12-22T12:00:00.000Z');
+const later = (hours: number) => () => new Date(NOW.getTime() + hours * 3_600_000);
+const DRIVER = resolve(import.meta.dirname, 'support', 'factory-feeder-driver.cjs');
+
+const fakes: Array<{ close(): Promise<void> }> = [];
+
+afterEach(async () => {
+  for (const fake of fakes.splice(0)) await fake.close();
+  cleanupTemp();
+});
+
+/** One factory with one ticket in the trigger state, whose base branch has a green check. */
+interface Factory {
+  world: FactoryWorld;
+  github: FakeGithub;
+  clickup: FakeClickup;
+  itemId: string;
+  input: FeederInput;
+  cycle(overrides?: Partial<FeederInput>): ReturnType<typeof runCycle>;
+}
+
+/** A provider that is away: the run ends at once and its request goes on waiting. */
+const OUTAGE: RunOutcome = { kind: 'failed', reason: 'provider-unavailable', class: 'environment', runId: 'run-away', recordPath: null, recursionGuard: false };
+
+async function factory(options: { tracker?: TrackerProfile['kind']; profile?: Record<string, unknown>; title?: string; body?: string } = {}): Promise<Factory> {
+  const { tracker: kind = 'github', profile, title = 'Add a feature', body = 'Do the thing.' } = options;
+  // The parser takes a GitHub tracker without this key and refuses the null of a parsed one.
+  const { tokenSecret, ...entry } = WORLD_TRACKERS[kind];
+  const trackers = [tokenSecret === null ? entry : { ...entry, tokenSecret }];
+  const world = makeFactoryWorld({ trackers, ...profile }, { bots: true, tracker: kind });
+  const github = await startFakeGithub({ appId: WORLD_APP.appId, installationId: WORLD_APP.installationId, publicKey: world.publicKey });
+  const clickup = await startFakeClickup({ token: WORLD_CLICKUP_TOKEN });
+  fakes.push(github, clickup);
+  github.permissions.set('maintainer', 'write');
+  github.checkRuns.push({ repository: WORLD_IDENTITY, commit: world.base, name: 'ci', status: 'completed', conclusion: 'success' });
+  if (kind === 'clickup') clickup.addTask({ id: '86abc', listId: WORLD_TRACKERS.clickup.scope, status: 'ready', name: title, markdown: body });
+  else addIssue(github, 12, title, body);
+  const input: FeederInput = {
+    checkout: world.loaded.profile.clone,
+    env: world.env,
+    clock: () => NOW,
+    ancestors: [],
+    vault: worldVault(world),
+    githubApiBase: github.apiBase,
+    clickupApiBase: clickup.apiBase,
+    fetchUrl: world.remote,
+    skilledTree: world.skilledTree,
+    installer: { agentsDir: join(world.env.HOME as string, 'agents') },
+    // So a case that is not about a run sees what the feeder left in the queue.
+    runBot: async () => OUTAGE,
+  };
+  return { world, github, clickup, itemId: kind === 'clickup' ? 'clickup-86abc' : 'github-12', input, cycle: (overrides = {}) => runCycle({ ...input, ...overrides }) };
+}
+
+function addIssue(github: FakeGithub, number: number, title = `Issue ${number}`, body = 'Do it.', author = 'maintainer', labeler = 'maintainer'): void {
+  github.issues.push({ repository: WORLD_IDENTITY, number, title, body, author, labels: ['ready'] });
+  github.labelEvents.push({ repository: WORLD_IDENTITY, issue: number, event: 'labeled', label: 'ready', actor: labeler, at: AT });
+}
+
+const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
+const itemOf = ({ world }: Factory, id: string): WorkItem => readJson(join(world.loaded.paths.items, `${id}.json`));
+const skipsOf = ({ world }: Factory): Heartbeat['skips'] => readJson<Heartbeat>(world.loaded.paths.heartbeat).skips;
+const queueOf = ({ world }: Factory) => identityStatePaths(world.loaded.paths.botsState, world.loaded.identity).requests;
+const listed = (folder: string): string[] => (existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.json')) : []);
+const inboxOf = (made: Factory): string[] => listed(queueOf(made).inbox);
+const startsOf = ({ world }: Factory): unknown[] => {
+  const file = join(world.loaded.paths.days, '2026-12-22.json');
+  return existsSync(file) ? readJson<{ starts: unknown[] }>(file).starts : [];
+};
+
+/** Leave an edit in the clone, as a parked run does. It is gone after any reset. */
+function leaveEdit({ world }: Factory): () => boolean {
+  writeFiles(world.loaded.profile.clone, { 'src/parked.ts': 'export const parked = 1;\n' });
+  return () => existsSync(join(world.loaded.profile.clone, 'src', 'parked.ts'));
+}
+
+function askQuestion({ world }: Factory, fields: Partial<NeedsYouItem> = {}): NeedsYouItem {
+  const question: NeedsYouItem = {
+    id: 'run-q', runId: 'run-q', botId: 'factory-ticket', identity: world.loaded.identity,
+    question: 'Plan 001 is ready. Do you approve it?', options: ['approve', 'change', 'reject'],
+    createdAt: NOW.toISOString(), expiresAt: needsYouExpiry(NOW, 7), evidence: [], prompt: 'STUB', specFolder: null, answer: null, resumeRequestId: null,
+    ...fields,
+  };
+  const written = writeNeedsYouItem(world.loaded.paths.botsState, question);
+  if (!written.ok) throw new Error(written.reason);
+  return question;
+}
+
+/** An item whose run parked with a question and an edit in the clone. */
+function parkItem(made: Factory, fields: Partial<WorkItem> = {}): () => boolean {
+  const isKept = leaveEdit(made);
+  writeStateFile(made.world.loaded.paths.currentJob, {
+    version: 1, itemId: 'github-7', kind: 'ticket', attempt: 1, requestKey: 'github-7:1', packetNumber: null, packetPath: null,
+    base: 'main', baseCommit: made.world.base, workCommit: null, commands: { test: 'npm test' }, inputs: [], limits: {},
+  });
+  const digest = parkedDigest({ loaded: made.world.loaded, env: made.world.env });
+  if (!digest.ok) throw new Error(digest.reason);
+  writeItem(made.world, { id: 'github-7', state: 'waiting', runId: 'run-q', questionId: 'run-q', parkedDigest: digest.value, lastEnding: ending('question'), ...fields });
+  return isKept;
+}
+
+function answer({ world }: Factory, text = 'approve'): void {
+  const { profile, paths } = world.loaded;
+  const stored = answerItem({ checkoutRoot: profile.clone, itemId: 'run-q', text, surface: 'terminal', actor: 'person', env: factoryRunEnv(world.loaded, world.env), now: NOW });
+  if (!stored.ok) throw new Error(`${stored.reason} in ${paths.botsState}`);
+}
+
+/** A rule that wants one run on a pull request of its own. */
+const reviewRule: FactoryRule = {
+  kind: 'review',
+  propose: async () => [{
+    kind: 'start', itemId: 'pr-5', botId: 'factory-review', requestKey: 'pr-5:1', prompt: 'Review.', inputs: { 'diff.txt': 'a diff' },
+    item: { kind: 'pull-request', source: 'github-1', title: 'Change', url: null },
+  }],
+  onResult: () => ({ state: 'review', word: 'clear', reason: '' }),
+};
+
+function openPull(github: FakeGithub, number: number): void {
+  github.pulls.push({ repository: WORLD_IDENTITY, head: `factory/${number}`, base: 'main', title: 'Change', number });
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. START
+// ───────────────────────────────────────────────────────────────────
+
+describe('cycle start', () => {
+  it.each(['clickup', 'github'] as const)('claims a %s ticket once, however often it is seen', async (tracker) => {
+    const made = await factory({ tracker });
+    const { paths, profile, identity } = made.world.loaded;
+
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'request-pending' } });
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'request-pending' } });
+
+    const item = itemOf(made, made.itemId);
+    expect(item).toMatchObject({
+      state: 'working', attempt: 1, title: 'Add a feature', claim: { botId: 'factory-ticket', workCommit: null },
+      packetNumber: '001', packetPath: `specs/factory/001-tickets/001-${made.itemId}`,
+    });
+    expect(inboxOf(made)).toEqual([`${item.requestId}.json`]);
+    expect(readJson(join(queueOf(made).inbox, `${item.requestId}.json`))).toMatchObject({
+      source: 'factory', idempotencyKey: `${made.itemId}:1`, target: { identity, path: profile.clone }, prompt: expect.stringContaining('Do the thing.'),
+    });
+    expect(startsOf(made)).toEqual([{ itemId: made.itemId, requestId: item.requestId, at: NOW.toISOString() }]);
+    expect(readJson<Heartbeat>(paths.heartbeat)).toMatchObject({ version: 1, cycle: 2, step: 'idle', time: NOW.toISOString() });
+  });
+
+  it('gives the bot a job file without ticket text and without the commands the profile lacks', async () => {
+    const made = await factory({ title: 'Secretive title', body: 'Peculiar body' });
+    await made.cycle();
+
+    const text = readFileSync(made.world.loaded.paths.currentJob, 'utf8');
+    expect(parseBotJob(JSON.parse(text))).toMatchObject({
+      ok: true, value: { itemId: 'github-12', attempt: 1, requestKey: 'github-12:1', base: 'main', baseCommit: made.world.base, workCommit: null, commands: { test: 'npm test' }, inputs: [] },
+    });
+    expect(text).not.toMatch(/secretive|peculiar/i);
+  });
+
+  it('numbers a packet past the ones at the base and the ones of other items', async () => {
+    const made = await factory();
+    made.github.checkRuns.push({ repository: WORLD_IDENTITY, commit: moveRemoteBase(made.world, { 'specs/factory/001-tickets/004-old/spec.md': '# Old\n' }), name: 'ci', status: 'completed', conclusion: 'success' });
+    writeItem(made.world, { id: 'github-3', state: 'failed', claim: null, packetNumber: '006', packetPath: 'specs/factory/001-tickets/006-github-3' });
+    await made.cycle();
+
+    expect(itemOf(made, 'github-12').packetPath).toBe('specs/factory/001-tickets/007-github-12');
+  });
+
+  it.each([
+    ['a ClickUp creator outside the list', 'clickup', ({ clickup }: Factory) => { clickup.tasks[0]!.creatorId = 2002; }],
+    ['a GitHub author with read access', 'github', ({ github }: Factory) => { github.permissions.set('maintainer', 'read'); }],
+    ['a labeler with read access', 'github', ({ github }: Factory) => {
+      github.permissions.set('reader', 'read');
+      github.labelEvents[0]!.actor = 'reader';
+    }],
+  ] as const)('starts nothing for %s', async (_name, tracker, change) => {
+    const made = await factory({ tracker });
+    change(made);
+
+    expect(await made.cycle()).toEqual({ ok: true, value: { word: 'nothing-to-do' } });
+    expect(skipsOf(made)).toEqual([{ itemId: made.itemId, reason: 'author-not-allowed' }]);
+    expect(listed(made.world.loaded.paths.items)).toEqual([]);
+  });
+
+  it('gives a ticket that a person put back attempt 2, a new request and the last ending in its prompt', async () => {
+    const huge = 'x'.repeat(100_000);
+    const made = await factory({ title: huge, body: huge });
+    writeItem(made.world, {
+      state: 'waiting', claim: null, requestId: 'rq-old', questionId: 'run-q', pullRequest: 5, branch: 'factory/5', headCommit: COMMIT, lastEnding: ending('blocked', { reason: 'needs an account' }),
+    });
+    await made.cycle();
+
+    const item = itemOf(made, 'github-12');
+    expect(item).toMatchObject({ state: 'working', attempt: 2, questionId: null, runId: null, pullRequest: null, branch: null, headCommit: null });
+    const { idempotencyKey, prompt } = readJson<{ idempotencyKey: string; prompt: string }>(join(queueOf(made).inbox, `${item.requestId}.json`));
+    expect(idempotencyKey).toBe('github-12:2');
+    expect(prompt).toContain('Last attempt: blocked: needs an account');
+    expect(prompt.length).toBeLessThan(12_000);
+  });
+
+  it('gives a ticket back that left the trigger state after the claim', async () => {
+    const made = await factory();
+    const { itemId, github } = made;
+
+    const end = await made.cycle({ checkpoint: (name) => { if (name === 'after-claim') github.issues[0]!.labels = []; } });
+
+    expect(end).toEqual({ ok: true, value: { word: 'nothing-to-do', detail: `${itemId}: ticket-moved` } });
+    expect(itemOf(made, itemId)).toMatchObject({ state: 'queued', attempt: 1, claim: null });
+    expect(inboxOf(made)).toEqual([]);
+  });
+
+  it('stops as approval-needed when the base brings another definition', async () => {
+    const made = await factory();
+    const file = join(made.world.loaded.profile.clone, 'bots', 'factory-ticket', 'BOT.md');
+    moveRemoteBase(made.world, { 'bots/factory-ticket/BOT.md': `${readFileSync(file, 'utf8')}One more line.\n` });
+
+    expect(await made.cycle()).toMatchObject({ ok: false, reason: 'approval-needed', detail: expect.stringContaining('approve factory-ticket') });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'working', attempt: 1, requestId: null });
+    expect(inboxOf(made)).toEqual([]);
+  });
+
+  it('keeps the claim and adds no attempt when the host fails', async () => {
+    const mark = join(makeFactoryWorld().loaded.paths.root, 'ready');
+    const made = await factory({ profile: { commands: { setup: `test -f '${mark}'`, test: 'npm test' } } });
+
+    expect(await made.cycle()).toMatchObject({ ok: false, reason: 'setup-failed' });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'working', attempt: 1, requestId: null });
+    writeFileSync(mark, '');
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'request-pending' } });
+    expect(itemOf(made, 'github-12').attempt).toBe(1);
+    expect(startsOf(made)).toHaveLength(1);
+  });
+
+  it.each(['after-claim', 'after-prepare', 'after-handover', 'after-enqueue'] as const)('goes on after an end at %s with one attempt and one request', async (point) => {
+    const made = await factory();
+    const checkpoint = (name: string): void => { if (name === point) throw new Error('stopped here'); };
+
+    await expect(made.cycle({ checkpoint })).rejects.toThrow('stopped here');
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'request-pending' } });
+
+    const item = itemOf(made, 'github-12');
+    expect(item).toMatchObject({ state: 'working', attempt: 1 });
+    expect(inboxOf(made)).toEqual([`${item.requestId}.json`]);
+    expect(startsOf(made)).toHaveLength(1);
+  });
+
+  it('goes on after a killed process, through the driver, with one run', async () => {
+    const made = await factory({ body: 'STUB:last=FACTORY-RESULT: blocked: needs an account' });
+    const { world, github } = made;
+    // Loopback fakes live in this process, so the child runs beside it and may not block it.
+    const run = (killAt?: string) => new Promise<{ signal: string | null; output: string }>((settle) => {
+      const plan = { module: 'factory/feeder.ts', call: 'runCycle', world, secrets: worldSecrets(world), input: { githubApiBase: github.apiBase }, now: NOW.toISOString(), killAt };
+      const child = spawn(process.execPath, [DRIVER, JSON.stringify(plan)], { env: { PATH: process.env.PATH, HOME: world.env.HOME }, stdio: ['ignore', 'pipe', 'inherit'] });
+      let output = '';
+      child.stdout.on('data', (chunk: Buffer) => { output += chunk.toString(); });
+      child.on('close', (_code, signal) => settle({ signal, output }));
+    });
+
+    expect(await run('after-enqueue')).toEqual({ signal: 'SIGKILL', output: '' });
+    expect(JSON.parse((await run()).output)).toEqual({ ok: true, value: { word: 'blocked', detail: 'github-12' } });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'waiting', attempt: 1, claim: null });
+    expect(inboxOf(made)).toEqual([]);
+    expect(stubRuns(world)).toHaveLength(1);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 5. HOLDS, CAPS AND FAILED QUERIES
+// ───────────────────────────────────────────────────────────────────
+
+describe('cycle hold', () => {
+  const holds: ReadonlyArray<readonly [name: string, word: string, isGood: boolean, prepare: (made: Factory) => void]> = [
+    ['an open question', 'question-open', true, (made) => { askQuestion(made); }],
+    ['an answer that is not resumed', 'resume-pending', true, (made) => {
+      askQuestion(made, { answer: { text: 'approve', answeredAt: NOW.toISOString(), by: 'person', scope: 'once', surface: 'terminal' } });
+    }],
+    ['a queued request', 'request-pending', true, (made) => {
+      const { loaded } = made.world;
+      const request = buildRequest({ workflowId: 'factory-ticket', source: 'factory', key: 'github-7:1', prompt: 'x', target: { identity: loaded.identity, path: loaded.profile.clone }, now: NOW });
+      if (!request.ok) throw new Error(request.reason);
+      enqueueRequest(loaded.paths.botsState, { ...request.value, notBefore: later(1)().toISOString() });
+      writeItem(made.world, { id: 'github-7', requestId: request.value.id, runId: null });
+    }],
+    ['a claimed request that no item names', 'request-pending', true, (made) => { writeStateFile(join(queueOf(made).claimed, 'rq-1.json'), {}); }],
+    ['a run the feeder did not start', 'run-outside-feeder', true, (made) => {
+      const { leases } = identityStatePaths(made.world.loaded.paths.botsState, made.world.loaded.identity);
+      writeStateFile(join(leases, 'one.lock'), { owner_pid: process.pid });
+      writeStateFile(join(leases, 'one.lock.run.json'), { ownerPid: process.pid, seed: { botId: 'by-hand', runId: 'run-9' } });
+    }],
+    ['a job without a result', 'unpublished-work', false, (made) => {
+      writeItem(made.world, { id: 'github-7' });
+      writeJob(made.world, { itemId: 'github-7' });
+    }],
+    ['a question file that does not read', 'questions-unreadable', false, (made) => {
+      writeFiles(identityStatePaths(made.world.loaded.paths.botsState, made.world.loaded.identity).needsYou, { 'run-q.json': '{' });
+    }],
+    ['an item file that does not read', 'item-unreadable', false, (made) => { writeFiles(made.world.loaded.paths.items, { 'github-7.json': '{' }); }],
+    ['an item file that does not parse', 'item-unreadable', false, (made) => { writeFiles(made.world.loaded.paths.items, { 'github-7.json': '{"version":1}' }); }],
+  ];
+
+  it.each(holds)('starts nothing and resets nothing beside %s', async (_name, word, isGood, prepare) => {
+    const made = await factory();
+    prepare(made);
+    const isKept = leaveEdit(made);
+
+    const end = await made.cycle({ publish: async () => 'github-unavailable' });
+
+    expect(end).toMatchObject(isGood ? { ok: true, value: { word } } : { ok: false, reason: word });
+    if (word === 'unpublished-work') expect(end).toMatchObject({ detail: 'run-1: github-unavailable' });
+    expect(isKept()).toBe(true);
+    expect(existsSync(join(made.world.loaded.paths.items, 'github-12.json'))).toBe(false);
+    expect(startsOf(made)).toEqual([]);
+  });
+
+  it('starts although a failed run left a notice', async () => {
+    const made = await factory();
+    askQuestion(made, { kind: 'failure-notice', question: 'The run failed.' });
+    askQuestion(made, { id: 'run-f', runId: 'run-f', question: 'This bot failed 3 runs in a row. Enable it again?' });
+
+    await made.cycle();
+    expect(itemOf(made, 'github-12').state).toBe('working');
+  });
+
+  it('puts away a request that no item names and starts', async () => {
+    const made = await factory();
+    const { loaded } = made.world;
+    const request = buildRequest({ workflowId: 'factory-ticket', source: 'factory', key: 'gone:1', prompt: 'x', target: { identity: loaded.identity, path: loaded.profile.clone }, now: NOW });
+    if (!request.ok) throw new Error(request.reason);
+    enqueueRequest(loaded.paths.botsState, request.value);
+
+    await made.cycle();
+    expect(listed(queueOf(made).quarantine)).toContain(`${request.value.id}.json`);
+    expect(itemOf(made, 'github-12').state).toBe('working');
+  });
+
+  it('lets one of two cycles at once work', async () => {
+    const made = await factory();
+    const ends = await Promise.all([made.cycle(), made.cycle()]);
+
+    expect(ends.filter((end) => !end.ok)).toMatchObject([{ reason: 'locked' }]);
+    expect(itemOf(made, 'github-12').attempt).toBe(1);
+  });
+
+  it('stops at the day cap, and at a day file that does not read', async () => {
+    const made = await factory({ profile: { limits: { runsPerDay: 1 } } });
+    const file = join(made.world.loaded.paths.days, '2026-12-22.json');
+    writeStateFile(file, { version: 1, date: '2026-12-22', starts: [{ itemId: 'github-1', requestId: 'rq-1', at: AT }] });
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'day-cap' } });
+
+    writeFileSync(file, '{');
+    expect(await made.cycle()).toMatchObject({ ok: false, reason: 'day-unreadable' });
+    expect(listed(made.world.loaded.paths.items)).toEqual([]);
+  });
+
+  it('asks only for work on open pull requests at their cap', async () => {
+    const made = await factory({ profile: { limits: { openPullRequests: 1 } } });
+    openPull(made.github, 5);
+    writeItem(made.world, { id: 'pr-5', kind: 'pull-request', state: 'review', claim: null, runId: null, pullRequest: 5 });
+
+    expect(await made.cycle()).toEqual({ ok: true, value: { word: 'pull-request-cap' } });
+    expect(existsSync(join(made.world.loaded.paths.items, 'github-12.json'))).toBe(false);
+    await made.cycle({ rules: [reviewRule, ticketRule] });
+    expect(itemOf(made, 'pr-5')).toMatchObject({ state: 'working', pullRequest: 5, packetPath: null });
+    expect(readFileSync(join(made.world.loaded.paths.jobInput, 'diff.txt'), 'utf8')).toBe('a diff');
+  });
+
+  it('refuses a base branch that no check looked at', async () => {
+    const made = await factory();
+    made.github.checkRuns.length = 0;
+
+    expect(await made.cycle()).toMatchObject({ ok: false, reason: 'no-ci' });
+    expect(listed(made.world.loaded.paths.items)).toEqual([]);
+  });
+
+  it.each([
+    ['the tracker', /\/issues$/, 'tracker-unknown'],
+    ['the pull request list', /\/pulls$/, 'pull-requests-unknown'],
+    ['the check read', /check-runs/, 'ci-unknown'],
+  ] as const)('starts nothing when %s fails', async (_name, path, word) => {
+    const made = await factory();
+    made.github.failures.push({ path, answer: 500 });
+
+    expect(await made.cycle()).toMatchObject({ ok: false, reason: word });
+    expect(listed(made.world.loaded.paths.items)).toEqual([]);
+  });
+
+  it('stops at a ClickUp token that belongs to an allowed author', async () => {
+    const made = await factory({ tracker: 'clickup', profile: { trackers: [{ ...WORLD_TRACKERS.clickup, allowedAuthors: ['1001', '9000'] }] } });
+
+    expect(await made.cycle()).toMatchObject({ ok: false, reason: 'tracker-token-is-author' });
+    expect(listed(made.world.loaded.paths.items)).toEqual([]);
+  });
+
+  it('refuses inside a bot run and below a coding CLI before it writes anything', async () => {
+    const made = await factory();
+    const { env, loaded } = made.world;
+
+    expect(await made.cycle({ env: { ...env, AI_SESSION_CHILD: '1' } })).toEqual({ ok: false, reason: 'inside-bot-run' });
+    expect(await made.cycle({ env: { ...env, SKILLED_BOT_RUN_ID: 'run-1' } })).toEqual({ ok: false, reason: 'inside-bot-run' });
+    expect(await made.cycle({ ancestors: ['/usr/local/bin/codex exec'] })).toEqual({ ok: false, reason: 'inside-ai-session' });
+    expect(existsSync(loaded.paths.heartbeat)).toBe(false);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 6. SWITCHES, QUESTIONS AND FOLLOW-UP
+// ───────────────────────────────────────────────────────────────────
+
+describe('cycle switches and questions', () => {
+  it.each(['disabled', 'paused'] as const)('skips a %s bot, lets the next rule start and names the switch when none does', async (kind) => {
+    const made = await factory();
+    const { paths, identity } = made.world.loaded;
+    setSwitch(paths.botsState, identity, 'factory-ticket', kind);
+
+    expect(await made.cycle()).toMatchObject({ ok: false, reason: `bot-${kind}`, detail: expect.stringMatching(/SKILLED_BOTS_STATE_ROOT=.* (enable|resume) factory-ticket/) });
+    expect(listed(paths.items)).toEqual([]);
+
+    await made.cycle({ rules: [ticketRule, reviewRule] });
+    expect(listed(paths.items)).toEqual(['pr-5.json']);
+    expect(skipsOf(made)).toContainEqual({ itemId: 'github-12', reason: `bot-${kind}` });
+  });
+
+  it('takes up an answered question in the same files, without a new attempt and past the day cap', async () => {
+    const made = await factory({ profile: { limits: { runsPerDay: 1 } } });
+    writeStateFile(join(made.world.loaded.paths.days, '2026-12-22.json'), { version: 1, date: '2026-12-22', starts: [{ itemId: 'github-1', requestId: 'rq-1', at: AT }] });
+    askQuestion(made);
+    const isKept = parkItem(made);
+    answer(made);
+
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'request-pending' } });
+    const item = itemOf(made, 'github-7');
+    expect(item).toMatchObject({ state: 'working', attempt: 1, questionId: 'run-q', claim: { botId: 'factory-ticket' } });
+    expect(inboxOf(made)).toEqual([`${item.requestId}.json`]);
+    expect(startsOf(made)).toHaveLength(2);
+    expect(isKept()).toBe(true);
+  });
+
+  it('queues the resume of an answer whose process died before it did', async () => {
+    const made = await factory();
+    askQuestion(made, { answer: { text: 'approve', answeredAt: NOW.toISOString(), by: 'person', scope: 'once', surface: 'terminal' } });
+    parkItem(made);
+
+    await made.cycle();
+    expect(inboxOf(made)).toEqual([`${itemOf(made, 'github-7').requestId}.json`]);
+  });
+
+  it('leaves an answered question of a paused bot waiting', async () => {
+    const made = await factory();
+    askQuestion(made);
+    const isKept = parkItem(made);
+    answer(made);
+    setSwitch(made.world.loaded.paths.botsState, made.world.loaded.identity, 'factory-ticket', 'paused');
+
+    expect(await made.cycle()).toMatchObject({ ok: false, reason: 'bot-paused' });
+    expect(itemOf(made, 'github-7').state).toBe('waiting');
+    expect(inboxOf(made)).toHaveLength(1);
+    expect(isKept()).toBe(true);
+  });
+
+  it.each([
+    ['a parked file changed', 'parked-changed', (made: Factory) => {
+      answer(made);
+      writeFiles(made.world.loaded.profile.clone, { 'src/parked.ts': 'export const parked = 2;\n' });
+    }, NOW],
+    ['its question expired', 'question-expired', () => {}, new Date('2026-12-30T12:00:00.000Z')],
+  ] as const)('ends the item when %s and starts the next ticket', async (_name, word, change, at) => {
+    const made = await factory();
+    addIssue(made.github, 7);
+    askQuestion(made);
+    parkItem(made);
+    change(made);
+
+    await made.cycle({ clock: () => at });
+    expect(itemOf(made, 'github-7')).toMatchObject({ state: 'failed', claim: null, lastEnding: { word, tracker: 'written' } });
+    expect(made.github.issues.find(({ number }) => number === 7)?.labels).toEqual(['failed']);
+    expect(made.github.comments.filter(({ issue }) => issue === 7)).toHaveLength(1);
+    expect(itemOf(made, 'github-12').state).toBe('working');
+    expect(inboxOf(made)).toEqual([`${itemOf(made, 'github-12').requestId}.json`]);
+  });
+
+  it('repeats a tracker write until it lands, and holds that ticket until then', async () => {
+    const made = await factory();
+    writeItem(made.world, { state: 'failed', claim: null, lastEnding: ending('gave-up', { tracker: 'pending', runId: 'run-1' }) });
+    made.github.failures.push({ method: 'POST', path: /\/labels/, answer: 500 });
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'nothing-to-do' } });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'failed', attempt: 1, lastEnding: { tracker: 'pending' } });
+
+    made.github.failures.length = 0;
+    await made.cycle();
+    expect(itemOf(made, 'github-12').lastEnding?.tracker).toBe('written');
+    expect(made.github.issues[0]!.labels).toEqual(['failed']);
+    expect(made.github.comments.map(({ body }) => body)).toEqual([expect.stringMatching(/gave-up[^]*Factory ref: github-12\/run-1$/)]);
+  });
+
+  it('follows a merge and a close, and makes one item for a published pull request', async () => {
+    const made = await factory();
+    made.github.issues.length = 0;
+    addIssue(made.github, 1);
+    addIssue(made.github, 2);
+    for (const issue of made.github.issues) issue.labels = ['review'];
+    for (const [number, isMerged] of [[31, true], [32, false]] as const) {
+      openPull(made.github, number);
+      Object.assign(made.github.pulls.at(-1)!, { state: 'closed', ...(isMerged ? { merged: true } : {}) });
+      writeItem(made.world, { id: `github-${number - 30}`, state: 'review', claim: null, runId: `run-${number}`, pullRequest: number, branch: `factory/${number}`, headCommit: COMMIT });
+    }
+    writeJob(made.world, { id: 'run-31', runId: 'run-31', itemId: 'github-1', step: 'finished', result: 'published' });
+
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'nothing-to-do' } });
+    expect(itemOf(made, 'github-1')).toMatchObject({ state: 'done', lastEnding: { word: 'merged', tracker: 'written' } });
+    expect(itemOf(made, 'github-2')).toMatchObject({ state: 'failed', lastEnding: { word: 'pull-request-closed', tracker: 'written' } });
+    expect(itemOf(made, 'pr-31')).toMatchObject({ source: 'github-1', state: 'done', pullRequest: 31, branch: 'factory/31', headCommit: COMMIT, fixAttempts: 0 });
+    expect(made.github.issues.map(({ labels }) => labels)).toEqual([['done'], ['failed']]);
+    expect(listed(made.world.loaded.paths.items)).toEqual(['github-1.json', 'github-2.json', 'pr-31.json']);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 7. RUNS AND ENDINGS
+// ───────────────────────────────────────────────────────────────────
+
+const completed = (last: string, runId = 'run-1'): RunOutcome => ({ kind: 'completed', runId, recordPath: null, answer: `All of it.\n${last}` });
+const failedRun = (reason: string): RunOutcome => ({ kind: 'failed', reason, class: 'environment', runId: 'run-1', recordPath: null, recursionGuard: false });
+const labelsOf = ({ github }: Factory, number = 12): string[] | undefined => github.issues.find((issue) => issue.number === number)?.labels;
+const commentsOn = ({ github }: Factory, number = 12): string[] => github.comments.filter(({ issue }) => issue === number).map(({ body }) => body);
+
+/** A runner that gives one outcome after the other, the last one again and again, and keeps its inputs. */
+function runner(...outcomes: RunOutcome[]): { runs: RunBotInput[]; runBot: (input: RunBotInput) => Promise<RunOutcome> } {
+  const runs: RunBotInput[] = [];
+  return {
+    runs,
+    runBot: async (input) => {
+      runs.push(input);
+      return outcomes[Math.min(runs.length, outcomes.length) - 1]!;
+    },
+  };
+}
+
+/** A publisher that decides a job as told and writes what the real one writes. */
+function publisher({ world }: Factory, result: PublishResult, number: number | null = 31): (jobId: string) => Promise<string> {
+  return async (jobId) => {
+    const file = join(world.loaded.paths.jobs, `${jobId}.json`);
+    const job = readJson<PublishJob>(file);
+    const itemPath = join(world.loaded.paths.items, `${job.itemId}.json`);
+    writeStateFile(file, { ...job, step: 'finished', result });
+    writeStateFile(itemPath, { ...readJson<WorkItem>(itemPath), branch: 'factory/github-12-1', headCommit: COMMIT, pullRequest: number });
+    return result;
+  };
+}
+
+/** Put the queued request where a drain that died after its run began leaves it. */
+function orphanRequest(made: Factory, id: string): void {
+  const { paths, identity } = made.world.loaded;
+  const name = `${itemOf(made, id).requestId}.json`;
+  const old = new Date(Date.now() - 3_600_000);
+  renameSync(join(queueOf(made).inbox, name), join(queueOf(made).claimed, name));
+  utimesSync(join(queueOf(made).claimed, name), old, old);
+  writeSharedRun(made.world, 'run-9');
+  const read = readRunRecord(paths.botsState, identity, 'run-9');
+  if (!read.ok) throw new Error(read.reason);
+  const { record } = read.value;
+  writeRunRecord(paths.botsState, {
+    ...record,
+    request: { ...record.request, requestId: itemOf(made, id).requestId },
+    exit: { reason: 'runner-killed', class: 'environment', needsYouItemId: null },
+  });
+}
+
+/** Leave a token file as a killed push does. Its holder is gone. */
+function leaveToken({ world }: Factory): string {
+  const { paths, identity } = world.loaded;
+  const file = runTokenFile(paths.botsState, identity, 'run-dead');
+  writeStateFile(file, { schemaVersion: 1, runId: 'run-dead', token: 'ghs_left' });
+  return file;
+}
+
+describe('cycle endings', () => {
+  it.each([
+    ['no-change', 'FACTORY-RESULT: no-change: nothing to do', 'review', 'no-change'],
+    ['blocked', 'FACTORY-RESULT: blocked: needs an account', 'waiting', 'blocked'],
+    ['red-base', 'FACTORY-RESULT: red-base: main fails', 'waiting', 'red-base'],
+    ['rejected', 'FACTORY-RESULT: rejected: too big', 'failed', 'rejected'],
+    ['gave-up', 'FACTORY-RESULT: gave-up: no way', 'failed', 'gave-up'],
+    ['a word of another bot', 'FACTORY-RESULT: flaky: again', 'failed', 'result-word-not-allowed'],
+    ['an unknown word', 'FACTORY-RESULT: great: yes', 'failed', 'unknown-result-word'],
+    ['no result line', 'That is all.', 'failed', 'no-result-line'],
+  ] as const)('ends the item and its ticket for %s', async (_name, last, state, word) => {
+    const made = await factory();
+    const { runs, runBot } = runner(completed(last));
+
+    expect(await made.cycle({ runBot })).toEqual({ ok: true, value: { word, detail: 'github-12' } });
+    await made.cycle({ runBot });
+
+    expect(itemOf(made, 'github-12')).toMatchObject({ state, claim: null, runId: 'run-1', lastEnding: { word, runId: 'run-1', tracker: 'written' } });
+    expect(labelsOf(made)).toEqual([state]);
+    expect(commentsOn(made)).toEqual([expect.stringMatching(new RegExp(`${word}[^]*Factory ref: github-12/run-1$`))]);
+    expect(listed(made.world.loaded.paths.jobs)).toEqual([]);
+    expect(runs).toHaveLength(1);
+  });
+
+  it.each([
+    ['a failure the queue would try again', failedRun('executor-failed'), 'executor-failed'],
+    ['a run that was killed', failedRun('runner-killed'), 'runner-killed'],
+    ['a run over its time', failedRun('timeout'), 'timeout'],
+    ['a refused run', { kind: 'refused', cause: 'definition-drifted', detail: null, runId: null, recordPath: null, itemId: null }, 'definition-drifted'],
+  ] as ReadonlyArray<readonly [string, RunOutcome, string]>)('ends the item as failed after %s and leaves no request behind', async (_name, outcome, word) => {
+    const made = await factory();
+    const { runs, runBot } = runner(outcome);
+
+    expect(await made.cycle({ runBot })).toMatchObject({ ok: true, value: { word } });
+    await made.cycle({ runBot, clock: later(1) });
+
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'failed', attempt: 1, lastEnding: { word, tracker: 'written' } });
+    expect(labelsOf(made)).toEqual(['failed']);
+    expect(inboxOf(made)).toEqual([]);
+    expect(runs).toHaveLength(1);
+  });
+
+  it.each([
+    ['nothing-to-publish', 'failed', 'nothing-to-publish', null],
+    ['head-moved', 'failed', 'head-moved', null],
+    ['not-approved', 'failed', 'not-approved', null],
+    ['refused:protected-path', 'failed', 'refused:protected-path', null],
+    ['refused:pull-request-closed', 'done', 'merged', { state: 'closed', merged: true }],
+    ['refused:pull-request-closed', 'failed', 'pull-request-closed', { state: 'closed' }],
+    ['refused:pull-request-closed', 'failed', 'refused:pull-request-closed', {}],
+  ] as const)('ends a done run whose job says %s as %s with %s', async (result, state, word, pull) => {
+    const made = await factory();
+    if (pull !== null) {
+      openPull(made.github, 31);
+      // The publisher names no pull request here, so only the branch leads to it.
+      Object.assign(made.github.pulls[0]!, { head: 'factory/github-12-1', ...pull });
+    }
+
+    expect(await made.cycle({ ...runner(completed('FACTORY-RESULT: done: built')), publish: publisher(made, result, null) })).toMatchObject({ ok: true, value: { word } });
+
+    expect(itemOf(made, 'github-12')).toMatchObject({ state, claim: null, lastEnding: { word, runId: 'run-1', tracker: 'written' } });
+    expect(labelsOf(made)).toEqual([state]);
+    expect(listed(made.world.loaded.paths.items)).toEqual(['github-12.json']);
+  });
+
+  it('keeps the item working while a closed pull request cannot be read', async () => {
+    const made = await factory();
+    const publish = publisher(made, 'refused:pull-request-closed', 31);
+    made.github.failures.push({ path: /\/pulls\/31$/, answer: 500 });
+    const run = runner(completed('FACTORY-RESULT: done: built'));
+
+    expect(await made.cycle({ ...run, publish })).toMatchObject({ ok: false, reason: 'pull-requests-unknown' });
+    expect(itemOf(made, 'github-12').state).toBe('working');
+
+    made.github.failures.length = 0;
+    openPull(made.github, 31);
+    Object.assign(made.github.pulls[0]!, { state: 'closed' });
+    await made.cycle({ ...run, publish });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'failed', lastEnding: { word: 'pull-request-closed' } });
+    expect(run.runs).toHaveLength(1);
+  });
+
+  it.each([null, 'after-run', 'after-job', 'after-publish'] as const)('makes one job, one comment and one pull request item, with an end at %s', async (point) => {
+    const made = await factory();
+    openPull(made.github, 31);
+    const { runs, runBot } = runner(completed('FACTORY-RESULT: done: built'));
+    const input = { runBot: point === 'after-run' ? worldRunBot : runBot, publish: publisher(made, 'published') };
+    if (point === 'after-run') made.github.issues[0]!.body = 'STUB:last=FACTORY-RESULT: done: built';
+    if (point !== null) {
+      await expect(made.cycle({ ...input, checkpoint: (name) => { if (name === point) throw new Error('stopped here'); } })).rejects.toThrow('stopped here');
+    }
+    await made.cycle(input);
+    await made.cycle(input);
+
+    const item = itemOf(made, 'github-12');
+    expect(item).toMatchObject({ state: 'review', attempt: 1, claim: null, lastEnding: { word: 'published', tracker: 'written' } });
+    expect(itemOf(made, 'pr-31')).toMatchObject({
+      kind: 'pull-request', state: 'review', source: 'github-12', pullRequest: 31, branch: 'factory/github-12-1', headCommit: COMMIT,
+      fixAttempts: 0, packetPath: item.packetPath,
+    });
+    expect(listed(made.world.loaded.paths.items)).toEqual(['github-12.json', 'pr-31.json']);
+    expect(listed(made.world.loaded.paths.jobs)).toEqual([`${item.runId}.json`]);
+    expect(readJson(join(made.world.loaded.paths.jobs, `${item.runId}.json`))).toMatchObject({ id: item.runId, mode: 'open', baseCommit: made.world.base, workFolder: made.world.loaded.profile.clone });
+    expect(commentsOn(made)).toEqual([expect.stringContaining('/pull/31')]);
+    expect(labelsOf(made)).toEqual(['review']);
+    expect(point === 'after-run' ? stubRuns(made.world) : runs).toHaveLength(1);
+  });
+
+  it('counts a pull request that the recovery published towards the cap of the same cycle', async () => {
+    const made = await factory({ profile: { limits: { openPullRequests: 1 } }, body: 'STUB:last=FACTORY-RESULT: done: built' });
+    addIssue(made.github, 13);
+    const publish = async (jobId: string): Promise<string> => {
+      openPull(made.github, 31);
+      return publisher(made, 'published')(jobId);
+    };
+    const stop = (name: string): void => { if (name === 'after-run') throw new Error('stopped here'); };
+    await expect(made.cycle({ runBot: worldRunBot, publish, checkpoint: stop })).rejects.toThrow('stopped here');
+
+    expect(await made.cycle({ runBot: worldRunBot, publish })).toEqual({ ok: true, value: { word: 'pull-request-cap' } });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'review', pullRequest: 31 });
+    expect(stubRuns(made.world)).toHaveLength(1);
+  });
+
+  it('waits for a publisher that left the job open, whatever it said', async () => {
+    const made = await factory();
+    const run = runner(completed('FACTORY-RESULT: done: built'));
+
+    expect(await made.cycle({ ...run, publish: async () => 'locked' })).toEqual({ ok: false, reason: 'unpublished-work', detail: 'run-1: locked' });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'working', runId: 'run-1' });
+
+    await made.cycle({ ...run, publish: publisher(made, 'published') });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'review', lastEnding: { word: 'published' } });
+    expect(run.runs).toHaveLength(1);
+  });
+
+  it('does not take the job of an earlier attempt for the one of this attempt', async () => {
+    const made = await factory();
+    writeItem(made.world, { state: 'failed', claim: null, runId: 'run-0', lastEnding: ending('nothing-to-publish') });
+    writeJob(made.world, { id: 'run-0', runId: 'run-0', step: 'finished', result: 'nothing-to-publish' });
+    const { runs, runBot } = runner(OUTAGE, completed('FACTORY-RESULT: blocked: later'));
+
+    await made.cycle({ runBot });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'working', attempt: 2, runId: null });
+    await made.cycle({ runBot, clock: later(1) });
+    expect(itemOf(made, 'github-12').lastEnding?.word).toBe('blocked');
+    expect(runs).toHaveLength(2);
+  });
+});
+
+describe('cycle plan stop', () => {
+  const SPEC = '# Spec\n';
+  const askingRunner = (made: Factory, plan: string) => async (): Promise<RunOutcome> => {
+    const { profile } = made.world.loaded;
+    writeFiles(join(profile.clone, itemOf(made, 'github-12').packetPath as string), { 'spec.md': SPEC, 'plan.md': plan });
+    askQuestion(made);
+    return { kind: 'awaiting-decision', runId: 'run-q', recordPath: null, itemId: 'run-q' };
+  };
+
+  it('records the question with both digests and posts the plan with the answer command', async () => {
+    const made = await factory();
+    const plan = '# Plan\n\nChange one file for @maintainer.\n';
+
+    expect(await made.cycle({ runBot: askingRunner(made, plan) })).toMatchObject({ ok: true, value: { word: 'question' } });
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'question-open' } });
+
+    const digest = parkedDigest({ loaded: made.world.loaded, env: made.world.env });
+    expect(itemOf(made, 'github-12')).toMatchObject({
+      state: 'waiting', claim: { botId: 'factory-ticket' }, runId: 'run-q', questionId: 'run-q',
+      parkedDigest: digest.ok && digest.value, planDigest: planDigest(SPEC, plan), lastEnding: { word: 'question', tracker: 'written' },
+    });
+    expect(labelsOf(made)).toEqual(['waiting']);
+    expect(commentsOn(made)).toHaveLength(1);
+    expect(commentsOn(made)[0]).toMatch(/factory\.cjs" answer github-12 "approve" --repo "[^]*>\s+Change one file for @maintainer\.[^]*Factory ref: github-12\/run-q$/);
+  });
+
+  it('withholds a plan that holds a secret', async () => {
+    const made = await factory();
+    await made.cycle({ runBot: askingRunner(made, `Use ${WORLD_CLICKUP_TOKEN} here.\n`) });
+
+    expect(commentsOn(made)).toEqual([expect.stringMatching(/answer github-12 "approve"[^]*The plan was withheld/)]);
+    expect(commentsOn(made)[0]).not.toContain(WORLD_CLICKUP_TOKEN);
+  });
+
+  it('shows nothing of a plan that is a link', async () => {
+    const made = await factory();
+    const outside = join(made.world.env.HOME as string, 'private.md');
+    writeFileSync(outside, 'A file of the host.\n');
+    const ask = askingRunner(made, 'x');
+    await made.cycle({ runBot: async () => {
+      const outcome = await ask();
+      const plan = join(made.world.loaded.profile.clone, itemOf(made, 'github-12').packetPath as string, 'plan.md');
+      renameSync(plan, `${plan}.old`);
+      symlinkSync(outside, plan);
+      return outcome;
+    } });
+
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'waiting', planDigest: null });
+    expect(commentsOn(made)[0]).not.toContain('A file of the host.');
+  });
+
+  it('runs the resume of an answer once and ends the item by it', async () => {
+    const made = await factory();
+    const left = leaveToken(made);
+    askQuestion(made);
+    parkItem(made);
+    answer(made);
+    let isLeft = true;
+
+    expect(await made.cycle({ runBot: async (input) => {
+      isLeft = existsSync(left);
+      expect(input.request).toMatchObject({ kind: 'resume', itemId: 'run-q' });
+      return completed('FACTORY-RESULT: rejected: too big', 'run-2');
+    } })).toMatchObject({ ok: true, value: { word: 'rejected', detail: 'github-7' } });
+    expect(isLeft).toBe(false);
+    expect(itemOf(made, 'github-7')).toMatchObject({ state: 'failed', attempt: 1, runId: 'run-2', questionId: 'run-q', claim: null });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 8. DRAIN
+// ───────────────────────────────────────────────────────────────────
+
+describe('cycle drain', () => {
+  it('runs the stub once from the runtime tree, with no token left, and keeps every secret out', async () => {
+    const made = await factory({ body: 'STUB:write=src/new.ts|export const added = 1;\nSTUB:last=FACTORY-RESULT: done: built' });
+    const { world } = made;
+    const { paths, profile, identity } = world.loaded;
+    const left = leaveToken(made);
+    let isLeft = true;
+
+    const ends = [
+      await made.cycle({ runBot: (input) => {
+        isLeft = existsSync(left);
+        return worldRunBot(input);
+      }, publish: publisher(made, 'published') }),
+      await made.cycle({ runBot: worldRunBot }),
+    ];
+
+    expect(ends[0]).toEqual({ ok: true, value: { word: 'published', detail: 'github-12' } });
+    expect(isLeft).toBe(false);
+    const runs = stubRuns(world);
+    expect(runs).toHaveLength(1);
+    const record = readRunRecord(paths.botsState, identity, itemOf(made, 'github-12').runId as string);
+    const { runFolder } = record.ok ? record.value.record.evidence : { runFolder: '' };
+    expect(runFolder.startsWith(`${world.skilledTree}/`)).toBe(true);
+    expect(existsSync(join(runFolder, 'stdout.log'))).toBe(true);
+    expect(runFolder.startsWith(profile.clone)).toBe(false);
+
+    // Everything a person or a bot can read afterwards: the state folder, the answers and what the run was given.
+    const files = readdirSync(paths.root, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
+    const texts = [...files.map((entry) => readFileSync(join(entry.parentPath, entry.name), 'latin1')), JSON.stringify([ends, runs]), ...commentsOn(made)];
+    const secrets = [...Object.values(worldSecrets(world)), ...made.github.tokens.map(({ token }) => token)];
+    expect(files.length).toBeGreaterThan(20);
+    expect(secrets.length).toBeGreaterThan(2);
+    for (const secret of secrets) expect(texts.some((text) => text.includes(secret))).toBe(false);
+  });
+
+  it('gives a read-only Claude bot the job folder', async () => {
+    const made = await factory();
+    openPull(made.github, 5);
+
+    await made.cycle({ rules: [reviewRule], runBot: worldRunBot });
+    const [run] = stubRuns(made.world);
+    expect(run?.argv[(run?.argv.indexOf('--add-dir') ?? -2) + 1]).toBe(made.world.loaded.paths.job);
+    expect(itemOf(made, 'pr-5')).toMatchObject({ state: 'review', lastEnding: { word: 'clear' } });
+  });
+
+  it('stops as push-token-left while a token file cannot be removed', async () => {
+    const made = await factory();
+    // A folder in the place of the file is one thing the sweep cannot take away.
+    mkdirSync(leaveToken(made).replace('run-dead', 'run-stuck'));
+    const { runs, runBot } = runner(completed('x'));
+
+    expect(await made.cycle({ runBot })).toMatchObject({ ok: false, reason: 'push-token-left', detail: expect.stringContaining('run-stuck.json') });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'working', attempt: 1 });
+    expect(runs).toEqual([]);
+  });
+
+  it('goes on without a tracker that refuses the state at the start of a run', async () => {
+    const made = await factory();
+    made.github.failures.push({ method: 'POST', path: /\/labels/, answer: 500 });
+
+    await made.cycle(runner(completed('FACTORY-RESULT: gave-up: no')));
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'failed', lastEnding: { word: 'gave-up', tracker: 'pending' } });
+    made.github.failures.length = 0;
+    await made.cycle();
+    expect(labelsOf(made)).toEqual(['failed']);
+  });
+
+  it('keeps item and request through an outage and starts again on a clean clone', async () => {
+    const made = await factory();
+    const { runs, runBot } = runner(OUTAGE, completed('FACTORY-RESULT: gave-up: no'));
+    await made.cycle({ runBot });
+    const { requestId } = itemOf(made, 'github-12');
+    const isKept = leaveEdit(made);
+
+    expect(await made.cycle({ runBot })).toMatchObject({ ok: true, value: { word: 'request-pending' } });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'working', attempt: 1, requestId });
+    expect(inboxOf(made)).toEqual([`${requestId}.json`]);
+    expect(runs).toHaveLength(1);
+
+    await made.cycle({ runBot, clock: later(1) });
+    expect(runs).toHaveLength(2);
+    expect(isKept()).toBe(false);
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'failed', attempt: 1, lastEnding: { word: 'gave-up' } });
+    expect(startsOf(made)).toHaveLength(1);
+  });
+
+  it.each(['a first run', 'a resume'] as const)('queues %s again once after an outage over six hours', async (kind) => {
+    const made = await factory();
+    const id = kind === 'a resume' ? 'github-7' : 'github-12';
+    if (kind === 'a resume') {
+      addIssue(made.github, 7);
+      askQuestion(made);
+      parkItem(made);
+      answer(made);
+    }
+    const { runs, runBot } = runner(OUTAGE, OUTAGE, completed('FACTORY-RESULT: gave-up: no', 'run-2'));
+    await made.cycle({ runBot });
+    expect(await made.cycle({ runBot, clock: later(7) })).toMatchObject({ ok: true, value: { word: 'request-pending' } });
+    const { requestId } = itemOf(made, id);
+    expect(itemOf(made, id)).toMatchObject({ state: 'working', attempt: 1 });
+    expect(inboxOf(made)).toEqual([]);
+    expect(listed(queueOf(made).quarantine)).toContain(`${requestId}.json`);
+
+    await made.cycle({ runBot, clock: later(7.5) });
+    expect(runs).toHaveLength(3);
+    expect(itemOf(made, id)).toMatchObject({ state: 'failed', attempt: 1, requestId, lastEnding: { word: 'gave-up' } });
+  });
+
+  it('ends the item when the queue gave up waiting for another cause', async () => {
+    const made = await factory();
+    const { runBot } = runner({ kind: 'refused', cause: 'lease-held', detail: null, runId: null, recordPath: null, itemId: null });
+    await made.cycle({ runBot });
+    expect(itemOf(made, 'github-12').state).toBe('working');
+
+    await made.cycle({ runBot, clock: later(7) });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'failed', lastEnding: { word: 'wait-bound' } });
+  });
+
+  it.each([[true, 'claim-recovered'], [false, 'claim-orphaned']])('starts no second run after a drain that died, with recovery: %s', async (recovery, word) => {
+    const made = await factory();
+    const file = join(made.world.loaded.profile.clone, 'bots', 'factory-ticket', 'BOT.md');
+    const commit = commitToBase(made.world, { 'bots/factory-ticket/BOT.md': readFileSync(file, 'utf8').replace('memory: false', `memory: false\nrecovery: ${recovery}`) });
+    made.github.checkRuns.push({ repository: WORLD_IDENTITY, commit, name: 'ci', status: 'completed', conclusion: 'success' });
+    approveWorldBots(made.world);
+    await expect(made.cycle({ checkpoint: (name) => { if (name === 'after-enqueue') throw new Error('stopped here'); } })).rejects.toThrow('stopped here');
+    orphanRequest(made, 'github-12');
+    const { runs, runBot } = runner(completed('x'));
+
+    await made.cycle({ runBot });
+    await made.cycle({ runBot, clock: later(1) });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'failed', attempt: 1, lastEnding: { word } });
+    expect(inboxOf(made)).toEqual([]);
+    expect(runs).toEqual([]);
+  });
+
+  it('keeps claim and request when the drain refuses as a whole', async () => {
+    const made = await factory();
+    const { runs, runBot } = runner(failedRun('executor-unavailable'), completed('FACTORY-RESULT: gave-up: no'));
+    expect(await made.cycle({ runBot })).toEqual({ ok: false, reason: 'drain-stopped', detail: 'executor-unavailable' });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'working', attempt: 1 });
+    expect(inboxOf(made)).toHaveLength(1);
+
+    const { paths } = made.world.loaded;
+    setHostRole(paths.botsState, 'standby');
+    expect(await made.cycle({ runBot })).toMatchObject({ ok: false, reason: 'host-not-active' });
+    expect(inboxOf(made)).toHaveLength(1);
+
+    setHostRole(paths.botsState, 'active');
+    await made.cycle({ runBot });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'failed', attempt: 1, lastEnding: { word: 'gave-up' } });
+    expect(runs).toHaveLength(2);
+  });
+
+  it('stops as claim-stuck while its own process holds the claim', async () => {
+    const made = await factory();
+    await made.cycle();
+    const { requestId } = itemOf(made, 'github-12');
+    const { paths, identity } = made.world.loaded;
+    expect(claimRequest(queueFolders(paths.botsState, identity), `${requestId}.json`).ok).toBe(true);
+
+    expect(await made.cycle({ clock: later(1) })).toEqual({ ok: false, reason: 'claim-stuck', detail: requestId });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'working', requestId });
+  });
+
+  it('settles a failed run whose process died before it could', async () => {
+    const made = await factory({ body: 'STUB:exit=3' });
+    await made.cycle({ runBot: async (input) => {
+      await worldRunBot(input);
+      return OUTAGE;
+    } });
+    expect(inboxOf(made)).toHaveLength(1);
+
+    const { runs, runBot } = runner(completed('x'));
+    await made.cycle({ runBot, clock: later(1) });
+    expect(itemOf(made, 'github-12')).toMatchObject({ state: 'failed', lastEnding: { tracker: 'written' } });
+    expect(inboxOf(made)).toEqual([]);
+    expect(runs).toEqual([]);
   });
 });

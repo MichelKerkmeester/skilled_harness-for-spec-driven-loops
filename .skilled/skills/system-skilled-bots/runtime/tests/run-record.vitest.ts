@@ -335,6 +335,23 @@ describe('worktree evidence', () => {
     const silent = { ...kept, evidence: { ...kept.evidence, worktree: { ...worktree, keptReason: null } } };
     expect(writeRunRecord(stateRoot, silent)).toEqual({ ok: false, reason: 'worktree-kept-without-reason' });
   });
+
+  it('carries the work commit of a tree, reads a record without one and refuses anything but a full commit id', () => {
+    const { stateRoot, runFolder } = setup();
+    const worktree = { postureSource: 'definition' as const, baseCommit: 'a'.repeat(40), links: [], createdDirs: [], setupMs: 1, disposition: 'removed' as const, keptReason: null, detail: null };
+    const withTree = (extra: Record<string, unknown>) => ({ ...fullRecord(runFolder), evidence: { ...fullRecord(runFolder).evidence, worktree: { ...worktree, ...extra } } });
+    for (const workCommit of ['a'.repeat(40), 'b'.repeat(64)]) {
+      expect(writeRunRecord(stateRoot, withTree({ workCommit })).ok).toBe(true);
+      const read = readRunRecord(stateRoot, IDENTITY, 'r1');
+      expect(read.ok && read.value.record.evidence.worktree?.workCommit).toBe(workCommit);
+    }
+    expect(writeRunRecord(stateRoot, withTree({})).ok).toBe(true);
+    const old = readRunRecord(stateRoot, IDENTITY, 'r1');
+    expect(old.ok && old.value.record.evidence.worktree).toEqual(worktree);
+    for (const workCommit of ['abc123', 'A'.repeat(40), 'main', '', null, 7]) {
+      expect(validateRunRecord(withTree({ workCommit })), String(workCommit)).toEqual({ ok: false, reason: 'record-field-invalid', detail: 'evidence.worktree.workCommit' });
+    }
+  });
 });
 
 describe('WF-14 a run record names its workflow and event key', () => {

@@ -143,8 +143,8 @@ export interface RunDetail {
   /** That evidence as the one line the record reads it as, or null with no evidence. */
   pullRequestLine: string | null;
   runFolder: string;
-  /** A tree the run kept, with its branch and what changed in it; null when the run kept none. */
-  worktree: { path: string; branch: string | null; keptReason: string | null; diffStat: string | null } | null;
+  /** A tree the run kept, with its branch and what changed in it; null when the run kept none. `workCommit` is absent when the request named none. */
+  worktree: { path: string; branch: string | null; workCommit?: string; keptReason: string | null; diffStat: string | null } | null;
   /** The run's final answer, from the copy the post-run scan redacted and checked again; null when there is none. */
   answer: string | null;
   /** The runs of the bot done and failed under the approval now in force, or null when no approval reads. */
@@ -211,7 +211,15 @@ export function runDetail(record: RunRecord, answer: string | null, diffStat: st
     pullRequest: pull,
     pullRequestLine: pull === null ? null : pullRequestLine(pull),
     runFolder: record.evidence.runFolder,
-    worktree: kept ? { path: record.evidence.worktreePath as string, branch: record.evidence.branch, keptReason: tree?.keptReason ?? null, diffStat } : null,
+    worktree: kept
+      ? {
+          path: record.evidence.worktreePath as string,
+          branch: record.evidence.branch,
+          ...(tree.workCommit !== undefined ? { workCommit: tree.workCommit } : {}),
+          keptReason: tree.keptReason,
+          diffStat,
+        }
+      : null,
     answer,
     sinceApproval,
     ...(record.request.injectionWarnings !== undefined && record.request.injectionWarnings.length > 0 ? { injectionWarnings: record.request.injectionWarnings } : {}),
@@ -238,7 +246,8 @@ export function formatRunDetail(detail: RunDetail): string[] {
   // operator reads here is what the run message says.
   if (detail.pullRequestLine !== null) lines.push(detail.pullRequestLine);
   if (detail.worktree !== null) {
-    lines.push(`worktree ${detail.worktree.path} branch ${detail.worktree.branch ?? '-'} kept ${detail.worktree.keptReason ?? '-'}${detail.worktree.diffStat !== null ? `: ${detail.worktree.diffStat}` : ''}`);
+    const commit = detail.worktree.workCommit !== undefined ? ` commit ${detail.worktree.workCommit.slice(0, 12)}` : '';
+    lines.push(`worktree ${detail.worktree.path} branch ${detail.worktree.branch ?? '-'}${commit} kept ${detail.worktree.keptReason ?? '-'}${detail.worktree.diffStat !== null ? `: ${detail.worktree.diffStat}` : ''}`);
   }
   lines.push(`run folder ${detail.runFolder}`);
   lines.push(detail.answer === null ? 'answer: none' : 'answer:');
