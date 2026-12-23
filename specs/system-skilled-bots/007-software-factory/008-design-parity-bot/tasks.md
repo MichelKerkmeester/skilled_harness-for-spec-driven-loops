@@ -90,7 +90,7 @@ contextType: "general"
 - [x] T030 [P] Update the architecture, the recipe gallery, the catalog, the playbook and the changelog (`B/ARCHITECTURE.md`). Verify: `rg -ln 'factory-parity' ../ARCHITECTURE.md ../assets/recipes/README.md ../feature-catalog ../manual-testing-playbook ../changelog` prints a file from each. Done: the search prints a file from each of the five places on 2026-12-23 at 03:51.
 - [ ] T031 Ask the operator for the live scenario with its three steps, 3 expected model runs and the cap of 6 (`scratch/live-proof.md`). Verify: the file holds the question, the answer word for word and its time. Without a yes, T032 stays `[B]`. Waits for the operator. Not asked yet.
 - [B] T032 Run L1 to L3 of `plan.md` section 5, each cycle started by the operator from a plain terminal (`scratch/live-proof.md`). Verify: each step has its run ids, links and result, the count is 6 or less, and the operator confirmed that the page opened from the task. Waits for the operator: there is no yes from T031.
-- [ ] T033 Run every gate again from the final state (`acceptance-criteria.md`). Verify: `npm run typecheck` exits 0, `npm test` reports 0 failed, the recipe check prints no `FAIL:` line and strict validation of this folder prints `RESULT: PASSED`. Waits for the final gate. Not run.
+- [x] T033 Run every gate again from the final state (`acceptance-criteria.md`). Verify: `npm run typecheck` exits 0, `npm test` reports 0 failed, the recipe check prints no `FAIL:` line and strict validation of this folder prints `RESULT: PASSED`. Result: the final gate of 2026-12-23 on the merged tree: type check exit 0, bots suite 5471 passed, 9 skipped and 0 failed, recipe check 14 `PASS` lines and no `FAIL`, strict validation passed.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -142,8 +142,8 @@ A blocked task names the missing fact and the person who can give it. A step tha
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `npm run typecheck` exits 0 - Waits for the final gate. Exit 0 at 03:34, before the last code change.
-- [ ] CHK-011 [P0] `npm test` reports 0 failed and no test was removed or skipped - Waits for the final gate.
+- [x] CHK-010 [P0] `npm run typecheck` exits 0. Result: exit 0 in the final gate of 2026-12-23.
+- [x] CHK-011 [P0] `npm test` reports 0 failed and no test was removed or skipped. Result: 5471 passed and 0 failed. The 9 skipped are the same number as at the start.
 - [x] CHK-012 [P1] Every ending word has a test that names it - Read and run: each ending word of contract section 12 stands in `factory-parity-rule.vitest.ts`, which passed in the run of the feeder review.
 - [x] CHK-013 [P1] `git diff --stat` over `runtime/lib` and `package.json` prints nothing for this phase - Read: the diff over `runtime/lib` names `installer.ts` and `README.md`, both without a parity change. `package.json` is unchanged.
 <!-- /ANCHOR:code-quality -->

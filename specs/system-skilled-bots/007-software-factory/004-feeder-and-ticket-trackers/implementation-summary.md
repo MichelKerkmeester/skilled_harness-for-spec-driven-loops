@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Phase 4: feeder-and-ticket-trackers"
-description: "The feeder turns an allowed ticket into one run at a time and writes an ending to the ticket. The phase is built and not closed: the paid lock row and the full gate are open."
+description: "The feeder turns an allowed ticket into one run at a time and writes an ending to the ticket. The phase is built and not closed: the paid lock row and the live proof are open."
 trigger_phrases:
   - "feeder and ticket trackers implementation summary"
 importance_tier: "normal"
@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T02:30:00Z"
     last_updated_by: "phase-close"
     recent_action: "Wrote the records of the built phase"
-    next_safe_action: "Run the full gate from the final state"
+    next_safe_action: "The operator starts the live proof"
     blockers:
       - "The lock-config row of phase 003 needs a paid run"
     key_files:
@@ -123,7 +123,7 @@ What the reviews found and fixed:
 | `factory-verbs` | PASS in `lead-last-look-review.md`, 40 of 40. Not run at close |
 | `factory-clone-prep` | PASS in `clone-prep-review.md` and `lead-person-verbs.md`. Not run at close |
 | `rg` over `runtime/factory` for packet references | PASS, exit 1 |
-| Whole suite, `npx vitest run tests/factory-` as one gate and the baseline count | Not run. Waits for the final gate |
+| Whole suite, `npx vitest run tests/factory-` as one gate and the baseline count | PASS. Final gate of 2026-12-23 on the merged tree: 5471 passed, 9 skipped, 0 failed, type check exit 0, against 3,559 at the start |
 | Live ClickUp or GitHub, a real profile, a paid bot run | Not run. Waits for the operator |
 | Mutation runs | Not run |
 <!-- /ANCHOR:verification -->
@@ -140,7 +140,7 @@ What the reviews found and fixed:
 5. **A damaged job file leaves its item `working`** and every cycle then reports `unpublished-work`. Only a hand edit or disk damage makes one.
 6. **With `recovery: true` a run that ended well can end `failed`.** No factory recipe sets it.
 7. **Smaller review findings stay open** in `recovery-review.md`, `end-review.md`, `verbs-review.md`, `clone-prep-review.md` and `host-review.md`. All are P2.
-8. **Open records.** T003 waits for the operator. T004, T007 and T032 wait for the final gate. T033 waits for the lead: its diff over `runtime/lib` is not empty from the start commit. `plan.md` still names `profile-invalid`, which the code replaces by the named profile refusals.
+8. **Open records.** T003 waits for the operator. T033 waits for the lead: its diff over `runtime/lib` is not empty from the start commit. `plan.md` still names `profile-invalid`, which the code replaces by the named profile refusals.
 <!-- /ANCHOR:limitations -->
 
 ---

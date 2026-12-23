@@ -1046,7 +1046,9 @@ export function tellParityEnding(
     const { paths } = context.place.loaded;
     const folder = checkFolder(paths, item.id, parity.check);
     // A check can also end before its start commit was measured, by a word this module does not know.
-    const isText = Object.hasOwn(WAITING_STEPS, word) || Object.hasOwn(FAILED_STEPS, word) || readEvidence(folder, 'measured-0') === null;
+    // One killed right after that measurement holds it without the start commit, and the page needs both.
+    const isPrepared = parity.startCommit !== null && readEvidence(folder, 'measured-0') !== null;
+    const isText = Object.hasOwn(WAITING_STEPS, word) || Object.hasOwn(FAILED_STEPS, word) || !isPrepared;
     const { lines, botText, files } = isText ? textHandover(context, item, folder, word, reason) : pageHandover(context, checkAt(paths, item), word, reason, ci);
     const named = files.map(({ name, bytes }) => ({ name: `${item.id}-${parity.check}-${name}`, bytes }));
     for (const file of named) take(await tracker.attachFile(taskOf(item), file));

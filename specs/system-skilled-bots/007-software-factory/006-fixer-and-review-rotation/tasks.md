@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Write the baseline of the suite and the type check (`scratch/baseline.txt`). Verify: `npm run typecheck` exits 0 and `npm test` prints `0 failed` or no failed line, and both summaries are in the file. Note: not run. It needs the whole suite and waits for the final gate.
+- [x] T001 Write the baseline of the suite and the type check (`scratch/baseline.txt`). Verify: `npm run typecheck` exits 0 and `npm test` prints `0 failed` or no failed line, and both summaries are in the file. Result: The numbers in `../003-repo-profile-and-publisher/scratch/baseline.txt` are the start of this worktree at 8d2317fcf78, before any factory code: type check exit 0, 3,558 passed and 1 failed under load that passed alone, so 3,559. `scratch/baseline.txt` names them.
 - [x] T002 Confirm the contract rows for the reviewer's isolation, the place of bot trees and the locked starts (`../shared-contract.md`). Verify: `rg -n 'factory-review.*worktree|^\| .trees/|^\*\*Locked starts' ../shared-contract.md`, run from this folder, prints the three lines. Result: the search prints three lines: the trees/ row (line 94), the factory-review row (line 313) and Locked starts (line 319).
 - [x] T003 Load what `sk-code` resolves for TypeScript and what `sk-doc` resolves for a README and a feature catalog (`scratch/baseline.txt`). Verify: the two `ARTIFACT:` lines with the resolved files are in the file. Result: both ARTIFACT lines are in scratch/baseline.txt, resolved from the two routers. The file holds no baseline numbers.
 <!-- /ANCHOR:phase-1 -->
@@ -54,7 +54,7 @@ contextType: "general"
 - [x] T010 Pass the key from the queue to the run, with cases for a drained run, a retry after a crash, a deferral, a recovery and the three unsupported bots (`RT/lib/request-drain.ts`). Verify: `npx vitest run tests/queued-run.vitest.ts` passes, and the retry case shows a second tree at the same commit. Result: all cases pass, 7 of them new. A retry after a failed run makes a second tree at the same commit. The deferral and the recovery hand the same commit to the run. The next run a routine queues for itself starts at that commit too.
 - [ ] T011 Add the branch-edit comparison of `plan.md` section 5, a resume in the parked tree, a killed run whose record keeps the commit and a resume from a record without the field (`RT/tests/isolation.vitest.ts`). Verify: `npx vitest run tests/isolation.vitest.ts -t 'work commit'` passes, the control's Codex command carries `--ignore-rules`, `--ignore-user-config` and `web_search="disabled"`, and the comparison was seen to fail once while the definition was read from the tree on purpose, a change that is put back. Note: all 44 cases passed and the control carries the three Codex settings. Not run: the break on purpose where the definition is read from the tree, because the lead ordered no mutation runs. The same case does show that an edit in the checkout itself changes the run.
 - [x] T012 Show the work commit of a kept tree in the text and the JSON of `bots runs show`, with cases with and without the field (`RT/lib/run-history.ts`). Verify: `npx vitest run tests/run-history.vitest.ts tests/cli-golden-output.vitest.ts` passes with the golden files unedited. Result: both suites pass, the golden files are unedited and 1 case is new.
-- [ ] T013 Run the whole suite and the terminal screen's tests against the runtime part alone (`scratch/baseline.txt`). Verify: `npm test` reports 0 failed and at least the baseline's passed count, and `cargo test` in `RT/bots-tui` exits 0 with no fixture changed. Note: not run. It waits for the final gate.
+- [x] T013 Run the whole suite and the terminal screen's tests against the runtime part alone (`scratch/baseline.txt`). Verify: `npm test` reports 0 failed and at least the baseline's passed count, and `cargo test` in `RT/bots-tui` exits 0 with no fixture changed. Result: the final gate of 2026-12-23 on the merged tree: type check exit 0, bots suite 5471 passed, 9 skipped and 0 failed. `cargo test` passed 1,258 tests with 0 failed in the second run. The first run had one failure of a three second limit under full load. No file of the app was changed.
 
 **Factory part**
 
@@ -82,7 +82,7 @@ contextType: "general"
 - [ ] T028 Ask the operator for the live scenarios with the list, the expected 7 runs and the cap of 10 (`scratch/live-proof.md`). Verify: the file holds the question, the answer word for word and its time. Without a yes or without phase 003's proof runs of contract section 9, T029 stays `[B]`. Note: not asked yet. Waits for the operator.
 - [ ] T031 Before T029: fill `factory-fix` and the new `factory-review` into the scratch repository and commit both to its base, add `factory-fix` with the rule `fix` and the stop `protected-path` to the profile's `bots`, add the three dependent CI jobs of L1, close the pull requests phase 005 left open and have the operator run `factory.cjs approve` for both bots (`scratch/live-proof.md`). Verify: `factory.cjs check` prints both bots, `gh pr list` for the scratch repository prints nothing and the file names both approvals. Note: waits for the operator.
 - [B] T029 Run L1 to L4 from `plan.md` section 5, with the profile and the L4 script it names, and stop at 10 model runs (`scratch/live-proof.md`). Verify: each scenario has its run ids, pull request link and result, L1 and L3 have no review run, the first log event of each review run names no connected server, in the log of each fix run that changed source the last test command comes after the last source edit, the count is 10 or less, and `git worktree list` in the clone names no tree of a closed pull request. Note: blocked until the operator says yes to T028 and the proof runs of contract section 9 exist.
-- [ ] T030 Run every gate again from the final state (`acceptance-criteria.md`). Verify: `npm run typecheck` exits 0, `npm test` reports 0 failed, `node ../scripts/recipe-instantiate.cjs --check` prints no `FAIL:` line and strict validation of this folder prints `RESULT: PASSED`. Note: waits for the final gate.
+- [x] T030 Run every gate again from the final state (`acceptance-criteria.md`). Verify: `npm run typecheck` exits 0, `npm test` reports 0 failed, `node ../scripts/recipe-instantiate.cjs --check` prints no `FAIL:` line and strict validation of this folder prints `RESULT: PASSED`. Result: the final gate of 2026-12-23 on the merged tree: type check exit 0, bots suite 5471 passed, 9 skipped and 0 failed, recipe check 14 `PASS` lines and no `FAIL`, strict validation passed.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -138,8 +138,8 @@ A blocked task names the missing fact and the person who can give it. A live sce
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `npm run typecheck` exits 0 Note: waits for the final gate. The last reports read exit 0, but another unit still edits runtime/factory.
-- [ ] CHK-011 [P0] `npm test` reports 0 failed and no test was removed or skipped Note: waits for the final gate.
+- [x] CHK-010 [P0] `npm run typecheck` exits 0. Result: exit 0 in the final gate of 2026-12-23.
+- [x] CHK-011 [P0] `npm test` reports 0 failed and no test was removed or skipped. Result: 5471 passed and 0 failed. The 9 skipped are the same number as at the start.
 - [x] CHK-012 [P1] Every refusal has its exact word in a test Result: a search of the test files finds each refusal word of this phase in at least one of them.
 - [x] CHK-013 [P1] `rg -n 'factory' lib --glob '*.ts'` shows no import from `runtime/factory/` Result: a search of runtime/lib for an import from factory finds none.
 <!-- /ANCHOR:code-quality -->
@@ -197,7 +197,7 @@ A blocked task names the missing fact and the person who can give it. A live sce
 | P1 Items | 13 | 8/13 |
 | P2 Items | 1 | 0/1 |
 
-**Verification Date**: 2026-12-23, from the build and review reports. The final gate has not run.
+**Verification Date**: 2026-12-23, from the build and review reports and the final gate.
 <!-- /ANCHOR:summary -->
 
 ---

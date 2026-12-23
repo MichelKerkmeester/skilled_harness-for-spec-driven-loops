@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The design parity bot is built and tested against stubs and a local Chrome. Calibration, the documents, the live scenario and the final gate are open."
+description: "The design parity bot is built and tested against stubs and a local Chrome. Calibration and the live scenario are open."
 trigger_phrases:
   - "design parity bot implementation summary"
 importance_tier: "normal"
@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T02:50:00Z"
     last_updated_by: "records-closer"
     recent_action: "Recorded what was built and what is open"
-    next_safe_action: "Run the final gate, then ask the operator for the first repository and Figma file"
+    next_safe_action: "Ask the operator for the first repository and Figma file"
     blockers: []
     key_files: []
     session_dedup:
@@ -125,9 +125,9 @@ Builders wrote the parts and a second reader reviewed them. Nothing was committe
 | Publisher pull request file, closer at 03:44 | 35 of 35 passed, exit 0 |
 | `npm run typecheck`, feeder review at 03:34 | Exit 0, before the last code change |
 | Cases of `parity <task id>` and of the refusal inside a bot run, closer at 03:49 | 7 of 7 passed by name filter, exit 0 |
-| The last code change at 03:44 (`parity <task id>` and fewer focus walks in the feeder) | No review was read. The other runs above are from before it |
-| Whole suite | Not run |
-| Starting numbers before the build | Not recorded |
+| The code change at 03:44 (`parity <task id>` and fewer focus walks in the feeder), review at 05:20 | No P0. One P1 repaired: a check killed between its first measurement and its start commit could never be told as ended |
+| Whole suite | Final gate of 2026-12-23 on the merged tree: 5471 passed, 9 skipped, 0 failed, type check exit 0 |
+| Starting numbers | 3,559 passed at the start of the worktree |
 | Real Figma, ClickUp, GitHub, keychain or model | Not run |
 | Calibration, live scenario L1 to L3, playbook scenarios | Not run |
 <!-- /ANCHOR:verification -->
@@ -145,4 +145,7 @@ Builders wrote the parts and a second reader reviewed them. Nothing was committe
 6. **Two lines of the report can be read wrong.** A round that is refused as broken can show "0 broken" when another entry already counts that component fault. An entry with rows of its own does not say that a further fault is counted under another entry. A check that was only shown before the fix and is gone after it counts nowhere. The score and the closing comment are right in all three cases.
 7. **A task id is lower case letters and digits only.** A custom ClickUp id such as `WEB-12` gives the usage text. A 401 answer for an id that does not exist would read as `tracker-unknown`, which was not tried against the real service.
 8. **An issue GitHub refuses for good stops every later cycle.** The item stays `working` and the cycle names the reason until a person looks at it. A host refusal that is not about the base also ends the cycle before new tasks are read.
+9. **Settings nobody approved can reach a bot's sandbox.** Setup, build and preview commands always ask for the approval first. Without a setup command, a run of another bot can still start on merged settings that nobody approved, and its job file names their `test`, `lint` and `build` commands. The bot runs those in its sandbox and never on the host.
+10. **A task id is looked up in the whole ClickUp space of the token.** `parity <task id>` therefore accepts a task of another list or a closed task. Only a person can ask for one, by name.
+11. **Lost or damaged evidence keeps a check stuck.** A queued check whose evidence is gone is skipped as `evidence-missing`, and a new request for the task waits. Only damage to the state folder leads there.
 <!-- /ANCHOR:limitations -->

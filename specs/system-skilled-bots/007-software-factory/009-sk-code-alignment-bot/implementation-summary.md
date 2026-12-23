@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The sk-code alignment bot is built in code and recipe. It is not proven live, and the final gate, the documents and the operator steps are open."
+description: "The sk-code alignment bot is built in code and recipe. It is not proven live, and the operator steps are open."
 trigger_phrases:
   - "sk code alignment bot implementation summary"
 importance_tier: "normal"
@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T02:50:00Z"
     last_updated_by: "close-009"
     recent_action: "Closed the records after the build"
-    next_safe_action: "Run the final gate, then ask the operator for the live runs"
+    next_safe_action: "Ask the operator for the live runs"
     blockers: []
     key_files: []
     session_dedup:
@@ -110,9 +110,9 @@ Separate builders wrote the parts and reviewers read them. Under the operator's 
 | `factory-verbs` (`lead-last-look-review.md`) | 40 of 40 passed |
 | `factory-profile` (`docs-readmes-review.md`) | 163 of 163 passed |
 | `npm run typecheck` (`feeder-008-009-review.md`, 03:34) | Exit 0, before the later edits |
-| `factory-publisher-guard` after the move of the publisher cases | Not run |
-| Whole suite (`npm test`) | Not run, waits for the final gate |
-| Baseline before the first edit | Not recorded |
+| `factory-publisher-guard` after the move of the publisher cases | Passed in the final gate |
+| Whole suite (`npm test`) | Final gate of 2026-12-23 on the merged tree: 5471 passed, 9 skipped, 0 failed, type check exit 0 |
+| Baseline | 3,559 passed at the start of the worktree |
 | Judgement check, live scenario, real GitHub or model | Not run, waits for the operator |
 <!-- /ANCHOR:verification -->
 

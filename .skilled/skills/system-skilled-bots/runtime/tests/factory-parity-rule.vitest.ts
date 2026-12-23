@@ -684,6 +684,14 @@ describe('ending', () => {
     expect(text!.endsWith(MARKER)).toBe(true);
   });
 
+  it('capture-failed: sends text after a kill between the first measurement and its start commit', async () => {
+    const on = loop();
+    const fields = { parity: { ...on.item.parity!, branch: null, startCommit: null } };
+    const to = await told(on, endingBeforeRun('capture-failed', ''), task(), fields);
+    expect(to.comments).toHaveLength(1);
+    expect(to.comments[0]).toContain('not checked (capture-failed)');
+  });
+
   it('unmapped: adds a line that the map accepts and the design picture', async () => {
     const on = loop();
     const picture = join(on.folder, 'drawn.png');

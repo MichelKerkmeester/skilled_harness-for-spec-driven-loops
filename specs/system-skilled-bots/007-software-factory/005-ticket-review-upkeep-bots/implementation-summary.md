@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The ticket, review and upkeep bots are built and their own tests passed. The documents, the whole gate and every live proof are open."
+description: "The ticket, review and upkeep bots are built and their own tests passed. The whole gate is green and every live proof is open."
 trigger_phrases:
   - "ticket review upkeep bots implementation summary"
 importance_tier: "normal"
@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T03:15:00Z"
     last_updated_by: "claude-code"
     recent_action: "Recorded the build of the three bots and what is still open"
-    next_safe_action: "Run the whole gate, then ask the operator for the live runs"
+    next_safe_action: "Ask the operator for the live runs"
     blockers:
       - "The locked Claude start of phase 003 has no paid proof run"
       - "The live runs wait for the operator"
@@ -127,8 +127,8 @@ Part of the work stands in checkpoint commits of the factory branch and the rest
 | `factory-feeder.vitest.ts` | Passed with `factory-fix-rule`, 250 of 250, at 02:28. `feeder.ts` changed after that run |
 | Text searches of T006, T007 and T008 | 4, 4 and 2, run at the close |
 | `npm run typecheck` | Exit 0 in the last builder reports. Not run at the close |
-| Whole suites of `npm test` | Not run |
-| Baseline and totals for this phase | Not recorded. `scratch/live-proof.md` does not exist |
+| Whole suites of `npm test` | Final gate of 2026-12-23 on the merged tree: 5471 passed, 9 skipped, 0 failed, type check exit 0 |
+| Baseline | 3,559 passed at the start of the worktree. `scratch/live-proof.md` does not exist yet |
 | Live runs and paid proofs | Not run |
 
 Most new cases were written after the code and were not seen red first, by the order to build first. No mutation run was made.

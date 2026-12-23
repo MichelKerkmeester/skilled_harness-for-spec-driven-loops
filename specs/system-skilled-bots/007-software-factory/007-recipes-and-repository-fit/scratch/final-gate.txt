@@ -1,0 +1,9 @@
+Final gate, 2026-12-23, worktree 792 with main at 4438786dfee merged in.
+
+Bots runtime: type check exit 0. 5 shards, each exit 0. Tests 5471 passed, 9 skipped, 0 failed.
+  The parity rule was repaired after the shards ran. Every test file that reaches it was run again on the repaired code, each exit 0.
+Deep-loop runtime: type check exit 0. 3 shards, each exit 0. Tests 4733 passed, 0 failed.
+Terminal app: cargo test 1258 passed, 1 ignored, 0 failed in the second run. First run: one three second limit was missed under full load.
+Recipe check: 14 PASS, 0 FAIL. Post-commit leg: 34 passed, 0 failed.
+Repository checks (agents, front matter, spec imports, routes, tree, hubs, gate inputs, links, playbook, root metadata, leaf manifests, snake case, comment hygiene): each exit 0.
+Start for comparison: 3559 in the bots runtime and 4695 in deep-loop at 8d2317fcf78.

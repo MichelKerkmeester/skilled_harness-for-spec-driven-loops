@@ -11,10 +11,9 @@ _memory:
     last_updated_at: "2026-12-23T04:10:00Z"
     last_updated_by: "close-003"
     recent_action: "Closed the records of the phase after its build"
-    next_safe_action: "Run the final gate, then the operator runs T027, T028 and T034"
+    next_safe_action: "The operator runs T027, T028 and T034"
     packet_purpose: "Purpose: A bot starts with nothing it does not need."
     blockers:
-      - "The whole suites have not run from the final state"
       - "The live publish and the paid lock runs wait for the operator"
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/factory/publisher.ts"
@@ -141,9 +140,9 @@ Test runs of 2026-12-23, 04:03 to 04:12, before the merge of `main`. Each of the
 | `npm run typecheck` in `RT` | exit 0 |
 | Search for packet references in the factory code, and for an import of `factory/` in `RT/lib` | nothing found |
 
-Not run: the whole suites from the final state, any test after the merge of `main`, the `sk-code` quality gate on the changed files, any live run against GitHub, any paid run of Claude or Codex, `validate-message.mjs` on a comment (it has no rule kind for one).
+Not run: the `sk-code` quality gate on the changed files, any live run against GitHub, any paid run of Claude or Codex, `validate-message.mjs` on a comment (it has no rule kind for one).
 
-The one whole-suite run of the phase, 2026-12-23 00:25 to 01:00, was taken while `RT` still changed. `DL` passed with 4701 tests and 10 skipped. `RT` had a failing type check and 14 failed tests of 4821. The files of those 14 passed when run again in two smaller runs. No whole `RT` run has exit 0.
+The one whole-suite run of the phase, 2026-12-23 00:25 to 01:00, was taken while `RT` still changed. `DL` passed with 4701 tests and 10 skipped. `RT` had a failing type check and 14 failed tests of 4821. The files of those 14 passed when run again in two smaller runs. The final gate on the merged tree then passed: 5471 tests in `RT` and 4733 in `DL`, 0 failed, both type checks exit 0.
 
 `acceptance-criteria.md` has 28 of 31 rows Met. AC-018, AC-025 and AC-031 wait for the operator.
 <!-- /ANCHOR:verification -->
@@ -155,7 +154,7 @@ The one whole-suite run of the phase, 2026-12-23 00:25 to 01:00, was taken while
 
 1. **The lock is not proven live.** T034 needs two paid runs that the operator starts. The bot files and the diff are in `scratch/lock-proof/`.
 2. **No live publish.** T027 and T028 need the operator's GitHub App and a push. The click steps are in `scratch/github-app-steps.md`.
-3. **The final gate is open.** T024 and T033 need both whole suites from the final state.
+3. **The lock cannot be reverted alone.** It lands in one commit with the rest of the factory (T033). `locked_start: false` turns it off for one bot.
 4. **A redirected pointer of the clone leaves the job open.** The profile reader ends first with `git-pointer`, so the job gets no `refused:git-pointer` result. Nothing is pushed. A review found this by reading.
 5. **A check of a tree that a bot changed can lag behind a rewritten branch.** When the source commit is pushed and the checked branch is rewritten before a restart, the job ends as `head-moved` and the new branch stays without a pull request.
 <!-- /ANCHOR:limitations -->

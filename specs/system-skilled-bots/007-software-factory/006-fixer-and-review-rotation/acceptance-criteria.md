@@ -14,7 +14,7 @@ _memory:
     last_updated_at: "2026-12-23T02:00:00Z"
     last_updated_by: "close-006"
     recent_action: "Recorded evidence for the criteria after the build"
-    next_safe_action: "Run the final gate, then ask the operator for the live runs"
+    next_safe_action: "Ask the operator for the live runs"
     blockers: []
     key_files: []
     session_dedup:
@@ -80,7 +80,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-022 | REQ-015 | Given two reviews that name one defect on another line, with another severity or another letter case, When their keys are compared, Then they are equal, and a blocking finding that was there before the fix ends the item as `finding-survived` | `factory-fix-rule.vitest.ts`. T018 and T021: the finding key and finding-survived cases passed. A reworded punctuation mark can still give two keys, as the plan words the rule | Met | - | - |
 | AC-023 | REQ-016 | Given a pull request that adds a file, When the reviewer runs, Then its working folder holds that file at the reviewed head, its sandbox is read-only and its tree is gone afterwards | `factory-fix-rule.vitest.ts`, and scenario L2 in `scratch/live-proof.md`. T023: the recipe is a worktree and read-only. L2 waits for the operator | Unmet | - | - |
 | AC-024 | REQ-017 | Given a result of `flaky`, `no-change`, `blocked` or `gave-up`, or a check that ended as `startup_failure`, When the feeder handles it, Then nothing is pushed, one comment names the reason and the rule proposes no further run for the item. A job `refused:pull-request-closed` ends the item as merged or closed after a read of the pull request | `factory-fix-rule.vitest.ts`. T021: the ending cases passed in the fix rule suite and the cycle cases of the feeder suite, 250 of 250 for the two files together | Met | - | - |
-| AC-025 | REQ-018 | Given a kept tree with and without a work commit, When `bots runs show` prints it, Then only the first names the commit, the golden outputs stay as they are and the terminal screen's tests pass unedited | `run-history.vitest.ts`, `cli-golden-output.vitest.ts` and `cargo test` in `runtime/bots-tui`. T012: the run history and golden suites passed with the golden files unedited. cargo test was not run and waits for the final gate | Unmet | - | - |
+| AC-025 | REQ-018 | Given a kept tree with and without a work commit, When `bots runs show` prints it, Then only the first names the commit, the golden outputs stay as they are and the terminal screen's tests pass unedited | `run-history.vitest.ts`, `cli-golden-output.vitest.ts` and `cargo test` in `runtime/bots-tui`. T012: the run history and golden suites passed with the golden files unedited. `cargo test` passed 1,258 tests in the final gate and no file of the app was changed | Met | - | - |
 | AC-026 | REQ-019 | Given a published fix, a refused fix and a kill in the middle of a release, When the next cycles run, Then the first tree is gone at once, the second goes when its pull request closes and the third release is finished | `factory-work-folder.vitest.ts`. T015, T017 and T020: the release cases passed, with five half-finished states made by hand | Met | - | - |
 | AC-027 | REQ-020 | Given the changed behavior, When the documents of the scope table are read, Then each states it and no document still says that a bot tree always starts at HEAD | `rg -ln 'workCommit\|work-commit-\|factory-fix'` over those files prints each one. Read on 2026-12-23 at 03:51: the searches of T024 to T026 print every file. | Met | - | - |
 | AC-028 | REQ-021 | Given the two recipes and a run at a work commit, When the runtime lines and the run commands are read, Then they name `cli-claude-code` for the reviewer and `cli-codex` for the fixer, the Codex command carries `--ignore-rules`, `--ignore-user-config` and `web_search="disabled"`, a bot on another CLI is refused as `launch-unlocked` and the first log event of each live review names no connected server | The `rg` checks of T022 and T023, `isolation.vitest.ts`, the refused CLI in `factory-host-check.vitest.ts` and scenario L2 in `scratch/live-proof.md`. T022 and T023: the runtime lines match and the control carries the three Codex settings. L2 waits for the operator | Unmet | - | - |
@@ -117,7 +117,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-23 of 33 rows are Met and 10 are Unmet. The evidence is from the build and review reports of 2026-12-23. The tests were not run again while closing, and another unit still edits `runtime/factory` after those runs. The work is not committed, so no row names a commit in Verified-At.
+24 of 33 rows are Met and 9 are Unmet. The evidence is from the build and review reports of 2026-12-23. The final gate then ran the whole suite on the merged tree with 0 failed. No row names a commit in Verified-At, because the work lands as one new commit.
 
-Open: AC-005, AC-015, AC-020, AC-021, AC-023, AC-028 and AC-031 wait for the operator. AC-025 waits for the final gate.
+Open: AC-005, AC-015, AC-020, AC-021, AC-023, AC-028 and AC-031 wait for the operator.
 <!-- /ANCHOR:closure -->

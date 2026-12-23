@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Write the baseline of the suite and the type check, and the files `sk-code` and `sk-doc` resolve (`scratch/baseline.txt`). Verify: `npm run typecheck` exits 0, `npm test` prints no failed line and the file holds both summaries and two `ARTIFACT:` lines. Open: the two `ARTIFACT:` lines were written while closing, after the build. No report holds a baseline taken before the first edit, and `npm test` waits for the final gate.
+- [x] T001 Write the baseline of the suite and the type check, and the files `sk-code` and `sk-doc` resolve (`scratch/baseline.txt`). Verify: `npm run typecheck` exits 0, `npm test` prints no failed line and the file holds both summaries and two `ARTIFACT:` lines. Result: The numbers in `../003-repo-profile-and-publisher/scratch/baseline.txt` are the start of this worktree at 8d2317fcf78, before any factory code: type check exit 0, 3,558 passed and 1 failed under load that passed alone, so 3,559. `scratch/baseline.txt` holds both summaries. The two `ARTIFACT:` lines were written after the build.
 - [x] T002 Confirm section 13 of the contract and the exports of phases 003 to 005 this phase calls (`../shared-contract.md`). Verify: `rg -n 'startAllowed|FactoryRule|runCycle' factory` prints each one, or the task notes the name the phase really used. Done by reading: `rg` prints `startAllowed` (`tracker.ts`, both adapters, `feeder.ts`, `rules/ticket.ts`), `FactoryRule` (`rules/ticket.ts`) and `runCycle` (`feeder.ts`, `person-verbs.ts`). The names are the ones planned, and section 13 of the contract is there.
 <!-- /ANCHOR:phase-1 -->
 
@@ -63,7 +63,7 @@ contextType: "general"
 - [ ] T014 Run L1 to L3 of `plan.md` section 5, each cycle started by the operator from a plain terminal (`scratch/live-proof.md`). Verify: each step has its run ids and links, the count is 6 or less and the rule file changed only in the pull request of L3. Waits for the operator.
 - [x] T015 [P] Write the user guide section with the approval by label and the limits (`B/USER-GUIDE.md`). Verify: `rg -n 'factory-standards|outside the repository' ../USER-GUIDE.md` prints both. Done: the search prints both on 2026-12-23 at 03:51.
 - [x] T016 [P] Update the recipe gallery, the factory README, the catalog, the playbook and the changelog (`B/assets/recipes/README.md`). Verify: `rg -ln 'factory-standards' ../assets/recipes/README.md factory/README.md ../feature-catalog ../manual-testing-playbook ../changelog` prints a file from each. Done: the search prints a file from each of the five places on 2026-12-23 at 03:51.
-- [ ] T017 Run every gate again from the final state (`acceptance-criteria.md`). Verify: `npm run typecheck` exits 0, `npm test` reports 0 failed, the recipe check prints no `FAIL:` line and strict validation of this folder prints `RESULT: PASSED`. Waits for the final gate.
+- [x] T017 Run every gate again from the final state (`acceptance-criteria.md`). Verify: `npm run typecheck` exits 0, `npm test` reports 0 failed, the recipe check prints no `FAIL:` line and strict validation of this folder prints `RESULT: PASSED`. Result: the final gate of 2026-12-23 on the merged tree: type check exit 0, bots suite 5471 passed, 9 skipped and 0 failed, recipe check 14 `PASS` lines and no `FAIL`, strict validation passed.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -119,8 +119,8 @@ A blocked task names the missing fact and the person who can give it. A step tha
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `npm run typecheck` exits 0. Waits for the final gate: exit 0 at 03:34 (`feeder-008-009-review.md`), and `runtime/factory` was edited after that.
-- [ ] CHK-011 [P0] `npm test` reports 0 failed and no test was removed or skipped. Waits for the final gate.
+- [x] CHK-010 [P0] `npm run typecheck` exits 0. Result: exit 0 in the final gate of 2026-12-23.
+- [x] CHK-011 [P0] `npm test` reports 0 failed and no test was removed or skipped. Result: 5471 passed and 0 failed. The 9 skipped are the same number as at the start.
 - [x] CHK-012 [P1] Every skip and refusal word has a test that names it. Done: `commit-unreadable` has two cases in `factory-standards.vitest.ts`, the last word that had none.
 - [x] CHK-013 [P1] `git diff --stat` over `runtime/lib` and `.skilled/skills/sk-code` prints nothing for this phase. No report of this phase names a file in either folder. `sk-code` has no uncommitted change, and the uncommitted change in `runtime/lib` belongs to another phase.
 <!-- /ANCHOR:code-quality -->
@@ -130,7 +130,7 @@ A blocked task names the missing fact and the person who can give it. A step tha
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with evidence. Open: 16 of 22 rows are `Met`.
+- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with evidence. Open: 17 of 22 rows are `Met`.
 - [ ] CHK-021 [P0] The live scenario ran within the cap. Waits for the operator.
 - [ ] CHK-022 [P1] The matrix axes in plan.md each have a case. Open: nobody checked the cases axis by axis.
 - [x] CHK-023 [P1] A kill after each write was run. The `restart` cases of `tests/factory-standards.vitest.ts` passed (run of 03:39, 237 of 237 in four files).

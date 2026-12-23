@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The factory settings file, its approval, the setup command and the host job are built. The documents, the live proof and the final gate are open."
+description: "The factory settings file, its approval, the setup command and the host job are built. The final gate is green and the live proof is open."
 trigger_phrases:
   - "recipes and repository fit implementation summary"
 importance_tier: "normal"
@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T02:20:00Z"
     last_updated_by: "records-closer"
     recent_action: "Recorded what was built and what is open"
-    next_safe_action: "Finish the documents, then run the final gate"
+    next_safe_action: "Ask the operator for the live proof"
     blockers: []
     key_files: []
     session_dedup:
@@ -115,8 +115,8 @@ Several builders wrote the parts and a second reader reviewed each. Nothing was 
 | `factory-setup` with `installer`, setup repair review at 02:55 | 204 of 204 passed, exit 0 |
 | `recipe-instantiate.cjs --check`, recipe builder | 14 `PASS` lines, exit 0 |
 | Command mirror check and drift guard, recorded in T020 | Exit 0 and 8 passed |
-| Whole suite | Not run |
-| Starting numbers before the build | Not recorded |
+| Whole suite | Final gate of 2026-12-23 on the merged tree: 5471 passed, 9 skipped, 0 failed, type check exit 0 |
+| Starting numbers | 3,559 passed at the start of the worktree |
 | Launchd or systemd job, real keychain, real GitHub, real coding CLI | Not run |
 | Live run in a second repository | Not run |
 | Playbook scenarios | Not run |

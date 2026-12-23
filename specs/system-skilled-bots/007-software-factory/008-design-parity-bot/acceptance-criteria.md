@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T02:50:00Z"
     last_updated_by: "records-closer"
     recent_action: "Recorded the evidence of the build"
-    next_safe_action: "Run the final gate, then the live scenario"
+    next_safe_action: "Ask the operator for the live scenario"
     blockers: []
     key_files: []
     session_dedup:
@@ -51,7 +51,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given a task id, a map entry and a Figma link, When each is given to `factory.cjs parity`, Then the first queues one item, the other two write a local page with no bot, pull request or tracker write, and a call inside a bot run exits 4 with `inside-bot-run` | `factory-verbs.vitest.ts` and `factory-parity-rule.vitest.ts`. Passed: 40 of 40 in the verbs file (look review) for the entry and the link. Passed: the cases of a task a person asked for and of the refusal inside a bot run, 7 of 7 by name filter in the parity rule and verbs files (closer, 03:49). No review of the task id form was read | Met | - | - |
+| AC-001 | REQ-001 | Given a task id, a map entry and a Figma link, When each is given to `factory.cjs parity`, Then the first queues one item, the other two write a local page with no bot, pull request or tracker write, and a call inside a bot run exits 4 with `inside-bot-run` | `factory-verbs.vitest.ts` and `factory-parity-rule.vitest.ts`. Passed: 40 of 40 in the verbs file (look review) for the entry and the link. Passed: the cases of a task a person asked for and of the refusal inside a bot run, 7 of 7 by name filter in the parity rule and verbs files (closer, 03:49). The review of 05:20 found no P0 and its one P1 is repaired | Met | - | - |
 | AC-002 | REQ-002 | Given tasks with only the tag, only the status, or a creator who is not allowed, When a cycle runs, Then none is queued, and a task with tag, status and an allowed creator queues one item | `factory-parity-rule.vitest.ts`. Passed: 327 of 327 in the parity rule, feeder and standards files (feeder review, 03:26) for a creator who may not. The tag and status filter is the `listTagged` case of the tracker file, 74 of 74 (tracker review) | Met | - | - |
 | AC-003 | REQ-003 | Given a task in the trigger status, When ten polls and a push follow, then it leaves and returns while a hold or a run is going on, Then one check exists before and a second one after the return, and a failed listing changes nothing | `factory-parity-rule.vitest.ts`. Passed: 327 of 327 in the parity rule, feeder and standards files (feeder review, 03:26), arrival cases | Met | - | - |
 | AC-004 | REQ-004 | Given no pull request, two, a fork, a branch `CU-86abc_name` and an open parity pull request with the same id, When the code is looked up, Then the first three end as `branch-missing`, `branch-unclear` and `fork-head` with no capture, and the last two resolve to the one person's branch | `factory-parity-rule.vitest.ts`. Passed: 327 of 327 in the parity rule, feeder and standards files (feeder review, 03:26), `branch` and `arrival` cases. Read: the preparation returns before any capture | Met | - | - |
@@ -115,5 +115,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-29 of 36 criteria are `Met` on test runs with stubs, fakes and a local Chrome. 7 are `Unmet`: AC-014, AC-015, AC-019, AC-020, AC-028, AC-030, AC-033. L1 to L3 and the whole suite were not run. The last code change at 03:44 came after most of these runs, and the final gate runs them again. No row carries a commit in `Verified-At`, because the work is not committed.
+29 of 36 criteria are `Met` on test runs with stubs, fakes and a local Chrome. 7 are `Unmet`: AC-014, AC-015, AC-019, AC-020, AC-028, AC-030, AC-033. L1 to L3 were not run. The whole suite passed in the final gate of 2026-12-23 on the merged tree, after the last code change. No row carries a commit in `Verified-At`, because the work lands as one new commit.
 <!-- /ANCHOR:closure -->

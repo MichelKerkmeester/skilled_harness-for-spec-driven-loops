@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The fix bot, the work commit and the review rotation are built and unit tested. No live run and no full suite has happened."
+description: "The fix bot, the work commit and the review rotation are built and unit tested. The full suite is green and no live run has happened."
 trigger_phrases:
   - "fixer and review rotation implementation summary"
 importance_tier: "normal"
@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T02:00:00Z"
     last_updated_by: "close-006"
     recent_action: "Closed the records after the build"
-    next_safe_action: "Run the final gate, then ask the operator for the live runs"
+    next_safe_action: "Ask the operator for the live runs"
     blockers: []
     key_files: []
     session_dedup:
@@ -125,7 +125,7 @@ These are the last results in the build and review reports. The tests were not r
 | `queued-run`, `until-continue`, `run-record`, `run-history` | 72 passed |
 | `isolation` | 44 passed. It was not run again after the runner repair |
 | `npm run typecheck` | Exit 0 in the last reports, before the last unit's edits |
-| Whole suite, `cargo test`, baseline | Not run |
+| Whole suite, `cargo test`, baseline | Final gate of 2026-12-23 on the merged tree: 5471 passed, 9 skipped, 0 failed, type check exit 0. `cargo test` 1,258 passed. Start: 3,559 |
 | Mutation of the branch-edit comparison | Not run |
 | Live scenarios L1 to L4, Codex sandbox measurement | Not run |
 | Real GitHub, real model run | Not run |
@@ -137,7 +137,7 @@ These are the last results in the build and review reports. The tests were not r
 ## Known Limitations
 
 1. **Not proven live.** The required-check reads, the job log and the fetch ran against fakes and local repositories only. The live runs wait for the operator.
-2. **No baseline and no full suite.** T001, T013 and T030 and the matching checklist rows stay open for the final gate.
+2. **The baseline is shared.** The starting numbers are those of the whole worktree, not of this phase alone.
 3. **Documents.** Written. The searches of T024 to T026 print every file, so AC-027 is met.
 4. **Fork case.** No cycle case shows that nothing is fetched for a fork (AC-012).
 5. **Resume of a parked run.** A person who adds delivery or a cloud delegate to a parked bot is not refused, which can open a second pull request.

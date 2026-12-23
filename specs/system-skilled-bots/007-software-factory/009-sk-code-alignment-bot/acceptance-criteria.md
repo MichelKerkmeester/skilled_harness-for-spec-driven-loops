@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T02:50:00Z"
     last_updated_by: "close-009"
     recent_action: "Recorded evidence for the criteria after the build"
-    next_safe_action: "Run the final gate, then ask the operator for the live runs"
+    next_safe_action: "Ask the operator for the live runs"
     blockers: []
     key_files: []
     session_dedup:
@@ -53,7 +53,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|-----|---------------------|--------------|--------|--------|-------------|
 | AC-001 | REQ-001 | Given a registry fixture with a new mode and one rule file, When a cycle runs, Then that file is chosen with no change to factory code, and a workflow mode is chosen in Skilled only | `factory-standards.vitest.ts`. Run of 03:39: `factory-standards.vitest.ts` passed, with 'takes a rule file that the registry gained' and 'adds the workflow modes only where rule changes are on' (T005) | Met | - | - |
 | AC-002 | REQ-002 | Given files that were never checked, checked 3 days ago and unchanged since a good check, When three cycles run on one day, Then one check starts and it takes the first of these | `factory-standards.vitest.ts`. Same run, `factory-standards.vitest.ts`: 'waits 7 days, takes the oldest first', 'starts no second check on one day' and 'skips a rule file with nothing left to do' (T005) | Met | - | - |
-| AC-003 | REQ-003 | Given a tree of this bot that changes a file under `.skilled/skills/sk-code/`, a file outside it that a `default` row names at the base commit, or any file under `.skilled/` in a vendoring repository, and with `ruleChanges: true` a tree of a fixer or an upkeep bot that changes one of these rule files, When each is published, Then it is refused as `rule-file-edit`, also when the tree takes the row out of the registry, for a path without an entry or under `.skilled/bin/` | `factory-diff-guard.vitest.ts` and `factory-publisher.vitest.ts`. Waits for the final gate. The `rule-file-edit` cases of `factory-diff-guard.vitest.ts` passed in the run of 03:39. The publisher cases passed before they moved to `factory-publisher-guard.vitest.ts` (`publisher-review.md`) and were not run again (T007) | Unmet | - | - |
+| AC-003 | REQ-003 | Given a tree of this bot that changes a file under `.skilled/skills/sk-code/`, a file outside it that a `default` row names at the base commit, or any file under `.skilled/` in a vendoring repository, and with `ruleChanges: true` a tree of a fixer or an upkeep bot that changes one of these rule files, When each is published, Then it is refused as `rule-file-edit`, also when the tree takes the row out of the registry, for a path without an entry or under `.skilled/bin/` | `factory-diff-guard.vitest.ts` and `factory-publisher-guard.vitest.ts`. Both files passed whole in the final gate of 2026-12-23. The `rule-file-edit` cases of `factory-diff-guard.vitest.ts` passed in the run of 03:39. The publisher cases passed before they moved to `factory-publisher-guard.vitest.ts` (`publisher-review.md`) and passed there again in the final gate | Met | - | - |
 | AC-004 | REQ-004 | Given an answer with one outdated and one unclear rule, When it is stored, Then two issues hold the text, the proposal or question, the links and the next step, no `@` name, link or HTML of the model acts in them and no pull request holds a rule | `factory-standards.vitest.ts` and `factory-outgoing-text.vitest.ts`. Run of 03:39: the `rule issue` cases of `factory-outgoing-text.vitest.ts` and the `issue` and `restart` cases of `factory-standards.vitest.ts` passed (T010) | Met | - | - |
 | AC-005 | REQ-005 | Given a rule issue of the App and the trigger label, When an allowed person set the label, Then the ticket rule starts with the App configured by number or by client id, and with another person, another App or a copied marker it does not | `factory-tracker.vitest.ts`. Run of 03:39: the `rule issue` cases of `factory-tracker.vitest.ts` passed. By reading, `feeder.ts` passes `isOwnRules` to the adapter (T009) | Met | - | - |
 | AC-006 | REQ-006 | Given a repository that vendors Skilled, When a rule is judged outdated, Then the issue is a report and the trigger label starts nothing | `factory-standards.vitest.ts` and `factory-tracker.vitest.ts`. Run of 03:39: 'only reports in a repository that vendors the rules' in `factory-outgoing-text.vitest.ts` and the `rule issue` cases of `factory-tracker.vitest.ts` passed (T009, T010) | Met | - | - |
@@ -101,7 +101,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-16 of 22 rows are Met and 6 are Unmet. The evidence is a run of four test files at 03:39 (237 of 237 passed) and the build and review reports of 2026-12-23. Another unit edited `runtime/factory` and four test files after that run started, and nothing was run again. The work is not committed, so no row names a commit in Verified-At.
+17 of 22 rows are Met and 5 are Unmet. The evidence is a run of four test files at 03:39 (237 of 237 passed) and the build and review reports of 2026-12-23. Another unit edited `runtime/factory` and four test files after that run started, and the final gate then ran the whole suite on the merged tree with 0 failed. No row names a commit in Verified-At, because the work lands as one new commit.
 
-Open: AC-009 and AC-010 wait for the operator. AC-003 waits for the final gate.
+Open: AC-009 and AC-010 wait for the operator.
 <!-- /ANCHOR:closure -->

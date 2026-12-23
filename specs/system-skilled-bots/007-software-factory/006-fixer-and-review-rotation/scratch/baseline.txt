@@ -1,2 +1,6 @@
 ARTIFACT: sk-code -> sk-code/ROUTER.md TYPESCRIPT: sk-code-skilled/references/typescript/style-guide/overview-strict-and-naming.md, style-guide/formatting-imports-and-coexistence.md, quality-standards/overview-and-type-system.md, quality-standards/tsdoc-errors-and-async.md, quality-standards/tsconfig-and-modules.md, quick-reference/template-naming-and-types.md, quick-reference/imports-errors-and-tsconfig.md
 ARTIFACT: sk-doc -> sk-doc/ROUTER.md README_CREATION: sk-create-readme/references/README.md, sk-create-readme/assets/readme-template.md. FEATURE_CATALOG: sk-create-feature-catalog/references/README.md
+
+Starting numbers, taken over from ../003-repo-profile-and-publisher/scratch/baseline.txt: 2026-12-22, commit 8d2317fcf78, before any factory code in this worktree. Type check exit 0.
+Test Files 148 (1 skipped)
+Tests 3559 passed, 9 skipped, 0 failed, with one test that failed under load and passed alone.

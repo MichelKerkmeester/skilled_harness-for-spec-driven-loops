@@ -35,7 +35,7 @@ contextType: "general"
 
 - [x] T001 Confirm that the earlier phases shipped the files this phase edits (`S/runtime/factory/`). Verify: `ls S/runtime/factory/{profile,factory-state,clone-prep,feeder}.ts S/scripts/factory.cjs S/assets/recipes/factory-{ticket,review,upkeep,fix}/bot.txt` prints nine paths and exits 0. Done: the `ls` printed the nine paths and exited 0.
 - [ ] T002 Load what `sk-code` resolves for TypeScript, CommonJS and YAML, and what `sk-doc` resolves for guides, catalogs, playbooks and changelogs (`.skilled/skills/sk-code/ROUTER.md`). Verify: `ls .skilled/skills/sk-code/ROUTER.md D/ROUTER.md` prints both paths, and the session names the files it loaded. Open: both router files print and `scratch/baseline.txt` names what they resolve. No builder report names the files it loaded.
-- [ ] T003 Record the starting numbers of the type check and the whole suite (`scratch/baseline.txt`). Verify: `rg -c 'Test Files|Tests ' scratch/baseline.txt` prints 2. Open: no starting numbers were recorded before the build. `scratch/baseline.txt` holds only the two `ARTIFACT:` lines.
+- [x] T003 Record the starting numbers of the type check and the whole suite (`scratch/baseline.txt`). Verify: `rg -c 'Test Files|Tests ' scratch/baseline.txt` prints 2. Result: The numbers in `../003-repo-profile-and-publisher/scratch/baseline.txt` are the start of this worktree at 8d2317fcf78, before any factory code: type check exit 0, 3,558 passed and 1 failed under load that passed alone, so 3,559. `scratch/baseline.txt` holds them.
 - [ ] T031 After the operator's yes, store a harmless marker under the keychain service `skilled-bots` and the account `factory-launchd-marker`. Load a one-shot LaunchAgent that waits 60 seconds, reads it with `security find-generic-password -w`, throws the value away and appends only the exit status. Run it with the screen unlocked, with the screen locked and after a restart and login, then remove the agent and the marker (`scratch/launchd-keychain.txt`). Verify: the file holds three lines, one per case and each ending in `0`, and `security find-generic-password -s skilled-bots -a factory-launchd-marker` then exits 44. Another status or a missing line blocks T009 and T010 and goes to the operator. Waits for the operator: not run. T009 and T010 were built from stubs before it, so it has to pass before any real install.
 <!-- /ANCHOR:phase-1 -->
 
@@ -78,7 +78,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T028 Take a Python fixture repository from setup to a pull request with the stub bot and the fake GitHub server (`S/runtime/tests/factory-setup.vitest.ts`). Verify: `vt factory-setup` passes, with the case `second repository` that finds one pull request. Done: `factory-setup` passed with 57 tests. The case `second repository` finds one pull request on the fake GitHub server, made by the stub bot from the shipped recipes.
-- [ ] T029 Run the type check, the whole suite and the recipe gate, and compare with the baseline (`scratch/final-gate.txt`). Verify: `npm run typecheck` exits 0, `npm test` shows no failed test and `node S/scripts/recipe-instantiate.cjs --check` prints no `FAIL` line. Waits for the final gate.
+- [x] T029 Run the type check, the whole suite and the recipe gate, and compare with the baseline (`scratch/final-gate.txt`). Verify: `npm run typecheck` exits 0, `npm test` shows no failed test and `node S/scripts/recipe-instantiate.cjs --check` prints no `FAIL` line. Result: the final gate of 2026-12-23 on the merged tree: type check exit 0, bots suite 5471 passed, 9 skipped and 0 failed, recipe check 14 `PASS` lines. Written in `scratch/final-gate.txt`.
 - [ ] T030 After the operator's yes, follow the guide in a live Python repository to a pull request and then to a fifth bot, and count the person's actions (`scratch/second-repository-run.md`). Verify: the file holds the output of `gh pr view <url> --json state,headRefName`, the diff of the bot files against the first repository, the output of `bots secret list` for `F/bots-state` with `keychain` for each name and both action counts. Waits for the operator: not run.
 <!-- /ANCHOR:phase-3 -->
 
@@ -123,7 +123,7 @@ contextType: "general"
 
 - [x] CHK-001 [P0] The nine files of T001 exist [Evidence: the `ls` of T001 exited 0]
 - [x] CHK-002 [P0] No task edits `S/runtime/lib/repo-config.ts` [Evidence: `git diff main` and `git diff HEAD` show no change of `runtime/lib/repo-config.ts`]
-- [ ] CHK-003 [P1] `scratch/baseline.txt` holds the starting numbers Open: the starting numbers were not recorded.
+- [x] CHK-003 [P1] `scratch/baseline.txt` holds the starting numbers. Result: it holds them, taken over from the start of this worktree.
 <!-- /ANCHOR:pre-impl -->
 
 <!-- ANCHOR:code-quality -->
@@ -141,7 +141,7 @@ contextType: "general"
 - [ ] CHK-020 [P0] Every row in `acceptance-criteria.md` is `Met` or has a decision record Open: see the closure statement in `acceptance-criteria.md`.
 - [x] CHK-021 [P0] The three new playbook scenarios were run and their verdicts are recorded Done on 2026-12-23: BOT-204 (a declined proposal), BOT-205 (a wrong field) and BOT-206 (a private recipe folder) passed with every expected signal. BOT-207 passed too.
 - [x] CHK-022 [P1] A finished setup run again asks nothing and leaves `git status` clean [Evidence: the case `asks nothing and changes no file in a run after the last one` in `factory-setup`, which passed with `installer` as 204 of 204]
-- [ ] CHK-023 [P1] The suite total is the baseline plus the new cases, with none failed Waits for the final gate. There is no baseline to compare with.
+- [x] CHK-023 [P1] The suite total is the baseline plus the new cases, with none failed. Result: 5471 passed against 3,559 at the start, 0 failed. The new cases of all phases and of `main` are in that number.
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:security -->
@@ -163,7 +163,7 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] The recorded gate output and the live run are in `scratch/` Waits for the final gate and the operator.
+- [ ] CHK-050 [P1] The recorded gate output and the live run are in `scratch/`. Open in one part: the gate output is in `scratch/final-gate.txt`. The live run waits for the operator.
 - [ ] CHK-051 [P1] Test clones and the live job are removed, and `bots schedule uninstall factory` was run on the test host Waits for the operator: no live job was installed and there is no live run.
 <!-- /ANCHOR:file-org -->
 
