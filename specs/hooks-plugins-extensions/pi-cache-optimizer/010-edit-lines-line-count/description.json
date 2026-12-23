@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count",
+  "description": "Give edit_lines the exact line count, check its edits and accept Pi 1.11.0 in the benchmark",
+  "keywords": [
+    "give",
+    "exact",
+    "line",
+    "count",
+    "check",
+    "edits",
+    "accept",
+    "benchmark"
+  ],
+  "lastUpdated": "2026-12-23T08:49:04.135Z",
+  "specId": "010",
+  "folderSlug": "edit-lines-line-count",
+  "parentChain": [
+    "hooks-plugins-extensions",
+    "pi-cache-optimizer"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "23-12-26_07-48__wrote-the-spec-plan-tasks-and-acceptance-criteria.md",
+    "23-12-26_08-55__built-the-three-fixes-after-two-reviews-requested.md",
+    "23-12-26_09-49__finished-the-edit-lines-line-count-the-edit-lines.md"
+  ]
+}

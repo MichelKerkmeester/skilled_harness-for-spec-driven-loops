@@ -1,5 +1,5 @@
 {
-  "manifestHash": "fe632a16efe460903c645e34a511bb54415f887fb20aa778ba7e28d86e286d91",
+  "manifestHash": "e70abaa62029b5f06b5687c757a5c5853e53c6cd555a2d03eecd5a25440577de",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -1886,6 +1886,7 @@
     "1612540d11": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/004-decisions-and-notes-system/spec.md",
     "16126fbf6d": "specs/system-cli-orchestration/dispatch-surface-maintenance/006-classifier-removal-and-hub-rename/004-rebuild-and-verify/goal.md",
     "161306d47d": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/006-mcp-launcher-concurrency/011-sun-path-and-stale-lease-followups/implementation-summary.md",
+    "1617c02534": "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/spec.md",
     "161ee2b74e": ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.19.0.md",
     "161fdcca03": ".skilled/skills/system-spec-kit/references/cli/shared-smart-router.md",
     "16226192f9": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/029-autoclean-orphan-file-removal/tasks.md",
@@ -3598,6 +3599,7 @@
     "29a73ef141": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/015-root-readme-refresh/verification-notes.md",
     "29a748a589": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/003-cross-cutting-cleanup-pass/009-phase-parent-lean-trio-documentation/003-phase-parent-reference-readme-sync/implementation-summary.md",
     "29a8c58a4d": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/027-alignment-preexisting-gaps/acceptance-criteria.md",
+    "29a91b8fc1": "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/acceptance-criteria.md",
     "29aa2c2802": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/038-goal-and-workflow-resume/010-fanout-orphan-liveness/plan.md",
     "29ab891983": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/012-comprehensive-deep-review-audit/007-interconnected-mcps/spec.md",
     "29addb1a26": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/001-continuity-memory-runtime/007-foundational-runtime/implementation-summary.md",
@@ -4069,6 +4071,7 @@
     "2f2f06dfec": "specs/sk-doc/document-standards/003-changelog-system/005-concise-release-format/decision-record.md",
     "2f32aa257d": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-001-010-memory-indexer-invariants.md",
     "2f352a298f": "specs/sk-code/quality-and-review-modes/002-quality-agnostic-gate/003-config-and-doctor/plan.md",
+    "2f35825558": "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/decision-record.md",
     "2f36a10d29": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/004-cli-tooling-ux/002-cli-help-aliases-errors/implementation-summary.md",
     "2f3a2a6065": "specs/system-cli-orchestration/model-rosters/005-gpt-6-1-terra-roster/spec.md",
     "2f3b4f819f": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/038-goal-unification/spec.md",
@@ -8655,6 +8658,7 @@
     "63416f5359": "specs/system-skilled-bots/003-openbot-parity-build/005-memory/tasks.md",
     "634203fd77": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/015-opus-review-runtime-remediation/implementation-summary.md",
     "6345e8b8fe": ".skilled/skills/mcp-browser-use/mcp-aside-devtools/changelog/v1.1.12.0.md",
+    "634a8aedf3": "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/tasks.md",
     "634e2f4589": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/038-goal-unification/011-goal-drift-remediation/plan.md",
     "6356284a84": ".skilled/skills/system-skilled-bots/README.md",
     "6356b64f14": "specs/sk-git/worktree-lifecycle/006-provision-private-command-links/tasks.md",
@@ -9943,6 +9947,7 @@
     "71db239ba9": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/060-opencode-handover-parity/002-idle-continuation/tasks.md",
     "71db3f1476": "specs/agents-md/instruction-surface-integrity/003-global-claude-md-agents-symlink/spec.md",
     "71dfe79aa7": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/000-release-cleanup/009-skill-frontmatter-alignment/012-mcp-click-up/spec.md",
+    "71e36dd5b9": "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/plan.md",
     "71e555f6fe": "specs/sk-doc/document-standards/001-frontmatter-and-description-budget/001-sk-create-frontmatter/008-utilization-review/decision-record.md",
     "71e71f78f4": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/002-causal-graph-channel-routing/001-deliver-causal-graph-channel-routing-mvp/plan.md",
     "71e75d00bb": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/038-goal-and-workflow-resume/005-opencode-continuation-hop/tasks.md",
@@ -13304,6 +13309,7 @@
     "98faa8e6fb": ".skilled/skills/system-spec-kit/references/templates/template-style-guide.md",
     "98fc6e007e": "specs/sk-doc/authoring-modes-and-playbooks/004-conversation-playbook-scenarios/004-conversation-adoption-build/003-system-spec-kit/plan.md",
     "98fd83a931": ".skilled/skills/sk-doc/sk-create-repo-rule/changelog/v1.1.8.0.md",
+    "9900aabcf5": "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/goal.md",
     "9901ab8888": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/002-annotate-inert-forms/spec.md",
     "99039889ea": "specs/system-skilled-advisor/host-integrations/003-pi-skill-orchestrator-based-research-refinement/016-pi-context-decisions-based-research-refinement/023-ollama-deprecation-research/implementation-summary.md",
     "99042f5f84": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/004-remediation/003-spec-kit-validator-fixes/goal.md",
@@ -18103,6 +18109,7 @@
     "cf153b7f31": ".skilled/skills/system-deep-loop/changelog/v1.6.6.0.md",
     "cf21d6e464": ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.5.4.0.md",
     "cf2554b741": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/002-memory-store-and-search/changelog-002-002-memory-index-causal-lifecycle-root.md",
+    "cf2636e1ee": "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/implementation-summary.md",
     "cf2ad0d69e": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/009-validation-rule-reduction/008-a-level-for-research/tasks.md",
     "cf2b1b484e": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/001-quota-error-classes-and-reset-parse/implementation-summary.md",
     "cf2be87b9f": ".skilled/skills/mcp-tooling/changelog/v1.10.2.0.md",
@@ -25416,6 +25423,9 @@
     ],
     "010 domain fine tune": [
       "a6835550e2"
+    ],
+    "010 edit lines line count operator decisions": [
+      "2f35825558"
     ],
     "010 email channel review": [
       "5fee94230f"
@@ -73905,7 +73915,23 @@
       "d9f903c866"
     ],
     "edit lines line count": [
+      "1617c02534",
       "6e0891c6f8"
+    ],
+    "edit lines line count acceptance criteria": [
+      "29a91b8fc1"
+    ],
+    "edit lines line count goal": [
+      "9900aabcf5"
+    ],
+    "edit lines line count implementation summary": [
+      "cf2636e1ee"
+    ],
+    "edit lines line count plan": [
+      "71e36dd5b9"
+    ],
+    "edit lines line count tasks": [
+      "634a8aedf3"
     ],
     "edit lines trailing newline": [
       "6e0891c6f8"
@@ -84525,6 +84551,9 @@
     ],
     "give each deep loop mode a required content": [
       "7fd205f1e8"
+    ],
+    "give edit lines the exact line count check": [
+      "1617c02534"
     ],
     "give every hook plugin and extension feature": [
       "d2da6abbd7"

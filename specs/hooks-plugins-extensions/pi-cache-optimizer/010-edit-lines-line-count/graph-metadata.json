@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count",
+  "spec_folder": "hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count",
+  "parent_id": "hooks-plugins-extensions/pi-cache-optimizer",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "edit lines line count",
+      "give edit lines the exact line count check",
+      "edit lines line count plan",
+      "edit lines line count tasks",
+      "edit lines line count acceptance criteria",
+      "edit lines line count goal",
+      "010-edit-lines-line-count operator decisions",
+      "edit lines line count implementation summary"
+    ],
+    "key_topics": [
+      "edit",
+      "lines",
+      "line",
+      "count",
+      "give",
+      "exact",
+      "check",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".pi/extensions/pi-cache-optimizer/index.ts",
+      ".pi/extensions/pi-cache-optimizer/tests/hash-verified-edits.test.ts",
+      ".pi/extensions/pi-cache-optimizer/README.md",
+      ".pi/extensions/README.md",
+      ".skilled/hooks/post-edit-quality/pi/post-edit-quality.ts",
+      ".skilled/hooks/post-edit-quality/tests/pi-post-edit-quality.test.cjs",
+      ".skilled/hooks/post-edit-quality/README.md",
+      "pi/README.md",
+      "tests/README.md",
+      ".pi/extensions/pi-cache-optimizer/CHANGES-FROM-UPSTREAM.md",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/behavior-bench-run.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/tests/behavior-bench-run.test.cjs",
+      ".skilled/skills/system-deep-loop/shared/behavior-benchmark/framework.md"
+    ],
+    "entities": [],
+    "causal_summary": "The `editlines` tool refuses a call when `linecount` differs from the file, and the model has to work that number out by itself",
+    "created_at": "2026-12-23T06:46:29Z",
+    "last_save_at": "2026-12-23T08:49:04.135Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ea2bd471908dd5028ac717d1dc4e7dac67f3a6b9aa1e5aeafb3ef1da1a01849b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3c79f66f6dffd9f41c82c13fefe583b84ac6200e4c2b079379b68fc1a0337068",
+      "plan.md": "c9096ae50fe2257fad864128d54aa9d2b0f76a6e096f64b8f8c9a72034d9b4b5",
+      "tasks.md": "af8297d8b1b6ef15dfc11fb837f61cea411b2b309569c3ecb630a57ffef3f409",
+      "decision-record.md": "4cb313840a02ca7f093fe5bc012e94e9cb6422789dbf95c7ede8c97250ce97e8",
+      "implementation-summary.md": "3c3550c090d7edeb6541feeec381f7a0e360b4f5f41b03e37284d873ffbbc1c9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "manifestHash": "fe632a16efe460903c645e34a511bb54415f887fb20aa778ba7e28d86e286d91",
+  "manifestHash": "e70abaa62029b5f06b5687c757a5c5853e53c6cd555a2d03eecd5a25440577de",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2983,6 +2983,9 @@
     ],
     "010 domain fine tune": [
       "010 domain fine-tune"
+    ],
+    "010 edit lines line count operator decisions": [
+      "010-edit-lines-line-count operator decisions"
     ],
     "010 email channel review": [
       "010-email-channel review"
@@ -48340,7 +48343,23 @@
       "edit_lines fix plan"
     ],
     "edit lines line count": [
+      "edit lines line count",
       "edit_lines line_count"
+    ],
+    "edit lines line count acceptance criteria": [
+      "edit lines line count acceptance criteria"
+    ],
+    "edit lines line count goal": [
+      "edit lines line count goal"
+    ],
+    "edit lines line count implementation summary": [
+      "edit lines line count implementation summary"
+    ],
+    "edit lines line count plan": [
+      "edit lines line count plan"
+    ],
+    "edit lines line count tasks": [
+      "edit lines line count tasks"
     ],
     "edit lines trailing newline": [
       "edit_lines trailing newline"
@@ -58429,6 +58448,9 @@
     ],
     "give each deep loop mode a required content": [
       "give each deep loop mode a required content"
+    ],
+    "give edit lines the exact line count check": [
+      "give edit lines the exact line count check"
     ],
     "give every hook plugin and extension feature": [
       "give every hook plugin and extension feature"

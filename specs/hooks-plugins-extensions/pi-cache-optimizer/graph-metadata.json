@@ -12,7 +12,8 @@
     "hooks-plugins-extensions/pi-cache-optimizer/006-cache-optimizer-improvement-research",
     "hooks-plugins-extensions/pi-cache-optimizer/007-cache-optimizer-measurement-fixes",
     "hooks-plugins-extensions/pi-cache-optimizer/008-compat-opt-in-and-image-declaration",
-    "hooks-plugins-extensions/pi-cache-optimizer/009-cache-optimizer-single-copy-guard"
+    "hooks-plugins-extensions/pi-cache-optimizer/009-cache-optimizer-single-copy-guard",
+    "hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count"
   ],
   "manual": {
     "depends_on": [],

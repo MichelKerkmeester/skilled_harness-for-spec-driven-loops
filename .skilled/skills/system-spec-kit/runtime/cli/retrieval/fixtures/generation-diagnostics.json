@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7374,
-    "ok": 22275,
+    "ok": 22282,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31274,
+  "documentsScanned": 31281,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "fe632a16efe460903c645e34a511bb54415f887fb20aa778ba7e28d86e286d91",
+  "manifestHash": "e70abaa62029b5f06b5687c757a5c5853e53c6cd555a2d03eecd5a25440577de",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48522,
+      "ok": 48529,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -57606,6 +57606,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/pi-cache-optimizer/009-cache-optimizer-single-copy-guard/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/scratch",
       "reason": "excluded directory"
     },
     {

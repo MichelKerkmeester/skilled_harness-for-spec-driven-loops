@@ -1,5 +1,5 @@
 {
-  "corpusHash": "57e0725de6f4087dbf26bc06ae8852067e29b22e7c16a1f76a432a3272081484",
+  "corpusHash": "3f8893171970f0bfa3dbe0d72b2699691473e3ece6cfa7088514f7af45bbdbb1",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31274,
+  "includedPathCount": 31281,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -10822,6 +10822,13 @@
     "specs/hooks-plugins-extensions/pi-cache-optimizer/009-cache-optimizer-single-copy-guard/plan.md",
     "specs/hooks-plugins-extensions/pi-cache-optimizer/009-cache-optimizer-single-copy-guard/spec.md",
     "specs/hooks-plugins-extensions/pi-cache-optimizer/009-cache-optimizer-single-copy-guard/tasks.md",
+    "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/decision-record.md",
+    "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/goal.md",
+    "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/implementation-summary.md",
+    "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/plan.md",
+    "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/spec.md",
+    "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/tasks.md",
     "specs/hooks-plugins-extensions/pi-fast-mode/001-pi-fast-mode-w-subagent-support/001-fork-and-package/001-source-baseline/goal.md",
     "specs/hooks-plugins-extensions/pi-fast-mode/001-pi-fast-mode-w-subagent-support/001-fork-and-package/001-source-baseline/implementation-summary.md",
     "specs/hooks-plugins-extensions/pi-fast-mode/001-pi-fast-mode-w-subagent-support/001-fork-and-package/001-source-baseline/plan.md",
@@ -31298,7 +31305,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "fe632a16efe460903c645e34a511bb54415f887fb20aa778ba7e28d86e286d91",
+  "manifestHash": "e70abaa62029b5f06b5687c757a5c5853e53c6cd555a2d03eecd5a25440577de",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33250,6 +33257,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/pi-cache-optimizer/009-cache-optimizer-single-copy-guard/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/pi-cache-optimizer/010-edit-lines-line-count/scratch",
       "reason": "excluded directory"
     },
     {
