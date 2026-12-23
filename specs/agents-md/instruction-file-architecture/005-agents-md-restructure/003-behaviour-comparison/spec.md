@@ -105,6 +105,8 @@ A shell call in an OpenCode 2 transcript has the tool name "shell". The parser l
 | File Path | Change Type | Description |
 |---|---|---|
 | `.skilled/skills/sk-doc/sk-create-repo-rule/scripts/rule-experiment.py` | Modify | The OpenCode 2 arguments and transcript names, a resume that repeats failed runs, and a field of the prompt file that names the environment of the run |
+| `.skilled/skills/sk-doc/scripts/tests/test_rule_experiment.py` | Modify | Cases for the new names, the environment field and the resume |
+| `.skilled/skills/sk-doc/sk-create-repo-rule/manual-testing-playbook/` | Modify | `executor-failure-triage.md`, `table-wording-run.md` and the root page: a resume now repeats failed runs, and a run can be an operator session |
 | `scratch/` of this phase | Create | Arms file, prompts file, scorer and fixtures. Moved into `design/` only if they are kept |
 | `results.md` of this phase | Create | Counts per text and scenario, and the decision |
 | `AGENTS.md`, the manifest and the ledger | Modify | Only for a scenario that fails |
