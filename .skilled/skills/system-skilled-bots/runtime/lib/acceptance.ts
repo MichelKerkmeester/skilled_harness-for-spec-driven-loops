@@ -79,6 +79,11 @@ function isAcceptanceOutcome(value: unknown): value is AcceptanceOutcome {
   return typeof value === 'string' && ACCEPTANCE_OUTCOMES.some((allowed) => allowed === value);
 }
 
+/** Whether a stored value is an expectation as `readAcceptance` returns it. */
+export function isAcceptanceExpectation(value: unknown): value is AcceptanceExpectation {
+  return isPlainObject(value) && isAcceptanceOutcome(value.outcome) && Array.isArray(value.answerContains) && value.answerContains.every((entry) => typeof entry === 'string');
+}
+
 /**
  * Read one bot's stub.
  *

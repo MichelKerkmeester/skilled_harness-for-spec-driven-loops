@@ -65,6 +65,24 @@ Two keys named `kind` sit in one item and do not share a vocabulary. `kind` is t
 
 The proposal keys are written only on a `memory-proposal` item. A `skill-proposal` item carries all three as `null` and names its draft in `evidence`. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/009-skills/spec.md, REQ-005]
 
+**Keys a question carries for its card.** Each is absent on an item an older runtime wrote, and a missing key never opens a yes or a permission. An older runtime cannot read an item that holds one, because the key list is closed. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts, ITEM_KEYS]
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `asks` | `approval` or `answer` | Set once, when the bot asks. An `answer` never approves an action |
+| `approvedArgs`, `shownArgs` | string or absent | The canonical `[ARGS]` text, the first for `send`, `merge`, `deploy` and `credentials`, the second for every other kind. Called the action |
+| `actionDigest` | 64 hex characters | SHA-256 of the UTF-8 bytes of the action. Absent when nothing was shown |
+| `masked` | boolean | The action holds a `[redacted: ...]` stretch. No yes is taken |
+| `commandKinds` | array of action kinds | What the command table finds in `command`. Empty for a script, absent without a command |
+| `basePrompt` | string | The prompt of the first run of the chain. Each resume is built from it |
+| `earlier` | array of `{question, answer}` | The older questions of the chain, the oldest first. They approve nothing |
+| `notice` | `fatigue`, `config-changed`, `spend`, `failure` or absent | Which notice of the runtime the item is. `spend` is not stored yet |
+| `changedKeys` | array of `{key, before, after}` | With `notice` `config-changed`, cleaned of secrets |
+| `askedAgain` | string or null | Why the bot asked although it held a permission, `expired` and `other-action` among the words |
+| `askedAgainAt` | string, ISO 8601 UTC | With `expired` only |
+
+A run that asks with an action whose next prompt would not fit ends failed `action-too-long` and writes no item.
+
 Sample, today's thirteen keys (`fixtures/needs-you-item.today.json`):
 
 ```json
@@ -102,9 +120,10 @@ The value of the item's `answer` key. It holds `text` and `answeredAt`, and opti
 | `by` | string, an actor name, compared by exact match after trimming | yes, an answer stored before 001 | 001 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md, REQ-004] | 001 | `null` |
 | `scope` | string: `once`, `deny` | no once written | 001, extended by 006 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/001-activity-and-actor/spec.md, REQ-010] | 001 | `once` |
 | `surface` | string: `terminal` or `channel:<name>`, `<name>` one of `terminal`, `telegram`, `slack`, `signal`, `whatsapp` | absent, never null | 018.008 | 018.008 | no surface |
-| `grantId` | string, the id of the standing grant that answered, `<botId>.<kind>` as section 18 gives it | absent, never null | 018.013 | 018.013 | a person answered |
+| `grantId` | string, the id of the standing grant that answered, as section 18 gives it | absent, never null | 018.013 | 018.013 | a person answered |
+| `grantFrom`, `grantUntil` | string, ISO 8601 UTC, when that grant was given and when it ends | absent with `grantId` | the live run view | the live run view | a person answered |
 
-An answer with no `--scope` records `once`, except a NO (`deny`, `no`, `n` or `reject`, case-insensitive and trimmed), which records `deny` from 006 on. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md, REQ-005] A NO records `deny` even when `--scope once` is given, and on a claimed review item `reject` forces `deny` while `confirm` forces `once`, so a refusal is never recorded as an approval. An answer's identity is its text and its scope together. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md, REQ-013]
+The scope given always stands. An approval (`asks` `approval`) takes `once` with the text `approve` or `yes` only. With no `--scope` on an approval the word `deny` records `deny`, a bare `no`, `n` or `reject` from the terminal is refused `answer-scope-required` and from a chat records `deny`. On a question that asks for an answer any text records `once`. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md, REQ-005] On a claimed review item `reject` forces `deny` while `confirm` forces `once`, so a refusal is never recorded as an approval. An answer's identity is its text and its scope together. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md, REQ-013]
 
 Every answer records the surface it came from when the caller names one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:77] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:50-54] `bots answer` at a terminal and the screen's answer both name `terminal`, and each chat transport names `channel:<its name>`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:282] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:92-97] A caller that names a bare `channel` stores no surface, because that value picks the roster check and names no transport. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:283] An answer stored without one reads with no surface key at all, never with `null`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:352-361] A value outside that list makes the item read refuse `item-field-invalid` with detail `answer.surface`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:250-252] A repeat answer from another surface is a duplicate, so the first surface stays. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:439-445]
 
@@ -160,6 +179,7 @@ File: `<identity>/records/<runId>.json`. [SOURCE: .skilled/skills/system-skilled
 | `request.grant` | object `{itemId, kind, scope, by}`, plus `grantId` when a standing grant answered the item | absent or `null` on every run that is not a resume of a granted item. `grantId` is absent, never null, when a person answered | 006 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/006-approval-grants/spec.md, REQ-005], and 018.013 for `grantId` | 006, and 018.013 for `grantId` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1164-1166] | `null`. Name decided below. The validator takes four keys, or five when the fifth is a safe `grantId` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:411-412] |
 | `request.eventKey` | string, the idempotency key of the queued request, such as `webhook:evt-1` | yes, every manual, scheduled or resumed run | 018.008 [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:101-102] | 018.008 [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:373] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts:406] | `null` |
 | `postRunCauses` | array of `{cause, names, detail}`. `cause` is a post-run cause name from `refusals.md` (`secret-in-output`, `memory-proposal-secret`, `remember-type-invalid`, `remember-fact-too-long`), `names` lists secret names, or the known-secret map key for an environment or dotenv value, and never values, `detail` is a string or `null` | no, `[]` when nothing was found | 005, which lands the field and its three causes [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/005-memory/spec.md, REQ-011], then 008 for `secret-in-output` [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md, REQ-014], reused by 010 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md, REQ-014] | 005 | `[]`. Name decided below |
+| `outputFormat` | string, `codex-json`, the format of the run's `stdout.log` | absent, never null, on every run whose log has the kind's own format | the live run view | with the step recorder | the kind's own format, so an older Codex record reads its plain answer text |
 | `delivery[].state` value `unknown` | existing enum value | no | 011 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md, REQ-013] | today, `unknown` is already in `DELIVERY_STATES` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts:58] | not applicable |
 | `delivery[].channel` values `telegram`, `slack`, `signal`, `whatsapp` | string | no | 011 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/004-approval-index-and-send-queue/spec.md, REQ-016] | 011, on `DELIVERY_CHANNELS` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/delivery.ts:45] | not applicable |
 | `workflow` | object `{workflowId, step}`, exactly those two non-empty strings | yes, every run the drain did not queue for a chain | 018.008, set by 011 [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts, RunWorkflow] | 018.008 writes `null` [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts, buildRecord], 011 sets the group [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts, setRunWorkflow] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts, drainQueue] |
@@ -214,6 +234,7 @@ File: one JSON file per request under `<identity>/requests/<folder>/`. [SOURCE: 
 | Key | Type | Null | Owner | Lands | Absent reads as |
 |-----|------|------|-------|-------|-----------------|
 | the thirteen keys of `RECORD_KEYS` | unchanged | unchanged | today | today | required |
+| `notBefore` | string, ISO 8601 UTC, written by `bots answer --hold` so a resume waits up to 60 seconds. A drain pass waits for a request due within 15 seconds | yes, absent on a request due at once | today, `--hold` with the live run view | today | due at once |
 | `conversationId` | string, a safe segment | yes, a request from no conversation | 010 [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md, REQ-012] | 010, stamped by `answerItem` after the review seam | `null` |
 
 A chat request carries `source: "chat"` and its message `id` as the event id, so a re-sent message is a queue duplicate. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/010-conversations/002-conversation-runtime-and-chat-verb/spec.md, REQ-011]
@@ -738,27 +759,26 @@ Sample, one channel's first step done:
 
 ## 18. STANDING GRANT
 
-File: `<identity>/grants/<grantId>.json`, written at 0600 by `writeStandingGrant`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:375-377] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:426] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:271-277] The id is `<botId>.<kind>`, so one bot holds at most one grant per action kind and a new grant for the pair replaces the old one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:383-385] `bots answer <item-id> <text> --scope always --expires <hours>` writes one before it writes the answer, `bots grants list [--json]` reads them and `bots grants revoke <grant-id>` removes one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:468] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:490] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:517]
+File: `<identity>/grants/<grantId>.json`, owner-only. The id is `<botId>.<kind>.<first 12 characters of a digest>`, where the digest is `actionDigest` for an action and SHA-256 of `<type>:<value>` for a place, so a bot can hold several grants of one kind. A bypass has the id `<botId>.bypass`. The store is `state-root.ts` and `standing-permission.ts` decides. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/standing-permission.ts] `bots answer <item-id> <text> --scope always --expires <hours>` writes one before it writes the answer, `bots grants list` reads them and `bots grants revoke <grant-id>` removes one.
 
-| Key | Type | Null | Owner | Lands | Absent reads as |
-|-----|------|------|-------|-------|-----------------|
-| `schemaVersion` | integer `1` | no | 018.013 | 018.013 | a file whose value is not `1` grants nothing |
-| `grantId` | string, `<botId>.<kind>` | no | 018.013 | 018.013 | a file whose id is not the one its bot and kind give grants nothing |
-| `botId` | string, a safe bot id | no | 018.013 | 018.013 | required |
-| `kind` | string: `pay`, `credentials`, `delete`, `send`, `share`, `post`. Never `other`, which the writer refuses `grant-kind-too-wide` (Q057) | no | 018.013 | 018.013 | required [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:413] |
-| `grantedBy` | string, the operator who gave the grant | no | 018.013 | 018.013 | required |
-| `grantedAt` | string, ISO 8601 UTC | no | 018.013 | 018.013 | required |
-| `expiresAt` | string, ISO 8601 UTC, 1 to 24 whole hours after `grantedAt` | no | 018.013 | 018.013 | required. There is no grant without one [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:408-411] |
+| Key | Type | Meaning |
+|-----|------|---------|
+| `schemaVersion` | `2` | A file of version 1 grants nothing |
+| `grantId`, `botId`, `kind`, `grantedBy`, `grantedAt`, `expiresAt` | strings | It ends 1 to 24 whole hours after it was given |
+| `covers` | `action` or `place` | Always there, but not on a bypass. A file without it grants nothing |
+| `actionDigest`, `action` | string | With `covers` `action`: the digest and the action itself. A masked action gets no grant |
+| `target` | `{type: recipient, channel or domain, value}` | With `covers` `place` |
+| `approvalKey`, `checkout`, `itemId` | strings | The approval in force, the checkout and the question it came from. A changed bot or another checkout ends it |
 
-The ladder reads the grant for a question's bot and kind before the bot asks, so a live grant answers the item for the operator. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/needs-you.ts:588-591] The runner asks only for a question with no options whose own words, with every declaration token stripped, name exactly one kind, counting any word that starts with a listed word's stem, with or without a prefix, any word of a listed phrase with up to two words between them and the mention-only words and forms in `MENTION_ONLY_WORDS` and `MENTION_ONLY_FORMS`, and that kind is the kind the question was classified as, and every `[ACTION: <kind>]` token it carries declares that kind. The words `order`, `transfer`, `charge`, `upgrade` and `release` still classify a question but never earn it a grant, so a question placed in its kind only by one of them goes to the operator. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/action-kind.ts:179] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1603] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1596] A kind only the bot's declaration reached, or a question that also names a second kind, goes to the operator. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/runner.ts:1594-1605] So `Pay the cancellation fee?` under a `pay` grant and `Send the Postgres backup report to the team?` under a `send` grant go to the operator, and because a mention never classifies a question, such a word can only refuse. A doubtful file grants nothing and the bot asks: the reader returns no grant for the kind `other`, for a file that does not parse, names another bot or kind, was given after now, does not end within 24 hours of when it was given, or has ended. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:441-465] The list holds exactly the grants the reader would honour, oldest id first. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:490-506] A revoke removes the file whether the grant has ended or not, so the bot asks again from its next question. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:517-526]
+It answers a later question only when `standingReach` offers one for that question, the kind is the same and the action digest is equal or the question and its details name exactly that one place. `pay`, `credentials`, `merge`, `deploy` and `other` never get one. Every grant ends after 20 answers, a bypass too. A reader lists the folder and never builds one file name from bot and kind. A file counts only when its name equals its `grantId` and the last part of the id fits the digest or the place inside it. A resume whose grant is gone or was given again starts no run.
 
-Sample, a two-hour `send` grant:
+`grants-history.jsonl` holds one line per `issue`, `replace`, `use` and `revoke`, and `issue` and `replace` carry `covers`, `actionDigest` and `action`.
+
+Sample, a grant for one command:
 
 ```json
-{ "schemaVersion": 1, "grantId": "hello.send", "botId": "hello", "kind": "send", "grantedBy": "ada", "grantedAt": "2026-11-25T21:14:04.000Z", "expiresAt": "2026-11-25T23:14:04.000Z" }
+{ "schemaVersion": 2, "grantId": "hello.delete.0123456789ab", "botId": "hello", "kind": "delete", "covers": "action", "actionDigest": "<64 hex characters>", "action": "{\"command\":\"rm -r tmp/cache\"}", "grantedBy": "ada", "grantedAt": "2026-11-25T21:14:04.000Z", "expiresAt": "2026-11-25T23:14:04.000Z", "approvalKey": "<key>", "checkout": "/Users/ada/code/hello", "itemId": "20261125T211204Z-7c1e9a40" }
 ```
-
-**schemaVersion rule.** The record carries `1`, as `versioning.md` rule 3 asks of every new state file, and the reader grants nothing for a file with another number.
 
 ---
 
@@ -790,3 +810,34 @@ Keys the phase documents leave open, the choice made here and why. Each is open 
 | Per-actor `answer-not-approver` counter | `notApprover` in the approval index | 011 counts it per actor after a link and names no file [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/011-messaging-channels/003-link-roster-and-answer-gate/spec.md, REQ-004] |
 | Queue entry `state` enum | `queued`, `sending`, `delivered`, `failed`, `unknown` | 011 names `unknown` and enqueue before I/O. `sending` marks a send in flight so a restart turns it into `unknown`, never a resend |
 | Seen record placement | Per channel, file named by the SHA-256 of the provider message id | 011 names `seen/` once with no content. A hash keeps any provider id a safe segment |
+
+---
+
+## 20. STEPS FILE
+
+File: `<run folder>/events.jsonl`, written at mode 0600 by the runner's recorder. It reads the steps from the run's `stdout.log`, which Vibe fills because the runner starts it with `--output streaming`. Pi prints only its answer, so there the recorder reads Pi's own session file, the one whose name ends in the session id of the run. Unlike every record above it lives in the run folder and not under the state root. It holds the cleaned steps of one run, one JSON object per line, appended only. No channel message, notice or prompt carries text from it. [SOURCE: specs/system-skilled-bots/008-live-run-view/shared-contract.md, section "1. The steps file: `events.jsonl`, version 1"]
+
+Every line carries `v` (integer, `1`), `seq` (counts from 1 without holes), `at` (the runner's arrival time, ISO 8601 UTC) and `type`. The first record is `run` and the second is `task`. Records with the same `type` and `id` update each other: a later one replaces only the fields it carries.
+
+| `type` | Fields | Notes |
+|--------|--------|-------|
+| `run` | `runId`, `runtime`, `source`, `model?`, `shares` `{thinking: text, summary, none or unknown, toolStart: boolean, diff: patch, text, paths or none, cost: step, end or none}` | Always first. Says what this runtime cannot show. `source` is a word for people and no reader decides on it |
+| `task` | `text` | What the bot was told for this run, written by the runner and folded |
+| `thinking` | `id`, `form`: `text`, `summary` or `withheld`, `text?`, `parent?` | `withheld` never carries text |
+| `say` | `id`, `text`, `final?`, `parent?` | The bot's own words |
+| `tool` | `id`, `kind`: `command`, `read`, `edit`, `search`, `web`, `mcp`, `agent` or `other`, `name`, `title`, `state`: `running`, `ok`, `failed`, `denied` or `ended`, `why?`, `exit?`, `ms?`, `output?`, `files?` `[{path, change: add, update or delete, patch?, cut?}]`, `parent?` | `title` is one line: the command, path or query. `ended` is a finished step whose result cannot be shown, and `why` says why |
+| `plan` | `id`, `items` `[{text, state: open, now or done}]` | Replaces the whole list |
+| `usage` | `id`, `in?`, `out?`, `thinkingTokens?`, `costUsd?`, `scope`: `step` or `run` | Sum only over `step` records with different ids |
+| `note` | `level`: `info`, `warn` or `error`, `text` | Retries, refusals and provider errors |
+| `gap` | `why`: `line-too-long`, `file-full`, `recorder-behind`, `recorder-stopped` or `unread`, `count?` | Says what is missing |
+| `end` | `outcome`: `completed`, `awaiting-decision`, `refused` or `failed`, `reason?` | Always last when the runner lived. `reason` stands with `refused` and `failed` only. A run the operator stopped is `failed` with `stopped-by-operator` |
+
+**Cleaning.** Every string of every record has known secrets removed, then escape codes and invisible characters, then secrets again, then is cut. A recorder that fails writes a `gap` and never the raw text.
+
+**Cutting.** A title holds 200 characters, thinking and speech 16 KB, output 16 KB and a patch 32 KB. The start and the end stay, and `cut` `{at, lines, chars, byCli?}` says what went. From 4 MB of file, bodies are cut to 500 characters. At 8 MB one `gap` is written, then only the closing records of open steps and `end`.
+
+**Changes so far.** A Codex run with its own worktree also carries `patch` on edit files. It starts with `# all changes so far`.
+
+**Closing.** The runner closes every open step before `end`, so no step stays `running` in a run it closed.
+
+**Version rule.** `v` moves as `versioning.md` rule 6 says.

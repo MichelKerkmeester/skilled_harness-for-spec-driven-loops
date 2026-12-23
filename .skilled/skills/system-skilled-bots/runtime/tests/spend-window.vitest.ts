@@ -243,7 +243,8 @@ describe('spend window evaluation', () => {
     const items = spendItems(root, NOW);
     expect(items).toHaveLength(1);
     const item = items[0]?.item;
-    expect(item).toMatchObject({ id: itemId, kind: 'failure-notice', botId: BOT, answer: null });
+    // The app offers a way to go on only for a notice that names itself as a spend stop.
+    expect(item).toMatchObject({ id: itemId, kind: 'failure-notice', notice: 'spend', botId: BOT, answer: null });
     expect(item?.question).toContain(BOT);
     expect(item?.question).toContain('$1.20');
     expect(item?.question).toContain('$1');

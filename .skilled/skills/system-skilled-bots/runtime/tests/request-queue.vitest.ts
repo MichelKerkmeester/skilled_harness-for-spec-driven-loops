@@ -19,6 +19,7 @@ import { buildRequest, eventDigest } from '../lib/request-record.js';
 import {
   claimRequest,
   doneRequestsPastBound,
+  dropClaim,
   enqueueRequest,
   finishRequest,
   pruneSeenMarkers,
@@ -29,6 +30,7 @@ import {
   readClaimed,
   readQuarantineReasons,
   retryRequest,
+  takeWaitingRequest,
 } from '../lib/request-queue.js';
 import * as runRecordModule from '../lib/run-record.js';
 import { FAILED_RUN_REASONS } from '../lib/runner.js';
@@ -119,6 +121,41 @@ describe('request queue', () => {
     writeFileSync(join(folders.claimed, 'junk.json'), '{not json');
     expect(readClaimed(folders, 'junk.json')).toMatchObject({ ok: false, reason: 'request-invalid' });
     expect(readFileSync(join(folders.claimed, 'junk.json'), 'utf8')).toBe('{not json');
+  });
+});
+
+describe('a waiting request is taken back', () => {
+  it('takes one that waits, so no drain can claim it, and leaves nothing of it', () => {
+    const stateRoot = tempDir();
+    const sent = request('evt-1');
+    expect(enqueueRequest(stateRoot, sent).ok).toBe(true);
+    const folders = queueFolders(stateRoot, IDENTITY);
+    const name = `${sent.id}.json`;
+    expect(takeWaitingRequest(folders, name)).toEqual({ ok: true, value: 'taken' });
+    expect(claimRequest(folders, name)).toMatchObject({ ok: false, reason: 'claim-lost' });
+    dropClaim(folders, name);
+    expect(foldersHolding(folders, name)).toEqual([]);
+    expect(readdirSync(folders.claimed)).toEqual([]);
+    expect(takeWaitingRequest(folders, name)).toEqual({ ok: true, value: 'absent' });
+  });
+
+  it('leaves one a drain has, one a run was started for and one that does not read where they are', () => {
+    const stateRoot = tempDir();
+    const folders = queueFolders(stateRoot, IDENTITY);
+    const claimed = request('evt-1');
+    const retried = request('evt-2');
+    for (const one of [claimed, retried]) {
+      expect(enqueueRequest(stateRoot, one).ok).toBe(true);
+      expect(claimRequest(folders, `${one.id}.json`).ok).toBe(true);
+    }
+    expect(retryRequest(folders, `${retried.id}.json`, retried).ok).toBe(true);
+    expect(takeWaitingRequest(folders, `${claimed.id}.json`)).toEqual({ ok: true, value: 'started' });
+    expect(foldersHolding(folders, `${claimed.id}.json`)).toEqual(['claimed']);
+    expect(takeWaitingRequest(folders, `${retried.id}.json`)).toEqual({ ok: true, value: 'started' });
+    expect(foldersHolding(folders, `${retried.id}.json`)).toEqual(['inbox']);
+    writeFileSync(join(folders.inbox, 'torn.json'), '{');
+    expect(takeWaitingRequest(folders, 'torn.json')).toMatchObject({ ok: false, reason: 'request-invalid' });
+    expect(foldersHolding(folders, 'torn.json')).toEqual(['inbox']);
   });
 });
 
@@ -457,7 +494,10 @@ describe('routeOutcome', () => {
     { reason: 'decision-marker-empty', route: 'quarantine' },
     // Malformed action arguments come from the bot's own output and repeat on every attempt.
     { reason: 'args-invalid', route: 'quarantine' },
+    { reason: 'action-too-long', route: 'quarantine' },
     { reason: 'postcheck-failed', route: 'quarantine' },
+    // The run may have done its whole work, so it is not done twice because its answer was lost.
+    { reason: 'answer-unreadable', route: 'quarantine' },
     { reason: 'error', route: 'retry' },
     { reason: 'result-event-unrecorded', route: 'quarantine' },
     { reason: 'runner-error', route: 'retry' },

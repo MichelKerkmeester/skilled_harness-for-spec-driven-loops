@@ -7,7 +7,7 @@ trigger_phrases:
   - "grant scope"
 importance_tier: normal
 contextType: reference
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # Bot Runs: The Approval Ladder
@@ -26,7 +26,7 @@ Give the run mode one place that names why a bot asks before it acts, so a reade
 
 - Reading why a bot parked a question instead of acting.
 - Checking which kind of action a question names.
-- Reading the two scopes an answer may grant.
+- Reading what an answer may grant.
 
 ---
 
@@ -76,18 +76,84 @@ When no kind of action is found, the bot asks at the `bot` rung. It is where the
 
 ## 6. THE TWO SCOPES
 
+### Approval or answer
+
+The runtime decides once, when the bot asks, what a question wants, and stores it as `asks`. The first line that fits wins:
+
+| The question | `asks` |
+|--------------|--------|
+| Shows an action on an `[ARGS]` line | `approval` |
+| Offers replies | `answer` |
+| Opens with which, what, who, when, where, why or how, or offers a choice with `or` | `answer` |
+| Names or declares a kind of action | `approval` |
+| Anything else | `answer` |
+
+An answer approves nothing, and the next run is told so. The words `checkout`, `message`, `comment`, `invoice`, `archive`, `permission` and `permissions` are as often a thing as a deed, so they alone ask for no approval.
+
+### The scopes
+
 An answer grants one of two scopes.
 
 - `once` records that the action may run this time only.
 - `deny` records that the action must not run.
 
-A NO records `deny`. A text of `deny`, `no`, `n` or `reject`, trimmed and in any case, records `deny` even when the answer asks for `once`, so a refusal is never recorded as an approval. On a memory-proposal review item, `reject` records `deny` and `confirm` records `once` whatever the answer asks for.
+The scope you give always stands. An approval takes `once` with the text `approve` or `yes` only, so other words are refused `approval-needs-yes`. To say no, pass `--scope deny` and write what the bot should do instead. A no starts a new run for every kind, and that run is told which action was declined.
 
-`always` is not a third scope. `bots answer <item-id> <text> --scope always --expires <hours>` records `once` on the item and also writes a standing grant for the item's bot and kind of action, which ends after 1 to 24 whole hours. It is refused `grant-expiry-required` with no `--expires`, `grant-expiry-over-cap` past 24 hours, `grant-answer-is-no` for a NO, `grant-kind-too-wide` for the kind `other` and `grant-item-unsupported` on an item the question gate did not raise. `bots grants list` shows each live grant and `bots grants revoke <bot>.<kind>` ends one, so the bot asks again.
+With no `--scope`, the single word `deny` on an approval records `deny`. A bare `no`, `n` or `reject` from the terminal on an approval is refused `answer-scope-required`. In a chat, a NO to an approval records `deny`. On a question that asks for an answer any text is the answer, `no` among them, and it records `once`. On a memory-proposal review item, `reject` records `deny` and `confirm` records `once` whatever the answer asks for.
 
-`--target <type>:<value>` beside `--scope always` narrows the grant to one place: `recipient:<email or @handle>`, `channel:#<name>` or `domain:<host>`, lower-cased. The narrowed grant answers only a question that names at least one place, and only when it covers every place the question names: an email address, an `@handle`, a `#channel` and the host of a URL are read. A domain covers an address or URL on that host or on a subdomain of it. A URL's host is read with the same parser Node uses, so `https://evil.net\.example.com/` names `evil.net`. A question that names no place it can read, or a place the target does not cover, goes to the operator, and the run's observability stream records `grant-target-not-covered`. So does a question that also holds anything place-like the reader does not read: a bare host such as `evil.net`, a phone number, a chat platform id such as `U012ABCDE`, a stray or full-width `@` or `#`, a handle in another script, another URL scheme, or a read place listed beside a plain name, as in `@alice and mallory`. A malformed target exits 2 with `bots: --target: grant-target-invalid`, and `--target` without `--scope always` exits 2. A new grant for the same bot and kind replaces the old one whatever its target. Every issue, replace and revoke appends one line to `grants-history.jsonl` in the identity folder, and `bots grants list --history` prints it, oldest first, with `--json` for one document. The history holds ids, bots, kinds, targets, actors and times and survives every revoke.
+A yes is given to the action that was shown. A yes on an action with a hidden secret is refused `approval-masked`. A yes from a chat is refused `approval-not-shown` when its message could not hold the whole action or the run changed files.
 
-`conversation` is refused `grant-scope-unsupported`, because no store holds a conversation-wide allow. Any other value is refused as a scope that takes `once`, `deny` or `always`.
+### The standing permission
+
+`always` is not a third scope. `bots answer <item-id> yes --scope always --expires <hours>` records `once` on the item and also writes a standing permission. The commands and the files call it a grant. A permission skips a question. It gives a bot no new access, and it does not check that the next run does only what was asked. It ends after 1 to 24 whole hours.
+
+It covers what was on the card and never a whole kind:
+
+| What the question shows | Permission |
+|-------------------------|------------|
+| A command built from the safe list, which in practice is a delete | That exact command |
+| Details of a `send`, `share` or `post` that name one place | Every message to that one place. Nobody reads the next text first |
+| `pay`, `credentials`, `merge` or `deploy` | Never. The bot asks every time |
+| Nothing, a plan, a script or other details | None |
+
+The safe list is `rm`, `rmdir`, `mkdir`, `cd`, `ls`, `du`, `echo`, `cat`, `true`, `test` with one file question such as `test -d x` and `continue` alone. A redirect, a bracket, a `$` or a backtick takes a command off the list, apart from `2>/dev/null` and `>/dev/null`.
+
+Name a place with `--target <type>:<value>`: `recipient:<email or @handle>`, `channel:#<name>` or `domain:<host>`, lower-cased. A permission for one exact command takes no `--target`. `bots inbox --json` gives what a card may offer in `standing`, with `covers` (`action` or `place`) and `target`. When it offers nothing, `standing.because` says why.
+
+A permission is bound to the bot as it was approved, the checkout you gave it in and the question it came from. Its id is `<bot>.<kind>.<first 12 characters of a digest>`, so one bot can hold several of one kind. It answers a later question only when one is offered for that question too and the kind is the same and either:
+
+- the shown action has the same SHA-256 digest, or
+- the question and its details name exactly the same one place.
+
+The question and the command are read together. So none is offered when the question has replies, names two actions, holds a letter that only looks like a to z or says another thing than the command does. None is offered to a bot with full access or when the state folder lies inside the checkout or the temp folder. A high injection warning on the text the run read stops every permission.
+
+These refusals leave the item open:
+
+| Refusal | When |
+|---------|------|
+| `grant-kind-always-asks` | The kind is `pay`, `credentials`, `merge` or `deploy` |
+| `grant-kind-too-wide` | The kind is `other` or only a word with a second meaning named it |
+| `grant-target-required` | The question and details name no one place, the details hold a field that is no known receiver or text field, or `--target` is missing or names another place |
+| `grant-target-invalid` | `--target` stands on a permission for one exact command |
+| `grant-question-unclear` | Nothing was shown, part of the action is hidden or cut, the command is not on the list or differs from the question, or the question names two actions or holds an odd letter |
+| `grant-expiry-required`, `grant-expiry-over-cap` | `--expires` is missing or passes 24 hours |
+| `grant-answer-is-no` | The text is a bare NO |
+| `grant-terminal-only` | The answer came from a chat. Only the terminal and the app give a permission |
+| `grant-item-unsupported` | The item is a review, asks for an answer or is answered, the state folder is unsafe, the bot has full access or its definition is not approved |
+
+A malformed target exits 2 with `bots: --target: grant-target-invalid`, and `--target` without `--scope always` exits 2.
+
+`--scope bypass` covers one bot and every question a plain yes can settle, except `pay`, `send`, `merge`, `deploy` and `credentials`, also when only the command names the kind. It never answers a question with replies, a question word or a choice, a hidden or cut action, a command that differs from its question, two actions in one question or a letter that only looks like a to z. It ends after 20 answers too.
+
+A permission ends when its time is up, after 20 uses or when you take it back. It stops working when the bot changes and that change is approved. `bots enable` after a disable removes every permission of that bot. `bots grants list --all` shows the ended ones and why.
+
+`bots grants revoke <grant-id>` takes one back. A question it answered opens again when its run has not started. A run that started goes on, and `bots stop <bot>` ends it. Giving the same command or place again replaces its permission. Every issue, replace, use and revoke adds one line to `grants-history.jsonl` in the identity folder, and `bots grants list --history` prints them.
+
+`conversation` is refused `grant-scope-unsupported`, because no store holds a conversation-wide allow. Any other value is refused as a scope that takes `once`, `deny`, `always` or `bypass`.
+
+### Taking an answer back
+
+`bots answer <item-id> --take-back` undoes an answer and a permission given with it until the new run has started. It prints `reopened`, `already-started` or `expired`. `--hold <seconds>`, 0 to 60, makes the new run wait so there is time for it. Only the terminal and the app take an answer back, never a bot run.
 
 ---
 
@@ -107,6 +173,8 @@ The token is a floor and never an override. The grant records the stricter of th
 
 Any token naming a kind outside the seven fails the run `action-kind-invalid` and writes no item, a later token as well as the first.
 
-A live standing grant for the bot and the question's kind answers at this rung for the operator, so the bot does not wait: the item is written answered `approve` by the operator who gave the grant, it names the grant in `grantId` and its resume is queued. Only a question with no options takes it, and only when its own words name exactly one kind, counting any word that names a kind in any form: a word that starts with a listed word's stem, with or without a prefix such as `re` or `auto`, any word of a listed phrase with up to two words between them and the mention-only words and forms no classifier list holds, such as `drop`, `cancel`, `paid` and `went live`, and that is the granted kind, and every `[ACTION: <kind>]` token it carries names that kind too. The words `order`, `transfer`, `charge`, `upgrade` and `release` still classify a question, but a question placed in its kind only by one of them, such as `Transfer the production database to the new region?` under a `pay` grant, goes to the operator. A kind the bot's `[ACTION: <kind>]` declaration alone reached, or a question that also names a second kind, such as `Pay the invoice and delete the customer account?` under a `pay` grant, goes to the operator. The kind `other` never takes a grant. So a granted question can still ask when one of its words only looks like another kind: under a `pay` grant `Pay the cancellation fee?` asks because `cancellation` reads as delete, and under a `send` grant `Send the Postgres backup report to the team?` asks because `Postgres` reads as post. A mention never classifies a question, so such a word can only send it to the operator. Section 6 gives how a grant is given.
+A standing permission for the bot and the question's kind answers at this rung for the operator, so the bot does not wait. The item is written answered `approve`, it names the permission in `grantId` and its resume is queued. The timeline always shows such an item, because nobody saw the question. Section 6 gives the rules.
 
-A second action named by a word outside the lists can still be answered under a grant, which the operator accepted as a documented residual. `USER-GUIDE.md` section 4.3 tells operators to give a grant only for a bot and a kind where that is acceptable.
+A kind that only the `[ACTION: <kind>]` token reached earns no permission. The words `order`, `transfer`, `charge`, `upgrade` and `release` place a question in a kind but never earn it one.
+
+A permission binds the text of a command and not what a file holds, so keep in mind what the folders it names may contain. `USER-GUIDE.md` section 4.3 gives the rules an operator needs.

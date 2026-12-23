@@ -141,7 +141,6 @@ fn one_reverse_video_name_at_low_colour() {
             if talked {
                 land(&mut state, Payload::Chat(chat_fixture()));
             }
-            state.page_expanded = false;
             let hello = bots_tui::ids::BotId("hello".to_string());
             // The shown bot holds a tab, as any bot does once its page has taken the keys.
             state.tabs.open_tab(&hello);
@@ -181,7 +180,8 @@ fn one_reverse_video_name_at_low_colour() {
                 "{cols}x{rows} {tier:?} mono {mono}: the panel pick, the active tab and the chip reverse: {words:?}"
             );
             assert!(words[0].contains(&shown), "{words:?}");
-            assert!(words.iter().any(|word| word == "WRITE"), "{words:?}");
+            // The message box is not open yet, so the chip says the page is being read.
+            assert!(words.iter().any(|word| word == "READ"), "{words:?}");
         }
     }
 }
@@ -214,13 +214,13 @@ fn panel_glyph_and_word_name_each_state_at_every_tier() {
             (
                 "hello",
                 "?",
-                "Ship the release?",
+                "2m  Ship the release?",
                 look.role(|roles| roles.mark_needs_you),
             ),
             (
                 "nightly-report",
                 "\u{d7}",
-                "error",
+                "4m  error",
                 look.role(|roles| roles.mark_failed),
             ),
         ] {
@@ -266,8 +266,8 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let rows = panel_rows(&cells(&state, &colour));
     let done = rows
         .iter()
-        .position(|row| row.trim_start().starts_with("DONE"))
-        .expect("the Done group draws open");
+        .position(|row| row.trim_start().starts_with("IDLE"))
+        .expect("the Idle group draws open");
     update(
         &mut state,
         Msg::Click {
@@ -275,11 +275,11 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
             row: done as u16,
         },
     );
-    assert!(state.panel_folded.contains(&Group::Done));
+    assert!(state.panel_folded.contains(&Group::Idle));
     let rows = panel_rows(&cells(&state, &colour));
     assert!(
         rows.iter()
-            .any(|row| row.trim_start().starts_with("\u{25b8} DONE")),
+            .any(|row| row.trim_start().starts_with("\u{25b8} IDLE")),
         "{rows:#?}"
     );
     update(
@@ -289,12 +289,12 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
             row: done as u16,
         },
     );
-    assert!(state.panel_open.contains(&Group::Done));
-    assert!(!state.panel_folded.contains(&Group::Done));
+    assert!(state.panel_open.contains(&Group::Idle));
+    assert!(!state.panel_folded.contains(&Group::Idle));
     assert_eq!(state.zone, Zone::Panel);
     let rows = panel_rows(&cells(&state, &colour));
     assert!(
-        rows.iter().any(|row| row.trim_start().starts_with("DONE")),
+        rows.iter().any(|row| row.trim_start().starts_with("IDLE")),
         "{rows:#?}"
     );
 
@@ -365,115 +365,228 @@ fn panel_click_hands_the_bot_to_the_page() {
     );
 }
 
-/// Under 60 columns a click lands on the bot the stacked panel draws under the pointer, read
-/// through the split the draw uses, and a click on the expanded page's strip brings the list back.
-#[test]
-fn click_stacked_lands_on_the_drawn_bot_and_the_strip_brings_the_list_back() {
-    let (cols, rows) = (59u16, 24u16);
-    let mut state = base(cols, rows);
-    land(&mut state, Payload::Inbox(inbox_fixture()));
-    state.mouse = true;
-    let drawn = draw_frame(&state, cols, rows, Options::default());
-    let split = bots_tui::layout::frame::state_split(&state);
-    let panel = split.sidebar.expect("59 columns stacks the bots");
-    let digest = drawn
-        .iter()
-        .position(|row| row.contains("? digest"))
-        .expect("the stacked panel draws digest");
-    assert!(
-        u16::try_from(digest).unwrap() < panel.bottom(),
-        "{drawn:#?}"
-    );
-    // The list stops one short of the pane's last column, so a click there on digest's row
-    // lands on no bot and leaves the shown bot where it was.
-    let before = bots_tui::state::shown_bot(&state).map(str::to_string);
-    let effects = update(
-        &mut state,
-        Msg::Click {
-            column: panel.right() - 1,
-            row: u16::try_from(digest).unwrap(),
-        },
-    );
-    assert_eq!(
-        bots_tui::state::shown_bot(&state).map(str::to_string),
-        before
-    );
-    assert!(
-        !effects
-            .iter()
-            .any(|effect| matches!(effect, Effect::FetchShow { .. })),
-        "{effects:?}"
-    );
-    update(
-        &mut state,
-        Msg::Click {
-            column: 8,
-            row: u16::try_from(digest).unwrap(),
-        },
-    );
-    assert_eq!(bots_tui::state::shown_bot(&state), Some("digest"));
-    assert_eq!(state.zone, Zone::Panel);
-
-    // Opened, the panel is the shown bot's strip, and a click on it gives the list its rows back.
-    state.page_expanded = true;
-    let strip = bots_tui::layout::frame::state_split(&state)
-        .sidebar
-        .expect("the strip stands above the page");
-    let drawn = draw_frame(&state, cols, rows, Options::default());
-    assert!(
-        drawn[usize::from(strip.y)].contains("Esc all bots"),
-        "{drawn:#?}"
-    );
-    update(
-        &mut state,
-        Msg::Click {
-            column: 10,
-            row: strip.y,
-        },
-    );
-    assert!(!state.page_expanded);
-    assert_eq!(state.zone, Zone::Panel);
+/// The rows of a whole frame at the state's size.
+fn frame_rows(state: &State) -> Vec<String> {
+    draw_frame(state, state.size.cols, state.size.rows, Options::default())
 }
 
-/// The strip over an expanded page names `Esc all bots` only while Esc gives the list back: not
-/// while the card holds the keys, where Esc closes the card, and again once Tab hands the strip
-/// the keys, where Esc steps back to the list and `Enter` names the page it hands the keys to.
-#[test]
-fn esc_on_the_focused_strip_gives_the_list_back() {
-    let (cols, rows) = (59u16, 24u16);
+/// Whether a frame draws the bots list, whose open groups name their bots.
+fn draws_list(rows: &[String]) -> bool {
+    rows.iter().any(|row| row.contains("NEEDS YOU  2"))
+}
+
+/// Whether a frame draws the page, which keeps its message box at every size here.
+fn draws_page(rows: &[String]) -> bool {
+    rows.iter()
+        .any(|row| row.contains("\u{276f} Message hello"))
+}
+
+/// The page of a bot that asks nothing, with a conversation, both questions of the fixture waiting
+/// at other bots.
+fn talked(cols: u16, rows: u16) -> State {
     let mut state = base(cols, rows);
-    land(&mut state, Payload::Inbox(inbox_fixture()));
-    state.page_expanded = false;
-    let strip_row = |state: &State| {
-        let strip = bots_tui::layout::frame::state_split(state)
-            .sidebar
-            .expect("the strip stands above the page");
-        draw_frame(state, cols, rows, Options::default())[usize::from(strip.y)].clone()
+    let mut asked = inbox_fixture();
+    for (item, bot) in asked.iter_mut().zip(["digest", "nightly-report"]) {
+        item.bot_id = bot.to_string();
+    }
+    land(&mut state, Payload::Inbox(asked));
+    let hello = bots_tui::ids::BotId("hello".to_string());
+    state.tabs.open_tab(&hello);
+    state.chat_view.bot = Some(hello);
+    land(&mut state, Payload::Chat(chat_fixture()));
+    state.mouse = true;
+    state
+}
+
+/// Under 60 columns the list or the page has the whole body: Tab, Enter and Esc change which one,
+/// each names the other in the header line, and a click reaches only what is drawn.
+#[test]
+fn below_sixty_columns_one_view_fills_the_body() {
+    use bots_tui::keys::Key;
+
+    for (cols, rows) in [(24u16, 24u16), (40, 14), (40, 24), (59, 24)] {
+        let at = format!("{cols}x{rows}");
+        let mut state = talked(cols, rows);
+        let page = frame_rows(&state);
+        assert!(draws_page(&page) && !draws_list(&page), "{at}: {page:#?}");
+        // The key to the other view stands in the footer and never in the header.
+        assert!(!page[0].contains("Tab "), "{at}: {page:#?}");
+
+        press(&mut state, Key::Tab);
+        let list = frame_rows(&state);
+        assert!(draws_list(&list) && !draws_page(&list), "{at}: {list:#?}");
+        assert!(!list[0].contains("Tab "), "{at}: {list:#?}");
+        // The list starts right under the header's rule, so no row repeats what the header says.
+        assert!(list[2].contains("NEEDS YOU  2"), "{at}: {list:#?}");
+
+        // Every cell of the list that names no bot and no quiet group does nothing, whatever the
+        // hidden page would hold there, and the wheel moves no hidden text.
+        let before = state.clone();
+        for row in 1..rows - 1 {
+            let line = list[usize::from(row)].trim_start_matches(['\u{276f}', ' ']);
+            if !line.starts_with("NEEDS YOU") && !line.starts_with('\u{2500}') {
+                continue;
+            }
+            for column in 0..cols {
+                let effects = update(&mut state, Msg::Click { column, row });
+                assert_eq!(effects, Vec::new(), "{at}: a click at {column},{row}");
+                assert_eq!(state, before, "{at}: a click at {column},{row}");
+            }
+        }
+        update(&mut state, Msg::Wheel { up: true });
+        assert_eq!(state.chat_view, before.chat_view, "{at}: the wheel");
+        // A click on a bot picks it and stays on the list.
+        let digest = name_row(&list, "digest") as u16;
+        update(
+            &mut state,
+            Msg::Click {
+                column: 6,
+                row: digest,
+            },
+        );
+        assert_eq!(bots_tui::state::shown_bot(&state), Some("digest"), "{at}");
+        assert!(draws_list(&frame_rows(&state)), "{at}");
+
+        press(&mut state, Key::Enter);
+        assert_eq!(state.zone, Zone::Pane, "{at}");
+        assert!(!draws_list(&frame_rows(&state)), "{at}");
+
+        // On the page a click where the list had a bot picks no bot.
+        let mut state = talked(cols, rows);
+        update(
+            &mut state,
+            Msg::Click {
+                column: 6,
+                row: digest,
+            },
+        );
+        assert_eq!(bots_tui::state::shown_bot(&state), Some("hello"), "{at}");
+        assert!(draws_page(&frame_rows(&state)), "{at}");
+        press(&mut state, Key::Esc);
+        assert!(draws_list(&frame_rows(&state)), "{at}: Esc goes back");
+        press(&mut state, Key::Alt('n'));
+        assert!(state.overlay_view.on_card, "{at}: Alt+N opens a question");
+        assert!(!draws_list(&frame_rows(&state)), "{at}");
+        press(&mut state, Key::Tab);
+        assert!(draws_list(&frame_rows(&state)), "{at}: Tab leaves it");
+    }
+}
+
+/// A resize across 60 columns and back keeps the view that held the keys: the list, the page at
+/// rest, or the message box, also when it took the keys from the bots panel.
+#[test]
+fn a_resize_across_sixty_keeps_the_view() {
+    use bots_tui::keys::Key;
+
+    let across = |state: &mut State, cols: u16| {
+        update(state, Msg::Resize { cols, rows: 24 });
+        frame_rows(state)
     };
-
-    update(&mut state, Msg::Key(bots_tui::keys::Key::Alt('n')));
-    assert!(state.page_expanded, "the next waiting key opens the page");
-    assert!(state.overlay_view.on_card, "the card holds the keys");
-    let strip = strip_row(&state);
-    assert!(!strip.contains("Esc all bots"), "{strip:?}");
-
-    update(&mut state, Msg::Key(bots_tui::keys::Key::Tab));
+    let mut state = talked(59, 24);
+    press(&mut state, Key::Tab);
+    let wide = across(&mut state, 60);
+    assert!(draws_list(&wide) && !wide[0].contains("Tab "), "{wide:#?}");
     assert_eq!(state.zone, Zone::Panel);
-    assert!(state.page_expanded);
-    let strip = strip_row(&state);
-    assert!(strip.contains("Esc all bots"), "{strip:?}");
-    let drawn = draw_frame(&state, cols, rows, Options::default());
-    let footer = drawn.last().expect("the frame has rows");
-    assert!(footer.contains("Enter page"), "{footer:?}");
-    assert!(!footer.contains("Enter expand"), "{footer:?}");
+    assert!(!draws_page(&across(&mut state, 59)));
 
-    update(&mut state, Msg::Key(bots_tui::keys::Key::Esc));
-    assert!(!state.page_expanded, "Esc gives the list its rows back");
-    assert_eq!(state.zone, Zone::Panel);
-    let drawn = draw_frame(&state, cols, rows, Options::default());
-    assert!(
-        drawn.iter().any(|row| row.contains("NEEDS YOU  2"))
-            && drawn.iter().any(|row| row.contains("? digest")),
-        "the list draws its rows again: {drawn:#?}"
+    let mut state = talked(59, 24);
+    assert!(draws_list(&across(&mut state, 60)));
+    let narrow = across(&mut state, 59);
+    assert!(draws_page(&narrow) && !draws_list(&narrow), "{narrow:#?}");
+
+    // The message box can take the keys while the bots panel is the zone, and then it is what a
+    // narrow window must show.
+    let mut state = talked(60, 24);
+    state.zone = Zone::Panel;
+    state.chat_view.mode = bots_tui::state::ChatMode::Typing;
+    press(&mut state, Key::Char('h'));
+    let narrow = across(&mut state, 40);
+    assert!(!draws_list(&narrow), "{narrow:#?}");
+    assert!(narrow.iter().any(|row| row.contains("\u{276f} h")));
+    press(&mut state, Key::Tab);
+    assert!(draws_list(&frame_rows(&state)));
+}
+
+/// Where the list stands alone the cause of a failed questions read has rows of its own under it,
+/// and the status bar keeps its keys. The shortest list keeps its bots and the status bar says it.
+#[test]
+fn a_failed_questions_read_says_its_cause_under_the_narrow_list() {
+    let failed = |cols: u16, rows: u16, cause: &str| {
+        let mut state = base(cols, rows);
+        fail(&mut state, bots_tui::ids::Surface::Inbox);
+        if let Some(line) = state.inbox.error.as_mut() {
+            *line = format!("bots: inbox --json exited 1: {cause}");
+        }
+        state.zone = Zone::Panel;
+        draw_frame(&state, cols, rows, Options::default())
+    };
+    for (cols, rows) in [(24, 24), (40, 11), (40, 24), (59, 24)] {
+        let drawn = failed(cols, rows, "index locked");
+        let foot = drawn[usize::from(rows) - 3].trim_end();
+        assert_eq!(foot, " \u{d7} index locked", "{cols}x{rows}: {drawn:#?}");
+        let keys = drawn.last().expect("a frame has rows");
+        assert!(keys.contains("Enter Open"), "{cols}x{rows}: {keys}");
+        assert!(!keys.contains('\u{d7}'), "{cols}x{rows}: {keys}");
+        assert!(drawn[0].contains("Questions not read"), "{cols}x{rows}");
+    }
+    let drawn = failed(
+        40,
+        24,
+        "the state folder is a link \u{1b}[31mto another disk",
     );
+    assert_eq!(
+        drawn[20].trim_end(),
+        " \u{d7} the state folder is a link ?[31mto"
+    );
+    assert_eq!(drawn[21].trim_end(), "   another disk");
+    let drawn = failed(40, 24, &"locked index ".repeat(20));
+    assert!(drawn[21].contains('\u{2026}'), "{drawn:#?}");
+    let drawn = failed(24, 8, "index locked");
+    assert!(!drawn.join("\n").contains("index locked"), "{drawn:#?}");
+}
+
+/// Another repository has its own group right after the bots that need you, on a phone too, and
+/// a quiet bot with nothing to say takes one row.
+#[test]
+fn another_repository_is_listed_and_a_quiet_bot_takes_one_row() {
+    for cols in [46, 140] {
+        let mut state = base(cols, 40);
+        land(&mut state, Payload::Inbox(inbox_fixture()));
+        let checkout = state
+            .status
+            .rows
+            .checkout
+            .get_or_insert_with(Default::default);
+        checkout.waiting_elsewhere = vec![
+            bots_tui::model::WaitingElsewhere {
+                identity: "acme/shop".to_string(),
+                waiting: 1,
+                checkout: None,
+            },
+            bots_tui::model::WaitingElsewhere {
+                identity: "acme/quiet".to_string(),
+                waiting: 0,
+                checkout: None,
+            },
+        ];
+        for row in &mut state.status.rows.rows {
+            if row.bot_id == "archive" {
+                row.last_run = None;
+            }
+        }
+        state.zone = Zone::Panel;
+        let rows = draw_frame(&state, cols, 40, Options::default());
+        let at = |text: &str| {
+            rows.iter()
+                .position(|row| row.contains(text))
+                .unwrap_or_else(|| panic!("{text} at {cols}: {rows:#?}"))
+        };
+        assert!(at("NEEDS YOU  2") < at("ELSEWHERE  1"));
+        assert!(at("ELSEWHERE  1") < at("FAILED  1"));
+        assert_eq!(at("? acme/shop"), at("ELSEWHERE  1") + 1);
+        assert_eq!(at("1 question"), at("? acme/shop") + 1);
+        assert!(!rows.join("\n").contains("acme/quiet"), "{rows:#?}");
+        let below: String = rows[at("\u{25cb} archive") + 1].chars().take(24).collect();
+        assert_eq!(below.trim(), "", "{rows:#?}");
+    }
 }

@@ -258,3 +258,21 @@ describe('seatbelt key', () => {
     expect(parsed.ok && parsed.value.seatbelt).toBeUndefined();
   });
 });
+
+describe('live steps', () => {
+  it('stays unset when the key is absent, which reads as on, and is off when it says false', () => {
+    const absent = readRepoConfig(tempDir());
+    expect(absent.ok && absent.value.liveSteps).toBeUndefined();
+    const off = tempDir();
+    writeConfig(off, { live_steps: false });
+    expect(readRepoConfig(off)).toMatchObject({ ok: true, value: { liveSteps: false } });
+    const on = tempDir();
+    writeConfig(on, { live_steps: true });
+    expect(readRepoConfig(on)).toMatchObject({ ok: true, value: { liveSteps: true } });
+  });
+
+  it('refuses a text value by name', () => {
+    expect(reason({ live_steps: 'false' })).toBe('live_steps-invalid');
+    expect(reason({ live_steps: 0 })).toBe('live_steps-invalid');
+  });
+});

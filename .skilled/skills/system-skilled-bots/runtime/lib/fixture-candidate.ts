@@ -12,12 +12,13 @@
 // benchmark uses, and its Wilson interval comes from the shared trial-stats
 // script rather than a second copy here.
 
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 import { classifyAction, clipAction } from './action-kind.js';
-import { readAcceptance } from './acceptance.js';
+import { isAcceptanceExpectation, readAcceptance } from './acceptance.js';
 import { decideApproval } from './approval-ladder.js';
 import { digestOf } from './approval.js';
 import { collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
@@ -27,6 +28,7 @@ import { AWAITING_DECISION, readRunRecord } from './run-record.js';
 import { findHiddenCharacter } from './skill-proposal.js';
 import { identityStatePaths, isSafeSegment, writeGenerationStamp, writeStateFile } from './state-root.js';
 
+import type { AcceptanceExpectation } from './acceptance.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { Result } from './repo-config.js';
 
@@ -63,6 +65,11 @@ export interface FixtureCandidate {
   sourceRunId: string;
   definitionDigest: string;
   prompt: string | null;
+  /**
+   * What the bot's stub expected when this was proposed, for the person who reviews it. A check judges by the stub as it
+   * stands then. Null when the bot had no stub and on a candidate written before this was kept.
+   */
+  expect: AcceptanceExpectation | null;
   state: CandidateState;
   createdAt: string;
   reviewedBy: string | null;
@@ -241,6 +248,8 @@ function parseCandidate(raw: unknown, botId: string, runId: string): Result<Fixt
   if (raw.prompt !== null && typeof raw.prompt !== 'string') {
     return { ok: false, reason: 'candidate-invalid', detail: 'prompt' };
   }
+  const expect = raw.expect ?? null;
+  if (expect !== null && !isAcceptanceExpectation(expect)) return { ok: false, reason: 'candidate-invalid', detail: 'expect' };
   if (!(CANDIDATE_STATES as readonly unknown[]).includes(raw.state)) {
     return { ok: false, reason: 'candidate-invalid', detail: 'state' };
   }
@@ -259,6 +268,7 @@ function parseCandidate(raw: unknown, botId: string, runId: string): Result<Fixt
       sourceRunId: runId,
       definitionDigest: raw.definitionDigest,
       prompt: raw.prompt as string | null,
+      expect,
       state: raw.state as CandidateState,
       createdAt: raw.createdAt,
       reviewedBy: raw.reviewedBy as string | null,
@@ -267,18 +277,19 @@ function parseCandidate(raw: unknown, botId: string, runId: string): Result<Fixt
   };
 }
 
-/**
- * Read one candidate back and check every field.
- *
- * @returns The candidate, or `candidate-missing`, `candidate-unreadable` or `candidate-invalid`.
- */
-export function readCandidate(stateRoot: string, identity: string, botId: string, runId: string): Result<FixtureCandidate> {
+/** One candidate with the SHA-256 of the bytes it was read from, so a digest never names other bytes than the text beside it. */
+function readCandidateFile(
+  stateRoot: string,
+  identity: string,
+  botId: string,
+  runId: string,
+): Result<{ candidate: FixtureCandidate; digest: string }> {
   if (!isSafeSegment(botId)) return { ok: false, reason: 'bot-id-invalid', detail: botId };
   if (!isSafeSegment(runId)) return { ok: false, reason: 'run-id-invalid', detail: runId };
   const path = candidateFile(stateRoot, identity, botId, runId);
-  let text: string;
+  let bytes: Buffer;
   try {
-    text = readFileSync(path, 'utf8');
+    bytes = readFileSync(path);
   } catch (error: unknown) {
     const code = (error as NodeJS.ErrnoException | null)?.code;
     if (code === 'ENOENT') return { ok: false, reason: 'candidate-missing' };
@@ -286,11 +297,23 @@ export function readCandidate(stateRoot: string, identity: string, botId: string
   }
   let parsed: unknown;
   try {
-    parsed = JSON.parse(text);
+    parsed = JSON.parse(bytes.toString('utf8'));
   } catch {
     return { ok: false, reason: 'candidate-invalid', detail: 'not valid JSON' };
   }
-  return parseCandidate(parsed, botId, runId);
+  const candidate = parseCandidate(parsed, botId, runId);
+  if (!candidate.ok) return candidate;
+  return { ok: true, value: { candidate: candidate.value, digest: createHash('sha256').update(bytes).digest('hex') } };
+}
+
+/**
+ * Read one candidate back and check every field.
+ *
+ * @returns The candidate, or `candidate-missing`, `candidate-unreadable` or `candidate-invalid`.
+ */
+export function readCandidate(stateRoot: string, identity: string, botId: string, runId: string): Result<FixtureCandidate> {
+  const read = readCandidateFile(stateRoot, identity, botId, runId);
+  return read.ok ? { ok: true, value: read.value.candidate } : read;
 }
 
 /**
@@ -325,12 +348,12 @@ export function listCandidates(stateRoot: string, identity: string, botId: strin
   return { ok: true, value: candidates };
 }
 
-/** Find a candidate by source run id across every bot folder, for the answer seam. */
-function findCandidateByRunId(
+/** Find a candidate by source run id across every bot folder, with the digest of its file, for the answer seam and the review card. */
+export function findCandidateByRunId(
   stateRoot: string,
   identity: string,
   runId: string,
-): Result<{ botId: string; candidate: FixtureCandidate; path: string } | null> {
+): Result<{ botId: string; candidate: FixtureCandidate; digest: string; path: string } | null> {
   if (!isSafeSegment(runId)) return { ok: false, reason: 'run-id-invalid', detail: runId };
   let entries: Array<{ name: string; isDirectory(): boolean }>;
   try {
@@ -344,9 +367,9 @@ function findCandidateByRunId(
     if (!entry.isDirectory() || !isSafeSegment(entry.name)) continue;
     const path = candidateFile(stateRoot, identity, entry.name, runId);
     if (!existsSync(path)) continue;
-    const read = readCandidate(stateRoot, identity, entry.name, runId);
+    const read = readCandidateFile(stateRoot, identity, entry.name, runId);
     if (!read.ok) return { ok: false, reason: 'candidate-invalid', detail: `${entry.name}/${runId}` };
-    return { ok: true, value: { botId: entry.name, candidate: read.value, path } };
+    return { ok: true, value: { botId: entry.name, ...read.value, path } };
   }
   return { ok: true, value: null };
 }
@@ -409,7 +432,8 @@ export function candidateReviewItem(input: {
  * Turn one finished run into a fixture candidate and the review item that asks
  * about it. Every check runs before the first write, so a refusal leaves the
  * state root byte for byte unchanged. The prompt is the bot's acceptance stub
- * prompt, the request text an on-request acceptance run would carry.
+ * prompt, the request text an on-request acceptance run would carry, and it
+ * keeps what that stub expects.
  *
  * @returns Where the candidate landed, or the first refusal.
  */
@@ -452,15 +476,20 @@ export function writeCandidate(input: WriteCandidateInput): Result<WriteCandidat
 
   const stub = readAcceptance(join(input.checkoutRoot, 'bots', botId));
   const prompt = stub.ok ? stub.value.prompt : null;
-  if (prompt !== null) {
-    const hidden = findHiddenCharacter(prompt);
-    if (hidden !== null) {
-      return { ok: false, reason: 'fixture-hidden-character', detail: `${hidden.codePoint} at line ${hidden.line}` };
+  const expect = stub.ok ? stub.value.expect : null;
+  // The review shows both, so the expected lines are held to what the prompt is.
+  const shown = [...(prompt === null ? [] : [prompt]), ...(expect?.answerContains ?? [])];
+  if (shown.length > 0) {
+    for (const text of shown) {
+      const hidden = findHiddenCharacter(text);
+      if (hidden !== null) return { ok: false, reason: 'fixture-hidden-character', detail: `${hidden.codePoint} at line ${hidden.line}` };
     }
     const allKnown = collectAllKnownSecrets(input.env ?? process.env, input.checkoutRoot, input.stateRoot, input.identity);
     if (!allKnown.ok) return allKnown;
-    const match = findSecretLiteral(prompt, allKnown.value);
-    if (match !== null) return { ok: false, reason: 'fixture-secret', detail: match.name };
+    for (const text of shown) {
+      const match = findSecretLiteral(text, allKnown.value);
+      if (match !== null) return { ok: false, reason: 'fixture-secret', detail: match.name };
+    }
   }
 
   const now = input.now ?? new Date();
@@ -470,6 +499,7 @@ export function writeCandidate(input: WriteCandidateInput): Result<WriteCandidat
     sourceRunId: input.runId,
     definitionDigest: record.identity.definitionDigest,
     prompt,
+    expect,
     state: 'candidate',
     createdAt: now.toISOString(),
     reviewedBy: null,
@@ -508,7 +538,9 @@ export function writeCandidate(input: WriteCandidateInput): Result<WriteCandidat
 /**
  * The half of an answer that runs before anything is written. A damaged
  * candidate refuses the answer so the operator sees it; a missing one is no
- * candidate and settles nothing.
+ * candidate and settles nothing. With `shown`, the digest of the candidate file
+ * the operator read, a file that is gone or holds other bytes refuses
+ * `proposal-changed`.
  *
  * @returns `fits` to go on, `not-a-candidate` for any other item, or the refusal.
  */
@@ -516,10 +548,14 @@ export function checkCandidateAnswer(input: {
   stateRoot: string;
   identity: string;
   item: NeedsYouItem;
+  shown?: string | null;
 }): Result<'fits' | 'not-a-candidate'> {
   if (itemKind(input.item) !== 'fixture-candidate') return { ok: true, value: 'not-a-candidate' };
   const found = findCandidateByRunId(input.stateRoot, input.identity, input.item.runId);
   if (!found.ok) return found;
+  if (typeof input.shown === 'string' && found.value?.digest !== input.shown) {
+    return { ok: false, reason: 'proposal-changed', detail: input.item.runId };
+  }
   if (found.value === null) return { ok: true, value: 'not-a-candidate' };
   return { ok: true, value: 'fits' };
 }
@@ -527,7 +563,8 @@ export function checkCandidateAnswer(input: {
 /**
  * The half of an answer that runs after the answer is written. A confirm
  * promotes the candidate, a reject retires it, and both record who answered
- * and when.
+ * and when. `shown` is compared again here, because the file can change between
+ * the check and this write.
  *
  * @returns `recorded`, `not-a-candidate` for any other item, or the refusal.
  */
@@ -536,12 +573,17 @@ export function settleCandidateAnswer(input: {
   identity: string;
   item: NeedsYouItem;
   decision: 'confirm' | 'reject';
+  shown?: string | null;
 }): Result<'recorded' | 'not-a-candidate'> {
   if (itemKind(input.item) !== 'fixture-candidate') return { ok: true, value: 'not-a-candidate' };
   if (input.item.answer === null) return { ok: false, reason: 'item-unanswered', detail: input.item.id };
   const found = findCandidateByRunId(input.stateRoot, input.identity, input.item.runId);
   if (!found.ok) return found;
   if (found.value === null) return { ok: true, value: 'not-a-candidate' };
+  // A settled candidate holds other bytes because the settle wrote them, so the same answer sent twice still passes.
+  if (typeof input.shown === 'string' && found.value.candidate.state === 'candidate' && found.value.digest !== input.shown) {
+    return { ok: false, reason: 'proposal-changed', detail: input.item.runId };
+  }
   const answer = normalizeAnswer(input.item.answer);
   const updated: FixtureCandidate = {
     ...found.value.candidate,

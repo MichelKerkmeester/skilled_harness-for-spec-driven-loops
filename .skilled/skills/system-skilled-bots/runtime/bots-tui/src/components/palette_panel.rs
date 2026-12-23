@@ -16,14 +16,23 @@ use ratatui::widgets::{Clear, Paragraph};
 use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
+use crate::components::status_mark::standing_mark;
 use crate::components::{palette_confirm, panel};
 use crate::layout::overlay::rule_rows;
-use crate::layout::palette::menu;
-use crate::state::{MenuEntry, State};
+use crate::layout::palette::{menu, TALLER};
+use crate::state::{Command, MenuEntry, RunStanding, State};
 use crate::style::look::{Look, Surface};
 
 // ───────────────────────────────────────────────────────────────────
-// 2. CORE LOGIC
+// 2. CONSTANTS
+// ───────────────────────────────────────────────────────────────────
+
+/// The least cells between an entry's name and its words. With one the two read as one sentence
+/// wherever no ink parts them.
+const NAME_GAP: usize = 2;
+
+// ───────────────────────────────────────────────────────────────────
+// 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
 /// Draws the command menu at the bottom of the main pane, as tall as its own content.
@@ -66,20 +75,28 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
         palette.selected,
         usize::from(rect.width),
     ));
-    lines.push(Line::default());
-    lines.push(Line::styled(
-        format!("/{}", crate::text::printable(&palette.filter)),
-        raised.role(|roles| roles.row),
-    ));
+    // Under a confirm line in a low pane the head gives up its blank rows and then the filter.
+    let spaced = placed.head > 2;
+    if spaced {
+        lines.push(Line::default());
+    }
+    if placed.head > 1 {
+        lines.push(Line::styled(
+            format!("/{}", crate::text::printable(&palette.filter)),
+            raised.role(|roles| roles.row),
+        ));
+    }
     // A command that refused says why on the row under the line it read, so the menu keeps its
     // height and the line stays there to mend.
-    lines.push(match palette.refusal.as_deref() {
-        Some(refusal) => Line::styled(
-            crate::text::printable(refusal),
-            raised.role(|roles| roles.flag_failed),
-        ),
-        None => Line::default(),
-    });
+    if spaced {
+        lines.push(match palette.refusal.as_deref() {
+            Some(refusal) => Line::styled(
+                crate::text::printable(refusal),
+                raised.role(|roles| roles.flag_failed),
+            ),
+            None => Line::default(),
+        });
+    }
     // A filter that matches nothing says so, so an empty panel never reads as a slow one.
     if entries.is_empty() && !palette.filter.is_empty() {
         lines.push(Line::styled(
@@ -93,10 +110,20 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     // A row no match armed is a row Enter ignores, so the mark waits for the key that arms one.
     let armed = crate::state::palette_armed(state);
     // A key's label can be longer than the sheet's name column, so the column grows to the longest
-    // name plus one blank and every detail still starts in the same one.
+    // name in view plus its gap and every detail still starts in the same one. A longer name out
+    // of view takes no room from the details.
     let columns = entries
         .iter()
-        .map(|entry| UnicodeWidthStr::width(entry.command.name()) + 1)
+        .take(placed.window.1)
+        .skip(placed.window.0)
+        .map(|entry| match &entry.command {
+            command @ (Command::RunDetail(id) | Command::OlderSteps(id)) => {
+                crate::state::run_label(state, id).map_or(0, |(age, _)| {
+                    UnicodeWidthStr::width(run_name(command, &age).as_str()) + NAME_GAP
+                })
+            }
+            command => UnicodeWidthStr::width(command.name()) + NAME_GAP,
+        })
         .max()
         .unwrap_or(0)
         .max(look.spacing().palette_name);
@@ -111,9 +138,15 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
             true => raised.on(Surface::Selection),
             false => raised,
         };
+        // A run reads by its age and how it ended, the two things that tell one run from another.
+        let run = match &entry.command {
+            Command::RunDetail(id) | Command::OlderSteps(id) => crate::state::run_label(state, id),
+            _ => None,
+        };
         lines.push(entry_line(
             &entry_look,
             entry,
+            run.as_ref(),
             marked,
             columns,
             needle,
@@ -121,14 +154,37 @@ pub fn draw_palette(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
         ));
     }
     if placed.confirm {
-        if let Some(confirm) = crate::layout::palette::confirm_line(state, true) {
-            lines.push(Line::default());
+        if let Some(confirm) = crate::layout::palette::confirm_line(state) {
+            if placed.window.0 < placed.window.1 {
+                lines.push(Line::default());
+            }
             lines.extend(palette_confirm::text_lines(
                 &confirm,
                 usize::from(rect.width),
                 raised.role(|roles| roles.row),
             ));
         }
+    }
+    if placed.taller {
+        lines.extend(palette_confirm::text_lines(
+            TALLER,
+            usize::from(rect.width),
+            raised.role(|roles| roles.row),
+        ));
+    }
+    if placed.command {
+        let chosen = entries.get(palette.selected).filter(|_| armed);
+        let command = chosen
+            .and_then(|entry| command_line(state, &entry.command))
+            .unwrap_or_default();
+        lines.push(Line::styled(
+            cut_middle(
+                &command,
+                usize::from(rows.width),
+                look.glyph(|glyphs| glyphs.ellipsis),
+            ),
+            raised.role(|roles| roles.row_meta),
+        ));
     }
     // The armed entry is built on the selection surface so its inks are chosen against the band,
     // and the band runs across the panel's whole width.
@@ -154,17 +210,56 @@ fn title_line(look: &Look, entries: &[MenuEntry], selected: usize, width: usize)
     ])
 }
 
+/// The command an entry sends to the bots program, absent for one the screen carries out itself.
+fn command_line(state: &State, command: &Command) -> Option<String> {
+    let line = match command {
+        Command::Verb(verb) => format!(
+            "bots {} -- {}",
+            verb.word(),
+            crate::state::menu_bot(state)?.0
+        ),
+        Command::RunDetail(id) => format!("bots runs show -- {id}"),
+        _ => return None,
+    };
+    Some(crate::text::printable(&line))
+}
+
+/// A command too long for its row keeps both ends, because the id at its end is what tells one
+/// run from another.
+fn cut_middle(line: &str, width: usize, ellipsis: &str) -> String {
+    let chars: Vec<char> = line.chars().collect();
+    if UnicodeWidthStr::width(line) <= width {
+        return line.to_string();
+    }
+    let kept = width.saturating_sub(UnicodeWidthStr::width(ellipsis));
+    let tail = (kept / 2).min(chars.len());
+    let head = (kept - tail).min(chars.len() - tail);
+    let start: String = chars[..head].iter().collect();
+    let end: String = chars[chars.len() - tail..].iter().collect();
+    format!("{start}{ellipsis}{end}")
+}
+
+/// The name of an entry for one run: what it opens and the age that tells the run from the others.
+fn run_name(command: &Command, age: &str) -> String {
+    match command {
+        Command::OlderSteps(_) => format!("{} {age}", command.name()),
+        _ => format!("run {age}"),
+    }
+}
+
 /// One entry: the mark the selected row opens with, its verb padded to the sheet's column so every
 /// command starts in the same one, and the command the verb runs, muted.
 fn entry_line(
     look: &Look,
     entry: &MenuEntry,
+    past: Option<&(String, RunStanding)>,
     marked: bool,
     columns: usize,
     needle: &str,
     width: usize,
 ) -> Line<'static> {
-    let name = entry.command.name();
+    let label = past.map(|(age, _)| run_name(&entry.command, age));
+    let name = label.as_deref().unwrap_or_else(|| entry.command.name());
     // Where no band marks the armed entry, its mark and its verb take the picked ink.
     let picked = |style: Style| match marked {
         true => style.patch(look.role(|roles| roles.row_picked)),
@@ -199,13 +294,35 @@ fn entry_line(
     }
     let pad = columns.saturating_sub(UnicodeWidthStr::width(name));
     spans.push(Span::styled(" ".repeat(pad), row));
+    let mut room = width.saturating_sub(2 + UnicodeWidthStr::width(name).max(columns));
+    if let Some((_, standing)) = past {
+        let mark = standing_mark(standing, look);
+        room = room.saturating_sub(mark.width() + 1);
+        spans.extend([mark, Span::raw(" ")]);
+    }
+    // The key stands whole at the end, so only the words in front of it are cut.
+    let key = entry.key.map(|key| {
+        let separator = look.glyph(|glyphs| glyphs.separator);
+        format!(" {separator} {key}")
+    });
+    let key = key.unwrap_or_default();
+    room = room.saturating_sub(UnicodeWidthStr::width(key.as_str()));
     // A detail wider than the room left ends on the ellipsis after its last whole word, so a cut
     // entry reads as cut rather than running into the panel's edge or stopping inside a word.
-    let room = width.saturating_sub(2 + UnicodeWidthStr::width(name).max(columns));
-    let detail = crate::text::printable(&entry.detail);
+    let mut detail = crate::text::printable(&entry.detail);
+    // The count of the steps goes before the reason of a failure is cut.
+    if let Some((reason, standing)) = past.and_then(|(_, run)| Some((run.reason.as_ref()?, run))) {
+        if UnicodeWidthStr::width(detail.as_str()) > room {
+            let separator = look.glyph(|glyphs| glyphs.separator);
+            detail = format!("{} {separator} {reason}", standing.words);
+        }
+    }
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let fitted = crate::text::clip_words(&detail, room, ellipsis);
-    spans.push(Span::styled(fitted, look.role(|roles| roles.row_meta)));
+    spans.push(Span::styled(
+        format!("{fitted}{key}"),
+        look.role(|roles| roles.row_meta),
+    ));
     Line::from(spans)
 }
 
@@ -248,7 +365,7 @@ fn strong(look: &Look) -> Style {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 3. TESTS
+// 4. TESTS
 // ───────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
@@ -302,32 +419,60 @@ mod tests {
     /// draws a box, because the panel's only frame is the rule.
     #[test]
     fn menu_docks_under_one_rule_with_no_box() {
-        // The keys are entries too, so the filter keeps the health command and its key.
         let state = state_with("health", 80, 19);
         let rows = drawn(&state, 80, 19);
-        assert_eq!(rows[12].trim_end(), format!(" {}", "\u{2500}".repeat(78)));
-        for row in &rows[13..] {
+        assert_eq!(rows[13].trim_end(), format!(" {}", "\u{2500}".repeat(78)));
+        for row in &rows[14..] {
             for corner in ['\u{250c}', '\u{2510}', '\u{2502}', '\u{2514}', '\u{2518}'] {
                 assert!(!row.contains(corner), "{row:?}");
             }
         }
-        assert!(rows[13].starts_with(" Commands"), "{:?}", rows[13]);
-        assert!(rows[13].trim_end().ends_with("1 of 2"), "{:?}", rows[13]);
+        assert!(rows[14].starts_with(" Commands"), "{:?}", rows[14]);
+        assert!(rows[14].trim_end().ends_with("1 of 1"), "{:?}", rows[14]);
     }
 
     /// The filter line and the one entry stand at the panel's first column, with the mark in front
     /// of the entry Enter runs and the command it would send muted beside the verb.
     #[test]
     fn menu_names_its_filter_its_selection_and_the_command_it_runs() {
-        // The command comes before the key that names the same word.
         let state = state_with("hea", 80, 19);
         let rows = drawn(&state, 80, 19);
-        assert!(rows[13].trim_end().ends_with("1 of 2"), "{:?}", rows[13]);
-        assert_eq!(rows[15].trim_end(), " /hea");
-        assert_eq!(
-            rows[17].trim_end(),
-            "   health       what each bot needs from you"
+        assert!(rows[14].trim_end().ends_with("1 of 1"), "{:?}", rows[14]);
+        assert_eq!(rows[16].trim_end(), " /hea");
+        let entry = rows[18].trim_end();
+        assert!(
+            entry.starts_with("   health   what each bot needs"),
+            "{entry}"
         );
+        assert!(
+            entry.ends_with(" Alt+S"),
+            "the entry names its key: {entry}"
+        );
+    }
+
+    /// A menu too narrow for the words of an entry cuts them and keeps the key whole.
+    #[test]
+    fn a_narrow_menu_keeps_the_key_of_an_entry() {
+        let mut state = state_with("steps", 46, 19);
+        state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
+        let rows = drawn(&state, 46, 19);
+        let entry = rows.iter().find(|row| row.contains("   steps "));
+        let entry = entry.expect("the entry is drawn").trim_end();
+        assert!(entry.ends_with("\u{2026} \u{b7} Ctrl+T"), "{entry}");
+    }
+
+    /// A long name further down the list takes no room from the words in view.
+    #[test]
+    fn a_name_out_of_view_cuts_no_words() {
+        let mut state = state_with("", 46, 60);
+        state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
+        let words_at = |height: u16| {
+            let rows = drawn(&state, 46, height);
+            let entry = rows.iter().find(|row| row.contains("  health "));
+            entry.and_then(|entry| entry.find("what"))
+        };
+        assert!(words_at(18).is_some());
+        assert!(words_at(18) < words_at(60), "a long name is in the list");
     }
 
     /// A filter that matches nothing says so under its blank row, so an empty menu never reads as
@@ -376,10 +521,10 @@ mod tests {
     #[test]
     fn menu_bolds_every_matched_letter() {
         assert!(!strong(&look()).add_modifier.is_empty());
-        // `nw` spells the initials of `next waiting`, at the sixth and eleventh characters.
-        assert_eq!(bold_columns("nw", "Alt+N next waiting"), vec![6, 11]);
-        // `ref` runs from the start of `refresh`, so the lone `r` key before it stays plain.
-        assert_eq!(bold_columns("ref", "r refresh"), vec![2, 3, 4]);
+        // `nq` spells the initials of `Next question`, at the seventh and twelfth characters.
+        assert_eq!(bold_columns("nq", "Ctrl+N Next question"), vec![7, 12]);
+        // `ref` runs from the start of `refresh`, the name a letter command has in the menu.
+        assert_eq!(bold_columns("ref", "refresh"), vec![0, 1, 2]);
     }
 
     /// A pane shorter than the menu keeps the head alone and takes no row of its own, so the panel
@@ -390,5 +535,22 @@ mod tests {
         let placed = menu(&state, Rect::new(0, 0, 24, 1));
         assert_eq!(placed.panel, Rect::new(1, 0, 22, 1));
         assert_eq!(placed.window, (0, 0));
+    }
+
+    /// The plain words stand on the entry and the command it sends stands on the menu's last
+    /// row, so neither one is lost.
+    #[test]
+    fn menu_shows_the_command_of_the_chosen_entry_on_its_last_row() {
+        let mut state = state_with("", 80, 24);
+        state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
+        let rows = drawn(&state, 80, 24);
+        assert!(rows.concat().contains("start a run now"), "{rows:?}");
+        assert_eq!(rows[23].trim(), "bots run -- digest");
+        if let Some(palette) = state.palette.as_mut() {
+            palette.filter = "pau".to_string();
+        }
+        let rows = drawn(&state, 80, 24);
+        // A short list leaves the tall pane's blank row under the panel, so it ends above that.
+        assert_eq!(rows[22].trim(), "bots pause -- digest");
     }
 }

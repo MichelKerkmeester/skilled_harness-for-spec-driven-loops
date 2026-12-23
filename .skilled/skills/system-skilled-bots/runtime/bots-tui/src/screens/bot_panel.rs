@@ -13,14 +13,18 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 
 use crate::components::clip_spans;
 use crate::components::group_heading;
 use crate::components::sidebar;
 use crate::model::StatusRow;
-use crate::state::{bots_by_attention, group_of, panel_bots, shown_bot, Group, State};
+use crate::state::{
+    bots_by_attention, group_of, panel_bots, questions_unread, shown_bot, Group, State,
+};
 use crate::style::look::{Look, Surface};
+use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -42,6 +46,10 @@ pub enum Entry {
     Name(String),
     /// A bot's second line: what it asks for now.
     News(String),
+    /// Another repository where questions wait, by its identity.
+    Elsewhere(String),
+    /// How many questions wait in that repository.
+    ElsewhereCount(String),
     /// The blank between two groups.
     Blank,
     /// How many bots stand above the window, on its first row.
@@ -57,10 +65,10 @@ pub enum Entry {
 pub enum Hit {
     /// A bot's line, which shows that bot.
     Bot(String),
+    /// Another repository's rows, by its identity, which open the page that leads there.
+    Elsewhere(String),
     /// A quiet group's heading, which folds the group while it draws open and opens it otherwise.
     Group(Group, bool),
-    /// The shown bot's lines while the page is expanded, which give the list its rows back.
-    List,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -80,6 +88,38 @@ pub fn groups(state: &State) -> Vec<(Group, Vec<&StatusRow>)> {
     }
     out.sort_by_key(|(group, _)| *group);
     out
+}
+
+/// The other repositories where a question waits, with how many. A filter lists bots, so none
+/// stands in a filtered list.
+fn elsewhere(state: &State) -> Vec<(&str, u64)> {
+    if state.panel_filter.is_some() {
+        return Vec::new();
+    }
+    let Some(checkout) = state.status.rows.checkout.as_ref() else {
+        return Vec::new();
+    };
+    checkout
+        .waiting_elsewhere
+        .iter()
+        .filter(|other| other.waiting > 0)
+        .map(|other| (other.identity.as_str(), other.waiting))
+        .collect()
+}
+
+/// The rows the pick of the list can stand on, in the order the list draws them.
+pub fn stops(state: &State) -> Vec<Hit> {
+    let bots = panel_bots(state);
+    let at = bots.partition_point(|row| group_of(state, row) < Group::Elsewhere);
+    let mut stops: Vec<Hit> = bots
+        .iter()
+        .map(|row| Hit::Bot(row.bot_id.clone()))
+        .collect();
+    let others = elsewhere(state)
+        .into_iter()
+        .map(|(identity, _)| Hit::Elsewhere(identity.to_string()));
+    stops.splice(at..at, others);
+    stops
 }
 
 /// Whether a group's rows draw: a group that asks for a look always, and a quiet one while a
@@ -128,9 +168,27 @@ fn entries_with(state: &State, open: &dyn Fn(Group, &[&StatusRow]) -> bool) -> V
             return vec![Entry::Note(filter.empty_line())];
         }
     }
-    for (at, (group, rows)) in groups(state).into_iter().enumerate() {
+    let others = elsewhere(state);
+    let mut groups = groups(state);
+    if !others.is_empty() {
+        let at = groups.partition_point(|(group, _)| *group < Group::Elsewhere);
+        groups.insert(at, (Group::Elsewhere, Vec::new()));
+    }
+    for (at, (group, rows)) in groups.into_iter().enumerate() {
         if at > 0 {
             entries.push(Entry::Blank);
+        }
+        if group == Group::Elsewhere {
+            entries.push(Entry::Heading {
+                group,
+                count: others.len(),
+                open: true,
+            });
+            for (identity, _) in &others {
+                entries.push(Entry::Elsewhere(identity.to_string()));
+                entries.push(Entry::ElsewhereCount(identity.to_string()));
+            }
+            continue;
         }
         let open = open(group, &rows);
         entries.push(Entry::Heading {
@@ -143,7 +201,9 @@ fn entries_with(state: &State, open: &dyn Fn(Group, &[&StatusRow]) -> bool) -> V
         }
         for row in rows {
             entries.push(Entry::Name(row.bot_id.clone()));
-            entries.push(Entry::News(row.bot_id.clone()));
+            if sidebar::has_news_line(state, row, group) {
+                entries.push(Entry::News(row.bot_id.clone()));
+            }
         }
     }
     entries
@@ -174,7 +234,11 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
     let shown = shown_bot(state);
     let target = all
         .iter()
-        .position(|entry| matches!(entry, Entry::Name(id) if Some(id.as_str()) == shown))
+        .position(|entry| match (entry, state.picked_elsewhere()) {
+            (Entry::Elsewhere(id), Some(page)) => *id == page.identity,
+            (Entry::Name(id), None) => Some(id.as_str()) == shown,
+            _ => false,
+        })
         .unwrap_or(0);
     // The window is the rows left once a count line stands at each end it cuts, and it starts as
     // low as it must for the shown bot's second line to stay inside it.
@@ -193,6 +257,7 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
                 && end > start + 1
                 && match &all[end - 1] {
                     Entry::Name(id) => all[end] == Entry::News(id.clone()),
+                    Entry::Elsewhere(id) => all[end] == Entry::ElsewhereCount(id.clone()),
                     Entry::Blank | Entry::Heading { open: true, .. } => true,
                     _ => false,
                 }
@@ -219,7 +284,7 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
 }
 
 /// Drawing and hit testing share the rows below the panel title and its rule.
-pub fn list_rect(pane: ratatui::layout::Rect, titled: bool) -> ratatui::layout::Rect {
+pub fn list_rect(pane: Rect, titled: bool) -> Rect {
     let mut inset = crate::layout::pane::inset(pane, titled);
     // The selection mark stands in the page margin one column left of the pane, so the list
     // reaches that column and stops one short of the divider, which keeps the age column where
@@ -229,79 +294,43 @@ pub fn list_rect(pane: ratatui::layout::Rect, titled: bool) -> ratatui::layout::
     inset
 }
 
+/// Where the list stands while it is the one view drawn into `pane`, after the row its title takes.
+///
+/// The header line already names the screen and counts the bots, so a title row is drawn only while
+/// the title says more: a filter, or a read that failed. `titled` is a frame whose rule stands
+/// above the pane and not on its first row.
+pub fn view_rects(state: &State, pane: Rect, titled: bool) -> (Option<Rect>, Rect) {
+    let ruled = pane.height >= crate::layout::pane::RULED_FROM_ROWS;
+    let named = ruled && (state.panel_filter.is_some() || state.board.error.is_some());
+    let mut list = crate::layout::pane::inset(pane, false);
+    if titled && ruled && !named {
+        list.y -= 1;
+        list.height += 1;
+    }
+    // The selection mark stands in the page margin one column left of the pane.
+    list.x = list.x.saturating_sub(1);
+    list.width = pane.right() - list.x;
+    // The rows that say why a read failed stand under the list.
+    let failure = crate::layout::frame::questions_failure(state).len();
+    list.height = list.height.saturating_sub(failure as u16);
+    let title = Rect::new(pane.x, pane.y, pane.width, 1);
+    (named.then_some(title), list)
+}
+
 /// What a click on the row at `index` of a region `rows` tall reaches.
 pub fn hit_at(state: &State, rows: usize, index: usize) -> Option<Hit> {
     match entries(state, rows).into_iter().nth(index)? {
         Entry::Name(id) | Entry::News(id) => Some(Hit::Bot(id)),
         Entry::Heading { group, open, .. } if group.quiet() => Some(Hit::Group(group, open)),
+        Entry::Elsewhere(id) | Entry::ElsewhereCount(id) => Some(Hit::Elsewhere(id)),
         _ => None,
     }
-}
-
-/// The key that gives a stacked panel its rows back while the page is expanded, as the strip
-/// names it at its right edge.
-pub const COLLAPSE_HINT: (&str, &str) = ("Esc", " all bots");
-
-/// The shown bot's two lines while a narrow terminal's page holds the panel's rows: its name line,
-/// with the key that brings the list back at the right edge when `hint` holds, then what it asks
-/// for now. The shown bot keeps its selection band when focus moves to the page.
-/// A state that shows no bot draws the panel's title alone.
-pub fn strip_lines(state: &State, look: &Look, width: usize, hint: bool) -> Vec<Line<'static>> {
-    let bots = bots_by_attention(state);
-    let row = shown_bot(state).and_then(|id| bots.iter().copied().find(|row| row.bot_id == id));
-    let Some(row) = row else {
-        return vec![indented(title(state, look))];
-    };
-    let row_look = &look.on(Surface::Selection);
-    let group = group_of(state, row);
-    let (key, words) = COLLAPSE_HINT;
-    let room = match hint {
-        true => key.len() + words.len() + 1,
-        false => 0,
-    };
-    let mut name = sidebar::panel_name_line(
-        state,
-        row_look,
-        row,
-        group,
-        true,
-        width.saturating_sub(room + 2 * usize::from(hint)),
-    );
-    let used = name.width();
-    if hint && width >= used + room + 2 {
-        name.spans.push(Span::raw(" ".repeat(width - used - room)));
-        // The key and its words in the status bar's own roles, so the strip reads as a hint.
-        name.spans
-            .push(Span::styled(key, look.role(|roles| roles.footer_key)));
-        name.spans.push(Span::styled(
-            format!("{words} "),
-            look.role(|roles| roles.footer),
-        ));
-    }
-    vec![
-        name,
-        indented(sidebar::panel_news_line(
-            state,
-            row_look,
-            row,
-            group,
-            width.saturating_sub(1),
-        )),
-    ]
 }
 
 /// The panel's title: how many bots it lists, the filter and how many bots it hides while one is
 /// on, marked stale while the board read failed, because its groups may then be out of date.
 pub fn title(state: &State, look: &Look) -> Line<'static> {
     let mut line = sidebar::title(state, look);
-    if crate::state::context_stack(state).first() == Some(&crate::keys::Context::Panel) {
-        line.spans
-            .push(Span::styled("   /   ", look.role(|roles| roles.pane_rule)));
-        line.spans.push(Span::styled(
-            "SELECT",
-            look.role(|roles| roles.pane_title_focus),
-        ));
-    }
     if let Some(filter) = state.panel_filter {
         let separator = look.glyph(|glyphs| glyphs.separator);
         let hidden = bots_by_attention(state).len() - panel_bots(state).len();
@@ -333,7 +362,9 @@ fn indented(mut line: Line<'static>) -> Line<'static> {
 /// The panel's lines for a region `width` wide and `rows` tall. The shown bot stays selected
 /// while the page holds the keys.
 pub fn lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<Line<'static>> {
-    let shown = shown_bot(state);
+    // One row of the list is picked, so no bot is marked while another repository is.
+    let away = state.picked_elsewhere().map(|page| page.identity.as_str());
+    let shown = shown_bot(state).filter(|_| away.is_none());
     let banded = look.on(Surface::Selection);
     let meta = look.role(|roles| roles.row_meta);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
@@ -341,9 +372,13 @@ pub fn lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<Line<
     let row_of = |id: &str| bots.iter().copied().find(|row| row.bot_id == id);
     let width = width.saturating_sub(1);
     let draw = |entry| match entry {
-        Entry::Heading { group, count, open } => {
-            group_heading::panel_line(group, count, open, width, look)
-        }
+        Entry::Heading { group, count, open } => match group {
+            // With no list of the questions, the status read alone says who was asked.
+            Group::NeedsYou if questions_unread(state) => {
+                group_heading::titled_panel_line("May need you", group, count, open, width, look)
+            }
+            _ => group_heading::panel_line(group, count, open, width, look),
+        },
         Entry::Name(id) => match row_of(&id) {
             Some(row) => {
                 let marked = shown == Some(id.as_str());
@@ -369,6 +404,51 @@ pub fn lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<Line<
             }
             None => Line::default(),
         },
+        Entry::Elsewhere(identity) => {
+            let marked = away == Some(identity.as_str());
+            let look = if marked { &banded } else { look };
+            let (glyph, ink) = sidebar::group_mark(look, Group::Elsewhere);
+            let plain = look.role(|roles| roles.row);
+            let (mark, name) = match marked {
+                true => (
+                    look.glyph(|glyphs| glyphs.focus_mark),
+                    plain.patch(look.role(|roles| roles.row_picked)),
+                ),
+                false => (" ", plain),
+            };
+            clip_spans(
+                vec![
+                    Span::styled(mark, name),
+                    Span::raw(" "),
+                    Span::styled(glyph, ink),
+                    Span::raw(" "),
+                    Span::styled(printable(&identity), name),
+                ],
+                width,
+                ellipsis,
+            )
+        }
+        Entry::ElsewhereCount(identity) => {
+            let waiting = elsewhere(state)
+                .into_iter()
+                .find(|(other, _)| *other == identity)
+                .map_or(0, |(_, waiting)| waiting);
+            let noun = if waiting == 1 {
+                "question"
+            } else {
+                "questions"
+            };
+            let marked = away == Some(identity.as_str());
+            let look = if marked { &banded } else { look };
+            clip_spans(
+                vec![Span::styled(
+                    format!("    {waiting} {noun}"),
+                    look.role(|roles| roles.tile),
+                )],
+                width,
+                ellipsis,
+            )
+        }
         Entry::Note(note) => clip_spans(
             vec![Span::styled(format!(" {note}"), meta)],
             width,
@@ -395,7 +475,7 @@ pub fn lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<Line<
     entries(state, rows)
         .into_iter()
         .map(|entry| match entry {
-            Entry::Name(_) => draw(entry),
+            Entry::Name(_) | Entry::Elsewhere(_) => draw(entry),
             _ => indented(draw(entry)),
         })
         .collect()
@@ -508,13 +588,53 @@ mod tests {
         assert_eq!(hit_at(&state, 20, 3), Some(Hit::Bot("never".to_string())));
     }
 
+    /// A bot that only the status read says is asked stands under a heading that admits the doubt.
+    #[test]
+    fn an_unread_question_is_headed_may_need_you() {
+        let mut state = with_bots(vec![bot("ran", true)]);
+        state.status.rows.rows.push(StatusRow {
+            kind: "needs-you".to_string(),
+            bot_id: "ran".to_string(),
+            state: "needs-you".to_string(),
+            ..StatusRow::default()
+        });
+        state.inbox.error = Some("index locked".to_string());
+        let look = Look::new(
+            &crate::style::sheet::SHEET,
+            crate::style::look::Tier::C16,
+            false,
+            false,
+        );
+        let drawn: Vec<String> = lines(&state, &look, 40, 20)
+            .iter()
+            .map(ToString::to_string)
+            .collect();
+        assert_eq!(drawn[0].trim_end(), " MAY NEED YOU  1", "{drawn:#?}");
+        assert!(
+            drawn[2].contains("Open question, text not read"),
+            "{drawn:#?}"
+        );
+    }
+
     /// A panel too short to show every group open folds its quiet groups, as a crowded panel
     /// always has, while one that fits them shows them open, as the approved mockups draw Done.
     #[test]
     fn quiet_groups_open_only_while_the_whole_panel_fits() {
         let state = with_bots(vec![bot("ran", true), bot("never", false)]);
         let heading = |rows| entries(&state, rows)[0].clone();
-        assert!(matches!(heading(7), Entry::Heading { open: true, .. }));
-        assert!(matches!(heading(6), Entry::Heading { open: false, .. }));
+        // The bot that never ran has no news, so the whole panel is six rows.
+        assert!(matches!(heading(6), Entry::Heading { open: true, .. }));
+        assert!(matches!(heading(5), Entry::Heading { open: false, .. }));
+    }
+
+    /// A bot that is done with neither a result nor a time to show takes one row.
+    #[test]
+    fn a_done_bot_without_news_takes_one_row() {
+        let mut quiet = bot("quiet", true);
+        if let Some(run) = quiet.last_run.as_mut() {
+            run.dispatched_at = None;
+        }
+        let state = with_bots(vec![quiet]);
+        assert_eq!(entries(&state, 20).len(), 2, "{:?}", entries(&state, 20));
     }
 }

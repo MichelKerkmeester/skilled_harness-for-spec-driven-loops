@@ -9,7 +9,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use crate::ids::{EpochMs, ItemId, Surface};
-use crate::model::{ActivityGroup, ActivityRow, RunState};
+use crate::model::{ActivityGroup, ActivityRow, Answer, RunState};
 
 use super::{refusal_of, refusal_words, waiting, State};
 
@@ -108,6 +108,24 @@ pub struct AnsweredRow {
     pub outcome: Outcome,
     /// The inbox generation when the mark was set.
     pub inbox_generation: u64,
+}
+
+/// The newest answer given from this window to one bot, as it was sent. A read of the questions
+/// leaves an answered one out, so this keeps what the screen already said about it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LastSaid {
+    /// The answered item.
+    pub id: ItemId,
+    /// The bot that got the answer.
+    pub bot: String,
+    /// Whether it was a yes, a no or words.
+    pub outcome: Outcome,
+    /// The answer itself.
+    pub answer: Answer,
+    /// When its reply landed.
+    pub at: EpochMs,
+    /// When a take back of it replied, absent until one did.
+    pub taken_back_at: Option<EpochMs>,
 }
 
 // ───────────────────────────────────────────────────────────────────

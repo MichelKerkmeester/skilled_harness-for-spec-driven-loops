@@ -25,7 +25,7 @@ For `:auto`, resolve the inputs from `$ARGUMENTS` and defaults. Ask only for a r
 | `channel` | Yes | Required for setup channel: any network channel (every `CHANNEL_NAMES` entry except `terminal`); the CLI refusal names the accepted ones. setup channel asks a typed yes before each install, so without a terminal run it with --check, which only reports. channel setup <channel> is its old name and keeps working. |
 | `fact` | Yes | Required for remember. The fact to add, passed as the first argument. |
 | `run_id` | Yes | Required for skill propose. The finished run id, passed after propose. |
-| `grant_id` | Yes | Required for grants revoke, the live grant id in the form <bot>.<kind>, read from bots grants list. |
+| `grant_id` | Yes | Required for grants revoke, the live grant id in the form <bot>.<kind>.<digest> or <bot>.bypass, read from bots grants list. |
 | `workflow_id` | Yes | Required for workflow approve, the workflow id that bots workflow check prints. |
 | `as` | No | Optional for run, passed as --as <name>. Records who started the run as the run record's actor. Without it the run records the OS user. |
 | `repo` | No | Optional consumer checkout, passed as --repo <path>. Defaults to the current working directory. |

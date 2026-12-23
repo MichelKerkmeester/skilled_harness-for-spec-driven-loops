@@ -28,14 +28,21 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { ACTION_KIND_FALLBACK, declaredKinds, matchedKinds, mentionedKinds } from './action-kind.js';
+import { approvalText } from './approval-text.js';
 import { readLinks } from './channel-link.js';
 import { chatTarget, enqueueChannel, ITEM_ANSWERED_KIND, listQueueEntries, noticeKey, promptEditKey, promptForm, promptSent, queueEntryFile, readQueueEntry } from './channel-queue.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, narrowTier, NUMBERED_ANSWERS_ONLY, promptOpenElsewhereReply, readChannelConfig, verbRefusedReply, withStateLock } from './channel.js';
-import { readNeedsYouItem } from './needs-you.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, REPLIES, TIER_VERBS, answeredPromptLine, channelLockFile, channelVerbCheck, narrowTier, NUMBERED_ANSWERS_ONLY, offersNoAlone, offersYesNo, promptOpenElsewhereReply, readChannelConfig, verbRefusedReply, withStateLock, wordsNotTakenReply, yesNotTakenReply } from './channel.js';
+import { commandKinds } from './command-kinds.js';
+import { cleanMessageText, resetCommand } from './conversation.js';
+import { approvalKindOf, askedQuestion, itemAction, itemKind, readNeedsYouItem } from './needs-you.js';
+import { takesYes } from './question-kind.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
 import { resolveSecret } from './secrets.js';
 import { channelFolder, ensureChannelState, isSafeSegment, writeStateFile } from './state-root.js';
 
+import type { ActionKind } from './action-kind.js';
+import type { ApprovalChange, ApprovalClash, ApprovalQuestion } from './approval-text.js';
 import type { QueueEntry } from './channel-queue.js';
 import type { ChannelConversation, ChannelName, ChannelResult, ChannelTier } from './channel.js';
 import type { NeedsYouItem } from './needs-you.js';
@@ -56,8 +63,23 @@ export const ESCALATION_WAITING = 'escalation-waiting';
 /** The evidence a waiting row carries once its queued prompt was ended because the item was answered first. */
 export const ESCALATION_CANCELLED = 'escalation-cancelled: item-answered';
 
-/** The two choices a prompt offers when its item names none. */
+/** The two choices of a question a plain yes settles, and of an approval its chat showed whole. */
 export const YES_NO_CHOICES: readonly string[] = Object.freeze(['YES', 'NO']);
+
+/** The one choice of an approval its chat could not show whole. */
+export const NO_ALONE_CHOICES: readonly string[] = Object.freeze(['NO']);
+
+/** The one choice of a proposal whose text no chat shows, in the word its review reads as a no. */
+export const REJECT_ALONE_CHOICES: readonly string[] = Object.freeze(['reject']);
+
+/**
+ * The channels whose listener hands over a line as it was typed, so an answer
+ * in words can come back. A mail, an SMS and an iMessage answer with a choice
+ * alone, and a push shows buttons only.
+ */
+const WORDS_CHANNELS: Readonly<Partial<Record<ChannelName, true>>> = Object.freeze({
+  terminal: true, telegram: true, slack: true, signal: true, whatsapp: true, discord: true, teams: true, matrix: true,
+});
 
 /**
  * The channels whose presses come back on a reply path the host links, not in
@@ -83,6 +105,8 @@ export interface PromptHolder {
   channel: ChannelName;
   conversation: string;
   sentAt: string;
+  /** What this chat's own message offered, set only when it differs from the prompt's, because one chat can show an action whole and another cannot. */
+  choices?: string[];
 }
 
 /**
@@ -94,6 +118,7 @@ export interface PromptHolder {
 export interface ApprovalPrompt {
   channel: ChannelName;
   conversation: string;
+  /** What the first message offered. Empty when the question wants the person's own words. */
   choices: string[];
   expiresAt: string;
   sentAt: string;
@@ -194,9 +219,9 @@ function nonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value !== '';
 }
 
-/** Whether a value is a non-empty array of strings, the only shape a choice list may take. */
+/** Whether a value is an array of strings, the only shape a choice list may take. An empty one belongs to a question that wants words. */
 function isChoiceList(value: unknown): value is string[] {
-  return Array.isArray(value) && value.length > 0 && value.every((entry) => typeof entry === 'string');
+  return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
 }
 
 /** Whether a value names a channel this build knows. */
@@ -214,6 +239,11 @@ export function isHolder(prompt: Pick<ApprovalPrompt, 'holders'>, chat: PromptCh
   return prompt.holders.some((holder) => sameChat(holder, chat));
 }
 
+/** What one chat's message offered. A chat the prompt names no holder for reads as the first message did. */
+function choicesIn(prompt: ApprovalPrompt, chat: PromptChat): string[] {
+  return prompt.holders.find((holder) => sameChat(holder, chat))?.choices ?? prompt.choices;
+}
+
 /** Make the first-holder fields repeat the first holder again after the list changed. */
 function mirrorFirstHolder(prompt: ApprovalPrompt): void {
   const first = prompt.holders[0];
@@ -225,9 +255,11 @@ function mirrorFirstHolder(prompt: ApprovalPrompt): void {
 /** Read one holder, or null when it is damaged. */
 function readHolder(value: unknown): PromptHolder | null {
   if (!isPlainObject(value)) return null;
-  const fields = value as { channel?: unknown; conversation?: unknown; sentAt?: unknown };
+  const fields = value as { channel?: unknown; conversation?: unknown; sentAt?: unknown; choices?: unknown };
   if (!isChannelName(fields.channel) || !nonEmptyString(fields.conversation) || typeof fields.sentAt !== 'string') return null;
-  return { channel: fields.channel, conversation: fields.conversation, sentAt: fields.sentAt };
+  // Without its own choices a holder reads the prompt's, which may offer a yes its message did not.
+  if (fields.choices !== undefined && !isChoiceList(fields.choices)) return null;
+  return { channel: fields.channel, conversation: fields.conversation, sentAt: fields.sentAt, ...(fields.choices === undefined ? {} : { choices: fields.choices }) };
 }
 
 /** Read one escalation target, or null when it is damaged. */
@@ -536,21 +568,150 @@ export function parseActionId(actionId: string): { itemId: string; index: number
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 4. WRITES
+// 4. WHAT A CHAT MAY ANSWER
 // ───────────────────────────────────────────────────────────────────
 
+/** What an item asks of a chat: approval of an action, or an answer that approves nothing. */
+export type ChatAsk =
+  | { kind: 'approval' }
+  | {
+      kind: 'answer';
+      /** The choices to press or number. Empty when only words answer the question. */
+      choices: string[];
+      /** Whether a typed line of the person's own is an answer too. */
+      words: boolean;
+    };
+
 /**
- * The choices a prompt offers.
+ * What an item asks of a chat, read from the item alone.
  *
- * An item that names options offers exactly those, and an item that names none
- * offers YES and NO. The list is copied, so a caller that edits what it gets
- * back never edits the item or the constant.
+ * A bot's own replies are offered only on a question that approves nothing. An
+ * approval offers YES and NO or NO alone, which `approvalText` decides from
+ * what one message holds. A skill and a test reach a chat without their text,
+ * so nobody there may confirm one. A question stored without saying what it
+ * asks for went out from an older runtime, so it is read as an approval and
+ * its message offers NO alone.
  *
  * @param item - The item the prompt asks about.
+ * @param channel - The channel of the chat, which decides whether words can come back.
  */
-export function choicesFor(item: Pick<NeedsYouItem, 'options'>): string[] {
-  return Array.isArray(item.options) && item.options.length > 0 ? [...item.options] : [...YES_NO_CHOICES];
+export function chatAsk(item: NeedsYouItem, channel: ChannelName): ChatAsk {
+  const kind = itemKind(item);
+  if (kind === 'skill-proposal' || kind === 'fixture-candidate') return { kind: 'answer', choices: [...REJECT_ALONE_CHOICES], words: false };
+  const replies = item.options ?? [];
+  if (kind !== 'decision') return { kind: 'answer', choices: replies.length > 0 ? [...replies] : [...YES_NO_CHOICES], words: false };
+  if (item.asks !== 'answer') return { kind: 'approval' };
+  if (replies.length > 0) return { kind: 'answer', choices: [...replies], words: false };
+  const isYesNo = takesYes({ question: askedQuestion(item), options: item.options, action: itemAction(item) });
+  return { kind: 'answer', choices: isYesNo ? [...YES_NO_CHOICES] : [], words: WORDS_CHANNELS[channel] === true };
 }
+
+/** The shown action as a chat reads it: its command when it is one text, and whether it is a plan. */
+function readAction(item: NeedsYouItem): { shown: boolean; command: string | null; plan: boolean } {
+  const none = { shown: false, command: null, plan: false };
+  const action = itemAction(item);
+  if (action === null) return none;
+  let args: unknown;
+  try {
+    args = JSON.parse(action);
+  } catch {
+    return none;
+  }
+  const { command, plan } = isPlainObject(args) ? (args as { command?: unknown; plan?: unknown }) : {};
+  if (typeof command === 'string') return { shown: true, command, plan: false };
+  return { shown: true, command: null, plan: Array.isArray(plan) && Object.keys(args as object).length === 1 };
+}
+
+/**
+ * The kinds a question names, the one it is judged by first. The strict word
+ * lists are read before the wide ones, so `Delete the deployment folder?`
+ * names a delete alone and a deploy behind it is still drawn as a clash.
+ */
+function namedKinds(item: NeedsYouItem): ActionKind[] {
+  const question = askedQuestion(item);
+  const strict = [approvalKindOf(item), ...matchedKinds(question), ...(declaredKinds(question) as ActionKind[])].filter((kind) => kind !== ACTION_KIND_FALLBACK);
+  return [...new Set(strict.length > 0 ? strict : mentionedKinds(question))];
+}
+
+/**
+ * The kind for `hello wants to ...`, null for `hello asks`. A command must hold
+ * the kind its question names. Details name a place and no deed, so there the
+ * question alone gives the kind.
+ */
+export function kindShownOf(item: NeedsYouItem): ActionKind | null {
+  const { shown, command, plan } = readAction(item);
+  if (!shown || plan) return null;
+  const named = namedKinds(item);
+  if (command === null) return named[0] ?? null;
+  const held = commandKinds(command);
+  return named.find((kind) => held.includes(kind)) ?? null;
+}
+
+/** How the shown command and the question differ, null when they agree or no command was shown. */
+export function clashOf(item: NeedsYouItem): ApprovalClash | null {
+  const { command } = readAction(item);
+  if (command === null) return null;
+  const named = namedKinds(item);
+  const held = commandKinds(command);
+  if (held.length === 0) return named.length === 0 ? null : { row: 'not-shown', command: null, question: named[0] };
+  if (named.length === 0) return { row: 'unsaid', command: held[0], question: null };
+  const both = named.find((kind) => held.includes(kind));
+  if (both === undefined) return { row: 'other', command: held[0], question: named[0] };
+  const more = held.find((kind) => !named.includes(kind));
+  return more === undefined ? null : { row: 'also', command: more, question: both };
+}
+
+/**
+ * An item as `approvalText` reads it. The sender and the check of a returning
+ * yes both build it here, so they judge the same question.
+ *
+ * @param item - The stored approval.
+ * @param change - The measured change of the run that asked, null when it could change nothing.
+ */
+export function approvalQuestionOf(item: NeedsYouItem, change: ApprovalChange | null): ApprovalQuestion {
+  return {
+    botId: item.botId,
+    asks: item.asks === 'approval' ? 'approval' : null,
+    asked: askedQuestion(item),
+    action: itemAction(item),
+    masked: item.masked === true,
+    kindShown: kindShownOf(item),
+    clash: clashOf(item),
+    change,
+  };
+}
+
+/**
+ * The choices the message of one item offered on one channel, or null for an
+ * approval whose message is gone.
+ *
+ * An approval offers YES only when the queued message is, letter for letter,
+ * the one that holds everything. The queue keeps what was really sent, so a
+ * typed yes can never approve where the chat read that only NO is taken. The
+ * change is not measured again: a message sent beside a change has another
+ * text, and the answer itself measures it.
+ */
+function sentChoices(stateRoot: string, identity: string, item: NeedsYouItem, channel: ChannelName): string[] | null {
+  const ask = chatAsk(item, channel);
+  if (ask.kind === 'answer') return ask.choices;
+  const sent = readQueueEntry(stateRoot, identity, noticeKey(item.runId, channel));
+  if (!sent.ok) return null;
+  const whole = approvalText(approvalQuestionOf(item, null), channel);
+  return whole.noYes === null && sent.value.text === whole.text ? [...whole.choices] : [...NO_ALONE_CHOICES];
+}
+
+/**
+ * What the choice with a 1-based number answers, and how the reply names it. YES
+ * and NO are answered by the word, every other choice by its own text.
+ */
+export function choiceAnswer(choices: readonly string[], number: number): { text: string; label: string } {
+  const choice = choices[number - 1];
+  return offersYesNo(choices) || offersNoAlone(choices) ? { text: choice.toLowerCase(), label: choice } : { text: choice, label: String(number) };
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 5. WRITES
+// ───────────────────────────────────────────────────────────────────
 
 /**
  * Whether a chat on a channel may hold a prompt.
@@ -647,8 +808,11 @@ export function chatOnlyNotifies(stateRoot: string, identity: string, chat: Prom
  * is refused `item-answered`, so the drain does not send it: the chat is told
  * how the item was answered instead.
  *
+ * The entry holds what this chat's own message offers. Another chat of the same
+ * prompt may offer less, because its channel shows less, and keeps its own list.
+ *
  * @param input - The identity, the item, the chat and the instant the prompt was sent.
- * @returns The entry the index holds after this write, or a named refusal.
+ * @returns The entry the index holds after this write, with the choices of this chat, or a named refusal.
  */
 export function writePromptEntry(input: {
   stateRoot: string;
@@ -664,9 +828,10 @@ export function writePromptEntry(input: {
   const now = input.now ?? new Date();
   const chat: PromptChat = { channel: input.channel, conversation: input.conversation };
   const holder: PromptHolder = { ...chat, sentAt: now.toISOString() };
+  const choices = sentChoices(input.stateRoot, input.identity, item.value, input.channel) ?? [...NO_ALONE_CHOICES];
   const prompt: ApprovalPrompt = {
     ...chat,
-    choices: choicesFor(item.value),
+    choices,
     expiresAt: item.value.expiresAt,
     sentAt: holder.sentAt,
     holders: [holder],
@@ -692,9 +857,10 @@ export function writePromptEntry(input: {
       return { value: prompt, changed: true };
     }
     const at = held.holders.findIndex((kept) => sameChat(kept, chat));
+    if (at === 0 && held.holders.length === 1) held.choices = prompt.choices;
+    if (choices.join('\n') !== held.choices.join('\n')) holder.choices = choices;
     if (at >= 0) {
       held.holders[at] = holder;
-      held.choices = prompt.choices;
       held.expiresAt = prompt.expiresAt;
       mirrorFirstHolder(held);
       return { value: held, changed: true };
@@ -707,7 +873,7 @@ export function writePromptEntry(input: {
   });
   if (!written.ok) return written;
   if (written.value === null) return { ok: false, reason: 'item-answered', detail: `${input.itemId} was answered before its prompt reached ${input.channel}` };
-  return { ok: true, value: written.value };
+  return { ok: true, value: { ...written.value, choices } };
 }
 
 /**
@@ -761,7 +927,7 @@ export function removePromptEntry(
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 5. ESCALATION
+// 6. ESCALATION
 // ───────────────────────────────────────────────────────────────────
 
 /**
@@ -1034,7 +1200,7 @@ export function countNotApprover(
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 6. PROMPT REWRITES
+// 7. PROMPT REWRITES
 // ───────────────────────────────────────────────────────────────────
 
 /**
@@ -1071,7 +1237,7 @@ export function queuePromptEdit(input: { stateRoot: string; identity: string; it
       text: sent?.text ?? entry.text,
       editMessageId: entry.platformMessageIds[entry.platformMessageIds.length - 1],
       editSuffix: line,
-      editForm: sent?.form ?? promptForm(entry.channel, choicesFor(item.value)),
+      editForm: sent?.form ?? promptForm(entry.channel, sentChoices(input.stateRoot, input.identity, item.value, entry.channel) ?? NO_ALONE_CHOICES),
       now: input.now,
     });
     if (!queued.ok) return { ok: false, reason: queued.reason, detail: queued.detail };
@@ -1200,7 +1366,7 @@ export function queueAnsweredPromptEdits(input: { stateRoot: string; identity: s
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 7. CHAT ANSWERS
+// 8. CHAT ANSWERS
 // ───────────────────────────────────────────────────────────────────
 
 /** The result of the caller's answer call, the shape answerItem returns. Declared here because this module may not import the answer module. */
@@ -1327,14 +1493,14 @@ function queueEdit(input: ChatAnswerInput, itemId: string, now: Date): void {
  *
  * @param input - The chat, the actor and the caller's answer call.
  * @param itemId - The item the press named.
- * @param label - The choice number or the word YES or NO, as M07 prints it.
+ * @param label - The choice number, the word YES or NO, or null for the person's own words, as M07 prints it.
  * @param expiresAt - The instant the prompt expired at, as M15 prints it.
  * @param result - What the caller's answer call returned.
  */
 function settle(
   input: ChatAnswerInput,
   itemId: string,
-  label: string,
+  label: string | null,
   expiresAt: string,
   result: ChannelAnswerResult,
 ): ChannelResult<ChatAnswerOutcome> {
@@ -1366,6 +1532,13 @@ function settle(
     }
     case 'item-busy':
       return replyOutcome(REPLIES.M19({ itemId }), itemId, result.reason);
+    case 'approval-not-shown':
+    case 'approval-masked':
+      return replyOutcome(yesNotTakenReply({ itemId, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, result.reason);
+    case 'answer-too-long':
+      return replyOutcome(wordsNotTakenReply({ itemId, why: 'too-long' }), itemId, result.reason);
+    case 'answer-secret':
+      return replyOutcome(wordsNotTakenReply({ itemId, why: 'secret' }), itemId, result.reason);
     default:
       return replyOutcome(null, itemId, result.reason);
   }
@@ -1387,10 +1560,65 @@ function answerRefusal(input: ChatAnswerInput, itemId: string | null): ChannelRe
  * Whether a typed reply may answer a prompt on this channel. A prompt the
  * buttons ladder sends below its buttons rung always takes one. A channel that
  * declares numbered replies takes a typed number for a buttons prompt too,
- * because its prompt shows the numbers beside the buttons.
+ * because its prompt shows the numbers beside the buttons. YES, NO and words
+ * are taken everywhere, because the message itself asks for them.
  */
 function takesTypedReply(channel: ChannelName, choices: readonly string[]): boolean {
-  return promptForm(channel, choices) === 'text' || CAPABILITY_MATRIX[channel].numberedReply === true;
+  return choices.length === 0 || offersYesNo(choices) || offersNoAlone(choices) || promptForm(channel, choices) === 'text' || CAPABILITY_MATRIX[channel].numberedReply === true;
+}
+
+/**
+ * Whether a typed line of a person's own may answer an item in a chat. It is
+ * read from the item, because a question stored as an answer approves nothing
+ * whatever the words say.
+ */
+function takesWords(input: ChatAnswerInput, itemId: string): boolean {
+  const item = readNeedsYouItem(input.stateRoot, input.identity, itemId);
+  if (!item.ok) return false;
+  const ask = chatAsk(item.value, input.channel);
+  return ask.kind === 'answer' && ask.words;
+}
+
+/**
+ * The delivered prompts one chat holds, the oldest first. Only a prompt whose
+ * queue entry is delivered is one the person received, and each is ordered by
+ * when this chat got it.
+ */
+function promptsHeldHere(input: ChatAnswerInput, index: ApprovalIndex): [string, ApprovalPrompt][] {
+  const chat: PromptChat = { channel: input.channel, conversation: input.conversation.id };
+  const sentHere = (prompt: ApprovalPrompt): string => prompt.holders.find((holder) => sameChat(holder, chat))?.sentAt ?? prompt.sentAt;
+  return Object.entries(index.prompts)
+    .filter(([itemId, prompt]) => isHolder(prompt, chat) && input.delivered(itemId))
+    .sort(([leftId, left], [rightId, right]) => {
+      const leftAt = sentHere(left);
+      const rightAt = sentHere(right);
+      if (leftAt !== rightAt) return leftAt < rightAt ? -1 : 1;
+      return leftId < rightId ? -1 : leftId > rightId ? 1 : 0;
+    });
+}
+
+/**
+ * Answer the one open question of a chat that takes words with a typed line.
+ *
+ * A line that addresses a bot, clears the chat or comes from a group stays a
+ * chat message, so a person can still talk past an open question. With two such
+ * questions open the line names neither, so it answers neither. An approval in
+ * the same chat never takes the line.
+ */
+function answerInWords(input: ChatAnswerInput, now: Date): ChannelResult<ChatAnswerOutcome> {
+  const chat: ChannelResult<ChatAnswerOutcome> = { ok: true, value: { kind: 'chat' } };
+  const text = cleanMessageText(input.text).trim();
+  if (input.conversation.isGroup || text === '' || text.startsWith('@') || resetCommand(text, null) !== null) return chat;
+  // Every plain message passes here, so the look takes no lock and writes nothing.
+  const read = peekApprovalIndex(input.stateRoot, input.identity, now);
+  if (!read.ok) return chat;
+  const open = promptsHeldHere(input, read.value.index).filter(([itemId]) => takesWords(input, itemId));
+  if (open.length === 0) return chat;
+  const refused = answerRefusal(input, null);
+  if (refused !== null) return refused;
+  if (open.length > 1) return replyOutcome(replyAmbiguous(open.map(([itemId]) => itemId)), null, 'reply-ambiguous');
+  const [itemId, prompt] = open[0];
+  return settle(input, itemId, null, prompt.expiresAt, input.answer({ itemId, text }));
 }
 
 /**
@@ -1399,7 +1627,8 @@ function takesTypedReply(channel: ChannelName, choices: readonly string[]): bool
  * The index is the only source of the choices, so a press resolves against the
  * prompt the chat actually received and never against the item as it reads now.
  * A typed line is not a press, so the reply grammar resolves it against the
- * prompts this chat is holding.
+ * prompts this chat is holding. A line the grammar does not know answers the
+ * open question that takes words, and is a chat message when there is none.
  *
  * @param input - The chat, the actor, the press and the caller's answer call.
  * @returns The reply to send, or a named refusal when the index cannot be read.
@@ -1410,7 +1639,7 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
   // A typed line carries no action id, so the reply grammar owns it.
   if (input.actionId === null) {
     const line = parseReply(input.text);
-    if (line.kind === 'chat') return { ok: true, value: { kind: 'chat' } };
+    if (line.kind === 'chat') return answerInWords(input, now);
 
     const refusedTyped = answerRefusal(input, null);
     if (refusedTyped !== null) return refusedTyped;
@@ -1420,22 +1649,11 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
     const read = readApprovalIndex(input.stateRoot, input.identity, now);
     if (!read.ok) return read;
 
-    // Only a prompt whose queue entry is delivered is a prompt the person received, and each is ordered by when this chat got it.
     const chat: PromptChat = { channel: input.channel, conversation: input.conversation.id };
-    const sentHere = (prompt: ApprovalPrompt): string => prompt.holders.find((holder) => sameChat(holder, chat))?.sentAt ?? prompt.sentAt;
-    const candidates = Object.entries(read.value.index.prompts)
-      .filter(
-        ([itemId, prompt]) =>
-          isHolder(prompt, chat) &&
-          input.delivered(itemId) &&
-          takesTypedReply(input.channel, prompt.choices),
-      )
-      .sort(([leftId, left], [rightId, right]) => {
-        const leftAt = sentHere(left);
-        const rightAt = sentHere(right);
-        if (leftAt !== rightAt) return leftAt < rightAt ? -1 : 1;
-        return leftId < rightId ? -1 : leftId > rightId ? 1 : 0;
-      });
+    // A prompt that shows its choices as buttons takes a typed line only when it said that words answer it too.
+    const candidates = promptsHeldHere(input, read.value.index).filter(
+      ([itemId, prompt]) => takesTypedReply(input.channel, choicesIn(prompt, chat)) || takesWords(input, itemId),
+    );
 
     if (candidates.length === 0) return { ok: true, value: { kind: 'chat' } };
 
@@ -1445,31 +1663,19 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
     }
 
     const [itemId, prompt] = candidates[candidates.length - 1];
-    const choices = prompt.choices;
-    const yesNo = choices.length === 2 && choices[0] === 'YES' && choices[1] === 'NO';
+    const choices = choicesIn(prompt, chat);
+    // Every line answers a question without choices, so a number or a yes goes to the bot as it was typed.
+    if (choices.length === 0) return settle(input, itemId, null, prompt.expiresAt, input.answer({ itemId, text: input.text.trim() }));
 
-    if (line.kind === 'not-a-choice') return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
-    if (line.kind === 'number' && line.value > choices.length) {
-      return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
-    }
+    const numbersOnly = NUMBERED_ANSWERS_ONLY[input.channel] === true;
+    const outOfRange = (): ChannelResult<ChatAnswerOutcome> => replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly }), itemId, null);
+    if (line.kind === 'not-a-choice' || (line.kind === 'number' && line.value > choices.length)) return outOfRange();
+    if (line.kind === 'yes' && offersNoAlone(choices)) return replyOutcome(yesNotTakenReply({ itemId, numbersOnly }), itemId, 'approval-not-shown');
+    if (line.kind === 'yes' && !offersYesNo(choices)) return outOfRange();
 
-    let text: string;
-    let label: string;
-    if (line.kind === 'number') {
-      text = yesNo ? (line.value === 1 ? 'yes' : 'no') : choices[line.value - 1];
-      label = yesNo ? (line.value === 1 ? 'YES' : 'NO') : String(line.value);
-    } else if (line.kind === 'yes') {
-      if (!yesNo) return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
-      text = 'yes';
-      label = 'YES';
-    } else {
-      // N maps to no before the answer call, so the answer seam records deny and the channel passes no scope of its own.
-      text = 'no';
-      label = 'NO';
-    }
-
-    const result = input.answer({ itemId, text });
-    return settle(input, itemId, label, prompt.expiresAt, result);
+    // N maps to no before the answer call, so the answer seam records deny and the channel passes no scope of its own.
+    const { text, label } = line.kind === 'number' ? choiceAnswer(choices, line.value) : line.kind === 'yes' ? { text: 'yes', label: 'YES' } : { text: 'no', label: 'NO' };
+    return settle(input, itemId, label, prompt.expiresAt, input.answer({ itemId, text }));
   }
 
   const parsed = parseActionId(input.actionId);
@@ -1501,28 +1707,32 @@ export function answerFromChat(input: ChatAnswerInput): ChannelResult<ChatAnswer
   let choices: string[];
   let expiresAt: string;
   if (entry !== undefined) {
-    choices = entry.choices;
+    choices = choicesIn(entry, chat);
     expiresAt = entry.expiresAt;
   } else {
     // A second press, a redelivery after a crash and the second chat of a two-target bot reach this path, so the reply is the item's existing answered or expired row and never a new refusal.
     const item = readNeedsYouItem(input.stateRoot, input.identity, itemId);
     if (!item.ok) return replyOutcome(null, itemId, item.reason);
-    choices = choicesFor(item.value);
+    const sent = sentChoices(input.stateRoot, input.identity, item.value, input.channel);
+    if (sent === null) {
+      // Without its message nobody knows which button this was, so the press approves nothing and refuses nothing.
+      const { answer } = item.value;
+      if (answer === null) return replyOutcome(yesNotTakenReply({ itemId, numbersOnly: false }), itemId, 'approval-not-shown');
+      return replyOutcome(REPLIES.M18({ itemId, instant: shortInstant(answer.answeredAt) }), itemId, 'item-answered-differently');
+    }
+    choices = sent;
     expiresAt = item.value.expiresAt;
   }
 
   if (index > choices.length) return replyOutcome(REPLIES.M20({ highest: choices.length, numbersOnly: NUMBERED_ANSWERS_ONLY[input.channel] === true }), itemId, null);
 
-  const yesNo = choices.length === 2 && choices[0] === 'YES' && choices[1] === 'NO';
-  const text = yesNo ? (index === 1 ? 'yes' : 'no') : choices[index - 1];
-  const label = yesNo ? (index === 1 ? 'YES' : 'NO') : String(index);
-
+  const { text, label } = choiceAnswer(choices, index);
   const result = input.answer({ itemId, text });
   return settle(input, itemId, label, expiresAt, result);
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 8. ANSWER TOKENS
+// 9. ANSWER TOKENS
 // ───────────────────────────────────────────────────────────────────
 
 /**
@@ -1573,7 +1783,7 @@ export function verifyAnswerToken(key: string, purpose: string, token: string, i
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 9. REPLY GRAMMAR
+// 10. REPLY GRAMMAR
 // ───────────────────────────────────────────────────────────────────
 
 /** What one typed line means to the reply grammar. */

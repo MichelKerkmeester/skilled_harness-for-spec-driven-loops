@@ -2,8 +2,8 @@
 // MODULE: Panel Gallery Entries
 // ───────────────────────────────────────────────────────────────────
 
-//! The panels over the body: `panel`, `palette_panel`, `palette_confirm`, `help_panel` and
-//! `health_page`.
+//! The panels over the body: `panel`, `palette_panel`, `palette_confirm`, `help_panel`,
+//! `health_page`, `permissions_page` and `elsewhere_page`.
 //! The help panel measures their own rectangle from the state's size, so every
 //! entry sizes its state for the frame its area comes from and draws into that frame's body band.
 
@@ -15,8 +15,12 @@ use ratatui::layout::Rect;
 use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
-use bots_tui::components::{health_page, help_panel, palette_confirm, palette_panel, panel};
+use bots_tui::components::{
+    elsewhere_page, health_page, help_panel, palette_panel, panel, permissions_page,
+};
 use bots_tui::ids::BotId;
+use bots_tui::model::{CheckoutScope, StandingGrant, WaitingElsewhere};
+use bots_tui::state::permissions::{ElsewherePage, PermissionsPage};
 use bots_tui::state::Health;
 use bots_tui::state::{palette_listed, Help, Palette, Payload, State, Verb};
 use bots_tui::style::look::Look;
@@ -50,12 +54,6 @@ const MENU_ROWS: u16 = 10;
 /// The rows of the short body the scrolled help panel draws in.
 const SHORT_ROWS: u16 = 8;
 
-/// The columns a compact confirm line wraps at, narrow enough that the line takes two rows.
-const COMPACT_COLS: u16 = 40;
-
-/// The rows a compact confirm line draws in, the two its text wraps to inside a short body.
-const COMPACT_ROWS: u16 = 4;
-
 /// The first text row the scrolled help panel shows.
 const SCROLLED_HELP: usize = 2;
 
@@ -70,6 +68,7 @@ pub fn entries() -> Vec<Entry> {
     entries.extend(confirms());
     entries.extend(helps());
     entries.extend(health_pages());
+    entries.extend(sheets());
     entries
 }
 
@@ -130,38 +129,21 @@ fn palettes() -> Vec<Entry> {
     ]
 }
 
-/// The two forms of the confirm line: under the menu that holds it and alone over the view a short
-/// menu cannot.
+/// The confirm line under the menu that holds it.
 fn confirms() -> Vec<Entry> {
-    vec![
-        // The form the menu draws is laid out by the menu itself, because this component owns only
-        // the form a panel too short to hold the line needs.
-        entry(
-            "palette_confirm",
-            "in the palette",
-            PANEL_COLS,
-            BODY_ROWS,
-            |frame, area, look| {
-                let mut state = menu_state("", PANEL_COLS, FRAME_ROWS);
-                if let Some(palette) = state.palette.as_mut() {
-                    palette.confirm = Some((Verb::Run, BotId("digest".to_string())));
-                }
-                palette_panel::draw_palette(frame, area, &state, look)
-            },
-        ),
-        // With no frame and no label, the line must still be read whole before the next key sends.
-        entry(
-            "palette_confirm",
-            "compact",
-            COMPACT_COLS,
-            COMPACT_ROWS,
-            |frame, area, look| {
-                let confirm = (Verb::Run, BotId("digest".to_string()));
-                let style = look.role(|roles| roles.panel);
-                palette_confirm::draw_confirm_line(frame, area, &confirm, "digest", style)
-            },
-        ),
-    ]
+    vec![entry(
+        "palette_confirm",
+        "in the palette",
+        PANEL_COLS,
+        BODY_ROWS,
+        |frame, area, look| {
+            let mut state = menu_state("", PANEL_COLS, FRAME_ROWS);
+            if let Some(palette) = state.palette.as_mut() {
+                palette.confirm = Some((Verb::Run, BotId("digest".to_string())));
+            }
+            palette_panel::draw_palette(frame, area, &state, look)
+        },
+    )]
 }
 
 /// The two help panel states: the whole list and a list scrolled by its own keys in a short body.
@@ -233,6 +215,75 @@ fn health_pages() -> Vec<Entry> {
             },
         ),
     ]
+}
+
+/// The page of permissions with one that stands and with none, and the page of a repository that
+/// holds a question.
+fn sheets() -> Vec<Entry> {
+    let page = |state: &'static str, rows: Vec<StandingGrant>| {
+        entry(
+            "permissions_page",
+            state,
+            PANEL_COLS,
+            BODY_ROWS,
+            move |frame, area, look| {
+                let mut state = sheet_state();
+                let mut page = PermissionsPage::default();
+                page.list.rows.clone_from(&rows);
+                page.list.last_ok_at = Some(state.now);
+                state.permissions = Some(page);
+                permissions_page::draw(frame, area, &state, look);
+            },
+        )
+    };
+    vec![
+        page("listed", vec![standing()]),
+        page("empty", Vec::new()),
+        entry(
+            "elsewhere_page",
+            "waiting",
+            PANEL_COLS,
+            BODY_ROWS,
+            |frame, area, look| {
+                let mut state = sheet_state();
+                state.status.rows.checkout = Some(CheckoutScope {
+                    waiting_elsewhere: vec![WaitingElsewhere {
+                        identity: "acme/shop".to_string(),
+                        waiting: 2,
+                        checkout: Default::default(),
+                    }],
+                    ..CheckoutScope::default()
+                });
+                state.elsewhere = Some(ElsewherePage {
+                    identity: "acme/shop".to_string(),
+                    home: None,
+                });
+                elsewhere_page::draw(frame, area, &state, look);
+            },
+        ),
+    ]
+}
+
+/// A state sized for the frame a page's body band comes from.
+fn sheet_state() -> State {
+    let mut state = State::default();
+    state.size.cols = PANEL_COLS;
+    state.size.rows = FRAME_ROWS;
+    state
+}
+
+/// One permission of a bot for one command.
+fn standing() -> StandingGrant {
+    StandingGrant {
+        grant_id: "hello.delete".to_string(),
+        bot_id: "hello".to_string(),
+        kind: "delete".to_string(),
+        expires_at: "2099-01-01T00:00:00.000Z".to_string(),
+        covers: Some("action".to_string()),
+        action: Some(r#"{"command":"rm -r tmp/cache"}"#.to_string()),
+        state: Some("active".to_string()),
+        ..StandingGrant::default()
+    }
 }
 
 /// One entry: the component's file name, the state it draws, the area it draws in and its draw.

@@ -9,7 +9,7 @@ trigger_phrases:
   - "stall watchdog"
   - "runs show"
   - "activity explain"
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Run control and recovery
@@ -54,7 +54,7 @@ A `cli-pi` or `cli-claude-code` run starts its harness with a session id derived
 
 ### Stop, Stall And Progress
 
-`bots stop <bot>` writes `<lease>.stop.json` naming each live run. The run's control timer reads it once a second and aborts the dispatch, which ends the child's process group, SIGTERM then SIGKILL after the grace, and records `stopped-by-operator`, class `operator`, with `by <name>` as detail. A bot may declare `stall_minutes: <n>`; a run whose child has written nothing to stdout or stderr for that long is ended the same way and recorded as `stalled`, class `environment`. The key is refused for `native`, `cli-pi` and `cli-mistral-vibe`, which write nothing until they end. `native` is the default kind, so a bot with no `runtime` block is refused too. `bots stop` prints `stopped` only for a run its stop ended, and `ended <reason> before the stop` otherwise. A stop with no run in flight prints `bots: no-live-run: <bot> has no run in flight` and exits 4. `/bots:run stop <bot>` treats that case as success, ends with `STATUS=OK` and quotes the same line. Neither result counts toward a failure streak, and a stopped request is not retried. A live run's activity row carries `progress`: `outputBytes`, `lastOutputAt` and `lastEvent`, the type word of the last JSON event, never the output text.
+`bots stop <bot>` writes `<lease>.stop.json` naming each live run. The run's control timer reads it once a second and aborts the dispatch, which ends the child's process group, SIGTERM then SIGKILL after the grace, and records `stopped-by-operator`, class `operator`, with `by <name>` as detail. A bot may declare `stall_minutes: <n>`; a run whose child has written nothing to stdout or stderr for that long is ended the same way and recorded as `stalled`, class `environment`. The key is refused for `native`, which writes nothing until it ends. `native` is the default kind, so a bot with no `runtime` block is refused too. For `cli-pi` the growth of its session file counts as output, from the moment the run's own entries stand there. A `cli-mistral-vibe` run is judged only while it records its steps. A Pi or Vibe run in a sandbox is not judged. `max_output_mib` is refused for `native` and `cli-pi` and `stuck_repeats` for `native`, `cli-pi` and `cli-mistral-vibe`. `bots stop` prints `stopped` only for a run its stop ended, and `ended <reason> before the stop` otherwise. A stop with no run in flight prints `bots: no-live-run: <bot> has no run in flight` and exits 4. `/bots:run stop <bot>` treats that case as success, ends with `STATUS=OK` and quotes the same line. Neither result counts toward a failure streak, and a stopped request is not retried. A live run's activity row carries `progress`: `outputBytes`, `lastOutputAt` and `lastEvent`, the type word of the last JSON event, never the output text.
 
 ### Drain Lanes
 

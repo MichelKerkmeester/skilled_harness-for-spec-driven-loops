@@ -3,8 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The strip above the page: one tab per open bot, in the order they were opened, the shown one
-//! carrying its bot's state glyph and drawing in reverse video, the others its name and a close
-//! mark alone.
+//! drawing in reverse video. Each carries its bot's state glyph, its name and a close mark.
 //!
 //! The layout is worked out once as the slots each tab takes, so the draw and the click read the
 //! same columns. A strip too narrow for every tab draws a window of whole tabs around the shown
@@ -17,7 +16,7 @@
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
-use crate::components::sidebar::group_mark;
+use crate::components::sidebar::bot_mark;
 use crate::ids::BotId;
 use crate::layout::chat::panel_holds_keys;
 use crate::state::{bot_name, group_of, tab_order, Group, State};
@@ -69,15 +68,9 @@ pub enum TabHit {
 
 const GAP: &str = "   ";
 
-/// The mark the open tab carries: the status group glyph of the bot whose page is open. A panel
-/// preview of a bot with no open tab and every tab but the open one carry no mark.
+/// The mark a tab carries: the one its bot has in the list. A bot that is idle or only waits for
+/// its schedule has none.
 fn mark(state: &State, look: &Look, bot: &BotId) -> Option<(&'static str, ratatui::style::Style)> {
-    if state.chat_view.bot.as_ref() != Some(bot) {
-        return None;
-    }
-    if !state.tabs.open.contains(bot) && panel_holds_keys(state) {
-        return None;
-    }
     let row = state
         .status
         .rows
@@ -85,7 +78,11 @@ fn mark(state: &State, look: &Look, bot: &BotId) -> Option<(&'static str, ratatu
         .iter()
         .find(|row| row.kind == "bot" && row.bot_id == bot.0)?;
     match group_of(state, row) {
-        group @ (Group::NeedsYou | Group::Failed | Group::Done) => Some(group_mark(look, group)),
+        group @ (Group::NeedsYou | Group::Working | Group::Failed | Group::Done) => {
+            Some(bot_mark(look, row, group))
+        }
+        // A bot whose answer waits for its run keeps a mark, so the answer is not lost from view.
+        group @ Group::Scheduled if state.answer_queued(row) => Some(bot_mark(look, row, group)),
         _ => None,
     }
 }
@@ -193,9 +190,8 @@ pub fn layout(state: &State, look: &Look, width: usize) -> Strip {
     }
 }
 
-/// The strip's line at `width` cells. The shown tab draws in reverse video in every tier with
-/// its glyph when it is an open tab, the others in the quiet ink with their name and close mark
-/// alone, and each count of hidden tabs in the quiet ink at its end.
+/// The strip's line at `width` cells. The shown tab draws in reverse video in every tier, the
+/// others in the quiet ink with their glyph in its own, and each count of hidden tabs in the quiet ink at its end.
 pub fn line(state: &State, look: &Look, width: usize) -> Line<'static> {
     let strip = layout(state, look, width);
     let quiet = look.role(|roles| roles.hint);
@@ -218,6 +214,9 @@ pub fn line(state: &State, look: &Look, width: usize) -> Line<'static> {
                 active,
             ));
         } else {
+            if let Some((glyph, ink)) = mark {
+                spans.push(Span::styled(format!("{glyph} "), ink));
+            }
             spans.push(Span::styled(format!("{} {close}", slot.name), quiet));
         }
     }
@@ -297,6 +296,32 @@ mod tests {
             .collect()
     }
 
+    /// Each tab names what its bot does, a run at work among them, and a stopped run is no failure.
+    #[test]
+    fn every_tab_carries_the_mark_of_its_bot() {
+        let mut state = three("hello");
+        state.status.rows.rows[0].last_run = Some(crate::model::StatusLastRun {
+            exit_reason: Some("stopped-by-operator".into()),
+            exit_class: Some("environment".into()),
+            ..crate::model::StatusLastRun::default()
+        });
+        state.activity.last_ok_at = Some(0);
+        state.activity.rows = vec![crate::model::ActivityGroup {
+            id: "working".into(),
+            title: "Working".into(),
+            rows: vec![crate::model::ActivityRow {
+                bot_id: "hello".into(),
+                state: crate::model::RunState::Working,
+                ..crate::model::ActivityRow::default()
+            }],
+        }];
+        let drawn = line(&state, &look(), 80);
+        assert_eq!(text(&drawn), "⊘ digest ×    ◐ hello ×    nightly-report ×");
+        let strip = layout(&state, &look(), 80);
+        let close = text(&drawn).chars().nth(strip.slots[1].close);
+        assert_eq!(close, Some('×'));
+    }
+
     /// Idle tabs omit the glyph, and only the shown tab is reversed.
     #[test]
     fn tab_strip_draws_glyph_name_close_and_reverses_the_shown_tab() {
@@ -340,27 +365,29 @@ mod tests {
         state.finished = None;
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
         let row = line(&state, &look, 100);
-        assert_eq!(text(&row), " ✓ archive ×    hello ×   digest ×");
+        assert_eq!(text(&row), " ✓ archive ×    × hello ×   digest ×");
         let archive = &row.spans[0];
         assert_eq!(archive.content, " ✓ archive × ");
         assert!(archive.style.add_modifier.contains(Modifier::REVERSED));
         assert_eq!(archive.style.fg, Some(Color::Rgb(240, 240, 240)));
         assert_eq!(archive.style.bg, Some(Color::Rgb(31, 31, 31)));
-        let hello = &row.spans[2];
+        assert_eq!(row.spans[2].content, "× ");
+        assert_eq!(row.spans[2].style.fg, Some(Color::Rgb(239, 68, 68)));
+        let hello = &row.spans[3];
         assert_eq!(hello.content, "hello ×");
         assert_eq!(hello.style.fg, Some(Color::Rgb(172, 172, 172)));
         assert!(!hello.style.add_modifier.contains(Modifier::REVERSED));
         state.now += 1;
         assert_eq!(
             text(&line(&state, &look, 100)),
-            " ✓ archive ×    hello ×   digest ×",
+            " ✓ archive ×    × hello ×   digest ×",
             "a done bot's mark follows its state without a finished-run notice"
         );
         state.chat_view.bot = Some(BotId("hello".into()));
         assert_eq!(
             text(&line(&state, &look, 100)),
-            "archive ×    × hello ×    digest ×",
-            "the open tab carries its group mark and the other tabs carry none"
+            "✓ archive ×    × hello ×    digest ×",
+            "every tab carries its group mark, whichever is open"
         );
     }
 

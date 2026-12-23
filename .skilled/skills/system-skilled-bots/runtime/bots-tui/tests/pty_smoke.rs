@@ -530,7 +530,17 @@ fn wait_inbox_count(output: &Arc<Mutex<Vec<u8>>>, limit: Duration) -> Vec<String
 /// The screen opens on the first bot's page and focuses the message box once the first status
 /// read lands. A case that needs the keys off the message box waits for it, then presses Esc, as an
 /// operator would, and waits for the box to give the keys back to the page.
+///
+/// A phone's screen has room for one view and opens on the bots list, so there Enter opens the page
+/// first, which focuses the message box as the wide start does.
 fn leave_chat_start(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: usize) {
+    if cols < 60 {
+        let limit = Duration::from_secs(15);
+        wait_screen_from(output, 0, cols, rows, "the bots list", limit, |drawn| {
+            row_holds(drawn, BAR_ROW, "Enter Open")
+        });
+        press(keys, b"\r");
+    }
     wait_screen_from(
         output,
         0,
@@ -569,7 +579,7 @@ fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: 
         rows,
         "the message box, focused or at rest",
         limit,
-        |drawn| shows("Enter Send")(drawn) || shows("Enter to type")(drawn),
+        |drawn| shows("Enter Send")(drawn) || shows("Enter Type")(drawn),
     );
     if shows("Enter Send")(&drawn) {
         press(keys, b"\x1b");
@@ -580,7 +590,7 @@ fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: 
             rows,
             "the composer at rest",
             limit,
-            shows("Enter to type"),
+            shows("Enter Type"),
         );
     }
     press(keys, b"\x1bn");
@@ -601,9 +611,9 @@ fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: 
         rows,
         "hello's waiting question",
         limit,
-        // The second card's header is the one text no other frame draws, and its options row
-        // is the last part of the card a frame writes, so both together mean the card is whole.
-        |drawn| shows("DECISION  2 of 2")(drawn) && shows("Approve once")(drawn),
+        // The whole question is drawn by the card alone, and its footer is written after it, so both
+        // together mean the card is whole.
+        |drawn| shows("Ship the release?")(drawn) && shows("Esc Close")(drawn),
     );
     press(keys, b"\x1b");
     wait_screen_from(
@@ -613,7 +623,7 @@ fn show_hello(output: &Arc<Mutex<Vec<u8>>>, keys: &mut File, cols: usize, rows: 
         rows,
         "hello's page with the card left",
         limit,
-        |drawn| shows("Enter type")(drawn) && shows("? hello \u{d7}")(drawn),
+        |drawn| shows("Enter Type")(drawn) && shows("? hello \u{d7}")(drawn),
     );
 }
 
@@ -1396,10 +1406,9 @@ fn answers_one_item_in_a_pseudo_terminal() {
     let repo = dir.join("repo");
     std::fs::create_dir_all(&repo).expect("the repo folder is created");
     let log = dir.join("argv.log");
-    write_shim(&tree.join(".skilled/bin/bots.cjs"), &log);
-    // The fixture's expiries are fixed dates and the screen reads the real clock, so the item is
-    // served open far into the future; an expired item takes no answer.
-    std::fs::write(dir.join(SCENARIO_FILE), "fresh-expiry").expect("the scenario is written");
+    write_fresh_questions_shim(&tree.join(".skilled/bin/bots.cjs"), &log);
+    // Only a question that says it asks for an approval can be answered yes.
+    std::fs::write(dir.join(SCENARIO_FILE), "questions").expect("the scenario is written");
 
     let (master, slave) = open_pty();
     set_size(slave);
@@ -1442,18 +1451,27 @@ fn answers_one_item_in_a_pseudo_terminal() {
     leave_chat_start(&output, &mut keys, COLS, ROWS);
     wait_screen(&output, "NEEDS YOU  2", Duration::from_secs(15));
     // Alt+N, sent as Esc then the letter, walks the waiting questions longest-waiting first, so
-    // the first press puts digest's card up and the second hello's; y picks the approval into
-    // review and the Enter that follows sends it once.
+    // the first press puts up hello's older proposal and the second its approval. Yes waits until
+    // every changed file was named, which the first Enter does. The number then chooses Yes and
+    // the Enter that follows the drawn choice sends it.
     press(&mut keys, b"\x1bn");
-    wait_screen(&output, "digest asks", Duration::from_secs(10));
+    wait_screen(&output, "Propose skill tidy-logs?", Duration::from_secs(10));
     press(&mut keys, b"\x1bn");
-    wait_screen(&output, "hello asks", Duration::from_secs(10));
-    wait_screen(&output, "Ship the release?", Duration::from_secs(10));
-    wait_screen(&output, "Enter arm", Duration::from_secs(10));
-    press(&mut keys, b"y");
-    wait_screen(&output, "Enter Send approval once", Duration::from_secs(10));
+    wait_screen(
+        &output,
+        "Delete the build folders?",
+        Duration::from_secs(10),
+    );
+    // The footer asks to read on while the change is still out, so the folded line of the change
+    // says the card is whole before the key is sent.
+    wait_screen(&output, "1 more file", Duration::from_secs(10));
+    wait_screen(&output, "Enter Read on", Duration::from_secs(10));
     press(&mut keys, b"\r");
-    wait_screen(&output, "Approved once", Duration::from_secs(15));
+    wait_screen(&output, "docs/notes.md", Duration::from_secs(10));
+    press(&mut keys, b"1");
+    wait_screen(&output, "Enter Send Yes", Duration::from_secs(10));
+    press(&mut keys, b"\r");
+    wait_screen(&output, "You said yes", Duration::from_secs(15));
 
     let written = std::fs::read_to_string(&log).expect("the fixture log is readable");
     let answers: Vec<&str> = written
@@ -1464,7 +1482,7 @@ fn answers_one_item_in_a_pseudo_terminal() {
     assert_eq!(
         answers[0],
         format!(
-            "answer --scope once --repo {} -- {ITEM} approve",
+            "answer --scope once --hold 10 --repo {} -- {ITEM} approve",
             repo.display()
         )
     );
@@ -1489,6 +1507,31 @@ fn answers_one_item_in_a_pseudo_terminal() {
 
     let _ = reader.join();
     drop(keys);
+}
+
+/// Proves Ctrl+T reaches the screen as the byte a terminal sends for it: the live view opens and
+/// draws the steps of the run, and a lone Escape gives the page back.
+#[test]
+fn ctrl_t_opens_the_live_view_and_escape_closes_it() {
+    let dir = case_dir("live");
+    std::fs::write(dir.join(SCENARIO_FILE), "follow-hold").expect("the scenario is written");
+    let mut session = start_screen(&dir);
+    let output = Arc::clone(&session.output);
+    let limit = Duration::from_secs(15);
+    let page = |rows: &[String]| holds(rows, "NEEDS YOU  2") && !row_holds(rows, 0, "LIVE");
+    wait_screen_from(&output, 0, COLS, ROWS, "the page", limit, page);
+
+    press(&mut session.keys, b"\x14");
+    let steps = |rows: &[String]| {
+        row_holds(rows, 0, "LIVE    archive")
+            && row_holds(rows, ROWS - 2, " steps")
+            && row_holds(rows, ROWS - 1, "Esc Back")
+    };
+    wait_screen_from(&output, 0, COLS, ROWS, "the live view", limit, steps);
+
+    press(&mut session.keys, b"\x1b");
+    wait_screen_from(&output, 0, COLS, ROWS, "the page again", limit, page);
+    drop(quit_and_read(session));
 }
 
 /// Proves the encoded terminal keys and a mouse click drive the tab strip on a real terminal:
@@ -1615,7 +1658,7 @@ fn tabs_terminal_keys_and_close_click_reach_the_page() {
         ROWS,
         "the page holding the keys again",
         limit,
-        |rows| row_holds(rows, ROWS - 1, "Enter type"),
+        |rows| row_holds(rows, ROWS - 1, "Enter Type"),
     );
 
     // Outside typing Ctrl+W closes the active tab, and its right neighbour takes focus.
@@ -1675,9 +1718,9 @@ fn ui_16_the_title_names_the_waiting_count_and_exit_restores_it() {
         open >= 1,
         "the fixture lists an open item, so the title names a count"
     );
-    // The status row's notice counts the same rows the title does, so waiting for it proves the
-    // inbox read landed and the title was written before the quit.
-    wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
+    // The words of a question come only from the inbox read, which the title counts too, so
+    // waiting for them proves the title was written before the quit.
+    wait_screen(&session.output, "Which channel?", Duration::from_secs(15));
     // The first press draws the exit hint, and the second one leaves.
     press(&mut session.keys, b"\x04");
     press(&mut session.keys, b"\x04");
@@ -1918,9 +1961,9 @@ fn ui_19_ctrl_j_reaches_the_screen_as_its_own_key() {
     // The screen chose the first bot, archive, at start-up, so hello, the bot whose transcript the
     // fixture prints, is shown through its waiting question.
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
-    wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
+    wait_screen(&session.output, "Enter Type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "Message hello", Duration::from_secs(10));
+    wait_screen(&session.output, "Answer hello", Duration::from_secs(10));
 
     // The three bytes are the one key, a line feed and the next character. A line feed read as
     // Enter would send "a" and clear the draft, so the two rows would never be drawn.
@@ -2286,11 +2329,10 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
     // the frame it caused is read.
     let output = Arc::clone(&session.output);
 
-    // The start leaves the message box with Esc, so the page holds the keys. The header's count
+    // The start opens the page from the list, so the page holds the keys. The header's count
     // comes from the inbox read, so waiting for it beside the page at rest proves the first frame
-    // landed whole at the phone's size. Tab moves the keys to the bots panel and back, which the
-    // status bar's first key names: `Enter expand` on the stacked panel and `Enter type` on the
-    // page.
+    // landed whole at the phone's size. Tab goes to the bots list and back, which the status bar's
+    // first key names: `Enter Open` on the list and `Enter Type` on the page.
     wait_screen_from(
         &output,
         0,
@@ -2299,8 +2341,8 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         "the first frame at the phone's size",
         PHONE_LIMIT,
         |rows| {
-            row_holds(rows, BAR_ROW, "Enter type")
-                && rows.iter().any(|row| row.contains("NEEDS YOU"))
+            row_holds(rows, BAR_ROW, "Enter Type")
+                && rows.first().is_some_and(|row| row.contains("need you"))
         },
     );
     press(&mut session.keys, b"\t");
@@ -2311,7 +2353,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the bots panel holding the keys after Tab",
         PHONE_LIMIT,
-        |rows| row_holds(rows, BAR_ROW, "Enter expand"),
+        |rows| row_holds(rows, BAR_ROW, "Enter Open"),
     );
 
     // The two arrows walk the bots panel, which shows each bot's page as it lands on it, so the
@@ -2380,7 +2422,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the page holding the keys after Shift+Tab",
         PHONE_LIMIT,
-        |rows| row_holds(rows, BAR_ROW, "Enter type"),
+        |rows| row_holds(rows, BAR_ROW, "Enter Type"),
     );
 
     // The two paging keys page the transcript. The status bar draws no failure while nothing has
@@ -2394,7 +2436,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the paged page with no failure in the status row",
         PHONE_LIMIT,
-        |rows| row_holds(rows, BAR_ROW, "Enter type") && !row_holds(rows, BAR_ROW, "\u{d7}"),
+        |rows| row_holds(rows, BAR_ROW, "Enter Type") && !row_holds(rows, BAR_ROW, "\u{d7}"),
     );
 
     // Alt+N, sent as Esc then the letter, puts the next waiting question in front of the reader as
@@ -2408,7 +2450,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the card after Alt+N",
         PHONE_LIMIT,
-        |rows| holds(rows, " asks ") && row_holds(rows, BAR_ROW, "Esc close"),
+        |rows| holds(rows, " asks ") && row_holds(rows, BAR_ROW, "Esc Close"),
     );
     press(&mut session.keys, b"\x1b");
     // A lone Esc is one byte, so the pause keeps it out of the read that carries the next key, where
@@ -2421,29 +2463,28 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the page with the card left",
         PHONE_LIMIT,
-        |rows| row_holds(rows, BAR_ROW, "Enter type"),
+        |rows| row_holds(rows, BAR_ROW, "Enter Type"),
     );
 
-    // b is no key on the page: the bots list and the menu pick a bot, so the message box stays at
-    // rest on hello and no list opens.
+    // A letter is text on the page: b starts a message to hello and opens no list of bots.
     press(&mut session.keys, b"b");
-    std::thread::sleep(Duration::from_millis(250));
     let after_b = wait_screen_from(
         &output,
         0,
         PHONE_COLS,
         PHONE_ROWS,
-        "the message box at rest on hello",
+        "the letter starting a message to hello",
         PHONE_LIMIT,
-        |rows| holds(rows, "Enter to type") && shown("hello")(rows),
+        |rows| holds(rows, "\u{276f} b") && shown("hello")(rows),
     );
     assert!(
         !holds(&after_b, "choose a bot"),
         "b opened a bot list: {after_b:#?}"
     );
+    press(&mut session.keys, b"\x15");
 
-    // Enter opens the message box, which the page words with `Message hello` once a line is being
-    // written. The typed line, its last character removed and the draft the clear key empties all
+    // Enter opens the message box, which the page words with `Answer hello` while a question
+    // waits. The typed line, its last character removed and the draft the clear key empties all
     // land on the box's row, where the phone shows them.
     press(&mut session.keys, b"\r");
     wait_screen_from(
@@ -2453,7 +2494,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the composer taking a line",
         PHONE_LIMIT,
-        |rows| holds(rows, "Message hello"),
+        |rows| holds(rows, "Answer hello"),
     );
     press(&mut session.keys, b"hi");
     wait_screen_from(
@@ -2483,7 +2524,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the draft cleared",
         PHONE_LIMIT,
-        |rows| holds(rows, "Message hello") && !holds(rows, "❯ h"),
+        |rows| holds(rows, "Answer hello") && !holds(rows, "❯ h"),
     );
     // A bracketed paste arrives as one event, so its five letters land in the draft together.
     press(&mut session.keys, b"\x1b[200~hello\x1b[201~");
@@ -2505,7 +2546,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the composer at rest with the draft kept",
         PHONE_LIMIT,
-        |rows| holds(rows, "Enter to type") && !holds(rows, "❯ hello"),
+        |rows| holds(rows, "Enter Type") && holds(rows, "❯ hello"),
     );
 
     // The redraw asks the terminal to clear and then draws the frame whole, so the bytes past that
@@ -2530,7 +2571,7 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_ROWS,
         "the status bar the redraw draws again",
         PHONE_LIMIT,
-        |rows| row_holds(rows, BAR_ROW, "Enter type"),
+        |rows| row_holds(rows, BAR_ROW, "Enter Type"),
     );
 
     // The first Ctrl+C draws the exit hint and the second one leaves. The chat draft is kept when the
@@ -2600,9 +2641,9 @@ fn tx_11_shift_enter_adds_a_line_feed_and_exit_pops_the_flags() {
     // and Enter starts typing.
     wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
-    wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
+    wait_screen(&session.output, "Enter Type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "Message hello", Duration::from_secs(10));
+    wait_screen(&session.output, "Answer hello", Duration::from_secs(10));
 
     // A terminal that grants the flags sends Shift+Enter as CSI 13;2u. Read as a plain Enter it
     // would send "a" and clear the draft, so the two rows would never be drawn.
@@ -2699,9 +2740,9 @@ fn stdin_path(pid: u32) -> String {
 fn open_hello_composer(session: &mut Screen) {
     wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
-    wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
+    wait_screen(&session.output, "Enter Type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "Message hello", Duration::from_secs(10));
+    wait_screen(&session.output, "Answer hello", Duration::from_secs(10));
 }
 
 /// A fresh temp folder for one case, removed when the case ends whether it passes or panics. An
@@ -2789,7 +2830,7 @@ fn interposer_holds_a_report_cut_after_its_escape() {
         rows.join("\n")
     );
     press(&mut session.keys, b"\x1b");
-    wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
+    wait_screen(&session.output, "Enter Type", Duration::from_secs(10));
     drop(quit_and_read(session));
 }
 
@@ -3000,9 +3041,9 @@ fn tx_10_a_pasted_run_with_a_return_lands_in_the_draft_and_sends_nothing() {
     // The same path to the Chat draft as the Shift+Enter case.
     wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
-    wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
+    wait_screen(&session.output, "Enter Type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "Message hello", Duration::from_secs(10));
+    wait_screen(&session.output, "Answer hello", Duration::from_secs(10));
 
     // Read key by key, the return would send "ab" and leave "cd" alone in the draft.
     press(&mut session.keys, b"ab\rcd");
@@ -3155,10 +3196,10 @@ Three merges: the lint fix, the changelog and the CI cache bump.\n";
 /// run it.
 const PRINT_STEPS: &[(&[u8], &str)] = &[
     (b"", "NEEDS YOU  2"),
-    (b"\x1b", "Enter to type"),
+    (b"\x1b", "Enter Type"),
     (b"\x1bn", "digest asks"),
-    (b"\x1bn", "DECISION  2 of 2"),
-    (b"\x1b", "Enter type"),
+    (b"\x1bn", "Ship the release?"),
+    (b"\x1b", "Enter Type"),
     (b"", "Three merges"),
     (b"\x10", "Commands"),
     // One key per step, because a run of keys inside the paste window reads as a paste.
@@ -3236,6 +3277,29 @@ fn write_holding_shim(path: &Path, log: &Path) {
     std::fs::write(path, text).expect("the shim is written");
 }
 
+/// Writes a shim that hands every call to the fake bots CLI and moves the expiry of every listed
+/// question far into the future, so a screen that reads the real clock still finds them open.
+fn write_fresh_questions_shim(path: &Path, log: &Path) {
+    let fixture = serde_json::to_string(FIXTURE).expect("the fixture path quotes");
+    let scenario = scenario_argument(log);
+    let log = serde_json::to_string(log.to_string_lossy().as_ref()).expect("the log path quotes");
+    // The list arrives by itself or quoted inside a joined read, so a quote may carry a backslash.
+    let text = format!(
+        "const {{ spawnSync }} = require('node:child_process');\n\
+         const fs = require('node:fs');\n\
+         const result = spawnSync('bash', [{fixture}, '--fixture-log', {log}, \
+         '--fixture-scenario', {scenario}, ...process.argv.slice(2)], \
+         {{ encoding: 'utf8', stdio: ['inherit', 'pipe', 'inherit'] }});\n\
+         process.stdout.write((result.stdout || '').replace(\
+         /(expiresAt\\\\?\": \\\\?\")2026-/g, '$12099-'));\n\
+         process.exitCode = result.status === null ? 1 : result.status;\n"
+    );
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).expect("the shim folder is created");
+    }
+    std::fs::write(path, text).expect("the shim is written");
+}
+
 /// With the fake CLI holding a send open, `Enter` on a second draft draws it as the queued line
 /// and starts no second send, and the fake CLI reads the queued line on stdin only after the
 /// first send exits.
@@ -3248,9 +3312,9 @@ fn tx_06_a_line_queued_during_a_held_send_goes_out_after_it() {
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &[], write_holding_shim);
     wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
-    wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
+    wait_screen(&session.output, "Enter Type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "Message hello", Duration::from_secs(10));
+    wait_screen(&session.output, "Answer hello", Duration::from_secs(10));
 
     // Each run of keys waits for its frame, so the paste detector reads them as typed keys.
     press(&mut session.keys, b"first");
@@ -3385,9 +3449,9 @@ fn tx_15_ctrl_g_edits_the_draft_in_editor_and_leaves_no_file() {
 
     wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
-    wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
+    wait_screen(&session.output, "Enter Type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "Message hello", Duration::from_secs(10));
+    wait_screen(&session.output, "Answer hello", Duration::from_secs(10));
     press(&mut session.keys, b"hello draft");
     wait_screen(&session.output, "hello draft", Duration::from_secs(10));
     std::thread::sleep(Duration::from_millis(300));
@@ -3485,9 +3549,9 @@ fn tx_15_a_ctrl_c_in_the_editor_leaves_the_screen_up() {
     let mut session = start_screen_env(&dir, COLS, ROWS, &[], &envs, write_shim);
     wait_screen(&session.output, "NEEDS YOU  2", Duration::from_secs(15));
     show_hello(&session.output, &mut session.keys, COLS, ROWS);
-    wait_screen(&session.output, "Enter to type", Duration::from_secs(10));
+    wait_screen(&session.output, "Enter Type", Duration::from_secs(10));
     press(&mut session.keys, b"\r");
-    wait_screen(&session.output, "Message hello", Duration::from_secs(10));
+    wait_screen(&session.output, "Answer hello", Duration::from_secs(10));
     press(&mut session.keys, b"kept draft");
     wait_screen(&session.output, "kept draft", Duration::from_secs(10));
     std::thread::sleep(Duration::from_millis(300));

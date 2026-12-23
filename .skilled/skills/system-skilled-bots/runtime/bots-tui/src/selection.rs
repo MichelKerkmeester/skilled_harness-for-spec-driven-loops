@@ -91,10 +91,10 @@ impl Selection {
     }
 
     /// The selected text as the message it was drawn from reads, with `rows` naming what each
-    /// drawn row holds: a row the wrap continued joins the row above with the space the wrap
-    /// dropped, or with nothing where it cut a word, and without its indent; a text row leaves out
-    /// the turn's mark in front of its text; a skipped row adds nothing. Every other row joins by
-    /// a line feed.
+    /// drawn row holds: a row the wrap continued joins the row above with the blanks that stood at
+    /// the break, or with nothing where it cut a word, and without its indent; a text row leaves
+    /// out what stands in front of its text, such as the turn's mark; a skipped row adds nothing.
+    /// Every other row joins by a line feed.
     pub fn text_in(&self, buffer: &Buffer, rows: &dyn Fn(u16) -> Row) -> String {
         let (start, end) = self.ends();
         let mut out = String::new();
@@ -120,16 +120,19 @@ impl Selection {
                     line.push_str(symbol);
                 }
             }
-            let line = line.trim_end();
+            // Only the plain space is a blank the wrap or the draw put there; a wide one is text.
+            let line = line.trim_end_matches(' ');
             match kind {
                 Row::Text {
-                    join: join @ (Join::Space | Join::Cut),
+                    join: join @ (Join::Space | Join::Cut | Join::Blank(_)),
                     ..
                 } if !first => {
-                    if join == Join::Space {
-                        out.push(' ');
+                    match join {
+                        Join::Space => out.push(' '),
+                        Join::Blank(count) => out.extend((0..count).map(|_| ' ')),
+                        Join::Line | Join::Cut => {}
                     }
-                    out.push_str(line.trim_start());
+                    out.push_str(line.trim_start_matches(' '));
                 }
                 _ => {
                     if !first {
@@ -444,5 +447,341 @@ mod tests {
             region,
         };
         assert_eq!(all.text(&drawn), "中文字符 and path/中文.md.");
+    }
+
+    use crate::keys::Key;
+    use crate::model::{KeptTree, Message, Role, RunDetail, RunExit, StatusRow};
+    use crate::state::{Effect, Health, Msg, RunRead, Size};
+    use crate::update::update;
+
+    /// The widths a copy is checked at, from the narrowest frame to a wide one.
+    const WIDTHS: [u16; 9] = [24, 30, 40, 48, 59, 60, 72, 80, 120];
+
+    /// Drags from one cell to another and returns what the release copies.
+    fn dragged(state: &mut State, from: (u16, u16), to: (u16, u16)) -> String {
+        update(
+            state,
+            Msg::Click {
+                column: from.0,
+                row: from.1,
+            },
+        );
+        update(
+            state,
+            Msg::Drag {
+                column: to.0,
+                row: to.1,
+            },
+        );
+        match &update(state, Msg::Release)[..] {
+            [Effect::Copy { text }] => text.clone(),
+            other => panic!("no copy: {other:?}"),
+        }
+    }
+
+    /// The copy of one whole reply, dragged over all of its drawn rows.
+    fn copied_reply(source: &str, cols: u16) -> String {
+        copied_message(Role::Bot, source, cols)
+    }
+
+    /// The copy of one whole message of either side.
+    fn copied_message(role: Role, source: &str, cols: u16) -> String {
+        let mut state = State {
+            size: Size { cols, rows: 200 },
+            mouse: true,
+            ..State::default()
+        };
+        state.chat_view.bot = Some(crate::ids::BotId("a".to_string()));
+        state.chat.last_ok_at = Some(0);
+        state.chat.rows.messages = vec![Message {
+            bot_id: "a".to_string(),
+            role,
+            text: source.to_string(),
+            ..Message::default()
+        }];
+        let body = crate::layout::frame::body_rect(&state);
+        let rows: Vec<(u16, u16)> = crate::screens::bot_page::transcript_rows(&state, body)
+            .into_iter()
+            .filter_map(|(y, kind)| kind.map(|(from, _)| (from, y)))
+            .collect();
+        let first = *rows.first().expect("the reply is drawn");
+        let last = rows.last().expect("the reply is drawn").1;
+        dragged(&mut state, first, (cols - 2, last))
+    }
+
+    /// Drags over every row a sheet draws under its title.
+    fn copied_sheet(state: &mut State) -> String {
+        let body = crate::layout::frame::body_rect(state);
+        let panel = crate::layout::palette::health(state, body).panel;
+        let to = (state.size.cols - 2, state.size.rows - 4);
+        dragged(state, (panel.x, panel.y + 2), to)
+    }
+
+    /// A code line the pane wraps keeps every blank that stands at a break.
+    #[test]
+    fn a_wrapped_code_line_keeps_the_spaces_at_its_breaks() {
+        for code in [
+            "cargo test --locked --manifest-path bots-tui/Cargo.toml -- --nocapture",
+            "let a  =   b + c  + d +     e + f + g + h  + i + j + k +  l + m + n + o + p;",
+            "x                                                            = 1",
+            "                                                  deep",
+            "fn a() {\n\n\n    let total = first  +  second + third + fourth  + fifth;\n\n}",
+        ] {
+            for cols in WIDTHS {
+                let copied = copied_reply(&format!("```\n{code}\n```"), cols);
+                assert_eq!(copied.trim_end(), code, "at {cols} columns");
+            }
+        }
+    }
+
+    /// A quote the pane wraps draws a bar on every row, and its copy keeps none inside the text.
+    #[test]
+    fn a_wrapped_quote_keeps_no_bar_inside_the_copied_text() {
+        let words = "quoted words that wrap as well when the pane is narrow and narrower still, \
+                     with https://example.com/a/very/long/path/that/is/cut/index.html at the end";
+        for (marks, bars) in [("> ", 1), ("> > ", 2)] {
+            for cols in WIDTHS {
+                let copied = copied_reply(&format!("{marks}{words}"), cols);
+                assert_eq!(
+                    copied.matches('\u{258e}').count(),
+                    bars,
+                    "at {cols} columns: {copied:?}"
+                );
+                assert!(copied.ends_with(words), "at {cols} columns: {copied:?}");
+            }
+        }
+    }
+
+    /// A word that fills its line leaves the blank after it at the start of the next row, and a
+    /// copy keeps that blank.
+    #[test]
+    fn a_word_that_fills_its_line_keeps_the_blank_after_it() {
+        for length in 10..=40 {
+            let text = format!("{} tail", "x".repeat(length));
+            for role in [Role::Bot, Role::Human] {
+                let copied = copied_message(role.clone(), &text, 30);
+                assert_eq!(copied, text, "{role:?}");
+            }
+            let mut state = State {
+                size: Size {
+                    cols: 30,
+                    rows: 200,
+                },
+                mouse: true,
+                health: Some(Health {
+                    run: Some(RunRead {
+                        run_id: "a".to_string(),
+                        detail: Some(RunDetail {
+                            answer: Some(text.clone()),
+                            ..RunDetail::default()
+                        }),
+                        error: None,
+                    }),
+                    ..Health::default()
+                }),
+                ..State::default()
+            };
+            let copied = copied_sheet(&mut state);
+            assert!(copied.contains(&text), "{length}:\n{copied}");
+        }
+    }
+
+    /// Two or more blanks at a break are all kept, wherever on them the wrap fell.
+    #[test]
+    fn a_wrapped_value_keeps_every_blank_at_a_break() {
+        for length in 1..=40 {
+            let text = format!("{}   tail  ab  cd  efghij  end", "x".repeat(length));
+            let copied = copied_message(Role::Human, &text, 30);
+            assert_eq!(copied, text, "{length}");
+            let mut state = State {
+                size: Size {
+                    cols: 30,
+                    rows: 200,
+                },
+                mouse: true,
+                health: Some(Health {
+                    run: Some(RunRead {
+                        run_id: "a".to_string(),
+                        detail: Some(RunDetail {
+                            answer: Some(text.clone()),
+                            ..RunDetail::default()
+                        }),
+                        error: None,
+                    }),
+                    ..Health::default()
+                }),
+                ..State::default()
+            };
+            let copied = copied_sheet(&mut state);
+            assert!(copied.contains(&text), "{length}:\n{copied}");
+        }
+    }
+
+    /// A value of run detail that wraps is copied as the value, with no break or indent inside.
+    #[test]
+    fn a_long_value_of_run_detail_is_copied_whole() {
+        let folder = "/Users/ada/state/system-skilled-bots/runs/github.com_2facme_2fweb-platform/nightly-dependency-audit/20261222T020004Z-5e1a8b39";
+        let answer = "Drafted the release notes and committed them. The push was rejected because main moved.";
+        let why = "the remote branch moved while the run worked on it, under /Users/ada/code/web-platform/.worktrees/bots/nightly";
+        let detail = RunDetail {
+            run_id: "20261222T020004Z-5e1a8b39".to_string(),
+            source: "schedule".to_string(),
+            exit: RunExit {
+                reason: "a-reason-code-nobody-has-written-words-for-yet".to_string(),
+                class: Some("environment".to_string()),
+                detail: Some(why.to_string()),
+                refusal: None,
+            },
+            answer: Some(answer.to_string()),
+            worktree: Some(KeptTree {
+                path: "/Users/ada/code/web-platform/.worktrees/bots/nightly".to_string(),
+                branch: Some("bots/nightly-dependency-audit-5e1a8b39-notes".to_string()),
+                kept_reason: None,
+                diff_stat: None,
+            }),
+            run_folder: folder.to_string(),
+            ..RunDetail::default()
+        };
+        for cols in WIDTHS {
+            let mut state = State {
+                size: Size { cols, rows: 200 },
+                mouse: true,
+                health: Some(Health {
+                    run: Some(RunRead {
+                        run_id: detail.run_id.clone(),
+                        detail: Some(detail.clone()),
+                        error: None,
+                    }),
+                    ..Health::default()
+                }),
+                ..State::default()
+            };
+            let copied = copied_sheet(&mut state);
+            for value in [folder, answer, why] {
+                assert!(
+                    copied.contains(value),
+                    "at {cols} columns, lost {value:?} in:\n{copied}"
+                );
+            }
+        }
+    }
+
+    /// The command the health sheet offers to copy comes back as one line.
+    #[test]
+    fn a_wrapped_fix_command_is_copied_whole() {
+        let fix = "bots schedule install nightly-dependency-audit-for-the-web-platform --repository /Users/ada/code/web-platform";
+        for cols in WIDTHS {
+            let mut state = State {
+                size: Size { cols, rows: 200 },
+                mouse: true,
+                ..State::default()
+            };
+            state.status.last_ok_at = Some(0);
+            state.status.rows.rows = vec![StatusRow {
+                kind: "bot".to_string(),
+                bot_id: "a".to_string(),
+                state: "needs-reinstall".to_string(),
+                fix: Some(fix.to_string()),
+                ..StatusRow::default()
+            }];
+            state.zone = crate::state::Zone::Pane;
+            update(&mut state, Msg::Key(Key::Alt('s')));
+            let copied = copied_sheet(&mut state);
+            assert!(
+                copied.contains(fix),
+                "at {cols} columns, lost the command in:\n{copied}"
+            );
+        }
+    }
+
+    /// A reply keeps every blank at a break as well, in a paragraph and in a list item.
+    #[test]
+    fn a_wrapped_reply_keeps_every_blank_at_a_break() {
+        let words = "words here  and   there with    gaps  that  fall at   breaks of  the pane";
+        for cols in WIDTHS {
+            assert_eq!(copied_reply(words, cols), words, "at {cols} columns");
+            let copied = copied_reply(&format!("- {words}"), cols);
+            assert!(copied.ends_with(words), "at {cols} columns: {copied:?}");
+        }
+    }
+
+    /// A blank that is no plain space is a character of the text, so a copy keeps it at a break.
+    #[test]
+    fn a_wrapped_line_keeps_a_wide_blank_at_a_break() {
+        for length in 1..=14 {
+            let text = format!("{}\u{3000}\u{6587}\u{5b57}", "\u{4e2d}".repeat(length));
+            for role in [Role::Bot, Role::Human] {
+                assert_eq!(copied_message(role, &text, 24), text, "{length}");
+            }
+        }
+    }
+
+    /// A sheet scrolled into a wrapped value shows a carried-on row right under its rule, and a
+    /// copy that takes both keeps them on lines of their own.
+    #[test]
+    fn a_scrolled_value_does_not_join_the_rule_above_it() {
+        let answer = "words ".repeat(80);
+        let mut state = State {
+            size: Size { cols: 30, rows: 16 },
+            mouse: true,
+            health: Some(Health {
+                run: Some(RunRead {
+                    run_id: "a".to_string(),
+                    detail: Some(RunDetail {
+                        answer: Some(answer.trim_end().to_string()),
+                        ..RunDetail::default()
+                    }),
+                    error: None,
+                }),
+                ..Health::default()
+            }),
+            ..State::default()
+        };
+        let body = crate::layout::frame::body_rect(&state);
+        let placed = crate::layout::palette::health(&state, body);
+        // The second row the wrap carried on, so the rows above it are off the screen.
+        let scroll = placed.joins[1].0;
+        assert!(scroll < placed.rows.len() - placed.room);
+        if let Some(open) = state.health.as_mut() {
+            open.scroll = scroll;
+        }
+        let from = (placed.panel.x, placed.panel.y + 1);
+        let copied = dragged(&mut state, from, (28, from.1 + 4));
+        assert!(
+            copied.lines().any(|line| line.starts_with("words words")),
+            "{copied}"
+        );
+    }
+
+    /// A drag that starts and ends inside a wrapped quote copies the words between its two ends, and
+    /// a drag upward copies the same.
+    #[test]
+    fn a_part_of_a_wrapped_quote_copies_alike_in_both_directions() {
+        let mut state = State {
+            size: Size { cols: 24, rows: 60 },
+            mouse: true,
+            ..State::default()
+        };
+        state.chat_view.bot = Some(crate::ids::BotId("a".to_string()));
+        state.chat.last_ok_at = Some(0);
+        state.chat.rows.messages = vec![Message {
+            bot_id: "a".to_string(),
+            role: Role::Bot,
+            text: "> one alpha two  three four five six seven omega nine".to_string(),
+            ..Message::default()
+        }];
+        let drawn = frame(&state);
+        let cell = |letter: &str| {
+            (0..60)
+                .flat_map(|y| (0..24).map(move |x| (x, y)))
+                .find(|&(x, y)| symbol(&drawn, x, y) == letter)
+                .expect("the letter is drawn")
+        };
+        // Each letter stands in one word of the quote only.
+        let (from, to) = (cell("p"), cell("g"));
+        assert!(from.1 < to.1);
+        let want = "pha two  three four five six seven omeg";
+        assert_eq!(dragged(&mut state, from, to), want);
+        assert_eq!(dragged(&mut state, to, from), want);
     }
 }

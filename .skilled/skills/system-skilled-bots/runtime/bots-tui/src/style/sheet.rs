@@ -11,6 +11,25 @@ use super::look::*;
 /// The panel title rule meets the vertical divider here.
 pub const PANEL_JUNCTION: Glyph = glyph("┼", "+");
 
+/// The footer's words for the arrows, which are bound keys of no row of their own.
+pub const ARROWS_SCROLL: &str = "↑↓ Scroll";
+/// The same in a list.
+pub const ARROWS_MOVE: &str = "↑↓ Move";
+/// The same on a card.
+pub const ARROWS_CHOOSE: &str = "↑↓ Choose";
+/// The same for the end of a permission.
+pub const ARROWS_UNTIL: &str = "←→ Until";
+
+/// A bot's thinking and nothing else, so it never reads as speech. ASCII takes `~` since `*` is
+/// already a run at work.
+pub const THINKING: Glyph = glyph("✻", "~");
+
+/// The mark of a list item inside a thought, which the round mark of a reply never stands for.
+pub const THOUGHT_BULLET: Glyph = glyph("•", "-");
+
+/// Opens the line for your words on a card. ASCII takes `:` since `>` marks the chosen row there.
+pub const WORDS_MARK: Glyph = glyph(">", ":");
+
 /// Reverse video turns this background into the open tab's lettering.
 pub const TAB_INK: Colour = tiers(DEFAULT, idx(234), hex("#1f1f1f"));
 
@@ -59,7 +78,7 @@ pub const SHEET: Sheet = Sheet {
         failed_dot: tiers(RED, idx(203), hex("#ef4444")),
         // The faint fill behind inline code.
         hover: tiers(DEFAULT, idx(234), hex("#211e1d")),
-        // The band behind the question chip, the REVIEW mode's mark in the footer. The sixteen
+        // The band behind the question chip, the ANSWER mode's mark in the footer. The sixteen
         // words hold no fill, so that tier draws no band and the chip's word and weight carry it.
         question_band: tiers(DEFAULT, idx(236), hex("#3a2a24")),
         // The surface a decision card draws on, a shade under the page so the card reads raised.
@@ -77,9 +96,9 @@ pub const SHEET: Sheet = Sheet {
         app_title: role(Text).bold(),
         flag_failed: role(Error),
         flag_stale: role(Stale),
-        // A live bypass is a warning the operator gave themselves, so it takes the stale warning's
-        // ink in bold to stand apart from the readings around it.
-        flag_bypass: role(Stale).bold(),
+        // A bot that asks no questions is a choice the operator made, so it stands out by weight
+        // alone: yellow means a run at work and orange means something waits on you.
+        flag_bypass: role(Text).bold(),
         pane_rule: role(Rule).dim16(),
         pane_rule_focus: role(Rule).dim16(),
         pane_title_focus: role(Text).bold(),
@@ -148,8 +167,6 @@ pub const SHEET: Sheet = Sheet {
         row_picked: on_top().bold().reversed16(),
         turn_band: role(Text).on(Band),
         panel_dash: role(Dash).dim16(),
-        // The step of a working send takes the spinner's yellow.
-        working_verb: role(Working),
     },
 
     // Glyphs: the glyph, then its --ascii stand-in.
@@ -165,11 +182,10 @@ pub const SHEET: Sheet = Sheet {
         recurring: glyph("↻", "r"),
         unknown: glyph("◇", "?"),
         focus_mark: glyph("❯", ">"),
-        overlay_mark: glyph("❯", ">"),
         composer_prompt: glyph("❯", ">"),
         // A plain circle every target face holds, so no renderer reaches an emoji face for it
         // and draws the mark in that face's colours rather than the cell's ink.
-        reply: glyph("●", "+"),
+        reply: glyph("●", "="),
         rule: glyph("─", "-"),
         divider: glyph("│", "|"),
         separator: glyph("·", "-"),
@@ -181,13 +197,8 @@ pub const SHEET: Sheet = Sheet {
         list_bullet: glyph("◦", "-"),
         quote_bar: glyph("▎", "|"),
         idle: glyph("○", "."),
-        fold_closed: glyph("▸", "+"),
-        fold_open: glyph("▾", "-"),
-        // A Nerd Font icon, drawn only under --nerd-font. It is an icon alone, so a terminal
-        // without the font and every ASCII frame draw nothing in its place. The set holds no bot
-        // icon: the faces draw the robot two cells wide in a one-cell slot, so its right half
-        // was cut off in front of the bot's name.
-        branch: icon("\u{e0a0}"),
+        fold_closed: glyph("▸", "[+]"),
+        fold_open: glyph("▾", "[-]"),
         turn_mark: glyph(" ", " "),
         dash: glyph("╌", "-"),
         tab_close: glyph("×", "x"),
@@ -253,11 +264,11 @@ pub const DARK: Sheet = SHEET;
 mod tests {
     use unicode_width::UnicodeWidthStr;
 
-    use super::SHEET;
+    use super::{SHEET, THINKING, WORDS_MARK};
     use crate::style::look::{Glyph, Glyphs, Look, Role, Roles, Tier};
 
     /// Every glyph line of the sheet with its name, so a sweep cannot miss one.
-    fn every_glyph() -> [(&'static str, Glyph); 31] {
+    fn every_glyph() -> [(&'static str, Glyph); 29] {
         let Glyphs {
             needs_you,
             working,
@@ -268,7 +279,6 @@ mod tests {
             recurring,
             unknown,
             focus_mark,
-            overlay_mark,
             composer_prompt,
             reply,
             rule,
@@ -284,7 +294,6 @@ mod tests {
             idle,
             fold_closed,
             fold_open,
-            branch,
             turn_mark,
             dash,
             tab_close,
@@ -301,7 +310,6 @@ mod tests {
             ("recurring", recurring),
             ("unknown", unknown),
             ("focus_mark", focus_mark),
-            ("overlay_mark", overlay_mark),
             ("composer_prompt", composer_prompt),
             ("reply", reply),
             ("rule", rule),
@@ -317,7 +325,6 @@ mod tests {
             ("idle", idle),
             ("fold_closed", fold_closed),
             ("fold_open", fold_open),
-            ("branch", branch),
             ("turn_mark", turn_mark),
             ("dash", dash),
             ("tab_close", tab_close),
@@ -327,7 +334,7 @@ mod tests {
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 64] {
+    fn every_role() -> [(&'static str, Role); 63] {
         let Roles {
             app_title,
             flag_failed,
@@ -392,7 +399,6 @@ mod tests {
             row_picked,
             turn_band,
             panel_dash,
-            working_verb,
         } = SHEET.roles;
         [
             ("app_title", app_title),
@@ -458,7 +464,6 @@ mod tests {
             ("row_picked", row_picked),
             ("turn_band", turn_band),
             ("panel_dash", panel_dash),
-            ("working_verb", working_verb),
         ]
     }
 
@@ -501,9 +506,10 @@ mod tests {
                 glyph.stand_in
             );
             let chars = glyph.stand_in.chars().count();
-            if name == "ellipsis" {
-                // `clip` measures the ellipsis, so its stand-in is the three dots it draws.
-                assert_eq!(chars, 3, "the ellipsis stand-in {:?}", glyph.stand_in);
+            // `clip` measures the ellipsis, so its stand-in is the three dots it draws. A fold
+            // mark keeps its brackets, since a bare sign reads as an added or removed line.
+            if matches!(name, "ellipsis" | "fold_closed" | "fold_open") {
+                assert_eq!(chars, 3, "the {name} stand-in {:?}", glyph.stand_in);
             } else {
                 assert_eq!(
                     chars, 1,
@@ -512,6 +518,18 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// The marks outside the glyph table draw one cell and one ASCII character, and no stand-in
+    /// takes the sign of a run at work or of the chosen row.
+    #[test]
+    fn marks_beside_the_table_are_one_cell_with_ascii_stand_ins() {
+        for (mark, stand_in) in [(THINKING, "~"), (WORDS_MARK, ":")] {
+            assert_eq!(UnicodeWidthStr::width(mark.glyph), 1, "{:?}", mark.glyph);
+            assert_eq!(mark.stand_in, stand_in, "{:?}", mark.glyph);
+        }
+        assert_ne!(THINKING.stand_in, SHEET.glyphs.working.stand_in);
+        assert_ne!(WORDS_MARK.stand_in, SHEET.glyphs.focus_mark.stand_in);
     }
 
     /// The eight run states draw eight distinct glyphs and eight distinct stand-ins, so with the

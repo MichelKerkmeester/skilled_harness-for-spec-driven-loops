@@ -379,10 +379,10 @@ fn marker_entries() -> Vec<Entry> {
             newer_line(3, width, look)
         }),
         marker_entry("below whole", NEWER_FULL_COLS, |width, look| {
-            below_line(26, width, look)
+            below_line(26, width, look, true)
         }),
         marker_entry("below bare", NEWER_BARE_COLS, |width, look| {
-            below_line(26, width, look)
+            below_line(26, width, look, true)
         }),
     ]
 }
@@ -441,7 +441,7 @@ fn working_entry() -> Entry {
         LINE_COLS,
         1,
         move |frame, area, look| {
-            let line = working_line::line(&state, look, &hello(), usize::from(area.width));
+            let line = working_line::line(&state, look, usize::from(area.width));
             lines(frame, area, vec![line]);
         },
     )

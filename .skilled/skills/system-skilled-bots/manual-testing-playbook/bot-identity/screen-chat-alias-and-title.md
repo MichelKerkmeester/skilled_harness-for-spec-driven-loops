@@ -1,7 +1,7 @@
 ---
 title: "BOT-172 -- The Chat pane names its bot by alias and its conversation by title"
 description: "This scenario proves that the Chat pane's title reads the bot's alias, that the detail fields name the conversation's title and keep the id beside it, and that the turns and the composer name the alias."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-172 -- The Chat pane names its bot by alias and its conversation by title
@@ -26,7 +26,7 @@ The pane title is the line that says which bot the operator is typing into, and 
 - Real user request: `Show which bot and which session I am in at the top of the chat.`
 - Prompt: `Show which bot and which session I am in at the top of the chat.`
 - Expected execution process: build the world, send one CLI message, open the screen, read the pane title, the turns, the composer and the fields, exit, remove the world.
-- Expected signals: the pane title the tab strip ` helper × `, a bot turn head line reading `<time>  helper`, a composer top edge naming `helper`, and fields `title` and `default bot  helper (pb-chat)`.
+- Expected signals: the pane title the tab strip ` helper × `, a bot turn head line reading `<time>  helper`, the composer row `❯ Message helper`, and fields `title` and `default bot  helper (pb-chat)`.
 - Desired user-visible outcome: the operator reads the bot's name in the pane title and the conversation's name in the fields.
 - Pass/fail: PASS if the title, the turns, the composer and the fields hold. FAIL if any names `pb-chat` alone or the title is missing.
 
@@ -46,7 +46,7 @@ The pane title is the line that says which bot the operator is typing into, and 
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
+> **A letter on the page is text.** The bot page opens with the message line holding the keys, and at rest a letter starts a message too. So the rename and the conversation's fields are opened from the command menu: `Ctrl+P`, the word `rename` or `fields`, then `Enter`.
 
 ### Commands
 
@@ -98,16 +98,16 @@ cd / && rm -rf "$W" && unset -f bot
 ### Turn 1 -- the first row names the open bot and the title stands in the fields
 
 - Action: open the screen at 140 columns by 30 rows. It opens on the bot page with `pb-chat`, the bot last chatted with. Copy the pane's first row.
-- Expected: the pane's first row is the tab strip, which names the open bots and nothing more, so its one tab reads ` helper × ` in reverse video, with the bot's state glyph in front of the name when the tab carries one. The strip draws no conversation title and no message count. The title stands only in the `title` line of the detail block that `d` opens, which Turn 3 reads.
+- Expected: the pane's first row is the tab strip, which names the open bots and nothing more, so its one tab reads ` helper × ` in reverse video, with the bot's state glyph in front of the name when the tab carries one. The strip draws no conversation title and no message count. The title stands only in the `title` line of the detail block that the menu's `fields` entry opens, which Turn 3 reads.
 
 ### Turn 2 -- the turns and the composer name the alias
 
 - Action: copy the transcript and the composer.
-- Expected: each turn draws one head line, `<time>  You` for the operator and `<time>  helper` for the reply, so the reply names the bot by its shown name and the operator's head names no account. Neither head carries an arrow or an age after the name, and no facts line stands under either turn. The top edge of the composer's frame names `helper`. No line names `pb-chat`.
+- Expected: each turn draws one head line, `<time>  You` for the operator and `<time>  helper` for the reply, so the reply names the bot by its shown name and the operator's head names no account. Neither head carries an arrow or an age after the name, and no facts line stands under either turn. The empty composer reads `❯ Message helper` and its rule names no bot. No line names `pb-chat`.
 
 ### Turn 3 -- the fields keep the id
 
-- Action: press `Esc` and wait one second, press `d` and copy the panel that opens under the transcript.
+- Action: press `Ctrl+P`, type `fields`, press `Enter` and copy the panel that opens under the transcript.
 - Expected: the panel lists `conversation` `pb-chat`, `title` `Plan the release notes for Friday` and `default bot` `helper (pb-chat)`.
 
 ### Expected

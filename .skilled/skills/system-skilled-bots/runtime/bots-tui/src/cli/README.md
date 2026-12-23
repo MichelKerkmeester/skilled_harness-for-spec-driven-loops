@@ -16,7 +16,7 @@ version: 1.0.1.0
 
 `cli/` owns every child process the screen starts. A function here builds an argv, starts the bots CLI, waits for it under a deadline the program carries and turns what comes back into a payload, a warning or an error. No other module builds a bots-CLI `Command`, so the deadline, the quit flag and the failure line behave the same for a read, a write and a chat send.
 
-`argv.rs` holds the program and the argv of every verb. `child.rs` starts, waits for and kills a child, `parse.rs` turns stdout and stderr into payloads, lines and refusal names, `read.rs` holds the reads and the merged refresh and `write.rs` holds the answers, the operator verbs, the conversation rename and the chat send. `mod.rs` declares the five modules and re-exports what the rest of the crate names.
+`argv.rs` holds the program and the argv of every verb. `child.rs` starts, waits for and kills a child, `follow.rs` follows the steps of a run while the run writes them, `parse.rs` turns stdout and stderr into payloads, lines and refusal names, `read.rs` holds the reads and the merged refresh and `write.rs` holds the answers, the operator verbs, the conversation rename and the chat send. `mod.rs` declares the six modules and re-exports what the rest of the crate names.
 
 The folder composes text and starts processes. It draws nothing and holds no state, so a caller passes the state's error types in and gets one back. A call reports the line a reader sees rather than a bare exit code, and a read returns the payload with the first stderr line as its warning.
 
@@ -28,9 +28,10 @@ The crate modules this folder may name are `ids`, `model`, `state` and the crate
 
 ```text
 cli/
-├── mod.rs      # declares the five modules and re-exports the calls
+├── mod.rs      # declares the six modules and re-exports the calls
 ├── argv.rs     # the program and the argv of every verb
 ├── child.rs    # starts, waits for and kills a child
+├── follow.rs   # the one call that stays open and reads a run's steps
 ├── parse.rs    # stdout and stderr turned into payloads, lines and refusals
 ├── read.rs     # the read calls and the merged refresh
 ├── write.rs    # the answers, the operator verbs, the rename and the chat send
@@ -43,14 +44,15 @@ cli/
 
 | File | Key items |
 |---|---|
-| `mod.rs` | The five module declarations, the re-exports, `test_dir` with its `TestDir` guard, `test_program` |
-| `argv.rs` | `Program`, `Program::production`, `read_argv`, `answer_argv`, `verb_argv`, `chat_transcript_argv`, `chat_transcript_in_argv`, `chat_list_argv`, `chat_rename_argv`, `chat_send_argv`, `chat_send_in_argv`, `grants_list_argv`, `grant_revoke_argv`, `run_show_argv`, `verb`, `rerun_command` |
+| `mod.rs` | The six module declarations, the re-exports, `test_dir` with its `TestDir` guard, `test_program` |
+| `argv.rs` | `Program`, `Program::production`, `read_argv`, `answer_argv`, `answer_call_argv`, `take_back_argv`, `permissions_list_argv`, `permission_revoke_argv`, `verb_argv`, `chat_transcript_argv`, `chat_transcript_in_argv`, `chat_list_argv`, `chat_rename_argv`, `chat_send_argv`, `chat_send_in_argv`, `grants_list_argv`, `grant_revoke_argv`, `run_show_argv`, `follow_argv`, `verb`, `rerun_command` |
 | `child.rs` | `Stop`, `ReadOutput`, `CHAT_SEND_COUNT`, `command`, `poll_step`, `wait_for`, `wait_with`, `read_output` |
-| `parse.rs` | `parse_payload`, `parse_transcript`, `parse_transcript_as`, `parse_conversations`, `parse_grants`, `parse_run`, `check_version_for`, `no_payload_for`, `exit_line`, `first_line`, `refusal_name`, `run_helper` |
-| `read.rs` | `RefreshDocument`, `RefreshPart`, `read`, `read_refresh`, `chat_transcript`, `chat_transcript_in`, `chat_list`, `grants`, `run_show` |
-| `write.rs` | `answer`, `send_verb`, `send_verb_unbounded`, `rename`, `answer_detached`, `send_verb_detached`, `revoke_grant`, `revoke_detached`, `chat_send`, `chat_send_in`, `without_progress`, `cli_line` |
+| `follow.rs` | `FollowJob`, `follow`, `follow_outcome` |
+| `parse.rs` | `parse_payload`, `parse_transcript`, `parse_transcript_as`, `parse_conversations`, `parse_grants`, `parse_permissions`, `parse_take_back`, `parse_revoked`, `parse_run`, `check_version_for`, `no_payload_for`, `exit_line`, `first_line`, `refusal_name`, `run_helper` |
+| `read.rs` | `RefreshDocument`, `RefreshPart`, `read`, `read_refresh`, `chat_transcript`, `chat_transcript_in`, `chat_list`, `grants`, `permissions`, `run_show` |
+| `write.rs` | `answer`, `send_answer`, `take_back`, `take_permission`, `send_verb`, `send_verb_unbounded`, `rename`, `answer_detached`, `send_verb_detached`, `revoke_detached`, `chat_send`, `chat_send_in`, `without_progress`, `cli_line` |
 
-`mod.rs` holds no call of its own. It declares the five modules and re-exports the calls, and it re-exports `check_version_for`, `exit_line` and `no_payload_for` to the crate so a sibling module can compose the same line.
+`mod.rs` holds no call of its own. It declares the six modules and re-exports the calls, and it re-exports `check_version_for`, `exit_line` and `no_payload_for` to the crate so a sibling module can compose the same line.
 
 ### The program and its argv
 
@@ -70,7 +72,7 @@ Each argv builder starts from `leading`, adds the verb and its flags, passes `--
 
 ### Parsing what came back
 
-`parse_payload` reads one surface's stdout and rejects a document whose contract version is newer than this build reads. The chat surface is an error here, because a transcript is read for one bot. `parse_transcript`, `parse_transcript_as` and `parse_conversations` also refuse a document that names another conversation or another bot, so a stale reply never lands on the wrong pane.
+`parse_payload` reads one surface's stdout and rejects a document whose contract version is newer than this build reads. The chat surface is an error here, because a transcript is read for one bot. The questions are parsed one by one, so a row this build cannot read hides none of the others, and the read's warning counts the ones left out. `parse_transcript`, `parse_transcript_as` and `parse_conversations` also refuse a document that names another conversation or another bot, so a stale reply never lands on the wrong pane.
 
 `check_version_for` and `no_payload_for` compose the line a call reports when a document is too new or does not parse. `exit_line` composes a failure from the exit code and the first stderr line. `first_line` is the first non-blank line of a stream, which is the line a warning carries. `refusal_name` reads a kebab-case name out of a `bots: ` line and returns none for any other message, so a usage error is never mistaken for a refusal.
 
@@ -80,11 +82,19 @@ Each argv builder starts from `leading`, adds the verb and its flags, passes `--
 
 `read` runs one surface under the read deadline. `read_refresh` sends one `inbox --with ...` call that answers every surface the caller names, with the inbox first, so a refresh costs one process rather than one per surface. A part that fails keeps its failure on its own surface and the other parts still land. A document that does not parse or a child that fails gives every surface the same error, because none of them was answered. A merged read that passes its deadline reads the inbox alone once, so a slow part never keeps the needs-you items off the inbox.
 
+`show` asks for the answered questions too. `run_show` waits up to 45 seconds, since a run's detail measures the changed files, and the read worker runs it on a thread of its own so an answer never waits behind it.
+
 `chat_transcript`, `chat_transcript_in` and `chat_list` read the chat side through the same path and the same deadline, and each one parses its own document.
+
+### The follow
+
+`follow` runs `bots show --follow --jsonl` and hands the records on as they arrive, in batches of at most one per 100 milliseconds. It is the one call without a deadline, because it lasts as long as the run works or the screen wants the steps. A stop ends its child and waits up to half a second for it. A job that goes on after a break names the last record it holds, so no step is read twice. `follow_outcome` reads the exit code and the first line of the error into why the follow ended: the run ended, it ended without a last record, no steps were kept, the bot has no run, the CLI does not know the verb, the steps use a newer format or the read failed.
 
 ### Writes
 
 `write_call` is the one path an answer and an operator verb share. The child is never killed: a kill could land between the item write and the print and turn a landed answer into a reported failure, so a write that passes its deadline or sees the quit flag reports that it may have landed and carries the command that re-runs it. `answer` waits with the program's write deadline, `send_verb` does the same for one operator verb and `send_verb_unbounded` waits with no deadline because a bot run lasts as long as its own bound.
+
+`send_answer` sends an answer with its wait, its place and the digest of the draft that was shown. `take_back` and `take_permission` read what the CLI printed, and a print they cannot read is a failure that says the call may have landed.
 
 `answer_detached` and `send_verb_detached` start a write with no pipes and never wait for it, so a write still completes when its overlay has closed and the quit path is not held open.
 

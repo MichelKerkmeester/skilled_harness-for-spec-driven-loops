@@ -263,6 +263,9 @@ function headersOf(authorization: string): Record<string, string> {
     Accept: 'application/vnd.github+json',
     Authorization: `Bearer ${authorization}`,
     'Content-Type': 'application/json',
+    // Git and a bot run block this process, and a connection the server closes meanwhile would end the next request
+    // in a reset. Nobody could tell whether a write had arrived, so each request takes a new connection.
+    Connection: 'close',
     'User-Agent': 'skilled-bots',
     'X-GitHub-Api-Version': '2022-11-28',
   };

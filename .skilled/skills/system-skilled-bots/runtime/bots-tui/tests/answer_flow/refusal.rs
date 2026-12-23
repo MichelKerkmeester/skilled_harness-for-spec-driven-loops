@@ -2,164 +2,223 @@
 // MODULE: Answer Flow Refusal Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! Refusals, gone items and expired items.
+//! What a card says after an answer that did not land, that nobody replied to or that came too late.
+
+use serde_json::json;
 
 use super::support::*;
 use bots_tui::ids::ItemId;
 use bots_tui::keys::Key;
-use bots_tui::model::ItemState;
-use bots_tui::state::Phase;
+use bots_tui::state::card::Answer;
+use bots_tui::state::{Msg, Scope, State};
+use bots_tui::update::update;
 
-/// A refusal draws the runtime's own stderr line and leaves the item open to a retry.
-#[test]
-fn refusal_shows_stderr_and_keeps_item() {
-    flow(
-        "af-refusal_shows_stderr_and_keeps_item",
-        "refuse-answer-not-approver",
-        |app, fx| {
-            open(app, HELLO);
-            assert_eq!(press(app, Key::Char('y')), None);
-            assert_eq!(press(app, Key::Enter), None);
-            assert!(app.settle(SETTLE));
-
-            assert_eq!(
-                phase(app),
-                Some(Phase::Refused("bots: answer-not-approver".to_string()))
-            );
-            let overlay = app.state.overlay.as_ref().expect("the overlay stays open");
-            assert_eq!(overlay.item_id, ItemId(HELLO.to_string()));
-            assert_eq!(
-                app.state.last_error.as_ref().map(|line| line.text.as_str()),
-                Some("bots: answer-not-approver")
-            );
-            let row = app
-                .state
-                .inbox
-                .rows
-                .iter()
-                .find(|item| item.id == ItemId(HELLO.to_string()))
-                .expect("the hello row is still listed");
-            assert_eq!(row.state, ItemState::Open);
-            app.state.local_offset = super::utc;
-            // The failure line stands at the right end of the status bar.
-            assert!(
-                draw(app)[23]
-                    .trim_end()
-                    .ends_with("\u{d7} bots: answer-not-approver"),
-                "{:?}",
-                draw(app)[23]
-            );
-            assert_frame("Decision overlay, refused", &draw(app), &[]);
-            assert_frame_at("Decision overlay, refused", 120, 40, &draw_wide(app), &[]);
-            assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
-        },
-    );
+/// The card of a permission whose yes is out.
+fn yes_out() -> State {
+    let mut state = open(permission());
+    press(&mut state, Key::Char('1'));
+    assert!(sent(&press(&mut state, Key::Enter)).is_some());
+    state
 }
 
-/// A busy item refuses the answer and keeps the overlay live, so a second press writes again.
-#[test]
-fn item_busy_refusal_keeps_the_overlay() {
-    flow(
-        "af-item_busy_refusal_keeps_the_overlay",
-        "refuse-item-busy",
-        |app, fx| {
-            open(app, HELLO);
-            assert_eq!(press(app, Key::Char('y')), None);
-            assert_eq!(press(app, Key::Enter), None);
-            assert!(app.settle(SETTLE));
-
-            assert_eq!(
-                phase(app),
-                Some(Phase::Refused("bots: item-busy".to_string()))
-            );
-            let overlay = app.state.overlay.as_ref().expect("the overlay stays open");
-            assert_eq!(overlay.item_id, ItemId(HELLO.to_string()));
-            assert!(
-                draw(app)[23].trim_end().ends_with("\u{d7} bots: item-busy"),
-                "{:?}",
-                draw(app)[23]
-            );
-
-            assert_eq!(press(app, Key::Char('y')), None);
-            assert_eq!(press(app, Key::Enter), None);
-            assert!(app.settle(SETTLE));
-            assert_eq!(answers(fx).len(), 2);
-        },
-    );
+fn yes() -> bots_tui::state::AnswerCall {
+    call("approve", Some(Scope::Once))
 }
 
-/// A gone-class refusal moves the overlay to gone, so no later key writes a second answer.
-#[test]
-fn gone_class_refusal_moves_to_gone() {
-    flow(
-        "af-gone_class_refusal_moves_to_gone",
-        "refuse-item-answered-differently",
-        |app, fx| {
-            open(app, HELLO);
-            assert_eq!(press(app, Key::Char('y')), None);
-            assert_eq!(press(app, Key::Enter), None);
-            assert!(app.settle(SETTLE));
-
-            assert_eq!(phase(app), Some(Phase::Gone));
-            assert!(
-                draw(app)[23]
-                    .trim_end()
-                    .ends_with("\u{d7} bots: item-answered-differently"),
-                "{:?}",
-                draw(app)[23]
-            );
-            // The fixture's inbox read lists both items open again, so the header's count is the
-            // fixture's and the status row is read above: the card is what this frame settles.
-            let drawn = draw(app);
-            assert_gone_card(&drawn);
-            // Only this case compares the wide frame, so the bots panel beside the page is part of it.
-            assert_frame_at("Decision overlay, gone", 120, 40, &draw_wide(app), &[]);
-
-            for key in [
-                Key::Char('y'),
-                Key::Char('n'),
-                Key::Char('t'),
-                Key::Enter,
-                Key::Char('1'),
-            ] {
-                assert_eq!(press(app, key), None, "{key:?} sends nothing");
-                assert_eq!(phase(app), Some(Phase::Gone), "{key:?} keeps the phase");
-            }
-            assert!(app.settle(SETTLE));
-            assert_eq!(answers(fx).len(), 1);
-        },
-    );
+/// The question answered by somebody, as a read lists it.
+fn answered_as(answer: serde_json::Value) -> Vec<bots_tui::model::InboxItem> {
+    let mut fields = permission();
+    fields["state"] = json!("answered");
+    fields["answer"] = answer;
+    vec![item(ASKED, "hello", fields)]
 }
 
-/// An item that leaves the inbox while its overlay is open disables every answer key.
+/// A refusal for good offers no answer again.
 #[test]
-fn gone_item_disables_keys() {
-    flow("af-gone_item_disables_keys", "ok", |app, fx| {
-        open(app, HELLO);
-        let rows = rows_without(app, HELLO);
-        inject_inbox(app, rows);
-        assert_eq!(phase(app), Some(Phase::Gone));
-        // This case owns the whole frame, the bots panel and the header included, so a grouping
-        // change above the card shows up as a changed row in the design.
-        assert_frame("Decision overlay, gone", &draw(app), &[]);
+fn a_person_who_may_not_answer_gets_no_second_try() {
+    for code in ["answer-not-approver", "not-approver-for-kind"] {
+        let mut state = yes_out();
+        reply(&mut state, &yes(), refusal(code));
+        assert!(text(&state).contains("Not sent. You may not answer for this bot."));
+        press(&mut state, Key::Char('1'));
+        assert!(press(&mut state, Key::Enter).is_empty(), "{code}");
+    }
+}
 
-        for key in [
-            Key::Char('y'),
-            Key::Char('n'),
-            Key::Char('t'),
-            Key::Enter,
-            Key::Char('1'),
-            Key::Backspace,
-        ] {
-            assert_eq!(press(app, key), None, "{key:?} sends nothing");
-            assert_eq!(phase(app), Some(Phase::Gone), "{key:?} keeps the phase");
+/// A failure that can pass keeps the choice, and `Enter` sends the same answer again.
+#[test]
+fn a_failed_answer_is_sent_again() {
+    let mut state = yes_out();
+    reply(
+        &mut state,
+        &yes(),
+        refusal("item-busy: another call holds the question"),
+    );
+    let drawn = text(&state);
+    assert!(
+        drawn.contains("Not sent. Another call holds the question."),
+        "{drawn}"
+    );
+    assert!(
+        !drawn.contains("item-busy"),
+        "no code word reaches a person: {drawn}"
+    );
+    assert_eq!(card(&state).chosen(), Some(Answer::Yes));
+    let effects = press(&mut state, Key::Enter);
+    assert_eq!(sent(&effects), Some(&yes()));
+}
+
+/// A refused permission sends no yes either, and leaves the answer for this once.
+#[test]
+fn a_refused_permission_leaves_this_once() {
+    let mut state = open(permission());
+    press(&mut state, Key::Char('2'));
+    let effects = press(&mut state, Key::Enter);
+    let sent_call = sent(&effects).cloned().expect("the permission is sent");
+    reply(&mut state, &sent_call, refusal("grant-kind-unsupported"));
+    assert!(
+        text(&state).contains("Choose 1 for this once."),
+        "{:#?}",
+        rows(&state)
+    );
+    press(&mut state, Key::Char('2'));
+    assert_eq!(card(&state).chosen(), None);
+    press(&mut state, Key::Char('1'));
+    assert!(sent(&press(&mut state, Key::Enter)).is_some());
+}
+
+/// Without a reply nothing is offered until a read that started later says what arrived.
+#[test]
+fn no_reply_is_checked_before_anything_is_offered() {
+    let mut state = yes_out();
+    reply(&mut state, &yes(), no_reply());
+    assert!(text(&state).contains("No reply yet. Checking what arrived."));
+    assert!(press(&mut state, Key::Enter).is_empty());
+
+    read_fails(&mut state);
+    assert!(
+        text(&state).contains("It may have arrived."),
+        "{:#?}",
+        rows(&state)
+    );
+    assert!(press(&mut state, Key::Enter).is_empty());
+
+    read(&mut state, vec![item(ASKED, "hello", permission())]);
+    assert!(
+        text(&state).contains("Not sent. Nothing arrived."),
+        "{:#?}",
+        rows(&state)
+    );
+    assert_eq!(sent(&press(&mut state, Key::Enter)), Some(&yes()));
+}
+
+/// The same answer found by the read closes the card as sent. Another one turns it over.
+#[test]
+fn the_read_says_which_answer_arrived() {
+    let at = "2026-11-25T21:10:00.000Z";
+    let mut state = yes_out();
+    reply(&mut state, &yes(), no_reply());
+    read(
+        &mut state,
+        answered_as(json!({ "text": "approve", "scope": "once", "by": "ada", "answeredAt": at })),
+    );
+    assert_eq!(opened(&state), None, "it was this answer");
+    assert!(state.take_back_offer().is_some());
+
+    let mut state = yes_out();
+    reply(&mut state, &yes(), no_reply());
+    read(
+        &mut state,
+        answered_as(json!({ "text": "deny", "scope": "deny", "by": "anna", "answeredAt": at })),
+    );
+    let drawn = text(&state);
+    assert!(drawn.contains("ANSWERED"), "{drawn}");
+    assert!(drawn.contains("anna answered at 21:10: No"), "{drawn}");
+}
+
+/// An answer that is too late turns the card over and keeps the words until `Esc`.
+#[test]
+fn too_late_keeps_the_words() {
+    for (line, title, words) in [
+        ("item-expired", "EXPIRED", "Nobody answered by"),
+        (
+            "item-withdrawn: bot-removed",
+            "WITHDRAWN",
+            "Withdrawn: hello was removed.",
+        ),
+    ] {
+        let mut state = open(permission());
+        type_text(&mut state, "Move them first");
+        let effects = press(&mut state, Key::Enter);
+        let sent_call = sent(&effects).cloned().expect("the No is sent");
+        reply(&mut state, &sent_call, refusal(line));
+        let drawn = text(&state);
+        for part in [title, words, "Move them first"] {
+            assert!(drawn.contains(part), "{part:?}: {drawn}");
         }
+        assert!(press(&mut state, Key::Enter).is_empty());
+        press(&mut state, Key::Esc);
+        assert_eq!(opened(&state), None);
+    }
+}
 
-        assert_eq!(press(app, Key::Esc), None);
-        assert_eq!(phase(app), None);
-        assert!(app.settle(SETTLE));
-        assert_reads_logged(fx);
-        let written = answers(fx);
-        assert!(written.is_empty(), "{written:?}");
-    });
+/// An answer that fails after its card was left names the question, and the card opens again with
+/// its choice and its words. `Enter` still needs a frame that shows them.
+#[test]
+fn a_failure_after_leaving_brings_the_card_back() {
+    let mut state = open(permission());
+    type_text(&mut state, "Move them first");
+    let effects = press(&mut state, Key::Enter);
+    let sent_call = sent(&effects).cloned().expect("the No is sent");
+    press(&mut state, Key::Esc);
+    assert_eq!(opened(&state), None);
+    reply(
+        &mut state,
+        &sent_call,
+        refusal("item-busy: another call holds the question"),
+    );
+    assert_eq!(state.overlay_view.unsent, Some(ItemId(ASKED.to_string())));
+
+    // Nothing keeps it closed any more, so the next message opens it on its page.
+    state.closed_questions.clear();
+    update(&mut state, Msg::Focus { focused: true });
+    assert_eq!(opened(&state), Some(ASKED));
+    assert_eq!(state.overlay_view.unsent, None);
+    assert_eq!(card(&state).words(), "Move them first");
+    assert_eq!(card(&state).chosen(), Some(Answer::No));
+    assert!(
+        press_blind(&mut state, Key::Enter).is_empty(),
+        "no frame showed it yet"
+    );
+    show(&mut state);
+    assert_eq!(sent(&press(&mut state, Key::Enter)), Some(&sent_call));
+}
+
+/// Without a reply after leaving, only a later read calls the answer unsent.
+#[test]
+fn a_left_answer_is_unsent_once_a_read_says_so() {
+    let mut state = yes_out();
+    press(&mut state, Key::Esc);
+    reply(&mut state, &yes(), no_reply());
+    assert_eq!(state.overlay_view.unsent, None, "it may have arrived");
+    read(&mut state, vec![item(ASKED, "hello", permission())]);
+    assert_eq!(state.overlay_view.unsent, Some(ItemId(ASKED.to_string())));
+
+    let mut state = yes_out();
+    press(&mut state, Key::Esc);
+    reply(&mut state, &yes(), no_reply());
+    read(&mut state, Vec::new());
+    assert_eq!(state.overlay_view.unsent, None, "it arrived");
+}
+
+/// A question whose command changed is read anew, so no choice made for the old one counts.
+#[test]
+fn a_changed_command_takes_the_choice_away() {
+    let mut state = open(permission());
+    press(&mut state, Key::Char('1'));
+    let mut other = permission();
+    other["args"] = json!({ "command": "rm -r src" });
+    read(&mut state, vec![item(ASKED, "hello", other)]);
+    assert_eq!(card(&state).chosen(), None);
+    assert!(press(&mut state, Key::Enter).is_empty());
 }

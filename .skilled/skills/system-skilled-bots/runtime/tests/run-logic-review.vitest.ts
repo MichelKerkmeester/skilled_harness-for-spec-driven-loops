@@ -79,7 +79,7 @@ describe('the stall watchdog', () => {
 
   it('refuses a stall bound for a kind that writes nothing until it ends', () => {
     const body = (kind: string) => ['---', 'id: x', 'trigger: {kind: manual}', `runtime: {kind: ${kind}}`, 'sandbox: read-only', 'stall_minutes: 5', '---', 'Work.', ''].join('\n');
-    expect(parseDefinition(body('cli-pi'))).toMatchObject({ ok: false, reason: 'stall_minutes-unsupported' });
+    expect(parseDefinition(body('native'))).toMatchObject({ ok: false, reason: 'stall_minutes-unsupported' });
     expect(parseDefinition(body('cli-claude-code')).ok).toBe(true);
   });
 });

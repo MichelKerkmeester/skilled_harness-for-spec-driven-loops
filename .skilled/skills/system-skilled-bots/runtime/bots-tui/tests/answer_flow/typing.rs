@@ -2,140 +2,127 @@
 // MODULE: Answer Flow Typing Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The typed line's caret: where a character lands and where the panel draws the cursor.
+//! The operator's own words on a card: how they open, how they are edited and what they are sent as.
 
 use super::support::*;
-use bots_tui::app::App;
 use bots_tui::keys::Key;
-use ratatui::backend::TestBackend;
+use bots_tui::state::card::Answer;
+use bots_tui::state::Scope;
 
-/// The typed line the open prompt holds.
-fn buffer(app: &App<'_, TestBackend>) -> String {
-    app.state
-        .overlay
-        .as_ref()
-        .expect("the prompt stays open")
-        .buffer
-        .clone()
-}
-
-/// The caret the typed line holds.
-fn caret(app: &App<'_, TestBackend>) -> usize {
-    app.state
-        .overlay
-        .as_ref()
-        .expect("the prompt stays open")
-        .caret
-}
-
-/// A character lands at the caret while a start of line Backspace deletes nothing and End reaches the length.
+/// The first letter opens the line of No, and the words go back as a No with a reason.
 #[test]
-fn ui_20_a_typed_answer_inserts_at_the_caret() {
-    flow(
-        "ui_20-a-typed-answer-inserts-at-the-caret",
-        "ok",
-        |app, fx| {
-            open(app, DIGEST);
-            assert_eq!(press(app, Key::Char('t')), None, "the type key quits not");
-            type_text(app, "ac");
-            assert_eq!(press(app, Key::Left), None, "the move key quits not");
-            type_text(app, "b");
-            assert_eq!(buffer(app), "abc");
-            assert_eq!(caret(app), 2, "the caret follows the inserted character");
-
-            press(app, Key::Home);
-            press(app, Key::Backspace);
-            assert_eq!(
-                buffer(app),
-                "abc",
-                "a start of line Backspace keeps the line"
-            );
-            assert_eq!(caret(app), 0, "a start of line Backspace keeps the caret");
-
-            press(app, Key::End);
-            assert_eq!(caret(app), 3, "End reaches the length of the line");
-
-            assert!(app.settle(SETTLE));
-            assert_reads_logged(fx);
-            let written = answers(fx);
-            assert!(written.is_empty(), "{written:?}");
-        },
-    );
+fn words_on_a_permission_are_a_no() {
+    let mut state = open(permission());
+    type_text(&mut state, "yes, but move 3 of them first");
+    assert_eq!(card(&state).chosen(), Some(Answer::No));
+    let effects = press(&mut state, Key::Enter);
+    let expected = call("yes, but move 3 of them first", Some(Scope::Deny));
+    assert_eq!(sent(&effects), Some(&expected));
 }
 
-/// The caret moves inside the typed answer on the card, and the card's answer line keeps every
-/// character the operator typed wherever the caret stands.
+/// `yes` typed whole takes its letters and two times `Enter`. The first one only chooses.
 #[test]
-fn ui_20_the_answer_cursor_follows_the_caret() {
-    flow(
-        "ui_20-the-answer-cursor-follows-the-caret",
-        "ok",
-        |app, _fx| {
-            open(app, HELLO);
-            press(app, Key::Char('t'));
-            type_text(app, "abc");
-
-            press(app, Key::Home);
-            press(app, Key::Right);
-            assert_eq!(caret(app), 1);
-            let near = draw(app);
-
-            press(app, Key::End);
-            assert_eq!(caret(app), 3);
-            let far = draw(app);
-
-            for drawn in [&near, &far] {
-                assert!(
-                    drawn
-                        .iter()
-                        .any(|row| pane_part(row).trim().trim_matches('│').trim() == "> abc"),
-                    "the card's answer line: {drawn:#?}"
-                );
-            }
-        },
-    );
-}
-
-/// On a short screen, under the stacked panel and a conversation that runs on past the question,
-/// the card keeps the row the operator types on and, above it, the question being answered, so a
-/// typed answer is never written blind or without what it answers.
-fn a_short_screen_keeps_the_question_above_the_typed_line(cols: u16, rows: u16) {
-    flow(
-        &format!("ui_20-short-screen-typed-line-{cols}x{rows}"),
-        "ok",
-        |app, _fx| {
-            app.handle(bots_tui::state::Msg::Resize { cols, rows });
-            open(app, HELLO);
-            assert!(app.settle(SETTLE), "the page's reads land");
-            land_conversation_past_the_question(app);
-            press(app, Key::Char('t'));
-            type_text(app, "hold");
-            let drawn = draw_at(app, cols, rows);
-            let typed = drawn
-                .iter()
-                .position(|row| pane_part(row).contains("> hold"));
-            // The panel's own line names the question too, so only a card row counts.
-            let question = drawn.iter().position(|row| {
-                pane_part(row).contains("Ship the release?")
-                    && !pane_part(row).contains("Needs you")
-            });
-            assert!(
-                matches!((question, typed), (Some(question), Some(typed)) if question < typed),
-                "the question draws above the typed line at {cols}x{rows}: {drawn:#?}"
-            );
-            // With the question in view the arming Enter takes the typed answer.
-            assert_eq!(press(app, Key::Enter), None);
-            assert!(
-                app.state.overlay_view.armed.is_some(),
-                "Enter armed nothing at {cols}x{rows}"
-            );
-        },
-    );
-}
-
-#[test]
-fn a_short_screen_keeps_the_typed_answer_in_view() {
-    for (cols, rows) in [(60, 14), (60, 12), (70, 16)] {
-        a_short_screen_keeps_the_question_above_the_typed_line(cols, rows);
+fn a_typed_yes_chooses_and_does_not_send() {
+    for word in ["y", "yes", "OK", "approve"] {
+        let mut state = open(permission());
+        type_text(&mut state, word);
+        assert!(press(&mut state, Key::Enter).is_empty(), "{word}");
+        assert_eq!(card(&state).chosen(), Some(Answer::Yes), "{word}");
+        assert_eq!(card(&state).words(), "");
+        let effects = press(&mut state, Key::Enter);
+        assert_eq!(sent(&effects), Some(&call("approve", Some(Scope::Once))));
     }
+}
+
+/// A plain No needs no words.
+#[test]
+fn a_no_without_words_is_a_plain_no() {
+    for word in ["", "no"] {
+        let mut state = open(permission());
+        press(&mut state, Key::Char('3'));
+        type_text(&mut state, word);
+        let effects = press(&mut state, Key::Enter);
+        assert_eq!(sent(&effects), Some(&call("deny", Some(Scope::Deny))));
+    }
+}
+
+/// On an open line a number chooses until a character stands there, and is text after it. On the
+/// only line there is it is always text.
+#[test]
+fn a_digit_is_text_once_words_stand() {
+    let mut state = open(permission());
+    press(&mut state, Key::Char('3'));
+    press(&mut state, Key::Char('1'));
+    assert_eq!(card(&state).chosen(), Some(Answer::Yes));
+    press(&mut state, Key::Char('3'));
+    type_text(&mut state, "a1");
+    assert_eq!(card(&state).words(), "a1");
+
+    let mut state = open(own_words());
+    type_text(&mut state, "1");
+    assert_eq!(card(&state).words(), "1");
+    assert!(sent(&press(&mut state, Key::Enter)).is_some());
+}
+
+/// An empty line sends nothing where only words answer.
+#[test]
+fn an_empty_line_sends_nothing() {
+    let mut state = open(own_words());
+    assert!(press(&mut state, Key::Enter).is_empty());
+    let mut state = open(replies());
+    press(&mut state, Key::Char('3'));
+    type_text(&mut state, " ");
+    assert!(press(&mut state, Key::Enter).is_empty());
+}
+
+/// The line is edited as a shell edits its own, and a new line sends nothing.
+#[test]
+fn the_words_are_edited_like_a_shell_line() {
+    let mut state = open(permission());
+    type_text(&mut state, "movethem now");
+    for _ in 0..8 {
+        press(&mut state, Key::Left);
+    }
+    press(&mut state, Key::Char(' '));
+    assert_eq!(card(&state).words(), "move them now");
+    press(&mut state, Key::Ctrl('e'));
+    press(&mut state, Key::Ctrl('w'));
+    assert_eq!(card(&state).words(), "move them ");
+    press(&mut state, Key::Ctrl('y'));
+    press(&mut state, Key::Backspace);
+    assert!(press(&mut state, Key::Ctrl('j')).is_empty());
+    type_text(&mut state, "ok");
+    assert_eq!(card(&state).words(), "move them no\nok");
+    press(&mut state, Key::Ctrl('a'));
+    press(&mut state, Key::Backspace);
+    assert_eq!(card(&state).words(), "move them nook");
+}
+
+/// The arrow up walks the rows of the words and leaves the line at its first row.
+#[test]
+fn the_arrows_walk_the_words_and_leave_them_at_their_ends() {
+    let mut state = open(permission());
+    type_text(&mut state, "one");
+    press(&mut state, Key::Ctrl('j'));
+    type_text(&mut state, "two");
+    press(&mut state, Key::Up);
+    assert_eq!(
+        (card(&state).caret(), card(&state).chosen_number()),
+        (3, Some(3))
+    );
+    press(&mut state, Key::Up);
+    assert_eq!(card(&state).chosen_number(), Some(2));
+    press(&mut state, Key::Down);
+    assert_eq!(card(&state).words(), "one\ntwo", "the words are kept");
+}
+
+/// Words above the limit of the runtime are kept and not sent.
+#[test]
+fn too_many_words_are_not_sent() {
+    let mut state = open(permission());
+    let long = "a".repeat(2_120);
+    bots_tui::update::update(&mut state, bots_tui::state::Msg::Paste(long));
+    show(&mut state);
+    assert!(press(&mut state, Key::Enter).is_empty());
+    assert!(text(&state).contains("Too long by 120 characters."));
 }

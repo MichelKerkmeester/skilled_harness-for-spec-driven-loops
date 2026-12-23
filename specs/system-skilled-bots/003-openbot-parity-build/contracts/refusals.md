@@ -382,7 +382,7 @@ None of these is a run refusal, so none joins `REFUSAL_CAUSES`. Each answer refu
 | `grant-item-unsupported` | Verb refusal (`answer --scope always`), the item is one the question gate did not raise. The detail is `kind <kind>` for a review item, `fatigue` for the fatigue question and `options` for a choice question. It is `answered` for an item already answered, because a grant is written only beside the answer that settles an open item, and `kind` for an item written before items carried a `grants` field whose question declares a kind outside the seven, so no kind can be read from it | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:391-396] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:427] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:438] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts:467] |
 | `grant-kind-too-wide` | Verb refusal (`answer --scope always`), the item's action kind is `other`, which covers every question the word lists cannot place (Q057) | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:413] |
 | `grant-unwritten` | Verb refusal (`answer --scope always`), the grant file could not be written | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:425-429] |
-| `grant-id-invalid` | Verb refusal (`grants revoke`), the id is not `<botId>.<kind>` with a safe bot id and one of the seven kinds | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:518] |
+| `grant-id-invalid` | Verb refusal (`grants revoke`), the id has not the shape of a grant id, `records.md` section 18 | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:518] |
 | `grant-unknown` | Verb refusal (`grants revoke`), no grant has that id | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:522] |
 | `grant-unrevoked` | Verb refusal (`grants revoke`), the grant file could not be removed | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:523] |
 | `grants-unreadable` | Verb refusal (`grants list`), the grants folder exists but cannot be listed, so the list is not read as empty | - | 1 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:496] |
@@ -430,6 +430,50 @@ A revoked token used to make the Telegram and Slack listeners retry forever. The
 |------|-------|-------|------|------------------|--------|
 | `bots: <channel> rejected the credential: <fix>; needs-you item <id>` | Reclassed stop line of `channel listen`, the section 3.10 row. Was exit 1 on the start probe only | - | 0 | No | [SOURCE: .skilled/bin/bots.cjs:2139] |
 | `bots: <channel> rejected the credential: <fix>; no needs-you item was written: <detail>` | New stop line of `channel listen` when the notice write fails | - | 1 | No | [SOURCE: .skilled/bin/bots.cjs:2136] |
+
+### 3.24 The step recorder of the live run view
+
+A run keeps its steps in `events.jsonl` and `bots show <bot> --follow` prints them. None of these rows is a run refusal, so none joins `REFUSAL_CAUSES`. The full output and exit table is in [cli-json.md](cli-json.md) section 2.
+
+| Name | Layer | Class | Exit | `REFUSAL_CAUSES` | Source |
+|------|-------|-------|------|------------------|--------|
+| `answer-unreadable` | Run failure. A Codex run whose log is JSON exited cleanly and neither its answer file nor the last message of a completed turn gives an answer. The run never ends completed and its request is never run again | `environment` | 1 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-record.ts] |
+| `live_steps-invalid` | Definition parse of a `BOT.md` and read of `bots/config.json`, when `live_steps` is not `true` or `false` | - | 4 at run time, 1 in the checker | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/definition.ts] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/repo-config.ts] |
+| `bots: child-read-refused: show --follow prints the steps of a run and runs no form inside a bot run` | Verb refusal (`show --follow`) | - | 2 | No | [SOURCE: .skilled/bin/bots.cjs] |
+| `bots: follow-incomplete: run <run-id> has no end and its runner is gone` | Stop line of `show --follow` | - | 1 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts] |
+| `bots: steps-unreadable: <error code>` | Stop line of `show --follow`, the file broke while it was read. A new read with `--after` may work | - | 1 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts] |
+| `bots: no bot named <name>` | Verb refusal, as `show` gives it | - | 2 | No | [SOURCE: .skilled/bin/bots.cjs] |
+| `bots: no-runs: <bot>` | Verb refusal (`show --follow`), the bot never ran | - | 4 | No | [SOURCE: .skilled/bin/bots.cjs] |
+| `bots: run-unknown: <run-id>` | Verb refusal (`show --follow`), `--run` names no run of this bot | - | 4 | No | [SOURCE: .skilled/bin/bots.cjs] |
+| `bots: steps-not-kept: No steps were kept for this run.` | Verb refusal (`show --follow`), an old run, steps switched off or a runtime without steps | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts] |
+| `bots: steps-file-refused: <run-id>` | Verb refusal (`show --follow`), the file is a link or not a regular file | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts] |
+| `bots: steps-version-unsupported: <v>` | Verb refusal (`show --follow`), the first record has a higher `v` | - | 4 | No | [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts] |
+
+`bots show --follow` with no stop line exits 0 once it has read `end`, and also on SIGINT, SIGTERM or a closed pipe. Its usage lines are `--<name> needs --follow`, `--follow takes no --<name>`, `--run takes a run id` and `--after takes a whole number`, each exit 2 with the short help.
+
+### 3.25 Questions, answers and permissions of the live run view
+
+None of these joins `REFUSAL_CAUSES`. An answer refusal leaves the item open. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/answer.ts] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/standing-permission.ts] The grant names of section 3.20 stay. `grant-item-unsupported` also covers a question that asks for an answer and `grant-kind-too-wide` a kind only a word with a second meaning named.
+
+| Name | Layer | Class | Exit | When |
+|------|-------|-------|------|------|
+| `approval-needs-yes` | Verb refusal (`answer`) | - | 4 | An approval, the scope is `once` and the text is not `approve` or `yes` |
+| `answer-scope-required` | Verb refusal (`answer`) | - | 4 | A bare `no`, `n` or `reject` from the terminal to an approval with no `--scope` |
+| `approval-masked` | Verb refusal (`answer`) | - | 4 | A yes to an action that holds a hidden secret |
+| `approval-not-shown` | Verb refusal (`answer` from a chat) | - | 4 | A yes whose message did not hold the whole action, a changed tree, an item without `asks` or a `confirm` on a skill or a fixture |
+| `answer-too-long` | Verb refusal (`answer`) | - | 4 | More than 2,000 characters |
+| `hold-invalid` | Verb refusal (`answer --hold`) | - | 4 | Not a whole number from 0 to 60 |
+| `shown-unsupported` | Verb refusal (`answer --shown`) | - | 4 | The item is no skill proposal |
+| `proposal-changed` | Verb refusal (`answer --shown`) | - | 4 | The draft is not the one that was shown |
+| `grant-kind-always-asks` | Verb refusal (`answer --scope always`) | - | 4 | `pay`, `credentials`, `merge` or `deploy` |
+| `grant-target-required` | Verb refusal (`answer --scope always`) | - | 4 | No one place is named or `--target` is missing or names another |
+| `grant-target-invalid` | Verb refusal (`answer --scope always`) | - | 4 | `--target` on a grant for one exact command |
+| `grant-question-unclear` | Verb refusal (`answer --scope always`) | - | 4 | Nothing shown, a hidden or cut action, a command off the safe list or unlike the question, two actions or an odd letter |
+| `grant-terminal-only` | Verb refusal (`answer` from a chat) | - | 4 | `--scope always` or `bypass` |
+| `take-back-terminal-only`, `take-back-unsupported` | Verb refusal (`answer --take-back`) | - | 4 | Not from the terminal, or a review or fatigue item |
+| `bots: child-write-refused` | Verb refusal (`answer`, `grants`) | - | 2 | Inside a bot run |
+| `memory-hidden-character`, `proposal-hidden-character` | Verb refusal or post-run cause | - | 4 or the run's own | A character nobody can see in a fact, a skill draft or a test |
+| `action-too-long` | Run failure after dispatch, class `author` | `author` | 1 | The next prompt with the action would not fit, so no item is written |
 
 ---
 

@@ -202,6 +202,7 @@ fn exit_2_puts_the_draft_back() {
 #[test]
 fn exit_4_puts_the_draft_back_and_sends_once_more() {
     let (mut state, effects) = sent("chat-exit-4", "chat-refuse-body-secret");
+    no_question(&mut state);
     assert!(effects.is_empty(), "{effects:?}");
     assert_eq!(state.chat_view.draft, "is the release ready?");
     assert_eq!(
@@ -220,14 +221,14 @@ fn exit_4_puts_the_draft_back_and_sends_once_more() {
     );
 }
 
-/// The main context draws the shell's keys and the chat pane's scroll, type and title keys.
+/// The main context draws the shell's keys and the chat pane's scroll and type keys.
 #[test]
 fn keys_main_lines() {
     let state = chat_state(80, 24);
     let one = footer_keys::key_line(&state, FooterLine::One, 80);
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
-    assert_eq!(one, "Enter type · Tab bots · ↑↓ scroll · Ctrl+W close");
-    assert_eq!(two, "/ commands · ? help · t title · Ctrl+D exit");
+    assert_eq!(one, "Enter Type · Tab Bots · ↑↓ Scroll · Ctrl+W Close");
+    assert_eq!(two, "/ Commands · ? Help · Ctrl+D Exit");
     assert_labels_drawn(&state, &one, &two);
 }
 
@@ -241,9 +242,9 @@ fn keys_typing_lines() {
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
     assert_eq!(
         one,
-        "Enter send · Ctrl+J new line · Esc leave · ? every key · Tab bots"
+        "Enter Send · Ctrl+J New line · Esc Read · ? Every key · Tab Bots"
     );
-    assert_eq!(two, "Ctrl+D exit");
+    assert_eq!(two, "/ Commands · Ctrl+D Exit");
     assert_labels_drawn(&state, &one, &two);
 }
 
@@ -255,7 +256,10 @@ fn narrow_footer_drops_keys_from_the_right_whole() {
     state.chat_view.mode = ChatMode::Typing;
     let drawn = draw_frame(&state, 60, 20);
     let footer = drawn[19].trim_end();
-    assert_eq!(footer, " WRITE    Enter Send to hello    Ctrl+J New line");
+    assert_eq!(
+        footer,
+        " WRITE    Enter Answer    Esc Read    Tab Bots    / Commands"
+    );
 }
 
 /// A send in flight trades the send key for the queue key, which holds one line behind the send.
@@ -273,9 +277,9 @@ fn keys_sending_lines() {
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
     assert_eq!(
         one,
-        "Enter queue · Ctrl+J new line · Esc stop · ? every key · Tab bots"
+        "Enter Queue · Ctrl+J New line · Ctrl+C Stop · Esc Read · ? Every key · Tab Bots"
     );
-    assert_eq!(two, "Ctrl+D exit");
+    assert_eq!(two, "/ Commands · Ctrl+D Exit");
     assert_labels_drawn(&state, &one, &two);
 }
 
@@ -300,9 +304,9 @@ fn worker_reads_go_on_while_a_send_is_out() {
     assert_eq!(app.state.status.last_ok_at, Some(now()));
     assert!(app.state.chat_view.sending.is_some());
     let bar = &draw_frame(&app.state, 80, 24)[0];
-    // The header line names the brand and the landed read's age, with no counts repeated.
+    // The header line names the brand and what the landed read found, with no age while it is new.
     assert!(
-        bar.starts_with(" BOTS") && bar.trim_end().ends_with("Updated 0s ago"),
+        bar.starts_with(" BOTS    2 need you") && !bar.contains("Updated"),
         "the bar does not name the landed read: {bar}"
     );
 
@@ -320,8 +324,8 @@ fn worker_reads_go_on_while_a_send_is_out() {
     );
     let bar = &draw_frame(&app.state, 80, 24)[0];
     assert!(
-        bar.starts_with(" BOTS") && bar.trim_end().ends_with("Updated 0s ago"),
-        "the bar drops the newest read's age: {bar}"
+        bar.starts_with(" BOTS    2 need you") && !bar.contains("Updated"),
+        "the bar ages the newest read: {bar}"
     );
 
     kill_group_of(&fx);
@@ -535,21 +539,19 @@ fn ui_06_a_long_draft_draws_6_rows_and_counts_the_rest() {
 /// keeps three rows, so a body of nine rows still draws three transcript rows.
 #[test]
 fn ui_06_a_long_draft_leaves_three_transcript_rows() {
-    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 59x15
-    // leaves the nine body rows 59x13 left before the bots panel stacked.
-    let mut state = base(59, 15);
+    let mut state = base(59, 13);
     land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = draft_of(700, "alphaword", "omegaword");
     state.chat_view.caret = state.chat_view.draft.chars().count();
-    assert_eq!(state.body_rows(), 9, "59x15 leaves a body of nine rows");
+    assert_eq!(state.body_rows(), 9, "59x13 leaves a body of nine rows");
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
         3,
         "the window keeps three transcript rows"
     );
 
-    let frame = draw_frame(&state, 59, 15);
+    let frame = draw_frame(&state, 59, 13);
     let top = top_rule_row(&frame);
     let list_top = usize::from(bots_tui::layout::frame::body_rect(&state).y) + 1;
     assert_eq!(
@@ -586,6 +588,7 @@ fn typing_state(text: &str) -> State {
 #[test]
 fn ui_19_ctrl_j_between_two_words_sends_one_message_with_one_line_feed() {
     let mut state = typing_state("hello");
+    no_question(&mut state);
     update(&mut state, Msg::Key(Key::Ctrl('j')));
     for c in "world".chars() {
         update(&mut state, Msg::Key(Key::Char(c)));
@@ -683,6 +686,7 @@ fn ui_20_draft_caret_maps_a_wrapped_draft() {
 #[test]
 fn ui_13_enter_removes_a_zero_width_space_and_names_the_count() {
     let mut state = chat_state(80, 24);
+    no_question(&mut state);
     state.chat_view.mode = ChatMode::Typing;
     assert!(update(&mut state, Msg::Paste("hi\u{200b}there".to_string())).is_empty());
 
@@ -780,6 +784,7 @@ fn ui_13_enter_removes_a_zero_width_space_and_names_the_count() {
     // A draft of hidden characters only sends nothing, and the count is still drawn.
     let mut state = chat_state(80, 24);
     state.chat_view.mode = ChatMode::Typing;
+    no_question(&mut state);
     assert!(update(&mut state, Msg::Paste("\u{200b}\u{200b}".to_string())).is_empty());
 
     let effects = update(&mut state, Msg::Key(Key::Enter));
@@ -808,8 +813,9 @@ fn send_reads_back_through_the_transcript() {
     assert_eq!(app.handle(Msg::Tick { now: now() }), None);
     assert!(app.settle(Duration::from_secs(10)), "the first reads land");
 
-    // The operator opens the page over the stacked bots panel to read the conversation.
-    app.state.page_expanded = true;
+    // The bot's question is closed and answered elsewhere, so the bot takes a message.
+    assert_eq!(app.handle(Msg::Key(Key::Esc)), None);
+    no_question(&mut app.state);
     let drawn = draw_frame(&app.state, 80, 24);
     let main = bots_tui::layout::frame::body_rect(&app.state);
     let page: String = drawn
@@ -880,6 +886,7 @@ fn draw_with(state: &State, cols: u16, rows: u16, opts: Options) -> Vec<String> 
 #[test]
 fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
     let mut state = chat_state(80, 24);
+    no_question(&mut state);
     let started = state.now;
     state.chat_view.mode = ChatMode::Typing;
     for c in "ping".chars() {
@@ -905,7 +912,7 @@ fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
 
     let drawn = draw_frame(&state, 80, 24);
     assert!(
-        drawn.iter().any(|row| row.contains("working\u{2026} 3s")),
+        drawn.iter().any(|row| row.contains("working 3s")),
         "no working line counts the seconds: {drawn:#?}"
     );
 
@@ -918,7 +925,7 @@ fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
             ..Options::default()
         },
     );
-    let row = match ascii.iter().find(|row| row.contains("working... 3s")) {
+    let row = match ascii.iter().find(|row| row.contains("working 3s")) {
         Some(row) => row,
         None => panic!("no ascii working line counts the seconds: {ascii:#?}"),
     };
@@ -932,6 +939,7 @@ fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
 #[test]
 fn ui_12_a_short_window_keeps_the_working_line() {
     let mut state = chat_state(80, 8);
+    no_question(&mut state);
     assert_eq!(
         state.chat.rows.messages.len(),
         2,
@@ -968,6 +976,7 @@ fn ui_12_a_short_window_keeps_the_working_line() {
 fn ui_12_a_four_and_five_row_window_keeps_the_working_line() {
     for rows in [16, 17] {
         let mut state = chat_state(80, rows);
+        no_question(&mut state);
         assert_eq!(
             state.chat.rows.messages.len(),
             2,
@@ -1547,7 +1556,11 @@ fn a_chat_read_refusal_reads_as_a_sentence_with_a_step() {
                 reason == "bot-unknown",
                 "{reason} at {cols}x{rows}:\n{frame}"
             );
-            update(&mut state, Msg::Key(Key::Char('d')));
+            update(&mut state, Msg::Key(Key::Ctrl('p')));
+            for c in "fields".chars() {
+                update(&mut state, Msg::Key(Key::Char(c)));
+            }
+            update(&mut state, Msg::Key(Key::Enter));
             let fields = draw_frame(&state, cols, rows).join("\n");
             if cols >= 141 {
                 assert!(
@@ -1562,4 +1575,144 @@ fn a_chat_read_refusal_reads_as_a_sentence_with_a_step() {
             }
         }
     }
+}
+
+/// A start-up state whose first reads are still out, with a draft typed before the operator asks
+/// for the next question.
+fn before_the_questions(status_read: bool) -> State {
+    let mut state = bots_tui::state::start_state(None);
+    state.size = Size { cols: 80, rows: 24 };
+    state.now = now();
+    if status_read {
+        land_reply(&mut state, Surface::Status, Ok(status_payload()));
+    }
+    for c in "hi".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    assert_eq!(state.chat_view.draft, "hi");
+    state
+}
+
+/// The status fixture as a read's payload.
+fn status_payload() -> Payload {
+    Payload::Status(status_fixture())
+}
+
+/// Reduces one read's reply at the surface's newest generation, the way the loop hands it over.
+fn land_reply(state: &mut State, surface: Surface, outcome: Result<Payload, &str>) -> Vec<Effect> {
+    let remote = match surface {
+        Surface::Status => &mut state.status.generation,
+        _ => &mut state.inbox.generation,
+    };
+    *remote += 1;
+    let generation = *remote;
+    let outcome = outcome
+        .map(|payload| bots_tui::state::Read {
+            payload,
+            warning: None,
+        })
+        .map_err(|line| bots_tui::state::ReadError {
+            kind: bots_tui::state::FailKind::Exit(1),
+            line: line.to_string(),
+        });
+    update(
+        state,
+        Msg::Fetched {
+            surface,
+            generation,
+            outcome,
+        },
+    )
+}
+
+/// The words the toast draws, empty while none stands.
+fn toast(state: &State) -> &str {
+    state.toast.as_ref().map_or("", |toast| toast.text.as_str())
+}
+
+/// An answer given before the questions were read never becomes a chat message: the number and
+/// the `Enter` after an early `Alt+N` are dropped, a paste with them, and the oldest question
+/// opens once the read lands.
+#[test]
+fn an_early_next_question_never_reaches_a_message() {
+    for status_read in [false, true] {
+        let mut state = before_the_questions(status_read);
+        let mut effects = update(&mut state, Msg::Key(Key::Alt('n')));
+        assert_eq!(toast(&state), "Reading the questions", "{status_read}");
+        effects.extend(update(&mut state, Msg::Key(Key::Char('1'))));
+        effects.extend(update(&mut state, Msg::Paste("1\n".to_string())));
+        effects.extend(update(&mut state, Msg::Key(Key::Enter)));
+        assert!(
+            !effects
+                .iter()
+                .any(|effect| matches!(effect, Effect::ChatSend { .. })),
+            "{status_read}: {effects:?}"
+        );
+        assert_eq!(state.chat_view.draft, "hi", "{status_read}");
+        assert!(state.overlay.is_none());
+
+        if !status_read {
+            land_reply(&mut state, Surface::Status, Ok(status_payload()));
+            update(&mut state, Msg::Key(Key::Char('1')));
+            assert_eq!(state.chat_view.draft, "hi", "the first read ends no wait");
+        }
+        let typed_to = state.chat_view.bot.clone().expect("a bot is shown");
+        land_reply(
+            &mut state,
+            Surface::Inbox,
+            Ok(Payload::Inbox(inbox_items())),
+        );
+        let oldest = bots_tui::state::waiting_walk(&state)
+            .first()
+            .map(|item| item.id.clone());
+        assert!(oldest.is_some(), "the fixture lists a waiting question");
+        assert_eq!(
+            state.overlay.as_ref().map(|open| open.item_id.clone()),
+            oldest,
+            "{status_read}"
+        );
+        assert_eq!(toast(&state), "", "the wait's line goes with the wait");
+        // The question can stand on another bot's page, and the draft waits on its own.
+        bots_tui::update::tabs::open_or_focus(&mut state, &typed_to.0);
+        assert_eq!(state.chat_view.draft, "hi", "{status_read}");
+    }
+}
+
+/// A questions read that fails ends the wait and says so, and so does a press after the failure;
+/// `Esc` ends the wait by hand. The keys then type again.
+#[test]
+fn a_failed_question_read_ends_the_wait() {
+    let mut state = before_the_questions(true);
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    update(&mut state, Msg::Key(Key::Char('1')));
+    land_reply(&mut state, Surface::Inbox, Err("index locked"));
+    assert_eq!(toast(&state), "Questions not read");
+    assert_eq!(state.chat_view.draft, "hi");
+    assert!(state.overlay.is_none());
+
+    state.toast = None;
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    assert_eq!(toast(&state), "Questions not read");
+    update(&mut state, Msg::Key(Key::Char('!')));
+    assert_eq!(state.chat_view.draft, "hi!", "the keys type again");
+
+    let mut state = before_the_questions(true);
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    update(&mut state, Msg::Key(Key::Esc));
+    assert_eq!(toast(&state), "");
+    update(&mut state, Msg::Key(Key::Char('!')));
+    assert_eq!(state.chat_view.draft, "hi!", "Esc gives the keys back");
+    land_reply(
+        &mut state,
+        Surface::Inbox,
+        Ok(Payload::Inbox(inbox_items())),
+    );
+    assert!(state.overlay.is_none(), "a wait given up opens nothing");
+
+    // Keys still leave the screen while it waits.
+    let mut state = before_the_questions(true);
+    update(&mut state, Msg::Key(Key::Alt('n')));
+    update(&mut state, Msg::Key(Key::Ctrl('d')));
+    let effects = update(&mut state, Msg::Key(Key::Ctrl('d')));
+    assert_eq!(effects, vec![Effect::Quit { code: 0 }]);
 }

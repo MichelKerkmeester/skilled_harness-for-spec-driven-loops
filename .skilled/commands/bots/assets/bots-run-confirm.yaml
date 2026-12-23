@@ -38,7 +38,7 @@ inputs:
   expires: "Optional for answer, passed as --expires <hours>. Sets how long a standing grant lasts, 1 to 24 whole hours, and takes --scope always or bypass. Pass it only when the operator gives it."
   target: "Optional for answer, passed as --target <type>:<value>. Narrows a standing grant to one place, and takes --scope always only. Pass it only when the operator gives it."
   history: "Optional for grants list, passed as --history. Lists every grant issue, replace and revoke instead of the live grants."
-  grant_id: "Required for grants revoke, the live grant id in the form <bot>.<kind>, read from bots grants list."
+  grant_id: "Required for grants revoke, the live grant id in the form <bot>.<kind>.<digest> or <bot>.bypass, read from bots grants list."
   workflow_id: "Required for workflow approve, the workflow id that bots workflow check prints."
   source: "Required for enqueue. The event source name, passed as --source <name>."
   key: "Required for enqueue. The dedupe key, passed as --key <key>. This route always passes --key; to dedupe on a source event id, give the key as <source>:<event-id>, which is the key --event-id would derive."

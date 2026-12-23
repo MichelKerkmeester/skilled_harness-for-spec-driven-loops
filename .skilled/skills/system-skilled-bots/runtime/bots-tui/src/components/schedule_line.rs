@@ -26,7 +26,7 @@ use crate::text::printable;
 
 /// The schedule in words: the summary the read carries, `Scheduled` when only a next fire is
 /// known, and `On demand` for a bot that runs only when asked.
-pub(crate) fn schedule_summary(schedule: &ScheduleEntry) -> String {
+fn schedule_summary(schedule: &ScheduleEntry) -> String {
     let summary = schedule
         .summary
         .as_deref()
@@ -42,7 +42,7 @@ pub(crate) fn schedule_summary(schedule: &ScheduleEntry) -> String {
 /// The next fire in the operator's own clock: the clock alone on the same day, the date with it
 /// on another, or a question mark when the read carries a time that does not parse. Absent when
 /// no next fire is known.
-pub(crate) fn next_when(state: &State, schedule: &ScheduleEntry) -> Option<String> {
+fn next_when(state: &State, schedule: &ScheduleEntry) -> Option<String> {
     let at = schedule.next_fire_at.as_deref()?;
     Some(match parse_utc(at) {
         Some(at) => short_date(state.now, at, state.local_offset),
@@ -50,34 +50,55 @@ pub(crate) fn next_when(state: &State, schedule: &ScheduleEntry) -> Option<Strin
     })
 }
 
-/// One word with its first letter raised, so a key's label reads as a word beside the key.
-fn capitalized(word: &str) -> String {
-    let mut chars = word.chars();
-    match chars.next() {
-        Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
-        None => String::new(),
-    }
+/// The label of the permissions, the widest one of the lines above the talk.
+const PERMISSIONS: &str = "Permissions";
+
+/// The label of a line above the talk, and the blanks up to its value. Where the permissions have a
+/// line too, both values stand in one column.
+fn label_cells(label: &str, permissions: bool) -> String {
+    let width = match permissions {
+        true => PERMISSIONS.len(),
+        false => label.len(),
+    };
+    format!("{label:<width$}   ")
 }
 
-/// The schedule line: `Schedule`, the schedule in words and, when a next fire is known, `Next`
-/// and its time, then at the right edge the stale word while the page shows the last good read
-/// after a failed one, and the keys that edit the schedule and pause the bot, `pause` naming the
-/// verb the pause key sends. The keys give way first where the line is too narrow, then Next,
-/// then the stale word, so the schedule itself is the last thing the line loses.
+/// The line that says how many permissions of the bot stand.
+pub fn permissions_line(look: &Look, active: usize, width: usize) -> Line<'static> {
+    clip_spans(
+        vec![
+            Span::styled(
+                label_cells(PERMISSIONS, true),
+                look.role(|roles| roles.row_meta),
+            ),
+            Span::styled(
+                format!("{active} active"),
+                look.role(|roles| roles.footer_key_secondary),
+            ),
+        ],
+        width,
+        look.glyph(|glyphs| glyphs.ellipsis),
+    )
+}
+
+/// The schedule line: `Schedule`, the schedule in words and, when a next fire is known, `Next` and
+/// its time. At the right edge it says that the bot asks no questions and until when, and that the
+/// page shows the last good read after a failed one. No key stands here: the keys that edit and
+/// pause a bot are the bots list's. Next gives way first where the line is too narrow, then the
+/// right side, so the schedule itself is the last thing the line loses.
 pub fn schedule_line(
     state: &State,
     look: &Look,
     schedule: &ScheduleEntry,
     stale: bool,
-    pause: Option<&str>,
     width: usize,
 ) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let label = look.role(|roles| roles.row_meta);
     let words = look.role(|roles| roles.footer_key_secondary);
+    let permissions = crate::layout::chat::chat_permissions(state).is_some();
     let left_plain = vec![
-        Span::styled("Schedule", label),
-        Span::raw("   "),
+        Span::styled(label_cells("Schedule", permissions), label),
         Span::styled(schedule_summary(schedule), words),
     ];
     let mut left_next = left_plain.clone();
@@ -96,13 +117,16 @@ pub fn schedule_line(
         .as_ref()
         .and_then(|bot| crate::state::bypass_until(state, &bot.0));
     if let Some(until) = bypass {
-        flag.push(Span::styled("BYPASS", look.role(|roles| roles.flag_bypass)));
+        flag.push(Span::styled(
+            "NO QUESTIONS",
+            look.role(|roles| roles.flag_bypass),
+        ));
         flag.push(Span::styled(
             format!(
                 " until {}",
                 crate::text::age::short_date(state.now, until, state.local_offset)
             ),
-            look.role(|roles| roles.flag_stale),
+            label,
         ));
     }
     if stale {
@@ -111,19 +135,7 @@ pub fn schedule_line(
         }
         flag.push(Span::styled("stale", look.role(|roles| roles.flag_stale)));
     }
-    let mut keys = flag.clone();
-    if let Some(verb) = pause {
-        let key = look.role(|roles| roles.footer_key_primary);
-        if !flag.is_empty() {
-            keys.push(Span::raw("   "));
-        }
-        keys.push(Span::styled("e", key));
-        keys.push(Span::styled(" Edit", words));
-        keys.push(Span::raw("  "));
-        keys.push(Span::styled("p", key));
-        keys.push(Span::styled(format!(" {}", capitalized(verb)), words));
-    }
-    // A right part that is empty draws the left alone, so a line with no keys and no stale word
+    // A right part that is empty draws the left alone, so a line with nothing to say there
     // still keeps Next while it fits.
     let aligned = |left: Vec<Span<'static>>, right: Vec<Span<'static>>| -> Option<Line<'static>> {
         match right.is_empty() {
@@ -137,10 +149,7 @@ pub fn schedule_line(
             false => right_aligned(left, right, width),
         }
     };
-    if let Some(line) = aligned(left_next.clone(), keys) {
-        return line;
-    }
-    if let Some(line) = aligned(left_next, flag.clone()) {
+    if let Some(line) = aligned(left_next.clone(), flag.clone()) {
         return line;
     }
     if let Some(line) = aligned(left_plain.clone(), flag) {
@@ -237,7 +246,7 @@ mod tests {
             summary: Some("every day at 03:00".to_string()),
             next_fire_at: Some("2026-11-26T03:00:00.000Z".to_string()),
         };
-        let line = schedule_line(&state(), &look, &schedule, true, None, 60);
+        let line = schedule_line(&state(), &look, &schedule, true, 60);
         let drawn = text(&line);
         for value in ["every day at 03:00", "Tomorrow 03:00"] {
             let span = line
@@ -263,43 +272,62 @@ mod tests {
             &look,
             &ScheduleEntry::default(),
             false,
-            None,
             60,
         ));
         assert_eq!(drawn.trim_end(), "Schedule   On demand");
     }
 
-    /// The line's right side holds the edit and pause keys after the stale word, and a line too
-    /// narrow for the keys keeps the stale word alone.
+    /// The line names no key, whoever hands one over, and a bot that asks nothing says so in the
+    /// weight of its own ink and not in the yellow of a run at work.
     #[test]
-    fn schedule_line_ends_on_the_edit_and_pause_keys() {
+    fn schedule_line_draws_no_key_and_names_a_bot_that_asks_nothing() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let mut state = state();
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        state.grants.rows = vec![crate::model::StandingGrant {
+            bot_id: "hello".to_string(),
+            kind: "bypass".to_string(),
+            expires_at: "2026-11-25T23:14:04.000Z".to_string(),
+            ..crate::model::StandingGrant::default()
+        }];
+        let line = schedule_line(&state, &look, &ScheduleEntry::default(), false, 72);
+        let drawn = text(&line);
+        assert!(drawn.starts_with("Schedule   On demand"), "{drawn:?}");
+        assert!(drawn.ends_with("NO QUESTIONS until 23:14"), "{drawn:?}");
+        let flag = line
+            .spans
+            .iter()
+            .find(|span| span.content == "NO QUESTIONS");
+        assert_eq!(
+            flag.expect("the flag").style,
+            look.role(|roles| roles.flag_bypass)
+        );
+    }
+
+    /// Both lines above the talk keep their values in one column once a permission stands.
+    #[test]
+    fn permissions_stand_under_the_schedule() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let mut state = state();
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        state.grants.rows = vec![crate::model::StandingGrant {
+            bot_id: "hello".to_string(),
+            covers: Some("action".to_string()),
+            expires_at: "2026-11-26T21:14:04.000Z".to_string(),
+            ..crate::model::StandingGrant::default()
+        }];
         let schedule = ScheduleEntry {
-            summary: Some("daily".to_string()),
+            summary: Some("every day at 02:00".to_string()),
             next_fire_at: None,
         };
-        let drawn = text(&schedule_line(
-            &state(),
-            &look,
-            &schedule,
-            true,
-            Some("resume"),
-            72,
-        ));
-        assert!(
-            drawn.trim_end().ends_with("stale   e Edit  p Resume"),
-            "{drawn:?}"
+        assert_eq!(
+            text(&schedule_line(&state, &look, &schedule, false, 52)),
+            "Schedule      every day at 02:00"
         );
-        let narrow = text(&schedule_line(
-            &state(),
-            &look,
-            &schedule,
-            true,
-            Some("pause"),
-            40,
-        ));
-        assert!(!narrow.contains("e Edit"), "{narrow:?}");
-        assert!(narrow.trim_end().ends_with("stale"), "{narrow:?}");
+        assert_eq!(
+            text(&permissions_line(&look, 1, 52)),
+            "Permissions   1 active"
+        );
     }
 
     /// The unread line names what did not read, and a first failure names its reason.

@@ -9,8 +9,10 @@
 // ───────────────────────────────────────────────────────────────────
 
 use ratatui::style::Style;
+use ratatui::text::Span;
 
 use crate::model::RunState;
+use crate::state::RunStanding;
 use crate::style::look::Look;
 
 // ───────────────────────────────────────────────────────────────────
@@ -43,6 +45,15 @@ pub fn state_color(look: &Look, state: &RunState) -> Style {
         RunState::Recurring => look.role(|roles| roles.mark_recurring),
         RunState::Unknown(_) => look.role(|roles| roles.mark_unknown),
     }
+}
+
+/// The mark of a run. A question that waits no more is quiet, since orange asks for an answer.
+pub fn standing_mark(standing: &RunStanding, look: &Look) -> Span<'static> {
+    let ink = match standing.settled {
+        true => look.role(|roles| roles.hint),
+        false => state_color(look, &standing.state),
+    };
+    Span::styled(marker(&standing.state, look), ink)
 }
 
 // ───────────────────────────────────────────────────────────────────

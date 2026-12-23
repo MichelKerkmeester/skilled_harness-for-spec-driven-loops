@@ -10,6 +10,7 @@
 
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
+use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
 use crate::components::pane_frame::Body;
@@ -133,14 +134,20 @@ pub fn first_run_body(state: &State, look: &Look, area: Rect) -> Body {
             Span::styled(format!("{} {}", check.name, check.words), row),
         ]);
         if let Some(next) = check.next {
-            rows.push(vec![Span::styled(
-                format!("{NEST}{nested}{NEST}{next}"),
-                quiet,
-            )]);
+            // A command goes on under its own first word, so it never reads as another check.
+            let lead = format!("{NEST}{nested}{NEST}");
+            let indent = " ".repeat(UnicodeWidthStr::width(lead.as_str()));
+            let room = g.width.saturating_sub(indent.len()).max(1);
+            for (at, line) in crate::text::wrap(next, room).into_iter().enumerate() {
+                let lead = if at == 0 { &lead } else { &indent };
+                rows.push(vec![Span::styled(format!("{lead}{line}"), quiet)]);
+            }
         }
     }
     rows.push(Vec::new());
-    rows.push(vec![Span::styled(SETUP, row)]);
+    for line in crate::text::wrap(SETUP, g.width.max(1)) {
+        rows.push(vec![Span::styled(line, row)]);
+    }
     if area.height >= PREVIEW_ROWS {
         rows.push(Vec::new());
         rows.push(vec![Span::styled(PANEL_NOTE, quiet)]);
@@ -328,5 +335,27 @@ mod tests {
         );
         assert_eq!(short_rows.len(), 10);
         assert!(!short_rows.iter().any(|row| row.contains("panel fills in")));
+    }
+
+    /// A command the reader has to type is wrapped on a narrow frame, never cut, so every
+    /// word of it can be read.
+    #[test]
+    fn a_first_run_command_is_never_cut() {
+        let look = look();
+        let body = first_run_body(&state(None), &look, Rect::new(0, 0, 22, 24));
+        let rows = drawn(&body);
+        assert!(rows.iter().all(|row| row.chars().count() <= 22), "{rows:?}");
+        let flat = rows
+            .iter()
+            .flat_map(|row| row.split_whitespace())
+            .collect::<Vec<_>>()
+            .join(" ");
+        for command in [
+            "bots status --rebuild",
+            "/bots:create to write the first one",
+            SETUP,
+        ] {
+            assert!(flat.contains(command), "{command:?} in {rows:?}");
+        }
     }
 }

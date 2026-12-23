@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/008-live-run-view/008-design-perfection",
+  "description": "Phase 8: design-perfection",
+  "keywords": [
+    "phase",
+    "design-perfection"
+  ],
+  "lastUpdated": "2026-12-22T21:12:03.337Z",
+  "specId": "008",
+  "folderSlug": "design-perfection",
+  "parentChain": [
+    "system-skilled-bots",
+    "008-live-run-view"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

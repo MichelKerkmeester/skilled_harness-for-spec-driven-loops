@@ -289,3 +289,31 @@ describe('the stuck judge', () => {
     expect(parseDefinition(body('cli-pi', '5'))).toMatchObject({ ok: false, reason: 'stuck_repeats-unsupported' });
   });
 });
+
+describe('live steps', () => {
+  it('does not end a Codex run for three equal warnings, and does for three equal failed commands', () => {
+    const three = (item: Record<string, unknown>) => [0, 1, 2]
+      .map((n) => `${JSON.stringify({ type: 'item.completed', item: { id: `item_${n}`, ...item } })}\n`).join('');
+    const warnings = three({ type: 'error', message: 'the model list could not be refreshed' });
+    const failed = three({ type: 'command_execution', command: 'cat config.yml', aggregated_output: 'no such file', exit_code: 1, status: 'failed' });
+    const declined = three({ type: 'command_execution', command: 'rm notes.txt', aggregated_output: '', exit_code: null, status: 'declined' });
+    const stuck = { detail: 'the same tool error came 3 times in a row', executorError: false };
+    expect(createStuckJudge(3, { skipWarnings: true }).feed(warnings)).toBeNull();
+    expect(createStuckJudge(3, { skipWarnings: true }).feed(failed)).toEqual(stuck);
+    expect(createStuckJudge(3, { skipWarnings: true }).feed(declined)).toEqual(stuck);
+    // What a call was given is no outcome: neither a failing call that sends a finished state nor a working one that sends an error reads as it.
+    const calls = (args: Record<string, unknown>, end: Record<string, unknown>) => ['item_1', 'item_2', 'item_3'].flatMap((id) => {
+      const call = { id, type: 'mcp_tool_call', server: 'tasks', tool: 'update', arguments: args };
+      return [
+        { type: 'item.started', item: { ...call, result: null, error: null, status: 'in_progress' } },
+        { type: 'item.completed', item: { ...call, ...end } },
+      ];
+    }).map((event) => `${JSON.stringify(event)}\n`).join('');
+    const refusedCalls = calls({ status: 'completed' }, { result: null, error: { message: 'no such task' }, status: 'failed' });
+    const workingCalls = calls({ type: 'error', message: 'as reported' }, { result: { content: [] }, error: null, status: 'completed' });
+    expect(createStuckJudge(3, { skipWarnings: true }).feed(refusedCalls)).toEqual(stuck);
+    expect(createStuckJudge(3, { skipWarnings: true }).feed(workingCalls)).toBeNull();
+    // Any other run is judged as before, so the same warnings still count there.
+    expect(createStuckJudge(3).feed(warnings)).toEqual(stuck);
+  });
+});

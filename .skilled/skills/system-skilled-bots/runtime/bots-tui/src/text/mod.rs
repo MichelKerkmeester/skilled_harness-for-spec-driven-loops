@@ -13,6 +13,8 @@ pub mod draft;
 pub mod highlight;
 /// The markdown subset a reply draws as structure.
 pub mod markdown;
+/// Text from a bot drawn by name, so nothing in it can hide or pass for something else.
+pub mod shown;
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -59,6 +61,76 @@ pub fn strip_hidden(text: &str) -> (String, usize) {
         }
     }
     (kept, removed)
+}
+
+/// The text a terminal would show of what a tool printed, made safe to draw.
+///
+/// Whole escape sequences leave, so a color code leaves no letters behind. A line that rewrote
+/// itself with a carriage return keeps its last writing, a tab becomes four spaces and every other
+/// control or format character leaves. The line feeds stay, so a line keeps its number.
+pub fn plain_output(text: &str) -> String {
+    let bare = without_sequences(text);
+    let mut shown = String::with_capacity(bare.len());
+    for (at, line) in bare.split('\n').enumerate() {
+        if at > 0 {
+            shown.push('\n');
+        }
+        let line = line.trim_end_matches('\r');
+        let last = line.rsplit('\r').next().unwrap_or(line);
+        for c in last.chars() {
+            if c == '\t' {
+                shown.push_str("    ");
+            } else if !(c.is_control() || format_char(c) || matches!(c, '\u{2028}' | '\u{2029}')) {
+                shown.push(c);
+            }
+        }
+    }
+    shown
+}
+
+/// Text without its terminal escape sequences.
+///
+/// A sequence that never ends stops at the line feed, so it hides one line and not the rest.
+fn without_sequences(text: &str) -> String {
+    let mut kept = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        // The two-character form of an opener is read as its one-character form.
+        let opener = match (c, chars.peek()) {
+            ('\u{1b}', Some('[')) => {
+                chars.next();
+                '\u{9b}'
+            }
+            ('\u{1b}', Some(']' | 'P' | '^' | '_' | 'X')) => {
+                chars.next();
+                '\u{9d}'
+            }
+            _ => c,
+        };
+        match opener {
+            // A control sequence, such as a color: parameters, then one closing letter.
+            '\u{9b}' => {
+                while chars.next_if(|c| matches!(c, '0'..='?')).is_some() {}
+                while chars.next_if(|c| matches!(c, ' '..='/')).is_some() {}
+                chars.next_if(|c| matches!(c, '@'..='~'));
+            }
+            // A string, such as a link or a title. An escape that closes it is read as the next
+            // sequence.
+            '\u{90}' | '\u{98}' | '\u{9d}' | '\u{9e}' | '\u{9f}' => {
+                while chars
+                    .next_if(|c| !matches!(c, '\n' | '\u{7}' | '\u{1b}' | '\u{9c}'))
+                    .is_some()
+                {}
+                chars.next_if(|c| matches!(c, '\u{7}' | '\u{9c}'));
+            }
+            '\u{1b}' => {
+                while chars.next_if(|c| matches!(c, ' '..='/')).is_some() {}
+                chars.next_if(|c| matches!(c, '0'..='~'));
+            }
+            _ => kept.push(c),
+        }
+    }
+    kept
 }
 
 /// Cuts text to a display width, marking the cut with the ellipsis the caller draws.
@@ -153,21 +225,6 @@ pub fn tail(text: &str, width: usize) -> String {
     kept.iter().rev().collect()
 }
 
-/// The head of a line that fits a display width, so the text after the caret stops at the edge.
-pub fn head_within(text: &str, width: usize) -> String {
-    let mut kept = String::new();
-    let mut used: usize = 0;
-    for c in text.chars() {
-        let step = UnicodeWidthChar::width(c).unwrap_or(0);
-        if used.saturating_add(step) > width {
-            break;
-        }
-        kept.push(c);
-        used += step;
-    }
-    kept
-}
-
 /// The tail of a line that fits a display width, so the end of a long line stays in view.
 pub fn tail_within(text: &str, width: usize) -> String {
     if UnicodeWidthStr::width(text) <= width {
@@ -187,6 +244,9 @@ pub fn tail_within(text: &str, width: usize) -> String {
 }
 
 /// Wraps one line at a display width, breaking at the last space that fits and never splitting a wide cell.
+///
+/// A word wider than the line breaks after its last `/` that fits, else by character; a name
+/// between slashes that is wider than the line may also break after a `-`.
 pub fn wrap(text: &str, width: usize) -> Vec<String> {
     wrap_joined(text, width)
         .into_iter()
@@ -194,38 +254,131 @@ pub fn wrap(text: &str, width: usize) -> Vec<String> {
         .collect()
 }
 
+/// The app's own words in rows of `width` cells, where a word may end right at the edge. `wrap`
+/// moves such a word to the next row, because it counts the blank behind it. A word wider than
+/// a row breaks as it does there.
+pub(crate) fn wrap_words(text: &str, width: usize) -> Vec<String> {
+    let mut rows = Vec::new();
+    let mut row = String::new();
+    for word in text.split(' ') {
+        if !row.is_empty() {
+            if UnicodeWidthStr::width(row.as_str()) + 1 + UnicodeWidthStr::width(word) <= width {
+                row.push(' ');
+                row.push_str(word);
+                continue;
+            }
+            rows.push(std::mem::take(&mut row));
+        }
+        let mut parts = wrap(word, width);
+        row = parts.pop().unwrap_or_default();
+        rows.extend(parts);
+    }
+    rows.push(row);
+    rows
+}
+
 /// The lines `wrap` gives, each with how it joins the line above it.
 pub(crate) fn wrap_joined(text: &str, width: usize) -> Vec<(String, crate::text::markdown::Join)> {
     use crate::text::markdown::Join;
+    let (breaks, ends) = wide_words(text, width);
     let mut lines = Vec::new();
     let mut line = String::new();
     let mut used = 0;
     let mut join = Join::Line;
-    for c in text.chars() {
+    // The length of `line` up to the last place inside a wide word where it may break.
+    let mut mark = None;
+    for (at, c) in text.char_indices() {
         let step = UnicodeWidthChar::width(c).unwrap_or(0);
-        if used + step > width && !line.is_empty() {
-            match line.rfind(' ') {
-                Some(at) => {
-                    // The space is dropped and the rest of the line carries over to the next one.
-                    let rest = line[at + 1..].to_string();
-                    line.truncate(at);
-                    lines.push((std::mem::take(&mut line), join));
-                    join = Join::Space;
-                    line = rest;
-                    used = UnicodeWidthStr::width(line.as_str());
+        // A word that ends at the edge fills its line, and a single space after it is the break.
+        let single = !line.ends_with(' ') && !text[at + c.len_utf8()..].starts_with(' ');
+        let whole = single || ends.binary_search(&at).is_ok();
+        if c == ' ' && used + step > width && !line.is_empty() && whole {
+            lines.push((std::mem::take(&mut line), join));
+            join = Join::Space;
+            used = 0;
+            mark = None;
+            continue;
+        }
+        while used + step > width && !line.is_empty() {
+            let space = line.rfind(' ');
+            match (mark.take().filter(|&m| space.is_none_or(|s| m > s)), space) {
+                (Some(m), _) => {
+                    let rest = line.split_off(m);
+                    lines.push((std::mem::replace(&mut line, rest), join));
+                    join = Join::Cut;
                 }
-                None => {
+                (None, Some(space)) => {
+                    // The space is dropped and the rest of the line carries over to the next one.
+                    let rest = line[space + 1..].to_string();
+                    line.truncate(space);
+                    lines.push((std::mem::replace(&mut line, rest), join));
+                    join = Join::Space;
+                }
+                (None, None) => {
                     lines.push((std::mem::take(&mut line), join));
                     join = Join::Cut;
-                    used = 0;
                 }
             }
+            used = UnicodeWidthStr::width(line.as_str());
         }
         line.push(c);
         used += step;
+        if breaks.binary_search(&(at + c.len_utf8())).is_ok() {
+            mark = Some(line.len());
+        }
     }
     lines.push((line, join));
+    count_blanks(text, &mut lines);
     lines
+}
+
+/// Sets each continued line's join to the blanks `text` holds before it, because a copy drops the
+/// blanks at both ends of a row.
+fn count_blanks(text: &str, lines: &mut [(String, crate::text::markdown::Join)]) {
+    use crate::text::markdown::Join;
+    let mut end = 0;
+    for (line, join) in lines {
+        let words = line.trim_matches(' ');
+        let gap = text[end..].find(words).unwrap_or(0);
+        if *join != Join::Line {
+            *join = match gap {
+                _ if words.is_empty() => Join::Cut,
+                0 => Join::Cut,
+                1 => Join::Space,
+                _ => Join::Blank(u16::try_from(gap).unwrap_or(u16::MAX)),
+            };
+        }
+        end += gap + words.len();
+    }
+}
+
+/// For each word wider than the line: the byte offsets it may break after, and where it ends.
+///
+/// A path breaks after a slash, so its names stay whole. Only a name that is itself wider than
+/// the line also breaks after a hyphen. Both lists rise, so they can be searched.
+fn wide_words(text: &str, width: usize) -> (Vec<usize>, Vec<usize>) {
+    let mut breaks = Vec::new();
+    let mut ends = Vec::new();
+    let mut start = 0;
+    for word in text.split(' ') {
+        let end = start + word.len();
+        if UnicodeWidthStr::width(word) > width {
+            let mut at = start;
+            for name in word.split_inclusive('/') {
+                if UnicodeWidthStr::width(name) > width {
+                    breaks.extend(name.match_indices('-').map(|(dash, _)| at + dash + 1));
+                }
+                at += name.len();
+                // A slash that opens the word would stand alone on its line.
+                if name.ends_with('/') && at > start + 1 {
+                    breaks.push(at);
+                }
+            }
+            ends.push(end);
+        }
+        start = end + 1;
+    }
+    (breaks, ends)
 }
 
 /// The most characters a title keeps before it is drawn, so a payload of any length costs one cut.
@@ -356,6 +509,52 @@ fn link_char(c: char) -> bool {
 mod tests {
     use super::*;
 
+    /// A path wider than its line breaks after a slash, a name wider than a line after a hyphen,
+    /// and the parts joined again are the path.
+    #[test]
+    fn a_long_path_breaks_at_a_slash() {
+        use crate::text::markdown::Join;
+        let join = |rows: &[(String, Join)]| {
+            rows.iter()
+                .map(|(line, join)| match join {
+                    Join::Space => format!(" {line}"),
+                    _ => line.clone(),
+                })
+                .collect::<String>()
+        };
+        for (text, width, want) in [
+            // The path starts on the line it is met on, and a name that fits a line stays whole.
+            (
+                "see src/payments/providers/handler.ts now",
+                16,
+                &["see src/", "payments/", "providers/", "handler.ts now"][..],
+            ),
+            // A name wider than a line breaks at its hyphens.
+            (
+                "at specs/014-guest-checkout-address/spec.md",
+                14,
+                &[
+                    "at specs/014-",
+                    "guest-",
+                    "checkout-",
+                    "address/",
+                    "spec.md",
+                ][..],
+            ),
+            // With neither mark in reach the name is cut by character.
+            ("a/abcdefghij", 4, &["a/", "abcd", "efgh", "ij"][..]),
+            // A line filled to its edge by the end of a path keeps it, and the space is dropped.
+            ("ab/cdef/ghij go", 7, &["ab/", "cdef/", "ghij go"][..]),
+            ("ab/cdefgh go", 6, &["ab/", "cdefgh", "go"][..]),
+            // A word that fits a line moves down whole.
+            ("open a/b-c", 6, &["open", "a/b-c"][..]),
+        ] {
+            let rows = wrap_joined(text, width);
+            assert_eq!(wrap(text, width), want, "{text:?} at {width}");
+            assert_eq!(join(&rows), text, "{text:?} at {width}");
+        }
+    }
+
     /// Control characters and bidirectional overrides become question marks, the rest stays.
     #[test]
     fn printable_replaces_control_characters() {
@@ -363,6 +562,26 @@ mod tests {
         assert_eq!(printable("a\nb\rc\td"), "a?b?c?d");
         assert_eq!(printable("x\u{202e}y\u{2066}z"), "x?y?z");
         assert_eq!(printable("caf\u{e9} \u{2713}"), "caf\u{e9} \u{2713}");
+    }
+
+    /// Tool output draws as the words a terminal would show, and nothing in it can steer the
+    /// terminal or turn a cell around.
+    #[test]
+    fn plain_output_keeps_only_what_a_terminal_would_show() {
+        for (printed, shown) in [
+            ("\u{1b}[1;31merror\u{1b}[0m \u{9b}2Kline", "error line"),
+            ("10%\r55%\r100%\r\nnext\r\n", "100%\nnext\n"),
+            ("a\tb", "a    b"),
+            (
+                "\u{1b}]8;;https://x.invalid\u{1b}\\link\u{1b}]8;;\u{7} end",
+                "link end",
+            ),
+            ("abc\u{202e}def\u{0}\u{7}\u{2028}", "abcdef"),
+            // A sequence with no end hides its own line alone.
+            ("a\u{1b}]0;title\nnext\u{1b}[3", "a\nnext"),
+        ] {
+            assert_eq!(plain_output(printed), shown, "{printed:?}");
+        }
     }
 
     /// A draft loses the hidden characters and keeps the line feed and the zero-width joiner.

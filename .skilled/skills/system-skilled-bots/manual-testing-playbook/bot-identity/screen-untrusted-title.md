@@ -1,7 +1,7 @@
 ---
 title: "BOT-174 -- A hostile, long or wide conversation title draws safely inside the pane"
 description: "This scenario proves that a conversation title holding a terminal escape and a direction override draws as plain text with neither taking effect, and that a long title of wide characters is cut inside the pane's text columns without breaking the frame."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-174 -- A hostile, long or wide conversation title draws safely inside the pane
@@ -48,7 +48,7 @@ A title is text the screen did not write: a hand edit, a bug or a crafted file c
 
 > **The sizes matter.** Read the fields panel's `title` field at 140 by 30, 120 by 30 and 80 by 24.
 
-> **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
+> **A letter on the page is text.** The bot page opens with the message line holding the keys, and at rest a letter starts a message too. So the rename and the conversation's fields are opened from the command menu: `Ctrl+P`, the word `rename` or `fields`, then `Enter`.
 
 ### Commands
 
@@ -104,7 +104,7 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- the wide title fits at every width
 
-- Action: open the screen at 140 columns by 30 rows on the bot page with `pb-chat`'s own conversation, press `Esc` and wait one second, then press `d` to open the conversation's fields and copy the `title` field with the rule above it. Resize to 120 by 30 and then to 80 by 24, copying the field each time, then press `Esc` to close the fields.
+- Action: open the screen at 140 columns by 30 rows on the bot page with `pb-chat`'s own conversation, press `Ctrl+P`, type `fields` and press `Enter` to open the conversation's fields and copy the `title` field with the rule above it. Resize to 120 by 30 and then to 80 by 24, copying the field each time, then press `Esc` to close the fields.
 - Expected: the pane's first row is the tab strip, which names the open bots alone as `helper ×` and never the conversation's title. At each width the `title` field holds the wide characters after the key `title` and is cut with `…` on its one row. The panel stands one column in from each pane edge and cuts its fields to its rule's width, so the field's last cell stands at or left of the panel rule's last column at every width. The screen does not exit.
 
 ### Turn 2 -- the hostile title draws as text

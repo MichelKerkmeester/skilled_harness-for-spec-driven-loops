@@ -1,0 +1,18 @@
+{
+  "specFolder": "system-skilled-bots/008-live-run-view/007-step-search-and-depth",
+  "description": "Phase 7: step-search-and-depth",
+  "keywords": [
+    "phase",
+    "step-search-and-depth"
+  ],
+  "lastUpdated": "2026-12-22T14:06:37.740Z",
+  "specId": "007",
+  "folderSlug": "step-search-and-depth",
+  "parentChain": [
+    "system-skilled-bots",
+    "008-live-run-view"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

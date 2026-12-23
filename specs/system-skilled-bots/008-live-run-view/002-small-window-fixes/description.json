@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/008-live-run-view/002-small-window-fixes",
+  "description": "Phase 2: small-window-fixes",
+  "keywords": [
+    "phase",
+    "small-window-fixes"
+  ],
+  "lastUpdated": "2026-12-22T16:28:09.105Z",
+  "specId": "002",
+  "folderSlug": "small-window-fixes",
+  "parentChain": [
+    "system-skilled-bots",
+    "008-live-run-view"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "22-12-26_15-22__packet-008-was-created-with-seven-phases-the.md",
+    "22-12-26_17-28__small-window-fixes-of-the-bots-app-the-waiting.md"
+  ]
+}

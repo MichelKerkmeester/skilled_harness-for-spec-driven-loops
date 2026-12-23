@@ -21,13 +21,13 @@
 // the retired identity in the registered-roots file.
 
 import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 
 import { ownerAlive } from '../../../system-deep-loop/runtime/lib/deep-loop/loop-lock.js';
 import { buildActivity, formatSinceApproval, runKey, sinceApprovalOf, withdrawnKey } from './activity.js';
 import { approvalKeyOf, readApproval } from './approval.js';
-import { listNeedsYouItems } from './needs-you.js';
-import { leaseStartToken, leftoverChildOf, readRunProgress } from './run-control.js';
+import { listNeedsYouItems, resumeRequestPending } from './needs-you.js';
+import { insideBotRun, leaseStartToken, leftoverChildOf, readRunProgress } from './run-control.js';
 import { CONFIGURED_CHANNELS, readChannelConfig, readListenerState } from './channel.js';
 import { translateCronStarts } from './cron-translator.js';
 import { botAliases, listBots, readLastChat } from './conversation.js';
@@ -129,6 +129,8 @@ export interface BotStatusRow {
   /** The last known path a relinked row moved from. */
   previousPath: string | null;
   installed: boolean;
+  /** True while an answer of this bot waits for its run, queued or claimed by a drain. */
+  resumePending: boolean;
   labels: string[];
   launchd: LaunchdPrint[];
   /** Why the schedule needs a reinstall, from the installer's check. */
@@ -216,6 +218,14 @@ export interface StatusReport {
   checkout?: CheckoutScope;
 }
 
+/** The open items of one identity other than the reader's own. */
+export interface WaitingElsewhere {
+  identity: string;
+  waiting: number;
+  /** The absolute folder to open to answer them, or null when it is not known. */
+  checkout: string | null;
+}
+
 /** The checkout a status read is made from: its identity and the bots it defines. */
 export interface CheckoutScope {
   /** The checkout's identity, or null while it has none. */
@@ -231,7 +241,7 @@ export interface CheckoutScope {
    * that something waits elsewhere. A count only: no question text of another repository travels.
    * Present when the CLI built the scope from a status read.
    */
-  waitingElsewhere?: Array<{ identity: string; waiting: number }>;
+  waitingElsewhere?: WaitingElsewhere[];
 }
 
 /** What a status read takes: the state root, the caller's environment and the seams. */
@@ -371,7 +381,7 @@ function lastRunOf(runs: RunRow[], snapshot: IndexSnapshot): LastRun | null {
 
 function botRow(
   input: StatusInput,
-  context: { key: string; identity: string; retired: boolean; roots: string[]; snapshot: IndexSnapshot; installed: Installed; now: Date; withdrawn: Map<string, WithdrawnCause> },
+  context: { key: string; identity: string; retired: boolean; roots: string[]; snapshot: IndexSnapshot; installed: Installed; now: Date; withdrawn: Map<string, WithdrawnCause>; resuming: ReadonlySet<string> },
   botId: string,
 ): BotStatusRow {
   const { key, snapshot, installed, now, withdrawn } = context;
@@ -455,6 +465,7 @@ function botRow(
     pathState,
     previousPath,
     installed: isInstalled,
+    resumePending: context.resuming.has(botId),
     labels,
     launchd,
     reinstall: check?.status === 'needs-reinstall' ? [...check.reasons] : [],
@@ -620,19 +631,39 @@ export function checkoutScope(checkoutRoot: string, env: NodeJS.ProcessEnv = pro
 }
 
 /**
+ * The one present folder the asking bots of an identity run in. Two different
+ * folders give none, since a command that opens the wrong one is worse than none.
+ */
+function folderOf(rows: readonly StatusRow[], identity: string, askers: ReadonlySet<string>): string | null {
+  const key = identityKey(identity);
+  const folders = new Set<string>();
+  for (const row of rows) {
+    if (row.kind !== 'bot' || identityKey(row.identity) !== key || !askers.has(row.botId)) continue;
+    if (row.pathState === 'present' && row.path !== null && isAbsolute(row.path)) folders.add(row.path);
+  }
+  const [folder] = folders;
+  return folders.size === 1 ? folder ?? null : null;
+}
+
+/**
  * Count the open items of every identity but the given one, from the rows of a
  * status read, sorted by identity. An expired item is not counted, and neither
  * is any text of the item.
  */
-export function waitingElsewhere(rows: readonly StatusRow[], identity: string | null): Array<{ identity: string; waiting: number }> {
+export function waitingElsewhere(rows: readonly StatusRow[], identity: string | null): WaitingElsewhere[] {
   const own = identity === null ? null : identityKey(identity);
-  const counts = new Map<string, number>();
+  const askers = new Map<string, { waiting: number; bots: Set<string> }>();
   for (const row of rows) {
     if (row.kind !== 'needs-you' || row.state !== 'needs-you') continue;
     if (own !== null && identityKey(row.identity) === own) continue;
-    counts.set(row.identity, (counts.get(row.identity) ?? 0) + 1);
+    const found = askers.get(row.identity) ?? { waiting: 0, bots: new Set<string>() };
+    found.waiting += 1;
+    found.bots.add(row.botId);
+    askers.set(row.identity, found);
   }
-  return [...counts.entries()].sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)).map(([name, waiting]) => ({ identity: name, waiting }));
+  return [...askers.entries()]
+    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+    .map(([name, { waiting, bots }]) => ({ identity: name, waiting, checkout: folderOf(rows, name, bots) }));
 }
 
 /**
@@ -687,10 +718,13 @@ export function statusReport(input: StatusInput): Result<StatusReport> {
     for (const check of installed.checks) if (isBotId(check.botId)) botIds.add(check.botId);
     const withdrawn = new Map<string, WithdrawnCause>();
     const checkoutRoot = scopeIdentity === identity ? input.checkoutRoot : undefined;
+    const resuming = new Set<string>();
     for (const listing of listNeedsYouItems(input.stateRoot, identity, now, checkoutRoot).items) {
       if (listing.state === 'withdrawn' && listing.withdrawnCause !== null) withdrawn.set(listing.item.id, listing.withdrawnCause);
+      const { resumeRequestId, botId } = listing.item;
+      if (listing.state === 'answered' && resumeRequestId !== null && resumeRequestPending(input.stateRoot, identity, resumeRequestId)) resuming.add(botId);
     }
-    const context = { key, identity, retired, roots, snapshot, installed, now, withdrawn };
+    const context = { key, identity, retired, roots, snapshot, installed, now, withdrawn, resuming };
     for (const botId of [...botIds].sort()) rows.push(botRow(input, context, botId));
     // An intake job is no bot, so it draws no row. It still has to say when launchd holds it dead, which the
     // install check cannot tell because a job that refuses every restart still reads as installed.
@@ -807,7 +841,9 @@ function liveRunsFor(input: ActivityInput, identity: string): LiveRun[] {
       runId: seed.runId,
       dispatchedAt: seed.dispatchedAt,
       actor: typeof seed.actor === 'string' ? seed.actor : null,
-      progress: readRunProgress(typeof seed.evidence?.runFolder === 'string' ? seed.evidence.runFolder : null),
+      progress: readRunProgress(typeof seed.evidence?.runFolder === 'string' ? seed.evidence.runFolder : null, {
+        step: !insideBotRun(input.env ?? process.env),
+      }),
     });
   }
   return live;

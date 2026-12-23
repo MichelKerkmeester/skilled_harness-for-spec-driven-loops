@@ -88,13 +88,48 @@
       "$.items[]": [
         "object"
       ],
+      "$.items[].actionKind": [
+        "string"
+      ],
       "$.items[].answer": [
         "null"
+      ],
+      "$.items[].args": [
+        "null",
+        "object"
+      ],
+      "$.items[].args.command": [
+        "string"
+      ],
+      "$.items[].asked": [
+        "string"
+      ],
+      "$.items[].askedAgain": [
+        "null"
+      ],
+      "$.items[].askedAgainAt": [
+        "null"
+      ],
+      "$.items[].asks": [
+        "string"
       ],
       "$.items[].at": [
         "string"
       ],
       "$.items[].botId": [
+        "string"
+      ],
+      "$.items[].changedKeys": [
+        "null"
+      ],
+      "$.items[].clash": [
+        "null"
+      ],
+      "$.items[].commandKinds": [
+        "array",
+        "null"
+      ],
+      "$.items[].commandKinds[]": [
         "string"
       ],
       "$.items[].createdAt": [
@@ -104,6 +139,7 @@
         "string"
       ],
       "$.items[].grants": [
+        "null",
         "object"
       ],
       "$.items[].grants.action": [
@@ -130,6 +166,16 @@
       "$.items[].kind": [
         "null"
       ],
+      "$.items[].kindShown": [
+        "null",
+        "string"
+      ],
+      "$.items[].masked": [
+        "boolean"
+      ],
+      "$.items[].notice": [
+        "null"
+      ],
       "$.items[].options": [
         "array",
         "null"
@@ -137,11 +183,50 @@
       "$.items[].options[]": [
         "string"
       ],
+      "$.items[].proposal": [
+        "null"
+      ],
       "$.items[].question": [
         "string"
       ],
+      "$.items[].standing": [
+        "object"
+      ],
+      "$.items[].standing.because": [
+        "string"
+      ],
+      "$.items[].standing.covers": [
+        "string"
+      ],
+      "$.items[].standing.kind": [
+        "string"
+      ],
+      "$.items[].standing.maxHours": [
+        "number"
+      ],
+      "$.items[].standing.offer": [
+        "boolean"
+      ],
+      "$.items[].standing.target": [
+        "null"
+      ],
       "$.items[].state": [
         "string"
+      ],
+      "$.items[].where": [
+        "object"
+      ],
+      "$.items[].where.branch": [
+        "string"
+      ],
+      "$.items[].where.kind": [
+        "string"
+      ],
+      "$.items[].where.path": [
+        "string"
+      ],
+      "$.items[].yesNo": [
+        "boolean"
       ],
       "$.version": [
         "number"

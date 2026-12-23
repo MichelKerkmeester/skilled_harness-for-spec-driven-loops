@@ -1,7 +1,7 @@
 ---
 title: "BOT-068 -- Mono and ASCII sources"
 description: "This scenario proves that `NO_COLOR` with a value, `TERM=dumb`, the `--mono` flag and a piped stdout each draw the whole frame with no colour while keeping every glyph, weight and label, that a forced mono wins over the theme `--theme dark` names, that `NO_COLOR` set to an empty value is not mono by itself, that a piped screen also captures no mouse, and that `--ascii` draws the ASCII table's fallbacks in place of every symbol."
-version: 2.0.3.0
+version: 2.0.4.0
 ---
 
 # BOT-068 -- Mono and ASCII sources
@@ -95,8 +95,8 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 1 -- `NO_COLOR` with a value draws the frame with no colour
 
-- Action: launch with `NO_COLOR=1 pui` at 80 columns by 24 rows. Wait until the composer's one row reads `❯   Message pb-chat`, press `Esc`, so the composer reads `❯ Enter to type`, then press `Ctrl+D` twice to leave.
-- Expected: the whole frame draws with no colour, because `NO_COLOR` set to a value that is not empty is a request for mono, and the environment can only add mono, never take it away. Weights do the work instead: the ` bots` brand stays bold, the open-bot tab row keeps its glyphs and rules with the shown tab in reverse video, no chip or band draws, and the `❯` marks stay.
+- Action: launch with `NO_COLOR=1 pui` at 80 columns by 24 rows. Wait until the composer's one row reads `❯ Message pb-chat`, press `Esc`, so the footer opens on `READ` with `Enter Type` while the composer keeps its words, then press `Ctrl+D` twice to leave.
+- Expected: the whole frame draws with no colour, because `NO_COLOR` set to a value that is not empty is a request for mono, and the environment can only add mono, never take it away. Weights do the work instead: the ` BOTS` brand stays bold, the shown tab ` pb-chat × `, the picked name in the bots panel and the footer's first word draw in reverse video, no grey band draws and the `❯` marks stay.
 - Expected: the welcome block still reads `pb-chat · 1 bot ready` with `No run yet` under it and draws no key lines, because the ready form gives a chosen bot's block its last run in place of the keys, which the footer already lists.
 - Expected: the first `Ctrl+D` press draws `Second Ctrl+D quits` at the status bar's right end, and the second one leaves.
 
@@ -137,9 +137,10 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: from the shell, launch `pui --ascii`, wait for the composer, and read the composer's frame. Press `Esc`, read the status bar and the composer's prompt, then press `Ctrl+D` twice.
 - Expected: the composer's two rules draw `-` in place of `─`, with no corner and no side, because the dark page draws the composer between two plain rules, and nothing draws an `=` underline.
-- Expected: the status bar reads ` WRITE    Enter type    Tab bots    ^v scroll    Ctrl+W close    / commands`, the mode chip first and four spaces between one key and the next. The bar keeps at most five hints, so `? help`, `t title` and `Ctrl+D exit` never draw there, and `Ctrl+←→ tabs` waits for a second tab, which this world's one bot never opens. The last pass maps the `↑` and `↓` of the `↑↓ scroll` label to `^` and `v`, and the `?` key's own list still names every key the bar leaves out.
-- Expected: the composer at rest reads `> Enter to type`, because the `❯` mark draws `>`, and the frame keeps its colour, because `--ascii` is not a mono source.
-- Expected: the last pass over every cell replaces any symbol the per-site choices left with its fallback from the table, and a symbol with no fallback draws `?`. The table: `·` `-`, `…` `.`, `→` `>`, `←` `<`, `↑` `^`, `↓` `v`, `❯` `>`, `›` `>`, `‹` `<`, `×` `x`, `─` `-`, `│` `|`, `✗` `x`, `◐` `*`, `◌` `o`, `⊘` `-`, `⎿` `\`, any other box-drawing run `+`, and anything else `?`. The reply mark is not in the table: the sheet draws its `+` stand-in, and a `●` that reached the pass would draw `?`.
+- Expected: while you type the status bar reads ` WRITE    Enter Send    Esc Read    Tab Bots    / Commands`, the word for where the keys go first and four spaces between one key and the next. After `Esc` it reads ` READ    Enter Type    Esc Bots    ^v Scroll    / Commands`, because the last pass maps the `↑` and `↓` of the `↑↓ Scroll` label to `^` and `v`. The `?` key's own list still names every key the bar leaves out.
+- Expected: the composer reads `> Message pb-chat` before and after `Esc`, because the `❯` mark draws `>`, and the frame keeps its colour, because `--ascii` is not a mono source.
+- Expected: the bots panel reads `IDLE  1` over `> . pb-chat`, because the idle mark `○` draws `.`, the welcome block reads `pb-chat - 1 bot ready` and the tab ends on `x`.
+- Expected: the last pass over every cell replaces any symbol the per-site choices left with its fallback from the table, and a symbol with no fallback draws `?`. The table: `·` `-`, `…` `.`, `→` `>`, `←` `<`, `↑` `^`, `↓` `v`, `❯` `>`, `›` `>`, `‹` `<`, `×` `x`, `─` `-`, `│` `|`, `✗` `x`, `◐` `*`, `◌` `o`, `⊘` `-`, `⎿` `\`, `⏎` `;`, `✓` `+`, `○` `.`, `✻` `~`, `●` `=`, `◦` `-`, `•` `-`, `↪` `\`, `▸` `+`, `▾` `-`, a curly double quote `"`, `╌` `-`, any other box-drawing sign `+`, and anything else `?`.
 - Expected: no cell of the frame holds a byte at or above 0x80, because the pass runs after everything else has drawn.
 
 ### Expected
@@ -154,7 +155,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Evidence
 
-Keep the two check lines from the piped run with their `exit=0`, and the piped bytes file. Copy the composer's frame, the status bar and the `> Enter to type` prompt from the `--ascii` launch. Keep the empty `git status` with its `exit=0`.
+Keep the two check lines from the piped run with their `exit=0`, and the piped bytes file. Copy the composer's frame, both status bars and the `> Message pb-chat` prompt from the `--ascii` launch. Keep the empty `git status` with its `exit=0`.
 
 ### Pass / Fail
 
@@ -171,7 +172,7 @@ Keep the two check lines from the piped run with their `exit=0`, and the piped b
 5. The piped run sits still: the terminal is too small for one frame to fill 2000 bytes, so each one-second tick adds only the reset. Resize to 80 columns by 24 rows before Turn 4.
 6. The empty `NO_COLOR` launch draws no colour: the empty value was read as a request. Confirm the launch is `NO_COLOR= pui` with the value empty and no `--mono` on the line.
 7. `--theme dark --mono` draws colour: the forced mono did not survive the named theme. Read the theme's mono check and confirm the flag wins over the name.
-8. The status bar under `--ascii` still reads `↑↓` in `↑↓ scroll`: the pass did not run. Confirm the launch carried `--ascii` and rebuild the binary.
+8. The status bar under `--ascii` still reads `↑↓` in `↑↓ Scroll`: the pass did not run. Confirm the launch carried `--ascii` and rebuild the binary.
 9. A `?` sits in a reply's text under `--ascii`: the payload carried a symbol the table has no fallback for, and the last arm drew it. That is the pass working, not a fault; the frame's own labels never draw one.
 
 ---
@@ -200,8 +201,8 @@ Keep the two check lines from the piped run with their `exit=0`, and the piped b
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The key lines and the click line that needs the mouse |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | The status bar's keys, built from the key table, and the status line at its right end |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/rule.rs` | The pane's plain rule and the title on its top edge |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The `❯` prompt and the words at rest and while typing |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/` | The `↑↓ scroll` label |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The `❯` prompt and its words |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/` | The `↑↓ Scroll` label |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/end_to_end.rs` | The piped-screen test and the colour scan the byte check mirrors |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes.rs` | The theme flag, `NO_COLOR` and the mono theme drawing no colour |
 

@@ -6,6 +6,7 @@
 // its fields and refuses a bad id or identity by name. A memory proposal item
 // never holds a bot.
 
+import { createHash } from 'node:crypto';
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -35,6 +36,7 @@ import { defaultRepoConfig } from '../lib/repo-config.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, userStateRoot, writeStandingGrant } from '../lib/state-root.js';
 import { clearSwitch, setSwitch } from '../lib/switches.js';
+import { ADA, GRANT_BINDING } from './runner-support.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir } from './support.js';
 
 import type { NeedsYouAnswer, NeedsYouGrant, NeedsYouItem } from '../lib/needs-you.js';
@@ -244,16 +246,13 @@ describe('needs-you item', () => {
     expect(listed.unreadable).toEqual([]);
   });
 
-  it('names the granted scope in the resumed prompt', () => {
-    const golden = readFileSync(
-      join(REAL_CHECKOUT, 'specs', 'system-skilled-bots', '003-openbot-parity-build', '006-approval-grants', 'design', 'fixtures', 'resumed-prompt.txt'),
-      'utf8',
-    );
+  it('tells the next run what was declined or approved, and names the scope only on an approval', () => {
     const answeredAt = '2026-11-25T21:13:10.000Z';
     const base = {
       ...item(),
       prompt: 'Ship the release when the checks pass.',
-      question: 'Ship the release?',
+      question: 'Publish the release?',
+      shownArgs: '{"command":"npm publish"}',
       options: null,
       answer: { text: 'no', answeredAt, by: 'ada', scope: 'deny' as const },
     };
@@ -262,8 +261,18 @@ describe('needs-you item', () => {
       grants: { kind: 'post', action: 'Ship the release?', rung: 'kind', scope: 'deny', grantedBy: 'ada', grantedAt: answeredAt },
     });
     if (!denied.ok) throw new Error(denied.reason);
-    expect(denied.value).toBe(golden.replace(/\n$/, ''));
-    expect(denied.value).not.toContain('Continue the work');
+    expect(denied.value).toBe([
+      base.prompt,
+      '',
+      'An earlier run of this bot stopped to ask the operator a question. The operator has answered it.',
+      'Question: Publish the release?',
+      'Answer: no',
+      'Granted scope: deny',
+      'Declined action: {"command":"npm publish"}',
+      'The operator declined this action. Do not do it and do not reach the same result another way. Say in your output that it was not done, and carry on only with work that does not need it.',
+    ].join('\n'));
+    const worded = buildResumedPrompt({ ...base, answer: { ...base.answer, text: 'Tag it first' } });
+    expect(worded.ok && worded.value.endsWith("Answer: Tag it first\nDeclined action: {\"command\":\"npm publish\"}\nThe operator declined this action. Do not do it. Follow the operator's words instead. Do not reach the same result another way unless those words say so.")).toBe(true);
 
     const once = buildResumedPrompt({
       ...base,
@@ -271,7 +280,7 @@ describe('needs-you item', () => {
       grants: { kind: 'post', action: 'Ship the release?', rung: 'kind', scope: 'once', grantedBy: 'ada', grantedAt: answeredAt },
     });
     if (!once.ok) throw new Error(once.reason);
-    expect(once.value).toContain('Granted scope: once');
+    expect(once.value).toContain('Granted scope: once\nApproved action (use exactly this, ask again for anything else): {"command":"npm publish"}');
     expect(once.value.endsWith('Continue the work from where that run stopped, following the answer.')).toBe(true);
 
     const bare = buildResumedPrompt(base);
@@ -280,6 +289,106 @@ describe('needs-you item', () => {
     if (!nullGrant.ok) throw new Error(nullGrant.reason);
     expect(nullGrant.value).not.toContain('Granted scope');
     expect(nullGrant.value).toBe(bare.value);
+  });
+
+  it('builds each resume from the first prompt, so an older yes approves nothing in the third run', () => {
+    const answeredAt = '2026-11-25T21:13:10.000Z';
+    const first = needsYou.prepareApprovalItem({ ...item(), createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 60_000).toISOString(), question: 'Send the notes?', options: null, basePrompt: 'Write the notes.' }, { to: 'a@example.com' });
+    if (!first.ok) throw new Error(first.reason);
+    const yes: NeedsYouItem = { ...first.value, answer: { text: 'yes', answeredAt, scope: 'once' } };
+    const second = buildResumedPrompt(yes);
+    if (!second.ok) throw new Error(second.reason);
+    expect(second.value).toContain('Question: Send the notes?\nAnswer: yes');
+    expect(second.value).toContain('Approved action (use exactly this, ask again for anything else): {"to":"a@example.com"}');
+
+    const next: NeedsYouItem = { ...item(), id: 'r2', runId: 'r2', question: 'Which day comes next?', options: null, asks: 'answer', grants: null, prompt: second.value, basePrompt: 'Write the notes.', earlier: needsYou.earlierOf(yes), answer: { text: 'Friday', answeredAt } };
+    expect(validateNeedsYouItem(next).ok).toBe(true);
+    expect(buildResumedPrompt(next)).toEqual({ ok: true, value: [
+      'Write the notes.',
+      '',
+      'Earlier question: Send the notes? Answer: yes. This is over and approves nothing now.',
+      'An earlier run of this bot stopped to ask the operator a question. The operator has answered it.',
+      'Question: Which day comes next?',
+      'Answer: Friday',
+      'This is an answer and not an approval. Ask again before an action that needs one.',
+      'Continue the work from where that run stopped, following the answer.',
+    ].join('\n') });
+  });
+
+  it.each([
+    ['approve', true], [' approve ', true], ['change: keep the old name', true], ['approve, and add a test', true],
+    ['approve\nand add a test', true],
+    ['approved', false], ['Approve', false], ['#general', false], ['I approve', false], ['approve nothing yet, wait', false],
+  ])('says for the answer %j whether it settles the question by an offered option: %s', (text, isSettled) => {
+    const answered: NeedsYouItem = { ...item(), question: 'Plan 001 is ready. Do you approve it?', options: ['approve', 'change', 'reject'], asks: 'answer', answer: { text, answeredAt: '2026-11-25T21:13:10.000Z' } };
+    const free = 'This is an answer and not an approval. Ask again before an action that needs one.';
+    const settled = 'This settles the question above and nothing else. Ask again before any action the question does not name.';
+    for (const [options, line, other] of [[answered.options, isSettled ? settled : free, isSettled ? free : settled], [null, free, settled]] as const) {
+      const built = buildResumedPrompt({ ...answered, options });
+      if (!built.ok) throw new Error(built.reason);
+      expect(built.value.split('\n')).toContain(line);
+      expect(built.value).not.toContain(other);
+    }
+  });
+
+  it.each([
+    ['Delete the production database?', false],
+    ['Delete the production database or keep it?', false],
+    ['May I go on? [ACTION:pay]', false],
+    ['Transfer 500 euro to Anna?', false],
+    ['Drop the production database?', false],
+    ['Run `./deploy.sh`?', false],
+    ['Keep the remove button?', false],
+    ['Plan 001 is ready. Do you approve it? Then delete the old one.', false],
+    ['May I change `.github/workflows/deploy.yml`, because the check is too slow?', false],
+    ['May I change `AGENTS.md` and drop the database?', false],
+    ['May I change `https://bank.example/limit`?', false],
+    ['Plan system/014-login is ready. Do you approve it?', true],
+    ['May I change `.github/workflows/deploy.yml`?', true],
+    ['May I change `AGENTS.md`, `bots/remove-stale/BOT.md` and `.gitattributes`?', true],
+  ])('lets an offered yes to %j settle it only when it is a fixed question of the factory: %s', (question, isSettled) => {
+    const built = buildResumedPrompt({ ...item(), question, options: ['approve', 'reject'], asks: 'answer', answer: { text: 'approve', answeredAt: '2026-11-25T21:13:10.000Z' } });
+    if (!built.ok) throw new Error(built.reason);
+    expect(built.value.includes('This settles the question above')).toBe(isSettled);
+    expect(built.value.includes('This is an answer and not an approval.')).toBe(!isSettled);
+  });
+
+  it('reads an option given with a refusal as a no', () => {
+    const built = buildResumedPrompt({ ...item(), question: 'Do you approve it?', options: ['approve', 'reject'], asks: 'answer', answer: { text: 'approve', answeredAt: '2026-11-25T21:13:10.000Z', scope: 'deny' } });
+    if (!built.ok) throw new Error(built.reason);
+    expect(built.value).toContain('The operator declined this action.');
+    expect(built.value).not.toContain('This settles the question above');
+    expect(built.value).not.toContain('Continue the work');
+  });
+
+  it('stores what a question asks and shows, and refuses a field that does not fit it', () => {
+    const open = { ...item(), createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 60_000).toISOString(), options: null };
+    const shown = needsYou.prepareApprovalItem({ ...open, question: 'Delete the old build?' }, { command: 'rm -r [redacted: TOKEN]' });
+    if (!shown.ok) throw new Error(shown.reason);
+    expect(shown.value).toMatchObject({ asks: 'approval', masked: true, commandKinds: ['delete'], actionDigest: createHash('sha256').update('{"command":"rm -r [redacted: TOKEN]"}').digest('hex') });
+    expect(validateNeedsYouItem(shown.value).ok).toBe(true);
+    // The word message alone places it in send, and an answer to it must not become an approval of one.
+    const plain = needsYou.prepareApprovalItem({ ...open, question: 'What should the commit message say?' }, {});
+    if (!plain.ok) throw new Error(plain.reason);
+    expect(plain.value).toMatchObject({ asks: 'answer', grants: null });
+    expect(plain.value).not.toHaveProperty('nonce');
+    expect(needsYou.approvalKindOf(plain.value)).toBe('other');
+
+    for (const [detail, bad] of [
+      ['asks', { asks: 'maybe' }],
+      ['actionDigest', { actionDigest: 'a'.repeat(64) }],
+      ['masked', { masked: 'no' }],
+      ['commandKinds', { commandKinds: ['transfer'] }],
+      ['basePrompt', { basePrompt: '' }],
+      ['earlier', { earlier: [{ question: 'Send it?' }] }],
+      ['notice', { notice: 'other' }],
+      ['changedKeys', { notice: 'failure', changedKeys: [] }],
+      ['askedAgainAt', { askedAgain: 'used-up', askedAgainAt: open.createdAt }],
+    ] as const) {
+      expect(validateNeedsYouItem({ ...shown.value, ...bad }), detail).toEqual({ ok: false, reason: 'item-field-invalid', detail });
+    }
+    expect(validateNeedsYouItem({ ...open, notice: 'config-changed', changedKeys: [{ key: 'core.hookspath', before: null, after: '/tmp/x' }] }).ok).toBe(true);
+    expect(validateNeedsYouItem({ ...shown.value, askedAgain: 'expired', askedAgainAt: open.createdAt }).ok).toBe(true);
   });
 
   it('refuses a grant whose scope disagrees with the answer', () => {
@@ -694,7 +803,7 @@ describe('withdrawn needs-you state', () => {
     const written = writeNeedsYouItem(root, parked);
     if (!written.ok) throw new Error(written.reason);
     expect(setSwitch(root, IDENTITY, 'weekday-deep-review', 'disabled').ok).toBe(true);
-    const grant = writeStandingGrant(root, IDENTITY, { botId: 'weekday-deep-review', kind: 'send', grantedBy: 'ada', hours: 1, now: CREATED });
+    const grant = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, botId: 'weekday-deep-review', kind: 'send', target: ADA, grantedBy: 'ada', hours: 1, now: CREATED });
     if (!grant.ok) throw new Error(grant.reason);
     const at = new Date(CREATED.getTime() + 60_000);
     const refused = needsYou.answerByGrant({

@@ -1,0 +1,28 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/008-live-run-view",
+  "description": "Live view of what each bot does and a terminal app that works in small windows",
+  "keywords": [
+    "live",
+    "view",
+    "bot",
+    "terminal",
+    "app",
+    "works",
+    "small",
+    "windows"
+  ],
+  "lastUpdated": "2026-12-22T17:44:24.898Z",
+  "specId": "008",
+  "folderSlug": "live-run-view",
+  "parentChain": [
+    "system-skilled-bots"
+  ],
+  "memorySequence": 4,
+  "memoryNameHistory": [
+    "22-12-26_17-17__the-operator-approved-the-several-line-handling.md",
+    "22-12-26_17-17__live-run-view-packet-small-windows-and-step.md",
+    "22-12-26_17-35__the-bots-app-so-a-waiting-question-takes-a-number.md",
+    "22-12-26_18-44__live-run-view-packet-the-question-fix-passed-its.md"
+  ]
+}

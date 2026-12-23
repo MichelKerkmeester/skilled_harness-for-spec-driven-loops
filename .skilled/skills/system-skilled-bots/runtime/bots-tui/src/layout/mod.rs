@@ -8,6 +8,8 @@
 pub mod chat;
 /// The bands of the frame and the body.
 pub mod frame;
+/// The live view's rectangles and the rows of each step.
+pub mod live;
 /// The answer panel's lines, rows, mark and view.
 pub mod overlay;
 /// The palette's rectangle, its window and the confirm line fit, shared by help.

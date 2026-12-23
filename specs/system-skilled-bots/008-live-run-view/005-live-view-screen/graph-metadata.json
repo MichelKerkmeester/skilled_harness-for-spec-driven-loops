@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/008-live-run-view/005-live-view-screen",
+  "spec_folder": "system-skilled-bots/008-live-run-view/005-live-view-screen",
+  "parent_id": "system-skilled-bots/008-live-run-view",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "live view screen",
+      "phase 5 live view screen",
+      "live view screen plan",
+      "live view screen tasks",
+      "live view screen acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "live view screen decision record",
+      "live view screen implementation summary"
+    ],
+    "key_topics": [
+      "live",
+      "view",
+      "screen",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
+      "tests/README.md",
+      ".skilled/bin/bots.cjs",
+      "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/scratch/built-names.md",
+      ".github/workflows/bots-runtime.yml",
+      "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/acceptance-criteria.md",
+      "scratch/built-names.md"
+    ],
+    "entities": [],
+    "causal_summary": "While a bot works, its page draws one row: `run working`",
+    "created_at": "2026-12-22T14:06:35Z",
+    "last_save_at": "2026-12-23T07:58:46.458Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:31e53330272e4f0ec09768351c84a7b28ba9c1230ee6edef21b1dbb99a93ba64",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "ada7231754aba4a90f023adcd48d1c246f6f2d03d5544e0df62694dfb8fb83ab",
+      "plan.md": "2c7d29459a6bb0affe18b1ee50b23da9d2a7ac59a8d6e9f98c9f6b9513327bd3",
+      "tasks.md": "8d1aa13dd3537527f65c36a6d422b640f6dde1b9e1496599b96ff30d8c1c3925",
+      "decision-record.md": "35a8947f04096aa3cca636a0cc30b7ab33bb82d6a070e813cc9bf00de39620d1",
+      "implementation-summary.md": "658a5388de6caa873145cbc1abf0cb0acdae3e7517620720f57c1977f96fe68d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

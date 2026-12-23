@@ -20,11 +20,14 @@ import { answerItem } from '../lib/answer.js';
 import {
   baselineFile,
   candidateFile,
+  checkCandidateAnswer,
   checkFixtures,
+  findCandidateByRunId,
   fixturesFolder,
   formatFixtureReport,
   pairSamples,
   readCandidate,
+  settleCandidateAnswer,
   writeCandidate,
 } from '../lib/fixture-candidate.js';
 import { buildBotLabel, FIXTURE_CANDIDATES_BOT_ID, RESERVED_BOT_IDS } from '../lib/label.js';
@@ -233,6 +236,53 @@ describe('fixture candidate propose', () => {
     expect(refused.stderr).toContain('fixture-hidden-character');
     expect(existsSync(candidateFile(world.stateRoot, IDENTITY, BOT_ID, 'run-hidden'))).toBe(false);
     expect(existsSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou + '/run-hidden.json')).toBe(false);
+
+    writeStub(world, 'Review\u{E0041} the last commit.');
+    const tagged = runCli(world, ['fixture', 'propose', 'run-hidden']);
+    expect(tagged.status).toBe(4);
+    expect(tagged.stderr).toContain('U+E0041');
+  }, 60_000);
+
+  it('propose keeps what the stub expects, and refuses a hidden character or a stored secret in it', () => {
+    const world = botWorld();
+    const expected = (text: string) => ({ expect: { outcome: 'completed', answerContains: [text] } });
+    writeRecord(world, 'run-expect');
+    writeStub(world, null, expected('Which \u202E street'));
+    expect(runCli(world, ['fixture', 'propose', 'run-expect']).stderr).toContain('fixture-hidden-character');
+    writeStub(world, null, expected(`Key ${FAKE_SECRET}`));
+    const input = { stateRoot: world.stateRoot, identity: IDENTITY, checkoutRoot: world.checkoutRoot, runId: 'run-expect', expiryDays: 7, env: { ...world.env, FIXTURE_TOKEN: FAKE_SECRET } };
+    expect(writeCandidate(input)).toMatchObject({ ok: false, reason: 'fixture-secret' });
+    expect(existsSync(fixturesFolder(world.stateRoot, IDENTITY))).toBe(false);
+
+    writeStub(world, null, expected('Which street'));
+    expect(writeCandidate(input).ok).toBe(true);
+    expect(readCandidate(world.stateRoot, IDENTITY, BOT_ID, 'run-expect')).toMatchObject({ ok: true, value: { prompt: null, ...expected('Which street') } });
+  }, 60_000);
+
+  it('reads a candidate written before the expected result was kept, and refuses a damaged one', () => {
+    const world = botWorld();
+    writeStub(world, null);
+    seedCandidate(world, 'run-old');
+    const path = candidateFile(world.stateRoot, IDENTITY, BOT_ID, 'run-old');
+    const { expect: _expect, ...older } = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
+    writeFileSync(path, JSON.stringify(older));
+    expect(readCandidate(world.stateRoot, IDENTITY, BOT_ID, 'run-old')).toMatchObject({ ok: true, value: { expect: null } });
+    for (const damaged of ['x', { outcome: 'other', answerContains: [] }, { outcome: 'completed', answerContains: [1] }, { outcome: 'completed' }]) {
+      writeFileSync(path, JSON.stringify({ ...older, expect: damaged }));
+      expect(readCandidate(world.stateRoot, IDENTITY, BOT_ID, 'run-old')).toMatchObject({ ok: false, reason: 'candidate-invalid', detail: 'expect' });
+    }
+  }, 60_000);
+
+  it('finds a candidate by its run id alone, and none for another run', () => {
+    const world = botWorld();
+    writeStub(world, 'Review the last commit.');
+    writeRecord(world, 'run-found');
+    expect(runCli(world, ['fixture', 'propose', 'run-found']).status).toBe(0);
+    expect(findCandidateByRunId(world.stateRoot, IDENTITY, 'run-found')).toMatchObject({
+      ok: true,
+      value: { botId: BOT_ID, candidate: { prompt: 'Review the last commit.' } },
+    });
+    expect(findCandidateByRunId(world.stateRoot, IDENTITY, 'run-other')).toEqual({ ok: true, value: null });
   }, 60_000);
 
   it('propose refuses a second item and the limit', () => {
@@ -279,6 +329,7 @@ describe('fixture candidate propose', () => {
         sourceRunId: runId,
         definitionDigest: `sha256:${'a'.repeat(64)}`,
         prompt: null,
+        expect: null,
         state: index % 2 === 0 ? 'candidate' : 'promoted',
         createdAt: '2026-12-17T09:00:00.000Z',
         reviewedBy: null,
@@ -344,6 +395,33 @@ describe('fixture candidate propose', () => {
     });
     expect(checked.ok).toBe(true);
     expect(seen).toEqual(['run-promote']);
+  }, 60_000);
+
+  it('binds a yes to the file that was read, before and after the answer is written, and a no to nothing', () => {
+    const world = botWorld();
+    writeStub(world, 'Review the last commit.');
+    seedCandidate(world, 'run-bound');
+    const file = candidateFile(world.stateRoot, IDENTITY, BOT_ID, 'run-bound');
+    const found = findCandidateByRunId(world.stateRoot, IDENTITY, 'run-bound');
+    const read = readNeedsYouItem(world.stateRoot, IDENTITY, 'run-bound');
+    if (!found.ok || found.value === null || !read.ok) throw new Error('the candidate or its item does not read');
+    const shown = found.value.digest;
+    const place = { stateRoot: world.stateRoot, identity: IDENTITY };
+    const changed = { ok: false, reason: 'proposal-changed', detail: 'run-bound' };
+    expect(checkCandidateAnswer({ ...place, item: read.value, shown })).toEqual({ ok: true, value: 'fits' });
+
+    const edited = readFileSync(file, 'utf8').replace('Review the last commit.', 'Review nothing.');
+    writeFileSync(file, edited);
+    expect(checkCandidateAnswer({ ...place, item: read.value, shown })).toEqual(changed);
+    const answered = { ...read.value, answer: { text: 'confirm', answeredAt: '2026-12-17T10:00:00.000Z', by: 'ada', scope: 'once' as const } };
+    expect(settleCandidateAnswer({ ...place, item: answered, decision: 'confirm', shown })).toEqual(changed);
+    expect(readFileSync(file, 'utf8')).toBe(edited);
+
+    const rejected = answerItem({ checkoutRoot: world.checkoutRoot, itemId: 'run-bound', text: 'reject', env: world.env, surface: 'terminal', actor: 'ada', shown });
+    expect(rejected).toMatchObject({ ok: true, value: { status: 'reviewed' } });
+    expect(readCandidate(world.stateRoot, IDENTITY, BOT_ID, 'run-bound')).toMatchObject({ ok: true, value: { state: 'rejected' } });
+    // A test that is gone is not the one that was read either.
+    expect(checkCandidateAnswer({ ...place, item: { ...read.value, runId: 'run-gone' }, shown })).toMatchObject({ ok: false, reason: 'proposal-changed' });
   }, 60_000);
 });
 

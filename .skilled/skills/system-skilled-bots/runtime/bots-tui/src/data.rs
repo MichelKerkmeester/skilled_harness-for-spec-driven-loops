@@ -2,7 +2,8 @@
 // MODULE: Data Workers
 // ───────────────────────────────────────────────────────────────────
 
-//! The worker thread that runs every read and the one write, and the chat worker that runs each send.
+//! The worker thread that runs every read and the one write, the chat worker that runs each send
+//! and the follow worker that reads a run's steps.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -15,9 +16,9 @@ use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use crate::cli::{self, Program};
+use crate::cli::{self, FollowJob, Program};
 use crate::ids::{BotId, ItemId, Surface};
-use crate::state::{AnswerError, Effect, FailKind, Msg, ReadError, Scope, Verb};
+use crate::state::{AnswerCall, AnswerError, Effect, FailKind, Msg, ReadError, Scope, Verb};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -58,6 +59,23 @@ pub enum Job {
         /// The scope the answer carries.
         scope: Scope,
     },
+    /// One answer with what it is bound to.
+    SendAnswer(AnswerCall),
+    /// One answer taken back, a write like the answer.
+    TakeBack {
+        /// The answered item.
+        id: ItemId,
+    },
+    /// One permission taken back, a write like the answer.
+    TakePermission {
+        /// The permission to end.
+        grant_id: String,
+    },
+    /// One read of every permission.
+    Permissions {
+        /// The generation the read is issued at.
+        generation: u64,
+    },
     /// One operator verb on one bot, a write like the answer.
     Verb {
         /// The verb to run.
@@ -81,11 +99,6 @@ pub enum Job {
     Grants {
         /// The generation the read is issued at.
         generation: u64,
-    },
-    /// One revoke of a standing grant, a write like the answer.
-    Revoke {
-        /// The grant to revoke.
-        grant_id: String,
     },
     /// One read of a run's detail.
     RunShow {
@@ -124,6 +137,17 @@ pub struct ChatJob {
 /// The thread that runs chat sends, so a bot run that lasts minutes never holds a read.
 pub struct ChatWorker {
     jobs: Option<Sender<ChatJob>>,
+    stop: Arc<AtomicBool>,
+    handle: Option<JoinHandle<()>>,
+}
+
+/// The thread that follows a run's steps, one run at a time.
+///
+/// Each job carries a stop flag of its own that is only ever raised. One flag for all of them would
+/// have to come down before a job starts, and a stop that arrived just before would be lost.
+pub struct FollowWorker {
+    jobs: Option<Sender<(FollowJob, Arc<AtomicBool>)>>,
+    /// The stop flag of the newest job.
     stop: Arc<AtomicBool>,
     handle: Option<JoinHandle<()>>,
 }
@@ -184,11 +208,21 @@ impl Worker {
                 text: text.clone(),
                 scope: *scope,
             },
+            Effect::SendAnswer(call) => Job::SendAnswer(call.clone()),
+            Effect::TakeBack { id } => Job::TakeBack { id: id.clone() },
+            Effect::TakePermission { grant_id } => Job::TakePermission {
+                grant_id: grant_id.clone(),
+            },
+            Effect::FetchPermissions { generation } => Job::Permissions {
+                generation: *generation,
+            },
             Effect::Verb { verb, bot } => Job::Verb {
                 verb: *verb,
                 bot: bot.clone(),
             },
             Effect::ChatSend { .. } | Effect::ChatStop => return,
+            // The follow worker runs these on its own thread.
+            Effect::Follow { .. } | Effect::FollowStop => return,
             Effect::FetchConversation {
                 bot,
                 conversation,
@@ -206,9 +240,6 @@ impl Worker {
             },
             Effect::FetchGrants { generation } => Job::Grants {
                 generation: *generation,
-            },
-            Effect::RevokeGrant { grant_id } => Job::Revoke {
-                grant_id: grant_id.clone(),
             },
             Effect::FetchRun { run_id } => Job::RunShow {
                 run_id: run_id.clone(),
@@ -267,22 +298,31 @@ fn run(program: Program, jobs: Receiver<Job>, tx: Sender<Msg>, shutting_down: Ar
     // The branch last sent to the loop, so an unchanged branch costs no message. The state starts
     // with none, which is what this starts from too.
     let mut branch: Option<String> = None;
-    loop {
-        match jobs.recv() {
-            Ok(job) => queue.push_back(job),
-            // The loop dropped its sender, so no further job can arrive.
-            Err(_) => return,
-        }
+    // A run's detail measures the changed files and can take half a minute, so it runs beside the
+    // queue and an answer never waits behind it.
+    let mut details: Vec<JoinHandle<()>> = Vec::new();
+    // The read ends once the loop dropped its sender, since no further job can arrive then.
+    while let Ok(job) = jobs.recv() {
+        queue.push_back(job);
         drain_waiting(&jobs, &mut queue);
         while !queue.is_empty() {
             if shutting_down.load(Ordering::Relaxed) {
                 abandon(&program, queue);
+                join_all(details);
                 return;
             }
             let index = first_write(&queue);
             if let Some(job) = queue.remove(index) {
                 let cycle = reads_status(&job);
-                run_job(&program, &tx, &shutting_down, job);
+                if matches!(job, Job::RunShow { .. }) {
+                    let (program, tx, flag) = (program.clone(), tx.clone(), shutting_down.clone());
+                    details.retain(|handle| !handle.is_finished());
+                    details.push(std::thread::spawn(move || {
+                        run_job(&program, &tx, &flag, job);
+                    }));
+                } else {
+                    run_job(&program, &tx, &shutting_down, job);
+                }
                 // Every read cycle reads the status, so the branch is read once a cycle here on
                 // the worker and never while a frame draws.
                 if cycle {
@@ -295,6 +335,15 @@ fn run(program: Program, jobs: Receiver<Job>, tx: Sender<Msg>, shutting_down: Ar
             }
             drain_waiting(&jobs, &mut queue);
         }
+    }
+    join_all(details);
+}
+
+/// Waits for the detail reads still out. The quit flag has stopped their children by now, so
+/// none is left running behind the screen.
+fn join_all(details: Vec<JoinHandle<()>>) {
+    for handle in details {
+        let _ = handle.join();
     }
 }
 
@@ -322,7 +371,12 @@ fn first_write(queue: &VecDeque<Job>) -> usize {
         .position(|job| {
             matches!(
                 job,
-                Job::Answer { .. } | Job::Verb { .. } | Job::Rename { .. } | Job::Revoke { .. }
+                Job::Answer { .. }
+                    | Job::SendAnswer(_)
+                    | Job::TakeBack { .. }
+                    | Job::TakePermission { .. }
+                    | Job::Verb { .. }
+                    | Job::Rename { .. }
             )
         })
         .unwrap_or(0)
@@ -424,6 +478,32 @@ fn run_job(program: &Program, tx: &Sender<Msg>, shutting_down: &Arc<AtomicBool>,
                 });
             }
         }
+        Job::SendAnswer(call) => {
+            let outcome = cli::send_answer(program, &call, shutting_down.as_ref());
+            let _ = tx.send(Msg::Answered {
+                id: call.id,
+                text: call.text,
+                // The reply names a scope for every answer, and one that names none approves
+                // nothing beyond this once.
+                scope: call.scope.unwrap_or(Scope::Once),
+                outcome,
+            });
+        }
+        Job::TakeBack { id } => {
+            let outcome = cli::take_back(program, &id, shutting_down.as_ref());
+            let _ = tx.send(Msg::TookBack { id, outcome });
+        }
+        Job::TakePermission { grant_id } => {
+            let outcome = cli::take_permission(program, &grant_id, shutting_down.as_ref());
+            let _ = tx.send(Msg::PermissionTaken { grant_id, outcome });
+        }
+        Job::Permissions { generation } => {
+            let outcome = cli::permissions(program, shutting_down.as_ref());
+            let _ = tx.send(Msg::PermissionsListed {
+                generation,
+                outcome,
+            });
+        }
         Job::Verb { verb, bot } => {
             let outcome = cli::send_verb(program, verb, &bot, shutting_down.as_ref());
             let _ = tx.send(Msg::VerbSent { verb, bot, outcome });
@@ -446,10 +526,6 @@ fn run_job(program: &Program, tx: &Sender<Msg>, shutting_down: &Arc<AtomicBool>,
                 generation,
                 outcome,
             });
-        }
-        Job::Revoke { grant_id } => {
-            let outcome = cli::revoke_grant(program, &grant_id, shutting_down.as_ref());
-            let _ = tx.send(Msg::Revoked { grant_id, outcome });
         }
         Job::RunShow { run_id } => {
             let outcome = cli::run_show(program, &run_id, shutting_down.as_ref());
@@ -489,12 +565,18 @@ fn abandon(program: &Program, queue: VecDeque<Job>) {
             Job::Answer { id, text, scope } => {
                 let _ = cli::answer_detached(program, &id, &text, scope);
             }
+            Job::SendAnswer(call) => {
+                let _ = cli::send_answer_detached(program, &call);
+            }
+            Job::TakeBack { id } => {
+                let _ = cli::take_back_detached(program, &id);
+            }
+            // The permission ends either way, and nobody is left to read which question opened.
+            Job::TakePermission { grant_id } => {
+                let _ = cli::revoke_detached(program, &grant_id);
+            }
             Job::Verb { verb, bot } => {
                 let _ = cli::send_verb_detached(program, verb, &bot);
-            }
-            // A revoke the operator confirmed is a write like a verb, so it still lands.
-            Job::Revoke { grant_id } => {
-                let _ = cli::revoke_detached(program, &grant_id);
             }
             // A rename left queued at quit is dropped: a title is the operator's to retype, and a
             // detached rename could land after a later one.
@@ -504,6 +586,7 @@ fn abandon(program: &Program, queue: VecDeque<Job>) {
             | Job::Conversations { .. }
             | Job::Show { .. }
             | Job::Grants { .. }
+            | Job::Permissions { .. }
             | Job::RunShow { .. }
             | Job::Rename { .. } => {}
         }
@@ -602,6 +685,82 @@ fn run_chat(program: Program, jobs: Receiver<ChatJob>, tx: Sender<Msg>, stop: &A
             text: job.text,
             outcome,
         });
+    }
+}
+
+impl FollowWorker {
+    /// Starts the follow worker thread beside the read worker, named and guarded as that one is.
+    pub fn spawn(program: Program, tx: Sender<Msg>) -> FollowWorker {
+        let (jobs, queue) = mpsc::channel();
+        let handle = std::thread::Builder::new()
+            .name("bots-ui-follow".to_string())
+            .spawn(move || run_follows(program, queue, tx))
+            .ok();
+        FollowWorker {
+            jobs: Some(jobs),
+            stop: Arc::new(AtomicBool::new(false)),
+            handle,
+        }
+    }
+
+    /// Follows another run in place of the one before it, or stops that one, and ignores every
+    /// other effect.
+    ///
+    /// The follow before it is stopped first and the thread takes one job at a time, so the next
+    /// child starts only once the last one is gone.
+    pub fn submit(&mut self, effect: &Effect) {
+        match effect {
+            Effect::FollowStop => self.stop.store(true, Ordering::Relaxed),
+            Effect::Follow {
+                id,
+                bot,
+                run,
+                after,
+            } => {
+                self.stop.store(true, Ordering::Relaxed);
+                self.stop = Arc::new(AtomicBool::new(false));
+                let job = FollowJob {
+                    id: *id,
+                    bot: bot.clone(),
+                    run: run.clone(),
+                    after: *after,
+                };
+                if let Some(jobs) = &self.jobs {
+                    let _ = jobs.send((job, Arc::clone(&self.stop)));
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Stops the follow that is out and waits until its child is gone.
+    pub fn shutdown(self) {
+        self.stop.store(true, Ordering::Relaxed);
+        drop(self.jobs);
+        if let Some(handle) = self.handle {
+            let _ = handle.join();
+        }
+    }
+}
+
+/// The follow worker thread's whole life: one run at a time until the job channel closes.
+///
+/// A job whose flag was raised while it waited starts no child. A stopped follow reports no end,
+/// because whoever stopped it already knows.
+fn run_follows(program: Program, jobs: Receiver<(FollowJob, Arc<AtomicBool>)>, tx: Sender<Msg>) {
+    let _guard = ThreadGuard::new(tx.clone(), "follow");
+    while let Ok((job, stop)) = jobs.recv() {
+        let id = job.id;
+        let end = cli::follow(&program, &job, &stop, &mut |records, unread| {
+            let _ = tx.send(Msg::Steps {
+                id,
+                records,
+                unread,
+            });
+        });
+        if !stop.load(Ordering::Relaxed) {
+            let _ = tx.send(Msg::FollowEnded { id, end });
+        }
     }
 }
 
@@ -1261,6 +1420,149 @@ mod tests {
         });
         assert!(matches!(next(&rx), Msg::Fetched { generation: 2, .. }));
         assert!(matches!(next(&rx), Msg::Fetched { generation: 3, .. }));
+        worker.shutdown();
+    }
+
+    /// A follow of the hello bot's newest run.
+    fn follow_effect(id: u64) -> Effect {
+        Effect::Follow {
+            id,
+            bot: BotId("hello".to_string()),
+            run: None,
+            after: 0,
+        }
+    }
+
+    /// Whether a process is left, one that ended and was not waited for among them.
+    fn lives(pid: &str) -> bool {
+        std::process::Command::new("kill")
+            .args(["-0", pid])
+            .stderr(std::process::Stdio::null())
+            .status()
+            .expect("kill runs")
+            .success()
+    }
+
+    /// A follow hands on its records and then how it ended, each under its own number.
+    #[test]
+    fn follow_worker_sends_the_steps_and_the_end() {
+        let dir = test_dir("follow-worker-sends-the-steps");
+        let program = test_program(&dir.join("argv.log"), "ok");
+        let (tx, rx) = mpsc::channel::<Msg>();
+        let mut worker = FollowWorker::spawn(program, tx);
+
+        worker.submit(&follow_effect(7));
+        let mut read = 0;
+        loop {
+            match next(&rx) {
+                Msg::Steps {
+                    id: 7,
+                    records,
+                    unread: 0,
+                } => read += records.len(),
+                Msg::FollowEnded { id: 7, end } => {
+                    assert_eq!(end, crate::state::FollowEnd::Ended);
+                    break;
+                }
+                other => panic!("expected the follow's own message, got {other:?}"),
+            }
+        }
+        assert_eq!(read, 41);
+        worker.shutdown();
+    }
+
+    /// The next follow starts only once the child of the last one is gone, however many are asked
+    /// for at once, and quitting leaves no child behind.
+    ///
+    /// Each child ignores SIGTERM and says whether the child before it still lives.
+    #[test]
+    fn follow_worker_runs_one_child_at_a_time() {
+        const SCRIPT: &str = r#"trap '' TERM
+last="$(tail -n 1 "$0" 2>/dev/null)"
+if [ -n "$last" ] && kill -0 "${last##* }" 2>/dev/null; then echo "overlap" >> "$0"; fi
+echo "pid $$" >> "$0"
+sleep 60"#;
+        let dir = test_dir("follow-worker-runs-one-child");
+        let log = dir.join("children.log");
+        let mut program = test_program(&log, "ok");
+        program.leading = vec![
+            "-c".to_string(),
+            SCRIPT.to_string(),
+            log.display().to_string(),
+        ];
+        let (tx, rx) = mpsc::channel::<Msg>();
+        let mut worker = FollowWorker::spawn(program, tx);
+        let children = || -> Vec<String> {
+            let text = std::fs::read_to_string(&log).unwrap_or_default();
+            text.lines().map(str::to_string).collect()
+        };
+        let wait_for_children = |count: usize| {
+            let deadline = Instant::now() + Duration::from_secs(15);
+            while children().len() < count {
+                assert!(Instant::now() < deadline, "{:?}", children());
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        };
+
+        worker.submit(&follow_effect(1));
+        wait_for_children(1);
+        // The middle one is replaced before its turn comes, so it never starts a child.
+        worker.submit(&follow_effect(2));
+        worker.submit(&follow_effect(3));
+        wait_for_children(2);
+
+        let started = Instant::now();
+        worker.shutdown();
+        assert!(started.elapsed() < Duration::from_secs(1));
+
+        let children = children();
+        assert_eq!(children.len(), 2, "{children:?}");
+        for child in &children {
+            let pid = child
+                .strip_prefix("pid ")
+                .unwrap_or_else(|| panic!("{child}"));
+            assert!(!lives(pid), "{child} is left");
+        }
+        assert!(rx.try_recv().is_err(), "a stopped follow sends nothing");
+    }
+
+    /// A stop right behind a follow is not lost, wherever the follow stands by then.
+    #[test]
+    fn follow_worker_keeps_a_stop_sent_at_once() {
+        let dir = test_dir("follow-worker-keeps-a-stop");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "follow-hold");
+        let (tx, rx) = mpsc::channel::<Msg>();
+        let mut worker = FollowWorker::spawn(program, tx);
+
+        for id in 0..10 {
+            worker.submit(&follow_effect(id));
+            // Another wait each time, so the stop meets the follow at another place.
+            std::thread::sleep(Duration::from_millis(id * 5));
+            worker.submit(&Effect::FollowStop);
+        }
+        // The worker still runs here, so only the stops can have ended the children.
+        let started = Instant::now();
+        std::thread::sleep(Duration::from_millis(300));
+        loop {
+            let left: Vec<String> = std::fs::read_to_string(&log)
+                .unwrap_or_default()
+                .lines()
+                .filter_map(|line| line.strip_prefix("fixture-follow-pid "))
+                .filter(|pid| lives(pid))
+                .map(str::to_string)
+                .collect();
+            if left.is_empty() {
+                break;
+            }
+            assert!(started.elapsed() < Duration::from_secs(1), "{left:?}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(
+            !rx.try_iter()
+                .any(|msg| matches!(msg, Msg::FollowEnded { .. })),
+            "a stopped follow reports no end"
+        );
         worker.shutdown();
     }
 

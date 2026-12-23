@@ -2,7 +2,7 @@
 // MODULE: Working Line
 // ───────────────────────────────────────────────────────────────────
 
-//! The line a chat turn draws while the bot behind it works, carrying the time since the send.
+//! The row of the run behind a message that is out: the row of any run, with a mark that moves.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -10,77 +10,68 @@
 
 use ratatui::text::{Line, Span};
 
-use crate::components::clip_spans;
 use crate::components::status_mark::state_color;
-use crate::ids::BotId;
-use crate::model::{Role, RunState};
-use crate::state::State;
+use crate::components::timeline_event::{standing_line, stop_line, StandingLine};
+use crate::layout::chat::sent_run_works;
+use crate::model::{parse_utc, RunState};
+use crate::state::{run_length, run_standing, step_count, working_run, RunStanding, State};
 use crate::style::look::Look;
-use crate::text::age::elapsed_label;
-use crate::text::printable;
+use crate::text::age::short_date;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The working line: the working mark, the bot it went to, the step its run reached, the time
-/// since the send and the key that stops it.
+/// The row of the run a message from this window started. It reads as the row of any run at work:
+/// when it began, how long it works, how many steps it took and the key that shows them.
 ///
-/// The line stands where the reply will, so its mark takes the working ink, the step takes the
-/// working verb's role and every other word is muted, which keeps the line quieter than a reply it
-/// has not written yet. The mark steps
-/// through the spinner frames on the screen's clock, so a reader sees the bot is still working.
-/// The step is `working` until the send reports one, and `stopping` once the operator asked for
-/// a stop, when the key is dropped because a second Esc does nothing.
-pub fn line(state: &State, look: &Look, bot: &BotId, width: usize) -> Line<'static> {
-    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let separator = look.glyph(|glyphs| glyphs.separator);
-    let name = state
-        .chat
-        .rows
-        .messages
-        .iter()
-        .rfind(|message| message.role == Role::Human)
-        .map_or_else(|| bot.0.clone(), |message| message.bot_id.clone());
-    let name = crate::state::bot_name(state, &name);
-    let elapsed = state
-        .chat_view
-        .sending_to_chosen()
-        .map_or(0, |sending| state.now - sending.started_at);
-    let stopping = state.chat_view.stopping;
-    let step = if stopping {
-        "stopping"
-    } else {
-        state.chat_view.send_step.as_deref().unwrap_or("working")
+/// The mark steps through the spinner frames on the screen's clock, so a reader sees that the bot
+/// still works. Until the page names the run, the time counts from the send and no key stands
+/// there. Once the operator stopped it the row says `stopping`.
+pub fn line(state: &State, look: &Look, width: usize) -> Line<'static> {
+    let run = working_run(state).filter(|_| sent_run_works(state));
+    let sent = state.chat_view.sending_to_chosen();
+    let began = run
+        .and_then(|run| parse_utc(&run.at))
+        .or_else(|| sent.map(|sent| sent.started_at))
+        .unwrap_or(state.now);
+    let clock = short_date(began, began, state.local_offset);
+    if let Some(line) = stop_line(state, look, &clock, width) {
+        return line;
+    }
+    let mut standing = match run {
+        Some(run) => run_standing(state, run),
+        None => {
+            let ms = u64::try_from(state.now.saturating_sub(began)).unwrap_or(0);
+            let took = run_length(ms);
+            RunStanding {
+                state: RunState::Working,
+                words: format!("working {took}"),
+                took: Some(took),
+                reason: None,
+                settled: false,
+            }
+        }
     };
-    let key = if stopping {
-        String::new()
-    } else {
-        format!(" {separator} Esc to stop")
-    };
-    clip_spans(
-        vec![
-            Span::styled(
-                format!("{} ", look.spinner(state.now)),
-                state_color(look, &RunState::Working),
-            ),
-            Span::styled(
-                format!("{} {separator} ", printable(&name)),
-                look.role(|roles| roles.hint),
-            ),
-            // The step takes the working verb's role, the spinner's own ink on a sheet that draws
-            // the verb beside its spinner, and the muted ink elsewhere.
-            Span::styled(
-                format!("{}{ellipsis}", printable(step)),
-                look.role(|roles| roles.working_verb),
-            ),
-            Span::styled(
-                format!(" {}{key}", elapsed_label(elapsed)),
-                look.role(|roles| roles.hint),
-            ),
-        ],
+    if state.chat_view.stopping {
+        standing.words = "stopping".to_string();
+    }
+    let held = run.is_some_and(|run| run.run_id == state.steps.run_id);
+    let mark = Span::styled(
+        look.spinner(state.now),
+        state_color(look, &RunState::Working),
+    );
+    standing_line(
+        state,
+        look,
+        StandingLine {
+            clock,
+            mark,
+            standing,
+            steps: if held { step_count(&state.steps) } else { 0 },
+            key: run.is_some(),
+        },
         width,
-        ellipsis,
     )
 }
 
@@ -92,7 +83,8 @@ pub fn line(state: &State, look: &Look, bot: &BotId, width: usize) -> Line<'stat
 mod tests {
     use super::*;
 
-    use crate::model::{parse_utc, Message, Transcript};
+    use crate::ids::BotId;
+    use crate::model::{Message, Role, Transcript};
     use crate::state::{ChatSending, Remote};
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
@@ -100,11 +92,10 @@ mod tests {
     /// The fixture instant.
     const NOW: &str = "2026-11-25T21:14:04.000Z";
 
-    /// The words after the mark, every span joined.
+    /// The words of a line, every span joined.
     fn words(line: &Line<'static>) -> String {
         line.spans
             .iter()
-            .skip(1)
             .map(|span| span.content.as_ref())
             .collect()
     }
@@ -140,81 +131,35 @@ mod tests {
         state
     }
 
-    /// The working line opens on the working mark and names the bot and the time since the send
-    /// in the muted ink, with the step in the working verb's role, so it reads as one line where
-    /// the reply will stand.
+    /// A message that is out reads as a run at work from the moment it was sent, with a mark that
+    /// moves, and names no key before the page knows the run.
     #[test]
-    fn the_working_line_marks_the_bot_and_its_time() {
+    fn the_working_line_reads_as_a_run_at_work() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
-        let line = line(&state(), &look, &BotId("hello".to_string()), 80);
-        assert_eq!(line.spans.len(), 4);
-        assert_eq!(
-            line.spans[0].content.as_ref(),
-            format!("{} ", look.spinner(state().now))
-        );
-        assert_eq!(line.spans[0].style, look.role(|roles| roles.mark_working));
+        let line = line(&state(), &look, 80);
         assert_eq!(
             words(&line),
-            "hello \u{b7} working\u{2026} 3s \u{b7} Esc to stop"
+            format!("21:14  {} working 3s", look.spinner(state().now))
         );
-        assert_eq!(line.spans[1].style, look.role(|roles| roles.hint));
-        assert_eq!(line.spans[2].content.as_ref(), "working\u{2026}");
-        assert_eq!(line.spans[2].style, look.role(|roles| roles.working_verb));
-        assert_eq!(line.spans[3].style, look.role(|roles| roles.hint));
+        assert_eq!(line.spans[2].style, look.role(|roles| roles.mark_working));
     }
 
-    /// The step takes the spinner's ink, as Claude Code's verb does.
+    /// While a stop runs the row says so. While the operator is asked, the question takes the row.
     #[test]
-    fn the_step_takes_the_spinner_ink() {
-        let dark = Look::new(&SHEET, Tier::C256, false, false);
-        let line_dark = line(&state(), &dark, &BotId("hello".to_string()), 80);
-        assert_eq!(line_dark.spans[2].style.fg, line_dark.spans[0].style.fg);
-    }
-
-    /// The step the send last reported stands where `working` stood, beside the seconds.
-    #[test]
-    fn the_working_line_names_the_step_the_run_reached() {
+    fn a_stop_takes_the_words_of_the_row() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
         let mut state = state();
-        state.chat_view.send_step = Some("using a tool".to_string());
-        let line = line(&state, &look, &BotId("hello".to_string()), 80);
-        assert_eq!(
-            words(&line),
-            "hello \u{b7} using a tool\u{2026} 3s \u{b7} Esc to stop"
-        );
-    }
-
-    /// While a stop runs the line says so and offers no second stop, since Esc then does nothing.
-    #[test]
-    fn a_stopping_send_says_so_and_offers_no_stop() {
-        let look = Look::new(&SHEET, Tier::C256, false, false);
-        let mut state = state();
-        state.chat_view.send_step = Some("using a tool".to_string());
         state.chat_view.stopping = true;
-        let line = line(&state, &look, &BotId("hello".to_string()), 80);
-        assert_eq!(words(&line), "hello \u{b7} stopping\u{2026} 3s");
-    }
-
-    /// A width too narrow for the line cuts it, so the mark and the start of the words stay on
-    /// one row rather than wrapping the row the composer sits under.
-    #[test]
-    fn a_narrow_working_line_is_cut() {
-        let look = Look::new(&SHEET, Tier::C16, false, false);
-        let line = line(&state(), &look, &BotId("hello".to_string()), 12);
+        assert!(words(&line(&state, &look, 80)).ends_with(" stopping"));
+        state.chat_view.stopping = false;
+        state.timelines.stop_asks = Some("hello".to_string());
         assert_eq!(
-            line.spans[0].content.as_ref(),
-            format!("{} ", look.spinner(state().now))
+            words(&line(&state, &look, 52)),
+            "21:14  Stop hello? This ends its run."
         );
-        assert_eq!(line.spans[0].style, look.role(|roles| roles.mark_working));
-        let drawn: String = line
-            .spans
-            .iter()
-            .map(|span| span.content.as_ref())
-            .collect();
-        assert_eq!(
-            drawn,
-            format!("{} hello \u{b7} w\u{2026}", look.spinner(state().now))
-        );
+        assert_eq!(words(&line(&state, &look, 30)), "21:14  Stop hello?");
+        state.timelines.stop_asks = Some("digest".to_string());
+        assert!(words(&line(&state, &look, 80)).ends_with("working 3s"));
     }
 
     /// The mark steps to the next frame a quarter second on, so a still clock and a moving one
@@ -223,22 +168,21 @@ mod tests {
     fn tx_07_the_working_mark_steps_with_the_clock() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
         let state = state();
-        let bot = BotId("hello".to_string());
-        let first = line(&state, &look, &bot, 80);
+        let first = line(&state, &look, 80);
 
         let mut later = state.clone();
         later.now += 250;
-        let second = line(&later, &look, &bot, 80);
+        let second = line(&later, &look, 80);
         assert_ne!(
-            first.spans[0].content, second.spans[0].content,
+            first.spans[2].content, second.spans[2].content,
             "a quarter second on draws the same frame"
         );
 
         let mut wrapped = state.clone();
         wrapped.now += 2_500;
-        let third = line(&wrapped, &look, &bot, 80);
+        let third = line(&wrapped, &look, 80);
         assert_eq!(
-            first.spans[0].content, third.spans[0].content,
+            first.spans[2].content, third.spans[2].content,
             "ten frames on does not return to the first frame"
         );
     }

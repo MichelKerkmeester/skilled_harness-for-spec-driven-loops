@@ -51,7 +51,7 @@ fn panel_heading_names_selection_only_while_the_panel_holds_the_keys() {
     assert_eq!(heading(&state), "BOTS  4");
     state.chat_view.mode = ChatMode::Main;
     state.zone = Zone::Panel;
-    assert_eq!(heading(&state), "BOTS  4   /   SELECT");
+    assert_eq!(heading(&state), "BOTS  4");
 }
 
 /// The ruled column takes three tenths of the width between 25 and 40 columns.
@@ -76,14 +76,15 @@ fn from_100_columns_the_ruled_column_grows_with_the_width() {
     }
 }
 
-/// At 60 columns the bots stand beside the page as a column, and one column narrower they stack
-/// above it: the same bots, drawn once in either arrangement.
+/// At 60 columns the bots stand beside the page as a column, and one column narrower they are a
+/// list of their own: the same bots, drawn once in either arrangement.
 #[test]
 fn the_column_breakpoint_sits_between_59_and_60_columns() {
     let wide = landed(60, 30);
-    assert!(wide.sidebar() && !wide.stacked());
-    let narrow = landed(59, 30);
-    assert!(narrow.stacked() && !narrow.sidebar());
+    assert!(wide.sidebar() && !wide.one_view());
+    let mut narrow = landed(59, 30);
+    narrow.zone = bots_tui::state::Zone::Panel;
+    assert!(narrow.list_shown() && !narrow.sidebar());
     for (state, cols) in [(&wide, 60u16), (&narrow, 59)] {
         let drawn = draw_frame(state, cols, 30, Options::default());
         let text = drawn.join("\n");
@@ -136,7 +137,7 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
         .iter()
         .rposition(|row| row.trim_start().starts_with('\u{25b8}'))
         .expect("a folded group draws");
-    assert!(folded[idle].contains("IDLE  1"), "{folded:#?}");
+    assert!(folded[idle].contains("IDLE  2"), "{folded:#?}");
 
     state.panel_folded.clear();
     let column = column_of(&state);

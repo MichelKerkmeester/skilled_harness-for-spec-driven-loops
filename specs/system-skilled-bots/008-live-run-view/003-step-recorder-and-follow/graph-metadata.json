@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/008-live-run-view/003-step-recorder-and-follow",
+  "spec_folder": "system-skilled-bots/008-live-run-view/003-step-recorder-and-follow",
+  "parent_id": "system-skilled-bots/008-live-run-view",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "step recorder and follow",
+      "phase 3 step recorder and follow",
+      "step recorder and follow plan",
+      "step recorder and follow tasks",
+      "step recorder and follow acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "step recorder and follow implementation summary"
+    ],
+    "key_topics": [
+      "step",
+      "recorder",
+      "follow",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
+      "runtime/package.json",
+      "runtime/vitest.config.ts",
+      "specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/005-logic-recommendations/spec.md",
+      "specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/002-stop-and-progress/spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "While a bot works, no command shows what it does",
+    "created_at": "2026-12-22T14:06:33Z",
+    "last_save_at": "2026-12-23T07:58:46.373Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9e8d2153297b00d042952ca0051db78a9dc7af4e402757b451d86d5c2bc30a69",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "05e33e63c33e5d106ff0f97600f9dca38365754396a7d0cd8b36a936cf3364e3",
+      "plan.md": "d182a9366651edfd8685b73fe5e3e95ba188a4672ba44a030600bfa003496e5c",
+      "tasks.md": "09775b5b76f441de9a3f33eee6053f81560d7cb809616de6abe738c284c20992",
+      "implementation-summary.md": "fb50c0aac84c21c37b452e91ed7aeffaf0300ff10f955ff8563347c1eaa86c19"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

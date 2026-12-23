@@ -142,6 +142,8 @@ export interface RepoConfig {
   egress?: EgressConfig;
   /** The per-run sandbox provider. Absent is off, so every run stays local. */
   sandbox?: SandboxConfig;
+  /** Whether runs record their steps for the live view. Absent reads as on; false keeps every bot's plain command line. */
+  liveSteps?: boolean;
 }
 
 /** The shape of sk-code's repository-identity.cjs, imported and never copied. */
@@ -206,6 +208,7 @@ const TOP_LEVEL_KEYS = new Set([
   'delegate',
   'egress',
   'sandbox',
+  'live_steps',
 ]);
 
 /** The most bots one drain pass may run side by side. */
@@ -494,6 +497,11 @@ export function parseRepoConfig(raw: unknown): Result<RepoConfig> {
     const block = readSandboxBlock(raw.sandbox);
     if (!block.ok) return block;
     config.sandbox = block.value;
+  }
+
+  if ('live_steps' in raw) {
+    if (typeof raw.live_steps !== 'boolean') return invalid('live_steps', 'expected true or false');
+    config.liveSteps = raw.live_steps;
   }
 
   if ('skilledTree' in raw) {

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "grants": [
+    {
+      "grantId": "hello.delete.0a1b2c3d4e5f",
+      "botId": "hello",
+      "kind": "delete",
+      "grantedBy": "ada",
+      "grantedAt": "2026-11-25T20:00:00.000Z",
+      "expiresAt": "2026-11-26T20:00:00.000Z",
+      "covers": "action",
+      "action": "{\"command\":\"rm -r tmp/cache\"}",
+      "itemId": "20261125T200004Z-51c2aa07",
+      "question": "Delete the cache?",
+      "uses": 3,
+      "maxUses": 20,
+      "lastUsedAt": "2026-11-25T21:10:00.000Z",
+      "lastRunId": "20261125T211004Z-5e1a8b39",
+      "state": "active",
+      "endedBecause": null
+    },
+    {
+      "grantId": "digest.post.6a7b8c9d0e1f",
+      "botId": "digest",
+      "kind": "post",
+      "grantedBy": "ada",
+      "grantedAt": "2026-11-24T20:00:00.000Z",
+      "expiresAt": "2026-11-25T20:00:00.000Z",
+      "covers": "place",
+      "target": { "type": "channel", "value": "#releases" },
+      "action": null,
+      "itemId": null,
+      "question": null,
+      "uses": 0,
+      "maxUses": 20,
+      "lastUsedAt": null,
+      "lastRunId": null,
+      "state": "ended",
+      "endedBecause": "expired"
+    }
+  ]
+}

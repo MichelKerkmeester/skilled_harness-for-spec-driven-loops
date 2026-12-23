@@ -8,12 +8,13 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::{ItemId, Surface};
+use crate::ids::{BotId, ItemId, Surface};
+use crate::keys::Key;
 use crate::model::{
-    ActivityGroup, ActivityRow, InboxItem, ItemState, StatusPayload, StatusRow, Transcript,
+    ActivityGroup, ActivityRow, InboxItem, ItemState, Message, StatusPayload, StatusRow, Transcript,
 };
 
-use crate::state::{Effect, Msg, Overlay, Payload, Phase, Read, ReadError, State};
+use crate::state::{Effect, Msg, Payload, Phase, Read, ReadError, Size, State};
 use crate::update::update;
 
 // ───────────────────────────────────────────────────────────────────
@@ -50,19 +51,6 @@ pub(super) fn unchanged(surface: Surface) -> Result<Read, ReadError> {
         payload,
         warning: None,
     })
-}
-
-/// An overlay on one item in the phase given, with no options and an empty buffer.
-pub(super) fn overlay(phase: Phase) -> Overlay {
-    Overlay {
-        item_id: ItemId("x".to_string()),
-        options: Vec::new(),
-        item: item("x"),
-        phase,
-        buffer: String::new(),
-        caret: 0,
-        rerun: None,
-    }
 }
 
 /// An activity row whose identity names its bot, carrying the run id given.
@@ -168,4 +156,57 @@ pub(super) fn answers(effects: &[Effect]) -> bool {
     effects
         .iter()
         .any(|effect| matches!(effect, Effect::Answer { .. }))
+}
+
+/// A bot's page with a long conversation and its open question on the card, in a window of the
+/// size given, its last option chosen by the arrows.
+pub(super) fn chosen_answer(cols: u16, rows: u16) -> State {
+    let mut state = State {
+        size: Size { cols, rows },
+        ..State::default()
+    };
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    state.chat.rows.messages = conversation(12);
+    let mut asked = item("x");
+    asked.bot_id = "hello".to_string();
+    asked.question = "Which channel?".to_string();
+    asked.state = ItemState::Open;
+    asked.facts.asks = Some("answer".to_string());
+    asked.options = (1..=6).map(|n| format!("answer {n}")).collect();
+    state.inbox.rows = vec![asked];
+    super::overlay::open_question(
+        &mut state,
+        &ItemId("x".to_string()),
+        crate::state::card::Opening::Asked,
+    );
+    // On a small window the question is read first, a screen at a time.
+    for _ in 0..6 {
+        crate::layout::chat::card_drawn(&mut state);
+        update(&mut state, Msg::Key(Key::Enter));
+    }
+    update(&mut state, Msg::Key(Key::Char('6')));
+    state
+}
+
+/// Draws the frame and says whether the last answer is chosen and stands on it, which is what lets
+/// `Enter` send it.
+pub(super) fn answer_in_view(state: &mut State) -> bool {
+    use crate::state::card::Enter;
+
+    crate::layout::chat::card_drawn(state);
+    state.card.as_ref().is_some_and(|card| {
+        card.chosen_number() == Some(6) && matches!(card.enter(), Enter::Send(_))
+    })
+}
+
+/// This many messages of a conversation, which a page read lands.
+pub(super) fn conversation(count: usize) -> Vec<Message> {
+    (1..=count)
+        .map(|n| Message {
+            id: format!("m{n}"),
+            bot_id: "hello".to_string(),
+            text: format!("line {n}"),
+            ..Message::default()
+        })
+        .collect()
 }

@@ -10,18 +10,24 @@
 
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
+import { approvalText } from '../lib/approval-text.js';
 import {
   actionIdFor,
   answerFromChat,
+  approvalQuestionOf,
   approvalsFile,
+  chatAsk,
+  clashOf,
   countNotApprover,
   chatOnlyNotifies,
   escalatePrompts,
   issueAnswerToken,
+  kindShownOf,
   mayHoldPrompt,
   NOT_APPROVER_REPLY_COOLDOWN_MS,
   notApproverReply,
@@ -38,8 +44,9 @@ import {
 import { rosterAdd } from '../lib/channel-link.js';
 import { linkNtfyReplyTopic } from '../lib/channel-ntfy.js';
 import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, promptEditKey, promptForm, queueEntryFile, readQueueEntry, sweepChannelState } from '../lib/channel-queue.js';
-import { promptOpenElsewhereReply, REPLIES, writeChannelConfig } from '../lib/channel.js';
-import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { createTerminalTransport } from '../lib/channel-terminal.js';
+import { drawnButtonLabels, promptOpenElsewhereReply, REPLIES, writeChannelConfig, yesNotTakenReply } from '../lib/channel.js';
+import { needsYouExpiry, prepareApprovalItem, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
 import { forgetSecret } from '../lib/secrets.js';
 import { ensureChannelState, needsYouFile, writeStateFile } from '../lib/state-root.js';
@@ -74,8 +81,8 @@ function world(): BotWorld {
   return made;
 }
 
-/** One open needs-you item, written straight to the state root with the options a prompt offers. */
-function item(made: BotWorld, options: string[] | null): NeedsYouItem {
+/** One open question that asks for an answer, written straight to the state root. Without options a plain yes settles it, unless a test asks for more. */
+function item(made: BotWorld, options: string[] | null, more: Partial<NeedsYouItem> = {}): NeedsYouItem {
   const created = new Date();
   const id = newRunId(created);
   const written: NeedsYouItem = {
@@ -83,8 +90,9 @@ function item(made: BotWorld, options: string[] | null): NeedsYouItem {
     runId: id,
     botId: 'manual-ok',
     identity: IDENTITY,
-    question: 'Which channel?',
+    question: options === null ? 'Go on with the rest?' : 'Which channel?',
     options,
+    asks: 'answer',
     createdAt: created.toISOString(),
     expiresAt: needsYouExpiry(created, 7),
     evidence: [],
@@ -92,6 +100,7 @@ function item(made: BotWorld, options: string[] | null): NeedsYouItem {
     specFolder: null,
     answer: null,
     resumeRequestId: null,
+    ...more,
   };
   const stored = writeNeedsYouItem(made.stateRoot, written);
   if (!stored.ok) throw new Error(stored.reason);
@@ -347,7 +356,8 @@ describe('bots channel approval', () => {
     const second = readNeedsYouItem(made.stateRoot, IDENTITY, i2.id);
     if (!second.ok) throw new Error(second.reason);
     expect(second.value.answer?.text).toBe('no');
-    expect(second.value.answer?.scope).toBe('deny');
+    // The question asked for an answer, so a no is one and refuses nothing.
+    expect(second.value.answer?.scope).toBe('once');
 
     const i3 = item(made, ['merge', 'open a PR']);
     prompt(made, i3.id, 'signal', '81234567');
@@ -358,7 +368,7 @@ describe('bots channel approval', () => {
     const third = readNeedsYouItem(made.stateRoot, IDENTITY, i3.id);
     if (!third.ok) throw new Error(third.reason);
     expect(third.value.answer?.text).toBe('no');
-    expect(third.value.answer?.scope).toBe('deny');
+    expect(third.value.answer?.scope).toBe('once');
 
     const i4 = item(made, null);
     prompt(made, i4.id, 'signal', '81234567');
@@ -393,8 +403,8 @@ describe('bots channel approval', () => {
     prompt(made, i7.id, 'telegram', '81234567');
     expect(ask(made, { channel: 'telegram', conversation: direct, answer: a.fn, text: '2' })).toEqual({ kind: 'chat' });
 
-    // An item that carries a grant, so a NO is proved to stamp deny on the grant and not only on the answer.
-    const i8 = item(made, ['email', 'chat']);
+    // An approval that carries a grant, so a NO is proved to stamp deny on the grant and not only on the answer.
+    const i8 = item(made, null, { asks: 'approval' });
     const grant: NeedsYouGrant = {
       kind: 'post',
       action: 'Post the release notes?',
@@ -406,7 +416,6 @@ describe('bots channel approval', () => {
     const granted = writeNeedsYouItem(made.stateRoot, {
       ...i8,
       question: 'Post the release notes?',
-      options: ['email', 'chat'],
       grants: grant,
     });
     if (!granted.ok) throw new Error(granted.reason);
@@ -880,6 +889,7 @@ describe('retention keeps the queue entry of a prompt that is still open', () =>
       identity: IDENTITY,
       question: 'Which channel?',
       options: ['merge', 'open a PR'],
+      asks: 'answer',
       createdAt: sent.toISOString(),
       expiresAt: needsYouExpiry(sent, 30),
       evidence: [],
@@ -1583,5 +1593,192 @@ describe('stranger reply cooldown', () => {
     const second = countNotApprover(made.stateRoot, IDENTITY, 'mallory', new Date(at.getTime() + 1_000));
     expect(second).toMatchObject({ ok: true, value: { failures: 5, lastReplyAt: at.toISOString() } });
     expect(countNotApprover(made.stateRoot, IDENTITY, 'eve', at)).toMatchObject({ ok: true, value: { failures: 2, lastReplyAt: at.toISOString() } });
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 3. WHAT A CHAT MAY ANSWER
+// ───────────────────────────────────────────────────────────────────
+
+/** One open approval with the action it shows, prepared as a run prepares it. */
+function approval(made: BotWorld, question: string, action: unknown): NeedsYouItem {
+  const open = item(made, null);
+  const prepared = prepareApprovalItem({ ...open, question, asks: undefined }, action);
+  if (!prepared.ok) throw new Error(prepared.reason);
+  const stored = writeNeedsYouItem(made.stateRoot, prepared.value);
+  if (!stored.ok) throw new Error(stored.reason);
+  return prepared.value;
+}
+
+/** Queue the message of an approval as delivery does, or another text in its place. */
+function sendApproval(made: BotWorld, asked: NeedsYouItem, channel: ChannelName, conversation: string, text = approvalText(approvalQuestionOf(asked, null), channel).text): void {
+  const queued = enqueueChannel({ stateRoot: made.stateRoot, identity: IDENTITY, key: noticeKey(asked.runId, channel), channel, conversationId: conversation, text, itemId: asked.id, runId: asked.runId });
+  if (!queued.ok) throw new Error(queued.reason);
+}
+
+const DIRECT: ChannelConversation = { id: '81234567', isGroup: false };
+
+describe('what a chat may answer', () => {
+  it('reads the choices from what the question asks for and never offers a reply beside an action', () => {
+    const made = world();
+    expect(chatAsk(item(made, ['merge', 'open a PR']), 'telegram')).toEqual({ kind: 'answer', choices: ['merge', 'open a PR'], words: false });
+    expect(chatAsk(item(made, null), 'telegram')).toEqual({ kind: 'answer', choices: ['YES', 'NO'], words: true });
+    expect(chatAsk(item(made, null, { question: 'Which channel?' }), 'telegram')).toEqual({ kind: 'answer', choices: [], words: true });
+    // A mail answers with a choice alone, so words cannot come back from it.
+    expect(chatAsk(item(made, null, { question: 'Which channel?' }), 'email')).toEqual({ kind: 'answer', choices: [], words: false });
+    expect(chatAsk({ ...approval(made, 'Delete the old build?', { command: 'rm -r dist' }), options: ['go', 'stop'] }, 'telegram')).toEqual({ kind: 'approval' });
+    expect(chatAsk(item(made, ['merge'], { asks: undefined }), 'telegram')).toEqual({ kind: 'approval' });
+  });
+
+  it('offers reject alone for a skill and a test, and both words for a memory', () => {
+    const made = world();
+    const proposed = item(made, ['confirm', 'reject']);
+    expect(chatAsk({ ...proposed, kind: 'skill-proposal' }, 'telegram')).toMatchObject({ choices: ['reject'] });
+    expect(chatAsk({ ...proposed, kind: 'fixture-candidate' }, 'telegram')).toMatchObject({ choices: ['reject'] });
+    expect(chatAsk({ ...proposed, kind: 'memory-proposal' }, 'telegram')).toMatchObject({ choices: ['confirm', 'reject'] });
+  });
+
+  it('draws a single NO by its word', () => {
+    expect(drawnButtonLabels(['NO'])).toEqual(['NO']);
+    expect(drawnButtonLabels(['reject'])).toEqual(['1  reject']);
+  });
+
+  it.each([
+    ['Delete the old build?', 'rm -r dist', 'delete', null],
+    ['Delete the old build?', 'npm run deploy', null, { row: 'other', command: 'deploy', question: 'delete' }],
+    ['Delete the deployment folder?', 'npm run deploy', null, { row: 'other', command: 'deploy', question: 'delete' }],
+    ['Delete the old build?', 'rm -r dist && npm run deploy', 'delete', { row: 'also', command: 'deploy', question: 'delete' }],
+    ['Go on?', 'rm -r dist', null, { row: 'unsaid', command: 'delete', question: null }],
+    ['Delete the old build?', './clean.sh', null, { row: 'not-shown', command: null, question: 'delete' }],
+    ['Go on?', './clean.sh', null, null],
+  ])('reads %s beside %s', (question, command, kind, clash) => {
+    const asked = approval(world(), question, { command });
+    expect(kindShownOf(asked)).toBe(kind);
+    expect(clashOf(asked)).toEqual(clash);
+  });
+
+  it('takes the kind of details from the question alone and names none for a plan', () => {
+    const made = world();
+    expect(kindShownOf(approval(made, 'Post the note to #releases?', { channel: '#releases', text: 'out' }))).toBe('post');
+    expect(kindShownOf(approval(made, 'Delete the old build?', { plan: ['Delete it'] }))).toBeNull();
+    expect(kindShownOf(approval(made, 'Delete the old build?', {}))).toBeNull();
+  });
+
+  it('stores YES and NO only when the queued message is the one that shows everything', () => {
+    const made = world();
+    const whole = approval(made, 'Delete the old build?', { command: 'rm -r dist' });
+    sendApproval(made, whole, 'telegram', DIRECT.id);
+    expect(prompt(made, whole.id, 'telegram', DIRECT.id).choices).toEqual(['YES', 'NO']);
+
+    const changed = approval(made, 'Delete the old build?', { command: 'rm -r dist' });
+    sendApproval(made, changed, 'telegram', DIRECT.id, approvalText(approvalQuestionOf(changed, { state: 'read', files: [{}] }), 'telegram').text);
+    expect(prompt(made, changed.id, 'telegram', DIRECT.id).choices).toEqual(['NO']);
+
+    const unsent = approval(made, 'Delete the old build?', { command: 'rm -r dist' });
+    expect(prompt(made, unsent.id, 'telegram', DIRECT.id).choices).toEqual(['NO']);
+  });
+
+  it('takes no typed yes where only NO was offered, and a 1 there is the NO', () => {
+    const made = world();
+    const long = approval(made, 'Delete the old build?', { command: `rm -r ${'x'.repeat(5000)}` });
+    sendApproval(made, long, 'telegram', DIRECT.id);
+    prompt(made, long.id, 'telegram', DIRECT.id);
+    const a = answerer(made);
+    expect(ask(made, { channel: 'telegram', conversation: DIRECT, answer: a.fn, text: 'yes' })).toEqual({
+      kind: 'reply', text: yesNotTakenReply({ itemId: long.id, numbersOnly: false }), itemId: long.id, reason: 'approval-not-shown',
+    });
+    expect(a.calls.count).toBe(0);
+    expect(ask(made, { channel: 'telegram', conversation: DIRECT, answer: a.fn, text: '1' })).toMatchObject({ text: REPLIES.M07({ choice: 'NO', itemId: long.id, actor: 'ada' }) });
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, long.id)).toMatchObject({ ok: true, value: { answer: { text: 'no', scope: 'deny' } } });
+  });
+
+  it('keeps what each chat was offered when one shows the action whole and another does not', () => {
+    const made = world();
+    const asked = approval(made, 'Delete the old build?', { command: `rm -r ${'x'.repeat(2500)}` });
+    sendApproval(made, asked, 'telegram', DIRECT.id);
+    sendApproval(made, asked, 'signal', '99887766');
+    const target: EscalationTarget = { channel: 'signal', conversation: '99887766', chatThreadId: null, text: 'x', notifyOnly: false };
+    expect(writeEscalation({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: asked.id, runId: asked.runId, afterMs: 60_000, targets: [target], first: { channel: 'signal', conversation: '99887766' } }).ok).toBe(true);
+    expect(prompt(made, asked.id, 'telegram', DIRECT.id).choices).toEqual(['YES', 'NO']);
+    expect(prompt(made, asked.id, 'signal', '99887766').choices).toEqual(['NO']);
+
+    const a = answerer(made);
+    expect(ask(made, { channel: 'signal', conversation: { id: '99887766', isGroup: false }, answer: a.fn, text: 'yes' })).toMatchObject({ reason: 'approval-not-shown' });
+    expect(a.calls.count).toBe(0);
+  });
+
+  it('answers nothing on a press whose message is gone', () => {
+    const made = world();
+    const asked = approval(made, 'Delete the old build?', { command: 'rm -r dist' });
+    const a = answerer(made);
+    expect(ask(made, { channel: 'telegram', conversation: DIRECT, answer: a.fn, actionId: actionIdFor(asked.id, 1) })).toMatchObject({ reason: 'approval-not-shown' });
+    expect(a.calls.count).toBe(0);
+  });
+});
+
+describe('an answer in words', () => {
+  it.each(['#releases, but only the short one', 'yes', '2'])('hands %s to the bot as a plain answer that approves nothing', (text) => {
+    const made = world();
+    const asked = item(made, null, { question: 'Which channel should I post to?' });
+    expect(prompt(made, asked.id, 'telegram', DIRECT.id).choices).toEqual([]);
+    const a = answerer(made);
+    expect(ask(made, { channel: 'telegram', conversation: DIRECT, answer: a.fn, text: ` ${text} ` })).toMatchObject({ kind: 'reply', text: REPLIES.M07({ choice: null, itemId: asked.id, actor: 'ada' }) });
+    const stored = readNeedsYouItem(made.stateRoot, IDENTITY, asked.id);
+    if (!stored.ok) throw new Error(stored.reason);
+    expect(stored.value.answer?.text).toBe(text);
+    expect(stored.value.grants ?? null).toBeNull();
+  });
+
+  it('leaves an address, a reset and a group line to the chat', () => {
+    const made = world();
+    const asked = item(made, null, { question: 'Which channel should I post to?' });
+    prompt(made, asked.id, 'telegram', DIRECT.id);
+    const a = answerer(made);
+    for (const text of ['@manual-ok do the rest', '/reset']) expect(ask(made, { channel: 'telegram', conversation: DIRECT, answer: a.fn, text })).toEqual({ kind: 'chat' });
+    expect(ask(made, { channel: 'telegram', conversation: { ...DIRECT, isGroup: true }, answer: a.fn, text: '#releases' })).toEqual({ kind: 'chat' });
+    expect(a.calls.count).toBe(0);
+  });
+
+  it('never gives words to an approval, and answers neither of two questions', () => {
+    const made = world();
+    const asked = approval(made, 'Delete the old build?', { command: 'rm -r dist' });
+    sendApproval(made, asked, 'telegram', DIRECT.id);
+    prompt(made, asked.id, 'telegram', DIRECT.id);
+    const a = answerer(made);
+    expect(ask(made, { channel: 'telegram', conversation: DIRECT, answer: a.fn, text: 'sure, go on' })).toEqual({ kind: 'chat' });
+
+    const ids = ['Which channel?', 'Which day?'].map((question) => {
+      const open = item(made, null, { question });
+      prompt(made, open.id, 'telegram', DIRECT.id, new Date(Date.now() + 1000 * question.length));
+      return open.id;
+    });
+    const told = ask(made, { channel: 'telegram', conversation: DIRECT, answer: a.fn, text: 'Tuesday' });
+    expect(told).toMatchObject({ reason: 'reply-ambiguous' });
+    for (const id of ids) expect(told.kind === 'reply' && told.text).toContain(id);
+    expect(a.calls.count).toBe(0);
+  });
+
+  it('works in the terminal too, where a question that offers NO alone takes no yes', async () => {
+    const made = world();
+    const wanted = item(made, null, { question: 'Which channel should I post to?' });
+    const long = approval(made, 'Delete the old build?', { command: 'rm -r dist' });
+    const printed: string[] = [];
+    const run = (open: NeedsYouItem, choices: string[], words: boolean): ReturnType<typeof createTerminalTransport> => createTerminalTransport({
+      stateRoot: made.stateRoot, identity: IDENTITY, checkoutRoot: made.checkoutRoot, env: made.env, resolveEnv: made.env, osUser: 'ada',
+      input: Readable.from([]), output: { write: (text) => printed.push(text) },
+      listOpen: () => [{ itemId: open.id, botId: open.botId, options: null, choices, words, expiresAt: open.expiresAt, text: open.question }],
+      knownSecrets: () => ({ ok: false, reason: 'unused' }), drainRequest: async () => null,
+    });
+
+    const asking = run(wanted, [], true);
+    asking.refresh();
+    await asking.handleLine('yes');
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, wanted.id)).toMatchObject({ ok: true, value: { answer: { text: 'yes', surface: 'channel:terminal' } } });
+
+    const refusing = run(long, ['NO'], false);
+    refusing.refresh();
+    await refusing.handleLine('yes');
+    expect(printed.join('')).toContain(yesNotTakenReply({ itemId: long.id, numbersOnly: false }));
+    expect(readNeedsYouItem(made.stateRoot, IDENTITY, long.id)).toMatchObject({ ok: true, value: { answer: null } });
   });
 });

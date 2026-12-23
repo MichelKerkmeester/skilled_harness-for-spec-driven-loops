@@ -1084,7 +1084,10 @@ describe('a parked worktree run and its resume', () => {
     // A stored prompt that names some other folder must never reach the child.
     const stale = item.value.prompt.replace(checkoutLine(tree), checkoutLine(join(tempDir('bots-elsewhere-'), 'old-tree')));
     expect(stale).not.toBe(item.value.prompt);
-    writeNeedsYouItem(world.stateRoot, answeredAs(item.value, 'keep them', { prompt: stale }));
+    // The resume is built from the first prompt of the chain, which on a first question is the parked one.
+    expect(item.value.basePrompt).toBe(item.value.prompt);
+    const written = writeNeedsYouItem(world.stateRoot, answeredAs(item.value, 'keep them', { prompt: stale, basePrompt: stale }));
+    if (!written.ok) throw new Error(written.reason);
 
     const resumed = await runBot(world.input('vibe-tree', { senders: {}, request: { kind: 'resume', requestId: 'rq-resume', itemId: parked.itemId } }));
     expect(resumed).toMatchObject({ kind: 'refused', cause: 'resume-item-invalid', itemId: parked.itemId });

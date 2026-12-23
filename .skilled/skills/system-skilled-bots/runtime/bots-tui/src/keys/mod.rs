@@ -8,15 +8,21 @@
 mod chat;
 /// The health page's rows.
 mod health;
+/// The live view's rows.
+mod live;
 /// The prompt's rows.
 mod overlay;
+/// The rows of the permissions page and of the page of another repository.
+mod permissions;
 /// The shell's rows.
 mod shell;
 
 pub use chat::CHAT_ROWS;
 pub use health::HEALTH_ROWS;
+pub use live::LIVE_ROWS;
 pub use overlay::OVERLAY_ROWS;
-pub use shell::{SHELL_ROWS, STACK_BACK_ROWS, STACK_ROWS};
+pub use permissions::PERMISSIONS_ROWS;
+pub use shell::{SHELL_ROWS, STACK_BACK_ROWS};
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -137,6 +143,12 @@ pub enum Context {
     Detail,
     /// The health page, open.
     Health,
+    /// The live view of a run's steps, open.
+    Live,
+    /// The page of standing permissions, open.
+    Permissions,
+    /// The page of a question that waits in another repository, open.
+    Elsewhere,
 }
 
 /// A key after the event source maps it.
@@ -200,26 +212,18 @@ pub enum KeyMatch {
 /// One condition a row needs beyond its context.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum When {
-    /// The open item offers no options.
-    NoOptions,
-    /// The open item offers options.
-    Options,
     /// The overlay is not typing.
     NotTyping,
     /// The overlay is typing.
     Typing,
-    /// The open item is not gone.
-    NotGone,
     /// No answer is out.
     NotSending,
     /// The character before the chat draft's caret is a backslash.
     AfterBackslash,
-    /// The menu's or the prompt's confirm line is drawn.
+    /// The menu's confirm line is drawn.
     Confirming,
     /// No confirm line is drawn.
     NotConfirming,
-    /// The prompt's confirm line is the bypass row's, whose length the arrows move.
-    Bypassing,
     /// The chat draft holds no text.
     EmptyDraft,
     /// The chat composer is not held by a refusal no typed line can fix.
@@ -232,18 +236,6 @@ pub enum When {
     WordStart,
     /// The shown bot's last run failed, so a line asking what went wrong is in reach.
     FailedRun,
-    /// The prompt answers on the bot page's card.
-    OnCard,
-    /// The prompt answers in the docked panel.
-    NotOnCard,
-    /// The card's first `Enter` armed an answer for the open item.
-    Armed,
-    /// No answer is armed on the card.
-    NotArmed,
-    /// The bots panel stands above the page on a narrow terminal and holds the keys.
-    StackedPanel,
-    /// The page on a narrow terminal took the stacked panel's rows.
-    Expanded,
     /// The bots panel keeps only the bots its filter names.
     Filtered,
     /// The page shows a bot, which the keys that act on one need.
@@ -252,6 +244,10 @@ pub enum When {
     TabsMany,
     /// A bot is open as a tab, so the close key has a tab to close.
     TabOpen,
+    /// The health page shows one run's detail.
+    RunOpen,
+    /// The bot on screen has a run at work, which `Ctrl+C` may ask to stop.
+    AtWork,
 }
 
 /// The footer line a label lands on.
@@ -340,10 +336,6 @@ pub enum Action {
     NextBot,
     /// Show the previous bot in the bots column's order.
     PrevBot,
-    /// Give the page the stacked panel's rows, leaving the panel the shown bot's lines.
-    ExpandPage,
-    /// Give the stacked panel its rows back and the keys with them.
-    CollapsePage,
     /// Read every surface again now.
     Refresh,
     /// Clear the terminal and draw the whole frame again, changing no state.
@@ -362,6 +354,24 @@ pub enum Action {
     OpenHelp,
     /// Open the health page.
     OpenHealth,
+    /// Open the live view of the shown bot's run, or of the run whose detail is open.
+    OpenLive,
+    /// Open the picked step of the live view, or fold it.
+    LiveFold,
+    /// Go to the first step of the live view.
+    LiveTop,
+    /// Go to the newest step of the live view and follow it.
+    LiveNewest,
+    /// Open the detail of the run the live view shows.
+    OpenRun,
+    /// Open the find in the live view's steps.
+    LiveFind,
+    /// Go to the next older match of the live view's find.
+    LiveOlder,
+    /// Go to the next newer match of the live view's find.
+    LiveNewer,
+    /// Copy the picked step of the live view.
+    LiveCopy,
     /// Scroll the open help panel or health page up one row.
     HelpUp,
     /// Scroll the open help panel or health page down one row.
@@ -388,30 +398,8 @@ pub enum Action {
     Close,
     /// Start typing a line in the overlay.
     EnterText,
-    /// Deny the open item.
-    Deny,
-    /// Approve the open item once.
-    ApproveOnce,
     /// Pick the option at this position.
     Pick(u8),
-    /// Pick the prompt row under the cursor.
-    PickRow,
-    /// Send the standing approval the prompt's confirm line names.
-    GrantConfirm,
-    /// Arm the card's answer under the cursor, or the least-granting one, sending nothing.
-    Arm,
-    /// Send the answer the card's first `Enter` armed.
-    SendArmed,
-    /// Take back the card's armed answer, sending nothing.
-    Disarm,
-    /// Leave the card's typed answer for its list of replies, keeping the words typed so far.
-    StopTyping,
-    /// Leave the prompt's confirm line for the list, sending nothing.
-    GrantBack,
-    /// Lengthen the bypass the prompt's confirm line names by one step, sending nothing.
-    BypassLonger,
-    /// Shorten the bypass the prompt's confirm line names by one step, sending nothing.
-    BypassShorter,
     /// Append a character to the typed line.
     TypeChar(char),
     /// Delete the last character of the typed line.
@@ -468,6 +456,34 @@ pub enum Action {
     ChatHistoryDown,
     /// Empty the chat draft, keeping a non-blank one as the newest history line.
     ChatClear,
+    /// Do what the card's `Enter` says at this moment: choose, send or read on.
+    CardEnter,
+    /// Take the card one step back, sending nothing.
+    CardEsc,
+    /// Open everything folded here, or fold it again.
+    OpenAll,
+    /// Take back the newest answer whose run has not started.
+    TakeBack,
+    /// Open the page of standing permissions.
+    OpenPermissions,
+    /// Ask in the picked row whether its permission must be taken back.
+    AskTakeBack,
+    /// Take back the permission the picked row asks about.
+    ConfirmTakeBack,
+    /// Keep the permission the picked row asks about.
+    KeepPermission,
+    /// Open the last use of the picked permission.
+    OpenLastUse,
+    /// Copy the commands that answer a question in another repository.
+    CopyCommands,
+    /// Ask whether the run at work must stop.
+    AskStop,
+    /// Stop the run the question names.
+    StopRun,
+    /// Leave the run at work and close the question.
+    KeepRun,
+    /// Name the ids on the health page, or leave them out again.
+    ShowIds,
     /// Press an exit key: the first press draws the hint, a second one quits.
     Exit(ExitKey),
     /// Leave the screen.
@@ -477,18 +493,12 @@ pub enum Action {
 /// The facts a row's conditions read.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Cond {
-    /// The open item offers options.
-    pub has_options: bool,
     /// The overlay is typing.
     pub typing: bool,
-    /// The open item is gone.
-    pub gone: bool,
     /// An answer is out.
     pub sending: bool,
-    /// The menu's or the prompt's confirm line is drawn.
+    /// The menu's confirm line is drawn.
     pub confirming: bool,
-    /// The prompt's confirm line is the bypass row's.
-    pub bypassing: bool,
     /// The chat draft is being typed and the character before its caret is a backslash.
     pub after_backslash: bool,
     /// The chat draft holds no text.
@@ -501,15 +511,7 @@ pub struct Cond {
     pub word_start: bool,
     /// A failed run of a chat bot is in reach.
     pub failed_run: bool,
-    /// The prompt answers on the bot page's card.
-    pub on_card: bool,
-    /// The card holds an armed answer for the open item.
-    pub armed: bool,
-    /// The bots panel stands above the page and holds the keys.
-    pub stacked_panel: bool,
-    /// The page took the stacked panel's rows.
-    pub expanded: bool,
-    /// The bots panel keeps only the bots its filter names.
+    /// The bots panel keeps only the bots its filter names, where the operator can see it.
     pub filtered: bool,
     /// The page shows a bot.
     pub bot_shown: bool,
@@ -517,6 +519,10 @@ pub struct Cond {
     pub tabs_many: bool,
     /// A bot is open as a tab.
     pub tab_open: bool,
+    /// The health page shows one run's detail.
+    pub run_open: bool,
+    /// The bot on screen has a run at work.
+    pub at_work: bool,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -525,14 +531,15 @@ pub struct Cond {
 
 /// Every row of the key map, in owner order.
 pub fn rows() -> impl Iterator<Item = &'static Row> {
-    STACK_ROWS
+    SHELL_ROWS[..SHELL_SPLIT]
         .iter()
-        .chain(SHELL_ROWS[..SHELL_SPLIT].iter())
         .chain(CHAT_ROWS)
         .chain(SHELL_ROWS[SHELL_SPLIT..].iter())
         .chain(STACK_BACK_ROWS)
         .chain(OVERLAY_ROWS)
         .chain(HEALTH_ROWS)
+        .chain(LIVE_ROWS)
+        .chain(PERMISSIONS_ROWS)
 }
 
 /// The label of the key that goes to the next bot that needs you, read from the key table.
@@ -639,25 +646,6 @@ pub fn leads(row: &Row) -> bool {
 /// The lowest rank `label_priority` gives, the plain keys a narrow footer drops first.
 pub const LOWEST_PRIORITY: u8 = 5;
 
-/// Whether a key's action still does what its label says while the open card is out of the
-/// window: paging, and the keys that leave the card or act on the whole screen. Every other card
-/// key answers the card, so off the window it brings the card back instead, and the footer does
-/// not offer it. Closing answers nothing, so it still closes, but a card the operator cannot see
-/// is not offered as one to close.
-pub fn acts_off_card(action: &Action) -> bool {
-    matches!(
-        action,
-        Action::PageUp
-            | Action::PageDown
-            | Action::Redraw
-            | Action::Suspend
-            | Action::Exit(_)
-            | Action::NextNeedsYou
-            | Action::ToggleFocus
-            | Action::OpenPalette
-    )
-}
-
 /// The order a footer line keeps a label in: the exit key first, the help key and the selected
 /// row's own action next, the other ways out, then Tab, then the rest.
 pub fn label_priority(row: &Row) -> u8 {
@@ -665,23 +653,15 @@ pub fn label_priority(row: &Row) -> u8 {
         return 2;
     }
     match row.label {
-        "Ctrl+D exit" => 1,
-        "? help" => 2,
+        "Ctrl+D Exit" => 1,
+        "? Help" => 2,
         // Every surface Ctrl+C closes also closes on Esc, at most one Esc further away, so it is a
         // second way out that ranks with Tab rather than ahead of it.
-        "Ctrl+C close" => 4,
+        "Ctrl+C Close" => 4,
         _ => match row.action {
-            Action::OpenHelp
-            | Action::SendText
-            | Action::Arm
-            | Action::SendArmed
-            | Action::ExpandPage => 2,
+            Action::OpenHelp | Action::SendText => 2,
             Action::PaletteBack
-            | Action::CollapsePage
             | Action::FocusPanel
-            | Action::GrantBack
-            | Action::Disarm
-            | Action::StopTyping
             | Action::StopSend
             | Action::ClearFilter
             | Action::Close
@@ -773,32 +753,24 @@ fn key_matches(key_match: KeyMatch, key: &Key) -> bool {
 /// Whether one condition holds for the given facts.
 fn when_holds(when: When, cond: &Cond) -> bool {
     match when {
-        When::NoOptions => !cond.has_options,
-        When::Options => cond.has_options,
         When::NotTyping => !cond.typing,
         When::Typing => cond.typing,
-        When::NotGone => !cond.gone,
         When::NotSending => !cond.sending,
         When::AfterBackslash => cond.after_backslash,
         When::Confirming => cond.confirming,
         When::NotConfirming => !cond.confirming,
-        When::Bypassing => cond.bypassing,
         When::EmptyDraft => cond.empty_draft,
         When::NotHeld => !cond.held,
         When::Sending => cond.sending,
         When::NotQueued => !cond.queued,
         When::WordStart => cond.word_start,
         When::FailedRun => cond.failed_run,
-        When::OnCard => cond.on_card,
-        When::NotOnCard => !cond.on_card,
-        When::Armed => cond.armed,
-        When::NotArmed => !cond.armed,
-        When::StackedPanel => cond.stacked_panel,
-        When::Expanded => cond.expanded,
         When::Filtered => cond.filtered,
         When::BotShown => cond.bot_shown,
         When::TabsMany => cond.tabs_many,
         When::TabOpen => cond.tab_open,
+        When::RunOpen => cond.run_open,
+        When::AtWork => cond.at_work,
     }
 }
 

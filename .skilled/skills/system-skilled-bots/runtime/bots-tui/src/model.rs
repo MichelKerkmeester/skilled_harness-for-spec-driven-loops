@@ -72,6 +72,9 @@ pub struct WaitingElsewhere {
     pub identity: String,
     /// How many of its items are open.
     pub waiting: u64,
+    /// The folder to open to answer them, absolute. Absent when not known or in an older
+    /// payload.
+    pub checkout: Option<String>,
 }
 
 /// One bot's row in the status payload.
@@ -90,6 +93,8 @@ pub struct StatusRow {
     pub path: Option<String>,
     /// The item's id, on a needs-you row.
     pub item_id: Option<String>,
+    /// When the item was asked, on a needs-you row.
+    pub created_at: Option<String>,
     /// The bot's last run, absent until the bot has dispatched one.
     pub last_run: Option<StatusLastRun>,
     /// The alias the bot's `BOT.md` gives it, absent when it has none or in an older payload.
@@ -114,6 +119,8 @@ pub struct StatusRow {
     pub fix: Option<String>,
     /// The open item that holds the bot, absent when nothing does and in an older payload.
     pub held_by: Option<String>,
+    /// Whether an answer waits for its run. False in an older payload.
+    pub resume_pending: bool,
 }
 
 /// One launchd job of a bot, as the status read reports it.
@@ -211,7 +218,7 @@ pub struct ActivityRow {
     pub progress: Option<RunProgress>,
 }
 
-/// How far a live run has got: what it has written and when, never its text.
+/// How far a live run has got: what it has written and when, never its text, and the step it is on.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct RunProgress {
@@ -221,6 +228,22 @@ pub struct RunProgress {
     pub last_output_at: Option<String>,
     /// The type word of the last event the run printed, absent for plain text.
     pub last_event: Option<String>,
+    /// The step the run is on, absent while none is known and in an older payload.
+    pub step: Option<RunStep>,
+}
+
+/// The step a live run is on: its newest running tool, else the newest thing it did.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default)]
+pub struct RunStep {
+    /// The tool's kind, or `thinking` or `say`.
+    pub kind: String,
+    /// The command, the path or the query, the word `Thinking` or the first line said.
+    pub title: String,
+    /// When the step began.
+    pub since: String,
+    /// False once the step has ended. Absent in an older payload, which cannot say.
+    pub running: Option<bool>,
 }
 
 /// The `inbox --json` payload.
@@ -255,12 +278,13 @@ pub struct InboxItem {
     pub options: Vec<String>,
     /// When the item stops being answerable.
     pub expires_at: String,
-    /// The grant the item carries, when it carries one.
-    pub grants: Option<Grant>,
     /// The answer, once someone gave one. Absent on an open or expired item and in an older payload.
     pub answer: Option<Answer>,
     /// Why a withdrawn item can no longer be answered, absent on every other item.
     pub withdrawn_cause: Option<String>,
+    /// What the question asks and shows, and what a card may offer for it.
+    #[serde(flatten)]
+    pub facts: QuestionFacts,
 }
 
 /// The answer an answered item carries.
@@ -277,16 +301,153 @@ pub struct Answer {
     pub scope: Option<String>,
     /// The standing grant that gave the answer, absent when a person typed it.
     pub grant_id: Option<String>,
+    /// Where the answer came from: `terminal` or `channel:<name>`.
+    pub surface: Option<String>,
 }
 
-/// A grant an inbox item carries.
+/// What the runtime says about one question beside its words.
+///
+/// Every field is absent from an older runtime, and an absent field never opens a yes or a
+/// permission. The words the runtime sends stay text here, so a word this build does not know is
+/// kept rather than failing the whole read.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
-pub struct Grant {
-    /// The grant's kind.
+pub struct QuestionFacts {
+    /// `approval` or `answer`.
+    pub asks: Option<String>,
+    /// The question without its `Arguments:` line.
+    pub asked: Option<String>,
+    /// Whether a plain question can be answered with yes or no.
+    pub yes_no: Option<bool>,
+    /// What the question shows: a command, a plan or fields.
+    pub args: Option<serde_json::Value>,
+    /// Whether a stored secret was taken out of the action.
+    pub masked: Option<bool>,
+    /// The kinds the runtime found in the command, absent without a command.
+    pub command_kinds: Option<Vec<String>>,
+    /// The kind for the title, absent when the title names none.
+    pub kind_shown: Option<String>,
+    /// How the command and the question differ.
+    pub clash: Option<Clash>,
+    /// Where the action would run.
+    #[serde(rename = "where")]
+    pub runs_in: Option<Whereabouts>,
+    /// What a permission would cover.
+    pub standing: Option<StandingOffer>,
+    /// Which notice card this is.
+    pub notice: Option<String>,
+    /// The settings a run changed, on a `config-changed` notice.
+    pub changed_keys: Option<Vec<ChangedKey>>,
+    /// Why an earlier permission did not answer.
+    pub asked_again: Option<String>,
+    /// When that permission ended, with `expired` only.
+    pub asked_again_at: Option<String>,
+    /// The memory, skill or test that is proposed.
+    pub proposal: Option<Proposal>,
+    /// Where an answered question was answered from.
+    pub surface: Option<String>,
+}
+
+/// How the command and the question differ.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct Clash {
+    /// `other`, `also`, `unsaid` or `not-shown`.
+    pub row: String,
+    /// The kind of the command.
+    pub command: Option<String>,
+    /// The kind of the question.
+    pub question: Option<String>,
+}
+
+/// Where an action would run.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct Whereabouts {
+    /// `checkout` or `copy`.
     pub kind: String,
-    /// The grant's rung.
-    pub rung: String,
+    /// The folder, with `~` for the home folder.
+    pub path: String,
+    /// The branch, absent when not known.
+    pub branch: Option<String>,
+}
+
+/// What a card may offer beside yes and no.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StandingOffer {
+    /// Whether this question can get a permission.
+    pub offer: bool,
+    /// The kind the permission would be for.
+    pub kind: Option<String>,
+    /// `action` or `place`.
+    pub covers: Option<String>,
+    /// The one place it covers, with `place`.
+    pub target: Option<GrantTarget>,
+    /// The longest end the runtime takes, in hours.
+    pub max_hours: Option<u32>,
+    /// Why there is no offer.
+    pub because: Option<String>,
+}
+
+/// The one place a permission covers.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct GrantTarget {
+    /// `recipient`, `channel` or `domain`.
+    #[serde(rename = "type")]
+    pub place: String,
+    /// The place itself.
+    pub value: String,
+}
+
+/// One setting a run changed.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct ChangedKey {
+    /// The setting's name.
+    pub key: String,
+    /// The old value, absent when not known.
+    pub before: Option<String>,
+    /// The new value.
+    pub after: String,
+}
+
+/// A memory, skill or test a bot proposes.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Proposal {
+    /// The bot that proposes it.
+    pub bot: String,
+    /// The kind of memory.
+    #[serde(rename = "type")]
+    pub memory_type: Option<String>,
+    /// The fact to remember.
+    pub fact: Option<String>,
+    /// The name of the skill or the test.
+    pub name: Option<String>,
+    /// Where it would be installed.
+    pub path: Option<String>,
+    /// The bytes of the draft as text.
+    pub body: Option<String>,
+    /// What a run of the test must produce.
+    pub expected: Option<Expected>,
+    /// Whether the draft still holds the line the runtime wrote.
+    pub placeholder: Option<bool>,
+    /// The draft file.
+    pub draft_path: Option<String>,
+    /// The digest of the draft's bytes, which the answer carries back.
+    pub draft_digest: Option<String>,
+}
+
+/// How a run of a proposed test must end.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Expected {
+    /// The outcome of the run.
+    pub outcome: String,
+    /// The texts its answer must hold.
+    pub answer_contains: Vec<String>,
 }
 
 /// The `routines --json` payload.
@@ -523,6 +684,8 @@ pub struct TimelinePayload {
 }
 
 /// One timeline entry, told apart by its `kind` key.
+// A page holds few entries, so the room a small one wastes costs less than a pointer on each question.
+#[allow(clippy::large_enum_variant)]
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum TimelineEntry {
@@ -612,10 +775,11 @@ pub struct ItemEntry {
     pub expires_at: String,
     /// The answer, once someone gave one.
     pub answer: Option<Answer>,
-    /// The grant the item carries.
-    pub grants: Option<Grant>,
     /// Why a withdrawn item can no longer be answered, absent on every other item.
     pub withdrawn_cause: Option<String>,
+    /// What the question asks and shows, and what a card may offer for it.
+    #[serde(flatten)]
+    pub facts: QuestionFacts,
 }
 
 /// The `grants list --json` payload: every standing grant still live in this checkout.
@@ -645,6 +809,28 @@ pub struct StandingGrant {
     pub granted_at: String,
     /// When the grant stops, ISO 8601 UTC.
     pub expires_at: String,
+    /// `action` or `place`, absent on the pass for every question.
+    pub covers: Option<String>,
+    /// The action it covers, with `action`.
+    pub action: Option<String>,
+    /// The place it covers, with `place`.
+    pub target: Option<GrantTarget>,
+    /// The question that gave it.
+    pub item_id: Option<String>,
+    /// The words of that question while the item is still there.
+    pub question: Option<String>,
+    /// How many questions it has answered.
+    pub uses: Option<u32>,
+    /// How many it may answer.
+    pub max_uses: Option<u32>,
+    /// When it last answered one.
+    pub last_used_at: Option<String>,
+    /// The run whose question it last answered.
+    pub last_run_id: Option<String>,
+    /// `active` or `ended`, absent from a list that names live permissions only.
+    pub state: Option<String>,
+    /// Why it ended.
+    pub ended_because: Option<String>,
 }
 
 /// The `runs show <run-id> --json` payload: one run's record, read back.
@@ -690,6 +876,8 @@ pub struct RunDetail {
     pub since_approval: Option<SinceApproval>,
     /// The injection rules the request's text tripped, audit only.
     pub injection_warnings: Vec<InjectionWarning>,
+    /// The files the run changed, absent when it was not asked to measure them.
+    pub change: Option<RunChange>,
 }
 
 /// The runs of a bot completed and failed under the approval now in force.
@@ -732,6 +920,58 @@ pub struct RunDelivery {
     pub evidence: Option<String>,
 }
 
+/// The measured change of a run.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct RunChange {
+    /// `read`, `too-large`, `failed` or `not-measured`.
+    pub state: String,
+    /// The changed files, the ones that stand on top first.
+    pub files: Vec<ChangedFile>,
+    /// The counts per folder, only when there are too many files to name.
+    pub folders: Vec<ChangedFolder>,
+    /// The lines that came, absent when a file has no number.
+    pub added: Option<u64>,
+    /// The lines that went, absent when a file has no number.
+    pub removed: Option<u64>,
+}
+
+/// One changed file.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ChangedFile {
+    /// The path from the root of the tree.
+    pub path: String,
+    /// `new`, `changed`, `deleted`, `mode` or `link`.
+    pub status: String,
+    /// Where a link points.
+    pub link_to: Option<String>,
+    /// Whether it stands above the others whatever its size.
+    pub top: bool,
+    /// The lines that came, absent for a binary or too large file.
+    pub added: Option<u64>,
+    /// The lines that went, absent for a binary or too large file.
+    pub removed: Option<u64>,
+    /// The hunks of the change.
+    pub patch: Option<String>,
+    /// What a limit left out of the patch.
+    pub cut: Option<StepCut>,
+}
+
+/// The changes under one top folder.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct ChangedFolder {
+    /// The folder.
+    pub path: String,
+    /// How many files are new.
+    pub new: u64,
+    /// How many files changed.
+    pub changed: u64,
+    /// How many files are gone.
+    pub deleted: u64,
+}
+
 /// A tree a run kept rather than removed.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -754,6 +994,146 @@ pub struct InjectionWarning {
     pub rule: String,
     /// How serious the rule is.
     pub severity: String,
+}
+
+/// The newest version of the steps format this build reads.
+pub const STEPS_VERSION: u32 = 1;
+
+/// One line `show --follow --jsonl` prints: one record of what a run did.
+///
+/// The fields of every record type stand in one struct and each one may be absent, so a later
+/// record under the same id can be told apart from one that empties a field. A field or a type this
+/// build does not know is ignored.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StepRecord {
+    /// The version of the steps format.
+    pub v: u32,
+    /// The record's number in its run, counted from 1.
+    pub seq: u64,
+    /// When the record was written, as ISO 8601 text in UTC.
+    pub at: String,
+    /// The record's type word, such as `tool` or `say`.
+    #[serde(rename = "type")]
+    pub record: String,
+    /// The id a later record of the same type carries when it updates this one.
+    pub id: Option<String>,
+    /// The id of the step this one ran under.
+    pub parent: Option<String>,
+    /// The run a `run` record opens.
+    pub run_id: Option<String>,
+    /// The runtime that works, such as `cli-codex`.
+    pub runtime: Option<String>,
+    /// Where the steps were read from, a word for people.
+    pub source: Option<String>,
+    /// The model the run asked for.
+    pub model: Option<String>,
+    /// What this runtime shares of its work.
+    pub shares: Option<StepShares>,
+    /// The words of a `task`, `thinking`, `say` or `note` record.
+    pub text: Option<String>,
+    /// What a `thinking` record holds: `text`, `summary` or `withheld`.
+    pub form: Option<String>,
+    /// Whether a `say` record is the run's final answer.
+    #[serde(rename = "final")]
+    pub is_final: Option<bool>,
+    /// What a tool does: `command`, `read`, `edit`, `search`, `web`, `mcp`, `agent` or `other`.
+    pub kind: Option<String>,
+    /// The tool's own name.
+    pub name: Option<String>,
+    /// The command, path or query on one line.
+    pub title: Option<String>,
+    /// How far a tool is: `running`, `ok`, `failed`, `denied` or `ended`.
+    pub state: Option<String>,
+    /// Why a tool was denied or has no result, or what a `gap` record misses.
+    pub why: Option<String>,
+    /// The exit code of a command.
+    pub exit: Option<i64>,
+    /// How long a tool took, in milliseconds.
+    #[serde(deserialize_with = "whole_number")]
+    pub ms: Option<u64>,
+    /// What a tool printed.
+    pub output: Option<String>,
+    /// What was cut out of the text or the output.
+    pub cut: Option<StepCut>,
+    /// The files an edit changed.
+    pub files: Option<Vec<StepFile>>,
+    /// The whole plan, in order.
+    pub items: Option<Vec<PlanItem>>,
+    /// The tokens a `usage` record counts in.
+    #[serde(rename = "in", deserialize_with = "whole_number")]
+    pub tokens_in: Option<u64>,
+    /// The tokens a `usage` record counts out.
+    #[serde(rename = "out", deserialize_with = "whole_number")]
+    pub tokens_out: Option<u64>,
+    /// The tokens a `usage` record counts for thinking.
+    #[serde(deserialize_with = "whole_number")]
+    pub thinking_tokens: Option<u64>,
+    /// What a `usage` record cost, in US dollars.
+    pub cost_usd: Option<f64>,
+    /// What a `usage` record covers: `step` or `run`.
+    pub scope: Option<String>,
+    /// How serious a `note` record is: `info`, `warn` or `error`.
+    pub level: Option<String>,
+    /// How many lines a `gap` record stands for.
+    #[serde(deserialize_with = "whole_number")]
+    pub count: Option<u64>,
+    /// How the run ended: `completed`, `awaiting-decision`, `refused` or `failed`.
+    pub outcome: Option<String>,
+    /// Why the run was refused or failed.
+    pub reason: Option<String>,
+}
+
+/// What one runtime shares of its work, so the screen can say what it cannot show.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StepShares {
+    /// How it shares its thinking: `text`, `summary`, `none` or `unknown`.
+    pub thinking: String,
+    /// Whether it reports a tool when it starts, absent when the record does not say.
+    pub tool_start: Option<bool>,
+    /// How it shares an edit: `patch`, `text`, `paths` or `none`.
+    pub diff: String,
+    /// When it names a cost: `step`, `end` or `none`.
+    pub cost: String,
+}
+
+/// One file an edit changed.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StepFile {
+    /// The file's path.
+    pub path: String,
+    /// What happened to it: `add`, `update` or `delete`.
+    pub change: String,
+    /// The change as a patch, absent when the runtime names paths alone.
+    pub patch: Option<String>,
+    /// What was cut out of the patch.
+    pub cut: Option<StepCut>,
+}
+
+/// What was cut out of the middle of a text.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StepCut {
+    /// How many lines stand before the cut.
+    pub at: usize,
+    /// How many whole lines are gone.
+    pub lines: usize,
+    /// How many characters are gone.
+    pub chars: usize,
+    /// Whether the runtime had already cut the output, so how much is gone is not known.
+    pub by_cli: bool,
+}
+
+/// One item of a run's plan.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct PlanItem {
+    /// The item's words.
+    pub text: String,
+    /// How far it is: `open`, `now` or `done`.
+    pub state: String,
 }
 
 /// Who wrote a message.
@@ -815,7 +1195,7 @@ pub fn calm_state_word(word: &str) -> bool {
 }
 
 /// The contract major an absent `version` key reads as.
-fn contract_one() -> u32 {
+pub(crate) fn contract_one() -> u32 {
     1
 }
 
@@ -826,6 +1206,17 @@ where
 {
     let value = Option::<Vec<String>>::deserialize(deserializer)?;
     Ok(value.unwrap_or_default())
+}
+
+/// Reads a count that may arrive with a fraction, since a runtime times a tool as it likes and one
+/// odd number must not cost the whole record.
+fn whole_number<'de, D>(deserializer: D) -> Result<Option<u64>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = Option::<f64>::deserialize(deserializer)?;
+    // The cast saturates, so a negative or a huge number stays inside the type.
+    Ok(value.map(|value| value.round() as u64))
 }
 
 impl Role {
@@ -995,40 +1386,6 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     era * 146_097 + day_of_era - 719_468
 }
 
-/// The civil date of a day count since 1970-01-01, by the civil-from-days arithmetic.
-fn civil_from_days(days: i64) -> (i64, i64, i64) {
-    let z = days + 719_468;
-    let era = (if z >= 0 { z } else { z - 146_096 }) / 146_097;
-    let day_of_era = z - era * 146_097;
-    let year_of_era =
-        (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
-    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let shifted_month = (5 * day_of_year + 2) / 153;
-    let day = day_of_year - (153 * shifted_month + 2) / 5 + 1;
-    let month = if shifted_month < 10 {
-        shifted_month + 3
-    } else {
-        shifted_month - 9
-    };
-    let year = year_of_era + era * 400;
-    (if month <= 2 { year + 1 } else { year }, month, day)
-}
-
-/// The end of a standing grant as the prompt writes it: `HH:MM UTC` when it falls within 24 hours
-/// of now, and `YYYY-MM-DD HH:MM UTC` otherwise, so a later day is never read as today.
-pub fn until_label(now: EpochMs, until: EpochMs) -> String {
-    const DAY_MS: i64 = 86_400_000;
-    let days = until.div_euclid(DAY_MS);
-    let of_day = until.rem_euclid(DAY_MS);
-    let hour = of_day / 3_600_000;
-    let minute = (of_day % 3_600_000) / 60_000;
-    if until.saturating_sub(now) <= DAY_MS {
-        return format!("{hour:02}:{minute:02} UTC");
-    }
-    let (year, month, day) = civil_from_days(days);
-    format!("{year:04}-{month:02}-{day:02} {hour:02}:{minute:02} UTC")
-}
-
 /// Parses an ISO 8601 UTC timestamp into milliseconds since the epoch.
 pub fn parse_utc(text: &str) -> Option<EpochMs> {
     let bytes = text.as_bytes();
@@ -1107,6 +1464,82 @@ pub fn parse_utc(text: &str) -> Option<EpochMs> {
 mod tests {
     use super::*;
     use crate::ids::BotId;
+
+    /// One line of each record type parses into the fields that type carries.
+    #[test]
+    fn step_record_reads_each_type() {
+        let read = |line: &str| -> StepRecord {
+            serde_json::from_str(line).unwrap_or_else(|error| panic!("{line}: {error}"))
+        };
+        let some = |text: &str| Some(text.to_string());
+
+        let run = read(
+            r#"{"v":1,"seq":1,"at":"2026-11-25T21:12:04.000Z","type":"run","runId":"r1","runtime":"cli-codex","source":"codex exec --json","model":"m1","shares":{"thinking":"summary","toolStart":true,"diff":"paths","cost":"none"}}"#,
+        );
+        assert_eq!((run.v, run.seq, run.record.as_str()), (1, 1, "run"));
+        assert_eq!(parse_utc(&run.at), Some(1_795_641_124_000));
+        assert_eq!((run.run_id, run.model), (some("r1"), some("m1")));
+        let shares = run.shares.expect("a run says what it shares");
+        assert_eq!(shares.thinking, "summary");
+        assert_eq!(shares.tool_start, Some(true));
+
+        let task = read(r#"{"v":1,"seq":2,"type":"task","text":"Fix the form"}"#);
+        assert_eq!((task.id, task.text), (None, some("Fix the form")));
+
+        let thinking = read(r#"{"v":1,"seq":3,"type":"thinking","id":"t1","form":"withheld"}"#);
+        assert_eq!((thinking.form, thinking.text), (some("withheld"), None));
+
+        let say = read(r#"{"v":1,"seq":4,"type":"say","id":"s1","text":"Done","final":true}"#);
+        assert_eq!(say.is_final, Some(true));
+
+        let tool = read(
+            r#"{"v":1,"seq":5,"type":"tool","id":"c1","kind":"edit","name":"Edit","title":"a.ts","state":"ok","exit":-1,"ms":12.6,"output":"ok","cut":{"at":2,"lines":9,"chars":300,"byCli":true},"files":[{"path":"a.ts","change":"update","patch":"@@ -1 +1 @@"}],"parent":"p1"}"#,
+        );
+        assert_eq!((tool.exit, tool.ms), (Some(-1), Some(13)));
+        let cut = tool.cut.expect("the output was cut");
+        assert_eq!((cut.at, cut.lines, cut.by_cli), (2, 9, true));
+        assert_eq!(tool.files.expect("one file").len(), 1);
+
+        let plan = read(
+            r#"{"v":1,"seq":6,"type":"plan","id":"plan","items":[{"text":"Read","state":"done"}]}"#,
+        );
+        assert_eq!(plan.items.expect("one item")[0].state, "done");
+
+        let usage = read(
+            r#"{"v":1,"seq":7,"type":"usage","id":"u1","in":10,"out":5,"thinkingTokens":2,"costUsd":0.25,"scope":"step"}"#,
+        );
+        assert_eq!((usage.tokens_in, usage.tokens_out), (Some(10), Some(5)));
+        assert_eq!(
+            (usage.thinking_tokens, usage.cost_usd),
+            (Some(2), Some(0.25))
+        );
+
+        let note = read(r#"{"v":1,"seq":8,"type":"note","level":"warn","text":"Trying again"}"#);
+        assert_eq!(note.level, some("warn"));
+
+        let gap = read(r#"{"v":1,"seq":9,"type":"gap","why":"unread","count":3}"#);
+        assert_eq!((gap.why, gap.count), (some("unread"), Some(3)));
+
+        let end = read(
+            r#"{"v":1,"seq":10,"type":"end","outcome":"failed","reason":"stopped-by-operator"}"#,
+        );
+        assert_eq!(
+            (end.outcome, end.reason),
+            (some("failed"), some("stopped-by-operator"))
+        );
+    }
+
+    /// A field or a type a newer runtime adds never costs the record, and a newer version is still
+    /// read far enough to be recognised.
+    #[test]
+    fn step_record_ignores_what_it_does_not_know() {
+        let record: StepRecord = serde_json::from_str(
+            r#"{"v":2,"seq":4,"at":"2026-11-25T21:12:04.000Z","type":"mood","colour":"blue"}"#,
+        )
+        .expect("a newer record parses");
+        assert_eq!((record.v, record.record.as_str()), (2, "mood"));
+        assert!(record.v > STEPS_VERSION);
+    }
 
     #[test]
     fn missing_key_takes_default() {
@@ -1510,43 +1943,5 @@ mod tests {
         assert!(older.reinstall.is_empty());
         assert_eq!(older.fix, None);
         assert_eq!(older.held_by, None);
-    }
-
-    /// A grant ending within a day reads as a bare time, and exactly 24 hours is still within.
-    #[test]
-    fn ui_30_until_label_writes_the_time_within_a_day() {
-        let now = 1_795_641_244_000;
-        assert_eq!(until_label(now, now + 3_600_000), "22:14 UTC");
-        assert_eq!(until_label(now, now + 86_400_000), "21:14 UTC");
-    }
-
-    /// A grant ending past a day carries its date, so a later day is never read as today.
-    #[test]
-    fn ui_30_until_label_writes_the_date_past_a_day() {
-        let now = 1_795_641_244_000;
-        assert_eq!(until_label(now, now + 90_000_000), "2026-11-26 22:14 UTC");
-        assert_eq!(
-            until_label(now, now + 86_400_000 + 60_000),
-            "2026-11-26 21:15 UTC"
-        );
-    }
-
-    /// The civil-from-days arithmetic inverts the days-from-civil one, era and leap day included.
-    #[test]
-    fn civil_from_days_inverts_days_from_civil() {
-        for (year, month, day) in [
-            (1970, 1, 1),
-            (2000, 2, 29),
-            (2026, 11, 25),
-            (1969, 12, 31),
-            (2400, 3, 1),
-        ] {
-            assert_eq!(
-                civil_from_days(days_from_civil(year, month, day)),
-                (year, month, day)
-            );
-        }
-        assert_eq!(until_label(0, 951_868_799_000), "2000-02-29 23:59 UTC");
-        assert_eq!(until_label(0, -1_800_000), "23:30 UTC");
     }
 }

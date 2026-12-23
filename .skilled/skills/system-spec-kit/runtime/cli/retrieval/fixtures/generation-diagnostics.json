@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7374,
-    "ok": 22279,
+    "ok": 22337,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31278,
+  "documentsScanned": 31336,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "91c44bd0d16f99f76815a23ccbc4825e702eaaf8f9df82a02cf79c7c2ebaa6e2",
+  "manifestHash": "4b8bbabb51b00fad37cd9cdb3079d79a60b5e38329d9f4ba860d914e31ed8cbb",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48537,
+      "ok": 48607,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -66002,6 +66002,42 @@
     },
     {
       "path": "specs/system-skilled-bots/007-software-factory/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/001-multi-line-secret-scan/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/002-small-window-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/003-step-recorder-and-follow/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/007-step-search-and-depth/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/008-design-perfection/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/scratch",
       "reason": "excluded directory"
     },
     {

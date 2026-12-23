@@ -52,6 +52,8 @@ import {
   cursorParts,
   drawnButtonLabels,
   landedUnrecorded,
+  offersNoAlone,
+  offersYesNo,
   readSeenRecord,
   REPLIES,
   verbRefusedReply,
@@ -830,9 +832,10 @@ export function promptBody(text: string, choices: readonly string[], reference: 
   const lines = text.replace(/\s+$/, '').split('\n');
   if (lines[lines.length - 1]?.trim() === BUTTONS_PROMPT_LINE) lines.pop();
   const prompt = lines.join('\n').replace(/\s+$/, '');
-  const yesNo = choices.length === 2 && choices[0] === 'YES' && choices[1] === 'NO';
-  const how = yesNo
+  const how = offersYesNo(choices)
     ? ['Reply to this email with YES or NO alone on the first line.']
+    : offersNoAlone(choices)
+    ? ['Reply to this email with NO alone on the first line.']
     : ['Reply to this email with the number of your choice alone on the first line:', ...drawnButtonLabels(choices)];
   return `${prompt}\n\n${how.join('\n')}\n\nPrompt reference, keep it in the reply: ${reference}\n`;
 }
@@ -1254,12 +1257,12 @@ export function createEmailTransport(options: EmailTransportOptions): EmailTrans
       return EMAIL_TOKEN_REFUSED_REPLY;
     }
     const { id, record } = checked;
-    const yesNo = record.choices.length === 2 && record.choices[0] === 'YES' && record.choices[1] === 'NO';
+    const yesNo = offersYesNo(record.choices);
     const reply = parseReply(line);
     let index: number | null = null;
     if (reply.kind === 'number') index = reply.value;
     else if (reply.kind === 'yes' && yesNo) index = 1;
-    else if (reply.kind === 'no' && yesNo) index = 2;
+    else if (reply.kind === 'no' && (yesNo || offersNoAlone(record.choices))) index = record.choices.length;
     // A number past the last choice is told the range here, so the only replies the answer path can return with no reason are recorded answers.
     if (index === null || index > record.choices.length) return REPLIES.M20({ highest: record.choices.length });
 

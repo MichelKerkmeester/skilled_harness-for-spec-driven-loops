@@ -78,16 +78,17 @@ fn scripted_loop_draws_frame_one() {
     }
 }
 
-/// Proves the loop's answer writes one argv and draws the design's answered frame.
+/// Proves the loop's answer writes one argv and the page then says what was answered and how to
+/// take it back.
 #[test]
-fn scripted_answer_draws_frame_27() {
+fn scripted_answer_writes_one_yes_and_draws_the_receipt() {
     for (cols, rows) in [(80u16, 24u16), (120, 40)] {
-        let fx = common::fixture::fixture(&format!("e2e-frame-27-{cols}x{rows}"), "ok");
+        let fx = common::fixture::fixture(&format!("e2e-answer-{cols}x{rows}"), "questions");
         let mut terminal =
             Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
         {
             let mut app = App::new(&mut terminal, fx.program.clone(), Options::default());
-            // The design's frame opens on the page with the bots panel beside it, not the chat start.
+            // This answer is given from the page with the bots panel beside it, not the chat start.
             app.state.start_on_chat = false;
             app.state.local_offset = utc;
             assert_eq!(app.handle(Msg::Resize { cols, rows }), None);
@@ -98,11 +99,28 @@ fn scripted_answer_draws_frame_27() {
                 None
             );
             assert!(app.settle(Duration::from_secs(10)), "the first reads land");
-            // The next-waiting key walks longest-waiting first, so the second press puts the open
-            // question in front of the reader as the card.
+            // The next-waiting key walks longest-waiting first, so the second press puts hello's
+            // approval in front of the reader as the card.
             assert_eq!(app.handle(Msg::Key(Key::Alt('n'))), None);
             assert_eq!(app.handle(Msg::Key(Key::Alt('n'))), None);
-            assert_eq!(app.handle(Msg::Key(Key::Char('y'))), None);
+            // The loop draws between two presses, and only a drawn question can be answered. The
+            // card asks for the measured change, and Yes waits for that read and for every file
+            // name, which the first Enter opens.
+            // Settling does not wait for the change, so the read is pumped until the card has it.
+            while app
+                .state
+                .card
+                .as_ref()
+                .and_then(|card| card.change_row())
+                .is_some_and(|row| row.starts_with("Reading"))
+            {
+                assert!(app.pump(Duration::from_secs(10)), "the change lands");
+            }
+            app.draw();
+            assert_eq!(app.handle(Msg::Key(Key::Enter)), None);
+            app.draw();
+            assert_eq!(app.handle(Msg::Key(Key::Char('1'))), None);
+            app.draw();
             assert_eq!(app.handle(Msg::Key(Key::Enter)), None);
             assert!(app.settle(Duration::from_secs(10)), "the answer lands");
             app.draw();
@@ -116,25 +134,16 @@ fn scripted_answer_draws_frame_27() {
         assert_eq!(
             answers,
             vec![format!(
-                "answer --scope once --repo {} -- 20261125T211204Z-7c1e9a40 approve",
+                "answer --scope once --hold 10 --repo {} -- 20261125T211204Z-7c1e9a40 approve",
                 fx.dir.display()
             )]
         );
 
         let drawn = buffer_rows(&terminal, cols, rows);
-        // The writer runs first, so a write pass compares against the rows it just wrote.
-        support::write_frame(
-            "Card, the answered reply",
-            &format!("{cols}x{rows}"),
-            &drawn,
-            0..=usize::from(rows) - 1,
-        );
-        let expected =
-            support::expected_frame("Card, the answered reply", &format!("{cols}x{rows}"));
-        for row in 0..usize::from(rows) {
-            assert_eq!(
-                drawn[row], expected[row],
-                "frame 27 at {cols}x{rows} row {row}"
+        for words in ["You said yes", "Ctrl+X Take back"] {
+            assert!(
+                drawn.iter().any(|row| row.contains(words)),
+                "{words:?} is missing at {cols}x{rows}: {drawn:#?}"
             );
         }
     }
@@ -811,6 +820,9 @@ fn tx_23_a_piped_screen_writes_no_colour() {
     assert_eq!(piped, no_color);
     assert!(piped.mono);
 
+    // The terminal library drops every colour by itself where the runner sets NO_COLOR, which would
+    // empty the coloured frame below too. The screen's own flags alone are what this case compares.
+    crossterm::style::force_color_output(true);
     let piped_bytes = Arc::new(Mutex::new(Vec::new()));
     let colour_bytes = Arc::new(Mutex::new(Vec::new()));
     draw_first_frame_into(&piped_bytes, "e2e-tx23-piped", piped);

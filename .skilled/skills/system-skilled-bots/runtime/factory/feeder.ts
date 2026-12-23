@@ -917,6 +917,21 @@ async function finishWorking(cycle: Cycle): Promise<CycleEnd | null> {
   return null;
 }
 
+/** The question an item asked as it is stored now, or undefined when there is none any more. */
+function questionOf(cycle: Cycle, { questionId }: WorkItem): NeedsYouListing['item'] | undefined {
+  return take(readQuestions(cycle.loaded, cycle.clock())).find(({ item }) => item.id === questionId)?.item;
+}
+
+/** Whether the question of an item is without an answer again. A person can take one back until its run has started. */
+const isAnswerTakenBack = (cycle: Cycle, item: WorkItem): boolean => questionOf(cycle, item)?.answer === null;
+
+/** Put a working item back to its question, which is then judged like any other. Its ticket is told again, because it says `working`. */
+function waitAgain(cycle: Cycle, item: WorkItem, reason: string): void {
+  const { lastEnding } = item;
+  // The comment on the question is found by its reference, so only the state is written a second time.
+  saveItem(cycle, item, { state: 'waiting', requestId: null, lastEnding: lastEnding === null ? null : { ...lastEnding, tracker: 'pending' } }, reason);
+}
+
 /** Queue the resume of an answered question with the words that are stored, and name its request. */
 function queueResume(cycle: Cycle, question: NeedsYouListing['item']): string {
   const { loaded, skilledTree, runEnv, clock } = cycle;
@@ -924,7 +939,7 @@ function queueResume(cycle: Cycle, question: NeedsYouListing['item']): string {
   if (answer === null) throw new CycleStop('questions-unreadable', question.id);
   const { requestId } = take(answerItem({
     checkoutRoot: loaded.profile.clone, skilledTree, itemId: question.id, text: answer.text, scope: answer.scope,
-    actor: answer.by, surface: 'terminal', env: runEnv, now: clock(),
+    actor: answer.by, surface: 'terminal', env: runEnv, now: clock(), storedAt: answer.answeredAt,
   }));
   if (requestId === null) throw new CycleStop('questions-unreadable', question.id);
   if (isQueued(cycle, requestId)) return requestId;
@@ -962,12 +977,15 @@ async function isStillParked(cycle: Cycle, item: WorkItem, requestId: string): P
   if (live.length > 0) throw new CycleStop('run-outside-feeder', live.map(({ botId, runId }) => `${botId} ${runId}`).join(', '));
   take(checkHost({ loaded, env: input.env, skilledTree, isCloneReady: true, vault, installer: input.installer }));
 
-  if (!await fetchHead(cycle, item)) {
+  const isHeadKept = await fetchHead(cycle, item);
+  const digest = digestOfParked(cycle, item, item.runId);
+  // These checks take a while. A question that is open again may neither end its item nor let it run.
+  if (isAnswerTakenBack(cycle, item)) return false;
+  if (!isHeadKept) {
     settleRequest(cycle, requestId, SETTLED_REASON, 'head-moved');
     await endByEvent(cycle, item, { kind: 'job', jobResult: 'head-moved' });
     return false;
   }
-  const digest = digestOfParked(cycle, item, item.runId);
   // Slow is not changed, and a person's approval may not be lost over it.
   if (!digest.ok && digest.reason === 'tree-build-timeout') throw new CycleStop(digest.reason, digest.detail);
   if (digest.ok && digest.value === item.parkedDigest) return true;
@@ -979,9 +997,13 @@ async function isStillParked(cycle: Cycle, item: WorkItem, requestId: string): P
 /** Take up an answered question: the resume goes on in the same files, so nothing is reset and no attempt is added. */
 async function resumeItem(cycle: Cycle, item: WorkItem, question: NeedsYouListing['item']): Promise<CycleEnd | null> {
   checkSwitches(cycle, question.botId);
+  // Read again, because the item before this one took a while, and queueing would store an answer that is taken back.
+  if (isAnswerTakenBack(cycle, item)) return null;
   const named = question.resumeRequestId;
   // The process that stored the answer can have died before the resume lay in the queue.
   const requestId = named !== null && isQueued(cycle, named) ? named : queueResume(cycle, question);
+  // The person can still take the answer back, so the item goes on waiting.
+  if (notDueYet(queueFolders(cycle.loaded.paths.botsState, cycle.loaded.identity), `${requestId}.json`, cycle.clock())) return null;
   if (!await isStillParked(cycle, item, requestId)) return null;
   // Counted and never held by the day's cap, because it finishes work a person approved.
   countStart(cycle, item.id, requestId);
@@ -995,7 +1017,11 @@ async function judgeQuestions(cycle: Cycle): Promise<CycleEnd | null> {
   const questions = take(readQuestions(cycle.loaded, cycle.clock()));
   for (const item of waiting) {
     const listing = questions.find(({ item: question }) => question.id === item.questionId);
-    if (listing === undefined) throw new CycleStop('questions-unreadable', `${item.id} names the question ${item.questionId ?? 'null'}`);
+    if (listing === undefined) {
+      // Nobody can answer it any more, and every other question file did read.
+      await endByEvent(cycle, item, { kind: 'question-withdrawn', cause: 'question-missing' });
+      continue;
+    }
     const { state, withdrawnCause } = listing;
     if (state === 'expired') await endByEvent(cycle, item, { kind: 'question-expired' });
     // A switched-off bot can be switched on again, so its question only holds.
@@ -1526,7 +1552,7 @@ async function runRequest(cycle: Cycle, item: WorkItem, requestId: string): Prom
 function queueAgain(cycle: Cycle, item: WorkItem, requestId: string, isResume: boolean): void {
   const { loaded, clock } = cycle;
   if (isResume) {
-    const question = take(readQuestions(loaded, clock())).find((listing) => listing.item.id === item.questionId)?.item;
+    const question = questionOf(cycle, item);
     if (question === undefined) throw new CycleStop('questions-unreadable', item.questionId ?? item.id);
     queueResume(cycle, question);
     return;
@@ -1554,6 +1580,11 @@ async function recoverRequest(cycle: Cycle, item: WorkItem, requestId: string): 
     checkSwitches(cycle, botId);
     return runRequest(cycle, item, requestId);
   }
+  // Before any record is read, because an earlier try of the resume can have left one that would end the item.
+  if (isResume && isAnswerTakenBack(cycle, item)) {
+    waitAgain(cycle, item, 'answer-taken-back');
+    return null;
+  }
 
   if (!listInbox(folders).includes(name)) {
     let end: RunEnd | null;
@@ -1563,6 +1594,10 @@ async function recoverRequest(cycle: Cycle, item: WorkItem, requestId: string): 
     else end = isQueued(cycle, requestId) ? { kind: 'run-failed', runId: null, reason: 'run-record-missing' } : null;
     if (end !== null) {
       await recordRun(cycle, item, end);
+      return null;
+    }
+    if (isResume && questionOf(cycle, item) === undefined) {
+      waitAgain(cycle, item, 'question-missing');
       return null;
     }
     checkSwitches(cycle, botId);

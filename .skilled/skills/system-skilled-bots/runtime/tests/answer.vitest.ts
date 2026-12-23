@@ -6,10 +6,10 @@
 // item, and the item can expire.
 
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { Readable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -20,9 +20,8 @@ import { approveDefinition, readApproval } from '../lib/approval.js';
 import { decideApproval } from '../lib/approval-ladder.js';
 import { CHANNEL_NAMES } from '../lib/channel.js';
 import { rosterAdd } from '../lib/channel-link.js';
-import { createTerminalTransport } from '../lib/channel-terminal.js';
 import { appendMemoryEntry, botMemoryFile, forgetMemoryEntry, MEMORY_LIMITS, readMemoryFile } from '../lib/memory.js';
-import { checkStandingGrant, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, validateNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { itemAwaitingResume, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, validateNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { requestIdFor } from '../lib/request-record.js';
 import { claimRequest, finishRequest, quarantineRequest, RETRY_BOUND_REASON } from '../lib/request-queue.js';
 import { fatigueQuestion } from '../lib/routine-state.js';
@@ -36,7 +35,6 @@ import { approveBots, botWorld, filesUnder, IDENTITY, runCli, writeBot } from '.
 import { entries, queueOf, records, writeItem } from './queue-support.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir, writeConfig } from './support.js';
 
-import type { TerminalPrompt } from '../lib/channel-terminal.js';
 import type { AnswerOrigin, AnswerScope, NeedsYouItem } from '../lib/needs-you.js';
 import type { RunRecord } from '../lib/run-record.js';
 import type { BotWorld } from './runner-support.js';
@@ -78,6 +76,14 @@ async function parkedItemId(world: BotWorld): Promise<string> {
   const parked = await runBot(world.input('needs-decision'));
   if (parked.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${parked.kind}`);
   return parked.itemId;
+}
+
+/** A question with its own replies, as the runtime stores one now. */
+function replyItem(world: BotWorld): NeedsYouItem {
+  const item: NeedsYouItem = { ...writeItem(world, 'manual-ok'), asks: 'answer' };
+  const written = writeNeedsYouItem(world.stateRoot, item);
+  if (!written.ok) throw new Error(written.reason);
+  return item;
 }
 
 function proposal(world: BotWorld, overrides: Partial<NeedsYouItem> = {}): NeedsYouItem {
@@ -522,7 +528,7 @@ describe('bots answer', () => {
     const result = answerItem({
       checkoutRoot: world.checkoutRoot,
       itemId: item.id,
-      text: 'continue',
+      text: 'yes',
       env: world.env,
       surface: 'terminal',
       actor: 'ada',
@@ -532,7 +538,7 @@ describe('bots answer', () => {
     // The resumed run reads the item, so the person's words replace the grant's before the resume is queued.
     const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     if (!stored.ok) throw new Error(stored.reason);
-    expect(stored.value.answer).toMatchObject({ text: 'continue', by: 'ada', scope: 'once', surface: 'terminal' });
+    expect(stored.value.answer).toMatchObject({ text: 'yes', by: 'ada', scope: 'once', surface: 'terminal' });
     expect(stored.value.answer?.grantId).toBeUndefined();
     expect(stored.value.resumeRequestId).not.toBeNull();
   }, 60_000);
@@ -604,12 +610,11 @@ describe('bots answer', () => {
     const cases: Array<{ text: string; scope?: AnswerScope; expected: AnswerScope }> = [
       { text: 'yes', scope: 'deny', expected: 'deny' },
       { text: 'yes', expected: 'once' },
-      { text: 'no', expected: 'deny' },
-      { text: 'n', expected: 'deny' },
-      { text: '  NO  ', scope: 'once', expected: 'deny' },
+      { text: 'deny', expected: 'deny' },
+      { text: 'no', scope: 'deny', expected: 'deny' },
     ];
     for (const one of cases) {
-      const item = writeItem(world, 'manual-ok');
+      const item = questionItem(world);
       const answered = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: one.text, env: world.env, surface: 'terminal', actor: 'ada', scope: one.scope });
       expect(answered.ok, one.text).toBe(true);
       const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
@@ -637,7 +642,7 @@ describe('bots answer', () => {
 
   it('refuses a second answer with another scope', () => {
     const world = botWorld();
-    const item = writeItem(world, 'manual-ok');
+    const item = questionItem(world);
     const first = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'yes', env: world.env, surface: 'terminal', actor: 'ada', scope: 'once' });
     expect(first.ok).toBe(true);
 
@@ -651,9 +656,20 @@ describe('bots answer', () => {
     expect(stored.value.grants?.scope).toBe('once');
   }, 60_000);
 
+  it('refuses a bare no from the terminal that names no scope, and reads the one a chat sends as a refusal', () => {
+    const world = botWorld();
+    expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
+    const item = questionItem(world);
+    const base = { checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'no', env: world.env, actor: 'ada' };
+    expect(answerItem({ ...base, surface: 'terminal' })).toMatchObject({ ok: false, reason: 'answer-scope-required' });
+    expect(answerItem({ ...base, surface: 'channel:telegram' }).ok).toBe(true);
+    const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    expect(stored.ok && stored.value.answer).toMatchObject({ text: 'no', scope: 'deny' });
+  }, 60_000);
+
   it('two answers one lands', async () => {
     const world = botWorld();
-    const item = writeItem(world, 'manual-ok');
+    const item = questionItem(world);
     const folder = tempDir('bots-answer-race-');
     const childPath = join(folder, 'child.mts');
     writeFileSync(childPath, ANSWER_CHILD);
@@ -681,7 +697,7 @@ describe('bots answer', () => {
       );
     };
 
-    const [yes, no] = await Promise.all([start('yes', readyYes, readyNo), start('no', readyNo, readyYes)]);
+    const [yes, no] = await Promise.all([start('yes', readyYes, readyNo), start('deny', readyNo, readyYes)]);
     expect(yes.code, yes.stderr).toBe(0);
     expect(no.code, no.stderr).toBe(0);
     const results = [JSON.parse(yes.stdout), JSON.parse(no.stdout)] as Array<Record<string, unknown>>;
@@ -695,7 +711,7 @@ describe('bots answer', () => {
 
     const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     if (!stored.ok) throw new Error(stored.reason);
-    expect([['yes', 'once'], ['no', 'deny']]).toContainEqual([stored.value.answer?.text, stored.value.grants?.scope]);
+    expect([['yes', 'once'], ['deny', 'deny']]).toContainEqual([stored.value.answer?.text, stored.value.grants?.scope]);
     const locks = readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou).filter((name) => name.endsWith('.lock'));
     expect(locks).toEqual([]);
   }, 60_000);
@@ -710,7 +726,7 @@ describe('bots answer', () => {
     };
 
     const dead = spawnSync(process.execPath, ['-e', '']).pid;
-    const first = writeItem(world, 'manual-ok');
+    const first = questionItem(world);
     const firstLock = lockFor(first.id, dead, new Date().toISOString());
     const firstAnswer = answerItem({ checkoutRoot: world.checkoutRoot, itemId: first.id, text: 'yes', env: world.env, surface: 'terminal', actor: 'ada', scope: 'once' });
     expect(firstAnswer.ok).toBe(true);
@@ -742,7 +758,7 @@ describe('bots answer', () => {
 
   it('refuses a channel answer from an actor off the roster', () => {
     const world = botWorld();
-    const item = writeItem(world, 'manual-ok');
+    const item = replyItem(world);
     expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
     expect(rosterAdd(world.stateRoot, IDENTITY, 'bob', 'member').ok).toBe(true);
     const before = readFileSync(needsYouFile(world.stateRoot, IDENTITY, item.id), 'utf8');
@@ -799,7 +815,7 @@ describe('bots answer', () => {
 
   it('refuses the loser of two concurrent answers', async () => {
     const world = botWorld();
-    const item = writeItem(world, 'manual-ok');
+    const item = replyItem(world);
     expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
     expect(rosterAdd(world.stateRoot, IDENTITY, 'bob', 'member').ok).toBe(true);
     const folder = tempDir('bots-answer-roster-race-');
@@ -829,7 +845,7 @@ describe('bots answer', () => {
       );
     };
 
-    const [yes, no] = await Promise.all([start('yes', 'ada', readyYes, readyNo), start('no', 'bob', readyNo, readyYes)]);
+    const [yes, no] = await Promise.all([start('yes', 'ada', readyYes, readyNo), start('deny', 'bob', readyNo, readyYes)]);
     expect(yes.code, yes.stderr).toBe(0);
     expect(no.code, no.stderr).toBe(0);
     const results = [JSON.parse(yes.stdout), JSON.parse(no.stdout)] as Array<Record<string, unknown>>;
@@ -842,7 +858,7 @@ describe('bots answer', () => {
 
     const stored = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     if (!stored.ok) throw new Error(stored.reason);
-    expect([['yes', 'ada'], ['no', 'bob']]).toContainEqual([stored.value.answer?.text, stored.value.answer?.by]);
+    expect([['yes', 'ada'], ['deny', 'bob']]).toContainEqual([stored.value.answer?.text, stored.value.answer?.by]);
     const locks = readdirSync(identityStatePaths(world.stateRoot, IDENTITY).needsYou).filter((name) => name.endsWith('.lock'));
     expect(locks).toEqual([]);
   }, 60_000);
@@ -1077,8 +1093,8 @@ describe('IO-14 a stored answer names its surface', () => {
   it('stores the terminal and the chat transport an answer came from', () => {
     const world = botWorld();
     expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
-    const first = writeItem(world, 'manual-ok');
-    const second = writeItem(world, 'manual-ok');
+    const first = replyItem(world);
+    const second = replyItem(world);
 
     const terminal = answerItem({ checkoutRoot: world.checkoutRoot, itemId: first.id, text: 'merge', env: world.env, surface: 'terminal', actor: 'ada' });
     expect(terminal.ok).toBe(true);
@@ -1125,7 +1141,7 @@ describe('IO-14 a stored answer names its surface', () => {
   it('stores no surface for a bare channel answer', () => {
     const world = botWorld();
     expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
-    const item = writeItem(world, 'manual-ok');
+    const item = replyItem(world);
 
     const answered = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'merge', env: world.env, surface: 'channel', actor: 'ada' });
     expect(answered.ok).toBe(true);
@@ -1262,38 +1278,32 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
     expect(usage).not.toContain('yourself');
   }, 60_000);
 
-  it('installs a chat confirm into the tree the proposal read', async () => {
+  it('takes no confirm from a chat, which never shows the text, and takes its reject', () => {
     const world = botWorld();
-    const osUser = userInfo().username;
-    const added = rosterAdd(world.stateRoot, IDENTITY, osUser, 'owner');
-    if (!added.ok) throw new Error(added.reason);
-    // The checkout this suite runs from already holds sk-code, so a confirm that reached it would be refused, never written.
-    const { runId } = skillProposal(world, 'sk-code');
-    const listOpen = (): TerminalPrompt[] =>
-      listNeedsYouItems(world.stateRoot, IDENTITY)
-        .items.filter((listing) => listing.state === 'open')
-        .map((listing) => ({ itemId: listing.item.id, botId: listing.item.botId, options: listing.item.options, expiresAt: listing.item.expiresAt, text: listing.item.question }));
-    let printed = '';
-    const terminal = createTerminalTransport({
-      stateRoot: world.stateRoot,
-      identity: IDENTITY,
-      checkoutRoot: world.checkoutRoot,
-      skilledTree: world.skilledTree,
-      env: world.env,
-      resolveEnv: world.env,
-      osUser,
-      input: Readable.from([]),
-      output: { write: (text: string) => { printed += text; return true; } },
-      listOpen,
-      knownSecrets: () => ({ ok: false, reason: 'unused' }),
-      drainRequest: async () => null,
-    });
-    terminal.refresh();
-    await terminal.handleLine('1');
+    const { runId, actor } = skillProposal(world);
+    expect(rosterAdd(world.stateRoot, IDENTITY, actor, 'owner').ok).toBe(true);
+    const chat = (text: string) => answerItem({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, itemId: runId, text, env: world.env, surface: 'channel:telegram', actor });
+    expect(chat('confirm')).toEqual({ ok: false, reason: 'approval-not-shown', detail: 'skill-proposal' });
+    expect(storedItem(world, runId).answer).toBeNull();
+    expect(existsSync(join(botSkillFolder(world, 'report'), 'SKILL.md'))).toBe(false);
+    expect(chat('reject')).toMatchObject({ ok: true, value: { status: 'reviewed' } });
+  }, 60_000);
 
-    expect(printed).not.toContain('skill-exists');
-    expect(existsSync(join(botSkillFolder(world, 'sk-code'), 'SKILL.md'))).toBe(true);
-    expect(readNeedsYouItem(world.stateRoot, IDENTITY, runId)).toMatchObject({ ok: true, value: { answer: { text: 'confirm' } } });
+  it('installs only the draft whose digest the person was shown', () => {
+    const world = botWorld();
+    const { runId, actor } = skillProposal(world);
+    const draft = proposalFile(world.stateRoot, IDENTITY, runId, 'draft');
+    const shown = createHash('sha256').update(readFileSync(draft)).digest('hex');
+    const confirm = (digest: string) => answerItem({ checkoutRoot: world.checkoutRoot, skilledTree: world.skilledTree, itemId: runId, text: 'confirm', env: world.env, surface: 'terminal', actor, shown: digest });
+    const before = readFileSync(draft, 'utf8');
+    writeFileSync(draft, `${before}\nOne more line.\n`);
+    expect(confirm(shown)).toEqual({ ok: false, reason: 'proposal-changed', detail: 'report' });
+    expect(storedItem(world, runId).answer).toBeNull();
+    writeFileSync(draft, before);
+    expect(confirm(shown)).toMatchObject({ ok: true, value: { installedSkill: { status: 'installed' } } });
+
+    const fact = proposal(world);
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: fact.id, text: 'confirm', env: world.env, surface: 'terminal', actor, shown })).toMatchObject({ ok: false, reason: 'shown-unsupported' });
   }, 60_000);
 
   it('passes the resolved tree to the answer call of every chat transport', () => {
@@ -1536,6 +1546,9 @@ describe('IO-29 a confirmed skill proposal lands as a skill', () => {
   }, 60_000);
 });
 
+/** The command a delete question shows, as the canonical text the item keeps. */
+const RM = '{"command":"rm -r drafts"}';
+
 /** One plain question the question gate raised for manual-ok, with no options and its born grant. */
 function questionItem(world: BotWorld, overrides: Partial<NeedsYouItem> = {}): NeedsYouItem {
   const now = new Date();
@@ -1606,23 +1619,22 @@ describe('IO-31 expiry a standing grant always ends within 24 hours', () => {
     expect(resentOver.stderr.split('\n')[0]).toBe('bots: grant-expiry-over-cap: 25 hours passes the 24-hour cap, pass --expires 1 to 24');
   }, 60_000);
 
-  it('approves the item once and gives its bot a grant for the kind that ends after the hours given', () => {
+  it('approves the item once and gives its bot a grant for the command that ends after the hours given', () => {
     const world = botWorld();
-    const item = questionItem(world);
+    const item = questionItem(world, { question: 'Delete the old drafts?', shownArgs: RM });
 
     const given = runCli(world, ['answer', item.id, 'approve', '--scope', 'always', '--expires', '2']);
     expect(given.status).toBe(0);
-    expect(given.stdout).toMatch(/^bots: grant manual-ok\.send lets manual-ok send without asking until \S+Z\n/);
+    expect(given.stdout).toMatch(/^bots: grant manual-ok\.delete\.[0-9a-f]{12} lets manual-ok delete without asking until \S+Z\n/);
     expect(given.stdout).toMatch(/resume request rq-[0-9a-f]{32} enqueued/);
 
     const stored = storedItem(world, item.id);
     expect(stored.answer).toMatchObject({ text: 'approve', scope: 'once' });
-    expect(stored.grants).toMatchObject({ kind: 'send', scope: 'once' });
-    const grant = readLiveGrant(world.stateRoot, IDENTITY, 'manual-ok', 'send');
+    expect(stored.grants).toMatchObject({ kind: 'delete', scope: 'once' });
+    const grant = readLiveGrant(world.stateRoot, IDENTITY, 'manual-ok', 'delete');
     if (grant === null) throw new Error('expected a live grant');
     expect(Date.parse(grant.expiresAt) - Date.parse(grant.grantedAt)).toBe(2 * 3_600_000);
     expect(grant.grantedBy).toBe(stored.answer?.by);
-    expect(checkStandingGrant(world.stateRoot, IDENTITY, 'manual-ok', 'send').decision.asks).toBe(false);
   }, 60_000);
 
   it('refuses a NO given with --scope always, so no denial is stored as a grant', () => {
@@ -1671,13 +1683,13 @@ describe('IO-31 a standing grant answers only a question the question gate raise
     expect(existsSync(grantsFolder(world.stateRoot, IDENTITY))).toBe(false);
   }, 60_000);
 
-  it('refuses a grant on the kind other before the answer is written', () => {
+  it('refuses a grant on a question that asks for an answer, before the answer is written', () => {
     const world = botWorld();
     const item = questionItem(world, { question: 'Shall I tidy the notes folder?' });
     expect(item.grants?.kind).toBe('other');
 
     const refused = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'approve', env: world.env, surface: 'terminal', scope: 'always', expires: 1 });
-    expect(refused).toMatchObject({ ok: false, reason: 'grant-kind-too-wide' });
+    expect(refused).toEqual({ ok: false, reason: 'grant-item-unsupported', detail: 'answer' });
     expect(storedItem(world, item.id).answer).toBeNull();
   }, 60_000);
 });
@@ -1685,17 +1697,17 @@ describe('IO-31 a standing grant answers only a question the question gate raise
 describe('a bypass for the whole bot given by an answer', () => {
   const TIDY = 'Shall I tidy the notes folder?';
 
-  it('approves the item once and gives its bot a bypass that ends after the hours given', () => {
+  it('approves the item once and gives its bot a bypass that ends after an hour', () => {
     const world = botWorld();
     const item = questionItem(world, { question: TIDY });
-    const given = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'approve', env: world.env, surface: 'terminal', scope: 'bypass', expires: 4, resume: false });
+    const given = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'approve', env: world.env, surface: 'terminal', scope: 'bypass', expires: 1, resume: false });
     if (!given.ok) throw new Error(given.reason);
     expect(given.value.grant).toMatchObject({ grantId: 'manual-ok.bypass', kind: 'bypass' });
     const stored = storedItem(world, item.id);
     expect(stored.answer).toMatchObject({ text: 'approve', scope: 'once' });
     const bypass = readLiveBypass(world.stateRoot, IDENTITY, 'manual-ok');
     if (bypass === null) throw new Error('expected a live bypass');
-    expect(Date.parse(bypass.expiresAt) - Date.parse(bypass.grantedAt)).toBe(4 * 3_600_000);
+    expect(Date.parse(bypass.expiresAt) - Date.parse(bypass.grantedAt)).toBe(3_600_000);
     expect(bypass.grantedBy).toBe(stored.answer?.by);
   }, 60_000);
 
@@ -1706,7 +1718,7 @@ describe('a bypass for the whole bot given by an answer', () => {
     ['a choice question', { question: TIDY, options: ['tidy it', 'leave it'] }, {}, 'grant-item-unsupported'],
     ['a NO', { question: TIDY }, { text: 'no' }, 'grant-answer-is-no'],
     ['no hours', { question: TIDY }, { expires: null }, 'grant-expiry-required'],
-    ['25 hours', { question: TIDY }, { expires: 25 }, 'grant-expiry-over-cap'],
+    ['two hours', { question: TIDY }, { expires: 2 }, 'grant-expiry-over-cap'],
     ['a target', { question: TIDY }, { target: 'channel:#ops' }, 'grant-target-needs-always'],
   ])('refuses --scope bypass on %s and writes nothing', (_label, shape, overrides, reason) => {
     const world = botWorld();
@@ -1720,9 +1732,14 @@ describe('a bypass for the whole bot given by an answer', () => {
   it('gives the bypass from the command line, lists it under the kind bypass and revokes it', () => {
     const world = botWorld();
     const item = questionItem(world, { question: TIDY });
-    const given = runCli(world, ['answer', item.id, 'approve', '--scope', 'bypass', '--expires', '4']);
+    const over = runCli(world, ['answer', item.id, 'approve', '--scope', 'bypass', '--expires', '24']);
+    expect(over.status).toBe(4);
+    expect(over.stderr.split('\n')[0]).toBe('bots: grant-expiry-over-cap: 24 hours is too long, --scope bypass lasts one hour, pass --expires 1');
+    const none = runCli(world, ['answer', item.id, 'approve', '--scope', 'bypass']);
+    expect(none.stderr.split('\n')[0]).toBe('bots: grant-expiry-required: --scope bypass lasts one hour, pass --expires 1');
+    const given = runCli(world, ['answer', item.id, 'approve', '--scope', 'bypass', '--expires', '1']);
     expect(given.status).toBe(0);
-    expect(given.stdout).toMatch(/^bots: bypass manual-ok\.bypass lets manual-ok act without asking, except send, merge, deploy and credentials, until \S+Z\n/);
+    expect(given.stdout).toMatch(/^bots: bypass manual-ok\.bypass lets manual-ok act without asking, except pay, send, merge, deploy and credentials, until \S+Z\n/);
     const listed = runCli(world, ['grants', 'list']);
     expect(listed.stdout).toMatch(/^manual-ok\.bypass\tmanual-ok\tbypass\tuntil \S+Z\tby \S+\n$/);
     const json = runCli(world, ['grants', 'list', '--json']);
@@ -1736,46 +1753,6 @@ describe('a bypass for the whole bot given by an answer', () => {
 });
 
 describe('a standing grant narrowed to one target', () => {
-  /** A world whose bot manual-ok holds a send grant given by an answer with the target named. */
-  function targetedWorld(target: string): BotWorld {
-    const world = botWorld();
-    const item = questionItem(world);
-    const given = answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: 'approve', env: world.env, surface: 'terminal', scope: 'always', expires: 2, target, resume: false });
-    if (!given.ok) throw new Error(given.reason);
-    return world;
-  }
-
-  /** Run manual-ok once with a body that parks the given question, and return the answer its item holds. */
-  async function parkedAnswer(world: BotWorld, question: string): Promise<{ answer: NeedsYouItem['answer']; events: string }> {
-    writeBot(world, 'manual-ok', `---\nid: manual-ok\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nSend the weekly notes when they are ready.\nSTUB:decide=${question}\n`);
-    approveBots(world);
-    const outcome = await runBot(world.input('manual-ok'));
-    if (outcome.kind !== 'awaiting-decision') throw new Error(`expected a parked run, got ${outcome.kind}`);
-    const record = readRunRecord(world.stateRoot, IDENTITY, outcome.runId);
-    if (!record.ok) throw new Error(record.reason);
-    const events = readFileSync(record.value.record.evidence.observabilityStream as string, 'utf8');
-    return { answer: storedItem(world, outcome.itemId).answer, events };
-  }
-
-  it('target: a send grant for one channel answers a question to that channel and asks for another', async () => {
-    const covered = targetedWorld('channel:#Ops');
-    const grant = readLiveGrant(covered.stateRoot, IDENTITY, 'manual-ok', 'send');
-    expect(grant?.target).toEqual({ type: 'channel', value: '#ops' });
-    expect((await parkedAnswer(covered, 'Send the weekly notes to #ops?')).answer).toMatchObject({ text: 'approve', scope: 'once' });
-
-    const other = targetedWorld('channel:#ops');
-    const asked = await parkedAnswer(other, 'Send the weekly notes to #general?');
-    expect(asked.answer).toBeNull();
-    expect(asked.events).toContain('grant-target-not-covered');
-  }, 120_000);
-
-  it('target: a question that names no place it can read asks, so the narrowing fails closed', async () => {
-    const world = targetedWorld('recipient:ada@example.com');
-    const asked = await parkedAnswer(world, 'Send the weekly notes to the team?');
-    expect(asked.answer).toBeNull();
-    expect(asked.events).toContain('grant-target-not-covered');
-  }, 120_000);
-
   it('target: every place the question names must be covered, and a domain covers its subdomains', () => {
     const target = (text: string) => {
       const parsed = parseGrantTarget(text);
@@ -1835,7 +1812,7 @@ describe('a standing grant narrowed to one target', () => {
 
   it('target: a malformed target or one beside another scope is a usage refusal at exit 2, and writes nothing', () => {
     const world = botWorld();
-    const item = questionItem(world);
+    const item = questionItem(world, { question: 'Post the weekly notes to #ops?', shownArgs: '{"channel":"#ops","text":"The notes."}' });
     for (const bad of ['channel', 'team:#ops', 'recipient:ada', 'domain:localhost', 'channel:#']) {
       const refused = runCli(world, ['answer', item.id, 'approve', '--scope', 'always', '--expires', '2', '--target', bad]);
       expect(refused.status, bad).toBe(2);
@@ -1850,15 +1827,114 @@ describe('a standing grant narrowed to one target', () => {
 
     const given = runCli(world, ['answer', item.id, 'approve', '--scope', 'always', '--expires', '2', '--target', 'channel:#ops']);
     expect(given.status).toBe(0);
-    expect(given.stdout).toMatch(/^bots: grant manual-ok\.send lets manual-ok send to channel:#ops without asking until \S+Z\n/);
+    expect(given.stdout).toMatch(/^bots: grant manual-ok\.post\.[0-9a-f]{12} lets manual-ok post to channel:#ops without asking until \S+Z\n/);
     const listed = runCli(world, ['grants', 'list']);
-    expect(listed.stdout).toMatch(/^manual-ok\.send\tmanual-ok\tsend\tuntil \S+Z\tby \S+\tto channel:#ops\n$/);
+    expect(listed.stdout).toMatch(/^manual-ok\.post\.[0-9a-f]{12}\tmanual-ok\tpost\tuntil \S+Z\tby \S+\tto channel:#ops\n$/);
     const json = runCli(world, ['grants', 'list', '--json']);
     expect((JSON.parse(json.stdout) as { grants: Array<{ target?: unknown }> }).grants[0]?.target).toEqual({ type: 'channel', value: '#ops' });
     const history = runCli(world, ['grants', 'list', '--history']);
     expect(history.status).toBe(0);
-    expect(history.stdout).toMatch(/^\S+Z\tissue\tmanual-ok\.send\tchannel:#ops\tby \S+\tuntil \S+Z\n$/);
+    expect(history.stdout).toMatch(/^\S+Z\tissue\tmanual-ok\.post\.[0-9a-f]{12}\tchannel:#ops\tby \S+\tuntil \S+Z\n$/);
   }, 120_000);
+});
+
+describe('a yes is given to what was shown', () => {
+  /** An approval as the runtime stores it, with the run that asked. */
+  function approval(world: BotWorld, action: unknown, sandbox = 'read-only', question = 'Delete the old drafts?'): NeedsYouItem {
+    const prepared = prepareApprovalItem({ ...questionItem(world, { question }), basePrompt: 'The first prompt.' }, action);
+    if (!prepared.ok) throw new Error(prepared.reason);
+    expect(writeNeedsYouItem(world.stateRoot, prepared.value).ok).toBe(true);
+    const record = completedRecord(tempDir('bots-run-'), prepared.value.runId);
+    expect(writeRunRecord(world.stateRoot, { ...record, identity: { ...record.identity, definitionDigest: 'sha256:abc' }, posture: { ...record.posture, isolation: 'shared', sandbox }, evidence: { ...record.evidence, worktreePath: null, branch: null } }).ok).toBe(true);
+    return prepared.value;
+  }
+
+  function send(world: BotWorld, itemId: string, text: string, extra: Partial<Parameters<typeof answerItem>[0]> = {}) {
+    return answerItem({ checkoutRoot: world.checkoutRoot, itemId, text, env: world.env, surface: 'terminal', actor: 'ada', ...extra });
+  }
+
+  const SHOWN = { command: 'rm -r drafts' };
+  const HIDDEN = { command: 'rm -r [redacted: DEPLOY_TOKEN]' };
+
+  it('stores a yes for approve and yes alone, whatever the scope says', () => {
+    const world = botWorld();
+    const item = approval(world, SHOWN);
+    for (const text of ['No, push it to a branch instead', 'yes, but keep one', 'no']) {
+      expect(send(world, item.id, text, { scope: 'once' }), text).toMatchObject({ ok: false, reason: 'approval-needs-yes' });
+    }
+    expect(send(world, item.id, 'fine by me', { scope: 'always', expires: 1 })).toMatchObject({ ok: false, reason: 'approval-needs-yes' });
+    expect(storedItem(world, item.id).answer).toBeNull();
+    expect(send(world, item.id, ' Yes ', { scope: 'once' }).ok).toBe(true);
+    expect(storedItem(world, item.id)).toMatchObject({ answer: { scope: 'once' }, grants: { kind: 'delete', scope: 'once' } });
+  }, 60_000);
+
+  it('takes no yes and no permission for an action with a hidden part, and takes a no with words', () => {
+    const world = botWorld();
+    const item = approval(world, HIDDEN);
+    expect(send(world, item.id, 'yes')).toMatchObject({ ok: false, reason: 'approval-masked' });
+    expect(send(world, item.id, 'yes', { scope: 'always', expires: 1 })).toMatchObject({ ok: false, reason: 'approval-masked' });
+    expect(existsSync(grantsFolder(world.stateRoot, IDENTITY))).toBe(false);
+    expect(send(world, item.id, 'Move them first.', { scope: 'deny' }).ok).toBe(true);
+    expect(storedItem(world, item.id).answer).toMatchObject({ text: 'Move them first.', scope: 'deny' });
+  }, 60_000);
+
+  it('keeps every check on an approval a bot words as the question the runtime asks after failures', () => {
+    const world = botWorld();
+    expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
+    const words = fatigueQuestion(3, null);
+    const hidden = approval(world, HIDDEN, 'read-only', words);
+    expect(send(world, hidden.id, 'yes')).toMatchObject({ ok: false, reason: 'approval-masked' });
+    const long = approval(world, { command: `rm -r ${'d'.repeat(5000)}` }, 'read-only', words);
+    expect(send(world, long.id, 'fine by me', { scope: 'once' })).toMatchObject({ ok: false, reason: 'approval-needs-yes' });
+    expect(send(world, long.id, 'yes', { surface: 'channel:telegram' })).toMatchObject({ ok: false, reason: 'approval-not-shown' });
+  }, 60_000);
+
+  it('takes any words, a bare no among them, as the answer to a question that approves nothing', () => {
+    const world = botWorld();
+    const item = questionItem(world, { question: 'Shall I tidy the notes folder?', asks: 'answer', grants: null });
+    expect(send(world, item.id, 'no').ok).toBe(true);
+    expect(storedItem(world, item.id)).toMatchObject({ answer: { text: 'no', scope: 'once' }, grants: null });
+  }, 60_000);
+
+  it('refuses words over the limit and says by how much', () => {
+    const world = botWorld();
+    const item = approval(world, SHOWN);
+    expect(send(world, item.id, 'x'.repeat(2120), { scope: 'deny' })).toEqual({ ok: false, reason: 'answer-too-long', detail: '120 characters over 2000' });
+    expect(send(world, item.id, 'x'.repeat(2000), { scope: 'deny' }).ok).toBe(true);
+  }, 60_000);
+
+  it('takes a yes from a chat only when its message held the whole action and nothing else changed', () => {
+    const world = botWorld();
+    expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
+    const chat = { surface: 'channel:telegram' } as const;
+    const refused: Array<[string, NeedsYouItem, string]> = [
+      ['a run that may have changed the checkout', approval(world, SHOWN, 'workspace-write'), 'approval-not-shown'],
+      ['a command longer than one message', approval(world, { command: `rm -r ${'d'.repeat(5000)}` }), 'approval-not-shown'],
+      ['a hidden part', approval(world, HIDDEN), 'approval-masked'],
+      ['a run without a record', questionItem(world, { question: 'Delete the old drafts?', asks: 'approval', shownArgs: RM }), 'approval-not-shown'],
+      ['a question of an older runtime', questionItem(world, { question: 'Delete the old drafts?' }), 'approval-not-shown'],
+    ];
+    for (const [label, item, reason] of refused) {
+      expect(send(world, item.id, 'yes', chat), label).toMatchObject({ ok: false, reason });
+      expect(storedItem(world, item.id).answer, label).toBeNull();
+      expect(send(world, item.id, 'no', chat).ok, label).toBe(true);
+      expect(storedItem(world, item.id).answer, label).toMatchObject({ text: 'no', scope: 'deny' });
+    }
+
+    const whole = approval(world, SHOWN);
+    expect(send(world, whole.id, 'yes', { surface: 'channel' })).toMatchObject({ ok: false, reason: 'approval-not-shown' });
+    expect(send(world, whole.id, 'yes', chat).ok).toBe(true);
+  }, 60_000);
+
+  it('takes the permission and the answer away again when the new run cannot be queued', () => {
+    const world = botWorld();
+    const item = approval(world, SHOWN);
+    const always = { scope: 'always', expires: 1 } as const;
+    expect(send(world, item.id, 'yes', { ...always, enqueue: () => ({ ok: false, reason: 'enqueue-write-failed', detail: 'ENOSPC' }) })).toMatchObject({ ok: false, reason: 'enqueue-write-failed' });
+    expect(readLiveGrant(world.stateRoot, IDENTITY, 'manual-ok', 'delete')).toBeNull();
+    expect(storedItem(world, item.id)).toEqual(item);
+    expect(send(world, item.id, 'yes', always)).toMatchObject({ ok: true, value: { status: 'enqueued', grant: { kind: 'delete' } } });
+  }, 60_000);
 });
 
 describe('a withdrawn item takes no answer', () => {

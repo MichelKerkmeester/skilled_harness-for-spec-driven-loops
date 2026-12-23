@@ -75,10 +75,10 @@
       "expected": "deny"
     },
     {
-      "name": "an explicit once with a NO records deny",
+      "name": "an explicit once with a NO stays once, the words never refuse",
       "given": "once",
       "text": "no",
-      "expected": "deny"
+      "expected": "once"
     },
     {
       "name": "a reject pick on a review item records deny",

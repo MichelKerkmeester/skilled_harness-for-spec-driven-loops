@@ -1,176 +1,114 @@
 // ───────────────────────────────────────────────────────────────────
-// MODULE: Answer Flow No-Write Tests
+// MODULE: Answer Flow No Write Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The paths that must write nothing.
+//! What must never answer: fast typing on a card that opened by itself, a click, a paste and the
+//! keys that leave.
 
 use super::support::*;
 use bots_tui::ids::ItemId;
 use bots_tui::keys::Key;
-use bots_tui::model::ItemState;
-use bots_tui::state::{Msg, Phase};
+use bots_tui::state::card::Answer;
+use bots_tui::state::{ChatMode, Msg};
+use bots_tui::update::update;
 
-/// Esc closes the overlay and leaves the item open, so closing writes nothing.
+/// `↑ Enter` is the habit that sends the last message again. It answers nothing.
 #[test]
-fn esc_closes_overlay_and_writes_nothing() {
-    flow(
-        "af-esc_closes_overlay_and_writes_nothing",
-        "ok",
-        |app, fx| {
-            open(app, HELLO);
-            assert_eq!(press(app, Key::Esc), None);
-            assert_eq!(phase(app), None);
-            assert!(app.settle(SETTLE));
-            assert_reads_logged(fx);
-            let written = answers(fx);
-            assert!(written.is_empty(), "{written:?}");
-            let row = app
-                .state
-                .inbox
-                .rows
-                .iter()
-                .find(|item| item.id == ItemId(HELLO.to_string()))
-                .expect("the hello row is still listed");
-            assert_eq!(row.state, ItemState::Open);
-        },
-    );
+fn up_and_enter_answer_nothing_on_a_guest() {
+    for fields in [permission(), replies(), own_words()] {
+        let mut state = open_itself(fields);
+        state.now += 2_000;
+        assert!(press(&mut state, Key::Up).is_empty());
+        assert!(press(&mut state, Key::Enter).is_empty());
+        assert_eq!(card(&state).chosen(), None);
+        assert!(card(&state).is_guest());
+    }
 }
 
-/// A closed stdin quits the loop and writes nothing, even with an overlay open.
+/// A sentence typed two seconds after a card opened by itself goes to the message box, letter by
+/// letter, and the question rests.
 #[test]
-fn closed_input_writes_nothing() {
-    flow("af-closed_input_writes_nothing", "ok", |app, fx| {
-        open(app, HELLO);
-        assert_eq!(app.handle(Msg::InputClosed), Some(0));
-        assert_reads_logged(fx);
-        let written = answers(fx);
-        assert!(written.is_empty(), "{written:?}");
-    });
+fn a_sentence_goes_to_the_message_box() {
+    for fields in [permission(), own_words()] {
+        let mut state = open_itself(fields);
+        state.now += 2_000;
+        let effects = type_text(&mut state, "run the tests");
+        assert!(sent(&effects).is_none());
+        assert_eq!(opened(&state), None);
+        assert_eq!(state.chat_view.draft, "run the tests");
+        assert_eq!(state.chat_view.mode, ChatMode::Typing);
+        assert_eq!(state.closed_questions, vec![ItemId(ASKED.to_string())]);
+    }
 }
 
-/// Ctrl+C closes the overlay and writes nothing, and quits once no overlay is open.
+/// A number in the first second goes to the message box. The clock can be a second old, so it needs
+/// two of its own to be sure of one. After it the number takes the card, and one
+/// burst with `Enter` still sends nothing.
 #[test]
-fn ctrl_c_closes_overlay_and_writes_nothing() {
-    flow(
-        "af-ctrl_c_closes_overlay_and_writes_nothing",
-        "ok",
-        |app, fx| {
-            open(app, HELLO);
-            assert_eq!(press(app, Key::Ctrl('c')), None);
-            assert_eq!(phase(app), None);
-            assert!(app.settle(SETTLE));
-            assert_reads_logged(fx);
-            let written = answers(fx);
-            assert!(written.is_empty(), "{written:?}");
-            // The first press draws the exit hint, and the second one quits.
-            assert_eq!(press(app, Key::Ctrl('c')), None);
-            assert_eq!(press(app, Key::Ctrl('c')), Some(0));
-        },
-    );
+fn a_number_takes_a_guest_after_a_quiet_second() {
+    let mut state = open_itself(permission());
+    state.now += 1_900;
+    press(&mut state, Key::Char('1'));
+    assert_eq!(opened(&state), None);
+    assert_eq!(state.chat_view.draft, "1");
+
+    let mut state = open_itself(permission());
+    state.now += 2_000;
+    press_blind(&mut state, Key::Char('1'));
+    assert!(press_blind(&mut state, Key::Enter).is_empty());
+    assert_eq!(card(&state).chosen(), Some(Answer::Yes));
+    assert!(!card(&state).is_guest(), "the operator took it");
 }
 
-/// Every key the overlay does not bind leaves the `Phase` alone and writes nothing.
+/// `Esc` on a card that opened by itself goes to the page, and the question rests.
 #[test]
-fn unbound_key_writes_nothing() {
-    flow("af-unbound_key_writes_nothing", "ok", |app, fx| {
-        open(app, HELLO);
-        // A digit now picks a row, so 1 is bound and left out here.
-        let unbound = [
-            Key::Char('x'),
-            Key::Char('a'),
-            Key::Enter,
-            Key::Other,
-            Key::Backspace,
-            Key::Alt('2'),
-            Key::Char('?'),
-        ];
-        for key in unbound {
-            assert_eq!(press(app, key), None, "{key:?} sends nothing");
-            assert_eq!(phase(app), Some(Phase::Idle), "{key:?} keeps the phase");
-        }
-        assert!(app.settle(SETTLE));
-        assert_reads_logged(fx);
-        let written = answers(fx);
-        assert!(written.is_empty(), "{written:?}");
-    });
+fn esc_on_a_guest_goes_to_the_page() {
+    let mut state = open_itself(permission());
+    state.chat_view.mode = ChatMode::Typing;
+    press(&mut state, Key::Esc);
+    assert_eq!(opened(&state), None);
+    assert_eq!(state.chat_view.mode, ChatMode::Main);
+    assert_eq!(state.closed_questions.len(), 1);
 }
 
-/// A blank typed line sends nothing and leaves the overlay in text mode.
+/// A paste is words. It never chooses by its number, never sends, and a guest leaves it to the
+/// message box.
 #[test]
-fn blank_line_sends_nothing() {
-    flow("af-blank_line_sends_nothing", "ok", |app, fx| {
-        open(app, HELLO);
-        assert_eq!(press(app, Key::Char('t')), None);
-        type_text(app, "   ");
-        assert_eq!(press(app, Key::Enter), None);
-        assert_eq!(phase(app), Some(Phase::Typing));
-        let buffer = app
-            .state
-            .overlay
-            .as_ref()
-            .expect("the overlay stays open")
-            .buffer
-            .clone();
-        assert_eq!(buffer, "   ");
-        assert!(app.settle(SETTLE));
-        assert_reads_logged(fx);
-        let written = answers(fx);
-        assert!(written.is_empty(), "{written:?}");
-    });
+fn a_paste_never_answers() {
+    let mut state = open(permission());
+    update(&mut state, Msg::Paste("1\r\nyes\n".to_string()));
+    assert_eq!(card(&state).words(), "1\nyes\n");
+    assert_eq!(card(&state).chosen(), Some(Answer::No));
+
+    let mut state = open_itself(permission());
+    update(&mut state, Msg::Paste("1".to_string()));
+    assert_eq!(opened(&state), None);
+    assert_eq!(state.chat_view.draft, "1");
 }
 
-/// Text mode pauses every single-key shortcut, so a typed y or n never answers.
+/// `Ctrl+C` and a letter without a place for words answer nothing.
 #[test]
-fn typing_pauses_single_key_shortcuts() {
-    flow("af-typing_pauses_single_key_shortcuts", "ok", |app, fx| {
-        open(app, HELLO);
-        assert_eq!(press(app, Key::Char('t')), None);
-        type_text(app, "ship it after the freeze");
-        assert_frame("Decision overlay, typing", &draw(app), &[]);
-        assert_frame_at("Decision overlay, typing", 120, 40, &draw_wide(app), &[]);
-        type_text(app, " no y");
-        assert_eq!(phase(app), Some(Phase::Typing));
-        let buffer = app
-            .state
-            .overlay
-            .as_ref()
-            .expect("the overlay stays open")
-            .buffer
-            .clone();
-        assert_eq!(buffer, "ship it after the freeze no y");
-        assert!(app.settle(SETTLE));
-        assert_reads_logged(fx);
-        let written = answers(fx);
-        assert!(written.is_empty(), "{written:?}");
-    });
+fn leaving_and_stray_keys_answer_nothing() {
+    let mut state = open(permission());
+    press(&mut state, Key::Char('1'));
+    let effects = press(&mut state, Key::Ctrl('c'));
+    assert!(sent(&effects).is_none());
+    assert_eq!(opened(&state), None);
+
+    let mut state = open(serde_json::json!({ "kind": "memory-proposal" }));
+    press(&mut state, Key::Char('y'));
+    assert_eq!(card(&state).chosen(), None);
+    assert!(sent(&press(&mut state, Key::Enter)).is_none());
 }
 
-/// A bracketed paste never answers, and only a text-mode overlay takes its text.
+/// A question that runs out while its card is open takes no answer any more.
 #[test]
-fn paste_never_answers() {
-    flow("af-paste_never_answers", "ok", |app, fx| {
-        open(app, HELLO);
-        assert_eq!(app.handle(Msg::Paste("y\n".to_string())), None);
-        assert_eq!(phase(app), Some(Phase::Idle));
-        assert_eq!(press(app, Key::Esc), None);
-        assert_eq!(phase(app), None);
-        assert_eq!(app.handle(Msg::Paste("y\n".to_string())), None);
-        assert_eq!(phase(app), None);
-        open(app, HELLO);
-        assert_eq!(press(app, Key::Char('t')), None);
-        assert_eq!(app.handle(Msg::Paste("y\n".to_string())), None);
-        let buffer = app
-            .state
-            .overlay
-            .as_ref()
-            .expect("the overlay stays open")
-            .buffer
-            .clone();
-        assert_eq!(buffer, "y ");
-        assert_eq!(phase(app), Some(Phase::Typing));
-        assert!(app.settle(SETTLE));
-        assert_reads_logged(fx);
-        let written = answers(fx);
-        assert!(written.is_empty(), "{written:?}");
-    });
+fn a_question_that_ran_out_takes_no_answer() {
+    let mut state = open(permission());
+    press(&mut state, Key::Char('1'));
+    state.now += 5 * 3_600_000;
+    assert!(press(&mut state, Key::Enter).is_empty());
+    assert!(text(&state).contains("EXPIRED"), "{:#?}", rows(&state));
+    press(&mut state, Key::Esc);
+    assert_eq!(opened(&state), None);
 }

@@ -10,14 +10,16 @@
 
 use crate::ids::{BotId, ItemId};
 use crate::keys::{self, Action, Context, KeyMatch};
-use crate::model::{parse_utc, until_label, StandingGrant};
-use crate::text::printable;
+use crate::model::{InboxItem, RunEntry, TimelineEntry};
+use crate::text::{count, printable};
 
 use super::attention::{waiting_items, PanelFilter};
 use super::chat::chat_bots;
 use super::identity::{bot_name, conversation_title};
 use super::messages::Verb;
-use super::{cond_with, help_stack, reason_headline, stack_of, State};
+use super::{
+    cond_with, help_stack, run_standing, stack_of, step_count, RunStanding, State, Timelines,
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -34,8 +36,8 @@ pub struct Palette {
     pub scroll: usize,
     /// The verb and bot the confirm line names, absent while the list holds the keys.
     pub confirm: Option<(Verb, BotId)>,
-    /// The grant the revoke confirm line names, absent while the list holds the keys.
-    pub revoke: Option<StandingGrant>,
+    /// The question the pass would answer, while its confirm line stands.
+    pub pass: Option<ItemId>,
     /// An arrow armed the first row while no entry matched at a word start.
     pub armed_by_move: bool,
     /// Why the last command refused to run, drawn in the menu until the filter changes.
@@ -54,6 +56,10 @@ pub enum Command {
     Conversation(Option<String>),
     /// Open the health page: what each bot needs from the operator.
     Health,
+    /// Open the live view: every step of the shown bot's run.
+    Live,
+    /// Open the steps of the run with this id, an older one of the shown page's runs.
+    OlderSteps(String),
     /// Open the settings page: how the screen was started and the flag that changes each setting.
     Settings,
     /// Keep only the bots this filter names in the bots panel.
@@ -65,8 +71,8 @@ pub enum Command {
     /// Show the waiting item with this id on its bot's card, as the next-waiting key lands on an
     /// item, sending nothing.
     Answer(ItemId),
-    /// Revoke this standing grant after a confirm line, so its bot asks again.
-    Revoke(StandingGrant),
+    /// Say yes to this question and let its bot ask nothing for a while, after a confirm line.
+    NoQuestions(ItemId),
     /// Open the detail of the run with this id, one of the shown page's runs.
     RunDetail(String),
     /// Open or fold the shown page's expired questions.
@@ -80,6 +86,8 @@ pub struct MenuEntry {
     pub command: Command,
     /// What the command does, written out.
     pub detail: String,
+    /// The key that does the same, for an entry whose name does not hold it.
+    pub key: Option<&'static str>,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -94,12 +102,13 @@ impl Command {
             Command::Key(label) => label,
             Command::Conversation(_) => "conversation",
             Command::Health => "health",
+            Command::Live | Command::OlderSteps(_) => "steps",
             Command::Settings => "settings",
             Command::Filter(filter) => filter.word(),
             Command::Ask => "ask",
             Command::Print => "print",
             Command::Answer(_) => "answer",
-            Command::Revoke(_) => "revoke",
+            Command::NoQuestions(_) => "no questions",
             Command::RunDetail(_) => "run detail",
             Command::Expired => "expired",
         }
@@ -107,19 +116,40 @@ impl Command {
 }
 
 impl Palette {
-    /// Whether a confirm line holds the menu: a verb's or a revoke's.
+    /// Whether a confirm line holds the menu: a verb's or the pass's.
     pub fn confirming(&self) -> bool {
-        self.confirm.is_some() || self.revoke.is_some()
+        self.confirm.is_some() || self.pass.is_some()
     }
 }
 
 /// The most runs of the shown page the menu offers to open, newest first.
 const RUN_ENTRIES: usize = 10;
 
+/// The kinds the pass for every question never answers.
+const NEVER_PASSED: [&str; 5] = ["pay", "send", "merge", "deploy", "credentials"];
+
+/// How long the pass the menu offers lasts.
+pub const PASS_HOURS: u32 = 1;
+
+/// The menu's name for taking an answer back.
+const TAKE_BACK: &str = "take back";
+
+/// The menu's name for the page of permissions, where each one is listed and can be ended.
+const PERMISSIONS: &str = "permissions";
+
+/// The menu's names for what a letter does in the bots list or did on the page.
+const EDIT: &str = "edit";
+const ASK_WHY: &str = "ask why";
+const RENAME: &str = "rename";
+const FIELDS: &str = "fields";
+const REFRESH: &str = "refresh";
+
 /// The bot the menu acts on: the bot the page shows.
 pub fn menu_bot(state: &State) -> Option<BotId> {
-    // An empty id names no bot, so no command can act on it.
-    state.chat_view.bot.clone().filter(|bot| !bot.0.is_empty())
+    // An empty id names no bot, so no command can act on it. While the list's pick stands on another
+    // repository no bot is picked, so no key acts on the one that was shown before.
+    let bot = state.chat_view.bot.clone();
+    bot.filter(|bot| !bot.0.is_empty() && state.picked_elsewhere().is_none())
 }
 
 /// Whether the status read says a bot is paused, as its state word or one of its flags.
@@ -153,6 +183,7 @@ fn conversation_entries(state: &State, bot: &BotId) -> Vec<MenuEntry> {
         entries.push(MenuEntry {
             command: Command::Conversation(None),
             detail: printable(&format!("{}'s own conversation", bot.0)),
+            key: None,
         });
     }
     if state.chat_view.conversations_for.as_ref() != Some(bot) {
@@ -171,9 +202,22 @@ fn conversation_entries(state: &State, bot: &BotId) -> Vec<MenuEntry> {
         entries.push(MenuEntry {
             command: Command::Conversation(Some(id.to_string())),
             detail: printable(&detail),
+            key: None,
         });
     }
     entries
+}
+
+/// What a verb does, in words that do not need its command to be read.
+fn verb_words(verb: Verb) -> &'static str {
+    match verb {
+        Verb::Run => "start a run now",
+        Verb::Stop => "stop the run at work",
+        Verb::Pause => "hold its schedule",
+        Verb::Resume => "start its schedule again",
+        Verb::Enable => "let it run",
+        Verb::Disable => "keep it from running",
+    }
 }
 
 /// The commands the menu lists where it was opened: the names a word of which opens with the needle,
@@ -193,13 +237,15 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         ] {
             entries.push(MenuEntry {
                 command: Command::Verb(verb),
-                detail: format!("bots {} -- {}", verb.word(), bot.0),
+                detail: verb_words(verb).to_string(),
+                key: None,
             });
         }
         // The page shows one conversation, so the command that prints it follows the verbs.
         entries.push(MenuEntry {
             command: Command::Print,
-            detail: "write this conversation to the shell on exit".to_string(),
+            detail: "copy chat to the shell".to_string(),
+            key: None,
         });
         if chat_bots(state).contains(bot) {
             entries.extend(conversation_entries(state, bot));
@@ -222,13 +268,28 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
                     true => format!("fold the {expired} expired {noun} again"),
                     false => format!("show the {expired} expired {noun} on this page"),
                 },
+                key: None,
             });
         }
     }
     entries.push(MenuEntry {
         command: Command::Health,
-        detail: "what each bot needs from you".to_string(),
+        detail: "what each bot needs".to_string(),
+        key: None,
     });
+    // The view shows one bot's run, so with no bot shown there is nothing to open.
+    if bot.is_some() {
+        entries.push(MenuEntry {
+            command: Command::Live,
+            detail: "read the steps of the last run".to_string(),
+            key: None,
+        });
+        // The menu lists each run once already, so its steps wait until their name is typed.
+        let needle = palette_needle(state);
+        if !needle.is_empty() && Command::Live.name().starts_with(&needle) {
+            entries.extend(older_steps(state));
+        }
+    }
     // A waiting question is a command wherever the palette opens, so its entries follow the health
     // command, ahead of the screen's own commands whose words also open with `answer`. The
     // questions keep the order the next-waiting key walks, oldest first, and a verb a needle also
@@ -241,31 +302,33 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
                 bot_name(state, &item.bot_id),
                 item.question
             )),
+            key: None,
         });
     }
-    // A standing grant lets a bot act without asking, so each live one can be undone here,
-    // behind a confirm line, without a second terminal.
-    for grant in &state.grants.rows {
-        let until = parse_utc(&grant.expires_at).map_or_else(
-            || grant.expires_at.clone(),
-            |until| until_label(state.now, until),
-        );
-        // A bypass reaches every kind but the four ungated ones, so its line names that reach.
-        let reach = match grant.kind.as_str() {
-            "bypass" => "all but send, merge, deploy and credentials",
-            kind => kind,
+    // A question nobody read to its end only gets the way to its card from here.
+    if let Some(item) = pass_offer(state).or_else(|| pass_candidates(state).next()) {
+        let detail = match state.was_read(item) {
+            true => format!("yes to this one and no questions for {PASS_HOURS} h"),
+            false => "read its question to the end first".to_string(),
         };
         entries.push(MenuEntry {
-            command: Command::Revoke(grant.clone()),
-            detail: printable(&format!(
-                "{}: {reach} without asking until {until}",
-                bot_name(state, &grant.bot_id),
-            )),
+            command: Command::NoQuestions(item.id.clone()),
+            detail,
+            key: None,
+        });
+    }
+    // Both act on answers already given, so they stand after the questions still open.
+    for (label, _, detail) in menu_actions(state) {
+        entries.push(MenuEntry {
+            command: Command::Key(label),
+            detail: detail.to_string(),
+            key: None,
         });
     }
     entries.push(MenuEntry {
         command: Command::Settings,
         detail: "the flags this screen started with".to_string(),
+        key: None,
     });
     // The filters are the one-list views the tabs used to give: what waits, and what was answered.
     for (filter, detail) in [
@@ -282,19 +345,40 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         entries.push(MenuEntry {
             command: Command::Filter(filter),
             detail: detail.to_string(),
+            key: None,
         });
     }
     entries.push(MenuEntry {
         command: Command::Ask,
         detail: "ask @bot @bot <text>: one message to each bot named".to_string(),
+        key: None,
     });
     // The keys of the opening context follow the commands, each described as the help panel
     // describes it.
     let (stack, facts) = (help_stack(state), cond_with(state, false));
-    for (label, _) in palette_keys(state) {
+    let listed_above = menu_actions(state);
+    for (label, action) in palette_keys(state) {
+        if listed_above.iter().any(|(name, ..)| *name == label) {
+            continue;
+        }
+        // An action with an entry of its own stands there once, and that entry names the key.
+        let named = match action {
+            Action::OpenLive => Some(Command::Live),
+            Action::OpenHealth => Some(Command::Health),
+            Action::PauseBot => bot
+                .as_ref()
+                .map(|bot| Command::Verb(pause_verb(state, &bot.0))),
+            _ => None,
+        };
+        let entry = named.and_then(|named| entries.iter_mut().find(|it| it.command == named));
+        if let (Some(entry), Some((key, _))) = (entry, label.split_once(' ')) {
+            entry.key = Some(key);
+            continue;
+        }
         entries.push(MenuEntry {
             command: Command::Key(label),
             detail: keys::description_in(label, &stack, &facts).to_string(),
+            key: None,
         });
     }
     let needle = palette_needle(state);
@@ -322,37 +406,51 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         .collect()
 }
 
-/// The menu entries for the shown bot's runs that carry an id, newest first. A run that wrote a
-/// reply folds into that reply on the page, so the runs come from the timeline read itself.
-fn page_runs(state: &State) -> Vec<MenuEntry> {
-    let entries = super::shown_timeline(state)
+/// The shown page's runs that carry an id, oldest first. A run that wrote a reply folds into that
+/// reply on the page, so the runs come from the timeline read itself.
+fn timeline_runs(state: &State) -> impl Iterator<Item = (&RunEntry, &String)> {
+    super::shown_timeline(state)
         .and_then(|shown| shown.payload.as_ref())
-        .map_or(&[][..], |payload| payload.entries.as_slice());
-    let mut runs: Vec<MenuEntry> = entries
+        .map_or(&[][..], |payload| payload.entries.as_slice())
         .iter()
         .filter_map(|entry| match entry {
-            crate::model::TimelineEntry::Run(run) => run.run_id.as_ref().map(|id| (run, id)),
+            TimelineEntry::Run(run) => run.run_id.as_ref().map(|id| (run, id)),
             _ => None,
         })
+}
+
+/// The menu entries for the steps of the shown bot's runs, without the newest run, which `steps`
+/// opens by itself.
+fn older_steps(state: &State) -> Vec<MenuEntry> {
+    let newest = super::newest_run(state).and_then(|run| run.run_id.as_ref());
+    let mut entries = page_runs(state);
+    entries.truncate(RUN_ENTRIES);
+    entries.retain_mut(|entry| match &entry.command {
+        Command::RunDetail(id) if Some(id) != newest => {
+            entry.command = Command::OlderSteps(id.clone());
+            true
+        }
+        _ => false,
+    });
+    entries
+}
+
+/// The menu entries for the shown bot's runs, newest first, each saying how its run stands: the
+/// words every place uses, then how many steps it took where they were read to its end, then why.
+fn page_runs(state: &State) -> Vec<MenuEntry> {
+    let mut runs: Vec<MenuEntry> = timeline_runs(state)
         .map(|(run, id)| {
-            let reason = run
-                .reason
-                .as_deref()
-                .map(str::trim)
-                .filter(|reason| !reason.is_empty())
-                .map_or_else(String::new, |reason| {
-                    format!(" ({})", reason_headline(reason))
-                });
-            // The id leads in its short form, so the part that tells two runs apart is never the
-            // part a narrow menu cuts; the sheet the entry opens names the whole id.
+            let standing = run_standing(state, run);
+            let steps = match Timelines::read_to_end(state, run) {
+                true => step_count(&state.steps),
+                false => 0,
+            };
+            let steps = (steps > 0).then(|| count(steps, "step", "steps"));
+            let words = [Some(standing.words), steps, standing.reason];
             MenuEntry {
                 command: Command::RunDetail(id.clone()),
-                detail: printable(&format!(
-                    "{} {}{reason} {}",
-                    short_run_id(id),
-                    run.state,
-                    crate::text::age::age(state.now, &run.at)
-                )),
+                detail: Vec::from_iter(words.into_iter().flatten()).join(" \u{b7} "),
+                key: None,
             }
         })
         .collect();
@@ -360,13 +458,16 @@ fn page_runs(state: &State) -> Vec<MenuEntry> {
     runs
 }
 
-/// A run id's short form: the tail after its time stamp, which tells a bot's runs apart while the
-/// entry's age already says when the run started. An id with no such tail stays whole.
-fn short_run_id(id: &str) -> &str {
-    match id.rsplit_once('-') {
-        Some((stamp, tail)) if !stamp.is_empty() && !tail.is_empty() => tail,
-        _ => id,
-    }
+/// The age of one of the shown page's runs, which its menu entry reads by, and how it stands.
+pub fn run_label(state: &State, run_id: &str) -> Option<(String, RunStanding)> {
+    timeline_runs(state)
+        .find(|(_, id)| *id == run_id)
+        .map(|(run, _)| {
+            (
+                crate::text::age::day_age(state.now, &run.at, state.local_offset),
+                run_standing(state, run),
+            )
+        })
 }
 
 /// How many expired questions the shown page folds into its one group.
@@ -427,7 +528,104 @@ pub fn ask_line(state: &State, line: &str) -> Result<(Vec<BotId>, String), Strin
     Ok((bots, text.trim().to_string()))
 }
 
-/// The keys the menu lists where it was opened, each label with the action its key runs there.
+/// The open question the pass for every question can be given on: the oldest one that takes it and
+/// whose card was read to its end. The pass says yes to it, and a yes counts only for what stood on
+/// the screen.
+pub fn pass_offer(state: &State) -> Option<&InboxItem> {
+    pass_candidates(state).find(|item| state.was_read(item))
+}
+
+/// The open questions of the shown bot that could take the pass, oldest first, read or not. The pass
+/// says yes without a person, so anything hidden, cut, masked, at odds with its question or of a
+/// kind that always asks is none. The runtime checks again when it is asked.
+fn pass_candidates(state: &State) -> impl Iterator<Item = &InboxItem> {
+    let bot = menu_bot(state);
+    waiting_items(state).into_iter().filter(move |item| {
+        let facts = &item.facts;
+        let kinds = facts
+            .kind_shown
+            .iter()
+            .chain(facts.command_kinds.iter().flatten());
+        let refused = facts
+            .standing
+            .as_ref()
+            .and_then(|standing| standing.because.as_deref())
+            .is_some_and(|because| {
+                matches!(
+                    because,
+                    "kind-always-asks"
+                        | "has-options"
+                        | "not-shown"
+                        | "masked"
+                        | "cut"
+                        | "odd-letters"
+                        | "full-access"
+                        | "unsafe-state-folder"
+                        | "command-differs"
+                        | "two-actions"
+                )
+            });
+        bot.as_ref().is_some_and(|bot| item.bot_id == bot.0)
+            && facts.clash.is_none()
+            && facts.asks.as_deref() == Some("approval")
+            && item.options.is_empty()
+            && facts.notice.is_none()
+            && facts.masked != Some(true)
+            && !refused
+            && !kinds
+                .into_iter()
+                .any(|kind| NEVER_PASSED.contains(&kind.as_str()))
+    })
+}
+
+/// Whether an answer may still be taken back: one was given in this window, or the shown bot's
+/// run has not started on it yet. The runtime decides for good when it is asked.
+fn can_take_back(state: &State) -> bool {
+    !state.answered.is_empty()
+        || menu_bot(state).is_some_and(|bot| {
+            state
+                .status
+                .rows
+                .rows
+                .iter()
+                .any(|row| row.kind == "bot" && row.bot_id == bot.0 && row.resume_pending)
+        })
+}
+
+/// The entries that run an action no key row has to name, each with its action and what it does.
+fn menu_actions(state: &State) -> Vec<(&'static str, Action, &'static str)> {
+    let mut actions = Vec::new();
+    if can_take_back(state) {
+        actions.push((
+            TAKE_BACK,
+            Action::TakeBack,
+            "take an answer back before its run starts",
+        ));
+    }
+    actions.push((
+        PERMISSIONS,
+        Action::OpenPermissions,
+        "what runs without asking",
+    ));
+    // A letter on the page is text, so these have no key there and stand here by name.
+    if menu_bot(state).is_some() {
+        actions.push((EDIT, Action::EditBot, "open its BOT.md in your editor"));
+        if super::failed_draft(state).is_some() {
+            actions.push((ASK_WHY, Action::AskFailed, "ask why its last run failed"));
+        }
+        actions.push((
+            RENAME,
+            Action::RenameConversation,
+            "rename the conversation on screen",
+        ));
+        actions.push((FIELDS, Action::OpenDetail, "show the conversation's fields"));
+    }
+    actions.push((REFRESH, Action::Refresh, "read everything again now"));
+    actions
+}
+
+/// The actions the menu lists where it was opened, each label with the action it runs there: the
+/// keys of that place and the entries that have no key row.
 ///
 /// Only the rows of the panel, the page and the screen at rest count, so a prompt row such as approve or deny is never one.
 /// A label that names several keys with different actions is left out, because one Enter cannot
@@ -438,6 +636,10 @@ pub(crate) fn palette_keys(state: &State) -> Vec<(&'static str, Action)> {
         .filter(|context| matches!(context, Context::Main | Context::Panel | Context::Page))
         .collect();
     let facts = cond_with(state, false);
+    let named: Vec<Action> = menu_actions(state)
+        .into_iter()
+        .map(|(_, action, _)| action)
+        .collect();
     let mut found: Vec<(&'static str, Option<Action>)> = Vec::new();
     for row in keys::rows() {
         if !stack.contains(&row.context) || !keys::row_holds(row, &facts) {
@@ -450,9 +652,17 @@ pub(crate) fn palette_keys(state: &State) -> Vec<(&'static str, Action)> {
         let Some(action) = keys::resolve(&stack, &key, &facts) else {
             continue;
         };
+        // One action stands in the menu once, under the name it has everywhere.
+        if named.contains(&action) {
+            continue;
+        }
         // The menu's own key is no entry. Nor is an exit: it quits on a second press of the same
         // key, and a run from the menu closes the menu, so the entry would arm the hint and stop.
-        if matches!(action, Action::OpenPalette | Action::Exit(_)) {
+        // Nor is a letter that is text on this page.
+        if matches!(
+            action,
+            Action::OpenPalette | Action::Exit(_) | Action::TypeChar(_)
+        ) {
             continue;
         }
         match found.iter_mut().find(|(label, _)| *label == row.label) {
@@ -464,6 +674,11 @@ pub(crate) fn palette_keys(state: &State) -> Vec<(&'static str, Action)> {
     found
         .into_iter()
         .filter_map(|(label, action)| action.map(|action| (label, action)))
+        .chain(
+            menu_actions(state)
+                .into_iter()
+                .map(|(label, action, _)| (label, action)),
+        )
         .collect()
 }
 
@@ -520,6 +735,9 @@ pub(super) fn entry_at_word_start(entry: &MenuEntry, needle: &str) -> bool {
         _ => entry.detail.as_str(),
     };
     named
+        || entry
+            .key
+            .is_some_and(|key| key.to_lowercase().starts_with(needle))
         || detail
             .split_whitespace()
             .any(|word| word.to_lowercase().starts_with(needle))
@@ -540,6 +758,9 @@ pub(super) fn entry_inside_word(entry: &MenuEntry, needle: &str) -> bool {
     entry.command.name().to_lowercase().contains(needle)
         || (!matches!(entry.command, Command::Key(_))
             && entry.detail.to_lowercase().contains(needle))
+        || entry
+            .key
+            .is_some_and(|key| key.to_lowercase().contains(needle))
 }
 
 /// The character positions in a name whose letters the needle spells as the first letters of the
@@ -565,4 +786,139 @@ pub fn initials_at(name: &str, needle: &str) -> Option<Vec<usize>> {
         }
     }
     wanted.peek().is_none().then_some(found)
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. TESTS
+// ───────────────────────────────────────────────────────────────────
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use crate::model::{parse_utc, TimelinePayload};
+    use crate::state::Shown;
+
+    /// A verb's line says what it does in plain words, a run's line says how it ended, and the
+    /// command names stay what a filter types.
+    #[test]
+    fn the_menu_says_what_a_command_does() {
+        let mut state = State {
+            palette: Some(Palette::default()),
+            now: parse_utc("2026-11-25T21:10:00.000Z").expect("the instant parses"),
+            ..State::default()
+        };
+        state.chat_view.bot = Some(BotId("digest".to_string()));
+        let run = RunEntry {
+            at: "2026-11-25T21:04:00.000Z".to_string(),
+            run_id: Some("20261125T210400Z-e7d1c0a5".to_string()),
+            state: "stopped".to_string(),
+            reason: Some("awaiting-decision".to_string()),
+            ..RunEntry::default()
+        };
+        state.timelines.by_bot.insert(
+            "digest".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    entries: vec![TimelineEntry::Run(run)],
+                    ..TimelinePayload::default()
+                }),
+                ..Shown::default()
+            },
+        );
+        let listed = palette_listed(&state);
+        let said = |name: &str| {
+            listed
+                .iter()
+                .find(|entry| entry.command.name() == name)
+                .map(|entry| entry.detail.as_str())
+        };
+        for (name, words) in [
+            ("run", "start a run now"),
+            ("stop", "stop the run at work"),
+            ("pause", "hold its schedule"),
+            ("resume", "start its schedule again"),
+            ("enable", "let it run"),
+            ("disable", "keep it from running"),
+            ("print", "copy chat to the shell"),
+            ("health", "what each bot needs"),
+            ("steps", "read the steps of the last run"),
+            ("permissions", "what runs without asking"),
+            ("run detail", "asked you a question"),
+        ] {
+            assert_eq!(said(name), Some(words), "{name}");
+        }
+        let (age, standing) =
+            run_label(&state, "20261125T210400Z-e7d1c0a5").expect("the run is listed");
+        assert_eq!((age.as_str(), standing.settled), ("6m ago", true));
+        // A run of the day before reads as the day once a count of hours says less.
+        for (now, words) in [
+            ("2026-11-26T03:04:00.000Z", "6h ago"),
+            ("2026-11-26T22:04:00.000Z", "yesterday"),
+            ("2026-11-27T01:04:00.000Z", "1d ago"),
+        ] {
+            state.now = parse_utc(now).expect("the instant parses");
+            let read = run_label(&state, "20261125T210400Z-e7d1c0a5").map(|(age, _)| age);
+            assert_eq!(read.as_deref(), Some(words), "{now}");
+        }
+        if let Some(palette) = state.palette.as_mut() {
+            palette.filter = "pau".to_string();
+        }
+        assert_eq!(
+            palette_listed(&state)
+                .first()
+                .map(|entry| entry.command.name()),
+            Some("pause")
+        );
+    }
+
+    /// An action with an entry of its own is listed once, and that entry names its key.
+    #[test]
+    fn the_menu_lists_an_action_once_with_its_key() {
+        let mut state = State {
+            palette: Some(Palette::default()),
+            size: crate::state::Size { cols: 80, rows: 24 },
+            ..State::default()
+        };
+        state.chat_view.bot = Some(BotId("digest".to_string()));
+        let listed = palette_listed(&state);
+        for (name, key) in [("steps", "Ctrl+T"), ("health", "Alt+S")] {
+            let found: Vec<&str> = listed
+                .iter()
+                .filter(|entry| entry.command.name().to_lowercase().contains(name))
+                .map(|entry| entry.key.unwrap_or_default())
+                .collect();
+            assert_eq!(found, [key]);
+        }
+    }
+
+    /// `take back` is offered only while an answer could still be taken back, and it and
+    /// `permissions` run their own actions, each listed once.
+    #[test]
+    fn the_menu_offers_take_back_only_when_there_is_an_answer() {
+        let mut state = State {
+            palette: Some(Palette::default()),
+            ..State::default()
+        };
+        let count = |state: &State, name: &str| {
+            palette_listed(state)
+                .iter()
+                .filter(|entry| entry.command.name() == name)
+                .count()
+        };
+        assert_eq!(count(&state, "take back"), 0);
+        assert_eq!(count(&state, "permissions"), 1);
+        assert_eq!(count(&state, "revoke"), 0);
+        state.chat_view.bot = Some(BotId("digest".to_string()));
+        state.status.rows.rows = vec![crate::model::StatusRow {
+            kind: "bot".to_string(),
+            bot_id: "digest".to_string(),
+            resume_pending: true,
+            ..crate::model::StatusRow::default()
+        }];
+        assert_eq!(count(&state, "take back"), 1);
+        let actions = palette_keys(&state);
+        assert!(actions.contains(&("take back", Action::TakeBack)));
+        assert!(actions.contains(&("permissions", Action::OpenPermissions)));
+    }
 }

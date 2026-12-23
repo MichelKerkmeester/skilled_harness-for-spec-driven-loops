@@ -1,10 +1,10 @@
 ---
-title: "BOT-128 -- A reply taller than the transcript says how much of it is below"
-description: "This scenario proves that a chat reply taller than the transcript at 80x24 shows from its start and ends its last row on a quiet marker counting the lines below, with the key that reads it whole."
-version: 1.0.3.0
+title: "BOT-128 -- A reply taller than the transcript shows its end and counts the lines above"
+description: "This scenario proves that a chat reply taller than the transcript at 80x24 shows its last lines at rest, counts the lines above them on its first row and reads whole in the viewer."
+version: 1.0.5.0
 ---
 
-# BOT-128 -- A reply taller than the transcript says how much of it is below
+# BOT-128 -- A reply taller than the transcript shows its end and counts the lines above
 
 This document is the execution contract for `BOT-128`. It names the world, the sizes and what the screen must show, and it gives one bash block an operator runs from a plain terminal.
 
@@ -12,25 +12,25 @@ This document is the execution contract for `BOT-128`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot whose answer is forty numbered lines. The operator opens the screen at 80 columns by 24 rows, sends `tall one` and reads the transcript once the reply lands. The reply shows from `tall line 01`, and the row after its last shown line reads `↓ <n> more lines · Ctrl+O read all`. `Ctrl+O` opens the viewer, where `End` reaches `tall line 40`.
+The operator builds the release binary and a throwaway world with one chat bot whose answer is forty numbered lines. The operator opens the screen at 80 columns by 24 rows, sends `tall one` and reads the transcript once the reply lands. The transcript follows the reply to its end at `tall line 40`, and its first row reads `↑ <n> lines above · PgUp · tall one`. `Ctrl+O` opens the viewer, where `Home` reaches `tall line 01` and `End` reaches `tall line 40`.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-A reply taller than the pane showed from its start with nothing to say more of it was below, so the operator read half an answer as the whole one.
+A reply taller than the pane cannot show whole. The screen has to say that lines stand off screen and give a way to read them, so the operator does not take half an answer for the whole one.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove a cut reply names what it hides and the key that shows it.
+- Objective: Prove a cut reply is counted as cut and reads whole in the viewer.
 - Real user request: `Show me when a long reply does not fit on screen.`
 - Prompt: `Show me when a long reply does not fit on screen.`
-- Expected execution process: build the binary, make the world, open the screen at 80x24, send a message whose reply is forty lines, read the transcript, open the viewer and read its end.
-- Expected signals: after the reply lands the transcript shows `tall line 01`; the row right after the last shown `tall line` reads `↓ <n> more lines · Ctrl+O read all` where `<n>` is forty less the lines shown; after `Ctrl+O` and `End` the viewer shows `tall line 40`; a short reply sent next draws no such marker.
-- Desired user-visible outcome: the operator sees that more of the reply waits below and reads it.
-- Pass/fail: PASS if every expected signal holds. FAIL if the cut reply draws no marker, the count is wrong, or a short reply draws one.
+- Expected execution process: build the binary, make the world, open the screen at 80x24, send a message whose reply is forty lines, read the transcript, open the viewer and read its start and its end.
+- Expected signals: after the reply lands the transcript shows `tall line 40` and not `tall line 01`. Its first row reads `↑ <n> lines above · PgUp · tall one`. After `Ctrl+O` and `Home` the viewer shows `tall line 01`, and after `End` it shows `tall line 40`. A short reply sent next shows whole and no row reads `more lines`.
+- Desired user-visible outcome: the operator sees that part of the reply stands above and reads it.
+- Pass/fail: PASS if every expected signal holds. FAIL if the cut reply draws no count, the viewer cannot reach both ends or the short reply does not show.
 
 ---
 
@@ -42,7 +42,7 @@ A reply taller than the pane showed from its start with nothing to say more of i
 
 > **A real terminal only.** Run this from a real interactive terminal or a detached tmux session started with a clean environment, never from inside an AI runtime session, because the recursion guard refuses a run whose ancestry or environment names an executor.
 
-> **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
+> **No live state.** The world holds its own bots under a throwaway folder, with its own state root and the identity `local/bots-playbook`.
 
 > **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access.
 
@@ -83,8 +83,8 @@ printf '#!/bin/sh\nexec env %s "%s" "%s" "$@" --repo "%s"\n' "$WENV" "$NODE" "$B
 printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" --skilled-tree "%s" "$@"\n' "$WENV" "$UI" "$W/checkout" "$REPO_ROOT" > "$W/pui" && chmod +x "$W/pui"
 "$W/pbots" enable pb-tall >/dev/null 2>&1; echo "exit=$?"
 # The stub variant answers through a stand-in: forty lines for tall one, one line otherwise.
-printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin"; exit 0; fi\nif cat | grep -q "short one"; then echo "short answer"; exit 0; fi\ni=1; while [ $i -le 40 ]; do printf "tall line %%02d\\n" $i; i=$((i+1)); done\n' > "$W/bin/codex" && chmod +x "$W/bin/codex"
-# 2. Open the screen at 80x24. Send tall one, read, Ctrl+O, End, read, Esc, send short one, read, then press Ctrl+D twice.
+printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin"; exit 0; fi\nif cat | grep -q "short one"; then out="short answer"; else out="$(i=1; while [ $i -le 40 ]; do printf "tall line %%02d\\n" $i; i=$((i+1)); done)"; fi\nwhile [ $# -gt 0 ]; do if [ "$1" = "-o" ]; then printf "%%s\\n" "$out" > "$2"; fi; shift; done\nprintf "%%s\\n" "$out"\n' > "$W/bin/codex" && chmod +x "$W/bin/codex"
+# 2. Open the screen at 80x24. Send tall one, read, Ctrl+O, Home, read, End, read, Esc, send short one, read, then press Ctrl+D twice.
 "$W/pui"
 ```
 
@@ -93,41 +93,41 @@ printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin
 rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the cut reply names what is below
+### Turn 1 -- the cut reply is counted
 
 - Action: wait for the composer to read `Message pb-tall`, type `tall one`, press `Enter` and wait up to 60 seconds for the reply.
-- Expected: `tall line 01` shows, and the row right after the last shown `tall line` reads `↓ <n> more lines · Ctrl+O read all`, `<n>` being forty less the lines shown.
+- Expected: `tall line 40` stands above the composer, `tall line 01` is off screen in the transcript and stands only as the second row of `pb-tall` in the bots panel, and the transcript's first row under the schedule line reads `↑ <n> lines above · PgUp · tall one`.
 
 ### Turn 2 -- the viewer reads it whole
 
-- Action: press `Ctrl+O`, then `End`.
-- Expected: the viewer shows `tall line 40`. `Esc` closes it.
+- Action: press `Ctrl+O`, then `Home`, then `End`.
+- Expected: the viewer takes the whole window under the header line and opens on the end. After `Home` it shows your line `tall one`, the run row and `tall line 01` and after `End` it shows `tall line 40`. Its last row names the keys that scroll, jump and close. `Esc` closes it.
 
-### Turn 3 -- a reply that fits draws no marker
+### Turn 3 -- a reply that fits shows whole
 
 - Action: type `short one`, press `Enter` and wait for the reply.
-- Expected: `short answer` lands and no row reads `more lines`.
+- Expected: `short answer` lands whole above the composer and no row reads `more lines`. The first row still counts the lines above, because the long reply stands there now.
 
 ### Expected
 
-- The marker stands right under the last shown line of the cut reply and counts what it hides.
-- The viewer reaches the reply's last line.
-- A reply that fits draws no marker.
+- The first row of the transcript counts the lines above while the cut reply shows its end.
+- The viewer reaches the reply's first and last lines.
+- A short reply shows whole.
 
 ### Evidence
 
-Copy the transcript rows after turn 1 and turn 3 and the viewer's last rows after turn 2. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the transcript rows after turn 1 and turn 3 and the viewer's first and last rows after turn 2. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: no marker under the cut reply, a wrong count, or a marker under a reply that fits.
-- **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
+- **Fail**: no count above the cut reply, a viewer that misses either end or a short reply that does not show.
+- **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
 
-1. The whole reply fits: the model answered fewer lines. The marker draws only when the reply outgrows the transcript.
-2. The marker reads `Jump to bottom`: the transcript was scrolled. Press `End` first.
+1. The whole reply fits: the model answered fewer lines. The count draws only when the reply outgrows the transcript.
+2. A row reads `Jump to bottom`: the transcript was scrolled. Press `End` first.
 3. The reply to `short one` comes back forty lines: the model took the long answer for a short message. The external variant relies on the bot body's short branch, so rerun turn 3 and read that reply again.
 
 ---
@@ -145,8 +145,8 @@ Copy the transcript rows after turn 1 and turn 3 and the viewer's last rows afte
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_window` reserves the marker row under a turn too tall for the window |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | `below_line` draws the marker |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_window` follows the transcript's end and counts the lines above |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/scroll_marker.rs` | `earlier_line_naming` draws the count of the lines above |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `a_reply_taller_than_the_pane_says_more_is_below` |
 
 ---

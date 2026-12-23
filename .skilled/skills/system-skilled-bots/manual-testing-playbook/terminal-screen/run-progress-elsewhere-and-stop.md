@@ -1,7 +1,7 @@
 ---
 title: "BOT-130 -- The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted"
-description: "This scenario proves that the command menu offers stop with its confirm line and sends bots stop, that a working row draws what its run is doing where the activity read names progress, and that open items in another identity on the same state root draw as one count `1 waiting elsewhere` at the header line's right end."
-version: 1.2.3.0
+description: "This scenario proves that the command menu offers stop with its confirm line and sends bots stop, that a run at work draws what it is doing where the activity read names progress, and that open items in another identity on the same state root draw as one count `1 waiting elsewhere` on the left of the header line."
+version: 1.2.4.0
 ---
 
 # BOT-130 -- The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-130`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with a slow bot `pb-slow` in this checkout and a second checkout, identity `local/bots-playbook-other`, on the same state root with a bot that fails. The operator runs the other bot once, so its failure notice waits in the other identity. The operator opens the screen at 60 columns by 30 rows, starts `pb-slow` from a second shell and reads the bots panel: the working row for `pb-slow` draws under `Working` with its working glyph and age, and the header line's right end reads `1 waiting elsewhere`. The operator opens the command menu on the working row, picks `stop`, confirms with `y`, and the run ends with the reason `stopped-by-operator`.
+The operator builds the release binary and a throwaway world with a slow bot `pb-slow` in this checkout and a second checkout, identity `local/bots-playbook-other`, on the same state root with a bot that fails. The operator runs the other bot once, so its failure notice waits in the other identity. The operator opens the screen at 60 columns by 30 rows, starts `pb-slow` from a second shell and reads the bots panel: `pb-slow` stands under `WORKING` with its working glyph and age, the page says how long it works and what came last, and the header reads `1 waiting elsewhere`. The operator opens the command menu, picks `stop`, confirms with a second `Enter`, and the run ends with the reason `stopped-by-operator`, which the screen says as `Stopped by you`.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
@@ -27,10 +27,10 @@ An operator had no way to end a run from the screen, no sign of what a long run 
 - Objective: Prove the stop verb, the progress line and the waiting-elsewhere count, each where the runtime provides it.
 - Real user request: `Stop my slow bot from the screen and show me what it is doing and what waits in my other repositories.`
 - Prompt: `Stop my slow bot from the screen and show me what it is doing and what waits in my other repositories.`
-- Expected execution process: build the binary, make two checkouts on one state root, fail the other bot once, open the screen, start the slow bot, read the working row and the header line's right end, then stop the run from the command menu.
-- Expected signals: the bots panel's working row for `pb-slow` draws under its `Working` heading with its working glyph and age; the header line's right end reads `1 waiting elsewhere`; the command menu lists `stop` right after `run` with `bots stop -- pb-slow`; `Enter` draws `confirm  Send bots stop -- pb-slow?`; after `y` the run leaves Working and lands in Failed with the reason `stopped-by-operator`, the runtime's record of an operator stop (BOT-145).
+- Expected execution process: build the binary, make two checkouts on one state root, fail the other bot once, open the screen, start the slow bot, read the working row and the header, then stop the run from the command menu.
+- Expected signals: `pb-slow` stands under the `WORKING  1` heading with `◐` and its age. The page reads `◐ working <n>s` with the last event under it. The header reads `1 waiting elsewhere` after `BOTS` and the panel holds the other repository under `ELSEWHERE  1`. The command menu lists `stop` right after `run`, and with `stop` armed its last line reads `bots stop -- pb-slow`. `Enter` asks `Stop pb-slow?  Its run at work ends` over that command and the footer reads `Enter Yes`. After the second `Enter` the run leaves `WORKING` and lands under `FAILED` as `⊘ pb-slow` with `Stopped by you`, where the runtime records the reason `stopped-by-operator` (BOT-145).
 - Desired user-visible outcome: the operator sees what the run does, ends it from the screen and learns that another repository waits.
-- Pass/fail: PASS if every expected signal holds. FAIL if the menu lacks `stop`, the confirm sends something else, the working row draws its progress where `bots activity --json` names it but the screen does not, or the count is missing where `bots status --json` names it.
+- Pass/fail: PASS if every expected signal holds. FAIL if the menu lacks `stop`, the confirm sends something else, progress is missing on the screen where `bots activity --json` names it, or the count is missing where `bots status --json` names it.
 
 ---
 
@@ -93,7 +93,7 @@ env $OTHER "$NODE" "$BOTS_CLI" run pb-other --repo "$W/other"; echo "exit=$?"
 "$W/pbots" enable pb-slow >/dev/null 2>&1; echo "exit=$?"
 # What the runtime provides: the screen draws progress and the count only where these name them.
 "$W/pbots" status --json | tr -d ' \n' | grep -o '"waitingElsewhere":\[[^]]*\]'; echo "exit=$?"
-# 2. Open the screen at 60x30 and press Tab. In a second shell: "$W/pbots" run pb-slow &
+# 2. Open the screen at 60x30 and press Tab, so the bots panel holds the keys. In a second shell: "$W/pbots" run pb-slow &
 "$W/pui"
 ```
 
@@ -105,21 +105,39 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the run says what it is doing, and waits elsewhere are counted
 
 - Action: with the screen on the bots panel, run `"$W/pbots" run pb-slow &` in a second shell, wait ten seconds and read the pane. In the second shell run `"$W/pbots" activity --json | tr -d ' \n' | grep -o '"progress":{[^}]*}'`. Both reads print pretty JSON, so the spaces and line breaks are taken out before the grep.
-- Expected: the bots panel's working row for `pb-slow` draws under its `Working` heading with its working glyph and age. Where the status grep in the block printed a `waitingElsewhere` entry, the header line's right end reads `1 waiting elsewhere`.
+- Expected: `pb-slow` stands under `WORKING  1` with `◐` and its age. The page draws `◐ working <n>s` with the time of day before it and `Ctrl+T` at the right edge. Where the activity grep names a `lastEvent`, the row under it reads `last event <event> <age> ago`, cut with `…` at this width.
+- Expected: where the status grep in the block printed a `waitingElsewhere` entry, the header reads `BOTS    1 waiting elsewhere`. The bots panel holds the other repository under `ELSEWHERE  1`, its identity cut with `…` and `1 question` under it:
+
+```text
+ BOTS    1 waiting elsewhere
+────────────────────────────────────────────────────────────
+ BOTS  1                 │  pb-slow ×
+─────────────────────────┼──────────────────────────────────
+ ELSEWHERE  1            │ pb-slow
+  ? local/bots-playboo…  │ Schedule   On demand
+     1 question          │
+                         │ Today
+ WORKING  1              │
+❯ ◐ pb-slow              │ 02:50  ◐ working 9s       Ctrl+T
+     now                 │   last event turn.started 3s ag…
+```
 
 ### Turn 2 -- stop from the command menu
 
-- Action: select the `pb-slow` working row, press `/`, read the menu, select `stop`, press `Enter`, read the confirm line, press `y` and wait up to fifteen seconds.
-- Expected: `stop` stands right after `run` with `bots stop -- pb-slow`; the confirm line reads `confirm  Send bots stop -- pb-slow? Nothing is sent before Enter or y.`; after `y` the run leaves Working and lands in Failed with the reason line `stopped-by-operator`, which is how the runtime records an operator stop (BOT-145), or, where the CLI has no `stop` verb, the status bar names the CLI's refusal.
+- Action: with the `❯` on `pb-slow`, press `/`, read the menu, type `stop`, press `Enter`, read the question, press `Enter` again and wait up to fifteen seconds.
+- Expected: the menu lists `stop` right after `run`. With `/stop` typed it is the one row left, `1 of 1`, and the line under it reads `bots stop -- pb-slow`.
+- Expected: the first `Enter` sends nothing. The menu asks `Stop pb-slow?  Its run at work ends` over `bots stop -- pb-slow` and the footer reads `MENU    Enter Yes    Esc Back`.
+- Expected: after the second `Enter` the run leaves `WORKING`. `⊘ pb-slow` stands under `FAILED  1` with `Stopped by you`, the header counts `1 failed` and the page reads `⊘ stopped after <n>s` with `by <user>` under it. The status bar names `× pb-slow failed` for a few seconds.
+- Expected: the shell that started the run prints `failed: stopped-by-operator`, which is how the runtime records an operator stop (BOT-145). Where the CLI has no `stop` verb, the status bar names the CLI's refusal.
 
 ### Expected
 
-- The working row's second line and the waiting count draw wherever the runtime names them.
-- `stop` is offered, confirmed and sent.
+- The last event under the working run and the waiting count draw wherever the runtime names them.
+- `stop` is offered, asked once more and sent.
 
 ### Evidence
 
-Copy the working row, the header line's right end, the menu rows and the confirm line, and the two grep outputs. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the working row, the page's working line, the header, the menu rows, the question of the menu and the two grep outputs. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
@@ -147,8 +165,8 @@ Copy the working row, the header line's right end, the menu rows and the confirm
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | `progress` draws the working row's second line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | `waiting_elsewhere` sums the count for the header line's right end |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | `progress` builds the last event line of a run at work |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | `waiting_elsewhere` sums the count the header draws after its other counts |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs` | the menu lists `stop` after `run` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | `RunProgress` and `WaitingElsewhere` read the runtime's field names |
 

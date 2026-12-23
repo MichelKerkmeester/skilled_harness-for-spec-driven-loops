@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/008-live-run-view/007-step-search-and-depth",
+  "spec_folder": "system-skilled-bots/008-live-run-view/007-step-search-and-depth",
+  "parent_id": "system-skilled-bots/008-live-run-view",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "step search and depth",
+      "phase 7 step search and depth",
+      "step search and depth plan",
+      "step search and depth tasks",
+      "step search and depth acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "step search and depth implementation summary"
+    ],
+    "key_topics": [
+      "step",
+      "search",
+      "depth",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "lib/README.md",
+      "specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-diff.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/tests/run-steps-diff.vitest.ts",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/tests.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs"
+    ],
+    "entities": [],
+    "causal_summary": "A long run has many steps, so the operator cannot find one command, file or error without scrolling through all of them",
+    "created_at": "2026-12-22T14:06:37Z",
+    "last_save_at": "2026-12-23T07:58:46.356Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a18f07ac31df7fd0f4b949067af18110dbd0c07b3f54df48d2da43df6d7a68b1",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9f86d0dfdec0e53b4ac178464e67467c1dcd04df009932015c3ec61cce08dd12",
+      "plan.md": "f497d39290c9b84fe579c2e34dacec2f3a5ceab83c41d38f41b0930068cb5f34",
+      "tasks.md": "57b2b437351574a3470310864949d5760e16268a4d6fd11738e304a27e6df31f",
+      "implementation-summary.md": "2e07a1d2fe3f92146d078bde1dc246ad48ec0501bb977c40e02ee6693b42f45f"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,7 +1,7 @@
 ---
 title: "BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress"
-description: "This scenario validates run control and recovery for `BOT-147`. It focuses on `stall_minutes` ending a run whose child wrote nothing, the `progress` field on live activity rows, and the key being refused for a kind that writes nothing until it ends."
-version: 1.0.6.0
+description: "This scenario validates run control and recovery for `BOT-147`. It focuses on `stall_minutes` ending a run whose child wrote nothing, the `progress` field on live activity rows and `max_output_mib` being refused for a kind whose log stays empty until it ends."
+version: 1.0.7.0
 ---
 
 # BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress
@@ -12,7 +12,9 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-A bot may declare `stall_minutes: <n>`. While its run works, the runner watches the size of the run's stdout log once a second and counts every chunk the child writes to stderr as work too. When neither has moved for that many minutes, the runner ends the child's process group and records exit `stalled`, class `environment`, with `no output for <n> s` as detail. Every working row in `bots activity --json` carries `progress`: the bytes written, when the log last grew and the type word of the last JSON event, never the output text, and the text form prints it as `last event <word> <n>s ago, <bytes> bytes` or `no output yet`. A stall stays out of the failure streak. `native`, `cli-pi` and `cli-mistral-vibe` write nothing until they end, so a working run of theirs would read as stalled, and the key is refused `stall_minutes-unsupported` for them. The external variant, a `cli-pi` bot, checks that refusal.
+A bot may declare `stall_minutes: <n>`. While its run works, the runner watches the size of the run's stdout log once a second and counts every chunk the child writes to stderr as work too. When neither has moved for that many minutes, the runner ends the child's process group and records exit `stalled`, class `environment`, with `no output for <n> s` as detail. Every working row in `bots activity --json` carries `progress`: the bytes written, when the log last grew and the type word of the last JSON event, never the output text, and the text form prints it as `last event <word> <n>s ago, <bytes> bytes` or `no output yet`. A stall stays out of the failure streak. `native` writes nothing until it ends, so the key is refused `stall_minutes-unsupported` for it.
+
+A `cli-pi` run is judged by the growth of its session file too and a `cli-mistral-vibe` run only while it records its steps. The stdout log of a `cli-pi` run stays empty until the run ends, so `max_output_mib` is refused `max_output_mib-unsupported` there. The external variant, a `cli-pi` bot with both keys, checks that refusal.
 
 ### Why This Matters
 
@@ -27,10 +29,10 @@ Operators run the exact prompt and command sequence for `BOT-147` and confirm th
 - Objective: Prove a silent run is ended as `stalled` after its bound and that a working row shows its progress.
 - Real user request: `Tell me when my bot is stuck, and stop it when it has been silent too long.`
 - Prompt: `Tell me when my bot is stuck, and stop it when it has been silent too long.`
-- Expected execution process: build one bot with `stall_minutes: 1`, start it in the background, read activity while it works, wait for it to end, then read the record; the external variant runs the same block against a `cli-pi` bot.
-- Expected signals: stub: a working row with `progress` and `no output yet`, then a run ended as `stalled` about 60 seconds in; external: a run refused `stall_minutes-unsupported`.
+- Expected execution process: build one bot with `stall_minutes: 1`, start it in the background, read activity while it works, wait for it to end, then read the record. The external variant runs the same block against a `cli-pi` bot that also sets `max_output_mib: 8`.
+- Expected signals: stub: a working row with `progress` and `no output yet`, then a run ended as `stalled` about 60 seconds in; external: a run refused `max_output_mib-unsupported`.
 - Desired user-visible outcome: the operator sees a stuck run named stuck and ended.
-- Pass/fail: PASS if the stub run ends as `stalled` between 60 and 90 seconds with the working row carrying progress, and the external `cli-pi` bot is refused `stall_minutes-unsupported`. FAIL if the stub run runs to its sleep's end, records another reason, or the external bot runs.
+- Pass/fail: PASS if the stub run ends as `stalled` between 60 and 90 seconds with the working row carrying progress, and the external `cli-pi` bot is refused `max_output_mib-unsupported`. FAIL if the stub run runs to its sleep's end, records another reason, or the external bot runs.
 
 ---
 
@@ -78,9 +80,10 @@ else
   pbots() { HOME="$W/acct" PATH="$STUB_DIR:$(dirname "$NODE"):/usr/bin:/bin" "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout" --skilled-tree "$W/skilled"; }
 fi
 records() { "$NODE" -e 'const fs=require("fs"),p=require("path");for(const d of process.argv.slice(1))for(const f of fs.readdirSync(d).sort()){const r=JSON.parse(fs.readFileSync(p.join(d,f),"utf8"));console.log([r.identity.runId,r.identity.botId,r.dispatch.dispatchedAt,r.exit.reason,String(r.exit.class),String(r.exit.detail??null),"noUpdate="+(r.noUpdate===true),"session="+JSON.stringify(r.harnessSession??null)].join(" | "))}' "$W"/state/*/records; }
-mkbot pb-silent 'trigger: {kind: manual}
+LIMIT=''; [ "$VARIANT" = external ] && LIMIT=$'\nmax_output_mib: 8'
+mkbot pb-silent "trigger: {kind: manual}
 isolation: shared
-stall_minutes: 1' $'Think quietly.\nSTUB:sleep=150' 'Write every whole number from 1 to 100 in English words, one per line, and nothing else. Do not run tools or edit files.'
+stall_minutes: 1$LIMIT" $'Think quietly.\nSTUB:sleep=150' 'Write every whole number from 1 to 100 in English words, one per line, and nothing else. Do not run tools or edit files.'
 commit
 pbots enable pb-silent >/dev/null 2>&1
 START=$(date +%s)
@@ -101,7 +104,7 @@ rm -rf "$W" && unset -f pbots records mkbot commit
 - Stub: the JSON read prints `working progress: {"outputBytes":0,"lastOutputAt":null,"lastEvent":null}` and the text line for pb-silent names `no output yet`.
 - Stub: the run exits 1 between 60 and 90 seconds after the start, and `$W/run.log` holds `failed: stalled (class environment)`.
 - Stub: `records` prints `pb-silent | <time> | stalled | environment | no output for <n> s | ...` with `<n>` at least 60.
-- External: the `cli-pi` bot is refused before any child starts: `$W/run.log` holds `bots: pb-silent refused before dispatch (definition-malformed): stall_minutes-unsupported`, the run exits 4 within seconds, the JSON read prints no working row (a `failed progress: null` row is the refusal), and `records` prints one `definition-malformed | author` row and no `stalled` row.
+- External: the `cli-pi` bot is refused before any child starts: `$W/run.log` holds `bots: pb-silent refused before dispatch (definition-malformed): max_output_mib-unsupported`, the run exits 4 within seconds, the JSON read prints no working row (a `failed progress: null` row is the refusal), and `records` prints one `definition-malformed | author` row and no `stalled` row.
 
 ### Evidence
 
@@ -109,7 +112,7 @@ The JSON and text activity lines, the run exit and seconds, `$W/run.log` and the
 
 ### Pass / Fail
 
-- **Pass**: the stub run ends as `stalled` after its bound with the working row showing progress, and the external `cli-pi` bot is refused `stall_minutes-unsupported`.
+- **Pass**: the stub run ends as `stalled` after its bound with the working row showing progress, and the external `cli-pi` bot is refused `max_output_mib-unsupported`.
 - **Fail**: the stub run sleeps to its end, records another reason, or the external `cli-pi` bot runs at all.
 - **Skip**: only when node, git or the runtime dependencies are missing, when the recursion guard refused a command with exit 3, or, for the external variant, when `pi` or its opencode-go login is missing, naming that blocker.
 
@@ -134,7 +137,7 @@ The JSON and text activity lines, the run exit and seconds, `$W/run.log` and the
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Reads `stall_minutes` and refuses it for `STALL_UNJUDGED_KINDS` |
+| `.skilled/skills/system-skilled-bots/runtime/lib/definition.ts` | Reads `stall_minutes` and `max_output_mib` and refuses each for the kinds it cannot judge |
 | `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | Watches the log size and stderr activity and ends a silent run |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-record.ts` | `STALLED` in `STREAK_EXEMPT_REASONS` |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | `readRunProgress` reads size, time and last event word |

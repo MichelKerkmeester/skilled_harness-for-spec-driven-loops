@@ -62,6 +62,7 @@ describe('worked shapes', () => {
       metered: false,
       gateway: false,
       retryTimeout: false,
+      liveSteps: true,
       skills: [],
       skillReferences: [],
       delivery: { mode: 'targets', targets: [], onFailure: null },
@@ -509,6 +510,21 @@ describe('locked_start key', () => {
   });
 });
 
+describe('live steps', () => {
+  const bot = (...lines: string[]) => ['---', 'id: b', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', ...lines, '---', 'body', ''].join('\n');
+
+  it('is on when the key is absent and off when it says false', () => {
+    expect(parseDefinition(bot())).toMatchObject({ ok: true, value: { liveSteps: true } });
+    expect(parseDefinition(bot('live_steps: true'))).toMatchObject({ ok: true, value: { liveSteps: true } });
+    expect(parseDefinition(bot('live_steps: false'))).toMatchObject({ ok: true, value: { liveSteps: false } });
+  });
+
+  it('refuses a text value by name', () => {
+    expect(parseDefinition(bot('live_steps: sometimes'))).toMatchObject({ ok: false, reason: 'live_steps-invalid' });
+    expect(parseDefinition(bot('live_steps: "false"'))).toMatchObject({ ok: false, reason: 'live_steps-invalid' });
+  });
+});
+
 describe('checkExecutorBounds', () => {
   // Read from the executor schema so the test follows the executor's own bound.
   const ceiling = (executorConfigSchema.shape.timeoutSeconds.unwrap() as unknown as { maxValue: number }).maxValue;
@@ -782,6 +798,28 @@ describe('max_output_mib', () => {
   it('max_output_mib: refuses the key on a kind that writes nothing until it ends', () => {
     expect(parseDefinition(bot('runtime: {kind: cli-pi}', 'max_output_mib: 8')))
       .toMatchObject({ ok: false, reason: 'max_output_mib-unsupported' });
+  });
+});
+
+describe('limits on the kinds that show no steps on stdout', () => {
+  const limited = (kind: string, line: string) => parseDefinition(
+    ['---', 'id: b', 'trigger: {kind: manual}', `runtime: {kind: ${kind}}`, 'sandbox: read-only', line, '---', 'body', ''].join('\n'),
+  );
+
+  it('limits: takes a stall bound for Pi and Vibe and an output ceiling for Vibe', () => {
+    expect(limited('cli-pi', 'stall_minutes: 5')).toMatchObject({ ok: true, value: { stallMinutes: 5 } });
+    expect(limited('cli-mistral-vibe', 'stall_minutes: 5')).toMatchObject({ ok: true, value: { stallMinutes: 5 } });
+    expect(limited('cli-mistral-vibe', 'max_output_mib: 8')).toMatchObject({ ok: true, value: { maxOutputMib: 8 } });
+  });
+
+  it('limits: refuses what cannot be seen while the kind works', () => {
+    expect(limited('cli-pi', 'max_output_mib: 8')).toMatchObject({ ok: false, reason: 'max_output_mib-unsupported' });
+    for (const kind of ['cli-pi', 'cli-mistral-vibe']) {
+      expect(limited(kind, 'stuck_repeats: 5'), kind).toMatchObject({ ok: false, reason: 'stuck_repeats-unsupported' });
+    }
+    for (const [line, reason] of [['stall_minutes: 5', 'stall_minutes-unsupported'], ['stuck_repeats: 5', 'stuck_repeats-unsupported'], ['max_output_mib: 8', 'max_output_mib-unsupported']] as const) {
+      expect(limited('native', line), line).toMatchObject({ ok: false, reason });
+    }
   });
 });
 

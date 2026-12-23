@@ -79,7 +79,7 @@ export interface ChannelOutboundIntent {
   text: string;
   /** Set on a buttons intent, null otherwise. */
   itemId: string | null;
-  /** Set on a buttons intent, the item's options or ['YES', 'NO']. */
+  /** Set on a buttons intent: the replies of a question, `YES` and `NO`, or `NO` alone where the chat did not show the whole action. */
   choices: string[] | null;
   /** Set on an edit intent: the platform message id the edit rewrites. Absent or null on every other kind. */
   editMessageId?: string | null;
@@ -598,16 +598,27 @@ export const BUTTON_LABEL_MAX: Readonly<Partial<Record<ChannelName, number>>> = 
 /** The most buttons one prompt draws on each channel. A channel with no row has no cap. Discord takes five rows of five buttons on one message and refuses a sixth row. */
 export const BUTTON_COUNT_MAX: Readonly<Partial<Record<ChannelName, number>>> = Object.freeze({ discord: 25 });
 
+/** Whether a prompt offers YES and NO. */
+export function offersYesNo(choices: readonly string[]): boolean {
+  return choices.length === 2 && choices[0] === 'YES' && choices[1] === 'NO';
+}
+
+/** Whether a prompt offers NO alone, because its chat did not show all of what a yes would approve. */
+export function offersNoAlone(choices: readonly string[]): boolean {
+  return choices.length === 1 && choices[0] === 'NO';
+}
+
 /**
  * The label of each button a prompt draws.
  *
- * A yes and no prompt keeps the two words, because the words are the answer.
- * Every other prompt numbers its choices with two spaces after the number, so
- * the number a person reads is the number a typed reply sends and the two
- * spaces keep the label clear of the number at a glance.
+ * A yes and no prompt keeps the two words, because the words are the answer,
+ * and so does one that offers NO alone. Every other prompt numbers its choices
+ * with two spaces after the number, so the number a person reads is the number
+ * a typed reply sends and the two spaces keep the label clear of the number at
+ * a glance.
  */
 export function drawnButtonLabels(choices: readonly string[]): string[] {
-  if (choices.length === 2 && choices[0] === 'YES' && choices[1] === 'NO') return [...choices];
+  if (offersYesNo(choices) || offersNoAlone(choices)) return [...choices];
   return choices.map((choice, index) => `${index + 1}  ${choice}`);
 }
 
@@ -1466,13 +1477,14 @@ export function whatsappWindow(stateRoot: string, identity: string, chatId: stri
 /**
  * Every reply a channel sends of its own, plus the link code line the host
  * prints. None carries bot-authored text, so none needs the secret-literal
- * check. M07 takes the 1-based choice number or the word NO. M12 counts down
+ * check. M07 takes the 1-based choice number or the word YES or NO, or null for
+ * an answer in the person's own words, which it never repeats. M12 counts down
  * from 4 to 1. M13 rounds the seconds up and never prints 0. M14 names the
  * linked actor, never a display name. M24 names the linked actor the same way,
  * and it answers a run start where M14 answers an answer.
  */
 export const REPLIES = Object.freeze({
-  M07: (f: { choice: string; itemId: string; actor: string }) => `Answer ${f.choice} recorded for item ${f.itemId} by ${f.actor}. The run resumes.`,
+  M07: (f: { choice: string | null; itemId: string; actor: string }) => `Answer ${f.choice === null ? '' : `${f.choice} `}recorded for item ${f.itemId} by ${f.actor}. The run resumes.`,
   M08: (f: { itemId: string }) => `Item ${f.itemId} already has this answer. Nothing changed.`,
   M09: (f: { channel: string; code: string }) => `bots: ${f.channel} link code ${f.code}, valid for 5 minutes`,
   M10: (f: { actor: string }) => `Linked. This chat now answers as ${f.actor}.`,
@@ -1524,6 +1536,17 @@ export function verbRefusedReply(f: { channel: string; verb: ChannelVerb }): str
 export function promptOpenElsewhereReply(f: { channel: ChannelName; sameChannel: boolean }): string {
   const where = f.sameChannel ? `another ${f.channel} chat` : f.channel;
   return `This prompt is open in ${where}, so this press was not recorded. Answer it there.`;
+}
+
+/** The line a chat gets when it says yes to an action its message did not show whole. The question stays open. */
+export function yesNotTakenReply(f: { itemId: string; numbersOnly: boolean }): string {
+  return `A yes to item ${f.itemId} is not taken in this chat, because it did not show everything. Nothing was approved. Open the app to say yes. Answer ${f.numbersOnly ? '1' : 'NO'} to refuse.`;
+}
+
+/** The line a chat gets when its own words could not be stored as an answer. The question stays open. */
+export function wordsNotTakenReply(f: { itemId: string; why: 'too-long' | 'secret' }): string {
+  const why = f.why === 'too-long' ? 'it is too long' : 'it holds a stored secret';
+  return `Your answer to item ${f.itemId} was not recorded, because ${why}. Send another one.`;
 }
 
 /**

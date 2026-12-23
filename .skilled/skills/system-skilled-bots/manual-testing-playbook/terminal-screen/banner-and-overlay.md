@@ -1,7 +1,7 @@
 ---
 title: "BOT-045 -- Every bound key is drawn in the frame that binds it"
-description: "This scenario proves that the status bar names the keys of the focused zone, that the bots panel leads with `Enter open` on its footer, that the question card names `Enter arm`, `1-9 pick`, `t type`, `n deny`, `y approve once` and `Esc close` with `n deny` drawn before any approve key, that the command menu names `Enter select` and `Esc close`, and that the open-bot tab row draws one tab per open bot with its state glyph, shown name and close mark."
-version: 1.0.10.0
+description: "This scenario proves that the status bar names the keys of the focused zone, that the bots panel leads with `Enter Open` on its footer, that the source names `1-9 Choose`, `↑↓ Choose` and `Enter Send` for an open question and no letter that denies or approves, that the command menu names `Enter Run` and `Esc Back`, and that the open-bot tab row draws one tab per open bot with its state glyph, shown name and close mark."
+version: 1.0.11.0
 ---
 
 # BOT-045 -- Every bound key is drawn in the frame that binds it
@@ -16,7 +16,7 @@ The operator runs the crate's render-keys test, which draws each frame into a te
 
 ### Why This Matters
 
-A key the operator cannot see is a key they will not press, and a key they find by accident is one they press without knowing what it does. Drawing `n deny` before any approve key is the difference between a refusal the operator can find and one they discover after approving something. The width bound matters because the status bar drops a label by priority when the line does not fit, and it drops it exactly when the operator has the least room to read it.
+A key the operator cannot see is a key they will not press, and a key they find by accident is one they press without knowing what it does. A question takes no letter as an answer: a letter opens the line for your words, so a slip of the finger never approves. The width bound matters because the status bar drops a label by priority when the line does not fit, and it drops it exactly when the operator has the least room to read it.
 
 ---
 
@@ -26,9 +26,9 @@ A key the operator cannot see is a key they will not press, and a key they find 
 - Real user request: `Show me every key the screen binds is on the screen, and that the open-bot tab row names each open bot.`
 - Prompt: `Show me every key the screen binds is on the screen, and that the open-bot tab row names each open bot.`
 - Expected execution process: run the render-keys test, run the panes test, then search the source for the status bar and overlay strings.
-- Expected signals: both tests pass, the source search finds the four status bar labels, the `Enter open` label, the seven overlay labels with `n deny` before `y approve once`.
+- Expected signals: both tests pass, the source search finds the four status bar labels and the seven labels of the panel, the menu and the question card, and no `n deny` or `y approve once`.
 - Desired user-visible outcome: the operator sees a screen whose every key is written where they will look for it.
-- Pass/fail: PASS if both tests pass and every named label is present in the source. FAIL if a test fails, a label is missing or `n deny` is drawn after an approve key.
+- Pass/fail: PASS if both tests pass and every named label is present in the source. FAIL if a test fails, a label is missing or a letter answers a question.
 
 ---
 
@@ -54,14 +54,14 @@ cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runti
 # 2. Turn 2: run the panes test, which asserts the bots panel and the open-bot tab row.
 cargo test --manifest-path "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml" --test panes; echo "exit=$?"
 # 3. Turn 3: compare the status bar labels against the fixed list.
-printf '%s\n' 'Ctrl+←→ tabs' '↑↓ select' '/ commands' 'Ctrl+D exit' | sort > "$W/bar.txt"
-rg -o 'Ctrl\+←→ tabs|↑↓ select|/ commands|Ctrl\+D exit' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src" | cut -d: -f2- | sort -u > "$W/bar-seen.txt"
+printf '%s\n' 'Ctrl+←→ Tabs' '↑↓ Move' '/ Commands' 'Ctrl+D Exit' | sort > "$W/bar.txt"
+rg -o 'Ctrl\+←→ Tabs|↑↓ Move|/ Commands|Ctrl\+D Exit' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys" | cut -d: -f2- | sort -u > "$W/bar-seen.txt"
 diff "$W/bar.txt" "$W/bar-seen.txt"; echo "exit=$?"
-# 4. Turn 4: compare the bots panel footer and the card prompt against the fixed list, then read the order the overlay draws its keys in.
-printf '%s\n' 'Enter open' '↑↓ move' '1-9 pick' 't type' 'n deny' 'y approve once' 'Esc close' 'Enter select' | sort > "$W/overlay.txt"
-rg -o 'Enter open|↑↓ move|1-9 pick|t type|n deny|y approve once|Esc close|Enter select' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src" | cut -d: -f2- | sort -u > "$W/overlay-seen.txt"
+# 4. Turn 4: compare the bots panel footer and the card prompt against the fixed list, then check that no letter answers a question.
+printf '%s\n' 'Enter Open' '↑↓ Choose' '1-9 Choose' 'Type your answer' 'Enter Send' 'Esc Back' 'Enter Run' | sort > "$W/overlay.txt"
+rg -o 'Enter Open|↑↓ Choose|1-9 Choose|Type your answer|Enter Send|Esc Back|Enter Run' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys" | cut -d: -f2- | sort -u > "$W/overlay-seen.txt"
 diff "$W/overlay.txt" "$W/overlay-seen.txt"; echo "exit=$?"
-rg -n 'label: "n deny"|label: "y approve once"' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs"; echo "exit=$?"
+rg -n 'label: "[a-z] ' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs"; echo "exit=$?"
 # 5. Turn 5: read the open-bot tab row's drawing and hit test.
 rg -n 'pub fn (layout|line|hit)' "$REPO_ROOT/.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs"; echo "exit=$?"
 # Last. Remove the throwaway world.
@@ -78,12 +78,12 @@ rm -rf "$W"
 
 ### Turn 3 -- the status bar names the four navigation labels
 
-- Expected: `diff` prints nothing and `exit=0`, so the source holds the four labels `Ctrl+←→ tabs`, `↑↓ select`, `/ commands` and `Ctrl+D exit`.
+- Expected: `diff` prints nothing and `exit=0`, so the source holds the four labels `Ctrl+←→ Tabs`, `↑↓ Move`, `/ Commands` and `Ctrl+D Exit`.
 
 ### Turn 4 -- the bots panel footer and the overlays name their keys
 
-- Expected: `diff` prints nothing and `exit=0`, so the source holds exactly `Enter open`, `↑↓ move`, `1-9 pick`, `t type`, `n deny`, `y approve once`, `Esc close` and `Enter select`.
-- Expected: the `n deny` row sits above the `y approve once` row in the key table, so the refusal is drawn first.
+- Expected: `diff` prints nothing and `exit=0`, so the source holds exactly `Enter Open`, `↑↓ Choose`, `1-9 Choose`, `Type your answer`, `Enter Send`, `Esc Back` and `Enter Run`.
+- Expected: the last search finds nothing and prints `exit=1`, so no single letter is a key on a question.
 
 ### Turn 5 -- the open-bot tab row draws layouts, lines and hit tests
 
@@ -93,17 +93,17 @@ rm -rf "$W"
 
 - `test result: ok` on both tests.
 - Both `diff` runs printing nothing with `exit=0`.
-- `Enter open`, `↑↓ move`, `1-9 pick`, `t type`, `n deny`, `y approve once`, `Esc close` and `Enter select` each present, with `n deny` listed above `y approve once`.
+- `Enter Open`, `↑↓ Choose`, `1-9 Choose`, `Type your answer`, `Enter Send`, `Esc Back` and `Enter Run` each present, and no single-letter label in `keys/overlay.rs`.
 - The three open-bot tab row functions `layout`, `line` and `hit`.
 
 ### Evidence
 
-Both `cargo test` outputs with their exits, both `diff` exits with their empty output, the two overlay rows in table order and the three tab row function matches.
+Both `cargo test` outputs with their exits, both `diff` exits with their empty output, the empty letter search with its `exit=1` and the three tab row function matches.
 
 ### Pass / Fail
 
-- **Pass**: both tests pass and every named label is present in the source with `n deny` drawn first.
-- **Fail**: a test fails, a label is missing, `n deny` is drawn after an approve key or the tab order differs.
+- **Pass**: both tests pass and every named label is present in the source and no single letter answers a question.
+- **Fail**: a test fails, a label is missing, a single letter answers a question or the tab order differs.
 - **Skip**: only when `cargo` is unavailable, when `.skilled/skills/system-skilled-bots/runtime/bots-tui` is missing because phase 003 has not landed, or when the `render_keys` test file is absent, naming the missing piece and phase 003 as the blocker.
 
 ### Failure Triage
@@ -113,7 +113,7 @@ Both `cargo test` outputs with their exits, both `diff` exits with their empty o
 3. The test fails at 80x24: a key-table row's label is not drawn in its frame. Read the view that draws that row's context and add the label.
 4. The test fails at 30x7: the too-small frame draws more than the resize line. Read the too-small branch and draw the resize line alone.
 5. A chat status bar is wider than 80 columns: the status bar draws a label it cannot hold. Read the chat status bar labels and shorten the line.
-6. `n deny` is absent: the overlay draws the approve keys only. Read the overlay builder and draw the refusal first.
+6. The letter search finds a row: a single letter became a key on a question. Read that row in `keys/overlay.rs`, because every letter there must open the line for your words.
 7. The tab row draws no tab: the bots panel holds no status row for a bot, so no tab opened. Wait for the status read and read `tab_order` in `state/tabs.rs`.
 
 ---

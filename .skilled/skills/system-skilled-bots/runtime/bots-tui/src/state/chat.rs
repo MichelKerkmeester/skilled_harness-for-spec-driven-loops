@@ -8,9 +8,9 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::{BotId, EpochMs};
+use crate::ids::{BotId, EpochMs, ItemId};
 use crate::keys::Key;
-use crate::model::{ConversationSummary, Role, Transcript};
+use crate::model::{ConversationSummary, Message, Role, Transcript};
 
 use super::State;
 
@@ -89,6 +89,9 @@ pub struct ChatView {
     pub draft: String,
     /// The caret, a character index into the draft from 0 to its length.
     pub caret: usize,
+    /// The question that rested on the page when this draft was begun, which the draft answers.
+    /// Absent for words begun before a question came or while its card was open.
+    pub draft_answers: Option<ItemId>,
     /// The draft kept aside while a sent line is recalled, put back after the newest.
     pub saved_draft: String,
     /// The text the last word or line delete took from the draft, which the put back inserts.
@@ -417,6 +420,51 @@ pub fn refusal_words(reason: &str, detail: &str) -> (String, Option<&'static str
     }
 }
 
+/// The reason the runtime gives a message it did not run because the bot's question is still open.
+const HELD_MESSAGE: &str = "held-needs-you";
+
+/// What that reason says to the operator.
+const HELD_MESSAGE_WORDS: &str =
+    "Not delivered: the bot waits for an answer to its question first.";
+
+/// The words a turn draws for its message: its own text, or a sentence where the runtime wrote only
+/// a reason word the operator cannot act on.
+pub fn turn_words(message: &Message) -> &str {
+    let held = message.role == Role::Bot
+        && message.text.trim().strip_prefix("failed: ") == Some(HELD_MESSAGE);
+    match held {
+        true => HELD_MESSAGE_WORDS,
+        false => &message.text,
+    }
+}
+
+/// The sentence for a send's warning line when the bot's open question kept the message out, absent
+/// for any other line.
+pub fn held_message(line: &str) -> Option<&'static str> {
+    let reason = line.rsplit(": ").next().map(str::trim);
+    (reason == Some(HELD_MESSAGE)).then_some(HELD_MESSAGE_WORDS)
+}
+
+/// The words of a line that belong to the shown bot, with its own address taken off. Absent for a
+/// line that opens on another bot's address, because that bot gets it and only the bot that asked
+/// refuses it. An address no bot carries is part of the words.
+pub fn words_for_shown<'a>(state: &State, line: &'a str) -> Option<&'a str> {
+    let Some(rest) = line.strip_prefix('@') else {
+        return Some(line);
+    };
+    let (name, words) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+    let bots = chat_bots(state);
+    let named = bots.iter().find(|bot| bot.0 == name).or_else(|| {
+        bots.iter()
+            .find(|bot| super::bot_alias(state, &bot.0).as_deref() == Some(name))
+    });
+    match named {
+        Some(bot) if state.chat_view.bot.as_ref() != Some(bot) => None,
+        Some(_) if !words.trim().is_empty() => Some(words.trim()),
+        _ => Some(line),
+    }
+}
+
 /// The words a held composer shows in place of a draft, while the chosen bot's last read was a
 /// refusal no typed line can fix.
 pub fn chat_held(state: &State) -> Option<String> {
@@ -440,15 +488,20 @@ pub fn chat_held_step_words(state: &State) -> Option<&'static str> {
     refusal_words(&reason, &detail).1
 }
 
-/// The label of a notice's key in the mode the chat is in: a typed line sends with `Enter` and
-/// reaches the refresh key only after `Esc`.
+/// Whether a letter pressed on the page starts a message, so it cannot be a command there.
+pub fn letters_are_text(state: &State) -> bool {
+    state.chat_view.bot.is_some() && chat_held(state).is_none()
+}
+
+/// The label of a notice's key in the mode the chat is in. Where a letter is text the menu holds
+/// the refresh, under its name.
 pub fn notice_key_label(state: &State, key: NoticeKey) -> &'static str {
     let typing = state.chat_view.mode == ChatMode::Typing;
     match (key, typing) {
         (NoticeKey::Resend, true) => "Enter sends it again",
-        (NoticeKey::Resend, false) => "Enter type",
-        (NoticeKey::Retry, true) => "Esc r retry",
-        (NoticeKey::Retry, false) => "r retry",
+        (NoticeKey::Resend, false) => "Enter Type",
+        (NoticeKey::Retry, _) if typing || letters_are_text(state) => "Ctrl+P refresh",
+        (NoticeKey::Retry, _) => "r retry",
     }
 }
 

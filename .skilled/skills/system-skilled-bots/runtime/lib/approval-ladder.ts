@@ -55,10 +55,13 @@ export type GrantScope = (typeof SCOPES)[number];
  */
 export const UNSUPPORTED_SCOPES = ['conversation'] as const;
 
-/** The answers a NO reads as. */
+/**
+ * The words read as a NO on a review item, in a chat's YES or NO reply and in an answer stored before answers carried
+ * a scope. They never change a scope the caller gave, because a person's own answer may be any of them.
+ */
 export const NO_ANSWERS = ['deny', 'no', 'n', 'reject'] as const;
 
-/** True for an answer text that refuses the question. */
+/** True for a text that is one of those words and nothing else. */
 export function isNoAnswer(text: string): boolean {
   return (NO_ANSWERS as readonly string[]).includes(text.trim().toLowerCase());
 }
@@ -102,16 +105,19 @@ export function isGrantScope(value: unknown): value is GrantScope {
 }
 
 /**
- * Resolve the scope an answer records. A refusal is never recorded as an
- * approval, so a NO reads as `deny` even when `once` was given.
+ * Resolve the scope an answer records. The scope the caller gave always
+ * stands, because what a person typed is their answer and never a guess at a
+ * refusal: `no` may answer a question that asks for a word. With no scope given
+ * a bare NO records `deny`, so an unclear word never approves, and every other
+ * text records `once`. The answer refuses such a bare no from the terminal
+ * before it gets here, so only a chat's own NO reads this way.
  *
  * @param text - The answer as the operator typed it.
  * @param given - The scope the command line asked for, when it asked for one.
  * @returns The scope to record.
  */
 export function grantScopeFor(text: string, given?: GrantScope | null): GrantScope {
-  if (isNoAnswer(text)) return 'deny';
-  return given ?? 'once';
+  return given ?? (isNoAnswer(text) ? 'deny' : 'once');
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -127,7 +133,16 @@ const ARGS_DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/;
 /** The shape of a stored approval nonce: 128 random bits as hex. */
 const APPROVAL_NONCE_PATTERN = /^[0-9a-f]{32}$/;
 
-/** Thrown when action arguments are not plain finite JSON data. */
+/**
+ * How deep lists and objects of an action may stand inside each other, the outermost counted. A reader of the inbox
+ * stops at a fixed depth and then loses every question in it, so one deep action would hide those of all bots.
+ */
+export const ARGS_MAX_DEPTH = 32;
+
+/** Half a surrogate pair. A strict JSON reader refuses the whole document that holds one. */
+const BROKEN_CHARACTER = /\p{Surrogate}/u;
+
+/** Thrown when action arguments are not plain finite JSON data, are nested too deep or hold half a surrogate pair. */
 export class CanonicalArgumentsError extends Error {
   constructor(detail: string) {
     super(detail);
@@ -141,11 +156,16 @@ export class CanonicalArgumentsError extends Error {
  * would coerce or drop (undefined, non-finite numbers, non-plain objects,
  * toJSON, accessors, symbol keys, functions, symbols, bigint and cycles) is
  * refused so two different argument sets can never share a canonical text.
+ * Half a surrogate pair is refused too, because replacing it would show and
+ * approve another action than the one that runs.
+ * A value below the depth limit is refused before it is entered.
  */
 function canonicalJsonValue(value: unknown, ancestors: Set<object>): string {
   if (value === null) return 'null';
   switch (typeof value) {
     case 'string':
+      if (BROKEN_CHARACTER.test(value)) throw new CanonicalArgumentsError('broken character');
+      return JSON.stringify(value);
     case 'boolean':
       return JSON.stringify(value);
     case 'number':
@@ -165,6 +185,8 @@ function canonicalJsonValue(value: unknown, ancestors: Set<object>): string {
       throw new CanonicalArgumentsError(typeof value);
   }
   if (ancestors.has(value)) throw new CanonicalArgumentsError('cycle');
+  // The ancestors are the open lists and objects above this one, so their number is the depth.
+  if (ancestors.size >= ARGS_MAX_DEPTH) throw new CanonicalArgumentsError('nested too deep');
   ancestors.add(value);
   try {
     if (Array.isArray(value)) {
@@ -188,6 +210,7 @@ function canonicalJsonValue(value: unknown, ancestors: Set<object>): string {
     for (const key of Object.keys(record).sort()) {
       const descriptor = Object.getOwnPropertyDescriptor(record, key);
       if (descriptor === undefined || !('value' in descriptor)) throw new CanonicalArgumentsError('accessor');
+      if (BROKEN_CHARACTER.test(key)) throw new CanonicalArgumentsError('broken character');
       parts.push(`${JSON.stringify(key)}:${canonicalJsonValue(descriptor.value, ancestors)}`);
     }
     return `{${parts.join(',')}}`;
@@ -200,7 +223,8 @@ function canonicalJsonValue(value: unknown, ancestors: Set<object>): string {
  * Serialize action arguments with object keys sorted recursively, so two
  * objects that differ only in key order produce the same text. No arguments
  * and null both read as the empty object, because an action with no arguments
- * still covers one. Only plain finite JSON data is accepted.
+ * still covers one. Only plain finite JSON data is accepted, at most
+ * `ARGS_MAX_DEPTH` levels deep.
  *
  * @param args - The arguments an action will run with.
  * @returns The canonical JSON text.
@@ -276,7 +300,9 @@ export function checkApprovalUse(input: ApprovalUseCheckInput): Result<ApprovalU
   if (!isUngatedActionKind(input.kind)) return { ok: true, value: { kind: input.kind, checked: false } };
   const { item } = input;
   if (item.answer === null || item.answer === undefined) return { ok: false, reason: 'approval-unapproved' };
-  if (isNoAnswer(item.answer.text ?? '') || (item.answer.scope ?? 'once') !== 'once' || item.grants?.scope === 'deny') {
+  // Only an answer stored before a scope was written beside it is read by its words, so an old NO never approves.
+  const isOldNo = (item.grants?.scope ?? null) === null && isNoAnswer(item.answer.text ?? '');
+  if (isOldNo || (item.answer.scope ?? 'once') !== 'once' || item.grants?.scope === 'deny') {
     return { ok: false, reason: 'approval-denied' };
   }
   const digest = item.argsDigest ?? null;
@@ -299,7 +325,7 @@ export function checkApprovalUse(input: ApprovalUseCheckInput): Result<ApprovalU
     actual = argsDigestOf(input.args);
   } catch (error: unknown) {
     if (error instanceof CanonicalArgumentsError) {
-      return { ok: false, reason: 'approval-args-mismatch', detail: 'the arguments are not plain finite JSON' };
+      return { ok: false, reason: 'approval-args-mismatch', detail: `the arguments are not plain finite JSON: ${error.message}` };
     }
     throw error;
   }
