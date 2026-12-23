@@ -7,7 +7,7 @@ trigger_phrases:
   - "reap only proven inactive worktrees"
   - "stale worktree socket cleanup"
 importance_tier: "important"
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # Worktree reaper (worktree-reaper.sh)
@@ -28,7 +28,7 @@ A registered worktree is auto-removed only when it is the machine-owned launch-w
 
 ### Report-Only Categories
 
-Detached worktrees, locked worktrees, branches of any other pattern, and any wrapper worktree whose branch/directory pairing doesn't match are always report-only — their cleanup is left to the operator. Numbered worktrees (`worktrees/NNN-slug`) are report-only unless `--numbered` is given. `git worktree prune` still runs unconditionally first to clear stale administrative entries for already-deleted directories.
+Detached worktrees, locked worktrees, branches of any other pattern, and any wrapper worktree whose branch/directory pairing doesn't match are always report-only — their cleanup is left to the operator. Numbered worktrees (`worktrees/NNN-slug`) are report-only unless `--numbered` is given. `git worktree prune` runs first, with or without a flag, to clear stale administrative entries for already-deleted directories. It is skipped while a registered worktree sits on a `/Volumes` drive that is not mounted, and when the registry cannot be read, because git would drop the registration of every worktree on an unplugged drive. The log names the missing drive.
 
 ### Numbered Lane (`--numbered`)
 
