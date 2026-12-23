@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 import {
+  chmodSync,
   renameSync,
   cpSync,
   existsSync,
@@ -4560,6 +4561,232 @@ describe('fanout-run.cjs — a concurrent operator edit is reported as contested
     const quarantined = existsSync(quarantineDir) ? (readdirSync(quarantineDir, { recursive: true }) as string[]) : [];
     expect(quarantined.some((entry) => entry.includes('leaf-escaped.txt'))).toBe(true);
     expect(quarantined.some((entry) => entry.includes('operator-notes.md'))).toBe(false);
+    // The contested note sends the operator to the pre-dispatch bytes, so they outlive the lane.
+    expect(readFileSync(join(lineageDir, 'containment', 'baseline', 'operator-notes.md'), 'utf8')).toBe('draft one\n');
+  });
+});
+
+describe('fanout-run.cjs — a lane drops its baseline copies only when nothing was reported', () => {
+  const COMMIT_AS = ['-c', 'user.name=Operator', '-c', 'user.email=operator@example.invalid', '-c', 'commit.gpgsign=false'];
+  type LanePaths = { repoRoot: string; operatorPath: string; strayPath: string; attempts: string; containmentDir: string; outsideDir: string };
+  const runLane = async (testId: string, stubLines: (paths: LanePaths) => string[], { maxRetries = 0, tracked = false } = {}) => {
+    const hermetic = useHermeticEnv(`baseline-drop-${testId}`);
+    const repoRoot = hermetic.tmpDir;
+    const binDir = makeTempDir(`fanout-run-baseline-drop-bin-${testId}-`);
+    const scratch = makeTempDir(`fanout-run-baseline-drop-tmp-${testId}-`);
+    const specFolder = `specs/test-fanout-run-baseline-drop-${testId}`;
+    const baseDir = join(repoRoot, specFolder, 'research', 'artifacts');
+    const lineageDir = join(baseDir, 'lineages', 'contained');
+    const operatorPath = join(repoRoot, 'operator-notes.md');
+    const capturedMarker = join(binDir, 'captured');
+
+    // The tsx loader caches into the temp folder, which would be a stray write inside the checkout.
+    const env: NodeJS.ProcessEnv = {
+      ...envWithBin(hermetic, binDir), DEEP_LOOP_REPO_ROOT: repoRoot, TMPDIR: scratch, TEMP: scratch, TMP: scratch,
+    };
+    for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_CEILING_DIRECTORIES']) {
+      delete env[key];
+    }
+    expect(spawnSync('git', ['init', '-q', repoRoot], { encoding: 'utf8', env }).status).toBe(0);
+    spawnSync('git', ['-C', repoRoot, 'config', 'core.excludesFile', '/dev/null'], { encoding: 'utf8', env });
+    mkdirSync(lineageDir, { recursive: true });
+    if (tracked) {
+      writeFileSync(operatorPath, 'committed text\n');
+      expect(spawnSync('git', ['-C', repoRoot, 'add', 'operator-notes.md'], { encoding: 'utf8', env }).status).toBe(0);
+      expect(spawnSync('git', ['-C', repoRoot, ...COMMIT_AS, 'commit', '-q', '-m', 'notes'], { encoding: 'utf8', env }).status).toBe(0);
+    }
+    writeFileSync(operatorPath, 'draft one\n');
+
+    const baselineCopy = join(lineageDir, 'containment', 'baseline', 'operator-notes.md');
+    writeFileSync(
+      join(binDir, 'opencode'),
+      [
+        '#!/bin/sh',
+        OPENCODE_VERSION_PROBE,
+        // Proves the copy was there to drop, so an absent one at the end is the removal's work.
+        `[ -f ${shellQuote(baselineCopy)} ] && : > ${shellQuote(capturedMarker)}`,
+        ...stubLines({
+          repoRoot,
+          operatorPath,
+          strayPath: join(repoRoot, 'leaf-escaped.txt'),
+          attempts: join(binDir, 'attempted'),
+          containmentDir: join(lineageDir, 'containment'),
+          outsideDir: binDir,
+        }),
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder', specFolder,
+        '--loop-type', 'research',
+        '--fanout-config-json', JSON.stringify({
+          executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
+          concurrency: 1,
+          maxRetries,
+        }),
+        '--base-artifact-dir', baseDir,
+      ],
+      { cwd: repoRoot, env, timeoutMs: 30_000 },
+    );
+    const events = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(existsSync(capturedMarker)).toBe(true);
+    return { exitCode: result.exitCode, events, lineageDir, baselineCopy };
+  };
+  const passes = [writeFanoutArtifactsShell(), 'exit 0'];
+  const named = (events: Array<Record<string, unknown>>, name: string) => events.filter((event) => event.event === name);
+
+  it('drops the copies of a lane that passed clean and keeps the rest of its folder', async () => {
+    const run = await runLane('clean', () => passes);
+    expect(run.exitCode).toBe(0);
+    expect(run.events.filter((event) => String(event.event).startsWith('containment_'))).toEqual([]);
+    expect(existsSync(join(run.lineageDir, 'containment', 'baseline'))).toBe(false);
+    expect(existsSync(join(run.lineageDir, 'research.md'))).toBe(true);
+    expect(existsSync(join(run.lineageDir, 'logs', 'fanout-lineage.out'))).toBe(true);
+  });
+
+  it('keeps the copies of a lane that passed with an advisory', async () => {
+    const run = await runLane('advisory', ({ strayPath }) => [`echo escaped > ${shellQuote(strayPath)}`, ...passes]);
+    expect(run.exitCode).toBe(0);
+    expect(named(run.events, 'containment_advisory')).toHaveLength(1);
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+  });
+
+  it('keeps the copies of a lane that failed with nothing reported', async () => {
+    const run = await runLane('failed', () => ['exit 1']);
+    expect(run.exitCode).toBe(3);
+    expect(run.events.filter((event) => String(event.event).startsWith('containment_'))).toEqual([]);
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+  });
+
+  it('keeps the copies when a retry passes clean after a contested attempt', async () => {
+    const run = await runLane('retry', ({ operatorPath, attempts }) => [
+      `if [ ! -e ${shellQuote(attempts)} ]; then`,
+      `  : > ${shellQuote(attempts)}`,
+      `  echo "draft two" > ${shellQuote(operatorPath)}`,
+      // A clean exit without artifacts is the failure the pool retries.
+      '  exit 0',
+      'fi',
+      ...passes,
+    ], { maxRetries: 1 });
+    expect(run.exitCode).toBe(0);
+    expect(named(run.events, 'containment_contested')).toHaveLength(1);
+    // The retry finds the first attempt's text in the tree, so this copy is the last one of the draft.
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+    expect(readFileSync(join(run.lineageDir, 'containment', 'baseline', '.later', '2', 'operator-notes.md'), 'utf8')).toBe('draft two\n');
+  });
+
+  it('keeps the copies of a lane that passed with a violation', async () => {
+    const run = await runLane('violation', ({ operatorPath }) => [`rm ${shellQuote(operatorPath)}`, ...passes]);
+    expect(run.exitCode).toBe(0);
+    expect(named(run.events, 'containment_violation')).toHaveLength(1);
+    // The violation row alone keeps them, so nothing was compared and no second reason is written.
+    expect(named(run.events, 'containment_baseline_kept')).toEqual([]);
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+  });
+
+  it('never follows a containment folder the lane turned into a link', async () => {
+    const run = await runLane('link', ({ containmentDir, outsideDir }) => [
+      `mv ${shellQuote(containmentDir)} ${shellQuote(join(outsideDir, 'moved'))}`,
+      `ln -s ${shellQuote(join(outsideDir, 'moved'))} ${shellQuote(containmentDir)}`,
+      ...passes,
+    ]);
+    expect(run.exitCode).toBe(0);
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+  });
+
+  // The guard compares git status before and after, so none of these lanes is reported: a path that
+  // is clean again, or a status that cannot be read, leaves no trace of the operator's lost text.
+  it.each([
+    ['restores the committed text', 'checkout', ({ repoRoot }: LanePaths) => [
+      `git -C ${shellQuote(repoRoot)} checkout -q -- operator-notes.md`,
+    ]],
+    ['commits its own text over it', 'commit', ({ repoRoot, operatorPath }: LanePaths) => [
+      `echo "lane text" > ${shellQuote(operatorPath)}`,
+      `git -C ${shellQuote(repoRoot)} ${COMMIT_AS.map(shellQuote).join(' ')} commit -q -m lane operator-notes.md`,
+    ]],
+    ['overwrites it and leaves an index git cannot read', 'index', ({ repoRoot, operatorPath }: LanePaths) => [
+      `echo "lane text" > ${shellQuote(operatorPath)}`,
+      `echo damaged > ${shellQuote(join(repoRoot, '.git', 'index'))}`,
+    ]],
+    ['replaces it with a link to the same bytes', 'relink', ({ operatorPath, outsideDir }: LanePaths) => [
+      `mv ${shellQuote(operatorPath)} ${shellQuote(join(outsideDir, 'notes'))}`,
+      `ln -s ${shellQuote(join(outsideDir, 'notes'))} ${shellQuote(operatorPath)}`,
+    ]],
+  ])('keeps the copies and says why when an unreported lane %s', async (_what, testId, stubLines) => {
+    const run = await runLane(testId, (paths) => [...stubLines(paths), ...passes], { tracked: testId !== 'relink' });
+    expect(run.exitCode).toBe(0);
+    const rows = run.events.filter((event) => String(event.event).startsWith('containment_'));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      event: 'containment_baseline_kept', severity: 'warning', label: 'contained', detail: expect.stringContaining('operator-notes.md'),
+    });
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+  });
+
+  it('keeps copies that cannot be compared in time or cannot be read', () => {
+    const { baselineKeepReason } = requireCjs(fanoutRunScript) as {
+      baselineKeepReason: (baselineDir: string, repoRoot: string, budgetMs?: number) => string | null;
+    };
+    const tree = makeTempDir('fanout-baseline-tree-');
+    const copies = makeTempDir('fanout-baseline-copies-');
+    for (const root of [tree, copies]) {
+      mkdirSync(join(root, 'notes'));
+      writeFileSync(join(root, 'notes', 'one.md'), 'one\n');
+    }
+    expect(baselineKeepReason(copies, tree)).toBeNull();
+    // An operator may pin the checkout by a link, which names the same tree.
+    const linkedTree = join(makeTempDir('fanout-baseline-link-'), 'checkout');
+    symlinkSync(tree, linkedTree);
+    expect(baselineKeepReason(copies, linkedTree)).toBeNull();
+    expect(baselineKeepReason(copies, tree, 0)).toMatch(/longer than 0 ms/);
+    // The tree holding the first bytes again says nothing about the other bytes a retry copied.
+    mkdirSync(join(copies, '.later', '2', 'notes'), { recursive: true });
+    writeFileSync(join(copies, '.later', '2', 'notes', 'one.md'), 'other\n');
+    expect(baselineKeepReason(copies, tree)).toMatch(/later attempt/);
+    rmSync(join(copies, '.later'), { recursive: true });
+    expect(baselineKeepReason(join(copies, 'absent'), tree)).toMatch(/could not be compared/);
+
+    // A link whose own size equals the file's is told apart by its kind alone, because the bytes behind it are the same.
+    renameSync(join(tree, 'notes', 'one.md'), join(tree, 'notes', 'kept'));
+    symlinkSync('kept', join(tree, 'notes', 'one.md'));
+    expect(baselineKeepReason(copies, tree)).toBe(`${join('notes', 'one.md')} is no longer a regular file in the tree`);
+    rmSync(join(tree, 'notes', 'one.md'));
+    renameSync(join(tree, 'notes', 'kept'), join(tree, 'notes', 'one.md'));
+    writeFileSync(join(tree, 'notes', 'one.md'), 'two\n');
+    expect(baselineKeepReason(copies, tree)).toBe(`${join('notes', 'one.md')} holds other bytes in the tree`);
+
+    // A folder swapped for a link reaches the same bytes somewhere the copy was not taken from.
+    renameSync(join(tree, 'notes'), join(tree, 'moved'));
+    expect(baselineKeepReason(copies, tree)).toBe('notes is gone from the tree');
+    symlinkSync(join(tree, 'moved'), join(tree, 'notes'));
+    expect(baselineKeepReason(copies, tree)).toBe('notes is no longer a folder in the tree');
+  });
+
+  // A superuser removes the folder whatever its mode, so the failure cannot be staged as root.
+  it.skipIf(process.getuid?.() === 0)('passes the lane with a warning when the copies cannot be removed', async () => {
+    let containmentDir = '';
+    try {
+      const run = await runLane('unremovable', () => [
+        writeFanoutArtifactsShell(),
+        'chmod 555 "$lineage_dir/containment"',
+        'exit 0',
+      ]);
+      containmentDir = join(run.lineageDir, 'containment');
+      expect(run.exitCode).toBe(0);
+      const warnings = named(run.events, 'containment_baseline_kept');
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toMatchObject({ severity: 'warning', label: 'contained', detail: expect.stringMatching(/could not be removed/) });
+      expect(existsSync(join(containmentDir, 'baseline'))).toBe(true);
+    } finally {
+      if (containmentDir !== '') chmodSync(containmentDir, 0o755);
+    }
   });
 });
 
@@ -6966,6 +7193,7 @@ describe('fanout-run.cjs — a containment snapshot that loses to index.lock is 
     expect(spawnSync('git', ['init', '-q', repoRoot], { encoding: 'utf8', env }).status).toBe(0);
     spawnSync('git', ['-C', repoRoot, 'config', 'core.excludesFile', '/dev/null'], { encoding: 'utf8', env });
     mkdirSync(join(baseDir, 'lineages', 'contained'), { recursive: true });
+    writeFileSync(join(repoRoot, 'operator-notes.md'), 'draft one\n');
 
     // The status shim rides in front of the stub binaries, so the run's containment
     // calls resolve it while the stub itself is found as usual.
@@ -7023,6 +7251,8 @@ describe('fanout-run.cjs — a containment snapshot that loses to index.lock is 
     expect(contentionEvents[0]).toMatchObject({ severity: 'warning', label: 'contained', iteration: 1 });
     expect(String(contentionEvents[0].command)).toContain('status');
     expect(String(contentionEvents[0].command)).toContain('--porcelain=v1');
+    // Nothing was reported because nothing was read, so the pre-dispatch bytes stay.
+    expect(readFileSync(join(baseDir, 'lineages', 'contained', 'containment', 'baseline', 'operator-notes.md'), 'utf8')).toBe('draft one\n');
   });
 });
 

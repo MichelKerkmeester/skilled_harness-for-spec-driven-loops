@@ -12,7 +12,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review-presentation.txt",
-      "sha256": "c35b725c5bc708e26382ce113a27146047fa57aa5d28a399db7c501219ee3dcd",
+      "sha256": "6f5485743f313388987920fa2c825d8eaf7ef807d77609388b4c5c9a491d006e",
       "section": "full"
     },
     {
@@ -22,27 +22,27 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-review.yaml",
-      "sha256": "9c6e1e270646d8f0bb0e485dd68dd73dc22d9c9ce0295193c368e1cc3ecb2f6a",
+      "sha256": "47c8218e1b97e4133aafb78ad2ecbc7cc36f51913f6b84f223396e221004c1f0",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "b467eb4338e384261ba65838dd11b9915f172058216229194b990151a32c2dee",
+      "sha256": "bdf15fc3846e43bf0150edc9f0091b5d321be806083fe7f9c437399400f8905e",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "ebe8a13b204ea4814d3a3bdff30c271fd912a2d5be27c30c3d9fb534d7fbd1d5",
+      "sha256": "f5bf8b215adfa047b7643214a01169f128de8be4e652969346651fc04b8b7336",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/SKILL.md",
-      "sha256": "0429013de5fab362eda4bde2e6069e67ead264cc1150147603ef417def4887bd",
+      "sha256": "efb9524bb49ce12e5161aa73f743ad34add053d67a72ded9928af684e3e81bb6",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/references/protocol/loop-protocol.md",
-      "sha256": "2cbd3060bdfc243e6e22f0bfe45fc14fcfa4388235fa7c2e2b7dfddea026413e",
+      "sha256": "9805c571ded4cf5337cb10fd50fb5f2b40319930c8c01fd4ecf0164be71a93e3",
       "section": "full"
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json",
-      "sha256": "5d163c6d274d7e7dcbe55d50b7816ef344edcd8d08bb4aaa1e5a44f1f5f3e1a6",
+      "sha256": "971f9f36e60fc190188b4bc6a14600fc2beb0a9bf5a29f7e8ce12ccff5ba4726",
       "section": "full"
     },
     {

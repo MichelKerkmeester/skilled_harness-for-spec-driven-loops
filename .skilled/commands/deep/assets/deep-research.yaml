@@ -56,7 +56,7 @@ mode_overrides:
     mandate: "Never hold findings in memory; write everything to files. Pause for user at each gate."
     phase_loop_purpose: "Dispatch agent iterations with approval at each step"
     lock_not_acquired: "If acquired=false, stop and present recovery choices: another deep-research run already holds this packet."
-    agent_dispatch_timeout: "Retry once with reduced scope. If second timeout, mark as 'timeout' and show to user for decision."
+    agent_dispatch_timeout: "Dispatch the same iteration once more (redispatch_once). If it still fails, record it as error and show it to the user for a decision."
     continuity_save_failure: "Preserve the research/ packet as backup. Inform user."
     rules_always: [pause_at_approval_gates, present_clear_options_at_each_gate]
     rules_never: [proceed_past_approval_gate_without_user_response, auto_approve_on_behalf_of_user]
@@ -2368,7 +2368,7 @@ workflow:
 # ERROR RECOVERY
 # ────────
 error_recovery:
-  agent_dispatch_timeout: "Retry once with reduced scope (fewer research actions). If second timeout, mark as 'timeout' and continue."
+  agent_dispatch_timeout: "Dispatch the same iteration once more (redispatch_once). If it still fails, record it as error and continue."
   state_file_missing: "If JSONL missing during loop, reconstruct from iteration files. If strategy missing, create minimal version."
   consecutive_failures: "See step_check_convergence rule 1a. The script counts trailing failed iterations from the state log and returns stop reason error."
   continuity_save_failure: "Preserve the research/ packet as backup. Log warning."

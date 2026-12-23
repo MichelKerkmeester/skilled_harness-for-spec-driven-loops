@@ -334,6 +334,40 @@ describe('write-containment — baseline content capture', () => {
     expect(existsSync(join(captureDir, 'containment/baseline/big-outside.bin'))).toBe(false);
   });
 
+  it('keeps the first copy when a later snapshot finds other bytes, and restores from the later one', () => {
+    const { root, artifactDir } = baselineRepo();
+    const captureDir = makeCaptureDir();
+    const target = join(root, 'deep/file.txt');
+    const snapshot = (text: string) => {
+      writeFileSync(target, text);
+      return snapshotOutOfScopeDirtyPaths({ repoRoot: root, artifactDir, captureContentDir: captureDir });
+    };
+    const contentPath = (entries: ReturnType<typeof snapshot>) => entries.find((entry) => entry.path === 'deep/file.txt')?.baselineContentPath;
+    const first = 'containment/baseline/deep/file.txt';
+    const second = 'containment/baseline/.later/2/deep/file.txt';
+
+    expect(contentPath(snapshot('ONE\n'))).toBe(first);
+    const later = snapshot('TWO\n');
+    expect(contentPath(later)).toBe(second);
+    expect(contentPath(snapshot('THREE\n'))).toBe('containment/baseline/.later/3/deep/file.txt');
+    // Bytes that are already held are named again rather than copied again.
+    expect(contentPath(snapshot('ONE\n'))).toBe(first);
+    expect(contentPath(snapshot('TWO\n'))).toBe(second);
+    expect(readdirSync(join(captureDir, 'containment/baseline/.later')).sort()).toEqual(['2', '3']);
+    expect(readFileSync(join(captureDir, first), 'utf8')).toBe('ONE\n');
+    expect(readFileSync(join(captureDir, second), 'utf8')).toBe('TWO\n');
+
+    // The dispatch that started from the second text gets that text back, not the older one.
+    writeFileSync(target, 'LANE\n');
+    const scope = { repoRoot: root, artifactDir, preDispatchDirtyPaths: later };
+    const revert = revertOutOfScopeViolations({
+      repoRoot: root, violations: detectNewOutOfScopeViolations(scope), mode: 'restore',
+      preDispatchDirtyPaths: later, baselineContentRoot: captureDir,
+    });
+    expect(revert.reverted).toMatchObject([{ path: 'deep/file.txt', action: 'restored_from_baseline', ok: true }]);
+    expect(readFileSync(target, 'utf8')).toBe('TWO\n');
+  });
+
   it('skips capture folders an earlier run left in the tree, so a capture never copies a capture', () => {
     const { root, artifactDir } = baselineRepo();
     const captureDir = makeCaptureDir();

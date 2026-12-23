@@ -12,7 +12,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
-      "sha256": "457a88d4b765ddb8ba996dc2ee9cfa2faffb84938d5590fd12f78e4a5937e648",
+      "sha256": "036569992cd8d9ab548354963fc84dffb997a90a9a006b8fd9572744b0ebf773",
       "section": "full"
     },
     {
@@ -22,27 +22,27 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research.yaml",
-      "sha256": "9991f981fa166a08b357e37eb24e9b77c0b9e8a29b10849555f6e85a732a7ea3",
+      "sha256": "52cd2c5fe9256776c34022c7d04ccbab828491fa52d9cf50e8f8119f82a0583d",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/mode-registry.json",
-      "sha256": "b467eb4338e384261ba65838dd11b9915f172058216229194b990151a32c2dee",
+      "sha256": "bdf15fc3846e43bf0150edc9f0091b5d321be806083fe7f9c437399400f8905e",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/SKILL.md",
-      "sha256": "ebe8a13b204ea4814d3a3bdff30c271fd912a2d5be27c30c3d9fb534d7fbd1d5",
+      "sha256": "f5bf8b215adfa047b7643214a01169f128de8be4e652969346651fc04b8b7336",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/SKILL.md",
-      "sha256": "9b307773ed999517deb948e3e23144eed4860d595e0654f5e0bc2cdc84144e06",
+      "sha256": "287be4d9ab8b5eb320ef3f306b37ce038d3255464198dadfb15ea50b89163bcc",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
-      "sha256": "34b621ef903908e7b95dbf14e94f5354d2349ee8711740041b2ae087acbc9fde",
+      "sha256": "349ff481716a1b9cc5501acb75ffc369791523c8dcfd767c3f53791d9407627c",
       "section": "full"
     },
     {
@@ -62,12 +62,12 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-config.json",
-      "sha256": "3c56f2bfe5bd94a1f095d3cb1f899e6a9d267167d49fd364f7fa0deb5422c869",
+      "sha256": "56e49f39556727e3c97c105484af967a95114fba2769b4875e0bc4668e2cbf40",
       "section": "full"
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/assets/deep-research-strategy.md",
-      "sha256": "e7a1843c9857828f2b5573af90033214b155110392691876abd0f646b343e3fc",
+      "sha256": "4782859c1451076772d04a1c5747a3e0265d7cca53e63d2154a2e13f3c98b75d",
       "section": "full"
     },
     {

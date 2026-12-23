@@ -1028,10 +1028,9 @@ function readContainedFile(source: string, root: ContainmentRoot): ContainedResu
  *
  * `claim` takes a name nobody else may hold yet, which is what a record file needs -- it is the
  * only copy of what a lane left, so a name already taken is reported rather than written over.
- * `replace` follows a file this pass is meant to rewrite: a captured baseline refreshed by a
- * later snapshot, or a violated path being restored. Both modes refuse a symlink in the final
- * component instead of following it, so a link planted between the check and the open is
- * refused by the open rather than written through.
+ * `replace` follows a file this pass is meant to rewrite: a violated path being restored. Both
+ * modes refuse a symlink in the final component instead of following it, so a link planted
+ * between the check and the open is refused by the open rather than written through.
  */
 function openContainedWrite(
   destination: string,
@@ -1257,6 +1256,42 @@ interface BaselineCaptureOutcome {
 }
 
 /**
+ * Store `bytes` as the copy of one path, and return the capture-dir-relative POSIX path that
+ * holds them, or null when no copy could be made.
+ *
+ * A capture dir outlives one dispatch: a retried lane takes its snapshot over the copies its
+ * earlier attempt left. By then the tree may hold what that attempt wrote, and the first copy
+ * may be the last one of an operator's text, so a copy is never written over. Other bytes for
+ * the same path go to `.later/<n>/` inside the baseline folder, and bytes already held are named
+ * again. Each snapshot therefore restores from exactly what it saw.
+ */
+function storeBaselineCopy(captureContentDir: string, repoRelativePosixPath: string, bytes: Buffer): string | null {
+  const root = baselineRoot(captureContentDir);
+  for (let copy = 1; ; copy += 1) {
+    const folder = copy === 1 ? '' : join('.later', String(copy));
+    const relativePath = toPosix(join('containment', 'baseline', folder, repoRelativePosixPath));
+    const destination = join(captureContentDir, relativePath);
+    const opened = openContainedWrite(destination, root, 'claim');
+    if (opened.ok) {
+      try {
+        writeFileSync(opened.value, bytes);
+        return relativePath;
+      } finally {
+        closeSync(opened.value);
+      }
+    }
+    // Only a name that is already taken leads to the next folder. A refused path or a filesystem
+    // that takes no writes would fail there too.
+    const held = opened.kind === 'failed' ? lstatSync(destination, { throwIfNoEntry: false }) : undefined;
+    if (held === undefined) return null;
+    if (held.isFile() && held.size === bytes.byteLength) {
+      const earlier = readContainedFile(destination, root);
+      if (earlier.ok && earlier.value.equals(bytes)) return relativePath;
+    }
+  }
+}
+
+/**
  * Copy one dirty file's pre-dispatch bytes under the capture dir.
  *
  * A baseline recorded as a hash alone can only ever answer "did this change"; it leaves a
@@ -1291,19 +1326,9 @@ function captureBaselineFile(input: {
     if (bytes.byteLength > BASELINE_MAX_FILE_BYTES || input.laneBytes + bytes.byteLength > BASELINE_MAX_LANE_BYTES) {
       return { truncated: true, bytes: 0 };
     }
-    const relativePath = toPosix(join('containment', 'baseline', input.repoRelativePosixPath));
-    const opened = openContainedWrite(
-      join(input.captureContentDir, relativePath),
-      baselineRoot(input.captureContentDir),
-      'replace',
-    );
-    if (!opened.ok) return { truncated: true, bytes: 0 };
-    try {
-      writeFileSync(opened.value, bytes);
-      return { contentPath: relativePath, truncated: false, bytes: bytes.byteLength };
-    } finally {
-      closeSync(opened.value);
-    }
+    const contentPath = storeBaselineCopy(input.captureContentDir, input.repoRelativePosixPath, bytes);
+    if (contentPath === null) return { truncated: true, bytes: 0 };
+    return { contentPath, truncated: false, bytes: bytes.byteLength };
   } catch {
     return { truncated: true, bytes: 0 };
   } finally {
@@ -1317,9 +1342,9 @@ function captureBaselineFile(input: {
  * pre-existing unrelated changes are never treated as the leaf's violations.
  *
  * With `captureContentDir` set, each recorded file's current bytes are copied under that dir
- * too, so the baseline can later be restored from rather than only compared against. A file
- * whose bytes cannot be copied is marked truncated; the snapshot itself never fails on a
- * capture problem.
+ * too, so the baseline can later be restored from rather than only compared against. A copy an
+ * earlier snapshot left there is kept, and other bytes are stored beside it. A file whose bytes
+ * cannot be copied is marked truncated; the snapshot itself never fails on a capture problem.
  *
  * Returns [] (no-op) when git is unavailable or repoRoot is not a worktree. Throws when
  * repoRoot is a worktree but artifactDir cannot be scoped inside it, the same refusal the
@@ -2085,7 +2110,8 @@ const CONTESTED_NOTE =
   'These paths were already uncommitted before the dispatch began and changed again during it. '
   + 'git status shows that the bytes changed, not who wrote them, so none of it is attributed to this '
   + 'lane. Nothing was quarantined, patched or reverted and every file was left in place; its '
-  + 'pre-dispatch bytes are in the lane baseline capture. Compare them with the file before '
+  + 'pre-dispatch bytes are in the lane baseline capture, where a retry adds its own copies under '
+  + '.later and never replaces one. Compare them with the file before '
   + 'trusting either writer. A lane write to one of these paths is reported only here.';
 
 /**

@@ -23,7 +23,6 @@
   "stuckThreshold": 2,
   "maxDurationMinutes": 120,
   "maxToolCallsPerIteration": 24,
-  "maxMinutesPerIteration": 10,
   "progressiveSynthesis": false,
   "specFolder": "",
   "createdAt": "",
