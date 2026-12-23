@@ -25,10 +25,10 @@ import { approvalKeyOf, readApproval } from './approval.js';
 import { commandKinds, hasSeveralActions, isListedCommand } from './command-kinds.js';
 import { definitionPath, readDefinition } from './definition.js';
 import { acquireItemLock, approvalKindOf, askedQuestion, isFatigueItem, itemAction, itemAsks, itemKind, listNeedsYouItems, readNeedsYouItem, releaseItemLock, writeNeedsYouItem } from './needs-you.js';
-import { isMaskedAction, takesYes } from './question-kind.js';
+import { isMaskedAction, wantsWords } from './question-kind.js';
 import { forgetSeenMarker, listInbox, queueFolders } from './request-queue.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
-import { GRANT_MAX_HOURS, GRANT_MAX_USES, actionDigestOf, bypassGrantId, canonicalPath, formatGrantTarget, grantUses, installFile, isSameTarget, listStoredGrants, questionTarget, readGrant, readGrantHistory, revokeStandingGrant, stateRootWritableByRun, writeGenerationStamp } from './state-root.js';
+import { GRANT_MAX_HOURS, GRANT_MAX_USES, actionDigestOf, bypassGrantId, canonicalPath, formatGrantTarget, grantUses, installFile, isSameTarget, listStoredGrants, namesPlace, questionTarget, readGrant, readGrantHistory, revokeStandingGrant, stateRootWritableByRun, writeGenerationStamp } from './state-root.js';
 
 import type { ActionKind } from './action-kind.js';
 import type { NeedsYouItem, NeedsYouState } from './needs-you.js';
@@ -143,26 +143,42 @@ interface ShownAction {
   runs: string | null;
   /** The fields of details that are flat text, null when any of them is not. */
   fields: Readonly<Record<string, string>> | null;
-  /** Whether details name a kind the bypass never answers. */
+  /** Whether the details, or a command with the fields beside it, may do what the bypass never answers. */
   isAlwaysAsked: boolean;
 }
 
-/** Every plain value of a parsed action and every name, as `nameText` gives it. It keeps a list of its own, since a bot can nest deeper than the call stack goes. */
-function leafTexts(value: unknown, nameText = (name: string): string => name): string[] {
+/** A plain value with the name of the field it stands in, null when none does. */
+interface LeafValue {
+  text: string;
+  field: string | null;
+}
+
+/**
+ * Every plain value of a parsed action and every name in it, in the order they stand. It keeps a list of its own, since
+ * a bot can nest deeper than the call stack goes.
+ */
+function readLeaves(value: unknown): { texts: string[]; names: string[]; values: LeafValue[] } {
   const texts: string[] = [];
-  const open: unknown[] = [value];
+  const names: string[] = [];
+  const values: LeafValue[] = [];
+  const open: { value: unknown; field: string | null }[] = [{ value, field: null }];
   while (open.length > 0) {
-    const next = open.pop();
-    if (typeof next !== 'object' || next === null) {
-      texts.push(String(next));
+    const next = open.pop() as { value: unknown; field: string | null };
+    if (typeof next.value !== 'object' || next.value === null) {
+      const text = String(next.value);
+      values.push({ text, field: next.field });
+      texts.push(text);
       continue;
     }
-    for (const [name, inner] of Object.entries(next).reverse()) {
-      open.push(inner);
-      if (!Array.isArray(next)) open.push(nameText(name));
+    const isList = Array.isArray(next.value);
+    for (const [name, inner] of Object.entries(next.value).reverse()) {
+      open.push({ value: inner, field: isList ? next.field : name });
+      if (isList) continue;
+      names.push(name);
+      texts.push(name);
     }
   }
-  return texts;
+  return { texts, names, values };
 }
 
 /** The name of a field as words, so that `autoDeploy`, `CIDeploy` and `access_token` read as what they name. */
@@ -170,30 +186,36 @@ function fieldWords(name: string): string {
   return name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z])([A-Z][a-z])/g, '$1 $2').replaceAll('_', ' ');
 }
 
-/** The same without `message`. A post and a commit have a field of that name, so alone it is a text and no action. */
-function actionFieldWords(name: string): string {
-  return fieldWords(name).replace(/(?<![a-z])messages?(?![a-z])/gi, ' ');
-}
+/** The whole names of fields that hold a text for people. */
+const SENT_TEXT_FIELD = /^(?:messages?|commit message|text|body|subject|content|caption|title)$/i;
 
-/** The words in the name of a field that holds a text for people. */
-const SENT_TEXT_FIELD = /(?<![a-z])(?:messages?|text|body|subject|content|caption)(?![a-z])/i;
+/** The whole names of fields that say how or where a file is written. */
+const EDIT_FIELD = /^(?:files?|file ?names?|(?:file ?)?paths?|folder|directory|mode|lines?|line ?numbers?|branch|encoding|dry ?run|(?:old|new) ?string)$/i;
+
+/** The whole names of fields that say how a command beside them runs. */
+const COMMAND_FIELD = /^(?:cwd|timeout|description)$/i;
 
 /**
- * Whether the names or the values of details name a payment or a kind with no later gate, which the question may leave
- * out. A text beside a receiver is a message to send, whatever the question says. The letters are not judged, since a
- * text for people may be in any language.
+ * Whether details may do what the bypass never answers, which the question may leave out. Every field must have a name
+ * of the two lists. A receiver can be misspelt, foreign or called anything, so a list of receivers would miss one. A
+ * place outside the text itself and a value that names a payment or a kind with no later gate ask as well. The letters
+ * are not judged, since a text for people may be in any language.
+ *
+ * @param isBesideCommand - Whether the fields stand beside a command, which may have fields of its own.
  */
-function namesAlwaysAsked(details: unknown): boolean {
-  let hasText = false;
-  let hasReceiver = false;
-  const texts = leafTexts(details, (name) => {
-    hasText ||= SENT_TEXT_FIELD.test(fieldWords(name));
-    hasReceiver ||= isReceiverField(name);
-    return actionFieldWords(name);
+function namesAlwaysAsked(details: unknown, isBesideCommand = false): boolean {
+  const { names, values } = readLeaves(details);
+  const isText = (name: string): boolean => SENT_TEXT_FIELD.test(fieldWords(name));
+  const isKnown = (name: string): boolean => isText(name) || EDIT_FIELD.test(fieldWords(name)) || (isBesideCommand && COMMAND_FIELD.test(name));
+  if (!names.every(isKnown)) return true;
+  return values.some(({ text, field }) => {
+    if (field === null || (!isText(field) && namesPlace(text))) return true;
+    return mentionedKinds(text.replaceAll('[', ' ')).some((each) => each === 'pay' || isUngatedActionKind(each));
   });
-  if (hasText && hasReceiver) return true;
-  return texts.some((text) => mentionedKinds(text.replaceAll('[', ' ')).some((each) => each === 'pay' || isUngatedActionKind(each)));
 }
+
+/** An address of the web or of a mailbox in a command. Other marks of a place, such as `@{u}` or `#`, are common in one. */
+const COMMAND_PLACE = /:\/\/|[^\s@]@[a-z0-9-]+\.[a-z0-9]/i;
 
 /** Read the stored text of an action. Only a text that is whole JSON shows what the bot wrote. */
 function readShownAction(action: string | null): ShownAction {
@@ -207,13 +229,13 @@ function readShownAction(action: string | null): ShownAction {
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return { ...none, shape: 'details', isAlwaysAsked: namesAlwaysAsked(parsed) };
   const { command, ...rest } = parsed as Record<string, unknown>;
-  if (typeof command === 'string') return { ...none, shape: 'command', command, runs: [command, ...leafTexts(rest)].join('\n') };
+  if (typeof command === 'string') return { ...none, shape: 'command', command, runs: [command, ...readLeaves(rest).texts].join('\n'), isAlwaysAsked: COMMAND_PLACE.test(command) || namesAlwaysAsked(rest, true) };
   const { plan } = parsed as { plan?: unknown };
   if (Object.keys(parsed).length === 1 && Array.isArray(plan) && plan.length > 0 && plan.every((step) => typeof step === 'string')) {
     return { ...none, shape: 'plan', runs: plan.join('\n') };
   }
   const isFlat = Object.values(parsed).every((value) => typeof value === 'string' && value !== '');
-  return { ...none, shape: 'details', runs: command === undefined ? null : leafTexts(command).join(' '), fields: isFlat ? (parsed as Record<string, string>) : null, isAlwaysAsked: namesAlwaysAsked(parsed) };
+  return { ...none, shape: 'details', runs: command === undefined ? null : readLeaves(command).texts.join(' '), fields: isFlat ? (parsed as Record<string, string>) : null, isAlwaysAsked: namesAlwaysAsked(parsed) };
 }
 
 /** The words in the name of a field that says who receives a message. A bare name in one is a place the reader does not know. */
@@ -228,6 +250,24 @@ export function isReceiverField(name: string): boolean {
 }
 
 /**
+ * Whether a receiver field holds the place and nothing else. The reader of places finds one inside a longer text, so
+ * `#releases|C0999` would read as `#releases` while a second receiver stands beside it.
+ */
+function isWholePlace(text: string, target: GrantTarget): boolean {
+  // Only blanks may stand around it. `trim` would also take away a mark nobody sees.
+  const value = text.replace(/^ +| +$/g, '');
+  if (value.toLowerCase() === target.value) return true;
+  // Programs disagree on which host a backslash in an address leads to.
+  if (target.type !== 'domain' || !/^[\x21-\x7E]+$/.test(value) || value.includes('\\')) return false;
+  try {
+    const { protocol, hostname, username, password } = new URL(value);
+    return (protocol === 'https:' || protocol === 'http:') && hostname === target.value && username === '' && password === '';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * The one place the question and its details name, and no field that sends the message to another. A field of any
  * other name gives no place, because it may name a receiver in a form nobody reads, as an id does.
  */
@@ -235,8 +275,7 @@ function shownPlace(question: string, fields: Readonly<Record<string, string>>):
   const target = questionTarget(question, Object.entries(fields).flat());
   if (target === null) return null;
   const receivers = Object.entries(fields).filter(([name]) => !CONTENT_FIELD.test(name));
-  // One word, because a name beside the place, as in `#releases general`, is a second receiver nobody checked.
-  return receivers.every(([name, value]) => isReceiverField(name) && /^\s*\S+\s*$/.test(value) && questionTarget(value, [value]) !== null) ? target : null;
+  return receivers.every(([name, value]) => isReceiverField(name) && isWholePlace(value, target)) ? target : null;
 }
 
 /** What the words of a question and its action name, and whether the two fit one yes. */
@@ -317,8 +356,9 @@ export function standingReach(asked: StandingQuestion, place: StandingPlace): St
 function bypassBlock(asked: StandingQuestion, place: StandingPlace): StandingBlock | null {
   const shown = readShownAction(asked.action);
   const { shape, runs, isAlwaysAsked } = shown;
-  // The bypass says yes, so a question that wants a choice or a name waits for a person, whether or not it lists replies.
-  if ((asked.options !== null && asked.options.length > 0) || !takesYes(asked)) return 'has-options';
+  // The bypass says yes, so a question that wants a choice or a name waits for a person, whether or not it lists replies
+  // or shows an action.
+  if ((asked.options !== null && asked.options.length > 0) || wantsWords(asked.question)) return 'has-options';
   if (asked.action !== null && isMaskedAction(asked.action)) return 'masked';
   if (shape === 'cut') return 'cut';
   if (hasOddLetters(asked.question) || (runs !== null && hasOddCommandLetters(runs))) return 'odd-letters';

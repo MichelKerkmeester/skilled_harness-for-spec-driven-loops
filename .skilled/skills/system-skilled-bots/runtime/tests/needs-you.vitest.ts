@@ -317,7 +317,8 @@ describe('needs-you item', () => {
 
   it.each([
     ['approve', true], [' approve ', true], ['change: keep the old name', true], ['approve, and add a test', true],
-    ['approved', false], ['Approve', false], ['#general', false], ['I approve', false],
+    ['approve\nand add a test', true],
+    ['approved', false], ['Approve', false], ['#general', false], ['I approve', false], ['approve nothing yet, wait', false],
   ])('says for the answer %j whether it settles the question by an offered option: %s', (text, isSettled) => {
     const answered: NeedsYouItem = { ...item(), question: 'Plan 001 is ready. Do you approve it?', options: ['approve', 'change', 'reject'], asks: 'answer', answer: { text, answeredAt: '2026-11-25T21:13:10.000Z' } };
     const free = 'This is an answer and not an approval. Ask again before an action that needs one.';
@@ -328,6 +329,36 @@ describe('needs-you item', () => {
       expect(built.value.split('\n')).toContain(line);
       expect(built.value).not.toContain(other);
     }
+  });
+
+  it.each([
+    ['Delete the production database?', false],
+    ['Delete the production database or keep it?', false],
+    ['May I go on? [ACTION:pay]', false],
+    ['Transfer 500 euro to Anna?', false],
+    ['Drop the production database?', false],
+    ['Run `./deploy.sh`?', false],
+    ['Keep the remove button?', false],
+    ['Plan 001 is ready. Do you approve it? Then delete the old one.', false],
+    ['May I change `.github/workflows/deploy.yml`, because the check is too slow?', false],
+    ['May I change `AGENTS.md` and drop the database?', false],
+    ['May I change `https://bank.example/limit`?', false],
+    ['Plan system/014-login is ready. Do you approve it?', true],
+    ['May I change `.github/workflows/deploy.yml`?', true],
+    ['May I change `AGENTS.md`, `bots/remove-stale/BOT.md` and `.gitattributes`?', true],
+  ])('lets an offered yes to %j settle it only when it is a fixed question of the factory: %s', (question, isSettled) => {
+    const built = buildResumedPrompt({ ...item(), question, options: ['approve', 'reject'], asks: 'answer', answer: { text: 'approve', answeredAt: '2026-11-25T21:13:10.000Z' } });
+    if (!built.ok) throw new Error(built.reason);
+    expect(built.value.includes('This settles the question above')).toBe(isSettled);
+    expect(built.value.includes('This is an answer and not an approval.')).toBe(!isSettled);
+  });
+
+  it('reads an option given with a refusal as a no', () => {
+    const built = buildResumedPrompt({ ...item(), question: 'Do you approve it?', options: ['approve', 'reject'], asks: 'answer', answer: { text: 'approve', answeredAt: '2026-11-25T21:13:10.000Z', scope: 'deny' } });
+    if (!built.ok) throw new Error(built.reason);
+    expect(built.value).toContain('The operator declined this action.');
+    expect(built.value).not.toContain('This settles the question above');
+    expect(built.value).not.toContain('Continue the work');
   });
 
   it('stores what a question asks and shows, and refuses a field that does not fit it', () => {

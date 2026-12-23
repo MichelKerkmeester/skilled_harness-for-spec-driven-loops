@@ -1,7 +1,7 @@
 ---
 title: "BOT-072 -- Every mouse click target answers where the pointer names it"
 description: "This scenario proves that a left click runs the target the pointer names on the one screen: a status bar key hint runs its key, a menu entry runs as Enter does and a verb opens its confirm line, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a bot's line in the bots panel shows that bot and a quiet group's heading folds or opens it, a click on a reply of the question card chooses it and never sends, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send stands as a failed turn and goes out again on `Enter`, the transcript markers jump to the ends they name, and a blank panel row and a panel click with the menu open name nothing."
-version: 1.1.5.0
+version: 1.1.6.0
 ---
 
 # BOT-072 -- Every mouse click target answers where the pointer names it
@@ -100,7 +100,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Turn 2 -- b opens no list, and pb-chat's line in the bots panel shows it
 
-- Action: press `Esc` to close the question, press `Esc` again so the composer gives up the keys and its row reads `❯ Answer pb-ask`, then press `b`.
+- Action: press `Esc` once to close the question, so the composer is at rest and its row reads `❯ Answer pb-ask`, then press `b`.
 - Expected: no list opens and the page still shows `pb-ask`. A letter on the page starts a message, so the composer takes the keys and its row reads `❯ b`.
 - Action: press `Ctrl+U` to clear the draft, then `Esc`. Click `pb-chat`'s line under `IDLE  1`.
 - Expected: the panel takes the keys and the page previews `pb-chat`: its first line names `pb-chat`, the welcome block names `pb-chat · 2 bots ready` with `No run yet` under it, and the status bar opens on the word `BOTS` with `Enter Open`.
@@ -260,7 +260,7 @@ Every turn's screen text as it appeared: the parked bot's page of turn 1, the pa
 2. The park prints an exit other than 5: the stub did not park the ask. Read the `STUB:decide` and `STUB:option` lines in the bot's body and the decision marker the runner reads.
 3. A click lands nowhere: the screen never captured the mouse, because the launch carried `--no-mouse`, `TERM=dumb` or a piped stdout. Read the capture rule and relaunch without it.
 4. The bots list or the page has the whole body: the terminal is under 60 columns. Resize to 120 columns.
-5. The welcome draws only `? Help`: the page was too short for the key lines, so the block folded. Read `welcome_rows` and the folded form, and resize taller.
+5. The welcome draws only `? help`: the page was too short for the key lines, so the block folded. Read `welcome_rows` and the folded form, and resize taller.
 6. `b` opens a list or changes the bot: a key row still binds `b` on the page. Read the page rows in `src/keys/chat.rs`.
 7. A panel click shows the wrong bot or opens the wrong group: the pointer named a row the panel had redrawn. Read `hit_at` in `screens/bot_panel.rs`, which reads the rows the draw lays out.
 8. A reply click sends the answer: the click took the send path. Read `click_answer` in `src/update/overlay.rs`, which chooses and never sends.

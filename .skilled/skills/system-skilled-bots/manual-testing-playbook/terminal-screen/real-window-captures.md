@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
 description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its headless frame holds, and that the seven pictures are kept in a folder outside the repository under the window- prefix."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -211,7 +211,7 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 
 - Action: run `ls "$SHOTS"/window-*.png | wc -l`, then open each picture beside the text file of the same name.
 - Expected: the count line prints `7`.
-- Expected: each picture holds the same rows as its text file, because the screen draws one page in every one of them: the header line on row 0 with the brand `BOTS` and its counts at its left and `Ctrl+N Next question` at its right while a question waits that is not open, the body under the full-width rule, the bots panel behind one thin rule at the left of the body with its group headings and no title above them, the bot page beside it with the open-bot tab row on the page's first row and no caption under it, and the status bar on the last row, with the same words in the same places. No list pane draws a title on a rule, and no Inbox, Activity or Routines pane exists to draw one.
+- Expected: each picture holds the same rows as its text file, because the screen draws one page in every one of them: the header line on row 0 with the brand `BOTS` and its counts at its left and `Ctrl+N Next question` at its right while a question waits that is not open, the body under the full-width rule, the bots panel behind one thin rule at the left of the body with its title `BOTS  <n>` above its group headings, the bot page beside it with the open-bot tab row on the page's first row and no caption under it, and the status bar on the last row, with the same words in the same places. No list pane draws a title on a rule, and no Inbox, Activity or Routines pane exists to draw one.
 - Expected: the status bar names the keys of the zone that holds them, taken from the key table rather than from a fixed list, so `WRITE    Enter Send` leads on the frames shot on the page, `ANSWER` opens the bar on the two card frames and `READ    Enter Type` leads on the first-run page. No bar names `Ctrl+D Exit`, which stands in the help.
 - Expected: a picture that holds `Loading …` or a frame that moved is the one failure this turn exists to catch, and its screen is taken again.
 

@@ -328,6 +328,9 @@ struct Parts {
     question: Vec<Line>,
     action_label: Option<Vec<String>>,
     action: Vec<Row>,
+    /// How many of those rows, from the first one, are the command itself and not a field beside it.
+    /// All of them where there is no command.
+    command: usize,
     change_label: Option<Vec<String>>,
     /// The rows that stand in place of the names.
     fold: Vec<Line>,
@@ -521,8 +524,14 @@ fn field_rows(fields: &[Leaf], width: usize) -> Vec<Row> {
     rows
 }
 
-/// The rows between the dashed rules, with the label of the first one.
-fn action_rows(card: &Card, content: &Content, width: usize) -> (Option<Vec<String>>, Vec<Row>) {
+/// The rows between the dashed rules, with the label of the first one and how many of them are the
+/// command itself.
+fn action_rows(
+    card: &Card,
+    content: &Content,
+    width: usize,
+) -> (Option<Vec<String>>, Vec<Row>, usize) {
+    let mut command_rows = None;
     let draft = |word: &str, name: &str, body: &Option<String>| {
         let mut label = vec![word.to_string(), plain(name, Role::Prose)];
         label.retain(|piece| !piece.is_empty());
@@ -548,9 +557,10 @@ fn action_rows(card: &Card, content: &Content, width: usize) -> (Option<Vec<Stri
         (Some(label), rows)
     };
     let (label, mut rows) = match &content.shown {
-        Shown::Nothing => return (None, Vec::new()),
+        Shown::Nothing => return (None, Vec::new(), 0),
         Shown::Action(Args::Command { command, rest }) => {
             let mut rows = block_rows(&shown::command_block(command, width));
+            command_rows = Some(rows.len());
             let from = shown::real_lines(command).len() + 1;
             rows.extend(field_rows(rest, width).into_iter().map(|mut row| {
                 if let Some(Unit::Action(unit)) = &mut row.unit {
@@ -595,6 +605,7 @@ fn action_rows(card: &Card, content: &Content, width: usize) -> (Option<Vec<Stri
             (Some(label), field_rows(&fields, width))
         }
     };
+    let command = command_rows.unwrap_or(rows.len());
     if content.cut {
         rows.extend(said(
             "Only the first part of it is shown.",
@@ -602,7 +613,7 @@ fn action_rows(card: &Card, content: &Content, width: usize) -> (Option<Vec<Stri
             usize::MAX,
         ));
     }
-    (label, rows)
+    (label, rows, command)
 }
 
 fn counted(n: usize, one: &str, many: &str) -> String {
@@ -915,7 +926,7 @@ impl Parts {
         {
             question.extend(words(&row, Tone::Quiet));
         }
-        let (action_label, action) = action_rows(card, content, width);
+        let (action_label, action, command) = action_rows(card, content, width);
 
         let change = content.change;
         let no_names = change.is_none();
@@ -945,6 +956,7 @@ impl Parts {
             question,
             action_label,
             action,
+            command,
             change_label: card.change_label(),
             fold,
             no_names,
@@ -1327,7 +1339,7 @@ pub fn first_row(state: &State) -> usize {
     let (Some(line), Some(view)) = (line, card_view(state)) else {
         return 0;
     };
-    let (_, rows) = action_rows(card, &content, view.text);
+    let (_, rows, _) = action_rows(card, &content, view.text);
     rows.iter()
         .position(|row| row.unit == Some(Unit::Action(line + 1)))
         .unwrap_or(0)
@@ -1501,7 +1513,7 @@ impl Painter<'_> {
             // In one row the label would hide the command it names.
             let command = label_at + usize::from(room < 3);
             let window = window(&rows, room, self.top, true);
-            let action = label_at + 1..label_at + 1 + parts.action.len();
+            let action = label_at + 1..label_at + 1 + parts.command;
             let hidden = window.view.end <= action.start || window.view.start >= action.end;
             command_at = (parts.action_label.is_some() && hidden).then_some(command);
             lines.extend(window.lines);
@@ -1523,7 +1535,9 @@ impl Painter<'_> {
             });
             lines.extend(head);
             scroll = self.evidence(&mut lines, &mut drawn).unwrap_or(scroll);
-            if both && self.mode == Mode::Flow && scroll.view.start >= parts.action.len() {
+            // Beside the names the command has rows of its own, which never scroll.
+            let scrolls = parts.action_label.is_some() && self.mode != Mode::Split;
+            if scrolls && scroll.view.start >= parts.command {
                 command_at = Some(0);
             }
             // The file names behind the folded row are the next text once the action was read.
@@ -1766,7 +1780,7 @@ impl Painter<'_> {
             (rows, false) => {
                 let mut last = whole_line();
                 if last.len() > rows {
-                    if let Some(short) = self.card.short_line() {
+                    if let Some(short) = self.card.short_line(self.width) {
                         last = self.last_line(short);
                     }
                 }

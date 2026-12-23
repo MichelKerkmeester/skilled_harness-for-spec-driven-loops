@@ -339,6 +339,7 @@ A run that ended gives the word of its ending, such as `published`, `question` o
 | 4 | `no-ci`, `approval-needed`, `tracker-token-is-author`, `push-token-left`, `skilled-link-changed`, `git-pointer`, `git-config`, `field-invalid` | A person has to change something |
 | 1 | `pull-query-failed`, `checks-read-failed`, `diff-read-failed`, `spec-read-failed`, `ticket-read-failed`, `review-rules-read-failed` | A rule could not read what it judges by. A claim that met this is kept |
 | 1 | `design-unavailable`, `capture-failed`, `export-failed` | A step of a design check failed on this host or at Figma |
+| 4 | `item-answer-changed` | The answer was changed or taken back while the cycle ran. The next cycle reads the new one |
 | 4 | `standards-invalid` | `F/standards.json` does not read |
 | 4 | `profile-unapproved` | A command or a preview of committed settings waits for `approve --profile`. A design check keeps its place and counts no try |
 | 1 | `secret-store-unreadable` | The keychain or the secret index does not read |

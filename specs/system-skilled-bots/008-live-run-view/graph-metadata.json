@@ -63,155 +63,10 @@
       "007-step-search-and-depth/goal.md",
       "008-design-perfection/goal.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "report.md",
-        "kind": "doc",
-        "path": "scratch/small-window/report.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "plan-of-record.md",
-        "kind": "doc",
-        "path": "scratch/live-view/plan-of-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "frames.txt",
-        "kind": "file",
-        "path": "scratch/live-view/mockups/frames.txt",
-        "source": "derived"
-      },
-      {
-        "name": "mocks.py",
-        "kind": "file",
-        "path": "scratch/small-window/mocks.py",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Packet",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement While",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Purpose The",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decisions Frozen",
-        "kind": "proper_noun",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "Claude Code",
-        "kind": "proper_noun",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "a",
-        "kind": "key_phrase",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "ultracode",
-        "kind": "key_phrase",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "all",
-        "kind": "key_phrase",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "1. DURABLE DIRECTIVE",
-        "kind": "heading",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decision Record",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Operator Decisions",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Lead The",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Operator Answers Verbatim",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "While a bot works, the operator sees only `run working`",
     "created_at": "2026-12-22T14:06:31Z",
-    "last_save_at": "2026-12-23T04:35:11.487Z",
+    "last_save_at": "2026-12-23T06:18:08.198Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,7 +74,7 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:5081ae95ee255be51096f00c45a5540cf6b4f02e719335a67736ae639848d672",
+    "source_fingerprint": "sha256:b914c5bb2c7d8087db48d3a63f8190719e80ff33f2ae44e73ad234571b582243",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "7a61ff05c45438cc02b6eef2ed9c42536bcdc5f6e31b6e4fb7e1d6ecb7ff57a0",

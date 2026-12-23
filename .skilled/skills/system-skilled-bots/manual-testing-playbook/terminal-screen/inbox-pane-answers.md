@@ -1,10 +1,10 @@
 ---
-title: "BOT-044 -- The inbox pane answers with y and n and a closed input writes nothing"
+title: "BOT-044 -- The inbox pane answers by number and Enter and a closed input writes nothing"
 description: "This scenario proves that on the question card `1` and `Enter` write `bots answer --scope once` for a permission, that `3` and `Enter` write `bots answer --scope deny`, that a number alone sends nothing, and that a closed input while an item is selected writes no answer and leaves the item open."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
-# BOT-044 -- The inbox pane answers with y and n and a closed input writes nothing
+# BOT-044 -- The inbox pane answers by number and Enter and a closed input writes nothing
 
 This document is the execution contract for `BOT-044`. It names the verbs, the records and the requirement it proves, and it gives one bash block an operator runs from a plain terminal.
 

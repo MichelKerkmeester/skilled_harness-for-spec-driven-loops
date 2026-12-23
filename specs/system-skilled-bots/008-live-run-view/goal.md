@@ -51,7 +51,7 @@ Frozen choices. Changing one is an amendment.
 | D5 | At most one short paid test run each for Codex, Claude Code, OpenCode, Pi and Vibe. |
 | D6 | Commit, merge to `main` and push through sk-git are approved for this packet only, once built, reviewed and green. |
 | D7 | Only from 23:00 on 2026-12-22 to 05:30 on 2026-12-23: ask the operator nothing, decide as recommended and record it in `decision-record.md`. After that, decisions go to the operator again. |
-| D8 | That same night: high effort with ultracode until 05:00, then medium without it. Claude workers only, Sonnet or Opus at medium to build and higher levels to plan and review. From 05:30 the operator's standing settings apply. |
+| D8 | Until 05:00 high effort with ultracode, then medium without it. Workers are CLI runs, never native Claude agents: `mistral-5-flash` max through cli-vibe and DeepSeek Flash max through cli-opencode on OpenCode Go. |
 | D9 | Design and code come before test cycles. A worker runs only its own test file once, a reviewer reads, and the full suites run once before the merge or the last commit. Target 05:00 on 2026-12-23, latest 07:00. |
 
 <!-- /ANCHOR:directive -->
@@ -119,6 +119,7 @@ and findings belong here.
 | Item | Note |
 |------|------|
 | D9 | Added on 2026-12-22 at 23:15. Operator: "Maybe we should be less reliant on test runs and focus on design implementation, code implementation above test cycles. I need all to be done ideally by 05:00 or 07:00". |
+| D8 | Workers changed on 2026-12-23 at 06:33, before that Claude workers. Operator: "Start using mistral 5 flash max cli vibe and deepseek flash 1214 max cli opencode go, from here on out instead of native claude agents", then "Save to loop goal erc". |
 | Child goals | Phases 001 to 007 now hold a `goal.md`. Another worker writes the documents of phase 008, so its binding row still names a file to add. |
 | No-progress exit in D3 | Added because the goal contract asks for one. The operator set the 8 rounds and the stop on two clean reviews. |
 <!-- /ANCHOR:log -->

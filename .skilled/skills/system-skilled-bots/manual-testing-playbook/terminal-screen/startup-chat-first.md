@@ -1,7 +1,7 @@
 ---
 title: "BOT-059 -- Start-up opens on the bot page with the composer focused"
 description: "This scenario proves that the screen opens on the bot page with the single open-bot `pb-chat ×` tab in reverse video, `pb-chat · 1 bot ready`, `No run yet` with no key line under it and `Message pb-chat` in the composer, that typing `1 2 3 ?` keeps every character in the draft with no tab change and no help panel, that Ctrl+U clears the draft and `?` then opens the key list with the `Ctrl+U Clear` row, that Esc closes help and Esc again leaves typing, that a bare `1` on the page starts a message, and that Ctrl+D twice exits."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-059 -- Start-up opens on the bot page with the composer focused
@@ -40,7 +40,7 @@ The first key an operator presses is often the first character of a message, and
 
 Run this from a real interactive terminal, never from inside an AI runtime session, because the recursion guard refuses a chat send whose ancestry names an executor.
 
-> **Screen size.** Open the terminal at 60 columns by 30 rows or larger. Under three rows the welcome block folds to the single line `? Help`, so a smaller screen cannot show the strings this scenario reads. Below 60 columns the screen opens on the bots list instead and no composer draws until `Enter` or `Tab` shows the page.
+> **Screen size.** Open the terminal at 60 columns by 30 rows or larger. Under three rows the welcome block folds to the single line `? help`, so a smaller screen cannot show the strings this scenario reads. Below 60 columns the screen opens on the bots list instead and no composer draws until `Enter` or `Tab` shows the page.
 
 ### Commands
 
@@ -127,7 +127,7 @@ Each turn's screen text as it appeared: the launch frame in full, the composer r
 
 1. `error: manifest path ... does not exist`: the crate is absent. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
 2. A compile error: read the error and the file it names before running the screen again.
-3. The welcome block reads `? Help`: the pane is under three rows. Resize to 60x30 or larger.
+3. The welcome block reads `? help`: the pane is under three rows. Resize to 60x30 or larger.
 4. The welcome block reads `Loading the conversation.`: the first chat read has not landed. Wait for the next frame.
 5. The screen opens on another bot or with no tab: read `start_state` and its `start_on_chat` field and the `chat_first_choice` branch.
 6. The status bar reads `READ` at launch: the start-up choice did not enter typing. Read the start-up branch that sets `ChatMode::Typing`.

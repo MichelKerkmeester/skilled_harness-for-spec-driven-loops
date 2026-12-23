@@ -1365,6 +1365,14 @@ function questionPlaces(question: string): QuestionPlaces {
   return { places, unreadable: unreadable || leftover };
 }
 
+/**
+ * Whether a text names a place to send to: an address, a handle, a channel, a URL, a phone number or a chat id.
+ * A bare host does not count, because `notes.md` reads as one too.
+ */
+export function namesPlace(text: string): boolean {
+  return text.includes('://') || STRAY_SIGIL.test(text) || PHONE.test(text) || writesChatId(text);
+}
+
 /** Whether a host is the target domain or a subdomain of it. */
 function onDomain(host: string, domain: string): boolean {
   return host === domain || host.endsWith(`.${domain}`);

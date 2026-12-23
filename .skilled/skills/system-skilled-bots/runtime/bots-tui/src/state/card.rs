@@ -21,6 +21,7 @@ use std::collections::BTreeMap;
 
 use crate::ids::{EpochMs, ItemId};
 use crate::text::age::{short_date, span};
+use crate::text::shown::{self, Role};
 use crate::text::{clip, strip_hidden, wrap, wrap_words};
 
 // ───────────────────────────────────────────────────────────────────
@@ -1304,13 +1305,29 @@ impl Card {
         }
     }
 
-    /// The last line in fewer words, for a card with one row for it. Absent where it has none.
-    pub fn short_line(&self) -> Option<LastLine> {
-        let open = self.phase == Phase::Open && self.chosen().is_none() && !self.draft_waits;
+    /// Why no yes can be given in fewer words, for a card with one row of `width` cells for the last
+    /// line. Absent where that line says something else or none of the words fit.
+    pub fn short_line(&self, width: usize) -> Option<LastLine> {
+        let typed = matches!(self.habit(), Habit::Yes(None) | Habit::Standing(None));
+        let says_why = match self.chosen() {
+            None => !self.draft_waits,
+            Some(_) => self.words_open() && self.over_by() == 0 && typed,
+        };
+        if self.phase != Phase::Open || !says_why || !self.has_yes() {
+            return None;
+        }
         let failed = self.ask().is_some_and(|ask| ask.change == Change::Failed);
-        (open && self.has_yes() && self.lock() == Lock::NoPlace && !failed).then(|| LastLine {
+        let forms: &[&str] = match self.lock() {
+            Lock::Never(Gap::Masked) => &["Say no: hidden secret."],
+            Lock::NoPlace if failed => &["No folder. Say no."],
+            Lock::NoPlace => &["No folder yet. Wait or say no.", "Wait or say no."],
+            Lock::Waiting => &["Wait or say no."],
+            _ => return None,
+        };
+        let text = forms.iter().find(|text| text.len() <= width)?;
+        Some(LastLine {
             not_sent: false,
-            text: "No folder yet. Wait or say no.".to_string(),
+            text: text.to_string(),
         })
     }
 
@@ -3103,9 +3120,11 @@ impl Card {
                 let width = text.saturating_sub(ANSWER_INDENT + digits).max(1);
                 // No end has longer words than one of tomorrow.
                 let label = whole.label_of(*answer, "tomorrow 00:00");
-                // A reply is drawn in the bot's own characters, which break as the shared wrap does.
+                // A reply is drawn with each character named and breaks inside a long address, so
+                // its rows are counted by the function that draws them. A row too few would keep it
+                // from ever standing whole.
                 if matches!(answer, Answer::Reply(_)) {
-                    return wrap(&label.line(None, width), width).len();
+                    return shown::rows(&label.line(None, width), Role::Prose, width).len();
                 }
                 let plain = label.rows(width, None).len();
                 plain.max(label.rows(width, Some(('‹', '›'))).len())

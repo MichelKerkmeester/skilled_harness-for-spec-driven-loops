@@ -1,7 +1,7 @@
 ---
 title: "BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look"
-description: "This scenario proves that the bots panel dates a working bot at the start of its second line, that a run that died while its executor child still holds the bot reads `needs a look` under its name in the tile ink, and that the working mark is `◐` in the panel and on the run's own line while the tab row carries names alone."
-version: 1.0.4.0
+description: "This scenario proves that the bots panel dates a working bot at the start of its second line, that a run that died while its executor child still holds the bot reads `needs a look` under its name in the tile ink, and that the working mark is `◐` in the panel and on the run's own line and on its tab."
+version: 1.0.5.0
 ---
 
 # BOT-192 -- A working run's age stands on its panel line and a held bot says it needs a look
@@ -30,9 +30,9 @@ A working run's age used to read `now`, and a bot at work read `Working` with no
 - Real user request: `Tell me how long each run has worked and which one still holds its bot after it died.`
 - Prompt: `Tell me how long each run has worked and which one still holds its bot after it died.`
 - Expected execution process: build the binary, make the world, run both bots once, seed one working run and one dead run whose child still works, open the screen at 140x40, read the panel's two bots, press `Alt+J` twice to walk to `pb-work` and back, press `Enter` to open the held bot's page, read its tab row and its run line, then leave with `Ctrl+D` twice.
-- Expected signals: the panel opens under its `BOTS  2` title with the heading `WORKING  2`, `pb-work` on one line with `43m` under it, and `pb-held` on one line with `43m  needs a look` under it, `needs a look` in the tile ink. `Alt+J` moves the shown bot and opens no tab. After `Enter` the tab row draws ` pb-held × ` in reverse video, and the page draws `◐ working 43m · leftover-child` after the run's clock time. No line carries a `quiet` word. Two `Ctrl+D` presses leave the screen.
+- Expected signals: the panel opens under its `BOTS  2` title with the heading `WORKING  2`, `pb-work` on one line with `43m` under it, and `pb-held` on one line with `43m  needs a look` under it, `needs a look` in the tile ink. `Alt+J` moves the shown bot and opens no tab. After `Enter` the tab row draws ` ◐ pb-held × ` in reverse video, and the page draws `◐ working 43m · leftover-child` after the run's clock time. No line carries a `quiet` word. Two `Ctrl+D` presses leave the screen.
 - Desired user-visible outcome: the operator reads at a glance how long each run has worked and which bot a dead run's child still holds.
-- Pass/fail: PASS if every line above is drawn in its turn. FAIL if a working bot's second line carries no age, the held bot's second line names no look, the working mark draws as anything but `◐`, a `quiet` word appears on the panel or the page, or a tab in the row carries a state glyph.
+- Pass/fail: PASS if every line above is drawn in its turn. FAIL if a working bot's second line carries no age, the held bot's second line names no look, the working mark draws as anything but `◐`, a `quiet` word appears on the panel or the page, or the held bot's tab carries no `◐`.
 
 ---
 
@@ -165,7 +165,7 @@ rm -rf "$W" && unset -f bot
 
 - Action: press `Alt+J` twice and read the page after each press. Then press `Enter` with `pb-held` shown.
 - Expected: the first press shows `pb-work`, whose run line reads `◐ working 43m`, and the second shows `pb-held` again. Neither press opens a tab, because the panel keeps the keys and the page is its preview.
-- Expected: after `Enter` the page holds the keys and the open-bot tab row reads ` pb-held × ` in reverse video as its only tab. The tab carries the shown name and a `×` close mark alone, because a working bot draws no mark on its tab.
+- Expected: after `Enter` the page holds the keys and the open-bot tab row reads ` ◐ pb-held × ` in reverse video as its only tab. The tab carries `◐`, the shown name and a `×` close mark.
 - Expected: the page's run line reads the clock time the run started and then `◐ working 43m · leftover-child`, with `Ctrl+T Steps` at its right end. The line under it starts `child pid`, with the leftover child's pid from the seed line, and `of a run that died holds the bot until`. At 140 columns it is one row cut with `…` before its end. Widened to 200 columns the line ends `bots stop pb-held ends it now`. No line of the page carries a `quiet` word.
 - Expected: the panel keeps `◐ pb-held` over `43m  needs a look`.
 
@@ -179,7 +179,7 @@ rm -rf "$W" && unset -f bot
 - The panel draws the title `BOTS  2` and opens on the heading `WORKING  2`.
 - `◐ pb-work` over `43m`.
 - `◐ pb-held` over `43m  needs a look`, the words in the tile ink.
-- The tab row reads ` pb-held × ` alone, and the page draws `◐ working 43m · leftover-child` after the run's clock time.
+- The tab row reads ` ◐ pb-held × ` alone, and the page draws `◐ working 43m · leftover-child` after the run's clock time.
 - No `quiet` word stands on the panel or the page.
 
 ### Evidence

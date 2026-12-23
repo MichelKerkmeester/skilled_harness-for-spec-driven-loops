@@ -20,7 +20,7 @@ import { BRANCH_NAME_PATTERN } from '../lib/definition.js';
 import { collectAllKnownSecrets, findSecretLiteral } from '../lib/dispatch.js';
 import { sweepRunTokens } from '../lib/github-app.js';
 import { NAMING_SCRIPT, reopenBotWorktree } from '../lib/isolation.js';
-import { readNeedsYouItem } from '../lib/needs-you.js';
+import { picksOption, readNeedsYouItem } from '../lib/needs-you.js';
 import { gitPins, protectedBranches, transportArgs } from '../lib/pull-request.js';
 import { readRunRecord } from '../lib/run-record.js';
 import { listSecrets, resolveSecret } from '../lib/secrets.js';
@@ -217,9 +217,7 @@ function approvedQuestion(run: Publish): string | null {
   const answer = read.ok ? read.value.answer : null;
   if (!read.ok || answer === null || read.value.botId !== job.botId) return null;
   const isByPerson = typeof answer.by === 'string' && answer.grantId === undefined;
-  // The whole first word, or `approved? no` would count as a yes.
-  const isApproval = /^approve(?:[\s:,.!]|$)/.test(answer.text.trim());
-  return isByPerson && answer.scope !== 'deny' && isApproval ? read.value.question : null;
+  return isByPerson && answer.scope !== 'deny' && picksOption('approve', answer.text) ? read.value.question : null;
 }
 
 /** The files that the default rows of the checklist registry name, as the job's base commit holds them. */

@@ -1,7 +1,7 @@
 ---
 title: "BOT-186 -- Ctrl+C and Enter stop the chat's own send, draw it as stopped by you and leave another bot's run alone"
 description: "This scenario proves that `Ctrl+C` on a chat send that is out asks whether its run must stop, that `Enter` stops it, that the working line then says stopping, that the turn reads stopped by you behind the stopped mark rather than a red failure, that the sent line does not come back into the input, that the run record says stopped-by-operator and that a run of another bot keeps going."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-186 -- Ctrl+C and Enter stop the chat's own send, draw it as stopped by you and leave another bot's run alone
@@ -91,13 +91,13 @@ wait_for() { i=0; while [ $i -lt $(( $2 * 5 )) ]; do $T capture-pane -p -t pb | 
 shot() { $T capture-pane -p -t pb > "$W/$1.txt"; echo "saved: $W/$1.txt"; }
 
 # Turn 1: choose pb-stop and send. The checkout records no last bot and defines two, so the screen
-# opens no tab and the page reads No bot chosen. Tab gives the bots panel the keys, Down shows
-# pb-other, another Down shows pb-stop, the next Tab gives the page the keys and Enter starts
-# typing.
+# opens no tab, the bots panel holds the keys and the page previews pb-other, the first bot of the
+# list. Down shows pb-stop, Tab gives its page the keys and Enter starts typing.
 $T new-session -d -s pb -x 100 -y 30 "$W/pui"
-wait_for "No bot chosen." 20
-$T send-keys -t pb Tab && sleep 1
-$T send-keys -t pb Down && sleep 0.5 && $T send-keys -t pb Down && sleep 0.5 && $T send-keys -t pb Tab && sleep 1 && $T send-keys -t pb Enter
+wait_for "Enter Open" 20
+$T send-keys -t pb Down
+wait_for "pb-stop · 2 bots ready" 10
+$T send-keys -t pb Tab && sleep 1 && $T send-keys -t pb Enter
 wait_for "Message pb-stop" 10
 # A key that follows typed text at once reads as part of a paste, so Enter waits a moment.
 $T send-keys -t pb -l "hello stop" && sleep 0.5 && $T send-keys -t pb Enter
@@ -166,7 +166,7 @@ Keep `working.txt`, `asking.txt`, `stopping.txt`, `stopped.txt` and every line t
 
 ### Failure Triage
 
-1. `missing: Message pb-stop`: the bots panel walk did not show the bot. Read `$T capture-pane -p -t pb` and check both bots are listed in the bots panel.
+1. `missing: pb-stop · 2 bots ready` or `missing: Message pb-stop`: the bots panel walk did not show the bot. Read `$T capture-pane -p -t pb` and check both bots are listed in the bots panel.
 2. `missing: stopped by you` in the external variant: the model may have finished before the stop. Read the transcript for a full reply and record a `SKIP` naming that.
 3. The status bar keeps `Ctrl+C Stop` long after the stopped turn: the CLI did not exit. Check `ps` for a `bots.cjs chat` process; the screen kills its group ten seconds after the signal.
 4. The status row names the run as failed: that row comes from the Activity read, which files an operator stop under failed. It is a known runtime finding and does not fail this scenario, which reads the turn and the record.

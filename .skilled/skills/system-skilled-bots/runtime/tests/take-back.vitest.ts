@@ -93,6 +93,18 @@ describe('an answer is taken back before its run starts', () => {
     expect(stored(world, item.id).answer).toMatchObject({ text: 'Move them first.', scope: 'deny' });
   });
 
+  it('is not brought back by a caller that read it before', () => {
+    const world = botWorld();
+    const item = approval(world);
+    send(world, item.id, { hold: 10 });
+    const { answer } = stored(world, item.id);
+    if (answer === null) throw new Error('no answer stored');
+    send(world, item.id, { storedAt: answer.answeredAt });
+    expect(takeBack(world, item.id)).toMatchObject({ ok: true, value: { result: 'reopened' } });
+    expect(answerItem({ checkoutRoot: world.checkoutRoot, itemId: item.id, text: answer.text, scope: answer.scope, env: world.env, surface: 'terminal', actor: 'ada', now: NOW, storedAt: answer.answeredAt })).toMatchObject({ ok: false, reason: 'item-answer-changed' });
+    expect(stored(world, item.id).answer).toBeNull();
+  });
+
   it('ends the permission given with it and leaves one another question gave', () => {
     const world = botWorld();
     const other = approval(world, 'notes');

@@ -47,7 +47,7 @@ const MASKED = /\[redacted: /;
 // ───────────────────────────────────────────────────────────────────
 
 /** Whether the words want more than a yes or a no. */
-function wantsWords(question: string): boolean {
+export function wantsWords(question: string): boolean {
   const text = question.replace(DECLARATION, ' ');
   return QUESTION_WORD.test(text) || CHOICE.test(text);
 }

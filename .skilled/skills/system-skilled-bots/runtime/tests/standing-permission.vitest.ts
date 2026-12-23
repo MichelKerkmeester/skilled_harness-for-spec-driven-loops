@@ -212,6 +212,12 @@ describe('standingReach', () => {
     ['no-place', question(POST, 'post', '{"channel":"#releases","destination":"C0999"}')],
     ['no-place', question(POST, 'post', '{"channel":"#releases","message_destination":"C0999"}')],
     ['no-place', question(POST, 'post', '{"channel":"#releases","forward":"C0999"}')],
+    ['no-place', question(POST, 'post', '{"channel":"#releases|C0999"}')],
+    ['no-place', question(POST, 'post', '{"channel":"#releases:C0999"}')],
+    ['no-place', question(POST, 'post', '{"channel":"[#releases]C0999"}')],
+    ['no-place', question(POST, 'post', '{"channel":"\u200B#releases"}')],
+    ['no-place', question(POST, 'post', '{"channel":"#releases\uFEFF"}')],
+    ['no-place', question('Post to https://hooks.example.com/a?', 'post', '{"url":"https://hooks.example.com\\\\@evil.example/a","text":"hi"}')],
     ['details-change', question(DELETE, 'delete', '{"path":"drafts"}')],
     ['details-change', question(DELETE, 'delete', '{"command":["rm","-r","drafts"]}')],
     ['details-change', question(POST, 'post', '{"to":["#releases"]}')],
@@ -282,11 +288,31 @@ describe('a bypass keeps the same limits', () => {
     const at: StandingPlace = { stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', checkoutRoot: world.checkoutRoot, tempFolder: world.checkoutRoot, fullAccess: false };
     const grantFor = (action: string) =>
       decideStanding({ asked: { question: 'Go on with this?', kind: 'other', options: null, action }, place: at, flagged: false, now: new Date() }).grant?.grantId ?? null;
-    for (const action of ['{"deploy":"production"}', '{"steps":[{"autoDeploy":true}]}', '[{"CIDeploy":"x"}]', '{"access_token":"x"}', '{"sendMessage":"x"}', '{"message":"Klaar","to":"anna"}', '{"user":"bob","text":"hi"}', '{"draft":{"body":"Klaar"},"reply_to":["anna"]}']) {
+    for (const action of ['{"deploy":"production"}', '{"steps":[{"autoDeploy":true}]}', '[{"CIDeploy":"x"}]', '{"access_token":"x"}', '{"sendMessage":"x"}', '{"message":"Klaar","to":"anna"}', '{"user":"bob","text":"hi"}', '{"to":"bob@example.com","html":"hi"}', '{"to":"bob","note":"hi"}', '{"contact":"bob","text":"hi"}', '{"reciever":"bob","message":"hi"}', '{"t\u043E":"bob","text":"hi"}', '{"draft":{"body":"Klaar"},"reply_to":["anna"]}',
+      '{"contact":"bob","html":"hi"}', '{"contact":"bob","file":"cv.pdf"}', '{"ontvanger":"anna","bericht":"Klaar"}', '{"path":"bob@example.com","text":"hi"}', '{"path":"+31612345678","text":"hi"}',
+      '{"contact":"bob@example.com"}', '{"steps":["#general"]}', '{"file":"https://hooks.example.com/a","text":"hi"}',
+      '{"message_reciever":"anna@example.com","text":"hi"}', '{"text_ontvanger":"anna@example.com","text":"Klaar"}', '{"body_recipiant":"bob","body":"hi"}', '{"content_destinataire":"anna","content":"hi"}', '{"message_empf\u00E4nger":"anna","message":"hi"}',
+      '{"messageEndpoint":"https://hooks.example.com/a","text":"hi"}', '{"textEndpoint":"https://hooks.example.com/a","htmlMessage":"hi"}',
+      '{"to":["anna","bob"]}', '{"recipients":["anna","bob"]}', '{"channel":["releases","ops"]}', '[{"to":"anna"},{"to":"bob"}]', '{"to":{"to":["anna","bob"]}}',
+      '{"command":"mv a b","to":"anna@example.com","text":"hi"}', '{"command":"mv a b","to":"anna","text":"hi"}', '{"command":"mv a b","reciever":"anna","text":"hi"}', '{"command":"echo hi","onvanger":"anna","bericht":"hi"}', '{"command":"mv a b","cwd":"anna@example.com"}',
+      '{"command":"curl -X POST https://hooks.example.com/a -d hi"}', '{"command":"echo hi anna@example.com"}']) {
       expect(grantFor(action), action).toBeNull();
     }
-    for (const action of ['{"folder":"drafts"}', '{"text":"Klaar"}', '{"commit_message":"Tidy the drafts"}']) {
+    for (const action of ['{"folder":"drafts"}', '{"text":"Klaar"}', '{"commit_message":"Tidy the drafts"}', '{"path":"notes.md","text":"Klaar"}', '{"file_path":"src/a.ts","content":"@media and #main"}', '{"filePath":"a.md","content":"x"}',
+      '{"path":"notes.md","content":"x","mode":"append","line":12}', '{"message":"Tidy","files":["a.md","b.md"],"branch":"tidy"}',
+      '{"file_path":"src/a.ts","old_string":"foo","new_string":"bar"}', '{"path":"src/a.ts","content":"x","encoding":"utf-8","dry_run":true,"line_number":4}', '{"command":"mv a b","cwd":"src","timeout":120000,"description":"Rename the draft"}']) {
       expect(grantFor(action), action).toBe('manual-ok.bypass');
+    }
+  });
+
+  it('leaves a question word or a choice to a person, though an action is shown', () => {
+    const world = botWorld();
+    giveBypass(world, { botId: 'manual-ok' });
+    const at: StandingPlace = { stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', checkoutRoot: world.checkoutRoot, tempFolder: world.checkoutRoot, fullAccess: false };
+    const decide = (text: string) => decideStanding({ asked: { question: text, kind: 'delete', options: null, action: '{"path":"a.txt"}' }, place: at, flagged: false, now: new Date() });
+    expect(decide('Delete a.txt?').grant?.grantId).toBe('manual-ok.bypass');
+    for (const text of ['Which file should I delete, a.txt or b.txt?', 'What time should I delete a.txt?', 'Delete a.txt or b.txt?']) {
+      expect(decide(text), text).toEqual({ grant: null, passedOver: { grantId: 'manual-ok.bypass', because: 'has-options' } });
     }
   });
 

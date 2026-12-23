@@ -1,7 +1,7 @@
 ---
 title: "BOT-077 -- The first chat send draws the human turn, the working line and the reply"
 description: "This scenario proves that a first chat send from the composer draws the operator's turn as the head row `<hh:mm>  You` over `hello there`, the working line `<hh:mm>  ⠋ working 0s` while the send is out, the reply as the head row `<hh:mm>  pb-chat` over `stub done` under the tab strip holding `pb-chat` and its close mark, and that the transcript read after exit holds two messages, `human` then `bot`."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-077 -- The first chat send draws the human turn, the working line and the reply
@@ -26,7 +26,7 @@ The first send is the one an operator uses to find out whether the screen talks 
 - Real user request: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 - Prompt: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 - Expected execution process: build the binary, make the world with one chat bot, open the screen on the bot page with the composer holding the keys, type `hello there` and press `Enter`, watch the turns land, leave with `Ctrl+D` twice, then read the transcript as JSON.
-- Expected signals: the composer row `❯ Message pb-chat` before the send. The working line `<hh:mm>  ⠋ working 0s` while the send is out. The operator's turn as the head row `<hh:mm>  You` over the row `       hello there`. The reply as the head row `<hh:mm>  pb-chat` over the row `       stub done`. The pane's first row holding the tab strip `pb-chat ×`, the open bot's name and its close mark, with no message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
+- Expected signals: the composer row `❯ Message pb-chat` before the send. The working line `<hh:mm>  ⠋ working 0s` while the send is out. The operator's turn as the head row `<hh:mm>  You` over the row `       hello there`. The run's row `<hh:mm>  ✓ done in <n>s` between the two turns. The reply as the head row `<hh:mm>  pb-chat` over the row `       stub done`. The pane's first row holding the tab strip `pb-chat ×`, the open bot's name and its close mark, with no message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
 - Desired user-visible outcome: the operator sees the line they typed turn into a reply under the tab strip that holds the open bot's name and its close mark, and finds the same two messages in the file once the screen is gone.
 - Pass/fail: PASS if the two turns draw in that order with their head rows over their own words under the tab strip on the pane's first row and the read after exit holds two messages with roles `human` then `bot`. FAIL if a turn is missing, the strip names another bot, a head row names another bot or the read holds another count, order or role.
 
@@ -109,12 +109,15 @@ The welcome block stands between the strip and the composer row, so the block ab
 ```
 
 - Expected: when the send returns, both turns draw, the blank row between them keeping the reply off the message above, and the tab strip on the pane's first row keeps the open bot's name alone, because it takes no title from the conversation and counts no turn. Each turn opens on a head row carrying the message's clock time in its own column, two spaces and then the speaker, `You` on the operator's turn and `pb-chat` on the reply, and the words of each turn start on the speaker's column under it. A plain reply draws no mark of its own.
+- Expected: once the page has read the run, its row `<hh:mm>  ✓ done in <n>s` stands between the two turns with a blank row above and under it and `Ctrl+T Steps` at its right end, because the newest run keeps a row that leads to its steps.
 
 ```text
  pb-chat ×
 
 <hh:mm>  You
        hello there
+
+<hh:mm>  ✓ done in <n>s                  Ctrl+T Steps
 
 <hh:mm>  pb-chat
        stub done
@@ -135,7 +138,7 @@ The welcome block stands between the strip and the composer row, so the block ab
 
 - The composer row `❯ Message pb-chat` on the first landed frame, with the tab strip `pb-chat ×` on the pane's first row above it.
 - The working line `<hh:mm>  ⠋ working 0s` for the frames the send is out, with the tab strip `pb-chat ×` unchanged above it.
-- The operator's turn as the head row `<hh:mm>  You` over `hello there`, then the reply as the head row `<hh:mm>  pb-chat` over `stub done`, both under the same tab strip `pb-chat ×` that holds the open bot's name alone.
+- The operator's turn as the head row `<hh:mm>  You` over `hello there`, then the run's row `<hh:mm>  ✓ done in <n>s`, then the reply as the head row `<hh:mm>  pb-chat` over `stub done`, both under the same tab strip `pb-chat ×` that holds the open bot's name alone.
 - The notice row's state recorded, whether it stands empty or shows the executor audit line with `Enter sends it again`.
 - `Second Ctrl+D quits` at the right end of the status bar on the first press, the shell prompt after the second, and `exit=0` with two messages, `human` then `bot`, from the read.
 
@@ -158,7 +161,7 @@ Copy the first landed frame with the tab strip and the composer row. Copy the fr
 5. The transcript holds the operator's turn and no reply under it: one message was appended, or the pane drew a read that landed before the reply. The read after exit settles it, because two entries there mean the pane drew a stale read.
 6. The working line never draws: the stub answered within one frame, so the line stood for less than a tick. Read the line's source before calling it missing, because the row is built only while the send is out.
 7. The reply opens on `◇` instead of no mark at all: the stored role word is not `bot`, so the pane draws a role this build does not know. Read the bot message's `"role"` in the JSON read.
-8. The notice row reads `✗ [executor-audit] child stdout 10 bytes, not echoed · Enter sends it again` after a send that appended both messages: the send's own stderr line became its warning and the pane drew it as a failure. Do not press `Enter` to send again, because the two messages are already there and the empty draft sends nothing. Report the row against the notice's warning path.
+8. The notice row reads `× [executor-audit] child stdout 10 bytes, not echoed · Enter sends it again` after a send that appended both messages: the send's own stderr line became its warning and the pane drew it as a failure. Do not press `Enter` to send again, because the two messages are already there and the empty draft sends nothing. Report the row against the notice's warning path.
 9. `bots: bot-unknown: pb-chat`: the checkout does not define the bot the config read names. Read `$W/checkout/bots/pb-chat/BOT.md` and the `exit=` of the enable step.
 
 ---

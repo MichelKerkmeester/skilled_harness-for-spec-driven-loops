@@ -138,3 +138,15 @@ describe('ticket bot prompt', () => {
     expect(recipe.split('\n').find((line) => line.includes('[OPTION] approve'))).toContain('Print the [OPTION] lines and no [ARGS] line.');
   });
 });
+
+describe('the question each shipped factory bot asks', () => {
+  it.each([
+    ['factory-ticket', /\[NEEDS-DECISION\] (Plan <packet number> is ready\. .*?\?)"/, '<packet number>', '014'],
+    ['factory-fix', /\[NEEDS-DECISION\] (May I change .*?\?)"/, '<path>', '.github/dependabot.yml'],
+  ])('is settled by an approve in %s', (recipe, sentence, blank, name) => {
+    const body = readFileSync(resolve(RECIPE, '..', '..', recipe, 'bot.txt'), 'utf8');
+    const question = sentence.exec(body)?.[1]?.replace(blank, name);
+    if (question === undefined) throw new Error(`no fixed question in ${recipe}`);
+    expect(resumed({ ...answeredPlan('base'), question, answer: { text: 'approve', answeredAt: AT } })).toContain('This settles the question above');
+  });
+});

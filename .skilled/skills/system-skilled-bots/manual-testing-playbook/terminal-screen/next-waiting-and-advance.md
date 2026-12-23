@@ -1,7 +1,7 @@
 ---
 title: "BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after"
 description: "This scenario proves that `Ctrl+N` opens the oldest open question on the question card from the bot page, that a second `Ctrl+N` in the open prompt moves to the next question and wraps, and that an approve closes the prompt and leaves its row, so the next question takes one more `Ctrl+N`."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-100 -- One key opens the next question that waits, and an answer moves on to the one after
@@ -100,10 +100,10 @@ sleep 1
 rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the screen opens with no bot chosen and two questions waiting
+### Turn 1 -- the screen opens on the bots panel with two questions waiting
 
 - Action: run the block and wait for the first reads to land.
-- Expected: no open-bot tab is drawn and no composer row either, because the checkout lists three bots and remembers none of them, so a first visit chooses no bot. The page draws the `No bot chosen.` block instead, and its second line reads `Press Tab and pick one in the bots list.`
+- Expected: no open-bot tab is drawn and no composer row either, because the checkout lists three bots and remembers none of them, so the bots panel holds the keys and the page is a preview of its first bot.
 
 ### Turn 2 -- `Ctrl+N` opens the oldest question from the bot page
 

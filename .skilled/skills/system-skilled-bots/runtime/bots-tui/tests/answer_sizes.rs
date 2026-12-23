@@ -320,6 +320,27 @@ fn enter_alone_reads_a_long_command_to_its_end() {
     }
 }
 
+/// A reply with an address wider than its row breaks inside the address, and a reply that stands
+/// whole on the screen can be sent.
+#[test]
+fn a_reply_with_a_long_address_is_sent_in_a_narrow_window() {
+    let reply = "Use https://github.com/acme/shop/blob/main/docs/\
+        v4.2_release_checklist_for_operators.md";
+    for size in SIZES {
+        let at = format!("{}x{}", size.0, size.1);
+        let asked = item(json!({
+            "asks": "answer", "question": "Which list?", "asked": "Which list?",
+            "options": [reply, "Stop the run"],
+        }));
+        let mut state = open_state(&format!("sizes-address-{at}"), size, asked);
+        press(&mut state, Key::Char('1'));
+        assert_holds(&show(&mut state), reply, &at);
+        let effects = press(&mut state, Key::Enter);
+        let text = sent(&effects).map(|call| call.text.as_str());
+        assert_eq!(text, Some(reply), "{at}");
+    }
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. ENTER BEFORE THE NEXT FRAME
 // ───────────────────────────────────────────────────────────────────

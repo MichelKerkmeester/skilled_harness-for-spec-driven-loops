@@ -1006,12 +1006,33 @@ const ANSWER_INSTRUCTION = 'This is an answer and not an approval. Ask again bef
 /** What one of the offered options tells it. Told to ask again, a run would ask a person the same question twice. */
 const OPTION_INSTRUCTION = 'This settles the question above and nothing else. Ask again before any action the question does not name.';
 
-/** Whether an answer is one of the options a question offered, alone or with words after it, such as `change: keep the name`. */
-function isOfferedAnswer(options: readonly string[] | null, text: string): boolean {
+/** One file in backticks. A colon or a backslash would let an address or another kind of place stand there. */
+const FILE_IN_QUESTION = '`[^`\\s:\\\\]+`';
+
+/**
+ * The questions an offered option settles: the two the factory bots print word for word. An option passes none of the
+ * checks an approval does, so any other question stays an answer. Judging the words instead cannot work, since a
+ * payment or a delete can be asked for in words no list holds.
+ */
+const SETTLED_BY_OPTION = [
+  /^Plan [\w/-]+ is ready\. Do you approve it\?$/,
+  new RegExp(`^May I change ${FILE_IN_QUESTION}(?:(?:, | and |, and )${FILE_IN_QUESTION})*\\?$`),
+];
+
+/** Whether an answer settles its question: one of the fixed questions, answered with an option it offered. */
+function settlesQuestion(item: NeedsYouItem, question: string, text: string): boolean {
+  return (item.options ?? []).some((option) => picksOption(option.trim(), text)) && SETTLED_BY_OPTION.some((fixed) => fixed.test(question));
+}
+
+/**
+ * Whether an answer picks this option, alone or with words after it, such as `change: keep the name`. The publisher
+ * reads an approve with it too, so on the fixed questions a bot
+ * and the check of its edits read one text the same way.
+ */
+export function picksOption(option: string, text: string): boolean {
   const said = text.trim();
-  return (options ?? []).map((option) => option.trim()).some((option) =>
-    // The option has to end there, or `approved? no` would count as `approve`.
-    option !== '' && said.startsWith(option) && /^(?:[\s:,.!]|$)/.test(said.slice(option.length)));
+  // The option has to end there, or `approved? no` and `approve nothing yet` would count as `approve`.
+  return option !== '' && said.startsWith(option) && /^(?:\s*[\n:,.!]|$)/.test(said.slice(option.length));
 }
 
 /**
@@ -1044,7 +1065,9 @@ export function earlierOf(item: NeedsYouItem): EarlierQuestion[] {
  * Only the newest answer writes an action line. A yes names the approved
  * action, a no names the declined one, and an answer to a question that asked
  * for no approval names none. It says that it settles only that question when
- * it is an offered option, and that it approves nothing when it is free text.
+ * it is an offered option of a fixed factory question, that it was
+ * declined when the person said so with the scope, and else that it approves
+ * nothing.
  *
  * @returns The prompt, or `item-not-answered` for an item with no answer.
  */
@@ -1061,7 +1084,11 @@ export function buildResumedPrompt(item: NeedsYouItem): Result<string> {
   if (!isApproval && item.options !== null && item.options.length > 0) lines.push(`Options offered: ${item.options.join(' | ')}`);
   lines.push(`Answer: ${item.answer.text}`);
   if (!isApproval) {
-    lines.push(isOfferedAnswer(item.options, item.answer.text) ? OPTION_INSTRUCTION : ANSWER_INSTRUCTION, 'Continue the work from where that run stopped, following the answer.');
+    if (item.answer.scope === 'deny') {
+      lines.push(isNoAnswer(item.answer.text) ? DECLINED_INSTRUCTION : DECLINED_WITH_WORDS_INSTRUCTION);
+      return { ok: true, value: lines.join('\n') };
+    }
+    lines.push(settlesQuestion(item, question, item.answer.text) ? OPTION_INSTRUCTION : ANSWER_INSTRUCTION, 'Continue the work from where that run stopped, following the answer.');
     return { ok: true, value: lines.join('\n') };
   }
   const action = itemAction(item);

@@ -533,20 +533,82 @@ fn a_masked_command_says_why_a_typed_yes_does_nothing() {
     press(&mut state, Key::Char('3'));
     type_text(&mut state, "yes");
     let shown = drawn(&state);
-    assert!(shown.contains("Say no and ask hello"), "\n{shown}");
+    assert!(shown.contains("Say no: hidden secret."), "\n{shown}");
     assert!(!writes(&press(&mut state, Key::Enter)));
 }
 
-/// The line that waits for the folder is never cut: where it gets one row it says it in fewer words.
+/// The last line under a yes says that exactly this is run, so the command itself comes back and not
+/// only the fields beside it, also where they fill more than one page.
 #[test]
-fn the_wait_for_the_folder_stands_whole() {
-    let mut fields = permission();
-    fields["where"] = serde_json::Value::Null;
+fn a_yes_shows_the_command_and_not_only_its_other_fields() {
+    let few = json!({ "command": "mail send", "to": "ops@example.com", "text": "Done" });
+    let mut many = few.clone();
+    for n in 1..=26 {
+        many[format!("part{n:02}")] = json!("x");
+    }
+    for (name, args) in [("few", few), ("many", many)] {
+        let mut fields = permission();
+        fields["args"] = args;
+        for cols in [24, 32, 46, 80, 120] {
+            for rows in [8, 10, 12, 16, 24, 40] {
+                let at = format!("{name} {cols}x{rows}");
+                let mut state = command_read(cols, rows, fields.clone());
+                press(&mut state, Key::Char('1'));
+                assert_eq!(chosen(&state), Some(Answer::Yes), "{at}");
+                let shown = drawn(&state);
+                assert!(shown.contains("mail send"), "{at}:\n{shown}");
+                assert!(writes(&press(&mut state, Key::Enter)), "{at}");
+            }
+        }
+    }
+}
+
+/// The line that says why no yes can be given is never cut: where it gets one row it says it in
+/// fewer words.
+#[test]
+fn the_reason_for_no_yes_stands_whole_in_one_row() {
+    let mut nowhere = permission();
+    nowhere["where"] = serde_json::Value::Null;
     for (cols, rows, words) in [
         (80, 24, "Wait for the folder it runs in or say no."),
         (32, 12, "No folder yet. Wait or say no."),
+        (24, 12, "Wait or say no."),
     ] {
-        let shown = drawn(&command_read(cols, rows, fields.clone()));
+        let shown = drawn(&command_read(cols, rows, nowhere.clone()));
+        assert!(shown.contains(words), "{cols}x{rows}:\n{shown}");
+    }
+
+    let mut masked = permission();
+    masked["args"] = json!({ "command": "curl -H [redacted: TOKEN] example.com" });
+    masked["masked"] = json!(true);
+    masked["standing"] = json!({ "offer": false, "because": "masked" });
+    for (cols, rows) in [(32, 12), (24, 12)] {
+        let mut state = command_alone(cols, rows, masked.clone());
+        press(&mut state, Key::Char('3'));
+        type_text(&mut state, "yes");
+        let shown = drawn(&state);
+        let words = "Say no: hidden secret.";
+        assert!(shown.contains(words), "{cols}x{rows}:\n{shown}");
+
+        // The record of the run names the folder and the change, so without it both are missing.
+        let mut state = page(vec![item(ASKED, "hello", nowhere.clone())]);
+        update(&mut state, Msg::Resize { cols, rows });
+        press(&mut state, Key::Ctrl('n'));
+        let error = ReadError {
+            kind: FailKind::Exit(4),
+            line: "bots: run-unknown".to_string(),
+        };
+        let lost = Msg::RunShown {
+            run_id: ASKED.to_string(),
+            outcome: Err(error),
+        };
+        update(&mut state, lost);
+        frame(&mut state);
+        for _ in 0..20 {
+            press(&mut state, Key::Enter);
+        }
+        let shown = drawn(&state);
+        let words = "No folder. Say no.";
         assert!(shown.contains(words), "{cols}x{rows}:\n{shown}");
     }
 }

@@ -147,6 +147,12 @@ export interface AnswerInput {
   hold?: number | null;
   /** SHA-256 of the skill draft or the test file the person read. A confirm is refused when the file holds other bytes now. */
   shown?: string | null;
+  /**
+   * When the stored answer was given, for a caller that queues the resume of an answer it did not give itself. The call
+   * is refused as `item-answer-changed` when another answer or none is stored by then, so a copy read earlier can never
+   * bring back an answer a person took back.
+   */
+  storedAt?: string;
   /** False records the answer and queues nothing. Absent or true queues the resume. */
   resume?: boolean;
   /** Replaces the queue write; only tests use it. */
@@ -644,6 +650,7 @@ function answerLocked(input: AnswerInput, ctx: LockedContext): Result<AnswerResu
   const rosterRefusal = itemRosterRefusal(ctx, read.value);
   if (rosterRefusal !== null) return rosterRefusal;
   let item: NeedsYouItem = read.value;
+  if (input.storedAt !== undefined && item.answer?.answeredAt !== input.storedAt) return { ok: false, reason: 'item-answer-changed', detail: input.itemId };
   if (standing !== null) {
     const unsupported = standingRefusal(item);
     if (unsupported !== null) return { ok: false, reason: 'grant-item-unsupported', detail: unsupported };

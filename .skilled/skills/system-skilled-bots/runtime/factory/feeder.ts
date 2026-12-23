@@ -939,7 +939,7 @@ function queueResume(cycle: Cycle, question: NeedsYouListing['item']): string {
   if (answer === null) throw new CycleStop('questions-unreadable', question.id);
   const { requestId } = take(answerItem({
     checkoutRoot: loaded.profile.clone, skilledTree, itemId: question.id, text: answer.text, scope: answer.scope,
-    actor: answer.by, surface: 'terminal', env: runEnv, now: clock(),
+    actor: answer.by, surface: 'terminal', env: runEnv, now: clock(), storedAt: answer.answeredAt,
   }));
   if (requestId === null) throw new CycleStop('questions-unreadable', question.id);
   if (isQueued(cycle, requestId)) return requestId;

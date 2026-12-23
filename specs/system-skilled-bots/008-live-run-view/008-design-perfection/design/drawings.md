@@ -255,7 +255,7 @@ The title of the run detail, 80 and 32 columns:
 - A fact at the right edge ends one cell before the edge of its pane. The chat block ends three cells before it today.
 - A fact that does not fit goes whole and is never cut to `38 ste…`. Titles and paths are cut with `…`.
 
-**The shape of a card is picked once**, when it opens and again when the window changes its size. It is picked for the tallest state the card can take. A choice, typed words or a new last line never change the shape and never move the evidence or an answer. One exception: a yes chosen while no row of the command is on the screen brings the command back, since the last line says that exactly this is run.
+**The shape of a card is picked once**, when it opens and again when the window changes its size. It is picked for the tallest state the card can take. A choice, typed words or a new last line never change the shape and never move the evidence or an answer. One exception: a yes chosen while no row of the command is on the screen brings the command back, since the last line says that exactly this is run. It comes back at the moment the yes is chosen, and again when the window changes its size. After that the text scrolls as before, so the person may scroll the command away and still send. The fields beside a command do not count as the command.
 - Under the answers stand rows that are always there: four in the box at 80 columns, else as many as the longest last line needs and two for words. They hold a blank row and the last line, or your words, a blank row and the last line. What is not used stays blank.
 - In the box the line for words shows two rows and then scrolls inside itself. In the window it also takes the rows that are free, up to six.
 - A second click within the double click time (500 ms) chooses nothing new.
@@ -1676,8 +1676,10 @@ Many files. A file name that was never drawn holds the yes back:
 | a file over 1 MB or not text | its name with `too large to show` or `binary` at the right edge |
 | the bot works without a copy and may write | `hello works in your checkout. Its changes are not measured.` |
 | the copy is gone | `The change could not be read. See the steps.` |
-| the folder it runs in is not known yet | last line `Wait for the folder it runs in or say no.` Where the card has one row for it and it does not fit, `No folder yet. Wait or say no.` Rows 1 and 2 stay faint |
-| the change could not be read and the folder is not known | last line `The folder it runs in is not known. Say no.` Rows 1 and 2 stay faint |
+| the folder it runs in is not known yet | last line `Wait for the folder it runs in or say no.` Where the card has one row for it and it does not fit, `No folder yet. Wait or say no.`, and at 24 columns `Wait or say no.` Rows 1 and 2 stay faint |
+| the change could not be read and the folder is not known | last line `The folder it runs in is not known. Say no.` In one row that does not hold it `No folder. Say no.` Rows 1 and 2 stay faint |
+| the change is still being read | last line `Wait for the change or say no.` In one row that does not hold it `Wait or say no.` |
+| a secret in the command is hidden, also when `yes` is typed | last line `Say no and ask hello to name the secret by its variable.` In one row that does not hold it `Say no: hidden secret.` |
 
 - With one of the four states from `More than 200 files` to `The change could not be read` Yes can be chosen, since the row was drawn. The line under Yes then ends on `You did not see its change.` A bot that writes thousands of files to get there gains no quiet yes.
 
@@ -4773,6 +4775,8 @@ One function gives mark and words. List, page, menu, steps view and run detail c
 | you stopped it | `⊘ stopped` | `⊘ stopped after 3m` |
 
 Facts go whole when the row is narrow: first the count, then the reason, never the time. The list shows only the last part, since the mark says the rest.
+
+A run you stopped keeps its own mark `⊘` and its word `stopped` everywhere. In the list its bot still stands under the heading `FAILED` and counts there, since that run did not finish either.
 
 ### 6.9 The first screen
 
