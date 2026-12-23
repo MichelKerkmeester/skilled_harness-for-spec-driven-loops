@@ -56,7 +56,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-23T15:32:05.539Z",
+    "last_save_at": "2026-12-23T16:27:09.441Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +64,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:0de8b3681c174996be5f67ed25b600061546de31a90578109b514aa884ba0962",
+    "source_fingerprint": "sha256:d17f8eb259c304e8748a721bcf86c4058582956041ec3760f7711940baccb659",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8c4b12c1c0ec50c19f7fa1f8c6bf7559cb392223ee73b30dab642ca80e5a8161",
+      "spec.md": "36e896df57aab4a1c14a28f100cdc8cd250c81474749fc29c9103f55d0e38ac3",
       "decision-record.md": "6a6b224c393db030c6f7c3e02404a003024a570bf1352edefc9ecb3c6ebe271a"
     },
-    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/003-pi-look",
-    "last_active_at": "2026-12-23T15:27:09.512Z"
+    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/005-live-command-output",
+    "last_active_at": "2026-12-23T16:22:11.761Z"
   }
 }

@@ -105,8 +105,8 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 1 | 001-research-pi-bolt-terminal-design/ | Research, pictures of our view beside Pi and a build proposal | In Progress |
 | 2 | 002-buttons-and-mouse/ | Answers, Send and Take back as real buttons, two clicks to send | Complete |
 | 3 | 003-pi-look/ | Whole thoughts, coloured tool boxes, five output lines, marked words | Complete |
-| 4 | 004-live-thoughts-and-text/ | Thoughts and answers that grow, with stored secrets held back | In Progress |
-| 5 | 005-live-command-output/ | The last output lines of a running command | Pending |
+| 4 | 004-live-thoughts-and-text/ | Thoughts and answers that grow, with stored secrets held back | Complete |
+| 5 | 005-live-command-output/ | The last output lines of a running command | In Progress |
 
 ### Phase Transition Rules
 

@@ -6,19 +6,24 @@
     "phase",
     "live-thoughts-and-text"
   ],
-  "lastUpdated": "2026-12-23T15:26:58.130Z",
+  "lastUpdated": "2026-12-23T16:11:52.470Z",
   "specId": "004",
   "folderSlug": "live-thoughts-and-text",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 5,
+  "memorySequence": 10,
   "memoryNameHistory": [
     "23-12-26_15-54__the-shared-contract-names-the-field-add-and-the.md",
     "23-12-26_16-03__the-secret-matcher-tells-how-much-of-the-end-of-a.md",
     "23-12-26_16-12__the-rule-that-holds-back-a-growing-text-stands-in.md",
     "23-12-26_16-15__the-hold-back-rule-the-stream-and-the-readers-of.md",
-    "23-12-26_16-26__the-baseline-of-the-runtime-suite-is-6-034-passed.md"
+    "23-12-26_16-26__the-baseline-of-the-runtime-suite-is-6-034-passed.md",
+    "23-12-26_16-36__the-new-file-lib-live-lines-ts-and-the-changes-in.md",
+    "23-12-26_16-45__the-pi-tests-read-printed-events-now-new-tests.md",
+    "23-12-26_16-54__claude-code-codex-pi-and-vibe-each-ran-once-pi.md",
+    "23-12-26_17-03__the-opus-high-picture-review-found-no-p0-one-p1.md",
+    "23-12-26_17-11__the-first-code-review-found-one-p1-the-first-word.md"
   ]
 }

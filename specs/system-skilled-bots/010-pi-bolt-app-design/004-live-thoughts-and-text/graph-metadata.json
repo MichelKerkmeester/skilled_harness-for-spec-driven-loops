@@ -34,7 +34,7 @@
       "thought"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,10 +44,12 @@
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/hold-back.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/step-text.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/live-lines.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs",
       ".skilled/skills/system-skilled-bots/runtime/tests/hold-back.vitest.ts"
@@ -55,7 +57,7 @@
     "entities": [],
     "causal_summary": "A thought appears only when it is complete, so the first seconds of a run show `Model thinking or writing` and nothing else",
     "created_at": "2026-12-23T11:51:11Z",
-    "last_save_at": "2026-12-23T15:32:33.684Z",
+    "last_save_at": "2026-12-23T16:26:45.741Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,13 +68,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:45416c48b43a614b66287b00a9e35cebc0dd753f745b6ea75bf8fea17760d7a2",
+    "source_fingerprint": "sha256:c6996fff829780a915dd4e4ab70c1ad74fafcbd3d7fb68c0f26765b9bb7acfce",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "55fedabdc0cce98f8e5c789e0fde944b19634e6111725cdee93871cfa865061b",
+      "spec.md": "f434af4b079b90812dda1d616491fd42622bb7a867715bfc28132c5d28cade84",
       "plan.md": "68ce8ac2bd8373dfdc168c618e8f82bfdc6150ebaa7bb0057eca12bc3b04396d",
-      "tasks.md": "7e6ac6351be476a3ce054cd030ef4caac2721120fabf767e51267d2d690ebf65",
-      "implementation-summary.md": "c4b8c396622fd2216898072127baad9e11094de4b0ada79d312feb241d564821"
+      "tasks.md": "49610181b0ff1a9d17f468f33dc1e520024ebf9428f889e819b4cebc07c87eff",
+      "implementation-summary.md": "7abbc9726a9024f57507234c37d3935493e69a373bb3e1a5e1be851607309e4d"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -32,7 +32,7 @@ contextType: "implementation"
 ## Phase 1: Setup
 
 - [x] T001 Change the contract first (`shared-contract.md`). Verify: `rg -n hold-back` finds the rule and the field.
-- [ ] T002 Move the acceptance test into the suite (`.skilled/skills/system-skilled-bots/runtime/tests/hold-back.vitest.ts`). Verify: it fails while the rule is missing.
+- [x] T002 Move the acceptance test into the suite (`.skilled/skills/system-skilled-bots/runtime/tests/hold-back.vitest.ts`). Verify: it fails while the rule is missing. Evidence: its 22 cases passed on the final code, and the two cases of the first code review failed before their fix.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -41,10 +41,10 @@ contextType: "implementation"
 ## Phase 2: Implementation
 
 - [x] T003 Build the hold-back rule (`.skilled/skills/system-skilled-bots/runtime/lib/hold-back.ts`). Verify: 480 of 480 rounds pass.
-- [ ] T004 Write live records with only new letters (`.skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts`). Verify: the size test passes.
-- [ ] T005 Read the pieces of Claude Code and Pi (`.skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts`). Verify: one step per block in the reader tests.
-- [ ] T006 Set the arguments and keep live events out of the log limit (`.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`). Verify: switch off gives the line of today.
-- [ ] T007 Grow the step in the app (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs`). Verify: pieces and block give one step.
+- [x] T004 Write live records with only new letters (`.skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts`). Verify: the size test passes. Evidence: `writes no more letters than a thought of 16 KB in 1,000 pieces holds` passes.
+- [x] T005 Read the pieces of Claude Code and Pi (`.skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts`). Verify: one step per block in the reader tests. Evidence: the recorded runs of Claude Code and Pi each give one thought and one answer.
+- [x] T006 Set the arguments and keep live events out of the log limit (`.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`). Verify: switch off gives the line of today. Evidence: `starts %s with its own arguments alone when the steps are off` passes for four runtimes, and Codex has a test of its own.
+- [x] T007 Grow the step in the app (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs`). Verify: pieces and block give one step. Evidence: `a_growing_thought_is_one_step` passes.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -52,10 +52,10 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Ask the operator for the real runs (`spec.md`). Verify: the answer stands in the decision record.
-- [ ] T009 Record one run per runtime (`.skilled/skills/system-skilled-bots/runtime/tests/fixtures/run-steps`). Verify: the reader test covers each fixture.
-- [ ] T010 Run both suites (`.skilled/skills/system-skilled-bots/runtime`). Verify: no failed test, delta against the baseline written down.
-- [ ] T011 Take three pictures of a growing thought and let an Opus high reviewer judge them (`pictures/`). Verify: the review holds no open P0 or P1.
+- [x] T008 Ask the operator for the real runs (`spec.md`). Verify: the answer stands in the decision record. Evidence: Q005 in `../decision-record.md`.
+- [x] T009 Record one run per runtime (`.skilled/skills/system-skilled-bots/runtime/tests/fixtures/run-steps`). Verify: the reader test covers each fixture. Evidence: three fixtures in `tests/fixtures/run-steps`. The Vibe run failed on its key, so it left none.
+- [x] T010 Run both suites (`.skilled/skills/system-skilled-bots/runtime`). Verify: no failed test, delta against the baseline written down. Evidence: vitest: 6,082 passed against 6,034, 0 failed, 10 skipped in both. App: 1,659 passed against 1,658, 0 failed.
+- [x] T011 Take three pictures of a growing thought and let an Opus high reviewer judge them (`pictures/`). Verify: the review holds no open P0 or P1. Evidence: round 2 of `review.md` has P0 0 and P1 0. Its four P2 findings are kept as limits.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -63,9 +63,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] A thought grows in the pictures and the hold-back test passes in the suite
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] A thought grows in the pictures and the hold-back test passes in the suite
 <!-- /ANCHOR:completion -->
 
 ---
@@ -108,9 +108,9 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0
-- [ ] CHK-011 [P0] No comment names a packet, a phase, a task or a finding
-- [ ] CHK-012 [P0] The type check of the runtime exits 0
+- [x] CHK-010 [P0] `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0. Evidence: both exit 0 on the final code
+- [x] CHK-011 [P0] No comment names a packet, a phase, a task or a finding. Evidence: a search of the added comment lines finds none
+- [x] CHK-012 [P0] The type check of the runtime exits 0. Evidence: `npm run -s typecheck` exits 0
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -118,8 +118,8 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence
-- [ ] CHK-021 [P0] The whole suite ran again from the final state and its delta against the baseline is written down
+- [x] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence. Evidence: 10 of 10 `Met`
+- [x] CHK-021 [P0] The whole suite ran again from the final state and its delta against the baseline is written down. Evidence: the numbers stand at T010
 <!-- /ANCHOR:testing -->
 
 ---
@@ -127,8 +127,8 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No secret and no personal data stands in a test, a fixture or a picture
-- [ ] CHK-031 [P0] The hold-back rule fails closed
+- [x] CHK-030 [P0] No secret and no personal data stands in a test, a fixture or a picture. Evidence: every id, path and signature in the fixtures is replaced, and the pictures come from a stand-in with invented bots
+- [x] CHK-031 [P0] The hold-back rule fails closed. Evidence: `writes nothing when the rule fails, and the finished step still comes` passes
 <!-- /ANCHOR:security -->
 
 ---
@@ -136,7 +136,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The shared contract, the user guide and the README describe live text the same way
+- [x] CHK-040 [P1] The shared contract, the user guide and the README describe live text the same way. Evidence: all three were changed together with the code
 <!-- /ANCHOR:docs -->
 
 ---
@@ -144,7 +144,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in the session scratch folder only
+- [x] CHK-050 [P1] Temporary files stand in the session scratch folder only. Evidence: builds, logs and the picture driver stood outside the repository
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -154,8 +154,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 9 | 2/9 |
-| P1 Items | 3 | 1/3 |
+| P0 Items | 9 | 9/9 |
+| P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-23

@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/809-pi-bolt-app-design` |
 | **Parent Spec** | ../spec.md |
@@ -104,6 +104,7 @@ $ rg -n 'Whole steps only|Nothing raw is ever shown' specs/system-skilled-bots/0
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts` | Modify | Readers for pieces, the live record, the run arguments |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts` | Modify | A shorter wait while text arrives |
 | `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`, `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Modify | Live events outside the log limit, Pi in JSON mode |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | Modify | The title of a thought without its markdown marks, a finding of the picture review |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | Modify | Add letters to a step |
 | `../../008-live-run-view/shared-contract.md` | Modify | The new field and the hold-back rule |
 | `.skilled/skills/system-skilled-bots/runtime/tests/` | Modify | Acceptance test, readers, arguments |
@@ -176,6 +177,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- May one real run per runtime be started? Runs with a model wait for the operator, so this is asked before the first one.
-- What Codex, OpenCode and Vibe send before a block is complete is UNKNOWN until such a run.
+- None for this phase. The operator agreed to one run each of Claude Code, Codex, Pi and Vibe (Q005).
+- Codex sends no pieces, in its real run. Vibe sends whole entries only, as two worker runs show. What OpenCode sends is UNKNOWN until a run of it is agreed.
 <!-- /ANCHOR:questions -->

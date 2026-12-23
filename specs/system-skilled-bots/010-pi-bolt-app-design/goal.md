@@ -102,7 +102,8 @@ and findings belong here.
 | Goal authored | Done | Operator, 2026-12-23: "No opencode go anymore only use  mistral 5 flash max swarm cli vibe as workers", then "Add to goal, state, loops" |
 | 002-buttons-and-mouse | Done | Commits `df4ab29adc9` and `5b62e4aebcd` |
 | 003-pi-look | Done | Commit `879c506ee63`. 1,658 tests passed, 0 failed, and no open P0 or P1 |
-| 004-live-thoughts-and-text | In Progress | The hold-back rule and the readers are written, the recorder is next |
+| 004-live-thoughts-and-text | Done | Commit `720c0911a83`. vitest: 6,082 passed against 6,034, 0 failed, 10 skipped in both. App: 1,659 passed, 0 failed |
+| 005-live-command-output | In Progress | Built in a scratch copy, the contract is next |
 
 ### Deviations and findings
 

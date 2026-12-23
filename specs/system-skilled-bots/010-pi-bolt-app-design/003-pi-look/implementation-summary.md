@@ -8,24 +8,24 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/003-pi-look"
-    last_updated_at: "2026-12-23T15:27:09Z"
+    last_updated_at: "2026-12-23T15:36:01Z"
     last_updated_by: "generate-context"
-    recent_action: "Built and verified the look of Pi"
+    recent_action: "Closed the phase, 1,658 tests passed"
     next_safe_action: "Build the rest of 004-live-thoughts-and-text"
     packet_purpose: "Purpose: A run reads in the bots app the way it reads in Pi: whole thoughts, one coloured box per tool call and the end of its output."
     blockers: []
     key_files:
-      - "plan.md"
-      - "tasks.md"
+      - "review.md"
+      - "acceptance-criteria.md"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:1576d133eebe47c5ec1975f6e5740f8aeace7d5ec55f08ab9c03a63c067792da"
       session_id: "scaffold-003-pi-look"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "3945fd1f-d332-4c3b-97a5-1cfaad670973"
+      sessionId: "5365c090-1541-48e8-9f47-cfb9df87bc1f"
       workspace: "/Volumes/ExternalSSD/worktrees/skilled/809-pi-bolt-app-design"
-      savedAt: "2026-12-23T15:27:09Z"
+      savedAt: "2026-12-23T15:36:01Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100

@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "8a63323f-fb08-4c37-a1b0-5d12b07879f1"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -51,11 +51,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The hold-back test passes 480 of 480 rounds or more in the vitest suite of the runtime.
-- [ ] A thought of 16 KB in 1,000 pieces writes no more letters in its live records than the thought holds.
-- [ ] Three PNG files in `specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/pictures` show one thought longer in each.
-- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/acceptance-criteria.md` prints nothing.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text --strict` prints `RESULT: PASSED`.
+- [x] The hold-back test passes 480 of 480 rounds or more in the vitest suite of the runtime.
+- [x] A thought of 16 KB in 1,000 pieces writes no more letters in its live records than the thought holds.
+- [x] Three PNG files in `specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/pictures` show one thought longer in each.
+- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/acceptance-criteria.md` prints nothing.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -71,11 +71,14 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Goal authored | Done | Nothing of this phase is built yet |
+| Goal authored | Done | Before the build |
+| Build and review | Done | Commit `720c0911a83`. Two code reviews and two picture rounds, no open P0 or P1 |
+| Suites | Done | vitest: 6,082 passed against 6,034, 0 failed, 10 skipped in both. App: 1,659 passed, 0 failed |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | None |
+| The Vibe run failed | `Invalid API key`, before a model answered. Its lack of pieces was read from two worker runs |
+| OpenCode was not run | It was not part of the go-ahead |
 <!-- /ANCHOR:log -->
