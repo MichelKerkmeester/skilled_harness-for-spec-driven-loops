@@ -35,13 +35,13 @@ The phase puts the reviewed draft in place and moves everything that depends on 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phase 001 is complete
-- [ ] `git diff b3690e5e316 origin/main -- AGENTS.md` is empty, or its change is merged into the draft and the ledger
+- [x] Phase 001 is complete
+- [x] `git diff b3690e5e316 origin/main -- AGENTS.md` is empty, or its change is merged into the draft and the ledger
 
 ### Definition of Done
-- [ ] Every acceptance row is `Met`
-- [ ] `agents-md-check.cjs --source` prints `STATUS=OK`
-- [ ] The canary and all doctor suites pass
+- [x] Every acceptance row is `Met`
+- [x] `agents-md-check.cjs --source` prints `STATUS=OK`
+- [x] The canary and all doctor suites pass
 <!-- /ANCHOR:quality-gates -->
 
 ---

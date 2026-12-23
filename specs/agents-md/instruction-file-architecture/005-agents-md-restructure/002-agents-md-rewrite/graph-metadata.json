@@ -34,7 +34,7 @@
       "reads"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -46,8 +46,10 @@
       "design/rule-ledger.md",
       ".skilled/commands/doctor/assets/agents-md-manifest.json",
       ".skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js",
-      ".skilled/skills/sk-code/sk-code-review/scripts/tests/check-rule-copies.test.sh",
       ".skilled/skills/sk-code/sk-code-review/scripts/README.md",
+      ".skilled/skills/sk-code/sk-code-review/README.md",
+      ".skilled/skills/sk-code/sk-code-review/manual-testing-playbook/efficiency-and-restraint/rule-invariant-canary.md",
+      ".skilled/skills/sk-code/sk-code-ci/repository/ci.json",
       ".skilled/commands/doctor/scripts/agents-md-check.cjs",
       ".skilled/repo-rules/communication-handoff.md",
       ".skilled/skills/system-cli-orchestration/shared/references/delegation-and-orchestration.md"
@@ -55,7 +57,7 @@
     "entities": [],
     "causal_summary": "An agent reads 28,509 bytes before it starts, and the spec-folder question alone is described in four places",
     "created_at": "2026-12-23T21:11:04Z",
-    "last_save_at": "2026-12-23T21:52:09.134Z",
+    "last_save_at": "2026-12-23T22:21:52.176Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -66,13 +68,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:13c6f72c860e60900824645bee710dceeb2f4a43b70d4e6143bf0138a4ad6e34",
+    "source_fingerprint": "sha256:2027193036905a0af36a4b1dd11ccabce0b6455856cd7e96def30451529f7130",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0622c625098cba20213f6fe6ae8fc041357b793f71cb543cdadf7582dda06ac6",
-      "plan.md": "aee90b50ae992d292429017eb9fe71828f6a96592124817bce7e3b6883e0b7ea",
-      "tasks.md": "7f72f18b0b45ce8dc85a2b7a20b9a2d17bce46cc1c0e5020cbce753e0e342524",
-      "implementation-summary.md": "699c68c6875855d1b542fea74332d158c11ed526e4e6f2f39d69c7ccebd6a4ba"
+      "spec.md": "394f54654bab0a81406c1612edc5445bde13f9262f310b397cedd4097aa7a0c6",
+      "plan.md": "fe3eda309547490d375b2b2fb83259faacfd22194d6fe811c7335b102449a4a1",
+      "tasks.md": "a8ef6cf984724011b9f31dbbe35a933058a446b19fe67c8fcfa8391614b419fd",
+      "implementation-summary.md": "55088ecdbcd50f3a67c8427b69d40b4ceb0a6cf7d26427ca73d90d6e410702e6"
     },
     "last_active_child_id": null,
     "last_active_at": null

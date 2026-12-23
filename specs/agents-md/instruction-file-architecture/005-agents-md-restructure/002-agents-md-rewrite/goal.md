@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite"
-    last_updated_at: "2026-12-23T21:51:58Z"
+    last_updated_at: "2026-12-23T22:21:00Z"
     last_updated_by: "claude-opus"
-    recent_action: "Planned the phase"
-    next_safe_action: "Wait for phase 001, then start Setup in tasks.md"
+    recent_action: "Built and verified the phase"
+    next_safe_action: "Run the comparison of phase 003"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-002-agents-md-rewrite"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,11 +53,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `AGENTS.md` equals `design/agents-md-draft.md` and is at most 22,000 bytes
-- [ ] `agents-md-check.cjs --source` prints `STATUS=OK` and exits 0
-- [ ] The canary exits 0 and names 18 required clauses
-- [ ] Every rule of the old file has a row in `design/rule-ledger.md`
-- [ ] A project that updates from the previous text gets no retired section
+- [x] `AGENTS.md` equals `design/agents-md-draft.md` and is at most 22,000 bytes
+- [x] `agents-md-check.cjs --source` prints `STATUS=OK` and exits 0
+- [x] The canary exits 0 and names 18 required clauses
+- [x] Every rule of the old file has a row in `design/rule-ledger.md`
+- [x] A project that updates from the previous text gets no retired section
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,12 +73,15 @@ and findings belong here.
 
 | Item | State | Evidence |
 |---|---|---|
-| Phase work | Pending | Planned on 2026-12-23. No task has started. |
+| Phase work | Done | Commit `0974c485142`. Suites 28, 54, 41 and 38 passes, 0 failed, 0 skipped, canary with 18 clauses |
 
 ### Deviations and findings
 
 | Item | Note |
 |---|---|
 | Draft exists before the build | The replacement text and the ledger were written during planning so that reviewers could judge the real text |
-| Size | 20,593 bytes against 28,509, measured on the draft of 2026-12-23 |
+| Size | 20,641 bytes against 28,509 |
+| Ledger reader | `mistral-5-flash` read the ledger against both texts. One contradiction in Gate 3 is repaired in the text and the draft. One wrong row and two missing rows are repaired in the ledger, because the text was right there |
+| Four test inputs changed besides counts and names | The A9 case indents a list line, the ceiling case computes its filler from the limit, `over-budget` pads 400 lines and the preservation case uses another section. Each was sized to the old text. No assertion was removed |
+| CI profile | `ci.json` still named the old repository. Repaired in its own commit `7f47790aab2`, because three CI suites failed on it |
 <!-- /ANCHOR:log -->

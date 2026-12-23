@@ -20,7 +20,7 @@ contextType: "general"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/821-agents-md-restructure` |
 | **Parent Spec** | ../spec.md |
@@ -103,8 +103,10 @@ Draft with a prototype 38-section manifest: --check passes and every row but A6 
 | `AGENTS.md` | Modify | The new text |
 | `.skilled/commands/doctor/assets/agents-md-manifest.json` | Modify | Sections, parents, pins and derived bodies |
 | `.skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js` | Modify | The clause list without the two retired headings |
-| `.skilled/skills/sk-code/sk-code-review/scripts/tests/check-rule-copies.test.sh` | Modify | Fixture text that names a retired heading |
 | `.skilled/skills/sk-code/sk-code-review/scripts/README.md` | Modify | The expected line of the canary, 18 clauses instead of 20 |
+| `.skilled/skills/sk-code/sk-code-review/README.md` | Modify | The same expected line |
+| `.skilled/skills/sk-code/sk-code-review/manual-testing-playbook/efficiency-and-restraint/rule-invariant-canary.md` | Modify | The same expected line, in three places |
+| `.skilled/skills/sk-code/sk-code-ci/repository/ci.json` | Modify | The renamed repository, as its own commit `7f47790aab2`. The corrected name in the manifest of phase 001 made three CI suites stop skipping and fail |
 | `.skilled/commands/doctor/scripts/agents-md-check.cjs` | Modify | The comment that says section 4 stands before section 3 |
 | `.skilled/commands/doctor/scripts/tests/` | Modify | Expectations that count sections or name a retired one |
 | `.skilled/repo-rules/communication-handoff.md` | Modify | Line 64: section 10 becomes section 8 |
