@@ -56,7 +56,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-23T16:44:07.615Z",
+    "last_save_at": "2026-12-23T17:23:54.185Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -64,13 +64,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:c6d69f25e02e200e7b954d892c32410bd149343491aa1d04d8049355cf12b5c0",
+    "source_fingerprint": "sha256:30beb4c497e2cbb1ac833435fbc43427a3e80ed03589bde600432d5c089afcb0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "d480a28e8974cb61dcaa896fc6ca3a2ffd74fffdff688c38f8adcd251f074c34",
-      "decision-record.md": "6a6b224c393db030c6f7c3e02404a003024a570bf1352edefc9ecb3c6ebe271a"
+      "decision-record.md": "677b5869519bc3400990726a56cdd420949c003f6a95c3361db28177c8168f13"
     },
     "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/005-live-command-output",
-    "last_active_at": "2026-12-23T16:29:22.160Z"
+    "last_active_at": "2026-12-23T17:23:54.185Z"
   }
 }

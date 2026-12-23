@@ -54,7 +54,7 @@
     "entities": [],
     "causal_summary": "A running command shows its name and its seconds, so a long build looks the same as a stuck one",
     "created_at": "2026-12-23T11:51:13Z",
-    "last_save_at": "2026-12-23T16:44:05.944Z",
+    "last_save_at": "2026-12-23T17:23:54.101Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -65,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:43afff24f0c826ecd1bf63bd99c0395a256302669477c339450a0452aaab1116",
+    "source_fingerprint": "sha256:c013238e2858978be00a4414eced8efd032ed42ba6865b0a78867b0b547b5a1e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "6f19d7dd3e379e313aeea9338a28b893a60816cbefde73084e6bd4c43e8cbdb5",
       "plan.md": "e80da2beaa2ca312c7eff943d608a71e5a3e7e46cce46a77fdb4121d29631b45",
       "tasks.md": "3cdcdee57fe30c02224edbe83362fb7d62781dbfa25425f0cf95f22263cf1d8c",
-      "implementation-summary.md": "72b4c149ce73f9ff51e1a40a0fd6e9203c48cbab287de8a709ee644e84c28985"
+      "implementation-summary.md": "abef8cdfbe6b1f83362eb4a2d45fb7a2d927166cccc63e3963076ecbe3e6ac26"
     },
     "last_active_child_id": null,
     "last_active_at": null

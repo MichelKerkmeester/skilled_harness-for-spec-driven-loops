@@ -40,6 +40,7 @@ _memory:
 | Q004 | The fix of the second code review of phase 003 is reviewed by two `mistral-5-flash` workers through cli-vibe. | The operator's worker rule of the same day. | None | 003-pi-look/review.md |
 | Q005 | One short real run each of Claude Code, Codex, Pi and Vibe may start once the rest of phase 004 is built. | Not stated. | None | 004-live-thoughts-and-text/spec.md |
 | Q006 | The OpenCode Go fallback of the shared deep-loop code is changed in its own packet after this work. | Not stated. | None | None |
+| Q007 | The finished branch is merged to main, pushed and its worktree removed. | Not stated. | None | goal.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -167,6 +168,27 @@ Change it now
 Answer:
 ```text
 Separate task (Recommended)
+```
+
+### Q007
+<!-- source: claude:ee2539c5-6b08-4724-a52e-80c9fb47eed1:toolu_0198831a7sytgnkMVZAB7PE8:0 -->
+
+Question:
+```text
+The bots app work (branch worktrees/809-pi-bolt-app-design, packet 010) is complete: buttons, the look of Pi, live thoughts and live command output. All tests pass and it merges with main without conflicts. Implementation complete. What would you like to do?
+```
+
+Options:
+```text
+Merge to main (Recommended)
+Pull request
+Keep the branch
+Discard
+```
+
+Answer:
+```text
+Merge to main (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->
