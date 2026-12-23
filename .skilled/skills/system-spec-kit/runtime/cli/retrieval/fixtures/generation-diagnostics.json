@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7375,
-    "ok": 22401,
+    "ok": 22412,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31401,
+  "documentsScanned": 31412,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "ef8d92766b8c13db31b70ea85bfaab4cef08d7a2ca8f30cb065f9af5c0baaf61",
+  "manifestHash": "14b774c0378b0ae16c494fb172503c228579fa0a1a547fa2db14c11d64f64e35",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48702,
+      "ok": 48715,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -63647,6 +63647,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-deep-loop/loop-architecture/011-loop-model-required/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-deep-loop/loop-architecture/z_archive",
       "reason": "excluded directory"
     },
@@ -66124,6 +66128,10 @@
     },
     {
       "path": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/012-vibe-bot-sign-in/scratch",
       "reason": "excluded directory"
     },
     {

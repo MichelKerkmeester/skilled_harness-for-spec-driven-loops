@@ -1,5 +1,5 @@
 {
-  "corpusHash": "597e5c68b08ee35740c8828f92edfac3c2d9b628dd5aec09400ccb65b03d89c9",
+  "corpusHash": "e1ac0e6bc476c5633ec9c7ca1b149e27d47d77157537c69207635a5f677d1301",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31401,
+  "includedPathCount": 31412,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -19116,6 +19116,12 @@
     "specs/system-deep-loop/loop-architecture/010-executor-context-budget/plan.md",
     "specs/system-deep-loop/loop-architecture/010-executor-context-budget/spec.md",
     "specs/system-deep-loop/loop-architecture/010-executor-context-budget/tasks.md",
+    "specs/system-deep-loop/loop-architecture/011-loop-model-required/acceptance-criteria.md",
+    "specs/system-deep-loop/loop-architecture/011-loop-model-required/decision-record.md",
+    "specs/system-deep-loop/loop-architecture/011-loop-model-required/implementation-summary.md",
+    "specs/system-deep-loop/loop-architecture/011-loop-model-required/plan.md",
+    "specs/system-deep-loop/loop-architecture/011-loop-model-required/spec.md",
+    "specs/system-deep-loop/loop-architecture/011-loop-model-required/tasks.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/acceptance-criteria.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/implementation-summary.md",
     "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/001-review-gateway-iteration-record/plan.md",
@@ -22354,6 +22360,11 @@
     "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/plan.md",
     "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/spec.md",
     "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/tasks.md",
+    "specs/system-skilled-bots/012-vibe-bot-sign-in/decision-record.md",
+    "specs/system-skilled-bots/012-vibe-bot-sign-in/implementation-summary.md",
+    "specs/system-skilled-bots/012-vibe-bot-sign-in/plan.md",
+    "specs/system-skilled-bots/012-vibe-bot-sign-in/spec.md",
+    "specs/system-skilled-bots/012-vibe-bot-sign-in/tasks.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/decision-record.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/goal.md",
@@ -31425,7 +31436,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "ef8d92766b8c13db31b70ea85bfaab4cef08d7a2ca8f30cb065f9af5c0baaf61",
+  "manifestHash": "14b774c0378b0ae16c494fb172503c228579fa0a1a547fa2db14c11d64f64e35",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -39412,6 +39423,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-deep-loop/loop-architecture/011-loop-model-required/scratch",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-deep-loop/loop-architecture/z_archive",
       "reason": "excluded directory"
     },
@@ -41889,6 +41904,10 @@
     },
     {
       "path": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/012-vibe-bot-sign-in/scratch",
       "reason": "excluded directory"
     },
     {

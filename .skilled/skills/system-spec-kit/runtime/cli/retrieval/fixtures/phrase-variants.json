@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ef8d92766b8c13db31b70ea85bfaab4cef08d7a2ca8f30cb065f9af5c0baaf61",
+  "manifestHash": "14b774c0378b0ae16c494fb172503c228579fa0a1a547fa2db14c11d64f64e35",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3209,6 +3209,9 @@
     "011 level match operator record operator decisions": [
       "011-level-match-operator-record operator decisions"
     ],
+    "011 loop model required operator decisions": [
+      "011-loop-model-required operator decisions"
+    ],
     "011 messaging channels operator decisions": [
       "011-messaging-channels operator decisions"
     ],
@@ -3499,6 +3502,9 @@
     ],
     "012 v3 remediation tasks": [
       "012 v3 remediation tasks"
+    ],
+    "012 vibe bot sign in operator decisions": [
+      "012-vibe-bot-sign-in operator decisions"
     ],
     "013 001 deep loop fanout reliability": [
       "013/001 deep loop fanout reliability"
@@ -70231,6 +70237,21 @@
     "loop mode improvement research tasks": [
       "loop mode improvement research tasks"
     ],
+    "loop model required": [
+      "loop model required"
+    ],
+    "loop model required acceptance criteria": [
+      "loop model required acceptance criteria"
+    ],
+    "loop model required implementation summary": [
+      "loop model required implementation summary"
+    ],
+    "loop model required plan": [
+      "loop model required plan"
+    ],
+    "loop model required tasks": [
+      "loop model required tasks"
+    ],
     "loop progress": [
       "loop progress"
     ],
@@ -100570,6 +100591,9 @@
     ],
     "refuse a refuted claim": [
       "refuse a refuted claim"
+    ],
+    "refuse an opencode or pi deep loop run": [
+      "refuse an opencode or pi deep loop run"
     ],
     "refuse single lineage fanout run": [
       "refuse single lineage fanout run"
@@ -143750,6 +143774,21 @@
     ],
     "vibe background shell guard bypass": [
       "vibe background shell guard bypass"
+    ],
+    "vibe bot sign in": [
+      "vibe bot sign in"
+    ],
+    "vibe bot sign in implementation summary": [
+      "vibe bot sign in implementation summary"
+    ],
+    "vibe bot sign in plan": [
+      "vibe bot sign in plan"
+    ],
+    "vibe bot sign in tasks": [
+      "vibe bot sign in tasks"
+    ],
+    "vibe bots sign in on macos without": [
+      "vibe bots sign in on macos without"
     ],
     "vibe budget default": [
       "vibe budget default"
