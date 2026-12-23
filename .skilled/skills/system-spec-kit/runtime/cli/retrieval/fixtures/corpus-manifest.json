@@ -41922,6 +41922,10 @@
       "reason": "excluded directory"
     },
     {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/follow-up",
+      "reason": "excluded directory"
+    },
+    {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages",
       "reason": "excluded directory"
     },

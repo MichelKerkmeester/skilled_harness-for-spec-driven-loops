@@ -44,12 +44,13 @@
       "research/astra-analysis.md",
       "scratch/astra-prompts/3-improvement-not-run.txt",
       "research/deep-research-config.json",
+      "research/follow-up/older-gaps.md",
       "pictures/index.md"
     ],
     "entities": [],
     "causal_summary": "The operator says the chat of `bots-ui` must look like Pi and work exactly like it",
     "created_at": "2026-12-23T21:07:25Z",
-    "last_save_at": "2026-12-23T21:48:12.588Z",
+    "last_save_at": "2026-12-23T22:27:46.721Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,14 +61,14 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:4934dadb79a55a2baa1d9b109536e7af0e857dd769a16d07cdc9e0db20f67b30",
+    "source_fingerprint": "sha256:5ea3b1ccd381c18aad7f541ea513fa2d7f7295a99492710031709e594ff72b8a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "853db45760605619082682bc7fd9f0ad866c8f49ef39498d59dcd3a278d06b8c",
       "plan.md": "c9aa4a3ca2007b77d9d5aef74bcdc25f72aa3cecb2a8151acee603ff9c3aa505",
-      "tasks.md": "d4c88c6d4a4613d036f3a942a502178de9df375eac6c5ecac8815875ccf19b42",
-      "implementation-summary.md": "7ce6bdd7d24999f554c5894c0fdc50b14ec4692cdb7a727b7437f1e0df78ee8f",
-      "research/research.md": "305dfb757b7fbde9a735dfb54def4af81ca35ab3fb12a8ba319cb7d0c7fcdef7"
+      "tasks.md": "9bc87b183b2b64e55af2cf974f1c816c8823edc4c7fe8e01c32e8d92e4e6a500",
+      "implementation-summary.md": "bc91e1dd42c03c6ba8692310f543bcc659b6f782081db654f1d07ce04755bcb8",
+      "research/research.md": "978d12f44f7bad6d07ca37e840c224638bb2ce30db777e3e906b88bfb093364f"
     },
     "last_active_child_id": null,
     "last_active_at": null

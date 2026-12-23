@@ -8,9 +8,9 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
-    last_updated_at: "2026-12-23T21:48:00Z"
+    last_updated_at: "2026-12-23T22:20:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Authored the durable directive"
+    recent_action: "Added the swarm order, the review limit and the page to the goal"
     next_safe_action: "Execute against the completion criteria"
     blockers: []
     key_files: []
@@ -45,6 +45,10 @@ Frozen choices. Changing one is an amendment.
 | D2 | The shipped app does not change in this phase. |
 | D3 | Stored secrets stay hidden and an answer takes two steps. A conflict with Pi goes to the operator. |
 | D4 | A mock is never described as built. |
+| D5 | Until the Codex limit ends at 02:14 on 2026-12-24, a swarm of `mistral-5-flash` workers through cli-mistral-vibe does all other open work. Design stays with Astra. |
+| D6 | Astra improves the mock first, then a fresh Astra run reviews it, in at most 3 rounds. A round whose P0 and P1 count does not fall stops with its findings kept. |
+| D7 | The operator sees one private page with only the screens Astra approved. What it did not approve is listed apart. |
+| D8 | The design choices, the start of a build and how a branch lands stay the operator's. |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -55,6 +59,8 @@ Frozen choices. Changing one is an amendment.
 - [x] `ls specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/*/iterations/*.md | wc -l` prints 10.
 - [x] `specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/pictures/compare` holds sheets with today, Pi and the mock.
 - [ ] A fresh Astra review of the final pictures holds no open P0 or P1.
+- [x] `ls specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/follow-up` lists `steering.md`, `old-run-links.md`, `short-secrets.md` and `older-gaps.md`.
+- [ ] `implementation-summary.md` of this phase holds the link of the private page with the approved screens.
 - [x] `git status --short .skilled` prints nothing.
 - [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
@@ -74,7 +80,8 @@ and findings belong here.
 |------|-------|----------|
 | Research and Astra's analysis | Done | `research/research.md`, `research/astra-analysis.md` |
 | First round of the mock | Done | `pictures/index.md` |
-| Improvement round and fresh review | Blocked | Codex usage limit, next try at 2026-12-24 02:14 |
+| Swarm on the open questions, the source tags and the older gaps | Done | `research/follow-up`, folded into sections 10 and 12 of `research/research.md` |
+| Improvement round and fresh review | Blocked | Codex usage limit until 2026-12-24 02:14. A timer starts it at 02:17 |
 
 ### Deviations and findings
 

@@ -8,20 +8,29 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
-    last_updated_at: "2026-12-23T21:48:12Z"
+    last_updated_at: "2026-12-23T22:13:46Z"
     last_updated_by: "generate-context"
-    recent_action: "Research, Astra analysis and first mock done"
-    next_safe_action: "Run scratch/astra-prompts/3-improvement-not-run.txt, then a fresh review"
+    recent_action: "Folded the four checked follow-up reports into research.md"
+    next_safe_action: "Run the Astra improvement round after the Codex reset at 02:14"
     packet_purpose: "Purpose: The operator can see what a Pi-like chat would look like in our app and decide what to build."
     blockers:
       - "Codex usage limit until 2026-12-24 02:14"
     key_files:
       - "research/research.md"
-      - "pictures/index.md"
+      - "research/follow-up/steering.md"
+      - "research/follow-up/short-secrets.md"
+      - "scratch/astra-prompts/3-improvement-not-run.txt"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-006-research-pi-chat-ux-parity"
       parent_session_id: null
+    session_ref:
+      runtime: "claude"
+      sessionId: "170c3009-e77f-4830-8049-42e5bbf046e1"
+      workspace: "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity"
+      savedAt: "2026-12-23T22:13:46Z"
+      locatorKind: "transcript_path"
+      version: 1
     completion_pct: 80
     open_questions: []
     answered_questions: []
@@ -57,6 +66,7 @@ You can now see your app beside Pi with the same content, and a mock of our chat
 |------|--------|---------|
 | `research/research.md` | Created | Gaps, design, build phases and open choices |
 | `research/astra-analysis.md` | Created | Astra's review in full |
+| `research/follow-up/` | Created | Four reports on steering, old runs, short secrets and older gaps |
 | `pictures/` | Created | Today, Pi, mock and 13 sheets side by side |
 | `scratch/pi-chat-mock/` | Created | The mock that reacts to keys. It is not part of the app |
 <!-- /ANCHOR:what-built -->

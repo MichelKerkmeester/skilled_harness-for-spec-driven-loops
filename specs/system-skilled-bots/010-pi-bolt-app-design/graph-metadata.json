@@ -59,7 +59,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-23T21:54:24.633Z",
+    "last_save_at": "2026-12-23T22:27:43.426Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,13 +67,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:e5e0c68113dc5085d59d2f2724beeda083ee2260ba47b738209332de76288a44",
+    "source_fingerprint": "sha256:954f84338addd89efb5da66a564ec4aba1f2c40cd85af9b3f1f5225b12feef3b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "627407c2ee9415e630c1ca44fc563b7930c642d3a0764c6ed0b6df2e2d7e0884",
       "decision-record.md": "618554baa07b5814954c82276cc946e881bb729c9d346d0e75901ffe381b4226"
     },
     "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity",
-    "last_active_at": "2026-12-23T21:48:12.607Z"
+    "last_active_at": "2026-12-23T22:13:46.673Z"
   }
 }
