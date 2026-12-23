@@ -5,7 +5,7 @@ trigger_phrases:
   - "create-skill scripts"
   - "leaf manifest generator"
   - "skill package validation"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Create-skill scripts
@@ -22,7 +22,7 @@ version: 1.0.4.0
 
 | File | Responsibility |
 |---|---|
-| `ci-hub-vocabulary-source.cjs` | Checks the hub's one authored routing vocabulary against the registry aliases, the stage-two intents, the `Keyword triggers:` lines and the packets; the alias, stage-two, triggers and packets legs fail on drift. |
+| `ci-hub-vocabulary-source.cjs` | Checks the hub's one authored routing vocabulary against the registry aliases, the stage-two intents, the `Keyword triggers:` lines and the packets; the alias, stage-two, triggers and packets legs fail on drift. A `router_state: stage1-only` router without intents skips the stage-two leg. |
 | `ci-leaf-manifest-freshness.cjs` | Checks committed leaf manifests for byte drift. |
 | `ci-router-vocabulary-reach.cjs` | Probes every multi-word phrase a router declares through the advisor and reports the ones that do not reach the hub declaring them. Single words are skipped. |
 | `ci-skill-derived-freshness.cjs` | Checks generated skill-derived files for freshness. |

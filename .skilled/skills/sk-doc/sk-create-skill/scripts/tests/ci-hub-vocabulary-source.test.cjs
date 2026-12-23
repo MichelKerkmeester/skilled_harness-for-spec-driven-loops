@@ -72,6 +72,12 @@ function routerMarkdown(alphaKeywords) {
   ].join('\n');
 }
 
+// A router that says it routes stage one only. With intents it contradicts itself.
+function stageOneOnlyMarkdown(hasIntents) {
+  const frontmatter = ['---', 'router_state: stage1-only', '---', ''].join('\n');
+  return frontmatter + (hasIntents ? routerMarkdown(['alpha run', 'alpha mode']) : '# fixture-hub Router\n');
+}
+
 function skillMarkdown(triggerLines) {
   return [
     '# alpha-pkt',
@@ -105,7 +111,7 @@ function fixture(options = {}) {
       'beta-aliases': { keywords: ['beta run', 'beta dispatch'] },
     },
   });
-  write(path.join(hub, 'ROUTER.md'), routerMarkdown(options.alphaIntentKeywords || ALPHA_AUTHORED));
+  write(path.join(hub, 'ROUTER.md'), options.routerText || routerMarkdown(options.alphaIntentKeywords || ALPHA_AUTHORED));
 
   const triggerLine = options.alphaTriggerLine
     || `Keyword triggers: ${(options.alphaTriggers || ALPHA_AUTHORED).map((t) => `\`${t}\``).join(', ')}.`;
@@ -185,6 +191,19 @@ test('a stage-two exempt hub skips that leg in both directions and says so', () 
   assert.doesNotMatch(result.stdout, /stage-two-reverse alpha-pkt/, detail(result));
   assert.match(result.stdout, /note: stage-two leg not applied \(a surface and phase router:/, detail(result));
   assert.match(result.stdout, /RESULT: PASSED/, detail(result));
+});
+
+test('a stage1-only router without intents skips the stage-two leg and says so', () => {
+  const result = runCheck(fixture({ routerText: stageOneOnlyMarkdown(false) }));
+  assert.equal(result.status, 0, detail(result));
+  assert.match(result.stdout, /note: stage-two leg not applied \(router_state is stage1-only/, detail(result));
+  assert.match(result.stdout, /RESULT: PASSED/, detail(result));
+});
+
+test('a stage1-only router that carries intents is still judged', () => {
+  const result = runCheck(fixture({ routerText: stageOneOnlyMarkdown(true) }));
+  assert.equal(result.status, 1, detail(result));
+  assert.match(result.stdout, /alias=0 stage-two=1 triggers=0/, detail(result));
 });
 
 test('a Keyword triggers term outside the authored vocabulary fails the triggers leg', () => {
