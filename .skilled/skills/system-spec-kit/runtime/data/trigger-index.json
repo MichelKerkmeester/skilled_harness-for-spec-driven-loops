@@ -1,5 +1,5 @@
 {
-  "manifestHash": "fe632a16efe460903c645e34a511bb54415f887fb20aa778ba7e28d86e286d91",
+  "manifestHash": "a3c930ffbd0777b86f500180e457372187fa578fdf5a372632c6f98f76805c9d",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -15076,6 +15076,7 @@
     "ac656b7d16": "specs/system-deep-loop/review-lineage/006-cross-phase-deep-review/003-review-wave-3-uncovered-phases/spec.md",
     "ac65fdc00c": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/017-review-pass-two-remediation/plan.md",
     "ac68bb1439": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/007-fidelity-and-library-research/spec.md",
+    "ac68ebf532": ".skilled/skills/system-deep-loop/changelog/v2.3.17.0.md",
     "ac6e2006f9": "specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/008-gate5-card-pilot/results/decision.md",
     "ac6f999363": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/028-cli-lineage-nesting-and-containment-guard/implementation-summary.md",
     "ac71049056": "specs/hooks-plugins-extensions/decision-capture/001-decision-capture/018-auto-record-bound-packet/implementation-summary.md",
@@ -109491,6 +109492,9 @@
     "one workflow file per command": [
       "e64de19db1"
     ],
+    "only lineage summary": [
+      "ac68ebf532"
+    ],
     "onnx backend rejected": [
       "f9f33fb3f9"
     ],
@@ -135060,6 +135064,9 @@
     ],
     "resume directive lifecycle phase 018": [
       "61f60c2ecc"
+    ],
+    "resume fan out run": [
+      "ac68ebf532"
     ],
     "resume goal isolation": [
       "4a1f6ef8d8"
@@ -163684,6 +163691,9 @@
     "system deep loop 2 3 16 0": [
       "7576d71056"
     ],
+    "system deep loop 2 3 17 0": [
+      "ac68ebf532"
+    ],
     "system deep loop 2 3 2 0": [
       "95edf7c15e"
     ],
@@ -164028,6 +164038,9 @@
     ],
     "system deep loop v2 3 16 0": [
       "7576d71056"
+    ],
+    "system deep loop v2 3 17 0": [
+      "ac68ebf532"
     ],
     "system deep loop v2 3 2 0": [
       "95edf7c15e"
