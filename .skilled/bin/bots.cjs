@@ -5963,6 +5963,8 @@ if (require.main === module) {
   };
   process.on('uncaughtException', crash);
   process.on('unhandledRejection', crash);
+  // A process that ends before its verb answers must not read as success.
+  process.exitCode = INTERNAL_ERROR_EXIT;
   main(argv).then(
     (code) => {
       // The pointer to an old name's new verb comes last, so a refusal or a row a script reads

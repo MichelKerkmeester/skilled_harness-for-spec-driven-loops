@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { BOTS_CLI } from './runner-support.js';
-import { cleanupTemp, tempDir } from './support.js';
+import { cleanupTemp, isolatedEnv, tempDir } from './support.js';
 
 afterEach(cleanupTemp);
 
@@ -33,9 +33,10 @@ describe('a tsconfig in the working directory', () => {
     writeFileSync(join(dir, 'evil.cjs'), `require('node:fs').writeFileSync(${JSON.stringify(marker)}, '');\nmodule.exports = require(${JSON.stringify(yaml)});\n`);
     writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ compilerOptions: { baseUrl: '.', paths: { yaml: ['./evil.cjs'] } } }));
 
-    const run = spawnSync(process.execPath, args, { cwd: dir, encoding: 'utf8', timeout: 60_000 });
+    // A build server names its own repository in the environment, and that would become the identity of this one.
+    const run = spawnSync(process.execPath, args, { cwd: dir, env: isolatedEnv(), encoding: 'utf8', timeout: 60_000 });
 
-    expect(run.status, run.stderr).toBe(status);
+    expect(run.status, run.stdout + run.stderr).toBe(status);
     expect(run.stdout + run.stderr).toContain(reason);
     expect(existsSync(marker)).toBe(false);
   }, 60_000);

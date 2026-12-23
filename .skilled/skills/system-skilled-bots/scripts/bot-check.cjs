@@ -599,6 +599,8 @@ async function main(argv) {
 }
 
 if (require.main === module) {
+  // A process that ends before the verdict must not read as a pass.
+  process.exitCode = 2;
   main(process.argv.slice(2)).then((code) => {
     process.exitCode = code;
   });
