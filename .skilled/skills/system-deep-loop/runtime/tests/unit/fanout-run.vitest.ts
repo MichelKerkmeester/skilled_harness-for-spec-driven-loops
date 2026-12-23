@@ -2680,6 +2680,88 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
     }
   });
 
+  it('keeps every settled lineage in the summary file after a rerun of one of them', async () => {
+    for (const loopType of ['research', 'review'] as const) {
+      const binDir = makeTempDir(`fanout-run-whole-summary-${loopType}-bin-`);
+      const hermetic = useHermeticEnv(`whole-summary-${loopType}`);
+      const specFolder = `specs/test-fanout-whole-summary-${loopType}`;
+      const baseDir = makeBaseArtifactDir(hermetic, specFolder, loopType);
+      writeMarkerSleepingStubBinary(binDir, 'opencode', 0, join(baseDir, 'spawned.marker'));
+      const matrix = JSON.stringify({
+        executors: ['seat-a', 'seat-b'].map((label) => (
+          { label, kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 }
+        )),
+        concurrency: 1,
+      });
+      const run = (...extra: string[]) => rawSpawnCjs(fanoutRunScript, [
+        '--spec-folder', specFolder, '--loop-type', loopType,
+        '--fanout-config-json', matrix, '--base-artifact-dir', baseDir, ...extra,
+      ], { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 60_000 });
+
+      expect((await run()).exitCode).toBe(0);
+      const rerun = await run('--only-lineage', 'seat-b');
+
+      expect(rerun.exitCode, rerun.stdout).toBe(0);
+      const summary = parseJsonFile<Record<string, any>>(join(baseDir, 'orchestration-summary.json'));
+      expect(summary.lineages.map((row: Record<string, unknown>) => [row.label, row.status])).toEqual([
+        ['seat-a', 'succeeded'],
+        ['seat-b', 'succeeded'],
+      ]);
+      expect(summary).toMatchObject({ total: 2, succeeded: 2, failed: 0, all_failed: false });
+      const printed = JSON.parse(rerun.stdout.split('\n').filter(Boolean).at(-1) ?? '{}');
+      expect(printed.summary.total).toBe(1);
+      expect(printed.summary.lineages.map((row: Record<string, unknown>) => row.label)).toEqual(['seat-b']);
+    }
+  });
+
+  it('counts a failed lineage from the ledger, keeps its rerun note and leaves out one that never settled', async () => {
+    const binDir = makeTempDir('fanout-run-ledger-rows-bin-');
+    const hermetic = useHermeticEnv('ledger-rows');
+    const specFolder = 'specs/test-fanout-ledger-rows';
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, 'research');
+    writeMarkerSleepingStubBinary(binDir, 'opencode', 0, join(baseDir, 'spawned.marker'));
+    const failedDir = join(baseDir, 'lineages', 'failed');
+    mkdirSync(failedDir, { recursive: true });
+    writeFileSync(join(failedDir, 'deep-research-config.json'), JSON.stringify({ status: 'complete' }), 'utf8');
+    // A lineage refused before its launch still carries the topic of an older run.
+    writeFileSync(join(failedDir, 'invocation-metadata.json'), JSON.stringify({ binding: 'an older topic' }), 'utf8');
+    const at = '2026-01-01T00:00:00.000Z';
+    writeFileSync(join(baseDir, 'orchestration-status.log'), [
+      { event: 'started', label: 'failed', at },
+      { event: 'failed', label: 'failed', at, terminal: true, error: { failure_class: 'timeout', exit_code: 7 } },
+      { event: 'failed', label: 'archived', at, terminal: true, error: { failure_class: 'exit', exit_code: 1 } },
+      { event: 'started', label: 'retried', at },
+      { event: 'failed', label: 'retried', at, terminal: false, error: { failure_class: 'exit', exit_code: 1 } },
+      { event: 'completed', label: 'stopped', at, terminal: true },
+      { event: 'started', label: 'stopped', at },
+      { event: 'stopped', label: 'stopped', at },
+      { event: 'started', label: 'open', at },
+    ].map((row) => `${JSON.stringify(row)}\n`).join(''), 'utf8');
+
+    const result = await rawSpawnCjs(fanoutRunScript, [
+      '--spec-folder', specFolder, '--loop-type', 'research', '--base-artifact-dir', baseDir,
+      '--fanout-config-json', JSON.stringify({
+        executors: ['failed', 'archived', 'retried', 'stopped', 'open', 'absent', 'now'].map((label) => (
+          { label, kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 }
+        )),
+        concurrency: 1,
+      }),
+      '--research-topic', 'the current topic', '--only-lineage', 'now',
+    ], { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 60_000 });
+
+    expect(result.exitCode, result.stdout).toBe(0);
+    const summary = parseJsonFile<Record<string, any>>(join(baseDir, 'orchestration-summary.json'));
+    expect(summary.lineages.map((row: Record<string, unknown>) => row.label)).toEqual(['failed', 'archived', 'now']);
+    expect(summary.lineages[0]).toMatchObject({
+      status: 'failed', failure_class: 'timeout', exit_code: 7, rerun_command: null,
+    });
+    expect(summary.lineages[0].rerun_note).toContain(`archive ${failedDir} first`);
+    // A failure stays on the record after its folder was archived for a rerun.
+    expect(summary.lineages[1]).toMatchObject({ status: 'failed', failure_class: 'exit' });
+    expect(summary).toMatchObject({ total: 3, succeeded: 1, failed: 2, all_failed: false });
+    expect(summary.failure_classes.timeout).toBe(1);
+  });
+
   it('runs a two-lineage research or review matrix without --only-lineage', async () => {
     // Every other launch in this file names its lineage through the shared helper, so this
     // case proves a real fan-out still runs without --only-lineage.
@@ -2955,6 +3037,244 @@ describe('fanout-run.cjs — live-tools preflight and Cartesian manifest dispatc
     expect(modelError).toMatch(/seat-b[^\n]*executor[^\n]*--restart[^\n]*model "opencode-go\/deepseek-v4.1-flash" -> "minimax-coding-plan\/MiniMax-M2.7-highspeed"/);
     expect(modelError).not.toContain('lineage seat-a');
     expect(readFileSync(summaryPath, 'utf8')).toBe(summaryBefore);
+  });
+
+  // A model writes its lineage's config, so it may shorten the topic or leave the first status
+  // in place. The seats here do both, and `open-seat` ends without a legal stop until `ready` exists.
+  function writeForgetfulStubBinary(binDir: string, loopType: 'research' | 'review', readyPath: string): void {
+    const field = loopType === 'review' ? 'reviewTarget' : 'topic';
+    writeFileSync(join(binDir, 'opencode'), [
+      '#!/bin/sh',
+      OPENCODE_VERSION_PROBE,
+      'lineage_dir=$(dirname "$SPECKIT_OPENCODE_STATE_DIR")',
+      'mkdir -p "$lineage_dir"',
+      'echo spawn >> "$lineage_dir/spawns.log"',
+      'status=initialized',
+      'case "$lineage_dir" in */short-seat) status=complete ;; esac',
+      `printf '{"status":"%s","${field}":"shortened","kept":1}\\n' "$status" > "$lineage_dir/deep-${loopType}-config.json"`,
+      'printf "ok\\n" > "$lineage_dir/research.md"',
+      'printf "ok\\n" > "$lineage_dir/review-report.md"',
+      `case "$lineage_dir" in */open-seat) [ -f ${shellQuote(readyPath)} ] || exit 0 ;; esac`,
+      `${completedLineageStateShell} ${loopType}`,
+      'exit 0',
+      '',
+    ].join('\n'), { mode: 0o755 });
+  }
+
+  it('resumes a run with the command that started it when a model shortened the topic or left its first status', async () => {
+    for (const loopType of ['research', 'review'] as const) {
+      const binDir = makeTempDir(`fanout-run-same-command-${loopType}-bin-`);
+      const hermetic = useHermeticEnv(`same-command-${loopType}`);
+      const specFolder = `specs/test-fanout-same-command-${loopType}`;
+      const baseDir = makeBaseArtifactDir(hermetic, specFolder, loopType);
+      const readyPath = join(hermetic.tmpDir, 'ready');
+      writeForgetfulStubBinary(binDir, loopType, readyPath);
+      const labels = ['short-seat', 'unmarked-seat', 'open-seat'];
+      const matrix = JSON.stringify({
+        executors: labels.map((label) => ({ label, kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 })),
+        concurrency: 1,
+        maxRetries: 0,
+      });
+      const run = (binding: string) => rawSpawnCjs(fanoutRunScript, [
+        '--spec-folder', specFolder, '--loop-type', loopType,
+        ...(loopType === 'review'
+          ? ['--review-target', binding, '--review-target-type', 'files']
+          : ['--research-topic', binding]),
+        '--fanout-config-json', matrix, '--base-artifact-dir', baseDir,
+      ], { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 60_000 });
+      const payload = (stdout: string) => JSON.parse(stdout.split('\n').filter(Boolean).at(-1) ?? '{}');
+      const spawns = () => labels.map((label) => (
+        readFileSync(join(baseDir, 'lineages', label, 'spawns.log'), 'utf8').trim().split('\n').length
+      ));
+      const config = (label: string) => parseJsonFile<Record<string, unknown>>(
+        join(baseDir, 'lineages', label, `deep-${loopType}-config.json`),
+      );
+
+      const first = await run('src/one.ts src/two.ts');
+      expect(first.exitCode, first.stdout).toBe(2);
+      expect(spawns()).toEqual([1, 1, 1]);
+      expect(config('unmarked-seat')).toMatchObject({ status: 'complete', kept: 1 });
+      expect(config('open-seat').status).toBe('initialized');
+      expect(parseJsonFile<Record<string, unknown>>(join(baseDir, 'lineages', 'open-seat', 'invocation-metadata.json')).binding)
+        .toBe('src/one.ts src/two.ts');
+
+      writeFileSync(readyPath, '', 'utf8');
+      const again = await run('src/one.ts src/two.ts');
+      expect(again.exitCode, again.stdout).toBe(0);
+      expect(spawns()).toEqual([1, 1, 2]);
+      expect(payload(again.stdout).summary.lineages.map((row: Record<string, unknown>) => row.status))
+        .toEqual(['skipped_complete', 'skipped_complete', 'succeeded']);
+
+      const other = await run('src/three.ts');
+      expect(other.exitCode, other.stdout).toBe(3);
+      expect(payload(other.stdout).error).toContain('finished_lineage_mismatch');
+      expect(spawns()).toEqual([1, 1, 2]);
+    }
+  });
+
+  it('lists a finished lineage after a rerun of another only on the same binding and with its folder', async () => {
+    for (const loopType of ['research', 'review'] as const) {
+      const binDir = makeTempDir(`fanout-run-other-binding-${loopType}-bin-`);
+      const hermetic = useHermeticEnv(`other-binding-${loopType}`);
+      const specFolder = `specs/test-fanout-other-binding-${loopType}`;
+      const baseDir = makeBaseArtifactDir(hermetic, specFolder, loopType);
+      const readyPath = join(hermetic.tmpDir, 'ready');
+      writeForgetfulStubBinary(binDir, loopType, readyPath);
+      const run = (binding: string, ...extra: string[]) => rawSpawnCjs(fanoutRunScript, [
+        '--spec-folder', specFolder, '--loop-type', loopType,
+        ...(loopType === 'review'
+          ? ['--review-target', binding, '--review-target-type', 'files']
+          : ['--research-topic', binding]),
+        '--fanout-config-json', JSON.stringify({
+          executors: ['short-seat', 'open-seat'].map((label) => (
+            { label, kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 }
+          )),
+          concurrency: 1,
+          maxRetries: 0,
+        }),
+        '--base-artifact-dir', baseDir, ...extra,
+      ], { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 60_000 });
+      const summary = () => parseJsonFile<Record<string, any>>(join(baseDir, 'orchestration-summary.json'));
+      const rows = () => summary().lineages.map((row: Record<string, unknown>) => [row.label, row.status]);
+
+      expect((await run('src/one.ts')).exitCode).toBe(2);
+      writeFileSync(readyPath, '', 'utf8');
+      const other = await run('src/two.ts', '--only-lineage', 'open-seat');
+      expect(other.exitCode, other.stdout).toBe(0);
+      expect(rows()).toEqual([['open-seat', 'succeeded']]);
+      expect(summary()).toMatchObject({ total: 1, succeeded: 1, failed: 0 });
+      const [registryName, listName] = loopType === 'review'
+        ? ['deep-review-findings-registry.json', 'openFindings']
+        : ['findings-registry.json', 'keyFindings'];
+      for (const label of ['short-seat', 'open-seat']) {
+        const found = { id: `${label}-1`, findingId: `${label}-1`, title: `found by ${label}`, severity: 'P2', status: 'active' };
+        writeFileSync(join(baseDir, 'lineages', label, registryName), JSON.stringify({ [listName]: [found] }), 'utf8');
+      }
+      const merged = await rawSpawnCjs(resolve(runtimeRoot, 'scripts', 'fanout-merge.cjs'), [
+        '--loop-type', loopType, '--artifact-dir', baseDir,
+      ], { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 60_000 });
+      expect(merged.exitCode, merged.stdout).toBe(0);
+      const findings = parseJsonFile<Record<string, any>>(join(baseDir, registryName))[listName];
+      expect(findings.map((row: Record<string, unknown>) => [row.title, row._untrusted]).sort()).toEqual([
+        ['found by open-seat', undefined],
+        ['found by short-seat', [{ lineage: 'short-seat', reason: 'runner_unreported' }]],
+      ]);
+
+      // An older lineage has no recorded binding, and the shortened topic in its config proves
+      // no difference, so it keeps its row.
+      const shortDir = join(baseDir, 'lineages', 'short-seat');
+      const metadataPath = join(shortDir, 'invocation-metadata.json');
+      const { binding, ...older } = parseJsonFile<Record<string, unknown>>(metadataPath);
+      expect(binding).toBe('src/one.ts');
+      writeFileSync(metadataPath, JSON.stringify(older), 'utf8');
+      expect((await run('src/two.ts', '--only-lineage', 'open-seat')).exitCode).toBe(0);
+      expect(rows()).toEqual([['short-seat', 'succeeded'], ['open-seat', 'skipped_complete']]);
+
+      renameSync(shortDir, join(baseDir, 'archived-short-seat'));
+      expect((await run('src/two.ts', '--only-lineage', 'open-seat')).exitCode).toBe(0);
+      expect(rows()).toEqual([['open-seat', 'skipped_complete']]);
+    }
+  });
+
+  it('names ways out of a refused resume that the runner and the workflow command accept', async () => {
+    for (const loopType of ['research', 'review'] as const) {
+      const binDir = makeTempDir(`fanout-run-ways-out-${loopType}-bin-`);
+      const hermetic = useHermeticEnv(`ways-out-${loopType}`);
+      const specFolder = `specs/test-fanout-ways-out-${loopType}`;
+      const baseDir = makeBaseArtifactDir(hermetic, specFolder, loopType);
+      const readyPath = join(hermetic.tmpDir, 'ready');
+      writeForgetfulStubBinary(binDir, loopType, readyPath);
+      const run = (...extra: string[]) => rawSpawnCjs(fanoutRunScript, [
+        '--spec-folder', specFolder, '--loop-type', loopType,
+        ...(loopType === 'review'
+          ? ['--review-target', 'src/one.ts', '--review-target-type', 'files']
+          : ['--research-topic', 'src/one.ts']),
+        '--fanout-config-json', JSON.stringify({
+          executors: ['short-seat', 'unmarked-seat', 'open-seat'].map((label) => (
+            { label, kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 }
+          )),
+          concurrency: 1,
+          maxRetries: 0,
+        }),
+        '--base-artifact-dir', baseDir, ...extra,
+      ], { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 60_000 });
+      expect((await run()).exitCode).toBe(2);
+      // A run folder from before the runner recorded the binding and the status has only what
+      // the model wrote: a shortened topic, and a finished lineage still at its first status.
+      const unmarkedPath = join(baseDir, 'lineages', 'unmarked-seat', `deep-${loopType}-config.json`);
+      writeFileSync(unmarkedPath, readFileSync(unmarkedPath, 'utf8').replace('"complete"', '"initialized"'), 'utf8');
+      const metadataPath = join(baseDir, 'lineages', 'short-seat', 'invocation-metadata.json');
+      const { binding: _binding, ...older } = parseJsonFile<Record<string, unknown>>(metadataPath);
+      writeFileSync(metadataPath, JSON.stringify(older), 'utf8');
+
+      const refused = await run();
+      expect(refused.exitCode, refused.stdout).toBe(3);
+      const error = String(JSON.parse(refused.stdout.split('\n').filter(Boolean).at(-1) ?? '{}').error);
+      expect(error).toMatch(/--only-lineage LABEL[^\n]*open lineage: open-seat\./);
+      expect(error).toContain(`/deep:${loopType}`);
+      expect(error).toContain('--restart');
+      expect(error).toContain('--stop');
+      expect(error.indexOf('--restart')).toBeLessThan(error.indexOf('"shortened"'));
+
+      writeFileSync(readyPath, '', 'utf8');
+      const only = await run('--only-lineage', 'open-seat');
+      expect(only.exitCode, only.stdout).toBe(0);
+      const stop = await run('--stop');
+      expect(stop.exitCode, stop.stdout).toBe(0);
+      const command = readFileSync(resolve(runtimeRoot, '..', '..', '..', 'commands', 'deep', `${loopType}.md`), 'utf8');
+      expect(command).toMatch(/argument-hint:[^\n]*--restart/);
+    }
+  });
+
+  it('leaves the status of an attempt alone that was given up while its checks still ran', async () => {
+    const binDir = makeTempDir('fanout-run-aborted-attempt-bin-');
+    const hermetic = useHermeticEnv('aborted-attempt');
+    const specFolder = 'specs/test-fanout-aborted-attempt';
+    const baseDir = makeBaseArtifactDir(hermetic, specFolder, 'research');
+    const abortedDir = join(baseDir, 'lineages', 'aborted-seat');
+    // The first seat leaves its ledger's writer lock with a process that lives on for a while,
+    // so the runner waits for the lock while the pool gives the attempt up. The second seat keeps
+    // the runner alive until the first seat's checks, which start by saving its output, have ended.
+    writeFileSync(join(binDir, 'opencode'), [
+      '#!/bin/sh',
+      OPENCODE_VERSION_PROBE,
+      'lineage_dir=$(dirname "$SPECKIT_OPENCODE_STATE_DIR")',
+      'mkdir -p "$lineage_dir"',
+      'case "$lineage_dir" in */waiting-seat)',
+      '  tries=0',
+      `  while [ ! -f ${shellQuote(join(abortedDir, 'logs', 'fanout-lineage.out'))} ] && [ "$tries" -lt 100 ]; do sleep 0.1; tries=$((tries + 1)); done`,
+      '  sleep 2 ;;',
+      '*)',
+      '  sleep 2 > /dev/null 2>&1 &',
+      '  umask 077',
+      '  printf \'{"acquired_at":"2026-01-01T00:00:00.000Z","owner_pid":%s,"token":"held"}\' "$!" > "$lineage_dir/deep-research-effect-ledger/writer.lock"',
+      '  umask 022 ;;',
+      'esac',
+      'printf \'{"status":"initialized"}\\n\' > "$lineage_dir/deep-research-config.json"',
+      'printf "ok\\n" > "$lineage_dir/research.md"',
+      `${completedLineageStateShell} research`,
+      'exit 0',
+      '',
+    ].join('\n'), { mode: 0o755 });
+
+    const result = await rawSpawnCjs(fanoutRunScript, [
+      '--spec-folder', specFolder, '--loop-type', 'research', '--base-artifact-dir', baseDir,
+      '--fanout-config-json', JSON.stringify({
+        executors: ['aborted-seat', 'waiting-seat'].map((label) => (
+          { label, kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', iterations: 1 }
+        )),
+        concurrency: 1,
+        maxRetries: 0,
+        postExitGraceMs: 200,
+      }),
+    ], { cwd: hermetic.tmpDir, env: envWithBin(hermetic, binDir), timeoutMs: 60_000 });
+
+    const failed = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8').trim().split('\n')
+      .map((line) => JSON.parse(line) as Record<string, any>)
+      .find((row) => row.event === 'failed' && row.label === 'aborted-seat');
+    expect(failed?.error, result.stdout).toMatchObject({ post_exit_grace_ms: 200 });
+    expect(existsSync(join(abortedDir, 'logs', 'fanout-lineage.out'))).toBe(true);
+    expect(parseJsonFile<Record<string, unknown>>(join(abortedDir, 'deep-research-config.json')).status).toBe('initialized');
   });
 
   it('retries a lineage that wrote its completed config and then timed out, rather than skipping it', async () => {

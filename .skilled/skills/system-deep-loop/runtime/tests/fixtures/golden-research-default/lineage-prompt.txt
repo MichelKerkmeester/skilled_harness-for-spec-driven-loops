@@ -16,7 +16,9 @@ config row (step_create_state_log) to the synthesis closeout record, to
 .skilled/skills/system-deep-loop/runtime/scripts/append-mode-event.cjs exactly as the workflow YAML runs it.
 Never create, append to, or rewrite deep-research-state.jsonl yourself: a row written there beside the
 ledger makes the gateway refuse every later projection, and the lineage fails.
-After each iteration's gateway append, run the workflow's step_reduce_state reducer exactly as the YAML runs it:
+After each iteration's gateway append, record its evidence (step_record_iteration_evidence); a failed capture never stops the loop:
+node .skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs --loop-type research --artifact-dir .opencode/specs/system-speckit/999-golden/research/lineages/alpha --iteration <N>
+Then run the workflow's step_reduce_state reducer exactly as the YAML runs it:
 node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs .opencode/specs/system-speckit/999-golden --artifact-dir .opencode/specs/system-speckit/999-golden/research/lineages/alpha
 It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.
 NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no
@@ -400,7 +402,7 @@ You are dispatched AS the @deep-research agent defined above. Obey its role, too
 CLI OUTPUT CONTRACT (binds every iteration even though per-iteration prompt rendering is already satisfied):
 Before iteration 1, read .skilled/skills/system-deep-loop/deep-research/assets/prompt-pack-iteration.md.tmpl; follow its OUTPUT CONTRACT for each iteration.
 - The iteration narrative has a ## Findings section with one numbered line per finding.
-- The delta contains the iteration row followed by one {"type":"finding","id":"<id>","label":"<text>","iteration":N,"sources":["<path or URL>"]} row per finding.
+- The delta contains the iteration row followed by one {"type":"finding","id":"<id>","label":"<text>","iteration":N,"sources":["<path or URL>"],"citations":[{"ref":"<path:start-end or URL>","quote":"<verbatim text from the cited lines>"}]} row per finding.
 - The delta's iteration row and the iteration record handed to the gateway carry findingsCount equal to the number of findings enumerated for that iteration.
 - Read and log rules: find with rg -n first, then read at most 80 lines around a hit with sed -n; never read a file of more than 300 lines whole. Send test and gate output to a log file, print the failure count, then tail -40 the log.
 - Read the reducer summary in the strategy and dashboard files plus the last 50 rows of the state log (tail -n 50) instead of the whole log; keep open questions verbatim; the strategy's SOURCES ALREADY READ section is reducer-built, so consult it before rereading a source and never edit it.

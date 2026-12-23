@@ -7,7 +7,7 @@ trigger_phrases:
   - "step_fanout_spawn"
   - "parallel lineage execution"
   - "multi-executor research"
-version: 1.14.9.0
+version: 1.14.10.0
 ---
 
 # Fan-out loop dispatch
@@ -59,10 +59,15 @@ one lineage of the unedited matrix, without packet init, synthesis or save. A li
 artifacts pass the completion check is skipped before spawn and recorded as `skipped_complete`, under `--only-lineage`
 too, so a forced rerun needs that lineage's `lineages/<label>/` folder archived first. A lineage that recorded a
 terminal stop row is skipped only when that row also passes the post-attempt stop-reason and cap checks. A finished
-lineage whose recorded topic or executor differs from this run's refuses the whole run before spawn (exit 3), with a
-message naming `--restart`, so old and new lineages are never merged together.
+lineage whose recorded topic or executor differs from this run's refuses the whole run before spawn (exit 3).
+`--only-lineage` makes that check for the one lineage it names. The runner records the topic itself and marks an accepted lineage's config
+`complete`, so the command that started a stopped run also resumes it. The refusal names `--only-lineage LABEL` for each
+open lineage of the same run and `--restart` for a new topic. The prompt sends each iteration through
+`record-iteration-evidence.cjs` before the reducer and asks for a `ref` and a `quote` on each finding.
 The runner's stdout summary and `orchestration-summary.json` list each lineage as
-`{label, status, failure_class, exit_code, rerun_command}`; only a failed lineage gets a
+`{label, status, failure_class, exit_code, rerun_command}`, and after an `--only-lineage` run the file still lists every
+settled lineage of the matrix, except a succeeded one recorded on another topic, whose findings the merge then marks untrusted, and
+a succeeded one whose folder was archived; only a failed lineage gets a
 `rerun_command`, the run's own argv with `--only-lineage LABEL`, to run from the original
 working directory. A failed lineage whose config is `complete` gets a null `rerun_command` and a
 `rerun_note` that says to archive its folder first.
