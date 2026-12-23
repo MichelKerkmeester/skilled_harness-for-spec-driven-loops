@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots answer"
   - "answer the bot"
   - "resume a parked bot run"
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # Needs-you answer (bots answer)
@@ -39,7 +39,7 @@ A yes is given to what was shown. It is refused `approval-masked` when the actio
 - **Who.** Only the terminal and the app give one. A chat exits 4 with `bots: grant-terminal-only`. A bare NO beside it exits 4 with `bots: grant-answer-is-no`.
 - **End.** It stops after 20 uses, when the approved bot changed or in another checkout. `bots enable` after a disable removes it.
 
-`--scope bypass --expires <hours>` approves the item once and lets the bot act without asking on every question a plain yes settles, except on `pay`, `send`, `merge`, `deploy` and `credentials`. It has the same limits on letters, place, length and uses, and it never answers a hidden or cut action, a command that differs from its question, two actions in one question or details with a field name it does not know.
+`--scope bypass --expires <hours>` approves the item once and lets the bot act without asking on every question a plain yes settles, except on `pay`, `send`, `merge`, `deploy` and `credentials`. It has the same limits on letters, place, length and uses, and it never answers a plan, a hidden or cut action, a command that differs from its question, two actions in one question or details with a field name it does not know.
 
 `bots inbox --json` gives each item `asks`, `asked`, `yesNo`, `masked`, `commandKinds`, `kindShown`, `clash`, `where`, `notice`, `changedKeys`, `askedAgainAt` and `proposal` beside `actionKind`, `args`, `standing` and `askedAgain`. `bots grants list [--json]` prints the active permissions, `--all` adds the ended ones with the reason and `--history` prints every issue, replace, use and revoke. `bots grants revoke <grant-id> [--json]` takes one back and opens the question it answered when that run has not started. Both grant verbs and this answer are refused inside a bot run. The full rules are in the approval ladder reference of the run mode.
 

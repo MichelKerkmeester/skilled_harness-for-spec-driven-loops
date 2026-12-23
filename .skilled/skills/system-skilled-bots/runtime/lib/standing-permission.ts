@@ -195,6 +195,9 @@ const EDIT_FIELD = /^(?:files?|file ?names?|(?:file ?)?paths?|folder|directory|m
 /** The whole names of fields that say how a command beside them runs. */
 const COMMAND_FIELD = /^(?:cwd|timeout|description)$/i;
 
+/** The whole names of fields whose words name no place, as the text an edit replaces. */
+const FREE_TEXT_FIELD = /^(?:(?:old|new) ?string|description)$/i;
+
 /**
  * Whether details may do what the bypass never answers, which the question may leave out. Every field must have a name
  * of the two lists. A receiver can be misspelt, foreign or called anything, so a list of receivers would miss one. A
@@ -209,13 +212,13 @@ function namesAlwaysAsked(details: unknown, isBesideCommand = false): boolean {
   const isKnown = (name: string): boolean => isText(name) || EDIT_FIELD.test(fieldWords(name)) || (isBesideCommand && COMMAND_FIELD.test(name));
   if (!names.every(isKnown)) return true;
   return values.some(({ text, field }) => {
-    if (field === null || (!isText(field) && namesPlace(text))) return true;
+    if (field === null || (!isText(field) && !FREE_TEXT_FIELD.test(fieldWords(field)) && namesPlace(text))) return true;
     return mentionedKinds(text.replaceAll('[', ' ')).some((each) => each === 'pay' || isUngatedActionKind(each));
   });
 }
 
-/** An address of the web or of a mailbox in a command. Other marks of a place, such as `@{u}` or `#`, are common in one. */
-const COMMAND_PLACE = /:\/\/|[^\s@]@[a-z0-9-]+\.[a-z0-9]/i;
+/** An address of the web or of a mailbox in a command. Other marks of a place, such as `@{u}` or `lodash@4.17.21`, are common in one. */
+const COMMAND_PLACE = /:\/\/|[^\s@]@(?:[a-z0-9-]+\.)+[a-z]/i;
 
 /** Read the stored text of an action. Only a text that is whole JSON shows what the bot wrote. */
 function readShownAction(action: string | null): ShownAction {
@@ -363,6 +366,8 @@ function bypassBlock(asked: StandingQuestion, place: StandingPlace): StandingBlo
   if (shape === 'cut') return 'cut';
   if (hasOddLetters(asked.question) || (runs !== null && hasOddCommandLetters(runs))) return 'odd-letters';
   if (isAlwaysAsked || !bypassReaches(asked.kind, asked.question, runs)) return 'kind-always-asks';
+  // The steps of a plan are words, so no check can hold them against the question as it does with a command.
+  if (shape === 'plan') return 'plan';
   // Behind the kinds, because a bypass that passes over one of those withheld nothing and the card says no reason.
   const { isOtherCommand, hasSecondAction } = questionFit(asked, shown);
   if (isOtherCommand) return 'command-differs';

@@ -31,7 +31,7 @@ export interface AskedQuestion {
 const DECLARATION = /\[ACTION:[^\[\]\r\n]*\]/gi;
 
 /** A question that opens with one of these words wants a name, a place, a time or a reason. */
-const QUESTION_WORD = /^\W*(?:(?:in|on|to|at|for)\s+)?(?:which|what|who|when|where|why|how)\b/i;
+const QUESTION_WORD = /^\W*(?:(?:in|on|to|at|for)\s+)?(?:which|what|who(?:m|se)?|when|where|why|how)\b/i;
 
 /** A choice inside the question, which no yes can settle. */
 const CHOICE = /\bor\b/i;

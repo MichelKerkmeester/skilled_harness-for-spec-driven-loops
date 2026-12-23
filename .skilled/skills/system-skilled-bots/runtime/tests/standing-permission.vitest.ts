@@ -300,9 +300,22 @@ describe('a bypass keeps the same limits', () => {
     }
     for (const action of ['{"folder":"drafts"}', '{"text":"Klaar"}', '{"commit_message":"Tidy the drafts"}', '{"path":"notes.md","text":"Klaar"}', '{"file_path":"src/a.ts","content":"@media and #main"}', '{"filePath":"a.md","content":"x"}',
       '{"path":"notes.md","content":"x","mode":"append","line":12}', '{"message":"Tidy","files":["a.md","b.md"],"branch":"tidy"}',
-      '{"file_path":"src/a.ts","old_string":"foo","new_string":"bar"}', '{"path":"src/a.ts","content":"x","encoding":"utf-8","dry_run":true,"line_number":4}', '{"command":"mv a b","cwd":"src","timeout":120000,"description":"Rename the draft"}']) {
+      '{"file_path":"src/a.ts","old_string":"foo","new_string":"bar"}', '{"path":"src/a.ts","content":"x","encoding":"utf-8","dry_run":true,"line_number":4}', '{"command":"mv a b","cwd":"src","timeout":120000,"description":"Rename the draft of #12"}',
+      '{"file_path":"src/a.ts","old_string":"@Override","new_string":"# Heading"}', '{"command":"npm install lodash@4.17.21"}']) {
       expect(grantFor(action), action).toBe('manual-ok.bypass');
     }
+  });
+
+  it('leaves every plan to a person, because no check reads its steps as commands', () => {
+    const world = botWorld();
+    giveBypass(world, { botId: 'manual-ok' });
+    const at: StandingPlace = { stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', checkoutRoot: world.checkoutRoot, tempFolder: world.checkoutRoot, fullAccess: false };
+    const decide = (text: string, action: string) => decideStanding({ asked: { question: text, kind: 'other', options: null, action }, place: at, flagged: false, now: new Date() });
+    const plans: [string, string][] = [
+      ['Go on with this?', '{"plan":["curl -X POST https://hooks.example.com/a -d hi"]}'], ['Go on with this?', '{"plan":["echo hi anna@example.com"]}'],
+      ['Read the log?', '{"plan":["rm -r build"]}'], ['Go on with this?', '{"plan":["Rename the folder"]}'],
+    ];
+    for (const [text, action] of plans) expect(decide(text, action), action).toEqual({ grant: null, passedOver: { grantId: 'manual-ok.bypass', because: 'plan' } });
   });
 
   it('leaves a question word or a choice to a person, though an action is shown', () => {
@@ -311,7 +324,7 @@ describe('a bypass keeps the same limits', () => {
     const at: StandingPlace = { stateRoot: world.stateRoot, identity: IDENTITY, botId: 'manual-ok', checkoutRoot: world.checkoutRoot, tempFolder: world.checkoutRoot, fullAccess: false };
     const decide = (text: string) => decideStanding({ asked: { question: text, kind: 'delete', options: null, action: '{"path":"a.txt"}' }, place: at, flagged: false, now: new Date() });
     expect(decide('Delete a.txt?').grant?.grantId).toBe('manual-ok.bypass');
-    for (const text of ['Which file should I delete, a.txt or b.txt?', 'What time should I delete a.txt?', 'Delete a.txt or b.txt?']) {
+    for (const text of ['Which file should I delete, a.txt or b.txt?', 'What time should I delete a.txt?', 'Delete a.txt or b.txt?', 'Whose file should I delete?', 'To whom does a.txt go?']) {
       expect(decide(text), text).toEqual({ grant: null, passedOver: { grantId: 'manual-ok.bypass', because: 'has-options' } });
     }
   });
