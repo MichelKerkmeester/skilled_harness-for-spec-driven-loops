@@ -35,13 +35,13 @@ The phase repairs the manifest first, because its tests are the safety net for t
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The baseline numbers in `spec.md` are reproduced from the current commit
-- [ ] `git fetch --tags` ran and `git tag` lists `v4.2.2.1`
+- [x] The baseline numbers in `spec.md` are reproduced from the current commit
+- [x] `git fetch --tags` ran and `git tag` lists `v4.2.2.1`
 
 ### Definition of Done
-- [ ] Every acceptance row is `Met`
-- [ ] The three doctor suites report 44, 38 and 30 tests or more, 0 skipped and 0 failed
-- [ ] The contract suite passes and the canary exits 0
+- [x] Every acceptance row is `Met`
+- [x] The three doctor suites report 44, 38 and 30 tests or more, 0 skipped and 0 failed
+- [x] The contract suite passes and the canary exits 0
 <!-- /ANCHOR:quality-gates -->
 
 ---

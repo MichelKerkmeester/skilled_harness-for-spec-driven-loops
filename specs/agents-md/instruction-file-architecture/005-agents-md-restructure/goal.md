@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "agents-md/instruction-file-architecture/005-agents-md-restructure"
     last_updated_at: "2026-12-23T21:51:58Z"
     last_updated_by: "claude-opus"
-    recent_action: "Planned every phase"
-    next_safe_action: "Start phase 001"
+    recent_action: "Closed phase 001"
+    next_safe_action: "Start phase 002"
     blockers: []
     key_files: []
     session_dedup:
@@ -98,6 +98,7 @@ and findings belong here.
 | Plan | Done | Four phases, the replacement text and the rule ledger are written |
 | Validation | Done | `validate.sh --recursive --strict` prints `RESULT: PASSED` |
 | Review by two models | Done | Findings checked and applied on 2026-12-23. See the table below |
+| Phase 001 | Done | Commit `ae8ddc73274`, strict validation passed |
 | Build | Approved | Operator, 2026-12-23: phases 001 to 003, nothing reaches `main`. Phase 004 is not approved yet |
 | Model for phase 003 | Chosen | Operator, 2026-12-23: `deepseek-v4.1-flash` at max through OpenCode |
 

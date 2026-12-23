@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract"
     last_updated_at: "2026-12-23T21:51:58Z"
     last_updated_by: "claude-opus"
-    recent_action: "Planned the phase"
-    next_safe_action: "Start Setup in tasks.md after the operator approves the build"
+    recent_action: "Built and verified the phase"
+    next_safe_action: "Start phase 002"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-001-checks-and-contract"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -53,12 +53,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The check, embed and manifest suites report 0 skipped and 0 failed
-- [ ] `agents-md-check.cjs --source` prints `STATUS=OK` and exits 0
-- [ ] A test proves a retired section is dropped and an edited one is kept
-- [ ] A test proves an adapted file passes, and fails when a pin is missing
-- [ ] The canary exits 1 when a required clause is missing
-- [ ] `git diff --stat b3690e5e316 -- AGENTS.md` prints nothing
+- [x] The check, embed and manifest suites report 0 skipped and 0 failed
+- [x] `agents-md-check.cjs --source` prints `STATUS=OK` and exits 0
+- [x] A test proves a retired section is dropped and an edited one is kept
+- [x] A test proves an adapted file passes, and fails when a pin is missing
+- [x] The canary exits 1 when a required clause is missing
+- [x] `git diff --stat b3690e5e316 -- AGENTS.md` prints nothing
 <!-- /ANCHOR:completion -->
 
 ---
@@ -74,7 +74,7 @@ and findings belong here.
 
 | Item | State | Evidence |
 |---|---|---|
-| Phase work | Pending | Planned on 2026-12-23. No task has started. |
+| Phase work | Done | Commit `ae8ddc73274`. Suites 28, 54, 41 and 38 passes, 0 failed, 0 skipped |
 
 ### Deviations and findings
 

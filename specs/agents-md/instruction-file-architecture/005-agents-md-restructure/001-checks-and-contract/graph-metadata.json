@@ -34,7 +34,7 @@
       "names"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -51,13 +51,16 @@
       ".skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js",
       ".skilled/skills/sk-code/sk-code-review/scripts/tests/check-rule-copies.test.sh",
       ".skilled/skills/sk-code/sk-code-review/scripts/README.md",
+      ".skilled/skills/sk-code/sk-code-review/README.md",
+      ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
+      ".skilled/skills/system-spec-kit/feature-catalog/doctor-commands/category-overview.md",
       ".github/ISSUE_TEMPLATE/config.yml",
       ".skilled/bin/bots.cjs"
     ],
     "entities": [],
     "causal_summary": "The manifest names a repository that does not exist under that name, so 21 of its 112 tests skip themselves and nobody sees that its release history is out of date",
     "created_at": "2026-12-23T21:11:03Z",
-    "last_save_at": "2026-12-23T21:52:04.987Z",
+    "last_save_at": "2026-12-23T22:04:38.150Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4da07f34d526c706d3a90255fe23113b37d8261f92c867011f6979d1f7d6b1e9",
+    "source_fingerprint": "sha256:829e9d581239c998b2d9bc1f3af1cedb44108d8f2bbb6377ca72830b84d56bb2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2049014c7eb05476fd1eca1ea1a89e34b836b673f2903fa6b2b8d84f216053be",
-      "plan.md": "e57737dd4e2f09f6bdd8411e6cc26f3e4b974ec23a94eeb5e128a4bda09d555e",
-      "tasks.md": "49dbae54ee56daa8745d1ef121593124cdecfa7a94d95c0d8cb9a29ad19e51e7",
-      "implementation-summary.md": "7848f690c4f4746a75037fd94eb64cd501068227536efd4f81bad33b60dfbc59"
+      "spec.md": "a8e651eef10c2dc0ce2e175499fae6660849200f822d059e23a80479dd5f5130",
+      "plan.md": "3998ec09f775d606c6d1a9efa43a18ca31690d5d5e1a90673bb1b1d9291a0cac",
+      "tasks.md": "52c8f37742fc279315e347ffb65b8c3c2875ab0c9c449c7ee70f977338494104",
+      "implementation-summary.md": "36fccc159f518489ed6ae6059a696c46040750b044e52361a374375757fafa5d"
     },
     "last_active_child_id": null,
     "last_active_at": null

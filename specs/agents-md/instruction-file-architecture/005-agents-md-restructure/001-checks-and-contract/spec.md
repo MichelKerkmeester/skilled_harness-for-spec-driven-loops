@@ -20,7 +20,7 @@ contextType: "general"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/821-agents-md-restructure` |
 | **Parent Spec** | ../spec.md |
@@ -116,6 +116,9 @@ writes six retired sections (21 kept lines) into the project's own block.
 | `.skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js` | Modify | `DELIVERY_PREFIX` becomes a list of required clauses plus the 32,768-byte ceiling |
 | `.skilled/skills/sk-code/sk-code-review/scripts/tests/check-rule-copies.test.sh` | Modify | Prefix cases become presence cases |
 | `.skilled/skills/sk-code/sk-code-review/scripts/README.md` | Modify | The canary description and its expected line |
+| `.skilled/skills/sk-code/sk-code-review/README.md`, `manual-testing-playbook/efficiency-and-restraint/rule-invariant-canary.md` | Modify | The line the canary prints |
+| `.skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-check.md`, `doctor-agents-md-embed-restore.md` | Modify | The row name and the preservation line |
+| `.skilled/skills/system-spec-kit/feature-catalog/doctor-commands/category-overview.md` | Modify | The row name |
 <!-- /ANCHOR:scope -->
 
 ---
