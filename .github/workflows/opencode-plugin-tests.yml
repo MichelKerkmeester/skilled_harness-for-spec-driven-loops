@@ -186,6 +186,10 @@ jobs:
       - name: Run the CLI exit taxonomy smoke
         run: node .skilled/bin/cli-exit-taxonomy-smoke.cjs
 
+      # A fake browser answers the script, so the runner needs no real one.
+      - name: Run the headless browser profile tests
+        run: bash .skilled/skills/mcp-browser-use/shared/scripts/tests/headless-profile.test.sh
+
       - name: Run the DESIGN.md generator vitest suites
         run: npm --prefix .skilled/skills/sk-design/sk-design-md-generator/backend test
 

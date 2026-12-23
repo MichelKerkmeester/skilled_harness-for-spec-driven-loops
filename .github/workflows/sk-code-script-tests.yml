@@ -113,6 +113,9 @@ jobs:
       - name: Run the sk-code-skilled alignment drift tests
         run: python3 .skilled/skills/sk-code/sk-code-skilled/assets/scripts/test_verify_alignment_drift.py
 
+      - name: Run the sk-code-skilled stack-folder checker tests
+        run: python3 .skilled/skills/sk-code/sk-code-skilled/assets/scripts/test_verify_stack_folders.py
+
       # The suites above drive these guards on throwaway trees. This step runs them on
       # the live hub, so a dead route, a missing language folder or a stale doc claim
       # fails here instead of waiting for someone to run them by hand.
@@ -130,6 +133,10 @@ jobs:
       # because the tests need only the workspace links, never a native build.
       - name: Install the spec-kit workspace
         run: npm --prefix .skilled/skills/system-spec-kit ci --no-audit --no-fund --ignore-scripts
+
+      # The checker loads the same freshness library, so this suite waits for the install.
+      - name: Run the dist staleness tests
+        run: bash .skilled/skills/sk-code/sk-code-quality/scripts/tests/check-dist-staleness.test.sh
 
       # The quality runner's fixtures build throwaway repositories and assert the run
       # wrote nothing, so a runner that starts writing fails here before any hook uses it.
