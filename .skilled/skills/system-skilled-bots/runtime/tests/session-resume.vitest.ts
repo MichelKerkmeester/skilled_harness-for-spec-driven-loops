@@ -85,7 +85,7 @@ describe('resume the harness session for a resumed run', () => {
   it('runs a pi bot under a session id the record keeps, and reopens that session after the answer', async () => {
     const world = botWorld();
     const argsFile = join(tempDir('bots-args-'), 'args.jsonl');
-    writeBot(world, 'pi-park', bot('pi-park', 'cli-pi'));
+    writeBot(world, 'pi-park', bot('pi-park', 'cli-pi, model: opencode-go/deepseek-v4.1-flash'));
     const parked = await parkAndAnswer(world, 'pi-park', argsFile);
     const id = sessionIdFor(parked.runId);
     expect(sessionOf(world, parked.runId)).toEqual({ kind: 'cli-pi', id, resumed: false });

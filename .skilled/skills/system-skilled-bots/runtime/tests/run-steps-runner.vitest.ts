@@ -74,6 +74,13 @@ function codexChild(script: string): CommandBuilder {
   return () => ({ command: process.execPath, args: [file, '-'] });
 }
 
+/** The model of each kind that has no default, as it follows the kind in a `runtime` line. */
+const MODEL_FIELD: Record<string, string> = {
+  'cli-mistral-vibe': ', model: deepseek-flash',
+  'cli-opencode': ', model: opencode-go/deepseek-v4.1-flash',
+  'cli-pi': ', model: opencode-go/deepseek-v4.1-flash',
+};
+
 function codexBot(id: string, extra = ''): string {
   return `---\nid: ${id}\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n${extra}---\nReport on the notes folder.\n`;
 }
@@ -322,7 +329,7 @@ describe('recording the steps of a run', () => {
     writeFileSync(command, `#!${process.execPath}\nrequire('node:fs').writeFileSync(${JSON.stringify(seen)}, JSON.stringify(process.argv.slice(2)));\n`, { mode: 0o755 });
     /** The arguments the child got, without the session its kind may be given. */
     const argsWith = async (extra: string): Promise<string[]> => {
-      writeBot(world, 'plain', codexBot('plain', `sandbox: read-only\n${extra}`).replace('cli-codex', `${kind}${kind === 'cli-mistral-vibe' ? ', model: deepseek-flash' : ''}`));
+      writeBot(world, 'plain', codexBot('plain', `sandbox: read-only\n${extra}`).replace('cli-codex', `${kind}${MODEL_FIELD[kind] ?? ''}`));
       await runBot(world.input('plain', { buildCommand: () => ({ command, args: [...own] }) }));
       const args = JSON.parse(readFileSync(seen, 'utf8')) as string[];
       const session = args.indexOf('--session-id');

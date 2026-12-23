@@ -123,7 +123,7 @@ describe('opt-in recovery of an orphan that had started', () => {
 
   it('tells a recovery of an unknown run so, and claims no reopened session', async () => {
     const world = botWorld();
-    writeBot(world, 'reporter', bot('reporter', ['recovery: true'], 'cli-pi'));
+    writeBot(world, 'reporter', bot('reporter', ['recovery: true'], 'cli-pi, model: opencode-go/deepseek-v4.1-flash'));
     approveBots(world);
     const dir = tempDir('bots-recover-');
     const promptFile = join(dir, 'prompt.txt');
@@ -169,7 +169,7 @@ describe('opt-in recovery of an orphan that had started', () => {
 
   it('tells the recovery run what it is and reopens the interrupted run\'s pi session', async () => {
     const world = botWorld();
-    writeBot(world, 'reporter', bot('reporter', ['recovery: true'], 'cli-pi'));
+    writeBot(world, 'reporter', bot('reporter', ['recovery: true'], 'cli-pi, model: opencode-go/deepseek-v4.1-flash'));
     approveBots(world);
     const dir = tempDir('bots-recover-');
     const argsFile = join(dir, 'args.jsonl');
