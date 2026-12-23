@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ba937f5dacc8b24816a8eb0e70a7bf7f5a2825ae64c15485fb68a04616aba91a",
+  "manifestHash": "6fcb8655830455bd3b13fdd1ad208e128f6aac9dd1ef741c8c3393f5f1174f12",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -3373,6 +3373,7 @@
     "26f52fc287": ".skilled/skills/sk-code/sk-code-skilled/references/javascript/quality-standards/security-testing-and-exemptions.md",
     "26f70bcf3f": ".skilled/skills/mcp-tooling/mcp-notion/README.md",
     "26f7b4fc59": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/011-goal-fallback-bound/plan.md",
+    "26fa1e8db5": ".skilled/skills/mcp-code-mode/changelog/v1.0.27.0.md",
     "2700d62025": "specs/system-skilled-doctor/007-overlay-framework-root-layout/015-alignment-command-overlay-targets/plan.md",
     "27020b2caa": "specs/sk-code/quality-and-review-modes/002-quality-agnostic-gate/002-builtin-runner/spec.md",
     "2702323277": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/041-skilled-source-root-migration/004-migration-design/decision-record.md",
@@ -99912,6 +99913,9 @@
     "mcp code mode 1 0 26 0": [
       "189b64ae01"
     ],
+    "mcp code mode 1 0 27 0": [
+      "26fa1e8db5"
+    ],
     "mcp code mode 1 0 3 0": [
       "e370383359"
     ],
@@ -100055,6 +100059,9 @@
     ],
     "mcp code mode v1 0 26 0": [
       "189b64ae01"
+    ],
+    "mcp code mode v1 0 27 0": [
+      "26fa1e8db5"
     ],
     "mcp code mode v1 0 3 0": [
       "e370383359"
@@ -114538,6 +114545,9 @@
     "patch a notion page s properties": [
       "b7fc729b98"
     ],
+    "patched axios and hono": [
+      "26fa1e8db5"
+    ],
     "patched node releases required": [
       "e884e85739"
     ],
@@ -127538,6 +127548,9 @@
       "7276c08e5b",
       "cd23ecded7",
       "fa23f409fb"
+    ],
+    "read your env file": [
+      "0a4a3c0ad0"
     ],
     "readability refinement": [
       "0491402304",

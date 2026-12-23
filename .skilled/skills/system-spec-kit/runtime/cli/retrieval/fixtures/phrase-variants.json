@@ -1,5 +1,5 @@
 {
-  "manifestHash": "ba937f5dacc8b24816a8eb0e70a7bf7f5a2825ae64c15485fb68a04616aba91a",
+  "manifestHash": "6fcb8655830455bd3b13fdd1ad208e128f6aac9dd1ef741c8c3393f5f1174f12",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -72299,6 +72299,9 @@
     "mcp code mode 1 0 26 0": [
       "mcp-code-mode 1.0.26.0"
     ],
+    "mcp code mode 1 0 27 0": [
+      "mcp-code-mode 1.0.27.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -72442,6 +72445,9 @@
     ],
     "mcp code mode v1 0 26 0": [
       "mcp-code-mode v1.0.26.0"
+    ],
+    "mcp code mode v1 0 27 0": [
+      "mcp-code-mode v1.0.27.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -85646,6 +85652,9 @@
     "patch a notion page s properties": [
       "patch a Notion page's properties"
     ],
+    "patched axios and hono": [
+      "patched axios and hono"
+    ],
     "patched node releases required": [
       "patched node releases required"
     ],
@@ -98192,6 +98201,9 @@
     ],
     "read time hash verify": [
       "read time hash verify"
+    ],
+    "read your env file": [
+      "read your .env file"
     ],
     "readability refinement": [
       "readability refinement"

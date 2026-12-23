@@ -1,5 +1,5 @@
 {
-  "corpusHash": "25cca13ba6718984ad030d81fbc0cf932d6043e939fa43839d17e58b9a97b238",
+  "corpusHash": "e1a2bbd811b18acb4e22001130768a1830cb49792d8f236e56960b5eedde236c",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31360,
+  "includedPathCount": 31361,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -532,6 +532,7 @@
     ".skilled/skills/mcp-code-mode/changelog/v1.0.24.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.25.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.26.0.md",
+    ".skilled/skills/mcp-code-mode/changelog/v1.0.27.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.3.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.4.0.md",
     ".skilled/skills/mcp-code-mode/changelog/v1.0.5.0.md",
@@ -31384,7 +31385,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "ba937f5dacc8b24816a8eb0e70a7bf7f5a2825ae64c15485fb68a04616aba91a",
+  "manifestHash": "6fcb8655830455bd3b13fdd1ad208e128f6aac9dd1ef741c8c3393f5f1174f12",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32476,6 +32477,14 @@
     },
     {
       "path": "specs/agents/007-agent-alignment-follow-ups/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/001-deep-research/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/cli-external-orchestration/runtime-lifecycle/002-cli-deepseek-harness-creation/013-dsh-live-contract-pin/research/fanout-live-2",
       "reason": "excluded directory"
     },
     {
@@ -45544,6 +45553,14 @@
     },
     {
       "path": "specs/system-speckit/spec-authoring-and-continuity/003-weak-model-spec-authoring/review/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-speckit/spec-authoring-and-continuity/004-decision-capture/review/lineages",
       "reason": "excluded directory"
     },
     {
