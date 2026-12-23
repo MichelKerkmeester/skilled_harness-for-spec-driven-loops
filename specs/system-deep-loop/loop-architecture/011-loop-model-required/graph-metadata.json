@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/011-loop-model-required",
+  "spec_folder": "system-deep-loop/loop-architecture/011-loop-model-required",
+  "parent_id": "system-deep-loop/loop-architecture",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "loop model required",
+      "refuse an opencode or pi deep loop run",
+      "loop model required plan",
+      "loop model required tasks",
+      "loop model required acceptance criteria",
+      "011-loop-model-required operator decisions",
+      "loop model required implementation summary"
+    ],
+    "key_topics": [
+      "loop",
+      "model",
+      "required",
+      "refuse",
+      "opencode",
+      "deep",
+      "run",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "011-loop-model-required"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts",
+      ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
+      ".skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "A deep-loop run on `cli-opencode` or `cli-pi` that names no model silently used `opencode-go/deepseek-v4.1-flash`",
+    "created_at": "2026-12-23T17:52:31Z",
+    "last_save_at": "2026-12-23T18:32:01.878Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:66bbf1b0d642758ab8a9b7dc7b113ee4c3b1a4662beacbfd5470c8fec1c7f03b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "19d4fe8465e0534692b26fe6437111526d8633995c39fa918e4ddafa087dfca4",
+      "plan.md": "769d4bdc23ab325c17cbc7070c5049f0e563d931d7b2337521cde857eb1d248e",
+      "tasks.md": "62cb62979d4271717135ef7a3a07555d5c472f88168575857b48f9751e5d0656",
+      "decision-record.md": "8fe8d662cb2c5ca68aa0e8fef36623ffac1446ed6bdb3494cee17cacce12bcb6",
+      "implementation-summary.md": "503678412b31243a1b2a0d67405b37b52e0320a80f3c2a0ef0fb8c57e2f89129"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

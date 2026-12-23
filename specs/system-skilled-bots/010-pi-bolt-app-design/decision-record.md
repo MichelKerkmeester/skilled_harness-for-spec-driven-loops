@@ -39,7 +39,7 @@ _memory:
 | Q003 | All four proposed parts are planned and built in the proposed order. | Not stated. | None | 001-research-pi-bolt-terminal-design/research/research.md |
 | Q004 | The fix of the second code review of phase 003 is reviewed by two `mistral-5-flash` workers through cli-vibe. | The operator's worker rule of the same day. | None | 003-pi-look/review.md |
 | Q005 | One short real run each of Claude Code, Codex, Pi and Vibe may start once the rest of phase 004 is built. | Not stated. | None | 004-live-thoughts-and-text/spec.md |
-| Q006 | The OpenCode Go fallback of the shared deep-loop code is changed in its own packet after this work. | Not stated. | None | None |
+| Q006 | The OpenCode Go fallback of the shared deep-loop code is changed in its own packet after this work. | Not stated. | None | specs/system-deep-loop/loop-architecture/011-loop-model-required/spec.md |
 | Q007 | The finished branch is merged to main, pushed and its worktree removed. | Not stated. | None | goal.md |
 <!-- /ANCHOR:operator-decisions -->
 

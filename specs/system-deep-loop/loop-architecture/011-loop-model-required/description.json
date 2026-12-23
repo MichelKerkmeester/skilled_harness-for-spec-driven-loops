@@ -1,0 +1,25 @@
+{
+  "level": "2",
+  "specFolder": "system-deep-loop/loop-architecture/011-loop-model-required",
+  "description": "Refuse an OpenCode or Pi deep-loop run that names no model",
+  "keywords": [
+    "refuse",
+    "opencode",
+    "deep-loop",
+    "run",
+    "names",
+    "model"
+  ],
+  "lastUpdated": "2026-12-23T18:32:01.878Z",
+  "specId": "011",
+  "folderSlug": "loop-model-required",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "23-12-26_19-05__a-deep-loop-run-or-bot-on-opencode-or-pi-that.md",
+    "23-12-26_19-32__a-deep-loop-run-or-bot-on-opencode-or-pi-that.md"
+  ]
+}
