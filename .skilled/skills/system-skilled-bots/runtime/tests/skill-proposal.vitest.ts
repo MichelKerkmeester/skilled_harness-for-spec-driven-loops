@@ -28,6 +28,7 @@ import {
   readRunSteps,
   settleProposalAnswer,
   writeProposal,
+  readProposalDraft,
 } from '../lib/skill-proposal.js';
 import { loadSkills, SKILL_MAX_BYTES } from '../lib/skills.js';
 import { needsYouFile } from '../lib/state-root.js';
@@ -744,5 +745,89 @@ describe('the install location', () => {
     const installed = installProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, known: new Map<string, string>(), skilledTree: world.skilledTree, item });
     expect(installed).toMatchObject({ ok: true, value: { status: 'installed', path: botSkillTarget(world.skilledTree, 'report') } });
     expect(existsSync(join(world.skilledTree, '.skilled', 'skills', 'report'))).toBe(false);
+  });
+});
+
+describe('the draft as the review card reads it', () => {
+  const answered = (world: World): NeedsYouItem => ({ ...itemOf(world), answer: CONFIRMED });
+
+  function proposed(): { world: World; draftPath: string } {
+    const world = setup();
+    const written = writeProposal(proposalInput(world, { name: 'report' }));
+    if (!written.ok) throw new Error(written.reason);
+    return { world, draftPath: written.value.draftPath };
+  }
+
+  function view(world: World, known = new Map<string, string>()) {
+    const read = readProposalDraft({ stateRoot: world.stateRoot, identity: IDENTITY, runId: RUN_ID, known });
+    if (!read.ok) throw new Error(read.reason);
+    return read.value;
+  }
+
+  const inputOf = (world: World) => ({
+    stateRoot: world.stateRoot,
+    identity: IDENTITY,
+    known: new Map<string, string>(),
+    skilledTree: world.skilledTree,
+    item: answered(world),
+  });
+
+  it('gives the file whole with the digest of its bytes and says the placeholder stands', () => {
+    const { world, draftPath } = proposed();
+    const bytes = readFileSync(draftPath);
+    expect(view(world)).toEqual({
+      bot: BOT_ID,
+      name: 'report',
+      path: '.skilled/bot-skills/report/SKILL.md',
+      body: bytes.toString('utf8'),
+      placeholder: true,
+      draftPath,
+      draftDigest: createHash('sha256').update(bytes).digest('hex'),
+    });
+    rewriteDescription(draftPath);
+    expect(view(world).placeholder).toBe(false);
+  });
+
+  it('gives no text and no digest for a file it cannot show whole', () => {
+    const { world, draftPath } = proposed();
+    for (const bytes of [Buffer.from([0x23, 0xff, 0xfe]), Buffer.alloc(SKILL_MAX_BYTES + 1, 'a')]) {
+      writeFileSync(draftPath, bytes);
+      expect(view(world)).toMatchObject({ body: null, draftDigest: null });
+    }
+    rmSync(draftPath);
+    expect(view(world)).toMatchObject({ body: null, draftDigest: null, draftPath });
+  });
+
+  it('never gives a stored secret', () => {
+    const { world, draftPath } = proposed();
+    const stored = 'stored-value-91ab-not-a-prefix';
+    writeFileSync(draftPath, `key ${stored}\n`);
+    expect(view(world, new Map([['API_KEY', stored]])).body).toBe('key [redacted: API_KEY]\n');
+    // A key known only by its prefix has no value to replace, so the whole text is held back.
+    writeFileSync(draftPath, `key ${FAKE_GITHUB_TOKEN}\n`);
+    expect(view(world)).toMatchObject({ body: null, draftDigest: null });
+  });
+
+  it('refuses proposal-changed when the bytes differ from the ones shown, and installs nothing', () => {
+    const { world, draftPath } = proposed();
+    rewriteDescription(draftPath);
+    const shown = view(world).draftDigest;
+    expect(checkProposalDraft({ ...inputOf(world), shown })).toEqual({ ok: true, value: 'fits' });
+
+    writeFileSync(draftPath, `${readFileSync(draftPath, 'utf8')}\nOne more line.\n`);
+    const changed = { ok: false, reason: 'proposal-changed', detail: 'report' };
+    expect(checkProposalDraft({ ...inputOf(world), shown })).toEqual(changed);
+    expect(installProposalDraft({ ...inputOf(world), shown })).toEqual(changed);
+    expect(existsSync(botSkillTarget(world.skilledTree, 'report'))).toBe(false);
+
+    const installed = installProposalDraft({ ...inputOf(world), shown: view(world).draftDigest });
+    expect(installed).toMatchObject({ ok: true, value: { status: 'installed' } });
+  });
+
+  it('refuses a draft that gained a tag character after it was proposed', () => {
+    const { world, draftPath } = proposed();
+    rewriteDescription(draftPath);
+    writeFileSync(draftPath, `${readFileSync(draftPath, 'utf8')}ok\u{E0041}\n`);
+    expect(checkProposalDraft(inputOf(world))).toMatchObject({ ok: false, reason: 'proposal-hidden-character' });
   });
 });

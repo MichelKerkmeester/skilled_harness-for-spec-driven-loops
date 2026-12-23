@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps",
+  "spec_folder": "system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps",
+  "parent_id": "system-skilled-bots/008-live-run-view",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chat and bots list steps",
+      "phase 6 chat and bots list steps",
+      "progress step bots list",
+      "chat and bots list steps plan",
+      "chat and bots list steps tasks",
+      "chat and bots list steps acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "chat and bots list steps decision record",
+      "chat and bots list steps implementation summary"
+    ],
+    "key_topics": [
+      "chat",
+      "bots",
+      "list",
+      "steps",
+      "phase",
+      "progress",
+      "step",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "lib/README.md",
+      "specs/system-skilled-bots/003-openbot-parity-build/contracts/cli-json.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
+      "specs/system-skilled-bots/008-live-run-view/shared-contract.md",
+      "runtime/package.json"
+    ],
+    "entities": [],
+    "causal_summary": "The bots list leaves the second line of a working bot empty and the chat draws the fixed words `run working`",
+    "created_at": "2026-12-22T14:06:36Z",
+    "last_save_at": "2026-12-23T07:58:46.368Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3d1f81bb6645c1f27a402b77357bd717e72d9d8a74e98f3b749c331daf0ba3b6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8987c2f4435bf79576785722d69a51a27012b50b6f54675f62c58223ae5634f9",
+      "plan.md": "d9ca02bc329de562b627722577996de56568ccf135eb146141e276ff12fab050",
+      "tasks.md": "16b30a7db67baa9bfe99a4c5061498460506b6cf66c8ec732758ad61a964e618",
+      "decision-record.md": "e386f2530ff4cb0e490935e39e09bf91db81bc16d1e415c32de69eb3ade272e6",
+      "implementation-summary.md": "d2c1716a20e17e8159eb2fbe1077f0cc177c472c35c1d5a7a2a8a4c915869f72"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

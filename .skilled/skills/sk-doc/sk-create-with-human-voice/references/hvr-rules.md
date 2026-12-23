@@ -9,7 +9,7 @@ trigger_phrases:
   - "natural writing standards"
 importance_tier: important
 contextType: general
-version: 1.3.3.0
+version: 1.3.4.0
 ---
 
 # Human Voice Rules (HVR) - Writing Standards Reference
@@ -171,7 +171,7 @@ RIGHT: "I will send you the pricing next week."
 
 ### Three-Item Enumeration Fix
 
-AI defaults to exactly three items. Use 2, 4 or 5 instead. If you naturally have 3, cut one or add a fourth.
+AI defaults to exactly three items. Use 2, 4 or 5 instead. Never drop or invent an item to change a count: when three real items remain, set them as a list.
 
 ### Triple-Header Pattern Fix
 

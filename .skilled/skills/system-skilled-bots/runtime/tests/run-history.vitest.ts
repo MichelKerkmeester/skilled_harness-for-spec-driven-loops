@@ -25,6 +25,7 @@ import { cleanupTemp, tempDir } from './support.js';
 
 import type { RunHistoryEntry } from '../lib/run-history.js';
 import type { PullRequestEvidence, RunRecord, WorktreeEvidence } from '../lib/run-record.js';
+import type { RunChange } from '../lib/run-changes.js';
 
 afterEach(cleanupTemp);
 
@@ -230,7 +231,8 @@ describe('IO-15 run records are listed newest first', () => {
     const record = writeRecord(world.stateRoot, { identity: IDENTITY, botId: 'a', runId: 'r1', dispatchedAt: '2026-11-20T09:00:00.000Z', repositoryPath: '/checkouts/acme-tool' });
     const workCommit = '0123456789ab'.padEnd(40, 'c');
     const worktree = { postureSource: 'definition' as const, baseCommit: workCommit, links: [], createdDirs: [], setupMs: 1, disposition: 'kept' as const, keptReason: 'dirty', detail: null };
-    const detailOf = (tree: WorktreeEvidence) => runDetail({ ...record, evidence: { ...record.evidence, worktreePath: '/trees/001-bot-a', branch: 'worktrees/001-bot-a', worktree: tree } }, null, '1 file changed');
+    const change: RunChange = { state: 'read', files: [{ path: 'a.txt', status: 'changed', top: false, added: null, removed: null }], folders: [], added: null, removed: null };
+    const detailOf = (tree: WorktreeEvidence) => runDetail({ ...record, evidence: { ...record.evidence, worktreePath: '/trees/001-bot-a', branch: 'worktrees/001-bot-a', worktree: tree } }, null, change);
 
     const plain = detailOf(worktree);
     expect(plain.worktree).toEqual({ path: '/trees/001-bot-a', branch: 'worktrees/001-bot-a', keptReason: 'dirty', diffStat: '1 file changed' });

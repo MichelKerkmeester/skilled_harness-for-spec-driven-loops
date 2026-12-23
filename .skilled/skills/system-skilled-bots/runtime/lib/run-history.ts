@@ -18,12 +18,14 @@ import { formatSinceApproval, sinceApprovalOf } from './activity.js';
 import { approvalKeyOf, readApproval } from './approval.js';
 import { identityKey } from './identity.js';
 import { pullRequestLine, readRunRecord, vendorFacts } from './run-record.js';
-import { isSafeSegment } from './state-root.js';
+import { grantIdParts, isSafeSegment } from './state-root.js';
 import { identityKeys, openIndexInMemory, readIndex, readRecords } from './status-index.js';
 
 import type { SinceApproval } from './activity.js';
 import type { InjectionWarning } from './injection-scan.js';
-import type { DeliveryEntry, PullRequestEvidence, RunRecord, VendorFacts } from './run-record.js';
+import type { RunChange } from './run-changes.js';
+import type { DeliveryEntry, PullRequestEvidence, RequestGrant, RunRecord, VendorFacts } from './run-record.js';
+import type { GrantIdParts } from './state-root.js';
 import type { RunSummary } from './status-index.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -147,10 +149,16 @@ export interface RunDetail {
   runFolder: string;
   /** A tree the run kept, with its branch and what changed in it; null when the run kept none. `workCommit` is absent when the request named none. */
   worktree: { path: string; branch: string | null; workCommit?: string; keptReason: string | null; diffStat: string | null } | null;
+  /** The files the run changed, measured without the bot's own word for it; null when it kept no copy and could not write. */
+  change: RunChange | null;
   /** The run's final answer, from the copy the post-run scan redacted and checked again; null when there is none. */
   answer: string | null;
   /** The runs of the bot done and failed under the approval now in force, or null when no approval reads. */
   sinceApproval: SinceApproval | null;
+  /** Who answered the question behind this run, null when none was. With a `grantId` in the grant nobody saw it. */
+  answeredBy: string | null;
+  /** Its kind reads bypass when a bypass answered the run's own question. */
+  grant: (Omit<RequestGrant, 'kind'> & { kind: GrantIdParts['kind'] }) | null;
   /** The injection rules the queued request's text tripped, audit only. Absent when it tripped none. */
   injectionWarnings?: InjectionWarning[];
 }
@@ -193,8 +201,18 @@ export function sinceApprovalForRun(stateRoot: string, record: RunRecord): Since
   }
 }
 
-/** The detail of one run from its record, the answer, the diff stat and success window a caller read. */
-export function runDetail(record: RunRecord, answer: string | null, diffStat: string | null, sinceApproval: SinceApproval | null = null): RunDetail {
+/** A measured change in the words git counts one in, or null when it was not counted. */
+function diffStatOf(change: RunChange | null): string | null {
+  if (change === null || change.state !== 'read') return null;
+  // Above the most files that are named, the folders count the files that `files` does not name.
+  const count = change.folders.reduce((sum, folder) => sum + folder.new + folder.changed + folder.deleted, change.files.length);
+  if (count === 0) return 'no changes';
+  const lines = (sum: number | null, word: string, sign: string): string => (sum === null || sum === 0 ? '' : `, ${sum} ${word}${sum === 1 ? '' : 's'}(${sign})`);
+  return `${count} file${count === 1 ? '' : 's'} changed${lines(change.added, 'insertion', '+')}${lines(change.removed, 'deletion', '-')}`;
+}
+
+/** The detail of one run from its record, the answer, the measured change and success window a caller read. */
+export function runDetail(record: RunRecord, answer: string | null, change: RunChange | null, sinceApproval: SinceApproval | null = null): RunDetail {
   const tree = record.evidence.worktree;
   const kept = tree !== undefined && tree !== null && tree.disposition === 'kept' && record.evidence.worktreePath !== null;
   const pull = record.evidence.pullRequest ?? null;
@@ -221,13 +239,25 @@ export function runDetail(record: RunRecord, answer: string | null, diffStat: st
           branch: record.evidence.branch,
           ...(tree.workCommit !== undefined ? { workCommit: tree.workCommit } : {}),
           keptReason: tree.keptReason,
-          diffStat,
+          diffStat: diffStatOf(change),
         }
       : null,
+    change,
     answer,
     sinceApproval,
+    answeredBy: record.answeredBy ?? null,
+    grant: answerGrant(record),
     ...(record.request.injectionWarnings !== undefined && record.request.injectionWarnings.length > 0 ? { injectionWarnings: record.request.injectionWarnings } : {}),
   };
+}
+
+/** The approval behind a run: the one it goes on from, or the standing grant that answered its own question. */
+function answerGrant(record: RunRecord): RunDetail['grant'] {
+  if (record.request.grant !== undefined && record.request.grant !== null) return record.request.grant;
+  const grantId = record.answeredByGrant;
+  const parts = grantId === undefined ? null : grantIdParts(grantId);
+  if (grantId === undefined || parts === null) return null;
+  return { itemId: record.identity.runId, kind: parts.kind, scope: 'once', by: record.answeredBy ?? 'unknown', grantId };
 }
 
 /** The detail as terminal lines: one fact per line, then the answer under its own heading. */

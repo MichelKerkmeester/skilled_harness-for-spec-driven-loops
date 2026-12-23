@@ -24,16 +24,16 @@ import {
 } from '../lib/approval-ladder.js';
 import {
   answerByGrant,
-  checkStandingGrant,
   itemAwaitingResume,
+  prepareApprovalItem,
   readNeedsYouItem,
   validateNeedsYouItem,
   writeNeedsYouItem,
 } from '../lib/needs-you.js';
 import { enqueueRequest } from '../lib/request-queue.js';
 import { validateRunRecord } from '../lib/run-record.js';
-import { grantFile, grantsFolder, identityStatePaths, listLiveGrants, readLiveGrant, revokeStandingGrant, writeStandingGrant } from '../lib/state-root.js';
-import { botWorld, IDENTITY as WORLD_IDENTITY, runCli } from './runner-support.js';
+import { actionDigestOf, grantFile, grantIdFor, grantsFolder, identityStatePaths, listLiveGrants, readLiveGrant, revokeStandingGrant, writeStandingGrant } from '../lib/state-root.js';
+import { ADA, botWorld, giveGrant, GRANT_BINDING, IDENTITY as WORLD_IDENTITY, runCli } from './runner-support.js';
 import { cleanupTemp, REAL_CHECKOUT, tempDir, writeConfig } from './support.js';
 
 import type { ActionKind } from '../lib/action-kind.js';
@@ -89,11 +89,31 @@ const ITEM = JSON.parse(readFileSync(join(DESIGN, 'item.with-grant.json'), 'utf8
 
 const ANSWERED_AT = '2026-11-25T21:13:10.000Z';
 
+/** What the ladder says of a bot and a kind with the grant the store holds for them. */
+function checkStandingGrant(root: string, identity: string, botId: string, kind: ActionKind, at?: Date) {
+  const grant = readLiveGrant(root, identity, botId, kind, at);
+  return { decision: decideApproval({ kind, grant }), grant };
+}
+
 /** The identity every grant test writes its state under. */
 const IDENTITY = 'acme/tool';
 
 /** The instant every grant test gives its grant at. */
 const T0 = new Date('2026-11-25T21:00:00.000Z');
+
+/** The id of the grant that lets hello send to the one place these tests name. */
+const SEND_GRANT_ID = grantIdFor('hello', 'send', { covers: 'place', target: ADA });
+
+/** The question a run of hello parks when it asks to send to that place, prepared as the runner prepares it. */
+function sendItem(): NeedsYouItem {
+  const question = `Send the report to ${ADA.value}?`;
+  // Only an open question is prepared and T0 is past, so the dates are set after it.
+  const open = { ...ITEM, identity: IDENTITY, botId: 'hello', question, expiresAt: new Date(Date.now() + 86_400_000).toISOString() };
+  const grants = { kind: 'send' as const, action: question, rung: 'kind' as const, scope: null, grantedBy: null, grantedAt: null };
+  const prepared = prepareApprovalItem({ ...open, grants }, { to: ADA.value });
+  if (!prepared.ok) throw new Error(`item was not prepared: ${prepared.reason} ${prepared.detail ?? ''}`);
+  return { ...prepared.value, createdAt: T0.toISOString(), expiresAt: new Date(T0.getTime() + 7 * 86_400_000).toISOString() };
+}
 
 /** The item one matrix row builds, answered when the row names a scope. */
 function matrixItem(row: MatrixRow): NeedsYouItem {
@@ -216,14 +236,14 @@ describe('adversarial', () => {
 describe('IO-31 a one-hour send grant stops that bot asking about send until it ends', () => {
   it('answers send for one hour and asks again at the hour', () => {
     const root = tempDir();
-    const written = writeStandingGrant(root, IDENTITY, { botId: 'hello', kind: 'send', grantedBy: 'ada', hours: 1, now: T0 });
+    const written = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, target: ADA, botId: 'hello', kind: 'send', grantedBy: 'ada', hours: 1, now: T0 });
     expect(written.ok).toBe(true);
 
     const at = new Date(T0.getTime() + 10 * 60_000);
     expect(checkStandingGrant(root, IDENTITY, 'hello', 'send', at).decision).toEqual({
       asks: false,
       rung: 'kind',
-      grantId: 'hello.send',
+      grantId: SEND_GRANT_ID,
     });
 
     for (const [botId, kind] of [['digest', 'send'], ['hello', 'post']] as const) {
@@ -248,29 +268,29 @@ describe('IO-31 no grant exists without an expiry of 1 to 24 hours', () => {
   it('refuses an expiry that is missing, below one hour or over the cap', () => {
     const root = tempDir();
     for (const hours of [undefined, null, 0, -1, 1.5]) {
-      const refused = writeStandingGrant(root, IDENTITY, { botId: 'hello', kind: 'send', grantedBy: 'ada', hours, now: T0 });
+      const refused = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, target: ADA, botId: 'hello', kind: 'send', grantedBy: 'ada', hours, now: T0 });
       expect(refused, String(hours)).toEqual({ ok: false, reason: 'grant-expiry-required' });
     }
     for (const hours of [25, 48]) {
-      const refused = writeStandingGrant(root, IDENTITY, { botId: 'hello', kind: 'send', grantedBy: 'ada', hours, now: T0 });
+      const refused = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, target: ADA, botId: 'hello', kind: 'send', grantedBy: 'ada', hours, now: T0 });
       expect(refused, String(hours)).toMatchObject({ ok: false, reason: 'grant-expiry-over-cap' });
     }
 
     const folder = grantsFolder(root, IDENTITY);
     expect(!existsSync(folder) || readdirSync(folder).length === 0).toBe(true);
 
-    const day = writeStandingGrant(root, IDENTITY, { botId: 'hello', kind: 'send', grantedBy: 'ada', hours: 24, now: T0 });
+    const day = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, target: ADA, botId: 'hello', kind: 'send', grantedBy: 'ada', hours: 24, now: T0 });
     expect(day.ok).toBe(true);
     if (!day.ok) return;
     expect(day.value.expiresAt).toBe(new Date(T0.getTime() + 24 * 3_600_000).toISOString());
 
-    const hour = writeStandingGrant(root, IDENTITY, { botId: 'digest', kind: 'send', grantedBy: 'ada', hours: 1, now: T0 });
+    const hour = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, target: ADA, botId: 'digest', kind: 'send', grantedBy: 'ada', hours: 1, now: T0 });
     expect(hour.ok).toBe(true);
   });
 
   it('reads no grant the writer would never write', () => {
     const root = tempDir();
-    const path = grantFile(root, IDENTITY, 'hello.send');
+    const path = grantFile(root, IDENTITY, SEND_GRANT_ID);
     mkdirSync(grantsFolder(root, IDENTITY), { recursive: true });
     const at = new Date(T0.getTime() + 10 * 60_000);
     const twoHours = new Date(T0.getTime() + 2 * 3_600_000).toISOString();
@@ -278,8 +298,11 @@ describe('IO-31 no grant exists without an expiry of 1 to 24 hours', () => {
     const monthOn = new Date(T0.getTime() + 30 * 86_400_000).toISOString();
     const monthOnPlusHour = new Date(T0.getTime() + 30 * 86_400_000 + 3_600_000).toISOString();
     const base = {
-      schemaVersion: 1,
-      grantId: 'hello.send',
+      schemaVersion: 2,
+      ...GRANT_BINDING,
+      covers: 'place',
+      target: ADA,
+      grantId: SEND_GRANT_ID,
       botId: 'hello',
       kind: 'send',
       grantedBy: 'ada',
@@ -295,6 +318,8 @@ describe('IO-31 no grant exists without an expiry of 1 to 24 hours', () => {
       },
       { name: 'another bot', text: JSON.stringify({ ...base, botId: 'digest', expiresAt: twoHours }) },
       { name: 'another kind', text: JSON.stringify({ ...base, kind: 'post', expiresAt: twoHours }) },
+      { name: 'no word on what it covers', text: JSON.stringify({ ...base, covers: undefined, expiresAt: twoHours }) },
+      { name: 'another place than its id', text: JSON.stringify({ ...base, target: { ...ADA, value: 'bo@example.com' }, expiresAt: twoHours }) },
       { name: 'not JSON', text: '{not json' },
     ];
     for (const row of cases) {
@@ -310,26 +335,24 @@ describe('IO-31 no grant exists without an expiry of 1 to 24 hours', () => {
 describe('IO-31 a grant never names the kind other', () => {
   it('refuses the fallback kind and reads no grant on it', () => {
     const root = tempDir();
-    const refused = writeStandingGrant(root, IDENTITY, { botId: 'hello', kind: 'other', grantedBy: 'ada', hours: 1, now: T0 });
+    const refused = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, target: ADA, botId: 'hello', kind: 'other', grantedBy: 'ada', hours: 1, now: T0 });
     expect(refused).toEqual({ ok: false, reason: 'grant-kind-too-wide', detail: 'other' });
-    expect(existsSync(grantFile(root, IDENTITY, 'hello.other'))).toBe(false);
+    expect(existsSync(grantsFolder(root, IDENTITY))).toBe(false);
 
-    const path = grantFile(root, IDENTITY, 'hello.other');
     mkdirSync(grantsFolder(root, IDENTITY), { recursive: true });
-    writeFileSync(
-      path,
-      JSON.stringify({
-        schemaVersion: 1,
-        grantId: 'hello.other',
-        botId: 'hello',
-        kind: 'other',
-        grantedBy: 'ada',
-        grantedAt: T0.toISOString(),
-        expiresAt: new Date(T0.getTime() + 3_600_000).toISOString(),
-      }),
-    );
+    const action = JSON.stringify({ command: 'rm -r drafts' });
+    const covered = { covers: 'action' as const, actionDigest: actionDigestOf(action), action };
+    const store = (kind: ActionKind): void => {
+      const grantId = grantIdFor('hello', kind, covered);
+      const grant = { schemaVersion: 2, ...GRANT_BINDING, ...covered, grantId, botId: 'hello', kind, grantedBy: 'ada', grantedAt: T0.toISOString(), expiresAt: new Date(T0.getTime() + 3_600_000).toISOString() };
+      writeFileSync(grantFile(root, IDENTITY, grantId), JSON.stringify(grant));
+    };
+    store('other');
+    store('delete');
 
     const at = new Date(T0.getTime() + 10 * 60_000);
+    // The same file under a kind a grant may cover reads, so the kind alone is what refuses the other one.
+    expect(readLiveGrant(root, IDENTITY, 'hello', 'delete', at)).not.toBeNull();
     expect(readLiveGrant(root, IDENTITY, 'hello', 'other', at)).toBeNull();
     expect(checkStandingGrant(root, IDENTITY, 'hello', 'other', at).decision).toEqual({ asks: true, rung: 'bot' });
   });
@@ -349,21 +372,13 @@ describe('IO-31 a grant answers a parked question for the operator', () => {
   it('answers the item and queues its resume', () => {
     const root = tempDir();
     const checkoutRoot = checkoutWithApproval(root, 'hello');
-    const item: NeedsYouItem = {
-      ...ITEM,
-      identity: IDENTITY,
-      botId: 'hello',
-      answer: null,
-      resumeRequestId: null,
-      createdAt: T0.toISOString(),
-      expiresAt: new Date(T0.getTime() + 7 * 86_400_000).toISOString(),
-    };
+    const item = sendItem();
     const valid = validateNeedsYouItem(item);
     if (!valid.ok) throw new Error(`item did not validate: ${valid.reason} ${valid.detail ?? ''}`);
     const stored = writeNeedsYouItem(root, valid.value);
     if (!stored.ok) throw new Error(`item was not written: ${stored.reason} ${stored.detail ?? ''}`);
 
-    const written = writeStandingGrant(root, IDENTITY, { botId: 'hello', kind: 'send', grantedBy: 'ada', hours: 1, now: T0 });
+    const written = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, target: ADA, botId: 'hello', kind: 'send', grantedBy: 'ada', hours: 1, now: T0 });
     expect(written.ok).toBe(true);
     const grant = readLiveGrant(root, IDENTITY, 'hello', 'send', new Date(T0.getTime() + 60_000));
     expect(grant).not.toBeNull();
@@ -378,12 +393,12 @@ describe('IO-31 a grant answers a parked question for the operator', () => {
       now: new Date(T0.getTime() + 60_000),
     });
     if (!answered.ok) throw new Error(`the grant did not answer the item: ${answered.reason} ${answered.detail ?? ''}`);
-    expect(answered.value.answer).toMatchObject({ text: 'approve', by: 'ada', scope: 'once', grantId: 'hello.send' });
+    expect(answered.value.answer).toMatchObject({ text: 'approve', by: 'ada', scope: 'once', grantId: SEND_GRANT_ID });
     expect(typeof answered.value.resumeRequestId).toBe('string');
 
     const read = readNeedsYouItem(root, IDENTITY, item.id);
     if (!read.ok) throw new Error(`the answered item did not read: ${read.reason} ${read.detail ?? ''}`);
-    expect(read.value.answer).toMatchObject({ text: 'approve', by: 'ada', scope: 'once', grantId: 'hello.send' });
+    expect(read.value.answer).toMatchObject({ text: 'approve', by: 'ada', scope: 'once', grantId: SEND_GRANT_ID });
     expect(read.value.resumeRequestId).toBe(answered.value.resumeRequestId);
 
     const waiting = itemAwaitingResume(root, IDENTITY, 'hello', new Date(T0.getTime() + 120_000));
@@ -395,19 +410,11 @@ describe('IO-31 a grant answers a parked question for the operator', () => {
 function parkedWithGrant(): { root: string; checkoutRoot: string; item: NeedsYouItem; grant: NonNullable<ReturnType<typeof readLiveGrant>> } {
   const root = tempDir();
   const checkoutRoot = checkoutWithApproval(root, 'hello');
-  const valid = validateNeedsYouItem({
-    ...ITEM,
-    identity: IDENTITY,
-    botId: 'hello',
-    answer: null,
-    resumeRequestId: null,
-    createdAt: T0.toISOString(),
-    expiresAt: new Date(T0.getTime() + 7 * 86_400_000).toISOString(),
-  });
+  const valid = validateNeedsYouItem(sendItem());
   if (!valid.ok) throw new Error(`item did not validate: ${valid.reason} ${valid.detail ?? ''}`);
   const stored = writeNeedsYouItem(root, valid.value);
   if (!stored.ok) throw new Error(`item was not written: ${stored.reason}`);
-  const written = writeStandingGrant(root, IDENTITY, { botId: 'hello', kind: 'send', grantedBy: 'ada', hours: 1, now: T0 });
+  const written = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, target: ADA, botId: 'hello', kind: 'send', grantedBy: 'ada', hours: 1, now: T0 });
   if (!written.ok) throw new Error(written.reason);
   const grant = readLiveGrant(root, IDENTITY, 'hello', 'send', new Date(T0.getTime() + 60_000));
   if (grant === null) throw new Error('expected a live grant');
@@ -489,33 +496,34 @@ describe('IO-31 a grant answer never strands or overwrites an item', () => {
 describe('IO-31 revoke a listed grant ends it and the bot asks again', () => {
   it('lists each live grant with its bot, kind and expiry, and asks again after the revoke', () => {
     const world = botWorld();
-    const written = writeStandingGrant(world.stateRoot, WORLD_IDENTITY, { botId: 'manual-ok', kind: 'send', grantedBy: 'ada', hours: 2 });
-    if (!written.ok) throw new Error(written.reason);
-    const grant = written.value;
-    expect(checkStandingGrant(world.stateRoot, WORLD_IDENTITY, 'manual-ok', 'send').decision.asks).toBe(false);
+    const action = JSON.stringify({ command: 'rm -r drafts' });
+    const grant = giveGrant(world, { botId: 'manual-ok', kind: 'delete', action, hours: 2 });
+    const { grantId } = grant;
+    expect(grantId).toMatch(/^manual-ok\.delete\.[0-9a-f]{12}$/);
+    expect(checkStandingGrant(world.stateRoot, WORLD_IDENTITY, 'manual-ok', 'delete').decision.asks).toBe(false);
 
     const listed = runCli(world, ['grants', 'list']);
     expect(listed.status).toBe(0);
-    expect(listed.stdout).toBe(`manual-ok.send\tmanual-ok\tsend\tuntil ${grant.expiresAt}\tby ada\n`);
+    expect(listed.stdout).toBe(`${grantId}\tmanual-ok\tdelete\tuntil ${grant.expiresAt}\tby ada\tfor ${action}\n`);
     const json = runCli(world, ['grants', 'list', '--json']);
     expect(json.status).toBe(0);
     expect(JSON.parse(json.stdout)).toEqual({
       version: 1,
-      grants: [{ grantId: 'manual-ok.send', botId: 'manual-ok', kind: 'send', grantedBy: 'ada', grantedAt: grant.grantedAt, expiresAt: grant.expiresAt }],
+      grants: [{ grantId, botId: 'manual-ok', kind: 'delete', grantedBy: 'ada', grantedAt: grant.grantedAt, expiresAt: grant.expiresAt, itemId: grant.itemId, covers: 'action', action, question: null, uses: 0, maxUses: 20, lastUsedAt: null, lastRunId: null, state: 'active', endedBecause: null }],
     });
 
-    const revoked = runCli(world, ['grants', 'revoke', 'manual-ok.send']);
+    const revoked = runCli(world, ['grants', 'revoke', grantId]);
     expect(revoked.status).toBe(0);
-    expect(revoked.stdout).toBe('bots: grant manual-ok.send revoked; its bot asks again\n');
-    expect(checkStandingGrant(world.stateRoot, WORLD_IDENTITY, 'manual-ok', 'send').decision).toEqual({ asks: true, rung: 'kind' });
+    expect(revoked.stdout).toBe(`bots: grant ${grantId} revoked; its bot asks again\n`);
+    expect(checkStandingGrant(world.stateRoot, WORLD_IDENTITY, 'manual-ok', 'delete').decision).toEqual({ asks: true, rung: 'kind' });
 
     const empty = runCli(world, ['grants', 'list']);
     expect(empty.status).toBe(0);
     expect(empty.stdout.split('\n')[0]).toBe('bots: no live grants');
 
-    const again = runCli(world, ['grants', 'revoke', 'manual-ok.send']);
+    const again = runCli(world, ['grants', 'revoke', grantId]);
     expect(again.status).toBe(4);
-    expect(again.stderr.split('\n')[0]).toBe('bots: grant-unknown: manual-ok.send');
+    expect(again.stderr.split('\n')[0]).toBe(`bots: grant-unknown: ${grantId}`);
     const invalid = runCli(world, ['grants', 'revoke', 'manual-ok']);
     expect(invalid.status).toBe(4);
     expect(invalid.stderr.split('\n')[0]).toBe('bots: grant-id-invalid: manual-ok');
@@ -543,19 +551,20 @@ describe('IO-31 revoke a listed grant ends it and the bot asks again', () => {
 
   it('lists no grant that has ended or that the ladder would not honour', () => {
     const root = tempDir();
-    const live = writeStandingGrant(root, IDENTITY, { botId: 'hello', kind: 'send', grantedBy: 'ada', hours: 2, now: T0 });
-    const short = writeStandingGrant(root, IDENTITY, { botId: 'hello', kind: 'post', grantedBy: 'ada', hours: 1, now: T0 });
+    const live = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, target: ADA, botId: 'hello', kind: 'send', grantedBy: 'ada', hours: 2, now: T0 });
+    const short = writeStandingGrant(root, IDENTITY, { ...GRANT_BINDING, target: ADA, botId: 'hello', kind: 'post', grantedBy: 'ada', hours: 1, now: T0 });
     if (!live.ok || !short.ok) throw new Error('the grants were not written');
     writeFileSync(join(grantsFolder(root, IDENTITY), 'notes.txt'), 'not a grant');
-    writeFileSync(grantFile(root, IDENTITY, 'hello.pay'), '{not json');
+    const damaged = grantIdFor('hello', 'delete', { covers: 'action', actionDigest: actionDigestOf('{}'), action: '{}' });
+    writeFileSync(grantFile(root, IDENTITY, damaged), '{not json');
 
     const at = new Date(T0.getTime() + 90 * 60_000);
     const listed = listLiveGrants(root, IDENTITY, at);
     if (!listed.ok) throw new Error(listed.reason);
-    expect(listed.value.map((grant) => grant.grantId)).toEqual(['hello.send']);
+    expect(listed.value.map((grant) => grant.grantId)).toEqual([live.value.grantId]);
 
-    expect(revokeStandingGrant(root, IDENTITY, 'hello.post')).toEqual({ ok: true, value: 'hello.post' });
-    expect(existsSync(grantFile(root, IDENTITY, 'hello.post'))).toBe(false);
+    expect(revokeStandingGrant(root, IDENTITY, short.value.grantId)).toEqual({ ok: true, value: short.value.grantId });
+    expect(existsSync(grantFile(root, IDENTITY, short.value.grantId))).toBe(false);
     expect(listLiveGrants(tempDir(), IDENTITY)).toEqual({ ok: true, value: [] });
   });
 });

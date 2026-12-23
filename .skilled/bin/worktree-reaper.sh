@@ -9,6 +9,8 @@
 #
 # Default (safe) behavior:
 #   - `git worktree prune` (clears stale administrative entries for already-deleted dirs).
+#     Skipped while a registered worktree sits on a /Volumes drive that is not mounted, or
+#     when the registry cannot be read: git would drop the entries of an unplugged drive.
 #   - Remove each registered wrapper worktree (branch work/<runtime>/<slug>) whose working
 #     tree is clean AND whose branch is fully merged into the live tip. A dirty or unmerged
 #     worktree is left alone, as is one that still has a live process working inside it.
@@ -218,6 +220,20 @@ _worktree_records() {
     /^locked/ { l = 1; next }
     END { emit() }
   '
+}
+
+# Print the first unmounted /Volumes/<name> that holds a registered worktree, or nothing
+# when every drive is present. git prunes by missing folder and cannot tell an unplugged
+# drive from a deleted worktree. Returns non-zero when the registry cannot be read.
+_missing_worktree_volume() {
+  local records wt_path volume
+  records="$(_worktree_records)" || return $?
+  while IFS=$'\037' read -r wt_path _; do
+    case "$wt_path" in /Volumes/*/*) ;; *) continue ;; esac
+    volume="${wt_path#/Volumes/}"
+    volume="/Volumes/${volume%%/*}"
+    if [ ! -d "$volume" ]; then printf '%s\n' "$volume"; return 0; fi
+  done <<< "$records"
 }
 
 # Every slug git currently registers as a worktree, the primary checkout excluded. The
@@ -567,8 +583,14 @@ _sweep_merged_branches() {
 # 5. WORKTREE PRUNING
 # ───────────────────────────────────────────────────────────────
 
-log "pruning stale worktree admin entries"
-act git_bounded -C "$MAIN_TOPLEVEL" worktree prune || log "worktree prune failed; continuing"
+if ! MISSING_VOLUME="$(_missing_worktree_volume)"; then
+  log "worktree prune skipped: the registry could not be read"
+elif [ -n "$MISSING_VOLUME" ]; then
+  log "worktree prune skipped: $MISSING_VOLUME is not mounted and holds registered worktrees"
+else
+  log "pruning stale worktree admin entries"
+  act git_bounded -C "$MAIN_TOPLEVEL" worktree prune || log "worktree prune failed; continuing"
+fi
 
 [ -d "$WT_BASE" ] || log "no worktree base dir ($WT_BASE) — resolving worktrees from the registry"
 

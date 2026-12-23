@@ -6,7 +6,7 @@ test_file: "tests/stress/cli-adapter/cli-codex.vitest.ts"
 test_name: "marks a stalled dispatch timed out and invokes captured-pid reaping"
 playbook_path: "system-cli-orchestration/cli-codex/manual-testing-playbook/stress/timeout.md"
 id: "cli-codex-EC-004"
-version: 1.9.1.0
+version: 1.9.2.0
 ---
 
 # EC-004 -- cli-codex timeout
@@ -65,7 +65,7 @@ The command exits `0`, and the verbose Vitest reporter names `marks a stalled di
 
 - **stdout**: Capture the verbose Vitest line for the exact test name and the final file/test count.
 - **stderr**: Capture any runner or assertion diagnostic; redact credential-shaped values before retention.
-- **ledger/artifacts**: The dispatch reports `timedOut: true` within one second, returns a captured PID, and records direct-child reap invocation for that PID.
+- **ledger/artifacts**: The dispatch reports `timedOut: true` within 30 seconds, returns a captured PID, and records direct-child reap invocation for that PID.
 - Fixtures are temporary and removed by test teardown, so the durable evidence is the terminal transcript and exit code.
 
 ### Verdict

@@ -732,7 +732,13 @@ export function reconcileStatusEntries(
       });
       if (!request.ok) return { ok: false, reason: 'intake-enqueue-failed' };
 
-      const sent = enqueueRequest(context.stateRoot, request.value);
+      let sent: ReturnType<typeof enqueueRequest>;
+      try {
+        sent = enqueueRequest(context.stateRoot, request.value);
+      } catch {
+        // A queue folder that takes no write throws, and the poll's caller keeps only a refusal it is answered.
+        return { ok: false, reason: 'intake-enqueue-failed' };
+      }
       if (!sent.ok) return { ok: false, reason: 'intake-enqueue-failed' };
 
       results.push({ botId: bot.botId, eventId, outcome: sent.value.status, requestId: sent.value.requestId });

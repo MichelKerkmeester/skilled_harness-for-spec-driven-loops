@@ -48,7 +48,7 @@ Run both commands from the repository root.
 node --test .skilled/hooks/post-edit-quality/tests/pi-post-edit-quality.test.cjs
 ```
 
-Expected result: `pass 5` and `fail 0`, with exit status 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 ```bash
 (cd .skilled/skills/system-spec-kit && npx vitest run --project root runtime/tests/hook-adapter-path-parity.vitest.ts)

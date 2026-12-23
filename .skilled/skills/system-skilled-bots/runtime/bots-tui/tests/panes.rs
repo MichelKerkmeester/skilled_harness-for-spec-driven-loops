@@ -20,6 +20,8 @@ mod dl_11;
 mod dl_15;
 #[path = "panes/dl_17.rs"]
 mod dl_17;
+#[path = "panes/drawn.rs"]
+mod drawn;
 #[path = "panes/first_run.rs"]
 mod first_run;
 #[path = "panes/panel.rs"]
@@ -45,6 +47,7 @@ use bots_tui::components::header;
 use bots_tui::event::tick_interval;
 use bots_tui::ids::{BotId, Surface};
 use bots_tui::model::{ActivityGroup, ActivityRow, Message, Role, RunState, Transcript};
+use bots_tui::state::card::{Card, Opening};
 use bots_tui::state::{
     spinner_moving, ChatMode, ChatSending, Msg, Overlay, Palette, Payload, Phase, Size, Source,
     State, StatusLine,
@@ -107,9 +110,20 @@ fn ascii_cases() -> Vec<(&'static str, State)> {
         caret: 0,
         rerun: None,
     });
+    open_its_card(&mut prompt);
     cases.push(("approval prompt", prompt));
 
     cases
+}
+
+/// Opens the card of the question the state holds, because a question answers only on its card.
+fn open_its_card(state: &mut State) {
+    let Some(open) = state.overlay.as_ref() else {
+        return;
+    };
+    state.card = Some(Card::open(state.card_facts(&open.item), Opening::Asked));
+    state.overlay_view.on_card = true;
+    state.chat_view.bot = Some(BotId(open.item.bot_id.clone()));
 }
 
 /// Asserts every byte of every drawn row is below 0x80, naming the case and the row.
@@ -168,7 +182,8 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
             let state = base(cols, rows);
             let drawn = draw_frame(&state, cols, rows, Options::default());
             assert!(
-                drawn[0].starts_with(" BOTS"),
+                // Below 40 columns only the first count stands, so the brand gives way.
+                cols < 40 || drawn[0].starts_with(" BOTS"),
                 "the header line hides its brand at {size} on the {tab:?} tab: {:?}",
                 drawn[0]
             );
@@ -182,13 +197,18 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
         // The bar's flag is read on its own, with no failure line in the row it can be handed to.
         state.last_error = None;
         let drawn = draw_frame(&state, cols, rows, Options::default());
-        let bar = drawn[0].trim_end();
+        // A bar with room for one view names the key to the other one after the flag.
+        let bar = drawn[0].trim_end().trim_end_matches("Tab List").trim_end();
         let status = drawn[status_row_at(rows)].trim_end();
         assert_eq!(
             header::flag(&state).as_deref(),
             Some("status failed"),
             "a failed status read draws no flag at {size}"
         );
+        // Below 40 columns only the first count stands, so the header has no room for the flag.
+        if cols < 40 {
+            continue;
+        }
         // A bar too narrow to hold the flag hands it to the status row, so it is named either way.
         assert!(
             bar.ends_with("status failed") || status.ends_with("status failed"),
@@ -234,9 +254,6 @@ fn composer_state(cols: u16, rows: u16) -> State {
     land(&mut state, Payload::Chat(chat_fixture()));
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = "zq7".to_string();
-    // Under 100 columns the bots panel stacks above the page, and a draft is typed on a page the
-    // operator opened there, expanded under the shown bot's strip.
-    state.page_expanded = true;
     state
 }
 
@@ -249,8 +266,8 @@ fn draft_row(drawn: &[String]) -> usize {
 }
 
 /// On the dark page the composer stands under one plain rule with no box, as Claude Code's input
-/// does: the rule ends on the bot's name in capitals, the row opens on the prompt, and the screen's
-/// own rule under the page closes it.
+/// does: the row opens on the prompt and the screen's own rule under the page closes it. The rule
+/// names no bot, since the tab and the box already do.
 #[test]
 fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
     let state = composer_state(80, 24);
@@ -265,9 +282,8 @@ fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
     );
     let top = pane_row(row - 1);
     assert!(
-        top.trim_start().starts_with('\u{2500}')
-            && top.trim_end().ends_with(" HELLO \u{2500}\u{2500}"),
-        "the top rule ends on the bot's name: {top:?}"
+        !top.trim().is_empty() && top.trim().chars().all(|cell| cell == '\u{2500}'),
+        "the top rule is plain: {top:?}"
     );
     let bottom = pane_row(row + 1);
     assert!(
@@ -290,7 +306,7 @@ fn ui_25_the_ascii_composer_rules_and_the_bare_short_row() {
     let main = bots_tui::layout::frame::body_rect(&state);
     let top: String = drawn[row - 1].chars().skip(usize::from(main.x)).collect();
     assert!(
-        top.trim_start().starts_with("--") && top.contains(" HELLO "),
+        !top.trim().is_empty() && top.trim().chars().all(|cell| cell == '-'),
         "the ascii top rule: {top:?}"
     );
     for line in &drawn[row - 1..=row + 1] {
@@ -324,11 +340,9 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
         drawn[row]
     );
 
-    // The opened page keeps the strip and the rule it shares above it from 15 rows, so 59x15
-    // leaves the nine body rows 59x13 left before the panel stacked.
-    let state = composer_state(59, 15);
-    assert_eq!(state.body_rows(), 9, "59x15 leaves a body of nine rows");
-    let drawn = draw_frame(&state, 59, 15, boxed());
+    let state = composer_state(59, 13);
+    assert_eq!(state.body_rows(), 9, "59x13 leaves a body of nine rows");
+    let drawn = draw_frame(&state, 59, 13, boxed());
     let row = draft_row(&drawn);
     assert!(
         drawn[row].starts_with(" \u{276f} zq7"),
@@ -336,8 +350,8 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
         drawn[row]
     );
     assert!(
-        drawn[row - 1].trim().starts_with("\u{2500}\u{2500}") && drawn[row - 1].contains(" HELLO "),
-        "the row above the composer is not the top rule naming the bot: {:?}",
+        drawn[row - 1].trim().starts_with("\u{2500}\u{2500}"),
+        "the row above the composer is not the top rule: {:?}",
         drawn[row - 1]
     );
 }
@@ -365,7 +379,7 @@ fn io_32_f113_a_one_row_body_draws_no_pane_title() {
         "the composer's row keeps a cell of the pane title: {body:?}"
     );
     assert!(
-        body.contains("\u{276f} Enter to type"),
+        body.contains("\u{276f} Answer hello"),
         "the shortest body does not draw the composer: {body:?}"
     );
 
@@ -375,7 +389,7 @@ fn io_32_f113_a_one_row_body_draws_no_pane_title() {
     state.size = Size { cols: 80, rows: 8 };
     let drawn = draw_frame(&state, 80, 8, Options::default());
     assert!(
-        drawn[5].trim_end().ends_with(" \u{276f} Enter to type"),
+        drawn[5].trim_end().ends_with(" \u{276f} Answer hello"),
         "the composer's row keeps a cell of the pane title beside it: {:?}",
         drawn[5]
     );
@@ -452,13 +466,10 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
             titled == 1,
             "the title row at {cols}x{rows}"
         );
-        // Under 100 columns the bots panel stacks above the page and takes its rows and, on a
-        // titled frame, the rule under it, so the state counts the rows the frame leaves the page.
         // A titled page also gives the rule under its own title row one more.
-        let panel = state.stacked_panel_rows().map_or(0, |rows| rows + titled);
         assert_eq!(
             state.body_rows(),
-            usize::from(height - 2 - 2 * titled - panel),
+            usize::from(height - 2 - 2 * titled),
             "the state's body rows at {cols}x{rows}"
         );
         // The frame's main pane holds the page's rules and, on a titled frame, its title rule.
@@ -471,11 +482,10 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
     // At 80x24 the panel stands beside the page, so the page keeps eighteen text rows under its
     // title rule.
     assert_eq!(base(80, 24).body_rows(), 18);
-    // Under 60 columns the stacked panel keeps eight rows over its rule and the page nine rows
-    // under its title rule.
+    // Under 60 columns the page is drawn alone and keeps the same rows.
     let mut narrow = base(59, 24);
     narrow.chat_view.bot = Some(BotId("hello".to_string()));
-    assert_eq!(narrow.body_rows(), 9);
+    assert_eq!(narrow.body_rows(), 18);
 }
 
 /// On the dark page the header line stands on the page itself: its brand in bold, its counts in
@@ -491,8 +501,8 @@ fn vr_03_the_header_line_stands_on_the_page() {
     let top = row_at(&cells, 0, 140);
     assert!(top.starts_with(" BOTS"), "{top:?}");
     assert!(
-        top.contains("2 need you") && !top.contains("working") && !top.contains("failed"),
-        "the header counts only waiting bots: {top:?}"
+        top.contains("2 need you  1 failed") && !top.contains("working"),
+        "the header counts the waiting and the failed bots: {top:?}"
     );
     for x in 1..5 {
         assert!(
@@ -540,7 +550,7 @@ use std::ops::Range;
 use bots_tui::model::StatusPayload;
 
 /// The page's text rows in a state's frame, so a page is read inside its own rows rather than off
-/// the top bar or the bots panel stacked above it: the rows under the pane's title row, or under
+/// the top bar or the bots panel beside it: the rows under the pane's title row, or under
 /// the rule a short frame sets that title on, down to the rule above the status bar.
 fn body_band(state: &State) -> Range<u16> {
     let page = bots_tui::layout::frame::body_rect(state);
@@ -666,6 +676,7 @@ fn open_panel(cols: u16, rows: u16) -> State {
         caret: 0,
         rerun: None,
     });
+    open_its_card(&mut state);
     state
 }
 
@@ -749,10 +760,16 @@ fn vr_10_ascii_draws_a_stand_in_for_every_new_glyph() {
 fn working_mark(drawn: &[String]) -> char {
     let row = drawn
         .iter()
-        .find(|row| row.contains("hello \u{b7} working"))
+        .find(|row| row.contains(" working "))
         .unwrap_or_else(|| panic!("no row draws the working line: {drawn:#?}"));
-    in_pane(row)
+    let inside = in_pane(row);
+    let before = inside
+        .split(" working ")
+        .next()
+        .expect("the row names the work");
+    before
         .chars()
+        .rev()
         .find(|cell| !cell.is_whitespace())
         .expect("the working row holds a mark")
 }

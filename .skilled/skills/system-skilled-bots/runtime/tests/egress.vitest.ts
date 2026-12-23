@@ -109,7 +109,7 @@ function connectProxy(authority) {
   }
   allowed.socket.destroy();
   fs.writeFileSync(path.join(process.env.HOME, 'fake-egress.json'), JSON.stringify({ env: process.env, refused: refused.status, allowed: allowed.status, reply }));
-  process.stdout.write('egress done\n');
+  process.stdout.write(JSON.stringify({ type: 'item.completed', item: { id: 'item_0', type: 'agent_message', text: 'egress done' } }) + '\n' + JSON.stringify({ type: 'turn.completed', usage: {} }) + '\n');
 })().catch((error) => { process.stderr.write(String(error) + '\n'); process.exit(1); });
 `;
 
@@ -156,7 +156,7 @@ function connectProxy(authority) {
 (async () => {
   const refused = await connectProxy('blocked.example:443');
   refused.socket.destroy();
-  process.stdout.write('tamper done\n');
+  process.stdout.write(JSON.stringify({ type: 'item.completed', item: { id: 'item_0', type: 'agent_message', text: 'tamper done' } }) + '\n' + JSON.stringify({ type: 'turn.completed', usage: {} }) + '\n');
 })().catch((error) => { process.stderr.write(String(error) + '\n'); process.exit(1); });
 `;
 

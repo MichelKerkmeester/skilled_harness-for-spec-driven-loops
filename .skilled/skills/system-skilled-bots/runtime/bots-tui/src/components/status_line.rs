@@ -13,9 +13,10 @@
 use ratatui::style::Style;
 use unicode_width::UnicodeWidthStr;
 
-use crate::components::header::{read_label, right_text, RoleName};
 use crate::components::status_mark::marker;
+use crate::ids::Surface;
 use crate::layout::chat::{chat_notice, chat_status_key};
+use crate::layout::frame::questions_failure;
 use crate::model::RunState;
 use crate::state::{Source, State};
 use crate::style::look::Look;
@@ -165,8 +166,14 @@ fn lead_parts(
             look.role(|roles| roles.status),
         )]);
     }
-    // A chat failure the Chat pane draws on its own notice row is said there alone.
-    let shown = chat_notice(state).is_none();
+    // A chat failure the Chat pane draws on its own notice row is said there alone, and so is a
+    // failed questions read that has rows under the list.
+    let under_list = state
+        .last_error
+        .as_ref()
+        .is_some_and(|line| line.source == Source::Read(Surface::Inbox))
+        && !questions_failure(state).is_empty();
+    let shown = chat_notice(state).is_none() && !under_list;
     if let Some(line) = state.last_error.as_ref().filter(|_| shown) {
         // A send's removal notice is not a failure, so it draws plain and carries no mark.
         if crate::state::is_notice(line) {
@@ -226,30 +233,9 @@ pub fn without_speaker(parts: Vec<(String, Style)>, room: usize) -> Vec<(String,
     parts
 }
 
-/// The age of the shown tab's read in the footer's quiet ink, while the ruled strip gives its own
-/// right end to what waits on you, so a count that stands for an old read still says how old.
-///
-/// The age is a passive fact, so it stands only where every key the bar would draw without it
-/// still fits whole; a narrower bar keeps its keys and drops the age.
-fn read_parts(state: &State, look: &Look, width: usize) -> Option<Vec<(String, Style)>> {
-    let label = read_label(state);
-    let held = label.is_empty() || right_text(state).1 == RoleName::Quiet;
-    if held {
-        return None;
-    }
-    // The bar keeps one blank at each end, and the age takes its own width and one gap.
-    let room = width.saturating_sub(2);
-    let reserved =
-        UnicodeWidthStr::width(label.as_str()) + crate::components::footer_keys::BAR_GAP.len();
-    let keys = crate::components::footer_keys::bar_line;
-    let whole = room >= reserved && keys(state, room - reserved) == keys(state, room);
-    whole.then(|| vec![(label, look.role(|roles| roles.footer))])
-}
-
 /// What the status bar draws at its right end: the exit hint, a toast, the newest failure, the
-/// flag the header line had no room for, a run that just finished or the read age the ruled strip
-/// gave up, and nothing at all otherwise, because the header line says how old the reads are and
-/// counts what waits.
+/// flag the header line had no room for or a run that just finished, and nothing at all otherwise,
+/// because the header line says how old the reads are and counts what waits.
 pub fn bar_parts(
     state: &State,
     look: &Look,
@@ -258,7 +244,6 @@ pub fn bar_parts(
 ) -> Vec<(String, Style)> {
     lead_parts(state, look, width, overflow)
         .or_else(|| finished_parts(state, look))
-        .or_else(|| read_parts(state, look, width))
         .unwrap_or_default()
 }
 
@@ -376,38 +361,6 @@ mod tests {
         assert_eq!(status_text(&escaped, &look()), "bots: bad?[2Jvalue");
     }
 
-    /// The header gives its right end to a wait in another identity, so the bar end names the read
-    /// age in the footer's ink, gives it back once nothing waits there and the header carries it
-    /// again, and drops it where it would cost a key. A wait here reads in the header's counts and
-    /// leaves the age where it is.
-    #[test]
-    fn the_ruled_bar_end_carries_the_read_age_the_strip_gave_up() {
-        let here = with_open(state_read(vec![working("hello")], 31_000), 2);
-        assert_eq!(bar_parts(&here, &look(), 100, None), Vec::new());
-        let mut state = state_read(vec![working("hello")], 31_000);
-        state.status.rows.checkout = Some(crate::model::CheckoutScope {
-            waiting_elsewhere: vec![crate::model::WaitingElsewhere {
-                identity: "other/one".to_string(),
-                waiting: 2,
-            }],
-            ..crate::model::CheckoutScope::default()
-        });
-        let parts = bar_parts(&state, &look(), 160, None);
-        assert_eq!(
-            parts,
-            vec![(
-                "read 31s ago".to_string(),
-                look().role(|roles| roles.footer)
-            )]
-        );
-
-        let quiet = state_read(vec![working("hello")], 31_000);
-        assert_eq!(row_of(100, &quiet, None), "");
-
-        // A bar too narrow to keep every key whole beside the age keeps its keys.
-        assert_eq!(row_of(40, &state, None), "");
-    }
-
     /// The exit hint takes the row alone, ahead of a failure and of the working count.
     #[test]
     fn the_exit_hint_leads() {
@@ -498,7 +451,7 @@ mod tests {
             item_id: ItemId("x".to_string()),
             options: Vec::new(),
             item: InboxItem::default(),
-            phase: Phase::Refused(line.to_string()),
+            phase: Phase::Idle,
             buffer: String::new(),
             caret: 0,
             rerun: Some(command.to_string()),

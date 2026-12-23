@@ -1,7 +1,7 @@
 ---
 title: "BOT-170 -- The bots column names a bot by its alias"
 description: "This scenario proves that the terminal screen's bots column draws each bot by its alias, and that a bot with no alias keeps its id."
-version: 2.0.4.0
+version: 2.0.5.0
 ---
 
 # BOT-170 -- The bots column names a bot by its alias
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-170`. It names the screen, the 
 
 ## 1. OVERVIEW
 
-The world holds three bots, two with an alias. The operator opens the screen wide enough for the bots column and reads it.
+The world holds three bots, two with an alias. The operator opens the screen wide enough for the bots column and reads it. No bot is chosen at start, so the operator shows `pb-chat` from the column to read its welcome block.
 
 ### Why This Matters
 
@@ -25,7 +25,7 @@ The bots column is where an operator finds a bot at a glance. If it drew the id 
 - Objective: Prove the column reads `helper`, `hal` and `pb-plain`.
 - Real user request: `Show my bots by the nicknames I gave them in the bots column.`
 - Prompt: `Show my bots by the nicknames I gave them in the bots column.`
-- Expected execution process: build the world, open the screen at 140 columns, read the column, exit, remove the world.
+- Expected execution process: build the world, open the screen at 140 columns, read the column, press `Tab`, `Down` and `Tab` to open the first bot's page, read its welcome block, exit, remove the world.
 - Expected signals: a welcome block reading `helper · 3 bots ready`, and column lines naming `helper`, `hal` and `pb-plain`.
 - Desired user-visible outcome: the operator reads each bot by the name they chose.
 - Pass/fail: PASS if the column names the aliases and the bot with none by its id. FAIL if any line is built from `pb-chat` or `pb-hal`.
@@ -96,13 +96,13 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 0 -- the welcome block names the alias
 
-- Action: open the screen at 140 columns by 30 rows. It opens on the bot page on `pb-chat`, whose conversation is empty, so a welcome block stands in the transcript space. Copy it.
-- Expected: its heading reads `helper · 3 bots ready` and no key line follows it, because a chosen bot's block shows its last run in place of the keys. Neither line names `pb-chat`.
+- Action: open the screen at 140 columns by 30 rows. It opens with the bots panel holding the keys, so press `Down` until the column marks `helper`, then press `Tab`. The conversation of `pb-chat` is empty, so a welcome block stands in the transcript space. Copy it.
+- Expected: its heading reads `helper · 3 bots ready`, the line under it reads `No run yet`, and no key line follows, because a chosen bot's block shows its last run in place of the keys. Neither line names `pb-chat`.
 
 ### Turn 1 -- the full column names the aliases
 
 - Action: wait for the first read and copy the bots panel at the left of the body.
-- Expected: three bot lines whose names read `helper`, `hal` and `pb-plain`; no line reads `pb-chat` or `pb-hal`.
+- Expected: three bot lines under `IDLE  3` whose names read `helper`, `hal` and `pb-plain`, each after the idle mark with nothing under it. No line reads `pb-chat` or `pb-hal`.
 
 ### Expected
 
@@ -140,7 +140,7 @@ Copy the welcome block and the column. Name the variant, and for the external va
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The welcome block's heading and its last-run line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `first_line` draws the shown name and its tile |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `panel_name_line` draws the idle mark and the shown name |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---

@@ -1,10 +1,10 @@
 ---
-title: "BOT-175 -- The t key renames the conversation on screen and Esc cancels"
-description: "This scenario proves that `t` on the bot page opens a title prompt, that `Enter` renames the conversation through the CLI and the fields panel's title row follows, that `Esc` closes the prompt with nothing run, and that the key is listed on the status bar and in help."
-version: 1.0.9.0
+title: "BOT-175 -- The menu's rename entry renames the conversation on screen and Esc cancels"
+description: "This scenario proves that the command menu's `rename` entry opens a title prompt, that `Enter` renames the conversation through the CLI and the fields panel's title row follows, that `Esc` closes the prompt with nothing run, and that the entry stands in the menu with its own words."
+version: 1.0.10.0
 ---
 
-# BOT-175 -- The t key renames the conversation on screen and Esc cancels
+# BOT-175 -- The menu's rename entry renames the conversation on screen and Esc cancels
 
 This document is the execution contract for `BOT-175`. It names the screen, the files and the behaviour it proves, and it gives the bash blocks an operator runs from a plain terminal, once with the stub executor and once with a real external executor.
 
@@ -26,7 +26,7 @@ Renaming a session from the screen saves a trip to the CLI. If the prompt ran on
 - Real user request: `Let me rename this chat from the screen.`
 - Prompt: `Let me rename this chat from the screen.`
 - Expected execution process: build the world, send one CLI message, open the screen, rename, cancel a second rename, read the CLI list, exit, remove the world.
-- Expected signals: `t title` on the status bar, a `title:` prompt row, `Renamed to Release notes`, the fields panel's `title` row reading `Release notes`, `title: Paste notes_` after a paste, the fields panel still on `pb-chat` after a click on `hal`, and a list line ending `  Release notes`.
+- Expected signals: the menu row `rename  rename the conversation on screen`, a `title:` prompt row, `Renamed to Release notes`, the fields panel's `title` row reading `Release notes`, `title: Paste notes_` after a paste, the page still on `helper` after a click on `hal`, and a list line ending `  Release notes`.
 - Desired user-visible outcome: the operator renames a session in place.
 - Pass/fail: PASS if the rename lands, the title row follows and the cancel runs nothing. FAIL if the rename does not land, the title row keeps the old title, or `Esc` renames.
 
@@ -46,7 +46,7 @@ Renaming a session from the screen saves a trip to the CLI. If the prompt ran on
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
+> **A letter on the page is text.** The bot page opens with the message line holding the keys, and at rest a letter starts a message too. So the rename and the conversation's fields are opened from the command menu: `Ctrl+P`, the word `rename` or `fields`, then `Enter`.
 
 ### Commands
 
@@ -95,30 +95,30 @@ cd "$W/checkout" && "$W/pui" --mouse
 cd / && rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the key is listed
+### Turn 1 -- the entry is listed
 
-- Action: open the screen at 140 columns by 30 rows and copy the status bar. Press `?`, copy the help panel's rows, and press `Esc`.
-- Expected: the status bar lists `t title` between `? help` and `Ctrl+D exit`. The help panel lists `t title` with `Rename the conversation on screen`.
+- Action: open the screen at 140 columns by 30 rows, press `Ctrl+P`, type `rename` and copy the menu. Press `Esc`.
+- Expected: the menu's first row reads `rename` with `rename the conversation on screen` beside it.
 
 ### Turn 2 -- the prompt opens and renames
 
-- Action: press `Esc` and wait one second, press `t` and copy the row above the composer. Type `Release notes`, copy the row again, then press `Enter` and copy the status bar. Press `d` and copy the fields panel.
+- Action: press `Ctrl+P`, type `rename`, press `Enter` and copy the row above the composer. Type `Release notes`, copy the row again, then press `Enter` and copy the status bar. Press `Ctrl+P`, type `fields`, press `Enter` and copy the fields panel. Press `Esc` to close it.
 - Expected: the row reads `title: _ · Enter rename · Esc cancel`, then `title: Release notes_ · Enter rename · Esc cancel`. After `Enter` the row is gone, the status bar reads `Renamed to Release notes`, and within a few seconds the fields panel's `title` row reads `Release notes`.
 
 ### Turn 3 -- Esc cancels
 
-- Action: press `t`, type `Nope`, press `Esc` and copy the fields panel's `title` row.
+- Action: open the prompt again from the menu, type `Nope` and press `Esc`. Open the fields from the menu, copy the `title` row and press `Esc`.
 - Expected: the prompt row is gone and the fields panel's `title` row still reads `Release notes`.
 
 ### Turn 4 -- a paste fills the prompt as one line
 
-- Action: press `t`, then paste a two-line text: in tmux, `set-buffer` with the text `Paste` and `notes` on two lines, then `paste-buffer -p -t run`. Copy the row above the composer, then press `Esc`.
+- Action: open the prompt again from the menu, then paste a two-line text: in tmux, `set-buffer` with the text `Paste` and `notes` on two lines, then `paste-buffer -p -t run`. Copy the row above the composer, then press `Esc`.
 - Expected: the row reads `title: Paste notes_ · Enter rename · Esc cancel`, the two lines joined by one space, and nothing goes into the message line. After `Esc` the row is gone.
 
 ### Turn 5 -- a click on another bot leaves the prompt on the conversation shown
 
-- Action: press `t` and type `Kept`. Find the cell where `hal` starts in the bots column on the last capture (1-based column and row), and click it with the terminal's own mouse bytes: a press then a release, `1b 5b 3c 30 3b <column digits> 3b <row digits> 4d` and the same with `6d`, each digit as its hex byte, so column 7 row 6 is `send-keys -H 1b 5b 3c 30 3b 37 3b 36 4d 1b 5b 3c 30 3b 37 3b 36 6d`. Copy the screen, then press `Esc`.
-- Expected: the fields panel's `conversation` row still reads `pb-chat` and its `title` row still reads `Release notes`, so the chat did not move to `hal`, and the prompt row still reads `title: Kept_ · Enter rename · Esc cancel`. After `Esc` nothing was renamed.
+- Action: open the prompt again from the menu and type `Kept`. Find the cell where `hal` starts in the bots column on the last capture (1-based column and row), and click it with the terminal's own mouse bytes: a press then a release, `1b 5b 3c 30 3b <column digits> 3b <row digits> 4d` and the same with `6d`, each digit as its hex byte, so column 7 row 6 is `send-keys -H 1b 5b 3c 30 3b 37 3b 36 4d 1b 5b 3c 30 3b 37 3b 36 6d`. Copy the screen and press `Esc`. Open the fields from the menu and copy them.
+- Expected: the shown tab still names `helper`, so the chat did not move to `hal`, and the prompt row still reads `title: Kept_ · Enter rename · Esc cancel`. After `Esc` nothing was renamed: the fields' `conversation` row reads `pb-chat` and the `title` row reads `Release notes`.
 
 ### Turn 6 -- the CLI agrees
 
@@ -127,7 +127,7 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Expected
 
-- `t title` on the status bar and in help.
+- The `rename` entry in the command menu with its words.
 - The prompt row, `Renamed to Release notes`, and the fields panel's `title` row `Release notes`.
 - `Esc` renames nothing and the CLI list ends `  Release notes`.
 - A paste reads `title: Paste notes_`.
@@ -135,17 +135,17 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Evidence
 
-Copy the status bar, the help rows, the prompt row at turns 2, 4 and 5, the toast, the fields panel after each turn and the CLI lists. Name the variant.
+Copy the menu row, the prompt row at turns 2, 4 and 5, the toast, the fields panel each time it is opened and the CLI lists. Name the variant.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: the key is missing, the rename does not land, the title row keeps the old title, the cancel renamed, a paste does not reach the prompt, or a click moves the chat while the prompt is open.
+- **Fail**: the entry is missing, the rename does not land, the title row keeps the old title, the cancel renamed, a paste does not reach the prompt, or a click moves the chat while the prompt is open.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
 
-1. `t` types a `t` into the message: the composer held the keys. Press `Esc` first, so the screen is at rest.
+1. The menu lists no `rename`: no bot is shown. Pick `helper` in the bots panel first.
 2. The toast shows and the title does not follow: the list read after the rename failed. Run `"$W/pbots" chat pb-chat --list --json`.
 3. A click does nothing at any time: the screen was opened with `--no-mouse`, under `TERM=dumb` or with a stdin or stdout that is not a terminal, or the bytes name the wrong cell; the column and row are 1-based.
 
@@ -165,7 +165,7 @@ Copy the status bar, the help rows, the prompt row at turns 2, 4 and 5, the toas
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `list_owed_conversations`, `open_rename`, `rename_key` and `on_renamed` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The `t` row |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs` | The menu's `rename` and `fields` entries |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | `rename` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 

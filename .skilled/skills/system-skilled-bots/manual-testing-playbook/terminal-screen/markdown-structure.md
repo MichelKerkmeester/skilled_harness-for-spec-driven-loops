@@ -1,7 +1,7 @@
 ---
 title: "BOT-126 -- A chat reply draws quotes, task items, tables and rules as structure"
 description: "This scenario proves that a chat reply draws a block quote behind a bar, task items with a done or idle mark, a table aligned under a bold header with a rule and no pipes, and a thematic break as a rule."
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # BOT-126 -- A chat reply draws quotes, task items, tables and rules as structure
@@ -85,8 +85,8 @@ if [ "$VARIANT" = external ]; then WENV="SKILLED_BOTS_STATE_ROOT=$W/state"; else
 printf '#!/bin/sh\nexec env %s "%s" "%s" "$@" --repo "%s"\n' "$WENV" "$NODE" "$BOTS_CLI" "$W/checkout" > "$W/pbots" && chmod +x "$W/pbots"
 printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" --skilled-tree "%s" "$@"\n' "$WENV" "$UI" "$W/checkout" "$REPO_ROOT" > "$W/pui" && chmod +x "$W/pui"
 "$W/pbots" enable pb-chat >/dev/null 2>&1; echo "exit=$?"
-# The stub variant answers through a stand-in that prints the reply file.
-printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin"; exit 0; fi\ncat >/dev/null\ncat "%s/reply.md"\n' "$W" > "$W/bin/codex" && chmod +x "$W/bin/codex"
+# The stub variant answers through a stand-in that writes the reply file to the answer file named after -o.
+printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin"; exit 0; fi\ncat >/dev/null\nwhile [ $# -gt 0 ]; do if [ "$1" = "-o" ]; then cat "%s/reply.md" > "$2"; fi; shift; done\n' "$W" > "$W/bin/codex" && chmod +x "$W/bin/codex"
 # 2. Open the screen at 132 columns by 30 rows. Do turn 1, then press Ctrl+D twice.
 "$W/pui"
 # 3. Turn 2: the same reply under --ascii.

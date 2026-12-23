@@ -19,8 +19,8 @@ import { userInfo } from 'node:os';
 import { createInterface } from 'node:readline';
 
 import { answerItem } from './answer.js';
-import { choicesFor, countNotApprover, parseReply } from './channel-approval.js';
-import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, REPLIES } from './channel.js';
+import { choiceAnswer, countNotApprover, parseReply, YES_NO_CHOICES } from './channel-approval.js';
+import { CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, checkDeclared, offersNoAlone, offersYesNo, REPLIES, wordsNotTakenReply, yesNotTakenReply } from './channel.js';
 import { appendMessage, botDisplayName, CHAT_SOURCE, cleanMessageText, listBots, prepareHumanMessage } from './conversation.js';
 import { enqueueFromCheckout } from './request-queue.js';
 
@@ -52,6 +52,10 @@ export interface TerminalPrompt {
   itemId: string;
   botId: string;
   options: string[] | null;
+  /** What the printed prompt offers, empty when only words answer it. A caller that leaves it out offers the options, or YES and NO. */
+  choices?: readonly string[];
+  /** Whether a typed line of the person's own is an answer too. */
+  words?: boolean;
   /** ISO 8601 instant the item expires at. */
   expiresAt: string;
   /** The whole prompt as printed: the run notice and its text-form choice block. */
@@ -222,7 +226,7 @@ export function createTerminalTransport(options: TerminalTransportOptions): Term
     }
   };
 
-  const answerPrompt = (prompt: TerminalPrompt, label: string, text: string): void => {
+  const answerPrompt = (prompt: TerminalPrompt, label: string | null, text: string): void => {
     const result = answerItem({
       checkoutRoot: options.checkoutRoot,
       skilledTree: options.skilledTree,
@@ -260,6 +264,16 @@ export function createTerminalTransport(options: TerminalTransportOptions): Term
       case 'item-busy':
         print(REPLIES.M19({ itemId: prompt.itemId }));
         return;
+      case 'approval-not-shown':
+      case 'approval-masked':
+        print(yesNotTakenReply({ itemId: prompt.itemId, numbersOnly: false }));
+        return;
+      case 'answer-too-long':
+        print(wordsNotTakenReply({ itemId: prompt.itemId, why: 'too-long' }));
+        return;
+      case 'answer-secret':
+        print(wordsNotTakenReply({ itemId: prompt.itemId, why: 'secret' }));
+        return;
       default:
         print(refusalLine(result));
     }
@@ -274,10 +288,16 @@ export function createTerminalTransport(options: TerminalTransportOptions): Term
 
     // A bare answer belongs to the newest prompt the person has read, so a prompt that arrived since the last refresh is never answered.
     const seen = open.filter((prompt) => printed.has(prompt.itemId));
-    if (reply.kind !== 'chat' && seen.length > 0) {
-      const newest = seen[0];
-      const choices = choicesFor({ options: newest.options });
-      const yesNo = choices.length === 2 && choices[0] === 'YES' && choices[1] === 'NO';
+    const newest = seen[0];
+    // Words answer the newest prompt when it asked for them. A line that addresses a bot stays a chat message.
+    const isWords = newest?.words === true && (reply.kind === 'chat' ? !line.trimStart().startsWith('@') : newest.choices?.length === 0);
+    if (isWords) {
+      answerPrompt(newest, null, line.trim());
+      refresh();
+      return;
+    }
+    if (reply.kind !== 'chat' && newest !== undefined) {
+      const choices = newest.choices ?? (newest.options !== null && newest.options.length > 0 ? newest.options : YES_NO_CHOICES);
       const highest = choices.length;
 
       if (reply.kind === 'not-a-choice') {
@@ -288,24 +308,17 @@ export function createTerminalTransport(options: TerminalTransportOptions): Term
         print(REPLIES.M20({ highest }));
         return;
       }
-      if (reply.kind === 'yes' && !yesNo) {
+      if (reply.kind === 'yes' && offersNoAlone(choices)) {
+        print(yesNotTakenReply({ itemId: newest.itemId, numbersOnly: false }));
+        return;
+      }
+      if (reply.kind === 'yes' && !offersYesNo(choices)) {
         print(REPLIES.M20({ highest }));
         return;
       }
 
-      let text: string;
-      let label: string;
-      if (reply.kind === 'number') {
-        text = yesNo ? (reply.value === 1 ? 'yes' : 'no') : choices[reply.value - 1];
-        label = yesNo ? (reply.value === 1 ? 'YES' : 'NO') : String(reply.value);
-      } else if (reply.kind === 'yes') {
-        text = 'yes';
-        label = 'YES';
-      } else {
-        // N maps to no before the answer call, so the answer seam records deny and the terminal passes no scope of its own.
-        text = 'no';
-        label = 'NO';
-      }
+      // N maps to no before the answer call, so the answer seam records deny and the terminal passes no scope of its own.
+      const { text, label } = reply.kind === 'number' ? choiceAnswer(choices, reply.value) : reply.kind === 'yes' ? { text: 'yes', label: 'YES' } : { text: 'no', label: 'NO' };
 
       answerPrompt(newest, label, text);
       refresh();

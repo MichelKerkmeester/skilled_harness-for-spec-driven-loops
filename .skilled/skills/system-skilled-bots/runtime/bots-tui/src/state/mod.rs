@@ -6,6 +6,8 @@
 
 /// What needs the operator next: waiting items, bots in attention order and runs not seen yet.
 mod attention;
+/// The card that asks the operator, as a model without drawing.
+pub mod card;
 /// The chat's data and the questions the screen asks about it: searches, held asks and notices.
 mod chat;
 
@@ -21,6 +23,9 @@ mod help;
 /// The names the screen draws for a bot and a conversation, and the rename prompt.
 mod identity;
 
+/// The steps of one run as they arrive, and the place the live view holds in them.
+mod live;
+
 /// The messages the loop reduces, the effects it returns and the replies they carry.
 mod messages;
 
@@ -32,6 +37,9 @@ mod palette;
 
 /// The status line, the outcome marks, the toasts and the counts the header, the status bar and the pane titles draw.
 pub mod status;
+
+/// The page of standing permissions and the page of another repository.
+pub mod permissions;
 
 /// The bots open as tabs above the page and the pages the inactive ones left behind.
 mod tabs;
@@ -50,25 +58,25 @@ use crate::model::{
     ActivityGroup, BoardRow, InboxItem, Routine, StandingGrant, StatusPayload, Transcript,
 };
 use crate::style::metrics::{
-    stacked_panel_rows, stacked_rows, CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM,
-    RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN,
+    CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM, RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN,
 };
 
 pub use attention::{
-    answered_items, baseline_seen, bot_working, bots_at_work, bots_by_attention, failed_draft,
-    failed_runs, group_counts, group_of, next_card, next_needs_you, note_seen, panel_bots,
-    passes_filter, preview, quiet_for, run_failed, shown_bot, shown_last_run_id, step_bot,
-    step_order, unseen, unseen_count, waiting_items, waiting_walk, working_row, Group,
-    Outcome as PreviewOutcome, PanelFilter, Preview, Step, QUIET_MS,
+    answered_items, baseline_seen, bot_mark, bot_working, bots_at_work, bots_by_attention,
+    failed_draft, failed_runs, group_counts, group_of, next_card, next_needs_you, note_seen,
+    panel_bots, passes_filter, preview, questions_unread, quiet_for, run_failed, shown_bot,
+    shown_last_run_id, step_bot, step_order, unseen, unseen_count, waiting_items, waiting_walk,
+    working_row, BotMark, Group, Outcome as PreviewOutcome, PanelFilter, Preview, Step, QUIET_MS,
 };
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
-    file_list_filter, file_list_matches, file_list_passes, history_matches, notice_key_label,
-    own_turns, print_text, refusal_of, refusal_words, ChatFailed, ChatMode, ChatQueued,
-    ChatSending, ChatView, FileList, HistorySearch, NoticeKey, TranscriptSearch,
+    file_list_filter, file_list_matches, file_list_passes, held_message, history_matches,
+    letters_are_text, notice_key_label, own_turns, print_text, refusal_of, refusal_words,
+    turn_words, words_for_shown, ChatFailed, ChatMode, ChatQueued, ChatSending, ChatView, FileList,
+    HistorySearch, NoticeKey, TranscriptSearch,
 };
 
-pub(crate) use attention::waiting;
+pub(crate) use attention::{unread_question_at, waiting};
 pub(crate) use chat::history_preview;
 
 pub use context::{
@@ -90,19 +98,24 @@ pub use identity::{
     shown_title, trusted_aliases, RenamePrompt,
 };
 
-pub use messages::{
-    AnswerError, AnswerOk, ChatError, ChatOk, Effect, FailKind, Msg, Payload, Read, ReadError,
-    Scope, Verb,
+pub use live::{
+    live_matches, newer_run, step_count, step_place, step_text, FindRestore, FoundLines, LiveFind,
+    LiveView, Place, ReaderState, RunStep, StepLine, StepLineKind, StepRows, StepStore, Usage,
+    STEPS_KEPT,
 };
 
-pub use overlay::{
-    bypass_expiry, confirming_bypass, grant_expiry, list_rows, row_label, ListRow, Overlay,
-    OverlayView, Phase, Receipt, BYPASS_HOURS, GRANT_HOURS,
+pub(crate) use live::{newest_run, working_run};
+
+pub use messages::{
+    AnswerCall, AnswerError, AnswerOk, ChatError, ChatOk, Effect, FailKind, FollowEnd, Msg,
+    Payload, PermissionRevoked, Read, ReadError, Scope, TakeBack, Verb, HOLD_SECONDS,
 };
+
+pub use overlay::{bypass_expiry, Overlay, OverlayView, Phase, Receipt};
 
 pub use palette::{
-    ask_line, initials_at, menu_bot, palette_armed, palette_listed, pause_verb, Command, MenuEntry,
-    Palette,
+    ask_line, initials_at, menu_bot, palette_armed, palette_listed, pass_offer, pause_verb,
+    run_label, Command, MenuEntry, Palette, PASS_HOURS,
 };
 
 pub(crate) use palette::palette_keys;
@@ -113,13 +126,14 @@ pub use tabs::{
 };
 
 pub use timeline::{
-    folded_counts, local_day, page_has_events, page_item_at, page_items, page_schedule, page_stale,
-    page_unread, parked_item_id, shown_timeline, utc_day, PageItem, Shown, Timelines, Unread,
+    folded_counts, last_run_standing, local_day, page_has_events, page_item_at, page_items,
+    page_schedule, page_stale, page_unread, parked_item_id, run_length, run_standing,
+    shown_timeline, utc_day, PageItem, RunStanding, Shown, Timelines, Unread,
 };
 
 pub use status::{
     bot_count, finished_run, first_run, is_notice, open_count, read_failure_text, spinner_moving,
-    working_count, Announced, AnsweredRow, Finished, Outcome, Source, StatusLine, Toast,
+    working_count, Announced, AnsweredRow, Finished, LastSaid, Outcome, Source, StatusLine, Toast,
     FINISHED_MS, TOAST_MS,
 };
 
@@ -226,17 +240,14 @@ pub struct State {
     pub routines: Remote<Vec<Routine>>,
     /// The `list --json` payload: every bot once with its group, schedule and next fire.
     pub board: Remote<Vec<BoardRow>>,
-    /// The `grants list --json` payload: the standing grants the menu offers to revoke, read each
-    /// time the menu opens and after a revoke lands.
+    /// The `grants list --json` payload: the permissions that stand, read each time the
+    /// menu opens and after one is taken back.
     pub grants: Remote<Vec<StandingGrant>>,
     /// When a refresh last issued the grants read, so the poll reads them at most every
     /// `GRANTS_EVERY_MS` rather than on every pass.
     pub grants_read_at: Option<EpochMs>,
     /// The zone that holds the keys, which alone draws its picked row on the band.
     pub zone: Zone,
-    /// Whether a narrow terminal's page took the stacked panel's rows, leaving the panel the shown
-    /// bot's two lines. It outlives a resize, so a terminal that widens and narrows again keeps it.
-    pub page_expanded: bool,
     /// The quiet panel groups the operator opened, which otherwise draw folded on a crowded panel.
     pub panel_open: Vec<Group>,
     /// The quiet panel groups the operator folded, which otherwise draw open on a panel that fits.
@@ -252,18 +263,49 @@ pub struct State {
     pub tabs: BotTabs,
     /// Every bot's `show` read, which the bot page draws its schedule, runs and questions from.
     pub timelines: Timelines,
+    /// The operator asked for the next question before the questions were read. Until that read
+    /// lands or fails every key is held, because a key pressed now answers a question that is not
+    /// on the screen yet and would otherwise land in the message box and go to the bot.
+    pub question_owed: bool,
+    /// The questions the operator closed to write a message. Each one waits closed until the
+    /// operator opens it again, so no read takes the keys back from what they write.
+    pub closed_questions: Vec<ItemId>,
+    /// Whether the click being handled came right after another one on the same cell, measured on
+    /// the time of the presses. The clock of this state stands still between two ticks.
+    pub click_repeats: bool,
+    /// The questions the operator put off with `Esc`, the one put off first at the front. The key to
+    /// the next question shows each other one before it comes back to these.
+    pub later_questions: Vec<ItemId>,
     /// The decision or choice overlay, when open.
     pub overlay: Option<Overlay>,
     /// The prompt's cursor, reset each time a prompt opens or closes.
     pub overlay_view: OverlayView,
     /// The line the last answer given on a card left on its bot's page.
     pub receipt: Option<Receipt>,
+    /// The card that asks for a yes or a no, absent while none is open.
+    pub card: Option<card::Card>,
+    /// The page of standing permissions, absent while it is closed.
+    pub permissions: Option<permissions::PermissionsPage>,
+    /// The page of a question that waits in another repository, absent while it is closed.
+    pub elsewhere: Option<permissions::ElsewherePage>,
+    /// The other repository the pick of the bots list stands on, absent while it stands on a bot.
+    pub panel_elsewhere: Option<permissions::ElsewherePage>,
+    /// `Enter` means something else than on the last frame: the run ended while the question whether
+    /// to stop it stood, or the menu now waits on a confirm line. It waits until a frame has shown
+    /// what it does.
+    pub footer_unseen: bool,
     /// The command menu, when open.
     pub palette: Option<Palette>,
     /// The help panel, absent while it is closed.
     pub help: Option<Help>,
     /// The health page, absent while it is closed.
     pub health: Option<Health>,
+    /// The steps of the run the follow worker reads.
+    pub steps: StepStore,
+    /// The live view, absent while it is closed.
+    pub live: Option<LiveView>,
+    /// The bots CLI does not know how to follow a run, so it is not asked again in this session.
+    pub live_unsupported: bool,
     /// The run detail read the panel's preview keeps for the shown bot's last run, loaded through
     /// the same read the health sheet issues, so the preview draws its delivery block without the
     /// sheet open.
@@ -307,6 +349,8 @@ pub struct State {
     pub pending_verbs: Vec<(Verb, BotId)>,
     /// Outcome words drawn on answered rows until a later inbox read.
     pub answered: Vec<AnsweredRow>,
+    /// The newest answer given from this window to each bot.
+    pub last_said: Vec<LastSaid>,
     /// The checkout passed as `--repo`, which names this screen's own identity.
     pub checkout: Option<String>,
     /// The branch the checkout has out, read once a read cycle on the read worker, absent outside
@@ -375,7 +419,6 @@ impl Default for State {
             grants: Default::default(),
             grants_read_at: None,
             zone: Zone::Pane,
-            page_expanded: false,
             panel_open: Vec::new(),
             panel_folded: Vec::new(),
             panel_filter: None,
@@ -383,12 +426,24 @@ impl Default for State {
             chat_view: Default::default(),
             tabs: BotTabs::default(),
             timelines: Default::default(),
+            question_owed: false,
+            closed_questions: Default::default(),
+            click_repeats: false,
+            later_questions: Vec::new(),
             overlay: Default::default(),
             overlay_view: Default::default(),
             receipt: None,
+            card: None,
+            permissions: None,
+            elsewhere: None,
+            panel_elsewhere: None,
+            footer_unseen: false,
             palette: Default::default(),
             help: Default::default(),
             health: None,
+            steps: StepStore::default(),
+            live: None,
+            live_unsupported: false,
             preview_run: None,
             settings: Settings::default(),
             focus: Focus::Unknown,
@@ -407,6 +462,7 @@ impl Default for State {
             pending_answers: Default::default(),
             pending_verbs: Default::default(),
             answered: Default::default(),
+            last_said: Vec::new(),
             checkout: Default::default(),
             branch: None,
             select: Default::default(),
@@ -504,16 +560,10 @@ impl State {
     /// The text rows a pane holds once the bands and the pane's own rules are taken.
     pub fn body_rows(&self) -> usize {
         // The pane's own rules take a row above and below its text, and a titled frame's rule
-        // under the header line one more. A panel stacked above the page takes its rows as well.
-        // A titled pane draws a rule under its title row, so its text starts one row lower, the
-        // inset the drawing takes. A titled frame always leaves the page more rows than that rule
-        // needs, so the row is taken whenever the frame is titled.
-        let panel = self
-            .stacked_panel_rows()
-            .map_or(0, |rows| usize::from(rows) + usize::from(self.title_row()));
-        usize::from(self.band_rows())
-            .saturating_sub(panel)
-            .saturating_sub(2 + usize::from(self.title_row()))
+        // under the header line one more. A titled pane draws a rule under its title row, so its
+        // text starts one row lower, the inset the drawing takes. A titled frame always leaves the
+        // page more rows than that rule needs, so the row is taken whenever the frame is titled.
+        usize::from(self.band_rows()).saturating_sub(2 + usize::from(self.title_row()))
     }
 
     /// The rows of the body band between the header line and the status bar, less a titled
@@ -525,41 +575,32 @@ impl State {
             .saturating_sub(u16::from(self.title_row()))
     }
 
-    /// The rows the bots panel takes above the page on a narrow terminal, its title row included
-    /// and the rule under it left out, or `None` where the frame stacks no panel: from
-    /// `RULED_SIDEBAR_FROM` the panel stands beside the page, and a terminal too short for the
-    /// panel and the page's fewest rows draws the page alone.
-    ///
-    /// A docked panel, the prompt, the command menu, help or the health page, holds every key
-    /// while it is open, so it takes the whole body as it does where no panel stacks.
-    pub fn stacked_panel_rows(&self) -> Option<u16> {
-        if self.size.cols >= RULED_SIDEBAR_FROM || self.too_small() || !self.has_bots() {
-            return None;
-        }
-        if self.docked_panel() {
-            return None;
-        }
-        let avail = stacked_rows(self.band_rows(), self.title_row());
-        stacked_panel_rows(avail, self.page_over_panel())
+    /// Whether the frame has room for the bots list or the page but not both, so it draws the one
+    /// the keys are in. With no bot there is no list, and the page is drawn at every width.
+    pub fn one_view(&self) -> bool {
+        self.size.cols < RULED_SIDEBAR_FROM && !self.too_small() && self.has_bots()
     }
 
-    /// Whether the page holds a stacked panel's rows, leaving the panel the shown bot's strip.
-    pub fn page_over_panel(&self) -> bool {
-        self.page_expanded
+    /// Whether the bots list is the one view the frame draws. The message box, a question and the
+    /// page's own lines and fields can take the keys while the panel is still the zone, and then
+    /// the page is drawn, because that is where they stand.
+    pub fn list_shown(&self) -> bool {
+        self.one_view()
+            && self.zone == Zone::Panel
+            && self.chat_view.mode == ChatMode::Main
+            && self.overlay.is_none()
+            && self.rename.is_none()
+            && self.transcript_search.is_none()
+            && self.permissions.is_none()
+            && self.elsewhere.is_none()
+            && !self.chat_detail
     }
 
-    /// Whether a panel that docks under the page and holds every key is open: the prompt, unless
-    /// it answers on the page's card, the command menu, help or the health page.
-    fn docked_panel(&self) -> bool {
-        (self.overlay.is_some() && !self.overlay_view.on_card)
-            || self.palette.is_some()
-            || self.help.is_some()
-            || self.health.is_some()
-    }
-
-    /// Whether the frame stacks the bots panel above the page.
-    pub fn stacked(&self) -> bool {
-        self.stacked_panel_rows().is_some()
+    /// The other repository the pick of the bots list stands on, while the list holds the keys.
+    pub fn picked_elsewhere(&self) -> Option<&permissions::ElsewherePage> {
+        self.panel_elsewhere
+            .as_ref()
+            .filter(|_| self.zone == Zone::Panel && self.chat_view.mode == ChatMode::Main)
     }
 
     /// Whether the frame gives each pane a title row of its own under a rule beneath the header
@@ -587,7 +628,7 @@ impl State {
     }
 
     /// Whether a status read names a bot for the column to list.
-    fn has_bots(&self) -> bool {
+    pub fn has_bots(&self) -> bool {
         self.status.rows.rows.iter().any(|row| row.kind == "bot")
     }
 }

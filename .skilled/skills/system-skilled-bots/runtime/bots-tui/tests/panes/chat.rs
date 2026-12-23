@@ -12,9 +12,7 @@ use bots_tui::Options;
 /// The chat body draws the transcript's first turn and never more lines than its window holds.
 #[test]
 fn chat_body_draws_the_first_message() {
-    // A conversation on a narrow terminal is read with its bot opened, the page expanded under
-    // the stacked panel's strip.
-    let mut state = opened(base(80, 24));
+    let mut state = base(80, 24);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     state.chat_view.bot = Some(BotId("hello".to_string()));
     land(&mut state, Payload::Chat(chat_fixture()));

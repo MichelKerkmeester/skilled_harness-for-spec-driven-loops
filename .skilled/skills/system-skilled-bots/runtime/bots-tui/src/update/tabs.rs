@@ -15,7 +15,7 @@ use crate::ids::BotId;
 use crate::model::BoardRow;
 use crate::state::{
     capture_page, fresh_page, neighbour_after_close, restore_page, step_tab, tab_order, Effect,
-    OverlayView, State,
+    State,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -46,6 +46,9 @@ pub(super) fn swap_page(state: &mut State, bot: &BotId) {
             if !previewing || state.tabs.open.contains(&shown) {
                 state.tabs.open_tab(&shown);
                 state.tabs.keep_page(&shown, page);
+            } else if !page.draft.is_empty() {
+                // Words typed before the list came up belong to the bot it opened on.
+                state.tabs.keep_page(&shown, page);
             }
         }
     }
@@ -73,20 +76,10 @@ pub(super) fn open_shown_tab(state: &mut State) {
 
 /// Closes the prompt on the shown bot's card, keeping what was typed into it for its item.
 fn leave_card(state: &mut State) {
-    let Some(open) = state.overlay.as_ref() else {
-        return;
-    };
-    if !state.overlay_view.on_card {
+    if state.overlay.is_none() || !state.overlay_view.on_card {
         return;
     }
-    if !open.buffer.is_empty() && open.phase != crate::state::Phase::Sending {
-        let left = open.item_id.clone();
-        let draft = open.buffer.clone();
-        state.answer_drafts.retain(|(item, _)| item != &left);
-        state.answer_drafts.push((left, draft));
-    }
-    state.overlay = None;
-    state.overlay_view = OverlayView::default();
+    super::overlay::close_prompt(state);
 }
 
 /// Steps to the tab after the shown one, or before it, wrapping. One tab steps nowhere.

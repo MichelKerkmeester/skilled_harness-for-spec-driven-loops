@@ -119,7 +119,7 @@ describe('resume the harness session for a resumed run', () => {
     writeFileSync(join(project, `${id}.jsonl`), '{}\n');
     const warm = await runBot(warmWorld.input('claude-park', { buildCommand: recording(warmArgs, 'Kept them.'), request: { kind: 'resume', requestId: 'rq-resume-warm', itemId: warmParked.itemId } }));
     expect(warm.kind).toBe('completed');
-    expect(argLists(warmArgs)[1]).toEqual(['PROMPT', '--resume', id]);
+    expect(argLists(warmArgs)[1]).toEqual(['PROMPT', '--resume', id, '--settings', '{"showThinkingSummaries":true}']);
     expect(sessionOf(warmWorld, warm.runId)).toEqual({ kind: 'cli-claude-code', id, resumed: true });
   });
 

@@ -1,12 +1,12 @@
 ---
 title: "EC-003 -- cli-codex rate limit"
-description: "Hermetic operator check for cli-codex:EC-003: passes through rate-limit stderr and exit status within one second."
+description: "Hermetic operator check for cli-codex:EC-003: passes through rate-limit stderr and exit status without a retry."
 matrix_cell: "cli-codex:EC-003"
 test_file: "tests/stress/cli-adapter/cli-codex.vitest.ts"
-test_name: "passes through rate-limit stderr and exit status within one second"
+test_name: "passes through rate-limit stderr and exit status without a retry"
 playbook_path: "system-cli-orchestration/cli-codex/manual-testing-playbook/stress/rate-limit.md"
 id: "cli-codex-EC-003"
-version: 1.9.1.0
+version: 1.9.2.0
 ---
 
 # EC-003 -- cli-codex rate limit
@@ -17,7 +17,7 @@ This document captures the hermetic stress-matrix contract, execution process, s
 
 ## 1. OVERVIEW
 
-This scenario runs the manifest-indexed hermetic stress test for `cli-codex:EC-003` ("passes through rate-limit stderr and exit status within one second"). It
+This scenario runs the manifest-indexed hermetic stress test for `cli-codex:EC-003` ("passes through rate-limit stderr and exit status without a retry"). It
 is a fully automated, non-interactive Vitest check against the `cli-codex` adapter's fan-out and
 lifecycle handling; there is no live external `cli-codex` process in scope. Fixtures are provisioned
 and removed by the test itself, so the durable evidence is the terminal transcript and exit code
@@ -27,12 +27,12 @@ from a single hermetic run.
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: confirm `.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts` reports `passes through rate-limit stderr and exit status within one second` as passing under the shipped stress-matrix
+- Objective: confirm `.skilled/skills/system-deep-loop/runtime/tests/stress/cli-adapter/cli-codex.vitest.ts` reports `passes through rate-limit stderr and exit status without a retry` as passing under the shipped stress-matrix
   cell `cli-codex:EC-003`.
 - Operator prompt: `Run the manifest-indexed hermetic stress test for cli-codex:EC-003 and report PASS, FAIL, or SKIP with the exact blocker.`
 - Expected execution process: run the exact Vitest invocation in §3 from the repository root, capture
   stdout, stderr, and the exit code, and judge the result against the Pass/Fail criteria below.
-- Expected signals: the verbose Vitest reporter names the exact test `passes through rate-limit stderr and exit status within one second` as passed, and the
+- Expected signals: the verbose Vitest reporter names the exact test `passes through rate-limit stderr and exit status without a retry` as passed, and the
   final file/test summary line reports the run as green.
 - Pass/fail: PASS when the command exits 0 and the named test is reported passed; FAIL when the
   command exits non-zero after the test starts or an assertion fails; SKIP only when Node, npm, or
@@ -54,18 +54,18 @@ Run from the repository root:
 cd .skilled/skills/system-deep-loop/runtime && \
   npx --no-install vitest run tests/stress/cli-adapter/cli-codex.vitest.ts \
   --configLoader runner --reporter=verbose \
-  -t "passes through rate-limit stderr and exit status within one second" </dev/null
+  -t "passes through rate-limit stderr and exit status without a retry" </dev/null
 ```
 
 ### Expected
 
-The command exits `0`, and the verbose Vitest reporter names `passes through rate-limit stderr and exit status within one second` as passed. Capture the verbose Vitest line for the exact test name and the final file/test count.
+The command exits `0`, and the verbose Vitest reporter names `passes through rate-limit stderr and exit status without a retry` as passed. Capture the verbose Vitest line for the exact test name and the final file/test count.
 
 ### Evidence
 
 - **stdout**: Capture the verbose Vitest line for the exact test name and the final file/test count.
 - **stderr**: Capture any runner or assertion diagnostic; redact credential-shaped values before retention.
-- **ledger/artifacts**: Status 1, the throttle diagnostic in stderr, and elapsed time below one second.
+- **ledger/artifacts**: Status 1, the throttle diagnostic in stderr, and exactly one recorded call of the shim.
 - Fixtures are temporary and removed by test teardown, so the durable evidence is the terminal transcript and exit code.
 
 ### Verdict

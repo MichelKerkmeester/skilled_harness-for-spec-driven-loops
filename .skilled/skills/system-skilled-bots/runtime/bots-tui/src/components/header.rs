@@ -2,7 +2,7 @@
 // MODULE: Top Bar
 // ───────────────────────────────────────────────────────────────────
 
-//! The dashboard header shows waiting bots and the last refresh or a warning.
+//! The header says what needs the operator, what failed and what may be wrong about both.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -17,9 +17,13 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
+use crate::layout::chat::question_page;
 use crate::model::parse_utc;
-use crate::state::{bot_count, waiting, State};
+use crate::state::{
+    bot_count, group_counts, questions_unread, waiting, Group, State, HOLD_SECONDS,
+};
 use crate::style::look::{Look, Tier};
+use crate::style::metrics::RULED_SIDEBAR_FROM;
 use crate::style::sheet::SHEET;
 use crate::text::age::{age_label, stale_label};
 use crate::text::printable;
@@ -30,6 +34,15 @@ use crate::text::printable;
 
 /// The product name at the header line's left edge.
 pub const BRAND: &str = "BOTS";
+
+/// Below this width only the first news of the row stands, without the product's name.
+const BRANDED_FROM: usize = 40;
+
+/// The age from which the screen says how old its reading is.
+const STALE_AFTER_MS: i64 = 60_000;
+
+/// The words that take the place of the waiting count while no questions read has landed.
+const QUESTIONS_NOT_READ: &str = "Questions not read";
 
 /// The name of a role the bar draws in, so the caller resolves it with the sheet that caller holds.
 ///
@@ -164,29 +177,6 @@ fn bot_label(state: &State) -> String {
     }
 }
 
-/// The text the bar draws at its right edge, with the role it draws in.
-///
-/// A flag outranks the bot count because it says the numbers on the screen may be wrong, and a
-/// failure outranks a stale reading because it says they may be missing as well. With no flag, a
-/// count of items open in other identities takes the place of the read age, in the needs-you ink,
-/// so a wait in another repository reads from this screen. The waits here read on the left, in the
-/// header's own counts.
-pub fn right_text(state: &State) -> (String, RoleName) {
-    match flag(state) {
-        Some(text) => {
-            let role = match is_failure(&text) {
-                true => RoleName::FlagFailed,
-                false => RoleName::FlagStale,
-            };
-            (printable(&text), role)
-        }
-        None => match waiting_elsewhere(state) {
-            0 => (updated_label(state), RoleName::Quiet),
-            n => (format!("{n} waiting elsewhere"), RoleName::Waiting),
-        },
-    }
-}
-
 /// How many open items the other identities the state root serves hold, none in a payload that
 /// does not say.
 pub fn waiting_elsewhere(state: &State) -> u64 {
@@ -199,111 +189,246 @@ pub fn waiting_elsewhere(state: &State) -> u64 {
     })
 }
 
-/// How old the page's own last good read is, which the header line carries at its right end so
-/// the status bar keeps its room for news. A page that has never read says nothing there, because
-/// another surface's read says nothing about this one.
-pub fn read_label(state: &State) -> String {
-    refresh_label(state, "read")
+/// How old the screen's numbers are in words, once that is a minute or more. A younger reading is
+/// not worth a place on the row. The page's own read counts while it has one, else the status read
+/// the bots panel draws from, so a preview with no conversation read still says how old it is.
+fn updated_label(state: &State) -> Option<String> {
+    let at = state.chat.last_ok_at.or(state.status.last_ok_at)?;
+    (state.now.saturating_sub(at) >= STALE_AFTER_MS)
+        .then(|| format!("Updated {}", age_label(state.now, at)))
 }
 
-/// How old the screen's numbers are: the page's own read while it has one, else the status read
-/// the bots panel draws from, so a page that previews a bot with no conversation read still says
-/// how fresh the screen is.
-fn updated_label(state: &State) -> String {
-    match (state.chat.last_ok_at, state.status.last_ok_at) {
-        (None, Some(at)) => format!("Updated {}", age_label(state.now, at)),
-        _ => refresh_label(state, "Updated"),
+/// Whether a question waits that no open card is showing, which is what the key to the next one
+/// is for.
+fn another_waits(state: &State) -> bool {
+    let open = state
+        .card
+        .as_ref()
+        .map(|card| &card.facts().item)
+        .or_else(|| state.overlay.as_ref().map(|overlay| &overlay.item_id));
+    state
+        .inbox
+        .rows
+        .iter()
+        .any(|item| waiting(state, item) && Some(&item.id) != open)
+}
+
+/// Whether the only question that waits is one the operator put off, which is no next one.
+fn put_off_alone(state: &State) -> bool {
+    let mut waits = crate::state::waiting_items(state).into_iter();
+    let first = waits.next();
+    waits.next().is_none() && first.is_some_and(|item| state.later_questions.contains(&item.id))
+}
+
+/// What takes the right end of the row ahead of the key to the next question.
+enum Notice {
+    /// A send failed after its card was left, so only this row still says so.
+    NotSent(String),
+    /// The words after the key, longest first.
+    TakeBack(Vec<String>),
+    /// The answer of the open question was just taken back, and the card hides the row of the talk
+    /// that says so.
+    TakenBack,
+}
+
+/// Whether the question that takes the whole window is open again because its answer was taken back
+/// a moment ago.
+fn just_reopened(state: &State) -> bool {
+    let open = state.overlay.as_ref().map(|open| &open.item_id);
+    let since = state.now - i64::from(HOLD_SECONDS) * 1_000;
+    let mut said = state.last_said.iter();
+    said.any(|said| Some(&said.id) == open && said.taken_back_at.is_some_and(|at| at > since))
+        && question_page(state)
+}
+
+/// The failed send, else the answer that can still be taken back while its bot is not on screen.
+fn right_notice(state: &State, width: usize) -> Option<Notice> {
+    let name = |bot: &str| printable(&crate::state::bot_name(state, bot));
+    if let Some(id) = &state.overlay_view.unsent {
+        let bot = state
+            .inbox
+            .rows
+            .iter()
+            .find(|item| &item.id == id)
+            .map(|item| name(&item.bot_id));
+        if let Some(bot) = bot {
+            return Some(Notice::NotSent(bot));
+        }
     }
-}
-
-fn refresh_label(state: &State, prefix: &str) -> String {
-    match state.chat.last_ok_at {
-        Some(at) => format!("{prefix} {}", age_label(state.now, at)),
-        None => String::new(),
+    if just_reopened(state) {
+        return Some(Notice::TakenBack);
     }
-}
-
-/// The checkout's branch as the header draws it: the branch icon and a blank before the name under
-/// the Nerd Font, the name alone otherwise, nothing where no branch was read.
-pub fn branch_text(state: &State, look: &Look) -> String {
-    let Some(branch) = state.branch.as_deref() else {
-        return String::new();
+    let offer = state.take_back_offer()?;
+    let seconds = offer.seconds?;
+    if crate::state::shown_bot(state) == Some(offer.bot.as_str()) {
+        return None;
+    }
+    let bot = name(&offer.bot);
+    let forms = match width {
+        w if w >= usize::from(RULED_SIDEBAR_FROM) => vec![
+            format!(" Take back {bot} {seconds}s"),
+            format!(" Take back {seconds}s"),
+        ],
+        w if w >= BRANDED_FROM => vec![format!(" Take back {seconds}s")],
+        _ => vec![format!(" {bot} {seconds}s"), format!(" {seconds}s")],
     };
-    let icon = look.glyph(|glyphs| glyphs.branch);
-    match icon.is_empty() {
-        true => printable(branch),
-        false => format!("{icon} {}", printable(branch)),
-    }
+    Some(Notice::TakeBack(forms))
 }
 
-/// The header keeps the refresh or warning visible before making room for the question cue.
+/// The header line. It holds no key to the other view, which stands in the footer.
 pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
     let width = usize::from(width);
+    let narrow = width < usize::from(RULED_SIDEBAR_FROM);
     let primary = RoleName::AppTitle.style(look);
-    let mut spans = vec![Span::raw(" "), Span::styled(BRAND, primary)];
-    let brand_width = 1 + BRAND.width();
-    let (text, role) = right_text(state);
-    let text_width = text.width();
-    let fits = !text.is_empty() && width > brand_width + text_width;
-    let margin = if role == RoleName::Quiet { 5 } else { 1 };
-    let mut right = if fits {
-        width
-            .saturating_sub(text_width + margin)
-            .max(brand_width + 1)
-    } else {
-        width
-    };
-    let branch = branch_text(state, look);
-    let join = if fits {
-        format!(" {} ", look.glyph(|glyphs| glyphs.separator))
-    } else {
-        String::new()
-    };
-    let show_branch = !branch.is_empty() && right > brand_width + branch.width() + join.width();
-    if show_branch {
-        right -= branch.width() + join.width();
-    }
-
     let bots = state
         .inbox
         .rows
         .iter()
         .filter(|item| waiting(state, item))
         .map(|item| item.bot_id.as_str())
-        .collect::<HashSet<_>>();
-    let mut used = brand_width;
-    if !bots.is_empty() {
-        let count = format!("{} need you", bots.len());
-        let key = crate::keys::next_waiting_key();
-        let label = " Next question   ";
-        let available = right.saturating_sub(used + 4 + count.width());
-        if available > 0 {
-            spans.push(Span::raw("    "));
-            used += 4;
-            if available > key.width() + label.width() {
-                used += key.width() + label.width();
-                spans.push(Span::styled(key, primary));
-                spans.push(Span::styled(
-                    label,
-                    look.role(|roles| roles.footer_key_secondary),
-                ));
-            }
-            used += count.width();
-            spans.push(Span::styled(count, RoleName::Waiting.style(look)));
+        .collect::<HashSet<_>>()
+        .len();
+    // A screen that never read the questions has no count, and silence would read as none.
+    let asked = match questions_unread(state) {
+        true => Some((QUESTIONS_NOT_READ.to_string(), RoleName::FlagFailed)),
+        false => match bots {
+            0 => None,
+            1 => Some(("1 needs you".to_string(), RoleName::Waiting)),
+            n => Some((format!("{n} need you"), RoleName::Waiting)),
+        },
+    };
+    let notice = right_notice(state, width);
+    // The way to take an answer back needs the room of the failed count on a narrow row.
+    let failed = group_counts(state)[Group::Failed as usize];
+    let gives_way = narrow && matches!(notice, Some(Notice::TakeBack(_)));
+    let failed =
+        (failed > 0 && !gives_way).then(|| (format!("{failed} failed"), RoleName::FlagFailed));
+    let warning = flag(state).map(|text| {
+        let role = match is_failure(&text) {
+            true => RoleName::FlagFailed,
+            false => RoleName::FlagStale,
+        };
+        (printable(&text), role)
+    });
+    let elsewhere = match waiting_elsewhere(state) {
+        n if n > 0 && !narrow => Some((format!("{n} waiting elsewhere"), RoleName::Waiting)),
+        _ => None,
+    };
+
+    let mut news: Vec<(String, RoleName)> = Vec::new();
+    news.extend(asked);
+    news.extend(failed);
+    let warning_at = news.len();
+    news.extend(warning.clone());
+    news.extend(elsewhere);
+    let bare = width < BRANDED_FROM;
+    if bare {
+        news.truncate(1);
+    }
+
+    let gap = if narrow { 2 } else { 4 };
+    let brand_width = 1 + BRAND.width();
+    // The product's name gives way before the words that say what needs the operator.
+    let branded = news
+        .first()
+        .is_none_or(|(words, _)| !bare && brand_width + gap + words.width() <= width);
+    let needed = |news: &[(String, RoleName)]| {
+        let lead = if branded { brand_width + gap } else { 1 };
+        let words: usize = news.iter().map(|(words, _)| words.width()).sum();
+        lead + words + 2 * news.len().saturating_sub(1)
+    };
+    // The warning of a failed read says the numbers may be missing, so the count of the failed
+    // bots gives way to it.
+    let failure = matches!(warning, Some((_, RoleName::FlagFailed)));
+    if narrow && failure && warning_at > 0 && needed(&news) > width {
+        if let Some(at) = news
+            .iter()
+            .position(|(words, _)| words.ends_with(" failed") && !words.starts_with("status"))
+        {
+            news.remove(at);
         }
     }
-    if show_branch || fits {
-        spans.push(Span::raw(" ".repeat(right - used)));
+
+    let mut spans = vec![Span::raw(" ")];
+    let mut used = 1;
+    if branded {
+        spans.push(Span::styled(BRAND, primary));
+        used = brand_width;
     }
-    if show_branch {
-        spans.push(Span::styled(branch + &join, RoleName::Quiet.style(look)));
+    let mut counted = false;
+    let mut warned = false;
+    for (words, role) in news {
+        let lead = match (counted, branded) {
+            (true, _) => 2,
+            (false, true) => gap,
+            (false, false) => 0,
+        };
+        if used + lead + words.width() > width {
+            continue;
+        }
+        used += lead + words.width();
+        counted = true;
+        warned |= warning.as_ref().is_some_and(|(text, _)| *text == words);
+        spans.push(Span::raw(" ".repeat(lead)));
+        spans.push(Span::styled(words, role.style(look)));
     }
-    if fits {
-        spans.push(Span::styled(text, role.style(look)));
+
+    // The right end holds one thing: an answer that did not leave or was taken back, the way to
+    // take one back, the
+    // key to a question that is not open, else the age of a reading that is a minute old.
+    let quiet = look.role(|roles| roles.footer_key_secondary);
+    let key = crate::keys::next_waiting_key();
+    let choices: Vec<Vec<(String, Style)>> = if let Some(notice) = notice {
+        match notice {
+            Notice::NotSent(bot) => vec![vec![(
+                format!("Not sent: {bot}"),
+                RoleName::FlagFailed.style(look),
+            )]],
+            Notice::TakenBack => vec![vec![("Taken back".to_string(), quiet)]],
+            Notice::TakeBack(forms) => forms
+                .into_iter()
+                .map(|words| vec![("Ctrl+X".to_string(), primary), (words, quiet)])
+                .collect(),
+        }
+    } else if another_waits(state) && !questions_unread(state) && put_off_alone(state) {
+        vec![
+            vec![(key.clone(), primary), (" Answer".to_string(), quiet)],
+            vec![(key, primary)],
+        ]
+    } else if another_waits(state) && !questions_unread(state) {
+        vec![
+            vec![
+                (key.clone(), primary),
+                (" Next question".to_string(), quiet),
+            ],
+            vec![(key.clone(), primary), (" Next".to_string(), quiet)],
+            vec![(key, primary)],
+        ]
+    } else {
+        updated_label(state)
+            // A warning already says the reading is old or missing.
+            .filter(|_| !narrow && warning.is_none())
+            .map(|text| vec![(text, RoleName::Quiet.style(look))])
+            .into_iter()
+            .collect()
+    };
+    // One blank stays at the row's end where there is room for it, and two part the sides.
+    let placed = choices.into_iter().find_map(|parts| {
+        let size: usize = parts.iter().map(|(text, _)| text.width()).sum();
+        let free = width.checked_sub(used + size + 2)?;
+        Some((used + 2 + free.saturating_sub(1), parts))
+    });
+    if let Some((at, parts)) = placed {
+        spans.push(Span::raw(" ".repeat(at - used)));
+        spans.extend(
+            parts
+                .into_iter()
+                .map(|(text, style)| Span::styled(text, style)),
+        );
     }
     TopBar {
         spans,
-        overflow: if fits { None } else { flag(state) },
+        overflow: flag(state).filter(|_| !warned),
     }
 }
 
@@ -375,11 +500,6 @@ mod tests {
         }
     }
 
-    /// The same mockup, named for the strip the cases below read.
-    fn ruled() -> State {
-        mockup()
-    }
-
     /// Three named bots: two wait on an answer and the third has a run at work in a fresh read,
     /// with no failed run, so the header counts two that need you and one at work.
     fn counted() -> State {
@@ -409,83 +529,73 @@ mod tests {
     }
 
     #[test]
-    fn the_header_shows_the_waiting_count_and_age() {
-        let (row, overflow) = bar(&counted(), 100);
+    fn the_header_names_who_waits_and_the_key_to_them() {
+        let (row, overflow) = bar(&counted(), 80);
         assert_eq!(
             row,
-            format!(
-                "{:<80}Updated 12s ago     ",
-                " BOTS    Alt+N Next question   2 need you"
-            )
+            format!("{:<59}Ctrl+N Next question ", " BOTS    2 need you")
         );
         assert_eq!(overflow, None);
-        assert!(row.contains("2 need you"), "{row:?}");
-        assert!(!row.contains("working"), "{row:?}");
-    }
-
-    #[test]
-    fn a_narrow_screen_drops_the_cue_before_the_count() {
-        let mut calm = counted();
-        calm.inbox.rows.clear();
-        calm.activity.rows.clear();
-        let (row, _) = bar(&calm, 40);
-        assert_eq!(row, format!("{:<20}Updated 12s ago     ", " BOTS"));
         assert_eq!(
             bar(&counted(), 40).0,
-            " BOTS    2 need you Updated 12s ago     "
+            format!("{:<19}Ctrl+N Next question ", " BOTS  2 need you")
         );
+        assert_eq!(
+            bar(&counted(), 32).0,
+            format!("{:<20}Ctrl+N Next ", " 2 need you")
+        );
+        let mut one = counted();
+        one.inbox.rows[1].bot_id = "alpha".into();
+        assert!(bar(&one, 80).0.contains("1 needs you"));
     }
 
+    /// For ten seconds the row names the way to take back an answer given to a bot that is not on
+    /// screen, and a send that failed unseen is named at every width.
     #[test]
-    fn question_cue_and_count_follow_waiting_bots() {
+    fn the_right_end_names_an_answer_to_take_back_or_one_that_did_not_leave() {
         let mut state = counted();
-        let row = bar(&state, 100).0;
-        assert!(row.contains("Alt+N Next question   2 need you"));
-        state.inbox.rows[1].bot_id = "alpha".into();
-        assert!(bar(&state, 100).0.contains("1 need you"));
-        state.inbox.rows.clear();
-        let row = bar(&state, 100).0;
-        assert!(!row.contains("Alt+N"));
-        assert!(!row.contains("Next question"));
-        assert!(!row.contains("need you"));
+        let item = state.inbox.rows[0].clone();
+        state.note_sent(
+            &crate::state::AnswerCall {
+                id: item.id.clone(),
+                text: "approve".to_string(),
+                scope: None,
+                hold: Some(10),
+                target: None,
+                shown: None,
+            },
+            item.bot_id.clone(),
+        );
+        state.note_given(&item.id);
+        state.now += 2_000;
+        let want = format!("Ctrl+X Take back {} 8s ", item.bot_id);
+        assert!(
+            bar(&state, 80).0.ends_with(&want),
+            "{:?}",
+            bar(&state, 80).0
+        );
+        let narrow = bar(&state, 46).0;
+        assert!(narrow.ends_with("Ctrl+X Take back 8s "), "{narrow:?}");
+        state.now += 8_000;
+        assert!(!bar(&state, 80).0.contains("Ctrl+X"));
+
+        state.overlay_view.unsent = Some(item.id.clone());
+        let want = format!("Not sent: {} ", item.bot_id);
+        for width in [46, 80] {
+            assert!(bar(&state, width).0.ends_with(&want), "{width}");
+        }
     }
 
-    /// A page with no conversation read of its own, as a panel preview is, still says how fresh
-    /// the screen is from the status read the panel draws.
+    /// With nothing waiting the right end says how old the reading is, from a minute on and only
+    /// where the list and the page stand side by side.
     #[test]
-    fn the_read_age_falls_back_to_the_status_read_without_a_page_read() {
-        let mut preview = ruled();
-        preview.inbox.rows.clear();
-        preview.chat.last_ok_at = None;
-        assert_eq!(
-            right_text(&preview),
-            ("Updated 12s ago".to_string(), RoleName::Quiet)
-        );
-        let mut unread = preview.clone();
-        unread.status.last_ok_at = None;
-        assert_eq!(
-            right_text(&unread).0,
-            refresh_label(&unread, "Updated"),
-            "with no read at all the strip keeps the label it always drew"
-        );
-    }
-
-    /// With nothing waiting the ruled strip keeps the read age, and a flag still outranks the
-    /// count of what waits.
-    #[test]
-    fn the_ruled_strip_falls_back_to_the_read_age_and_yields_to_a_flag() {
-        let mut quiet = ruled();
-        quiet.inbox.rows.clear();
-        assert_eq!(
-            right_text(&quiet),
-            ("Updated 12s ago".to_string(), RoleName::Quiet)
-        );
-        let mut failed = ruled();
-        failed.status.error = Some("x".to_string());
-        assert_eq!(
-            right_text(&failed),
-            ("status failed".to_string(), RoleName::FlagFailed)
-        );
+    fn the_read_age_stands_from_a_minute_on() {
+        let mut calm = counted();
+        calm.inbox.rows.clear();
+        assert_eq!(bar(&calm, 80).0.trim_end(), " BOTS");
+        calm.now = parse_utc("2026-11-25T21:15:52.000Z").unwrap();
+        assert_eq!(bar(&calm, 80).0, format!("{:<65}Updated 2m ago ", " BOTS"));
+        assert_eq!(bar(&calm, 59).0.trim_end(), " BOTS");
     }
 
     /// Counts whose sum passes the largest count a payload can hold stop at that largest count
@@ -499,10 +609,12 @@ mod tests {
                 WaitingElsewhere {
                     identity: "other/one".to_string(),
                     waiting: u64::MAX,
+                    checkout: Default::default(),
                 },
                 WaitingElsewhere {
                     identity: "other/two".to_string(),
                     waiting: 2,
+                    checkout: Default::default(),
                 },
             ],
             ..CheckoutScope::default()
@@ -524,11 +636,11 @@ mod tests {
         (row, overflow)
     }
 
-    /// The narrowest frame keeps the brand and the read age, with no count to make room for.
+    /// Below forty columns only the first news stands, without the product's name.
     #[test]
-    fn top_bar_bare_form_at_24() {
+    fn a_narrow_row_keeps_only_the_first_news() {
         let (row, overflow) = bar(&counted(), 24);
-        assert_eq!(row, " BOTS Updated 12s ago   ");
+        assert_eq!(row, format!("{:<13}Ctrl+N Next", " 2 need you"));
         assert_eq!(overflow, None);
     }
 
@@ -540,13 +652,30 @@ mod tests {
         state.status.rows.stale = true;
         state.now = parse_utc("2026-11-25T21:15:52.000Z").unwrap();
 
-        let (row, overflow) = bar(&state, 12);
-        assert!(row.starts_with(" BOTS"), "{row:?}");
+        let (row, overflow) = bar(&state, 24);
+        assert!(row.starts_with(" 2 need you"), "{row:?}");
         assert_eq!(overflow, Some("stale 2m".to_string()));
 
         let (wide, overflow) = bar(&state, 100);
-        assert!(wide.ends_with("stale 2m "), "{wide:?}");
+        assert!(wide.contains("2 need you  stale 2m"), "{wide:?}");
         assert_eq!(overflow, None);
+    }
+
+    /// A first questions read that failed is named at every width, in place of a count the
+    /// screen does not have.
+    #[test]
+    fn a_failed_question_read_is_named_at_every_width() {
+        let mut state = counted();
+        state.inbox = Remote {
+            error: Some("index locked".into()),
+            ..Remote::default()
+        };
+        for width in [24, 32, 40, 59, 60, 80, 120] {
+            let (row, _) = bar(&state, width);
+            assert!(row.contains("Questions not read"), "{width}: {row:?}");
+            assert!(!row.contains("Ctrl+N"), "{width}: {row:?}");
+            assert!(!row.contains("Tab "), "{width}: {row:?}");
+        }
     }
 
     /// The bar counts bot rows only, so a needs-you row is not a bot.
@@ -560,45 +689,6 @@ mod tests {
 
         state.status.rows.rows.clear();
         assert_eq!(bot_label(&state), "0 bots");
-    }
-
-    /// The label names the page's own last good read, so a read of another surface that landed a
-    /// moment ago never passes for it, and a page that never read says nothing.
-    #[test]
-    fn the_label_reads_the_pages_own_read() {
-        let now = parse_utc("2026-11-25T21:14:04.000Z").expect("the instant parses");
-        let mut state = State {
-            now,
-            ..State::default()
-        };
-        state.activity.last_ok_at = Some(now);
-        state.status.last_ok_at = Some(now);
-        assert_eq!(read_label(&state), "");
-
-        state.chat.last_ok_at = Some(now - 12_000);
-        assert_eq!(read_label(&state), "read 12s ago");
-    }
-
-    /// The checkout's branch stands at the right edge in front of the read age, its icon in front
-    /// only under the Nerd Font, and a line too narrow for it keeps the read age and drops it.
-    #[test]
-    fn the_branch_stands_at_the_right_edge_with_its_icon_under_the_nerd_font() {
-        let mut state = counted();
-        state.branch = Some("main".to_string());
-        let (row, _) = bar(&state, 100);
-        assert!(
-            row.trim_end().ends_with("main \u{b7} Updated 12s ago"),
-            "{row:?}"
-        );
-        assert!(!row.contains('\u{e0a0}'), "{row:?}");
-
-        assert_eq!(branch_text(&state, &plain_look()), "main");
-        let nerd = plain_look().with_nerd_font(true);
-        assert_eq!(branch_text(&state, &nerd), "\u{e0a0} main");
-
-        let (narrow, _) = bar(&state, 24);
-        assert!(!narrow.contains("main"), "{narrow:?}");
-        assert!(narrow.contains("Updated 12s ago"), "{narrow:?}");
     }
 
     /// A listener stopped on a rejected credential and one whose polls keep failing are flagged

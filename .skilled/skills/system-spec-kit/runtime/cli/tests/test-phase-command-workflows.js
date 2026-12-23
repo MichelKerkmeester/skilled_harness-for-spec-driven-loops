@@ -311,6 +311,33 @@ function testCompleteYamlContracts() {
   }
 }
 
+function testStatusCloseoutContracts() {
+  // Validation and the parent map both read the Status, so it has to be set before
+  // either runs, and each rewritten spec.md needs its derived metadata refreshed.
+  for (const yaml of ['speckit-implement.yaml', 'speckit-complete.yaml']) {
+    const text = readFile(path.join(ASSETS_ROOT, yaml));
+    const setsStatus = text.search(
+      /When every task, every acceptance-criteria row and every phase child is closed, set the Status row in \[SPEC_FOLDER\]\/spec\.md to Complete and run node \S+repair-derived\.cjs --folder \[SPEC_FOLDER\] --apply/
+    );
+    assertTrue(setsStatus !== -1, `T-SC1: ${yaml} sets the Status and repairs the derived metadata`);
+    assertTrue(
+      setsStatus !== -1 && text.indexOf('post_write_validation:', setsStatus) !== -1,
+      `T-SC2: ${yaml} sets the Status before the strict validation`
+    );
+  }
+
+  const complete = readFile(path.join(ASSETS_ROOT, 'speckit-complete.yaml'));
+  const setsStatus = complete.indexOf('set the Status row in [SPEC_FOLDER]/spec.md to Complete');
+  assertTrue(
+    setsStatus !== -1 && setsStatus < complete.indexOf('- Repair the parent phase map'),
+    'T-SC3: speckit-complete.yaml sets the Status before the parent map sync'
+  );
+  assertTrue(
+    /parent_phase_map_sync:[\s\S]*?after_change: "[^\n]*repair-derived\.cjs --folder \\"\$\(dirname \[SPEC_FOLDER\]\)\\" --apply/.test(complete),
+    'T-SC4: speckit-complete.yaml repairs the derived metadata of a parent whose map changed'
+  );
+}
+
 function testExecutionModeContracts() {
   // Each lifecycle command ships one asset that carries every execution mode;
   // the checkpoint list must name real steps and each named step must carry
@@ -373,6 +400,7 @@ function main() {
   testPhaseYamlStructuralContracts();
   testImplementScopeContracts();
   testCompleteYamlContracts();
+  testStatusCloseoutContracts();
   testExecutionModeContracts();
 
   console.log(`\nResult: passed=${passed} failed=${failed}`);

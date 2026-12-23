@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/008-live-run-view",
+  "spec_folder": "system-skilled-bots/008-live-run-view",
+  "parent_id": null,
+  "children_ids": [
+    "system-skilled-bots/008-live-run-view/001-multi-line-secret-scan",
+    "system-skilled-bots/008-live-run-view/002-small-window-fixes",
+    "system-skilled-bots/008-live-run-view/003-step-recorder-and-follow",
+    "system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps",
+    "system-skilled-bots/008-live-run-view/005-live-view-screen",
+    "system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps",
+    "system-skilled-bots/008-live-run-view/007-step-search-and-depth",
+    "system-skilled-bots/008-live-run-view/008-design-perfection"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "live run view",
+      "bots show follow",
+      "small window bots app",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "live run view operator decisions"
+    ],
+    "key_topics": [
+      "live",
+      "run",
+      "view",
+      "bots",
+      "show",
+      "follow",
+      "small",
+      "window",
+      "app",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md",
+      "scratch/small-window/report.md",
+      ".skilled/bin/bots.cjs",
+      "scratch/live-view/plan-of-record.md",
+      "scratch/live-view/mockups/frames.txt",
+      "scratch/small-window/mocks.py",
+      "001-multi-line-secret-scan/goal.md",
+      "002-small-window-fixes/goal.md",
+      "003-step-recorder-and-follow/goal.md",
+      "004-pi-and-vibe-steps/goal.md",
+      "005-live-view-screen/goal.md",
+      "006-chat-and-bots-list-steps/goal.md",
+      "007-step-search-and-depth/goal.md",
+      "008-design-perfection/goal.md"
+    ],
+    "entities": [],
+    "causal_summary": "While a bot works, the operator sees only `run working`",
+    "created_at": "2026-12-22T14:06:31Z",
+    "last_save_at": "2026-12-23T08:05:46.816Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:257185777188b2809f86a3256d9bb4f52ca56882cefef65940139a863e5f3f7d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3363020142564474ddeed7d5c213857e96c74532fc8ff7cb0480b6d62fe97550",
+      "decision-record.md": "132fb3d8c50fd236fad2e3464cbf17855f246294266685db68e3371ef8eec8bb"
+    },
+    "last_active_child_id": "system-skilled-bots/008-live-run-view/002-small-window-fixes",
+    "last_active_at": "2026-12-22T17:44:25.002Z"
+  }
+}

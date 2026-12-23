@@ -9,24 +9,21 @@
 // ───────────────────────────────────────────────────────────────────
 
 use crate::ids::{EpochMs, ItemId};
-use crate::model::InboxItem;
+use crate::model::{
+    parse_utc, Answer, GrantTarget, InboxItem, ItemEntry, ItemState, QuestionFacts, RunChange,
+    TimelineEntry,
+};
+use crate::text::shown;
+
+use super::card::{
+    Again, Ask, Asks, Card, Change, Clash, ClashRow, Covers, Draft, Ended, Facts, Kind, Said,
+    Shows, Sort, Standing, Whereabouts,
+};
+use super::{bot_name, waiting_walk, AnswerCall, RunRead, State, TakeBack, HOLD_SECONDS};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
 // ───────────────────────────────────────────────────────────────────
-
-/// How many hours a standing grant the prompt offers lasts. The runtime refuses a grant longer
-/// than 24 hours, and the prompt asks for the shortest one, so a grant outlives the operator's
-/// intent by as little as it can.
-pub const GRANT_HOURS: u32 = 1;
-
-/// The lengths a bypass the prompt offers can take, shortest first. The runtime caps a bypass at 24
-/// hours as it caps a grant, and the prompt starts on the shortest, so the operator lengthens it on
-/// purpose.
-pub const BYPASS_HOURS: [u32; 4] = [1, 4, 8, 24];
-
-/// The kinds no grant and no bypass ever answers: each still asks with its own single-use approval.
-pub const UNGATED_KINDS: [&str; 4] = ["send", "merge", "deploy", "credentials"];
 
 /// The decision or choice overlay, when one is open.
 #[derive(Clone, Debug, PartialEq)]
@@ -47,47 +44,97 @@ pub struct Overlay {
     pub rerun: Option<String>,
 }
 
-/// Where the prompt's cursor rests, kept beside the overlay so the overlay's own fields stay as they are.
+/// What the window keeps beside the open question, so the overlay's own fields stay as they are.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct OverlayView {
-    /// The list row under the cursor, none when the cursor rests on no row.
-    pub cursor: Option<usize>,
     /// The first content line the prompt's view shows.
     pub top: usize,
-    /// Whether the grant row's confirm line is open, so `Enter` sends the standing approval it
-    /// names and `Esc` goes back to the list.
-    pub confirm: bool,
     /// The text the last word or line delete took from the typed answer, which the put back
     /// inserts.
     pub killed: String,
-    /// The prompt answers on the question card of the bot's page rather than in the docked panel,
-    /// so `Enter` arms before it sends and a landed answer leaves a receipt on the page.
+    /// The prompt answers on the question card of the bot's page rather than over the whole
+    /// window, so a landed answer leaves a receipt on the page.
     pub on_card: bool,
-    /// The item the card's first `Enter` armed. The second `Enter` sends only while this names the
-    /// overlay's own item, so no refresh between the two presses can carry an answer to another.
-    pub armed: Option<ItemId>,
     /// The transcript scroll the page last moved to so the card shows, absent until it first
     /// moves. While the scroll still equals it the operator has not scrolled away, so a read that
     /// lands keeps the card in view.
     pub revealed_at: Option<usize>,
-    /// The page last moved to draw the reply under the card's cursor, on a card taller than the
-    /// window. While the scroll still stands there, the window draws the card's lines down to the
-    /// cursor's reply, so the reply an `Enter` would arm or send is always in sight.
-    pub follows_cursor: bool,
-    /// Where the bypass row's length stands in `BYPASS_HOURS`, the shortest until the operator
-    /// moves it on the confirm line.
-    pub bypass_length: usize,
+    /// The typed line as the words sent from the message box first filled it, empty when they picked
+    /// a listed reply. While it is set those words still stand in the message box, so one `Esc`
+    /// gives them back, and they leave the box only with the answer.
+    pub words: Option<String>,
+    /// The detail of the run that asked, which holds the change it left behind.
+    pub run: Option<RunRead>,
+    /// The answers sent from this window that have no reply yet.
+    pub sent: Vec<Sent>,
+    /// The newest inbox read that was out when the card began to wait for the truth. Only a later
+    /// one can say what arrived.
+    pub waits_after: Option<u64>,
+    /// The newest answer given from this window.
+    pub given: Option<Given>,
+    /// The question whose answer failed after its card was left.
+    pub unsent: Option<ItemId>,
+    /// The cards that were left while their answer was on its way or after it failed, so each opens
+    /// again with its choice and its words.
+    pub left: Vec<Card>,
+    /// Whether the file names under a command are being read, so the first page of them is shown
+    /// before the next one.
+    pub names_open: bool,
+    /// The columns of the window the text was last placed in. Another width wraps it anew.
+    pub cols: u16,
+    /// When the key that takes an answer back was last pressed.
+    pub took_back_at: Option<EpochMs>,
+    /// The questions whose card had its yes open after a drawn frame, as they stood then. The pass
+    /// for every question says yes too, so it needs one of these.
+    pub read_whole: Vec<Facts>,
+    /// Whether the change that could not be read was asked for again and has no reply yet.
+    pub change_asked: bool,
 }
 
-impl OverlayView {
-    /// How many hours the bypass the prompt would give lasts.
-    pub fn bypass_hours(&self) -> u32 {
-        BYPASS_HOURS[self.bypass_length.min(BYPASS_HOURS.len() - 1)]
-    }
+/// One answer on its way.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Sent {
+    /// What was sent.
+    pub call: AnswerCall,
+    /// The bot that gets it.
+    pub bot: String,
+    /// When it was sent.
+    pub at: EpochMs,
+    /// The newest read that was out when no reply came in time. Only a later one says what arrived.
+    pub unsure: Option<u64>,
 }
 
-/// The line a landed card answer leaves on its bot's page: what was decided, in words, and the
-/// next item that waits on the operator.
+/// The newest answer given from this window, as far as it can be taken back.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Given {
+    /// The answered question.
+    pub item: ItemId,
+    /// The bot that got the answer.
+    pub bot: String,
+    /// Until when its new run waits.
+    pub until: EpochMs,
+    /// When the permission given with it ends, absent when none was given.
+    pub permission_until: Option<EpochMs>,
+    /// The newest read of the permissions that was issued before the answer landed.
+    pub grants_generation: u64,
+    /// Whether a take back is on its way.
+    pub asked: bool,
+    /// What the take back did, absent until one replied.
+    pub fate: Option<TakeBack>,
+}
+
+/// The answer `Ctrl+X` takes back now.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TakeBackOffer {
+    /// The answered question.
+    pub item: ItemId,
+    /// The bot that got the answer.
+    pub bot: String,
+    /// The seconds left of the wait. Absent after it, while the new run has not started.
+    pub seconds: Option<u64>,
+}
+
+/// The line a landed card answer leaves on its bot's page: what was decided, in words.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Receipt {
     /// The bot the answer went to, whose page draws the line.
@@ -98,8 +145,6 @@ pub struct Receipt {
     pub words: String,
     /// Whether the answer denied, which the line marks apart from an approval.
     pub denied: bool,
-    /// The next waiting item's bot and question, absent when nothing else waits.
-    pub next: Option<(String, String)>,
 }
 
 /// Where the overlay is in the answer flow.
@@ -111,8 +156,6 @@ pub enum Phase {
     Typing,
     /// An answer is out and every answer key is a no-op.
     Sending,
-    /// The refusal's first stderr line, and the answer keys are live again.
-    Refused(String),
     /// The item is gone and every answer key is disabled.
     Gone,
 }
@@ -121,121 +164,518 @@ pub enum Phase {
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// When a standing grant given now would end, `GRANT_HOURS` from the tick time.
-pub fn grant_expiry(now: EpochMs) -> EpochMs {
-    now.saturating_add(i64::from(GRANT_HOURS).saturating_mul(3_600_000))
-}
-
 /// When a bypass of `hours` given now would end.
 pub fn bypass_expiry(now: EpochMs, hours: u32) -> EpochMs {
     now.saturating_add(i64::from(hours).saturating_mul(3_600_000))
 }
 
-/// Whether the open confirm line is the bypass row's rather than the grant row's: the row that
-/// opened it keeps the cursor until the line closes.
-pub fn confirming_bypass(overlay: &Overlay, view: &OverlayView) -> bool {
-    view.confirm
-        && view
-            .cursor
-            .and_then(|index| list_rows(overlay).get(index).copied())
-            == Some(ListRow::Bypass)
-}
+// ───────────────────────────────────────────────────────────────────
+// 4. THE CARD'S FACTS
+// ───────────────────────────────────────────────────────────────────
 
-/// One row of the prompt's numbered list.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ListRow {
-    /// Approve the decision once.
-    Approve,
-    /// Approve the decision and stop asking for its kind from its bot until the grant ends.
-    Grant,
-    /// Approve the decision and every later question from its bot, except the ungated kinds, until
-    /// the bypass ends.
-    Bypass,
-    /// The option at this index of the captured options.
-    Choice(usize),
-    /// Deny the item.
-    Deny,
-    /// Open the typed line.
-    Type,
-}
-
-/// The prompt's rows in the order the list draws them.
-pub fn list_rows(overlay: &Overlay) -> Vec<ListRow> {
-    if overlay.options.is_empty() {
-        // The grant row is offered only on a decision item that carries a grant, and never beside
-        // a typed answer, because a typed line always sends once. An item the runtime raised
-        // itself carries a kind, and no grant answers one. The fallback kind other covers every
-        // question the word lists cannot place, so no grant names it.
-        let decision = overlay.item.kind.is_none() && overlay.phase != Phase::Typing;
-        let grant = overlay.item.grants.as_ref();
-        let mut rows = vec![ListRow::Approve];
-        if decision && grant.is_some_and(|grant| grant.kind != "other") {
-            rows.push(ListRow::Grant);
+impl State {
+    /// What the card on one question is about, read from the fields the runtime sent. A field it
+    /// left out stays absent, so nothing here opens a yes or a permission by itself.
+    pub fn card_facts(&self, item: &InboxItem) -> Facts {
+        let facts = &item.facts;
+        // A proposal waits under a reserved name, so the bot that made it stands in the proposal.
+        let bot = facts
+            .proposal
+            .as_ref()
+            .map(|proposal| proposal.bot.as_str())
+            .filter(|bot| !bot.is_empty())
+            .unwrap_or(&item.bot_id);
+        let walk = waiting_walk(self);
+        let place = walk
+            .iter()
+            .position(|waiting| waiting.id == item.id)
+            .map(|at| (at + 1, walk.len()));
+        Facts {
+            item: item.id.clone(),
+            bot: drawn(&bot_name(self, bot), shown::Role::Prose),
+            text: read_text(item),
+            place,
+            expires_at: parse_utc(&item.expires_at),
+            sort: self.card_sort(item, bot),
         }
-        // A bypass covers the kind other too, but an ungated question still asks each time, so the
-        // row is never offered on one.
-        if decision && grant.is_some_and(|grant| !UNGATED_KINDS.contains(&grant.kind.as_str())) {
-            rows.push(ListRow::Bypass);
-        }
-        rows.push(ListRow::Deny);
-        rows.push(ListRow::Type);
-        return rows;
     }
-    let mut rows: Vec<ListRow> = (0..overlay.options.len()).map(ListRow::Choice).collect();
-    rows.push(ListRow::Deny);
-    rows.push(ListRow::Type);
-    rows
-}
 
-/// The text one row draws. The grant row names the bot by `bot`, its alias with its id when it has
-/// one, and the end of the grant it would give, from the tick time, in the zone the state reads, so
-/// the operator meets the hour their own clock will show. The bypass row names the bot and the
-/// `hours` its length stands at.
-pub fn row_label(
-    overlay: &Overlay,
-    row: ListRow,
-    bot: &str,
-    hours: u32,
-    now: EpochMs,
-    offset: fn(EpochMs) -> i64,
-) -> String {
-    match row {
-        ListRow::Approve => "Approve once".to_string(),
-        ListRow::Grant => {
-            let kind = overlay
-                .item
-                .grants
+    fn card_sort(&self, item: &InboxItem, bot: &str) -> Sort {
+        let facts = &item.facts;
+        match facts.notice.as_deref() {
+            Some("fatigue") => {
+                let permissions = self
+                    .grants
+                    .rows
+                    .iter()
+                    .filter(|grant| grant.bot_id == bot)
+                    .filter(|grant| {
+                        parse_utc(&grant.expires_at).is_some_and(|until| until > self.now)
+                    })
+                    .count();
+                return Sort::SwitchedOff { permissions };
+            }
+            Some("spend") => return Sort::SpendPaused,
+            Some("config-changed") => {
+                return Sort::Warning {
+                    run_at: parse_utc(&item.at)
+                        .map(|_| crate::text::age::local_clock(&item.at, self.local_offset)),
+                }
+            }
+            Some("failure") => return Sort::Failed,
+            _ => {}
+        }
+        match item.kind.as_deref() {
+            Some("memory-proposal") => Sort::Memory,
+            Some("skill-proposal") => Sort::Skill {
+                draft: skill_draft(facts),
+            },
+            Some("fixture-candidate") => Sort::Test {
+                digest: facts
+                    .proposal
+                    .as_ref()
+                    .and_then(|proposal| proposal.draft_digest.clone()),
+                readable: facts.proposal.as_ref().is_some_and(|proposal| {
+                    proposal.expected.is_some()
+                        || proposal.body.as_ref().is_some_and(|body| !body.is_empty())
+                }),
+            },
+            Some("failure-notice") => Sort::Failed,
+            _ => Sort::Ask(Box::new(self.card_ask(item))),
+        }
+    }
+
+    fn card_ask(&self, item: &InboxItem) -> Ask {
+        let facts = &item.facts;
+        let args = facts.args.as_ref().and_then(shown::args);
+        let shows = match &args {
+            None => Shows::Nothing,
+            Some(shown::Args::Command { command, .. }) => Shows::Command {
+                lines: shown::real_lines(command).len(),
+            },
+            Some(shown::Args::Plan(steps)) => Shows::Plan { steps: steps.len() },
+            Some(shown::Args::Details(_)) => Shows::Details,
+        };
+        let odd_command = matches!(&args, Some(shown::Args::Command { command, .. })
+            if shown::has_lookalike_letters(command));
+        let odd_letters = odd_command
+            || facts
+                .args
                 .as_ref()
-                .map_or("", |grant| grant.kind.as_str());
-            format!(
-                "Approve and stop asking for {} from {} until {}",
-                crate::text::printable(kind),
-                crate::text::printable(bot),
-                crate::text::age::short_date(now, grant_expiry(now), offset)
-            )
+                .is_some_and(shown::has_lookalike_receiver);
+        let kind = |raw: &Option<String>| raw.as_deref().and_then(Kind::from_raw);
+        Ask {
+            asks: match facts.asks.as_deref() {
+                Some("approval") => Some(Asks::Approval),
+                Some("answer") => Some(Asks::Answer),
+                _ => None,
+            },
+            replies: item
+                .options
+                .iter()
+                .map(|reply| drawn(reply, shown::Role::Prose))
+                .collect(),
+            yes_no: facts.yes_no,
+            shows,
+            masked: facts.masked,
+            cut: facts
+                .standing
+                .as_ref()
+                .is_some_and(|standing| standing.because.as_deref() == Some("cut")),
+            kind: kind(&facts.kind_shown),
+            command_kinds: facts
+                .command_kinds
+                .as_ref()
+                .map(|kinds| kinds.iter().filter_map(|raw| Kind::from_raw(raw)).collect()),
+            clash: facts.clash.as_ref().map(|clash| Clash {
+                row: match clash.row.as_str() {
+                    "also" => ClashRow::Also,
+                    "unsaid" => ClashRow::Unsaid,
+                    "not-shown" => ClashRow::NotShown,
+                    // A word this app does not know still warns.
+                    _ => ClashRow::Other,
+                },
+                command: kind(&clash.command),
+                question: kind(&clash.question),
+            }),
+            odd_letters,
+            runs_in: facts.runs_in.as_ref().map(|place| Whereabouts {
+                // Only a copy is safer than the checkout, so only that word says so.
+                copy: place.kind == "copy",
+                path: drawn(&place.path, shown::Role::Code),
+                branch: place
+                    .branch
+                    .as_deref()
+                    .map(|branch| drawn(branch, shown::Role::Code)),
+            }),
+            standing: facts.standing.as_ref().map(|standing| {
+                if !standing.offer {
+                    return Standing::None {
+                        because: standing.because.clone().unwrap_or_default(),
+                    };
+                }
+                let covers = match (
+                    standing.covers.as_deref(),
+                    kind(&standing.kind),
+                    &standing.target,
+                ) {
+                    (Some("action"), _, _) => Covers::Action,
+                    // The row names the place and the answer sends it back, so both must be one
+                    // text. A place with a hidden character is not offered.
+                    (Some("place"), Some(kind), Some(target))
+                        if drawn(&target.value, shown::Role::Code) == target.value =>
+                    {
+                        Covers::Place {
+                            kind,
+                            place: target.place.clone(),
+                            value: target.value.clone(),
+                        }
+                    }
+                    _ => Covers::Unknown,
+                };
+                Standing::Offer {
+                    covers,
+                    max_hours: standing.max_hours.unwrap_or(0),
+                }
+            }),
+            again: facts
+                .asked_again
+                .as_deref()
+                .and_then(|word| asked_again(word, facts.asked_again_at.as_deref())),
+            change: self.card_change(item),
         }
-        ListRow::Bypass => format!(
-            "Approve all from {} for {hours} h",
-            crate::text::printable(bot)
-        ),
-        ListRow::Choice(index) => crate::text::printable(&overlay.options[index]),
-        ListRow::Deny => "Deny".to_string(),
-        ListRow::Type => "Type an answer\u{2026}".to_string(),
+    }
+
+    /// Keeps the open question as read once its yes is open, which only a drawn frame does.
+    pub fn note_read(&mut self) {
+        let Some(card) = self.card.as_ref().filter(|card| card.takes_yes()) else {
+            return;
+        };
+        let facts = card.facts();
+        let read = &mut self.overlay_view.read_whole;
+        if read.iter().any(|known| known == facts) {
+            return;
+        }
+        read.retain(|known| known.item != facts.item);
+        read.push(facts.clone());
+    }
+
+    /// Whether everything a yes to this question needs was on the screen, as it stands now.
+    pub fn was_read(&self, item: &InboxItem) -> bool {
+        let mut read = self.overlay_view.read_whole.iter();
+        let Some(read) = read.find(|read| read.item == item.id) else {
+            return false;
+        };
+        let now = self.card_facts(item);
+        read.text == now.text && read.sort == now.sort
+    }
+
+    /// How far the change the run left behind was read.
+    ///
+    /// The runtime writes the question before the record of its run, so a question can be there
+    /// while nothing says yet where the run worked. Where a yes is asked for, a change nobody could
+    /// read is therefore never taken for none.
+    fn card_change(&self, item: &InboxItem) -> Change {
+        let kept_copy = item
+            .facts
+            .runs_in
+            .as_ref()
+            .is_some_and(|place| place.kind == "copy");
+        let asks_yes =
+            item.state == ItemState::Open && item.facts.asks.as_deref() == Some("approval");
+        let must_know = kept_copy || asks_yes;
+        let read = self
+            .overlay_view
+            .run
+            .as_ref()
+            .filter(|read| read.run_id == item.id.0);
+        let unless = |known: bool, change: Change| match known {
+            true => Change::None,
+            false => change,
+        };
+        let Some(read) = read else {
+            return unless(!must_know, Change::Reading);
+        };
+        match (&read.detail, &read.error) {
+            (Some(detail), _) => detail
+                .change
+                .as_ref()
+                .map_or(unless(!kept_copy, Change::Failed), change_of),
+            (None, Some(_)) => unless(!must_know, Change::Failed),
+            (None, None) => unless(!must_know, Change::Reading),
+        }
+    }
+
+    /// Why the open question takes no answer any more, absent while nothing that was read says so.
+    pub fn card_ended(&self) -> Option<Ended> {
+        let item = &self.overlay.as_ref()?.item;
+        let row = self.inbox.rows.iter().find(|row| row.id == item.id);
+        let entry = self
+            .answered_entries(&item.bot_id)
+            .find(|entry| entry.id == item.id);
+        let answer = row
+            .and_then(|row| row.answer.as_ref())
+            .or_else(|| entry.and_then(|entry| entry.answer.as_ref()));
+        if let Some(answer) = answer {
+            return Some(answered(answer, self.now));
+        }
+        if let Some(row) = row.filter(|row| row.state == ItemState::Withdrawn) {
+            return Some(Ended::Withdrawn(row.withdrawn_cause.clone()));
+        }
+        let late = parse_utc(&item.expires_at).is_some_and(|until| until <= self.now);
+        let expired = row.is_some_and(|row| row.state == ItemState::Expired);
+        (late || expired).then_some(Ended::Expired)
+    }
+
+    /// The answer the open question got, absent while no read names one.
+    pub fn card_answer(&self) -> Option<&Answer> {
+        let item = &self.overlay.as_ref()?.item;
+        self.inbox
+            .rows
+            .iter()
+            .find(|row| row.id == item.id)
+            .and_then(|row| row.answer.as_ref())
+            .or_else(|| {
+                self.answered_entries(&item.bot_id)
+                    .find(|entry| entry.id == item.id)
+                    .and_then(|entry| entry.answer.as_ref())
+            })
+    }
+
+    /// The answered questions on one bot's timeline.
+    fn answered_entries(&self, bot: &str) -> impl Iterator<Item = &ItemEntry> {
+        self.timelines
+            .by_bot
+            .get(bot)
+            .and_then(|shown| shown.payload.as_ref())
+            .into_iter()
+            .flat_map(|payload| &payload.entries)
+            .filter_map(|entry| match entry {
+                TimelineEntry::Item(item) if item.answer.is_some() => Some(item),
+                _ => None,
+            })
+    }
+
+    /// Keeps an answer that just left, so its reply finds what was sent and when.
+    pub fn note_sent(&mut self, call: &AnswerCall, bot: String) {
+        self.forget_sent(&call.id);
+        let at = self.now;
+        self.overlay_view.sent.push(Sent {
+            call: call.clone(),
+            bot,
+            at,
+            unsure: None,
+        });
+    }
+
+    /// Drops an answer that is no longer on its way.
+    pub fn forget_sent(&mut self, id: &ItemId) {
+        self.overlay_view.sent.retain(|sent| &sent.call.id != id);
+    }
+
+    /// Keeps an answer that landed as the newest one given from here, where its run waits. A
+    /// proposal takes effect at once and leaves the one before it in place.
+    pub fn note_given(&mut self, id: &ItemId) {
+        let view = &mut self.overlay_view;
+        let Some(at) = view.sent.iter().position(|sent| &sent.call.id == id) else {
+            return;
+        };
+        let sent = view.sent.remove(at);
+        if sent.call.hold.is_some() {
+            view.given = Some(Given::from_sent(&sent, self.grants.generation));
+        }
+    }
+
+    /// The answer `Ctrl+X` takes back now: for ten seconds the newest one given from this window,
+    /// whatever bot is shown, and after them the newest one of the shown bot until its run starts.
+    pub fn take_back_offer(&self) -> Option<TakeBackOffer> {
+        let given = self.overlay_view.given.as_ref();
+        if let Some(given) = given.filter(|given| given.fate.is_none() && self.now < given.until) {
+            let left = u64::try_from(given.until - self.now).unwrap_or(0);
+            return Some(TakeBackOffer {
+                item: given.item.clone(),
+                bot: given.bot.clone(),
+                seconds: Some(left.div_ceil(1_000)),
+            });
+        }
+        let bot = &self.chat_view.bot.as_ref()?.0;
+        let waits = self
+            .status
+            .rows
+            .rows
+            .iter()
+            .any(|row| row.kind == "bot" && &row.bot_id == bot && row.resume_pending);
+        if !waits {
+            return None;
+        }
+        let answered_at = |entry: &&ItemEntry| {
+            entry
+                .answer
+                .as_ref()
+                .and_then(|answer| parse_utc(&answer.answered_at))
+        };
+        let newest = self
+            .answered_entries(bot)
+            // A proposal takes effect at once, so there is nothing to take back.
+            .filter(|entry| {
+                entry
+                    .item_kind
+                    .as_deref()
+                    .is_none_or(|kind| kind == "decision")
+            })
+            .max_by_key(answered_at)
+            .map(|entry| &entry.id);
+        let own = given
+            .filter(|given| &given.bot == bot)
+            .map(|given| &given.item);
+        let item = newest.or(own)?;
+        // One that already replied has nothing left to take back.
+        let over = given.is_some_and(|given| &given.item == item && given.fate.is_some());
+        (!over).then(|| TakeBackOffer {
+            item: item.clone(),
+            bot: bot.clone(),
+            seconds: None,
+        })
+    }
+
+    /// Whether the permission given with the newest answer stands, absent when none was given or
+    /// while the permissions were not read since.
+    pub fn permission_kept(&self) -> Option<bool> {
+        let given = self.overlay_view.given.as_ref()?;
+        given.permission_until?;
+        let read = !self.grants.in_flight
+            && self.grants.error.is_none()
+            && self.grants.generation > given.grants_generation;
+        read.then(|| {
+            self.grants
+                .rows
+                .iter()
+                .any(|grant| grant.item_id.as_ref() == Some(&given.item.0))
+        })
     }
 }
 
-// ───────────────────────────────────────────────────────────────────
-// 4. TESTS
-// ───────────────────────────────────────────────────────────────────
+impl Given {
+    /// The newest answer, once its reply landed. A permission counts its hours from the moment the
+    /// answer was sent.
+    fn from_sent(sent: &Sent, grants_generation: u64) -> Self {
+        let hours = match sent.call.scope {
+            Some(super::Scope::Always(hours)) => Some(hours),
+            _ => None,
+        };
+        Self {
+            item: sent.call.id.clone(),
+            bot: sent.bot.clone(),
+            until: sent.at.saturating_add(i64::from(HOLD_SECONDS) * 1_000),
+            permission_until: hours.map(|hours| bypass_expiry(sent.at, hours)),
+            grants_generation,
+            asked: false,
+            fate: None,
+        }
+    }
+}
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+impl GrantTarget {
+    /// The place as an answer names it.
+    pub fn named(&self) -> String {
+        format!("{}:{}", self.place, self.value)
+    }
+}
 
-    /// A standing grant given now ends one hour later, the shortest grant the runtime accepts.
-    #[test]
-    fn ui_30_grant_expiry_is_one_hour_after_now() {
-        assert_eq!(GRANT_HOURS, 1);
-        assert_eq!(grant_expiry(1_795_641_244_000), 1_795_644_844_000);
+/// A bot's text on one line, as it may be drawn. A line break inside it becomes a blank.
+fn drawn(text: &str, role: shown::Role) -> String {
+    shown::lines(text, role)
+        .into_iter()
+        .map(|line| line.into_iter().map(|piece| piece.text).collect::<String>())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Everything the operator reads on the card, as it came. A yes counts for this text alone.
+fn read_text(item: &InboxItem) -> String {
+    let facts = &item.facts;
+    let asked = facts.asked.as_deref().unwrap_or(&item.question);
+    let args = facts.args.as_ref().map(|args| args.to_string());
+    let proposal = facts
+        .proposal
+        .as_ref()
+        .map(|proposal| format!("{proposal:?}"));
+    let changed = facts.changed_keys.as_ref().map(|keys| format!("{keys:?}"));
+    [Some(asked.to_string()), args, proposal, changed]
+        .into_iter()
+        .flatten()
+        .chain(item.options.iter().cloned())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn skill_draft(facts: &QuestionFacts) -> Draft {
+    let Some(proposal) = &facts.proposal else {
+        return Draft::Missing;
+    };
+    match (&proposal.body, &proposal.draft_digest) {
+        (Some(_), _) if proposal.placeholder == Some(true) => Draft::Placeholder,
+        (Some(body), Some(digest)) if !body.is_empty() && !digest.is_empty() => Draft::Ready {
+            digest: digest.clone(),
+        },
+        _ => Draft::Missing,
+    }
+}
+
+fn asked_again(word: &str, at: Option<&str>) -> Option<Again> {
+    Some(match word {
+        "bot-changed" => Again::BotChanged,
+        "used-up" => Again::UsedUp,
+        "expired" => Again::Expired(at.and_then(parse_utc)),
+        "injection-warning" => Again::UnsafeText,
+        "other-place" => Again::OtherPlace,
+        "other-checkout" => Again::OtherCheckout,
+        "other-action" => Again::OtherAction,
+        _ => return None,
+    })
+}
+
+fn change_of(change: &RunChange) -> Change {
+    match change.state.as_str() {
+        "read" => {
+            let in_folders: u64 = change
+                .folders
+                .iter()
+                .map(|folder| folder.new + folder.changed + folder.deleted)
+                .sum();
+            let files = change.files.len() + usize::try_from(in_folders).unwrap_or(usize::MAX);
+            match files {
+                0 => Change::None,
+                files => Change::Read {
+                    files,
+                    added: change.added,
+                    removed: change.removed,
+                },
+            }
+        }
+        "too-large" => Change::TooLarge,
+        "not-measured" => Change::NotMeasured,
+        // A state this app does not know was not read, and the card says so.
+        _ => Change::Failed,
+    }
+}
+
+fn answered(answer: &Answer, now: EpochMs) -> Ended {
+    let text = answer.text.trim();
+    // A refusal can carry any word, so what was stored decides before the text does.
+    let denied = answer.scope.as_deref() == Some("deny");
+    let said = match text.to_lowercase().as_str() {
+        "" | "approve" | "yes" | "confirm" if denied => Said::No,
+        "approve" | "yes" | "confirm" => Said::Yes,
+        "deny" | "no" | "reject" => Said::No,
+        _ => Said::Words(drawn(
+            text.lines().next().unwrap_or_default(),
+            shown::Role::Prose,
+        )),
+    };
+    Ended::Answered {
+        by: answer.by.as_deref().map(|by| drawn(by, shown::Role::Prose)),
+        at: parse_utc(&answer.answered_at).unwrap_or(now),
+        said,
     }
 }

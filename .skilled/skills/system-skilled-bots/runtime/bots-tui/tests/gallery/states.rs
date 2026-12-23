@@ -2,8 +2,8 @@
 // MODULE: State Gallery Entries
 // ───────────────────────────────────────────────────────────────────
 
-//! The notes the page draws while it holds nothing to show, `empty_state`, and the page a checkout
-//! with no bot draws, `first_run`.
+//! The notes the page draws while it holds nothing to show, `empty_state`, the page a checkout
+//! with no bot draws, `first_run`, and one step of a run, `step_row`.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -16,10 +16,12 @@ use ratatui::widgets::Paragraph;
 use bots_tui::components::empty_state::{chat_empty_lines, note_line, CHAT_NO_BOT, CHAT_NO_BOTS};
 use bots_tui::components::first_run::first_run_body;
 use bots_tui::components::pane_frame::{paint, Body};
+use bots_tui::components::step_row::step_lines;
 use bots_tui::components::tab_strip;
 use bots_tui::ids::BotId;
+use bots_tui::layout::live::step_rows;
 use bots_tui::model::StatusPayload;
-use bots_tui::state::{Payload, Size, State};
+use bots_tui::state::{Payload, Size, State, StepRows, StepStore};
 use bots_tui::style::look::Look;
 
 use crate::pane_support;
@@ -87,7 +89,107 @@ pub fn entries() -> Vec<Entry> {
         ),
     ];
     entries.extend(tab_strip_entries());
+    entries.extend(step_entries());
     entries
+}
+
+/// The states of one step, each built by the store from the records the CLI prints.
+fn step_entries() -> Vec<Entry> {
+    let patch = r"@@ -40,4 +40,6 @@\n   const result = await lookup(postcode);\n \n-  if (!result) return null;\n+  if (result.timedOut) {\n+    return <AddressRetry />;\n+  }\n   return <AddressFields value={result} />;";
+    let edit = format!(
+        r#"{{"type":"tool","kind":"edit","title":"src/checkout/address-form.tsx","state":"ok","files":[{{"path":"src/checkout/address-form.tsx","change":"update","patch":"{patch}"}}]}}"#
+    );
+    vec![
+        step_entry(
+            "running",
+            78,
+            1,
+            false,
+            r#"{"type":"tool","kind":"command","title":"npm run build","state":"running"}"#,
+        ),
+        step_entry(
+            "picked",
+            38,
+            3,
+            false,
+            r#"{"type":"tool","kind":"command","title":"npm test","state":"ok","exit":0,"ms":8200,"output":"31 tests passed"}"#,
+        ),
+        step_entry(
+            "failed and folded",
+            38,
+            5,
+            false,
+            r#"{"type":"tool","kind":"command","title":"npm run lint","state":"failed","exit":1,"ms":4000,"output":"address-form.tsx\n  18:9  error  'retries' is assigned but never used\n  61:3  warn   Unexpected console statement\n\n1 error, 1 warning"}"#,
+        ),
+        step_entry("edit open", 78, 9, true, &edit),
+        step_entry(
+            "thinking",
+            78,
+            3,
+            false,
+            r#"{"type":"thinking","form":"summary","text":"The address form has no error state yet. I will check how the lookup client reports a timeout before I change the form."}"#,
+        ),
+        step_entry(
+            "says",
+            38,
+            3,
+            false,
+            r#"{"type":"say","text":"I found the cause. I will add a retry state."}"#,
+        ),
+        step_entry(
+            "plan",
+            78,
+            5,
+            false,
+            r#"{"type":"plan","items":[{"text":"Read the lookup client","state":"done"},{"text":"Reproduce the empty form","state":"done"},{"text":"Add a retry state","state":"now"},{"text":"Cover it with a test","state":"open"}]}"#,
+        ),
+        step_entry(
+            "denied",
+            38,
+            3,
+            false,
+            r#"{"type":"tool","kind":"command","title":"git push origin main","state":"denied","why":"A push needs the approval of the operator"}"#,
+        ),
+        step_entry(
+            "hostile text",
+            38,
+            4,
+            false,
+            r#"{"type":"tool","kind":"read","title":"src/\u001b[31m\u202e\u5bbd\u5b57e\u0301.rs","state":"failed","output":"\u001b]0;title\u0007\u0007one\n\u202etwo\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57\u5bbd\u5b57"}"#,
+        ),
+    ]
+}
+
+/// One step 41 seconds after it began, drawn from the record it opened with.
+fn step_entry(state: &'static str, cols: u16, rows: u16, open: bool, record: &str) -> Entry {
+    let mut store = StepStore::default();
+    store.add(serde_json::from_str(record).expect("a step record"));
+    let mut step = store.steps.pop_front().expect("a step");
+    step.since = Some(pane_support::now() - 41_000);
+    Entry {
+        component: "step_row",
+        state,
+        cols,
+        rows,
+        draw: Box::new(move |frame, area, look| {
+            let rows = StepRows {
+                open,
+                lines: step_rows(&step, open, area.width),
+                ..StepRows::default()
+            };
+            let now = pane_support::now();
+            let lines = step_lines(
+                &step,
+                &rows,
+                state == "picked",
+                now,
+                |_| 0,
+                area.width,
+                look,
+            );
+            frame.render_widget(Paragraph::new(lines), area);
+        }),
+    }
 }
 
 /// The states of the tab strip: one tab, a window with hidden tabs at both ends and one long

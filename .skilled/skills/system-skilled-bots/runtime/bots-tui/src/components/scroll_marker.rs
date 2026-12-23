@@ -118,20 +118,21 @@ pub fn newer_line(n: usize, width: usize, look: &Look) -> Line<'static> {
 
 /// The quiet line under a turn too tall for the window: how many of its lines are below and the
 /// key that reads the transcript whole, shortened to the longest form that fits.
-pub fn below_line(n: usize, width: usize, look: &Look) -> Line<'static> {
+///
+/// `read_all` says whether that key acts here. An open question holds the keys and binds it to
+/// nothing, so the line then gives the count alone.
+pub fn below_line(n: usize, width: usize, look: &Look, read_all: bool) -> Line<'static> {
     let down = look.glyph(|glyphs| glyphs.arrow_down);
     let separator = look.glyph(|glyphs| glyphs.separator);
-    let forms = [
-        format!(
-            "  {down} {} {separator} Ctrl+O read all",
-            count(n, "more line", "more lines")
-        ),
-        format!(
-            "  {down} {} {separator} Ctrl+O",
-            count(n, "more line", "more lines")
-        ),
-        format!("  {down} {n} more"),
-    ];
+    let lines = count(n, "more line", "more lines");
+    let mut forms = Vec::new();
+    if read_all {
+        forms.push(format!("  {down} {lines} {separator} Ctrl+O read all"));
+        forms.push(format!("  {down} {lines} {separator} Ctrl+O"));
+    } else {
+        forms.push(format!("  {down} {lines}"));
+    }
+    forms.push(format!("  {down} {n} more"));
     let text = forms
         .into_iter()
         .find(|form| UnicodeWidthStr::width(form.as_str()) <= width)
@@ -179,5 +180,19 @@ mod tests {
             words(&earlier_line_naming(4, Some("what changed?"), 80, &look)),
             "  ↑ 4 lines above · PgUp · what changed?"
         );
+    }
+
+    /// The line under a cut turn names the key that reads it whole, and an open question, under
+    /// which that key does nothing, gets the count alone.
+    #[test]
+    fn the_below_line_names_no_key_an_open_question_does_not_bind() {
+        let look = Look::new(&SHEET, Tier::C16, false, false);
+        assert_eq!(
+            words(&below_line(5, 80, &look, true)),
+            "  ↓ 5 more lines · Ctrl+O read all"
+        );
+        assert_eq!(words(&below_line(5, 80, &look, false)), "  ↓ 5 more lines");
+        assert_eq!(words(&below_line(1, 80, &look, false)), "  ↓ 1 more line");
+        assert_eq!(words(&below_line(5, 10, &look, false)), "  ↓ 5 more");
     }
 }

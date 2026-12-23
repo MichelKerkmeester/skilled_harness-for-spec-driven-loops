@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status"
 description: "Status mode of system-skilled-bots: read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # skilled-bot-status
@@ -39,6 +39,7 @@ node .skilled/bin/bots.cjs routines --repo <path>
 node .skilled/bin/bots.cjs routines --repo <path> --json
 node .skilled/bin/bots.cjs runs --repo <path> [--json]
 node .skilled/bin/bots.cjs runs show <run-id> --repo <path> [--json]
+node .skilled/bin/bots.cjs show <bot> --follow --repo <path> [--run <run-id>] [--after <seq>] [--jsonl]
 node .skilled/bin/bots.cjs grants list --repo <path> [--json]
 node .skilled/bin/bots.cjs channel list --repo <path> [--json]
 node .skilled/bin/bots.cjs remember --list --repo <path> [--json]
@@ -51,6 +52,8 @@ The pure reads write nothing: `bots runs` lists every run and `runs show` prints
 `bots status` lists every installed bot with its last run and delivery, and the open needs-you items, read from the status index, then one `listener <identity> <channel>` line per configured channel, up since its lease start or down, and one `quarantined <identity> <reason> <count> <id,id,...>` line per identity and quarantine reason. `--json` returns the same rows as data, with a top-level `listeners` array, a top-level `quarantined` array and a closing `checkout` object. `bots activity` groups every bot as needs you, working, scheduled, done, stopped, failed or recurring, and `--json` returns the groups as one document. `bots inbox` lists open and expired needs-you items. `bots routines` lists every bot with a routine block: its start, what it does, its outcome, the switch it reads as and its failure streak, and `--json` returns the rows as one document. The switch reads as fatigued, disabled, completed, paused or enabled, the first that applies, and fatigued means the failure stop switched the bot off after `fatigueThreshold` failed runs in a row.
 
 `--rebuild` and `--unregister` write, so this mode never runs them. When the index looks stale, name `bots status --rebuild` as the operator's next step. `--unregister` hides an identity's rows without deleting anything, and it is the operator's call too.
+
+`bots show <bot> --follow` prints the steps of one run as they happen: each thinking summary, tool call, result and file change, with known secrets removed. It takes the run in flight, else the newest one, and ends with the run. `--jsonl` prints the lines of the run's `events.jsonl` instead. A run with no steps says `No steps were kept for this run.`, and the form is refused inside a bot run.
 
 `bots ui` opens the interactive terminal screen, a live status surface over the same reads that can also answer a needs-you item. This mode names it and points the operator at it, and never runs it, because the screen needs a terminal. The screen ships only in a source checkout, so the operator builds it first with `cargo build --release --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml`. `--ascii` draws plain ASCII glyphs, and `NO_COLOR` draws it without colour. The verb refuses with exit 4 and `ui-unavailable` when the crate is absent, `ui-not-built` when the binary is missing and `ui-contract-mismatch` when the binary speaks another payload contract. Its keys, glyphs, panes, payloads and size floor are in `references/terminal-screen.md`.
 

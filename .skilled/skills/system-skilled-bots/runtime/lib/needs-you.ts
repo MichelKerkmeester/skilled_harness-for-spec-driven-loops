@@ -13,7 +13,7 @@ import { chmodSync, closeSync, existsSync, linkSync, openSync, readdirSync, read
 import { join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
+import { ACTION_KIND_FALLBACK, ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
 import { ACTOR_PATTERN } from './actor.js';
 import { approvalKeyOf, readApproval } from './approval.js';
 import {
@@ -23,24 +23,29 @@ import {
   checkApprovalUse,
   decideApproval,
   GRANT_RUNGS,
+  isNoAnswer,
   newApprovalNonce,
 } from './approval-ladder.js';
 import { CHANNEL_NAMES } from './channel.js';
+import { commandKinds } from './command-kinds.js';
+import { asksOf, isMaskedAction, QUESTION_ASKS } from './question-kind.js';
 import { DEFAULT_NEEDS_YOU, IDENTITY_PATTERN } from './repo-config.js';
 import { ANSWER_SOURCE, buildRequest } from './request-record.js';
 import { readRunRecord } from './run-record.js';
-import { ensureIdentityState, identityStatePaths, isSafeSegment, needsYouFile, readLiveGrant, writeGenerationStamp } from './state-root.js';
+import { actionDigestOf, ensureIdentityState, identityStatePaths, isSafeSegment, needsYouFile, writeGenerationStamp } from './state-root.js';
 import { readSwitch } from './switches.js';
 
 import type { ActionKind } from './action-kind.js';
 import type { DefinitionApproval } from './approval.js';
 import type { ApprovalDecision, GrantRung } from './approval-ladder.js';
 import type { ChannelName } from './channel.js';
+import type { QuestionAsks } from './question-kind.js';
 import type { Result } from './repo-config.js';
 import type { QueuedRequest } from './request-record.js';
 import type { EnqueueResult } from './request-queue.js';
 import type { RunRecord } from './run-record.js';
-import type { BypassGrant, StandingGrant } from './state-root.js';
+import type { AskedAgain } from './standing-permission.js';
+import type { AnyGrant } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
@@ -94,6 +99,9 @@ export interface NeedsYouAnswer {
   surface?: AnswerOrigin;
   /** The standing grant that answered for the operator. Absent, never null, on an answer a person gave. */
   grantId?: string;
+  /** When that grant was given and when it ends, so a reader can name it after its file is gone. Absent with it. */
+  grantFrom?: string;
+  grantUntil?: string;
 }
 
 /**
@@ -114,6 +122,25 @@ export interface NeedsYouGrant {
   grantedBy: string | null;
   /** Equal to answer.answeredAt. */
   grantedAt: string | null;
+}
+
+/** Which runtime notice an item is. A question a bot asked carries none. */
+export const ITEM_NOTICES = ['fatigue', 'config-changed', 'spend', 'failure'] as const;
+/** One of the runtime's own notices. */
+export type ItemNotice = (typeof ITEM_NOTICES)[number];
+
+/** One config key a run changed, its values cleaned of stored secrets. */
+export interface ChangedKey {
+  key: string;
+  /** The value before the run, null when it is not known or the key was not there. */
+  before: string | null;
+  after: string;
+}
+
+/** An older question of the same chain with its answer. It approves nothing any more. */
+export interface EarlierQuestion {
+  question: string;
+  answer: string;
 }
 
 /** A parked question an operator answers later, with the run it came from and the answer it holds. */
@@ -157,6 +184,28 @@ export interface NeedsYouItem {
   approvalKind?: ActionKind | null;
   /** The full canonical argument JSON text the digest covers. Absent on gated kinds and older items. */
   approvedArgs?: string | null;
+  /** Whether the bot asked for approval of an action or for an answer. Absent on an item written before items said so, see `itemAsks`. */
+  asks?: QuestionAsks;
+  /** The sha256 of the action the bot showed, as 64 hex characters. Absent when it showed none. */
+  actionDigest?: string;
+  /** True when the action holds a stretch the scan took out, so nobody may say yes to it. Absent when no action was shown. */
+  masked?: boolean;
+  /** The kinds of action the shown command holds, empty for a script. Absent when no command was shown. */
+  commandKinds?: ActionKind[];
+  /** The prompt of the first run of the chain, which each resume is built from. Absent on older items and on notices. */
+  basePrompt?: string;
+  /** The older questions of the chain, the oldest first. Absent on the first one. */
+  earlier?: EarlierQuestion[];
+  /** Which of the runtime's own notices this is. Absent on a question a bot asked. */
+  notice?: ItemNotice;
+  /** The config keys the run changed, on a `config-changed` notice alone. */
+  changedKeys?: ChangedKey[];
+  /** The canonical arguments a gated question named, kept so a person can read them. They bind nothing. Absent when it named none. */
+  shownArgs?: string | null;
+  /** Why the bot asked although it held a standing grant. Absent or null when it held none that applied. */
+  askedAgain?: AskedAgain | null;
+  /** When the grant that no longer answered ran out. Stands beside `expired` alone. */
+  askedAgainAt?: string;
   /** The 128-bit one-time nonce binding an ungated-kind approval to one use. Absent on gated kinds and older items. */
   nonce?: string | null;
   /** When the nonce was spent by its one use. Absent or null until then. */
@@ -200,6 +249,17 @@ const ITEM_KEYS = [
   'argsDigest',
   'approvalKind',
   'approvedArgs',
+  'shownArgs',
+  'askedAgain',
+  'askedAgainAt',
+  'asks',
+  'actionDigest',
+  'masked',
+  'commandKinds',
+  'basePrompt',
+  'earlier',
+  'notice',
+  'changedKeys',
   'nonce',
   'nonceSpentAt',
   'conversationId',
@@ -259,6 +319,32 @@ function validGrant(grants: unknown, answer: unknown): boolean {
   return true;
 }
 
+/** Whether a value is a list of objects that hold exactly the given keys, each value passing its check. */
+function isRowList(value: unknown, checks: Readonly<Record<string, (field: unknown) => boolean>>): boolean {
+  const keys = Object.keys(checks);
+  return Array.isArray(value) && value.every((row) => isPlainObject(row) && Object.keys(row).length === keys.length && keys.every((key) => (checks[key] as (field: unknown) => boolean)(row[key])));
+}
+
+const isText = (value: unknown): boolean => typeof value === 'string';
+
+/** The first field about what the question asks and shows that does not hold, or null when all do. */
+function invalidQuestionField(raw: Record<string, unknown>): string | null {
+  const action = itemAction(raw as Pick<NeedsYouItem, 'approvedArgs' | 'shownArgs'>);
+  const checks: Readonly<Record<string, (value: unknown) => boolean>> = {
+    askedAgainAt: (value) => raw.askedAgain === 'expired' && isInstant(value),
+    asks: (value) => (QUESTION_ASKS as readonly unknown[]).includes(value),
+    // The digest is what a yes is bound to, so one that does not fit the stored action is a damaged item.
+    actionDigest: (value) => action !== null && value === actionDigestOf(action),
+    masked: (value) => typeof value === 'boolean',
+    commandKinds: (value) => Array.isArray(value) && value.every((kind) => (ALL_ACTION_KINDS as readonly unknown[]).includes(kind)),
+    basePrompt: nonEmptyString,
+    earlier: (value) => isRowList(value, { question: isText, answer: isText }),
+    notice: (value) => (ITEM_NOTICES as readonly unknown[]).includes(value),
+    changedKeys: (value) => raw.notice === 'config-changed' && isRowList(value, { key: isText, before: (field) => field === null || isText(field), after: isText }),
+  };
+  return Object.keys(checks).find((key) => raw[key] !== undefined && !(checks[key] as (value: unknown) => boolean)(raw[key])) ?? null;
+}
+
 /**
  * Check an item's fields. An item that carries a stored state field is
  * rejected, because state is only ever derived.
@@ -302,6 +388,9 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
     }
     if (answer.grantId !== undefined && !(typeof answer.grantId === 'string' && isSafeSegment(answer.grantId))) {
       return { ok: false, reason: 'item-field-invalid', detail: 'answer.grantId' };
+    }
+    for (const key of ['grantFrom', 'grantUntil'] as const) {
+      if (answer[key] !== undefined && !isInstant(answer[key])) return { ok: false, reason: 'item-field-invalid', detail: `answer.${key}` };
     }
   }
   if (raw.resumeRequestId !== null && !nonEmptyString(raw.resumeRequestId)) {
@@ -408,6 +497,20 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
       return { ok: false, reason: 'item-field-invalid', detail: 'approvedArgs' };
     }
   }
+  if (raw.shownArgs !== undefined && raw.shownArgs !== null) {
+    let canonical: string | null = null;
+    try {
+      canonical = typeof raw.shownArgs === 'string' ? canonicalArguments(JSON.parse(raw.shownArgs)) : null;
+    } catch {
+      canonical = null;
+    }
+    if (canonical === null || canonical !== raw.shownArgs) return { ok: false, reason: 'item-field-invalid', detail: 'shownArgs' };
+  }
+  if (raw.askedAgain !== undefined && raw.askedAgain !== null && !nonEmptyString(raw.askedAgain)) {
+    return { ok: false, reason: 'item-field-invalid', detail: 'askedAgain' };
+  }
+  const badField = invalidQuestionField(raw);
+  if (badField !== null) return { ok: false, reason: 'item-field-invalid', detail: badField };
   return { ok: true, value: raw as unknown as NeedsYouItem };
 }
 
@@ -434,6 +537,16 @@ export function isFatigueQuestion(question: string): boolean {
 }
 
 /**
+ * Whether an item is the runtime's own question after repeated failures. The item says so itself, because a bot can
+ * write the same sentence over an action and would get a yes past every check of an approval. The words count only on
+ * an item from before items said what they ask.
+ */
+export function isFatigueItem(item: Pick<NeedsYouItem, 'asks' | 'notice' | 'question'>): boolean {
+  if (item.notice !== undefined) return item.notice === 'fatigue';
+  return item.asks === undefined && isFatigueQuestion(item.question);
+}
+
+/**
  * Derive an item's state. An answer wins; an unanswered item past its
  * expiry is expired and is never answered automatically.
  *
@@ -454,12 +567,25 @@ export function needsYouExpiry(createdAt: Date, expiryDays: number): string {
   return new Date(createdAt.getTime() + expiryDays * DAY_MS).toISOString();
 }
 
+/** The action an item shows, bound or only shown, null when it shows none. An empty set of arguments shows nothing. */
+export function itemAction(item: Pick<NeedsYouItem, 'approvedArgs' | 'shownArgs'>): string | null {
+  const text = item.approvedArgs ?? item.shownArgs ?? null;
+  return text === null || text === '{}' ? null : text;
+}
+
+/** What an item asks for: the stored word, or the same rule read from an item written before items stored one. */
+export function itemAsks(item: Pick<NeedsYouItem, 'asks' | 'question' | 'options' | 'approvedArgs' | 'shownArgs'>): QuestionAsks {
+  return item.asks ?? asksOf({ question: askedQuestion(item), options: item.options, action: itemAction(item) });
+}
+
 /**
- * The kind an item's approval covers: the kind captured before the question
+ * The kind an item's approval covers. An item stored as an answer approves nothing, so it has no kind whatever its
+ * words say. Else it is the kind captured before the question
  * was rendered with arguments, else the grant written beside its answer, else
  * the kind the question classifies to.
  */
-export function approvalKindOf(item: Pick<NeedsYouItem, 'approvalKind' | 'grants' | 'question'>): ActionKind {
+export function approvalKindOf(item: Pick<NeedsYouItem, 'asks' | 'approvalKind' | 'grants' | 'question'>): ActionKind {
+  if (item.asks === 'answer') return ACTION_KIND_FALLBACK;
   if (item.approvalKind !== undefined && item.approvalKind !== null) return item.approvalKind;
   if (item.grants !== null && item.grants !== undefined) return item.grants.kind;
   const classified = classifyAction(item.question);
@@ -492,6 +618,13 @@ function renderQuestionWithCanonical(question: string, text: string): string {
   return `${question}\nArguments (first 2 KB of ${bytes} bytes, truncated): ${previewOf(text, APPROVAL_ARGS_PREVIEW_BYTES)}…`;
 }
 
+/** An item's question as the bot asked it, without the arguments an ungated approval wrote behind it. */
+export function askedQuestion(item: Pick<NeedsYouItem, 'question' | 'approvedArgs'>): string {
+  if (typeof item.approvedArgs !== 'string') return item.question;
+  const shown = renderQuestionWithCanonical('', item.approvedArgs);
+  return item.question.endsWith(shown) ? item.question.slice(0, -shown.length) : item.question;
+}
+
 /**
  * Render a question with the canonical arguments an ungated approval covers,
  * so the operator reads exactly what the digest binds. Arguments larger than
@@ -507,10 +640,26 @@ export function renderApprovalQuestion(question: string, ...given: [args?: unkno
   return renderQuestionWithCanonical(question, text);
 }
 
+/** What an item stores about the action it shows, nothing when it shows none. */
+function actionFacts(action: string | null): Pick<NeedsYouItem, 'actionDigest' | 'masked' | 'commandKinds'> {
+  if (action === null) return {};
+  const parsed = JSON.parse(action) as unknown;
+  const command = isPlainObject(parsed) ? parsed.command : undefined;
+  return {
+    actionDigest: actionDigestOf(action),
+    masked: isMaskedAction(action),
+    ...(typeof command === 'string' ? { commandKinds: commandKinds(command) } : {}),
+  };
+}
+
 /**
- * Bind an ungated-kind item at ask time to a digest of its arguments and a
- * fresh one-time nonce, and show the arguments in its question. A gated kind
- * is returned unchanged, and only an open, unbound, unspent item is bound.
+ * Store on an item at ask time what it asks for and which action it shows.
+ * An ungated-kind approval is also bound to a digest of its arguments and a
+ * fresh one-time nonce, and its question shows the arguments. A gated kind
+ * is bound to nothing and keeps the arguments it named beside the question,
+ * and only an open, unbound, unspent item is bound. A question that asks for
+ * an answer is bound to nothing and carries no grant, so no answer to it can
+ * be read as an approval.
  *
  * @param item - The item a parked run raised.
  * @param args - The arguments the action will run with.
@@ -518,8 +667,8 @@ export function renderApprovalQuestion(question: string, ...given: [args?: unkno
  */
 export function prepareApprovalItem(item: NeedsYouItem, ...given: [args?: unknown]): Result<NeedsYouItem> {
   const kind = approvalKindOf(item);
-  if (!isUngatedActionKind(kind)) return { ok: true, value: item };
-  if (item.answer !== null) return { ok: false, reason: 'item-answered' };
+  const isBound = isUngatedActionKind(kind);
+  if (isBound && item.answer !== null) return { ok: false, reason: 'item-answered' };
   if (item.nonceSpentAt !== undefined && item.nonceSpentAt !== null) return { ok: false, reason: 'approval-reused' };
   if ((item.argsDigest ?? null) !== null || (item.nonce ?? null) !== null) return { ok: false, reason: 'approval-already-bound' };
   if (needsYouState(item) !== 'open') return { ok: false, reason: 'item-expired' };
@@ -530,10 +679,16 @@ export function prepareApprovalItem(item: NeedsYouItem, ...given: [args?: unknow
     if (error instanceof CanonicalArgumentsError) return { ok: false, reason: 'args-invalid', detail: error.message };
     throw error;
   }
+  const action = canonical === '{}' ? null : canonical;
+  const asks = asksOf({ question: item.question, options: item.options, action });
+  if (asks === 'answer') return { ok: true, value: { ...item, asks, grants: null } };
+  const facts = { asks, ...actionFacts(action) };
+  if (!isBound) return { ok: true, value: { ...item, ...facts, ...(action === null ? {} : { shownArgs: action }) } };
   return {
     ok: true,
     value: {
       ...item,
+      ...facts,
       question: renderQuestionWithCanonical(item.question, canonical),
       approvalKind: kind,
       approvedArgs: canonical,
@@ -564,7 +719,7 @@ export function writeNeedsYouItem(stateRoot: string, item: NeedsYouItem): Result
 }
 
 /** A stored answer with its optional fields filled in. The surface stays absent when none was stored. */
-export type NormalizedAnswer = Required<Omit<NeedsYouAnswer, 'surface' | 'grantId'>> & Pick<NeedsYouAnswer, 'surface' | 'grantId'>;
+export type NormalizedAnswer = Required<Pick<NeedsYouAnswer, 'text' | 'answeredAt' | 'by' | 'scope'>> & Pick<NeedsYouAnswer, 'surface' | 'grantId' | 'grantFrom' | 'grantUntil'>;
 
 /**
  * Fill in an answer's optional fields. A read never rewrites the file on disk,
@@ -581,6 +736,8 @@ export function normalizeAnswer(answer: NeedsYouAnswer): NormalizedAnswer {
     scope: answer.scope ?? 'once',
     ...(typeof answer.surface === 'string' ? { surface: answer.surface } : {}),
     ...(typeof answer.grantId === 'string' ? { grantId: answer.grantId } : {}),
+    ...(typeof answer.grantFrom === 'string' ? { grantFrom: answer.grantFrom } : {}),
+    ...(typeof answer.grantUntil === 'string' ? { grantUntil: answer.grantUntil } : {}),
   };
 }
 
@@ -666,7 +823,7 @@ export function withdrawnCause(
   }
   // The fatigue question is the runtime's own stop notice, which the enable verb and the operator answer
   // while the bot is still disabled; its switch must not withdraw the one question that asks to lift it.
-  if (disabled && !isFatigueQuestion(item.question)) return 'bot-disabled';
+  if (disabled && !isFatigueItem(item)) return 'bot-disabled';
   let approval = cache.approvals.get(item.botId);
   if (approval === undefined) {
     approval = readApproval(stateRoot, identity, item.botId);
@@ -834,62 +991,121 @@ export function itemAwaitingResume(stateRoot: string, identity: string, botId: s
   return waiting?.item ?? null;
 }
 
-/** What a denied grant tells the resumed run, so a refusal is never read as a go-ahead. */
+/** The most characters the words of an answer may hold, so the next prompt can be measured before the question is asked. */
+export const ANSWER_TEXT_MAX = 2000;
+
+/** What a plain no tells the resumed run, so a refusal is never read as a go-ahead. */
 const DECLINED_INSTRUCTION = 'The operator declined this action. Do not do it and do not reach the same result another way. Say in your output that it was not done, and carry on only with work that does not need it.';
 
+/** What a no with words tells it. The words may ask for the same result another way, so they decide that. */
+const DECLINED_WITH_WORDS_INSTRUCTION = "The operator declined this action. Do not do it. Follow the operator's words instead. Do not reach the same result another way unless those words say so.";
+
+/** What an answer tells it, because a run that reads `yes` could take it for the go-ahead of an action. */
+const ANSWER_INSTRUCTION = 'This is an answer and not an approval. Ask again before an action that needs one.';
+
+/** What one of the offered options tells it. Told to ask again, a run would ask a person the same question twice. */
+const OPTION_INSTRUCTION = 'This settles the question above and nothing else. Ask again before any action the question does not name.';
+
+/** One file in backticks. A colon or a backslash would let an address or another kind of place stand there. */
+const FILE_IN_QUESTION = '`[^`\\s:\\\\]+`';
+
 /**
- * The prompt of a run resumed after an answer: the parked run's own prompt,
- * then the question and the answer. The parked prompt already names the bound
- * spec folder, so the resumed run binds the same one. When the item carries a
- * grant the prompt also names the scope the operator granted. A denial tells
- * the run not to do the declined action and not to reach the same result
- * another way. An item with no grant gets exactly the prompt it got before.
+ * The questions an offered option settles: the two the factory bots print word for word. An option passes none of the
+ * checks an approval does, so any other question stays an answer. Judging the words instead cannot work, since a
+ * payment or a delete can be asked for in words no list holds.
+ */
+const SETTLED_BY_OPTION = [
+  /^Plan [\w/-]+ is ready\. Do you approve it\?$/,
+  new RegExp(`^May I change ${FILE_IN_QUESTION}(?:(?:, | and |, and )${FILE_IN_QUESTION})*\\?$`),
+];
+
+/** Whether an answer settles its question: one of the fixed questions, answered with an option it offered. */
+function settlesQuestion(item: NeedsYouItem, question: string, text: string): boolean {
+  return (item.options ?? []).some((option) => picksOption(option.trim(), text)) && SETTLED_BY_OPTION.some((fixed) => fixed.test(question));
+}
+
+/**
+ * Whether an answer picks this option, alone or with words after it, such as `change: keep the name`. The publisher
+ * reads an approve with it too, so on the fixed questions a bot
+ * and the check of its edits read one text the same way.
+ */
+export function picksOption(option: string, text: string): boolean {
+  const said = text.trim();
+  // The option has to end there, or `approved? no` and `approve nothing yet` would count as `approve`.
+  return option !== '' && said.startsWith(option) && /^(?:\s*[\n:,.!]|$)/.test(said.slice(option.length));
+}
+
+/**
+ * Whether an answered approval says no. The scope given stands. Only an answer stored before a scope was written
+ * beside it is read by its words, so an old no never approves.
+ */
+export function isDeclined(item: NeedsYouItem): boolean {
+  if (item.answer === null || itemAsks(item) === 'answer') return false;
+  const granted = item.grants?.scope ?? null;
+  return item.answer.scope === 'deny' || granted === 'deny' || (granted === null && isNoAnswer(item.answer.text));
+}
+
+/**
+ * The questions of a chain that are over once an item is answered, for the next item to carry: those the item already
+ * carries and then its own.
+ */
+export function earlierOf(item: NeedsYouItem): EarlierQuestion[] {
+  const own = item.answer === null ? [] : [{ question: askedQuestion(item), answer: item.answer.text }];
+  return [...(item.earlier ?? []), ...own];
+}
+
+/**
+ * The prompt of a run resumed after an answer: the prompt of the first run of
+ * the chain, then the older questions, then the newest question and answer. It
+ * is never built from the prompt of the run that asked, because that one holds
+ * the action an older yes approved, and a third run would read it as approved
+ * twice. The first prompt already names the bound spec folder, so the resumed
+ * run binds the same one.
+ *
+ * Only the newest answer writes an action line. A yes names the approved
+ * action, a no names the declined one, and an answer to a question that asked
+ * for no approval names none. It says that it settles only that question when
+ * it is an offered option of a fixed factory question, that it was
+ * declined when the person said so with the scope, and else that it approves
+ * nothing.
  *
  * @returns The prompt, or `item-not-answered` for an item with no answer.
  */
 export function buildResumedPrompt(item: NeedsYouItem): Result<string> {
   if (item.answer === null) return { ok: false, reason: 'item-not-answered' };
-  const lines = [
-    item.prompt,
-    '',
-    'An earlier run of this bot stopped to ask the operator a question. The operator has answered it.',
-    `Question: ${item.question}`,
-  ];
-  if (item.options !== null && item.options.length > 0) lines.push(`Options offered: ${item.options.join(' | ')}`);
-  lines.push(`Answer: ${item.answer.text}`);
-  if (item.argsDigest !== undefined && item.argsDigest !== null && typeof item.approvedArgs === 'string') {
-    lines.push(`Approved arguments (use exactly these): ${item.approvedArgs}`);
+  const isApproval = itemAsks(item) === 'approval';
+  const question = askedQuestion(item);
+  const lines = [item.basePrompt ?? item.prompt, ''];
+  for (const older of item.earlier ?? []) {
+    // On one line, so an older answer of several lines cannot stand there as a line of its own.
+    lines.push(`Earlier question: ${older.question} Answer: ${older.answer.replace(/\s+/g, ' ').trim()}. This is over and approves nothing now.`);
   }
-  const grant = item.grants ?? null;
-  if (grant !== null && grant.scope !== null) lines.push(`Granted scope: ${grant.scope}`);
-  if (grant !== null && grant.scope === 'deny') {
-    lines.push(`Declined action: ${grant.action} (kind ${grant.kind})`, DECLINED_INSTRUCTION);
+  lines.push('An earlier run of this bot stopped to ask the operator a question. The operator has answered it.', `Question: ${question}`);
+  if (!isApproval && item.options !== null && item.options.length > 0) lines.push(`Options offered: ${item.options.join(' | ')}`);
+  lines.push(`Answer: ${item.answer.text}`);
+  if (!isApproval) {
+    if (item.answer.scope === 'deny') {
+      lines.push(isNoAnswer(item.answer.text) ? DECLINED_INSTRUCTION : DECLINED_WITH_WORDS_INSTRUCTION);
+      return { ok: true, value: lines.join('\n') };
+    }
+    lines.push(settlesQuestion(item, question, item.answer.text) ? OPTION_INSTRUCTION : ANSWER_INSTRUCTION, 'Continue the work from where that run stopped, following the answer.');
+    return { ok: true, value: lines.join('\n') };
+  }
+  const action = itemAction(item);
+  const scope = item.grants?.scope ?? null;
+  if (scope !== null) lines.push(`Granted scope: ${scope}`);
+  if (isDeclined(item)) {
+    lines.push(`Declined action: ${action ?? question}`, isNoAnswer(item.answer.text) ? DECLINED_INSTRUCTION : DECLINED_WITH_WORDS_INSTRUCTION);
   } else {
+    if (action !== null) lines.push(`Approved action (use exactly this, ask again for anything else): ${action}`);
     lines.push('Continue the work from where that run stopped, following the answer.');
   }
   return { ok: true, value: lines.join('\n') };
 }
 
-/** What the ladder decided for one question, and the live grant that answered it, a kind grant or the bot's bypass, if one did. */
-export interface GrantCheck {
-  decision: ApprovalDecision;
-  grant: StandingGrant | BypassGrant | null;
-}
-
-/**
- * Ask the ladder about one question of one bot, reading the live standing
- * grant for the question's kind first, so a grant stops the item asking.
- *
- * @returns The decision and the grant behind it, null when the bot asks.
- */
-export function checkStandingGrant(stateRoot: string, identity: string, botId: string, kind: ActionKind, now: Date = new Date()): GrantCheck {
-  const grant = readLiveGrant(stateRoot, identity, botId, kind, now);
-  return { decision: decideApproval({ kind, grant }), grant };
-}
-
 /**
  * Settle a question a live standing grant answers. The item is written
- * answered `approve` by the operator who gave the grant, with scope once and
+ * answered `approve`, or `yes` where it asked for no approval, by the operator who gave the grant, with scope once and
  * the grant's id, and its resume is queued the way an operator's answer queues
  * it, so the bot never waits on a question the operator already approved and a
  * reader can tell the grant answered it.
@@ -905,7 +1121,7 @@ export function checkStandingGrant(stateRoot: string, identity: string, botId: s
 export function answerByGrant(input: {
   stateRoot: string;
   item: NeedsYouItem;
-  grant: Pick<StandingGrant, 'grantId' | 'grantedBy'>;
+  grant: Pick<AnyGrant, 'grantId' | 'grantedBy' | 'grantedAt' | 'expiresAt'>;
   checkoutRoot: string;
   enqueue: (stateRoot: string, request: QueuedRequest) => Result<EnqueueResult>;
   now?: Date;
@@ -923,7 +1139,7 @@ export function answerByGrant(input: {
 function answerByGrantLocked(input: {
   stateRoot: string;
   item: NeedsYouItem;
-  grant: Pick<StandingGrant, 'grantId' | 'grantedBy'>;
+  grant: Pick<AnyGrant, 'grantId' | 'grantedBy' | 'grantedAt' | 'expiresAt'>;
   checkoutRoot: string;
   enqueue: (stateRoot: string, request: QueuedRequest) => Result<EnqueueResult>;
   now?: Date;
@@ -937,7 +1153,7 @@ function answerByGrantLocked(input: {
   if (item.answer !== null) return { ok: false, reason: 'item-answered-differently', detail: `answered at ${normalizeAnswer(item.answer).answeredAt}` };
   const cause = withdrawnCause({ stateRoot: input.stateRoot, identity: item.identity, item, checkoutRoot: input.checkoutRoot });
   if (cause !== null) return { ok: false, reason: 'item-withdrawn', detail: cause };
-  const answered: NeedsYouItem = { ...item, answer: { text: 'approve', answeredAt, by: grant.grantedBy, scope: 'once', grantId: grant.grantId }, grants: item.grants === undefined || item.grants === null ? null : { ...item.grants, scope: 'once', grantedBy: grant.grantedBy, grantedAt: answeredAt } };
+  const answered: NeedsYouItem = { ...item, answer: { text: itemAsks(item) === 'approval' ? 'approve' : 'yes', answeredAt, by: grant.grantedBy, scope: 'once', grantId: grant.grantId, grantFrom: grant.grantedAt, grantUntil: grant.expiresAt }, grants: item.grants === undefined || item.grants === null ? null : { ...item.grants, scope: 'once', grantedBy: grant.grantedBy, grantedAt: answeredAt } };
   const written = writeNeedsYouItem(input.stateRoot, answered);
   if (!written.ok) return written;
   const request = buildRequest({ kind: 'resume', workflowId: item.botId, source: ANSWER_SOURCE, eventId: item.id, origin: `standing grant ${grant.grantId} for needs-you item ${item.id}`, conversationId: item.conversationId ?? null, delivery: item.replyTarget ?? null, target: { identity: item.identity, path: input.checkoutRoot }, now });
@@ -1389,6 +1605,7 @@ export function raiseListenerRejection(input: ListenerRejectionInput): Result<{ 
     answer: null,
     resumeRequestId: null,
     kind: 'failure-notice',
+    notice: 'failure',
     grants: {
       kind: classified.value,
       action: clipAction(question),

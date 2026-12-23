@@ -8,8 +8,9 @@ use std::time::{Duration, Instant};
 
 use super::common::fixture::Fixture;
 use super::support::*;
+use bots_tui::ids::Surface;
 use bots_tui::keys::Key;
-use bots_tui::state::Msg;
+use bots_tui::state::Effect;
 
 /// Writes one marker file beside the log, which the fixture holds a call on or lets it go with.
 fn write_marker(fx: &Fixture, name: &str) {
@@ -30,116 +31,93 @@ fn wait_for_line(fx: &Fixture, line: &str, limit: Duration) -> bool {
     }
 }
 
+/// The effect of one yes, as the card sends it.
+fn a_yes() -> Vec<Effect> {
+    let mut state = open(permission());
+    press(&mut state, Key::Char('1'));
+    let effects = press(&mut state, Key::Enter);
+    assert!(sent(&effects).is_some());
+    effects
+}
+
 /// A quit returns at once while the answer child still runs, and its unread stdout is null.
 #[test]
 fn quit_does_not_wait_for_answer() {
-    flow(
-        "af-quit-does-not-wait-for-answer",
-        "hold-answer",
-        |app, fx| {
-            open(app, HELLO);
-            assert_eq!(
-                press(app, Key::Char('y')),
-                None,
-                "the approve key sends no quit"
-            );
-            assert_eq!(
-                press(app, Key::Enter),
-                None,
-                "the sending Enter sends no quit"
-            );
-            assert!(
-                wait_for_line(fx, "fixture-answer-started", Duration::from_secs(5)),
-                "{:?}",
-                fx.logged()
-            );
+    let desk = desk("af-quit-does-not-wait-for-answer", "hold-answer");
+    a_yes().iter().for_each(|effect| desk.worker.submit(effect));
+    let logged = || desk.fx.logged();
+    assert!(
+        wait_for_line(&desk.fx, "fixture-answer-started", Duration::from_secs(5)),
+        "{:?}",
+        logged()
+    );
 
-            let started = Instant::now();
-            assert_eq!(app.handle(Msg::InputClosed), Some(0));
-            assert!(
-                started.elapsed() < Duration::from_millis(1000),
-                "the quit waited {:?} for the answer child",
-                started.elapsed()
-            );
-
-            let logged = fx.logged();
-            assert!(
-                !logged.iter().any(|line| line == "fixture-answer-done"),
-                "the loop returned before the child exited: {logged:?}"
-            );
-            // Stderr stays a pipe because a refused answer's line is read from it.
-            assert!(
-                logged
-                    .iter()
-                    .any(|line| line.starts_with("fixture-fds stdout=null")),
-                "{logged:?}"
-            );
-            // The answer waits on this marker, so it is still running until the test writes it.
-            write_marker(fx, "release-answer");
-            assert!(
-                wait_for_line(fx, "fixture-answer-done", Duration::from_secs(5)),
-                "the child was left running rather than killed: {:?}",
-                fx.logged()
-            );
-        },
+    let started = Instant::now();
+    desk.worker.shutdown();
+    assert!(
+        started.elapsed() < Duration::from_millis(1000),
+        "the quit waited {:?} for the answer child",
+        started.elapsed()
+    );
+    assert!(
+        !logged().iter().any(|line| line == "fixture-answer-done"),
+        "the worker returned before the child exited: {:?}",
+        logged()
+    );
+    // Stderr stays a pipe because a refused answer's line is read from it.
+    assert!(
+        logged()
+            .iter()
+            .any(|line| line.starts_with("fixture-fds stdout=null")),
+        "{:?}",
+        logged()
+    );
+    // The answer waits on this marker, so it is still running until the test writes it.
+    write_marker(&desk.fx, "release-answer");
+    assert!(
+        wait_for_line(&desk.fx, "fixture-answer-done", Duration::from_secs(5)),
+        "the child was left running rather than killed: {:?}",
+        logged()
     );
 }
 
 /// A quit starts a queued answer detached, so its stdin, stdout and stderr are all null.
 #[test]
 fn quit_starts_a_queued_answer_detached() {
-    flow(
+    let desk = desk(
         "af-quit-starts-a-queued-answer-detached",
         "slow-hold-answer",
-        |app, fx| {
-            open(app, HELLO);
-            // The reads before this one ran unheld, so the hold is written once they have landed.
-            write_marker(fx, "hold-reads");
-            app.handle(Msg::Tick {
-                now: NOW_MS + 10_000,
-            });
-            assert!(
-                wait_for_line(fx, "fixture-read-held", Duration::from_secs(5)),
-                "{:?}",
-                fx.logged()
-            );
-            assert_eq!(
-                press(app, Key::Char('y')),
-                None,
-                "the approve key sends no quit"
-            );
-            assert_eq!(
-                press(app, Key::Enter),
-                None,
-                "the sending Enter queues the answer behind the running read"
-            );
-
-            let started = Instant::now();
-            assert_eq!(app.handle(Msg::InputClosed), Some(0));
-            assert!(
-                started.elapsed() < Duration::from_millis(1500),
-                "the quit waited {:?} for the queued answer",
-                started.elapsed()
-            );
-            // The answer waits on this marker, so it is still running until the test writes it.
-            write_marker(fx, "release-answer");
-
-            assert!(
-                wait_for_line(
-                    fx,
-                    "fixture-fds stdout=null stderr=null",
-                    Duration::from_secs(5)
-                ),
-                "{:?}",
-                fx.logged()
-            );
-            assert!(
-                wait_for_line(fx, "fixture-answer-done", Duration::from_secs(5)),
-                "{:?}",
-                fx.logged()
-            );
-        },
     );
+    let logged = || desk.fx.logged();
+    write_marker(&desk.fx, "hold-reads");
+    desk.worker.submit(&Effect::Fetch {
+        surface: Surface::Inbox,
+        bot: None,
+        generation: 1,
+    });
+    assert!(
+        wait_for_line(&desk.fx, "fixture-read-held", Duration::from_secs(5)),
+        "{:?}",
+        logged()
+    );
+    a_yes().iter().for_each(|effect| desk.worker.submit(effect));
+
+    let started = Instant::now();
+    desk.worker.shutdown();
+    assert!(
+        started.elapsed() < Duration::from_millis(1500),
+        "the quit waited {:?} for the queued answer",
+        started.elapsed()
+    );
+    // The answer waits on this marker, so it is still running until the test writes it.
+    write_marker(&desk.fx, "release-answer");
+    for line in ["fixture-fds stdout=null stderr=null", "fixture-answer-done"] {
+        assert!(
+            wait_for_line(&desk.fx, line, Duration::from_secs(5)),
+            "{:?}",
+            logged()
+        );
+    }
 }
 
 /// The hold scenarios wait on marker files, so a fixed sleep of a second or more cannot come back.

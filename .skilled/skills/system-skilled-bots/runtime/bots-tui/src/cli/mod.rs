@@ -8,6 +8,8 @@
 mod argv;
 /// Starts, waits for and kills a child process.
 mod child;
+/// Follows a run's steps through a child that stays open.
+mod follow;
 /// Turns a child's stdout and stderr into payloads, lines and refusals.
 mod parse;
 /// The read calls: status, lists, refresh and transcripts.
@@ -32,19 +34,24 @@ use crate::ids::{BotId, ItemId, Surface};
 use crate::state::{FailKind, Payload, Scope};
 
 pub use argv::{verb, Program};
+pub use follow::{follow, follow_outcome, FollowJob};
 pub use parse::{
-    first_line, parse_conversations, parse_grants, parse_payload, parse_run, parse_timeline,
-    parse_transcript, parse_transcript_as, refusal_name, run_helper,
+    first_line, parse_conversations, parse_grants, parse_payload, parse_permissions, parse_run,
+    parse_timeline, parse_transcript, parse_transcript_as, refusal_name, run_helper,
 };
 pub use read::{
-    chat_list, chat_transcript, chat_transcript_in, grants, read, read_refresh, run_show, show,
+    chat_list, chat_transcript, chat_transcript_in, grants, permissions, read, read_refresh,
+    run_show, show,
 };
 pub use write::{
     answer, answer_detached, chat_send, chat_send_in, chat_send_watched, rename, revoke_detached,
-    revoke_grant, send_verb, send_verb_detached, send_verb_unbounded,
+    send_answer, send_answer_detached, send_verb, send_verb_detached, send_verb_unbounded,
+    take_back, take_back_detached, take_permission,
 };
 
-use parse::{check_version_for, exit_line, no_payload_for};
+use parse::{
+    check_version_for, exit_line, no_payload_for, parse_revoked, parse_take_back, parse_with_note,
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TESTS
@@ -206,6 +213,24 @@ mod tests {
                 "approve"
             ])
             .as_slice()
+        );
+    }
+
+    /// A follow names its run and its place only when it has them, and always ends its options.
+    #[test]
+    fn follow_argv_carries_the_run_and_the_place() {
+        let program = Program::production(Path::new("/s"), Path::new("/r"));
+        let bot = BotId("hello".into());
+        assert_eq!(
+            program.follow_argv(&bot, None, 0)[1..],
+            strings(&["show", "--follow", "--jsonl", "--repo", "/r", "--", "hello"])
+        );
+        assert_eq!(
+            program.follow_argv(&bot, Some("r1"), 7)[1..],
+            strings(&[
+                "show", "--follow", "--jsonl", "--run", "r1", "--after", "7", "--repo", "/r", "--",
+                "hello"
+            ])
         );
     }
 
@@ -538,6 +563,27 @@ mod tests {
         assert_eq!(refusal_name("bots: index locked"), None);
         assert_eq!(refusal_name("bots: --as needs a tty"), None);
         assert_eq!(refusal_name("item-expired"), None);
+    }
+
+    /// One question nobody can read, for its broken string or for its shape, hides no other one.
+    #[test]
+    fn a_question_that_cannot_be_read_hides_no_other() {
+        let good = r#"{"id":"20261125T211204Z-7c1e9a40","botId":"hello"}"#;
+        let broken = r#"{"id":"a","question":"\ud800"}"#;
+        let ids = |stdout: &str| match parse_with_note(Surface::Inbox, stdout) {
+            Ok((Payload::Inbox(items), note)) => (items.len(), items[0].id.0.clone(), note),
+            other => panic!("expected questions, got {other:?}"),
+        };
+        let id = "20261125T211204Z-7c1e9a40".to_string();
+        let one = format!(r#"{{"version":2,"items":[{broken},{good}]}}"#);
+        let note = "1 question could not be read. See bots inbox.".to_string();
+        assert_eq!(ids(&one), (1, id.clone(), Some(note)));
+        let two = format!(r#"{{"version":2,"items":[{broken},{good},7]}}"#);
+        let note = "2 questions could not be read. See bots inbox.".to_string();
+        assert_eq!(ids(&two), (1, id.clone(), Some(note)));
+        let all = format!(r#"{{"version":2,"items":[{good}]}}"#);
+        assert_eq!(ids(&all), (1, id, None));
+        assert!(parse_payload(Surface::Inbox, r#"{"version":2}"#).is_err());
     }
 
     #[test]

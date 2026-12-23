@@ -1,5 +1,5 @@
 {
-  "corpusHash": "3f8893171970f0bfa3dbe0d72b2699691473e3ece6cfa7088514f7af45bbdbb1",
+  "corpusHash": "ccba624dcf6cb3cac9a35ecf80211883f642e0b657b42dbe9c3de769c3433ad7",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31281,
+  "includedPathCount": 31344,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -5553,6 +5553,7 @@
     ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.5.0.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.6.0.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.7.0.md",
+    ".skilled/skills/sk-doc/sk-create-with-human-voice/changelog/v1.2.8.0.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/manual-testing-playbook/scope-gate/accuracy-outranks-the-standard.md",
     ".skilled/skills/sk-doc/sk-create-with-human-voice/manual-testing-playbook/scope-gate/code-and-quotations-untouched.md",
@@ -7145,6 +7146,7 @@
     ".skilled/skills/system-deep-loop/changelog/v2.3.14.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.15.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.16.0.md",
+    ".skilled/skills/system-deep-loop/changelog/v2.3.17.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.2.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.3.0.md",
     ".skilled/skills/system-deep-loop/changelog/v2.3.4.0.md",
@@ -8110,6 +8112,8 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.0.6.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.0.7.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.1.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.2.0.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
@@ -8782,6 +8786,8 @@
     ".skilled/skills/system-spec-kit/changelog/v2.19.5.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.6.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.7.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.8.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.9.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.2.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.3.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.4.0.0.md",
@@ -22228,6 +22234,63 @@
     "specs/system-skilled-bots/007-software-factory/goal.md",
     "specs/system-skilled-bots/007-software-factory/shared-contract.md",
     "specs/system-skilled-bots/007-software-factory/spec.md",
+    "specs/system-skilled-bots/008-live-run-view/001-multi-line-secret-scan/acceptance-criteria.md",
+    "specs/system-skilled-bots/008-live-run-view/001-multi-line-secret-scan/goal.md",
+    "specs/system-skilled-bots/008-live-run-view/001-multi-line-secret-scan/implementation-summary.md",
+    "specs/system-skilled-bots/008-live-run-view/001-multi-line-secret-scan/plan.md",
+    "specs/system-skilled-bots/008-live-run-view/001-multi-line-secret-scan/spec.md",
+    "specs/system-skilled-bots/008-live-run-view/001-multi-line-secret-scan/tasks.md",
+    "specs/system-skilled-bots/008-live-run-view/002-small-window-fixes/acceptance-criteria.md",
+    "specs/system-skilled-bots/008-live-run-view/002-small-window-fixes/decision-record.md",
+    "specs/system-skilled-bots/008-live-run-view/002-small-window-fixes/goal.md",
+    "specs/system-skilled-bots/008-live-run-view/002-small-window-fixes/implementation-summary.md",
+    "specs/system-skilled-bots/008-live-run-view/002-small-window-fixes/plan.md",
+    "specs/system-skilled-bots/008-live-run-view/002-small-window-fixes/spec.md",
+    "specs/system-skilled-bots/008-live-run-view/002-small-window-fixes/tasks.md",
+    "specs/system-skilled-bots/008-live-run-view/003-step-recorder-and-follow/acceptance-criteria.md",
+    "specs/system-skilled-bots/008-live-run-view/003-step-recorder-and-follow/goal.md",
+    "specs/system-skilled-bots/008-live-run-view/003-step-recorder-and-follow/implementation-summary.md",
+    "specs/system-skilled-bots/008-live-run-view/003-step-recorder-and-follow/plan.md",
+    "specs/system-skilled-bots/008-live-run-view/003-step-recorder-and-follow/spec.md",
+    "specs/system-skilled-bots/008-live-run-view/003-step-recorder-and-follow/tasks.md",
+    "specs/system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps/acceptance-criteria.md",
+    "specs/system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps/goal.md",
+    "specs/system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps/implementation-summary.md",
+    "specs/system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps/plan.md",
+    "specs/system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps/spec.md",
+    "specs/system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps/tasks.md",
+    "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/acceptance-criteria.md",
+    "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/decision-record.md",
+    "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/goal.md",
+    "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/implementation-summary.md",
+    "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/plan.md",
+    "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/spec.md",
+    "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/tasks.md",
+    "specs/system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps/acceptance-criteria.md",
+    "specs/system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps/decision-record.md",
+    "specs/system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps/goal.md",
+    "specs/system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps/implementation-summary.md",
+    "specs/system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps/plan.md",
+    "specs/system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps/spec.md",
+    "specs/system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps/tasks.md",
+    "specs/system-skilled-bots/008-live-run-view/007-step-search-and-depth/acceptance-criteria.md",
+    "specs/system-skilled-bots/008-live-run-view/007-step-search-and-depth/goal.md",
+    "specs/system-skilled-bots/008-live-run-view/007-step-search-and-depth/implementation-summary.md",
+    "specs/system-skilled-bots/008-live-run-view/007-step-search-and-depth/plan.md",
+    "specs/system-skilled-bots/008-live-run-view/007-step-search-and-depth/spec.md",
+    "specs/system-skilled-bots/008-live-run-view/007-step-search-and-depth/tasks.md",
+    "specs/system-skilled-bots/008-live-run-view/008-design-perfection/acceptance-criteria.md",
+    "specs/system-skilled-bots/008-live-run-view/008-design-perfection/decision-record.md",
+    "specs/system-skilled-bots/008-live-run-view/008-design-perfection/design/drawings.md",
+    "specs/system-skilled-bots/008-live-run-view/008-design-perfection/goal.md",
+    "specs/system-skilled-bots/008-live-run-view/008-design-perfection/implementation-summary.md",
+    "specs/system-skilled-bots/008-live-run-view/008-design-perfection/plan.md",
+    "specs/system-skilled-bots/008-live-run-view/008-design-perfection/spec.md",
+    "specs/system-skilled-bots/008-live-run-view/008-design-perfection/tasks.md",
+    "specs/system-skilled-bots/008-live-run-view/decision-record.md",
+    "specs/system-skilled-bots/008-live-run-view/goal.md",
+    "specs/system-skilled-bots/008-live-run-view/shared-contract.md",
+    "specs/system-skilled-bots/008-live-run-view/spec.md",
     "specs/system-skilled-bots/009-tsconfig-load-hole/acceptance-criteria.md",
     "specs/system-skilled-bots/009-tsconfig-load-hole/goal.md",
     "specs/system-skilled-bots/009-tsconfig-load-hole/implementation-summary.md",
@@ -31305,7 +31368,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "e70abaa62029b5f06b5687c757a5c5853e53c6cd555a2d03eecd5a25440577de",
+  "manifestHash": "fe237a6520a2f581a9f47d1353069ee00b41f0a4f9c9bb4b0c107bc624b96751",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41657,6 +41720,42 @@
     },
     {
       "path": "specs/system-skilled-bots/007-software-factory/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/001-multi-line-secret-scan/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/002-small-window-fixes/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/003-step-recorder-and-follow/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/006-chat-and-bots-list-steps/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/007-step-search-and-depth/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/008-design-perfection/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/008-live-run-view/scratch",
       "reason": "excluded directory"
     },
     {

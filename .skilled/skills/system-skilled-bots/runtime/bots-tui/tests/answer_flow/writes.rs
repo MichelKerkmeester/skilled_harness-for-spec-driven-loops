@@ -2,170 +2,77 @@
 // MODULE: Answer Flow Write Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The answers that write, checked argv by argv.
+//! What the CLI is called with, read from the log of the fake one, and what its reply does.
+
+use serde_json::json;
 
 use super::support::*;
-use bots_tui::ids::ItemId;
 use bots_tui::keys::Key;
 
-/// On the card the deny and approve keys pick into review, and the Enter that follows writes the
-/// deny scope or the once scope, each with its own word.
+/// Each answer reaches the CLI with its own scope, its wait and its place, and closes its card.
 #[test]
-fn argv_is_exactly_answer_id_text_scope() {
-    flow(
-        "af-argv-is-exactly-answer-id-text-scope",
-        "ok",
-        |app, fx| {
-            open(app, HELLO);
-            assert_frame("Decision overlay, idle", &draw(app), &[]);
-            assert_frame_at("Decision overlay, idle", 120, 40, &draw_wide(app), &[]);
-            assert_eq!(
-                press(app, Key::Char('n')),
-                None,
-                "the deny key sends no quit"
-            );
-            assert_eq!(
-                press(app, Key::Enter),
-                None,
-                "the sending Enter sends no quit"
-            );
-            assert!(app.settle(SETTLE), "the deny lands");
-            assert_eq!(answers(fx), vec![answer_line(fx, "deny", HELLO, "deny")]);
-            assert_eq!(phase(app), None, "the overlay closes on the reply");
+fn each_answer_reaches_the_cli_as_the_card_said() {
+    let place = json!({
+        "asks": "approval",
+        "args": { "channel": "#releases" },
+        "masked": false,
+        "kindShown": "post",
+        "standing": {
+            "offer": true, "kind": "post", "covers": "place",
+            "target": { "type": "channel", "value": "#releases" }, "maxHours": 24
         },
-    );
-
-    flow(
-        "af-argv-is-exactly-answer-id-text-scope-approve",
-        "ok",
-        |app, fx| {
-            open(app, HELLO);
-            assert_eq!(
-                press(app, Key::Char('y')),
-                None,
-                "the approve key sends no quit"
-            );
-            assert_eq!(
-                press(app, Key::Enter),
-                None,
-                "the sending Enter sends no quit"
-            );
-            assert!(app.settle(SETTLE), "the approve lands");
-            assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "approve")]);
-        },
-    );
-}
-
-/// A digit picks an option only on a card, where it arms the reply for the `Enter` that sends it;
-/// on the page at rest a digit binds nothing.
-#[test]
-fn digit_picks_option_inside_overlay_only() {
-    flow(
-        "af-digit-picks-option-inside-overlay-only",
-        "ok",
-        |app, fx| {
-            assert_eq!(press(app, Key::Char('2')), None, "the digit sends no quit");
-            assert_eq!(phase(app), None, "a digit opens no card");
-            assert!(app.settle(SETTLE), "the digit sends nothing");
-            assert!(answers(fx).is_empty(), "{:?}", answers(fx));
-            assert_reads_logged(fx);
-
-            open(app, DIGEST);
-            let overlay = app
-                .state
-                .overlay
-                .as_ref()
-                .expect("the card holds the prompt");
-            assert_eq!(overlay.item_id, ItemId(DIGEST.to_string()));
-            assert_frame("Choice overlay, numbered options", &draw(app), &[]);
-            assert_frame_at(
-                "Choice overlay, numbered options",
-                120,
-                40,
-                &draw_wide(app),
-                &[],
-            );
-
-            assert_eq!(press(app, Key::Char('2')), None, "the pick sends no quit");
-            assert!(app.settle(SETTLE), "the pick arms and writes nothing");
-            assert!(answers(fx).is_empty(), "{:?}", answers(fx));
-            assert_eq!(press(app, Key::Enter), None, "the send sends no quit");
-            assert!(app.settle(SETTLE), "the pick lands");
-            assert_eq!(answers(fx), vec![answer_line(fx, "once", DIGEST, "chat")]);
-        },
-    );
-}
-
-/// A typed line is armed by the first `Enter` and sent as the answer text with the once scope by
-/// the second.
-#[test]
-fn free_text_answer_writes_typed_line() {
-    flow("af-free-text-answer-writes-typed-line", "ok", |app, fx| {
-        open(app, HELLO);
-        assert_eq!(
-            press(app, Key::Char('t')),
-            None,
-            "the type key sends no quit"
-        );
-        type_text(app, "hold");
-        assert_eq!(press(app, Key::Enter), None, "the arming key sends no quit");
-        assert!(app.settle(SETTLE), "the arming key writes nothing");
-        assert!(answers(fx).is_empty(), "{:?}", answers(fx));
-        assert_eq!(press(app, Key::Enter), None, "the send key sends no quit");
-        assert!(app.settle(SETTLE), "the typed line lands");
-        assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "hold")]);
     });
-}
-
-/// Text mode takes a leading y as text, so a typed line may begin with the approve key.
-#[test]
-fn text_mode_accepts_a_leading_y() {
-    flow("af-text-mode-accepts-a-leading-y", "ok", |app, fx| {
-        open(app, HELLO);
-        press(app, Key::Char('t'));
-        type_text(app, "yes, after the freeze");
-        arm_and_send(app);
-        assert!(app.settle(SETTLE), "the typed line lands");
+    let cases = [
+        (permission(), "1", "--scope once --hold 10", "approve"),
+        (permission(), "3", "--scope deny --hold 10", "deny"),
+        (
+            place,
+            "2",
+            "--scope always --expires 24 --target channel:#releases --hold 10",
+            "approve",
+        ),
+        (replies(), "1", "--hold 10", "#releases"),
+    ];
+    for (at, (fields, number, options, said)) in cases.into_iter().enumerate() {
+        let desk = desk(&format!("af-writes-{at}"), "ok");
+        let mut state = open(fields);
+        type_text(&mut state, number);
+        let effects = press(&mut state, Key::Enter);
+        desk.run(&mut state, &effects);
+        let repo = desk.fx.dir.display();
         assert_eq!(
-            answers(fx),
-            vec![answer_line(fx, "once", HELLO, "yes, after the freeze")]
+            desk.answers(),
+            vec![format!("answer {options} --repo {repo} -- {ASKED} {said}")]
         );
-    });
+        assert_eq!(opened(&state), None);
+        desk.worker.shutdown();
+    }
 }
 
-/// A line that starts with a dash reaches the CLI after the terminator, so it is read as text.
+/// Words that begin with a dash reach the CLI as words.
 #[test]
-fn dash_led_text_follows_the_terminator() {
-    flow(
-        "af-dash-led-text-follows-the-terminator",
-        "ok",
-        |app, fx| {
-            open(app, HELLO);
-            press(app, Key::Char('t'));
-            type_text(app, "-1");
-            arm_and_send(app);
-            assert!(app.settle(SETTLE), "the typed line lands");
-            assert_eq!(answers(fx), vec![answer_line(fx, "once", HELLO, "-1")]);
-        },
+fn words_that_begin_with_a_dash_stay_words() {
+    let desk = desk("af-writes-dash", "ok");
+    let mut state = open(own_words());
+    type_text(&mut state, "--force is fine");
+    let effects = press(&mut state, Key::Enter);
+    desk.run(&mut state, &effects);
+    let logged = desk.answers();
+    assert!(
+        logged[0].ends_with(&format!("-- {ASKED} --force is fine")),
+        "{logged:?}"
     );
+    desk.worker.shutdown();
 }
 
-/// The screen sends reject with the once scope and the runtime records that as a deny, so this test proves the screen's half.
+/// The line the CLI refuses with stands on the card in the app's own words.
 #[test]
-fn review_reject_records_deny() {
-    flow("af-review-reject-records-deny", "ok", |app, fx| {
-        let mut rows = app.state.inbox.rows.clone();
-        rows.push(review_item());
-        inject_inbox(app, rows);
-        open(app, REVIEW);
-        assert_eq!(press(app, Key::Char('2')), None, "the pick sends no quit");
-        assert_eq!(press(app, Key::Enter), None, "the send sends no quit");
-        assert!(app.settle(SETTLE), "the reject lands");
-        assert_eq!(answers(fx), vec![answer_line(fx, "once", REVIEW, "reject")]);
-        assert_eq!(
-            phase(app),
-            None,
-            "the card lets go of the prompt on the reply"
-        );
-    });
+fn a_refusal_of_the_cli_stands_on_the_card() {
+    let desk = desk("af-writes-refused", "refuse-answer-not-approver");
+    let mut state = open(permission());
+    press(&mut state, Key::Char('1'));
+    let effects = press(&mut state, Key::Enter);
+    desk.run(&mut state, &effects);
+    assert!(text(&state).contains("Not sent. You may not answer for this bot."));
+    desk.worker.shutdown();
 }

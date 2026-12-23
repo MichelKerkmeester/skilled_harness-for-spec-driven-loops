@@ -152,7 +152,7 @@ A missing workspace prints the failure envelope with `code=MISSING_WORKSPACE` an
 node --test .skilled/hooks/goal/bin/goal.test.cjs
 ```
 
-Expected result: the summary reports `pass 10` and `fail 0`, with exit status 0. The suite starts the CLI as a child process, so it checks the stream a caller reads.
+Expected result: every test passes, `fail 0`, exit 0. The suite starts the CLI as a child process, so it checks the stream a caller reads.
 
 ---
 

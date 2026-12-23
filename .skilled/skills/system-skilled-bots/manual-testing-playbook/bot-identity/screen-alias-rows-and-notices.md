@@ -1,7 +1,7 @@
 ---
 title: "BOT-171 -- The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id"
 description: "This scenario proves that the bots panel row, the pinned question card and the status bar's finished-run line draw a bot's alias, and that the `Detail` panel's `default bot` field reads the alias with the id beside it."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-171 -- The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id
@@ -26,7 +26,7 @@ The bots panel and the pinned question card are where an operator decides what t
 - Real user request: `Use the nicknames on the bots panel and the question card too.`
 - Prompt: `Use the nicknames on the bots panel and the question card too.`
 - Expected execution process: build the world, open the screen, run two bots from a second shell, read the bots panel, the `Detail` panel and the waiting question, exit, remove the world.
-- Expected signals: a status bar line ` helper done`, a bots panel row `helper`, a `Detail` panel `default bot` field reading `helper (pb-chat)`, a confirm line `Send bots pause to helper (pb-chat)?`, and in the stub variant a `Needs you 1` heading over an `asker` row.
+- Expected signals: a status bar line ` helper done`, a bots panel row `helper`, a `Detail` panel `default bot` field reading `helper (pb-chat)`, a confirm line `Pause helper (pb-chat)?` over `bots pause -- pb-chat`, and in the stub variant a `NEEDS YOU  1` heading over an `asker` row.
 - Desired user-visible outcome: every list reads the chosen name and the id stays one look away.
 - Pass/fail: PASS if the rows read the aliases and the heads carry both names. FAIL if a row reads `pb-chat` or `pb-ask` alone.
 
@@ -48,7 +48,7 @@ The bots panel and the pinned question card are where an operator decides what t
 
 > **The question is stub-only.** In the stub variant `pb-ask` parks `Ship the release now?` through the stub's `STUB:decide=` directive. In the external variant `pb-ask` answers like the others, so the Inbox turn is graded in the stub variant only and the external variant grades the Activity rows and the finished-run line.
 
-> **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
+> **A letter on the page is text.** The bot page opens with the message line holding the keys, and at rest a letter starts a message too. So the rename and the conversation's fields are opened from the command menu: `Ctrl+P`, the word `rename` or `fields`, then `Enter`.
 
 ### Commands
 
@@ -106,28 +106,28 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 2 -- the Activity row and its detail head
 
-- Action: in the second shell run `"$W/pbots" run pb-ask` and wait for it to exit. On the bots panel select the `helper` row with `Up` or `Down` and copy the panel, then press `Tab` and `d` and copy the `Detail` panel.
+- Action: in the second shell run `"$W/pbots" run pb-ask` and wait for it to exit. On the bots panel select the `helper` row with `Up` or `Down` and copy the panel, then press `Ctrl+P`, type `fields`, press `Enter` and copy the `Detail` panel. Press `Esc` to close it.
 - Expected: the panel holds rows named `helper`, `hal`, `asker` and `pb-plain`, and no row named `pb-chat` or `pb-ask`. The `Detail` panel's `default bot` field reads `helper (pb-chat)`.
 
 ### Turn 3 -- the Inbox item (stub variant)
 
-- Action: press `Alt+N` and copy the bots panel and the pinned card.
-- Expected: the panel's `Needs you 1` heading counts the one open item, its row reads `asker`, and the page's pinned card asks `Ship the release now?`.
+- Action: press `Ctrl+N` and copy the bots panel and the pinned card.
+- Expected: the panel's `NEEDS YOU  1` heading counts the one open item, its row reads `asker`, and the page's pinned card asks `Ship the release now?`.
 
 ### Turn 4 -- the pinned card's head row (stub variant)
 
 - Action: stay at 140 columns by 30 rows. Press `Esc` and wait one second, press `Tab`, press `Down` until the bots panel stands on `asker`, press `Tab` and copy the rows above the message line.
-- Expected: the open question draws once as a pinned card above the composer, its head row reads `? asker asks · Decision` and the row under it reads `Ship the release now?`. No row on the page reads `asker asks:`, and the same card draws at 80 columns by 24 rows and at 140 columns by 16 rows, so the window size never decides whether it shows.
+- Expected: the open question draws once as a pinned card above the composer, its head row reads `? asker asks` with the deadline at the right edge and the row under it reads `Ship the release now?`. No row on the page reads `asker asks:`, and the same card draws at 80 columns by 24 rows and at 140 columns by 16 rows, so the window size never decides whether it shows.
 
 ### Turn 5 -- a write confirmation names both
 
-- Action: press `Tab` and select the `helper` row. Press `/`, type `pause`, press `Enter` once and copy the panel. Press `Esc` twice, so nothing is sent.
-- Expected: the confirm line reads `confirm  Send bots pause to helper (pb-chat)? Nothing is sent before Enter or y.`, and no `pause` was sent: the `helper` row stays where it was.
+- Action: press `Tab` and select the `helper` row. Press `/`, type `pause`, press `Enter` once and copy the menu. Press `Esc` twice, so nothing is sent.
+- Expected: the confirm line reads `Pause helper (pb-chat)?  Its schedule stops until you resume it` over `bots pause -- pb-chat`, and no `pause` was sent: the `helper` row stays where it was.
 
 - The finished-run line reads ` helper done`.
 - The bots panel's rows read `helper`, `hal`, `asker` and `pb-plain`, and the `Detail` panel's `default bot` field reads `helper (pb-chat)`.
-- Stub variant: the `Needs you 1` heading counts the one open item over an `asker` row, and the pinned card's head row reads `? asker asks · Decision`.
-- The command menu's confirm line reads `Send bots pause to helper (pb-chat)?`.
+- Stub variant: the `NEEDS YOU  1` heading counts the one open item over an `asker` row, and the pinned card's head row reads `? asker asks`.
+- The command menu's confirm line names both, `Pause helper (pb-chat)?`, and the command under it names the id, `bots pause -- pb-chat`.
 
 ### Evidence
 
@@ -136,7 +136,7 @@ Copy the status bar line, the bots panel, the `Detail` panel, the confirm line, 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: a row, a line or the card's head row names `pb-chat` or `pb-ask` alone, a `Detail` field or the confirm line lacks the id or the alias, or the pause is sent.
+- **Fail**: a row, a line or the card's head row names `pb-chat` or `pb-ask` alone, a `Detail` field or the confirm lines lack the id or the alias, or the pause is sent.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage

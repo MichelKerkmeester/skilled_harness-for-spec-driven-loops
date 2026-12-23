@@ -20,7 +20,7 @@ import { approveProfile } from '../factory/person-verbs.js';
 import { parseBotJob, parsePublishJob, planDigest } from '../factory/records.js';
 import { ticketRule } from '../factory/rules/ticket.js';
 import { clipText } from '../factory/tracker.js';
-import { answerItem } from '../lib/answer.js';
+import { answerItem, takeBackAnswer } from '../lib/answer.js';
 import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { claimRequest, enqueueRequest, queueFolders } from '../lib/request-queue.js';
 import { buildRequest } from '../lib/request-record.js';
@@ -418,10 +418,15 @@ function parkItem(made: Factory, fields: Partial<WorkItem> = {}): () => boolean 
   return isKept;
 }
 
-function answer({ world }: Factory, text = 'approve'): void {
+function answer({ world }: Factory, text = 'approve', hold?: number): void {
   const { profile, paths } = world.loaded;
-  const stored = answerItem({ checkoutRoot: profile.clone, itemId: 'run-q', text, surface: 'terminal', actor: 'person', env: factoryRunEnv(world.loaded, world.env), now: NOW });
+  const stored = answerItem({ checkoutRoot: profile.clone, itemId: 'run-q', text, surface: 'terminal', actor: 'person', env: factoryRunEnv(world.loaded, world.env), now: NOW, ...(hold === undefined ? {} : { hold }) });
   if (!stored.ok) throw new Error(`${stored.reason} in ${paths.botsState}`);
+}
+
+function takeBack({ world }: Factory): void {
+  const taken = takeBackAnswer({ checkoutRoot: world.loaded.profile.clone, itemId: 'run-q', surface: 'terminal', actor: 'person', env: factoryRunEnv(world.loaded, world.env), now: NOW });
+  expect(taken).toMatchObject({ ok: true, value: { result: 'reopened' } });
 }
 
 /** A rule that wants one run on a pull request of its own. */
@@ -885,6 +890,97 @@ describe('cycle switches and questions', () => {
     expect(made.github.comments.filter(({ issue }) => issue === 7)).toHaveLength(1);
     expect(itemOf(made, 'github-12').state).toBe('working');
     expect(inboxOf(made)).toEqual([`${itemOf(made, 'github-12').requestId}.json`]);
+  });
+
+  it('leaves an answer alone that can still be taken back, and resumes it once its hold is over', async () => {
+    const made = await factory();
+    askQuestion(made);
+    const isKept = parkItem(made);
+    answer(made, 'approve', 10);
+
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'resume-pending' } });
+    expect(itemOf(made, 'github-7').state).toBe('waiting');
+    expect(inboxOf(made)).toHaveLength(1);
+
+    await made.cycle({ clock: () => new Date(NOW.getTime() + 10_000) });
+    expect(itemOf(made, 'github-7')).toMatchObject({ state: 'working', attempt: 1 });
+    expect(isKept()).toBe(true);
+  });
+
+  /** An item whose resume waits for its provider, beside a pull request that a person merged meanwhile. */
+  async function deferredResume(): Promise<Factory> {
+    const made = await factory();
+    addIssue(made.github, 7);
+    askQuestion(made);
+    parkItem(made, { lastEnding: ending('question', { runId: 'run-q', tracker: 'pending' }) });
+    await made.cycle();
+    expect(commentsOn(made, 7)).toHaveLength(1);
+    answer(made);
+    await made.cycle();
+    expect(itemOf(made, 'github-7').state).toBe('working');
+    expect(labelsOf(made, 7)).toEqual(['working']);
+    addIssue(made.github, 1);
+    made.github.issues.at(-1)!.labels = ['review'];
+    openPull(made.github, 31);
+    Object.assign(made.github.pulls.at(-1)!, { state: 'closed', merged: true });
+    writeItem(made.world, { id: 'github-1', state: 'review', claim: null, runId: 'run-31', pullRequest: 31, branch: 'factory/31', headCommit: COMMIT });
+    return made;
+  }
+
+  it('waits again for an answer that was taken back between two cycles, and takes up the next one', async () => {
+    const made = await deferredResume();
+    takeBack(made);
+
+    expect(await made.cycle()).toMatchObject({ ok: true, value: { word: 'question-open' } });
+    expect(itemOf(made, 'github-7')).toMatchObject({ state: 'waiting', attempt: 1, requestId: null, claim: { botId: 'factory-ticket' }, lastEnding: { word: 'question', tracker: 'written' } });
+    expect(labelsOf(made, 7)).toEqual(['waiting']);
+    expect(commentsOn(made, 7)).toHaveLength(1);
+    expect(itemOf(made, 'github-1')).toMatchObject({ state: 'done', lastEnding: { word: 'merged' } });
+
+    answer(made, 'reject');
+    await made.cycle({ runBot: async () => completed('FACTORY-RESULT: rejected: too big', 'run-2') });
+    expect(itemOf(made, 'github-7')).toMatchObject({ state: 'failed', attempt: 1, lastEnding: { word: 'rejected' } });
+  });
+
+  it.each([
+    ['expired', 'question-expired', () => {}, new Date('2026-12-30T12:00:00.000Z')],
+    ['is gone', 'question-withdrawn', (made: Factory) => {
+      rmSync(join(identityStatePaths(made.world.loaded.paths.botsState, made.world.loaded.identity).needsYou, 'run-q.json'));
+    }, NOW],
+  ] as const)('ends an item whose answer was taken back and whose question %s, and starts the next ticket', async (_name, word, change, at) => {
+    const made = await deferredResume();
+    takeBack(made);
+    change(made);
+
+    await made.cycle({ clock: () => at });
+    expect(itemOf(made, 'github-7')).toMatchObject({ state: 'failed', claim: null, lastEnding: { word, tracker: 'written' } });
+    expect(labelsOf(made, 7)).toEqual(['failed']);
+    expect(commentsOn(made, 7)).toHaveLength(2);
+    expect(itemOf(made, 'github-1').state).toBe('done');
+    expect(itemOf(made, 'github-12').state).toBe('working');
+  });
+
+  it('neither ends nor resumes an item whose answer is taken back while its files are checked', async () => {
+    const made = await factory();
+    askQuestion(made);
+    parkItem(made);
+    answer(made);
+    writeFiles(made.world.loaded.profile.clone, { 'src/parked.ts': 'export const parked = 2;\n' });
+    let isTaken = false;
+    const { agentsDir } = made.input.installer!;
+    // The host check reads this first, so the answer goes after it was found and before the files are compared.
+    const installer = { get agentsDir() {
+      if (!isTaken && readJson<Heartbeat>(made.world.loaded.paths.heartbeat).step === 'questions') {
+        isTaken = true;
+        takeBack(made);
+      }
+      return agentsDir;
+    } };
+
+    expect(await made.cycle({ installer })).toMatchObject({ ok: true, value: { word: 'question-open' } });
+    expect(isTaken).toBe(true);
+    expect(itemOf(made, 'github-7')).toMatchObject({ state: 'waiting', attempt: 1, claim: { botId: 'factory-ticket' } });
+    expect(startsOf(made)).toEqual([]);
   });
 
   it('repeats a tracker write until it lands, and holds that ticket until then', async () => {

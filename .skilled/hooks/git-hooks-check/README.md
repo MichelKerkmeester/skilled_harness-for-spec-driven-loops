@@ -79,11 +79,11 @@ git-hooks-check/
 +-- README.md
 +-- claude/
 |   `-- check-git-hooks.sh -> .skilled/bin/check-git-hooks.sh
-+-- codex/
-|   `-- check-git-hooks.sh -> .skilled/bin/check-git-hooks.sh
+`-- codex/
+    `-- check-git-hooks.sh -> .skilled/bin/check-git-hooks.sh
 ```
 
-These four folders hold browsing symlinks. The other runtime entries live in their runtime integration folders.
+Both runtime folders hold browsing symlinks. The other runtime entries live in their runtime integration folders.
 
 ---
 

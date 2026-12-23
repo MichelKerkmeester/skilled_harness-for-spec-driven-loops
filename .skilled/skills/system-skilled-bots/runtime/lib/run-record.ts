@@ -57,6 +57,17 @@ export const PROVIDER_UNAVAILABLE = 'provider-unavailable';
 /** The exit of a run that claimed success and whose bot's own postcheck exited non-zero. */
 export const POSTCHECK_FAILED = 'postcheck-failed';
 
+/**
+ * The exit of a run that finished cleanly but whose final answer could not be read: Codex printed
+ * events, and neither the answer file it writes nor its last message held one. The answer may have
+ * been a question, so such a run never reads as completed.
+ */
+export const ANSWER_UNREADABLE = 'answer-unreadable';
+
+/** The format of a stdout log whose child printed its steps instead of its kind's own output. */
+export type RunOutputFormat = 'codex-json' | 'vibe-stream';
+const OUTPUT_FORMATS: ReadonlySet<unknown> = new Set<RunOutputFormat>(['codex-json', 'vibe-stream']);
+
 /** The exit of a run an operator ended with `bots stop`. */
 export const STOPPED_BY_OPERATOR = 'stopped-by-operator';
 
@@ -486,6 +497,8 @@ export interface RunRecord {
   actor?: string | null;
   /** Who answered the needs-you item this run continues, or the parked run's own item once answered. Absent or null when no answer is involved. */
   answeredBy?: string | null;
+  /** The standing grant that answered this run's own question, so no reader takes its giver for the one who answered. Absent when a person did. */
+  answeredByGrant?: string;
   /** The until check of a completed run whose routine carries one. Absent or null for every other run. */
   until?: UntilObservation | null;
   /** Findings after the child ran. Absent on a record written before the field, which reads as none. */
@@ -496,6 +509,8 @@ export interface RunRecord {
   workflow?: RunWorkflow | null;
   /** True for a completed run whose answer said it found nothing worth telling. Absent on any other run. */
   noUpdate?: boolean;
+  /** The format of the run's stdout log when it is not the kind's own. Absent for the kind's own, as on every record written before the field. */
+  outputFormat?: RunOutputFormat;
   /** The harness session the child ran in, for a kind that names one, and whether the run reopened a parked run's session. Absent otherwise. */
   harnessSession?: HarnessSession;
 }
@@ -640,6 +655,9 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
   if (record.noUpdate !== undefined && typeof record.noUpdate !== 'boolean') {
     return { ok: false, reason: 'record-field-invalid', detail: 'noUpdate' };
   }
+  if (record.outputFormat !== undefined && !OUTPUT_FORMATS.has(record.outputFormat)) {
+    return { ok: false, reason: 'record-field-invalid', detail: 'outputFormat' };
+  }
   if (exit.detail !== undefined && !isNullableString(exit.detail)) {
     return { ok: false, reason: 'record-field-invalid', detail: 'exit.detail' };
   }
@@ -706,6 +724,9 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
   }
   for (const key of ['actor', 'answeredBy'] as const) {
     if (!isNullableString(raw[key] ?? null)) return { ok: false, reason: 'record-field-invalid', detail: key };
+  }
+  if (raw.answeredByGrant !== undefined && !(typeof raw.answeredByGrant === 'string' && isSafeSegment(raw.answeredByGrant))) {
+    return { ok: false, reason: 'record-field-invalid', detail: 'answeredByGrant' };
   }
   const until = raw.until as unknown;
   if (until !== undefined && until !== null) {

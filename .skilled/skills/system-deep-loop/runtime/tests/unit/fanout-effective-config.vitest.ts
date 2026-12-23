@@ -25,7 +25,7 @@ const { buildLineageCommand, finishedLineageMismatch, sandboxWideningRefusal } =
     resolvedPermission: string,
     options?: Record<string, unknown>,
   ) => { args: string[]; effectiveConfig: Record<string, unknown>; invocationFingerprint: string };
-  finishedLineageMismatch: (input: Record<string, unknown>) => string | null;
+  finishedLineageMismatch: (input: Record<string, unknown>) => { reason: string; values: string } | null;
   sandboxWideningRefusal: (
     kind: string,
     requestedMode: string,
@@ -131,7 +131,8 @@ describe('fanout-run.cjs — effective_config reports what each command enforces
     const resume = (prior: Record<string, unknown>, current: Record<string, unknown>) => {
       const lineageDir = makeTempDir('fanout-effective-config-resume-');
       writeFileSync(join(lineageDir, 'invocation-metadata.json'), JSON.stringify({ effectiveConfig: prior }), 'utf8');
-      return finishedLineageMismatch({ loopType: 'research', lineageDir, label: 'seat-a', binding: 'topic', effectiveConfig: current });
+      const mismatch = finishedLineageMismatch({ loopType: 'research', lineageDir, label: 'seat-a', binding: 'topic', effectiveConfig: current });
+      return mismatch && `${mismatch.reason}: ${mismatch.values}`;
     };
     const kind = 'cli-pi';
     const write = buildLineageCommand({ kind }, 'prompt text', 'workspace-write', 'acceptEdits', opts);

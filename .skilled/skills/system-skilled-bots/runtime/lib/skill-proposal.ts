@@ -19,16 +19,21 @@ import { fileURLToPath } from 'node:url';
 
 import { classifyAction, clipAction } from './action-kind.js';
 import { decideApproval } from './approval-ladder.js';
-import { collectAllKnownSecrets, findSecretLiteral } from './dispatch.js';
+import { collectAllKnownSecrets, findSecretLiteral, MIN_SECRET_LENGTH } from './dispatch.js';
 import { SKILL_PROPOSALS_BOT_ID } from './label.js';
+import { findHiddenCharacter } from './memory.js';
 import { itemKind, needsYouExpiry, normalizeAnswer, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { readRunRecord } from './run-record.js';
+import { createSecretRedactor, encodedSecretForms } from './secret-matcher.js';
+import { VAULT_KEY_PREFIX } from './secrets.js';
 import { BOT_SKILLS_FOLDER, botSkillFile, checkSkillSize, loadSkills, SKILL_NAME_PATTERN, skillFile } from './skills.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE, writeGenerationStamp, writeStateFile } from './state-root.js';
 
 import type { KnownSecrets } from './dispatch.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { Result } from './repo-config.js';
+
+export { findHiddenCharacter };
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & PATHS
@@ -185,33 +190,6 @@ export function buildDraft(input: {
   return `${lines.join('\n')}\n`;
 }
 
-/**
- * The characters a terminal does not show: the C0 controls other than tab,
- * line feed and carriage return, and DEL, because a terminal acts on them
- * rather than showing them, the bidi overrides and isolates, the zero-width
- * spaces and joiners, the word joiner and the byte order mark.
- * Variation selectors are absent on purpose, because ordinary emoji in a skill
- * file carry them.
- */
-const HIDDEN_CHARACTER = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069\u200B-\u200D\u2060\uFEFF]/;
-
-/**
- * The first character a terminal would not show, with its code point and its
- * 1-based line, so a refusal names where to look.
- *
- * @returns The first hit, or null when the text holds none.
- */
-export function findHiddenCharacter(text: string): { codePoint: string; line: number } | null {
-  const lines = text.split('\n');
-  for (let index = 0; index < lines.length; index += 1) {
-    const found = HIDDEN_CHARACTER.exec(lines[index]);
-    if (found === null) continue;
-    const code = found[0].codePointAt(0) ?? 0;
-    return { codePoint: `U+${code.toString(16).toUpperCase().padStart(4, '0')}`, line: index + 1 };
-  }
-  return null;
-}
-
 // ───────────────────────────────────────────────────────────────────
 // 3. READ
 // ───────────────────────────────────────────────────────────────────
@@ -305,6 +283,81 @@ export function readRunSteps(streamPath: string | null): string[] {
     steps.push(outcome === '' ? name : `${name} (${outcome})`);
   }
   return steps;
+}
+
+/** What a reader is shown of one proposed skill, the facts its review card draws. */
+export interface ProposalDraftView {
+  /** The bot whose run the draft came from, since the review item holds a reserved name in its place. */
+  bot: string;
+  name: string;
+  /** The checkout-relative path the draft would be installed for. */
+  path: string;
+  /** The draft file as text with stored secrets taken out. Null when it cannot be shown whole. */
+  body: string | null;
+  /** True while the description still holds the placeholder, so a confirm would refuse. */
+  placeholder: boolean;
+  draftPath: string;
+  /** SHA-256 of the file's bytes, what `shown` is checked against. Null when there is no text to show. */
+  draftDigest: string | null;
+}
+
+/**
+ * The text with every stored secret replaced, or null when one would still
+ * show, such as a key known only by its prefix.
+ */
+function shownText(text: string, known: KnownSecrets): string | null {
+  const forms: Array<{ name: string; value: string }> = [];
+  for (const [name, value] of known) {
+    if (value.length < MIN_SECRET_LENGTH) continue;
+    forms.push({ name, value });
+    if (name.startsWith(VAULT_KEY_PREFIX)) for (const form of encodedSecretForms(value)) forms.push({ name, value: form });
+  }
+  const redacted = forms.length === 0 ? text : createSecretRedactor(forms)(text).text;
+  return findSecretLiteral(redacted, known) === null ? redacted : null;
+}
+
+/**
+ * Read the draft of one proposal for a reader. It writes nothing. A draft that
+ * is missing, over the size bound, not UTF-8 or still showing a secret has no
+ * body, so nothing is shown that differs from what a confirm would install.
+ *
+ * @returns The view, or the refusal of the proposal record.
+ */
+export function readProposalDraft(input: {
+  stateRoot: string;
+  identity: string;
+  runId: string;
+  known: KnownSecrets;
+}): Result<ProposalDraftView> {
+  const read = readProposal(input.stateRoot, input.identity, input.runId);
+  if (!read.ok) return read;
+  const proposal = read.value;
+  const name = proposal.targetPath.split('/')[2];
+  const draftPath = proposalFile(input.stateRoot, input.identity, input.runId, 'draft');
+  const view: ProposalDraftView = {
+    bot: proposal.botId,
+    name,
+    path: proposal.targetPath,
+    body: null,
+    placeholder: false,
+    draftPath,
+    draftDigest: null,
+  };
+  let bytes: Buffer;
+  let text: string;
+  try {
+    // The size is read first, so a file grown far past the bound is never loaded.
+    if (!checkSkillSize(name, statSync(draftPath).size).ok) return { ok: true, value: view };
+    bytes = readFileSync(draftPath);
+    // A byte order mark is kept, so the reader is told it is there.
+    text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch {
+    return { ok: true, value: view };
+  }
+  const body = shownText(text, input.known);
+  if (body === null) return { ok: true, value: view };
+  const draftDigest = createHash('sha256').update(bytes).digest('hex');
+  return { ok: true, value: { ...view, body, placeholder: holdsPlaceholder(text), draftDigest } };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -725,6 +778,7 @@ function readDraft(input: {
   known: KnownSecrets;
   skilledTree: string;
   item: NeedsYouItem;
+  shown?: string | null;
 }): Result<DraftRead | null> {
   if (itemKind(input.item) !== 'skill-proposal') return { ok: true, value: null };
   // A damaged proposal reads as no proposal, the way the answer seam reads it.
@@ -739,6 +793,10 @@ function readDraft(input: {
     const code = (error as NodeJS.ErrnoException | null)?.code;
     if (code === 'ENOENT') return { ok: false, reason: 'proposal-draft-missing', detail: name };
     return { ok: false, reason: 'proposal-unreadable', detail: code ?? 'unknown error' };
+  }
+  // The answer is for the bytes the operator read, so this comes before every check of what the bytes now say.
+  if (typeof input.shown === 'string' && createHash('sha256').update(bytes).digest('hex') !== input.shown) {
+    return { ok: false, reason: 'proposal-changed', detail: name };
   }
   const fits = checkSkillSize(name, bytes.length);
   if (!fits.ok) return fits;
@@ -772,7 +830,9 @@ function readDraft(input: {
  * Skilled skill holds refuses `skill-exists`, and a draft whose description
  * still holds the placeholder refuses `proposal-placeholder`, while the item
  * stays open and the Skilled tree stays untouched, so an approval never lands
- * bytes the loader would refuse or a description that says nothing.
+ * bytes the loader would refuse or a description that says nothing. With
+ * `shown`, the digest of the draft the operator read, a draft whose bytes
+ * differ refuses `proposal-changed`.
  *
  * @returns `fits` for a draft the installer may write, `not-a-proposal` for any other item, or the refusal.
  */
@@ -782,6 +842,7 @@ export function checkProposalDraft(input: {
   known: KnownSecrets;
   skilledTree: string;
   item: NeedsYouItem;
+  shown?: string | null;
 }): Result<'fits' | 'not-a-proposal'> {
   const read = readDraft(input);
   if (!read.ok) return read;
@@ -818,6 +879,7 @@ export function installProposalDraft(input: {
   known: KnownSecrets;
   skilledTree: string;
   item: NeedsYouItem;
+  shown?: string | null;
 }): Result<InstalledSkill | null> {
   const read = readDraft(input);
   if (!read.ok) return read;

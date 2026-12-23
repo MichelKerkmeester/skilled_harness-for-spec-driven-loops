@@ -12,6 +12,8 @@ pub mod activity_row;
 pub mod composer;
 /// The shown conversation's fields, docked under the page.
 pub mod detail_block;
+/// The page of a question that waits in another repository.
+pub mod elsewhere_page;
 /// The notes the page draws while its conversation holds nothing to show.
 pub mod empty_state;
 /// The page drawn while the repository holds no bot.
@@ -28,6 +30,8 @@ pub mod health_page;
 pub mod help_panel;
 /// One highlighted line of a fenced block.
 pub mod highlight;
+/// The rule that fits the footer's keys into a width.
+pub mod key_fit;
 /// One rendered line of a reply's markdown.
 pub mod markdown;
 /// The confirm line a panel cannot hold whole, drawn alone over the view it covers.
@@ -38,6 +42,8 @@ pub mod palette_panel;
 pub mod pane_frame;
 /// The bordered box a panel draws its rows inside, with its title and its hidden-row counts.
 pub mod panel;
+/// The page of standing permissions.
+pub mod permissions_page;
 /// One open question on a bot's page as a read-only card.
 pub mod question_card;
 /// The rule under the header line.
@@ -54,6 +60,8 @@ pub mod sidebar;
 pub mod status_line;
 /// The marker glyph a run state draws and the colour it draws in.
 pub mod status_mark;
+/// One step of a run: its mark, what it did, the fact at its right and the rows under it.
+pub mod step_row;
 /// The strip above the page: one tab per open bot, the shown one reversed.
 pub mod tab_strip;
 /// One run on a bot's page as one line, and the line where the page's day changes.

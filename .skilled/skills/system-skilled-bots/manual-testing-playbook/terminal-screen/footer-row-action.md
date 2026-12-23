@@ -1,10 +1,10 @@
 ---
-title: "BOT-104 -- The footer leads with the key that acts on the selected row and names one exit key"
-description: "This scenario proves that the status bar names the keys of the focused zone and one status line, that the bots panel leads with `Enter open`, that the open-bot tab row and the status bar carry no counts, and that the bar is one row whose labels stand apart by spaces, with no second line under it and no `Ctrl+C exit` drawn."
-version: 1.0.5.0
+title: "BOT-104 -- The footer leads with the key that acts where the keys are"
+description: "This scenario proves that the status bar is one row that names the keys of the zone that holds them, that the bots panel leads with `Enter Open`, the open question with `1-3 Choose` and the page at rest with `Enter Type`, that a narrow bar drops the arrows first and then keys from its right end and never cuts one in half, and that no `Ctrl+C Exit` is drawn."
+version: 1.0.7.0
 ---
 
-# BOT-104 -- The footer leads with the key that acts on the selected row and names one exit key
+# BOT-104 -- The footer leads with the key that acts where the keys are
 
 This document is the execution contract for `BOT-104`. It names the world, the keys and what the screen must show, and it gives one bash block an operator runs from a plain terminal.
 
@@ -12,30 +12,30 @@ This document is the execution contract for `BOT-104`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one asking bot, parks its question and opens the screen at 120 columns by 30 rows. The grouped bots panel stands at the left, its group heading counts the waiting bot, and when the panel holds the keys the status bar, the one footer row under the body, names `Enter open` first. `Enter` opens the question card on the bot page. The bar names one exit key, `Ctrl+D exit`, and no second line sits under it.
+The operator builds the release binary and a throwaway world with one asking bot, parks its question and opens the screen at 120 columns by 30 rows. The question is open by itself, so the status bar, the one footer row under the body, names the question's keys. `Tab` gives the bots panel the keys and the bar leads with `Enter Open`, and `Enter` goes back to the page and its question. No second line sits under the bar.
 
-Before parking the question, the operator checks a narrow Chat footer at 60 columns by 30 rows and the empty Inbox footer. Chat must keep `Enter send` and `? every key` before `Esc leave`; empty Inbox must omit `Enter open` and `↑↓ select`.
+Before parking the question, the operator checks the bar at 60 columns by 30 rows, with the composer typing and then with the bots panel holding the keys.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-The key that answers the selected row was listed in help only, so the bar named tabs and paging but not the one key that acts. Leading with the row action shows the operator what `Enter` will do, and the bar names one exit key, `Ctrl+D exit`, while `Ctrl+C exit` stays in the help panel.
+The bar is where the operator looks for the key that acts now. Leading with that key shows what a press will do, a narrow bar drops whole hints and never the lead key, and `Ctrl+C Exit` stays in the help panel.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove that the status bar names the selected row's action first and names one exit key.
-- Additional objective: Prove narrow Chat footer priorities and the empty-Inbox removal of row-action labels.
+- Objective: Prove that the status bar leads with the key of the zone that holds the keys and stays one row.
+- Additional objective: Prove that a narrow bar drops whole hints, the arrows first, and keeps the lead key.
 - Real user request: `Show me in the footer what Enter does on the row I am on.`
 - Prompt: `Show me in the footer what Enter does on the row I am on.`
-- Expected execution process: build the binary, make the world, park one question, open the screen, press `Tab`, select the needs-you row, read the status bar, press `Enter`, press `Esc`, press `Alt+N`, read the bar, leave with `Ctrl+D` twice.
-- Expected signals: the park prints `exit=5`; on Activity with the needs-you row selected the status bar names `Enter open` first, then `Ctrl+←→ tabs`, `↑↓ select`, `/ commands`, `? help` and `Ctrl+D exit`, with no `·` between the pairs; `Enter` opens the prompt for `pb-ask`, and the bar names `Esc close` while the panel stands; on Inbox the bar names `Enter open` first, with the same labels after it; the bar is the screen's one bottom row, with no second line under it and no `Ctrl+C exit` drawn.
-- Narrow-screen signals: at 60 columns by 30 rows the Chat footer contains `Ctrl+D exit`, `Enter send`, `? every key` and `Esc leave` in priority order, and the empty Inbox footer contains neither `Enter open` nor `↑↓ select`.
-- Desired user-visible outcome: the operator reads what `Enter` does first on the footer.
-- Additional desired outcome: the operator can still see the Chat send and help keys at narrow widths, and an empty Inbox does not advertise actions on rows that do not exist.
-- Pass/fail: PASS if the bar names the row action first on both tabs and `Enter` opens the question. FAIL if `Enter open` is missing or not first, if a second bar line stands under the first, or if `Ctrl+C exit` is drawn.
+- Expected execution process: build the binary, make the world, open the screen at 60x30, read the composer's bar and the panel's bar, leave, park one question, open the screen at 120x30, read the question's bar, press `Tab`, press `Enter`, press `Esc`, leave with `Ctrl+D` twice.
+- Expected signals: the park prints `exit=5`. The open question's bar starts `ANSWER    1-3 Choose    Esc Later`, the panel's bar starts `BOTS    Enter Open` and the page's bar at rest starts `READ    Enter Type`. The bar is the screen's one bottom row, with no second line under it and no `Ctrl+C Exit` drawn.
+- Narrow-screen signals: at 60 columns the composer's bar reads `Enter Send`, `Esc Read`, `Tab Bots` and `/ Commands` in that order, and the panel's bar leaves out `↑↓ Move` and `? Help`.
+- Desired user-visible outcome: the operator reads the key that acts first on the footer.
+- Additional desired outcome: the send key and the way back stay named at narrow widths.
+- Pass/fail: PASS if the bar leads as each turn names and `Enter` goes back to the question. FAIL if a lead key is missing or not first, if a second bar line stands under the first, or if `Ctrl+C Exit` is drawn.
 
 ---
 
@@ -47,11 +47,11 @@ The key that answers the selected row was listed in help only, so the bar named 
 
 > **A real terminal only.** Run this from a real interactive terminal or a detached tmux session started with a clean environment, never from inside an AI runtime session, because the recursion guard refuses a run whose ancestry or environment names an executor.
 
-> **No live state.** The world holds its own bots under a throwaway folder, with its own state root, and the identity `local/bots-playbook`.
+> **No live state.** The world holds its own bots under a throwaway folder, with its own state root and the identity `local/bots-playbook`.
 
 > **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question or reply differently still passes when the behaviour under test holds, because the turns check what the screen does with it, not the words.
 
-> **Keys from tmux.** A runner driving the screen through tmux sends `Alt+N` as `send-keys M-n`, `Alt+J` as `M-j` and `Alt+K` as `M-k`. A click is sent as the terminal's own mouse bytes with `send-keys -H`, as the turn that needs one spells out.
+> **Keys from tmux.** A runner driving the screen through tmux sends `Ctrl+N` as `send-keys C-n`, `Alt+J` as `M-j` and `Alt+K` as `M-k`. A click is sent as the terminal's own mouse bytes with `send-keys -H`, as the turn that needs one spells out.
 
 Resize the terminal to 60 columns by 30 rows for the first screen session and to 120 columns by 30 rows for the second.
 
@@ -90,10 +90,10 @@ if [ "$VARIANT" = external ]; then WENV="SKILLED_BOTS_STATE_ROOT=$W/state"; else
 printf '#!/bin/sh\nexec env %s "%s" "%s" "$@" --repo "%s"\n' "$WENV" "$NODE" "$BOTS_CLI" "$W/checkout" > "$W/pbots" && chmod +x "$W/pbots"
 printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" --skilled-tree "%s" "$@"\n' "$WENV" "$UI" "$W/checkout" "$REPO_ROOT" > "$W/pui" && chmod +x "$W/pui"
 "$W/pbots" enable pb-ask >/dev/null 2>&1
-# 2. Open at 60 columns by 30 rows before a question exists. Press Tab for Chat, then Alt+N for the empty Inbox, read both footer bars and press Ctrl+D twice to leave.
+# 2. Open at 60 columns by 30 rows before a question exists. Read the bar, press Tab, read it again and press Ctrl+D twice to leave.
 "$W/pui"; echo "empty ui exit=$?"
 "$W/pbots" run pb-ask; echo "exit=$?"
-# 2. Open the screen at 120 columns by 30 rows. Do the turns below, then press Ctrl+D twice.
+# 3. Open the screen at 120 columns by 30 rows. Do the turns below, then press Ctrl+D twice.
 "$W/pui"; echo "parked ui exit=$?"
 ```
 
@@ -102,52 +102,53 @@ printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" -
 rm -rf "$W" && unset -f bot
 ```
 
-### Turn 0 -- narrow Chat and empty Inbox
+### Turn 0 -- the composer and the bots list at 60 columns
 
-- Action: resize the first screen session to 60 columns by 30 rows, press `Tab` to open Chat and read the footer, then press `Alt+N` to open the empty Inbox.
-- Expected: Chat shows `Ctrl+D exit`, `Enter send`, `? every key` and `Esc leave` in that priority order. The empty Inbox footer omits `Enter open` and `↑↓ select`. Press `Ctrl+D` twice to leave; the UI exits 0.
+- Action: resize the first screen session to 60 columns by 30 rows, read the status bar, press `Tab` and read it again, then press `Ctrl+D` twice.
+- Expected: with the composer typing the bar reads `WRITE    Enter Send    Esc Read    Tab Bots    / Commands`.
+- Expected: with the bots panel holding the keys the bar reads `BOTS    Enter Open    Tab Page    e Edit    p Pause`. A bar that is too narrow drops `↑↓ Move` first and then keys from its right end, so `? Help` is gone too. No hint is cut in half, and the UI exits 0.
 
-### Turn 1 -- the Activity footer leads with `Enter open`
+### Turn 1 -- the open question leads with its own keys
 
-- Action: press `Tab`, then `Up` or `Down` until the `pb-ask` row under the needs-you heading is selected.
-- Expected: the status bar names `Enter open` first, then `Ctrl+←→ tabs`, `↑↓ select`, `/ commands`, `? help` and `Ctrl+D exit`, with no `·` between the pairs and no second line under the bar.
+- Action: resize to 120 columns by 30 rows and start the second session.
+- Expected: the waiting question is open by itself on the page of `pb-ask`, and the bar reads `ANSWER    1-3 Choose    Esc Later    Ctrl+T Steps    Tab Bots`, with no `Enter` while nothing is chosen. The header line reads `1 needs you` and the bar carries no count.
 
-### Turn 2 -- `Enter` answers the row
+### Turn 2 -- the bots panel leads with `Enter Open`
 
-- Action: press `Enter`, read the frame, then press `Esc`.
-- Expected: the prompt for `pb-ask` opens with its question, and the status bar names `Esc close` while the panel stands.
+- Action: press `Tab`.
+- Expected: the bar reads `BOTS    Enter Open    ↑↓ Move    Tab Page    e Edit    p Pause    ? Help`, with spaces between the pairs, no `·` and no second line under it.
 
-### Turn 3 -- the Inbox footer leads with `Enter open`
+### Turn 3 -- `Enter` opens what the bar named
 
-- Action: press `Alt+N`, then `Ctrl+D` twice within two seconds. The drill of Turn 2 may already have selected the question card, so `Alt+N` can change nothing here.
-- Expected: the status bar names `Enter open` first, then `Ctrl+←→ tabs`, `↑↓ select`, `/ commands`, `? help` and `Ctrl+D exit`, with no `·` between the pairs.
+- Action: press `Enter`.
+- Expected: the page of `pb-ask` takes the keys, its question opens with it and the bar reads `ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots`. The arrows choose now, because you opened the question yourself.
+
+### Turn 4 -- the page at rest leads with `Enter Type`
+
+- Action: press `Esc`, read the bar, then press `Ctrl+D` twice within two seconds.
+- Expected: the question closes, the composer reads `❯ Answer pb-ask` and the bar reads `READ    Enter Type    Esc Bots    ↑↓ Scroll    / Commands`.
 
 ### Expected
 
-- The empty-screen UI exits 0. At 60 columns Chat keeps `Enter send` and `? every key` before `Esc leave`, and Inbox omits `Enter open` and `↑↓ select`.
+- The first UI exits 0. At 60 columns the composer's bar reads `Enter Send`, `Esc Read`, `Tab Bots` and `/ Commands` in that order, and the panel's bar starts with `Enter Open    Tab Page`.
 - `exit=5` for the park.
-- `Enter open` first on the Activity bar and on the Inbox bar.
-- `Enter` on the Activity row opens the `pb-ask` prompt.
-- No second bar line, and no `Ctrl+C exit` drawn on the bar.
+- The bar leads with `1-3 Choose` at the open question, `Enter Open` in the bots panel and `Enter Type` on the page at rest.
+- No second bar line, and no `Ctrl+C Exit` drawn on the bar.
 
 ### Evidence
 
-The empty Chat and Inbox footer lines with the first UI exit, the parked Activity, open-question and non-empty Inbox footer lines, the park line with its exit, and the variant.
-
-Copy the status bar on each tab, the bar the answer panel draws while it stands, and the prompt frame. Copy the park line with its exit. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the two bars at 60 columns with the first UI exit, then the bar of each turn of the second session and the open question's frame. Copy the park line with its exit. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: the first label is anything but the row action, `Enter` opens nothing, a second bar line is drawn under the status bar, or `Ctrl+C exit` is drawn.
-- **Narrow footer pass**: `Enter send` and `? every key` appear before `Esc leave`, and the empty Inbox does not offer `Enter open` or `↑↓ select`.
-- **Narrow footer fail**: either Chat priority label disappears before `Esc leave`, or an empty Inbox displays either row-action label.
-- **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
+- **Fail**: the first label is anything but the one the turn names, `Enter` opens nothing, a hint is cut in half, a second bar line is drawn under the status bar, or `Ctrl+C Exit` is drawn.
+- **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage
 
-1. The first label is `Ctrl+←→ tabs`: the selected Activity row is not the needs-you row. Move the selection onto it.
-2. `Ctrl+C exit` is drawn: the binary is older than this change. Rebuild with step 1.
+1. The bar in turn 2 is not the `BOTS` bar: the page still holds the keys. Press `Tab` once more.
+2. `Ctrl+C Exit` is drawn: the binary is older than this change. Rebuild with step 1.
 
 ---
 
@@ -164,10 +165,11 @@ Copy the status bar on each tab, the bar the answer panel draws while it stands,
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/mod.rs` | `leads` marks the selected row's action, which the bar draws first |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | Chat footer labels for send, help and leave |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | Priority fitting and empty-Inbox removal of row-action labels |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The panel's `Enter open` row and `Ctrl+C exit` listed in help only |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | The bar's order, its short forms and which keys each place names |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs` | The short forms and which hint goes first, with the test `every_footer_draws_as_drawn_at_each_width` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The composer's key rows |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs` | The open question's key rows |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The panel's `Enter Open` row and `Ctrl+C Exit` listed in help only |
 
 ---
 

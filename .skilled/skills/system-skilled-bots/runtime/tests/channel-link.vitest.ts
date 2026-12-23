@@ -13,15 +13,13 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { answerItem } from '../lib/answer.js';
-import { actionIdFor, answerFromChat, readApprovalIndex } from '../lib/channel-approval.js';
+import { actionIdFor, answerFromChat, readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { GROUP_LINK_WARNING, linksFile, mayStartFromChat, pairChat, readLinks, readRoster, resolveLink, rosterAdd, rosterRemove, startLink, unlinkChannel } from '../lib/channel-link.js';
 import { drainQueue } from '../lib/channel-queue.js';
 import { CHANNEL_DESCRIPTORS, CHANNEL_NAMES, channelLockFile, REPLIES, verbRefusedReply, withStateLock } from '../lib/channel.js';
-import { needsYouExpiry, writeNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
-import { newRunId } from '../lib/runner.js';
 import { needsYouFile, operatorsFile } from '../lib/state-root.js';
-import { approveChannelBot, fakePlatform, keyedAdapter, storeConformanceSecrets, telegramConformanceTransport, temporaryStateRoot } from './channel-support.js';
+import { fakePlatform, keyedAdapter, parkApproval, queueApproval, storeConformanceSecrets, telegramConformanceTransport, temporaryStateRoot } from './channel-support.js';
 import { botWorld, IDENTITY, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
@@ -65,31 +63,6 @@ function linksOf(world: TemporaryStateRoot): LinksFile {
   const read = readLinks(world.stateRoot, world.identity);
   if (!read.ok) throw new Error(read.reason);
   return read.value;
-}
-
-/** An open decision item, written the way a parked run writes one. */
-function openItem(world: TemporaryStateRoot): NeedsYouItem {
-  approveChannelBot(world, 'digest');
-  const now = new Date();
-  const id = newRunId(now);
-  const item: NeedsYouItem = {
-    id,
-    runId: id,
-    botId: 'digest',
-    identity: world.identity,
-    question: 'Ship the release?',
-    options: [],
-    createdAt: now.toISOString(),
-    expiresAt: needsYouExpiry(now, 7),
-    evidence: [],
-    prompt: 'The parked prompt.',
-    specFolder: null,
-    answer: null,
-    resumeRequestId: null,
-  };
-  const written = writeNeedsYouItem(world.stateRoot, item);
-  if (!written.ok) throw new Error(written.reason);
-  return item;
 }
 
 /** The item file exactly as it sits on disk, so a refusal can be proved to have written nothing. */
@@ -204,7 +177,7 @@ describe('bots channel link', () => {
     });
     dropFromRosterKeepingLinks(world.stateRoot, world.identity, 'grace');
 
-    const item = openItem(world);
+    const item = parkApproval(world, 'digest');
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const refused = answerItem({
         checkoutRoot: world.checkoutRoot,
@@ -251,7 +224,7 @@ describe('bots channel link', () => {
     expect(linksOf(world).codes.telegram).toBeUndefined();
 
     dropFromRosterKeepingLinks(world.stateRoot, world.identity, 'bob');
-    const item = openItem(world);
+    const item = parkApproval(world, 'digest');
     const before = itemBytes(world, item.id);
 
     const link = resolveLink(world.stateRoot, world.identity, 'telegram', '5550001', '5550001');
@@ -429,11 +402,14 @@ describe('IO-02 roster gate refuses a chat run from an actor off the roster', ()
     expect(paired).toMatchObject({ ok: true, value: { kind: 'linked' } });
 
     dropFromRosterKeepingLinks(world.stateRoot, world.identity, 'bob');
-    const item = openItem(world);
+    const item = parkApproval(world, 'digest');
 
     const link = resolveLink(world.stateRoot, world.identity, 'telegram', '5550001', '5550001');
     expect(link.ok).toBe(true);
     if (!link.ok) throw new Error(link.reason);
+
+    showIn(world, item, '5550001');
+    const before = itemBytes(world, item.id);
 
     // A press takes the answer path the four chat transports reach, and the link record alone names the actor.
     const outcome = answerFromChat({
@@ -446,12 +422,13 @@ describe('IO-02 roster gate refuses a chat run from an actor off the roster', ()
       text: '',
       delivered: () => true,
       answer: ({ itemId, text }) =>
-        answerItem({ checkoutRoot: world.checkoutRoot, itemId, text, env: world.env, actor: link.value.actor, surface: 'channel' }),
+        answerItem({ checkoutRoot: world.checkoutRoot, itemId, text, env: world.env, actor: link.value.actor, surface: 'channel:telegram' }),
     });
     expect(outcome).toMatchObject({ ok: true, value: { kind: 'reply', reason: 'answer-not-approver' } });
     if (!outcome.ok || outcome.value.kind !== 'reply') throw new Error('the press reached no reply');
     expect(outcome.value.text).toBe(REPLIES.M14({ actor: 'bob' }));
     expect(outcome.value.text).not.toBe(REPLIES.M24({ actor: 'bob' }));
+    expect(itemBytes(world, item.id)).toBe(before);
   }, 120_000);
 });
 
@@ -601,6 +578,13 @@ describe('IO-20 a link completed from a group carries one warning line', () => {
   });
 });
 
+/** Send an approval to one Telegram chat, so the chat holds the message that shows its whole action. */
+function showIn(world: TemporaryStateRoot, item: NeedsYouItem, conversation: string): void {
+  queueApproval(world, item, 'telegram', conversation);
+  const held = writePromptEntry({ stateRoot: world.stateRoot, identity: world.identity, itemId: item.id, channel: 'telegram', conversation });
+  expect(held).toMatchObject({ ok: true, value: { choices: ['YES', 'NO'] } });
+}
+
 /** Answer an open item's first choice from a linked direct chat on a channel of the given tier, the path the chat transports reach. */
 function pressFrom(world: TemporaryStateRoot, item: NeedsYouItem, actor: string, tier: ChannelTier): ReturnType<typeof answerFromChat> {
   return answerFromChat({
@@ -613,7 +597,7 @@ function pressFrom(world: TemporaryStateRoot, item: NeedsYouItem, actor: string,
     text: '',
     delivered: () => true,
     tier,
-    answer: ({ itemId, text }) => answerItem({ checkoutRoot: world.checkoutRoot, itemId, text, env: world.env, actor, surface: 'channel' }),
+    answer: ({ itemId, text }) => answerItem({ checkoutRoot: world.checkoutRoot, itemId, text, env: world.env, actor, surface: 'channel:telegram' }),
   });
 }
 
@@ -629,7 +613,8 @@ describe('the channel verb policy', () => {
     }
     expect(verbRefusedReply({ channel: 'email', verb: 'start' })).toBe('This email chat lacks the start verb, so no run was started.');
 
-    const item = openItem(world);
+    const item = parkApproval(world, 'digest');
+    showIn(world, item, '5550002');
     const outcome = pressFrom(world, item, 'ada', 'c');
     expect(outcome).toMatchObject({ ok: true, value: { kind: 'reply', reason: null } });
     if (!outcome.ok || outcome.value.kind !== 'reply') throw new Error('the press reached no reply');
@@ -654,7 +639,8 @@ describe('the channel verb policy', () => {
     expect(mayStartFromChat(world.stateRoot, world.identity, null, tierE, 'answer')).toBe('link-required');
     expect(mayStartFromChat(world.stateRoot, world.identity, 'ada', tierE, 'answer')).toBe('approver');
 
-    const item = openItem(world);
+    const item = parkApproval(world, 'digest');
+    showIn(world, item, '5550002');
     const outcome = pressFrom(world, item, 'ada', 'e');
     if (!outcome.ok || outcome.value.kind !== 'reply') throw new Error('the press reached no reply');
     expect(outcome.value.text).toBe(REPLIES.M07({ choice: 'YES', itemId: item.id, actor: 'ada' }));

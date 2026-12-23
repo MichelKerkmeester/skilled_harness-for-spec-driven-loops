@@ -15,11 +15,14 @@ import {
   ACTION_KINDS,
   ACTION_WORDS,
   ALL_ACTION_KINDS,
+  bypassReaches,
   classifyAction,
   clipAction,
+  commandMentions,
   declaredKinds,
   GRANT_EXCLUDED_WORDS,
   grantKinds,
+  hasOddCommandLetters,
   matchedKinds,
   mentionedKinds,
   stricterKind,
@@ -67,6 +70,11 @@ describe('classifyAction', () => {
     expect(classifyAction(long)).toEqual({ ok: true, value: 'delete' });
     expect(clipAction(long)).toHaveLength(120);
     expect(clipAction(long)).toBe(long.slice(0, 120));
+  });
+
+  it('never ends a clipped action in half an emoji', () => {
+    expect(clipAction(`${'a'.repeat(119)}\u{1f4e6} more`)).toBe(`${'a'.repeat(119)}\ufffd`);
+    expect(clipAction(`${'a'.repeat(118)}\u{1f4e6} more`)).toBe(`${'a'.repeat(118)}\u{1f4e6}`);
   });
 
   it('matches a whole word only', () => {
@@ -271,5 +279,27 @@ describe('the words alone', () => {
       expect(named, question).toContain(granted);
       expect(named.filter((kind) => kind !== granted).length, question).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('a command beside the question', () => {
+  it('is read for the kinds it holds and the ones it only mentions', () => {
+    expect(commandMentions('rm -r drafts')).toEqual(['delete']);
+    expect(commandMentions('cat old-mail.txt')).toEqual(['send']);
+    expect(commandMentions('echo [ACTION: deploy]')).toEqual(['deploy']);
+    expect(commandMentions('npm install')).toEqual([]);
+  });
+
+  it('stops a bypass that its question alone would let through', () => {
+    expect(bypassReaches('other', 'Rename the folder?', 'mv a b')).toBe(true);
+    expect(bypassReaches('other', 'Rename the folder?', 'terraform apply')).toBe(false);
+    expect(bypassReaches('other', 'Rename the folder?', 'mail -s x ada')).toBe(false);
+    expect(bypassReaches('other', 'Rename the folder?', 'm\u0475 a b')).toBe(false);
+  });
+
+  it('takes line breaks and no curved quote', () => {
+    expect(hasOddCommandLetters('cd dist\nrm "a"')).toBe(false);
+    expect(hasOddCommandLetters('rm \u201Ca\u201D')).toBe(true);
+    expect(hasOddCommandLetters('rm\ta')).toBe(true);
   });
 });

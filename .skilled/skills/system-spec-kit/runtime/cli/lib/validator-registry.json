@@ -53,7 +53,7 @@
     "script_path": "rules/check-status-cross-doc-consistency.sh",
     "severity": "error",
     "category": "authored_template",
-    "description": "Advisory-by-default check that spec.md and implementation-summary.md status fields classify to the same delivery state."
+    "description": "Fails when the spec.md and implementation-summary.md status fields classify to different delivery states, and warns when an open spec.md belongs to a summary with no Status row, completion_pct 100 and no open task or phase."
   },
   {
     "rule_id": "PHASE_MAP_STATUS_DRIFT",

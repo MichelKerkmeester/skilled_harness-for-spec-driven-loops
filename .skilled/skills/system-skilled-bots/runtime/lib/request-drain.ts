@@ -15,7 +15,8 @@
 // lease or an answered question waiting for its resume) sends the request back
 // with a not-before time and no attempt counted until an age bound, and so does
 // a run the model provider refused, which waits at least ten minutes; a pass
-// skips a request that is not yet due. A claim whose drain died goes back to
+// skips a request that is not yet due, except one due within seconds, which it
+// waits for once everything else ran. A claim whose drain died goes back to
 // the inbox only when nothing shows it was dispatched, and to quarantine when a
 // lease side file or a run record names it. With lanes configured, bots that
 // cannot collide run side by side, one request at a time per bot. A pass handles only
@@ -76,12 +77,14 @@ import {
   WAIT_BOUND_REASON,
   waitedPastBound,
 } from './request-queue.js';
+import { approvalText } from './approval-text.js';
+import { approvalQuestionOf, chatAsk } from './channel-approval.js';
 import { appendMessage, botMessage, CHAT_SOURCE, conversationFile, failedText, HANDED_OFF_REPLY, needsYouText, readConversationAtDispatch, renderDispatchBlock, replyText } from './conversation.js';
 import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
-import { COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
+import { ANSWER_UNREADABLE, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
@@ -90,6 +93,7 @@ import { identityStatePaths, isSafeSegment, readHostResult, readWorkflowApproval
 
 import type { ChainLink, ChainProgress, WorkflowRead } from './chain.js';
 import type { ConversationMessage } from './conversation.js';
+import type { NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { QueuedRequest } from './request-record.js';
 import type { RunBotInput, RunOutcome } from './runner.js';
@@ -148,9 +152,20 @@ export interface DrainInput {
   approvedWorkflowDigest?: (workflowId: string) => string | null;
   /** The clock the pass reads for due times, deferrals and the age bound. Defaults to the wall clock. Tests pin it. */
   clock?: () => Date;
+  /** Waits for a request that is almost due. Defaults to a real timer. Tests pass their own, so none of them waits. */
+  sleep?: (ms: number) => Promise<void>;
   /** How many bots the pass runs side by side. Absent means the checkout's `drainLanes`, else one. */
   lanes?: number;
 }
+
+/**
+ * How long a pass waits for a request that is almost due. An answer from the app is held for ten seconds, so the
+ * person can take it back, and the next pass of a kept-alive drain job starts a minute later.
+ */
+export const HOLD_WAIT_MS = 15_000;
+
+/** The longest the pass sleeps at a time, so a process told to end does not sit out the wait. */
+const HOLD_SLICE_MS = 500;
 
 /** The quarantine reason of a request the runner refused because an open question holds its bot. */
 export const HELD_REASON = 'held-needs-you';
@@ -211,16 +226,17 @@ const TRANSIENT_CAUSES = new Set(['lease-held', 'awaiting-resume-hold']);
  * whose own process was signalled may have done part of its work before its child was ended, and
  * the signal came from a reinstall, a bootout or a logout that may come again, so it is not
  * started again either. An empty decision marker is the definition's own error and repeats on
- * every attempt, and so do malformed action arguments. A run ended for repeating one tool error would loop on it again. A run the output
+ * every attempt, and so do malformed action arguments and an action too long to hand to the next run. A run ended for repeating one tool error would loop on it again. A run the output
  * ceiling its own bot set ended wrote that output once already, and a second run would write it
  * again. A run stopped at its spend cap would only meet the same cap again, since every run of one
  * request draws on one spend ledger, and a retry must never stand in for a fresh cap. A run whose
  * seatbelt was nested or unavailable fails the same way on every attempt on the same host, so a
  * retry never helps. A run fenced off its lease may have done part of its work while another host
- * holds the lease, so it is never started again either. All are quarantined at once under their
+ * holds the lease, so it is never started again either. A run whose answer could not be read
+ * finished its work, so it is not done twice. All are quarantined at once under their
  * own reason, so they stay visible.
  */
-const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', 'args-invalid', POSTCHECK_FAILED, STOPPED_BY_OPERATOR, RUNNER_KILLED, 'lease-fenced', COST_CAPPED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, SEATBELT_NESTED, SEATBELT_UNAVAILABLE]);
+const NO_RETRY_FAILURES = new Set([RESULT_EVENT_UNRECORDED, 'decision-marker-empty', 'args-invalid', 'action-too-long', POSTCHECK_FAILED, ANSWER_UNREADABLE, STOPPED_BY_OPERATOR, RUNNER_KILLED, 'lease-fenced', COST_CAPPED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, SEATBELT_NESTED, SEATBELT_UNAVAILABLE]);
 
 /**
  * A run that used its whole time budget, often after it edited files, would spend the same
@@ -326,6 +342,16 @@ export function formatDrainLine(line: DrainLine): string {
 }
 
 /**
+ * A parked question as its conversation keeps it. An approval shows its action as every chat does, without the last
+ * lines that ask for the answer, because the prompt itself carries those and a later run reads this text too.
+ */
+function parkedText(item: NeedsYouItem): string {
+  if (chatAsk(item, 'terminal').kind !== 'approval') return item.question;
+  const { text } = approvalText(approvalQuestionOf(item, null), 'terminal');
+  return text.slice(0, text.lastIndexOf('\n\n'));
+}
+
+/**
  * Append the one bot message a run from a conversation leaves, from the run's own outcome, so every dispatched human
  * message is followed by exactly one reply: the answer, the parked question or the failure. A question a standing grant
  * already answered appends nothing, because its resume replies. A request from no conversation appends nothing, and an
@@ -344,7 +370,7 @@ function appendReply(stateRoot: string, identity: string, request: QueuedRequest
     const item = readNeedsYouItem(stateRoot, identity, outcome.itemId);
     // A question a standing grant already answered resumes on its own, and that run's reply is the one the person gets.
     if (item.ok && item.value.answer !== null) return null;
-    text = needsYouText(item.ok ? item.value.question : 'see bots inbox', outcome.itemId);
+    text = needsYouText(item.ok ? parkedText(item.value) : 'see bots inbox', outcome.itemId);
   } else if (outcome.kind === 'failed') text = failedText(outcome.reason);
   else text = failedText(outcome.cause);
   const path = conversationFile(stateRoot, identity, conversationId);
@@ -470,6 +496,17 @@ export function dispatchEvidence(stateRoot: string, identity: string, requestId:
 /** The time stamp a run id starts with, so run ids compare with an instant as text. */
 function runIdStamp(at: Date): string {
   return at.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+}
+
+/** How long until an inbox entry is due, 0 for one that is due or does not say. */
+function dueInMs(inbox: string, name: string, now: Date): number {
+  try {
+    const { notBefore } = JSON.parse(readFileSync(join(inbox, name), 'utf8')) as { notBefore?: unknown };
+    const at = typeof notBefore === 'string' ? Date.parse(notBefore) : Number.NaN;
+    return Number.isNaN(at) ? 0 : Math.max(0, at - now.getTime());
+  } catch {
+    return 0;
+  }
 }
 
 /** The lane every bot that writes the shared checkout runs in, one request at a time. */
@@ -795,6 +832,9 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
   // conversation is read with the listing, so an entry another drain claims mid-pass still names the conversation it holds.
   const listed = listInboxInSendOrder(folders, messagePosition(stateRoot, identity));
   const conversations = new Map(listed.map((name) => [name, requestConversation(folders.inbox, name)]));
+  // The entries this pass found too early, with the later ones of their conversations, in the order of the listing.
+  let early: string[] = [];
+  let earlyConversations = new Set<string>();
   /** Handle one entry of the listing. Null lets the pass go on; a result ends the pass with it. */
   const handle = async (name: string): Promise<Result<DrainReport> | null> => {
     // A process told to end claims nothing more, so every request not yet started stays in the inbox for the next drain.
@@ -804,8 +844,9 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
     const conversationId = conversations.get(name) ?? null;
     if (conversationId !== null && held.has(conversationId)) return null;
     // A request that waits for its not-before time stays where it is, and reports no line.
-    if (notDueYet(folders, name, now())) {
-      if (conversationId !== null) held.add(conversationId);
+    if (notDueYet(folders, name, now()) || (conversationId !== null && earlyConversations.has(conversationId))) {
+      early.push(name);
+      if (conversationId !== null) earlyConversations.add(conversationId);
       return null;
     }
     const claimed = claimRequest(folders, name);
@@ -933,7 +974,32 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
     return null;
   };
 
-  const stopped = await runInLanes(listed, input.lanes ?? context.value.config.drainLanes ?? 1, (name) => laneOf(input.checkoutRoot, context.value.config, folders.inbox, name), handle);
+  const runAll = (names: readonly string[]): Promise<Result<DrainReport> | null> =>
+    runInLanes(names, input.lanes ?? context.value.config.drainLanes ?? 1, (name) => laneOf(input.checkoutRoot, context.value.config, folders.inbox, name), handle);
+  let stopped = await runAll(listed);
   if (stopped !== null) return stopped;
+
+  const sleep = input.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const waitUntil = now().getTime() + HOLD_WAIT_MS;
+  // Each entry is waited for once, so a clock that stands still or runs back cannot keep the pass here.
+  const waitedFor = new Set<string>();
+  while (early.length > 0) {
+    // An answer taken back while the pass waited has left the inbox, so it is gone without a word.
+    const inbox = new Set(listInbox(folders));
+    const names = early.filter((name) => inbox.has(name));
+    const at = now();
+    const next = names
+      .filter((name) => !waitedFor.has(name))
+      .map((name) => ({ name, dueIn: dueInMs(folders.inbox, name, at) }))
+      .filter(({ dueIn }) => at.getTime() + dueIn <= waitUntil)
+      .sort((left, right) => left.dueIn - right.dueIn)[0];
+    if (next === undefined) break;
+    waitedFor.add(next.name);
+    for (let left = next.dueIn; left > 0 && processStopping() === null; left -= HOLD_SLICE_MS) await sleep(Math.min(left, HOLD_SLICE_MS));
+    early = [];
+    earlyConversations = new Set();
+    stopped = await runAll(names.filter((name) => listInbox(folders).includes(name)));
+    if (stopped !== null) return stopped;
+  }
   return { ok: true, value: { lines, claimedAtStart: claimedAtStart.filter((name) => !putBack.has(name)), remaining: listInbox(folders).length } };
 }

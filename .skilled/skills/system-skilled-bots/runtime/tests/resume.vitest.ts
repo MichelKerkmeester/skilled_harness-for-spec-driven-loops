@@ -109,10 +109,16 @@ describe('resume requests', () => {
     expect(resumed[0]?.exit.refusal?.cause).not.toBe('resume-posture-changed');
   }, 120_000);
 
-  it('refuses an answered legacy unbound merge item approval-unreadable with no child', async () => {
+  it.each([
+    // An item from before items said what they ask is read from its words, so this one names a merge and offers no choice.
+    { shape: 'legacy', stored: {} },
+    { shape: 'stored', stored: { asks: 'approval' as const } },
+  ])('refuses an answered $shape unbound merge approval approval-unreadable with no child', async ({ stored: fields }) => {
     const world = botWorld();
     approveBots(world);
-    const item = writeItem(world, 'manual-ok', { question: 'Merge or open a PR?', answer: 'merge' });
+    const item = writeItem(world, 'manual-ok', { question: 'Merge the fix branch?', answer: 'approve' });
+    const written = writeNeedsYouItem(world.stateRoot, { ...item, options: null, ...fields });
+    if (!written.ok) throw new Error(written.reason);
     const outcome = await runBot(world.input('manual-ok', {
       request: { kind: 'resume', requestId: 'rq-legacy-unbound', itemId: item.id },
     }));
@@ -249,7 +255,10 @@ describe('resume requests', () => {
         .filter((line) => !line.startsWith('STUB:decide') && (variant === 'an old line' || !line.startsWith(RUN_END_PREFIX)))
         .join('\n');
       expect(prompt, variant).not.toBe(parkedPrompt);
-      writeNeedsYouItem(world.stateRoot, answeredAs(item.value, 'merge', { prompt }));
+      // A resume is built from the first prompt of the chain. An item from before the line existed stores only its own.
+      const basePrompt = variant === 'an old line' ? prompt : undefined;
+      const written = writeNeedsYouItem(world.stateRoot, answeredAs(item.value, 'merge', { prompt, basePrompt }));
+      if (!written.ok) throw new Error(written.reason);
 
       const resumed = await runBot(world.input('needs-decision', {
         senders: {},

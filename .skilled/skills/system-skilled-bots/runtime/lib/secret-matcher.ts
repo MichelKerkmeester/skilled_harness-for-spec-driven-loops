@@ -13,8 +13,8 @@
 //
 // Changes from the source: this header and the numbered section dividers
 // were added and comment sentences that held a semicolon were reworded.
-// The matcher code is unchanged. Section 5, the encoded forms of a stored
-// value, is this runtime's own addition and not part of the lifted code.
+// The matcher code is unchanged. Sections 5 and 6, encoded forms and
+// redaction, are this runtime's own additions and not part of the lifted code.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -352,4 +352,132 @@ export function unwrapEncodedRuns(text: string): UnwrappedText {
   }
   offsets[written] = text.length;
   return { text: joined, offsets: offsets.slice(0, written + 1) };
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 6. REDACTION
+// ───────────────────────────────────────────────────────────────────
+
+/** One text to look for, with the name a redaction reports it under. */
+export interface SecretForm {
+  name: string;
+  value: string;
+}
+
+/** A redacted text, the name of each stretch replaced and how many there were. */
+export interface Redaction {
+  text: string;
+  names: string[];
+  stretches: number;
+}
+
+/**
+ * The shortest line of a several-line value that is matched on its own. A
+ * shorter line is ordinary text often enough that redacting it would damage
+ * output that holds no secret.
+ */
+export const SECRET_LINE_MIN_LENGTH = 16;
+
+/** A line of one character over and over, such as a row of equal signs. Ordinary output rules off its sections with such lines. */
+const SEPARATOR_LINE = /^(.)\1*$/u;
+
+/** The shortest value left after its trailing line breaks are cut that is still worth matching. */
+const TRIMMED_VALUE_MIN_LENGTH = 8;
+
+/**
+ * The other shapes a several-line value is printed in: with either line end,
+ * without its trailing line breaks and one long line at a time. An armor line
+ * such as `-----BEGIN ... -----` is the same in every key, so it is no secret.
+ * A separator line holds nothing secret either.
+ * Each shape is also taken as a JSON string escapes it, because a child's event
+ * stream prints a line that holds a quote or a backslash only in that form.
+ * The check of prompts and messages looks for the same shapes, so what would be
+ * redacted from output is also refused on the way in.
+ */
+export function severalLineForms(value: string): string[] {
+  const lf = value.replace(/\r\n/g, '\n');
+  const shapes = [lf, lf.replace(/\n/g, '\r\n')];
+  const trimmed = shapes.map((shape) => shape.replace(/[\r\n]+$/, '')).filter((shape) => shape.length >= TRIMMED_VALUE_MIN_LENGTH);
+  const lines = lf
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length >= SECRET_LINE_MIN_LENGTH && !(line.startsWith('-----') && line.endsWith('-----')) && !SEPARATOR_LINE.test(line));
+  const plain = [...shapes, ...trimmed, ...lines];
+  return [...plain, ...plain.map((shape) => JSON.stringify(shape).slice(1, -1))];
+}
+
+/** Redacts one text. `ranges` gives the stretches it would replace, in order, as [start, end). */
+export type SecretRedactor = ((text: string) => Redaction) & { ranges(text: string): Array<[number, number]> };
+
+/**
+ * Build the one function that replaces every stretch a known value covers with
+ * the name it is filed under.
+ *
+ * Each text is read twice. As it stands, so a value that holds line breaks
+ * between long runs still matches. And with the line breaks inside wrapped
+ * encoder output taken out, so wrapped base64 or hex is one stretch.
+ *
+ * @param forms - The values to look for. A repeated value keeps its first name.
+ * @returns A function that redacts one text.
+ */
+export function createSecretRedactor(forms: readonly SecretForm[]): SecretRedactor {
+  const all = [...forms];
+  for (const { name, value } of forms) {
+    if (!value.includes('\n')) continue;
+    for (const shape of severalLineForms(value)) all.push({ name, value: shape });
+  }
+  const seen = new Set<string>();
+  const known = all.filter(({ value }) => {
+    if (seen.has(value)) return false;
+    seen.add(value);
+    return true;
+  });
+  const matcher = createSecretMatcher(known.map((form) => form.value));
+
+  // The longest value starting where the stretch starts names it, so a value that
+  // begins the stretch wins over one buried inside it.
+  const nameOf = (source: string, start: number, end: number): string => {
+    let longest: SecretForm | null = null;
+    for (const form of known) {
+      if (!source.startsWith(form.value, start)) continue;
+      if (longest === null || form.value.length > longest.value.length) longest = form;
+    }
+    if (longest !== null) return longest.name;
+    const inside = source.slice(start, end);
+    return known.filter((form) => inside.includes(form.value)).map((form) => form.name).sort()[0] ?? 'secret';
+  };
+
+  const stretchesOf = (text: string): Array<{ start: number; end: number; name: string }> => {
+    if (matcher.empty) return [];
+    const found = matcher.ranges(text).map(([start, end]) => ({ start, end, name: nameOf(text, start, end) }));
+    const view = unwrapEncodedRuns(text);
+    const { offsets } = view;
+    if (offsets !== null) {
+      for (const [start, end] of matcher.ranges(view.text)) {
+        // The last character of the stretch maps back one to one, so the end is the character after it.
+        found.push({ start: offsets[start]!, end: offsets[end - 1]! + 1, name: nameOf(view.text, start, end) });
+      }
+    }
+    found.sort((a, b) => a.start - b.start || b.end - a.end);
+    // Stretches that only touch stay apart, so two secrets printed back to back are both named.
+    const merged: typeof found = [];
+    for (const range of found) {
+      const last = merged.at(-1);
+      if (last && range.start < last.end) last.end = Math.max(last.end, range.end);
+      else merged.push(range);
+    }
+    return merged;
+  };
+
+  const redact = (text: string): Redaction => {
+    const merged = stretchesOf(text);
+    let out = '';
+    let at = 0;
+    for (const { start, end, name } of merged) {
+      out += `${text.slice(at, start)}[redacted: ${name}]`;
+      at = end;
+    }
+    return { text: out + text.slice(at), names: merged.map((range) => range.name), stretches: merged.length };
+  };
+  return Object.assign(redact, { ranges: (text: string) => stretchesOf(text).map(({ start, end }): [number, number] => [start, end]) });
 }

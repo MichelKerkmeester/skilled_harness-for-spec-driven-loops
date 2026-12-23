@@ -224,7 +224,13 @@ export interface GatewaySettlement {
 /** A routed run made ready for dispatch, or refused before any child starts. */
 export type GatewayPrepared =
   | { kind: 'refused'; reason: typeof COST_CAPPED | typeof GATEWAY_UNAVAILABLE; detail: string }
-  | { kind: 'routed'; env: NodeJS.ProcessEnv; settle: () => GatewaySettlement };
+  | {
+      kind: 'routed';
+      env: NodeJS.ProcessEnv;
+      /** The minted run token the env carries, so a caller can keep it out of what it records. */
+      token: string;
+      settle: () => GatewaySettlement;
+    };
 
 /** The fields a gateway starts from. */
 export interface GatewayOptions {
@@ -763,7 +769,7 @@ function tokenFile(paths: GatewayPaths, token: string): string {
  * Mint a 256-bit token for one run and one provider, and index the run under its ledger so a
  * later resume of it finds the same ledger. Only the token's digest names its file.
  *
- * @returns The token value, which goes to the child's environment and nowhere else.
+ * @returns The token value, which goes to the child's environment and to the caller's list of values to remove from output.
  */
 export function mintRunToken(paths: GatewayPaths, record: TokenRecord): string {
   ensureFolders(paths);
@@ -865,7 +871,7 @@ export async function prepareGatewayRun(input: { route: GatewayRoute; kind: stri
     if (spend.unreported > 0) return { cost: { costUsd: null, costSource: 'unreported' }, capped };
     return { cost: { costUsd: spend.spentUsd, costSource: 'gateway' }, capped };
   };
-  return { kind: 'routed', env, settle };
+  return { kind: 'routed', env, token, settle };
 }
 
 // ───────────────────────────────────────────────────────────────────

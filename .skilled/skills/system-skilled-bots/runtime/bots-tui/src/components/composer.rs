@@ -3,23 +3,24 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The chat composer: the line a chat draft is written on, drawn the way Claude Code draws its
-//! input. A plain rule above names the bot in capitals at its far end, the line under it holds only
-//! the prompt and the draft, and the screen's own rule closes it below.
+//! input. A plain rule stands above, the line under it holds only the prompt and the draft, and the
+//! screen's own rule closes it below. Its placeholder names the bot and what is waited for.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
 use crate::components::pane_frame::Composer;
 use crate::layout::chat::{
-    card_holds_keys, chat_composer_ruled, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
-    composer_label, COMPOSER_FRAME_COLUMNS,
+    chat_composer_ruled, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
+    COMPOSER_FRAME_COLUMNS,
 };
-use crate::state::{chat_held, ChatMode, State};
+use crate::state::{chat_held, waiting_items, ChatMode, State};
 use crate::style::look::Look;
 use crate::text::draft::{draft_caret, wrap_draft};
 use crate::text::{clip, printable};
@@ -28,10 +29,9 @@ use crate::text::{clip, printable};
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The words a composer line shows in place of a draft: `Enter to type` at rest and `Message` with
-/// the bot's name while typing, absent while a send is out because Enter is unbound until it
-/// lands. A held composer shows the refusal that holds it. While the open card holds the keys the
-/// composer gives way to the notice that the draft is kept, or to the way back to writing.
+/// The words a composer line shows in place of a draft: `Message` and the bot's name, or `Answer`
+/// while a question of that bot waits, since `Enter` then opens it. A held composer at rest shows
+/// the refusal that holds it.
 fn chat_hint(state: &State) -> Option<String> {
     let bot = state
         .chat_view
@@ -39,37 +39,29 @@ fn chat_hint(state: &State) -> Option<String> {
         .as_ref()
         .map(|bot| printable(&crate::state::bot_name(state, &bot.0)))
         .unwrap_or_default();
-    if card_holds_keys(state) {
-        return Some(if state.chat_view.draft.is_empty() {
-            format!("Close the question to write to {bot}.")
-        } else {
-            format!("Draft saved for {bot}. Close the question to resume writing.")
-        });
-    }
     if state.chat_view.mode != ChatMode::Typing {
-        return Some(chat_held(state).unwrap_or_else(|| "Enter to type".to_string()));
+        if let Some(held) = chat_held(state) {
+            return Some(held);
+        }
     }
-    state
-        .chat_view
-        .sending
-        .is_none()
-        .then(|| format!("Message {bot}").trim_end().to_string())
+    let id = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
+    let asks = waiting_items(state)
+        .iter()
+        .any(|item| Some(item.bot_id.as_str()) == id);
+    let verb = if asks { "Answer" } else { "Message" };
+    Some(format!("{verb} {bot}").trim_end().to_string())
 }
 
 /// The one row an empty composer draws: the prompt, then the words for whoever holds the keys.
 ///
 /// At rest the prompt and the words share one muted weight, with the prompt's own space between
-/// them. While typing the prompt takes the typing weight, the caret holds the cell after that
-/// space and one more cell keeps the words off it, so the words never sit on a letter. The card's
-/// notice draws the words alone in the hint ink, with no prompt glyph in front of them.
+/// them. While typing the prompt takes the typing weight and the caret stands on the first letter
+/// of the words, so nothing moves when the line takes the keys.
 fn chat_hint_row(state: &State, look: &Look, width: usize) -> Line<'static> {
     let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let hint = look.role(|roles| roles.hint);
     let words = chat_hint(state).unwrap_or_default();
-    if card_holds_keys(state) {
-        return Line::styled(clip(&words, width, ellipsis), hint);
-    }
     if state.chat_view.mode != ChatMode::Typing {
         return Line::styled(clip(&format!("{prompt} {words}"), width, ellipsis), hint);
     }
@@ -78,15 +70,28 @@ fn chat_hint_row(state: &State, look: &Look, width: usize) -> Line<'static> {
         look.role(|roles| roles.composer_rule_typing),
     )];
     if !words.is_empty() {
-        spans.push(Span::styled(format!("   {words}"), hint));
+        spans.push(Span::styled(format!(" {words}"), hint));
     }
     clip_spans(spans, width, ellipsis)
 }
 
+/// The inks of the prompt and of a draft. A draft that is kept while nobody types stays in view,
+/// since the next letter joins it, and it is quiet, since no key goes to it now.
+fn draft_inks(state: &State, look: &Look) -> (Style, Style) {
+    if state.chat_view.mode != ChatMode::Typing {
+        let hint = look.role(|roles| roles.hint);
+        return (hint, hint);
+    }
+    (
+        look.role(|roles| roles.composer_rule_typing),
+        look.role(|roles| roles.composer),
+    )
+}
+
 /// The composer's rows and the row and column its caret sits at, inside the frame's sides.
 ///
-/// A composer at rest, one holding no draft and one the open card's notice stands in for draw the
-/// single row that says what the keys do. A draft draws its own rows: the framed composer draws as
+/// A composer without a draft and one at rest that a refusal holds draw the single row that says
+/// so. A draft draws its own rows, also at rest: the framed composer draws as
 /// many as the body leaves room for, the first drawn row opening on the prompt and every row after
 /// it two spaces in so the prompt's own two columns stay clear, and the bare composer draws the one
 /// row the caret is on.
@@ -102,18 +107,15 @@ fn chat_composer(
     // The caret holds the first cell past the prompt and its own space, which is where the next
     // character lands whether the row draws a draft or the words that say what Enter does.
     let caret = UnicodeWidthStr::width(prompt) + 1;
-    if card_holds_keys(state)
-        || state.chat_view.mode != ChatMode::Typing
-        || state.chat_view.draft.is_empty()
-    {
+    let rests = state.chat_view.mode != ChatMode::Typing;
+    if state.chat_view.draft.is_empty() || (rests && chat_held(state).is_some()) {
         return (vec![chat_hint_row(state, look, width)], (0, caret));
     }
     if !framed {
         return chat_bare_composer(state, look, width);
     }
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let composer = look.role(|roles| roles.composer);
-    let typing = look.role(|roles| roles.composer_rule_typing);
+    let (typing, composer) = draft_inks(state, look);
     let start = draft_start(state, rows, drawn);
     let lines: Vec<Line<'static>> = rows
         .iter()
@@ -162,8 +164,7 @@ pub fn draft_start(state: &State, rows: &[String], drawn: usize) -> usize {
 /// The bare composer's one row and its caret: the prompt and the draft row the caret sits on.
 ///
 /// A body under the height the frame needs has no row to spare, so the row keeps no frame and no
-/// bot label, and the draft rows it cannot draw are left out rather than counted. It draws only
-/// while a draft is being written, so its prompt always takes the typing weight.
+/// bot label, and the draft rows it cannot draw are left out rather than counted.
 fn chat_bare_composer(
     state: &State,
     look: &Look,
@@ -171,7 +172,7 @@ fn chat_bare_composer(
 ) -> (Vec<Line<'static>>, (usize, usize)) {
     let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let composer = look.role(|roles| roles.composer);
+    let (typing, composer) = draft_inks(state, look);
     let lead = UnicodeWidthStr::width(prompt) + 1;
     let room = width.saturating_sub(lead).max(1);
     let (caret_row, column) = draft_caret(&state.chat_view.draft, room, state.chat_view.caret);
@@ -181,7 +182,7 @@ fn chat_bare_composer(
     (
         vec![clip_spans(
             vec![
-                Span::styled(prompt, look.role(|roles| roles.composer_rule_typing)),
+                Span::styled(prompt, typing),
                 Span::styled(format!(" {drawn}"), composer),
             ],
             width,
@@ -195,10 +196,9 @@ fn chat_bare_composer(
 /// closes the composer, so it draws no edge of its own below them.
 ///
 /// The rule carries at its far end the counts of draft rows the window cannot show, the rows above
-/// the drawn ones and the rows below them, then the bot's name in capitals as the last field, the
-/// way Claude Code ends its rule on the session's name. It also carries the word stash while a
-/// draft is set aside, so the reader knows Ctrl+S brings it back. A field the width cannot hold is
-/// dropped rather than cut, the stash first and the name last.
+/// the drawn ones and the rows below them. It also carries the word stash while a draft is set
+/// aside, so the reader knows Ctrl+S brings it back. A field the width cannot hold is dropped
+/// rather than cut, the stash first.
 ///
 /// The frame draws in the sheet's composer ink, the page's grey rule, which runs into the corner
 /// cells so the edge reads as a plain rule. The counts take the rule's quiet weight, so the frame
@@ -208,7 +208,6 @@ fn frame_edge(
     above: Option<usize>,
     below: Option<usize>,
     stashed: bool,
-    label: Option<String>,
     width: usize,
 ) -> Line<'static> {
     let rule = look.glyph(|glyphs| glyphs.rule);
@@ -230,7 +229,6 @@ fn frame_edge(
             ));
         }
     }
-    tail.extend(label);
     // Each field of the tail stands on the rule with a blank at each side and one rule cell after
     // it, so it reads as a label on the edge and never meets the corner.
     let tail_width = |tail: &[String]| -> usize {
@@ -307,7 +305,6 @@ pub fn chat_composer_block(state: &State, look: &Look, width: usize, framed: boo
                 Some(start).filter(|n| *n > 0),
                 Some(below).filter(|n| *n > 0),
                 !state.chat_view.stash.is_empty(),
-                composer_label(state),
                 width,
             )
         }),
@@ -337,7 +334,7 @@ mod tests {
     use crate::ids::{BotId, ItemId};
     use crate::layout::chat::chat_composer_framed;
     use crate::model::{InboxItem, ItemState};
-    use crate::state::{Overlay, Phase, Size};
+    use crate::state::Size;
     use crate::style::look::Tier;
     use crate::style::sheet::SHEET;
 
@@ -382,29 +379,6 @@ mod tests {
         "the release notes are ready and the three merges are on main ".repeat(8)
     }
 
-    /// Puts the open prompt on the shown bot's card, so the card holds the keys.
-    fn card_open(state: &mut State) {
-        let item = InboxItem {
-            id: ItemId("q1".to_string()),
-            bot_id: "hello".to_string(),
-            question: "Ship the release?".to_string(),
-            state: ItemState::Open,
-            at: "2026-11-25T21:12:04.000Z".to_string(),
-            expires_at: "2026-11-26T21:12:04.000Z".to_string(),
-            ..InboxItem::default()
-        };
-        state.overlay = Some(Overlay {
-            item_id: item.id.clone(),
-            options: Vec::new(),
-            item,
-            phase: Phase::Idle,
-            buffer: String::new(),
-            caret: 0,
-            rerun: None,
-        });
-        state.overlay_view.on_card = true;
-    }
-
     /// One composer row drawn into a row of its own, so a case can read its cells and their
     /// weights.
     fn drawn(line: Line<'static>, width: u16) -> Buffer {
@@ -426,7 +400,7 @@ mod tests {
     }
 
     /// A ten-line draft shows six rows between the composer's rules, counts the four above them on the
-    /// frame's top edge before the bot's name, and opens its first row on the prompt.
+    /// frame's top edge, and opens its first row on the prompt.
     #[test]
     fn a_ten_line_draft_shows_six_rows_and_counts_the_four_above() {
         assert_eq!(crate::style::metrics::COMPOSER_MAX_ROWS, 6);
@@ -440,8 +414,8 @@ mod tests {
         let top = text(&drawn(block.top.expect("the top edge draws"), COLS));
         assert_eq!(
             top,
-            format!("{} ↑ 4 more lines ─ HELLO ──", "─".repeat(52)),
-            "the top edge counts the rows above, then names the bot"
+            format!("{} ↑ 4 more lines ──", "─".repeat(60)),
+            "the top edge counts the rows above"
         );
         let row = |at: usize| text(&drawn(block.lines[at].clone(), COLS));
         assert_eq!(row(0), "❯ line 5");
@@ -454,65 +428,56 @@ mod tests {
         assert_eq!((block.caret_row, block.caret), (5, 9));
     }
 
-    /// The ruled sheet draws no box: one plain rule across the width ending on the bot's name in
-    /// capitals, as Claude Code ends its rule on the session's name, and the line under it holding
-    /// only the prompt and its words; the screen's own rule under the page closes it, so it draws
-    /// no second rule of its own.
+    /// The ruled sheet draws no box: one plain rule across the width that names no bot, and the line
+    /// under it holding only the prompt and its words. The screen's own rule under the page closes
+    /// it, so it draws no second rule of its own.
     #[test]
-    fn the_ruled_composer_stands_under_one_rule_naming_the_bot() {
-        let state = state_with(TALL_ROWS, ChatMode::Main, "");
-        let block = chat_composer_block(&state, &look(), COLS.into(), true);
-        assert_eq!(
-            text(&drawn(block.top.expect("the top edge draws"), COLS)),
-            format!("{} HELLO ──", "─".repeat(69))
-        );
-        assert!(block.bottom.is_none(), "the composer drew a second rule");
-        assert_eq!(
-            text(&drawn(block.lines[0].clone(), COLS)),
-            "❯ Enter to type"
-        );
+    fn the_ruled_composer_stands_under_one_plain_rule() {
+        for cols in [40, COLS] {
+            let mut state = state_with(TALL_ROWS, ChatMode::Main, "");
+            state.size.cols = cols;
+            let block = chat_composer_block(&state, &look(), cols.into(), true);
+            assert_eq!(
+                text(&drawn(block.top.expect("the top edge draws"), cols)),
+                "─".repeat(cols.into())
+            );
+            assert!(block.bottom.is_none(), "the composer drew a second rule");
+            assert_eq!(
+                text(&drawn(block.lines[0].clone(), cols)),
+                "❯ Message hello"
+            );
+        }
     }
 
-    /// The name on the rule takes the rule's quiet weight, so the label reads as part of the edge
-    /// and the input row keeps no mode word and no name of its own.
-    #[test]
-    fn the_bot_name_stands_on_the_rule_in_its_quiet_weight() {
-        let state = state_with(TALL_ROWS, ChatMode::Typing, "zq7");
-        let block = chat_composer_block(&state, &look(), COLS.into(), true);
-        let buffer = drawn(block.top.expect("the top edge draws"), COLS);
-        let quiet = look().role(|roles| roles.composer_rule);
-        let at = COLS - 8;
-        assert_eq!(buffer[(at, 0)].symbol(), "H");
-        assert_eq!(Some(buffer[(at, 0)].fg), quiet.fg, "the label's ink");
-        let row = text(&drawn(block.lines[0].clone(), COLS));
-        assert_eq!(row, "❯ zq7");
-        assert!(!row.contains("WRITE") && !row.contains("hello"), "{row}");
-    }
-
-    /// A ruled edge still counts the draft rows it cannot show, the label standing on the plain
-    /// rule with no corner after it.
+    /// A ruled edge still counts the draft rows it cannot show, with no corner after them.
     #[test]
     fn a_ruled_edge_counts_the_rows_outside_the_window() {
         let state = state_with(30, ChatMode::Typing, &long_draft());
         let block = chat_composer_block(&state, &look(), 40, true);
         let top = text(&drawn(block.top.expect("the top edge draws"), 40));
-        assert!(top.starts_with('─'), "{top}");
-        assert!(
-            top.contains(" more line") && top.ends_with(" ─ HELLO ──"),
-            "{top}"
-        );
-        assert!(!top.contains('╮') && !top.contains('╭'), "{top}");
+        assert!(top.starts_with('─') && top.ends_with("──"), "{top}");
+        assert!(top.contains(" more line"), "{top}");
+        assert!(!top.contains('╮') && !top.contains("HELLO"), "{top}");
     }
 
-    /// The name on the rule is plain text under the Nerd Font too, so no icon a face draws wider
-    /// than its cell stands in front of it.
+    /// While a question of the bot waits the placeholder offers to answer it, in either mode, and a
+    /// question of another bot changes nothing.
     #[test]
-    fn the_rule_names_the_bot_in_plain_text_under_the_nerd_font() {
-        let state = state_with(TALL_ROWS, ChatMode::Main, "");
-        let font = look().with_nerd_font(true);
-        let block = chat_composer_block(&state, &font, COLS.into(), true);
-        let top = text(&drawn(block.top.expect("the top edge draws"), COLS));
-        assert_eq!(top, format!("{} HELLO ──", "─".repeat(69)));
+    fn the_placeholder_offers_to_answer_a_question_that_waits() {
+        let item = InboxItem {
+            id: ItemId("q1".to_string()),
+            bot_id: "hello".to_string(),
+            state: ItemState::Open,
+            expires_at: "2099-01-01T00:00:00.000Z".to_string(),
+            ..InboxItem::default()
+        };
+        for mode in [ChatMode::Main, ChatMode::Typing] {
+            let mut state = state_with(TALL_ROWS, mode, "");
+            state.inbox.rows = vec![item.clone()];
+            assert_eq!(chat_hint(&state).as_deref(), Some("Answer hello"));
+            state.inbox.rows[0].bot_id = "digest".to_string();
+            assert_eq!(chat_hint(&state).as_deref(), Some("Message hello"));
+        }
     }
 
     /// At rest the one line between the rules is the muted hint in a single weight, so it never
@@ -533,15 +498,15 @@ mod tests {
         }
     }
 
-    /// While typing an empty draft the prompt takes the typing weight, the caret holds the first
-    /// blank past the prompt and its space, and the muted words follow one blank cell later.
+    /// While typing an empty draft the prompt takes the typing weight and the caret stands on the
+    /// first of the muted words, where they stand at rest too.
     #[test]
-    fn composer_hint_keeps_a_cell_for_the_caret_while_typing() {
+    fn composer_hint_stays_in_place_while_typing() {
         let state = state_with(TALL_ROWS, ChatMode::Typing, "");
         let block = chat_composer_block(&state, &look(), COLS.into(), true);
         assert_eq!(
             text(&drawn(block.lines[0].clone(), COLS)),
-            "❯   Message hello"
+            "❯ Message hello"
         );
         assert_eq!((block.caret_row, block.caret), (0, 2));
         let buffer = drawn(block.lines[0].clone(), COLS);
@@ -549,51 +514,21 @@ mod tests {
         let hint = look().role(|roles| roles.hint);
         assert_eq!(buffer[(0, 0)].modifier, typing.add_modifier, "the prompt");
         assert_eq!(buffer[(2, 0)].modifier, hint.add_modifier, "the caret cell");
-        assert_eq!(
-            buffer[(3, 0)].modifier,
-            hint.add_modifier,
-            "the cell of air"
-        );
     }
 
-    /// While the card holds the keys the composer gives way to the notice that the draft is kept,
-    /// or to the way back to writing when no draft stands. The notice draws in the hint ink with
-    /// no prompt glyph in front of it, whatever mode the composer stands in.
+    /// A draft that is kept while nobody types stays in view in the quiet ink, in a tall body and in
+    /// a short one, so the letter that joins it joins words the operator sees.
     #[test]
-    fn composer_gives_way_to_the_draft_notice_while_the_card_holds_the_keys() {
-        for (mode, draft, words) in [
-            (ChatMode::Main, "", "Close the question to write to hello."),
-            (
-                ChatMode::Main,
-                "half a thought",
-                "Draft saved for hello. Close the question to resume writing.",
-            ),
-            (
-                ChatMode::Typing,
-                "half a thought",
-                "Draft saved for hello. Close the question to resume writing.",
-            ),
-        ] {
-            let mut state = state_with(TALL_ROWS, mode, draft);
-            card_open(&mut state);
-            assert_eq!(
-                chat_hint(&state).as_deref(),
-                Some(words),
-                "{mode:?} {draft:?}"
-            );
-            let block = chat_composer_block(&state, &look(), COLS.into(), true);
-            let row = text(&drawn(block.lines[0].clone(), COLS));
-            // The notice starts in the page's own text column, with no prompt.
-            assert_eq!(row, words, "{mode:?} {draft:?}");
-            assert!(!row.contains('❯'), "{mode:?} {draft:?}: {row}");
-            assert!(block.top.is_none(), "{mode:?} {draft:?}: the rule drew");
-            let hint = look().role(|roles| roles.hint);
+    fn a_kept_draft_stays_in_view_at_rest() {
+        let hint = look().role(|roles| roles.hint);
+        for (rows, framed) in [(TALL_ROWS, true), (SHORT_ROWS, false)] {
+            let state = state_with(rows, ChatMode::Main, "abc");
+            let block = chat_composer_block(&state, &look(), COLS.into(), framed);
             let buffer = drawn(block.lines[0].clone(), COLS);
-            assert_eq!(
-                buffer[(0, 0)].modifier,
-                hint.add_modifier,
-                "the notice keeps the hint ink in {mode:?} {draft:?}"
-            );
+            assert_eq!(text(&buffer), "❯ abc");
+            for column in [0, 2] {
+                assert_eq!(buffer[(column, 0)].fg, hint.fg.unwrap_or_default());
+            }
         }
     }
 
@@ -632,7 +567,7 @@ mod tests {
         );
         assert_eq!(
             text(&drawn(block.lines[0].clone(), COLS)),
-            "❯ Enter to type"
+            "❯ Message hello"
         );
         assert_eq!((block.caret_row, block.caret), (0, 2));
 
@@ -643,46 +578,25 @@ mod tests {
     }
 
     /// The rule carries the counts of draft rows the window cannot show at its far end, the rows
-    /// above the drawn ones and the rows below them, and a rule too narrow for a field drops it,
-    /// the count before the bot's name.
+    /// above the drawn ones and the rows below them, and a rule too narrow for a field drops it.
     #[test]
     fn composer_edges_count_the_draft_rows_outside_the_window() {
         assert_eq!(
-            text(&drawn(
-                frame_edge(&look(), Some(2), None, false, None, 40),
-                40
-            )),
+            text(&drawn(frame_edge(&look(), Some(2), None, false, 40), 40)),
             format!("{} ↑ 2 more lines ──", "─".repeat(22))
         );
         assert_eq!(
-            text(&drawn(
-                frame_edge(&look(), None, Some(1), false, None, 30),
-                30
-            )),
+            text(&drawn(frame_edge(&look(), None, Some(1), false, 30), 30)),
             format!("{} ↓ 1 more line ──", "─".repeat(13))
         );
         // A rule too narrow for its count drops the count and keeps the plain rule.
         assert_eq!(
-            text(&drawn(
-                frame_edge(&look(), Some(2), None, false, None, 20),
-                20
-            )),
+            text(&drawn(frame_edge(&look(), Some(2), None, false, 20), 20)),
             "── ↑ 2 more lines ──"
         );
         assert_eq!(
-            text(&drawn(
-                frame_edge(&look(), Some(2), None, false, None, 12),
-                12
-            )),
+            text(&drawn(frame_edge(&look(), Some(2), None, false, 12), 12)),
             "─".repeat(12)
-        );
-        // With the name on it, a rule too narrow for both keeps the name and drops the count.
-        assert_eq!(
-            text(&drawn(
-                frame_edge(&look(), Some(2), None, false, Some("HELLO".to_string()), 20),
-                20
-            )),
-            format!("{} HELLO ──", "─".repeat(11))
         );
     }
 
@@ -734,20 +648,5 @@ mod tests {
                 );
             }
         }
-    }
-
-    /// A narrow page keeps the name on the rule and opens the input row on the prompt, so the
-    /// draft keeps every column the page gives it.
-    #[test]
-    fn a_narrow_page_keeps_the_name_on_the_rule_and_the_row_bare() {
-        let mut narrow = state_with(TALL_ROWS, ChatMode::Main, "");
-        narrow.size.cols = 40;
-        assert_eq!(composer_label(&narrow).as_deref(), Some("HELLO"));
-        let block = chat_composer_block(&narrow, &look(), 38, true);
-        assert_eq!(
-            text(&drawn(block.top.expect("the top edge draws"), 38)),
-            format!("{} HELLO ──", "─".repeat(29))
-        );
-        assert_eq!(text(&drawn(block.lines[0].clone(), 38)), "❯ Enter to type");
     }
 }

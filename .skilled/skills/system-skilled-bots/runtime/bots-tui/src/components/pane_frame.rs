@@ -264,7 +264,9 @@ fn paint_framed(
     // edge and no row of it lands above the pane, on the top bar.
     let framed = framed && usize::from(inner.height) >= rows + 1 + under;
     let under = if framed { under } else { 0 };
-    let rows = rows.min(usize::from(inner.height).max(1));
+    // A pane with no text row has no row for the composer either, and one forced there would land
+    // on whatever took the pane's place.
+    let rows = rows.min(usize::from(inner.height));
     let taken = rows + if framed { 1 + under } else { 0 };
     let composer_row = inner
         .y
@@ -289,7 +291,7 @@ fn paint_framed(
     frame.render_widget(Paragraph::new(lines), list);
     // A reply may draw a web link, so every body reaches for the link pair.
     link_cells(frame, list, look);
-    if let Some(composer) = composer {
+    if let Some(composer) = composer.filter(|_| rows > 0) {
         let Composer {
             top,
             lines,
@@ -297,7 +299,7 @@ fn paint_framed(
             caret: column,
             bottom,
         } = composer;
-        let height = u16::try_from(rows).unwrap_or(u16::MAX).max(1);
+        let height = u16::try_from(rows).unwrap_or(u16::MAX);
         // Rows that do not fit the pane are the ones above the caret's, so the caret stays drawn.
         let skipped = lines.len().saturating_sub(rows);
         let lines: Vec<Line<'static>> = lines.into_iter().skip(skipped).collect();
@@ -1292,5 +1294,40 @@ mod tests {
             replay_row(usize::from(area.width), &held),
             "x\u{ff76}\u{ff9e}\u{ff76}\u{ff9e}\u{ff76}\u{ff9e}\u{ff76}\u{ff9e}"
         );
+    }
+
+    /// A pane a sheet left with no row at all draws no prompt, which would otherwise stand on
+    /// the row of whatever took the pane's place.
+    #[test]
+    fn a_pane_of_no_rows_draws_no_prompt() {
+        let mut terminal = Terminal::new(TestBackend::new(20, 3)).expect("the test terminal opens");
+        let look = Look::new(&SHEET, Tier::C16, false, false);
+        terminal
+            .draw(|frame| {
+                let body = Body {
+                    title: Line::default(),
+                    lines: Vec::new(),
+                };
+                let composer = Composer {
+                    top: None,
+                    lines: vec![Line::from("\u{276f} ")],
+                    caret_row: 0,
+                    caret: 2,
+                    bottom: None,
+                };
+                paint(
+                    frame,
+                    Rect::new(0, 1, 20, 0),
+                    &look,
+                    body,
+                    Some(composer),
+                    true,
+                    true,
+                );
+            })
+            .expect("the pane draws");
+        for y in 0..3 {
+            assert!(!drawn_row(&terminal, y, 20).contains('\u{276f}'), "row {y}");
+        }
     }
 }

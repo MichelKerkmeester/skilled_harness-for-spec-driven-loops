@@ -1,7 +1,7 @@
 ---
 title: "BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour"
 description: "This scenario proves that a reply's headings draw without their hashes, that its bullets draw on the sheet's `◦`, that bold, italic and inline code take their own look, that a nested list, a numbered list, a rust, a python and a diff fence, an untagged fence, a table, a blockquote and a link each draw as the screen reads them, and that `Alt+H` turns the block colouring off and back on with every character unchanged, while the operator's own line draws as it was typed."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-069 -- A reply's markdown and fenced code draw as structure, and Alt+H drops the code colour
@@ -28,9 +28,9 @@ Colour is the one part of that reading the operator can switch. `Alt+H` has to m
 - Real user request: `Show me how a reply's markdown and code draw on the screen, and prove Alt+H turns the code colour off and back on without changing a character.`
 - Prompt: `Show me how a reply's markdown and code draw on the screen, and prove Alt+H turns the code colour off and back on without changing a character.`
 - Expected execution process: build the release binary, write the markdown reply the stand-in prints, open the screen at 120 columns by 45 rows, send `show me everything`, read the reply, press `Esc` and `Alt+H` and read the same rows, press `Alt+H` again and read them once more, leave with `Ctrl+D` twice, then read the conversation as JSON.
-- Expected signals: the reply's first row reads `Everything` with no hash, its bullets open on `◦` and never on `-` or `*`, the paragraph draws its words with no star and no backtick, the rust, python and diff blocks draw their runs without a fence character, the untagged block and the table row draw as plain text with their own characters kept, the quoted line opens on the sheet's bar `▎` with no `>` in the row, the link draws its text then its target with no bracket, and the first `Alt+H` leaves every drawn character in its column while the block runs lose their inks, with the second `Alt+H` putting them back.
+- Expected signals: the reply's first row reads `Everything` with no hash, its bullets open on `◦` and never on `-` or `*`, the paragraph draws its words with no star and no backtick, the rust, python and diff blocks draw their runs without a fence character, the untagged block and the table row draw as plain text with their own characters kept, the quoted line opens on the sheet's bar `▎` with no `>` in the row, the link draws its text then its target with no bracket, and the first `Alt+H` leaves every drawn character in its column while the block runs lose their bold and their colours, with the second `Alt+H` putting them back.
 - Desired user-visible outcome: the operator reads a reply as structure, sees a plain table row kept as written while a quote and a link draw as the screen reads them, and holds one key that moves the ink without moving a character.
-- Pass/fail: PASS if every row named below draws as named, the operator's row opens on the grey `❯` with its text as typed, and both presses of `Alt+H` move the inks alone. FAIL if a marker reaches the frame, the table row is rewritten or dropped, the quoted row keeps its `>` or loses its bar, the link row keeps its brackets or loses its target, a run takes the wrong ink, a press of `Alt+H` changes a character or a column, or the operator's row does not open on `❯`.
+- Pass/fail: PASS if every row named below draws as named, the operator's row stands under its `You` head with its text as typed, and both presses of `Alt+H` move the inks alone. FAIL if a marker reaches the frame, the table row is rewritten or dropped, the quoted row keeps its `>` or loses its bar, the link row keeps its brackets or loses its target, a run takes the wrong ink, a press of `Alt+H` changes a character or a column, or the operator's row does not stand under a `You` head.
 
 ---
 
@@ -44,7 +44,7 @@ Colour is the one part of that reading the operator can switch. `Alt+H` has to m
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, with its own state root and account home, so nothing here touches the operator's own bots.
 
-> **The size matters.** Resize the terminal to at least 120 columns by 45 rows before the first turn. The reply draws seventeen text rows and the two turns around it draw four more, so a 45 row body holds the whole exchange at once and the three frames are compared without a scroll. On a shorter body the pane keeps the newest rows and `↑` scrolls back through the reply, which is still a usable read but a worse comparison.
+> **The size matters.** Resize the terminal to at least 120 columns by 45 rows before the first turn. The reply draws seventeen text rows and the turns, their heads and the run line draw about eight more, so a 45 row body holds the whole exchange at once and the three frames are compared without a scroll. On a shorter body the pane keeps the newest rows and `↑` scrolls back through the reply, which is still a usable read but a worse comparison.
 
 ### Commands
 
@@ -113,24 +113,24 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the reply draws its structure and keeps its plain forms
 
 - Action: type `show me everything`, then press `Enter`.
-- Expected: the operator's own line draws as typed, behind the grey `❯` on its band, so the row reads `❯ show me everything`. The line the operator sends here holds no marker, so this row fixes the placement alone. The typed path is the only path a human turn takes, and section 4 names the code that takes it.
-- Expected: the stand-in prints `$W/reply.md`, so the send appends one bot turn whose text is that file. The reply opens on the mark `●`, so its first row reads `Everything`, the h1's text with no hash in the frame, drawn in the heading look.
+- Expected: the operator's own line draws as typed under a head line with the time and `You`, both on the turn's band across the pane, so the row reads `show me everything` with no mark before it. The line the operator sends here holds no marker, so this row fixes the placement alone. The typed path is the only path a human turn takes, and section 4 names the code that takes it.
+- Expected: the stand-in prints `$W/reply.md`, so the send appends one bot turn whose text is that file. The reply stands under a head line with the time and `pb-chat`, and its first row reads `Everything`, the h1's text with no hash in the frame, drawn in the heading look. Between the two turns stands the run's own line, `✓ done in <n>s` with `Ctrl+T Steps` at the right edge.
 - Expected: the h2 draws on the next row as `Lists`, in the heading look, again with no hash.
 - Expected: the paragraph draws as `Plain text with bold words, italic words and code span inside.` with `bold words` in the bold look, `italic words` in the italic look and `code span` in the code look, and with no star and no backtick anywhere in the row.
 - Expected: the bullet rows open on the sheet's list glyph `◦` and never on the `-` or the `*` that the reply typed, so `first bullet` draws at the item column and `deeper bullet` draws one level further in, still on `◦`.
 - Expected: the numbered item keeps its own digits and delimiter, `1. first numbered`, because only a bullet's marker is replaced.
-- Expected: the rust fence draws its three lines `fn main() {`, `let x = 1;` and `}` with their indentation and with no fence character, and the `fn` and the `let` take the keyword ink while the `1` takes the number ink.
-- Expected: the python fence draws `def greet(name):` and `return name` with their indentation, and `def` and `return` take the keyword ink.
+- Expected: the rust fence draws its three lines `fn main() {`, `let x = 1;` and `}` with their indentation and with no fence character, and the `fn` and the `let` draw bold, the keyword look. The `1` keeps the block's plain ink.
+- Expected: the python fence draws `def greet(name):` and `return name` with their indentation, and `def` and `return` draw bold.
 - Expected: the diff fence draws `-old line` and `+new line` with their leading sign kept, the first in the removed ink and the second in the added ink.
 - Expected: the untagged fence draws `an untagged line` in the block's one plain ink, because a tag the tokenizer does not know is plain throughout.
 - Expected: the table row draws `| Key | Value |` exactly as typed, because a pipe row with no separator line under it is a line of text and loses no cell. The quoted line draws the sheet's quotation bar in place of the `>` it was written with, so the row reads `▎ a quoted line`. The link draws its text and then its target, so the row reads `docs (https://example.com/docs)` with no square bracket in it.
-- Expected: the facts row under the reply names `pb-chat` and the age of the turn, and no row of the reply draws a backtick.
+- Expected: no row stands under the reply, because the head above it names `pb-chat` and the time, and no row of the reply draws a backtick.
 
 ### Turn 2 -- Esc and Alt+H draw every block in one ink and move no character
 
 - Action: press `Esc` to leave typing, then press `Alt+H`. The `Esc` is not optional: while the composer holds the keys only the Composer context answers, so the `Alt+H` row is not bound there.
 - Expected: the whole reply's text is unchanged, so every row of Turn 1 stands with the same words in the same columns, and the bullet rows still open on `◦`.
-- Expected: every fenced block now draws in the one plain block ink, so `fn main() {` and the `let x = 1;` under it share one ink, `def greet(name):` and `return name` share one ink, and `-old line` and `+new line` share one ink with each other and with the rust rows.
+- Expected: every fenced block now draws in the one plain block ink with no bold word, so `fn main() {` and the `let x = 1;` under it share one look, `def greet(name):` and `return name` share one look, and `-old line` and `+new line` share one ink with each other and with the rust rows.
 - Expected: the untagged block's ink does not change, because it was the plain block ink before the press.
 - Expected: the heading, the bold word, the italic word and the code span keep the looks they drew in Turn 1, because `Alt+H` moves block colouring alone.
 - Expected: no line is added and no line is lost, so the reply still occupies the same rows it occupied in Turn 1.
@@ -150,7 +150,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The operator's line draws as typed behind the grey `❯`, and the reply draws under `●` with no hash, no bullet marker, no star and no backtick in any row.
+- The operator's line draws as typed under its `You` head, and the reply draws under its `pb-chat` head with no hash, no bullet marker, no star and no backtick in any row.
 - The bullet rows open on `◦`, the nested item sits one level in, and the numbered item keeps `1.` as typed.
 - The tagged blocks draw their runs without their fences, coloured by token, and the untagged block draws plain.
 - The table row draws as typed, the quoted line opens on `▎` with no `>` in the row, and the link draws its text then its target with no bracket.
@@ -159,12 +159,12 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Evidence
 
-Copy the whole frame at three moments: after Turn 1, where every mark and every plain form stands, and after Turn 2, where the same rows stand in one block ink, and after Turn 3, where the token inks are back. Keep the operator's own row in each copy, because its `❯` is what fixes the turn above the reply. Keep the build's `exit=0`, the enable's `exit=0`, and the whole transcript read with its `exit=0`.
+Copy the whole frame at three moments: after Turn 1, where every mark and every plain form stands, and after Turn 2, where the same rows stand in one block ink, and after Turn 3, where the token inks are back. Keep the operator's own row in each copy, because its `You` head is what fixes the turn above the reply. Keep the build's `exit=0`, the enable's `exit=0`, and the whole transcript read with its `exit=0`.
 
 ### Pass / Fail
 
-- **Pass**: every row named above draws as named, the operator's row opens on the grey `❯` with its text as typed, the three frames hold the same characters in the same columns, and the transcript read returns the markdown source with `exit=0`.
-- **Fail**: a marker reaches the frame, the table row is rewritten or dropped, the quoted row keeps its `>` or loses its bar, the link row keeps its brackets or loses its target, a run takes the wrong ink, either press of `Alt+H` changes a character or a column, or the operator's own row does not open on `❯`.
+- **Pass**: every row named above draws as named, the operator's row stands under its `You` head with its text as typed, the three frames hold the same characters in the same columns, and the transcript read returns the markdown source with `exit=0`.
+- **Fail**: a marker reaches the frame, the table row is rewritten or dropped, the quoted row keeps its `>` or loses its bar, the link row keeps its brackets or loses its target, a run takes the wrong ink, either press of `Alt+H` changes a character or a column, or the operator's own row does not stand under a `You` head.
 - **Skip**: only when there is no interactive terminal, when `cargo` is missing, or when the release binary fails to build, naming the missing piece as the blocker and the environment as the cause.
 
 ### Failure Triage
@@ -172,7 +172,7 @@ Copy the whole frame at three moments: after Turn 1, where every mark and every 
 1. `error: manifest path ... does not exist`: the crate is missing. Read the crate list before running any turn.
 2. The frame holds the raw `#` and the fence lines: read the transcript read before anything else. A text the screen holds as the operator's own turn draws exactly as it was typed, so a second message with the human role means the reply was appended on the wrong side of the conversation.
 3. Every row is one colour and `Alt+H` moves nothing: the screen is drawing under the `mono` theme, which keeps no foreground at all. Run without `--theme mono` and compare the inks again.
-4. The bullet draws as `-` and the reply mark as `+`: the screen is in its `--ascii` form, where every glyph falls back to a stand-in. Run without `--ascii`.
+4. The bullet draws as `-` and the quote bar as `|`: the screen is in its `--ascii` form, where every glyph falls back to a stand-in. Run without `--ascii`.
 5. A fence line still shows its backticks: the reply holds a block the tokenizer did not close, because a closing fence must use the same character and be at least as long as the opening one. Read `$W/reply.md` and close the block.
 6. A tagged block draws plain: the tag names no language the tokenizer knows, so check the fence line against `rust`, `python` and `diff`. Capitalisation is not the cause, because the tag is lowercased before it is read.
 7. The second `Alt+H` does nothing: the press landed while the composer held the keys, where only the Composer context answers and the row is not bound. Press `Esc` first, then `Alt+H`.
@@ -200,10 +200,10 @@ Copy the whole frame at three moments: after Turn 1, where every mark and every 
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs` | `md_spans` names the ink of each run: the bullet draws the sheet's glyph in place of the marker, the quote bar draws the sheet's bar in place of the `>`, and a block run draws its token's ink while highlighting holds and the one block ink otherwise |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/highlight.rs` | `Token` is the closed set of seven code kinds, `lang` maps `rust`, `python` and `diff` to their tokenizers and returns nothing for any other tag, and the diff walk marks a `-` line removed and a `+` line added |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | The sheet's `list_bullet` and `quote_bar` glyphs and their ASCII stand-ins, the six mark inks, and the six code inks the block runs draw in |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | `text_line` sends a reply to `reply_line` with the highlight flag and an operator turn to `human_line`, which draws the typed text unchanged, and `head_line` draws the facts row under a turn |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | `text_line` sends a reply to `reply_line` with the highlight flag and an operator turn to `bar_line`, which draws the typed text unchanged on its band, and `head_line` draws the time and the speaker above a turn |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `chat_turn_lines` renders a reply and leaves the operator's own turn as typed |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The ToggleHighlight arm flips the one field the reply's flag reads |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+H` row: `Context::Page`, so it is unbound while the composer holds the keys, and the help label `Alt+H highlight` described as `Turn code colouring in replies off or back on` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The `Alt+H` row: `Context::Page`, so it is unbound while the composer holds the keys, and the help label `Alt+H Highlight` described as `Turn code colouring in replies off or back on` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `tx_04_the_operators_own_turn_keeps_its_markers` draws the operator's starred and backticked line as typed while the reply under it drops the same markers |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | The `--ascii` and `--theme` options, and the three theme names the argument parser accepts |
 | `.skilled/bin/bots.cjs` | `sendMessage` appends the line, queues the run and drains it, so the reply is appended before the send returns, and `--transcript --json` prints both messages back |

@@ -12,7 +12,7 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::BotId;
+use crate::ids::{BotId, ItemId};
 use crate::model::Transcript;
 
 use super::{ChatMode, Receipt, Remote, State};
@@ -36,6 +36,8 @@ pub struct BotPage {
     pub draft: String,
     /// The caret inside the line being written.
     pub caret: usize,
+    /// The question the line being written answers.
+    pub draft_answers: Option<ItemId>,
     /// The draft kept aside while a sent line was recalled.
     pub saved_draft: String,
     /// The draft set aside with Ctrl+S.
@@ -153,6 +155,7 @@ pub fn capture_page(state: &State) -> BotPage {
         mode: view.mode,
         draft: view.draft.clone(),
         caret: view.caret,
+        draft_answers: view.draft_answers.clone(),
         saved_draft: view.saved_draft.clone(),
         stash: view.stash.clone(),
         pastes: view.pastes.clone(),
@@ -174,6 +177,7 @@ pub fn restore_page(state: &mut State, page: BotPage) {
     view.mode = page.mode;
     view.draft = page.draft;
     view.caret = page.caret;
+    view.draft_answers = page.draft_answers;
     view.saved_draft = page.saved_draft;
     view.stash = page.stash;
     view.pastes = page.pastes;
@@ -195,6 +199,7 @@ pub fn fresh_page(state: &mut State) {
     view.mode = ChatMode::Main;
     view.draft.clear();
     view.caret = 0;
+    view.draft_answers = None;
     view.saved_draft.clear();
     view.stash.clear();
     view.pastes.clear();

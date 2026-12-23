@@ -21,10 +21,14 @@ import { identityKey } from './identity.js';
 
 import type { ActivityPayload, RunProgress } from './activity.js';
 import type { ConversationMessage } from './conversation.js';
+import type { QuestionFacts } from './question-facts.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
 // ───────────────────────────────────────────────────────────────────
+
+/** The same fields, each one null when it is not known. */
+type Nullable<T> = { [K in keyof T]: T[K] | null };
 
 /** Whether one source read. */
 export type SourceState = 'ok' | 'error';
@@ -63,8 +67,8 @@ export interface RunEntry {
   vendor?: string;
 }
 
-/** One question, with its answer once it has one. */
-export interface ItemEntry {
+/** One question, with what the inbox read says about it and its answer once it has one. */
+export interface ItemEntry extends Partial<Nullable<QuestionFacts>> {
   kind: 'item';
   id: string;
   at: string;
@@ -75,6 +79,13 @@ export interface ItemEntry {
   expiresAt: string;
   answer: unknown;
   grants: unknown;
+  /** What the inbox read says about the action, passed on as it stands so a card needs no second read. */
+  actionKind?: string | null;
+  args?: unknown;
+  standing?: unknown;
+  askedAgain?: string | null;
+  /** Where an answer came from, null when it does not say. Absent on every other item. */
+  surface?: string | null;
   /** Why a withdrawn item can no longer be answered, absent on every other item. */
   withdrawnCause?: string | null;
 }
@@ -95,7 +106,7 @@ export interface TimelinePayload {
 }
 
 /** One inbox item as the inbox read prints it. */
-export interface TimelineItem {
+export interface TimelineItem extends Partial<QuestionFacts> {
   id: string;
   botId: string;
   kind: string | null;
@@ -106,6 +117,10 @@ export interface TimelineItem {
   expiresAt: string;
   answer: unknown;
   grants: unknown;
+  actionKind?: string | null;
+  args?: unknown;
+  standing?: unknown;
+  askedAgain?: string | null;
   withdrawnCause?: string | null;
 }
 
@@ -124,7 +139,7 @@ export interface TimelineSources {
   activity: ActivityPayload | null;
   items: readonly TimelineItem[] | null;
   routine: TimelineRoutine | null;
-  /** Show answered items too. Open and expired ones always show. */
+  /** Show answered items too. Open and expired ones always show, and so does one a standing grant answered. */
   answered: boolean;
 }
 
@@ -138,6 +153,12 @@ export const TIMELINE_MAX_RUNS = 200;
 /** The order entries that share one instant take, so the order never depends on the source order. */
 const KIND_ORDER: Record<TimelineEntry['kind'], number> = { schedule: 0, message: 1, run: 2, item: 3 };
 
+/** The facts of a question an entry passes on as the inbox read printed them, so a card on the page needs no second read. */
+const FACT_KEYS = Object.keys({
+  asks: true, asked: true, yesNo: true, masked: true, commandKinds: true, kindShown: true, clash: true, where: true,
+  notice: true, changedKeys: true, askedAgainAt: true, proposal: true,
+} satisfies Record<keyof QuestionFacts, true>) as (keyof QuestionFacts)[];
+
 // The id a parked-question message ends with, as the conversation module writes it.
 const ITEM_SUFFIX = /\(item ([^()\s]+)\)$/;
 
@@ -149,6 +170,17 @@ const ITEM_SUFFIX = /\(item ([^()\s]+)\)$/;
 export function parkedItemId(message: Pick<ConversationMessage, 'role' | 'text'>): string | null {
   if (message.role !== 'bot' || !message.text.startsWith(NEEDS_YOU_PREFIX)) return null;
   return ITEM_SUFFIX.exec(message.text)?.[1] ?? null;
+}
+
+/** Whether a standing grant gave an item's answer. Nobody saw that question, so the timeline always tells it. */
+function answeredByGrant(item: TimelineItem): boolean {
+  return typeof item.answer === 'object' && item.answer !== null && typeof (item.answer as { grantId?: unknown }).grantId === 'string';
+}
+
+/** Where an answer came from: `terminal`, which the screen is too, or `channel:<name>`. */
+function surfaceOf(answer: unknown): string | null {
+  const surface = typeof answer === 'object' && answer !== null ? (answer as { surface?: unknown }).surface : undefined;
+  return typeof surface === 'string' ? surface : null;
 }
 
 function runEntries(sources: TimelineSources): { runs: RunEntry[]; truncated: boolean } {
@@ -202,7 +234,7 @@ function compareEntries(left: TimelineEntry, right: TimelineEntry): number {
  */
 export function buildTimeline(sources: TimelineSources): TimelinePayload {
   const items: ItemEntry[] = (sources.items ?? [])
-    .filter((item) => item.botId === sources.botId && (sources.answered || item.state !== 'answered'))
+    .filter((item) => item.botId === sources.botId && (sources.answered || item.state !== 'answered' || answeredByGrant(item)))
     .map((item) => ({
       kind: 'item',
       id: item.id,
@@ -214,6 +246,12 @@ export function buildTimeline(sources: TimelineSources): TimelinePayload {
       expiresAt: item.expiresAt,
       answer: item.answer,
       grants: item.grants,
+      actionKind: item.actionKind ?? null,
+      args: item.args ?? null,
+      standing: item.standing ?? null,
+      askedAgain: item.askedAgain ?? null,
+      ...Object.fromEntries(FACT_KEYS.map((key) => [key, item[key] ?? null])),
+      ...(item.state === 'answered' ? { surface: surfaceOf(item.answer) } : {}),
       ...(typeof item.withdrawnCause === 'string' ? { withdrawnCause: item.withdrawnCause } : {}),
     }));
   const shownItems = new Set(items.map((item) => item.id));

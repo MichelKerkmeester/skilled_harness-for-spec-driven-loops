@@ -1,0 +1,292 @@
+== n40 (40x24) A run in progress, 40 columns
+ LIVE  checkout-builder        Esc Back 
+────────────────────────────────────────
+ ◦ Thinking, summary                    
+   The address form has no error state  
+   yet. I will check how the lookup     
+   client reports a timeout.            
+                                        
+ ✓ Read  address-form.tsx     212 lines 
+ ✓ Run   npm test -- address-form  8.2s 
+ ✓ Edit  address-form.tsx         +3 -1 
+   - if (!result) return null;          
+   + if (result.timedOut) {             
+   ▸ 2 more lines                       
+                                        
+ × Run   npm run lint            exit 1 
+   error  'retries' is assigned but ne… 
+   ▸ 23 more lines                      
+                                        
+ ◐ Run   npm run build              41s 
+                                        
+                                        
+────────────────────────────────────────
+ ◐ working 12m · 38 steps        newest 
+ LIVE   Enter Open   Esc Back           
+
+== n32 (32x24) A run in progress, 32 columns
+ LIVE  checkout-builder         
+────────────────────────────────
+ ◦ Thinking, summary            
+   The form has no error state  
+   yet. I will check the lookup 
+   client first.                
+                                
+ ✓ Read  address-fo…  212 lines 
+ ✓ Run   npm test -- add…  8.2s 
+ ✓ Edit  address-form.t…  +3 -1 
+   - if (!result) return null;  
+   + if (result.timedOut) {     
+   ▸ 2 more lines               
+                                
+ × Run   npm run lint    exit 1 
+   error  'retries' is assigne… 
+   ▸ 23 more lines              
+                                
+ ◐ Run   npm run build      41s 
+                                
+                                
+────────────────────────────────
+ ◐ working 12m · 38 steps       
+ LIVE   Esc Back                
+
+== m80 (80x32) A run in progress, 80 columns
+ LIVE    checkout-builder    Claude Code · 12m                 Esc Back to chat 
+────────────────────────────────────────────────────────────────────────────────
+  ◐ checkout-builder    ◐ docs-sweep   ? release-notes                          
+                                                                                
+ 12:41  ◦ Thinking, summary                                                     
+          The address form has no error state yet. I will check how the lookup  
+          client reports a timeout before I change the form.                    
+                                                                                
+ 12:41  ✓ Read   src/checkout/address-form.tsx                        212 lines 
+ 12:41  ✓ Search timedOut in src/lookup                                 3 lines 
+                                                                                
+ 12:42  ✓ Run    npm test -- address-form                         exit 0 · 8.2s 
+          31 tests passed                                                       
+          ▸ 46 more lines                                                       
+                                                                                
+ 12:43  ✓ Edit   src/checkout/address-form.tsx                            +3 -1 
+            42 - if (!result) return null;                                      
+            42 + if (result.timedOut) {                                         
+            43 +   return <AddressRetry />;                                     
+            44 + }                                                              
+                                                                                
+ 12:44  × Run    npm run lint                                     exit 1 · 4.0s 
+          error  'retries' is assigned but never used                           
+          ▸ 23 more lines                                                       
+                                                                                
+ 12:45  ◐ Run    npm run build                                      running 41s 
+                                                                                
+                                                                                
+                                                                                
+────────────────────────────────────────────────────────────────────────────────
+ ◐ working 12m · 38 steps                                  following the newest 
+ LIVE   Up/Down Pick   Enter Open   Ctrl+F Find   Alt+J Next bot                
+
+== w120 (120x36) Three bots at work, 120 columns
+ BOTS    Alt+N Next question   1 needs you                                                               Updated 1s ago 
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  7                            │ LIVE    checkout-builder    Claude Code · 12m                    Esc Back to chat 
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ WORKING  3                         │ 12:41  ◦ Thinking, summary                                                        
+ ◐ checkout-builder             12m │          The address form has no error state yet. I will check how the lookup     
+    Run npm run build               │          client reports a timeout before I change the form.                       
+ ◐ docs-sweep                    4m │                                                                                   
+    Edit docs/install.md            │ 12:41  ● Says                                                                     
+ ◐ api-reviewer                 31m │          I found the cause. The form drops a timed out lookup without telling the 
+    No new step for 2m              │          guest. I will add a retry state and a test for it.                       
+                                    │                                                                                   
+ NEEDS YOU  1                       │ 12:41  ✓ Read   src/checkout/address-form.tsx                           212 lines 
+ ? release-notes                21m │ 12:41  ✓ Search timedOut in src/lookup                                    3 lines 
+    Publish the v4.3.0 notes?       │                                                                                   
+                                    │ 12:42  ✓ Plan   2 of 4 done                                                       
+ ▸ SCHEDULED  1                     │          ✓ Read the lookup client                                                 
+                                    │          ✓ Reproduce the empty form                                               
+ ▸ DONE  2                          │          ◐ Add a retry state                                                      
+                                    │          ◌ Cover it with a test                                                   
+                                    │                                                                                   
+                                    │ 12:43  ✓ Edit   src/checkout/address-form.tsx                               +3 -1 
+                                    │            42 - if (!result) return null;                                         
+                                    │            42 + if (result.timedOut) {                                            
+                                    │            43 +   return <AddressRetry />;                                        
+                                    │            44 + }                                                                 
+                                    │                                                                                   
+                                    │ 12:44  × Run    npm run lint                                        exit 1 · 4.0s 
+                                    │          error  'retries' is assigned but never used                              
+                                    │          ▸ 23 more lines                                                          
+                                    │                                                                                   
+                                    │ 12:45  ◐ Run    npm run build                                         running 41s 
+                                    │                                                                                   
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ◐ working 12m · 38 steps                                                                          following the newest 
+ LIVE   Up/Down Pick   Enter Open   Ctrl+F Find   Alt+J Next bot   Ctrl+T Close                                         
+
+== failed (72x14) A failed step, opened
+ LIVE    checkout-builder    Claude Code · 12m         Esc Back to chat 
+────────────────────────────────────────────────────────────────────────
+ 12:44  × Run    npm run lint                             exit 1 · 4.0s 
+          src/checkout/address-form.tsx                                 
+            18:9   error  'retries' is assigned but never used          
+            61:3   warn   Unexpected console statement                  
+                                                                        
+          1 error, 1 warning                                            
+                                                                        
+ 12:45  ◐ Run    npm run build                              running 41s 
+                                                                        
+────────────────────────────────────────────────────────────────────────
+ ◐ working 12m · 38 steps                          following the newest 
+ LIVE   Up/Down Pick   Enter Open   Ctrl+F Find   Alt+J Next bot        
+
+== diff (72x14) An edit, opened as a diff
+ LIVE    checkout-builder    Claude Code · 12m         Esc Back to chat 
+────────────────────────────────────────────────────────────────────────
+ 12:43  ✓ Edit   src/checkout/address-form.tsx                    +3 -1 
+          @@ 40,5 → 40,7 @@                                             
+            40   const result = await lookup(postcode);                 
+            41                                                          
+            42 - if (!result) return null;                              
+            42 + if (result.timedOut) {                                 
+            43 +   return <AddressRetry />;                             
+            44 + }                                                      
+            45   return <AddressFields value={result} />;               
+────────────────────────────────────────────────────────────────────────
+ ◐ working 12m · 38 steps                          following the newest 
+ LIVE   Up/Down Pick   Enter Open   Ctrl+F Find   Alt+J Next bot        
+
+== long (72x16) Long output, opened, with the middle cut
+ LIVE    checkout-builder    Codex · 12m               Esc Back to chat 
+────────────────────────────────────────────────────────────────────────
+ 12:42  ✓ Run    npm test -- address-form                 exit 0 · 8.2s 
+          ✓ shows the fields for a known postcode                       
+          ✓ keeps the typed house number                                
+          … 1,204 lines left out, 96 KB. The start and end stay …       
+          ✓ caps the retries at 3                                       
+          31 tests passed                                               
+                                                                        
+ 12:44  × Run    npm run lint                             exit 1 · 4.0s 
+          error  'retries' is assigned but never used                   
+          ▸ 23 more lines                                               
+                                                                        
+────────────────────────────────────────────────────────────────────────
+ ◐ working 12m · 38 steps                          following the newest 
+ LIVE   Up/Down Pick   Enter Open   Ctrl+F Find   Alt+J Next bot        
+
+== back (72x14) Scrolled back while the bot keeps working
+ LIVE    checkout-builder    Claude Code · 12m         Esc Back to chat 
+────────────────────────────────────────────────────────────────────────
+          The address form has no error state yet. I will check how the 
+          lookup client reports a timeout before I change the form.     
+                                                                        
+ 12:41  ✓ Read   src/checkout/address-form.tsx                212 lines 
+ 12:41  ✓ Search timedOut in src/lookup                         3 lines 
+                                                                        
+ 12:42  ✓ Run    npm test -- address-form                 exit 0 · 8.2s 
+          31 tests passed                                               
+          ▸ 46 more lines                                               
+────────────────────────────────────────────────────────────────────────
+ ◐ working 12m · step 3 of 38               ↓ 14 new steps   End Newest 
+ LIVE   Up/Down Pick   Enter Open   Ctrl+F Find   Alt+J Next bot        
+
+== find (72x12) Search
+ LIVE    checkout-builder    Claude Code · 12m         Esc Back to chat 
+────────────────────────────────────────────────────────────────────────
+ 12:41  ✓ Search timedOut in src/lookup                         3 lines 
+                                                                        
+ 12:43  ✓ Edit   src/checkout/address-form.tsx                    +3 -1 
+            42 + if (result.timedOut) {                                 
+          ▸ 3 more lines                                                
+                                                                        
+                                                                        
+────────────────────────────────────────────────────────────────────────
+ Find  timedOut▏                           1 of 5   n Next   N Previous 
+ LIVE   Enter Go   Esc Close find                                       
+
+== done (72x14) A finished run
+ LIVE    checkout-builder    Claude Code · 17m         Esc Back to chat 
+────────────────────────────────────────────────────────────────────────
+ 12:44  × Run    npm run lint                             exit 1 · 4.0s 
+          error  'retries' is assigned but never used                   
+ 12:46  ✓ Run    npm run lint                             exit 0 · 3.8s 
+                                                                        
+ 12:50  ● Final answer                                                  
+          The form now shows a retry state when the lookup times out.   
+          32 tests pass.                                                
+                                                                        
+                                                                        
+────────────────────────────────────────────────────────────────────────
+ ✓ done in 17m · 61 steps · 1 failed step · 88k tokens       end of run 
+ LIVE   Up/Down Pick   Enter Open   Ctrl+F Find   Alt+J Next bot        
+
+== ask (72x14) A run that stopped to ask
+ LIVE    checkout-builder    Claude Code · 19m         Esc Back to chat 
+────────────────────────────────────────────────────────────────────────
+ 12:44  × Run    npm run lint                             exit 1 · 4.0s 
+          error  'retries' is assigned but never used                   
+                                                                        
+ 12:52  ⊘ Stop   the bot asked you something, so the run ended          
+                                                                        
+        ? checkout-builder asks: widen the scope or split it?           
+                                                                        
+                                                                        
+                                                                        
+────────────────────────────────────────────────────────────────────────
+ ? waits for your answer · 44 steps                        Alt+N Answer 
+ LIVE   Up/Down Pick   Enter Open   Ctrl+F Find   Alt+J Next bot        
+
+== hidden (72x12) Thinking that is not shared
+ LIVE    checkout-builder    Codex · 12m               Esc Back to chat 
+────────────────────────────────────────────────────────────────────────
+ 12:33  ◦ This model does not share its thinking.                       
+                                                                        
+ 12:41  ✓ Edit   3 files: address-form.tsx, retry.tsx, retry.test.tsx   
+ 12:42  ✓ Run    npm test -- address-form                 exit 0 · 8.2s 
+          31 tests passed                                               
+          ▸ 46 more lines                                               
+                                                                        
+────────────────────────────────────────────────────────────────────────
+ ◐ working 12m · 38 steps                          following the newest 
+ LIVE   Up/Down Pick   Enter Open   Ctrl+F Find   Alt+J Next bot        
+
+== quiet (72x10) A runtime that reports a step only when it ends
+ LIVE    docs-sweep    OpenCode · 4m                   Esc Back to chat 
+────────────────────────────────────────────────────────────────────────
+ 12:43  ✓ Edit   docs/install.md                                  +9 -4 
+                                                                        
+ 12:45  ◐ Busy   no step reported for 1m 12s                            
+          OpenCode reports a step only when it has finished.            
+                                                                        
+────────────────────────────────────────────────────────────────────────
+ ◐ working 4m · 11 steps · 9k tokens               following the newest 
+ LIVE   Up/Down Pick   Enter Open   Ctrl+F Find   Alt+J Next bot        
+
+== old (72x10) A run from before this feature
+ LIVE    archive    21 Dec 09:14                       Esc Back to chat 
+────────────────────────────────────────────────────────────────────────
+                                                                        
+        No steps were kept for this run.                                
+        It ran before the live view existed. Its answer and             
+        outcome are in the run detail.                                  
+                                                                        
+────────────────────────────────────────────────────────────────────────
+ ✓ done in 9m                                              i Run detail 
+ LIVE   Esc Back                                                        
+
+== chat52 (52x8) In the chat, 80 column terminal
+ 12:33  You                                         
+        Fix the empty address form                  
+                                                    
+ 12:33  ◐ working 12m · 38 steps        Ctrl+T Live 
+        ◦ I will check how the lookup client repor… 
+        ✓ Edit  address-form.tsx              +3 -1 
+        × Run   npm run lint                 exit 1 
+        ◐ Run   npm run build                   41s 
+
+== chat38 (38x7) In the chat, 40 column terminal
+ 12:33  You                           
+   Fix the empty address form         
+                                      
+ 12:33  ◐ working 12m     Ctrl+T Live 
+   ✓ Edit  address-form.tsx     +3 -1 
+   × Run   npm run lint        exit 1 
+   ◐ Run   npm run build          41s 

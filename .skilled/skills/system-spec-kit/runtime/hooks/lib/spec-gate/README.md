@@ -141,7 +141,6 @@ env -u AI_SESSION_CHILD -u SYSTEM_SPEC_GATE_ENFORCE node --experimental-test-mod
 Expected result: the reporter prints dots for passing core cases and the command exits 0.
 
 ```bash
-```bash
 printf '%s\n' '{"session_id":"readme-smoke","cwd":".","tool_name":"write","tool_input":{"file_path":"README.md"}}' | SYSTEM_SPEC_GATE_DISABLED=1 node .skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-enforce.mjs
 ```
 

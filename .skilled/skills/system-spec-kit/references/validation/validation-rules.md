@@ -9,7 +9,7 @@ trigger_phrases:
   - "continuity freshness fix"
 importance_tier: important
 contextType: implementation
-version: 2.7.23.0
+version: 2.7.24.0
 ---
 
 # Validation Rules Reference - Complete Rule Reference
@@ -58,6 +58,7 @@ CLI taxonomy: `0` = success, `1` = user error, `2` = validation error, and `3` =
 | `LEVEL_DECLARED`     | INFO     | spec.md       | Level explicitly stated in metadata            |
 | `AC_COVERAGE`        | INFO     | acceptance-criteria.md | Advisory traceability scan over each criterion's Verification cell (on by default; `SPECKIT_AC_COVERAGE_ENFORCE=true` makes an under-floor result fail) |
 | `AC_CLOSURE`         | ERROR    | acceptance-criteria.md | Closure gate for Levels 2/3: unmet criteria block a completion claim, waivers must cite a real ADR |
+| `STATUS_CROSS_DOC_CONSISTENCY` | ERROR or WARNING | spec.md + implementation-summary.md | Both Status rows describe the same delivery state. Only a warning when the summary has no Status row, records `completion_pct` 100, `tasks.md` has no open task and no direct phase is open while `spec.md` is planned or in progress |
 | `CONTINUITY_FRESHNESS` | WARNING | completion claims | Opt-in strict-only completion freshness check |
 | `ANCHORS_VALID`      | ERROR    | spec docs with anchored templates | Anchors present, paired and not nested (adr-NNN may hold adr-NNN-*); a v2.3 doc also keeps each anchor its template requires |
 | `FOLDER_NAMING`      | ERROR    | Folder path   | Folder follows ###-short-name convention       |

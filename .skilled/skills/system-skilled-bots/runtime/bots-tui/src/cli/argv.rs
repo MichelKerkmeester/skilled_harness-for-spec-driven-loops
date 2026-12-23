@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use crate::ids::{BotId, ItemId, Surface};
-use crate::state::{Scope, Verb};
+use crate::state::{AnswerCall, Scope, Verb};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -64,21 +64,61 @@ impl Program {
 
     /// The argv of one write.
     pub fn answer_argv(&self, id: &ItemId, text: &str, scope: Scope) -> Vec<String> {
+        self.answer_call_argv(&AnswerCall {
+            id: id.clone(),
+            text: text.to_string(),
+            scope: Some(scope),
+            hold: None,
+            target: None,
+            shown: None,
+        })
+    }
+
+    /// The argv of one answer with what it is bound to. The `--` ends the options, so an id or a
+    /// text that starts with a dash is never read as a flag.
+    pub fn answer_call_argv(&self, call: &AnswerCall) -> Vec<String> {
         let mut argv = self.leading.clone();
         argv.push("answer".to_string());
-        argv.push("--scope".to_string());
-        argv.push(scope_word(scope).to_string());
-        // A standing grant and a bypass always name their length, because the runtime refuses one
-        // that does not.
-        if let Scope::Always(hours) | Scope::Bypass(hours) = scope {
-            argv.push("--expires".to_string());
-            argv.push(hours.to_string());
+        if let Some(scope) = call.scope {
+            argv.push("--scope".to_string());
+            argv.push(scope_word(scope).to_string());
+            // A standing grant and a bypass always name their length, because the runtime refuses
+            // one that does not.
+            if let Scope::Always(hours) | Scope::Bypass(hours) = scope {
+                argv.push("--expires".to_string());
+                argv.push(hours.to_string());
+            }
+        }
+        if let Some(target) = &call.target {
+            argv.push("--target".to_string());
+            argv.push(target.clone());
+        }
+        if let Some(seconds) = call.hold {
+            argv.push("--hold".to_string());
+            // The runtime refuses a longer wait, which would lose the answer.
+            argv.push(seconds.min(60).to_string());
+        }
+        if let Some(digest) = &call.shown {
+            argv.push("--shown".to_string());
+            argv.push(digest.clone());
         }
         argv.push("--repo".to_string());
         argv.push(self.repo.to_string_lossy().into_owned());
         argv.push("--".to_string());
+        argv.push(call.id.0.clone());
+        argv.push(call.text.clone());
+        argv
+    }
+
+    /// The argv that takes the answer of one item back.
+    pub fn take_back_argv(&self, id: &ItemId) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("answer".to_string());
+        argv.push("--take-back".to_string());
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv.push("--".to_string());
         argv.push(id.0.clone());
-        argv.push(text.to_string());
         argv
     }
 
@@ -119,6 +159,29 @@ impl Program {
         argv
     }
 
+    /// The argv of the read that follows a run's steps, from the start or from the record after
+    /// `after`. Without a run it follows the newest one. The `--` ends the options, so a bot id is
+    /// never read as a flag.
+    pub fn follow_argv(&self, bot: &BotId, run: Option<&str>, after: u64) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("show".to_string());
+        argv.push("--follow".to_string());
+        argv.push("--jsonl".to_string());
+        if let Some(run) = run {
+            argv.push("--run".to_string());
+            argv.push(run.to_string());
+        }
+        if after > 0 {
+            argv.push("--after".to_string());
+            argv.push(after.to_string());
+        }
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv.push("--".to_string());
+        argv.push(bot.0.clone());
+        argv
+    }
+
     /// The argv of the live grants read.
     pub fn grants_list_argv(&self) -> Vec<String> {
         let mut argv = self.leading.clone();
@@ -127,6 +190,31 @@ impl Program {
         argv.push("--json".to_string());
         argv.push("--repo".to_string());
         argv.push(self.repo.to_string_lossy().into_owned());
+        argv
+    }
+
+    /// The argv of the read of every permission, the ended ones included.
+    pub fn permissions_list_argv(&self) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("grants".to_string());
+        argv.push("list".to_string());
+        argv.push("--all".to_string());
+        argv.push("--json".to_string());
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv
+    }
+
+    /// The argv of a revoke that prints which question opened again.
+    pub fn permission_revoke_argv(&self, grant_id: &str) -> Vec<String> {
+        let mut argv = self.leading.clone();
+        argv.push("grants".to_string());
+        argv.push("revoke".to_string());
+        argv.push("--json".to_string());
+        argv.push("--repo".to_string());
+        argv.push(self.repo.to_string_lossy().into_owned());
+        argv.push("--".to_string());
+        argv.push(grant_id.to_string());
         argv
     }
 

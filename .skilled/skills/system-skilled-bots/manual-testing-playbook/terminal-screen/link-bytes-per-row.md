@@ -1,7 +1,7 @@
 ---
 title: "BOT-090 -- A long link costs one OSC 8 pair per row, not one per cell"
 description: "This scenario proves that a chat reply holding six links of about 100 characters, drawn on a terminal that takes links, reaches the terminal with every OSC 8 open matched by a close, no pair wrapping a single character, and at most one open per link row per frame, so a redraw pays a link's target once per row instead of once per cell."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-090 -- A long link costs one OSC 8 pair per row, not one per cell
@@ -29,7 +29,7 @@ The cost is invisible on a fast local terminal and shows as lag over SSH and on 
 - Objective: Prove that the bytes the screen sends for a reply of long links carry one OSC 8 pair per run of link cells, every open closed, and no pair around a single character.
 - Real user request: `Show me that a chat reply full of long links does not flood my terminal with link escape bytes.`
 - Prompt: `Show me that a chat reply full of long links does not flood my terminal with link escape bytes.`
-- Expected execution process: build the binary, make the world with one chat bot, open the screen under `script` at 120 columns by 30 rows with `TERM_PROGRAM=WezTerm`, send `links please`, wait for the six links, press `PgUp` and `End`, leave with `Ctrl+D` twice, then count the recorded opens, closes and one-character pairs.
+- Expected execution process: build the binary, make the world with one chat bot, open the screen under `script` at 160 columns by 30 rows with `TERM_PROGRAM=WezTerm`, send `links please`, wait for the six links, press `PgUp` and `End`, leave with `Ctrl+D` twice, then count the recorded opens, closes and one-character pairs.
 - Expected signals: the six link rows draw whole in the transcript; the count prints `opens=<n> closes=<n>` with both numbers equal and at least `6`, and `single=0`; `bytes=<b>` stays under `200000`.
 - Desired user-visible outcome: the operator sees the links as links and learns the terminal received one pair per link row.
 - Pass/fail: PASS if `opens` equals `closes`, `opens` is at least 6, `single` is `0` and `bytes` is under 200000. FAIL if any open has no close, `single` is above `0`, or `bytes` is 200000 or more.
@@ -92,13 +92,13 @@ rm -rf "$W" && unset -f penv pbots
 
 ### Turn 1 -- the screen opens on the links bot
 
-- Action: run step 2 and wait for the first reads to land.
-- Expected: the pane's first row is the tab strip, a tab naming the open bot `pb-links` with its close mark and no message count, and the composer row reads `❯   Message pb-links`.
+- Action: open the terminal at 160 columns by 30 rows, run step 2 and wait for the first reads to land.
+- Expected: the pane's first row is the tab strip, a tab naming the open bot `pb-links` with its close mark and no message count, and the composer row reads `❯ Message pb-links`.
 
 ### Turn 2 -- the reply of six links lands and the rows redraw
 
 - Action: type `links please`, press `Enter` and wait for the reply. Then press `PgUp` and `End`, so the transcript rows redraw.
-- Expected: the reply draws six rows, each one link starting `https://example.com/report/` and drawn whole on its row.
+- Expected: the reply draws six rows, each one link starting `https://example.com/report/` and drawn whole on its row. At 160 columns the page has room for the whole link. A narrower terminal wraps each link onto a second row, where only the first row carries a target.
 
 ### Turn 3 -- the screen is left and the bytes are counted
 

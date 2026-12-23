@@ -83,11 +83,14 @@ beforeAll(() => {
   const world = botWorld();
   writeBot(world, 'park-bot', '---\nid: park-bot\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nEdit and ask.\nSTUB:park-edit=parked.txt\n');
   writeBot(world, 'pick-bot', '---\nid: pick-bot\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nAsk which.\nSTUB:decide=Which channel?\nSTUB:option=email\nSTUB:option=chat\n');
+  // An approval with a shown command, so the inbox sample carries a grant, a command and an offer.
+  writeBot(world, 'ask-bot', '---\nid: ask-bot\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nAsk first.\nSTUB:decide=Delete the old drafts?\nSTUB:args={"command":"rm -r drafts"}\n');
   commitAll(world.checkoutRoot);
   approveBots(world);
   cli(world, ['chat', 'manual-ok', '--message', 'hello']);
   cli(world, ['chat', 'park-bot', '--message', 'start']);
   cli(world, ['run', 'pick-bot']);
+  cli(world, ['run', 'ask-bot']);
   live = {
     'chat-transcript': shapeOf([JSON.parse(cli(world, ['chat', 'manual-ok', '--transcript', '--json'])), JSON.parse(cli(world, ['chat', 'park-bot', '--transcript', '--json']))]).shape,
     'chat-list': shapeOf([JSON.parse(cli(world, ['chat', 'manual-ok', '--list', '--json']))]).shape,

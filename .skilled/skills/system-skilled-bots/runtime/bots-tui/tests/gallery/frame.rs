@@ -19,6 +19,7 @@ use bots_tui::components::{footer_keys, header, rule, sidebar, status_line, too_
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::ExitKey;
 use bots_tui::model::{InboxItem, ItemState, ListenerRow};
+use bots_tui::state::card::{Card, Opening};
 use bots_tui::state::{
     ChatMode, ExitHint, Help, Overlay, Palette, Payload, Phase, Source, State, StatusLine,
 };
@@ -71,6 +72,7 @@ pub fn entries() -> Vec<Entry> {
                     waiting_elsewhere: vec![bots_tui::model::WaitingElsewhere {
                         identity: "skilled-scratch/other".to_string(),
                         waiting: 2,
+                        checkout: Default::default(),
                     }],
                     ..bots_tui::model::CheckoutScope::default()
                 });
@@ -348,6 +350,11 @@ pub fn entries() -> Vec<Entry> {
         }),
         entry("footer_keys", "answer panel", 80, 2, |frame, area, look| {
             let mut state = state_on();
+            state.card = Some(Card::open(
+                state.card_facts(&item("a", ItemState::Open)),
+                Opening::Asked,
+            ));
+            state.overlay_view.on_card = true;
             state.overlay = Some(overlay());
             footer_keys::draw(frame, area, &state, look, &[])
         }),

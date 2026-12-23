@@ -40,7 +40,7 @@ dispatch-rule-checks.mjs ───▶ dispatch-audit.mjs
 
 The arrow points one way. `dispatch-audit.mjs`, `opencode-version.mjs`, `process-env-dump.mjs` and `process-kill-pattern.mjs` import nothing from this folder, so each one loads on its own. The rule engine needs all four. The audit core answers which packet governs a dispatch, and the version resolver decides which rules apply to a binary.
 
-The test files sit outside that order. Each one imports all three modules so it can build a fixture from the real cores. A core never imports a test.
+The test files sit outside that order. Each one imports the modules it needs, so it can build a fixture from the real cores. A core never imports a test.
 
 ---
 
@@ -51,7 +51,7 @@ The test files sit outside that order. Each one imports all three modules so it 
 | `dispatch-rule-checks.mjs` | Reads the rule sidecars and grades a command against them. |
 | `dispatch-audit.mjs` | Recognizes a dispatch and writes one redacted JSONL line per call. |
 | `opencode-version.mjs` | Resolves an OpenCode binary to a supported family or `unknown`. |
-| `process-env-dump.mjs` | Reads a shell command and names the form that would print a process environment. The rule engine appends its verdict for every command. |
+| `process-env-dump.mjs` | Reads a shell command and names the form that would print a process environment. It reads a command that holds a `#` a second time without its comments, so an apostrophe in a comment does not hide a later dump. Two rare forms are still missed: a space and `#` inside nested double quotes or `${...}`, and a `#` directly after an array, an extglob, a zsh `=(...)` or a `case` inside `$(...)`. The rule engine appends its verdict for every command. |
 | `process-kill-pattern.mjs` | Reads a shell command and names the form that would kill processes by pattern, by a shared program name, by pid -1 or by pids from a search. The rule engine appends its verdict for every command. |
 | `dispatch-rule-checks.test.mjs` | `node --test` suite for the rule engine. |
 | `process-env-dump.test.mjs` | `node --test` suite for the environment dump rule, with one run of the Claude preflight. |
@@ -138,7 +138,7 @@ Main flow for one finished call:
 | `appendAuditLog(logPath, line)` | Function | Writes one line and rotates the log first when it has reached the cap. |
 | `resolveOpencodeVersionSync(binary)` | Function | Runs the binary with `--version` and returns its family. |
 
-`CHECKS` holds the 40 check functions that a sidecar rule names by id. `KNOWN_CHECKS` is the key list. A sidecar rule with an id outside that list does nothing, and the rule engine suite fails on it.
+`CHECKS` holds the check functions that a sidecar rule names by id. `KNOWN_CHECKS` is the key list. A sidecar rule with an id outside that list does nothing, and the rule engine suite fails on it.
 
 ---
 
@@ -150,7 +150,7 @@ Run the first command from the repository root.
 node --test .skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs
 ```
 
-Expected result: `pass 66` with `fail 0`. The runner exits 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 Run the environment dump suite the same way.
 
@@ -158,7 +158,7 @@ Run the environment dump suite the same way.
 node --test .skilled/hooks/cli-dispatch/lib/process-env-dump.test.mjs
 ```
 
-Expected result: `pass 7` with `fail 0`. The runner exits 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 Run the next command from the repository root.
 
@@ -166,7 +166,7 @@ Run the next command from the repository root.
 cd .skilled/hooks/cli-dispatch/lib && ../../../node_modules/.bin/vitest run dispatch-audit.test.mjs
 ```
 
-Expected result: `Test Files  1 passed (1)` and `Tests  133 passed (133)`. The runner exits 0.
+Expected result: every test passes, exit 0.
 
 The rule engine suite also reads every governed `cli-*` sidecar and fails when a rule names a check id that `CHECKS` does not hold.
 

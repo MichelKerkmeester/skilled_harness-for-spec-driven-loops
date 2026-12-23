@@ -1,6 +1,6 @@
 ---
 title: "Post-Edit Quality: Warn-Only Checker Router"
-description: "Routes edited paths to a checker and returns warnings through eight runtime adapters."
+description: "Routes edited paths to a checker and returns warnings through one adapter per runtime."
 trigger_phrases:
   - "post edit quality"
   - "comment hygiene hook"
@@ -108,13 +108,13 @@ Run these commands from the repository root.
 node --test .skilled/hooks/post-edit-quality/tests/*.test.cjs
 ```
 
-Expected output includes `pass 14` and `fail 0`. The command exits 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 ```bash
 node --test .opencode/plugins/tests/sk-code-post-edit-quality.test.cjs
 ```
 
-Expected output includes `pass 51` and `fail 0`. The command exits 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 ```bash
 SK_CODE_POST_EDIT_QUALITY_DISABLED=1 node .skilled/hooks/post-edit-quality/claude/post-edit-quality.cjs < /dev/null

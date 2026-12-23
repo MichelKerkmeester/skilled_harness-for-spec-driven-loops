@@ -191,7 +191,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-P02**: The live progress read reads at most the last 8 KB of a stdout log.
 
 ### Security
-- **NFR-S01**: Progress never carries output text, only its size, time and the last JSON event type word.
+- **NFR-S01**: Progress never carries output text, only its size, time and the last JSON event type word. Text of a run goes only through the cleaned steps file and `bots show --follow`.
 - **NFR-S02**: `runs show` prints an answer read from the redacted log and checked again against every stored secret.
 
 ### Reliability

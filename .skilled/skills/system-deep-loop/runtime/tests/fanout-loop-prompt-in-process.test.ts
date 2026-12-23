@@ -171,4 +171,20 @@ describe('fanout-run.cjs: buildLoopPrompt mode-specific output contracts', () =>
       );
     }
   });
+
+  // The recorder reads the delta's citations and the merge reads its sidecar. A leaf that is
+  // never told to run it finishes without one, and every finding stays without a proven source.
+  it('names the evidence recorder before the reducer and asks a research finding for its quote', () => {
+    for (const kind of ['cli-pi', 'cli-codex', 'cli-opencode'] as const) {
+      const prompt = researchPrompt(kind);
+      const recorder = prompt.indexOf(
+        'node .skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs --loop-type research --artifact-dir /tmp/fanout-in-process-lineage --iteration <N>',
+      );
+      expect(recorder, `${kind} names the recorder`).toBeGreaterThan(prompt.indexOf('append-mode-event.cjs'));
+      expect(recorder).toBeLessThan(prompt.indexOf('step_reduce_state'));
+      const row = prompt.split('\n').find((line) => line.startsWith('- The delta contains the iteration row')) ?? '';
+      expect(row).toContain('"citations":[{"ref":');
+      expect(row).toContain('"quote":');
+    }
+  });
 });

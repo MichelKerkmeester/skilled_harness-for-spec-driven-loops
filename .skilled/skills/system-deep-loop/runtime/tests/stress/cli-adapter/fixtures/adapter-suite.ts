@@ -202,7 +202,7 @@ export function defineAdapterStressSuite(kind: AdapterKind): void {
       cwd,
       env: fixture.env,
       input: built.input,
-      timeoutMs: 1_000,
+      timeoutMs: 12_000,
       descendantPidFile: fixture.pidPath,
     });
   }

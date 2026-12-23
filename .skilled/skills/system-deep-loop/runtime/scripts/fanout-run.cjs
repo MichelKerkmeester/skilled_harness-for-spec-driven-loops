@@ -75,6 +75,7 @@ const {
   readRetryCountsFromLedger,
   createWavePlannerInterface,
   writeOrchestrationSummary,
+  buildPoolSummary,
   CONTAINMENT_ADVISORY_STATUS,
 } = require('./fanout-pool.cjs');
 
@@ -2919,6 +2920,43 @@ function buildLineageOutcomes(results, { loopType, lineagesDir, argv } = {}) {
   });
 }
 
+/**
+ * Read back the settled result of each named lineage from the run's status ledger.
+ *
+ * A rerun of one lineage settles only that one, while the merge distrusts every lineage the
+ * summary does not list, so the summary takes the others from here. A lineage whose last
+ * attempt never settled, because it was stopped, orphaned or is waiting for a retry, has no
+ * result to report and is left out. So is a succeeded lineage whose folder was archived, because
+ * its results are gone. A failed one keeps its row, so archiving a folder never hides a failure.
+ *
+ * @param {Array<Object>} records - Rows read from the run's orchestration-status.log.
+ * @param {string[]} labels - The lineages to report, in the order their rows should appear.
+ * @param {string} lineagesDir - The folder that holds one folder per lineage.
+ * @returns {Array<Object>} Results in the shape the pool settles, without a lineage's output.
+ */
+function settledResultsFromLedger(records, labels, lineagesDir) {
+  const settled = new Map();
+  const skipped = new Set();
+  for (const row of records) {
+    if (!isRecord(row) || typeof row.label !== 'string') continue;
+    const { label, event } = row;
+    if (event === 'skipped_complete') {
+      skipped.add(label);
+    } else if (event === 'completed') {
+      const advisory = row.containment_advisory === true ? { status: CONTAINMENT_ADVISORY_STATUS } : {};
+      settled.set(label, { label, status: 'fulfilled', output: { skipped: skipped.has(label), ...advisory } });
+    } else if (event === 'failed' && row.terminal !== false) {
+      settled.set(label, { label, status: 'rejected', error: isRecord(row.error) ? row.error : {} });
+    } else if (['started', 'stopped', 'failed', 'preempted', 'orphan_requeued'].includes(event)) {
+      settled.delete(label);
+      skipped.delete(label);
+    }
+  }
+  return labels.map((label) => settled.get(label)).filter((result) => (
+    result && (result.status !== 'fulfilled' || fs.existsSync(path.join(lineagesDir, result.label)))
+  ));
+}
+
 function lineageConfigStatus(loopType, lineageDir) {
   const configName = LINEAGE_CONFIG_BY_LOOP_TYPE[loopType];
   if (!configName) return null;
@@ -2927,6 +2965,30 @@ function lineageConfigStatus(loopType, lineageDir) {
     return config && typeof config.status === 'string' ? config.status : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Record in a lineage's own config that the runner accepted it as complete.
+ *
+ * A model writes that config and often leaves its first status in place. A rerun skips only a
+ * lineage whose config says complete, so without this a finished lineage would run again.
+ * Call it only once every completion check has passed. A lineage without a readable config is
+ * left as it is.
+ *
+ * @param {string} loopType - `review` or `research`.
+ * @param {string} lineageDir - The lineage's artifact directory.
+ * @returns {string|null} Why the status could not be written, or null when nothing is wrong.
+ */
+function markLineageConfigComplete(loopType, lineageDir) {
+  const configPath = path.join(lineageDir, LINEAGE_CONFIG_BY_LOOP_TYPE[loopType]);
+  const config = readJsonRecord(configPath);
+  if (!config || config.status === 'complete') return null;
+  try {
+    atomicWriteJson(configPath, { ...config, status: 'complete' });
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
   }
 }
 
@@ -3101,9 +3163,30 @@ function lineageReapReadiness({ loopType, lineageDir, windowStartIso, nowIso, ch
 }
 
 const FINISHED_LINEAGE_MISMATCH_REASON = 'finished_lineage_mismatch';
-// Said before the recorded values, so a long topic cannot push the remedy out of a clipped line.
-const FINISHED_LINEAGE_REFUSAL_GUIDANCE = ', so it is refused rather than respawned into its finished '
-  + 'folder; rerun the fan-out with --restart, which archives this packet and starts a fresh session';
+
+/**
+ * Compose the refusal of a run whose finished lineages belong to another topic or executor.
+ *
+ * The ways out come before the recorded values, so a long topic cannot push them out of a
+ * clipped line, and they are said once however many lineages differ.
+ *
+ * @param {Object} params - Message inputs.
+ * @param {string} params.loopType - `review` or `research`, which names the workflow command.
+ * @param {Array<{reason:string, values:string}>} params.mismatches - One entry per lineage.
+ * @param {string[]} params.openLabels - The matrix lineages that have not finished.
+ * @returns {string} The refusal.
+ */
+function finishedLineageRefusal({ loopType, mismatches, openLabels }) {
+  const sameRun = openLabels.length > 0
+    ? `run this command with --only-lineage LABEL, once for each open lineage: ${openLabels.join(', ')}`
+    : 'nothing is left to run, because every lineage has finished';
+  return `fan-out refused (${FINISHED_LINEAGE_MISMATCH_REASON}): ${mismatches.map(({ reason }) => reason).join('; ')}. `
+    + 'Nothing was started, because a finished folder is never run again. '
+    + `If this is the same run, ${sameRun}. `
+    + `If it is a new one, start /deep:${loopType} again with --restart, which archives this packet and starts a fresh session. `
+    + 'To stop a run that is still going, run this command with --stop. '
+    + `Differences: ${mismatches.map(({ values }) => values).join('; ')}`;
+}
 
 // The recorded executor fields a finished lineage must share with this run's build of it. The
 // executable path and version are left out: a CLI upgrade changes them without changing the
@@ -3133,22 +3216,44 @@ function collapseBindingText(value) {
 }
 
 /**
- * The refusal for a finished lineage that belongs to a different run than this one, or null.
+ * Whether the runner recorded a lineage under another topic or target than this run's.
+ *
+ * Only the runner's own record counts. A config may hold a topic its model shortened, so a
+ * lineage without the record is not judged.
+ *
+ * @param {string} lineageDir - The lineage's artifact directory.
+ * @param {string} binding - This run's topic or review target.
+ * @returns {boolean} True when both sides are known and differ.
+ */
+function isRecordedOnOtherBinding(lineageDir, binding) {
+  const recorded = collapseBindingText(readJsonRecord(path.join(lineageDir, 'invocation-metadata.json'))?.binding);
+  const current = collapseBindingText(binding);
+  return Boolean(recorded && current && recorded !== current);
+}
+
+/**
+ * How a finished lineage shows it belongs to a different run than this one, or null.
  *
  * A skipped lineage hands its old results to this run's synthesis, so it may be skipped only
  * when it finished on this run's topic (research) or review target (review) and under the same
- * executor. A side with no recorded value is an older lineage and is not judged on it.
+ * executor. The topic or target is the one the runner recorded at dispatch: the config is the
+ * model's, which may shorten a long one, so it is read only for a lineage without that record.
+ * A side with no recorded value is an older lineage and is not judged on it.
+ *
+ * @returns {{reason:string, values:string}|null} What differs and the values on both sides.
  */
 function finishedLineageMismatch({ loopType, lineageDir, label, binding, effectiveConfig }) {
   const field = loopType === 'review' ? 'reviewTarget' : 'topic';
+  const metadata = readJsonRecord(path.join(lineageDir, 'invocation-metadata.json'));
   const config = readJsonRecord(path.join(lineageDir, LINEAGE_CONFIG_BY_LOOP_TYPE[loopType]));
-  const recorded = collapseBindingText(config && config[field]);
+  const recorded = collapseBindingText(metadata && metadata.binding) || collapseBindingText(config && config[field]);
   const current = collapseBindingText(binding);
   if (recorded && current && recorded !== current) {
-    return `lineage ${label} finished on a different ${field}${FINISHED_LINEAGE_REFUSAL_GUIDANCE}`
-      + `: recorded ${JSON.stringify(recorded)}, this run ${JSON.stringify(current)}`;
+    return {
+      reason: `lineage ${label} finished on a different ${field}`,
+      values: `${label} recorded ${JSON.stringify(recorded)}, this run ${JSON.stringify(current)}`,
+    };
   }
-  const metadata = readJsonRecord(path.join(lineageDir, 'invocation-metadata.json'));
   const prior = metadata && isRecord(metadata.effectiveConfig) ? metadata.effectiveConfig : null;
   if (!prior || !isRecord(effectiveConfig)) return null;
   const compared = (record, name) => (name === 'sandboxMode' ? requestedSandboxMode(record) : record[name]) ?? null;
@@ -3157,8 +3262,10 @@ function finishedLineageMismatch({ loopType, lineageDir, label, binding, effecti
     && compared(prior, name) !== compared(effectiveConfig, name)
   ));
   if (changed.length === 0) return null;
-  return `lineage ${label} finished under a different executor${FINISHED_LINEAGE_REFUSAL_GUIDANCE}: `
-    + changed.map((name) => `${name} ${JSON.stringify(compared(prior, name))} -> ${JSON.stringify(compared(effectiveConfig, name))}`).join(', ');
+  return {
+    reason: `lineage ${label} finished under a different executor`,
+    values: `${label} ${changed.map((name) => `${name} ${JSON.stringify(compared(prior, name))} -> ${JSON.stringify(compared(effectiveConfig, name))}`).join(', ')}`,
+  };
 }
 
 /**
@@ -3732,6 +3839,14 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
   const reducerCommand = loopType === 'review'
     ? `node .skilled/skills/system-deep-loop/runtime/scripts/reduce-state.cjs ${specFolder} --artifact-dir ${promptDir} --create-missing-anchors`
     : `node .skilled/skills/system-deep-loop/deep-research/scripts/reduce-state.cjs ${specFolder} --artifact-dir ${promptDir}`;
+  // The recorder turns a finding's citations into the evidence file the merge reads, and it
+  // runs before the reducer as in the workflow, so a leaf that skips it proves no source.
+  const evidenceLines = loopType === 'research'
+    ? [
+        `After each iteration's gateway append, record its evidence (step_record_iteration_evidence); a failed capture never stops the loop:`,
+        `node .skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs --loop-type research --artifact-dir ${promptDir} --iteration <N>`,
+      ]
+    : [];
   const inProcessDirective = [
     `EXECUTION MODE (read this first): THIS process is the executor for EVERY iteration.`,
     `Perform each iteration yourself in THIS session — read the sources, then write the iteration`,
@@ -3741,7 +3856,8 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
     `.skilled/skills/system-deep-loop/runtime/scripts/append-mode-event.cjs exactly as the workflow YAML runs it.`,
     `Never create, append to, or rewrite ${stateLogName} yourself: a row written there beside the`,
     `ledger makes the gateway refuse every later projection, and the lineage fails.`,
-    `After each iteration's gateway append, run the workflow's step_reduce_state reducer exactly as the YAML runs it:`,
+    ...evidenceLines,
+    `${evidenceLines.length > 0 ? 'Then' : `After each iteration's gateway append,`} run the workflow's step_reduce_state reducer exactly as the YAML runs it:`,
     `${reducerCommand}`,
     `It writes the lineage registry, dashboard, and strategy the merge reads; skipping it leaves the lineage merged with unverified provenance.`,
     `NEVER spawn a nested CLI, agent, or subprocess to run an iteration: no 'codex exec', no`,
@@ -3772,7 +3888,7 @@ function buildLoopPrompt(loopType, specFolder, lineageDir, sessionId, lineage, r
         `CLI OUTPUT CONTRACT (binds every iteration even though per-iteration prompt rendering is already satisfied):`,
         `Before iteration 1, read ${iterationTemplateFile}; follow its OUTPUT CONTRACT for each iteration.`,
         `- The iteration narrative has a ## Findings section with one numbered line per finding.`,
-        `- The delta contains the iteration row followed by one {"type":"finding","id":"<id>","label":"<text>","iteration":N,"sources":["<path or URL>"]} row per finding.`,
+        `- The delta contains the iteration row followed by one {"type":"finding","id":"<id>","label":"<text>","iteration":N,"sources":["<path or URL>"],"citations":[{"ref":"<path:start-end or URL>","quote":"<verbatim text from the cited lines>"}]} row per finding.`,
         `- The delta's iteration row and the iteration record handed to the gateway carry findingsCount equal to the number of findings enumerated for that iteration.`,
         `- Read and log rules: find with rg -n first, then read at most 80 lines around a hit with sed -n; never read a file of more than 300 lines whole. Send test and gate output to a log file, print the failure count, then tail -40 the log.`,
         `- Read the reducer summary in the strategy and dashboard files plus the last 50 rows of the state log (tail -n 50) instead of the whole log; keep open questions verbatim; the strategy's SOURCES ALREADY READ section is reducer-built, so consult it before rereading a source and never edit it.`,
@@ -6133,9 +6249,10 @@ async function main() {
       .join(', ');
     throw inputError(
       `fan-out refused: lineage still running from an earlier run: ${running}. `
-        + 'Stop it before re-running.',
+        + 'Stop it before re-running: run this command with --stop.',
     );
   }
+  const runBinding = loopType === 'review' ? reviewTargetBinding.target : researchTopic;
   // Judged once, before any attempt: a retry of a lineage that failed after writing its
   // completed config must meet the strict check again, not be waved through as finished.
   const finishedLineageSkipReasons = new Map();
@@ -6159,7 +6276,7 @@ async function main() {
       loopType,
       lineageDir,
       label: lineage.label,
-      binding: loopType === 'review' ? reviewTargetBinding.target : researchTopic,
+      binding: runBinding,
       effectiveConfig: currentEffectiveConfig(lineage, lineageDir),
     });
     if (mismatch) finishedLineageRefusals.push(mismatch);
@@ -6169,7 +6286,17 @@ async function main() {
   // Refusing only the mismatched ones would still merge them beside the fresh ones, so one
   // mismatch refuses the whole run before any orphan mark, spawn or summary write.
   if (finishedLineageRefusals.length > 0) {
-    throw inputError(`fan-out refused (${FINISHED_LINEAGE_MISMATCH_REASON}): ${finishedLineageRefusals.join('; ')}`);
+    // An older lineage can be accepted in the ledger while its model left the config's first
+    // status. Listing it as open would send the operator to run finished work again.
+    const accepted = new Set(settledResultsFromLedger(readLedgerRecords(ledgerPath), matrixLineages.map(({ label }) => label), lineagesDir)
+      .filter((result) => result.status === 'fulfilled')
+      .map((result) => result.label));
+    const openLabels = matrixLineages
+      .filter((lineage) => !accepted.has(lineage.label) && !finishedLineageSkipReason({
+        loopType, lineageDir: path.join(lineagesDir, lineage.label), lineage, stopPolicy,
+      }))
+      .map((lineage) => lineage.label);
+    throw inputError(finishedLineageRefusal({ loopType, mismatches: finishedLineageRefusals, openLabels }));
   }
   // Written only once every refusal has passed, so a refused run leaves the root config
   // as the workflow wrote it. An explicit --max-iterations already sits in the root
@@ -6428,10 +6555,11 @@ async function main() {
         invocationFingerprint,
       } = buildLineageDispatch(lineage, lineageDir, frontierScope);
 
-      // Persist invocation provenance before dispatch so the worker can read it.
+      // Persist invocation provenance before dispatch so the worker can read it. The topic or
+      // target is kept word for word, because a rerun is matched on it.
       fs.writeFileSync(
         path.join(lineageDir, 'invocation-metadata.json'),
-        JSON.stringify({ effectiveConfig, invocationFingerprint }) + '\n',
+        JSON.stringify({ binding: runBinding, effectiveConfig, invocationFingerprint }) + '\n',
         'utf8',
       );
       // Written before the containment baseline, so the lineage's own read file is never
@@ -7268,6 +7396,22 @@ async function main() {
         }
       }
 
+      // An aborted attempt may already have a retry in this folder, which would halt on a
+      // config that reads complete.
+      const statusError = context.signal?.aborted ? null : markLineageConfigComplete(loopType, lineageDir);
+      if (statusError !== null) {
+        appendFanoutStatusLedger(ledgerPath, {
+          type: 'event',
+          event: 'lineage_status_not_written',
+          severity: 'warning',
+          at: new Date().toISOString(),
+          label: lineage.label,
+          run_id: runId,
+          attempt,
+          detail: `the config could not be marked complete, so a rerun starts this lineage again: ${statusError}`,
+        });
+      }
+
       return output;
     },
   });
@@ -7297,6 +7441,30 @@ async function main() {
     ...(timestampAnomalies.length > 0 ? { timestamp_anomalies: timestampAnomalies } : {}),
   };
 
+  // The file replaces the one the full run left, and the merge reads its rows as the verdict on
+  // every lineage, so a rerun of one lineage carries the others over from the ledger. A succeeded
+  // lineage recorded on another topic or target is left out, because a row would make the merge
+  // trust its findings as this run's. A failed one keeps its row: the runner may have refused it
+  // before it recorded this run's topic, and a failure row never earns trust. The exit code and
+  // the printed result stay with the lineage that ran.
+  let fileSummary = finalSummary;
+  if (args.onlyLineage !== undefined) {
+    const ran = new Map(results.filter(Boolean).map((result) => [result.label, result]));
+    const labels = matrixLineages.map((lineage) => lineage.label);
+    const earlier = new Map(settledResultsFromLedger(readLedgerRecords(ledgerPath), labels, lineagesDir)
+      .filter((result) => result.status !== 'fulfilled'
+        || !isRecordedOnOtherBinding(path.join(lineagesDir, result.label), runBinding))
+      .map((result) => [result.label, result]));
+    const rows = labels.map((label) => ran.get(label) ?? earlier.get(label)).filter(Boolean);
+    fileSummary = {
+      ...finalSummary,
+      ...buildPoolSummary(rows).summary,
+      concurrency: finalSummary.concurrency,
+      preempted: finalSummary.preempted,
+      lineages: buildLineageOutcomes(rows, { loopType, lineagesDir }),
+    };
+  }
+
   writeOrchestrationSummary(summaryPath, {
     run_id: runId,
     loop_type: loopType,
@@ -7305,7 +7473,7 @@ async function main() {
     total_cli_lineages: cliLineages.length,
     ...frontierPartitionSummary,
     orphaned_lineages: orphanedLineages,
-    ...finalSummary,
+    ...fileSummary,
   });
   appendFanoutRunRow('finished', runSummaryStopReason(finalSummary));
 

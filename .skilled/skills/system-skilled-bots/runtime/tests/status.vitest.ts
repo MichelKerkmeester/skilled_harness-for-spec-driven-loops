@@ -21,6 +21,7 @@ import { approvalKeyOf, approveDefinition } from '../lib/approval.js';
 import { createListenerHealthWriter, LISTENER_DEGRADED_FAILURES, listenHealthFile, listenLeaseFile, writeChannelConfig } from '../lib/channel.js';
 import { recordLastChat } from '../lib/conversation.js';
 import { previewCronStarts } from '../lib/cron-translator.js';
+import { pollRefusalFile } from '../lib/event-poll-clickup.js';
 import { identityKey } from '../lib/identity.js';
 import { detectSkilledTree } from '../lib/installer.js';
 import { buildDaemonLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel } from '../lib/label.js';
@@ -28,7 +29,7 @@ import { parseLaunchctlPrint, printLabel } from '../lib/launchctl-print.js';
 import { enqueueFromCheckout, queuePaths } from '../lib/request-queue.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, installFile, needsYouFile, registerRoot, runRoot, statusIndexFile, writeGenerationStamp } from '../lib/state-root.js';
-import { checkPath, formatStatus, routineNextFire, statusReport, unregisterIdentity } from '../lib/status.js';
+import { checkPath, formatStatus, routineNextFire, statusReport, unregisterIdentity, waitingElsewhere } from '../lib/status.js';
 import { rebuildIndex } from '../lib/status-index.js';
 import { setSwitch } from '../lib/switches.js';
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
@@ -395,6 +396,60 @@ describe('needs-you rows', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
+// Answers on their way and other repositories
+// ───────────────────────────────────────────────────────────────────
+
+describe('an answered bot and another repository', () => {
+  const NOW = new Date('2026-11-23T12:00:00Z');
+  const EXPIRES = '2026-12-30T00:00:00.000Z';
+
+  function asked(world: StatusWorld, checkout: string, identity: string, botId: string, runId: string): ReturnType<typeof writeStatusItem> {
+    writeRecord(world.stateRoot, { identity, botId, runId, dispatchedAt: at(1), repositoryPath: checkout, skilledTree: world.skilledTree });
+    return writeStatusItem(world.stateRoot, { identity, botId, id: runId, createdAt: at(1), expiresAt: EXPIRES });
+  }
+
+  it('says an answer waits for its run while the request is queued or claimed and not once it is done', () => {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, 'acme/tool');
+    const item = asked(world, checkout, 'acme/tool', 'alpha', 'r1');
+    rebuild(world, NOW);
+    expect(bot(report(world, { now: NOW }), 'acme/tool', 'alpha').resumePending).toBe(false);
+
+    const requestId = `rq-${'a'.repeat(32)}`;
+    writeFileSync(needsYouFile(world.stateRoot, 'acme/tool', 'r1'), JSON.stringify({ ...item, answer: { text: 'merge', answeredAt: NOW.toISOString() }, resumeRequestId: requestId }));
+    // An answer that queued nothing, as with no resume asked for, waits for no run.
+    expect(bot(report(world, { now: NOW }), 'acme/tool', 'alpha').resumePending).toBe(false);
+
+    const { inbox, claimed } = identityStatePaths(world.stateRoot, 'acme/tool').requests;
+    for (const folder of [inbox, claimed]) {
+      mkdirSync(folder, { recursive: true });
+      const file = join(folder, `${requestId}.json`);
+      writeFileSync(file, '{}');
+      expect(bot(report(world, { now: NOW }), 'acme/tool', 'alpha').resumePending).toBe(true);
+      rmSync(file);
+    }
+    expect(bot(report(world, { now: NOW }), 'acme/tool', 'alpha').resumePending).toBe(false);
+  });
+
+  it('names the folder of another repository, and none when the asking bots run in two or in a missing one', () => {
+    const world = statusWorld();
+    const one = statusCheckout(world, 'other/one');
+    const two = statusCheckout(world, 'other/two');
+    const second = statusCheckout(world, 'other/two');
+    asked(world, one, 'other/one', 'alpha', 'r1');
+    asked(world, two, 'other/two', 'alpha', 'r2');
+    asked(world, second, 'other/two', 'beta', 'r3');
+    asked(world, join(one, 'gone'), 'other/three', 'alpha', 'r4');
+    rebuild(world, NOW);
+    expect(waitingElsewhere(report(world, { now: NOW }).rows, 'acme/tool')).toEqual([
+      { identity: 'other/one', waiting: 1, checkout: one },
+      { identity: 'other/three', waiting: 1, checkout: null },
+      { identity: 'other/two', waiting: 2, checkout: null },
+    ]);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
 // Reinstall flag
 // ───────────────────────────────────────────────────────────────────
 
@@ -708,6 +763,7 @@ describe('working place', () => {
       pathState: 'present',
       previousPath: null,
       installed: false,
+      resumePending: false,
       labels: [],
       launchd: [],
       reinstall: [],
@@ -1169,6 +1225,36 @@ describe('a dead intake job is noted', () => {
     const clean = writeIntakeRecord(world, 'acme/tool', 'clickup', checkout);
     writeIntakeRecord(world, 'acme/tool', 'linear', checkout);
     world.prints.set(clean, { status: 0, stdout: printOutput(clean, { runs: '3', lastExit: '0' }), stderr: '' });
+    expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([]);
+  });
+});
+
+describe('a refused ClickUp poll is noted', () => {
+  /** Leave the refusal file a failed pass writes. */
+  function writeRefusal(world: StatusWorld, body: unknown): void {
+    const path = pollRefusalFile(world.stateRoot, 'acme/tool');
+    mkdirSync(dirname(path), { recursive: true });
+    writeStateAtomic(path, body);
+  }
+
+  it('names the reason of the last refused pass and its time', () => {
+    const world = statusWorld();
+    writeIntakeRecord(world, 'acme/tool', 'clickup', statusCheckout(world, 'acme/tool'));
+    writeRefusal(world, { schemaVersion: 1, reason: 'intake-poll-backlog', at: '2026-12-01T12:00:00.000Z' });
+    expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([
+      'note: intake:clickup last poll refused intake-poll-backlog at 2026-12-01T12:00:00.000Z',
+    ]);
+  });
+
+  it('prints no note without an installed clickup intake and none for a file it cannot read', () => {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, 'acme/tool');
+    writeIntakeRecord(world, 'acme/tool', 'linear', checkout);
+    writeRefusal(world, { schemaVersion: 1, reason: 'intake-poll-backlog', at: '2026-12-01T12:00:00.000Z' });
+    expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([]);
+
+    writeIntakeRecord(world, 'acme/tool', 'clickup', checkout);
+    writeRefusal(world, { schemaVersion: 1, reason: 'free text\nfrom elsewhere', at: '2026-12-01T12:00:00.000Z' });
     expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([]);
   });
 });

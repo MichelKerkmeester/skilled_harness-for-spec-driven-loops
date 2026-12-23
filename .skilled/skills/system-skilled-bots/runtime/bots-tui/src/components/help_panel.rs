@@ -14,6 +14,7 @@ use ratatui::text::Line;
 use ratatui::widgets::{Clear, Paragraph};
 use ratatui::Frame;
 
+use crate::components::health_page::more_below;
 use crate::components::panel;
 use crate::layout::overlay::rule_rows;
 use crate::layout::palette::{help, HelpRow};
@@ -33,7 +34,10 @@ pub fn draw_help(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     }
     let scroll = state.help.as_ref().map_or(0, |open| open.scroll);
     let start = scroll.min(placed.rows.len().saturating_sub(placed.room));
-    let end = start.saturating_add(placed.room).min(placed.rows.len());
+    let mut end = start.saturating_add(placed.room).min(placed.rows.len());
+    // A list that goes on gives its last row to the count of what is left.
+    let below = end < placed.rows.len() && placed.room > 1;
+    end -= usize::from(below);
     // The panel covers the pane rows it took, so nothing the pane drew under it shows through the
     // blank row a section leaves above it. It clears those rows across the pane's whole width,
     // margins included, so a title rule the pane drew under the panel shows no ends beside it.
@@ -63,6 +67,10 @@ pub fn draw_help(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
             HelpRow::Keys(text) => Line::styled(text.clone(), row),
             HelpRow::Gap => Line::default(),
         });
+    }
+    if below {
+        let left = placed.rows.len() - end;
+        lines.push(more_below(left, usize::from(rows.width), &raised));
     }
     frame.render_widget(Paragraph::new(lines), rows);
 }
@@ -137,8 +145,8 @@ mod tests {
     fn help_names_each_section_above_its_keys() {
         // One key per row makes the list longer than a short pane, so the pane is tall enough to
         // hold it whole.
-        let state = state_at(80, 90);
-        let placed = help(&state, Rect::new(0, 0, 80, 90));
+        let state = state_at(80, 200);
+        let placed = help(&state, Rect::new(0, 0, 80, 200));
         let start = placed.rows.len().saturating_sub(placed.room);
         let at = placed
             .rows
@@ -148,7 +156,7 @@ mod tests {
         assert_eq!(placed.rows.get(at - 1), Some(&HelpRow::Gap));
         let first = at.saturating_sub(start);
         assert!(matches!(placed.rows.get(at + 1), Some(HelpRow::Keys(_))));
-        let drawn = drawn(&state, 80, 90);
+        let drawn = drawn(&state, 80, 200);
         let at_row = usize::from(placed.panel.y) + 1 + first;
         assert_eq!(drawn[at_row].trim_end(), " Command menu");
         assert!(
@@ -168,12 +176,27 @@ mod tests {
         let at = usize::from(placed.panel.y);
         assert!(placed.room < placed.rows.len(), "{:?}", placed.room);
         let first = match placed.rows.first() {
-            Some(HelpRow::Keys(text)) => text.clone(),
-            other => panic!("the list opens with keys, not {other:?}"),
+            Some(HelpRow::Section(name)) => name.clone(),
+            other => panic!("the list opens with its title, not {other:?}"),
         };
         assert_eq!(rows[at + 1].trim_end(), format!(" {}", first.trim_end()));
         state.help = Some(HelpState { scroll: 1 });
         let scrolled = drawn(&state, 80, 8);
         assert_ne!(scrolled[at + 1], rows[at + 1]);
+    }
+
+    /// A key list the pane cannot hold says how many lines are still below it.
+    #[test]
+    fn help_says_when_more_is_below() {
+        let mut state = state_at(80, 8);
+        let placed = help(&state, Rect::new(0, 0, 80, 8));
+        let left = placed.rows.len() - (placed.room - 1);
+        let rows = drawn(&state, 80, 8);
+        assert_eq!(rows[7].trim(), format!("\u{2193} {left} more lines"));
+        state.help = Some(HelpState {
+            scroll: placed.rows.len() - placed.room,
+        });
+        let rows = drawn(&state, 80, 8);
+        assert!(!rows.concat().contains("more line"), "{rows:?}");
     }
 }

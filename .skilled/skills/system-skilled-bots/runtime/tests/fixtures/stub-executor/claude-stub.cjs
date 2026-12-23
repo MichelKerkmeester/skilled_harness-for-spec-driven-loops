@@ -41,6 +41,9 @@ if (decide !== null) {
   for (const entry of prompt.split('\n')) {
     if (entry.startsWith('STUB:option=')) lines.push(`[OPTION] ${entry.slice('STUB:option='.length)}`);
   }
+  // STUB:args=<json> shows the action the question is about, as a bot does before a yes.
+  const args = directive('args');
+  if (args !== null) lines.push(`[ARGS] ${args}`);
 }
 const finalText = lines.join('\n');
 

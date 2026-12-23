@@ -114,7 +114,7 @@ Every verb but `check` and `status` refuses with `inside-bot-run` when `SKILLED_
 
 `run` ends by itself only on `inside-bot-run`, `inside-ai-session`, `claim-stuck` or a profile that does not load at its start. Any other word is printed and tried again. `claim-stuck` needs a new process, so run `run` under something that starts it again. `pollSeconds` is read once at the start. Ctrl-C ends the running bot, records its run and ends the feeder.
 
-While the app is open, leave starts to the feeder and start no factory bot from it. A run started by hand holds every cycle with `run-outside-feeder`, its edits lie in the factory clone and the next reset removes them from there. Answering a question in the app is fine.
+While the app is open, leave starts to the feeder and start no factory bot from it. A run started by hand holds every cycle with `run-outside-feeder`, its edits lie in the factory clone and the next reset removes them from there. Answering a question in the app is fine. The next cycle leaves the answer alone for the 10 seconds in which you can take it back. An answer taken back later, before its run started, puts the item back to `waiting`.
 
 ### Exit codes
 
@@ -339,6 +339,7 @@ A run that ended gives the word of its ending, such as `published`, `question` o
 | 4 | `no-ci`, `approval-needed`, `tracker-token-is-author`, `push-token-left`, `skilled-link-changed`, `git-pointer`, `git-config`, `field-invalid` | A person has to change something |
 | 1 | `pull-query-failed`, `checks-read-failed`, `diff-read-failed`, `spec-read-failed`, `ticket-read-failed`, `review-rules-read-failed` | A rule could not read what it judges by. A claim that met this is kept |
 | 1 | `design-unavailable`, `capture-failed`, `export-failed` | A step of a design check failed on this host or at Figma |
+| 4 | `item-answer-changed` | The answer was changed or taken back while the cycle ran. The next cycle reads the new one |
 | 4 | `standards-invalid` | `F/standards.json` does not read |
 | 4 | `profile-unapproved` | A command or a preview of committed settings waits for `approve --profile`. A design check keeps its place and counts no try |
 | 1 | `secret-store-unreadable` | The keychain or the secret index does not read |

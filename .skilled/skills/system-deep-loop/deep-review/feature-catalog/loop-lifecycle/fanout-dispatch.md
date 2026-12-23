@@ -7,7 +7,7 @@ trigger_phrases:
   - "step_fanout_spawn"
   - "strongest-restriction verdict"
   - "multi-executor review"
-version: 1.11.11.0
+version: 1.11.12.0
 ---
 
 # Fan-out loop dispatch
@@ -76,14 +76,20 @@ single-executor regression. Command surface: `--executor` (repeatable), `--execu
 `--concurrency N`. Review fan-out verdict note: strongest-restriction means any lineage
 active P0, or any lineage required gate still failing at its stop → merged FAIL.
 The runner's stdout summary and `orchestration-summary.json` list each lineage as
-`{label, status, failure_class, exit_code, rerun_command}`; only a failed lineage gets a
+`{label, status, failure_class, exit_code, rerun_command}`, and after an `--only-lineage` run the
+file still lists every settled lineage of the matrix, except a succeeded one recorded on another target, whose
+findings the merge then marks untrusted, and a succeeded one whose folder was archived; only a
+failed lineage gets a
 `rerun_command`, the run's own argv with `--only-lineage LABEL`, to run from the original
 working directory. A failed lineage whose config is `complete` gets a null `rerun_command` and a
 `rerun_note` instead: archive its folder first.
 A finished lineage is skipped before spawn only when its terminal stop row passes the post-attempt
 stop-reason check and its recorded `reviewTarget` and executor match this run; one mismatch
-refuses the whole run before spawn (exit 3) with a message naming `--restart`, so old and new
-lineages are never merged together.
+refuses the whole run before spawn (exit 3). `--only-lineage` makes that check for the one lineage
+it names.
+The runner records the target itself and marks an accepted lineage's config `complete`, so the
+command that started a stopped run also resumes it. The refusal names `--only-lineage LABEL` for
+each open lineage of the same run and `--restart` for a new target.
 
 An optional `--review-focus "TEXT"` (or a pre-bound `review_focus` answer) carries the
 operator's focus to every lineage. `step_fanout_spawn_cli` writes it to a file with the

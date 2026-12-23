@@ -170,7 +170,7 @@ Run from the repository root.
 node --test .skilled/hooks/goal/lib/goal-slice.test.cjs .skilled/hooks/goal/lib/goal-core.test.cjs
 ```
 
-Expected result: `pass 123` and `fail 0` in the summary, with exit status 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 A failed assertion fails the test process with a nonzero status. Both suites build their fixtures in a temp directory, so a run never touches the real state tree.
 

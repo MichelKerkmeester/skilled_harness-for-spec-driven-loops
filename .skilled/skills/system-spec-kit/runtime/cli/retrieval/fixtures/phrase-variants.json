@@ -1,5 +1,5 @@
 {
-  "manifestHash": "e70abaa62029b5f06b5687c757a5c5853e53c6cd555a2d03eecd5a25440577de",
+  "manifestHash": "fe237a6520a2f581a9f47d1353069ee00b41f0a4f9c9bb4b0c107bc624b96751",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -13497,6 +13497,15 @@
     "approve all from bot": [
       "approve all from bot"
     ],
+    "approve and reject card": [
+      "approve and reject card"
+    ],
+    "approve and reject card frames": [
+      "approve and reject card frames"
+    ],
+    "approve card build plan": [
+      "approve card build plan"
+    ],
     "approved chain and step cap": [
       "approved chain and step cap"
     ],
@@ -18081,6 +18090,9 @@
     "bots doc alignment findings": [
       "bots doc alignment findings"
     ],
+    "bots don t ask again": [
+      "bots don't ask again"
+    ],
     "bots drain": [
       "bots drain"
     ],
@@ -18156,6 +18168,9 @@
     "bots list verb": [
       "bots list verb"
     ],
+    "bots live run view": [
+      "bots live run view"
+    ],
     "bots logic build": [
       "bots logic build"
     ],
@@ -18224,6 +18239,9 @@
     ],
     "bots quarantine resend paragraph": [
       "bots quarantine resend paragraph"
+    ],
+    "bots question card": [
+      "bots question card"
     ],
     "bots readiness session note": [
       "bots readiness session note"
@@ -18351,6 +18369,9 @@
     "bots short help": [
       "bots short help"
     ],
+    "bots show follow": [
+      "bots show follow"
+    ],
     "bots show timeline read": [
       "bots show timeline read"
     ],
@@ -18413,6 +18434,9 @@
     ],
     "bots terminal app and messaging clients": [
       "bots terminal app and messaging clients"
+    ],
+    "bots terminal app drawings": [
+      "bots terminal app drawings"
     ],
     "bots terminal app ux research": [
       "bots terminal app ux research"
@@ -22345,6 +22369,24 @@
     ],
     "chart visual upgrade": [
       "chart visual upgrade"
+    ],
+    "chat and bots list steps": [
+      "chat and bots list steps"
+    ],
+    "chat and bots list steps acceptance criteria": [
+      "chat and bots list steps acceptance criteria"
+    ],
+    "chat and bots list steps decision record": [
+      "chat and bots list steps decision record"
+    ],
+    "chat and bots list steps implementation summary": [
+      "chat and bots list steps implementation summary"
+    ],
+    "chat and bots list steps plan": [
+      "chat and bots list steps plan"
+    ],
+    "chat and bots list steps tasks": [
+      "chat and bots list steps tasks"
     ],
     "chat and font build": [
       "chat and font build"
@@ -27204,6 +27246,9 @@
     ],
     "clickup auth failed": [
       "clickup auth failed"
+    ],
+    "clickup backlog": [
+      "clickup backlog"
     ],
     "clickup browser first writer markdown table support": [
       "clickup browser first writer markdown table support"
@@ -34659,6 +34704,9 @@
     ],
     "council resume continuity projection": [
       "council resume continuity projection"
+    ],
+    "council separate seats": [
+      "council separate seats"
     ],
     "council shadow parity rollback tasks": [
       "council shadow parity rollback tasks"
@@ -43369,6 +43417,24 @@
     ],
     "design parity check": [
       "design parity check"
+    ],
+    "design perfection": [
+      "design perfection"
+    ],
+    "design perfection acceptance criteria": [
+      "design perfection acceptance criteria"
+    ],
+    "design perfection decision record": [
+      "design perfection decision record"
+    ],
+    "design perfection implementation summary": [
+      "design perfection implementation summary"
+    ],
+    "design perfection plan": [
+      "design perfection plan"
+    ],
+    "design perfection tasks": [
+      "design perfection tasks"
     ],
     "design pipeline unit tests": [
       "design pipeline unit tests"
@@ -65359,6 +65425,9 @@
     "intake lock": [
       "intake lock"
     ],
+    "intake poll backlog": [
+      "intake-poll-backlog"
+    ],
     "intake tunnel job": [
       "intake tunnel job"
     ],
@@ -68898,6 +68967,9 @@
     "list notion workspace users": [
       "list Notion workspace users"
     ],
+    "list of three items": [
+      "list of three items"
+    ],
     "list open operator decisions": [
       "list open operator decisions"
     ],
@@ -69193,6 +69265,15 @@
     "live review iteration format": [
       "live review iteration format"
     ],
+    "live run view": [
+      "live run view"
+    ],
+    "live run view contract": [
+      "live run view contract"
+    ],
+    "live run view operator decisions": [
+      "live run view operator decisions"
+    ],
     "live runs and playbook fixes": [
       "live runs and playbook fixes"
     ],
@@ -69270,6 +69351,24 @@
     ],
     "live verified evidence": [
       "live-verified evidence"
+    ],
+    "live view screen": [
+      "live view screen"
+    ],
+    "live view screen acceptance criteria": [
+      "live view screen acceptance criteria"
+    ],
+    "live view screen decision record": [
+      "live view screen decision record"
+    ],
+    "live view screen implementation summary": [
+      "live view screen implementation summary"
+    ],
+    "live view screen plan": [
+      "live view screen plan"
+    ],
+    "live view screen tasks": [
+      "live view screen tasks"
     ],
     "live vs archived rename boundary": [
       "live vs archived rename boundary"
@@ -78707,6 +78806,21 @@
     "multi file quality check": [
       "multi file quality check"
     ],
+    "multi line secret scan": [
+      "multi line secret scan"
+    ],
+    "multi line secret scan acceptance criteria": [
+      "multi line secret scan acceptance criteria"
+    ],
+    "multi line secret scan implementation summary": [
+      "multi line secret scan implementation summary"
+    ],
+    "multi line secret scan plan": [
+      "multi line secret scan plan"
+    ],
+    "multi line secret scan tasks": [
+      "multi line secret scan tasks"
+    ],
     "multi model run artifact sealing": [
       "multi-model run artifact sealing"
     ],
@@ -81558,6 +81672,9 @@
     ],
     "one workflow file per command": [
       "one workflow file per command"
+    ],
+    "only lineage summary": [
+      "only-lineage summary"
     ],
     "onnx backend rejected": [
       "onnx backend rejected"
@@ -86968,6 +87085,9 @@
     "phase 1 model effort atomic replay": [
       "phase 1 model effort atomic replay"
     ],
+    "phase 1 multi line secret scan": [
+      "phase 1 multi line secret scan"
+    ],
     "phase 1 ownership transfer": [
       "phase 1 ownership transfer"
     ],
@@ -88417,6 +88537,9 @@
     "phase 2 skilled release line": [
       "phase 2 skilled release line"
     ],
+    "phase 2 small window fixes": [
+      "phase 2 small window fixes"
+    ],
     "phase 2 state dir read check": [
       "phase 2 state dir read check"
     ],
@@ -89134,6 +89257,9 @@
     "phase 3 split upgrade legacy": [
       "phase 3 split upgrade legacy"
     ],
+    "phase 3 step recorder and follow": [
+      "phase 3 step recorder and follow"
+    ],
     "phase 3 subtrack archive and numbering": [
       "phase 3 subtrack archive and numbering"
     ],
@@ -89497,6 +89623,9 @@
     "phase 4 pi ambiguous denial": [
       "phase 4 pi ambiguous denial"
     ],
+    "phase 4 pi and vibe steps": [
+      "phase 4 pi and vibe steps"
+    ],
     "phase 4 playbook scenarios": [
       "phase 4 playbook scenarios"
     ],
@@ -89788,6 +89917,9 @@
     "phase 5 listener health and retention": [
       "phase 5 listener health and retention"
     ],
+    "phase 5 live view screen": [
+      "phase 5 live view screen"
+    ],
     "phase 5 living memory": [
       "phase 5 living memory"
     ],
@@ -90030,6 +90162,9 @@
     ],
     "phase 6 approval grants": [
       "phase 6 approval grants"
+    ],
+    "phase 6 chat and bots list steps": [
+      "phase 6 chat and bots list steps"
     ],
     "phase 6 ci truth checks": [
       "phase 6 ci truth checks"
@@ -90547,6 +90682,9 @@
     "phase 7 status index": [
       "phase 7 status index"
     ],
+    "phase 7 step search and depth": [
+      "phase 7 step search and depth"
+    ],
     "phase 7 system deep loop changelogs": [
       "phase 7 system deep loop changelogs"
     ],
@@ -90627,6 +90765,9 @@
     ],
     "phase 8 design parity bot": [
       "phase 8 design parity bot"
+    ],
+    "phase 8 design perfection": [
+      "phase 8 design perfection"
     ],
     "phase 8 docs and pictures": [
       "phase 8 docs and pictures"
@@ -91178,6 +91319,9 @@
     "phase map and prearchive rewrites tasks": [
       "phase map and prearchive rewrites tasks"
     ],
+    "phase map date": [
+      "phase map date"
+    ],
     "phase map repair evidence": [
       "phase map repair evidence"
     ],
@@ -91625,6 +91769,21 @@
     ],
     "pi and opencode adapters plan": [
       "Pi and OpenCode adapters plan"
+    ],
+    "pi and vibe steps": [
+      "pi and vibe steps"
+    ],
+    "pi and vibe steps acceptance criteria": [
+      "pi and vibe steps acceptance criteria"
+    ],
+    "pi and vibe steps implementation summary": [
+      "pi and vibe steps implementation summary"
+    ],
+    "pi and vibe steps plan": [
+      "pi and vibe steps plan"
+    ],
+    "pi and vibe steps tasks": [
+      "pi and vibe steps tasks"
     ],
     "pi answer reminder": [
       "pi answer reminder"
@@ -92487,6 +92646,9 @@
     ],
     "pi session compaction continuity": [
       "pi session compaction continuity"
+    ],
+    "pi session file steps": [
+      "pi session file steps"
     ],
     "pi session goal tasks": [
       "pi session goal tasks"
@@ -95408,6 +95570,9 @@
     ],
     "program graph metadata stale": [
       "program graph metadata stale"
+    ],
+    "progress step bots list": [
+      "progress step bots list"
     ],
     "progress updates acceptance criteria": [
       "progress updates acceptance criteria"
@@ -105455,6 +105620,9 @@
     ],
     "resume directive lifecycle phase 018": [
       "resume directive lifecycle phase 018"
+    ],
+    "resume fan out run": [
+      "resume fan-out run"
     ],
     "resume goal isolation": [
       "resume goal isolation"
@@ -120297,6 +120465,9 @@
     "sk create with human voice 1 2 7 0": [
       "sk-create-with-human-voice 1.2.7.0"
     ],
+    "sk create with human voice 1 2 8 0": [
+      "sk-create-with-human-voice 1.2.8.0"
+    ],
     "sk create with human voice implementation summary": [
       "sk create with human voice implementation summary"
     ],
@@ -120338,6 +120509,9 @@
     ],
     "sk create with human voice v1 2 7 0": [
       "sk-create-with-human-voice v1.2.7.0"
+    ],
+    "sk create with human voice v1 2 8 0": [
+      "sk-create-with-human-voice v1.2.8.0"
     ],
     "sk deep research cli codex dispatch": [
       "sk-deep-research cli-codex dispatch"
@@ -126073,6 +126247,27 @@
     "small skill changelogs tasks": [
       "small skill changelogs tasks"
     ],
+    "small window bots app": [
+      "small window bots app"
+    ],
+    "small window fixes": [
+      "small window fixes"
+    ],
+    "small window fixes acceptance criteria": [
+      "small window fixes acceptance criteria"
+    ],
+    "small window fixes decision record": [
+      "small window fixes decision record"
+    ],
+    "small window fixes implementation summary": [
+      "small window fixes implementation summary"
+    ],
+    "small window fixes plan": [
+      "small window fixes plan"
+    ],
+    "small window fixes tasks": [
+      "small window fixes tasks"
+    ],
     "smaller re pin stage": [
       "smaller re-pin stage"
     ],
@@ -130024,6 +130219,9 @@
     "standards template round trip tasks": [
       "standards template round trip tasks"
     ],
+    "standing permissions of bots": [
+      "standing permissions of bots"
+    ],
     "start browser debugging session": [
       "start browser debugging session"
     ],
@@ -130342,6 +130540,9 @@
     "status compatibility": [
       "status compatibility"
     ],
+    "status complete warning": [
+      "status complete warning"
+    ],
     "status completion consistency gate on ignored": [
       "STATUS_COMPLETION_CONSISTENCY_GATE on ignored"
     ],
@@ -130549,11 +130750,41 @@
     "step plans": [
       "step plans"
     ],
+    "step recorder and follow": [
+      "step recorder and follow"
+    ],
+    "step recorder and follow acceptance criteria": [
+      "step recorder and follow acceptance criteria"
+    ],
+    "step recorder and follow implementation summary": [
+      "step recorder and follow implementation summary"
+    ],
+    "step recorder and follow plan": [
+      "step recorder and follow plan"
+    ],
+    "step recorder and follow tasks": [
+      "step recorder and follow tasks"
+    ],
     "step refresh lineage context": [
       "step_refresh_lineage_context"
     ],
     "step refutation pass": [
       "step_refutation_pass"
+    ],
+    "step search and depth": [
+      "step search and depth"
+    ],
+    "step search and depth acceptance criteria": [
+      "step search and depth acceptance criteria"
+    ],
+    "step search and depth implementation summary": [
+      "step search and depth implementation summary"
+    ],
+    "step search and depth plan": [
+      "step search and depth plan"
+    ],
+    "step search and depth tasks": [
+      "step search and depth tasks"
     ],
     "stock chart register": [
       "stock chart register"
@@ -132932,6 +133163,9 @@
     "system deep loop 2 3 16 0": [
       "system-deep-loop 2.3.16.0"
     ],
+    "system deep loop 2 3 17 0": [
+      "system-deep-loop 2.3.17.0"
+    ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
     ],
@@ -133270,6 +133504,9 @@
     ],
     "system deep loop v2 3 16 0": [
       "system-deep-loop v2.3.16.0"
+    ],
+    "system deep loop v2 3 17 0": [
+      "system-deep-loop v2.3.17.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -134078,6 +134315,12 @@
     "system skilled bots 1 1 0 0": [
       "system-skilled-bots 1.1.0.0"
     ],
+    "system skilled bots 1 2 0 0": [
+      "system-skilled-bots 1.2.0.0"
+    ],
+    "system skilled bots 1 2 1 0": [
+      "system-skilled-bots 1.2.1.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -134137,6 +134380,12 @@
     ],
     "system skilled bots v1 1 0 0": [
       "system-skilled-bots v1.1.0.0"
+    ],
+    "system skilled bots v1 2 0 0": [
+      "system-skilled-bots v1.2.0.0"
+    ],
+    "system skilled bots v1 2 1 0": [
+      "system-skilled-bots v1.2.1.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -134785,6 +135034,12 @@
     ],
     "system spec kit 2 19 7 0": [
       "system-spec-kit 2.19.7.0"
+    ],
+    "system spec kit 2 19 8 0": [
+      "system-spec-kit 2.19.8.0"
+    ],
+    "system spec kit 2 19 9 0": [
+      "system-spec-kit 2.19.9.0"
     ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
@@ -135500,6 +135755,12 @@
     "system spec kit v2 19 7 0": [
       "system-spec-kit v2.19.7.0"
     ],
+    "system spec kit v2 19 8 0": [
+      "system-spec-kit v2.19.8.0"
+    ],
+    "system spec kit v2 19 9 0": [
+      "system-spec-kit v2.19.9.0"
+    ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
     ],
@@ -135883,6 +136144,9 @@
     ],
     "task summary": [
       "task summary"
+    ],
+    "task template commit stamp": [
+      "task template commit stamp"
     ],
     "task with comments": [
       "task with comments"
@@ -143582,6 +143846,9 @@
     ],
     "vibe operator answer queue": [
       "vibe operator answer queue"
+    ],
+    "vibe output streaming": [
+      "vibe output streaming"
     ],
     "vibe p": [
       "vibe -p"

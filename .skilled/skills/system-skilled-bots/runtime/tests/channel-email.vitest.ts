@@ -89,6 +89,8 @@ function item(made: BotWorld, options: string[] | null): NeedsYouItem {
     identity: IDENTITY,
     question: 'Which channel?',
     options,
+    // A run that asks which channel wants an answer. An item without this field is read as an approval, which a mail may only refuse.
+    asks: 'answer',
     createdAt: created.toISOString(),
     expiresAt: needsYouExpiry(created, 7),
     evidence: [],
@@ -343,7 +345,10 @@ describe('the email notice', () => {
     expect(Object.values(readEmailTokens(made.stateRoot, IDENTITY).tokens)).toMatchObject([{ itemId: asked.id, conversation: OPS, used: false }]);
 
     // A yes or no prompt asks for the word, and a plain notice carries no reference at all.
-    const yesNo = item(made, null);
+    // Only a question a plain yes settles is one. `Which channel?` wants words, so it would offer nothing to press.
+    const yesNo: NeedsYouItem = { ...item(made, null), question: 'Keep this change?' };
+    const reworded = writeNeedsYouItem(made.stateRoot, yesNo);
+    if (!reworded.ok) throw new Error(reworded.reason);
     const second = await sendPrompt(made, mail, yesNo);
     expect(second.notice.text).toContain('Reply to this email with YES or NO alone on the first line.');
     const plain = await transportFor(made, mail).send({ kind: 'text', idempotencyKey: 'plain-1', conversationId: OPS, text: 'Run finished\nAll good.', itemId: null, choices: null });
@@ -710,6 +715,24 @@ describe('the email trust rule', () => {
     // A byte order mark before the number is not part of it, and a client that capitalised the reference still names it.
     expect(transport.takeMail({ uid: 22, raw: authenticMail({ body: '\uFEFF2', subject: `Re: Skilled bot ops [BOTS-${token.toUpperCase()}]`, inReplyTo: messageId }) }, 7).pushed).toBe(true);
     expect(answerOf(made, asked.id)).toBe('open a PR');
+  }, 120_000);
+
+  it('no alone: an approval the mail cannot show whole takes a typed NO and no YES', async () => {
+    const made = world();
+    const mail = fakeMail();
+    const asked: NeedsYouItem = { ...item(made, null), question: 'Delete the old drafts?', asks: 'approval' };
+    const stored = writeNeedsYouItem(made.stateRoot, asked);
+    if (!stored.ok) throw new Error(stored.reason);
+    // The queued text is not the message that shows the whole action, so the prompt offers NO alone.
+    const { token, messageId, notice } = await sendPrompt(made, mail, asked);
+    expect(notice.text).toContain('Reply to this email with NO alone on the first line.');
+    const transport = transportFor(made, mail);
+    const subject = `Re: x [bots-${token}]`;
+
+    transport.takeMail({ uid: 1, raw: authenticMail({ body: 'YES', subject, inReplyTo: messageId }) }, 7);
+    expect(answerOf(made, asked.id)).toBeNull();
+    transport.takeMail({ uid: 2, raw: authenticMail({ body: 'NO', subject, inReplyTo: messageId }) }, 7);
+    expect(answerOf(made, asked.id)?.toLowerCase()).toBe('no');
   }, 120_000);
 
   it('no start: a mail that says @bot run starts no run and is told the channel lacks the start verb', async () => {

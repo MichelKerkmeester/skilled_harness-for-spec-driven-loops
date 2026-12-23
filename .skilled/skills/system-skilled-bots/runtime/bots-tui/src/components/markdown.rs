@@ -12,6 +12,7 @@ use ratatui::text::Span;
 
 use crate::components::highlight::token_style;
 use crate::style::look::Look;
+use crate::style::sheet::THOUGHT_BULLET;
 use crate::text::markdown::{Mark, MdLine};
 
 // ───────────────────────────────────────────────────────────────────
@@ -62,6 +63,24 @@ pub fn md_spans(look: &Look, line: &MdLine, highlight: bool) -> Vec<Span<'static
             ),
         })
         .collect()
+}
+
+/// The spans of one rendered line of a bot's thinking: the same marks, all of them quiet and
+/// italic, so a thought never reads as speech.
+pub fn thought_spans(look: &Look, line: &MdLine) -> Vec<Span<'static>> {
+    let quiet = look
+        .role(|roles| roles.hint)
+        .patch(look.role(|roles| roles.code_comment));
+    let mut spans = md_spans(look, line, false);
+    let reply = look.glyph(|glyphs| glyphs.list_bullet);
+    let own = look.glyph(|_| THOUGHT_BULLET);
+    for span in &mut spans {
+        if span.content.as_ref() == reply {
+            span.content = own.into();
+        }
+        span.style = span.style.patch(quiet);
+    }
+    spans
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -142,6 +161,23 @@ mod tests {
         for (c, style) in styles_per_char(&look, &diff) {
             assert_eq!(style, removed, "{c:?} lost the removed colour");
         }
+    }
+
+    /// A thought keeps the weight of its bold words and draws every word quiet and italic.
+    #[test]
+    fn a_thought_is_quiet_and_italic() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let line = &render("**b** plain `c`", 40)[0];
+        let quiet = look.role(|roles| roles.hint).fg;
+        let spans = thought_spans(&look, line);
+        for span in &spans {
+            assert_eq!(span.style.fg, quiet, "{span:?}");
+            let weights = span.style.add_modifier;
+            assert!(weights.contains(ratatui::style::Modifier::ITALIC));
+        }
+        let bold = ratatui::style::Modifier::BOLD;
+        assert!(spans[0].style.add_modifier.contains(bold));
+        assert!(!spans[1].style.add_modifier.contains(bold));
     }
 
     /// Bold, a heading and inline code each take their own role, and mono keeps the weights.

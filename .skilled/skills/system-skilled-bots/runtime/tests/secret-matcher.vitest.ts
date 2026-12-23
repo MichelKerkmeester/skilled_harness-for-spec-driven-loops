@@ -9,7 +9,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { MIN_SECRET_LENGTH, findSecretLiteral } from '../lib/dispatch.js';
-import { createIndexedMatcher, createSecretMatcher, ENCODED_FORM_MIN_BYTES, encodedSecretForms } from '../lib/secret-matcher.js';
+import { createIndexedMatcher, createSecretMatcher, createSecretRedactor, ENCODED_FORM_MIN_BYTES, encodedSecretForms } from '../lib/secret-matcher.js';
+import { stressIt } from './stress-support.js';
 
 /** The per-value scan the matcher replaced, kept to check it finds the same stretches. */
 function scannedRanges(value: string, secrets: string[]): Array<[number, number]> {
@@ -87,6 +88,67 @@ describe('createSecretMatcher', () => {
     expect(createSecretMatcher(['', '']).empty).toBe(true);
     expect(createIndexedMatcher(['', ''], 1).empty).toBe(true);
   });
+});
+
+describe('createSecretRedactor', () => {
+  const LINES = ['demoFirstLine0123456789abcdef', 'demoSecondLine0123456789ghij', 'demoThirdLine0123456789klmnop'];
+  const VALUE = LINES.join('\n');
+  const redactorFor = (value: string) => createSecretRedactor([{ name: 'demo', value }]);
+
+  it('replaces a whole value of several lines printed as plain text', () => {
+    expect(redactorFor(VALUE)(`x ${VALUE} y`)).toEqual({ text: 'x [redacted: demo] y', names: ['demo'], stretches: 1 });
+  });
+
+  it('replaces long lines printed apart and leaves armor and short lines', () => {
+    const [first, second] = LINES as [string, string, string];
+    const armored = ['-----BEGIN FAKE KEY-----', first, second, 'tail0001', '-----END FAKE KEY-----'];
+    const printed = armored.map((line, index) => `${index}: ${line}`).join('\n');
+    const expected = armored.map((line, index) => `${index}: ${line === first || line === second ? '[redacted: demo]' : line}`).join('\n');
+    expect(redactorFor(armored.join('\n'))(printed)).toEqual({ text: expected, names: ['demo', 'demo'], stretches: 2 });
+  });
+
+  it('leaves an ordinary separator line that a stored value also holds', () => {
+    const separator = '='.repeat(40);
+    const redact = redactorFor([LINES[0], separator, LINES[1]].join('\n'));
+    const report = `Results\n${separator}\n3 passed`;
+    expect(redact(report)).toEqual({ text: report, names: [], stretches: 0 });
+    expect(redact(`x ${LINES[0]}\n${separator}\n${LINES[1]} y`)).toEqual({ text: 'x [redacted: demo] y', names: ['demo'], stretches: 1 });
+  });
+
+  it.each([
+    ['an LF value in CRLF text', VALUE, LINES.join('\r\n')],
+    ['a CRLF value in LF text', LINES.join('\r\n'), VALUE],
+    ['a value with a trailing line break printed without it', `${VALUE}\n`, VALUE],
+  ])('finds %s', (_label, stored, printed) => {
+    expect(redactorFor(stored)(`x ${printed} y`)).toEqual({ text: 'x [redacted: demo] y', names: ['demo'], stretches: 1 });
+  });
+
+  it('finds a value and its lines as a JSON event stream escapes them', () => {
+    const keyLine = `  "private_key": "${LINES[0]}\\n${LINES[1]}\\n",`;
+    const stored = `{\n${keyLine}\n  "id": "short"\n}\n`;
+    const redact = redactorFor(stored);
+    // A command's output is often printed without its last line break, and with the other line ends.
+    for (const printed of [stored.trimEnd(), stored.trimEnd().replace(/\n/g, '\r\n'), keyLine.trim()]) {
+      expect(redact(JSON.stringify({ text: printed }))).toEqual({ text: '{"text":"[redacted: demo]"}', names: ['demo'], stretches: 1 });
+    }
+  });
+
+  stressIt(
+    'redacts about 8 MB of long lines in under 10 seconds',
+    () => {
+      const filler = 'ordinaryOutputLine0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ';
+      const lines = Array.from({ length: 125_000 }, (_, index) => (index % 1_000 === 0 ? LINES[(index / 1_000) % LINES.length]! : filler));
+      const text = lines.join('\n');
+      expect(text.length).toBeGreaterThan(8_000_000);
+      const redact = redactorFor(VALUE);
+      const started = performance.now();
+      const redacted = redact(text);
+      expect(performance.now() - started).toBeLessThan(10_000);
+      expect(redacted.stretches).toBe(125);
+      for (const line of LINES) expect(redacted.text).not.toContain(line);
+    },
+    60_000,
+  );
 });
 
 describe('findSecretLiteral one pass', () => {

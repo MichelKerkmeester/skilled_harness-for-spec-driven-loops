@@ -14,7 +14,7 @@ use super::*;
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-const STACK_ROWS: &[Row] = &[
+const TEST_ROWS: &[Row] = &[
     Row {
         context: Context::Main,
         key: KeyMatch::Exact(Key::Char('q')),
@@ -47,7 +47,7 @@ const STACK_ROWS: &[Row] = &[
 const DIGIT_ROWS: &[Row] = &[Row {
     context: Context::Overlay,
     key: KeyMatch::Digit,
-    when: &[When::Options],
+    when: &[When::NotTyping],
     action: Action::Pick(0),
     label: "1-9 pick",
     description: "Pick the reply with that number",
@@ -67,15 +67,10 @@ const PRINTABLE_ROWS: &[Row] = &[Row {
 const GATED_ROWS: &[Row] = &[Row {
     context: Context::Overlay,
     key: KeyMatch::Exact(Key::Char('y')),
-    when: &[
-        When::NoOptions,
-        When::NotTyping,
-        When::NotGone,
-        When::NotSending,
-    ],
-    action: Action::ApproveOnce,
-    label: "y approve once",
-    description: "Approve this one request",
+    when: &[When::NotTyping, When::NotSending],
+    action: Action::CardEnter,
+    label: "y test",
+    description: "Test row",
     line: FooterLine::Two,
 }];
 
@@ -127,7 +122,7 @@ fn resolve_walks_the_context_stack() {
     let cond = Cond::default();
     assert_eq!(
         resolve_in(
-            STACK_ROWS.iter(),
+            TEST_ROWS.iter(),
             &[Context::Panel, Context::Main],
             &Key::Down,
             &cond
@@ -136,7 +131,7 @@ fn resolve_walks_the_context_stack() {
     );
     assert_eq!(
         resolve_in(
-            STACK_ROWS.iter(),
+            TEST_ROWS.iter(),
             &[Context::Main, Context::Panel],
             &Key::Down,
             &cond
@@ -144,22 +139,22 @@ fn resolve_walks_the_context_stack() {
         Some(Action::ToggleFocus)
     );
     assert_eq!(
-        resolve_in(STACK_ROWS.iter(), &[Context::Page], &Key::Down, &cond),
+        resolve_in(TEST_ROWS.iter(), &[Context::Page], &Key::Down, &cond),
         None
     );
     assert_eq!(
-        resolve_in(STACK_ROWS.iter(), &[Context::Main], &Key::Char('x'), &cond),
+        resolve_in(TEST_ROWS.iter(), &[Context::Main], &Key::Char('x'), &cond),
         None
     );
 }
 
 #[test]
 fn digit_row_returns_the_pressed_digit() {
-    let open = Cond {
-        has_options: true,
+    let open = Cond::default();
+    let closed = Cond {
+        typing: true,
         ..Cond::default()
     };
-    let closed = Cond::default();
     let stack = [Context::Overlay];
     assert_eq!(
         resolve_in(DIGIT_ROWS.iter(), &stack, &Key::Char('3'), &open),
@@ -199,19 +194,11 @@ fn when_conditions_gate_a_row() {
     let key = Key::Char('y');
     assert_eq!(
         resolve_in(GATED_ROWS.iter(), &stack, &key, &Cond::default()),
-        Some(Action::ApproveOnce)
+        Some(Action::CardEnter)
     );
     let blocked = [
         Cond {
-            has_options: true,
-            ..Cond::default()
-        },
-        Cond {
             typing: true,
-            ..Cond::default()
-        },
-        Cond {
-            gone: true,
             ..Cond::default()
         },
         Cond {
@@ -243,14 +230,14 @@ fn palette_filter_keeps_matching_labels() {
     };
     assert_eq!(
         labels("ex"),
-        ["Ctrl+C exit", "Ctrl+D exit", "Alt+N next waiting"]
+        ["Ctrl+C Exit", "Ctrl+D Exit", "Ctrl+N Next question"]
     );
     assert_eq!(
         labels("EX"),
-        ["Ctrl+C exit", "Ctrl+D exit", "Alt+N next waiting"]
+        ["Ctrl+C Exit", "Ctrl+D Exit", "Ctrl+N Next question"]
     );
     assert_eq!(palette_filtered("").len(), palette_entries().len());
-    assert_eq!(labels("tabs"), ["Ctrl+←→ tabs"]);
+    assert_eq!(labels("tabs"), ["Ctrl+←→ Tabs"]);
     assert!(palette_filtered("zzz").is_empty());
 }
 
@@ -260,14 +247,14 @@ fn palette_action_takes_the_first_bound_row() {
     let cond = Cond::default();
     assert_eq!(
         palette_action(
-            "Alt+N next waiting",
+            "Ctrl+N Next question",
             &[Context::Panel, Context::Main],
             &cond
         ),
         Some(Action::NextNeedsYou)
     );
     assert_eq!(
-        palette_action("Alt+N next waiting", &[Context::Main], &cond),
+        palette_action("Ctrl+N Next question", &[Context::Main], &cond),
         Some(Action::NextNeedsYou)
     );
     const LIST_ONLY: &[Row] = &[Row {
@@ -300,8 +287,8 @@ fn row_holds_reads_the_conditions() {
     let gated = Row {
         context: Context::Main,
         key: KeyMatch::Exact(Key::Char('i')),
-        when: &[When::Armed],
-        action: Action::SendArmed,
+        when: &[When::Confirming],
+        action: Action::CardEnter,
         label: "i open",
         description: "Test row",
         line: FooterLine::One,
@@ -309,7 +296,7 @@ fn row_holds_reads_the_conditions() {
     assert!(row_holds(
         &gated,
         &Cond {
-            armed: true,
+            confirming: true,
             ..Cond::default()
         }
     ));
@@ -318,7 +305,7 @@ fn row_holds_reads_the_conditions() {
         context: Context::Main,
         key: KeyMatch::Exact(Key::Char('i')),
         when: &[],
-        action: Action::SendArmed,
+        action: Action::CardEnter,
         label: "i open",
         description: "Test row",
         line: FooterLine::One,
@@ -349,7 +336,7 @@ fn every_row_has_a_label() {
             "shell row {key:?} sits in {context:?}"
         );
     }
-    assert_eq!(SHELL_ROWS.len(), 50);
+    assert_eq!(SHELL_ROWS.len(), 55);
 }
 
 /// No tab is left to switch, so Alt plus a digit and the brackets bind nothing in the panel or
@@ -374,13 +361,8 @@ fn alt_digits_and_brackets_bind_nothing() {
             assert_eq!(resolve(stack, &key, &cond), None, "{key:?} on {stack:?}");
         }
     }
-    let card = Cond {
-        on_card: true,
-        has_options: true,
-        ..Cond::default()
-    };
     assert_eq!(
-        resolve(&[Context::Card, Context::Overlay], &Key::Char('2'), &card),
+        resolve(&[Context::Card, Context::Overlay], &Key::Char('2'), &cond),
         Some(Action::Pick(2))
     );
 }
@@ -408,33 +390,22 @@ fn tab_toggles_focus_from_every_zone() {
         .all(|row| row.action == Action::ToggleFocus));
 }
 
-/// Esc undoes the nearest thing, never quitting: an armed card disarms, a typed answer on the card
-/// goes back to the replies, a card at rest closes, an expanded page collapses, a panel filter comes off, a page at rest gives the keys to the panel,
-/// and the panel at rest binds no Esc at all.
+/// Esc undoes the nearest thing, never quitting: a card goes one step back, a panel filter comes
+/// off, a page at rest gives the keys to the panel, and the panel at rest binds no Esc at all.
 #[test]
 fn esc_ladder() {
-    let armed = Cond {
-        on_card: true,
-        armed: true,
-        ..Cond::default()
-    };
+    // The card decides what one step back means, so one row binds it in every state of the card.
     let card = [Context::Card, Context::Overlay];
-    assert_eq!(resolve(&card, &Key::Esc, &armed), Some(Action::Disarm));
-    let resting = Cond {
-        on_card: true,
-        ..Cond::default()
-    };
-    assert_eq!(resolve(&card, &Key::Esc, &resting), Some(Action::Close));
-    // A typed answer on the card goes back to the replies before the card closes.
-    let typing_on_card = Cond {
-        on_card: true,
-        typing: true,
-        ..Cond::default()
-    };
-    assert_eq!(
-        resolve(&card, &Key::Esc, &typing_on_card),
-        Some(Action::StopTyping)
-    );
+    let states = [
+        Cond::default(),
+        Cond {
+            typing: true,
+            ..Cond::default()
+        },
+    ];
+    for cond in states {
+        assert_eq!(resolve(&card, &Key::Esc, &cond), Some(Action::CardEsc));
+    }
     let typing = Cond {
         typing: true,
         ..Cond::default()
@@ -448,16 +419,8 @@ fn esc_ladder() {
         resolve(&page, &Key::Esc, &Cond::default()),
         Some(Action::FocusPanel)
     );
-    let expanded = Cond {
-        expanded: true,
-        ..Cond::default()
-    };
-    assert_eq!(
-        resolve(&page, &Key::Esc, &expanded),
-        Some(Action::CollapsePage)
-    );
-    // A panel filter is the next rung down: an expanded page collapses first, then the filter
-    // comes off, and only then do the keys move, on the page and in the panel alike.
+    // A panel filter is the next rung down: the filter comes off, and only then do the keys move,
+    // on the page and in the panel alike.
     let filtered = Cond {
         filtered: true,
         ..Cond::default()
@@ -466,12 +429,6 @@ fn esc_ladder() {
         resolve(&page, &Key::Esc, &filtered),
         Some(Action::ClearFilter)
     );
-    let both = Cond {
-        expanded: true,
-        filtered: true,
-        ..Cond::default()
-    };
-    assert_eq!(resolve(&page, &Key::Esc, &both), Some(Action::CollapsePage));
     assert_eq!(
         resolve(&[Context::Panel, Context::Main], &Key::Esc, &filtered),
         Some(Action::ClearFilter)
@@ -483,6 +440,11 @@ fn esc_ladder() {
             &Cond::default()
         ),
         None
+    );
+    // The live view stands over the page, so its Esc closes the view before any rung of the page.
+    assert_eq!(
+        resolve(&[Context::Live], &Key::Esc, &filtered),
+        Some(Action::Close)
     );
     assert!(rows()
         .filter(|row| row.key == KeyMatch::Exact(Key::Esc))
@@ -599,10 +561,10 @@ fn palette_up_and_down_move_the_selection() {
     // The shown bot names the bot its six verbs act on, so the menu holds more than two entries.
     state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Ctrl('p')));
-    // The six verbs, the print, health and settings commands, the three panel filters, the ask
-    // and the seventeen keys of the page, the tab switch and tab close named once each.
+    // The six verbs, the commands that open something, the three panel filters, what a letter does
+    // in the bots list and the other keys of the page, each named once.
     let count = crate::state::palette_listed(&state).len();
-    assert_eq!(count, 30);
+    assert_eq!(count, 31);
 
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -631,7 +593,7 @@ fn palette_up_and_down_move_the_selection() {
 /// Every overlay row binds in the overlay context and carries a label the footer can draw.
 #[test]
 fn overlay_bindings_carry_labels() {
-    assert_eq!(OVERLAY_ROWS.len(), 40);
+    assert_eq!(OVERLAY_ROWS.len(), 41);
     for row in OVERLAY_ROWS {
         let key = row.key;
         assert!(
@@ -642,198 +604,84 @@ fn overlay_bindings_carry_labels() {
     }
 }
 
-/// The prompt's confirm line binds Enter and Esc alone, so no letter key reaches the standing grant.
+/// A yes leaves only through `Enter`: no letter and no number is a command on a card.
 #[test]
-fn ui_30_the_prompt_confirm_line_binds_only_enter_and_esc() {
-    let stack = [Context::Overlay];
-    let cond = Cond {
-        confirming: true,
-        ..Cond::default()
-    };
-    assert_eq!(
-        resolve(&stack, &Key::Enter, &cond),
-        Some(Action::GrantConfirm)
-    );
-    assert_eq!(resolve(&stack, &Key::Esc, &cond), Some(Action::GrantBack));
-    assert_eq!(resolve(&stack, &Key::Up, &cond), None);
-    assert_eq!(resolve(&stack, &Key::Down, &cond), None);
-    for c in ('a'..='z').chain('A'..='Z').chain('1'..='9') {
-        assert_eq!(resolve(&stack, &Key::Char(c), &cond), None, "key {c}");
+fn only_enter_sends_from_a_card() {
+    let stack = [Context::Card, Context::Overlay];
+    let cond = Cond::default();
+    assert_eq!(resolve(&stack, &Key::Enter, &cond), Some(Action::CardEnter));
+    assert_eq!(resolve(&stack, &Key::Esc, &cond), Some(Action::CardEsc));
+    for c in ('a'..='z').chain('A'..='Z') {
+        assert_eq!(
+            resolve(&stack, &Key::Char(c), &cond),
+            Some(Action::TypeChar(c)),
+            "key {c}"
+        );
     }
-    assert_eq!(
-        resolve(&stack, &Key::PageDown, &cond),
-        Some(Action::PageDown)
-    );
-    assert_eq!(resolve(&stack, &Key::Ctrl('c'), &cond), Some(Action::Close));
-}
-
-/// The standing grant answers to Enter and Esc alone, so no letter key reaches it under any fact set.
-#[test]
-fn ui_30_no_letter_key_reaches_the_standing_grant() {
-    let mut confirms = 0;
-    let mut backs = 0;
-    for row in rows() {
-        match row.action {
-            Action::GrantConfirm => {
-                confirms += 1;
-                assert_eq!(row.key, KeyMatch::Exact(Key::Enter));
-            }
-            Action::GrantBack => {
-                backs += 1;
-                assert_eq!(row.key, KeyMatch::Exact(Key::Esc));
-            }
-            _ => {}
-        }
-    }
-    assert_eq!(confirms, 1);
-    assert_eq!(backs, 1);
-    let stack = [Context::Overlay];
-    let facts = [
-        Cond::default(),
-        Cond {
-            has_options: true,
-            ..Cond::default()
-        },
-        Cond {
-            confirming: true,
-            ..Cond::default()
-        },
-    ];
-    for cond in facts {
-        for c in ('a'..='z').chain('A'..='Z') {
-            let action = resolve(&stack, &Key::Char(c), &cond);
-            assert!(
-                !matches!(action, Some(Action::GrantConfirm) | Some(Action::GrantBack)),
-                "key {c} reached {action:?}"
-            );
-        }
+    for c in '1'..='9' {
+        let digit = c.to_digit(10).map(|n| Action::Pick(n as u8));
+        assert_eq!(resolve(&stack, &Key::Char(c), &cond), digit, "key {c}");
     }
 }
 
-/// Text mode pauses every single-key row, so a typed line may begin with a shortcut letter.
+/// The standing permission is a row of the card, so no key of its own and no letter reaches it.
 #[test]
-fn text_mode_pauses_every_single_key_row() {
+fn no_row_sends_a_permission_by_itself() {
+    assert!(rows()
+        .filter(|row| row.action == Action::CardEnter)
+        .all(|row| row.key == KeyMatch::Exact(Key::Enter)));
+}
+
+/// While words are typed every letter is text, and the keys that edit a line hold.
+#[test]
+fn typing_on_a_card_takes_every_letter_as_text() {
     let cond = Cond {
         typing: true,
         ..Cond::default()
     };
-    for row in OVERLAY_ROWS {
-        if matches!(row.key, KeyMatch::Exact(Key::Char(_)) | KeyMatch::Digit) {
-            let key = row.key;
-            assert!(!row_holds(row, &cond), "row {key:?} holds while typing");
-        }
-    }
-    let labels: Vec<&'static str> = OVERLAY_ROWS
+    assert!(OVERLAY_ROWS
         .iter()
-        .filter(|row| matches!(row.key, KeyMatch::Exact(_)))
-        .filter(|row| row_holds(row, &cond))
-        .map(|row| row.label)
-        .collect();
-    assert_eq!(
-        labels,
-        [
-            "Enter send",
-            "Bksp delete",
-            "Esc close",
-            "←→ Home End move",
-            "←→ Home End move",
-            "←→ Home End move",
-            "←→ Home End move",
-            "Ctrl+A/E line ends",
-            "Ctrl+A/E line ends",
-            "Ctrl+W delete word",
-            "Ctrl+K delete to end",
-            "Ctrl+Y put back",
-            "Alt+B/F word",
-            "Alt+B/F word",
-            "Alt+D delete next word",
-            "PgUp/PgDn page",
-            "PgUp/PgDn page",
-            "Ctrl+C close",
-            "Ctrl+L redraw",
-            "Ctrl+Z suspend",
-            "Ctrl+D exit",
-            "Alt+N next waiting",
-            "Tab bots",
-            "Ctrl+P commands"
-        ]
-    );
-    for c in ['t', 'y', 'n', '1'] {
+        .all(|row| !matches!(row.key, KeyMatch::Exact(Key::Char(_)))));
+    for c in ['t', 'y', 'n'] {
         assert_eq!(
             resolve(&[Context::Overlay], &Key::Char(c), &cond),
             Some(Action::TypeChar(c))
         );
     }
+    assert_eq!(
+        resolve(&[Context::Overlay], &Key::Ctrl('j'), &cond),
+        Some(Action::TypeChar('\n'))
+    );
+    assert_eq!(
+        resolve(&[Context::Overlay], &Key::Ctrl('j'), &Cond::default()),
+        None
+    );
 }
 
-/// The overlay's rows follow its `Phase`: shortcuts, options, sending and gone.
+/// A card binds the same keys in each phase. Letters are text and the card decides what `Enter`
+/// and `Esc` do.
 #[test]
-fn overlay_rows_follow_the_phase() {
+fn a_card_reads_letters_as_text() {
     let stack = [Context::Overlay];
-    let shortcut = Cond::default();
-    assert_eq!(
-        resolve(&stack, &Key::Char('t'), &shortcut),
-        Some(Action::EnterText)
-    );
-    assert_eq!(
-        resolve(&stack, &Key::Char('n'), &shortcut),
-        Some(Action::Deny)
-    );
-    assert_eq!(
-        resolve(&stack, &Key::Char('y'), &shortcut),
-        Some(Action::ApproveOnce)
-    );
-    assert_eq!(
-        resolve(&stack, &Key::Char('1'), &shortcut),
-        Some(Action::Pick(1))
-    );
-    assert_eq!(
-        resolve(&stack, &Key::Enter, &shortcut),
-        Some(Action::PickRow)
-    );
-    assert_eq!(resolve(&stack, &Key::Char('x'), &shortcut), None);
-    assert_eq!(resolve(&stack, &Key::Esc, &shortcut), Some(Action::Close));
-    assert_eq!(
-        resolve(&stack, &Key::Ctrl('c'), &shortcut),
-        Some(Action::Close)
-    );
-    assert_eq!(
-        resolve(&stack, &Key::Ctrl('d'), &shortcut),
-        Some(Action::Exit(ExitKey::CtrlD))
-    );
-
-    let options = Cond {
-        has_options: true,
-        ..Cond::default()
-    };
-    assert_eq!(
-        resolve(&stack, &Key::Char('3'), &options),
-        Some(Action::Pick(3))
-    );
-    assert_eq!(
-        resolve(&stack, &Key::Char('n'), &options),
-        Some(Action::Deny)
-    );
-    assert_eq!(resolve(&stack, &Key::Char('y'), &options), None);
-    assert_eq!(
-        resolve(&stack, &Key::Char('t'), &options),
-        Some(Action::EnterText)
-    );
-
     for cond in [
+        Cond::default(),
         Cond {
             sending: true,
             ..Cond::default()
         },
-        Cond {
-            gone: true,
-            ..Cond::default()
-        },
     ] {
-        for c in ['t', 'n', 'y', '1'] {
-            assert_eq!(resolve(&stack, &Key::Char(c), &cond), None);
+        for c in ['t', 'n', 'y'] {
+            assert_eq!(
+                resolve(&stack, &Key::Char(c), &cond),
+                Some(Action::TypeChar(c))
+            );
         }
-        assert_eq!(resolve(&stack, &Key::Esc, &cond), Some(Action::Close));
+        assert_eq!(resolve(&stack, &Key::Esc, &cond), Some(Action::CardEsc));
+        assert_eq!(resolve(&stack, &Key::Ctrl('c'), &cond), Some(Action::Close));
+        assert_eq!(
+            resolve(&stack, &Key::Ctrl('d'), &cond),
+            Some(Action::Exit(ExitKey::CtrlD))
+        );
     }
 }
 
@@ -842,7 +690,7 @@ fn overlay_rows_follow_the_phase() {
 fn shell_split_sits_before_the_main_quit_keys() {
     assert_eq!(SHELL_ROWS[SHELL_SPLIT].context, Context::Main);
     assert_eq!(SHELL_ROWS[SHELL_SPLIT].key, KeyMatch::Exact(Key::Ctrl('c')));
-    assert_eq!(SHELL_ROWS[SHELL_SPLIT - 1].context, Context::Main);
+    assert_eq!(SHELL_ROWS[SHELL_SPLIT - 1].context, Context::Panel);
     assert_eq!(
         SHELL_ROWS[SHELL_SPLIT - 1].key,
         KeyMatch::Exact(Key::Char('r'))
@@ -852,20 +700,20 @@ fn shell_split_sits_before_the_main_quit_keys() {
 /// The chat rows add no palette entry, so the palette's frame is the same on the panel and the page.
 #[test]
 fn chat_rows_keep_their_count() {
-    assert_eq!(CHAT_ROWS.len(), 62);
+    assert_eq!(CHAT_ROWS.len(), 73);
     assert_eq!(
         CHAT_ROWS
             .iter()
             .filter(|row| row.context == Context::Page)
             .count(),
-        10
+        15
     );
     assert_eq!(
         CHAT_ROWS
             .iter()
             .filter(|row| row.context == Context::Composer)
             .count(),
-        46
+        50
     );
     let listed: Vec<&'static str> = palette_entries().iter().map(|row| row.label).collect();
     let shell: Vec<&'static str> = SHELL_ROWS
@@ -908,6 +756,13 @@ fn the_composer_binds_health_and_palette_keys() {
         resolve(&stack, &Key::Ctrl('p'), &cond),
         Some(Action::OpenPalette)
     );
+    // The live view shows a bot's run, so its key waits until the page shows a bot.
+    assert_eq!(resolve(&stack, &Key::Ctrl('t'), &cond), None);
+    state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+    assert_eq!(
+        resolve(&stack, &Key::Ctrl('t'), &crate::state::cond(&state)),
+        Some(Action::OpenLive)
+    );
     // Ctrl+K keeps cutting to the end of the line while typing and opens no menu.
     assert_eq!(
         resolve(&stack, &Key::Ctrl('k'), &cond),
@@ -940,7 +795,6 @@ fn slash_opens_the_menu_only_outside_text_fields() {
     );
     let answering = Cond {
         typing: true,
-        on_card: true,
         ..Cond::default()
     };
     assert_eq!(
@@ -955,4 +809,166 @@ fn slash_opens_the_menu_only_outside_text_fields() {
     assert!(rows()
         .filter(|row| row.key == KeyMatch::Exact(Key::Ctrl('k')))
         .all(|row| row.action != Action::OpenPalette));
+}
+
+/// A letter on the page starts a message, so none of the letters the bots list acts on is a command
+/// there. The slash and the question mark keep theirs only while the box is empty.
+#[test]
+fn a_letter_on_the_page_is_text() {
+    let page = [Context::Page, Context::Main];
+    let empty = Cond {
+        bot_shown: true,
+        empty_draft: true,
+        ..Cond::default()
+    };
+    let written = Cond {
+        empty_draft: false,
+        ..empty
+    };
+    for c in ('!'..='~').filter(|c| !"/?".contains(*c)) {
+        assert_eq!(
+            resolve(&page, &Key::Char(c), &empty),
+            Some(Action::TypeChar(c))
+        );
+    }
+    for (c, action) in [('/', Action::OpenPalette), ('?', Action::OpenHelp)] {
+        assert_eq!(resolve(&page, &Key::Char(c), &empty), Some(action));
+        assert_eq!(
+            resolve(&page, &Key::Char(c), &written),
+            Some(Action::TypeChar(c))
+        );
+    }
+    let list = [Context::Panel, Context::Main];
+    for (c, action) in [('e', Action::EditBot), ('r', Action::Refresh)] {
+        assert_eq!(resolve(&list, &Key::Char(c), &empty), Some(action));
+    }
+}
+
+/// Ctrl+T opens the steps from the panel, the page, an open card and a run's detail, and closes
+/// them. A menu or a list of keys is left first, so there the key opens nothing.
+#[test]
+fn ctrl_t_opens_the_live_view_only_where_nothing_goes_before_it() {
+    let shown = Cond {
+        bot_shown: true,
+        ..Cond::default()
+    };
+    for stack in [
+        &[Context::Panel, Context::Main][..],
+        &[Context::Page, Context::Main][..],
+    ] {
+        assert_eq!(
+            resolve(stack, &Key::Ctrl('t'), &shown),
+            Some(Action::OpenLive),
+            "{stack:?}"
+        );
+        assert_eq!(resolve(stack, &Key::Ctrl('t'), &Cond::default()), None);
+    }
+    let run = Cond {
+        run_open: true,
+        ..shown
+    };
+    assert_eq!(
+        resolve(&[Context::Health], &Key::Ctrl('t'), &run),
+        Some(Action::OpenLive)
+    );
+    assert_eq!(
+        resolve(&[Context::Live], &Key::Ctrl('t'), &shown),
+        Some(Action::Close)
+    );
+    assert_eq!(
+        resolve(&[Context::Card, Context::Overlay], &Key::Ctrl('t'), &shown),
+        Some(Action::OpenLive)
+    );
+    for stack in [
+        &[Context::Overlay][..],
+        &[Context::Palette][..],
+        &[Context::Help][..],
+        &[Context::Health][..],
+    ] {
+        assert_eq!(
+            resolve(stack, &Key::Ctrl('t'), &shown),
+            None,
+            "{stack:?} opened the view"
+        );
+    }
+}
+
+/// The live view keeps the page's own keys for what they do on the page, and binds no letter that
+/// writes, so nothing typed in it reaches a bot.
+#[test]
+fn the_live_view_binds_its_own_keys() {
+    assert_eq!(LIVE_ROWS.len(), 26);
+    let stack = [Context::Live];
+    let cond = Cond::default();
+    for (key, action) in [
+        (Key::Up, Action::MoveUp),
+        (Key::Down, Action::MoveDown),
+        (Key::Enter, Action::LiveFold),
+        (Key::Ctrl('f'), Action::LiveFind),
+        (Key::Char('n'), Action::LiveOlder),
+        (Key::Char('N'), Action::LiveNewer),
+        (Key::Char('c'), Action::LiveCopy),
+        (Key::PageUp, Action::PageUp),
+        (Key::PageDown, Action::PageDown),
+        (Key::Home, Action::LiveTop),
+        (Key::End, Action::LiveNewest),
+        (Key::Ctrl('n'), Action::NextNeedsYou),
+        (Key::Alt('n'), Action::NextNeedsYou),
+        (Key::Ctrl('o'), Action::OpenAll),
+        (Key::Alt('j'), Action::NextBot),
+        (Key::Alt('k'), Action::PrevBot),
+        (Key::Char('i'), Action::OpenRun),
+        (Key::Char('r'), Action::Refresh),
+        (Key::Char('?'), Action::OpenHelp),
+        (Key::Ctrl('c'), Action::Close),
+        (Key::Ctrl('d'), Action::Exit(ExitKey::CtrlD)),
+    ] {
+        assert_eq!(resolve(&stack, &key, &cond), Some(action), "{key:?}");
+    }
+    let letters: Vec<char> = ('!'..='~')
+        .filter(|c| resolve(&stack, &Key::Char(*c), &cond).is_some())
+        .collect();
+    assert_eq!(letters, ['?', 'N', 'c', 'i', 'n', 'r']);
+    let at_work = Cond {
+        at_work: true,
+        ..Cond::default()
+    };
+    assert_eq!(
+        resolve(&stack, &Key::Ctrl('c'), &at_work),
+        Some(Action::AskStop)
+    );
+    assert_eq!(resolve(&stack, &Key::Ctrl('c'), &cond), Some(Action::Close));
+}
+
+/// Alt+J and Alt+K show the next and the previous bot in the open live view, and the follow moves
+/// with them.
+#[test]
+fn alt_j_and_k_keep_the_live_view_open_on_another_bot() {
+    let mut state = crate::state::State {
+        size: crate::state::Size { cols: 80, rows: 24 },
+        ..crate::state::State::default()
+    };
+    state.status.rows.rows = ["digest", "hello"]
+        .iter()
+        .map(|id| crate::model::StatusRow {
+            kind: "bot".to_string(),
+            bot_id: (*id).to_string(),
+            ..crate::model::StatusRow::default()
+        })
+        .collect();
+    state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
+    let mut press = |key| {
+        let effects = crate::update::update(&mut state, crate::state::Msg::Key(key));
+        let followed: Vec<String> = effects
+            .into_iter()
+            .filter_map(|effect| match effect {
+                crate::state::Effect::Follow { bot, .. } => Some(bot.0),
+                _ => None,
+            })
+            .collect();
+        (state.live.is_some(), followed)
+    };
+    assert_eq!(press(Key::Ctrl('t')), (true, vec!["digest".to_string()]));
+    assert_eq!(press(Key::Alt('j')), (true, vec!["hello".to_string()]));
+    assert_eq!(press(Key::Alt('k')), (true, vec!["digest".to_string()]));
 }

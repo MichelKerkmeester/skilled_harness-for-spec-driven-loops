@@ -13,8 +13,14 @@ pub mod chat;
 /// The list and drill actions, selection and scroll.
 pub mod lists;
 
+/// The live view and the one follow that reads a run's steps.
+pub mod live;
+
 /// The answer panel's actions.
 pub mod overlay;
+
+/// The page of standing permissions and the page of another repository.
+pub mod permissions;
 
 /// Reads, replies, generations and identity.
 pub mod reads;
@@ -54,12 +60,15 @@ use self::chat::{
     on_conversations_listed, on_renamed, open_rename, rename_key, rename_paste,
     transcript_search_key, viewer_key,
 };
-use self::lists::{open_next_waiting, refresh_now, show_bot, show_bot_step};
+use self::lists::{
+    open_card, open_next_waiting, open_shown_question, refresh_now, resting_question,
+    settle_owed_question, show_bot, show_bot_step, wait_for_questions,
+};
 use self::overlay::{on_overlay_action, overlay_on_paste};
 use self::reads::{
     issue_fetch, issue_page_fetch, issue_preview_run_fetch, on_fetched, on_shown, refresh,
 };
-use self::shell::{on_grants_listed, on_revoked, on_run_shown, on_shell_action, scroll_help};
+use self::shell::{on_grants_listed, on_run_shown, on_shell_action, scroll_help};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -78,15 +87,103 @@ pub fn update(state: &mut State, msg: Msg) -> Vec<Effect> {
             ..
         }
     );
+    let key = matches!(msg, Msg::Key(_));
+    let begins = match msg {
+        Msg::Key(_) | Msg::Paste(_) if state.chat_view.draft.is_empty() => {
+            // Only words typed or pasted on the page answer the question there. A line the menu,
+            // the list or a run's detail writes into the message box is about something else.
+            let typed = matches!(msg, Msg::Paste(_))
+                || matches!(
+                    context_stack(state).first(),
+                    Some(Context::Page | Context::Composer)
+                );
+            let question = resting_question(state).filter(|_| typed);
+            Some((state.chat_view.bot.clone(), question))
+        }
+        _ => None,
+    };
+    let asked_to_stop = asks_to_stop(state);
+    // A tick redraws clocks and marks and moves no row, and the mouse's own messages set the
+    // selection anew.
+    let may_move = !matches!(
+        msg,
+        Msg::Tick { .. }
+            | Msg::Click { .. }
+            | Msg::MultiClick { .. }
+            | Msg::Drag { .. }
+            | Msg::Release
+    );
+    let selected = state
+        .selection
+        .filter(|_| may_move)
+        .map(|selection| (selection, selection.text(&crate::selection::frame(state))));
     let mut effects = reduce(state, msg);
     close_stale_rename(state);
     drop_stale_failed_turn(state);
+    if let Some((_, question)) = begins.filter(|(bot, _)| *bot == state.chat_view.bot) {
+        state.chat_view.draft_answers = question;
+    }
+    // Whatever left the page at rest, a read, another bot, a sent answer or a closed menu, the
+    // question on it takes the keys before the next one arrives.
+    effects.extend(open_shown_question(state));
     if status_read {
         crate::state::baseline_seen(state);
     }
     crate::state::note_seen(state);
     effects.extend(issue_preview_run_fetch(state));
+    // Last, so a question that opened above closes the view and a changed bot moves the follow.
+    effects.extend(live::settle(state));
+    settle_stop(state);
+    // The run ended under the question, so `Enter` has another meaning now, which the operator has
+    // not seen yet.
+    state.footer_unseen |= asked_to_stop && !key && !asks_to_stop(state);
+    if let Some((selection, before)) = selected {
+        let still = state.selection == Some(selection);
+        if still && selection.text(&crate::selection::frame(state)) != before {
+            state.selection = None;
+            state.press = None;
+        }
+    }
     effects
+}
+
+/// Whether the operator is being asked if a run must stop, on the page or in the steps view.
+fn asks_to_stop(state: &State) -> bool {
+    state.timelines.stop_asks.is_some() || state.live.as_ref().is_some_and(|live| live.stopping)
+}
+
+/// Takes the question whether to stop away once it is about nothing on the page: the run ended,
+/// another bot is shown or something opened over it.
+fn settle_stop(state: &mut State) {
+    let Some(asked) = state.timelines.stop_asks.as_deref() else {
+        return;
+    };
+    let here = crate::state::shown_bot(state) == Some(asked);
+    let bare = matches!(
+        context_stack(state).first(),
+        Some(Context::Page | Context::Composer)
+    );
+    if !here || !bare || !cond(state).at_work {
+        state.timelines.stop_asks = None;
+    }
+}
+
+/// A key while the operator is asked whether a run must stop. `Enter` stops it, `Esc` keeps it and
+/// a second `Ctrl+C` leaves the app while the run goes on. On the page any other key closes the
+/// question and does what it always does. The steps view answers its other keys itself.
+fn stop_key(state: &mut State, key: Key) -> Option<Vec<Effect>> {
+    if !asks_to_stop(state) {
+        return None;
+    }
+    if key == Key::Ctrl('c') {
+        return Some(vec![Effect::Quit { code: 0 }]);
+    }
+    let bot = state.timelines.stop_asks.take()?;
+    match key {
+        Key::Enter => Some(answers::stop_run(state, crate::ids::BotId(bot))),
+        Key::Esc => Some(Vec::new()),
+        _ => None,
+    }
 }
 
 /// Drops the failed turn once the pane shows another conversation, whatever moved it, so a refused
@@ -125,12 +222,26 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
         }
         Msg::Key(key) => {
             mark_touched(state);
+            if answers::drops_after_take_back(state, key) {
+                return Vec::new();
+            }
+            if state.footer_unseen && key == Key::Enter {
+                return Vec::new();
+            }
+            if let Some(effects) = stop_key(state, key) {
+                return effects;
+            }
             // Moving, confirming or typing leaves the selection behind, as a terminal's does.
             if matches!(
                 key,
                 Key::Up | Key::Down | Key::Left | Key::Right | Key::Enter | Key::Char(_)
             ) {
                 state.selection = None;
+            }
+            if state.question_owed {
+                if let Some(effects) = held_key(state, key) {
+                    return effects;
+                }
             }
             // The rename prompt takes the keys it names while it is open, so a typed title never
             // reaches the draft and Enter never sends.
@@ -156,6 +267,10 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
                 if let Some(effects) = history_search_key(state, key) {
                     return effects;
                 }
+            }
+            // The live view's find takes the keys it names while it is open.
+            if let Some(effects) = live::live_find_key(state, key) {
+                return effects;
             }
             // The viewer is read-only and full screen, so it takes every key but the exit keys.
             if state.viewer.is_some() {
@@ -251,6 +366,15 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
         // A paste is one message and never a key, so it can only add text to a typed line.
         Msg::Paste(text) => {
             mark_touched(state);
+            // The live view takes text only into its find, and the page's own lines stand hidden.
+            if state.live.is_some() {
+                live::find_paste(state, &text);
+                return Vec::new();
+            }
+            // Fast typing can arrive as one paste, so a held answer is held in that shape too.
+            if state.question_owed {
+                return Vec::new();
+            }
             if let Some(search) = state.history_search.as_mut() {
                 // A paste types its first line into the search text, never into the draft.
                 search
@@ -277,6 +401,10 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
                 prompt.text.push_str(&rename_paste(&text));
                 return Vec::new();
             }
+            // A paste on the page starts the message, as a letter does.
+            if context_stack(state).first() == Some(&Context::Page) {
+                on_chat_action(state, Action::EnterText);
+            }
             overlay_on_paste(state, &text);
             palette_on_paste(state, &text);
             chat_on_paste(state, &text);
@@ -285,6 +413,9 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
         Msg::Resize { cols, rows } => {
             state.selection = None;
             state.press = None;
+            if let Some(card) = state.card.as_mut() {
+                card.free_shape();
+            }
             on_resize(state, cols, rows);
             Vec::new()
         }
@@ -346,6 +477,11 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             if surface == Surface::Chat {
                 effects.extend(list_owed_conversations(state));
             }
+            effects.extend(settle_owed_question(state));
+            let newest = generation == state.inbox.generation && state.inbox.error.is_none();
+            if surface == Surface::Inbox && newest {
+                effects.extend(self::overlay::read_change_again(state));
+            }
             effects
         }
         // A landed write is news, so the next poll waits five seconds.
@@ -387,8 +523,12 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             generation,
             outcome,
         } => {
+            let landed = outcome.is_ok() && state.chat_view.bot.as_ref() == Some(&bot);
             on_shown(state, bot, generation, outcome);
-            Vec::new()
+            match landed {
+                true => live::on_page_read(state),
+                false => Vec::new(),
+            }
         }
         Msg::Renamed {
             bot,
@@ -406,12 +546,36 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             on_grants_listed(state, generation, outcome);
             Vec::new()
         }
-        Msg::Revoked { grant_id, outcome } => {
+        Msg::TookBack { id, outcome } => {
             mark_touched(state);
-            on_revoked(state, &grant_id, outcome)
+            answers::on_took_back(state, id, outcome)
+        }
+        Msg::PermissionTaken { grant_id, outcome } => {
+            mark_touched(state);
+            permissions::on_taken(state, &grant_id, outcome)
+        }
+        Msg::PermissionsListed {
+            generation,
+            outcome,
+        } => {
+            permissions::on_listed(state, generation, outcome);
+            Vec::new()
         }
         Msg::RunShown { run_id, outcome } => {
+            self::overlay::card_run_shown(state, &run_id, &outcome);
             on_run_shown(state, &run_id, outcome);
+            Vec::new()
+        }
+        Msg::Steps {
+            id,
+            records,
+            unread,
+        } => {
+            live::on_steps(state, id, records, unread);
+            Vec::new()
+        }
+        Msg::FollowEnded { id, end } => {
+            live::on_ended(state, id, end);
             Vec::new()
         }
         Msg::ThreadLost { .. } => vec![Effect::Quit { code: 1 }],
@@ -428,6 +592,7 @@ fn mark_touched(state: &mut State) {
 pub fn on_tick(state: &mut State, now: EpochMs) -> Vec<Effect> {
     tick_exit_hint(state, now);
     state.now = now;
+    self::overlay::card_tick(state);
     if now >= state.next_poll_at {
         refresh(state)
     } else {
@@ -450,6 +615,33 @@ fn tick_exit_hint(state: &mut State, now: EpochMs) {
 /// Stores the new terminal size.
 pub fn on_resize(state: &mut State, cols: u16, rows: u16) {
     state.size = Size { cols, rows };
+    if state.overlay.is_none() || !state.overlay_view.on_card {
+        return;
+    }
+    self::overlay::resize_question(state);
+}
+
+/// Drops a key pressed while the next question is still being read, and gives back only the keys
+/// that act without it: `Esc` ends the wait, and the next-question, exit, suspend and redraw keys
+/// go on to the table.
+fn held_key(state: &mut State, key: Key) -> Option<Vec<Effect>> {
+    if key == Key::Esc {
+        state.question_owed = false;
+        state.toast = None;
+        return Some(Vec::new());
+    }
+    let action = keys::resolve(&context_stack(state), &key, &cond(state));
+    let acts = matches!(
+        action,
+        Some(
+            Action::NextNeedsYou
+                | Action::Exit(_)
+                | Action::Quit
+                | Action::Suspend
+                | Action::Redraw
+        )
+    );
+    (!acts).then(Vec::new)
 }
 
 /// Turns one key press into the action it binds and applies it.
@@ -492,6 +684,14 @@ fn on_wheel(state: &mut State, up: bool) -> Vec<Effect> {
         scroll_help(state, up, 1);
         return Vec::new();
     }
+    if state.live.is_some() {
+        live::on_wheel(state, up);
+        return Vec::new();
+    }
+    if state.permissions.is_some() || state.elsewhere.is_some() {
+        permissions::on_wheel(state, up);
+        return Vec::new();
+    }
     if let Some(palette) = state.palette.as_ref() {
         // The confirm line holds the menu still, so a wheel step never moves past the verb it names.
         if palette.confirming() {
@@ -504,13 +704,25 @@ fn on_wheel(state: &mut State, up: bool) -> Vec<Effect> {
         };
         return on_shell_action(state, move_row);
     }
-    // A prompt on the page's card answers inside the transcript, so the wheel scrolls the page.
+    // The question page has no transcript to scroll, so the wheel moves the question itself.
+    if state.overlay.is_some() && crate::layout::chat::question_page(state) {
+        self::overlay::scroll_question(state, up, 1);
+        return Vec::new();
+    }
+    // The wheel moves the text of the card first, so a command longer than its room stays in view
+    // while it is read. With no row left that way it scrolls the page the card stands on.
     if state.overlay.is_some() && state.overlay_view.on_card {
-        chat::scroll_lines(state, up);
+        if !self::overlay::scroll_question(state, up, 1) {
+            chat::scroll_lines(state, up);
+        }
         return Vec::new();
     }
     if state.overlay.is_some() {
         return on_overlay_action(state, step);
+    }
+    // A list drawn alone hides the timeline, and text nobody sees must not move.
+    if state.list_shown() {
+        return Vec::new();
     }
     // The wheel scrolls the timeline, also while a draft is typed, where the arrows walk the draft
     // and the history instead.
@@ -527,21 +739,44 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     if !state.mouse {
         return Vec::new();
     }
+    // Where one view fills the frame a click reaches only that view, and none but a bot's line or
+    // a key hint moves the keys, because moving them would swap the view under the pointer.
+    let one_view = state.one_view();
+    let page_drawn = !state.list_shown();
+    // The card is read before the keys move, because the rows it stands in follow the zone.
+    let look = plain_look().titled(state.title_row());
+    let area = crate::layout::frame::body_rect(state);
+    let answer = crate::screens::bot_page::card_answer_at(state, &look, area, column, row)
+        .filter(|_| page_drawn);
+    let resting = crate::screens::bot_page::card_reply_at(state, &look, area, column, row)
+        .filter(|_| page_drawn);
     // A click anywhere but on a bot's line ends a walk through the column, as a key does, and a
     // click outside the panel gives the keys back to the pane.
     let on_panel = panel_hit_at(state, column, row);
     if !matches!(on_panel, Some(Hit::Bot(_))) {
         state.held_rank.clear();
     }
-    if on_panel.is_none() {
+    // Under the live view the zone waits as it was, because closing the view gives the keys back.
+    let covered = state.permissions.is_some() || state.elsewhere.is_some();
+    if on_panel.is_none() && !one_view && state.live.is_none() && !covered {
         state.zone = Zone::Pane;
     }
     // A key hint on the footer runs its key in whatever context the footer draws, so a click on
     // `Esc close` closes the open panel as `Esc` would.
     if !state.too_small() {
         if let Some(key) = crate::components::footer_keys::key_at(state, column, row) {
+            // The first click can put another hint under the pointer, which nobody chose to press.
+            if state.click_repeats {
+                return Vec::new();
+            }
             return update(state, Msg::Key(key));
         }
+    }
+    if state.live.is_some() {
+        return click_beside_live(state, on_panel, column, row);
+    }
+    if covered && state.palette.is_none() && state.help.is_none() && state.health.is_none() {
+        return click_beside_page(state, on_panel, column, row);
     }
     // The viewer covers the page, so a click on it never reaches the rows hidden under it.
     // A press there still starts a selection, and the header line still takes its click.
@@ -551,15 +786,19 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     if let Some(effects) = click_panel(state, column, row) {
         return effects;
     }
-    // A click on the tab strip shows the clicked bot or closes its tab, read from the same layout
-    // the strip draws.
-    if state.palette.is_none()
+    let uncovered = state.palette.is_none()
         && state.help.is_none()
         && state.health.is_none()
-        && state.overlay.is_none()
         && state.rename.is_none()
-        && !state.chat_detail
-    {
+        && !state.chat_detail;
+    // A question on its card leaves the tabs and the bots beside it to the pointer, so a question
+    // that opened by itself never holds the operator on its bot.
+    let beside_question = uncovered
+        && (state.overlay.is_none()
+            || (state.overlay_view.on_card && !crate::layout::chat::question_page(state)));
+    // A click on the tab strip shows the clicked bot or closes its tab, read from the same layout
+    // the strip draws.
+    if beside_question && page_drawn {
         let area = crate::layout::frame::body_rect(state);
         let look = plain_look().titled(state.title_row());
         if let Some(hit) = crate::screens::bot_page::strip_at(state, &look, area, column, row) {
@@ -573,92 +812,147 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
             };
         }
     }
-    // A reply on the card takes a click as its digit would: the first click arms it and a click on
-    // the armed reply sends it, so a click never answers in one step and never past a confirm line.
-    if state.overlay.is_some() && state.overlay_view.on_card && !state.overlay_view.confirm {
-        let area = crate::layout::frame::body_rect(state);
-        let look = plain_look().titled(state.title_row());
-        if let Some(index) =
-            crate::screens::bot_page::card_reply_at(state, &look, area, column, row)
-        {
-            let armed =
-                state.overlay_view.armed.is_some() && state.overlay_view.cursor == Some(index);
-            let action = match (armed, u8::try_from(index + 1)) {
-                (true, _) => Action::SendArmed,
-                (false, Ok(digit)) => Action::Pick(digit),
-                (false, Err(_)) => return Vec::new(),
-            };
-            return on_overlay_action(state, action);
-        }
+    // A click on an answer chooses it and never sends, and one on a question at rest opens it with
+    // nothing chosen.
+    if let Some((id, number)) = answer {
+        return self::overlay::click_answer(state, id, number);
+    }
+    if let Some(id) = resting {
+        // A search or a list open over the message box would keep taking the keys.
+        self::chat::close_chat_lines(state);
+        return open_card(state, id);
     }
     // The Chat pane's own rows take a click while no panel, prompt or fields panel is open, also
     // while a draft holds the keys.
-    let bare = state.palette.is_none()
-        && state.help.is_none()
-        && state.health.is_none()
-        && state.overlay.is_none()
-        && state.rename.is_none()
-        && !state.chat_detail;
+    let bare = uncovered && state.overlay.is_none();
     // A bot's line in the bots panel shows that bot, and a quiet group's heading folds or opens
     // the group. Either hands the keys to the panel.
-    if bare && row != 0 && !state.too_small() {
+    if beside_question && row != 0 && !state.too_small() {
         match on_panel {
             Some(Hit::Bot(bot)) => {
+                leave_question(state);
                 state.zone = Zone::Panel;
                 return show_bot(state, &bot);
             }
             Some(Hit::Group(group, open)) => {
+                leave_question(state);
                 state.zone = Zone::Panel;
                 crate::screens::bot_panel::fold_or_open(state, group, open);
                 return Vec::new();
             }
-            // The expanded page's strip gives the list its rows back, as `Esc` does there.
-            Some(Hit::List) => {
-                state.zone = Zone::Panel;
-                state.page_expanded = false;
-                return Vec::new();
+            Some(Hit::Elsewhere(identity)) => {
+                leave_question(state);
+                return open_elsewhere(state, &identity);
             }
             None => {}
         }
     }
-    if bare && row != 0 && !state.too_small() {
+    if bare && page_drawn && row != 0 && !state.too_small() {
         if let Some(effects) = click_chat(state, column, row) {
             return effects;
         }
     }
     // A click on the page's own rows, or anywhere off the panel at rest, gives the keys to the
     // page; the header line holds counts and no targets.
-    if bare && row != 0 && matches!(context_stack(state).first(), Some(Context::Panel)) {
+    if bare && !one_view && row != 0 && matches!(context_stack(state).first(), Some(Context::Panel))
+    {
         state.zone = Zone::Pane;
     }
     Vec::new()
+}
+
+/// A click while the live view is open, which reaches nothing of the page under the view: only the
+/// bots panel beside it takes one, and the keys stay with the view.
+fn click_beside_live(
+    state: &mut State,
+    on_panel: Option<Hit>,
+    column: u16,
+    row: u16,
+) -> Vec<Effect> {
+    if state.help.is_some() || state.health.is_some() {
+        return Vec::new();
+    }
+    match on_panel {
+        // Showing the shown bot again would put its hidden page back to its own conversation.
+        Some(Hit::Bot(bot)) if crate::state::shown_bot(state) != Some(bot.as_str()) => {
+            return show_bot(state, &bot);
+        }
+        Some(Hit::Group(group, open)) => {
+            crate::screens::bot_panel::fold_or_open(state, group, open);
+        }
+        Some(Hit::Bot(_) | Hit::Elsewhere(_)) => {}
+        None => live::on_click(state, column, row),
+    }
+    Vec::new()
+}
+
+/// A click while the permissions or another repository stand in the place of the page. A bot in the
+/// list beside them closes them and is shown, and a permission takes the pick.
+fn click_beside_page(
+    state: &mut State,
+    on_panel: Option<Hit>,
+    column: u16,
+    row: u16,
+) -> Vec<Effect> {
+    match on_panel {
+        Some(Hit::Bot(bot)) => {
+            permissions::close(state);
+            state.zone = Zone::Panel;
+            show_bot(state, &bot)
+        }
+        Some(Hit::Elsewhere(identity)) => open_elsewhere(state, &identity),
+        Some(Hit::Group(group, open)) => {
+            crate::screens::bot_panel::fold_or_open(state, group, open);
+            Vec::new()
+        }
+        None => {
+            permissions::on_click(state, column, row);
+            Vec::new()
+        }
+    }
+}
+
+/// Opens the page of another repository with the list's pick on its row, so closing the page leads
+/// back there.
+fn open_elsewhere(state: &mut State, identity: &str) -> Vec<Effect> {
+    if state.chat_view.mode != ChatMode::Main {
+        on_chat_action(state, Action::Close);
+    }
+    state.zone = Zone::Panel;
+    state.panel_elsewhere = Some(permissions::elsewhere(identity));
+    permissions::open_elsewhere(state, identity);
+    Vec::new()
+}
+
+/// Takes the keys from the question on the page, keeping what was typed into it, as `Tab` does. The
+/// operator did not close it, so it opens again once its page takes the keys back.
+fn leave_question(state: &mut State) {
+    if state.overlay.is_some() {
+        on_overlay_action(state, Action::Close);
+    }
 }
 
 /// What the bots panel holds under a cell: a bot's line or a quiet group's heading, absent off the
 /// panel's text, on its blanks, its open headings and its count lines. It reads the same rows the
 /// draw lays out, so a click lands on what the eye sees there.
 fn panel_hit_at(state: &State, column: u16, row: u16) -> Option<Hit> {
+    // The live view covers the list where it takes the whole screen.
+    if state.live.is_some() && state.size.cols < crate::style::metrics::LIVE_PANEL_FROM {
+        return None;
+    }
+    // The question page covers the list.
+    if state.overlay.is_some() && crate::layout::chat::question_page(state) {
+        return None;
+    }
     let split = crate::layout::frame::state_split(state);
     let pane = split.sidebar?;
-    // An expanded page leaves the panel the shown bot's lines, its title row among them, and a
-    // click anywhere on them, the rule under them aside, brings the list back.
-    if split.stacked && state.page_over_panel() {
-        let strip =
-            ratatui::layout::Rect::new(pane.x, pane.y, pane.width, pane.height.saturating_sub(1));
-        return strip
-            .contains(ratatui::layout::Position::new(column, row))
-            .then_some(Hit::List);
-    }
-    let rect = match split.stacked {
-        // The stacked list draws from the mark's column, one left of the pane, to one short of
-        // the pane's last column, so a click outside those columns lands on no bot.
-        true => {
-            let mut list = crate::layout::pane::inset(pane, false);
-            let end = pane.right().saturating_sub(1);
-            list.x = pane.x.saturating_sub(1);
-            list.width = end.saturating_sub(list.x);
-            list
-        }
+    // Beside the live view the panel ends where the steps do, over the view's status line.
+    let pane = ratatui::layout::Rect {
+        height: pane.height.saturating_sub(u16::from(state.live.is_some())),
+        ..pane
+    };
+    let rect = match state.list_shown() {
+        true => crate::screens::bot_panel::view_rects(state, pane, state.title_row()).1,
         false => crate::screens::bot_panel::list_rect(pane, state.title_row()),
     };
     if !rect.contains(ratatui::layout::Position::new(column, row)) {
@@ -676,18 +970,25 @@ fn select_region(state: &State) -> ratatui::layout::Rect {
     if state.viewer.is_some() {
         return crate::layout::frame::state_bands(state).body;
     }
+    if state.overlay.is_some() && crate::layout::chat::question_page(state) {
+        return crate::layout::chat::question_rect(state);
+    }
     let body = crate::layout::frame::body_rect(state);
     // The first-run page draws no rule under its blank title row, so its text starts a row higher.
     let titled = state.title_row() && !crate::state::first_run(state);
     inset(geometry(body, titled).frame, titled)
 }
 
-/// The body cell a press lands on, where a drag may start a selection, absent off the body, too
-/// small a screen, or without capture.
+/// The body cell a press lands on, where a drag may start a selection, absent off the body, on a
+/// list drawn alone that no sheet covers, on too small a screen, or without capture.
 fn press_cell(state: &State, column: u16, row: u16) -> Option<(u16, u16)> {
     let region = select_region(state);
     let inside = region.contains(ratatui::layout::Position::new(column, row));
-    (state.mouse && !state.too_small() && inside).then_some((column, row))
+    let covered = state.viewer.is_some() || state.help.is_some() || state.health.is_some();
+    let listed = state.list_shown() && !covered;
+    // The page's cells under the live view are not on the screen, so no press reaches them.
+    let drawn = !state.too_small() && state.live.is_none() && !listed;
+    (state.mouse && drawn && inside).then_some((column, row))
 }
 
 /// The effect that opens the web link under a Cmd-click or Ctrl-click in the body. Only `http`
@@ -711,9 +1012,18 @@ fn open_at(state: &State, column: u16, row: u16) -> Vec<Effect> {
 }
 
 /// What each drawn row of the body holds for a copy or a link: the transcript's rows on the page,
-/// and nothing under a viewer, where every row copies as it is drawn.
+/// a sheet's wrapped rows on the health and run detail sheets, and nothing under a viewer or the
+/// help panel, where every row copies as it is drawn.
 fn select_rows(state: &State) -> Vec<(u16, crate::selection::Row)> {
-    if state.viewer.is_some() {
+    if state.viewer.is_none() && state.health.is_some() {
+        let body = crate::layout::frame::body_rect(state);
+        let main = crate::layout::palette::panels_main(state, body);
+        return crate::components::health_page::wrapped_rows(main, state)
+            .into_iter()
+            .map(|(y, from, join)| (y, crate::selection::Row::Text { from, join }))
+            .collect();
+    }
+    if state.viewer.is_some() || state.help.is_some() {
         return Vec::new();
     }
     let area = crate::layout::frame::body_rect(state);
@@ -830,27 +1140,40 @@ fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
         }
         return Some(Vec::new());
     }
-    // A click in the composer focuses it, as `Enter` at rest does, and in a focused composer puts
-    // the caret on the clicked cell, so a wide character or a wrapped row is reached the way the
-    // arrows reach it.
+    // A click in the composer focuses it, as `Enter` at rest does, and puts the caret on the clicked
+    // cell, so a wide character or a wrapped row is reached the way the arrows reach it.
     if let Some(index) =
         crate::screens::bot_page::composer_index_at(state, &look, area, column, row)
     {
-        // At rest the composer shows no draft, so the click focuses it and keeps the caret; a
-        // focused composer draws the draft, so the click puts the caret on the clicked cell.
+        let mut effects = Vec::new();
         if state.chat_view.mode != ChatMode::Typing {
-            return Some(update(state, Msg::Key(Key::Enter)));
+            effects = update(state, Msg::Key(Key::Enter));
+            // `Enter` can do something else at rest, such as open the question that waits.
+            if state.chat_view.mode != ChatMode::Typing {
+                return Some(effects);
+            }
         }
         // The file list narrows on the text between its `@` and the caret, so a caret moved by a
         // click would splice its path into the wrong place: the list closes instead.
         state.file_list = None;
         state.chat_view.caret = index.min(state.chat_view.draft.chars().count());
-        return Some(Vec::new());
+        return Some(effects);
     }
     if let Some(key) = crate::screens::bot_page::notice_at(state, &look, area, column, row) {
         return Some(match key {
             NoticeKey::Resend => update(state, Msg::Key(Key::Enter)),
             NoticeKey::Retry => apply(state, Action::Refresh),
+        });
+    }
+    if let Some(hit) = crate::screens::bot_page::talk_hit_at(state, &look, area, column, row) {
+        use crate::screens::bot_page::TalkHit;
+        return Some(match hit {
+            TalkHit::TakeBack(id) => answers::take_back(state, id),
+            TalkHit::Steps(number) => {
+                live::open_at(state, number);
+                Vec::new()
+            }
+            TalkHit::Answer(_) => apply(state, Action::OpenViewer),
         });
     }
     let earlier = crate::screens::bot_page::marker_at(state, &look, area, column, row)?;
@@ -860,6 +1183,9 @@ fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
 
 /// Routes one action to the arm that owns it.
 pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
+    if let Some(effects) = permissions::on_action(state, action) {
+        return effects;
+    }
     let chat = state.overlay.is_none() && state.palette.is_none();
     match action {
         Action::Quit => vec![Effect::Quit { code: 0 }],
@@ -912,15 +1238,23 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
             }
         },
         Action::ToggleFocus => {
-            let to_panel = state.zone == Zone::Pane;
+            // With no bot there is no list to go to, so the keys stay on the page.
+            if !state.has_bots() {
+                return Vec::new();
+            }
+            // Where one view fills the frame the keys go to the other one, also when the message
+            // box holds them while the panel is the zone.
+            let to_panel = match state.one_view() {
+                true => !state.list_shown(),
+                false => state.zone == Zone::Pane,
+            };
             // The keys leave the message box or the card, keeping the draft and any typed answer,
             // and nothing stays armed.
-            if state.overlay.is_some() {
-                on_overlay_action(state, Action::Close);
-            }
+            leave_question(state);
             if state.chat_view.mode != ChatMode::Main {
                 on_chat_action(state, Action::Close);
             }
+            state.panel_elsewhere = None;
             state.zone = if to_panel { Zone::Panel } else { Zone::Pane };
             if !to_panel {
                 tabs::open_shown_tab(state);
@@ -930,9 +1264,12 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
             Vec::new()
         }
         Action::FocusPage => {
+            if let Some(identity) = state.picked_elsewhere().map(|page| page.identity.clone()) {
+                return open_elsewhere(state, &identity);
+            }
             state.zone = Zone::Pane;
             tabs::open_shown_tab(state);
-            Vec::new()
+            lists::enter_page(state)
         }
         Action::FocusPanel => {
             state.zone = Zone::Panel;
@@ -957,16 +1294,31 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
             if state.help.is_some() || state.health.is_some() || state.palette.is_some() {
                 on_shell_action(state, action)
             } else if state.overlay.is_some() {
-                on_overlay_action(state, action)
+                // The operator closed it, unlike the menu or Tab that take its keys for a while.
+                self::overlay::put_off(state);
+                Vec::new()
+            } else if state.live.is_some() {
+                live::on_action(state, action)
             } else if chat {
                 on_chat_action(state, action)
             } else {
                 Vec::new()
             }
         }
+        Action::OpenLive
+        | Action::LiveFold
+        | Action::LiveTop
+        | Action::LiveNewest
+        | Action::OpenRun
+        | Action::LiveFind
+        | Action::LiveOlder
+        | Action::LiveNewer
+        | Action::LiveCopy => live::on_action(state, action),
         Action::MoveUp | Action::MoveDown | Action::PageUp | Action::PageDown => {
             if state.overlay.is_some() {
                 on_overlay_action(state, action)
+            } else if state.live.is_some() {
+                live::on_action(state, action)
             } else if chat {
                 on_chat_action(state, action)
             } else {
@@ -1008,12 +1360,23 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
                 Vec::new()
             }
         }
+        Action::NextNeedsYou if state.inbox.last_ok_at.is_none() => {
+            wait_for_questions(state);
+            Vec::new()
+        }
+        // With nothing waiting the live view or the sheet stays open, and what is under it stays as
+        // it was.
+        Action::NextNeedsYou
+            if (state.live.is_some() || sheet_open(state))
+                && crate::state::next_card(state, None).is_none() =>
+        {
+            open_next_waiting(state)
+        }
         Action::NextNeedsYou => {
-            state.zone = Zone::Pane;
-            // The walk hands the keys to the page to answer there, so a narrow terminal opens the
-            // page over the stacked panel as `Enter` on a bot does, and the card has rows to draw.
-            if state.stacked() {
-                state.page_expanded = true;
+            // The question that opens takes the keys to its page. Where one view fills the frame
+            // the list stays up when nothing waits, because no page was asked for.
+            if !state.one_view() {
+                state.zone = Zone::Pane;
             }
             open_next_waiting(state)
         }
@@ -1023,28 +1386,7 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
         Action::ClearFilter => lists::set_filter(state, None),
         Action::NextBot => show_bot_step(state, true),
         Action::PrevBot => show_bot_step(state, false),
-        Action::ExpandPage => {
-            state.page_expanded = true;
-            state.zone = Zone::Pane;
-            Vec::new()
-        }
-        Action::CollapsePage => {
-            state.page_expanded = false;
-            state.zone = Zone::Panel;
-            Vec::new()
-        }
-        Action::Deny
-        | Action::ApproveOnce
-        | Action::Pick(_)
-        | Action::PickRow
-        | Action::GrantConfirm
-        | Action::GrantBack
-        | Action::BypassLonger
-        | Action::BypassShorter
-        | Action::Arm
-        | Action::SendArmed
-        | Action::Disarm
-        | Action::StopTyping => on_overlay_action(state, action),
+        Action::Pick(_) => on_overlay_action(state, action),
         Action::Refresh => refresh_now(state),
         Action::OpenDetail => {
             // The fields describe the chosen bot's conversation, so with no bot chosen they open
@@ -1063,7 +1405,46 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
         | Action::OpenEditor
         | Action::OpenFileList => on_chat_action(state, action),
         Action::RenameConversation => open_rename(state),
+        Action::ShowIds => {
+            if let Some(health) = state.health.as_mut().filter(|open| open.run.is_none()) {
+                health.ids = !health.ids;
+                health.scroll = 0;
+            }
+            Vec::new()
+        }
+        Action::CardEnter | Action::CardEsc => on_overlay_action(state, action),
+        Action::OpenAll if state.card.is_some() => on_overlay_action(state, action),
+        Action::OpenAll | Action::AskStop | Action::StopRun | Action::KeepRun
+            if state.live.is_some() =>
+        {
+            live::on_action(state, action)
+        }
+        Action::TakeBack => answers::take_back_key(state),
+        Action::AskStop => {
+            // The question stands in the row of the run, so the page goes to where that row is.
+            self::chat::close_chat_lines(state);
+            state.chat_view.scroll_from_bottom = 0;
+            state.timelines.stop_asks = crate::state::shown_bot(state).map(str::to_string);
+            // An `Enter` typed before the question was drawn was meant for something else.
+            state.footer_unseen = true;
+            Vec::new()
+        }
+        // The page of permissions and the question about a run answer theirs before this table.
+        Action::OpenAll
+        | Action::OpenPermissions
+        | Action::AskTakeBack
+        | Action::ConfirmTakeBack
+        | Action::KeepPermission
+        | Action::OpenLastUse
+        | Action::CopyCommands
+        | Action::StopRun
+        | Action::KeepRun => Vec::new(),
     }
+}
+
+/// Whether the menu, the help or the sheet of health, settings and one run covers the page.
+fn sheet_open(state: &State) -> bool {
+    state.palette.is_some() || state.help.is_some() || state.health.is_some()
 }
 
 /// The look a list is laid out in to find where its rows stand. Where a row stands depends on the
@@ -1238,49 +1619,118 @@ mod tests {
         state
     }
 
-    /// Under 60 columns `Enter` on the stacked panel gives the page the panel's rows and the
-    /// keys, and `Esc` on the page gives both back, so the list returns where the operator left it.
+    /// A list drawn alone keeps up with the wide panel but draws no page, so it reads no run for a
+    /// preview, and its `Esc` ladder never undoes a filter that is out of sight.
     #[test]
-    fn page_expanded_by_enter_and_given_back_by_esc() {
+    fn a_list_drawn_alone_previews_nothing_and_keeps_its_filter_in_sight() {
+        use crate::keys::Key;
+        use crate::state::{PanelFilter, Zone};
+
         let mut state = on_panel(59, 24);
-        let rows = crate::layout::frame::body_rect(&state).height;
-        update(&mut state, Msg::Key(crate::keys::Key::Enter));
-        assert!(state.page_expanded);
-        assert_eq!(state.zone, crate::state::Zone::Pane);
-        assert!(crate::layout::frame::body_rect(&state).height > rows);
-        // A resize to a width that draws the column and back keeps the page expanded.
-        update(
-            &mut state,
-            Msg::Resize {
-                cols: 120,
-                rows: 24,
-            },
-        );
-        update(&mut state, Msg::Resize { cols: 59, rows: 24 });
-        assert!(state.page_expanded);
-        update(&mut state, Msg::Key(crate::keys::Key::Esc));
-        assert!(!state.page_expanded);
-        assert_eq!(state.zone, crate::state::Zone::Panel);
-        assert_eq!(crate::layout::frame::body_rect(&state).height, rows);
+        state.status.rows.rows[1].last_run = Some(crate::model::StatusLastRun {
+            run_id: Some("20261201T000000Z-b".to_string()),
+            ..crate::model::StatusLastRun::default()
+        });
+        assert!(update(&mut state, Msg::Branch { name: None }).is_empty());
+
+        state.zone = Zone::Pane;
+        state.panel_filter = Some(PanelFilter::Needs);
+        update(&mut state, Msg::Key(Key::Esc));
+        assert_eq!(state.zone, Zone::Panel);
+        assert_eq!(state.panel_filter, Some(PanelFilter::Needs));
+        update(&mut state, Msg::Key(Key::Esc));
+        assert_eq!(state.panel_filter, None);
+
+        // With nothing waiting the next-question key leaves the list up.
+        state.inbox.last_ok_at = Some(0);
+        update(&mut state, Msg::Key(Key::Alt('n')));
+        assert_eq!(state.zone, Zone::Panel);
     }
 
-    /// From 60 columns the panel stands beside the page, so `Enter` there expands nothing and
-    /// `Esc` takes no list back.
+    /// A sheet opened from a list drawn alone gives its words to a drag as it does over the page.
+    /// The list under it has none to give.
     #[test]
-    fn page_expanded_only_where_the_panel_stacks() {
-        let mut state = on_panel(60, 24);
-        update(&mut state, Msg::Key(crate::keys::Key::Enter));
-        assert!(!state.page_expanded);
-        let mut stacked = on_panel(59, 24);
-        update(&mut stacked, Msg::Key(crate::keys::Key::Enter));
-        assert!(stacked.page_expanded);
-        let mut state = on_panel(60, 24);
-        state.zone = crate::state::Zone::Pane;
-        update(&mut state, Msg::Key(crate::keys::Key::Enter));
+    fn a_sheet_over_a_list_drawn_alone_can_be_copied() {
+        let mut state = on_panel(59, 24);
+        state.mouse = true;
+        state.status.last_ok_at = Some(0);
+        let drag = |state: &mut State| {
+            update(state, Msg::Click { column: 1, row: 4 });
+            update(state, Msg::Drag { column: 40, row: 8 });
+            update(state, Msg::Release)
+        };
+        assert!(state.list_shown());
+        assert!(drag(&mut state).is_empty());
+        update(&mut state, Msg::Key(crate::keys::Key::Alt('s')));
+        assert!(state.health.is_some() && state.list_shown());
+        let copied = drag(&mut state);
         assert!(
-            !state.page_expanded,
-            "Enter on the page itself expands nothing"
+            matches!(&copied[..], [Effect::Copy { text }] if text.contains("Every bot is fine.")),
+            "{copied:?}"
         );
+    }
+
+    /// A copy from a sheet reads the rows the sheet draws, never what the conversation it covers
+    /// would hold there.
+    #[test]
+    fn a_copy_from_a_sheet_ignores_the_conversation_under_it() {
+        let copy = |talk: bool| {
+            let mut state = on_panel(80, 24);
+            state.mouse = true;
+            state.status.last_ok_at = Some(0);
+            state.zone = crate::state::Zone::Pane;
+            if talk {
+                state.chat_view.bot = Some(crate::ids::BotId("a".to_string()));
+                state.chat.last_ok_at = Some(0);
+                state.chat.rows.messages = vec![crate::model::Message {
+                    bot_id: "a".to_string(),
+                    text: "word ".repeat(120),
+                    ..crate::model::Message::default()
+                }];
+            }
+            update(&mut state, Msg::Key(crate::keys::Key::Alt('s')));
+            update(&mut state, Msg::Click { column: 30, row: 4 });
+            update(
+                &mut state,
+                Msg::Drag {
+                    column: 78,
+                    row: 21,
+                },
+            );
+            update(&mut state, Msg::Release)
+        };
+        let bare = copy(false);
+        assert!(matches!(&bare[..], [Effect::Copy { .. }]), "{bare:?}");
+        assert_eq!(copy(true), bare);
+    }
+
+    /// Rows that move under a marked text take the mark away, since it would stand on other words. A
+    /// tick moves none, so the mark stays.
+    #[test]
+    fn rows_that_move_clear_the_marked_text() {
+        let mut state = on_panel(80, 24);
+        state.mouse = true;
+        state.zone = crate::state::Zone::Pane;
+        state.status.last_ok_at = Some(0);
+        state.chat_view.bot = Some(crate::ids::BotId("a".to_string()));
+        state.chat.last_ok_at = Some(0);
+        state.chat.rows.messages = super::test_support::conversation(60);
+        for message in &mut state.chat.rows.messages {
+            message.bot_id = "a".to_string();
+        }
+        update(&mut state, Msg::Click { column: 30, row: 8 });
+        update(
+            &mut state,
+            Msg::Drag {
+                column: 70,
+                row: 14,
+            },
+        );
+        assert!(state.selection.is_some());
+        update(&mut state, Msg::Tick { now: 1 });
+        assert!(state.selection.is_some(), "a tick took the mark away");
+        update(&mut state, Msg::Key(crate::keys::Key::PageUp));
+        assert_eq!(state.selection, None);
     }
 
     /// While the panel holds the keys on the shown bot, the preview's read of that bot's last run
@@ -1343,5 +1793,17 @@ mod tests {
                 .is_some(),
             "the landed reply fills the kept read"
         );
+    }
+
+    /// A window that shrinks under an open question draws the chosen answer again, so the next `Enter` never speaks of an answer off the screen.
+    #[test]
+    fn a_resize_keeps_the_chosen_answer_in_view() {
+        for (cols, rows) in [(80, 16), (80, 12), (40, 12), (24, 8)] {
+            let mut state = super::test_support::chosen_answer(100, 40);
+            assert!(super::test_support::answer_in_view(&mut state));
+            update(&mut state, Msg::Resize { cols, rows });
+            let shown = super::test_support::answer_in_view(&mut state);
+            assert!(shown, "{cols}x{rows}");
+        }
     }
 }

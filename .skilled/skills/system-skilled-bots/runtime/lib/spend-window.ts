@@ -476,6 +476,7 @@ function pauseWithNotice(input: {
     expiryDays: input.expiryDays,
     noticeId: input.itemId,
     question: input.question,
+    notice: 'spend',
     now: input.now,
   });
   if (!notice.ok) return notice;

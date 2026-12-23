@@ -386,13 +386,21 @@ fn id_long_and_wide_titles_draw_within_the_pane() {
 // 5. RENAME
 // ───────────────────────────────────────────────────────────────────
 
-/// `t` on the Chat tab opens the rename prompt for the conversation on screen, typing fills it,
-/// and `Enter` asks for the rename with the title as typed and closes the prompt.
+/// Opens the rename prompt from the menu, which is where the name stands, since a letter on the page
+/// is text.
+fn open_rename(state: &mut State) {
+    update(state, Msg::Key(Key::Ctrl('p')));
+    type_keys(state, "rename");
+    update(state, Msg::Key(Key::Enter));
+}
+
+/// The menu opens the rename prompt for the conversation on screen, typing fills it, and `Enter`
+/// asks for the rename with the title as typed and closes the prompt.
 #[test]
 fn id_the_rename_key_opens_a_prompt_and_enter_renames() {
     let mut state = helper_state(80, 24);
-    update(&mut state, Msg::Key(Key::Char('t')));
-    assert!(state.rename.is_some(), "t opens the prompt");
+    open_rename(&mut state);
+    assert!(state.rename.is_some(), "the menu opens the prompt");
     type_keys(&mut state, "Release notes");
     let drawn = draw_frame(&state, 80, 24).join("\n");
     assert!(drawn.contains("notes"), "{drawn}");
@@ -408,7 +416,7 @@ fn id_the_rename_key_opens_a_prompt_and_enter_renames() {
     assert!(state.rename.is_none());
 
     state.chat_view.conversation = Some("standup".to_string());
-    update(&mut state, Msg::Key(Key::Char('t')));
+    open_rename(&mut state);
     type_keys(&mut state, "Daily");
     let effects = update(&mut state, Msg::Key(Key::Enter));
     assert_eq!(
@@ -421,7 +429,7 @@ fn id_the_rename_key_opens_a_prompt_and_enter_renames() {
 #[test]
 fn id_esc_cancels_the_rename() {
     let mut state = helper_state(80, 24);
-    update(&mut state, Msg::Key(Key::Char('t')));
+    open_rename(&mut state);
     type_keys(&mut state, "abc");
     update(&mut state, Msg::Key(Key::Backspace));
     assert_eq!(state.rename.as_ref().map(|r| r.text.as_str()), Some("ab"));
@@ -543,18 +551,16 @@ fn id_a_landed_transcript_reads_its_conversation_list_once() {
     );
 }
 
-/// The rename key stands in the help list and on the status bar's key line, and while the prompt
-/// is open the key line offers none of the keys the prompt takes.
+/// The menu names the rename and no key does, and while the prompt is open the key line offers none
+/// of the keys the prompt takes.
 #[test]
-fn id_the_rename_key_is_in_the_help_and_the_key_line() {
+fn id_the_rename_stands_in_the_menu() {
     let mut state = helper_state(120, 40);
     let help = help_lines(&state).join("\n");
-    assert!(help.contains("t title"), "{help}");
-    let line = footer_keys::labels(&state, FooterLine::Two);
-    assert!(line.contains(&"t title"), "{line:?}");
-    update(&mut state, Msg::Key(Key::Char('t')));
+    assert!(!help.contains("t Title"), "{help}");
+    open_rename(&mut state);
     let line = footer_keys::labels(&state, FooterLine::One);
-    assert!(!line.contains(&"Enter type"), "{line:?}");
+    assert!(!line.contains(&"Enter Type"), "{line:?}");
 }
 
 /// The rename runs `bots chat --rename <title> [--conversation <id>] --repo <checkout> -- <bot>`
@@ -651,6 +657,7 @@ fn id_an_empty_at_list_offers_files_alone() {
 #[test]
 fn id_a_draft_with_an_alias_address_draws_and_sends_unchanged() {
     let mut state = helper_state(80, 24);
+    support::no_question(&mut state);
     update(&mut state, Msg::Key(Key::Enter));
     type_keys(&mut state, "hi ");
     update(&mut state, Msg::Key(Key::Char('@')));
@@ -737,7 +744,7 @@ fn id_routines_the_detail_head_and_the_ask_row_name_the_alias() {
     };
     land_chat(&mut state, "chat-transcript.json");
     let drawn = draw_frame(&state, 140, 40).join("\n");
-    assert!(drawn.contains("? helper asks \u{b7} Decision"), "{drawn}");
+    assert!(drawn.contains("? helper asks"), "{drawn}");
     assert!(drawn.contains("Ship the release?"), "{drawn}");
 }
 
@@ -839,8 +846,8 @@ fn id_a_bots_column_click_never_moves_the_chat_under_an_open_rename() {
     let mut state = helper_state(140, 30);
     // The screen opened with `--mouse`, as the bots column takes a click only then.
     state.mouse = true;
-    update(&mut state, Msg::Key(Key::Char('t')));
-    assert!(state.rename.is_some(), "t opens the prompt");
+    open_rename(&mut state);
+    assert!(state.rename.is_some(), "the menu opens the prompt");
     let (column, row) = column_cell(&state, 140, 30, "digest");
     update(&mut state, Msg::Click { column, row });
     assert_eq!(
@@ -858,7 +865,7 @@ fn id_a_bots_column_click_never_moves_the_chat_under_an_open_rename() {
 #[test]
 fn id_a_changed_chat_closes_the_rename_and_renames_nothing() {
     let mut state = helper_state(80, 24);
-    update(&mut state, Msg::Key(Key::Char('t')));
+    open_rename(&mut state);
     type_keys(&mut state, "X");
     state.chat_view.bot = Some(BotId("digest".to_string()));
     let effects = update(&mut state, Msg::Key(Key::Enter));
@@ -866,7 +873,7 @@ fn id_a_changed_chat_closes_the_rename_and_renames_nothing() {
     assert!(state.rename.is_none());
 
     let mut state = helper_state(80, 24);
-    update(&mut state, Msg::Key(Key::Char('t')));
+    open_rename(&mut state);
     state.chat_view.conversation = Some("standup".to_string());
     update(&mut state, Msg::Release);
     assert!(
@@ -937,7 +944,7 @@ fn id_the_trusted_aliases_are_built_when_a_read_lands() {
 #[test]
 fn id_a_paste_fills_the_rename_prompt_as_one_line() {
     let mut state = helper_state(80, 24);
-    update(&mut state, Msg::Key(Key::Char('t')));
+    open_rename(&mut state);
     update(&mut state, Msg::Paste("Release\r\nnotes\u{7}".to_string()));
     assert_eq!(
         state.rename.as_ref().map(|prompt| prompt.text.as_str()),
@@ -950,7 +957,7 @@ fn id_a_paste_fills_the_rename_prompt_as_one_line() {
 #[test]
 fn id_a_narrow_prompt_keeps_the_typed_end_in_view() {
     let mut state = helper_state(40, 24);
-    update(&mut state, Msg::Key(Key::Char('t')));
+    open_rename(&mut state);
     type_keys(&mut state, "abcdefghijklmnopqrstuvwxyz0123");
     let drawn = draw_frame(&state, 40, 24).join("\n");
     assert!(drawn.contains("0123_"), "{drawn}");
@@ -1021,28 +1028,20 @@ fn id_the_confirm_line_names_the_alias_and_the_id() {
     let drawn = draw_frame(&state, 100, 30);
     let line = drawn
         .iter()
-        .find(|line| line.contains("Send bots pause"))
+        .find(|line| line.contains("Pause dee"))
         .unwrap_or_else(|| panic!("no confirm line:\n{}", drawn.join("\n")));
     assert!(line.contains("dee (digest)"), "{line}");
 }
 
-/// The card's grant row names the bot by its alias with its id.
+/// The card names the asking bot by its alias.
 #[test]
-fn id_the_grant_row_names_the_alias_and_the_id() {
+fn id_the_card_names_the_alias() {
     let mut state = helper_state(100, 30);
-    for item in &mut state.inbox.rows {
-        if item.bot_id == "hello" {
-            item.grants = Some(bots_tui::model::Grant {
-                kind: "send".to_string(),
-                rung: "kind".to_string(),
-            });
-        }
-    }
     update(&mut state, Msg::Key(Key::Alt('n')));
     assert!(
         state.overlay.is_some(),
         "the next-waiting key opens the card"
     );
     let drawn = draw_frame(&state, 100, 30).join("\n");
-    assert!(drawn.contains("from helper (hello)"), "{drawn}");
+    assert!(drawn.contains("helper asks"), "{drawn}");
 }

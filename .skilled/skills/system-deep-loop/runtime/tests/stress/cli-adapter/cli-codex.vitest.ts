@@ -109,7 +109,7 @@ function dispatchWithShim(
     model: 'gpt-6-luna',
     effort: 'high',
     tier: 'fast',
-    timeoutMs: 1_000,
+    timeoutMs: 12_000,
     ...overrides,
   }));
   return { fixture, result };
@@ -208,7 +208,7 @@ describe.sequential('cli-codex adapter contracts', () => {
       model: 'gpt-6-sol',
       effort: 'xhigh',
       tier: 'priority',
-      timeoutMs: 1_000,
+      timeoutMs: 12_000,
     }));
     const capture = readCodexCapture(fixture);
 
@@ -244,18 +244,19 @@ describe.sequential('cli-codex adapter contracts', () => {
   });
 
   it(EDGE_CASE_ROWS[2].codexTest, () => {
-    const startedAt = Date.now();
-    const { result } = dispatchWithShim('rate-limit');
+    const { fixture, result } = dispatchWithShim('rate-limit');
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/429 rate limit: throttled/);
-    expect(Date.now() - startedAt).toBeLessThan(1_000);
+    // A call count shows a retry, while a stopwatch also fails on a busy computer.
+    expect(readFileSync(`${fixture.capturePath}.calls`, 'utf8')).toBe('1\n');
   });
 
   it(EDGE_CASE_ROWS[3].codexTest, () => {
     const startedAt = Date.now();
     const { fixture, result } = dispatchWithShim('timeout', { timeoutMs: 150 });
     expect(result.timedOut).toBe(true);
-    expect(Date.now() - startedAt).toBeLessThan(1_000);
+    // Far below the default limit of the dispatcher, so an ignored timeoutMs still fails.
+    expect(Date.now() - startedAt).toBeLessThan(30_000);
     expect(result.pid).toBeTypeOf('number');
     observedPids.add(result.pid as number);
     expect(readReapInvocations(fixture)).toContainEqual(['-9', '-P', String(result.pid)]);

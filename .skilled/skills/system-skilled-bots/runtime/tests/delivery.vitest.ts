@@ -16,8 +16,8 @@ import { noticeKey, queueEntryFile, readQueueEntry } from '../lib/channel-queue.
 import { webpushTitle } from '../lib/channel-webpush.js';
 import { linkKey, linksFile } from '../lib/channel-link.js';
 import { appendMessage, CHAT_SOURCE, conversationFile, humanMessage, removeConversation } from '../lib/conversation.js';
-import { createDesktopSender, deliverRecord, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
-import { holdForBot, listNeedsYouItems } from '../lib/needs-you.js';
+import { chatMessage, createDesktopSender, deliverRecord, ESCALATION_WAITING, NO_SEND_ENTRY, QUIET_FAILURE_EVIDENCE, resolveDeliveryEntries } from '../lib/delivery.js';
+import { holdForBot, listNeedsYouItems, readNeedsYouItem } from '../lib/needs-you.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { failureNoticeQuestion, readRoutineState } from '../lib/routine-state.js';
 import { enqueueFromCheckout, queuePaths } from '../lib/request-queue.js';
@@ -738,6 +738,53 @@ describe('desktop delivery off macOS', () => {
     expect(messages.map((message) => message.target)).toEqual(['desktop']);
     expect(recordOf(world, runId).delivery).toEqual([{ channel: 'desktop', target: 'desktop', state: 'attempted', evidence: 'stub' }]);
   });
+});
+
+describe('a question in a chat', () => {
+  const speak = (text: string) => () => ({ command: process.execPath, args: ['-e', `process.stdout.write(${JSON.stringify(text)})`] });
+  const readOnly = (id: string): string => bot(id, '{targets: [telegram:81234567]}').replace('isolation: shared\n', 'isolation: shared\nsandbox: read-only\n');
+
+  async function sent(world: BotWorld, definition: string, output: string): Promise<{ itemId: string; text: string; choices: string[] }> {
+    writeBot(world, 'asker', definition);
+    const outcome = await runBot(world.input('asker', { buildCommand: speak(output) }));
+    if (outcome.kind !== 'awaiting-decision') throw new Error(JSON.stringify(outcome));
+    const entry = readQueueEntry(world.stateRoot, IDENTITY, noticeKey(outcome.runId as string, 'telegram'));
+    if (!entry.ok) throw new Error(entry.reason);
+    const held = writePromptEntry({ stateRoot: world.stateRoot, identity: IDENTITY, itemId: outcome.itemId, channel: 'telegram', conversation: '81234567' });
+    if (!held.ok) throw new Error(held.reason);
+    return { itemId: outcome.itemId, text: entry.value.text, choices: held.value.choices };
+  }
+
+  it('sends an approval as its whole action with YES and NO, and nothing around it', async () => {
+    const { text, choices } = await sent(botWorld(), readOnly('asker'), '[NEEDS-DECISION] Delete the old build folder?\n[ARGS] {"command":"rm -r dist"}\n');
+    expect(text).toBe('asker wants to delete\nDelete the old build folder?\n\nCommand\nrm -r dist\n\nAnswer YES or NO.');
+    expect(choices).toEqual(['YES', 'NO']);
+  }, 60_000);
+
+  it('offers NO alone when the run could change the checkout', async () => {
+    const { text, choices } = await sent(botWorld(), bot('asker', '{targets: [telegram:81234567]}'), '[NEEDS-DECISION] Delete the old build folder?\n[ARGS] {"command":"rm -r dist"}\n');
+    expect(text).toContain('asker works in your checkout. Its changes are not measured.\nOpen the app to say yes. Answer NO to refuse.');
+    expect(choices).toEqual(['NO']);
+  }, 60_000);
+
+  it('asks for words on a question no yes settles, and tells a mail that it cannot take them', async () => {
+    const world = botWorld();
+    const { itemId, text, choices } = await sent(world, readOnly('asker'), '[NEEDS-DECISION] Which channel should I post to?\n');
+    expect(text).toMatch(/Which channel should I post to\?[^]*\n\nType your answer as a reply\.$/);
+    expect(choices).toEqual([]);
+
+    const item = readNeedsYouItem(world.stateRoot, IDENTITY, itemId);
+    if (!item.ok) throw new Error(item.reason);
+    const change = (): never => {
+      throw new Error('a plain question needs no measurement');
+    };
+    expect(chatMessage({ item: item.value, channel: 'email', notice: 'N', change })).toEqual({ text: 'N\n\nThis answer needs words. Open the app to give it.', choices: [], words: false, fallback: null, isAnswerable: false });
+    expect(chatMessage({ item: { ...item.value, question: 'Go on?' }, channel: 'telegram', notice: 'N', change })).toMatchObject({
+      text: 'N\n\nYou can also type your answer as a reply.\nPress a button to answer.',
+      fallback: 'N\n\nYou can also type your answer as a reply.\nReply YES or NO.',
+      choices: ['YES', 'NO'],
+    });
+  }, 60_000);
 });
 
 describe('a resumed chat run', () => {

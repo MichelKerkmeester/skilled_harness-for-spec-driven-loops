@@ -1,7 +1,7 @@
 ---
 title: "BOT-129 -- A colour-scheme report the screen never asked for costs no key"
 description: "This scenario proves the screen reads its keys through a pseudo-terminal interposer that takes a stray mode-2031 colour-scheme report out, a report split across writes included, keeps every key and paste typed around it whole, leaves the frame as it was, still reaches the frame with a resize, and never asks the terminal for its background or its scheme."
-version: 2.0.2.0
+version: 2.0.3.0
 ---
 
 # BOT-129 -- A colour-scheme report the screen never asked for costs no key
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-129`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator runs the screen inside tmux at 60 columns by 30 rows, with the pane's output logged to a file, and types `abc` into the composer. tmux sends the bytes a terminal sends when it switches its colour scheme, `CSI ? 997 ; 2 n`, together with `def` in one write, and pastes `ghi`. The composer reads `abcdefghi` and the frame keeps its colours. tmux then sends the same report cut across two writes and types `jkl`: the composer reads `abcdefghijkl`, with no byte of either report typed. The screen's descriptor 0 names a pseudo-terminal other than the tmux pane it runs on, and a resize of the pane to 120 columns redraws the frame 20 columns wider. The log shows the screen never turned the reports on and never asked for its background. A second run sends no report and sees the frame unchanged.
+The operator runs the screen inside tmux at 100 columns by 30 rows, with the pane's output logged to a file, and types `abc` into the composer. tmux sends the bytes a terminal sends when it switches its colour scheme, `CSI ? 997 ; 2 n`, together with `def` in one write, and pastes `ghi`. The composer reads `abcdefghi` and the frame keeps its colours. tmux then sends the same report cut across two writes and types `jkl`: the composer reads `abcdefghijkl`, with no byte of either report typed. The screen's descriptor 0 names a pseudo-terminal other than the tmux pane it runs on, and a resize of the pane to 120 columns redraws the frame 20 columns wider. The log shows the screen never turned the reports on and never asked for its background. A second run sends no report and sees the frame unchanged.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
@@ -28,7 +28,7 @@ The screen draws one dark sheet and asks the terminal nothing about its page. A 
 - Real user request: `Make sure the bots screen keeps every key when my terminal switches its colour scheme.`
 - Prompt: `Make sure the bots screen keeps every key when my terminal switches its colour scheme.`
 - Expected execution process: build the binary, make the world, run the screen in tmux with its output logged, record its stdin and controlling terminal, type, send a report with keys, paste, read the pane with its colours, send a report split in two with keys, read again, resize the pane and read it, quit and read the log; repeat with no report sent.
-- Expected signals: turn 1: `stdin.txt` names a terminal other than `ctty.txt`, `after.txt` holds the colour sequences of `before.txt`, the composer reads `abcdefghi` after the first report and `abcdefghijkl` after the split one, no row holds `997` or `[?`, the widest row of `wide.txt` is 119 cells after the resize, the pane less the frame's one blank page column, and the log holds no `ESC[?2031h` and no `ESC]11;?`; turn 2 with no report sent: two reads taken five seconds apart are identical apart from the `read <age> ago` label.
+- Expected signals: turn 1: `stdin.txt` names a terminal other than `ctty.txt`, `after.txt` holds the colour sequences of `before.txt`, the composer reads `abcdefghi` after the first report and `abcdefghijkl` after the split one, no row holds `997` or `[?`, the widest row of `wide.txt` is 120 cells after the resize, the full-width rule under the header line, and the log holds no `ESC[?2031h` and no `ESC]11;?`; turn 2 with no report sent: two reads taken five seconds apart are identical apart from a run's age in the bots panel.
 - Desired user-visible outcome: the screen keeps every key the operator typed and its colours whatever the terminal reports.
 - Pass/fail: PASS if every expected signal holds. FAIL if descriptor 0 is the pane itself, the frame keeps 100 columns after the resize, the frame's colours change after a report, a key or the paste is lost or doubled, a report's bytes land anywhere on the screen, or the log holds the mode-2031 switch or a background query.
 
@@ -46,7 +46,7 @@ The screen draws one dark sheet and asks the terminal nothing about its page. A 
 
 > **Two executor variants.** Set `VARIANT=stub` for a stand-in executor, or `VARIANT=external` for a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access.
 
-> **The sizes matter.** Open at 60 columns by 30 rows inside tmux. `send-keys -H` writes a report's bytes to the screen exactly as a terminal sends them, and `pipe-pane -O` logs every byte the screen writes, so the scenario needs no terminal that switches by itself.
+> **The sizes matter.** `start` opens a tmux pane of 100 columns by 30 rows. `send-keys -H` writes a report's bytes to the screen exactly as a terminal sends them, and `pipe-pane -O` logs every byte the screen writes, so the scenario needs no terminal that switches by itself.
 
 ### Commands
 
@@ -103,13 +103,13 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- a stray report costs no key
 
-- Action: wait for the composer to read `Message pb-chat`, run `fds 1`, press `Enter`, type `abc` with `$T send-keys -t follow abc`, read the pane with `$T capture-pane -e -p -t follow > before.txt`, run `report 64 65 66`, which sends the report and `def` in one write, then `$T set-buffer ghi; $T paste-buffer -p -t follow`. Run `report_head`, wait a tenth of a second, run `report_tail 6a 6b 6c`, which ends the report and types `jkl`, wait one second and read the pane into `after.txt`. Run `$T resize-window -t follow -x 120 -y 30`, wait one second and read the pane into `wide.txt`. Press `Ctrl+D` twice, kill the server and read the log with `LC_ALL=C grep -c $'\x1b\\[?2031h' "$W/out-1.bin"` and `LC_ALL=C grep -c $'\x1b\\]11;?' "$W/out-1.bin"`.
-- Expected: `$W/stdin-1.txt` names a terminal other than `$W/ctty-1.txt`, `after.txt` holds the same colour sequences as `before.txt` and its composer row reads `abcdefghijkl`, no row of either read holds `997` or `[?`, the longest row of `wide.txt` is 119 cells wide, the 120-column pane less the frame's blank page column (99 at 60 columns), and both log counts are `0`.
+- Action: wait for the composer to read `Message pb-chat`, run `fds 1`, press `Enter` if the status bar opens on `READ` and not on `WRITE`, type `abc` with `$T send-keys -t follow abc`, read the pane with `$T capture-pane -e -p -t follow > before.txt`, run `report 64 65 66`, which sends the report and `def` in one write, then `$T set-buffer ghi; $T paste-buffer -p -t follow`. Run `report_head`, wait a tenth of a second, run `report_tail 6a 6b 6c`, which ends the report and types `jkl`, wait one second and read the pane into `after.txt`. Run `$T resize-window -t follow -x 120 -y 30`, wait one second and read the pane into `wide.txt`. Press `Ctrl+D` twice, kill the server and read the log with `LC_ALL=C grep -c $'\x1b\\[?2031h' "$W/out-1.bin"` and `LC_ALL=C grep -c $'\x1b\\]11;?' "$W/out-1.bin"`.
+- Expected: `$W/stdin-1.txt` names a terminal other than `$W/ctty-1.txt`, `after.txt` holds the same colour sequences as `before.txt` and its composer row reads `abcdefghijkl`, no row of either read holds `997` or `[?`, the longest row of `wide.txt` is 120 cells wide, where the pane held 100 before, and both log counts are `0`.
 
 ### Turn 2 -- a terminal that sends no report keeps the frame
 
 - Action: a new server with `start 2`, then `"$W/pui"`. Read the pane, send nothing, wait five seconds and read it again. Quit.
-- Expected: the two reads are identical apart from the `read <age> ago` label.
+- Expected: the two reads are identical. The bot has not run, so no age stands on the frame, and `Updated <age> ago` shows at the right end of the header line only when no read has landed for a minute.
 
 ### Expected
 

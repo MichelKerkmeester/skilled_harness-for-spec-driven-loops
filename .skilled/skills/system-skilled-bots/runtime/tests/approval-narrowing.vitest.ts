@@ -39,8 +39,8 @@ import {
   writeNeedsYouItem,
 } from '../lib/needs-you.js';
 import { runBot } from '../lib/runner.js';
-import { grantsFolder, identityStatePaths, needsYouFile, readLiveGrant, writeStandingGrant } from '../lib/state-root.js';
-import { approveBots, botWorld, IDENTITY } from './runner-support.js';
+import { actionDigestOf, grantsFolder, identityStatePaths, needsYouFile, readLiveGrant } from '../lib/state-root.js';
+import { ADA, approveBots, botWorld, giveGrant, IDENTITY } from './runner-support.js';
 import { cleanupTemp } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
@@ -221,6 +221,22 @@ describe('ungated action kinds', () => {
     expect(prepareApprovalItem(baseItem(), { a: undefined })).toMatchObject({ ok: false, reason: 'args-invalid' });
   });
 
+  it('takes an action 32 levels deep and refuses one level more by name', () => {
+    const nested = (levels: number): unknown => JSON.parse(`{"a":${'['.repeat(levels - 1)}${']'.repeat(levels - 1)}}`);
+    expect(prepareApprovalItem(baseItem(), nested(32)).ok).toBe(true);
+    // The deepest one is past what the call stack takes, so the limit must stop the walk and not follow it.
+    for (const levels of [33, 20_000]) {
+      expect(prepareApprovalItem(baseItem(), nested(levels)), String(levels)).toEqual({ ok: false, reason: 'args-invalid', detail: 'nested too deep' });
+    }
+  });
+
+  it('refuses half a surrogate pair in a value or a key and takes a whole one', () => {
+    for (const args of [{ note: '\ud800' }, { list: [{ '\udc00': 1 }] }]) {
+      expect(prepareApprovalItem(baseItem(), args)).toEqual({ ok: false, reason: 'args-invalid', detail: 'broken character' });
+    }
+    expect(prepareApprovalItem(baseItem(), { '\u{1f4e6}': '\u{1f4e6}' }).ok).toBe(true);
+  });
+
   it('draws a fresh 128-bit nonce as 32 random hex characters', () => {
     const first = newApprovalNonce();
     const second = newApprovalNonce();
@@ -254,8 +270,9 @@ describe('ungated action kinds', () => {
 
     const gated = baseItem({ question: 'Pay the invoice?' });
     const gatedResult = prepareApprovalItem(gated, args);
-    expect(gatedResult).toEqual({ ok: true, value: gated });
-    if (gatedResult.ok) expect(gatedResult.value).toBe(gated);
+    // A question with a later gate binds no nonce. It keeps its arguments and their digest, so a yes is held to them.
+    const shownArgs = canonicalArguments(args);
+    expect(gatedResult).toEqual({ ok: true, value: { ...gated, asks: 'approval', actionDigest: actionDigestOf(shownArgs), masked: false, shownArgs } });
     expect(preparedItem(baseItem(), args).nonce).not.toBe(item.nonce);
   });
 
@@ -350,7 +367,13 @@ describe('ungated action kinds', () => {
       reason: 'item-field-invalid',
       detail: 'approvedArgs',
     });
-    expect(validateNeedsYouItem({ ...prepared, approvalKind: undefined, approvedArgs: undefined }).ok).toBe(true);
+    expect(validateNeedsYouItem({ ...prepared, approvalKind: undefined, approvedArgs: undefined, actionDigest: undefined }).ok).toBe(true);
+    // A digest with no action under it would bind a yes to nothing a person saw.
+    expect(validateNeedsYouItem({ ...prepared, approvalKind: undefined, approvedArgs: undefined })).toEqual({
+      ok: false,
+      reason: 'item-field-invalid',
+      detail: 'actionDigest',
+    });
   });
 
   it('refuses malformed argsDigest and nonce shapes and an unpaired binding', () => {
@@ -550,7 +573,7 @@ describe('point of use', () => {
     const deniedAnswer = answerItem({
       checkoutRoot: world.checkoutRoot,
       itemId: deniedPrepared.id,
-      text: 'no',
+      text: 'deny',
       env: world.env,
       surface: 'terminal',
       actor: 'ada',
@@ -587,12 +610,12 @@ describe('point of use', () => {
     expect(stored(world, legacyNo).nonceSpentAt ?? null).toBeNull();
   });
 
-  it('leaves gated kinds unchanged at ask time and at use', () => {
+  it('binds no gated kind at ask time or at use, and keeps the arguments it named for a person to read', () => {
     const world = botWorld();
     const gated = baseItem({ question: 'Pay the invoice?' });
-    const prepared = prepareApprovalItem(gated, { amount: 10 });
-    expect(prepared).toEqual({ ok: true, value: gated });
-    if (prepared.ok) expect(prepared.value).toBe(gated);
+    expect(prepareApprovalItem(gated)).toEqual({ ok: true, value: { ...gated, asks: 'approval' } });
+    const shownArgs = '{"amount":10}';
+    expect(prepareApprovalItem(gated, { amount: 10 })).toEqual({ ok: true, value: { ...gated, asks: 'approval', actionDigest: actionDigestOf(shownArgs), masked: false, shownArgs } });
     expect(gated.argsDigest).toBeUndefined();
     expect(gated.nonce).toBeUndefined();
     store(world, gated);
@@ -609,17 +632,18 @@ describe('point of use', () => {
 });
 
 describe('standing grant eligibility with merge and deploy mentions', () => {
-  it('sends pay-with-deployment and send-with-deploy questions to the operator despite a live grant', async () => {
-    const cases: Array<[string, 'pay' | 'send']> = [
-      ['Pay the invoice for the server deployment?', 'pay'],
-      ['Send the report and deploy the build?', 'send'],
+  it('sends delete-with-deployment and send-with-deploy questions to the operator despite a live grant', async () => {
+    const cases: Array<[string, 'delete' | 'send']> = [
+      ['Delete the logs of the server deployment?', 'delete'],
+      ['Send the report to ada@example.com, deploy the build?', 'send'],
     ];
     for (const [question, grantedKind] of cases) {
       const world = botWorld();
       expect(classifyAction(question), question).toEqual({ ok: true, value: grantedKind });
-      const given = writeStandingGrant(world.stateRoot, IDENTITY, { botId: 'manual-ok', kind: grantedKind, grantedBy: 'ada', hours: 1 });
-      if (!given.ok) throw new Error(given.reason);
-      const text = `[NEEDS-DECISION] ${question}\n`;
+      // What the question shows is one the grant covers, so only the second kind in its words can turn it away.
+      const args = grantedKind === 'send' ? '{"to":"ada@example.com"}' : '{"command":"rm -r logs"}';
+      giveGrant(world, grantedKind === 'send' ? { botId: 'manual-ok', kind: grantedKind, target: ADA } : { botId: 'manual-ok', kind: grantedKind, action: args });
+      const text = `[NEEDS-DECISION] ${question}\n[ARGS] ${args}\n`;
       const buildCommand: CommandBuilder = () => ({
         command: process.execPath,
         args: ['-e', `process.stdout.write(${JSON.stringify(text)}); process.exit(0)`],
@@ -639,11 +663,11 @@ describe('standing grant eligibility with merge and deploy mentions', () => {
 });
 
 describe('terminal-only standing grants', () => {
-  it('refuses always from channel surfaces for an ungated kind and grants it from the terminal', () => {
+  it('refuses always from every channel surface and grants it from the terminal', () => {
     const world = botWorld();
     approveBots(world);
     expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
-    const prepared = preparedItem(baseItem(), { to: 'ops@example.com' });
+    const prepared = preparedItem(baseItem({ question: 'Email the weekly notes to ada@example.com?' }), { to: 'ada@example.com' });
     store(world, prepared);
 
     for (const surface of ['channel', 'channel:telegram', 'channel:terminal'] as const) {
@@ -657,7 +681,7 @@ describe('terminal-only standing grants', () => {
         scope: 'always',
         expires: 1,
       });
-      expect(refused, surface).toMatchObject({ ok: false, reason: 'grant-terminal-only', detail: 'send' });
+      expect(refused, surface).toMatchObject({ ok: false, reason: 'grant-terminal-only', detail: 'always' });
       const after = stored(world, prepared);
       expect(after.answer, surface).toBeNull();
       expect(after.grants?.scope, surface).toBeNull();
@@ -674,6 +698,7 @@ describe('terminal-only standing grants', () => {
       actor: 'ada',
       scope: 'always',
       expires: 1,
+      target: 'recipient:ada@example.com',
       resume: false,
     });
     expect(terminal.ok).toBe(true);
@@ -685,13 +710,13 @@ describe('terminal-only standing grants', () => {
     expect(grant?.grantedBy).toBe('ada');
   });
 
-  it('keeps always from a channel working for a gated kind', () => {
+  it('refuses always from a channel for a gated kind too, so a taken over chat gives nothing', () => {
     const world = botWorld();
     approveBots(world);
     expect(rosterAdd(world.stateRoot, IDENTITY, 'ada', 'owner').ok).toBe(true);
-    const item = store(world, baseItem({ question: 'Pay the invoice?' }));
+    const item = store(world, baseItem({ question: 'Delete the old drafts?' }));
 
-    const given = answerItem({
+    const refused = answerItem({
       checkoutRoot: world.checkoutRoot,
       itemId: item.id,
       text: 'approve',
@@ -702,9 +727,9 @@ describe('terminal-only standing grants', () => {
       expires: 1,
       resume: false,
     });
-    expect(given.ok).toBe(true);
-    expect(readLiveGrant(world.stateRoot, IDENTITY, 'manual-ok', 'pay')).not.toBeNull();
-    expect(stored(world, item).grants?.scope).toBe('once');
+    expect(refused).toMatchObject({ ok: false, reason: 'grant-terminal-only', detail: 'always' });
+    expect(readLiveGrant(world.stateRoot, IDENTITY, 'manual-ok', 'delete')).toBeNull();
+    expect(stored(world, item).answer).toBeNull();
   });
 
   it('refuses always from a channel for a grants:null prepared item whose rendered args name delete', () => {
@@ -726,7 +751,7 @@ describe('terminal-only standing grants', () => {
       scope: 'always',
       expires: 1,
     });
-    expect(refused).toMatchObject({ ok: false, reason: 'grant-terminal-only', detail: 'send' });
+    expect(refused).toMatchObject({ ok: false, reason: 'grant-terminal-only', detail: 'always' });
     expect(stored(world, prepared).answer).toBeNull();
   });
 });

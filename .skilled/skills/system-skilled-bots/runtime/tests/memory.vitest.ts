@@ -475,3 +475,22 @@ describe('IO-22 a memory entry names the run that proposed it', () => {
     expect('runId' in document.entries[1]).toBe(false);
   }, 120_000);
 });
+
+describe('a memory with a character nobody can see', () => {
+  it('is refused before anything is written, for a tag, a letter that draws as nothing, a zero-width and a direction character', () => {
+    const path = join(tempDir(), 'memory', 'shared.md');
+    for (const [character, codePoint] of [['\u{E0041}', 'U+E0041'], ['\u{E0101}', 'U+E0101'], ['\u3164', 'U+3164'], ['\u200B', 'U+200B'], ['\u200F', 'U+200F'], ['\u009B', 'U+009B']]) {
+      expect(appendMemoryEntry(path, entry(`ship on Tuesday${character}`))).toEqual({
+        ok: false,
+        reason: 'memory-hidden-character',
+        detail: `${codePoint} at line 1`,
+      });
+    }
+    expect(existsSync(path)).toBe(false);
+  });
+
+  it('keeps an emoji with its variation selector', () => {
+    const path = join(tempDir(), 'memory', 'shared.md');
+    expect(appendMemoryEntry(path, entry('mark a release with \u2705\uFE0F')).ok).toBe(true);
+  });
+});

@@ -192,6 +192,9 @@ describe('approval', () => {
     ['published', 'docs/AGENTS.md', {}],
     ['refused:protected-path', 'AGENTS.md', {}],
     ['not-approved', 'docs/AGENTS.md', { text: 'reject' }],
+    ['not-approved', 'docs/AGENTS.md', { text: 'approve nothing yet, wait' }],
+    ['not-approved', 'docs/AGENTS.md', { text: 'approved' }],
+    ['published', 'docs/AGENTS.md', { text: 'approve: keep it short' }],
   ])('ends as %s for an edit of %s after the answer %j', async (result, path, answer) => {
     const world = openWorld({ ...guarded, files: { [path]: '# New rules\n' } });
     parkQuestion(world, answer, question);

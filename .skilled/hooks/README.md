@@ -305,25 +305,25 @@ Run from the repository root.
 node --test .skilled/hooks/shared/hook-flags.test.cjs .skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs
 ```
 
-Expected result: `pass 93` and `fail 0` in the summary.
+Expected result: every test passes, `fail 0`, exit 0.
 
 ```bash
 node --test .skilled/hooks/decision-capture/bin/runtime-refusal.test.mjs
 ```
 
-Expected result: `pass 6` and `fail 0`. This suite reads the coverage matrix above, so a matrix edit that breaks its cell vocabulary fails here.
+Expected result: every test passes, `fail 0`, exit 0. This suite reads the coverage matrix above, so a matrix edit that breaks its cell vocabulary fails here.
 
 ```bash
 node --test .skilled/hooks/retry-loop-stall/lib/retry-loop-stall.test.cjs
 ```
 
-Expected result: `pass 16` and `fail 0`. The suite spawns the Claude adapter, so it also proves both switches silence a host run.
+Expected result: every test passes, `fail 0`, exit 0. The suite spawns the Claude adapter, so it also proves both switches silence a host run.
 
 ```bash
 .skilled/node_modules/.bin/vitest run --root .skilled/hooks/cli-dispatch/lib dispatch-audit.test.mjs
 ```
 
-Expected result: `Test Files  1 passed (1)` and `Tests  133 passed (133)`. The dispatch-audit suite is a vitest file and cannot run under `node --test`.
+Expected result: every test passes, exit 0. The dispatch-audit suite is a vitest file and cannot run under `node --test`.
 
 ---
 

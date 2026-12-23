@@ -88,7 +88,7 @@ $ grep -n 'working…' .skilled/bin/bots.cjs
 
 ### Out of Scope
 - Stopping a run the screen did not start: `bots stop` and the Activity tab keep that job
-- Showing the run's output text while it runs: the post-run scan has not redacted it yet (`run-control.ts:8-11`)
+- Showing the run's output text while it runs: the post-run scan has not redacted it yet (`run-control.ts:8-11`). Text of a run goes only through the cleaned steps file and `bots show --follow`.
 - Recording the stop in the conversation file: the run record already holds it
 
 ### Files to Change

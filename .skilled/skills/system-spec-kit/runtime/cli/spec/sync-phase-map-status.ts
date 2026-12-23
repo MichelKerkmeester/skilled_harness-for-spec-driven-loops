@@ -16,6 +16,9 @@ import { isMainModule } from '../lib/esm-entry.js';
 // ───────────────────────────────────────────────────────────────────
 
 const PHASE_CHILD_RE = /^[0-9]{3}-[a-z0-9][a-z0-9-]*$/;
+// Older summaries carry a template-source comment above the frontmatter, so the
+// opening fence is matched past leading comments and blank lines.
+const FRONTMATTER_RE = /^\uFEFF?(?:[ \t]*\r?\n|<!--(?:(?!-->)[\s\S])*-->[ \t]*\r?\n)*---[ \t]*\r?\n([\s\S]*?)(?<=\n)---[ \t]*(?:\r?\n|$)/u;
 const EXCLUDED_DESCENDANT_DIRS = new Set(['.git', 'node_modules', 'research']);
 
 // ───────────────────────────────────────────────────────────────────
@@ -152,15 +155,13 @@ function implementationSummaryClaimsCompletion(folderPath: string): boolean {
     return false;
   }
   const content = fs.readFileSync(summaryPath, 'utf8');
-  if (/^\s*completion_pct:\s*100\s*$/imu.test(content)) {
+  // Only the frontmatter records the percentage. The body may show the same line as an example.
+  const frontmatter = FRONTMATTER_RE.exec(content)?.[1] ?? '';
+  if (/^[ \t]*completion_pct:[ \t]*(["']?)100\1[ \t]*(?:#.*)?\r?$/mu.test(frontmatter)) {
     return true;
   }
-  const status = parseMetadataRow(content, 'Status');
-  if (isCompleteStatus(status)) {
-    return true;
-  }
-  const completed = parseMetadataRow(content, 'Completed');
-  return completed !== null && !/(^$|n\/a|not\s+complete|pending|todo|unknown)/iu.test(completed);
+  // The Completed date is never evidence: scaffolding fills it with the day the folder was made.
+  return isCompleteStatus(parseMetadataRow(content, 'Status'));
 }
 
 function resolveChildStatus(childFolderPath: string): ChildStatus {

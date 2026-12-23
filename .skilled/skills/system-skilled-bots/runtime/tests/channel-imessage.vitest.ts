@@ -40,16 +40,14 @@ import { drainQueue, enqueueChannel, listQueueEntries } from '../lib/channel-que
 import { channelSteps } from '../lib/channel-setup.js';
 import { CHANNEL_DESCRIPTORS, readChannelConfig, readSeenRecord, REPLIES, verbRefusedReply, writeChannelConfig } from '../lib/channel.js';
 import { choiceBlock } from '../lib/delivery.js';
-import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { readNeedsYouItem } from '../lib/needs-you.js';
 import { queuePaths } from '../lib/request-queue.js';
-import { newRunId } from '../lib/runner.js';
-import { approveChannelBot, CHANNEL_BOTS_CLI, temporaryStateRoot } from './channel-support.js';
+import { CHANNEL_BOTS_CLI, parkApproval, queueApproval, temporaryStateRoot } from './channel-support.js';
 import { STRESS } from './stress-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, TEST_MARKER_ENV } from './support.js';
 
 import type { ExecFileLike, IMessageDatabase, IMessageSender, IMessageSendOutcome, IMessageTransport, IMessageTransportOptions } from '../lib/channel-imessage.js';
 import type { ChannelSetupOptions } from '../lib/channel-setup.js';
-import type { NeedsYouItem } from '../lib/needs-you.js';
 import type { TemporaryStateRoot } from './channel-support.js';
 
 afterEach(cleanupTemp);
@@ -209,31 +207,6 @@ function transportFor(world: TemporaryStateRoot, fixture: Fixture, extra: Partia
     ...extra,
   });
   return Object.assign(transport, { sender: (extra.sender as ReturnType<typeof recordingSender> | undefined) ?? sender, sleeps });
-}
-
-/** A parked run's open item asking yes or no. */
-function openItem(world: TemporaryStateRoot): NeedsYouItem {
-  approveChannelBot(world, 'digest');
-  const now = new Date();
-  const id = newRunId(now);
-  const item: NeedsYouItem = {
-    id,
-    runId: id,
-    botId: 'digest',
-    identity: world.identity,
-    question: 'Ship the release?',
-    options: [],
-    createdAt: now.toISOString(),
-    expiresAt: needsYouExpiry(now, 7),
-    evidence: [],
-    prompt: 'The parked prompt.',
-    specFolder: null,
-    answer: null,
-    resumeRequestId: null,
-  };
-  const written = writeNeedsYouItem(world.stateRoot, item);
-  if (!written.ok) throw new Error(written.reason);
-  return item;
 }
 
 /** Link the handle the way an operator does: a code on the host, sent back from the phone, taken by a poll. */
@@ -674,7 +647,7 @@ describe('a handle that is not linked', () => {
     const world = temporaryStateRoot();
     configure(world, true);
     expect(rosterAdd(world.stateRoot, world.identity, 'ada', 'owner').ok).toBe(true);
-    const item = openItem(world);
+    const item = parkApproval(world, 'digest');
     expect(writePromptEntry({ stateRoot: world.stateRoot, identity: world.identity, itemId: item.id, channel: 'imessage', conversation: STRANGER }).ok).toBe(true);
     const fixture = fixtureDatabase();
     const transport = transportFor(world, fixture);
@@ -775,8 +748,8 @@ describe('answer from a linked handle', () => {
     transport.pollOnce();
     linkHandle(world, fixture, transport);
 
-    const item = openItem(world);
-    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-imessage-prompt', channel: 'imessage', conversationId: LINKED, text: 'Ship the release?\n\n1 YES\n2 NO', itemId: item.id }).ok).toBe(true);
+    const item = parkApproval(world, 'digest');
+    const key = queueApproval(world, item, 'imessage', LINKED);
     const report = await drainQueue({
       stateRoot: world.stateRoot,
       identity: world.identity,
@@ -788,7 +761,7 @@ describe('answer from a linked handle', () => {
         },
       },
     });
-    expect(report.lines.find((line) => line.key === 'notice-imessage-prompt')?.state).toBe('delivered');
+    expect(report.lines.find((line) => line.key === key)?.state).toBe('delivered');
 
     // None of these answers: a forwarded text message, a word, a number with anything beside it, and a 1 written before the prompt went out.
     fixture.add({ handle: LINKED, text: '1', service: 'SMS' });
@@ -805,7 +778,7 @@ describe('answer from a linked handle', () => {
     expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 1 });
     const read = readNeedsYouItem(world.stateRoot, world.identity, item.id);
     if (!read.ok) throw new Error(read.reason);
-    expect(read.value.answer).not.toBeNull();
+    expect(read.value.answer).toMatchObject({ text: 'yes', scope: 'once', by: 'ada' });
     expect(repliesTo(world, LINKED)).toContain(REPLIES.M07({ choice: 'YES', itemId: item.id, actor: 'ada' }));
     expect(inboxEntries(world).every((name) => !name.includes('digest'))).toBe(true);
   }, 120_000);
@@ -822,16 +795,16 @@ describe('a late reply on iMessage', () => {
     linkHandle(world, fixture, transport);
 
     // An older prompt that stays in the index but whose send never landed, so it is not one the person received.
-    const older = openItem(world);
+    const older = parkApproval(world, 'digest');
     expect(writePromptEntry({ stateRoot: world.stateRoot, identity: world.identity, itemId: older.id, channel: 'imessage', conversation: LINKED, now: new Date(Date.now() - 2 * 3_600_000) }).ok).toBe(true);
     // A newer prompt, delivered now.
-    const newer = openItem(world);
-    expect(enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key: 'notice-imessage-newer', channel: 'imessage', conversationId: LINKED, text: 'Ship it?\n\nReply 1 for YES or 2 for NO.', itemId: newer.id }).ok).toBe(true);
+    const newer = parkApproval(world, 'digest');
+    const newerKey = queueApproval(world, newer, 'imessage', LINKED);
     await drainQueue({
       stateRoot: world.stateRoot,
       identity: world.identity,
       transports: { imessage: transport },
-      only: 'notice-imessage-newer',
+      only: newerKey,
       hooks: {
         beforeSend: (entry) => {
           const written = writePromptEntry({ stateRoot: world.stateRoot, identity: world.identity, itemId: entry.itemId as string, channel: entry.channel, conversation: entry.conversationId });
@@ -854,7 +827,7 @@ describe('a late reply on iMessage', () => {
     expect(transport.pollOnce()).toMatchObject({ ok: true, taken: 1 });
     const answered = readNeedsYouItem(world.stateRoot, world.identity, newer.id);
     if (!answered.ok) throw new Error(answered.reason);
-    expect(answered.value.answer).not.toBeNull();
+    expect(answered.value.answer).toMatchObject({ text: 'yes', scope: 'once' });
   }, 120_000);
 });
 
