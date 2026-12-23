@@ -30,8 +30,8 @@ tests/
 ├── status-support.ts         # Run records, install records and a launchctl stand-in
 ├── channel-support.ts        # Channel worlds, a fake transport and the conformance driver
 ├── stress-support.ts         # The stress-run switch and the repetitions a case asks for
-├── post-commit-leg.test.sh   # Hook harness, run by hand
-├── post-rewrite-leg.test.sh  # Amend and rebase harness, run by hand
+├── post-commit-leg.test.sh   # Hook harness, run in CI and by hand
+├── post-rewrite-leg.test.sh  # Amend and rebase harness, run in CI and by hand
 ├── factory-*.vitest.ts       # Software factory suites for ../factory/ and factory.cjs
 └── *.vitest.ts               # One suite per module or behavior
 ```

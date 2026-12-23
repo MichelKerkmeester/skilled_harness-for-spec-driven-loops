@@ -84,7 +84,7 @@ import { identityKey } from './identity.js';
 import { readNeedsYouItem } from './needs-you.js';
 import { PROCESS_STOPPING, processStopping } from './process-stop.js';
 import { buildRequest } from './request-record.js';
-import { ANSWER_UNREADABLE, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
+import { ANSWER_UNREADABLE, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STARTED_UNKNOWN, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
@@ -303,6 +303,8 @@ export function routeOutcome(outcome: RunOutcome, options: RouteOptions = {}): R
       // A gateway that did not answer is the host's fault, and its kept-alive job brings it back, so the request waits with no attempt counted.
       if (outcome.reason === GATEWAY_UNAVAILABLE) return { kind: 'defer', cause: GATEWAY_UNAVAILABLE };
       if (ENVIRONMENT_FAILURES.has(outcome.reason)) return { kind: 'stop', detail: outcome.reason };
+      // The vendor may already work on the task, and it bills each start, so only the operator can tell whether to start again.
+      if (outcome.startedUnknown === true) return { kind: 'quarantine', reason: STARTED_UNKNOWN, detail: null };
       if (NO_RETRY_FAILURES.has(outcome.reason)) return { kind: 'quarantine', reason: outcome.reason, detail: null };
       if (outcome.reason === BUDGET_SPENT) return { kind: 'quarantine', reason: outcome.reason, detail: null };
       if (outcome.reason === EXECUTOR_TIMEOUT && options.retryTimeout !== true) return { kind: 'quarantine', reason: outcome.reason, detail: null };

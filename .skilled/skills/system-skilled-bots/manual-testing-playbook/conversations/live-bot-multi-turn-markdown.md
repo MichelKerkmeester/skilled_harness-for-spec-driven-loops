@@ -1,7 +1,7 @@
 ---
 title: "BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block"
 description: "This scenario proves that a live DeepSeek V4.1 Flash reply through opencode-go lands on the bot page drawn as markdown with the sheet's list glyph and a coloured bash block that Alt+H strips and restores, that the second send carries the first exchange to the model so the follow-up answer refers back to the list, that a drag over the block's lines copies them with a Copied N characters toast, and that every send stayed inside the scratch state root under the route opencode-go/deepseek-v4.1-flash."
-version: 1.0.25.0
+version: 1.0.26.0
 ---
 
 # BOT-088 -- A live bot draws a markdown reply, the follow-up carries the turn before and the drag copies the code block
@@ -113,7 +113,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 4 -- the follow-up answer refers back to the list
 
 - Action: type `Which of those three is the most common? Answer in one sentence.` and press `Enter`. Wait for the reply.
-- Expected: the reply is one short sentence that names one of the three uses of the first turn. The expectation is sourced, not guessed: the drain renders each chat run's prompt from the conversation file just before the run, as a `<conversation>` block that holds the stored messages with the run's own message last (request-drain.ts:340, conversation.ts:708), so the earlier turns are sent to the model on every send, and two exchanges sit far under the block's cap of the newest 40 messages or 8,000 characters (conversation.ts:39, conversation.ts:42, spec.md:164), so no part of the first exchange can be cut.
+- Expected: the reply is one short sentence that names one of the three uses of the first turn. The expectation is sourced, not guessed: the drain renders each chat run's prompt from the conversation file just before the run, as a `<conversation>` block that holds the stored messages with the run's own message last (request-drain.ts:342, conversation.ts:708), so the earlier turns are sent to the model on every send, and two exchanges sit far under the block's cap of the newest 40 messages or 8,000 characters (conversation.ts:39, conversation.ts:42, spec.md:164), so no part of the first exchange can be cut.
 - Expected: the pane's first row still reads `pb-live ×`, the tab strip carrying neither the conversation's title nor a count, and the six messages the two turns appended are counted in the transcript read of the last turn (spec.md:157).
 
 ### Turn 5 -- a drag over the block lines copies them
