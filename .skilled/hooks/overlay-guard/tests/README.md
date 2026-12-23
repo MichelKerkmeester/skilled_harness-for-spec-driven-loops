@@ -86,7 +86,7 @@ Run from the repository root.
 node --test .skilled/hooks/overlay-guard/tests/
 ```
 
-Expected output: `pass 14` and `fail 0`, with exit status 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 The OpenCode suite loads the plugin bridge from this checkout, so it needs the `zod` package under `.opencode/node_modules`.
 

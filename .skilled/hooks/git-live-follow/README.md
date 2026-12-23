@@ -26,7 +26,7 @@ contextType: "reference"
 
 The folder documents the `live-follow` concern. In session mode it starts a poller for the main checkout. The poller fetches the selected remote branch and advances the checkout with `git merge --ff-only`. It leaves a diverged branch for you to reconcile.
 
-The six links in this folder point to [the follower script](../../bin/git-live-follow.sh). Runtime registrations call that script directly or through a startup adapter.
+The links in this folder point to [the follower script](../../bin/git-live-follow.sh). Runtime registrations call that script directly or through a startup adapter.
 
 Set `SYSTEM_LIVE_FOLLOW_DISABLED=1` to keep a new session from starting this poller. A follower that is already running does not recheck the switches, so stop its process to end it. `SYSTEM_LIVE_SYNC_DISABLED=1` turns off the wider live-sync flow. `SYSTEM_HOOKS_DISABLED=1` disables this concern along with other hooks that honor the master switch. The concern key is `live-follow`, which differs from this folder's name.
 

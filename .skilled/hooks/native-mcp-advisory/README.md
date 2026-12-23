@@ -102,7 +102,7 @@ Run the commands from the repository root.
 node --test .skilled/hooks/native-mcp-advisory/lib/native-mcp-advisory.test.cjs
 ```
 
-Expected result: 24 tests pass, 0 fail and exit status 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 Example switch check:
 

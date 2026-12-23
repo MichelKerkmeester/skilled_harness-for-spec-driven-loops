@@ -144,7 +144,7 @@ Run from the repository root.
 node --test .skilled/hooks/post-edit-quality/tests/post-edit-router.test.cjs
 ```
 
-Expected output includes `pass 6` and `fail 0`. The command exits 0.
+Expected result: every test passes, `fail 0`, exit 0.
 
 The suite pins the hub-first comment-hygiene lookup, the languages the family table adds, the built-in fallback and the single notice for a missing checker. The last case asserts the router writes nothing to stdout or stderr.
 

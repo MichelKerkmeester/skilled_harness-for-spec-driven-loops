@@ -166,7 +166,6 @@ node --check .skilled/hooks/subagent-dispatch-guard/lib/subagent-dispatch-guard.
 
 Expected result: no output and exit 0.
 
-```bash
 The [Claude adapter suite](../../../../.opencode/plugins/tests/claude-task-dispatch-guard.test.cjs) drives the core through the hook process. It prints `claude-task-dispatch-guard.test.cjs: all assertions passed` and exits 0.
 
 ---

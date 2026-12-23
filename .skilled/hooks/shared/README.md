@@ -220,7 +220,7 @@ A reader change that alters an export or a return shape leaves its committed dec
 node .skilled/hooks/shared/session-reader-declarations.mjs --check
 ```
 
-Expected output: `STATUS=OK session-reader-declarations: 16 file(s) current`, exit 0. Exit 1 means a declaration is stale, exit 2 means the compiler failed, and exit 3 means the compiler or the Node types are not installed. Run the same command without `--check` to rewrite them.
+Expected output: `STATUS=OK session-reader-declarations: <count> file(s) current`, exit 0. Exit 1 means a declaration is stale, exit 2 means the compiler failed, and exit 3 means the compiler or the Node types are not installed. Run the same command without `--check` to rewrite them.
 
 ---
 
@@ -232,19 +232,19 @@ Run from the repository root.
 node --test .skilled/hooks/shared/hook-flags.test.cjs
 ```
 
-Expected output: `pass 31` and `fail 0`.
+Expected result: every test passes, `fail 0`, exit 0.
 
 ```bash
 node --test .skilled/hooks/shared/hook-adapter-shared.test.cjs
 ```
 
-Expected output: `pass 5` and `fail 0`.
+Expected result: every test passes, `fail 0`, exit 0.
 
 ```bash
 node --test .skilled/hooks/shared/hook-stdin-deadline.test.mjs
 ```
 
-Expected output: `pass 22` and `fail 0`, after about 4 seconds. Each adapter has to wait out the reader's deadline.
+Expected result: every test passes, `fail 0`, exit 0, after about 4 seconds. Each adapter has to wait out the reader's deadline.
 
 ```bash
 node --test .skilled/hooks/shared/tests/session-readers/*.test.mjs

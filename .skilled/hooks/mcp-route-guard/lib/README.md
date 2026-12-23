@@ -118,7 +118,7 @@ Run from the repository root.
 node .skilled/hooks/mcp-route-guard/lib/mcp-route-guard.test.cjs
 ```
 
-Expected output: `[mcp-route-guard] 18/18 assertions passed` and exit status 0.
+Expected result: every assertion passes, exit 0.
 
 The suite builds each manifest in a temporary folder and removes it when the run ends. It strips `*_DISABLED` names from the environment and points `HOOK_FLAGS_CONFIG` at a file that does not exist, so a switch saved on your machine cannot hide a result.
 

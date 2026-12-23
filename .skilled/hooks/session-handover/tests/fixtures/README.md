@@ -106,15 +106,7 @@ Run from the repository root. This suite reads four of the data files here.
 node --test .skilled/hooks/session-handover/tests/context-usage.test.cjs
 ```
 
-Expected result: the run exits `0` with every case passing.
-
-```text
-ℹ tests 36
-ℹ pass 36
-ℹ fail 0
-```
-
-The totals grow as cases are added, so the invariant is `fail 0`.
+Expected result: every test passes, `fail 0`, exit 0.
 
 ---
 

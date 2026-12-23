@@ -122,18 +122,7 @@ Run from the repository root.
 env -u AI_SESSION_CHILD -u SKILLED_LOOP_CLAIM_SEED node --test .skilled/hooks/session-handover/tests/*.test.cjs .opencode/plugins/tests/session-handover.test.cjs
 ```
 
-Expected result: exit 0, with `pass` equal to `tests` and every other count at zero. A full run reported:
-
-```text
-ℹ tests 1204
-ℹ pass 1204
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-```
-
-The count grows as cases are added, so the zeros are the invariant.
+Expected result: every test passes, `fail 0`, exit 0. The cancelled, skipped and todo counts are zero too.
 
 The `env -u` prefix matters. A shell inside `skilled-loop` can carry `SKILLED_LOOP_CLAIM_SEED`, and a dispatched child carries `AI_SESSION_CHILD`. A dispatched child owns no hand-over. The nudge cases then see no text and the run fails.
 
@@ -143,7 +132,7 @@ Run one file while you work on the history lookup entry:
 env -u AI_SESSION_CHILD -u SKILLED_LOOP_CLAIM_SEED node --test .skilled/hooks/session-handover/tests/history-lookup-entry.test.cjs
 ```
 
-Expected result: exit 0. The summary reports `ℹ tests 4` and `ℹ pass 4`, with zero for the other counts.
+Expected result: every test passes, `fail 0`, exit 0.
 
 The Pi extension runs under vitest:
 
@@ -151,7 +140,7 @@ The Pi extension runs under vitest:
 env -u AI_SESSION_CHILD -u SKILLED_LOOP_CLAIM_SEED ./.skilled/node_modules/.bin/vitest run --config .skilled/hooks/vitest.config.ts .skilled/hooks/session-handover/pi/session-handover.test.ts
 ```
 
-Expected result: `Test Files 1 passed (1)` and `Tests 69 passed (69)`.
+Expected result: every test passes, exit 0.
 
 The shim cases add a pseudo-terminal run when `script(1)` exists. They skip when it is absent.
 
