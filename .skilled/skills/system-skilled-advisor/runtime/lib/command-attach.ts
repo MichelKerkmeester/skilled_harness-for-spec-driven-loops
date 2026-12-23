@@ -751,6 +751,7 @@ export const RUN_ASK_REFUSAL_LEADS: readonly string[] = [
   'instead of',
   'rather than',
   'refuse',
+  'hold off on',
 ];
 
 // A negation that governs a refusal word cancels it, because the two together
@@ -777,6 +778,7 @@ export const RUN_ASK_REFUSAL_VERBS: readonly string[] = [
   'skip',
   'avoid',
   'refuse',
+  'hold off on',
 ];
 
 // Two leads carry grammar of their own: `skip` followed by `to`, as in "skip

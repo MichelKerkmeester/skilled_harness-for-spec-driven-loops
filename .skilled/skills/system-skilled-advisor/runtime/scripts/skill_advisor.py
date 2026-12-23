@@ -5291,6 +5291,164 @@ def strip_leading_pasted_reply(prompt: str) -> str:
         current = stripped
 
 
+# A prompt that says "skip the deep review" names the review as plainly as one that
+# asks for it, so every boost lifted the skill the reader had just turned down. The
+# refused words are blanked before anything scores the prompt. Only a plain shape is
+# read: a refusal that stands alone, or one with nothing but plain orders beside it.
+# When in doubt the prompt passes unchanged. Each list and pattern mirrors the native
+# scorer's refused-mentions module, which holds the reason for each, and the constant
+# parity test compares the two copies.
+_TEXT_END = r"(?![\s\S])"
+_DETERMINER = r"(?:(?:an?|the)\s+)?"
+_USE_VERB = "(?:run|start|use|invoke|do)"
+_ORDER = "(?:fix|commit|write|draft|answer|update|bump|push|edit|leave|explain|create|open)"
+_LEAD_IN = r"\s*(?:(?:please|but|just|-|\d+[.)])\s+)*"
+_REMARK = (
+    r"(?:i(?:'m)? (?:only|just)|i configured|an? \w+ (?:summary|answer)|tell me what you (?:already )?know)"
+)
+_CONDITION = "if|when|unless|until"
+_TAIL = r"(?:\s+(?:here|for now|at all|please|(?:for|on) this(?: branch| change| one)?)\b)*"
+READ_AS_SPACE = r"[`*\t\v\f\r\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]"
+SPOKEN_SKILL_NAMES = (
+    "deep review", "deep research", "skill advisor", "create command", "doctor setup",
+)
+SURFACE_NOUNS = ("command", "skill", "workflow", "run")
+# Group 1 marks the verbs that refuse by themselves.
+REFUSAL_PHRASE = (
+    r"(?<![\w'-])(?:(skip|avoid|hold off on)\s+(?:running\s+)?"
+    rf"|(?:do not|don'?t|never)\s+(?:{_USE_VERB}|(?:want|need)(?:\s+to\s+{_USE_VERB})?|bother with)\s+"
+    rf"|(?:no need (?:for|to\s+{_USE_VERB})|not asking for)\s+){_DETERMINER}"
+)
+SENTENCE_BREAK = r"(?<!\d)[.!?]\s"
+CLAUSE_BREAK = r"(?<!\d)[.!;,]\s|[\n(]|\s-\s|\sand\s"
+PLAIN_CLAUSE = rf"^{_LEAD_IN}(?:{_TEXT_END}|(?:{_ORDER}|{_REMARK})\b)"
+SHORT_ORDER = rf'^{_LEAD_IN}(?:{_TEXT_END}|{_ORDER}(?:\s+[^\s:"]+){{0,3}}\s*{_TEXT_END})'
+REFUSAL_OPENS = rf"^{_LEAD_IN}(?:(?:could you|let'?s|i|we|there'?s|there is|i'?m)\s+)?{_TEXT_END}"
+# Group 1 is the tail, which is refused with the name. Group 2 marks an "and" after it.
+REFUSAL_ENDS = rf"({_TAIL})\s*(?:{_TEXT_END}|[.!;,)\n]|(and\s))"
+REFUSED_LIST_JOIN = rf"\s+n?or\s+{_DETERMINER}"
+REFUSAL_TAKEN_BACK = (
+    r"\?|\b(?:it|its|ones?|that|run|start|go|hand|first|before"
+    rf"|review|research|doctor|advisor|skill|how|why|{_CONDITION})\b"
+)
+_NAME_MAX_WORDS = 5
+# A refusal this far into its sentence is not plain. The bound also keeps a long
+# prompt that repeats a refusal linear in its length.
+_SENTENCE_WINDOW = 200
+
+# re.ASCII keeps \w and \b on the letters a JavaScript pattern reads.
+_READ_AS_SPACE_RE = re.compile(READ_AS_SPACE)
+_REFUSAL_RE = re.compile(REFUSAL_PHRASE, re.ASCII)
+_SENTENCE_BREAK_RE = re.compile(SENTENCE_BREAK, re.ASCII)
+_CLAUSE_BREAK_RE = re.compile(CLAUSE_BREAK, re.ASCII)
+_PLAIN_CLAUSE_RE = re.compile(PLAIN_CLAUSE, re.ASCII)
+_SHORT_ORDER_RE = re.compile(SHORT_ORDER, re.ASCII)
+_REFUSAL_OPENS_RE = re.compile(REFUSAL_OPENS, re.ASCII)
+_REFUSAL_ENDS_RE = re.compile(REFUSAL_ENDS, re.ASCII)
+_REFUSED_LIST_JOIN_RE = re.compile(REFUSED_LIST_JOIN, re.ASCII)
+_REFUSAL_TAKEN_BACK_RE = re.compile(REFUSAL_TAKEN_BACK, re.ASCII)
+_NAME_WORD_RE = re.compile(r"[a-z0-9_][\w'-]*", re.ASCII)
+_NAME_SPACE_RE = re.compile(r"\s+", re.ASCII)
+
+
+def _compact_name(value: str) -> str:
+    """Reduce a name to its letters, so "spec kit" and "speckit" are the same."""
+    return re.sub(r"[^a-z0-9]", "", value.lower())
+
+
+def _refusable_names() -> Set[str]:
+    """Return every name a refusal can turn down, in compact form."""
+    names = {_compact_name(name) for name in SPOKEN_SKILL_NAMES}
+    for skill_id, config in get_skills().items():
+        if config.get("kind", "skill") != "skill" or re.search(r":|^command-", skill_id):
+            continue
+        names.add(_compact_name(skill_id))
+        # "The spec kit" is system-spec-kit. A lone last word such as `tooling` is
+        # ordinary, so the shorter name needs two parts.
+        names.add(_compact_name(re.sub(r"^(?:system|mcp)-(?=[^-]+-)", "", skill_id)))
+    return names
+
+
+def _opens_plainly(text: str, start: int) -> bool:
+    """Return whether the sentence before a refusal leaves it plain."""
+    sentence = _SENTENCE_BREAK_RE.split(text[max(0, start - _SENTENCE_WINDOW):start])[-1]
+    if len(sentence) >= _SENTENCE_WINDOW or _REFUSAL_TAKEN_BACK_RE.search(sentence):
+        return False
+    *earlier, last = _CLAUSE_BREAK_RE.split(sentence)
+    return _REFUSAL_OPENS_RE.search(last) is not None and all(
+        _SHORT_ORDER_RE.search(clause) for clause in earlier
+    )
+
+
+def _ends_plainly(following: str) -> bool:
+    """Return whether nothing after a refusal may still want the skill."""
+    return _REFUSAL_TAKEN_BACK_RE.search(following) is None and all(
+        _PLAIN_CLAUSE_RE.search(clause) for clause in _CLAUSE_BREAK_RE.split(following)
+    )
+
+
+def _refused_name_end(
+    text: str, at: int, until: int, refuses_by_verb: bool, names: Set[str]
+) -> Optional[Tuple[int, int]]:
+    """Return where the refused words and their clause end when the clause ends with them, else None."""
+    words: List[str] = []
+    position = at
+    while position != -1 and len(words) < _NAME_MAX_WORDS:
+        word_match = _NAME_WORD_RE.match(text, position, until)
+        if word_match is None:
+            return None
+        words.append(word_match.group(0))
+        end = word_match.end()
+        space_match = _NAME_SPACE_RE.match(text, end, until)
+        position = space_match.end() if space_match else -1
+        spoken = words[:-1] if words[-1] in SURFACE_NOUNS else words
+        if _compact_name("".join(words)) not in names and _compact_name("".join(spoken)) not in names:
+            continue
+        ending = _REFUSAL_ENDS_RE.match(text, end, until)
+        if ending and (refuses_by_verb or ending.group(2) is None):
+            return ending.end(1), ending.end()
+        join = _REFUSED_LIST_JOIN_RE.match(text, end, until)
+        if join is None:
+            continue
+        words = []
+        position = join.end()
+    return None
+
+
+def _mask_refused_mentions(prompt: str) -> str:
+    """Blank every phrase that plainly refuses a skill, so nothing scores the skill it names.
+
+    A typed slash command stays, because refusing one command does not refuse the
+    skill that serves it.
+    """
+    lower = prompt.lower()
+    # Lowercasing can lengthen a few letters, and a shifted offset would blank the
+    # wrong words.
+    source = prompt if len(lower) == len(prompt) else lower
+    text = _READ_AS_SPACE_RE.sub(" ", lower).replace("‘", "'").replace("’", "'")
+    names: Optional[Set[str]] = None
+    parts: List[str] = []
+    until = len(text)
+    # Read from the back, so a refusal that is blanked no longer counts as the words
+    # that follow an earlier one.
+    for refusal in reversed(list(_REFUSAL_RE.finditer(text))):
+        start = refusal.start()
+        if not _opens_plainly(text, start):
+            continue
+        if names is None:
+            names = _refusable_names()
+        ends = _refused_name_end(text, refusal.end(), until, refusal.group(1) is not None, names)
+        if ends is None:
+            continue
+        end, clause_end = ends
+        # What keeps this refusal from being plain stands after every earlier one too.
+        if not _ends_plainly(text[clause_end:until]):
+            break
+        parts.extend((source[end:until], " " * (end - start)))
+        until = start
+    return source[:until] + "".join(reversed(parts)) if parts else prompt
+
+
 def analyze_request(prompt: str) -> List[Dict[str, Any]]:
     """Analyze user request and return ranked skill recommendations.
 
@@ -5300,7 +5458,10 @@ def analyze_request(prompt: str) -> List[Dict[str, Any]]:
     if not prompt:
         return []
 
-    prompt = strip_leading_pasted_reply(prompt)
+    written_prompt = strip_leading_pasted_reply(prompt)
+    # A skill the prompt refuses is not evidence for that skill in any boost, so all
+    # of them read the prompt with the refusal blanked.
+    prompt = _mask_refused_mentions(written_prompt)
     prompt_lower = prompt.lower()
     all_tokens = re.findall(r'\b\w+\b', _strip_command_mode_suffixes(prompt_lower))
     skills = get_skills()
@@ -5592,7 +5753,7 @@ def analyze_request(prompt: str) -> List[Dict[str, Any]]:
     # The gate reads the same head the native advisor accepts, so a loop ask or a
     # refusal past that head counts in neither, and a pasted prompt cannot make
     # the fallback's per-phrase reads outrun its time budget.
-    prompt_head = _advisor_prompt_head(prompt_lower)
+    prompt_head = _advisor_prompt_head(written_prompt.lower())
     ranked = _apply_deep_loop_offer_gate(ranked, prompt_head)
     # Refusing or questioning a command is not refusing the workflow that serves it,
     # so the hub stays the answer while every run row stays withheld.

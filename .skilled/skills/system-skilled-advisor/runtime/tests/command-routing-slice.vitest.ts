@@ -91,6 +91,11 @@ interface FitTally {
   readonly total: number;
 }
 
+interface DeclinePicks {
+  readonly refusal: { readonly refusedPicked: number; readonly total: number };
+  readonly question: { readonly picked: number; readonly total: number };
+}
+
 interface CommandRow {
   readonly expected_command: string | null;
   readonly top: string | null;
@@ -106,6 +111,7 @@ interface CommandRoutingBaseline {
   readonly corpusSha256: string;
   readonly bridgeCounts: Readonly<Record<string, number>>;
   readonly metrics: Readonly<Record<string, unknown>>;
+  readonly declinePicks: DeclinePicks;
   readonly unreachable: readonly string[];
   readonly commands: Readonly<Record<string, CommandTally>>;
   readonly rows: Readonly<Record<string, CommandRow>>;
@@ -310,6 +316,20 @@ describe('command routing slice', () => {
       ...Object.keys(attached.typedRows),
     ].filter((id) => id.startsWith('fit-'));
     expect(published, `the baseline publishes a per-row outcome for ${published.length} fit ids`).toEqual([]);
+  });
+
+  it('never picks more refused skills than the capture', () => {
+    // A head can carry no command and still lead with the skill the reader turned
+    // down, so the pick is counted on its own. The count may fall and never rise.
+    expect(live.declinePicks.refusal.total).toBe(6);
+    expect(baseline.declinePicks.refusal.refusedPicked).toBe(0);
+    expect(
+      live.declinePicks.refusal.refusedPicked,
+      'a prompt that refuses a skill leads with that skill again; read lib/scorer/refused-mentions.ts before re-capturing',
+    ).toBeLessThanOrEqual(baseline.declinePicks.refusal.refusedPicked);
+    // The question rows are counted for the reader of the capture and held to
+    // nothing, because a question about a skill may well want that skill.
+    expect(live.declinePicks.question.total).toBe(6);
   });
 
   it('matches the captured totals', () => {

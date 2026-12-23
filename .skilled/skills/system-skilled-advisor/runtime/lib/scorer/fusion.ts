@@ -52,6 +52,7 @@ import {
   matchDoctorProblem,
 } from './doctor-helper-handoff.js';
 import { loadAdvisorProjection } from './projection.js';
+import { maskRefusedMentions } from './refused-mentions.js';
 import { SCORING_CALIBRATION } from './scoring-constants.js';
 import { isReadOnlyExplainer, isSettingChangePrompt, matchesPhraseBoundary, mentionsDoctorCommand, tokenizePrompt } from './text.js';
 import {
@@ -1288,11 +1289,16 @@ export function rankTypedCommandOwnerFirst(
 
 export function scoreAdvisorPrompt(rawPrompt: string, options: AdvisorScoringOptions): AdvisorScoringResult {
   // A reply pasted ahead of the task names skills the task never asked for, so it is scored without it.
-  const prompt = stripLeadingPastedReply(rawPrompt);
+  const writtenPrompt = stripLeadingPastedReply(rawPrompt);
   const projection = projectionWithUsableSkillIds(
     options.projection ?? loadAdvisorProjection(options.workspaceRoot),
   );
+  // A plain refusal of a skill is not evidence for that skill in any lane, boost or
+  // hand-off, so all of them read the prompt with the refusal blanked. The withhold
+  // rules at the end read the written prompt, because a refusal is what they look for.
+  const prompt = maskRefusedMentions(writtenPrompt, projection);
   const promptLower = prompt.toLowerCase();
+  const writtenLower = writtenPrompt.toLowerCase();
   const weights = effectiveScorerWeights(options.laneWeightsOverride);
   const affordances = normalize(options.affordances ?? []);
   const useRrfFusion = isAdvisorRrfFusionEnabled();
@@ -1630,11 +1636,11 @@ export function scoreAdvisorPrompt(rawPrompt: string, options: AdvisorScoringOpt
     uncertaintyThreshold: options.uncertaintyThreshold ?? DEFAULT_UNCERTAINTY_THRESHOLD,
     leadPhrasesById,
   });
-  ranked = withholdMentionedCommands(ranked, prompt);
-  ranked = withholdWritingCommandsOnNoEdit(ranked, promptLower);
-  ranked = withholdLoopHubOnWritingAbout(ranked, promptLower);
-  ranked = withholdDeepLoopDoctorWithoutRun(ranked, promptLower);
-  ranked = rankTypedCommandOwnerFirst(ranked, promptLower);
+  ranked = withholdMentionedCommands(ranked, writtenPrompt);
+  ranked = withholdWritingCommandsOnNoEdit(ranked, writtenLower);
+  ranked = withholdLoopHubOnWritingAbout(ranked, writtenLower);
+  ranked = withholdDeepLoopDoctorWithoutRun(ranked, writtenLower);
+  ranked = rankTypedCommandOwnerFirst(ranked, writtenLower);
 
   const passing = ranked.filter((recommendation) => recommendation.passes_threshold);
   const visible = options.includeAllCandidates ? ranked : passing;
