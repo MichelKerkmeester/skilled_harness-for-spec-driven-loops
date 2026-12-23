@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a92956a5299bd63b5e108d59331c484179cde632397089d6c2bf8b8ac534d965",
+  "manifestHash": "dadf82d24ee62645af7a70a969b0ab31512ead6ab3b4800110a26d9b12c8351d",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -122207,6 +122207,9 @@
     "sk git 1 11 20 0": [
       "sk-git 1.11.20.0"
     ],
+    "sk git 1 11 21 0": [
+      "sk-git 1.11.21.0"
+    ],
     "sk git 1 11 3 0": [
       "sk-git 1.11.3.0"
     ],
@@ -122557,6 +122560,9 @@
     ],
     "sk git v1 11 20 0": [
       "sk-git v1.11.20.0"
+    ],
+    "sk git v1 11 21 0": [
+      "sk-git v1.11.21.0"
     ],
     "sk git v1 11 3 0": [
       "sk-git v1.11.3.0"
@@ -146224,6 +146230,9 @@
     "worktree provisioning tasks": [
       "worktree provisioning tasks"
     ],
+    "worktree prune skipped": [
+      "worktree prune skipped"
+    ],
     "worktree reaper": [
       "worktree reaper"
     ],
@@ -146310,6 +146319,9 @@
     ],
     "worktrees directory naming": [
       ".worktrees directory naming"
+    ],
+    "worktrees on an unplugged drive": [
+      "worktrees on an unplugged drive"
     ],
     "worktrees outside primary checkout": [
       "worktrees outside primary checkout"
