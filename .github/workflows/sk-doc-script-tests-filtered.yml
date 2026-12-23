@@ -71,3 +71,10 @@ jobs:
         env:
           SKIP_TESTS: test_readme_manifest.py test_readme_verdict_parity.py
         run: bash .opencode/skills/sk-doc/scripts/tests/run-script-tests.sh
+
+      # These two suites live beside the script they test, where the runner above does not look.
+      - name: Run the README reference and voice scan tests
+        run: |
+          set -euo pipefail
+          python3 -m pytest -q .skilled/skills/sk-doc/sk-create-readme/scripts/tests/test_readme_references.py
+          python3 .skilled/skills/sk-doc/sk-create-with-human-voice/scripts/tests/test_hvr_scan.py

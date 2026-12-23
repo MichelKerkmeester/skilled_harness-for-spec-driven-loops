@@ -94,6 +94,21 @@ jobs:
           fi
           echo "Command trees are byte-identical."
 
+      # The create commands name files and modes that skills own, so these suites fail
+      # when a command text and its skill drift apart.
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Run the create command contract tests
+        run: |
+          set -euo pipefail
+          python3 -m pip install pyyaml==6.0.3
+          python3 .skilled/commands/create/assets/tests/test_emitted_name_contract.py
+          python3 .skilled/commands/create/assets/tests/test_skill_parent_router_parity.py
+          python3 .skilled/commands/create/assets/tests/test_workflow_mode_contract.py
+
   vibe-mirror:
     # The Mistral Vibe runtime reads generated agent profiles, skill links and prompt stubs.
     # Its source and output paths are filtered above, so a change to either side runs these checks.
