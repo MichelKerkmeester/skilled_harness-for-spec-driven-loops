@@ -1,5 +1,5 @@
 {
-  "manifestHash": "dadf82d24ee62645af7a70a969b0ab31512ead6ab3b4800110a26d9b12c8351d",
+  "manifestHash": "ba937f5dacc8b24816a8eb0e70a7bf7f5a2825ae64c15485fb68a04616aba91a",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -4119,6 +4119,7 @@
     "2fa36c8870": ".skilled/skills/sk-design/sk-design-chart/references/catalog.md",
     "2fa3d9b6bf": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/011-round-four-remediation/003-hub-surface-precedence/spec.md",
     "2fa7b4de38": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/005-cross-cutting-quality/003-skill-docs-alignment/003-embedder-pluggability-narrative/tasks.md",
+    "2fb0058da5": ".skilled/skills/sk-doc/sk-create-skill/changelog/v1.16.5.0.md",
     "2fb1ee2c7c": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/002-channel-names-and-hygiene/spec.md",
     "2fbd94e310": "specs/sk-code/hub-architecture/001-sk-code-parent/022-collapse-to-four-subskills/tasks.md",
     "2fbf5eb07f": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/003-mode-contracts-migration-and-cutover/004-legacy-writer-retirement/plan.md",
@@ -150586,6 +150587,9 @@
     "sk create skill 1 16 4 0": [
       "b734b104f9"
     ],
+    "sk create skill 1 16 5 0": [
+      "2fb0058da5"
+    ],
     "sk create skill 1 2 0 0": [
       "dbf5ff25f6"
     ],
@@ -150745,6 +150749,9 @@
     ],
     "sk create skill v1 16 4 0": [
       "b734b104f9"
+    ],
+    "sk create skill v1 16 5 0": [
+      "2fb0058da5"
     ],
     "sk create skill v1 2 0 0": [
       "dbf5ff25f6"
@@ -160371,6 +160378,9 @@
     ],
     "stage dangling link blocked": [
       "761d7d58f4"
+    ],
+    "stage one hub vocabulary": [
+      "2fb0058da5"
     ],
     "stage one stage two routing proof": [
       "8141793510"

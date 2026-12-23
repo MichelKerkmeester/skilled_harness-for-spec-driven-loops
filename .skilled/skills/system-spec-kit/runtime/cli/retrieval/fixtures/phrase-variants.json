@@ -1,5 +1,5 @@
 {
-  "manifestHash": "dadf82d24ee62645af7a70a969b0ab31512ead6ab3b4800110a26d9b12c8351d",
+  "manifestHash": "ba937f5dacc8b24816a8eb0e70a7bf7f5a2825ae64c15485fb68a04616aba91a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -120234,6 +120234,9 @@
     "sk create skill 1 16 4 0": [
       "sk-create-skill 1.16.4.0"
     ],
+    "sk create skill 1 16 5 0": [
+      "sk-create-skill 1.16.5.0"
+    ],
     "sk create skill 1 2 0 0": [
       "sk-create-skill 1.2.0.0"
     ],
@@ -120392,6 +120395,9 @@
     ],
     "sk create skill v1 16 4 0": [
       "sk-create-skill v1.16.4.0"
+    ],
+    "sk create skill v1 16 5 0": [
+      "sk-create-skill v1.16.5.0"
     ],
     "sk create skill v1 2 0 0": [
       "sk-create-skill v1.2.0.0"
@@ -129667,6 +129673,9 @@
     ],
     "stage dangling link blocked": [
       "stage dangling link blocked"
+    ],
+    "stage one hub vocabulary": [
+      "stage-one hub vocabulary"
     ],
     "stage one stage two routing proof": [
       "stage one stage two routing proof"
