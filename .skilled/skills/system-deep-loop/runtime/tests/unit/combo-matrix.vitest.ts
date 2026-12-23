@@ -141,6 +141,8 @@ function expectedRepresentativeArgs(kind: ExecutorKind, model: string | undefine
         // A lineage that stops to ask waits on an answer nobody is there to give, so the
         // builder denies the question tool by name on every sandbox and permission mode.
         '--disallowedTools', 'AskUserQuestion',
+        // A read-only run gets no shell, connector or settings file of the operator's.
+        '--strict-mcp-config', '--restricted', '--tools', 'Read,Grep,Glob',
       ];
     case 'cli-opencode':
       return ['run', '--standalone', '-m', model ?? '', '--format', 'json', '--auto', '--agent', 'build', MATRIX_PROMPT];

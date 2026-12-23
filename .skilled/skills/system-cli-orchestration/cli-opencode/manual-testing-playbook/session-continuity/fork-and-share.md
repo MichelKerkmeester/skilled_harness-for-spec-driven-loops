@@ -1,12 +1,12 @@
 ---
 title: "CO-020 -- Fork session (--fork) and the --share prohibition"
 description: "This scenario validates the `--fork` surface for `CO-020`. It focuses on confirming `--fork` (with `--continue` or `--session`) branches an existing session, and that SKILL.md NEVER rule 2 forbids `--share` because it is not a `run` flag."
-version: 1.4.15.0
+version: 1.4.16.0
 ---
 
 # CO-020 -- Fork session (--fork) and the --share prohibition
 
-**Version note.** These commands target OpenCode 2 (2.3.2). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first; `opencode-go/deepseek-v4.1-flash` is the default, while `opencode-go/` stays selectable and needs its own login (`opencode auth login opencode-go`). `--share` is not a `run` flag, so no dispatch passes it.
+**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first; `opencode-go/deepseek-v4.1-flash` is the default, while `opencode-go/` stays selectable and needs its own login (`opencode auth login opencode-go`). `--share` is not a `run` flag, so no dispatch passes it.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-020`.
 

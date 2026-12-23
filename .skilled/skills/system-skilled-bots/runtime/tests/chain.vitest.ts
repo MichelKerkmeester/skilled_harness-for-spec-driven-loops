@@ -358,6 +358,24 @@ describe('WF-10 follows', () => {
 });
 
 describe('WF-10 lost', () => {
+  it('queues nothing after a step that handed its task to a vendor, and names each step that waits for it', async () => {
+    const handedOff: DrainInput['runBot'] = async () => ({ kind: 'completed', runId: newRunId(), recordPath: null, answer: null, handedOff: true });
+    const world = botWorld();
+    const path = writeWorkflow(world, 'pair', PAIR);
+    const approved = approvedOnly('pair', path);
+    queueStepOne(world, 'evt-1');
+    const drained = await drain(world, { runBot: handedOff, approvedWorkflowDigest: approved });
+    if (!drained.ok) throw new Error(drained.reason);
+    expect(drained.value.lines.map(formatDrainLine)).toEqual([expect.stringMatching(/ ran$/), 'chain step lost: pair/two (handed-off)']);
+    expect(chainRequests(world)).toEqual([]);
+
+    // A bot whose workflow nobody approved starts no chain, so there is no step to name.
+    queueStepOne(world, 'evt-2');
+    const unapproved = await drain(world, { runBot: handedOff, approvedWorkflowDigest: () => null });
+    if (!unapproved.ok) throw new Error(unapproved.reason);
+    expect(unapproved.value.lines).toHaveLength(1);
+  });
+
   it('reports one chain step lost notice when step two rename fails', async () => {
     const world = botWorld();
     const path = writeWorkflow(world, 'pair', PAIR);

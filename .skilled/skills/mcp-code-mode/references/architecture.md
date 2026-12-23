@@ -9,7 +9,7 @@ trigger_phrases:
   - "code mode token savings"
 importance_tier: normal
 contextType: general
-version: 1.0.1.0
+version: 1.0.1.1
 ---
 
 # System Architecture - Code Mode UTCP
@@ -402,11 +402,24 @@ return { design, task, cms };  // All data returned
 ```
 
 **Runtime behavior:**
-1. Code Mode loads `.utcp_config.json` on startup
-2. Creates namespace for each `name` field (`myservice`, `clickup`, etc.)
-3. Registers MCP servers with tool repository
-4. Makes namespaces available in V8 sandbox
-5. Routes tool calls to appropriate MCP server
+1. The server answers the MCP handshake first, so a slow tool server cannot cost the session its Code Mode connection
+2. It loads `.utcp_config.json` and registers every MCP server with the tool repository in the background
+3. A tool call waits for that one start, and calls that arrive together share it
+4. Creates namespace for each `name` field (`myservice`, `clickup`, etc.)
+5. Makes namespaces available in V8 sandbox
+6. Routes tool calls to appropriate MCP server
+
+**When a start is slow or fails:**
+- A tool server that never answers is dropped after 60 seconds. The first tool call can wait that long, then the other manuals work without it. Servers in one manual register one after the other, so every server that hangs there adds its own 60 seconds.
+- A config that is not valid JSON is logged to stderr, and Code Mode runs with no tools for that session.
+- A config that is valid JSON but breaks the schema makes each tool call return an error that names the file. The next call reads the file again, so a corrected config works without a restart.
+
+**When a session ends:**
+- Code Mode ends its tool servers when its stdin closes, when the host dies and on SIGTERM, SIGINT or SIGHUP. It does not wait for a start that is still pending, and a second signal does not cut the shutdown short.
+- Each tool server gets SIGTERM first and SIGKILL after 2 seconds.
+- Code Mode exits with code 0. When a tool chain still runs at that moment it ends itself with SIGKILL instead, because a normal exit would wait forever for the blocked sandbox. Its tool servers are gone by then.
+- A host that never reads stderr fills that pipe after several hundred tool calls, and Code Mode then hangs and cannot react to a signal. The launcher sends SIGKILL 8 seconds after a signal it passed on. That skips the cleanup, so a tool server that ignores its own closed stdin stays behind. An MCP client that kills the launcher earlier can leave the hanging server running until the host reads stderr or ends, so a host has to read stderr or send it elsewhere.
+- Code Mode signals only the process it started, so a server can keep running behind a shell wrapper that does not pass SIGTERM on, or behind `npx` when the server itself ignores SIGTERM.
 
 **In execution:**
 ```typescript

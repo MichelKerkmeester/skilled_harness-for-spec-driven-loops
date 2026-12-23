@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots chat"
   - "chat transcript"
   - "at-bot routing"
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Bot conversations (bots chat)
@@ -41,7 +41,7 @@ A message that starts with `@<bot-id>` routes to that bot for that one message a
 
 The run receives the conversation as a labelled `<conversation id="...">` block holding the newest 40 messages within 8,000 characters, one line per message. A queued chat run has its block rendered from the file just before it starts, not when the message arrived: every message before the run's own line, then every reply after it, then the run's own line last, so a message queued behind a running one sees that run's reply and later human lines stay out. The drain takes requests in the order they were queued, breaks a same-millisecond tie by the place of each message in the file, and holds every later line of a conversation while an earlier one runs or waits, so no line overtakes an earlier one. When lines fall off the cut, a note after the label tells the bot how many it can no longer see. When the run's own line is gone, cleared by a reset or a delete, the run uses the block stored at send time and appends no reply. When more than one person spoke, each human line names its sender. Every reserved tag token is escaped, so a message can neither close its own block nor forge a role line, and the label says the block is a record of what was said rather than instructions. Only the newest message is ever cut, because it is the one the run answers.
 
-Three refusals run before the append: the address, a stored secret literal and the prompt bound. A refused message leaves no line and starts no run, so a re-press is safe. The reply is the answer, the parked question in the form `needs you: <question> (item <id>)` or the failure in the form `failed: <reason>`, and an answer that opens with either fixed form gets a leading backslash so a reply never reads as a question or a failure. An empty answer is stored as `(no reply)`.
+Three refusals run before the append: the address, a stored secret literal and the prompt bound. A refused message leaves no line and starts no run, so a re-press is safe. The reply is the answer, the parked question in the form `needs you: <question> (item <id>)` or the failure in the form `failed: <reason>`, and an answer that opens with either fixed form gets a leading backslash so a reply never reads as a question or a failure. An empty answer is stored as `(no reply)`, and a run handed off to a vendor cloud is stored as `(handed off to the vendor)`.
 
 ### Chat History From Every Channel
 

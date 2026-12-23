@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/006-fixer-and-review-rotation",
+  "spec_folder": "system-skilled-bots/007-software-factory/006-fixer-and-review-rotation",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "fixer and review rotation",
+      "phase 6 fixer and review rotation",
+      "fixer and review rotation plan",
+      "fixer and review rotation tasks",
+      "fixer and review rotation acceptance",
+      "factory work commit acceptance",
+      "factory fixer shared attempt count",
+      "bot run at a pull request head",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "fixer",
+      "review",
+      "rotation",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "factory",
+      "work",
+      "commit",
+      "shared",
+      "attempt"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".codex/config.toml",
+      ".skilled/bin/bots.cjs",
+      "scratch/baseline.txt"
+    ],
+    "entities": [],
+    "causal_summary": "A bot tree is always made at the checkout's HEAD, and the request has no field for another commit",
+    "created_at": "2026-12-22T06:14:09Z",
+    "last_save_at": "2026-12-23T04:29:00.966Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:03da3553d6ec10bc1c7691ba11f3ad94ff98e023641ce00bb9331f64ee1546a0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0e5de2c3b9012918ba426b92560ab18720b93f1475c3832a0f0a087de47372c7",
+      "plan.md": "ee824a4f10741548e48fa64860dbd22172d8cff3785d509e206628eb7fb3e5c9",
+      "tasks.md": "5d711e29c0bd9e71de037941d0eebc58ef818b6d4d8abe290f1f42b1644e72df",
+      "implementation-summary.md": "9942345e01ef8fe09e2ce3dc641d6d71486aed84e6f86d176ac4c006cef82917"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

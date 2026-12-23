@@ -1,0 +1,126 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 9,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "07b092adb5bf4a9a7d903c656c40b73f1057362573861daede69d17ccc86a8fb",
+      "qualified_digest": "sha256:07b092adb5bf4a9a7d903c656c40b73f1057362573861daede69d17ccc86a8fb",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "e7b5de4ae1e875dcf9c2e7b8b765138029613db2e139b25a3e7af5d09773225d"
+    },
+    "files": {
+      "narrative": "46c88d94a75ae4507e1270856b2d7847b6a7722cde27cb64961a4081b5503c95",
+      "delta": "eab96d0a1e2f9560000b7fd8110458ee0f39ee74a4a5c5711dbae247fc318725"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "46c88d94a75ae4507e1270856b2d7847b6a7722cde27cb64961a4081b5503c95",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "eab96d0a1e2f9560000b7fd8110458ee0f39ee74a4a5c5711dbae247fc318725",
+      "evidenceDigests": [
+        "46c88d94a75ae4507e1270856b2d7847b6a7722cde27cb64961a4081b5503c95",
+        "eab96d0a1e2f9560000b7fd8110458ee0f39ee74a4a5c5711dbae247fc318725"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter009-010",
+      "ref": "https://code.claude.com/docs/en/routines",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter009-010",
+      "ref": "https://code.claude.com/docs/en/routines",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter009-010",
+      "ref": "https://code.claude.com/docs/en/routines",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter009-010",
+      "ref": "https://code.claude.com/docs/en/routines",
+      "status": "unverifiable"
+    }
+  ],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": null
+  },
+  "findings": [
+    {
+      "findingId": "f-iter009-001",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-002",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-003",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-004",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-005",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-006",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-007",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-008",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-009",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-010",
+      "oracleKind": "external",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-011",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

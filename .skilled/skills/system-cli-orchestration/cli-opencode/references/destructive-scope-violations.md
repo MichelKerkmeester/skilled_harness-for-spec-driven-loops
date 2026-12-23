@@ -9,7 +9,7 @@ trigger_phrases:
   - "rm-8 prevention playbook"
 importance_tier: important
 contextType: implementation
-version: 1.4.15.0
+version: 1.4.16.0
 ---
 
 # Destructive Scope Violations under cli-opencode Deep-Loop Dispatch (RM-8)
@@ -32,7 +32,7 @@ Read this before any non-interactive `opencode run` deep-loop dispatch that uses
 
 An instruction-only scope guard layered on `--auto` is the root cause. Neither layer alone is sufficient, so prevention must add an enforced capability boundary, not more prose.
 
-**Version baseline.** This reference is pinned to OpenCode 2 at 2.3.2, the only supported version. Observations that name 2.0.32 were read on that release and have not been re-read on 2.3.2. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
+**Version baseline.** This reference is pinned to OpenCode 2 at 2.5.1, the only supported version. Observations that name 2.0.32 or 2.3.2 were read on that release and have not been re-read on 2.5.1. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
 
 ---
 

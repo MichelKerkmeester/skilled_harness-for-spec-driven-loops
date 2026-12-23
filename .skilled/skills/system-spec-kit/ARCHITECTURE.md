@@ -8,7 +8,7 @@ trigger_phrases:
   - "resume ladder"
   - "spec-kit runtime subsystems"
 importance_tier: "important"
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Architecture: system-spec-kit
@@ -81,7 +81,7 @@ system-spec-kit/
 │   │   └── tests/          # CLI suites and golden snapshots (tests/snapshots/)
 │   ├── core/               # Runtime path and config resolution
 │   ├── data/               # Committed trigger index the Gate 1 lookup reads
-│   ├── handlers/           # Spec-document discovery and the save-path folder mutex
+│   ├── handlers/           # Spec-document discovery
 │   ├── hooks/              # Per-runtime hook adapters
 │   │   └── lib/            # Spec-gate core and completion-evidence sentinel
 │   ├── lib/                # Validation, graph metadata, description, continuity, resume

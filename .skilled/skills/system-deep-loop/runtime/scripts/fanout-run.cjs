@@ -17,6 +17,12 @@ const { spawn, spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 
 const { resolveOpencodeBinary } = require('./opencode-version.cjs');
+const {
+  isSupportedVibeVersion,
+  readVibeVersion,
+  VIBE_VERSION,
+  VIBE_VERSION_RANGE,
+} = require('./vibe-version.cjs');
 const { STOP_REASONS } = require('../lib/deep-loop/lifecycle-taxonomy.cjs');
 const { SECRET_PATTERNS } = require('../lib/deep-loop/secret-redaction.cjs');
 
@@ -88,7 +94,7 @@ const {
 // 2. TSX BOOTSTRAP
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TSX_LOADER = require.resolve('tsx');
+const TSX_LOADER = require.resolve('./tsx-loader.mjs');
 const isTsxLoaded = process.env.DEEP_LOOP_TSX_LOADED === '1';
 // A hangup is how a closed terminal or a dropped SSH session ends the run, so it is
 // forwarded beside the two signals an operator sends by hand.
@@ -2704,6 +2710,113 @@ function findEmptyLineageRegistry(loopType, lineageDir) {
   return { delta_finding_count: deltaFindingCount };
 }
 
+// The rows the containment guard writes about a lane when it has something to report. A git
+// contention row is one of them: that snapshot read nothing, so its silence clears no path.
+const CONTAINMENT_REPORT_EVENTS = new Set([
+  'containment_contested', 'containment_advisory', 'containment_violation', 'containment_git_contention',
+]);
+
+/**
+ * Whether the guard reported nothing about a lane in any attempt the status ledger holds.
+ *
+ * The ledger is read rather than the closing attempt's own result, because a retry can pass
+ * clean after an earlier attempt was contested. A lane without a single row was not read, which
+ * proves nothing, so it does not count as clean.
+ *
+ * @param {Array<Object>} records - Rows read from the run's orchestration-status.log.
+ * @param {string} label - The lineage's label.
+ * @returns {boolean} True when the lane has rows and none of them is a containment report.
+ */
+function hasCleanContainment(records, label) {
+  const rows = records.filter((record) => isRecord(record) && record.label === label);
+  return rows.length > 0 && !rows.some((record) => CONTAINMENT_REPORT_EVENTS.has(record.event));
+}
+
+// How long the closing of one lane may block the runner while its copies are compared. One capture
+// holds at most 64 MiB, which reads in well under a second even on a busy machine. Thousands of
+// small files or a stalled disk can take longer, and then keeping the copies costs only space.
+const BASELINE_COMPARE_BUDGET_MS = 2_000;
+
+/**
+ * Why a lane's pre-dispatch byte copies must stay, or null when the tree still holds each of them.
+ *
+ * The guard compares git status before and after, so a path the lane restored or committed reads
+ * as clean and is reported nowhere, and a status git could not produce reads as clean everywhere.
+ * The copy is then the only one left of what an operator had not committed. The bytes on disk
+ * settle it without git: every copy must stand in the tree as a real file with the same bytes,
+ * reached through real folders. The walk stops at the first copy that does not. A `.later` folder
+ * holds the other bytes a retry found at a path, and one tree cannot hold both.
+ *
+ * @param {string} baselineDir - The lane's `containment/baseline` folder.
+ * @param {string} repoRoot - The tree the copies were taken from, whose paths they mirror.
+ * @param {number} [budgetMs] - How long the comparison may take before the copies are kept.
+ * @returns {string|null} The reason to keep the copies, or null when they may be removed.
+ */
+function baselineKeepReason(baselineDir, repoRoot, budgetMs = BASELINE_COMPARE_BUDGET_MS) {
+  const deadline = Date.now() + budgetMs;
+  const compare = (treeRoot, relativePath) => {
+    if (Date.now() >= deadline) return `comparing them with the tree took longer than ${budgetMs} ms`;
+    const named = relativePath || '.';
+    const copyPath = path.join(baselineDir, relativePath);
+    const treePath = path.join(treeRoot, relativePath);
+    const copy = fs.lstatSync(copyPath);
+    if (!copy.isDirectory() && !copy.isFile()) return `the copy of ${named} is not a real file or folder`;
+    const current = fs.lstatSync(treePath, { throwIfNoEntry: false });
+    if (!current) return `${named} is gone from the tree`;
+    if (copy.isDirectory()) {
+      if (!current.isDirectory()) return `${named} is no longer a folder in the tree`;
+      const names = fs.readdirSync(copyPath);
+      if (relativePath === '' && names.includes('.later')) {
+        return 'a later attempt found other bytes than the first one copied, and stored them under .later';
+      }
+      for (const name of names) {
+        const reason = compare(treeRoot, path.join(relativePath, name));
+        if (reason !== null) return reason;
+      }
+      return null;
+    }
+    if (!current.isFile()) return `${named} is no longer a regular file in the tree`;
+    // The size first, so a file that has grown far past the capture limit is never read.
+    if (current.size !== copy.size || !fs.readFileSync(treePath).equals(fs.readFileSync(copyPath))) {
+      return `${named} holds other bytes in the tree`;
+    }
+    return null;
+  };
+  try {
+    // The capture resolved the root too, so a checkout reached through a link is the same tree.
+    return compare(fs.realpathSync(repoRoot), '');
+  } catch (error) {
+    return `they could not be compared with the tree: ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
+/**
+ * Remove a lane's pre-dispatch byte copies when the tree still holds every one of them, and leave
+ * the rest of its containment folder.
+ *
+ * The copies are written through real folders only, so a `containment` that is a link holds none
+ * of them and is left alone rather than followed out of the lineage directory.
+ *
+ * @param {string} lineageDir - The lineage's artifact directory.
+ * @param {string} repoRoot - The tree the copies were taken from.
+ * @returns {string|null} Why the copies were kept, or null when none are left.
+ */
+function removeContainmentBaseline(lineageDir, repoRoot) {
+  const containmentDir = path.join(lineageDir, 'containment');
+  const baselineDir = path.join(containmentDir, 'baseline');
+  try {
+    const stat = fs.lstatSync(containmentDir, { throwIfNoEntry: false });
+    if (!stat || !stat.isDirectory()) return null;
+    if (!fs.lstatSync(baselineDir, { throwIfNoEntry: false })) return null;
+    const keepReason = baselineKeepReason(baselineDir, repoRoot);
+    if (keepReason !== null) return keepReason;
+    fs.rmSync(baselineDir, { recursive: true, force: true });
+    return null;
+  } catch (error) {
+    return `they could not be removed: ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
 /**
  * A lineage's synthesis stopReason is written by its model and cannot be held to an exact
  * spelling. The iteration-count check above already proves the lineage ran every iteration,
@@ -4619,6 +4732,14 @@ function finalizeLineageCommand(input) {
   };
 }
 
+// A locked start skips the operator's config file, and these are off only because such a file
+// says so. The start carries them itself, so skipping the file turns nothing on.
+const CODEX_LOCKED_SETTINGS = Object.freeze([
+  'features.apps=false',
+  'features.plugins=false',
+  'features.memories=false',
+]);
+
 function buildCodexLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermission, options) {
   if (!isCodexBinaryAvailable(options.env || process.env)) {
     throw new ExecutorUnavailableError('cli-codex executor unavailable: command -v codex failed');
@@ -4640,7 +4761,19 @@ function buildCodexLineageCommand(lineage, prompt, resolvedSandbox, resolvedPerm
   if (lineage.serviceTier) {
     args.push('-c', `service_tier=${lineage.serviceTier}`);
   }
-  args.push('-c', 'approval_policy=never', '--sandbox', resolvedSandbox, '-');
+  args.push('-c', 'approval_policy=never');
+  if (webSearch === 'disabled') {
+    args.push('-c', 'web_search="disabled"');
+  }
+  // An operator rule can allow a command outside the sandbox, so a run that names its
+  // start ignores the rules in both cases. A run that names none keeps them.
+  if (options.lockedStart !== undefined) {
+    args.push('--ignore-rules');
+  }
+  if (options.lockedStart === true) {
+    args.push('--ignore-user-config', ...CODEX_LOCKED_SETTINGS.flatMap((setting) => ['-c', setting]));
+  }
+  args.push('--sandbox', resolvedSandbox, '-');
   // Budget argv entries land before the trailing stdin marker.
   const budget = contextBudgetTranslation(lineage);
   const budgeted = spliceBudgetArgs(args, budget, args.length - 1);
@@ -4685,6 +4818,16 @@ function buildClaudeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPer
     '--disallowedTools',
     'AskUserQuestion',
   ];
+  if (resolvedSandbox === 'read-only') {
+    // Plan mode is no sandbox, so a read-only run starts without a shell, the operator's
+    // connectors or a settings file, each of which could write or send something out.
+    if (options.lockedStart !== false) {
+      args.push('--strict-mcp-config', '--restricted', '--tools', 'Read,Grep,Glob');
+    }
+    if (options.readDir) {
+      args.push('--add-dir', options.readDir);
+    }
+  }
   if (lineage.reasoningEffort) {
     args.push('--effort', lineage.reasoningEffort);
   }
@@ -4854,7 +4997,7 @@ function opencodeReadOnlyGap(agents, agentId) {
 // different config than the child does. The executor-audit module is TypeScript, so the TS
 // loader is registered first for a caller that runs without it.
 function opencodeChildEnv(parentEnv, configContent) {
-  require('tsx/cjs');
+  require('./runtime-bootstrap.cjs').registerTsx();
   const { buildExecutorDispatchEnv } = require('../lib/deep-loop/executor-audit.ts');
   return { ...buildExecutorDispatchEnv({ kind: 'cli-opencode' }, parentEnv), OPENCODE_CONFIG_CONTENT: configContent };
 }
@@ -5150,7 +5293,6 @@ function buildPiLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermiss
   });
 }
 
-const VIBE_VERSION = '3.2.4';
 // Mirrors VIBE_SUPPORTED_MODELS in lib/deep-loop/executor-config.ts; the runner and the
 // config validator must refuse the same aliases, and a test asserts the copies agree.
 const VIBE_ALLOWED_MODELS = new Set(['deepseek-flash', 'mistral-5-flash']);
@@ -5260,11 +5402,10 @@ function buildVibeLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermi
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   fs.rmSync(probeHome, { recursive: true, force: true });
-  const versionOutput = typeof versionResult.stdout === 'string' ? versionResult.stdout.trim() : '';
-  const reportedVersion = versionOutput.replace(/^vibe\s+/i, '').split(/\s+/)[0] || '';
-  if (versionResult.error || versionResult.status !== 0 || reportedVersion !== VIBE_VERSION) {
+  const reportedVersion = readVibeVersion(versionResult.stdout);
+  if (versionResult.error || versionResult.status !== 0 || !isSupportedVibeVersion(reportedVersion)) {
     throw inputError(
-      `cli-mistral-vibe requires vibe ${VIBE_VERSION}; found '${reportedVersion || 'unknown'}'`,
+      `cli-mistral-vibe requires vibe ${VIBE_VERSION_RANGE}; found '${reportedVersion || 'unknown'}'`,
     );
   }
 
@@ -7107,6 +7248,26 @@ async function main() {
         });
       }
 
+      // The byte copies serve the guard, which has finished with them, and an operator who weighs
+      // a reported path or lost an unreported one. A lane that passed with nothing reported and
+      // whose copies all still match the tree has neither reader, and its copies would otherwise
+      // stay on disk for as long as the run folder does.
+      if (hasCleanContainment(readLedgerRecords(ledgerPath), lineage.label)) {
+        const keepReason = removeContainmentBaseline(lineageDir, containmentRepoRoot);
+        if (keepReason !== null) {
+          appendFanoutStatusLedger(ledgerPath, {
+            type: 'event',
+            event: 'containment_baseline_kept',
+            severity: 'warning',
+            at: new Date().toISOString(),
+            label: lineage.label,
+            run_id: runId,
+            attempt,
+            detail: `the pre-dispatch byte copies stay: ${keepReason}`,
+          });
+        }
+      }
+
       return output;
     },
   });
@@ -7191,6 +7352,7 @@ module.exports = {
   readLineageLedgerEvents,
   loadLedgerSchemas,
   findEmptyLineageRegistry,
+  baselineKeepReason,
   iterationNumbersOnDisk,
   CODEX_DEFAULT_MODEL,
   CLAUDE_DEFAULT_MODEL,

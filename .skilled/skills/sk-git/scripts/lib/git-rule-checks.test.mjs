@@ -205,7 +205,8 @@ test('one-sided merge strategies are flagged; ordinary merges are not', () => {
 
 test('case-only pathspec is flagged only where the filesystem folds case', () => {
   const dir = repo();
-  const folds = git(dir, 'config', 'core.ignorecase') === 'true';
+  // git writes this key only where the filesystem folds case, and a plain read of an absent key exits 1.
+  const folds = git(dir, 'config', '--default', 'false', '--get', 'core.ignorecase') === 'true';
   const result = check('case-only-pathspec-folds', 'git add SEED.txt', dir);
   assert.equal(result, !folds, 'flagged exactly when core.ignorecase is on');
   assert.equal(check('case-only-pathspec-folds', 'git add seed.txt', dir), true, 'exact case is never flagged');

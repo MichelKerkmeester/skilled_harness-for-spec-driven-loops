@@ -17,14 +17,14 @@
 import { formatSinceApproval, sinceApprovalOf } from './activity.js';
 import { approvalKeyOf, readApproval } from './approval.js';
 import { identityKey } from './identity.js';
-import { pullRequestLine, readRunRecord } from './run-record.js';
+import { pullRequestLine, readRunRecord, vendorFacts } from './run-record.js';
 import { grantIdParts, isSafeSegment } from './state-root.js';
 import { identityKeys, openIndexInMemory, readIndex, readRecords } from './status-index.js';
 
 import type { SinceApproval } from './activity.js';
 import type { InjectionWarning } from './injection-scan.js';
 import type { RunChange } from './run-changes.js';
-import type { DeliveryEntry, PullRequestEvidence, RequestGrant, RunRecord } from './run-record.js';
+import type { DeliveryEntry, PullRequestEvidence, RequestGrant, RunRecord, VendorFacts } from './run-record.js';
 import type { GrantIdParts } from './state-root.js';
 import type { RunSummary } from './status-index.js';
 
@@ -144,9 +144,11 @@ export interface RunDetail {
   pullRequest: PullRequestEvidence | null;
   /** That evidence as the one line the record reads it as, or null with no evidence. */
   pullRequestLine: string | null;
+  /** The vendor task of a delegated run. Absent on a local run. */
+  vendor?: VendorFacts;
   runFolder: string;
-  /** A tree the run kept, with its branch and what changed in it; null when the run kept none. */
-  worktree: { path: string; branch: string | null; keptReason: string | null; diffStat: string | null } | null;
+  /** A tree the run kept, with its branch and what changed in it; null when the run kept none. `workCommit` is absent when the request named none. */
+  worktree: { path: string; branch: string | null; workCommit?: string; keptReason: string | null; diffStat: string | null } | null;
   /** The files the run changed, measured without the bot's own word for it; null when it kept no copy and could not write. */
   change: RunChange | null;
   /** The run's final answer, from the copy the post-run scan redacted and checked again; null when there is none. */
@@ -214,6 +216,7 @@ export function runDetail(record: RunRecord, answer: string | null, change: RunC
   const tree = record.evidence.worktree;
   const kept = tree !== undefined && tree !== null && tree.disposition === 'kept' && record.evidence.worktreePath !== null;
   const pull = record.evidence.pullRequest ?? null;
+  const vendor = vendorFacts(record.evidence);
   return {
     identity: record.identity.repository,
     botId: record.identity.botId,
@@ -228,8 +231,17 @@ export function runDetail(record: RunRecord, answer: string | null, change: RunC
     delivery: record.delivery,
     pullRequest: pull,
     pullRequestLine: pull === null ? null : pullRequestLine(pull),
+    ...(vendor === null ? {} : { vendor }),
     runFolder: record.evidence.runFolder,
-    worktree: kept ? { path: record.evidence.worktreePath as string, branch: record.evidence.branch, keptReason: tree?.keptReason ?? null, diffStat: diffStatOf(change) } : null,
+    worktree: kept
+      ? {
+          path: record.evidence.worktreePath as string,
+          branch: record.evidence.branch,
+          ...(tree.workCommit !== undefined ? { workCommit: tree.workCommit } : {}),
+          keptReason: tree.keptReason,
+          diffStat: diffStatOf(change),
+        }
+      : null,
     change,
     answer,
     sinceApproval,
@@ -264,11 +276,13 @@ export function formatRunDetail(detail: RunDetail): string[] {
     lines.push(`warning request text tripped ${detail.injectionWarnings.map((warning) => `${warning.rule} (${warning.severity})`).join(', ')}; nothing was refused`);
   }
   for (const entry of detail.delivery) lines.push(`delivery ${entry.channel} ${entry.target} ${entry.state}${entry.evidence !== null ? ` ${entry.evidence}` : ''}`);
+  if (detail.vendor !== undefined) lines.push(`vendor ${detail.vendor.state}${detail.vendor.url === null ? '' : ` ${detail.vendor.url}`}`);
   // The pull request line is the step's own words, made in one place, so what the
   // operator reads here is what the run message says.
   if (detail.pullRequestLine !== null) lines.push(detail.pullRequestLine);
   if (detail.worktree !== null) {
-    lines.push(`worktree ${detail.worktree.path} branch ${detail.worktree.branch ?? '-'} kept ${detail.worktree.keptReason ?? '-'}${detail.worktree.diffStat !== null ? `: ${detail.worktree.diffStat}` : ''}`);
+    const commit = detail.worktree.workCommit !== undefined ? ` commit ${detail.worktree.workCommit.slice(0, 12)}` : '';
+    lines.push(`worktree ${detail.worktree.path} branch ${detail.worktree.branch ?? '-'}${commit} kept ${detail.worktree.keptReason ?? '-'}${detail.worktree.diffStat !== null ? `: ${detail.worktree.diffStat}` : ''}`);
   }
   lines.push(`run folder ${detail.runFolder}`);
   lines.push(detail.answer === null ? 'answer: none' : 'answer:');

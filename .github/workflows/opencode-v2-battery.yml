@@ -76,7 +76,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      OPENCODE_PACKAGE: '@opencode/cli@2.3.2'
+      OPENCODE_PACKAGE: '@opencode/cli@2.5.1'
     steps:
       # No suite in this job reads loop state, so the checkout skips the research, review,
       # scratch and archive folders under specs/: about two thirds of the tracked files.

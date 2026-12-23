@@ -2741,6 +2741,29 @@ def test_deep_routing_clears_floor_flag():
         fail_test(name, f"raised={raised[0]!r} kept={kept[0]!r}")
 
 
+def test_doctor_disambiguation_clears_floor_flag():
+    """A floored doctor row the surface rule raises rests on that rule, not the floor."""
+    name = "DOCTOR-FLOOR: the doctor surface rule clears confidenceFloored only when it raises the row"
+    try:
+        advisor = load_module("skill_advisor", "skill_advisor.py")
+        prompt = "change the session handover threshold"
+        raised = [{"skill": "system-skilled-doctor", "confidence": 0.82, "uncertainty": 0.2, "confidenceFloored": True}]
+        advisor._apply_doctor_surface_disambiguation(raised, prompt)
+        kept = [{"skill": "system-skilled-doctor", "confidence": 0.95, "uncertainty": 0.2, "confidenceFloored": True}]
+        advisor._apply_doctor_surface_disambiguation(kept, prompt)
+    except Exception as exc:
+        fail_test(name, str(exc))
+        return
+    if (
+        raised[0].get("confidence") == 0.95
+        and "confidenceFloored" not in raised[0]
+        and kept[0].get("confidenceFloored") is True
+    ):
+        ok(name)
+    else:
+        fail_test(name, f"raised={raised[0]!r} kept={kept[0]!r}")
+
+
 def test_route_exclusions_in_fallback():
     """The fallback scorer drops a route-excluded skill, read from the override folder, as native does."""
     name = "ROUTE-EXCL: the fallback drops a skill the override folder excludes and keeps it otherwise"
@@ -3225,6 +3248,7 @@ def main():
     test_native_bridge_floor_flag()
     test_native_bridge_keeps_structural_ids()
     test_deep_routing_clears_floor_flag()
+    test_doctor_disambiguation_clears_floor_flag()
     test_route_exclusions_in_fallback()
     test_native_bridge_forwards_location_overrides()
     test_native_bridge_covers_launcher_scorer_keys()

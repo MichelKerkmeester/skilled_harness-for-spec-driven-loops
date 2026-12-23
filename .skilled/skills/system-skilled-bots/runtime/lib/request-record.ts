@@ -80,6 +80,8 @@ export interface QueuedRequest {
   waitCause?: string | null;
   /** The conversation a chat message or its resumed answer belongs to. Absent or null on a request from no conversation. */
   conversationId?: string | null;
+  /** The full id of the commit the bot's own tree starts at. Absent or null means the checkout's HEAD. */
+  workCommit?: string | null;
   /**
    * Set when the request goes back to the queue as a recovery: the run its dead drain had started, and
    * when each recovery of this request was queued, so a day holds at most two. Absent on any other request.
@@ -105,6 +107,8 @@ export interface RequestInput {
   delivery?: string | null;
   /** The conversation the request belongs to, a safe path segment. Absent or null for none. */
   conversationId?: string | null;
+  /** The full lower-case id of the commit the bot's tree starts at. Absent or null for the checkout's HEAD. */
+  workCommit?: string | null;
   now?: Date;
 }
 
@@ -126,9 +130,13 @@ const RECORD_KEYS = [
   'deferrals',
   'waitCause',
   'conversationId',
+  'workCommit',
   'recovery',
   'injectionWarnings',
 ] as const;
+
+/** A full commit id. A short id or a name could point at another commit by the time the run starts. */
+export const WORK_COMMIT_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
 /** A lower-case word, so `<source>:<event id>` always splits at its first colon. */
 const SOURCE_PATTERN = /^[a-z][a-z0-9-]*$/;
@@ -271,6 +279,7 @@ export function buildRequest(input: RequestInput): Result<QueuedRequest> {
     delivery: input.delivery ?? null,
     attempts: 0,
     ...(input.conversationId !== undefined && input.conversationId !== null ? { conversationId: input.conversationId } : {}),
+    ...(input.workCommit !== undefined && input.workCommit !== null ? { workCommit: input.workCommit } : {}),
     ...(warnings.length > 0 ? { injectionWarnings: warnings } : {}),
   };
   return validateRequest(record);
@@ -314,6 +323,13 @@ export function validateRequest(raw: unknown): Result<QueuedRequest> {
   }
   if (raw.conversationId !== undefined && raw.conversationId !== null && !(typeof raw.conversationId === 'string' && isSafeSegment(raw.conversationId))) {
     return { ok: false, reason: 'request-field-invalid', detail: 'conversationId' };
+  }
+  if (raw.workCommit !== undefined && raw.workCommit !== null) {
+    // A resume works in the parked tree, and only the parked record says where that tree started.
+    if (raw.kind === 'resume') return { ok: false, reason: 'resume-work-commit-invalid' };
+    if (typeof raw.workCommit !== 'string' || !WORK_COMMIT_PATTERN.test(raw.workCommit)) {
+      return { ok: false, reason: 'request-field-invalid', detail: 'workCommit' };
+    }
   }
   if (raw.notBefore !== undefined && raw.notBefore !== null) {
     if (typeof raw.notBefore !== 'string' || Number.isNaN(Date.parse(raw.notBefore))) {

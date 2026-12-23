@@ -1,0 +1,19 @@
+{
+  "section": "## STATE",
+  "max_section_bytes": 65536,
+  "max_prompt_bytes": 131072,
+  "must_keep": [
+    "Research Topic:",
+    "Iteration:",
+    "Focus Area:",
+    "Remaining Key Questions:",
+    "Pivot Lineage:",
+    "Saturated Directions:",
+    "Next focus:"
+  ],
+  "cut_order": [
+    "last_3_summaries",
+    "carried_forward_open_questions",
+    "state_summary"
+  ]
+}

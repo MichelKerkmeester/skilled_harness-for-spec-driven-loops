@@ -1,8 +1,8 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Advisor JSON Guards
 // ───────────────────────────────────────────────────────────────
-// Shared narrowing + parse helpers used by derived metadata extraction,
-// the scorer projection layer, and adapter normalizers. Centralizes the
+// Shared narrowing + parse helpers used by the scorer projection layer,
+// route exclusions and the subprocess wrapper. Centralizes the
 // "parse JSON, assert it is a string-keyed object, otherwise empty"
 // pattern so its behavior cannot drift between callers.
 

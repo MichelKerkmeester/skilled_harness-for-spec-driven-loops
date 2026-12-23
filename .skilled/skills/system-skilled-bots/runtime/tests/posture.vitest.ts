@@ -99,6 +99,15 @@ describe('posture matrix', () => {
     if (!refused.ok) expect(refused.detail).toContain('cli-codex');
   });
 
+  it('states the opt-out of the locked start only for a bot that opted out', () => {
+    for (const kind of ['cli-codex', 'cli-claude-code']) {
+      const optedOut = validatePosture({ ...definition(kind, 'read-only'), lockedStart: false }, defaultRepoConfig());
+      expect(optedOut, kind).toMatchObject({ ok: true, value: { posture: { lockedStart: false } } });
+      const locked = validatePosture({ ...definition(kind, 'read-only'), lockedStart: true }, defaultRepoConfig());
+      expect(locked.ok && 'lockedStart' in locked.value.posture, kind).toBe(false);
+    }
+  });
+
   it('refuses a kind the repository config does not allow', () => {
     const config = { ...defaultRepoConfig(), allowedExecutorKinds: ['cli-opencode'] };
     expect(validatePosture(definition('cli-codex', null), config)).toMatchObject({ ok: false, reason: 'executor-kind-not-allowed' });

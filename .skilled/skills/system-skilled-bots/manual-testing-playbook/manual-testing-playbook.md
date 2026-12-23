@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
-description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout and drive the terminal screen on throwaway bots."
-version: 1.3.59.0
+description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout, drive the terminal screen on throwaway bots and set up the software factory."
+version: 1.3.60.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -17,7 +17,7 @@ This is the operator index for the bots hub and its runtime. The routing scenari
 
 ## 1. OVERVIEW
 
-The playbook holds 176 scenarios in twenty categories. The package validator counts 6 routing-gold scenarios and 170 operator scenarios. The 6 are BOT-001 to BOT-006, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 168 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all eight hub-routing prompts through the compiled router.
+The playbook holds 180 scenarios in twenty-one categories. The package validator counts 6 routing-gold scenarios and 174 operator scenarios. The 6 are BOT-001 to BOT-006, whose frontmatter carries a non-empty `expected_workflow_mode` and at least one `expected_leaf_resources` pair. BOT-007 and BOT-008 are the two defer scenarios with an empty leaf list, so the routing-gold signature does not match and the validator counts them as operator scenarios. The 172 runtime scenarios carry no routing fields. The admission check keys on `expected_workflow_mode`, so it replays all eight hub-routing prompts through the compiled router.
 
 ### Realistic Test Model
 
@@ -35,6 +35,7 @@ The playbook holds 176 scenarios in twenty categories. The package validator cou
 - The advisor index includes `system-skilled-bots`. Routing scenarios need nothing else.
 - Runtime scenarios need macOS, node, git and the runtime's installed dependencies under `.skilled/skills/system-skilled-bots/runtime/node_modules`. BOT-017 also needs a logged-in desktop session. BOT-021, BOT-036 and BOT-038 also need the user launchd domain. BOT-201 needs an interactive terminal to decline the first-run config step.
 - BOT-195 to BOT-198 and BOT-200 need `pnpm` and the installed runtime dependencies but no interactive terminal. BOT-199 needs `cargo` and the crate but no interactive terminal. Each focused command sets `SKILLED_BOTS_STATE_ROOT` inside its temporary folder.
+- BOT-204 to BOT-207 need no model, account or network. BOT-204 needs `/usr/bin/expect`, which answers the setup questions.
 - BOT-043 to BOT-045 need `cargo` and the crate at `.skilled/skills/system-skilled-bots/runtime/bots-tui`. BOT-059 to BOT-090, BOT-094, BOT-095, BOT-100 to BOT-105 and BOT-120 to BOT-130 need the same and an interactive terminal, because an operator presses the keys and reads the screen. A turn that names tmux, a resize or a mouse action needs that too. BOT-087 and BOT-088 also need the `pi` CLI logged in to opencode-go and network access, and each send costs one short DeepSeek V4.1 Flash call. BOT-070, BOT-075, BOT-089, BOT-090, BOT-100 to BOT-105 and BOT-120 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-091 to BOT-093 and BOT-096 each have an external executor variant that needs the same logged-in `pi` CLI and network access, and their stub variant needs neither. BOT-110 to BOT-117 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. Their chats go through each transport's local stand-in, so they need no channel account, no open port and no tty. BOT-160 to BOT-167 run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-165's chat goes through the Telegram stand-in, so it needs no channel account. BOT-170 to BOT-179 need `cargo`, the crate and an interactive terminal or tmux, and run once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-180 to BOT-183 run the same two ways with the same `pi` login. BOT-185 to BOT-187 need `cargo`, the crate and tmux but no display, and run the same two ways with the same `pi` login. BOT-188 and BOT-189 need macOS but no `cargo`, no display and no `pi` login, because they start no bot: BOT-188 puts a stand-in in place of the screen binary and BOT-189 reads the setup check on throwaway homes. BOT-181 drives the installer's Linux seams with a stand-in `systemctl` and installs nothing on the host, and BOT-182 needs macOS and `/usr/bin/expect`, which types the yes at a pseudo-terminal. It puts stand-in `gh` folders first on `PATH`, so it reaches no network and needs no `gh` login. BOT-058 needs one free local port for its stand-in daemon and no channel account, because the stand-in never reaches a network. BOT-190 needs `cargo`, the crate and an interactive terminal or tmux, and runs once with the stub executor and once with `VARIANT=external`, whose run needs the same `pi` login. BOT-191 needs the same inside an attached tmux session, whose `focus-events` option its block turns on. BOT-192 needs `cargo`, the crate and an interactive terminal or tmux. BOT-194 needs the release binary already built from the crate and an interactive terminal or tmux, and BOT-193 needs that binary and tmux but no display, because it drives a private tmux server. Neither block runs `cargo`. All three run once, with the stub executor, and need no `pi` login.
 - Run the runtime scenarios from a plain terminal, never from inside an AI runtime session. The CLI refuses `run`, `drain` and `answer` from a bot child before the runtime loads, with `bots: child-write-refused` and exit 2, and the recursion guard refuses a dispatch whose ancestry or environment names an executor, which `bots run` reports with exit 3 and a drain or a chat send reports as a failed run. That is a setup `SKIP`, not a product `FAIL`.
 - Neither the repository path nor any temp path may contain an executor word: `claude`, `codex`, `opencode` or `vibe`.
@@ -77,6 +78,7 @@ The playbook holds 176 scenarios in twenty categories. The package validator cou
 - Wave 1: the 8 routing scenarios. They are read-only and parallel-safe.
 - Wave 2: BOT-009 to BOT-020, BOT-022 to BOT-025, BOT-091 to BOT-093, BOT-096 and BOT-110 to BOT-117. Each builds its own temp world, so they can run side by side, but each one runs its block in a single shell from start to finish. The external variants of BOT-091 to BOT-093, BOT-096 and BOT-110 to BOT-117 run one at a time, like wave 5b, because each calls a real model.
 - Wave 3: BOT-026 to BOT-035, BOT-037, BOT-039 to BOT-042 and BOT-046 to BOT-057. Each builds its own temp world, so they can run side by side, and each one runs its block in a single shell from start to finish.
+- Wave 3b: BOT-204 to BOT-207. Each builds its own temp world, so they can run side by side.
 - Wave 4: BOT-043 to BOT-045, which need `cargo` and the crate.
 - Wave 4b: BOT-059 to BOT-086, the stub runs of BOT-070, BOT-075, BOT-089, BOT-090, BOT-100 to BOT-105 and BOT-120 to BOT-130, and BOT-094 and BOT-095, one operator per terminal, each in its own temp world. They need an interactive terminal, so a runner without a tty records them `SKIP` with that blocker.
 - Wave 5: BOT-058, which needs one free local port for its stand-in daemon. Run it alone so the port is not taken.
@@ -2520,7 +2522,65 @@ Expected signals: `bots: 'status' is now 'bots list'; the old name keeps working
 
 ---
 
-## 27. AUTOMATED TEST CROSS-REFERENCE
+## 27. SOFTWARE FACTORY (`BOT-204..BOT-207`)
+
+Four scenarios on setting the software factory up and on its recipes. None starts a bot. No scenario runs a design check or a check of the coding rules, because those need a Figma account, a ClickUp list or a model run. The approval of a rule issue by label is therefore not covered here either.
+
+### BOT-204 | A declined factory proposal in a Python checkout writes nothing
+
+#### Description
+Verify `bots setup factory` shows the settings proposed for a Python checkout and writes nothing after a no.
+
+#### Scenario Contract
+Prompt: `Set the software factory up for this Python project, but do not write anything yet.`
+
+Expected signals: `bots: setup-waiting: profile: setup-waiting` with `exit=5` and `settings absent exit=0`.
+
+#### Test Execution
+> **Feature File:** [BOT-204](factory/declined-proposal-python.md)
+
+### BOT-205 | A wrong field in the factory settings is named and left alone
+
+#### Description
+Verify the check form names a field that has no place in the factory settings and changes nothing.
+
+#### Scenario Contract
+Prompt: `Why does the factory setup not accept my settings file?`
+
+Expected signals: `profile failed: unknown-key: clone`, `exit=1` and `unchanged exit=0`.
+
+#### Test Execution
+> **Feature File:** [BOT-205](factory/wrong-settings-field.md)
+
+### BOT-206 | A bot is made from a recipe in a private folder
+
+#### Description
+Verify `--recipes-dir` fills a recipe of your own and the new bot passes the checker.
+
+#### Scenario Contract
+Prompt: `Make the upkeep bot from my own copy of the recipe.`
+
+Expected signals: a `WROTE:` line, `exit=0` and the added line at the end of the new `BOT.md`.
+
+#### Test Execution
+> **Feature File:** [BOT-206](factory/private-recipe-folder.md)
+
+### BOT-207 | Every factory recipe passes the recipe gate
+
+#### Description
+Verify the gate passes `factory-fix`, `factory-parity`, `factory-review`, `factory-standards`, `factory-ticket` and `factory-upkeep`.
+
+#### Scenario Contract
+Prompt: `Are the factory recipes still valid?`
+
+Expected signals: one `PASS:` line for each of the six and `exit=0`.
+
+#### Test Execution
+> **Feature File:** [BOT-207](factory/factory-recipes-pass-the-gate.md)
+
+---
+
+## 28. AUTOMATED TEST CROSS-REFERENCE
 
 The runtime's vitest suite covers the same behavior with stubbed hosts. These scenarios add the real terminal, the real launchd domain and the real desktop.
 
@@ -2593,10 +2653,13 @@ The runtime's vitest suite covers the same behavior with stubbed hosts. These sc
 | `.skilled/skills/system-skilled-bots/runtime/tests/command-assets.vitest.ts` | Workflow commands, owned options and deliberate drift | BOT-198 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/mod.rs` | Choosing the quarantine cause over a generic chat warning | BOT-199 |
 | `.skilled/skills/system-skilled-bots/runtime/tests/delivery.vitest.ts` | The fatigue-threshold notice to a failure target | BOT-200 |
+| `.skilled/skills/system-skilled-bots/runtime/tests/factory-setup.vitest.ts` | The factory setup steps, their questions and refusals | BOT-204, BOT-205 |
+| `.skilled/skills/system-skilled-bots/runtime/tests/factory-profile.vitest.ts` | The closed-key parser of the factory settings | BOT-205 |
+| `.skilled/skills/system-skilled-bots/runtime/tests/recipe-gate.vitest.ts` | The recipe gate over the shipped gallery | BOT-206, BOT-207 |
 
 ---
 
-## 28. FEATURE CATALOG CROSS-REFERENCE INDEX
+## 29. FEATURE CATALOG CROSS-REFERENCE INDEX
 
 The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](../feature-catalog/feature-catalog.md). Each scenario maps to the catalog entry it exercises most directly, and every row names that entry. Five catalog entries have no dedicated scenario: repository config and identity, state layout, cron translation, missed-slot accounting and the run record and result ledger. The runtime vitest suite covers them in `identity.vitest.ts`, `repo-config.vitest.ts`, `state-root.vitest.ts`, `cron-translator.vitest.ts`, `slot-accounting.vitest.ts`, `run-record.vitest.ts` and `result-ledger.vitest.ts`.
 
@@ -2747,3 +2810,7 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-201 | A declined first-run setup step returns one waiting result | Foundations | [BOT-201](foundations/first-run-setup-declined-step-waits.md) | [first-run-setup](../feature-catalog/foundations/first-run-setup.md) |
 | BOT-202 | The short help names the daily verbs and help all names every verb | Foundations | [BOT-202](foundations/short-help-and-help-all.md) | [cli-short-help-and-aliases](../feature-catalog/foundations/cli-short-help-and-aliases.md) |
 | BOT-203 | An old read name prints one notice and the same rows | Foundations | [BOT-203](foundations/old-verb-names-notice.md) | [cli-short-help-and-aliases](../feature-catalog/foundations/cli-short-help-and-aliases.md) |
+| BOT-204 | A declined factory proposal in a Python checkout writes nothing | Software Factory | [BOT-204](factory/declined-proposal-python.md) | [software-factory](../feature-catalog/factory/software-factory.md) |
+| BOT-205 | A wrong field in the factory settings is named and left alone | Software Factory | [BOT-205](factory/wrong-settings-field.md) | [software-factory](../feature-catalog/factory/software-factory.md) |
+| BOT-206 | A bot is made from a recipe in a private folder | Software Factory | [BOT-206](factory/private-recipe-folder.md) | [software-factory](../feature-catalog/factory/software-factory.md) |
+| BOT-207 | Every factory recipe passes the recipe gate | Software Factory | [BOT-207](factory/factory-recipes-pass-the-gate.md) | [software-factory](../feature-catalog/factory/software-factory.md) |

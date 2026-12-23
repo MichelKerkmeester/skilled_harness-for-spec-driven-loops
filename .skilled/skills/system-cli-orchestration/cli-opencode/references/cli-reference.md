@@ -1,6 +1,6 @@
 ---
 title: "OpenCode CLI - Complete Command Reference"
-description: "Comprehensive reference for OpenCode CLI subcommands, flags, models, configuration, agent flags, sandbox boundaries, and troubleshooting. Covers OpenCode 2.3.2, the only supported version."
+description: "Comprehensive reference for OpenCode CLI subcommands, flags, models, configuration, agent flags, sandbox boundaries, and troubleshooting. Covers OpenCode 2, pinned at 2.5.1, the only supported version."
 trigger_phrases:
   - "opencode cli reference"
   - "opencode run flags"
@@ -10,12 +10,12 @@ trigger_phrases:
   - "opencode version drift"
 importance_tier: important
 contextType: implementation
-version: 1.4.40.0
+version: 1.4.41.0
 ---
 
 # OpenCode CLI - Complete Command Reference
 
-Comprehensive reference for the OpenCode CLI binary, every subcommand the cli-opencode skill dispatches against, the flag set it relies on, the agent surface it can target and the failure modes that need explicit handling. Version baseline: OpenCode 2 at 2.3.2, the only supported version.
+Comprehensive reference for the OpenCode CLI binary, every subcommand the cli-opencode skill dispatches against, the flag set it relies on, the agent surface it can target and the failure modes that need explicit handling. Version baseline: OpenCode 2 at 2.5.1, the only supported version.
 
 ---
 
@@ -41,12 +41,12 @@ OpenCode is the framework that owns this repository. The same binary that hosts 
 
 | Source | URL |
 |--------|-----|
-| **Binary** | `opencode`, the only supported name. The npm package is `@opencode/cli`, pinned at 2.3.2 |
+| **Binary** | `opencode`, the only supported name. The npm package is `@opencode/cli`, pinned at 2.5.1 |
 | **Repository** | [sst/opencode](https://github.com/sst/opencode) |
-| **Version baseline** | OpenCode 2: 2.3.2 |
+| **Version baseline** | OpenCode 2, pinned at 2.5.1 |
 | **Runtime** | Node.js 18+ for the npm install path or the standalone binary on macOS |
 
-**Version baseline.** This reference is pinned to OpenCode 2 at 2.3.2, the only supported version. Flag and provider observations that name 2.0.32 were read on that release and have not been re-read on 2.3.2. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
+**Version baseline.** This reference is pinned to OpenCode 2 at 2.5.1, the only supported version. Flag and provider observations that name 2.0.32 or 2.3.2 were read on that release and have not been re-read on 2.5.1. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
 
 **Version detection.** The resolvers (`.skilled/hooks/cli-dispatch/lib/opencode-version.mjs` and `.skilled/skills/system-deep-loop/runtime/scripts/opencode-version.cjs`) probe `opencode` on `PATH`, or `OPENCODE_BIN` when it is set. A major-2 binary is family `v2`, and anything else is `unknown`. A deep-loop lineage refuses `unknown`. The dispatch guard applies every rule to a binary that is not supported and blocks only on a violation.
 
@@ -58,11 +58,11 @@ OpenCode is the framework that owns this repository. The same binary that hosts 
 |--------|---------|-------|
 | **Standalone** | `curl -fsSL https://opencode.ai/v2/install \| bash` | macOS / Linux installer |
 | **Homebrew** | `brew install opencode` | macOS package manager |
-| **npm global** | `npm install -g @opencode/cli@2.3.2` | Cross-platform when Node.js 18+ is present. The package is `@opencode/cli` and the binary it installs is `opencode` |
+| **npm global** | `npm install -g @opencode/cli@2.5.1` | Cross-platform when Node.js 18+ is present. The package is `@opencode/cli` and the binary it installs is `opencode` |
 | **Upgrade** | `opencode upgrade [target]` | Pin a specific version with the `target` argument |
 | **Uninstall** | `opencode uninstall` | Removes the binary and related state |
 
-After installation, run `opencode --version` to confirm. The cli-opencode skill is pinned to OpenCode 2 at 2.3.2. Newer binaries may add or rename flags, so consult Section 9 (Version Drift) before relying on a non-pinned flag.
+After installation, run `opencode --version` to confirm. The cli-opencode skill is pinned to OpenCode 2 at 2.5.1. Newer binaries may add or rename flags, so consult Section 9 (Version Drift) before relying on a non-pinned flag.
 
 **Setup helper.** `scripts/opencode-setup.sh` takes exactly two modes: `v2` installs OpenCode 2 into the default prefix, and `check` reports what each name resolves to without changing anything. Exit codes are 0 for success, 1 for a refusal or failure, and 2 for a usage error.
 
@@ -86,6 +86,7 @@ OpenCode exposes a multi-subcommand surface. The cli-opencode skill primarily in
 | `opencode session` | Manage sessions (`list`, `delete`, `export`, `import`) | No (state inspection only) |
 | `opencode session export [session]` | Export session data as JSON. `--sanitize` redacts transcript and file data | YES (for memory handback flows) |
 | `opencode stats` | Token and cost statistics | No |
+| `opencode machine` | Manage remote machines. New in the `--help` list of 2.5.1 | No |
 | `opencode plugin add <package>` | Install a plugin and add it to the global configuration (`list`, `check`, `update`, `remove` also exist) | No (operator-driven setup) |
 | `opencode upgrade [target]` | Upgrade the binary | No (operator-driven) |
 | `opencode uninstall` | Uninstall the binary | No (operator-driven) |
@@ -324,7 +325,7 @@ There is no per-session directory under `~/.opencode/state/<sessionID>/` on a st
 
 ## 9. VERSION DRIFT
 
-This reference is pinned to OpenCode 2 at 2.3.2, the only supported version. If the live binary reports a different version, do the following:
+This reference is pinned to OpenCode 2 at 2.5.1, the only supported version. If the live binary reports a different version, do the following:
 
 1. Run `opencode run --help -m opencode-go/deepseek-v4.1-flash </dev/null` and diff the flag list against Section 4.
 2. Run `opencode --help` and diff the subcommand list against Section 3.
@@ -360,7 +361,7 @@ This reference is pinned to OpenCode 2 at 2.3.2, the only supported version. If 
 The deep-loop runtime carries a per-executor context budget into an OpenCode dispatch through the environment of its `--standalone` run, the only server that reads the child environment:
 
 - `toolOutputBytes` merges `{"tool_output":{"max_bytes":<n>}}` into `OPENCODE_CONFIG_CONTENT`, beside any sandbox rules or inherited inline config. OpenCode caps shell, grep and generic tool output at `tool_output.max_bytes` (default 51200).
-- `skipProjectContext: true` sets `OPENCODE_DISABLE_PROJECT_CONFIG=1`, which skips the project `opencode.json`, project instruction discovery (AGENTS.md), the project agents and the project plugins. With that switch set OpenCode falls back to `~/.claude/CLAUDE.md`, so the skip also sets `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`. The project plugins carry the repository's guard hooks, so the runtime builds a per-run folder under the OS temp folder and points `OPENCODE_CONFIG_DIR` at it. That folder links every entry of the global config folder except its own `plugin/` and `plugins/` folders, and gathers the global and project plugin files into one `plugins/` folder, linking each real file once, so the global config, the global and repository plugins and the inline config all still load. The runtime removes the folder when the run's process exits. The project agents and the project MCP servers stay off. These switches and the figure below were observed on OpenCode 2.5.1, a release past the 2.3.2 this reference is pinned to. Measured on one `deepseek-v4.1-flash` call, the skip cut the prompt from about 20,000 to about 12,500 tokens.
+- `skipProjectContext: true` sets `OPENCODE_DISABLE_PROJECT_CONFIG=1`, which skips the project `opencode.json`, project instruction discovery (AGENTS.md), the project agents and the project plugins. With that switch set OpenCode falls back to `~/.claude/CLAUDE.md`, so the skip also sets `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`. The project plugins carry the repository's guard hooks, so the runtime builds a per-run folder under the OS temp folder and points `OPENCODE_CONFIG_DIR` at it. That folder links every entry of the global config folder except its own `plugin/` and `plugins/` folders, and gathers the global and project plugin files into one `plugins/` folder, linking each real file once, so the global config, the global and repository plugins and the inline config all still load. The runtime removes the folder when the run's process exits. The project agents and the project MCP servers stay off. These switches and the figure below were observed on OpenCode 2.5.1, the release this reference is pinned to. Measured on one `deepseek-v4.1-flash` call, the skip cut the prompt from about 20,000 to about 12,500 tokens.
 - `compactAtTokens` is not supported: OpenCode compacts at the model's window minus `compaction.buffer` (tokens or a percentage), with no absolute threshold, and the command builder does not know each model's window. The runtime reports it on stderr.
 
 The deep-loop config templates turn a default budget on (`compactAtTokens` 160000, `toolOutputBytes` 16000, `skipProjectContext` null); `/deep:research` and `/deep:review` take `--context-budget=<json>` to change it and `--context-budget=off` to drop it.

@@ -8,8 +8,9 @@
 // A drained run's record names its event key while a manual run's record
 // writes null for the event key and the workflow.
 
-import { readFileSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -34,10 +35,11 @@ import {
   writeGenerationStamp,
 } from '../lib/state-root.js';
 import { drain } from './queue-support.js';
-import { botWorld } from './runner-support.js';
+import { botWorld, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir, tempSkilledTree } from './support.js';
 
 import type { RunRecord } from '../lib/run-record.js';
+import type { BotWorld } from './runner-support.js';
 
 afterEach(cleanupTemp);
 
@@ -134,6 +136,25 @@ describe('run record', () => {
     const wrong = fullRecord(runFolder, 'r4');
     (wrong.posture as { confinement?: unknown }).confinement = 'container';
     expect(writeRunRecord(stateRoot, wrong)).toMatchObject({ reason: 'record-field-invalid', detail: 'posture.confinement' });
+  });
+
+  it('carries the opt-out of the locked start, and reads a record written before the field as locked', () => {
+    const { stateRoot, runFolder } = setup();
+    const optedOut = fullRecord(runFolder, 'r2');
+    optedOut.posture = { ...optedOut.posture, lockedStart: false };
+    expect(writeRunRecord(stateRoot, optedOut).ok).toBe(true);
+    const read = readRunRecord(stateRoot, IDENTITY, 'r2');
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.posture.lockedStart).toBe(false);
+
+    expect(writeRunRecord(stateRoot, fullRecord(runFolder, 'r3')).ok).toBe(true);
+    const older = readRunRecord(stateRoot, IDENTITY, 'r3');
+    if (!older.ok) throw new Error(older.reason);
+    expect('lockedStart' in older.value.record.posture).toBe(false);
+
+    const wrong = fullRecord(runFolder, 'r4');
+    (wrong.posture as { lockedStart?: unknown }).lockedStart = 'false';
+    expect(writeRunRecord(stateRoot, wrong)).toMatchObject({ reason: 'record-field-invalid', detail: 'posture.lockedStart' });
   });
 
   it('keeps one delivery entry per target, in order', () => {
@@ -314,6 +335,23 @@ describe('worktree evidence', () => {
     const silent = { ...kept, evidence: { ...kept.evidence, worktree: { ...worktree, keptReason: null } } };
     expect(writeRunRecord(stateRoot, silent)).toEqual({ ok: false, reason: 'worktree-kept-without-reason' });
   });
+
+  it('carries the work commit of a tree, reads a record without one and refuses anything but a full commit id', () => {
+    const { stateRoot, runFolder } = setup();
+    const worktree = { postureSource: 'definition' as const, baseCommit: 'a'.repeat(40), links: [], createdDirs: [], setupMs: 1, disposition: 'removed' as const, keptReason: null, detail: null };
+    const withTree = (extra: Record<string, unknown>) => ({ ...fullRecord(runFolder), evidence: { ...fullRecord(runFolder).evidence, worktree: { ...worktree, ...extra } } });
+    for (const workCommit of ['a'.repeat(40), 'b'.repeat(64)]) {
+      expect(writeRunRecord(stateRoot, withTree({ workCommit })).ok).toBe(true);
+      const read = readRunRecord(stateRoot, IDENTITY, 'r1');
+      expect(read.ok && read.value.record.evidence.worktree?.workCommit).toBe(workCommit);
+    }
+    expect(writeRunRecord(stateRoot, withTree({})).ok).toBe(true);
+    const old = readRunRecord(stateRoot, IDENTITY, 'r1');
+    expect(old.ok && old.value.record.evidence.worktree).toEqual(worktree);
+    for (const workCommit of ['abc123', 'A'.repeat(40), 'main', '', null, 7]) {
+      expect(validateRunRecord(withTree({ workCommit })), String(workCommit)).toEqual({ ok: false, reason: 'record-field-invalid', detail: 'evidence.worktree.workCommit' });
+    }
+  });
 });
 
 describe('WF-14 a run record names its workflow and event key', () => {
@@ -379,6 +417,66 @@ describe('WF-14 a run record names its workflow and event key', () => {
     expect(raw.request.eventKey).toBeNull();
     expect('workflow' in raw).toBe(true);
     expect(raw.workflow).toBeNull();
+  }, 120_000);
+});
+
+describe('the start of a run', () => {
+  const bot = (...lines: string[]) => ['---', 'id: start', 'trigger: {kind: manual}', 'runtime: {kind: cli-codex}', 'isolation: shared', ...lines, '---', 'Answer.', ''].join('\n');
+
+  /** The posture a run's record holds and the arguments its dispatch receipt holds. */
+  function startOf(world: BotWorld, runId: string) {
+    const read = readRunRecord(world.stateRoot, IDENTITY, runId);
+    if (!read.ok) throw new Error(read.reason);
+    const { posture, evidence } = read.value.record;
+    const receipt = JSON.parse(readFileSync(join(evidence.receiptDir as string, `dispatch-${runId}.intent.json`), 'utf8')) as { facts: { args: string[] } };
+    return { posture, args: receipt.facts.args };
+  }
+
+  it('is locked until the bot opts out, and the edit waits for a new approval', async () => {
+    const world = botWorld();
+    writeBot(world, 'start', bot());
+    // A manual run approves the bytes it ran.
+    const locked = await runBot(world.input('start'));
+    expect(locked.kind, JSON.stringify(locked)).toBe('completed');
+    const lockedStart = startOf(world, locked.runId as string);
+    expect('lockedStart' in lockedStart.posture).toBe(false);
+    expect(lockedStart.args).toContain('--ignore-user-config');
+
+    writeBot(world, 'start', bot('locked_start: false'));
+    const unattended = await runBot(world.input('start', { request: { kind: 'queued', requestId: 'rq-start', source: 'test', firedSlot: null, prompt: '' } }));
+    expect(unattended).toMatchObject({ kind: 'refused', cause: 'definition-drifted' });
+
+    const open = await runBot(world.input('start'));
+    expect(open.kind, JSON.stringify(open)).toBe('completed');
+    const openStart = startOf(world, open.runId as string);
+    expect(openStart.posture.lockedStart).toBe(false);
+    expect(openStart.args).toContain('--ignore-rules');
+    expect(openStart.args).not.toContain('--ignore-user-config');
+    expect(openStart.args.join(' ')).not.toContain('web_search');
+  }, 120_000);
+
+  it('says that the bot opted out in the file a killed run is closed from, and in the record of a run refused early', async () => {
+    const world = botWorld();
+    writeBot(world, 'start', bot('locked_start: false'));
+    const { leases } = identityStatePaths(world.stateRoot, IDENTITY);
+    let side: { seed: { posture: RunRecord['posture'] } } | null = null;
+    // The command is built before a child is reported, so this is what a drain finds after a hard kill,
+    // and all it ever finds for a provider sandbox that reports no pid.
+    await runBot(world.input('start', {
+      buildCommand: () => {
+        const name = readdirSync(leases).find((file) => file.endsWith('.run.json')) as string;
+        side = JSON.parse(readFileSync(join(leases, name), 'utf8')) as typeof side;
+        throw new Error('stop before the child');
+      },
+    }));
+    expect(side).toMatchObject({ seed: { posture: { lockedStart: false } } });
+
+    writeBot(world, 'start', bot('locked_start: false', 'memory: false'));
+    const refused = await runBot(world.input('start', { request: { kind: 'queued', requestId: 'rq-early', source: 'test', firedSlot: null, prompt: '' } }));
+    expect(refused).toMatchObject({ kind: 'refused', cause: 'definition-drifted' });
+    const read = readRunRecord(world.stateRoot, IDENTITY, refused.runId as string);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.value.record.posture.lockedStart).toBe(false);
   }, 120_000);
 });
 

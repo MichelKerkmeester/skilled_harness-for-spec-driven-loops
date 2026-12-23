@@ -1,24 +1,24 @@
 ---
 title: "Core workflow infrastructure"
-description: "Shared workflow modules that load configuration, build titles and topics, edit frontmatter, review post-save output and persist packet continuity."
+description: "Shared workflow modules that load configuration, build titles, score quality, stop thin saves and persist packet continuity, plus the helpers no save uses any more."
 trigger_phrases:
   - "core workflow infrastructure"
   - "memory-indexer"
   - "post-save review"
   - "quality scorer"
   - "indexing pipeline"
-version: 1.6.0.7
+version: 1.6.1.0
 ---
 
 # Core Workflow Infrastructure
 
 ## 1. OVERVIEW
 
-Core Workflow Infrastructure is the shared execution layer that turns captured session data into governed memory files and searchable index rows.
+Core Workflow Infrastructure is the shared execution layer that turns saved session data into packet continuity.
 
-Retired in part: `memory-indexer.ts` and the vector index it wrote left with the memory MCP server, and the catalog's "What This Catalog No Longer Covers" table in `../feature-catalog.md` says where each retired surface went. The remaining modules below still run.
+Retired in part: `memory-indexer.ts` and the vector index it wrote left with the memory MCP server, and the catalog's "What This Catalog No Longer Covers" table in `../feature-catalog.md` says where each retired surface went. `frontmatter-editor.ts` and `topic-extractor.ts` are still in the folder, but no production code imports them. The post-save review is called on every save and skips each one, because a save hands it the packet folder instead of a file.
 
-Instead of being one runtime entry point, this group is a set of internal building blocks. Together they load and validate workflow configuration, derive titles and topics, score quality, decide whether indexing is allowed, patch frontmatter metadata, review saved output for silent regressions, and persist embeddings plus indexing metadata into the spec-doc record database.
+Instead of being one runtime entry point, this group is a set of internal building blocks. Together they load and validate workflow configuration, derive titles, score quality and stop a save that carries too little evidence or scores too low.
 
 ---
 
@@ -30,21 +30,30 @@ Instead of being one runtime entry point, this group is a set of internal buildi
 
 ### Core Behavior
 
-`memory-indexer.ts` is the write-side persistence bridge from rendered markdown into the vector index. It builds weighted embedding text, generates embeddings with guarded error handling, extracts trigger phrases from either pre-extracted values or raw content, merges manual trigger phrases when present, derives an `importanceWeight` from content length, anchor density, recency, and base weight, reads quality metadata from content, writes the row through `vectorIndex.indexMemory()`, drops a database-updated marker file, and updates `metadata.json` with embedding status, model name, dimensions, timestamps, and failure reasons when available.
+`memory-indexer.ts` (removed with the memory server) was the write-side bridge from rendered markdown into the vector index. A save now writes no embedding and no index row.
 
-`post-save-review.ts` is the JSON-mode safety net that runs after a spec-doc record file is written. It rereads the saved file, parses frontmatter plus the fenced `## MEMORY METADATA` YAML block, and compares the on-disk result against the original payload to catch silent overrides or losses. The review currently checks for generic titles, path-fragment trigger phrases, missing manual trigger phrases, tier mismatches, zero `decision_count` despite supplied decisions, context-type mismatches, and boilerplate descriptions. Findings are graded as `HIGH`, `MEDIUM`, or `LOW`, can be converted into a capped score penalty, and are printed in a machine-readable review block.
+`post-save-review.ts` compares one saved file with the original payload. `workflow.ts` calls it at the end of every save and passes the packet folder. The review skips a folder and it skips every save that is not in `json` mode, so a save prints `POST-SAVE QUALITY REVIEW -- SKIPPED` and gets no findings. When a caller passes a file or its text, the review parses the frontmatter plus the fenced `## MEMORY METADATA` YAML block and checks for generic titles, path-fragment trigger phrases, missing manual trigger phrases, tier mismatches, zero `decision_count` despite supplied decisions, context-type mismatches, and boilerplate descriptions. Findings are graded as `HIGH`, `MEDIUM`, or `LOW`, can be converted into a capped score penalty, and are printed in a machine-readable review block. Only the tests use it that way.
 
 ### Scoring & Ranking
 
-`quality-scorer.ts` computes the pre-index quality score for a generated memory. It scores trigger phrases, key topics, file descriptions with provenance-sensitive trust weighting, content length combined with primary-title specificity, leaked HTML detection, and observation-title deduplication. It then applies contamination penalties, caps low-quality outputs when semantic sufficiency fails, and returns both normalized and percentage-style scores together with warnings, quality flags, dimension breakdowns, and insufficiency metadata.
+`runtime/cli/extractors/quality-scorer.ts` computes the quality score of a save. Text that is not empty starts at 1.0, and only penalties and caps lower it. The scorer does not judge trigger phrases, topics, file descriptions or length itself:
 
-`topic-extractor.ts`, `title-builder.ts`, and `frontmatter-editor.ts` supply the main content-shaping helpers. Topic extraction prefers summary text plus decision titles and rationales, intentionally excludes spec-folder path fragments, and uses aggressive stopword filtering with bigram extraction. Title building normalizes and truncates memory titles, converts slugs into readable titles without breaking date-like hyphens, appends dashboard suffixes like `[spec/file]`, and can extract a normalized spec title from `spec.md`. Frontmatter editing injects `quality_score`, `quality_flags`, and `spec_folder_health`, renders YAML trigger-phrase blocks safely, and guarantees minimum trigger phrases and semantic topics using filtered folder and file tokens with conservative fallback values.
+- Each failed validation rule costs 0.10 at high severity, 0.03 at medium and 0.01 at low.
+- Medium contamination caps the score at 0.85 and high contamination at 0.60. Low contamination only adds a warning.
+- The semantic sufficiency score is a cap. When the sufficiency check fails, the cap is 0.6 times that score.
+- A session with at least one message, more than 10 tool calls and fewer than 0.05 messages for each call loses 0.15.
+
+Empty text scores 0. The result holds the score as a fraction and as a percentage, with warnings, quality flags, one pass or fail entry for each rule and the sufficiency data.
+
+`title-builder.ts` is the content-shaping helper that a save uses. It normalizes and truncates titles, converts slugs into readable titles without breaking date-like hyphens and extracts a normalized spec title from `spec.md`. Its `buildMemoryDashboardTitle` returns the title without a suffix and has no production caller.
+
+Two more helpers have no production caller. `topic-extractor.ts` prefers summary text plus decision titles and rationales, excludes spec-folder path fragments and uses stopword filtering with bigram extraction. Only tests import it. `frontmatter-editor.ts` injects `render_quality_score`, `render_quality_flags`, and `spec_folder_health`, renders YAML trigger-phrase blocks safely, and guarantees minimum trigger phrases and semantic topics using filtered folder and file tokens with conservative fallback values.
 
 ### Quality Gates & Validation
 
-`quality-gates.ts` is the narrow decision point for whether a rendered spec-doc record should be indexed at all. It blocks indexing when the file was deduplicated instead of written, when the template contract fails, when semantic sufficiency fails, when the quality score falls below the configured threshold, or when validation disposition requires either write-without-index or full abort. It also formats the semantic-sufficiency rejection string using the shared evidence-count payload so callers can report a consistent failure reason.
+`workflow.ts` holds the two evidence gates of a save. It throws `INSUFFICIENT_CONTEXT_ABORT` when semantic sufficiency fails and `QUALITY_GATE_ABORT` when the quality score falls below the configured threshold. `quality-gates.ts` formats the first message from the shared evidence counts. It also still exports the index decision `shouldIndexMemory`, which nothing calls because a save has no index step.
 
-Taken together, these files are the reusable infrastructure beneath the higher-level workflow and CLI commands. They do not define the whole user-facing workflow by themselves, but they hold the policy, scoring, metadata, and persistence mechanics that the rest of the continuity writer depends on.
+Taken together, these files are the reusable infrastructure beneath the higher-level workflow and CLI commands. They do not define the whole user-facing workflow by themselves, but they hold the policy, scoring and persistence mechanics that the rest of the continuity writer depends on.
 
 ---
 
@@ -56,11 +65,11 @@ Taken together, these files are the reusable infrastructure beneath the higher-l
 |------|-------|------|
 | `.skilled/skills/system-spec-kit/runtime/cli/core/config.ts` | Configuration core | Loads JSONC workflow settings, validates merged values, exports immutable config, and discovers active specs directories |
 | `.skilled/skills/system-spec-kit/runtime/cli/core/memory-indexer.ts` (removed with the memory server) | Indexing core, retired | Generates embeddings, extracts triggers, computes indexing metadata, writes memory rows, and updates embedding status metadata |
-| `.skilled/skills/system-spec-kit/runtime/cli/core/post-save-review.ts` | Review core | Compares saved memory files against the original payload and produces severity-graded post-save quality findings |
-| `.skilled/skills/system-spec-kit/runtime/cli/core/topic-extractor.ts` | Extraction helper | Derives semantic topics from summaries and decision text while filtering simulated and path-fragment noise |
-| `.skilled/skills/system-spec-kit/runtime/cli/core/quality-gates.ts` | Policy helper | Decides whether indexing may proceed and formats semantic-sufficiency abort reasons |
-| `.skilled/skills/system-spec-kit/runtime/cli/core/title-builder.ts` | Naming helper | Normalizes memory titles, builds dashboard-safe titles, and extracts normalized spec titles from `spec.md` |
-| `.skilled/skills/system-spec-kit/runtime/cli/core/frontmatter-editor.ts` | Metadata helper | Injects quality and health fields into frontmatter and guarantees minimum trigger/topic metadata |
+| `.skilled/skills/system-spec-kit/runtime/cli/core/post-save-review.ts` | Review core | Compares one saved file against the original payload and grades the findings. A save passes the packet folder, which the review skips |
+| `.skilled/skills/system-spec-kit/runtime/cli/core/topic-extractor.ts` | Extraction helper, no production caller | Derives semantic topics from summaries and decision text while filtering simulated and path-fragment noise |
+| `.skilled/skills/system-spec-kit/runtime/cli/core/quality-gates.ts` | Message helper | Formats the semantic-sufficiency abort message. Its index decision `shouldIndexMemory` has no caller |
+| `.skilled/skills/system-spec-kit/runtime/cli/core/title-builder.ts` | Naming helper | Normalizes and truncates titles, turns slugs into titles and extracts normalized spec titles from `spec.md` |
+| `.skilled/skills/system-spec-kit/runtime/cli/core/frontmatter-editor.ts` | Metadata helper, no production caller | Injects quality and health fields into frontmatter and guarantees minimum trigger/topic metadata |
 
 ---
 

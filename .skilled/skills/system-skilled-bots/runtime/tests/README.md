@@ -12,9 +12,9 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-This folder is the executable test surface for the bots runtime. Each .vitest.ts file covers one `lib/` module or one end-to-end behavior of a verb. Six support files back those suites, five building the temp worlds they share and one switching the stress run on. A shell harness drives the post-commit hook leg, and another drives the post-rewrite leg.
+This folder is the executable test surface for the bots runtime. Each .vitest.ts file covers one `lib/` module, one module of the software factory or one end-to-end behavior of a verb. Six support files at the top of the folder back the bots suites, five building the temp worlds they share and one switching the stress run on. The factory suites have their own worlds, fakes and drivers in `support/`. A shell harness drives the post-commit hook leg, and another drives the post-rewrite leg.
 
-Every test works in temp folders outside the checkout: a temp state root, temp repositories, a temp Skilled tree and a temp agents folder. Executors are stubs first on a PATH that holds nothing else, and `launchctl` is answered by an in-process stand-in. Channel suites send through a scripted fake transport, so no test opens a socket. No test calls a model or the real scheduler, and none writes the operator's state root or agents folder.
+Every test works in temp folders outside the checkout: a temp state root, temp repositories, a temp Skilled tree and a temp agents folder. Executors are stubs first on a PATH that holds nothing else, and `launchctl` is answered by an in-process stand-in. Channel suites send through a scripted fake transport and open no socket. The factory suites reach ClickUp, GitHub and Figma through loopback fakes and git through local repositories. No test calls a model or the real scheduler, and none writes the operator's state root or agents folder.
 
 ---
 
@@ -23,6 +23,7 @@ Every test works in temp folders outside the checkout: a temp state root, temp r
 ```text
 tests/
 ├── fixtures/                 # BOT.md inputs, stub binaries and child drivers
+├── support/                  # Factory test world, fake APIs and process drivers
 ├── support.ts                # Temp worlds and isolated git
 ├── runner-support.ts         # Runner worlds with a stub codex on PATH
 ├── queue-support.ts          # Queue folders, records and one drain pass
@@ -31,6 +32,7 @@ tests/
 ├── stress-support.ts         # The stress-run switch and the repetitions a case asks for
 ├── post-commit-leg.test.sh   # Hook harness, run by hand
 ├── post-rewrite-leg.test.sh  # Amend and rebase harness, run by hand
+├── factory-*.vitest.ts       # Software factory suites for ../factory/ and factory.cjs
 └── *.vitest.ts               # One suite per module or behavior
 ```
 
@@ -53,13 +55,13 @@ tests/
 
 | File | Responsibility |
 |---|---|
-| `definition.vitest.ts` | Worked BOT.md shapes, rejected definitions, isolation resolution, the author template, executor bounds and the event start. |
+| `definition.vitest.ts` | Worked BOT.md shapes, rejected definitions, isolation resolution, the author template, executor bounds and the event start. Also the `locked_start` key. |
 | `repo-config.vitest.ts` | `readRepoConfig` defaults, the `fatigueThreshold` key with its default of 10 and named refusals. |
 | `identity.vitest.ts` | The shared resolver shape, `identityGuard`, two checkouts of one origin and `identityKey`. |
 | `identity-refusal.vitest.ts` | A repository with no remote and no declared identity cannot enqueue and writes nothing. |
 | `state-root.vitest.ts` | `userStateRoot`, the user-level layout, run folders and placement guards. |
 | `approval.vitest.ts` | Unattended runs refuse a bot nobody approved and a `BOT.md` or bots config changed since approval, never run a planted precheck and run again once a manual run approves the change. |
-| `run-record.vitest.ts` | Record validation, the `awaiting-decision` exit and worktree evidence. The event key and workflow fields. |
+| `run-record.vitest.ts` | Record validation, the `awaiting-decision` exit and worktree evidence. The event key and workflow fields. The `workCommit` of a tree made at a given commit and its refusal when it is no full commit id. |
 | `switches.vitest.ts` | The disable and pause stop files. |
 | `needs-you.vitest.ts` | Needs-you item validation, derived state and the `failure-notice` kind that holds no bot. |
 | `cron-translator.vitest.ts` | Cron field forms expanded to calendar dictionaries with each refusal asserted by id, plus the preview of a cron string's next five fire times in its zone. |
@@ -88,13 +90,13 @@ tests/
 | `run-logic-review.vitest.ts` | A stalled run kept out of the failure streak, a run that reports on stderr and still works left alone, and a stall bound refused for a kind that writes nothing until it ends. A provider wait with no queue behind it counts toward the streak and tells the failure targets on a manual run, while a queued run leaves it to the queue. `bots stop` says stopped only for a run the stop ended, the until continuation series carries through a parked continuation and its resume, and `bots runs show` refuses another repository's run without `--all` and is refused inside a bot run. |
 | `leftover-child.vitest.ts` | A dead run's child that still works, shown in the activity read as a leftover child that holds the bot and ended by `bots stop`. A child whose group outlives SIGKILL is never reported ended. |
 | `side-file-before-token.vitest.ts` | The child a run spawns is named in the lease side file before its start token is read, so a run that dies inside the `ps` read still leaves a child the next drain can see. |
-| `dispatch.vitest.ts` | The secret-literal detector, the bot prompt, the decision marker parser and the final answer reader. |
+| `dispatch.vitest.ts` | The secret-literal detector, the bot prompt, the decision marker parser and the final answer reader. Also the start command a bot run gets, locked by default, and the read folder of a read-only Claude run. |
 | `dispatch-group.vitest.ts` | The bots dispatch awaits an asynchronous audited runner that runs the child in its own process group, so a timed-out run ends the grandchild its executor started after a 5-second kill grace. The event loop keeps turning while it runs, so the lease heartbeat lands. A run's 10-minute lease records the owner start token in `owner_start_token`. |
 | `executor-login.vitest.ts` | One login probe per executor kind through the real dispatch, with fake executors first on PATH and HOME an empty folder: a claude fake passes with `CLAUDE_CODE_OAUTH_TOKEN` and fails `not logged in` without it, a fake whose status command passes still fails, and a hung fake reports `timeout`, and a fake that echoes the prompt fails. The vault fills the claude token, each metered provider key is refused `metered-key-in-run` or `vibe-metered-key` unless the bot sets `metered: true`, and the `executor-login` setup step probes every kind after a failure, read-only, from the environment a scheduled run gets, so a key or token only the setup shell holds never passes and no file the walk wrote holds the credential. `bots schedule install --metered` reaches the installer and the other schedule actions refuse it. |
 | `no-update.vitest.ts` | The no-update marker read only at the start of a line. A run that reports no update completes, marks its record and tells no declared target, while a run with news still tells its targets, the reply to a chat that asked is kept, and the quiet outcome is named on the activity row. |
-| `posture.vitest.ts` | The posture matrix over executor kinds. |
+| `posture.vitest.ts` | The posture matrix over executor kinds. The opt-out of the locked start. |
 | `result-ledger.vitest.ts` | Result events through the append gateway, stored once per key. |
-| `isolation.vitest.ts` | Worktree placement, removal, a tree kept for gitignored changes, worktree runs through the runner and a parked worktree run with its resume. |
+| `isolation.vitest.ts` | Worktree placement, removal, a tree kept for gitignored changes, worktree runs through the runner and a parked worktree run with its resume. Also a tree at a work commit with its refusals, `releaseBotWorktree` and a release that was killed halfway. |
 | `session-resume.vitest.ts` | Each executor kind that can name its session mapped to its arguments and every other kind mapped to none. A pi bot runs under the session id its record keeps and reopens that session after the answer, a claude session resumes only while the harness still holds its transcript, and a kind with no session flag gets no session and a cold resume. |
 | `delivery.vitest.ts` | Target resolution, the one notice a failure streak gets, the fatigue threshold reached through a run and the desktop channel sent to a stub that counts calls. Off macOS a desktop target goes to the chat linked first, or records local-only with `desktop unavailable on linux`, and macOS keeps the desktop sender. |
 | `import-closure.vitest.ts` | The module graph of a light verb. `status`, `installer`, `event-intake`, `run-context`, `run-history`, `needs-you` and `request-queue` reach none of `runner`, `request-drain`, `answer` or `channel-whatsapp`, and every listener entry reaches no runner either. Each light verb prints the document and the exit a full load prints. Started from `bots.cjs`, `status`, `activity`, `runs`, `routines`, `inbox`, an empty `drain` and each listener load no runner module, and every listener refuses `secret-unknown` before it binds a port. |
@@ -103,7 +105,7 @@ tests/
 
 | File | Responsibility |
 |---|---|
-| `request-record.vitest.ts` | The idempotency key comes from the event, never the body, and a resume keys on its item. |
+| `request-record.vitest.ts` | The idempotency key comes from the event, never the body, and a resume keys on its item. The `workCommit` of a request. |
 | `request-queue.vitest.ts` | Every queue move is one rename between sibling folders. Quarantined requests grouped by reason. |
 | `pid-reuse.vitest.ts` | A claim whose owner pid now belongs to a later process reads as orphaned. An owner sidecar with no `startToken` keeps the pid rule, and a claim records the `startToken` of the process that took it. |
 | `lease-refresh-window.vitest.ts` | A holder refreshing its lease in a tight loop in its own process is never displaced by a second acquirer, because the refresh renames a fresh record over the lease. |
@@ -129,7 +131,7 @@ tests/
 | `capability-report.vitest.ts` | One row per catalog feature from a vitest report and a cargo log: pass only when every listed test passed, fail on any failure, not run for a feature with no automated test or a missing result, and the shipped catalog read with no results. |
 | `payload-contract.vitest.ts` | The chat transcript, the conversation list and the inbox with grants printed by a real CLI, held to their frozen shapes in `fixtures/payload-shapes.json` under one payload contract, every key of the crate's samples still printed, and the keys a crate sample still lacks named exactly. |
 | `queue-property.vitest.ts` | A `fast-check` property test over random enqueue, claim, crash, retry and drain sequences, with seed 20261205 and 60 runs. A request sits in one folder. No request is dispatched again once a run of it has completed or a drain died holding it. Attempts stay within the retry bound. Every request ends in done or quarantine. |
-| `queued-run.vitest.ts` | A drained request's prompt reaches the run, and the runner writes its record once. |
+| `queued-run.vitest.ts` | A drained request's prompt reaches the run, and the runner writes its record once. A queued run at a work commit. |
 | `resume.vitest.ts` | Resume requests keyed by the needs-you item, drained like any request, and scheduled or queued runs held while an answered item waits for its resume. |
 | `answer.vitest.ts` | `bots answer` records the answer before one resume request, refuses any answer but `dismiss` on a failure notice, and items can expire. The surface stored on the answer. |
 | `event-intake.vitest.ts` | The three adapter rows, the listener's size, signature and timestamp checks, one request per matched bot, the seen marker prune at start and the `intake:<provider>` job install. |
@@ -139,15 +141,15 @@ tests/
 
 | File | Responsibility |
 |---|---|
-| `installer.vitest.ts` | The install transaction, the disabled default, preflight with its `registered-roots-unreadable` refusal, uninstall, the drain job, the pinned state root and identity, the approval install and enable write, and job environments resolved from other shells. Also a channel listener's kept-alive job, its `listen.<channel>` record key and its refusal of a channel no listener job runs. Also the held `daemon:signal` and `tunnel:whatsapp` jobs with their `daemon.signal` and `tunnel.whatsapp` records, the daemon's loopback address and its lack of an account argument, a quick and a named tunnel command line with no token, the tool taken from PATH, a tunnel reinstall keeping the kind its record holds, and the `tool-path-invalid` and `tunnel-kind-invalid` refusals. Also `tunnel:intake`, the named `skilled-bots-intake` tunnel to the intake's port with its port kept on reinstall, its quick, service-port and missing-tool refusals and `--tunnel own`, which installs nothing. Also the `metered-key-in-unit` refusal of a job that would start with each metered provider key, the `scheduler-env-unreadable` refusal when the scheduler's environment cannot be read, the launchd read one key at a time, and the same install under `--metered`. |
+| `installer.vitest.ts` | The install transaction, the disabled default, preflight with its `registered-roots-unreadable` refusal, uninstall, the drain job, the pinned state root and identity, the approval install and enable write, and job environments resolved from other shells. Also a channel listener's kept-alive job, its `listen.<channel>` record key and its refusal of a channel no listener job runs. Also the held `daemon:signal` and `tunnel:whatsapp` jobs with their `daemon.signal` and `tunnel.whatsapp` records, the daemon's loopback address and its lack of an account argument, a quick and a named tunnel command line with no token, the tool taken from PATH, a tunnel reinstall keeping the kind its record holds, and the `tool-path-invalid` and `tunnel-kind-invalid` refusals. Also `tunnel:intake`, the named `skilled-bots-intake` tunnel to the intake's port with its port kept on reinstall, its quick, service-port and missing-tool refusals and `--tunnel own`, which installs nothing. Also the `metered-key-in-unit` refusal of a job that would start with each metered provider key, the `scheduler-env-unreadable` refusal when the scheduler's environment cannot be read, the launchd read one key at a time, and the same install under `--metered`. Also the software factory job: install, reinstall, enable, uninstall and its refusals. |
 | `setup-bootstrap.vitest.ts` | Stage one of `bots setup` driven in process with a fake Node version, a fake resolver and a fake runner, so no case runs npm or touches a real tree. The check names the missing deps with both `npm ci` commands and never the module error, a ready tree proceeds and prints nothing, a node outside the engines range fails before any npm call, and a yes runs exactly the two calls in order after the consent names the tree's real path and says npm runs install scripts. A failed first call stops before the second, and a recheck that still finds tsx missing fails. |
-| `cli-setup.vitest.ts` | The `bots setup` verb driven in process with no tty, so the plan prints one command per line, `setup-needs-tty` exits 4 and the state root stays byte-identical. The guards refuse a bot child before any parse or check and a missing dependency before the runtime loads, `--check` prints one line per step with its exit and its `--json` document, a record entry with no undo is refused by name, a `skilledTree` the config step writes is the tree the later steps use, and the FS-11 doctor routes reach setup read-only with no writing form. |
+| `cli-setup.vitest.ts` | The `bots setup` verb driven in process with no tty, so the plan prints one command per line, `setup-needs-tty` exits 4 and the state root stays byte-identical. The guards refuse a bot child before any parse or check and a missing dependency before the runtime loads, `--check` prints one line per step with its exit and its `--json` document, a record entry with no undo is refused by name, a `skilledTree` the config step writes is the tree the later steps use, and the FS-11 doctor routes reach setup read-only with no writing form. Also `bots setup factory`. |
 | `first-run-setup.vitest.ts` | The first run walked end to end over a temp checkout. FS-03 config is shown and written only after yes, with an identity two remote-less repos do not share and state folders at 0700, FS-04 lands a first bot from the default recipe that the real checker passes, FS-05 installs and enables the drain job after one yes and takes it back when enable fails, FS-06 offers the commit trigger only for a git-hook bot, FS-07 builds the screen from source and offers `brew install rust` when cargo is missing, FS-08 asks one question per channel, and FS-10 removes only what setup itself did. Every write and delete stays inside the checkout. |
 | `status-index.vitest.ts` | Index build and rebuild parity, retention bounds and what retention never deletes. The row count of one identity. |
 | `status.vitest.ts` | Reading `launchctl print`, every row state, needs-you rows, the routine next fire, the reinstall flag and unregister. Each configured channel's listener in the report and its text line. The rule that a listener job draws no bot row. The duration part on a row, quarantined requests by reason and the count `--unregister` hid. |
-| `run-history.vitest.ts` | Run records newest first with the tie order between two runs of one instant and an unmeasured duration or cost kept null, and the `bots runs` verb in text, in JSON and inside a bot run. |
-| `bot-check.vitest.ts` | Runs `../../scripts/bot-check.cjs` on a temp copy of every fixture under `../../scripts/fixtures/` and checks one defect per hard invariant, a folder that differs from its bot id included, and the workflow fixtures with their seven hard ids and two advisories. |
-| `recipe-gate.vitest.ts` | The eight shipped recipes, each with its plain-text definition and `recipe.json` and no markdown, filled with their samples so the definition checker passes every one, and a fill that keeps the origin comment and prints the operator commands. The gate fails the recipe whose definition carries an unknown frontmatter key, lost its origin line or gained a fourth parameter key. A fill refuses an invalid, parent-relative or absolute bot id, a bots or bot folder that is a link, a dangling `BOT.md` link, a value holding a line feed or carriage return or a shell command, a second fill of one id, an unknown recipe and an undeclared parameter. |
+| `run-history.vitest.ts` | Run records newest first with the tie order between two runs of one instant and an unmeasured duration or cost kept null, and the `bots runs` verb in text, in JSON and inside a bot run. The work commit of a kept tree. |
+| `bot-check.vitest.ts` | Runs `../../scripts/bot-check.cjs` on a temp copy of every fixture under `../../scripts/fixtures/` and checks one defect per hard invariant, a folder that differs from its bot id included, and the workflow fixtures with their seven hard ids and two advisories. A bot named `factory` is refused as a reserved id. |
+| `recipe-gate.vitest.ts` | The shipped recipes, each with its plain-text definition and `recipe.json` and no markdown, filled with their samples so the definition checker passes every one, and a fill that keeps the origin comment and prints the operator commands. The gate fails the recipe whose definition carries an unknown frontmatter key, lost its origin line or gained a fourth parameter key. A fill refuses an invalid, parent-relative or absolute bot id, a bots or bot folder that is a link, a dangling `BOT.md` link, a value holding a line feed or carriage return or a shell command, a second fill of one id, an unknown recipe and an undeclared parameter. |
 | `recipe-smoke.vitest.ts` | Every shipped recipe folder read off disk and run once through the stub codex on PATH as a manual run with the network off, the guard that ran printed as one `network-off:` line chosen from `sandbox-exec`, `unshare -rn` and a Node preload. The `/deep:*` recipe is smoked for admission only, and a fake secret stored for a run reaches no run record, run folder or printed line. |
 | `post-commit-leg.test.sh` | Commits through the real post-commit hook in temp repositories and counts what lands in the watched folder of a temp state root. Vitest does not collect it. |
 | `post-rewrite-leg.test.sh` | Amends and rebases through the real post-commit and post-rewrite hooks in temp repositories, and counts the live request each bot keeps for the new sha. Vitest does not collect it. |
@@ -211,7 +213,7 @@ tests/
 | `routine-state.vitest.ts` | The state file at mode 0600, the `until` outcome, the fatigue streak and its one item, the repository threshold and the question that names the most frequent reason, the last run the file records, a refusal with no failure class, runs counted only after `enabledAt`, the streak read from one records listing and the repair of an interrupted write. |
 | `until-continue.vitest.ts` | The continue count parsed and refused outside 1 to 10 or without an `until` check. One continuation keyed by the series after an unmet check, the series stopping at its count, nothing queued when the check is met or the routine sets no count, and a continuation refused once a newer run of the bot has started. |
 | `workflow.vitest.ts` | The workflow file shape and its refusals, the cross-file step check, the `bots workflow check` verb with its exit codes and `--json` document, and the precheck gate that starts no run. |
-| `chain.vitest.ts` | WF-10. The step after one completes queued exactly once, even before the finished step leaves the claimed folder, a step waiting for every step it needs, two workflows one run starts kept apart, and nothing queued once the workflow file drifted or no workflow is approved. The approval owner-only and hashed from the bytes it parsed, the chain lock waited on then taken over, and a ninth step, a second queueing of one step, a chain start from chat or a resume, a continuation after a failed step and a progress file that is torn or names another chain all refused. `bots enqueue` and `bots drain` are refused with exit 2 inside a bot run. The workflow and step recorded on the run the chain queued. A ready chain step whose enqueue fails is reported in one `chain step lost:` notice line, with a normal enqueue and a real duplicate staying quiet and several lost steps listed in one line. |
+| `chain.vitest.ts` | WF-10. The step after one completes queued exactly once, even before the finished step leaves the claimed folder, a step waiting for every step it needs, two workflows one run starts kept apart, and nothing queued once the workflow file drifted or no workflow is approved. The approval owner-only and hashed from the bytes it parsed, the chain lock waited on then taken over, and a ninth step, a second queueing of one step, a chain start from chat or a resume, a continuation after a failed step and a progress file that is torn or names another chain all refused. `bots enqueue` and `bots drain` are refused with exit 2 inside a bot run. The workflow and step recorded on the run the chain queued. A ready chain step whose enqueue fails is reported in one `chain step lost:` notice line, with a normal enqueue and a real duplicate staying quiet and several lost steps listed in one line. A step that handed its task to a vendor queues nothing, and each step that waits for it is named. |
 | `cli-ui.vitest.ts` | `bots ui` handing the screen binary the resolved repo and the Skilled tree, passing its exit code through, `--mono` under `NO_COLOR`, `--ascii`, the `ui-unavailable`, `ui-not-built` and `ui-contract-mismatch` refusals and the unknown-option exit. |
 | `ui-window.vitest.ts` | Where `bots ui` opens: the current terminal by default, a new ghostty, wezterm, kitty or Terminal window when `--terminal` names one, the argv each window gets and a named terminal that runs in place where there is no desktop, each case on a fake filesystem and env so no window opens. |
 
@@ -234,6 +236,67 @@ tests/
 | File | Responsibility |
 |---|---|
 | `doc-truth-markers.vitest.ts` | The `verified-by` markers on the three guides: counted through the deep-loop marker parser, then handed to the deep-loop marker rule, with a missing target, a target that never names the fence script and a named guide path that is not a file failing by file and line, plus the parent-skill check run over this hub. The benchmark recording section, its marked fence whose flag set is run through the recorder, and one recorder run with `--grader operator --evidence-class fake-executor` into a temp reports folder with a synthetic index, which has to write both rows into `source.md` and add a six-cell index row. The playbook completion line and this index naming the same labels. |
+
+### Locked Start and Host Access
+
+| File | Responsibility |
+|---|---|
+| `github-app.vitest.ts` | Token minting for a GitHub App, a key stored as DER included, the token sweep and the credential helper. |
+| `sandbox.vitest.ts` | The sandboxed dispatch path against a fake provider, its isolation boundary, the removal of a sandbox and the start a sandboxed bot gets. |
+| `tsx-own-tsconfig.vitest.ts` | A `tsconfig.json` in the working folder redirects no import of `bots.cjs` or the definition checker. |
+
+### Software Factory
+
+| File | Responsibility |
+|---|---|
+| `factory-profile.vitest.ts` | The profile's fields and defaults, the way from a checkout to its profile, the refusal of a secret in a file, the `check` verb and the example profile of the factory README. |
+| `factory-profile-source.vitest.ts` | The committed `bots/factory.json` in the HEAD commit of the clone against the profile file in the state folder. Also the approval of the committed settings. |
+| `factory-propose.vitest.ts` | The proposal of a profile from a repository's manifests, git and `bots/config.json`. Also the proposed `allowedPaths`. |
+| `factory-setup.vitest.ts` | The steps that fit a factory to a repository, with a fake terminal, vault and token. Also a second repository taken from setup to one pull request. |
+| `factory-state.vitest.ts` | The state folder's file writes and the repository lock, with real processes. |
+| `factory-records.vitest.ts` | The parsers of the work item, bot job, publish job, review record, parity block and standards report, the result line and the plan digest. |
+| `factory-github-client.vitest.ts` | The token purposes, the pull request, comment, issue and check calls, the App's own issues and the token files of a push and a fetch. |
+| `factory-tracker.vitest.ts` | The cases both tracker adapters pass, then what only the ClickUp or the GitHub adapter does, and the clipping of ticket text. Also the App's own issues and the rule issue exception. |
+| `factory-clone-prep.vitest.ts` | The refusals before a reset, the kept work, what a reset removes, the setup command and the parked digest. Also a branch by its name and the packages of a merged commit. |
+| `factory-host-check.vitest.ts` | Each refusal of the host check, with start commands built against the stub executors. |
+| `factory-feeder.vitest.ts` | The ticket rule on plain objects, then whole cycles in a temporary repository against fake ClickUp and GitHub: start, holds, questions, endings, the plan stop and the drain. Also the rule order, the fix rule in a cycle and the repair count. |
+| `factory-feeder-restart.vitest.ts` | What the next cycle makes of one that died, with a real process killed at each checkpoint, a lost resume and a request of a dead cycle. |
+| `factory-verbs.vitest.ts` | `approve`, `approve --profile`, `answer`, `status`, `run`, `ui` and `parity`, mostly by starting `factory.cjs` itself. |
+| `factory-commit-build.vitest.ts` | The clone baseline, the tree and commit built beside the real index and the push to a bare repository. |
+| `factory-diff-guard.vitest.ts` | One planted diff per guard word, a clean diff and the ways a change could hide. Also a change to a rule file and the two rules of a design repair. |
+| `factory-outgoing-text.vitest.ts` | Commit, pull request, comment and ticket comment text, the message rules and the secret scan. Also the text of a rule issue. |
+| `factory-publisher.vitest.ts` | One publish job that opens a pull request, the trees it refuses and the publish program itself. |
+| `factory-publisher-guard.vitest.ts` | A publish that fails part way, one that needs a person's approval and a change to a rule file. |
+| `factory-publisher-pull-request.vitest.ts` | An update of an open pull request, a comment on it and the check of the source commit. |
+| `factory-publisher-start.vitest.ts` | A start without the lock and a kill at every point. |
+| `factory-work-folder.vitest.ts` | A publish from the tree of a bot at the head of a pull request, what can happen in between and a kill. Also the fetch of a pull request head, the release of trees and the reads of its checks. |
+| `factory-ticket-bot.vitest.ts` | Every way a ticket run ends without a publish job and the longest ticket prompt with the shipped recipe. |
+| `factory-review.vitest.ts` | Reading a reviewer's answer, the verdict, the comment and the review rule. |
+| `factory-fix-rule.vitest.ts` | When a repair of an open pull request starts and what its end means. |
+| `factory-upkeep.vitest.ts` | When a chore is due, its packet and what each end of its run means. |
+| `factory-standards.vitest.ts` | Which rule file is checked against which code and which answers of the bot are believed. Also the filing of rule issues and kills around it. |
+| `factory-design-figma.vitest.ts` | The frozen design read from a loopback Figma and each refusal. |
+| `factory-design-map.vitest.ts` | The design map, its Figma links, each refusal by field name and the changes a branch makes to it. |
+| `factory-component-use.vitest.ts` | Whether a page uses the approved component, with each planted fault under its own cause. |
+| `factory-capture.vitest.ts` | One commit of a hostile site built, served and photographed by a real Chrome under confinement. |
+| `factory-parity-compare.vitest.ts` | One clean page and one planted fault per compared property. |
+| `factory-parity-report.vitest.ts` | The handover page, the pull request part and the picture sheet of a design check. |
+| `factory-parity-rule.vitest.ts` | Which repair round is kept, how a check ends and what a killed step finds again. Also the start of a round, the check of the branch, the preparation, the arrival of a task, a request by its id and kills at the checkpoints of a whole check. |
+
+The factory suites use these files.
+
+| File | Responsibility |
+|---|---|
+| `support/factory-support.ts` | A temporary repository as the factory meets it: clone, bare remote, state folder and profile, with options for approved stub bots, a tracker and a runtime tree. |
+| `support/fake-github.ts` | A loopback GitHub with token exchange, pull requests, issues with labels and events, permissions, checks and planned failures, plus job logs, branch rules, own issues and new issues. |
+| `support/fake-clickup.ts` | A loopback ClickUp with the tasks of a list, comments, status writes, tags, attachments, the token's user and planned failures. |
+| `support/factory-publisher-support.ts` | What the publisher suites share: a publish call, a publish that dies at a named point and the readers of what it stored. |
+| `support/factory-publish-driver.cjs` | Runs one publish job in its own process and can kill it at a named point. |
+| `support/factory-feeder-driver.cjs` | Calls one factory function in its own process with the fakes of a world and can kill it at a checkpoint. |
+
+The stub codex takes two directives for these suites. `STUB:write=<file>|<line>` writes one line of a file in the working folder, one directive per line, and exits 8 for a path outside that folder. `STUB:last=<line>` prints that line last, as a bot prints its result line.
+
+To run the factory suites alone, use `npx vitest run tests/factory-` in `runtime/`.
 
 ---
 

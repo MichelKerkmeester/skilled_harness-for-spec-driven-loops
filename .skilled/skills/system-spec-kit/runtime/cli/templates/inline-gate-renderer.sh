@@ -12,7 +12,8 @@ LOADER="$SKILL_ROOT/node_modules/tsx/dist/loader.mjs"
 RENDERER="$SCRIPT_DIR/inline-gate-renderer.ts"
 
 if [[ -f "$LOADER" && -f "$RENDERER" ]]; then
-  exec node --import "$LOADER" "$RENDERER" "$@"
+  # Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
+  exec env TSX_TSCONFIG_PATH="$SKILL_ROOT/tsconfig.json" node --import "$LOADER" "$RENDERER" "$@"
 fi
 
 # Without tsx, or without the TypeScript renderer beside this wrapper, the

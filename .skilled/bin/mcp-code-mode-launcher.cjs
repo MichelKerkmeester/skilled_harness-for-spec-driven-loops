@@ -39,6 +39,9 @@ const SIGNAL_NUMBERS = Object.freeze({
   SIGTERM: 15,
 });
 
+// The server's own shutdown takes up to 5 seconds, so a longer wait never cuts it short.
+const FORCE_KILL_DELAY_MS = 8_000;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. ERROR AND CHILD-PROCESS HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -83,11 +86,13 @@ function runServer({
 
   return new Promise((resolve) => {
     let settled = false;
+    let forceKillTimer = null;
     const signalHandlers = new Map();
 
     const finish = (exitCode, signal) => {
       if (settled) return;
       settled = true;
+      clearTimeout(forceKillTimer);
       removeSignalHandlers(signalHandlers);
 
       if (signal && terminateOnSignal) {
@@ -111,6 +116,9 @@ function runServer({
     for (const signal of Object.keys(SIGNAL_NUMBERS)) {
       const handler = () => {
         if (!childProcess.killed) childProcess.kill(signal);
+        // A server blocked in a write to a full log pipe cannot run its signal handler.
+        // Nothing is logged here, because the launcher shares that pipe and would block too.
+        forceKillTimer ??= setTimeout(() => childProcess.kill('SIGKILL'), FORCE_KILL_DELAY_MS);
       };
       signalHandlers.set(signal, handler);
       process.on(signal, handler);

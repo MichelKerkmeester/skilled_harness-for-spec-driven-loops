@@ -7,7 +7,7 @@ trigger_phrases:
   - "app design research"
   - "screen examples"
   - "ux flow references"
-version: 1.1.11.0
+version: 1.1.12.0
 ---
 
 # mcp-mobbin
@@ -86,7 +86,7 @@ call_tool_chain({
 })
 ```
 
-Expect `{ query, screens[] }` with `id`, `app_name`, `mobbin_url`, `image_url` and `platform` on each screen. That is the declared schema. Live authenticated responses are unexercised, so check the first real response and keep every field the schema does not name.
+Expect `{ query, screens[] }` with `id`, `app_name`, `mobbin_url`, `image_url` and `platform` on each screen. That is the declared schema. This repository records no live search response yet, so check the first real response and keep every field the schema does not name.
 
 **Step 4: Cite the evidence and pair when needed.**
 
@@ -138,7 +138,7 @@ The bridge is HTTP-first with SSE fallback only after an HTTP 404. `mcp-remote` 
 
 Mobbin MCP accepts browser OAuth only: protected-resource discovery, Dynamic Client Registration (RFC 7591), the authorization-code flow with PKCE S256 and the `openid` scope. Access is revocable from Mobbin Account Settings. An unauthenticated request returns HTTP 401 with a `WWW-Authenticate` pointer to the protected-resource metadata. That challenge is expected, not a missing key.
 
-No static API key exists for MCP. The API-key Bearer model belongs to the separate Team and Enterprise REST API, so the manual `env` stays empty. Auth state under `~/.mcp-auth` is operator-owned. End-to-end OAuth through the local bridge is Inferred, not verified.
+No static API key exists for MCP. The API-key Bearer model belongs to the separate Team and Enterprise REST API, so the manual `env` stays empty. Auth state under `~/.mcp-auth` is operator-owned. An authenticated call through the local bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Token refresh and reconnect have no recorded run.
 
 ### Plans And Limits
 
@@ -173,7 +173,7 @@ Skip it when the work is measured extraction, which is `sk-design-md-generator`'
 
 | What you see | Why | Fix |
 |---|---|---|
-| No `mobbin.*` tools resolve in Code Mode | The manual ships disabled and has not been registered in this session, OAuth is incomplete or the registration broke | Run the ask step so `register_manual` registers the manual, then run the doctor script. A missing manual goes to the operator |
+| No `mobbin.*` tools resolve in Code Mode | The manual did not load when Code Mode started, OAuth is incomplete or the registration broke | Run the ask step so `register_manual` registers the manual, then run the doctor script. A missing manual goes to the operator |
 | HTTP 401 before any authorization | The expected protected-resource challenge. The empty `env` is not anonymous access | Operator only: complete browser OAuth on a paid account. Never add an API key, none exists |
 | The browser or OAuth callback fails | Headless session, blocked localhost callback port or timeout | Move to an interactive browser-capable session. No token-paste path exists |
 | The callable name differs from the fixture | Provider or adapter drift since the dated discovery | Use the name `tool_info` returns, fail closed and record a fresh dated fixture |
@@ -191,7 +191,7 @@ No. Mobbin MCP has no API key and no auth env var. Authentication is browser OAu
 
 ### Why do no `mobbin.*` tools resolve in Code Mode?
 
-The `mobbin` manual is in `.utcp_config.json` with `"disabled": true`, so Code Mode skips it at startup and its tools do not exist yet. They appear only after the ask step calls `register_manual` with the `mobbin` entry, which also opens the browser sign-in tab. Operator OAuth is still pending too. Run the doctor script to check the entry. When the doctor reports the manual missing, the registration broke and the operator owns the fix.
+The `mobbin` manual is in `.utcp_config.json` with `"disabled": false`, so Code Mode loads it when it starts. When no `mobbin.*` tool is listed, that load failed, and the ask step calls `register_manual` with the `mobbin` entry to try again. Operator OAuth may still be pending too. Run the doctor script to check the entry. When the doctor reports the manual missing, the registration broke and the operator owns the fix.
 
 ### How do I research a flow or a website section?
 

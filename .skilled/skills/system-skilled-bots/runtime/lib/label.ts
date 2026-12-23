@@ -11,7 +11,8 @@
 // A channel listener's kept-alive job has a label kind of its own, so the
 // sweep that removes a bot whose definition is gone never takes it for one.
 // The Signal daemon, the WhatsApp tunnel and the event intake jobs have label
-// kinds of their own for the same reason.
+// kinds of their own for the same reason. The software factory's job takes its
+// id from here too, so no bot can be given the label it runs under.
 
 import { CONFIGURED_CHANNELS } from './channel.js';
 import { BOT_ID_PATTERN } from './definition.js';
@@ -34,6 +35,9 @@ export const DRAIN_SUFFIX = 'drain';
 
 /** The suffix of the one credential gateway job per repository identity. */
 export const GATEWAY_SUFFIX = 'gateway';
+
+/** The suffix of the one software factory job per repository identity. */
+export const FACTORY_SUFFIX = 'factory';
 
 /** The prefix of a channel listener's label part, followed by the channel name. */
 export const LISTEN_PART_PREFIX = 'listen-';
@@ -63,7 +67,7 @@ export const SKILL_PROPOSALS_BOT_ID = 'skill-proposals';
 export const FIXTURE_CANDIDATES_BOT_ID = 'fixture-candidates';
 
 /** Bot ids a definition may not take, because a label part or a review queue already means something else. */
-export const RESERVED_BOT_IDS: readonly string[] = [DRAIN_SUFFIX, MEMORY_PROPOSALS_BOT_ID, SKILL_PROPOSALS_BOT_ID, GATEWAY_SUFFIX, FIXTURE_CANDIDATES_BOT_ID];
+export const RESERVED_BOT_IDS: readonly string[] = [DRAIN_SUFFIX, MEMORY_PROPOSALS_BOT_ID, SKILL_PROPOSALS_BOT_ID, GATEWAY_SUFFIX, FIXTURE_CANDIDATES_BOT_ID, FACTORY_SUFFIX];
 
 /** The parts a launchd label parses back to: a bot schedule, a repository's queue-drain agent, its credential gateway, one channel's kept-alive listener, the Signal daemon job, the WhatsApp tunnel job or the event intake job. */
 export type ParsedLabel =

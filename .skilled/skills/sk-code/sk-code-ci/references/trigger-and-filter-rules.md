@@ -8,7 +8,7 @@ trigger_phrases:
   - "intentional trigger exception"
 importance_tier: normal
 contextType: general
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # Trigger and Filter Rules
@@ -47,9 +47,9 @@ A twin is **inert** where its tree is absent. The rule still requires it, becaus
 
 Evidence (Skilled example):
 
-- Skilled example: `.github/scripts/check-gate-inputs.sh:112-124` holds the twin matcher. `function twin` at `:116` swaps `.opencode` for `.skilled` and the reverse.
-- `.github/scripts/check-gate-inputs.sh:339` fails a pathspec that has no twin with `twin-one`. The same verdict repeats at `:423` for path filters and `:478` for directories.
-- `.github/scripts/check-gate-inputs.sh:372-375` recognises the `paths:` and `paths-ignore:` keys, in block and inline form.
+- Skilled example: `.github/scripts/check-gate-inputs.sh:112-136` holds the twin matcher. `function twin` at `:122` swaps `.opencode` for `.skilled` and the reverse.
+- `.github/scripts/check-gate-inputs.sh:347` fails a pathspec that has no twin with `twin-one`. The same verdict repeats at `:431` for path filters and `:486` for directories.
+- `.github/scripts/check-gate-inputs.sh:380-381` recognises the `paths:` and `paths-ignore:` keys, in block and inline form.
 - Skilled example: `.github/workflows/repo-rules-corpus.yml:9-12` records the inert `.opencode/repo-rules/**` twin, and `:21-24` repeats it for the `push:` filter.
 
 ---
@@ -90,7 +90,7 @@ A trigger that departs from the norm for a reason is recorded here so a review o
 
 | Label | Workflow | Trigger | Norm departed from | Why | Evidence |
 |---|---|---|---|---|---|
-| intentional-exception | `message-contract.yml` | `push` on `branches: ['**']` | Push to `main` and `skilled/**` only (Skilled example) | Every pushed branch's name and commits are checked, because a local hook can be skipped on any branch. The workflow also holds the only required status context in the branch ruleset | `.github/workflows/message-contract.yml:9`, the comment at `.github/workflows/message-contract.yml:2-6` and the row at `.github/workflows/README.md:74` |
+| intentional-exception | `message-contract.yml` | `push` on `branches: ['**']` | Push to `main` and `skilled/**` only (Skilled example) | Every pushed branch's name and commits are checked, because a local hook can be skipped on any branch. The workflow also holds the only required status context in the branch ruleset | `.github/workflows/message-contract.yml:9`, the comment at `.github/workflows/message-contract.yml:2-6` and the row at `.github/workflows/README.md:81` |
 
 No YAML change is made for this row. The workflow file is correct as written. A report route reads this row before it flags the trigger, so the every-branch push is never reported as drift.
 

@@ -533,7 +533,7 @@ STATUS=FAIL ERROR="[message]"
 
 | Error | Action |
 |-------|--------|
-| Agent dispatch timeout | Retry once with reduced scope, then mark timeout |
+| Agent dispatch timeout | Dispatch the same iteration once more. If it still fails, record it as `error`. Auto mode then continues. Confirm mode shows the error and asks for a decision |
 | State file missing | Reconstruct from iteration files |
 | 3 consecutive failed iterations | Auto mode: stop with reason `error` and enter synthesis with partial findings. Confirm mode only: a checkpoint first asks Retry, Skip or Cancel |
 | Memory save failure | Preserve the `review/` packet as backup |

@@ -16,7 +16,6 @@ import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { freshnessFailure } from '../evals/check-source-dist-alignment.js';
 
-// Mirror the path-resolution pattern used by alignment-drift-fixture-preservation.vitest.ts.
 const SKILL_ROOT = path.resolve(__dirname, '..', '..', '..');
 const REPO_ROOT = path.resolve(SKILL_ROOT, '..', '..', '..');
 const CHECKER_PATH = path.resolve(
@@ -26,17 +25,32 @@ const CHECKER_PATH = path.resolve(
   'evals',
   'check-source-dist-alignment.ts',
 );
+const ESM_ENTRY_PATH = path.join(SKILL_ROOT, 'runtime', 'cli', 'lib', 'esm-entry.ts');
+const TSX_LOADER = path.join(SKILL_ROOT, 'node_modules', 'tsx', 'dist', 'loader.mjs');
 
-function runChecker(cwd: string): { status: number | null; stdout: string; stderr: string } {
-  const result = spawnSync(
-    'npx',
-    ['tsx', CHECKER_PATH],
-    {
-      cwd,
-      encoding: 'utf8',
-      env: process.env,
-    },
+// The checker finds its package root from its own location, so a copy placed in
+// the synthetic root scans that root instead of this repository. The freshness
+// helper is replaced with one that reports fresh, because build state is not
+// what these files exercise.
+function installChecker(workRoot: string): string {
+  const cliRoot = path.join(workRoot, 'runtime', 'cli');
+  const checker = path.join(cliRoot, 'evals', path.basename(CHECKER_PATH));
+  fs.mkdirSync(path.dirname(checker), { recursive: true });
+  fs.mkdirSync(path.join(cliRoot, 'lib'), { recursive: true });
+  fs.writeFileSync(path.join(cliRoot, 'package.json'), '{"type":"module"}\n', 'utf8');
+  fs.copyFileSync(CHECKER_PATH, checker);
+  fs.copyFileSync(ESM_ENTRY_PATH, path.join(cliRoot, 'lib', 'esm-entry.ts'));
+  fs.writeFileSync(
+    path.join(cliRoot, 'lib', 'dist-freshness.cjs'),
+    "process.stdout.write(JSON.stringify({ status: 'fresh', stale: false }));\n",
+    'utf8',
   );
+  fs.symlinkSync(path.join(SKILL_ROOT, 'node_modules'), path.join(workRoot, 'node_modules'), 'dir');
+  return checker;
+}
+
+function runChecker(checker: string): { status: number | null; stdout: string; stderr: string } {
+  const result = spawnSync(process.execPath, ['--import', TSX_LOADER, checker], { encoding: 'utf8' });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
@@ -54,32 +68,35 @@ describe('check-source-dist-alignment orphan detection (F-020-D5-02)', () => {
 
   beforeEach(() => {
     workRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'dist-alignment-test-'));
-    // Synthesize the package-root marker (the checker walks parents until it
-    // finds a folder containing both `runtime` and `scripts`).
-    fs.mkdirSync(path.join(workRoot, 'runtime'), { recursive: true });
-    fs.mkdirSync(path.join(workRoot, 'scripts'), { recursive: true });
-    fs.mkdirSync(path.join(workRoot, 'scripts', 'dist'), { recursive: true });
-    fs.mkdirSync(path.join(workRoot, 'runtime', 'dist'), { recursive: true });
+    // The checker walks parents until one holds `shared`, `runtime` and `runtime/cli`.
+    fs.mkdirSync(path.join(workRoot, 'shared'), { recursive: true });
+    fs.mkdirSync(path.join(workRoot, 'runtime', 'cli'), { recursive: true });
   });
 
   afterEach(() => {
     fs.rmSync(workRoot, { recursive: true, force: true });
   });
 
-  // Followup-actual: vitest-recovery-followup runtime regression exceeds the 30 LOC single-file repair rule
-  it.fails.skip('passes when every dist *.js has a matching source .ts', () => {
+  it('passes when every dist *.js has a matching source .ts and fails on an orphan', () => {
+    const checker = installChecker(workRoot);
     const distLib = path.join(workRoot, 'runtime', 'dist', 'lib');
     const sourceLib = path.join(workRoot, 'runtime', 'lib');
     makeAlignedFile(distLib, sourceLib, 'foo.js', '// aligned\n');
     makeAlignedFile(distLib, sourceLib, 'nested/bar.js', '// aligned\n');
 
-    // Run the real checker against the real repo (it derives the package root
-    // from its own __dirname). We just verify the checker exits cleanly on
-    // the actual repository state — the orphan-detection contract under a
-    // synthetic root is exercised by the next two tests.
-    const result = runChecker(REPO_ROOT);
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain('Source/dist alignment check passed');
+    const aligned = runChecker(checker);
+    expect(aligned.status, aligned.stderr).toBe(0);
+    expect(aligned.stdout).toContain('dist JS files scanned: 2');
+    expect(aligned.stdout).toContain('Source/dist alignment check passed');
+
+    const orphan = path.join(workRoot, 'runtime', 'dist', 'tests', 'gone.js');
+    fs.mkdirSync(path.dirname(orphan), { recursive: true });
+    fs.writeFileSync(orphan, '// orphan\n', 'utf8');
+
+    const orphaned = runChecker(checker);
+    expect(orphaned.status).toBe(1);
+    expect(orphaned.stderr).toContain('1 orphaned dist file(s)');
+    expect(orphaned.stderr).toContain('dist/tests/gone.js');
   });
 
   it('detects an orphan in dist/tests/** (the subtree previously skipped before F-020-D5-02)', () => {

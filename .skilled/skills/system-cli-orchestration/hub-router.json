@@ -1,6 +1,6 @@
 {
   "skill": "system-cli-orchestration",
-  "version": "2.1.9.0",
+  "version": "2.1.11.0",
   "routerPolicy": {
     "defaultMode": null,
     "ambiguityDelta": 1,
@@ -159,7 +159,9 @@
         "cli pi",
         "pi json event stream",
         "pi rpc integration",
-        "pi community package"
+        "pi community package",
+        "ask-pi-to",
+        "use-pi-to"
       ]
     },
     "pi-dispatch": {
@@ -176,7 +178,13 @@
         "system-cli-orchestration",
         "cli dispatch",
         "cross-ai delegation",
-        "executor delegation"
+        "executor delegation",
+        "ask deepseek to",
+        "ask deepseek for",
+        "ask deepseek whether",
+        "use deepseek to",
+        "use deepseek for",
+        "use deepseek flash"
       ]
     },
     "cli-mistral-vibe-aliases": {
@@ -187,7 +195,13 @@
         "vibe print mode",
         "cli-mistral-vibe",
         "send this task to mistral vibe",
-        "mistral 5 flash"
+        "mistral 5 flash",
+        "mistral vibe",
+        "ask-vibe-to",
+        "ask-vibe-for",
+        "ask-vibe-what",
+        "ask-vibe-whether",
+        "use-vibe-to"
       ]
     },
     "mistral-vibe-dispatch": {

@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/009-tsconfig-load-hole",
+  "spec_folder": "system-skilled-bots/009-tsconfig-load-hole",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "tsconfig load hole",
+      "load bots code without the settings",
+      "tsconfig load hole plan",
+      "tsconfig load hole tasks",
+      "tsconfig load hole acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "tsconfig load hole implementation summary"
+    ],
+    "key_topics": [
+      "tsconfig",
+      "load",
+      "hole",
+      "bots",
+      "code",
+      "without",
+      "settings",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      ".skilled/bin/bots.cjs",
+      "spec-folder/generate-description.ts",
+      "ops/process-sweep.ts",
+      ".skilled/hooks/cli-dispatch/lib/process-kill-pattern.mjs",
+      ".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs",
+      ".skilled/hooks/cli-dispatch/lib/process-kill-pattern.test.mjs",
+      ".skilled/hooks/cli-dispatch/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots.cjs",
+        "kind": "file",
+        "path": ".skilled/bin/bots.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "generate-description.ts",
+        "kind": "code",
+        "path": "spec-folder/generate-description.ts",
+        "source": "derived"
+      },
+      {
+        "name": "process-sweep.ts",
+        "kind": "code",
+        "path": "ops/process-sweep.ts",
+        "source": "derived"
+      },
+      {
+        "name": "process-kill-pattern.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/cli-dispatch/lib/process-kill-pattern.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch-rule-checks.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "process-kill-pattern.test.mjs",
+        "kind": "file",
+        "path": ".skilled/hooks/cli-dispatch/lib/process-kill-pattern.test.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/hooks/cli-dispatch/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Skilled",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "File Path",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Every",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Shared",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "tsx reads `tsconfig.json` from the current folder",
+    "created_at": "2026-12-22T21:01:20Z",
+    "last_save_at": "2026-12-23T00:03:04.752Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8a7f691f9dd449a3c1bfd163af1f00b08356b6ec5a03af594495381c14bb18a6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3dcd479b942e42d88fb49818bbcc46d8a5f80af0dc78cd8df3b18f66a5c77d91",
+      "plan.md": "4e432c9758484342b3216fe5cc6beac3016eafefacb7c5d9521bcba1fb247e7a",
+      "tasks.md": "2fca393d2a835e11c0de86bbe09f9707c0891691a279980468aeaa508487c48b",
+      "implementation-summary.md": "dd15c7e9e24fef3b066f53fe0d72f4dbfaecf2c89147e94ba8015e97ce3072e5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

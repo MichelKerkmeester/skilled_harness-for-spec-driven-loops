@@ -8,7 +8,7 @@ trigger_phrases:
   - "mcp tool bridge resource map"
 importance_tier: important
 contextType: general
-version: 1.8.17.0
+version: 1.8.18.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -32,8 +32,9 @@ packet-qualified (`<packet>/references|assets/…`, where `<packet>` is the mode
 (`sk-doc/sk-create-skill/scripts/lib/leaf-resource-contract.cjs`).
 
 Routing is two stages: the hub picks the WORKFLOW mode (mode telemetry), this
-router picks the LEAVES within it. The two layers stay separate — the hub never
-emits leaf paths, and this router never re-decides the mode.
+router picks the LEAVES within it. The two layers stay separate: `hub-router.json`
+never names a leaf, the route command copies the picks of the map below, and this
+router never re-decides the mode.
 
 ---
 

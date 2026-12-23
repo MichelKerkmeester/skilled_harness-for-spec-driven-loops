@@ -9,6 +9,8 @@
 //
 // Determinism is the point. Two runs over one tree must produce byte-identical
 // output, so nothing time-varying is emitted and every key and array is sorted.
+// The corpus hash covers what the generator publishes about each document, never
+// its text, so an edit below the frontmatter leaves all four files as they were.
 //
 // Publication is fail-closed. A corpus containing a document whose trigger
 // declaration cannot be trusted leaves the previously published index in place
@@ -86,7 +88,9 @@ export const PARSER_VERSION = '1.0.0';
 export const INDEX_SCHEMA_VERSION = TRIGGER_INDEX_SCHEMA_VERSION;
 
 export const CORPUS_HASH_RECIPE =
-  'sha256 over, for each included path in code-unit order: utf8(path) + 0x00 + file bytes + 0x0a';
+  'sha256 over, for each included path in code-unit order: JSON with sorted keys and a'
+  + ' two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in'
+  + ' code-unit order] + 0x0a';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SKILL_ROOT = path.resolve(SCRIPT_DIR, '..', '..', '..');
@@ -120,10 +124,6 @@ export const DEFAULT_REPO_ROOT = findRepoRoot();
 /** Most stale documents and obsolete paths a text check report names. */
 const CHECK_EXAMPLE_LIMIT = 20;
 
-/** Field separators folded into the corpus hash, per CORPUS_HASH_RECIPE. */
-const NUL = Buffer.from([0x00]);
-const LF = Buffer.from([0x0a]);
-
 // ───────────────────────────────────────────────────────────────────
 // 2. BUILD
 // ───────────────────────────────────────────────────────────────────
@@ -149,6 +149,29 @@ export function internPaths(paths, idOf = pathId) {
     table[id] = documentPath;
   }
   return table;
+}
+
+/**
+ * Encodes one document's contribution to the corpus hash, per CORPUS_HASH_RECIPE.
+ *
+ * It holds the facts the generator parses for the files it writes, never the file
+ * text: hashing the text would change all four files on every prose edit while no
+ * lookup answer moved. Hashing the whole diagnostics row keeps a field added to
+ * it later inside the hash. JSON quotes every string, so a phrase that moves to
+ * another document, or splits in two, cannot encode to the same text. Phrases
+ * are sorted because no generated file records the order they were declared in.
+ *
+ * @param {string} relativePath Repo-relative document path.
+ * @param {Record<string, unknown> | null} row Diagnostics row, or null when the document has none.
+ * @param {ReadonlyArray<{ normalized: string, raw: string }>} documentPhrases Phrases the document declares.
+ * @returns {string} Newline-terminated record.
+ */
+function corpusHashRecord(relativePath, row, documentPhrases) {
+  // Normalized phrases are unique within a document, so this order is total.
+  const pairs = documentPhrases
+    .map(({ normalized, raw }) => [normalized, raw])
+    .sort(([a], [b]) => compareCodeUnits(a, b));
+  return `${stableStringify([relativePath, row, pairs])}\n`;
 }
 
 /**
@@ -194,10 +217,6 @@ export function buildIndex(options) {
 
   for (const relativePath of files) {
     const buffer = fs.readFileSync(path.join(repoRoot, relativePath));
-    corpusHasher.update(relativePath, 'utf8');
-    corpusHasher.update(NUL);
-    corpusHasher.update(buffer);
-    corpusHasher.update(LF);
     corpusBytes += buffer.length;
 
     const ignored = ignoredPathSet.has(relativePath);
@@ -213,8 +232,10 @@ export function buildIndex(options) {
       else malformedDocuments += 1;
     }
 
+    /** @type {Record<string, unknown> | null} */
+    let row = null;
     if (parsed.category !== CATEGORY.OK) {
-      const row = {
+      row = {
         category: parsed.category,
         line: parsed.line,
         path: relativePath,
@@ -226,6 +247,7 @@ export function buildIndex(options) {
       if (parsed.notes.length > 0) row.notes = parsed.notes.slice().sort(compareCodeUnits);
       rows.push(row);
     }
+    corpusHasher.update(corpusHashRecord(relativePath, row, parsed.phrases), 'utf8');
 
     for (const phrase of parsed.phrases) {
       phraseDeclarations += 1;
@@ -546,8 +568,9 @@ function elapsedMs(started) {
  * The corpus is walked and read exactly as a build reads it, and every
  * document goes through the same per-document comparison the save path runs,
  * so a check and a save can never disagree on what stale means. A manifest
- * hash difference alone changes no lookup answer, so it is reported, not
- * counted.
+ * hash can also differ on its own, for example when a raw spelling, a
+ * diagnostics row or a document without phrases changed. No lookup answer
+ * depends on those, so the difference is reported, not counted.
  *
  * @param {{
  *   repoRoot?: string,

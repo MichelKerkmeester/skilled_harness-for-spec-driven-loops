@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots",
+  "spec_folder": "system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "research software factory loop bots",
+      "phase 1 research software factory loop bots",
+      "research software factory loop bots plan",
+      "research software factory loop bots tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "research software factory loop bots implementation summary"
+    ],
+    "key_topics": [
+      "research",
+      "software",
+      "factory",
+      "loop",
+      "bots",
+      "phase",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable",
+      "directive"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/deep-research-strategy.md",
+      "scratch/crosscheck-iteration-010.md",
+      ".skilled/skills/sk-code/sk-code-quality/scripts/quality-gate.cjs",
+      "specs/system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots/research/deep-research-strategy.md",
+      "scratch/crosscheck-iteration-001.md",
+      "scratch/crosscheck-iteration-004.md",
+      "scratch/study-commit-posture.md",
+      ".skilled/skills/sk-git/scripts/validate-message.mjs",
+      "scratch/crosscheck-iteration-008.md",
+      ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
+      "scratch/crosscheck-iteration-005.md",
+      "scratch/verify-published-numbers.md",
+      "scratch/scout-cloud-agents.md",
+      "scratch/crosscheck-iteration-009.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-strategy.md",
+        "kind": "doc",
+        "path": "research/deep-research-strategy.md",
+        "source": "derived"
+      },
+      {
+        "name": "crosscheck-iteration-010.md",
+        "kind": "doc",
+        "path": "scratch/crosscheck-iteration-010.md",
+        "source": "derived"
+      },
+      {
+        "name": "quality-gate.cjs",
+        "kind": "file",
+        "path": ".skilled/skills/sk-code/sk-code-quality/scripts/quality-gate.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "crosscheck-iteration-001.md",
+        "kind": "doc",
+        "path": "scratch/crosscheck-iteration-001.md",
+        "source": "derived"
+      },
+      {
+        "name": "crosscheck-iteration-004.md",
+        "kind": "doc",
+        "path": "scratch/crosscheck-iteration-004.md",
+        "source": "derived"
+      },
+      {
+        "name": "study-commit-posture.md",
+        "kind": "doc",
+        "path": "scratch/study-commit-posture.md",
+        "source": "derived"
+      },
+      {
+        "name": "validate-message.mjs",
+        "kind": "file",
+        "path": ".skilled/skills/sk-git/scripts/validate-message.mjs",
+        "source": "derived"
+      },
+      {
+        "name": "crosscheck-iteration-008.md",
+        "kind": "doc",
+        "path": "scratch/crosscheck-iteration-008.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/assets/recipes/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "crosscheck-iteration-005.md",
+        "kind": "doc",
+        "path": "scratch/crosscheck-iteration-005.md",
+        "source": "derived"
+      },
+      {
+        "name": "verify-published-numbers.md",
+        "kind": "doc",
+        "path": "scratch/verify-published-numbers.md",
+        "source": "derived"
+      },
+      {
+        "name": "scout-cloud-agents.md",
+        "kind": "doc",
+        "path": "scratch/scout-cloud-agents.md",
+        "source": "derived"
+      },
+      {
+        "name": "crosscheck-iteration-009.md",
+        "kind": "doc",
+        "path": "scratch/crosscheck-iteration-009.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Ten Sonnet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The operator wants loop bots that do factory-style development with the Skilled skills",
+    "created_at": "2026-12-22T05:23:57Z",
+    "last_save_at": "2026-12-22T22:21:49.720Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:2174e0cf4c92430fb9b8fb5c405b8e6d5b42c2be78a9d2ecffc8849d15532b9f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "57a76e7f1496450ef6ffc82b71652dbacd2cbdcd9dab8af2e55e5e72589b7e01",
+      "plan.md": "af324f8f5548ae8ab791afd308986bfc9fab88cfcd3ee02e5c875c63f257f75b",
+      "tasks.md": "65ec3135af0e99cfdc7a6254327ee6b71dd631b5809ef9f6c96baf261b59ecc2",
+      "implementation-summary.md": "88a8546df778b4c6585b201034f2d228c8bbb51318ec7f83a52d9fd25b027dd1",
+      "research/research.md": "c63a956ab7dd3e651ec10aacac38ab2804c5363b95f752eedf03331e8e973d9a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -616,6 +616,11 @@ function cliRecommendations(data, options) {
         ...(recommendation.policy === 'run' || recommendation.policy === 'start' || recommendation.policy === 'ask' ? { policy: recommendation.policy } : {}),
         ...(typeof recommendation.ownerSkillId === 'string' && recommendation.ownerSkillId.trim() !== '' ? { ownerSkillId: recommendation.ownerSkillId } : {}),
         ...(recommendation.needsMode === true ? { needsMode: true } : {}),
+        // A typed command is the reader's own choice, so the renderer needs this to
+        // offer no options and to leave the weak mark off.
+        ...(recommendation.typed === true ? { typed: true } : {}),
+        // Without the floor flag the renderer prints a weak match as a firm one.
+        ...(recommendation.confidenceFloored === true ? { confidenceFloored: true } : {}),
       };
     });
 }

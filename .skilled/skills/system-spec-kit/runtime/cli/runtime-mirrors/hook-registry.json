@@ -778,7 +778,7 @@
     },
     {
       "id": "session-stop",
-      "concern": "Persist session context when the assistant stops",
+      "concern": "Record queued operator answers when the assistant stops and name the ones still waiting",
       "bindings": {
         "claude": [
           {
@@ -806,7 +806,8 @@
         ]
       },
       "pi": {
-        "extension": "session-stop-context.ts"
+        "extension": null,
+        "reason": "The hook records queued answers from the stop payload's transcript, and Pi's shutdown event carries none"
       }
     },
     {

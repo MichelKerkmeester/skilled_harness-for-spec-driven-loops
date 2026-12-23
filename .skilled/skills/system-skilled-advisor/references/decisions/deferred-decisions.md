@@ -7,7 +7,7 @@ trigger_phrases:
   - "skill-advisor architectural deferrals"
 importance_tier: "normal"
 contextType: "general"
-version: 0.8.4.0
+version: 0.8.5.0
 ---
 
 # Deferred Decisions (Tier D)
@@ -67,7 +67,7 @@ Mid-window audit while preparing for the 2026-08-16 removal:
 | `system-spec-kit/runtime/hooks/{claude,opencode}/README.md` | Operators migrating away | Safe to delete after 2026-08-16 |
 | `system-spec-kit/runtime/hooks/claude/hook-state.ts` | Documented in `DEPLOYMENT.md` L7 as the project-hash source. | Keep until separate migration packet. |
 | `system-spec-kit/runtime/hooks/opencode/lib/freshness-smoke-check.ts` | Documented in `README.md` L769 as the canonical helper. | Keep until separate migration packet. |
-| `system-spec-kit/runtime/hooks/{shared,session-stop,claude-transcript,compact-inject}.ts` | Unverified consumers. | Audit case-by-case in the removal packet. |
+| `system-spec-kit/runtime/hooks/{shared,session-stop,compact-inject}.ts` | Unverified consumers. | Audit case-by-case in the removal packet. |
 
 **Revised F6 removal scope (after 2026-08-16):**
 
@@ -78,7 +78,7 @@ NOT included in the F6 removal:
 - `hook-state.ts` (per DEPLOYMENT.md consumer)
 - `freshness-smoke-check.ts` (per README.md consumer)
 - `session-prime.ts` / `session-start.ts` (per code-graph SKILL.md ADR-001)
-- `shared.ts` / `session-stop.ts` / `claude-transcript.ts` / `compact-inject.ts` (unverified consumers)
+- `shared.ts` / `session-stop.ts` / `compact-inject.ts` (unverified consumers)
 
 A future packet (`006-skill-advisor/010-old-hooks-helper-migration` or similar) should migrate the helpers to NEW before they can be removed from OLD. That packet is separate from F6 and is NOT bounded by the 2026-08-16 date.
 

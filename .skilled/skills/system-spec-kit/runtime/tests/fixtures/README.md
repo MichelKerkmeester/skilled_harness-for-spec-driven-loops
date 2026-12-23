@@ -18,10 +18,12 @@ trigger_phrases:
 
 ```text
 fixtures/
-+-- hooks/                    # Hook transcript replay inputs
++-- golden-queries.json       # Labelled queries with their expected top five
++-- skill-graph-db.ts         # Writes graph-metadata.json files for a scratch skill tree
+`-- trigger-goldens.json      # Synthetic trigger vectors and thresholds
 ```
 
-- `hooks/` - transcript fixtures used by hook replay tests.
+- `skill-graph-db.ts` - builds a scratch skill tree instead of storing one.
 
 ---
 
@@ -47,4 +49,3 @@ npx vitest run
 ## 5. RELATED
 
 - `../README.md`
-- `./hooks/README.md`

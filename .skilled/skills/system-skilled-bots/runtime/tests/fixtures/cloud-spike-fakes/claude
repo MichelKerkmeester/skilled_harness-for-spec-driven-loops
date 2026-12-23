@@ -4,17 +4,14 @@
 # with --output-format json, and the `Session ID:` and `View:` lines without it.
 #
 # `--cloud <task>` starts a session. `--cloud <session_id>` queues a follow-up
-# into that session. When BOTS_SPIKE_REPLY_DIR is set, a start also writes
-# `<session_id>.txt` there, standing in for the Stop hook a real cloud session
-# runs when its turn ends.
+# into that session.
 #
 # Like a strict option parser, it reads a separate value that starts with `-`
 # as a flag, not as the task, so only `--cloud=<task>` carries such a task.
 #
 # Test switches: FAKE_CLOUD_FAIL=1 exits 1 with an error line on stderr, as a
-# disabled organization policy does. FAKE_CLOUD_NO_REPLY=1 starts a session
-# that never finishes. FAKE_CLOUD_BAD_ID=1 exits 0 but prints a session id
-# with characters no real id has. FAKE_CLOUD_HANG=1 prints the started
+# disabled organization policy does. FAKE_CLOUD_BAD_ID=1 exits 0 but prints a
+# session id with characters no real id has. FAKE_CLOUD_HANG=1 prints the started
 # session, then hangs as a slow upload would, until the harness kills it.
 # FAKE_CLOUD_BACKGROUND=1 leaves a helper holding stdout open after the fake
 # exits, so only a process-group kill closes the pipe.
@@ -84,9 +81,6 @@ case "$cloud" in
     ;;
   *)
     session="session_01FAKECLOUDSPIKE0001"
-    if [ -n "${BOTS_SPIKE_REPLY_DIR:-}" ] && [ -z "${FAKE_CLOUD_NO_REPLY:-}" ]; then
-      printf 'done\n' > "$BOTS_SPIKE_REPLY_DIR/$session.txt"
-    fi
     ;;
 esac
 url="https://claude.ai/code/$session"

@@ -1,0 +1,23 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/007-software-factory/001-research-software-factory-loop-bots",
+  "description": "Phase 1: research-software-factory-loop-bots",
+  "keywords": [
+    "phase",
+    "research-software-factory-loop-bots"
+  ],
+  "lastUpdated": "2026-12-22T06:08:06.976Z",
+  "specId": "001",
+  "folderSlug": "research-software-factory-loop-bots",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 4,
+  "memoryNameHistory": [
+    "22-12-26_06-26__opened-the-software-factory-packet-and-set-up-its.md",
+    "22-12-26_06-35__resumed-the-ten-iteration-factory-research-run.md",
+    "22-12-26_06-54__iterations-4-to-9-of-the-software-factory.md",
+    "22-12-26_07-08__deep-research-completed-research-research-md.md"
+  ]
+}

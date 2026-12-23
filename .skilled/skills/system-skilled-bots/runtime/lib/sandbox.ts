@@ -143,6 +143,8 @@ export interface SandboxDispatchInput {
   runId: string;
   cwd: string;
   parentEnv: NodeJS.ProcessEnv;
+  /** False only for a bot that opted out of the locked start, so an absent value starts it locked. */
+  lockedStart?: boolean;
   boundSeconds: number;
   boundIsBudget?: boolean;
   gateway?: GatewayRoute;
@@ -209,6 +211,7 @@ interface FanoutModule {
       cwd: string;
       directoryRoot: string;
       lineageDir?: string;
+      lockedStart?: boolean;
       resolveOpencodeAgents?: (input: OpencodeResolverRequest) => unknown;
     },
   ) => SandboxBuiltCommand;
@@ -227,10 +230,12 @@ function sandboxLineageCommand(input: {
   env: Record<string, string>;
   cwd: string;
   lineageDir?: string | null;
+  lockedStart?: boolean;
   onOpencodeResolver?: (request: OpencodeResolverRequest) => void;
 }): SandboxBuiltCommand {
   const fanout = fanoutModule();
   const sandbox = input.executor.sandboxMode ?? 'workspace-write';
+  const lockedStart = input.lockedStart ?? true;
   // The sandbox resolves OpenCode's agents inside itself after the clone, so the
   // host-side builder gets a placeholder that satisfies its local gap check.
   const placeholderAgents = [
@@ -249,6 +254,7 @@ function sandboxLineageCommand(input: {
       sandboxMode: sandbox,
       reasoningEffort: input.executor.reasoningEffort,
       serviceTier: input.executor.serviceTier,
+      ...(input.executor.kind === 'cli-codex' && lockedStart ? { liveTools: { webSearch: 'disabled' } } : {}),
     },
     input.prompt,
     sandbox,
@@ -257,6 +263,7 @@ function sandboxLineageCommand(input: {
       env: input.env,
       cwd: input.cwd,
       directoryRoot: input.cwd,
+      lockedStart,
       ...(input.lineageDir !== undefined && input.lineageDir !== null ? { lineageDir: input.lineageDir } : {}),
       ...(resolveOpencodeAgents !== undefined ? { resolveOpencodeAgents } : {}),
     },
@@ -703,6 +710,7 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
             prompt: input.prompt,
             env,
             cwd: SANDBOX_REPO_DIR,
+            ...(input.lockedStart !== undefined ? { lockedStart: input.lockedStart } : {}),
             ...(lineageHostDir !== null ? { lineageDir: lineageHostDir } : {}),
             onOpencodeResolver: (request) => {
               opencodeProbe = request;

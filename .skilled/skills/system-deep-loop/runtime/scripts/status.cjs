@@ -30,7 +30,7 @@ const {
 // 2. CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TSX_LOADER = require.resolve('tsx');
+const TSX_LOADER = require.resolve('./tsx-loader.mjs');
 const OBSERVABILITY_EVENTS_FILENAME = 'observability-events.jsonl';
 // Every key this entrypoint reads from the parsed arguments. A flag missing
 // here is treated as an unknown option, so this list is the accepted set.

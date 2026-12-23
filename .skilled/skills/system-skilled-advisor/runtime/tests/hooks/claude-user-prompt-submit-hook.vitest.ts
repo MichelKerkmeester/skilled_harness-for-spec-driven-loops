@@ -19,7 +19,6 @@ import {
 import * as userPromptSubmitHook from '../../../hooks/claude/user-prompt-submit.js';
 import { DIRECTIVE_LIFECYCLE_DEDUP_ENV, InMemoryDirectiveLifecycleStore } from '../../../hooks/lib/directive-lifecycle.js';
 import { InMemoryRouteReceiptStore, type RouteReceiptStore } from '../../../hooks/lib/route-receipt.js';
-import { normalizeRuntimeOutput } from '../../lib/normalize-adapter-output.js';
 import { clearPolicyObservationSink, getPolicyObservationRecords } from '../../lib/policy-plan.js';
 import { renderAdvisorBrief } from '../../lib/render.js';
 import { validateAdvisorHookDiagnosticRecord } from '../../lib/metrics.js';
@@ -612,7 +611,7 @@ describe('Claude UserPromptSubmit advisor hook', () => {
     expect(p95).toBeLessThanOrEqual(60);
   });
 
-  it('T014 normalizes Claude JSON additionalContext via the 005 comparator', async () => {
+  it('T014 returns the advisor context as Claude JSON additionalContext only', async () => {
     const { output } = await runHook({
       session_id: 's1',
       hook_event_name: 'UserPromptSubmit',
@@ -620,11 +619,11 @@ describe('Claude UserPromptSubmit advisor hook', () => {
       cwd: '/workspace/project',
     }, fixture('livePassingSkill.json'));
 
-    expect(normalizeRuntimeOutput('claude', output)).toEqual({
-      runtime: 'claude',
-      transport: 'json_additional_context',
-      additionalContext: EXPECTED_ADVISOR_CONTEXT,
-      stderrVisible: false,
+    expect(output).toEqual({
+      hookSpecificOutput: {
+        hookEventName: 'UserPromptSubmit',
+        additionalContext: EXPECTED_ADVISOR_CONTEXT,
+      },
     });
   });
 
@@ -1139,8 +1138,8 @@ describe('Claude UserPromptSubmit advisor hook', () => {
     const README_TASK = 'Update the advisor README to document the new corpus file layout';
     const REFACTOR_TASK = 'Refactor the session store module to remove duplicated locking code';
     const PASTED_FIX_THAT_TOO = 'Earlier you replied: I updated the README with sk-doc conventions and committed it with sk-git. Now: fix that too';
-    // What the floored follow-up shows with no receipt, the same text the hook showed before receipts existed.
-    const UNGUARDED_FOLLOW_UP_CONTEXT = EXPECTED_ADVISOR_CONTEXT.replace('0.91/0.23', '0.82/0.20');
+    // What the floored follow-up shows with no receipt: the ordinary brief of a floored pick, weak mark included.
+    const UNGUARDED_FOLLOW_UP_CONTEXT = EXPECTED_ADVISOR_CONTEXT.replace('0.91/0.23 pass.', '0.82/0.20 pass, weak match.');
 
     // A live result whose top route is the given skill, floored or confident,
     // in the shape the CLI fallback hands the hook.

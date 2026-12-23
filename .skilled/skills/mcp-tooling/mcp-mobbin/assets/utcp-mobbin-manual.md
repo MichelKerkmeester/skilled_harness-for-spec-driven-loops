@@ -1,6 +1,6 @@
 ---
 title: "Mobbin Code Mode Manual - registered reference shape"
-description: "The REGISTERED mobbin .utcp_config.json manual entry (registered 2026-07-16), kept byte-identical to the researched drafts: stdio npx mcp-remote bridge to the hosted Mobbin MCP with an intentionally empty env, plus the post-registration checklist with doc-side items executed and live items pending."
+description: "The REGISTERED mobbin .utcp_config.json manual entry (registered 2026-07-16), kept byte-identical to the researched drafts: stdio npx mcp-remote bridge to the hosted Mobbin MCP with an intentionally empty env, plus the post-registration checklist with its search smoke test open."
 trigger_phrases:
   - "mobbin utcp config"
   - "mobbin manual snippet"
@@ -8,7 +8,7 @@ trigger_phrases:
   - "mobbin registered manual"
 importance_tier: normal
 contextType: implementation
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Mobbin Code Mode Manual - registered reference shape
@@ -19,13 +19,13 @@ Reference snapshot of the registered Mobbin Code Mode manual.
 
 ### Purpose
 
-The `mobbin` manual entry for this repo's `.utcp_config.json`, exactly as produced by the completed research (two independent lineages authored **byte-identical** JSON drafts; the adopted draft was applied verbatim). This asset now exists as the **reference shape** for the registered manual: it is the byte-for-byte record the live config is checked against.
+The `mobbin` manual entry for this repo's `.utcp_config.json`, exactly as produced by the completed research (two independent lineages authored **byte-identical** JSON drafts; the adopted draft was applied verbatim). This asset now exists as the **reference shape** for the registered manual: it is the record the live entry is checked against in `transport`, `command`, `args` and `env`. The live entry also carries `"disabled": false`, which this shape leaves out.
 
 ### Usage
 
 Use this reference shape to verify the live manual without editing or re-adding it, then complete the remaining operator-owned checks.
 
-> **REGISTERED AND DISCOVERED — 2026-07-16.** The manual **is present** in `.utcp_config.json` (`manual_call_templates[]`), registered by an operator with the exact shape below (stdio `npx -y mcp-remote https://api.mobbin.com/mcp`, empty `env`). A direct stdio MCP probe of the Code Mode server confirmed three live registry callables: `mobbin.mobbin.search_screens`, `mobbin.mobbin.search_flows`, and `mobbin.mobbin.search_sections`; their TypeScript call surface is `mobbin.mobbin_search_screens(...)`, `mobbin.mobbin_search_flows(...)`, and `mobbin.mobbin_search_sections(...)`. Operator browser OAuth and authenticated tool calls have **NOT** been completed, so that end-to-end path remains **Inferred/operator-gated**. Manual **absence** is now a failure symptom (a broken or reverted registration), not an expected state.
+> **REGISTERED AND DISCOVERED — 2026-07-16.** The manual **is present** in `.utcp_config.json` (`manual_call_templates[]`), registered by an operator with the exact shape below (stdio `npx -y mcp-remote https://api.mobbin.com/mcp`, empty `env`). A direct stdio MCP probe of the Code Mode server confirmed three live registry callables: `mobbin.mobbin.search_screens`, `mobbin.mobbin.search_flows`, and `mobbin.mobbin.search_sections`; their TypeScript call surface is `mobbin.mobbin_search_screens(...)`, `mobbin.mobbin_search_flows(...)`, and `mobbin.mobbin_search_sections(...)`. An authenticated `mobbin.mobbin_list_collections` call passed on 2026-12-16 ([run report](../../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)), so the browser OAuth path has worked. A search call has no recorded run. Manual **absence** is now a failure symptom (a broken or reverted registration), not an expected state.
 
 ---
 
@@ -61,17 +61,17 @@ Use this reference shape to verify the live manual without editing or re-adding 
 }
 ```
 
-If this asset and the live `.utcp_config.json` ever disagree, **the live config wins** and this asset must be re-synced from it; never the other way around. As of 2026-07-16 the two match byte-for-byte on every field (verified by parsing the live config and comparing `transport`/`command`/`args`/`env`).
+If this asset and the live `.utcp_config.json` ever disagree, **the live config wins** and this asset must be re-synced from it; never the other way around. As of 2026-07-16 the two match in `transport`, `command`, `args` and `env` (verified by parsing the live config and comparing those four fields).
 
 ---
 
-## 3. POST-REGISTRATION CHECKLIST (DOC-SIDE ITEMS EXECUTED; LIVE ITEMS PENDING)
+## 3. POST-REGISTRATION CHECKLIST (SEARCH SMOKE TEST OPEN)
 
-Registration landed 2026-07-16. Items an agent can verify from the repo are marked done with evidence; items that need the manual registered in the session, an operator browser round-trip, or an authenticated paid account stay open as valid SKIPs with the exact command each one needs.
+Registration landed 2026-07-16. Items an agent can verify from the repo are marked done with evidence; items that need the manual loaded in the session, an operator browser round-trip, or an authenticated paid account stay open as valid SKIPs with the exact command each one needs.
 
-- [x] Validate the config JSON parses and the `mobbin` entry matches the reference shape (stdio, `npx -y mcp-remote https://api.mobbin.com/mcp`, empty `env`). [evidence: `python3 -c "json.load(open('.utcp_config.json'))"` parses; 1 `mobbin` entry; `transport: stdio`, `args: ['-y','mcp-remote','https://api.mobbin.com/mcp']`, `env: {}` — field-for-field match, 2026-07-16]
-- [ ] Register the manual in the session before the first authenticated call. The manual ships disabled, and each active session must re-confirm the dated fixture baseline before relying on it. [SKIP-valid: run the ask step so Code Mode's `register_manual` registers the `mobbin` entry, then verify the three registry callables with `list_tools()` / `tool_info()` inside Code Mode]
-- [ ] Complete the **operator-only** browser OAuth on a paid account (Pro, Team, or Enterprise; Free has no MCP access). Auth state persists under `~/.mcp-auth` (or `MCP_REMOTE_CONFIG_DIR`) and stays operator-owned. [SKIP-valid: run the ask step so `register_manual` opens the browser tab, then complete the browser authorization there]
+- [x] Validate the config JSON parses and the `mobbin` entry matches the reference shape (stdio, `npx -y mcp-remote https://api.mobbin.com/mcp`, empty `env`). [evidence: `python3 -c "json.load(open('.utcp_config.json'))"` parses; 1 `mobbin` entry; `transport: stdio`, `args: ['-y','mcp-remote','https://api.mobbin.com/mcp']`, `env: {}` — these four fields match, 2026-07-16]
+- [ ] Confirm that the manual loaded before the first authenticated call. Code Mode loads it when it starts, and each active session must re-confirm the dated fixture baseline before relying on it. [SKIP-valid: verify the three registry callables with `list_tools()` / `tool_info()` inside Code Mode, and run the ask step when no `mobbin.` tool is listed]
+- [x] Complete the **operator-only** browser OAuth on a paid account (Pro, Team, or Enterprise; Free has no MCP access). Auth state persists under `~/.mcp-auth` (or `MCP_REMOTE_CONFIG_DIR`) and stays operator-owned. A new account or an expired sign-in needs the browser step again. [evidence: `mobbin.mobbin_list_collections` returned the collections of the signed-in account on 2026-12-16, scenario CM-030 in the run report above]
 - [x] Run discovery: DONE 2026-07-16, pre-auth, via direct stdio MCP probe of CodeMode-MCP. Actual names: registry `mobbin.mobbin.{search_screens,search_flows,search_sections}` (dotted), TS callables `mobbin.mobbin_search_screens(...)` etc. — THREE tools, superseding the one-tool baseline. [evidence: `../references/discovery-fixture-2026-07-16.json` `discoveredCallableNames` + `tool_info_first`]
 - [x] Confirm the live tool set against the documented baseline: DONE 2026-07-16 — three tools listed (`search_screens`, `search_flows`, `search_sections`), superseding the one-tool baseline via a reviewed packet update; all read-only, mutation-refusal check passed. Future drift from the fixture three-tool baseline still fails closed. [evidence: `../references/discovery-fixture-2026-07-16.json` `list_tools` + `discoveredCallableNames`]
 - [x] Check the live schema for the open items: RESOLVED 2026-07-16 — `deep` IS a client-settable input (`mode?: "deep" | "standard" | "fast"` on `search_screens`), and the schema exposes `exclude_screen_ids` and `image_format` beyond `query`/`platform`/`limit`. [evidence: `../references/discovery-fixture-2026-07-16.json` `tool_info_first` schema]

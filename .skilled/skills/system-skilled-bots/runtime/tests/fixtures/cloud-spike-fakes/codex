@@ -8,15 +8,15 @@
 # FAKE_PROBE_FILE=<path> records the task, env id, argv and whether the trigger
 # token reached it as JSON.
 # FAKE_CODEX_USAGE=1 exits 2 with no task; FAKE_CODEX_BAD_URL=1 prints a URL
-# that does not parse; FAKE_CODEX_EXIT=<code> prints the URL then exits that
+# that does not parse, and goes on to the final label only when FAKE_CODEX_FINAL
+# is set; FAKE_CODEX_EXIT=<code> prints the URL then exits that
 # code; FAKE_CODEX_STUCK=1 prints a pending status then sleeps; FAKE_CODEX_FINAL
 # names the final label (READY by default, ERROR or APPLIED or any other value).
 # FAKE_CODEX_BACKGROUND=1 leaves a helper holding stdout open after the fake
 # exits, so only a process-group kill closes the pipe.
 # FAKE_CHILD_PID_FILE=<path> records the fake's own pid.
-# FAKE_CODEX_FINAL=PENDING prints a pending status and exits 0 without a
-# reply, so the delegate polls to its bound. FAKE_CODEX_NO_REPLY=1 suppresses
-# the Stop-hook stand-in file a start writes into BOTS_SPIKE_REPLY_DIR.
+# FAKE_CODEX_FINAL=PENDING prints a pending status and exits 0, so the
+# delegate ends handed-off.
 set -eu
 
 if [ -n "${FAKE_CHILD_PID_FILE:-}" ]; then
@@ -89,11 +89,9 @@ if [ -n "${FAKE_CODEX_USAGE:-}" ]; then
 fi
 if [ -n "${FAKE_CODEX_BAD_URL:-}" ]; then
   printf 'https://[fake-not-a-host/codex/tasks/%s\n' "$task_id"
-  exit 0
-fi
-printf 'https://chatgpt.com/codex/tasks/%s\n' "$task_id"
-if [ -n "${BOTS_SPIKE_REPLY_DIR:-}" ] && [ -z "${FAKE_CODEX_NO_REPLY:-}" ]; then
-  printf 'done\n' > "$BOTS_SPIKE_REPLY_DIR/$task_id.txt"
+  [ -n "${FAKE_CODEX_FINAL:-}" ] || exit 0
+else
+  printf 'https://chatgpt.com/codex/tasks/%s\n' "$task_id"
 fi
 if [ -n "${FAKE_CODEX_EXIT:-}" ]; then
   exit "$FAKE_CODEX_EXIT"

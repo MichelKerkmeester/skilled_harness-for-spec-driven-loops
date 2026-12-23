@@ -39,6 +39,7 @@ scorer/
 +-- lane-registry.ts         # Lane registration
 +-- lanes/                   # Lane-specific scoring modules
 +-- projection.ts            # Output projection helpers
++-- refused-mentions.ts      # Blanks a plain refusal of a skill
 +-- scoring-constants.ts     # Scoring constants
 +-- text.ts                  # Text matching helpers
 +-- types.ts                 # Scorer types
@@ -59,6 +60,7 @@ scorer/
 | `ambiguity.ts` | Detects close or unclear recommendation states. A command row and its `ownerSkill` count as one answer, so they never make each other ambiguous. |
 | `feedback-calibration.ts` | Reduces advisor feedback into shadow calibration reports. |
 | `projection.ts` | Projects scorer internals into caller-facing output. Its `COMMAND_BRIDGES` list comes from `command-bridges.generated.json` at runtime through `command-bridge-loader.ts`, and falls back to the generated block that `derive-command-bridges.cjs` writes. Each row carries an `ownerSkill`. Regenerating the JSON changes the bridges without a rebuild, and a running daemon needs a restart. |
+| `refused-mentions.ts` | Blanks a plain refusal of a skill, such as "skip the deep review", before any lane reads the prompt. A refusal that runs past the skill name, has anything but plain orders beside it or is phrased another way stays and scores as before. `scripts/skill_advisor.py` mirrors its lists and patterns. |
 | `weights-config.ts` | Stores configurable lane and scorer weights. |
 | `types.ts` | Defines scorer input, output and lane types. |
 
@@ -68,7 +70,7 @@ scorer/
 
 | Boundary | Rule |
 |---|---|
-| Imports | May import derived metadata, corpus weighting and schema types needed for scoring. |
+| Imports | May import derived metadata and schema types needed for scoring. |
 | Exports | Export scorer functions and types, not handler response formatting. |
 | Ownership | Put scoring and attribution here. Put prompt-safe rendering in `../render.ts` and handler orchestration in `../../handlers/`. |
 | Aliases | Keep command/skill aliases fixed and explicit. Do not use fuzzy or prefix matching. |
@@ -77,6 +79,7 @@ Main flow:
 
 ```text
 prompt and candidate skills
+  -> plain refusals of a skill blanked
   -> lane scoring and text evidence
   -> score fusion and ambiguity checks
   -> alias-aware route comparison when scenario expectations use command ids

@@ -7,7 +7,7 @@ trigger_phrases:
   - "advisor_recommend"
   - "which skill should handle this"
   - "route this request"
-version: 0.12.32.0
+version: 0.12.34.0
 ---
 
 # system-skilled-advisor
@@ -42,7 +42,7 @@ Four lanes are registered for scoring. `runtime/lib/scorer/lane-registry.ts` hol
 | `explicit_author` | 0.42 | Hand-tuned token and phrase matches for high-confidence routing |
 | `lexical` | 0.28 | Token overlap with skill name, description, domains, keywords and intent signals |
 | `graph_causal` | 0.13 | Typed edges in the skill graph, such as `depends_on` and `enhances` |
-| `derived_generated` | 0.12 | Derived trigger metadata from prior extraction runs |
+| `derived_generated` | 0.12 | Trigger phrases, topics and file paths from each skill's `derived` metadata |
 
 Attribution names the lane that dominated each result, so a surprising score can be traced without printing the prompt.
 
@@ -64,7 +64,7 @@ Expected output: a `status: ok` envelope with `trustState.state`, `skillCount` a
 node .skilled/bin/skill-advisor.cjs advisor_recommend --json '{"prompt":"create a new agent"}' --format json
 ```
 
-Expected output: `data.recommendations[]` in rank order, each with `skillId`, `score`, `confidence` and `uncertainty`, plus `effectiveThresholds` for the call. A recommendation whose confidence the scorer raises to the task-intent floor also includes `confidenceFloored: true`. The prompt text does not appear in the response.
+Expected output: `data.recommendations[]` in rank order, each with `skillId`, `score`, `confidence` and `uncertainty`, plus `effectiveThresholds` for the call. A recommendation whose confidence the scorer raises to a confidence floor also includes `confidenceFloored: true`. A CLI hub that a named executor then lifts to 0.95 does not carry it. The prompt text does not appear in the response.
 
 **Step 3: Rebuild when the index is not live.**
 

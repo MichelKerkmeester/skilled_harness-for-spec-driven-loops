@@ -153,7 +153,7 @@ if (require.main === module && process.env.DEEP_LOOP_TSX_LOADED !== '1') {
   const child = spawnSync(
     process.execPath,
     // Resolved here, not at load, so a caller that only imports the helpers needs no tsx.
-    ['--import', require.resolve('tsx'), __filename, ...process.argv.slice(2)],
+    ['--import', require.resolve('./tsx-loader.mjs'), __filename, ...process.argv.slice(2)],
     {
       cwd: process.cwd(),
       env: require('./runtime-bootstrap.cjs').tsxChildEnv({ DEEP_LOOP_TSX_LOADED: '1' }),

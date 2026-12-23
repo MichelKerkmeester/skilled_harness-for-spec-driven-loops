@@ -41,7 +41,7 @@ const PASSTHROUGH = {
   pi: [['-p', 'hi'], ['--version'], ['install', 'npm:x'], ['config'], ['--mode', 'rpc'], ['--list-models']],
   opencode: [
     ['run', 'hi'], ['serve'], ['--version'], ['-h'], ['models'],
-    ['api'], ['service'], ['reload'], ['pair'], ['mini'],
+    ['api'], ['service'], ['reload'], ['machine'], ['pair'], ['mini'],
     ['--completions', 'zsh'], ['--completions=zsh'],
   ],
   codex: [
@@ -245,13 +245,14 @@ for (const shell of SHELLS) {
     }
   });
 
-  // OpenCode 2.3.2 takes any word its --help does not list as the directory to open a
+  // OpenCode 2.5.1 takes any word its --help does not list as the directory to open a
   // session in, so the v1 names it dropped must reach the wrapper.
-  test(`${shell.name}: opencode passes only its 2.3.2 subcommands through`, (t) => {
+  test(`${shell.name}: opencode passes only its 2.5.1 subcommands through`, (t) => {
     const box = sandbox(t);
     const subcommands = [
       'upgrade', 'update', 'uninstall', 'acp', 'api', 'debug', 'auth', 'mcp', 'plugin',
-      'models', 'stats', 'mini', 'run', 'session', 'service', 'reload', 'pair', 'serve',
+      'models', 'stats', 'mini', 'run', 'session', 'service', 'reload', 'machine', 'pair',
+      'serve',
     ];
     for (const name of subcommands) {
       assert.equal(resolve(shell, box.repo, 'opencode', [name]), '', label(shell, 'opencode', [name]));

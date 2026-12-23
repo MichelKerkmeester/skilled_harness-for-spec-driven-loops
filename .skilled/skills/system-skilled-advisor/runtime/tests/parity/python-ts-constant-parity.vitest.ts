@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import * as refusedMentions from '../../lib/scorer/refused-mentions.js';
 import { SCORING_CALIBRATION } from '../../lib/scorer/scoring-constants.js';
 import { findAdvisorWorkspaceRoot } from '../../lib/utils/workspace-root.js';
 import { ADVISOR_PROMPT_MAX_CHARS } from '../../schemas/advisor-tool-schemas.js';
@@ -12,7 +13,14 @@ import { ADVISOR_PROMPT_MAX_CHARS } from '../../schemas/advisor-tool-schemas.js'
 interface PythonConstants {
   readonly promptMaxChars: number;
   readonly loopOwnerConfidenceFloor: number;
+  readonly refusals: Readonly<Record<string, unknown>>;
 }
+
+// The refusal reading is two hand-kept copies, so every exported list and pattern
+// is compared by name and a word added to one side alone fails.
+const REFUSAL_CONSTANTS: Readonly<Record<string, unknown>> = Object.fromEntries(
+  Object.entries(refusedMentions).filter(([name]) => /^[A-Z_]+$/.test(name)),
+);
 
 let pythonConstants: PythonConstants;
 
@@ -27,9 +35,11 @@ spec.loader.exec_module(mod)
 print(json.dumps({
     'promptMaxChars': mod.ADVISOR_PROMPT_MAX_CHARS,
     'loopOwnerConfidenceFloor': mod._LOOP_OWNER_CONFIDENCE_FLOOR,
+    'refusals': {name: getattr(mod, name, None) for name in json.loads(sys.argv[2])},
 }))
 `;
-  const result = spawnSync('python3', ['-c', script, findAdvisorWorkspaceRoot(import.meta.dirname)], {
+  const refusalNames = JSON.stringify(Object.keys(REFUSAL_CONSTANTS));
+  const result = spawnSync('python3', ['-c', script, findAdvisorWorkspaceRoot(import.meta.dirname), refusalNames], {
     encoding: 'utf8',
     env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
     maxBuffer: 1024 * 1024,
@@ -41,6 +51,11 @@ print(json.dumps({
 });
 
 describe('Python and TypeScript advisor constant parity', () => {
+  it('keeps every refusal list and pattern equal on both sides', () => {
+    expect(Object.keys(REFUSAL_CONSTANTS).length).toBe(12);
+    expect(pythonConstants.refusals).toEqual(REFUSAL_CONSTANTS);
+  });
+
   it('keeps the Python fallback prompt cap equal to the TypeScript schema cap', () => {
     expect(pythonConstants.promptMaxChars).toBe(ADVISOR_PROMPT_MAX_CHARS);
   });

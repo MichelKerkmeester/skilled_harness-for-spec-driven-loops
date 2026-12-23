@@ -75,7 +75,7 @@ runtime/hooks/
 
 | File or directory | Responsibility |
 |---|---|
-| `claude/` | Claude Code lifecycle hooks (session prime, compact inject, session stop, transcript parsing) plus the Gate-3 pair. The other runtimes delegate their lifecycle semantics here. |
+| `claude/` | Claude Code lifecycle hooks (session prime, compact inject, session stop) plus the Gate-3 pair. The other runtimes delegate their lifecycle semantics here. |
 | `codex/` | Codex adapters that normalize payloads onto the Claude implementations, plus the spec-gate pair. |
 | `pi/` | Pi extension factories, discovered through entry files at `.pi/extensions/`. Pi discovers each through the entry file that imports it, so it loads from this folder and every import Pi resolves in those files is relative to this folder. |
 | `opencode/` | Browsability-only symlink to `.opencode/plugins/system-spec-gate.js`. OpenCode discovers plugins solely from `.opencode/plugins/`, so the real file stays there and nothing loads through this symlink. |

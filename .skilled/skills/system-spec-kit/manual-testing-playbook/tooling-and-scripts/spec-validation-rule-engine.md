@@ -1,7 +1,7 @@
 ---
 title: "238 -- Spec Validation Rule Engine"
 description: "This scenario validates spec validation rule engine for `238`. It focuses on confirming compliant validation, warning escalation, and recursive phase validation behavior."
-version: 1.6.0.14
+version: 1.6.1.0
 id: tooling-and-scripts-spec-validation-rule-engine
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -46,7 +46,6 @@ Validate Spec Validation Rule Engine against the documented validation surface a
 4. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh .skilled/skills/system-spec-kit/runtime/cli/tests/fixtures/phase-validation/valid-phase --recursive --json`
 5. `cd .skilled/skills/system-spec-kit && node runtime/node_modules/vitest/vitest.mjs run runtime/cli/tests/continuity-freshness.vitest.ts --config runtime/vitest.config.ts`
 6. `cd .skilled/skills/system-spec-kit && node runtime/node_modules/vitest/vitest.mjs run runtime/cli/tests/evidence-marker-audit.vitest.ts --config runtime/vitest.config.ts`
-7. `cd .skilled/skills/system-spec-kit && node runtime/node_modules/vitest/vitest.mjs run runtime/cli/tests/normalizer-lint.vitest.ts --config runtime/vitest.config.ts`
 
 ### Expected
 
@@ -54,7 +53,7 @@ Compliant fixture exits 0 with structured output; extra-header fixture surfaces 
 
 ### Evidence
 
-Validation transcript for the warning-bearing fixture plus JSON output for the compliant and recursive runs, continuity-freshness output, evidence-marker lint failure, and normalizer-lint output
+Validation transcript for the warning-bearing fixture plus JSON output for the compliant and recursive runs, continuity-freshness output and evidence-marker audit output
 
 ### Pass / Fail
 

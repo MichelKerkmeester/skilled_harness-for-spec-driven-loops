@@ -1,12 +1,12 @@
 ---
 title: "CO-012 -- Effort levels (minimal/low/medium/high)"
 description: "This scenario validates the `#<level>` effort suffix for `CO-012`. It focuses on confirming the `opencode-go/deepseek-v4.1-flash` effort range (minimal through the skill-verified `high` default) maps to reasoning effort and produces materially different response depth between extremes."
-version: 1.4.16.0
+version: 1.4.17.0
 ---
 
 # CO-012 -- Effort levels (minimal/low/medium/high)
 
-**Version note.** The commands in this scenario target OpenCode 2 (2.3.2). The effort level rides on the model selector as a `#<level>` suffix, and this scenario holds the model fixed on `opencode-go/deepseek-v4.1-flash`, so it resolves that one provider route. Check that `opencode models --standalone` lists the `opencode-go/` prefix of the model you pass to `-m` first.
+**Version note.** The commands in this scenario target OpenCode 2 (pinned at 2.5.1). The effort level rides on the model selector as a `#<level>` suffix, and this scenario holds the model fixed on `opencode-go/deepseek-v4.1-flash`, so it resolves that one provider route. Check that `opencode models --standalone` lists the `opencode-go/` prefix of the model you pass to `-m` first.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-012`.
 

@@ -59,10 +59,9 @@ export interface SkillProjection {
   readonly derivedDemotion?: number;
   // Per-skill derived-content freshness: graph-metadata.json derived.generated_at
   // (canonical), with legacy last_updated_at/created_at fallback. This is
-  // AUTHOR-TIME — when the derived block was last generated/synced from source —
+  // AUTHOR-TIME — when an author last wrote or reviewed the derived block —
   // NOT a runtime value: advisor_rebuild/skill_graph_scan re-index the existing
-  // block without re-stamping it (only a derived-content change through sync
-  // re-stamps it). The age haircut decays by THIS, not by when the projection
+  // block without re-stamping it. The age haircut decays by THIS, not by when the projection
   // itself was built (a projection is rebuilt constantly, so its own timestamp
   // would exempt every skill from the haircut).
   readonly derivedGeneratedAt?: string | null;
@@ -146,8 +145,9 @@ export interface AdvisorScoredRecommendation {
   readonly dominantLane: ScorerLane | null;
   readonly ambiguousWith?: readonly string[];
   /**
-   * The typed slash-command skill whose lent graph support was capped so this
-   * skill sorts just below it. The cap already decided that order, so the
+   * The skill this one was placed just below: a typed slash-command skill whose
+   * lent graph support was capped, or the workflow owner above a CLI hub that only
+   * the confidence floor carried. The placement already decided that order, so the
    * ambiguity check does not cluster this skill with that one.
    */
   readonly heldBelow?: string;

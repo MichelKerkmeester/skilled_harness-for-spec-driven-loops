@@ -16,10 +16,10 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 
 import { buildExecutorDispatchEnv, runAuditedExecutorCommandAsync } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
 import {
@@ -35,7 +35,7 @@ import { EGRESS_UNAVAILABLE, egressProxyEnv } from './egress.js';
 import { prepareGatewayRun } from './gateway.js';
 import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
-import { COST_CAPPED, GATEWAY_UNAVAILABLE, PROVIDER_UNAVAILABLE } from './run-record.js';
+import { COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, PROVIDER_UNAVAILABLE } from './run-record.js';
 import { withLiveStepArgs } from './run-steps.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
 import { readRepoConfig } from './repo-config.js';
@@ -110,6 +110,9 @@ export const METERED_KEY_IN_RUN = 'metered-key-in-run';
  */
 export const METERED_KEYS = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'AZURE_OPENAI_API_KEY', 'CODEX_API_KEY', 'MISTRAL_API_KEY', 'OPENAI_API_KEY'] as const;
 
+/** Names a folder outside the checkout that a read-only Claude run may read as well, such as the one with its job files. */
+export const READ_DIR_ENV = 'SKILLED_BOTS_READ_DIR';
+
 /** Values shorter than this are too common to be a secret and would refuse ordinary text. */
 export const MIN_SECRET_LENGTH = 8;
 
@@ -172,6 +175,8 @@ export type CommandBuilder = (input: {
   cwd: string;
   /** A private folder for a kind that keeps its own home and prompt file there. */
   lineageDir: string | null;
+  /** False only for a bot that opted out of the locked start. */
+  lockedStart?: boolean;
 }) => BuiltCommand;
 
 /** How one dispatch ended, before the decision marker is weighed. */
@@ -243,6 +248,8 @@ export interface DispatchInput {
   metered?: boolean;
   /** The OS boundary the honored posture asks for, absent for a run that needs none. */
   confinement?: 'seatbelt';
+  /** False only for a bot that opted out of the locked start, so an absent value starts it locked. */
+  lockedStart?: boolean;
   /** The seatbelt launcher, injectable so a test can name a path that is absent. */
   sandboxExecPath?: string;
   /** The host platform the metered-key guard reads, defaulting to the running one. */
@@ -363,7 +370,7 @@ interface FanoutModule {
     prompt: string,
     sandbox: SandboxMode,
     permission: string,
-    options: { env: Record<string, string | undefined>; cwd: string; directoryRoot: string; lineageDir?: string },
+    options: { env: Record<string, string | undefined>; cwd: string; directoryRoot: string; lineageDir?: string; lockedStart?: boolean; readDir?: string },
   ) => BuiltCommand;
   validateVibeCompletion: (exitCode: number, lineageDir: string) => string | null;
   /** The error name the OpenCode builder throws when a read-only run would be left open. */
@@ -1192,10 +1199,22 @@ export function parseNoUpdateMarker(output: string): boolean {
 // 5. DISPATCH
 // ───────────────────────────────────────────────────────────────────
 
+// A run without its job files would still answer, and a relative path names another folder in a
+// worktree, so a folder that cannot be read as named ends the run before a child starts.
+function readDirOf(env: Record<string, string | undefined>): string | undefined {
+  const dir = env[READ_DIR_ENV];
+  if (dir === undefined) return undefined;
+  if (!isAbsolute(dir) || statSync(dir, { throwIfNoEntry: false })?.isDirectory() !== true) {
+    throw new Error(`${READ_DIR_ENV} must be the absolute path of an existing folder, not ${JSON.stringify(dir)}`);
+  }
+  return dir;
+}
+
 /** The deep-loop lineage command builder, the same one a fan-out lineage uses. */
-export const lineageCommandBuilder: CommandBuilder = ({ executor, prompt, env, cwd, lineageDir }) => {
+export const lineageCommandBuilder: CommandBuilder = ({ executor, prompt, env, cwd, lineageDir, lockedStart = true }) => {
   const fanout = fanoutModule();
   const sandbox = executor.sandboxMode ?? 'workspace-write';
+  const readDir = executor.kind === 'cli-claude-code' ? readDirOf(env) : undefined;
   const built = fanout.buildLineageCommand(
     {
       kind: executor.kind,
@@ -1203,11 +1222,12 @@ export const lineageCommandBuilder: CommandBuilder = ({ executor, prompt, env, c
       sandboxMode: sandbox,
       reasoningEffort: executor.reasoningEffort,
       serviceTier: executor.serviceTier,
+      ...(executor.kind === 'cli-codex' && lockedStart ? { liveTools: { webSearch: 'disabled' } } : {}),
     },
     prompt,
     sandbox,
     resolveClaudePermissionMode(sandbox),
-    { env, cwd, directoryRoot: cwd, ...(lineageDir !== null ? { lineageDir } : {}) },
+    { env, cwd, directoryRoot: cwd, lockedStart, ...(lineageDir !== null ? { lineageDir } : {}), ...(readDir !== undefined ? { readDir } : {}) },
   );
   return {
     command: built.command,
@@ -1295,6 +1315,7 @@ export async function dispatchHeadless(input: DispatchInput): Promise<DispatchOu
       runId: input.runId,
       cwd: input.cwd,
       parentEnv: input.parentEnv,
+      ...(input.lockedStart !== undefined ? { lockedStart: input.lockedStart } : {}),
       boundSeconds: input.boundSeconds,
       boundIsBudget: input.boundIsBudget,
       ...(input.gateway !== undefined ? { gateway: input.gateway } : {}),
@@ -1324,7 +1345,7 @@ async function dispatchDelegate(input: DispatchInput, kind: DelegateKind): Promi
     ...(input.onSpawn !== undefined ? { onSpawn: input.onSpawn } : {}),
   });
   const elapsedMs = Date.now() - started;
-  const clean = result.state === 'finished';
+  const clean = result.state === 'finished' || result.state === HANDED_OFF;
   const reason = clean ? null : result.state === 'timeout' ? 'timeout' : result.state === 'failed' || result.state === 'started-unknown' ? 'error' : null;
   const failureClass = clean ? null : result.state === 'timeout' || result.state === 'failed' || result.state === 'started-unknown' ? 'environment' : null;
   return {
@@ -1456,6 +1477,7 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
       env: guardEnv,
       cwd: input.cwd,
       lineageDir,
+      ...(input.lockedStart !== undefined ? { lockedStart: input.lockedStart } : {}),
     });
   } catch (error: unknown) {
     const name = error instanceof Error ? error.name : '';

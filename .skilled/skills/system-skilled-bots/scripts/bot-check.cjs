@@ -135,8 +135,11 @@ const SKILL_INVARIANTS = Object.freeze({
  */
 async function loadRuntime() {
   const runtimeRequire = createRequire(join(RUNTIME_DIR, 'package.json'));
+  // SEC: tsx keeps compiled code in the temp folder, which a sandboxed bot may write, and loads it again (CWE-379).
+  process.env.TSX_DISABLE_CACHE = '1';
   const { register } = runtimeRequire('tsx/esm/api');
-  const loader = register({ namespace: 'bot-check' });
+  // Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
+  const loader = register({ namespace: 'bot-check', tsconfig: join(RUNTIME_DIR, 'tsconfig.json') });
   const lib = (name) => loader.import(join(RUNTIME_DIR, 'lib', `${name}.ts`), __filename);
   try {
     const [definition, repoConfig, identity, translator, label, isolation, delivery, posture, routine, slotAccounting, apps, skills, workflow, chain, stateRoot, dispatch, acceptance] = await Promise.all([
@@ -383,6 +386,9 @@ async function runCheck(checkoutRoot, options = {}) {
     if (bounds.ok) pass('executor-bounds', `${shown}: runtime ${bot.runtime.kind} within the executor's bounds`);
     else fail(bounds.reason, describe(shown, bounds));
 
+    // The author gave up a protection on purpose, so the line informs and never fails the check.
+    if (!bot.lockedStart) info('locked-start', `${shown}: locked_start is false, so its runs load your own CLI config, servers and web search`);
+
     // The run's own cap check, so a capped bot whose model has no price fails here in the words its runs would end on.
     const cap = runtime.definition.checkCostCap(bot);
     if (!cap.ok) fail(cap.reason, describe(shown, cap));
@@ -598,6 +604,8 @@ async function main(argv) {
 }
 
 if (require.main === module) {
+  // A process that ends before the verdict must not read as a pass.
+  process.exitCode = 2;
   main(process.argv.slice(2)).then((code) => {
     process.exitCode = code;
   });

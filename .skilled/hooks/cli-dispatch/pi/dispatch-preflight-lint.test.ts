@@ -701,6 +701,14 @@ describe('registered Pi extension boundary', () => {
     expect(allowed.result).toBeUndefined();
   });
 
+  it('blocks a kill by pattern that carries no dispatch and passes a kill by pid', async () => {
+    const blocked = await invokeFactory('stop the build', 'pkill -f slot');
+    expect(blocked.result?.block).toBe(true);
+    expect(blocked.result?.reason).toContain('process-kill-pattern');
+    const allowed = await invokeFactory('stop the build', 'kill 123');
+    expect(allowed.result).toBeUndefined();
+  });
+
   it('does not evaluate non-bash tools', async () => {
     resetRawPiUserInputCapture();
     const { api, handlers } = makeExtensionApi();

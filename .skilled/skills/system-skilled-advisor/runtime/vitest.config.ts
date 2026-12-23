@@ -48,7 +48,7 @@ export default ({
   root: import.meta.dirname,
   test: {
     include: [
-      ...(INCLUDE_STRESS ? ['stress-test/**/*.vitest.ts'] : ['tests/**/*.vitest.ts']),
+      ...(INCLUDE_STRESS ? ['stress-test/**/*.vitest.ts'] : ['tests/**/*.{vitest,test}.ts']),
       ...(INCLUDE_BENCHES ? ['bench/**/*.bench.ts'] : []),
     ],
     exclude: [

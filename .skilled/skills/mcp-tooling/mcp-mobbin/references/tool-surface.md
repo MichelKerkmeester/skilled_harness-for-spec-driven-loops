@@ -9,7 +9,7 @@ trigger_phrases:
   - "mobbin rate limit"
 importance_tier: normal
 contextType: implementation
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Mobbin Tool Surface
@@ -58,7 +58,7 @@ Inline images: all three tool descriptions instruct examining returned images an
 - `platform` is the enum `"ios" | "web"` on `search_screens` and `search_flows`; infer from app context, ask when unclear. `search_sections` has no platform parameter. **[CONFIRMED: fixture]**
 - `limit` guidance: higher limits increase context usage (fixture wording); the official guidance treats ~15 as the ceiling for variety. Start small; ask before widening materially.
 - Missing images or partial results are **partial success**: report them, never silently discard.
-- Preserve unknown response fields untouched; declared schemas are discovery output, and live calls remain unexercised.
+- Preserve unknown response fields untouched; declared schemas are discovery output, and no live search response is recorded yet.
 - Cite every selected reference by its `mobbin_url` (provenance).
 
 ### The `deep` mode (RESOLVED 2026-07-16)
@@ -128,10 +128,10 @@ This transport allows breadth while researching (multiple apps, screens, intents
 
 ## 6. OPEN QUESTIONS AND RESOLVED ITEMS
 
-Open items stay UNKNOWN until an operator-authorized, paid, authenticated runtime exists; none can be resolved by authoring, and none blocked this packet's authorship. Note: **auth env-var naming is NOT among them** — no MCP auth env var exists; that question is answered in the negative.
+Open items stay UNKNOWN until a recorded run in an authenticated session answers them; none can be resolved by authoring, and none blocked this packet's authorship. Note: **auth env-var naming is NOT among them** — no MCP auth env var exists; that question is answered in the negative.
 
-1. **RESOLVED for pre-auth discovery, 2026-07-16** ([`discovery-fixture-2026-07-16.json`](./discovery-fixture-2026-07-16.json)): `list_tools()` and `tool_info()` work WITHOUT OAuth and return three tools with full declared schemas (Section 2). Whether an authenticated session's inventory differs remains unobserved — re-run discovery after operator OAuth.
-2. **Adapter round trip** — does the current local Code Mode + `mcp-remote` version complete first-use Mobbin OAuth, token refresh, and reconnect reliably (any extra flags needed)?
+1. **RESOLVED for pre-auth discovery, 2026-07-16** ([`discovery-fixture-2026-07-16.json`](./discovery-fixture-2026-07-16.json)): `list_tools()` and `tool_info()` work WITHOUT OAuth and return three tools with full declared schemas (Section 2). A Code Mode inventory of 2026-12-16 counted eight Mobbin tools ([run report](../../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). The fixture has not been renewed since, so the five extra tools have no recorded schema here.
+2. **Adapter round trip** — an authenticated call passed on 2026-12-16 (same run report). Do token refresh and reconnect work reliably (any extra flags needed)?
 3. **RESOLVED 2026-07-16**: the registry/discovery name is `mobbin.mobbin.search_screens` (dot-separated) and the TS callable is `mobbin.mobbin_search_screens(args)` (fixture `Access as:` line) — exactly the convention-predicted pair, now observed.
 4. **RESOLVED 2026-07-16**: `deep` is a client-settable input — `mode?: "deep" | "standard" | "fast"` on `search_screens` (see Section 2).
 5. **Free-account denial semantics** — what precise status/payload/UX does a Free account receive during MCP authorization or tool use?
@@ -147,5 +147,5 @@ Open items stay UNKNOWN until an operator-authorized, paid, authenticated runtim
 
 - [mcp-wiring.md](mcp-wiring.md) - the registered manual, mcp-remote bridge, OAuth/DCR/PKCE, fixture-observed registry/TypeScript naming, and the discovery-first contract.
 - [troubleshooting.md](troubleshooting.md) - symptom, cause, and fix for the common failure modes.
-- [utcp-mobbin-manual.md](../assets/utcp-mobbin-manual.md) - the registered manual's reference shape and post-registration checklist (discovery complete; authenticated OAuth and calls pending).
+- [utcp-mobbin-manual.md](../assets/utcp-mobbin-manual.md) - the registered manual's reference shape and post-registration checklist (discovery complete, sign-in recorded, search smoke test open).
 - [SKILL.md](../SKILL.md) - the runtime contract this reference supports.

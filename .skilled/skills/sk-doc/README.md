@@ -15,7 +15,7 @@ trigger_phrases:
   - "make this sound human"
   - "repo rule"
   - "frontmatter contract"
-version: 2.3.18.0
+version: 2.3.19.0
 ---
 
 # sk-doc
@@ -104,7 +104,7 @@ Exit 0 means the file passed. Exit 1 means a blocking format error, so fix what 
 
 Routing runs in two stages. The first picks a mode. `hub-router.json` holds the routing vocabulary and `mode-registry.json` maps the winning mode to its packet. A request that matches no mode returns `defer` rather than a default, because `routerPolicy.defaultMode` is `null`.
 
-The second stage picks files inside the mode. `ROUTER.md` maps the authoring intent to the references and assets that mode loads, in its packet or in the shared backbone. The hub never emits a leaf path. The surface router never re-decides the mode.
+The second stage picks files inside the mode. `ROUTER.md` maps the authoring intent to the references and assets that mode loads, in its packet or in the shared backbone. `hub-router.json` never names a leaf file, and the route command copies the picks of the `ROUTER.md` map. The surface router never re-decides the mode.
 
 ```text
 ┌──────────────────────┐

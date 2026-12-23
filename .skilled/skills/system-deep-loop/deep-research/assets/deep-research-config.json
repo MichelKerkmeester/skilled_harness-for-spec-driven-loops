@@ -17,7 +17,6 @@
   "stuckThreshold": 3,
   "maxDurationMinutes": 120,
   "maxToolCallsPerIteration": 24,
-  "maxMinutesPerIteration": 10,
   "maxDispatchAttempts": 2,
   "maxRetriesPerFocus": 2,
   "progressiveSynthesis": true,

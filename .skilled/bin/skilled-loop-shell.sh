@@ -135,7 +135,7 @@ skilled_loop_first_word_passes() {
     opencode:upgrade|opencode:update|opencode:uninstall|opencode:acp|opencode:api|\
       opencode:debug|opencode:auth|opencode:mcp|opencode:plugin|opencode:models|\
       opencode:stats|opencode:mini|opencode:run|opencode:session|\
-      opencode:service|opencode:reload|opencode:pair|opencode:serve)
+      opencode:service|opencode:reload|opencode:machine|opencode:pair|opencode:serve)
       return 0
       ;;
     # Codex resume and fork reopen an interactive session, so they stay wrapped.

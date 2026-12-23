@@ -10,7 +10,7 @@ trigger_phrases:
   - "opencode run hang non-interactive"
 importance_tier: important
 contextType: implementation
-version: 1.4.22.0
+version: 1.4.23.0
 ---
 
 # OpenCode CLI - Integration Patterns
@@ -37,7 +37,7 @@ cli-opencode resolves this by documenting THREE orthogonal use cases. The smart 
 
 The cycle ADR-001 protects against is the operator inside OpenCode asking cli-opencode to "delegate this exact prompt to OpenCode". That case is REFUSED at the routing layer.
 
-**Version baseline.** This reference is pinned to OpenCode 2 at 2.3.2, the only supported version. Observations that name 2.0.32 were read on that release and have not been re-read on 2.3.2. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
+**Version baseline.** This reference is pinned to OpenCode 2 at 2.5.1, the only supported version. Observations that name 2.0.32 or 2.3.2 were read on that release and have not been re-read on 2.5.1. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
 
 ---
 

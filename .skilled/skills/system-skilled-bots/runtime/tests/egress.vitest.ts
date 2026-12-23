@@ -1095,7 +1095,7 @@ describe('egress allowlist drift and delegated runs', () => {
     const probeFile = join(tempDir('bots-egress-delegate-probe-'), 'probe.txt');
     const world = botWorld({
       PATH: [fakes, STUB_DIR, dirname(process.execPath), '/usr/bin', '/bin'].join(delimiter),
-      FAKE_CLOUD_NO_REPLY: '1',
+      FAKE_CLOUD_HANG: '1',
       FAKE_PROBE_FILE: probeFile,
     });
     writeConfig(world.checkoutRoot, {

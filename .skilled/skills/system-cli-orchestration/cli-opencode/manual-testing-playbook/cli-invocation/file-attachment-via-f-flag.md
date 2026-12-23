@@ -1,12 +1,12 @@
 ---
 title: "CO-004 -- File attachment via -f / --file flag"
 description: "This scenario validates the `-f` / `--file` flag for `CO-004`. It focuses on confirming the dispatched session can read attached file contents without manual @./path embedding in the prompt body."
-version: 1.4.11.0
+version: 1.4.12.0
 ---
 
 # CO-004 -- File attachment via -f / --file flag
 
-**Version note.** These commands target OpenCode 2 (2.3.2). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first.
+**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-004`.
 

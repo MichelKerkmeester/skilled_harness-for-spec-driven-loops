@@ -17,6 +17,7 @@ import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loo
 import { ALL_ACTION_KINDS } from './action-kind.js';
 import { isInjectionWarningList } from './injection-scan.js';
 import { IDENTITY_PATTERN } from './repo-config.js';
+import { WORK_COMMIT_PATTERN } from './request-record.js';
 import { ensureIdentityState, isSafeSegment, recordFile, writeGenerationStamp } from './state-root.js';
 
 import type { ActionKind } from './action-kind.js';
@@ -254,6 +255,8 @@ export interface HonoredPosture {
    * record written before the field, and on every run the wrapper did not face.
    */
   confinement?: 'seatbelt';
+  /** Present only for a bot that opted out of the locked start. A record without the field reads as locked. */
+  lockedStart?: false;
 }
 
 /** How a run ended: its raw reason, its failure class, the item it parked and any refusal. */
@@ -297,7 +300,7 @@ export interface EvidenceLocations {
   vendorUrl?: string | null;
   /** The branch the vendor reported for the task, which intake matches a pull_request event against. */
   vendorBranch?: string | null;
-  /** The delegated vendor's last state (`finished`, `failed`, `timeout`, `started-unknown` or `unavailable`). */
+  /** The delegated vendor's last state (`finished`, `handed-off`, `failed`, `timeout`, `started-unknown` or `unavailable`). */
   vendorState?: string | null;
   /** Every CONNECT the egress proxy refused for this run, each with its host, port and time. Absent when none was refused. */
   egressRefusals?: EgressRefusal[];
@@ -345,6 +348,49 @@ export function pullRequestLine(pull: PullRequestEvidence): string {
   return `pr-${pull.state}${pull.pushed ? ' (branch pushed)' : ''}: ${cause}`;
 }
 
+/** The vendor state of a delegated run whose vendor took the task over and works on without the run. */
+export const HANDED_OFF = 'handed-off';
+
+/** What a reader is told about the vendor task of a delegated run. */
+export interface VendorFacts {
+  state: string;
+  /** The vendor's page of the task, or null when it printed no usable https address. */
+  url: string | null;
+  /** The pull request step as its one line, or null when the record holds none. */
+  pullRequest: string | null;
+  /** True while the vendor holds the work: the run handed it off and no pull request has reported back. */
+  working: boolean;
+}
+
+/** The vendor task of a delegated run, or null for a local run and for one whose vendor started nothing. */
+export function vendorFacts(evidence: Pick<EvidenceLocations, 'vendorState' | 'vendorUrl' | 'pullRequest'>): VendorFacts | null {
+  const state = evidence.vendorState ?? null;
+  if (state === null || state === 'unavailable') return null;
+  const pull = evidence.pullRequest ?? null;
+  return {
+    state,
+    url: httpsAddress(evidence.vendorUrl ?? null),
+    pullRequest: pull === null ? null : pullRequestLine(pull),
+    working: state === HANDED_OFF && (pull === null || pull.state === 'pending'),
+  };
+}
+
+/** The address as the URL parser writes it, so no control character of its sender reaches a terminal, or null when it is not https. */
+export function httpsAddress(value: string | null): string | null {
+  if (value === null) return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The facts as one line: the vendor state, the pull request line and the vendor's page. */
+export function vendorLine(facts: VendorFacts): string {
+  return [`vendor ${facts.state}`, facts.pullRequest, facts.url].filter((part) => part !== null).join(', ');
+}
+
 /** Where a bot worktree stands: still in use by its run, removed, or kept for the operator. */
 export const WORKTREE_DISPOSITIONS = ['active', 'removed', 'kept'] as const;
 
@@ -361,6 +407,8 @@ export interface WorktreeEvidence {
   postureSource: 'definition' | 'repository-default';
   /** The commit the tree was branched from; "unchanged" means its tip still equals it. */
   baseCommit: string | null;
+  /** The commit the request asked the tree to start at. Absent for a tree made at the checkout's HEAD. */
+  workCommit?: string;
   /** Absolute paths of every link made in the tree, unlinked before any removal. */
   links: string[];
   /** Absolute paths of folders made in the tree to hold links, in creation order. */
@@ -553,6 +601,8 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
   if (confinement !== undefined && confinement !== 'seatbelt') {
     return { ok: false, reason: 'record-field-invalid', detail: 'posture.confinement' };
   }
+  const lockedStart = (record.posture as unknown as Record<string, unknown>).lockedStart;
+  if (lockedStart !== undefined && lockedStart !== false) return { ok: false, reason: 'record-field-invalid', detail: 'posture.lockedStart' };
   if (!isInjectionWarningList((record.request as unknown as Record<string, unknown>).injectionWarnings)) return { ok: false, reason: 'record-field-invalid', detail: 'request.injectionWarnings' };
 
   if (typeof record.identity.runId !== 'string' || record.identity.runId === '') {
@@ -727,6 +777,9 @@ export function validateRunRecord(raw: unknown): Result<RunRecord> {
       || !isNullableString(worktree.keptReason)
     ) {
       return { ok: false, reason: 'record-field-invalid', detail: 'evidence.worktree' };
+    }
+    if (worktree.workCommit !== undefined && (typeof worktree.workCommit !== 'string' || !WORK_COMMIT_PATTERN.test(worktree.workCommit))) {
+      return { ok: false, reason: 'record-field-invalid', detail: 'evidence.worktree.workCommit' };
     }
     if (worktree.disposition === 'kept' && (typeof worktree.keptReason !== 'string' || worktree.keptReason === '')) {
       return { ok: false, reason: 'worktree-kept-without-reason' };

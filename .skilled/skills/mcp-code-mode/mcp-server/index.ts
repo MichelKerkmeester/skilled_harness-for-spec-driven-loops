@@ -8,6 +8,8 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+import type { ChildProcess } from 'child_process';
+import { subscribe } from 'diagnostics_channel';
 import path, { dirname } from 'path';
 import { promises as fs } from 'fs';
 import { fileURLToPath } from 'url';
@@ -40,6 +42,11 @@ const __dirname = dirname(__filename);
 
 // Bounded so an unresponsive transport delays exit instead of preventing it.
 const TRANSPORT_CLOSE_TIMEOUT_MS = 5_000;
+// The MCP client library kills a server 4 seconds after it closes the server's stdin,
+// so the wait for the transports plus one grace period stays under that.
+const SHUTDOWN_CLOSE_TIMEOUT_MS = 1_000;
+const CHILD_EXIT_GRACE_MS = 2_000;
+const CHILD_EXIT_POLL_MS = 50;
 const PARENT_WATCHDOG_INTERVAL_MS = 15_000;
 const DEFAULT_SEARCH_LIMIT = 10;
 const DEFAULT_CALL_TIMEOUT_MS = 30000;
@@ -79,7 +86,23 @@ redirectConsoleStdoutToStderr();
 
 ensureCorePluginsInitialized();
 
-let utcpClient: CodeModeUtcpClient | null = null;
+// One promise for the whole start, so calls that arrive while the servers still
+// register share it instead of registering every manual a second time.
+let clientStartup: Promise<CodeModeUtcpClient> | null = null;
+
+// Set once the start has finished, so a shutdown can tell a pending start from a
+// finished one without waiting for it.
+let startedClient: CodeModeUtcpClient | null = null;
+
+let shuttingDown = false;
+
+let runningToolChains = 0;
+
+const childProcesses = new Set<ChildProcess>();
+
+subscribe("child_process", trackChildProcess);
+
+process.once("exit", endWithRunningToolChain);
 
 // ───────────────────────────────────────────────────────────────────
 // 4. RESPONSE AND ERROR HELPERS
@@ -151,24 +174,62 @@ async function releaseIdleTransports(
     await closeWithinTimeout(client, timeoutMs, "CodeMode-MCP idle transport release failed");
 }
 
-// Closing the client cascades into each communication protocol, which ends the
-// child processes backing remote transports.
-async function releaseTransports(timeoutMs = TRANSPORT_CLOSE_TIMEOUT_MS): Promise<void> {
-    const client = utcpClient;
-    if (!client) {
-        return;
+// Closing the client ends the servers it holds a session with. A start that is still
+// pending has no client to close, and waiting for one would outlast the host's patience.
+async function releaseTransports(): Promise<void> {
+    if (startedClient) {
+        await closeWithinTimeout(startedClient, SHUTDOWN_CLOSE_TIMEOUT_MS, "CodeMode-MCP transport cleanup failed");
     }
-    utcpClient = null;
 
-    await closeWithinTimeout(client, timeoutMs, "CodeMode-MCP transport cleanup failed");
+    await endChildProcesses();
+}
+
+// The client only knows a server once that server has answered. One that is still
+// silent, during the start or a later call, has no session to close, so every child
+// is tracked and ended by process.
+function trackChildProcess(message: unknown): void {
+    const child = (message as { process: ChildProcess }).process;
+    childProcesses.add(child);
+    child.once("exit", () => childProcesses.delete(child));
+
+    // The client starts a dropped server once more and then moves on to the next one.
+    // The event arrives before the process exists, so the kill waits for the spawn.
+    if (shuttingDown) {
+        queueMicrotask(() => child.kill("SIGKILL"));
+    }
+}
+
+function runningChildProcesses(): ChildProcess[] {
+    return [...childProcesses].filter(child => child.pid !== undefined);
+}
+
+// Wrappers such as npx pass SIGTERM on to the server they run, so it goes first.
+async function endChildProcesses(): Promise<void> {
+    for (const signal of ["SIGTERM", "SIGKILL"] as const) {
+        for (const child of runningChildProcesses()) {
+            child.kill(signal);
+        }
+
+        const deadline = Date.now() + CHILD_EXIT_GRACE_MS;
+        while (runningChildProcesses().length > 0 && Date.now() < deadline) {
+            await new Promise<void>(resolve => setTimeout(resolve, CHILD_EXIT_POLL_MS));
+        }
+    }
+}
+
+// Exit joins the sandbox thread, and that thread waits for the main thread whenever a
+// tool chain is inside a tool call. Neither would ever move again and no signal handler
+// could run, so the process ends without the join.
+function endWithRunningToolChain(): void {
+    if (runningToolChains > 0) {
+        process.kill(process.pid, "SIGKILL");
+    }
 }
 
 // A stdio MCP server's lifetime is its parent session. Without these exits the
 // process survives a hard session kill, reparents to PID 1, and orphans
 // accumulate until they exhaust shared infrastructure.
 function exitWhenSessionEnds(transport: StdioServerTransport): void {
-    let shuttingDown = false;
-
     const shutdown = (reason: string) => {
         if (shuttingDown) {
             return;
@@ -186,6 +247,18 @@ function exitWhenSessionEnds(transport: StdioServerTransport): void {
     process.stdin.once("end", () => shutdown("stdin closed"));
     process.stdin.once("close", () => shutdown("stdin closed"));
     transport.onclose = () => shutdown("transport closed");
+
+    // Hosts close stdin and send SIGTERM two seconds later, while the children may still
+    // be ending. The handlers stay installed, so a repeated signal cannot cut that short.
+    for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const) {
+        process.on(signal, () => shutdown(signal));
+    }
+
+    // A killed host breaks these pipes, and a write error without a listener would end
+    // the process before its children. Without stdout no call can be answered, while
+    // stderr only carries logs and its error could not be logged anywhere else.
+    process.stdout.on("error", () => shutdown("stdout closed"));
+    process.stderr.on("error", () => {});
 
     // Hard parent kills can leave the pipe open with no EOF delivered; polling
     // for reparenting to PID 1 catches that case.
@@ -362,6 +435,7 @@ Remember: The power of this system comes from combining multiple tools in sophis
         const code = typeof input.code === "string" ? input.code : "";
         const timeout = typeof input.timeout === "number" ? input.timeout : DEFAULT_CALL_TIMEOUT_MS;
         const maxOutputSize = typeof input.max_output_size === "number" ? input.max_output_size : DEFAULT_MAX_OUTPUT_SIZE;
+        runningToolChains++;
         try {
             const { result, logs } = await client.callToolChain(code, timeout);
             const content = JSON.stringify({ success: true, result, logs });
@@ -371,6 +445,8 @@ Remember: The power of this system comes from combining multiple tools in sophis
             return textResponse(content);
         } catch (e: unknown) {
             return errorResponse(e);
+        } finally {
+            runningToolChains--;
         }
     });
 }
@@ -379,11 +455,22 @@ Remember: The power of this system comes from combining multiple tools in sophis
 // 7. UTCP CLIENT
 // ───────────────────────────────────────────────────────────────────
 
-async function initializeUtcpClient(): Promise<CodeModeUtcpClient> {
-    if (utcpClient) {
-        return utcpClient;
-    }
+// A failed start is forgotten, so the next call reads the config again and a
+// corrected file works without a session restart. That is safe because a start
+// can only fail while the config is read and checked, before any server starts.
+// A server that fails to register does not fail the start.
+function initializeUtcpClient(): Promise<CodeModeUtcpClient> {
+    clientStartup ??= createUtcpClient().then(client => {
+        startedClient = client;
+        return client;
+    }, (error: unknown) => {
+        clientStartup = null;
+        throw error;
+    });
+    return clientStartup;
+}
 
+async function createUtcpClient(): Promise<CodeModeUtcpClient> {
     // Config lookup order: UTCP_CONFIG_FILE, then the working directory, then the package directory.
     const cwd = process.cwd();
     const packageDir = __dirname;
@@ -436,12 +523,16 @@ async function initializeUtcpClient(): Promise<CodeModeUtcpClient> {
         );
     }
 
-    const clientConfig = new UtcpClientConfigSerializer().validateDict(safeRawConfig);
-
-    const newClient = await CodeModeUtcpClient.create(scriptDir, clientConfig);
-
-    utcpClient = newClient;
-    return utcpClient;
+    try {
+        const clientConfig = new UtcpClientConfigSerializer().validateDict(safeRawConfig);
+        const client = await CodeModeUtcpClient.create(scriptDir, clientConfig);
+        // Part of the start: a release that ran later could close a transport the
+        // first tool call had just opened.
+        await releaseIdleTransports(client);
+        return client;
+    } catch (error: unknown) {
+        throw new Error(`Code Mode could not start from ${configPath}: ${getErrorMessage(error)}`, { cause: error });
+    }
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -450,11 +541,16 @@ async function initializeUtcpClient(): Promise<CodeModeUtcpClient> {
 
 async function main(): Promise<void> {
     setupMcpTools();
-    utcpClient = await initializeUtcpClient();
-    await releaseIdleTransports(utcpClient);
     const transport = new StdioServerTransport();
     exitWhenSessionEnds(transport);
     await mcp.connect(transport);
+
+    // Registration waits for every tool server, and one that never answers takes a
+    // minute to give up. Hosts allow far less for the handshake, so it runs after it
+    // and the tool calls wait instead.
+    initializeUtcpClient().catch((error: unknown) => {
+        console.error(getErrorMessage(error));
+    });
 }
 
 main().catch(err => {

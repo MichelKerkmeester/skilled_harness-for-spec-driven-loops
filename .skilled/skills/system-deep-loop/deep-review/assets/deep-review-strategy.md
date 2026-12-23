@@ -8,7 +8,7 @@ trigger_phrases:
   - "review session tracking"
 importance_tier: normal
 contextType: planning
-version: 1.11.1.0
+version: 1.11.2.0
 ---
 
 # Deep Review Strategy - Session Tracking Template
@@ -185,7 +185,7 @@ Do not inline full source bodies. Do not dispatch the retired standalone context
 - Session lineage: sessionId=[from config.sessionId], parentSessionId=[from config.parentSessionId], generation=[from config.generation], lineageMode=[from config.lineageMode]
 - Findings registry: `deep-review-findings-registry.json`
 - Release-readiness states: in-progress | converged | release-blocking
-- Per-iteration budget: [from config.maxToolCallsPerIteration] tool calls, [from config.maxMinutesPerIteration] minutes
+- Per-iteration budget: [from config.maxToolCallsPerIteration] tool calls, [from config.executor.timeoutSeconds] seconds
 - Severity threshold: [from config.severityThreshold]
 - Review target type: [from config.reviewTargetType]
 - Cross-reference checks: core=[from config.crossReference.core], overlay=[from config.crossReference.overlay]

@@ -39,6 +39,34 @@ describe('renderAdvisorBrief', () => {
     );
   });
 
+  it('marks a top row whose score comes from the floor, in the plain and the ambiguous head', () => {
+    const single = fixture('livePassingSkill.json');
+    const [top, ...rest] = single.recommendations;
+    expect(renderAdvisorBrief({ ...single, recommendations: [{ ...top, confidenceFloored: true }, ...rest] })).toBe(
+      expectedBrief('Advisor: live; use sk-code 0.91/0.23 pass, weak match.'),
+    );
+
+    const pair = fixture('ambiguousTopTwo.json');
+    const [first, second] = pair.recommendations;
+    expect(renderAdvisorBrief({ ...pair, recommendations: [{ ...first, confidenceFloored: true }, second] })).toBe(
+      expectedBrief('Advisor: live; ambiguous: sk-code 0.80/0.35 vs sk-doc 0.75/0.32 pass, weak match.'),
+    );
+    // The mark describes the row the head leads with, not its tie partner.
+    expect(renderAdvisorBrief({ ...pair, recommendations: [first, { ...second, confidenceFloored: true }] })).toBe(
+      expectedBrief('Advisor: live; ambiguous: sk-code 0.80/0.35 vs sk-doc 0.75/0.32 pass.'),
+    );
+  });
+
+  it('leaves the weak mark off a command the reader typed', () => {
+    const single = fixture('livePassingSkill.json');
+    const [top, ...rest] = single.recommendations;
+    const brief = renderAdvisorBrief({
+      ...single,
+      recommendations: [{ ...top, confidenceFloored: true, typed: true }, ...rest],
+    });
+    expect(brief).toBe(expectedBrief('Advisor: live; use sk-code 0.91/0.23 pass.'));
+  });
+
   it('emits no brief when no skill passes threshold', () => {
     expect(renderAdvisorBrief(fixture('noPassingSkill.json'))).toBeNull();
   });

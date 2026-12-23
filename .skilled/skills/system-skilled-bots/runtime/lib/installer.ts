@@ -62,9 +62,9 @@ import { DEFAULT_INTAKE_PORT, pollStartExpressions } from './event-intake.js';
 import { CLICKUP_TEAM_ID_PATTERN } from './event-poll-clickup.js';
 import { findOnPath, HOST_TOOLS } from './host-tools.js';
 import { identityGuard, identityKey, PINNED_IDENTITY_ENV, shellIdentityGuard } from './identity.js';
-import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildGatewayLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, GATEWAY_SUFFIX, identityFromSlug, identitySlug, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
+import { buildBotLabel, buildDaemonLabel, buildDrainLabel, buildGatewayLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel, FACTORY_SUFFIX, GATEWAY_SUFFIX, identityFromSlug, identitySlug, LABEL_PREFIX, parseLabel, RESERVED_BOT_IDS } from './label.js';
 import { renderBridgePlist } from './bridge.js';
-import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderGatewayPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
+import { FULL_ACCESS_ENV, pinnedFromPlist, QUICK_TUNNEL_WARNING, renderBotPlist, renderDaemonPlist, renderDrainPlist, renderFactoryPlist, renderGatewayPlist, renderIntakePlist, renderListenPlist, renderTunnelPlist, sameSchedule, scheduleFromPlist, SIGNAL_DAEMON_ADDRESS, stateHomeFromPlist, SMS_LISTEN_PORT, TEAMS_LISTEN_PORT, TUNNEL_NAME, TUNNEL_NAME_PATTERN, WEBPUSH_LISTEN_PORT, WHATSAPP_LISTEN_PORT } from './plist-render.js';
 import { GATEWAY_PORT } from './gateway.js';
 import { validatePosture } from './posture.js';
 import { processStopping } from './process-stop.js';
@@ -117,30 +117,31 @@ export const GATEWAY_ID = GATEWAY_SUFFIX;
 /** The id an install, enable or uninstall uses for the repository's kept-alive executor bridge job. */
 export const BRIDGE_ID = 'bridge';
 
-/** The label parts of a bridge job, kept beside the shared label parser so a bridge job needs no label change. */
-interface BridgeLabelParts {
-  kind: 'bridge';
-  identity: string;
-}
+/** The id an install, enable or uninstall uses for the repository's kept-alive software factory job. */
+export const FACTORY_ID = FACTORY_SUFFIX;
 
-type HubLabel = ParsedLabel | BridgeLabelParts;
+/** The label parts of a bridge or factory job, kept beside the shared label parser so neither needs a label change. */
+type SingleLabelParts = { kind: 'bridge'; identity: string } | { kind: 'factory'; identity: string };
 
-function buildBridgeLabel(identity: string): Result<string> {
+type HubLabel = ParsedLabel | SingleLabelParts;
+
+function buildSingleLabel(identity: string, id: SingleLabelParts['kind']): Result<string> {
   if (!IDENTITY_PATTERN.test(identity)) return { ok: false, reason: 'identity-invalid', detail: 'expected owner/name' };
-  return { ok: true, value: `${LABEL_PREFIX}${identitySlug(identity)}.${BRIDGE_ID}` };
+  return { ok: true, value: `${LABEL_PREFIX}${identitySlug(identity)}.${id}` };
 }
 
-function parseBridgeLabel(label: string): BridgeLabelParts | null {
+function parseSingleLabel(label: string): SingleLabelParts | null {
   if (!label.startsWith(LABEL_PREFIX)) return null;
   const parts = label.slice(LABEL_PREFIX.length).split('.');
-  if (parts.length !== 2 || parts[1] !== BRIDGE_ID) return null;
+  const kind = parts[1];
+  if (parts.length !== 2 || (kind !== BRIDGE_ID && kind !== FACTORY_ID)) return null;
   const identity = identityFromSlug(parts[0] ?? '');
-  return identity !== null && IDENTITY_PATTERN.test(identity) ? { kind: 'bridge', identity } : null;
+  return identity !== null && IDENTITY_PATTERN.test(identity) ? { kind: kind as SingleLabelParts['kind'], identity } : null;
 }
 
 function parseHubLabel(label: string): Result<HubLabel> {
-  const bridge = parseBridgeLabel(label);
-  if (bridge !== null) return { ok: true, value: bridge };
+  const single = parseSingleLabel(label);
+  if (single !== null) return { ok: true, value: single };
   return parseLabel(label);
 }
 
@@ -219,7 +220,7 @@ export type { TunnelSpec } from './plist-render.js';
  * ids are bots, so a new job kind is added here and nowhere else.
  */
 export function isBotId(botId: string): boolean {
-  return botId !== DRAIN_ID && botId !== GATEWAY_ID && botId !== BRIDGE_ID && listenChannel(botId) === null && serviceJob(botId) === null && intakeProvider(botId) === null;
+  return botId !== DRAIN_ID && botId !== GATEWAY_ID && botId !== BRIDGE_ID && botId !== FACTORY_ID && listenChannel(botId) === null && serviceJob(botId) === null && intakeProvider(botId) === null;
 }
 
 /**
@@ -236,11 +237,12 @@ function recordKey(botId: string): string {
   return service === null ? botId : `${service.kind}.${service.channel}`;
 }
 
-/** The id a parsed hub label stands for: a bot id, `drain`, `listen:<channel>`, `daemon:<channel>`, `tunnel:<channel>`, `intake:<provider>` or `bridge`. */
+/** The id a parsed hub label stands for: a bot id, `drain`, `listen:<channel>`, `daemon:<channel>`, `tunnel:<channel>`, `intake:<provider>`, `bridge` or `factory`. */
 function idOfLabel(parsed: HubLabel): string {
   if (parsed.kind === 'drain') return DRAIN_ID;
   if (parsed.kind === 'gateway') return GATEWAY_ID;
-  if (parsed.kind === 'bridge') return BRIDGE_ID;
+  // Both ids are their own kind word.
+  if (parsed.kind === 'bridge' || parsed.kind === 'factory') return parsed.kind;
   if (parsed.kind === 'listen') return `${LISTEN_ID_PREFIX}${parsed.channel}`;
   if (parsed.kind === 'daemon') return `${DAEMON_ID_PREFIX}${parsed.channel}`;
   if (parsed.kind === 'tunnel') return `${TUNNEL_ID_PREFIX}${parsed.channel}`;
@@ -252,7 +254,8 @@ function idOfLabel(parsed: HubLabel): string {
 function labelFor(identity: string, botId: string): Result<string> {
   if (botId === DRAIN_ID) return buildDrainLabel(identity);
   if (botId === GATEWAY_ID) return buildGatewayLabel(identity);
-  if (botId === BRIDGE_ID) return buildBridgeLabel(identity);
+  if (botId === BRIDGE_ID) return buildSingleLabel(identity, 'bridge');
+  if (botId === FACTORY_ID) return buildSingleLabel(identity, 'factory');
   const channel = listenChannel(botId);
   if (channel !== null) return buildListenLabel(identity, channel);
   const provider = intakeProvider(botId);
@@ -306,6 +309,12 @@ export const INSTALL_STEP_FAILED = 'install-step-failed';
 
 /** Where the hub's CLI sits under a repository root. */
 const RUNNER_RELATIVE = join('.skilled', 'bin', 'bots.cjs');
+
+/** Where the software factory's program sits under a Skilled tree. */
+const FACTORY_RELATIVE = join('.skilled', 'skills', 'system-skilled-bots', 'scripts', 'factory.cjs');
+
+/** The executors the factory's bots run on, which its job has to find. */
+const FACTORY_EXECUTORS = ['cli-codex', 'cli-claude-code'] as const;
 
 /** The runtime package the CLI loads, relative to the CLI's real folder. */
 const RUNTIME_FROM_BIN = join('..', 'skills', 'system-skilled-bots', 'runtime');
@@ -386,7 +395,7 @@ export interface SkilledTreeInfo {
 /** One install record per bot, one for the drain job, one per channel listener job, one per service job and one per event intake job. */
 export interface InstallRecord {
   schemaVersion: 1;
-  agent: 'bot' | 'drain' | 'gateway' | 'bridge' | 'listen' | 'daemon' | 'tunnel' | 'intake';
+  agent: 'bot' | 'drain' | 'gateway' | 'bridge' | 'factory' | 'listen' | 'daemon' | 'tunnel' | 'intake';
   botId: string;
   identity: string;
   labels: string[];
@@ -411,8 +420,8 @@ export interface InstallRecord {
   executor?: ExecutorPin | null;
   /**
    * The drain job's executors: every kind whose binary the installing shell
-   * resolved, since the queue may hold a request for any enabled bot. Absent
-   * on a bot's record.
+   * resolved, since the queue may hold a request for any enabled bot, and the
+   * two the factory job needs. Absent on a bot's record.
    */
   executors?: ExecutorPin[];
   /** The tunnel a tunnel job runs. Absent on every other record. */
@@ -463,7 +472,7 @@ export interface InstallInput {
   checkoutRoot: string;
   /** The Skilled tree the job's runs use; never a linked worktree. */
   skilledTree: string;
-  /** A bot id, `drain` for the repository's queue-drain job, `listen:<channel>` for one channel listener's kept-alive job, `daemon:<channel>` for the Signal daemon's job, `tunnel:<channel>` for the WhatsApp tunnel's job or `intake:<provider>` for one provider's event intake job. */
+  /** A bot id, `drain` for the repository's queue-drain job, `factory` for its software factory job, `listen:<channel>` for one channel listener's kept-alive job, `daemon:<channel>` for the Signal daemon's job, `tunnel:<channel>` for the WhatsApp tunnel's job or `intake:<provider>` for one provider's event intake job. */
   botId: string;
   env?: NodeJS.ProcessEnv;
   /** The interpreter written into the job; defaults to this process's own. */
@@ -510,7 +519,7 @@ export interface InstallCheck {
 }
 
 interface Preflight {
-  agent: 'bot' | 'drain' | 'gateway' | 'bridge' | 'listen' | 'daemon' | 'tunnel' | 'intake';
+  agent: 'bot' | 'drain' | 'gateway' | 'bridge' | 'factory' | 'listen' | 'daemon' | 'tunnel' | 'intake';
   identity: string;
   stateRoot: string;
   /**
@@ -741,7 +750,7 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   const env = input.env ?? process.env;
   const checkoutRoot = resolve(input.checkoutRoot);
   const service = serviceJob(input.botId);
-  const agent: Preflight['agent'] = input.botId === DRAIN_ID ? 'drain' : input.botId === GATEWAY_ID ? 'gateway' : input.botId === BRIDGE_ID ? 'bridge' : listenChannel(input.botId) !== null ? 'listen' : intakeProvider(input.botId) !== null ? 'intake' : service !== null ? service.kind : 'bot';
+  const agent: Preflight['agent'] = input.botId === DRAIN_ID ? 'drain' : input.botId === GATEWAY_ID ? 'gateway' : input.botId === BRIDGE_ID ? 'bridge' : input.botId === FACTORY_ID ? 'factory' : listenChannel(input.botId) !== null ? 'listen' : intakeProvider(input.botId) !== null ? 'intake' : service !== null ? service.kind : 'bot';
 
   const config = readRepoConfig(checkoutRoot);
   if (!config.ok) return config;
@@ -829,7 +838,9 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
       detail: `this shell resolves (${identity.value.identity}, ${stateRoot}) and the scheduled job, under launchd's environment, would resolve (${jobSide}, ${jobRoot}); declare "identity" and/or "stateRoot" in bots/config.json so both resolve the same. Nothing changed`,
     };
   }
-  const stateHome = environmentVariables.XDG_STATE_HOME ?? null;
+  // The factory finds its own state folder from the state home with the pinned root taken out, so its job
+  // carries the state home even where the config names a state root.
+  const stateHome = agent === 'factory' ? dirname(userStateRoot({ stateRoot: null }, { ...env, [PINNED_STATE_ROOT_ENV]: undefined })) : environmentVariables.XDG_STATE_HOME ?? null;
   const runFolder = checkRunFolder({ skilledTree: input.skilledTree, identity: identity.value.identity, runId: PREFLIGHT_RUN_ID });
   if (!runFolder.ok) {
     return { ok: false, reason: 'skilled-tree-refused', detail: `${runFolder.reason}: ${input.skilledTree}; pass --skilled-tree <primary checkout> or set "skilledTree" in bots/config.json` };
@@ -881,8 +892,8 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
     if (!label.ok) return label;
     return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
   }
-  if (agent === 'bridge') {
-    const label = buildBridgeLabel(identity.value.identity);
+  if (agent === 'bridge' || agent === 'factory') {
+    const label = buildSingleLabel(identity.value.identity, agent);
     if (!label.ok) return label;
     return { ok: true, value: { ...base, definition: null, definitionDigest: null, skillDigests: null, translation: null, label: label.value } };
   }
@@ -965,6 +976,113 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
   return { ok: true, value: { ...base, definition: definition.value, definitionDigest, skillDigests: Object.fromEntries(skills.value.map(({ name, digest }) => [name, digest])), translation, label: label.value } };
 }
 
+/** What the factory job's file needs beyond the shared preflight. */
+interface FactoryJob {
+  /** The real path of `factory.cjs` in the Skilled tree. */
+  program: string;
+  path: string;
+  executors: ExecutorPin[];
+}
+
+/** `command -v` under a plain `/bin/sh`, so a shell alias or function never stands in for a file. Empty when nothing answers. */
+function commandPath(name: string, env: NodeJS.ProcessEnv): string {
+  const run = spawnSync('/bin/sh', ['-c', 'command -v "$1"', 'sh', name], { env, encoding: 'utf8', timeout: COMMAND_TIMEOUT_MS });
+  return run.status === 0 ? run.stdout.trim() : '';
+}
+
+// Text the shell takes literally: an escaped character or a quoted string.
+const SHELL_LITERAL = String.raw`\\[^]|'[^']*'|"(?:\\[^]|[^"\\])*"`;
+// An `&` or a `|` beside an angle bracket belongs to a redirect, as in `2>&1`, and ends no command.
+const SHELL_SEPARATOR = new RegExp(String.raw`(${SHELL_LITERAL})|(?<![<>])[&|](?!>)|[;\n]`, 'g');
+const SHELL_WORD = new RegExp(String.raw`(?:${SHELL_LITERAL}|[^\s\\'"])+`, 'g');
+// An assignment, a reserved word or a bare parenthesis, which the shell reads before the program's own name.
+const BEFORE_PROGRAM = /^(?:|[A-Za-z_][A-Za-z0-9_]*=[^]*|!|\{|if|elif|then|else|while|until|do)$/;
+
+/** The programs a profile command starts, one for each part between `&&`, `||`, `;`, `|` and `&`, past any leading assignments, reserved words, quotes and subshell parentheses. */
+function programsOf(command: string): string[] {
+  const parts = command.replace(SHELL_SEPARATOR, (_mark, literal?: string) => literal ?? '\0').split('\0');
+  return parts.flatMap((part) => {
+    // A subshell can also open behind a reserved word, as in `! (`.
+    const words = (part.match(SHELL_WORD) ?? []).map((text) => text.replace(/^\(+/, ''));
+    const word = words.find((text) => !BEFORE_PROGRAM.test(text)) ?? '';
+    const name = word.replace(/\)+$/, '').replace(/\\([^])|["']/g, '$1');
+    return name === '' ? [] : [name];
+  });
+}
+
+function realOrResolved(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return resolve(path);
+  }
+}
+
+/**
+ * Resolve what the factory job runs and finds its tools through. The profile is
+ * asked of the factory program itself, which owns its rules. Nothing the job
+ * runs or looks through may lie in the clone or the factory's state folder,
+ * because a bot can write there.
+ *
+ * @returns The job's program, PATH and executor pins, a refusal of the profile,
+ *   `factory-program-missing`, `factory-check-failed`, `clone-job-installed`,
+ *   `runtime-tree-writable` or `factory-tool-unresolved` naming the program.
+ */
+function resolveFactoryJob(pre: Preflight, env: NodeJS.ProcessEnv): Result<FactoryJob> {
+  const script = join(pre.skilledTree, FACTORY_RELATIVE);
+  if (!existsSync(script)) return { ok: false, reason: 'factory-program-missing', detail: `${script}; pass --skilled-tree <a tree that holds the factory>. Nothing changed` };
+  const program = realpathSync(script);
+  const checked = spawnSync(pre.interpreter, [program, 'check', '--repo', pre.checkoutRoot, '--json'], { env, cwd: pre.skilledTree, encoding: 'utf8', timeout: CHECKER_TIMEOUT_MS });
+  let answer: { ok?: unknown; reason?: unknown; detail?: unknown; stateFolder?: unknown; profile?: { clone?: unknown; commands?: Record<string, unknown> } };
+  try {
+    answer = JSON.parse(checked.stdout) as typeof answer;
+  } catch {
+    answer = {};
+  }
+  if (answer.ok === false && typeof answer.reason === 'string') {
+    return { ok: false, reason: answer.reason, ...(typeof answer.detail === 'string' ? { detail: answer.detail } : {}) };
+  }
+  const { stateFolder, profile } = answer;
+  if (answer.ok !== true || typeof stateFolder !== 'string' || typeof profile?.clone !== 'string') {
+    return { ok: false, reason: 'factory-check-failed', detail: `${program} check gave no profile (exit ${String(checked.status)}). Nothing changed` };
+  }
+  const writable = [realOrResolved(profile.clone), realOrResolved(stateFolder)];
+  const isWritable = (path: string): boolean => writable.some((root) => isWithin(root, realOrResolved(path)));
+  if (isWritable(pre.checkoutRoot)) {
+    return { ok: false, reason: 'clone-job-installed', detail: `${pre.checkoutRoot} is the factory's own clone or lies in its state folder; install from your checkout. Nothing changed` };
+  }
+  if (isWritable(program)) {
+    return { ok: false, reason: 'runtime-tree-writable', detail: `${program} lies where a bot can write; pass --skilled-tree <a tree no bot writes>. Nothing changed` };
+  }
+
+  const missing = (name: string): Result<never> => ({ ok: false, reason: 'factory-tool-unresolved', detail: `${name} is not found on this shell's PATH; install it or run this from a shell that finds it. Nothing changed` });
+  const programs: string[] = [];
+  const executors: ExecutorPin[] = [];
+  for (const kind of FACTORY_EXECUTORS) {
+    const pin = pinExecutor(kind, env);
+    if (pin === null || pin.path === null) return missing(EXECUTOR_ADAPTER_CAPABILITIES[kind].binary as string);
+    executors.push(pin);
+    programs.push(pin.path);
+  }
+  programs.push(pre.interpreter);
+  const commands = Object.values(profile.commands ?? {}).filter((command) => typeof command === 'string');
+  for (const name of commands.flatMap(programsOf)) {
+    // A script named by a relative path comes with the clone, so no PATH entry finds it.
+    if (name.includes('/') && !isAbsolute(name)) continue;
+    const found = isAbsolute(name) ? (isExecutableFile(name) ? name : '') : commandPath(name, env);
+    if (found === '' || (found.includes('/') && !isAbsolute(found))) return missing(name);
+    // A shell builtin answers with its bare name and needs no folder.
+    if (isAbsolute(found)) programs.push(found);
+  }
+  // The program is checked beside its folder, because a link in a safe folder can lead to a file in the clone.
+  const planted = programs.find((path) => dirname(path).includes(':') || isWritable(dirname(path)) || isWritable(path));
+  if (planted !== undefined) {
+    return { ok: false, reason: 'runtime-tree-writable', detail: `${planted} cannot be found through the job's PATH, since a bot can write it or its folder, or the folder's name holds a colon. Nothing changed` };
+  }
+  const folders = programs.map((path) => dirname(path));
+  return { ok: true, value: { program, path: [...new Set([...folders, ...LAUNCHD_PATH.split(':')])].join(':'), executors } };
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 5. SCHEDULER READS
 // ───────────────────────────────────────────────────────────────────
@@ -1005,6 +1123,18 @@ function readJobFile(seams: InstallerSeams, path: string): Record<string, unknow
 
 function plistPathFor(seams: InstallerSeams, label: string): string {
   return join(seams.agentsDir, `${label}.plist`);
+}
+
+/** Whether every job file an install record names is still there. A file deleted by hand leaves its record behind. */
+export function hasJobFiles(record: Pick<InstallRecord, 'labels'>, input: { seams?: Partial<InstallerSeams> }): boolean {
+  const seams = seamsFor(input);
+  return record.labels.every((label) => existsSync(plistPathFor(seams, label)));
+}
+
+/** Whether the scheduler holds every job an install record names. A load it refused leaves the record and the file behind. */
+export function areJobsLoaded(record: Pick<InstallRecord, 'labels'>, input: { seams?: Partial<InstallerSeams> }): boolean {
+  const seams = seamsFor(input);
+  return record.labels.every((label) => isLoaded(seams, label));
 }
 
 /**
@@ -1480,6 +1610,12 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
       },
     };
   }
+  let factory: FactoryJob | null = null;
+  if (pre.agent === 'factory') {
+    const resolved = resolveFactoryJob(pre, input.env ?? process.env);
+    if (!resolved.ok) return resolved;
+    factory = resolved.value;
+  }
   const steps: StepRecord[] = [];
 
   const logPath = agentLogFile(pre.stateRoot, pre.identity, pre.label);
@@ -1542,6 +1678,19 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
       runnerPath,
       checkoutRoot: pre.checkoutRoot,
       skilledTree: pre.skilledTree,
+      logPath,
+      throttleSeconds: LISTEN_THROTTLE_SECONDS,
+      stateHome: pre.stateHome,
+      pinned,
+    });
+  } else if (pre.agent === 'factory') {
+    const job = factory as FactoryJob;
+    rendered = renderFactoryPlist({
+      label: pre.label,
+      interpreter: pre.interpreter,
+      factoryPath: job.program,
+      checkoutRoot: pre.checkoutRoot,
+      path: job.path,
       logPath,
       throttleSeconds: LISTEN_THROTTLE_SECONDS,
       stateHome: pre.stateHome,
@@ -1731,7 +1880,8 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     plistPaths: [plistPath],
     checkoutRoot: realpathSync(pre.checkoutRoot),
     interpreter: pre.interpreter,
-    plistRunnerPath: runnerPath,
+    // The factory job starts its own program, so that is the file whose absence means a reinstall.
+    plistRunnerPath: factory?.program ?? runnerPath,
     repoRunnerPath: pre.tree.repoRunnerPath,
     repoRunnerRealPath: pre.tree.repoRunnerRealPath,
     treeRoot: pre.tree.treeRoot,
@@ -1740,6 +1890,7 @@ export function installSchedule(input: InstallInput): Result<InstallReport> {
     pinCommit: pre.tree.kind === 'vendored' ? pre.tree.pinCommit : null,
     executor: serviceExecutor ?? (pre.definition !== null ? pinExecutor(pre.definition.runtime.kind, input.env ?? process.env) : null),
     ...(pre.agent === 'drain' ? { executors: pinAllExecutors(input.env ?? process.env) } : {}),
+    ...(factory === null ? {} : { executors: factory.executors }),
     ...(pre.agent === 'tunnel' ? { tunnel: tunnel as TunnelSpec } : {}),
     ...(pre.agent === 'intake' || intakeTunnel ? { port } : {}),
     ...(pre.agent === 'intake' && team !== undefined ? { team } : {}),
@@ -2064,9 +2215,7 @@ export function uninstallSchedule(input: Omit<InstallInput, 'skilledTree'>): Res
 }
 
 /**
- * Resolve an executor kind's binary the way the command builders look it up:
- * `command -v` under a plain `/bin/sh`, so a shell alias or function never
- * stands in for a file.
+ * Resolve an executor kind's binary the way the command builders look it up.
  *
  * @returns The kind and the absolute path, a null path when nothing resolves,
  *   or null for a kind that spawns no binary.
@@ -2074,8 +2223,7 @@ export function uninstallSchedule(input: Omit<InstallInput, 'skilledTree'>): Res
 export function pinExecutor(kind: string, env: NodeJS.ProcessEnv): ExecutorPin | null {
   const capability = (EXECUTOR_ADAPTER_CAPABILITIES as Record<string, { binary: string | null }>)[kind];
   if (capability === undefined || capability.binary === null) return null;
-  const run = spawnSync('/bin/sh', ['-c', 'command -v "$1"', 'sh', capability.binary], { env, encoding: 'utf8', timeout: COMMAND_TIMEOUT_MS });
-  const found = run.status === 0 ? run.stdout.trim() : '';
+  const found = commandPath(capability.binary, env);
   return { kind, path: isAbsolute(found) && existsSync(found) ? found : null };
 }
 

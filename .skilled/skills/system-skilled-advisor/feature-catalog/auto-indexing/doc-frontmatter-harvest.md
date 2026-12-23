@@ -6,7 +6,7 @@ trigger_phrases:
   - "matchedDocs"
   - "skill_docs table"
   - "doc frontmatter routing"
-version: 0.8.2.0
+version: 0.8.3.0
 ---
 
 # Doc-Frontmatter Trigger Harvest
@@ -55,6 +55,4 @@ When `SPECKIT_ADVISOR_DOC_TRIGGERS=true`, `skill_graph_scan` walks every skill's
 
 Related references:
 
-- [derived-extraction.md](../../feature-catalog/auto-indexing/derived-extraction.md).
-- [anti-stuffing.md](../../feature-catalog/auto-indexing/anti-stuffing.md).
 - [`scorer-fusion/lane-fusion.md`](../../feature-catalog/scorer-fusion/lane-fusion.md).

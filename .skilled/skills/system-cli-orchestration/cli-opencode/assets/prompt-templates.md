@@ -10,12 +10,12 @@ trigger_phrases:
   - "minimax dispatch scaffold"
 importance_tier: normal
 contextType: implementation
-version: 1.4.18.0
+version: 1.4.20.0
 ---
 
 # OpenCode CLI - Prompt Templates
 
-Copy-paste templates for `opencode run` dispatches. Each template names the use case it serves, the framework it applies, and the canonical invocation shape. Each rendered invocation is shown for OpenCode 2 (2.3.2).
+Copy-paste templates for `opencode run` dispatches. Each template names the use case it serves, the framework it applies, and the canonical invocation shape. Each rendered invocation is shown for OpenCode 2 (pinned at 2.5.1).
 
 > **⚠️ NON-INTERACTIVE DISPATCH RULE:** ANY automation that redirects stdout and/or stderr to files (e.g. `> stdout.log 2> stderr.log`) MUST also redirect stdin from `/dev/null`. Without explicit closed stdin a dispatch can hang at 0% CPU. No OpenCode 2 reproduction of the hang is recorded, and the redirect stays required. Position: AFTER the prompt argument, BEFORE stdout/stderr redirects. The templates below show foreground patterns (terminal stdout), and each one closes stdin with `</dev/null`, so it works as-is. When adapting any of these for automation/background dispatch (`> file 2> file`), append `</dev/null` after the prompt. See `../references/integration-patterns.md` §6 for full failure modes + fix matrix.
 
@@ -76,7 +76,7 @@ At the end of your response, include a structured handback inside delimiters:
 ```
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd "$REPO_ROOT" && opencode run --standalone \
   -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
@@ -113,7 +113,7 @@ Success criteria:
 ```
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd "$REPO_ROOT" && opencode run --standalone \
   -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
@@ -157,7 +157,7 @@ Memory Epilogue: include MEMORY_HANDBACK delimiters as in Template 1.
 ```
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd "$REPO_ROOT" && opencode run --standalone \
   -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
@@ -174,7 +174,7 @@ cd "$REPO_ROOT" && opencode run --standalone \
 Dispatch a task to a specific agent slug. See `../references/agent-delegation.md` for the full routing matrix and the primary/subagent/command-owned dispatch classes below. `<slug>` in this template's bash block is the slug the routing policy allows for this block: `orchestrate` (or `plan`, an OpenCode built-in). The binary accepts other subagent slugs too, but every other slug routes a different way.
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd /repo && opencode run --standalone \
   -m opencode-go/deepseek-v4.1-flash#max \
   --agent orchestrate \
@@ -222,7 +222,7 @@ Context: Spec folder: <path> (pre-approved, skip Gate 3).
 ```
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd /repo && opencode run --standalone \
   -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
@@ -280,7 +280,7 @@ Input: <input data path>
 ```
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd /repo && opencode run --standalone \
   -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
@@ -311,7 +311,7 @@ Constraints:
 ```
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 for n in $(seq 1 8); do
   cd /repo && opencode run --standalone \
     -m opencode-go/deepseek-v4.1-flash#max \
@@ -346,7 +346,7 @@ Format: structured JSON event stream. Memory Epilogue at the end.
 ```
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd /repo && opencode run --standalone \
   -m opencode-go/deepseek-v4.1-flash#max \
   --format json \
@@ -372,7 +372,7 @@ Target: an implementation-ready plan that another agent can execute.
 ```
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd /repo && opencode run --standalone \
   -m opencode-go/deepseek-v4.1-flash#max \
   --agent orchestrate \
@@ -397,7 +397,7 @@ Format: markdown.
 ```
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd /repo && opencode run --standalone \
   -m opencode-go/deepseek-v4.1-flash#max \
   --agent markdown \
@@ -476,7 +476,7 @@ The calling AI extracts this block via regex
 and feeds it to generate-context.js.
 ```
 
-Valid JSON can still be rejected after normalization. File-backed handbacks skip stateless alignment and `QUALITY_GATE_ABORT`, but thin payloads fail with `INSUFFICIENT_CONTEXT_ABORT` and cross-spec payloads fail with `CONTAMINATION_GATE_ABORT`.
+Valid JSON can still be rejected after normalization. Thin payloads fail with `INSUFFICIENT_CONTEXT_ABORT` and payloads with a very low quality score fail with `QUALITY_GATE_ABORT`. No gate rejects content from another packet, so check that the payload covers only the target packet before you save it.
 
 Minimum viable payload: a specific `sessionSummary`, at least one meaningful `recent_context` / `recentContext` entry or equivalent observation, and `FILES` entries with a descriptive `DESCRIPTION`. Add `ACTION`, `MODIFICATION_MAGNITUDE`, and `_provenance` when known.
 
@@ -489,7 +489,7 @@ Minimum viable payload: a specific `sessionSummary`, at least one meaningful `re
 **Invocation**:
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd "$REPO_ROOT" && opencode run --standalone \
   -m minimax-coding-plan/MiniMax-M3 \
   "$(cat prompt.md)" \
@@ -584,7 +584,7 @@ Output:
 ```
 
 ```bash
-# OpenCode 2 (recommended, 2.3.2):
+# OpenCode 2 (recommended, pinned at 2.5.1):
 cd "$REPO_ROOT" && opencode run --standalone \
   -m opencode-go/deepseek-v4.1-flash#max \
   --format json \

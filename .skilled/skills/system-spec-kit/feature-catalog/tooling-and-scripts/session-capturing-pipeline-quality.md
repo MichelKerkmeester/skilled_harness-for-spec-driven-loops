@@ -7,7 +7,7 @@ trigger_phrases:
   - memory save quality gate
   - sufficiency enforcement
   - template contract validation
-version: 1.6.1.0
+version: 1.6.3.0
 ---
 
 # Session Capturing Pipeline Quality
@@ -17,12 +17,12 @@ version: 1.6.1.0
 Session capturing pipeline quality is the current reality-alignment feature for the session-capturing workstream. It covers the full shipped session-capture path for `generate-context.js`:
 
 1. Part I hardening across session extraction, file writing, contamination filtering, alignment blocking, and config-driven limits.
-2. Spec-folder and git context enrichment for JSON-mode saves.
+2. Spec-folder and git context enrichment for `capture` saves.
 3. Numeric quality-score calibration so thin saves score lower than rich ones.
 4. One shared semantic sufficiency gate so aligned but under-evidenced memories fail explicitly instead of indexing.
-5. Runtime-contract hardening and reality-alignment follow-through, including metadata-driven write/index dispositions, `--stdin` / `--json` structured input, and typed source profiles for contamination policy.
+5. Runtime-contract hardening and reality-alignment follow-through, including a rule metadata registry, `--stdin` / `--json` structured input, and typed source profiles for contamination policy.
 6. Output-quality hardening, including decision-field deduplication, completion-status recovery, blocker tightening, trigger cleanup, separator parsing, tree-thinning safeguards, and structured-data conversation synthesis.
-7. One shared rendered-memory template contract so malformed ANCHOR/frontmatter output fails before write/index, while successful flows stay free of template-data warning noise.
+7. A rendered-memory template contract for ANCHOR and frontmatter structure. Only its own test uses it now, because the save no longer renders a memory file.
 8. A refreshed canonical verification, remediation, and manual-testing record that separates automated parity from retained live CLI proof.
 
 ---
@@ -33,9 +33,9 @@ The shipped session-capture pipeline enforces the following behavior:
 
 1. `session-extractor.ts` uses crypto-backed session IDs and prefers live observations over synthetic enrichment when deriving project-state snapshots.
 2. `file-writer.ts` (removed with the memory server) used random temp-file suffixes and rolled back partial batch writes.
-3. `workflow.ts` keeps alignment enforcement, insufficiency blocking, low-quality abort behavior, and an explicit write/index disposition contract in place for every save.
+3. `workflow.ts` stops every save that carries too little evidence or scores below the 0.15 quality limit. The captured-session alignment check and the enrichment step run only when the save resolves to `capture` mode. An explicit `saveMode` or `save_mode` decides first. Without one, `inputMode: captured` selects that mode. A `_source` other than `file`, `manual-file` or `simulation` selects it too, unless `inputMode` is `structured` or `file`, but only in a JSON file passed by path. `--stdin` and `--json` replace `_source` with `file` before the save mode is resolved. A payload with none of these fields is a `json` save.
 4. `spec-folder-extractor.ts` and `git-context-extractor.ts` provide relevance-aware spec-folder and git context enrichment.
-5. `quality-scorer.ts` penalizes generic file descriptions, generic summaries, and repetitive observation titles more aggressively without changing boolean `qualityValidation`.
+5. `quality-scorer.ts` starts at 1.0 and applies only penalties and caps: a cost for each failed validation rule, a cap for medium or high contamination, the semantic sufficiency score as a cap and 0.15 off when a session has very few messages for its tool calls. It does not read file descriptions or observation titles. Placeholder file descriptions and a generic title lower the sufficiency score, and through that cap the quality score.
 6. `data-loader.ts` routes all saves through the structured JSON path; native transcript capture is not invoked.
 7. The active workspace identity is the nearest repo-local `.opencode` directory.
 8. Workspace-scoped file hints are normalized during enrichment into downstream `FILES` and observation content.
@@ -46,8 +46,8 @@ The shipped session-capture pipeline enforces the following behavior:
    - at least two total evidence items
    - enough semantic substance to stand alone later
 18. `generate-context.js` diagnostic scores now reflect insufficiency explicitly instead of letting thin memories look healthy.
-19. Rendered spec-doc record files preserve `` and `` comments through post-render cleanup while still stripping non-anchor workflow comments.
-20. Frontmatter `trigger_phrases` now render the same session-specific values as the trailing metadata block and fall back to `[]` instead of generic placeholders.
+19. `stripWorkflowHtmlOutsideCodeFences` removes workflow comments from rendered text and keeps the anchor comments. Only tests call it, because the save renders no spec-doc record file.
+20. The save renders no frontmatter `trigger_phrases`. The caller's trigger phrases count as evidence in the sufficiency check.
 21. Explicit JSON mode accepts the documented snake_case save contract as well as the existing camelCase fields.
 22. Structured JSON mode accepts both `generate-context.js --stdin` and `generate-context.js --json <string>` as the preferred AI-composed save paths.
 22a. Positional JSON file input remains supported and routes through the same structured loader path.
@@ -56,31 +56,30 @@ The shipped session-capture pipeline enforces the following behavior:
 25a. Decision confidence and truncated outcome handling respect explicit input values; template assembly preserves explicit session-level message and tool counts when conversation arrays are sparse.
 25b. `git_changed_file_count` follows a stable 3-tier priority chain: explicit count > enrichment-derived count > provenance-based count.
 26. In structured-input modes, an explicit CLI target still outranks payload `specFolder`, and the payload target is used only when no explicit override is present.
-27. `validate-memory-quality.ts` now owns a first-class rule metadata registry with per-rule severity, write blocking, index blocking, source applicability, and rationale.
-28. The workflow now resolves every save into one explicit disposition:
+27. `validate-memory-quality.ts` owns a first-class rule metadata registry with per-rule severity, write blocking, index blocking, source applicability, and rationale. The save uses only the severity, which sets how much a failed rule lowers the quality score.
+28. The validator exports `determineValidationDisposition`, which maps the failed rules to one of three dispositions. The save does not call it, so these outcomes exist only for its tests:
    - `abort_write`
    - `write_skip_index`
    - `write_and_index`
-29. V1, V3, V8, V9, and V11 remain hard blockers; V4, V5, V6, V7, and V10 remain soft diagnostics that can still write and index when the upstream template, sufficiency, and score gates pass.
-30. V2 now remains writeable but intentionally skips semantic indexing, which makes the write-only path explicit instead of coupling it to the old `qualityValidation.valid` boolean.
-31. Contamination severity policy now uses typed source profiles instead of a raw source-name exception; only source profiles that expect transcript-style tool titles get the `tool title with path` downgrade.
+29. In that registry V1, V3, V8, V9, V11 and V13 are marked as write blockers, and V4, V5, V6, V7, V10 and V14 as soft diagnostics. In a save each of them only lowers the quality score: by 0.10 at high severity, 0.03 at medium and 0.01 at low.
+30. V2 and V12 are marked as index blockers there. The save has no index step, so they only lower the score as well.
+31. Contamination severity policy uses typed source profiles instead of a raw source-name exception. The profiles that expect transcript-style tool titles get the `tool title with path` downgrade. The save command always uses the `file` profile, which does not get it. For a JSON file the loader sets that profile after the save mode is resolved, so a capture `_source` in the file still selects `capture` mode. With `--stdin` and `--json` the profile is set first, so `_source` selects nothing.
 32. Output-quality fixes now keep rendered decisions non-duplicative, recover completed status from normalized `Next Steps` observations, avoid blocker false positives from generic words, suppress generic trigger/code-pattern filler, parse `key_files` separators beyond plain hyphens, keep tree thinning from over-merging, and synthesize richer conversations from structured JSON when prompts are sparse.
 33. Literal Mustache tokens and literal anchor examples from captured operator text are treated as content, not structural leakage.
-34. Rendered output is now validated against a shared template contract before successful write/index:
+34. `memory-template-contract.ts` describes the structure of a rendered memory file. No save calls it, because the save writes no such file:
    - required frontmatter keys must exist
    - mandatory section anchors and HTML ids must exist
    - raw Mustache leakage is rejected
    - duplicate top-of-body separators are rejected
-35. Historical active-memory remediation now uses that same template contract and moves non-repairable files out of active `memory/` use.
-36. The H1 body heading (`# title`) is derived from the content slug via `slugToTitle(contentSlug)`, which is the same slug used for the filename, instead of `pickBestContentName()`. A blank line separates the frontmatter close `---` from the H1 to satisfy the `missing_blank_line_after_frontmatter` contract rule.
-37. API error content is blocked at 5 pipeline layers:
-   - `claude-code-capture.ts` skips events with `isApiErrorMessage: true`
+35. Historical active-memory remediation used that same template contract and moved non-repairable files out of active `memory/` use.
+36. A save title is the explicit title of the payload or, without one, comes from the content slug via `slugToTitle(contentSlug)`. The save writes no H1 heading, because it writes no memory file. The `missing_blank_line_after_frontmatter` rule belongs to the template contract of item 34.
+37. API error content is handled at 4 pipeline layers:
    - `input-normalizer.ts` treats API error strings as placeholder responses
    - `contamination-filter.ts` detects error prefixes, JSON error payloads, and request ID leaks (high severity)
    - `collect-session-data.ts` guards SUMMARY derivation against error text in the `learning` field
-   - `validate-memory-quality.ts` V11 rule rejects memories with error-dominated descriptions, titles, or trigger phrases
+   - `validate-memory-quality.ts` V11 rule fails on error-dominated descriptions, titles, or trigger phrases, which lowers the quality score by 0.10
 
-Status: Implemented and strongly verified for the shared runtime contract. The automated scripts lane covers rule metadata, profile-driven contamination handling, structured-input parity, V10 write-and-index behavior, write-only indexing policy, same-minute filename stability, renderer-noise suppression, and the currently supported legacy JS compatibility suites.
+Status: Implemented and strongly verified for the shared runtime contract. The automated scripts lane covers rule metadata, profile-driven contamination handling, structured-input parity, the exported disposition function, same-minute filename stability, renderer-noise suppression, and the currently supported legacy JS compatibility suites.
 
 ---
 
@@ -102,12 +101,12 @@ Status: Implemented and strongly verified for the shared runtime contract. The a
 | `runtime/cli/extractors/decision-extractor.ts` | Decision-field deduplication and string-form decision splitting |
 | `runtime/cli/extractors/implementation-guide-extractor.ts` | Generic-pattern suppression for saved memory output |
 | `runtime/cli/extractors/conversation-extractor.ts` | Structured-data conversation synthesis when prompt arrays are sparse |
-| `runtime/cli/extractors/contamination-filter.ts` | Source-aware contamination severity, including the Claude-only tool-path downgrade |
+| `runtime/cli/extractors/contamination-filter.ts` | Source-aware contamination severity, including the tool-path downgrade of two capture profiles |
 | `runtime/cli/extractors/spec-folder-extractor.ts` | Spec-folder enrichment |
 | `runtime/cli/extractors/git-context-extractor.ts` | Git-context enrichment |
-| `runtime/cli/core/workflow.ts` | Alignment warnings/blocks, insufficiency blocking, template-contract blocking, contamination-source threading, enrichment insertion, quality abort, and tool-count recovery |
+| `runtime/cli/core/workflow.ts` | Captured-session alignment check, insufficiency blocking, contamination-source threading, enrichment insertion, quality abort, and tool-count recovery |
 | `runtime/cli/core/tree-thinning.ts` | Tree-thinning safeguards used by session capturing before downstream rendering and scoring |
-| `runtime/cli/continuity/validate-memory-quality.ts` | V1-V11 post-render quality gate for rendered spec-doc record output, including exported `HARD_BLOCK_RULES` |
+| `runtime/cli/continuity/validate-memory-quality.ts` | Command-line check for one file, and re-exports of the V1-V14 rules from `runtime/cli/lib/validate-memory-quality.ts`, including `HARD_BLOCK_RULES` |
 | `runtime/cli/utils/slug-utils.ts` | Memory title and filename normalization after captured operator/debug text |
 | `runtime/cli/extractors/quality-scorer.ts` | V2 quality-score calibration and insufficiency flags |
 | `runtime/cli/extractors/session-extractor.ts` | Session identity and project-state snapshot behavior |
@@ -131,7 +130,7 @@ The closure feature consists of these distinct shipped behaviors:
 
 ### 3.9 Shared memory sufficiency gate
 
-- After normalization, `generate-context.js` evaluates one shared semantic sufficiency snapshot before writing or indexing.
+- After normalization, `generate-context.js` evaluates one shared semantic sufficiency snapshot before it writes.
 - The save aborts with `INSUFFICIENT_CONTEXT_ABORT` when the content does not preserve enough durable evidence.
 - The gate does not count:
   - workspace match by itself
@@ -151,9 +150,9 @@ The closure feature consists of these distinct shipped behaviors:
 - `generate-context.js --json <string>` does the same for inline structured JSON payloads.
 - Positional JSON file input still routes through `loadCollectedData()` and preserves the same structured contract.
 - Explicit CLI target authority still outranks payload `specFolder` in those structured-input modes.
-- `workflow.ts` now resolves validation outcomes into explicit `abort_write`, `write_skip_index`, and `write_and_index` dispositions instead of treating `qualityValidation.valid` as the only indexing gate.
-- `QUALITY_GATE_WARN` preserves V10 diagnostic visibility without causing false-positive aborts or write-only saves for V10-only saves.
-- `contamination-filter.ts` now uses typed source profiles, so the `tool title with path` downgrade is driven by source policy rather than a hardcoded source-name special case.
+- `validate-memory-quality.ts` exports the dispositions `abort_write`, `write_skip_index`, and `write_and_index`. The save does not use them. It turns the failed rules into a quality score and stops only below the 0.15 limit.
+- A failed V10 lowers the quality score by 0.01 and never stops a save on its own.
+- `contamination-filter.ts` uses typed source profiles for the `tool title with path` downgrade. The save command always uses the `file` profile, so the downgrade never applies to a save.
 
 ### 3.9b Output-quality hardening
 
@@ -167,28 +166,25 @@ The closure feature consists of these distinct shipped behaviors:
 
 ### 3.11 Render-quality hardening
 
-- Post-render cleanup preserves real `` comments while still stripping non-anchor workflow comments.
-- Trigger phrases are rendered from one workflow-built YAML block so frontmatter and trailing metadata cannot drift or leak raw Mustache control tags.
+- The cleanup of rendered text keeps the anchor comments and strips other workflow comments. Only tests call it.
+- No save renders a trigger-phrase block.
 - Literal template syntax or anchor examples quoted in captured session text are escaped or ignored by validation rules unless they appear as real rendered structure.
-- The final rendered file must also satisfy the shared template contract before a save is allowed to complete.
+- The shared template contract for a rendered file is still in `memory-template-contract.ts`, but no save runs it.
 
 ### 3.10 Operator expectations
 
 - `--stdin` / `--json` is the preferred save path for routine structured saves. Positional JSON file input remains supported, and there is no transcript fallback.
 - Operator-facing guidance in SKILL.md and the save command documents a JSON-primary save contract rather than an exclusive JSON-only ban on positional file input.
-- A successful save requires all of the following:
-  - target-spec affinity
-  - contamination safety
-  - write/index disposition policy
-  - semantic sufficiency
+- Every save needs semantic sufficiency and a quality score of at least 0.15.
+- A `capture` save also needs files that overlap with the target packet.
+- Contamination caps the quality score. It does not block a save by itself.
 
 ### 3.13 Current proof boundary
 
 - Automated parity now proves the shared runtime contract for:
   - structured `--stdin`
   - structured `--json`
-  - V10-only write-and-index
-  - write-only indexing policy
+  - the exported disposition function
   - same-minute filename uniqueness
 - Fresh live proof remains a separate bar from automated parity.
 
@@ -196,10 +192,10 @@ The closure feature consists of these distinct shipped behaviors:
 
 | File | Type | Role |
 |---|---|---|
-| `runtime/cli/tests/contamination-filter.vitest.ts` | Automated test | Contamination denylist severity tracking, Claude-only tool-path downgrade, and API error pattern detection |
+| `runtime/cli/tests/contamination-filter.vitest.ts` | Automated test | Contamination denylist severity tracking, tool-path downgrade by source profile, and API error pattern detection |
 | `runtime/cli/tests/workspace-identity.vitest.ts` | Automated test | `.opencode` workspace identity equivalence and rejection |
 | `runtime/cli/tests/spec-affinity.vitest.ts` | Automated test | Target-spec anchor detection |
-| `runtime/cli/tests/validation-rule-metadata.vitest.ts` | Automated test | Rule metadata registry and explicit write/index disposition coverage |
+| `runtime/cli/tests/validation-rule-metadata.vitest.ts` | Automated test | Rule metadata registry and the exported disposition function |
 | `runtime/cli/tests/memory-sufficiency.vitest.ts` | Automated test | Shared insufficiency contract |
 | `runtime/cli/tests/memory-template-contract.vitest.ts` | Automated test | Rendered-memory structural contract coverage |
 | `runtime/cli/tests/quality-scorer-calibration.vitest.ts` | Automated test | Rich vs thin score differentiation |
@@ -207,7 +203,7 @@ The closure feature consists of these distinct shipped behaviors:
 | `runtime/cli/tests/generate-context-cli-authority.vitest.ts` | Automated test | Explicit CLI root-spec authority coverage plus `--stdin`, `--json`, and positional JSON file-input structured-path behavior |
 | `runtime/cli/tests/semantic-signal-golden.vitest.ts` | Automated test | Trigger-phrase quality regression coverage for the canonical continuity output-quality fixes |
 | `runtime/cli/tests/test-extractors-loaders.js` | Automated test | Dist/export regression suite for extractors and loader |
-| `runtime/cli/tests/test-integration.vitest.ts` | Automated test | End-to-end script workflows; legacy `test-integration.js` test file removed |
+| `runtime/cli/tests/test-integration.vitest.ts` | Automated test | Script export surfaces, anchor cleanup and the compiled `generate-context.js` entrypoint; legacy `test-integration.js` test file removed |
 
 ---
 
@@ -247,11 +243,11 @@ Manual coverage lives in `M-007` and is expected to explicitly cover:
 1. Rich JSON-mode continuity-write success.
 2. Thin JSON insufficiency detection and lower score behavior, including the documented snake_case JSON contract plus shipped structured-summary fields such as `toolCalls` and `exchanges`.
 3. Git/spec-folder enrichment output.
-4. Rendered-memory anchor preservation and frontmatter trigger-phrase quality.
-5. V10-only saves that continue with `QUALITY_GATE_WARN`.
-6. V8/V9 contamination that aborts with `QUALITY_GATE_ABORT`.
+4. Frontmatter trigger-phrase quality.
+5. A save whose only failed rule is V10 completes.
+6. A failed V8 or V9 lowers the score by 0.10 each. The save aborts with `QUALITY_GATE_ABORT` only below the 0.15 limit.
 9. `generate-context.js --stdin` with structured JSON, explicit CLI target precedence, and preserved `toolCalls` / `exchanges`.
 10. `generate-context.js --json <string>` with payload-target fallback when no explicit CLI override exists and file-backed JSON authority preserved.
-11. Claude `tool title with path` downgrade proof, paired with the unchanged non-Claude capped path.
+11. The `file` profile of the save command, which gives a `tool title with path` match no downgrade.
 12. Output-quality hardening for decision deduplication, completion-status recovery, blocker filtering, trigger cleanup, separator parsing, tree-thinning safeguards, and structured-data conversation synthesis.
 13. Positional JSON file input that remains on the structured file-backed path alongside `--stdin` and `--json`.

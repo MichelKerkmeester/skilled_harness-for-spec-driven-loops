@@ -14,6 +14,7 @@
 // the sources and a test can hand in any mix of them.
 
 import { identityKey } from './identity.js';
+import { HANDED_OFF } from './run-record.js';
 
 import type { ActivityPayload, ActivityRow } from './activity.js';
 
@@ -198,7 +199,8 @@ export function formatBoard(payload: BoardPayload): string[] {
     const parts = [row.group, row.id, `open ${row.openItems}`];
     if (row.schedule !== null) parts.push(`schedule ${row.schedule}`);
     if (row.nextFireAt !== null) parts.push(`next ${row.nextFireAt}`);
-    if (row.lastRun !== null) parts.push(`last ${row.lastRun.state} ${row.lastRun.at}`);
+    // A run a vendor took over is done for the runner while its work is not, so its line says which it is.
+    if (row.lastRun !== null) parts.push(`last ${row.lastRun.reason === HANDED_OFF ? HANDED_OFF : row.lastRun.state} ${row.lastRun.at}`);
     return parts.join('\t');
   });
 }

@@ -45,6 +45,43 @@ describe('request record', () => {
   });
 });
 
+describe('the work commit of a request', () => {
+  const FULL_ID = '0123456789abcdef0123456789abcdef01234567';
+  const request = { workflowId: 'review', source: 'webhook', eventId: 'evt-1', target };
+
+  it('keeps a full commit id through a build and a read back', () => {
+    for (const workCommit of [FULL_ID, FULL_ID.padEnd(64, '0')]) {
+      const built = buildRequest({ ...request, workCommit });
+      if (!built.ok) throw new Error(built.reason);
+      expect(built.value.workCommit).toBe(workCommit);
+      expect(validateRequest(JSON.parse(JSON.stringify(built.value)))).toEqual(built);
+    }
+  });
+
+  it('refuses a short id, an upper-case id, a branch name and an id with a line end', () => {
+    for (const workCommit of [FULL_ID.slice(0, 12), FULL_ID.toUpperCase(), 'main', `${FULL_ID}\n`, '']) {
+      expect(buildRequest({ ...request, workCommit }), workCommit).toEqual({ ok: false, reason: 'request-field-invalid', detail: 'workCommit' });
+    }
+  });
+
+  it('refuses a resume that carries one, built or read back', () => {
+    const resume = { ...request, kind: 'resume' as const, source: 'answer', eventId: '20261123T000000Z-abcd' };
+    expect(buildRequest({ ...resume, workCommit: FULL_ID })).toEqual({ ok: false, reason: 'resume-work-commit-invalid' });
+    const built = buildRequest(resume);
+    if (!built.ok) throw new Error(built.reason);
+    expect(validateRequest({ ...built.value, workCommit: FULL_ID })).toEqual({ ok: false, reason: 'resume-work-commit-invalid' });
+  });
+
+  it('reads a request text stored before the key existed and still builds the same bytes without it', () => {
+    const stored = '{"schemaVersion":1,"id":"rq-7621ff5a9e4f6725d9b21d5605b3f16d","kind":"run","workflowId":"review","prompt":"Look at the change.","source":"webhook","origin":null,"enqueuedAt":"2026-12-01T08:00:00.000Z","target":{"identity":"acme/tool","path":"/tmp/checkout"},"firedSlot":null,"idempotencyKey":"webhook:evt-1","delivery":null,"attempts":0}';
+    expect(validateRequest(JSON.parse(stored))).toEqual({ ok: true, value: JSON.parse(stored) });
+    for (const workCommit of [undefined, null]) {
+      const built = buildRequest({ ...request, prompt: 'Look at the change.', now: new Date('2026-12-01T08:00:00.000Z'), ...(workCommit === undefined ? {} : { workCommit }) });
+      expect(built.ok && JSON.stringify(built.value)).toBe(stored);
+    }
+  });
+});
+
 describe('WF-01 renderEventFields renders only the allow-listed event fields', () => {
   it('drops every field the allow-list does not name, and a field named like an allowed one', () => {
     const fields = {

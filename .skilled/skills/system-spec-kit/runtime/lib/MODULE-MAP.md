@@ -79,16 +79,6 @@ The inventory is derived from the files in each folder and from the import edges
 - Primary consumers:
   - `lib/resume/resume-ladder.ts`
 
-### `extraction/`
-
-- Purpose: Owns rule-based entity extraction over document content and the denylist that keeps generic nouns out of the results. Pure TypeScript, no npm dependencies.
-- Key files:
-  - `entity-extractor.ts` — rule-based extraction and canonical entity-name normalization, gated by `SPECKIT_AUTO_ENTITIES`.
-  - `entity-denylist.ts` — common nouns and stop words filtered from candidates.
-  - `entity-extraction-rules.json` — the extraction rule data.
-- Primary consumers:
-  - `lib/graph/graph-metadata-parser.ts`
-
 ### `graph/`
 
 - Purpose: Owns `graph-metadata.json` end to end — schema, derivation, merge, serialization, the drift gate, and the index-layer store for access and freshness signals.

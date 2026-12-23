@@ -158,8 +158,8 @@ jobs:
         shard: [1, 2, 3]
     steps:
       # The checkout skips the research, review, scratch and archive folders under specs/:
-      # about two thirds of the tracked files. Three CLI suites read an archived packet or
-      # fixture, so those three folders are named again after the exclusions.
+      # about two thirds of the tracked files. Two CLI suites read an archived packet, so
+      # those two folders are named again after the exclusions.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           filter: blob:none
@@ -171,7 +171,6 @@ jobs:
             !/specs/**/z_archive/
             /specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/006-reliability-fixes/002-gate3-precedence-and-validator/
             /specs/system-deep-loop/z_archive/021-multi-ai-council-write-protocol/002-multi-ai-council-persistence/
-            /specs/system-speckit/z_archive/001-fix-command-dispatch/z_archive/044-speckit-test-suite/scratch/001-test-agent-08/
           sparse-checkout-cone-mode: false
 
       - name: Setup Node
@@ -295,6 +294,14 @@ jobs:
           set -euo pipefail
           cd .opencode/skills/system-spec-kit/runtime
           npx vitest run --config ../vitest.config.ts --project root
+
+      - name: Runtime stress suite
+        # The stress suite has its own config, which no workflow named. It runs in seconds
+        # on the build above.
+        run: |
+          set -euo pipefail
+          cd .opencode/skills/system-spec-kit/runtime
+          npx vitest run --config vitest.stress.config.ts
 
       - name: History lookup engine build and suites
         # The engine lives in the session handover hook folder and reads the hook

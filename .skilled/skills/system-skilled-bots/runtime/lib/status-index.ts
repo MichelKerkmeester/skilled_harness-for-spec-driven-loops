@@ -109,6 +109,8 @@ export interface RunSummary {
   exitDetail?: string;
   /** True for a completed run that found nothing worth telling. Absent on any other run. */
   noUpdate?: boolean;
+  /** How the vendor task of a delegated run ended for the run. Absent on a local run. */
+  vendorState?: string;
 }
 
 /** One run row as the index stores it. */
@@ -401,6 +403,7 @@ export function summarizeRecord(record: RunRecord, skippedSlotsPerSummary: numbe
     durationMinutes: record.budget.measured.elapsedMinutes,
     ...(exitDetailOf(record) !== null ? { exitDetail: exitDetailOf(record) as string } : {}),
     ...(record.noUpdate === true ? { noUpdate: true } : {}),
+    ...(typeof record.evidence.vendorState === 'string' ? { vendorState: record.evidence.vendorState } : {}),
   };
 }
 

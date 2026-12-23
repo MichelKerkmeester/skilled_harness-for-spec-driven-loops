@@ -1,12 +1,12 @@
 ---
 title: "CO-025 -- Template applied to a real dispatch"
 description: "This scenario validates a template-driven dispatch end-to-end for `CO-025`. It focuses on confirming a chosen template (TEMPLATE 5, Code review) populated with real placeholders produces a successful opencode run dispatch and the response matches the template's intended output shape."
-version: 1.4.13.0
+version: 1.4.14.0
 ---
 
 # CO-025 -- Template applied to a real dispatch
 
-**Version note.** These commands target OpenCode 2 (2.3.2). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. On OpenCode 2.0.32, an `As @review:` prompt body is read as plain text, and the session stays with the default agent.
+**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. On OpenCode 2.0.32, an `As @review:` prompt body is read as plain text, and the session stays with the default agent.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-025`.
 

@@ -82,7 +82,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
 
-require('tsx/cjs');
+require('./runtime-bootstrap.cjs').registerTsx();
 
 const {
   EXECUTOR_KINDS,

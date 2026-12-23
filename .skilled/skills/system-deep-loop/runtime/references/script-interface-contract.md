@@ -8,7 +8,7 @@ trigger_phrases:
   - "coverage graph script exit codes"
 importance_tier: important
 contextType: implementation
-version: 1.4.11.0
+version: 1.4.12.0
 ---
 
 # Deep Loop Runtime Script Interface Contract
@@ -46,7 +46,7 @@ Every script follows the same lifecycle: parse CLI args, re-exec through the TSX
 
 - Scripts are Node executables with `#!/usr/bin/env node`.
 - `'use strict';` follows the module header and its prose block, the first statement in the file.
-- Scripts resolve `system-spec-kit/runtime/cli/node_modules/tsx/dist/loader.mjs`.
+- Scripts load tsx through `runtime/scripts/tsx-loader.mjs`, or in process through `registerTsx()` in `runtime-bootstrap.cjs`. Both name this runtime's `tsconfig.json`.
 - If `DEEP_LOOP_TSX_LOADED !== '1'`, the script spawns Node with `--import <tsx-loader>` and original args.
 - The child receives cwd, env plus `DEEP_LOOP_TSX_LOADED=1`, and stdin when stdin is not a TTY.
 

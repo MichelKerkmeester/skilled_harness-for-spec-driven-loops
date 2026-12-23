@@ -1,7 +1,7 @@
 name: Trigger Index Rebuild
 
-# The advisory PR check can only report trigger-index drift. This workflow repairs it
-# on the integration branches after merge, so drift never accumulates silently
+# No CI check compares the committed trigger index with its corpus. This workflow
+# rebuilds it on the integration branches after merge, so drift never accumulates silently
 # and local generators stay the source of truth rather than hand-edited output.
 on:
   push:

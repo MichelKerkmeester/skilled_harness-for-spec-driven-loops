@@ -56,7 +56,7 @@ mode_overrides:
     mandate: "Never hold findings in memory; write everything to files. Pause for user at each gate."
     phase_loop_purpose: "Dispatch agent iterations with approval at each step"
     lock_not_acquired: "If acquired=false, stop and present recovery choices: another deep-research run already holds this packet."
-    agent_dispatch_timeout: "Retry once with reduced scope. If second timeout, mark as 'timeout' and show to user for decision."
+    agent_dispatch_timeout: "Dispatch the same iteration once more (redispatch_once). If it still fails, record it as error and show it to the user for a decision."
     continuity_save_failure: "Preserve the research/ packet as backup. Inform user."
     rules_always: [pause_at_approval_gates, present_clear_options_at_each_gate]
     rules_never: [proceed_past_approval_gate_without_user_response, auto_approve_on_behalf_of_user]
@@ -1677,12 +1677,12 @@ workflow:
           timeout_seconds: "{config.executor.timeoutSeconds}"
           wait_for_completion: true
           notes:
-            - "cli-mistral-vibe single-executor: builds through the shared fan-out command builder (buildLineageCommand), so the vibe 3.2.4 pin, the single-alias roster and the rendered guard hooks stay one source of truth. runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
+            - "cli-mistral-vibe single-executor: builds through the shared fan-out command builder (buildLineageCommand), so the vibe version rule (3.2.4 or a later 3.2 patch), the single-alias roster and the rendered guard hooks stay one source of truth. runAuditedExecutorCommand emits INTENT + COMPLETION receipts"
             - "Vibe starts in the artifact directory, never the repository root, because its file tools stay inside the folder it starts in. Its home takes config.toml and the guard hooks from the checkout the runtime lives in. VIBE_HOME, VIBE_SPEC_FOLDER, SYSTEM_SPEC_GATE_DISABLED, AI_SESSION_CHILD and SPECKIT_DIST_AUTO_REBUILD=0 reach the child through dispatchEnv, and vibe-home, vibe-output and the prompt file are removed in a finally block"
             - "The prompt opens with a REPOSITORY ROOT line, because the prompt pack's paths and gateway call are repo-relative while Vibe starts in the artifact directory"
             - "The child timeout is 30 s under the step timeout (at least half of it), so the finally block removes the home before any outer kill"
             - "validateVibeCompletion judges a clean exit from export.json, so a run whose record is not exit_code 0 and finished records a crash dispatch_failure"
-            - "Fails closed when vibe is absent (exit 64) or off 3.2.4, or the model is not a roster alias (deepseek-flash or mistral-5-flash) (buildLineageCommand throws, exit non-zero). A requested cli-mistral-vibe executor never degrades to native"
+            - "Fails closed when vibe is absent (exit 64) or its version is outside 3.2.4 and later 3.2 patches, or the model is not a roster alias (deepseek-flash or mistral-5-flash) (buildLineageCommand throws, exit non-zero). A requested cli-mistral-vibe executor never degrades to native"
         if_cli_claude_code:
           command: |
             node .skilled/skills/system-deep-loop/runtime/scripts/dispatch-iteration.cjs --executor cli-claude-code {cli_dispatch_args}{optional_claude_config_dir_flag}  # adds --claude-config-dir "<dir>" only when config.executor.configDir is set
@@ -2368,7 +2368,7 @@ workflow:
 # ERROR RECOVERY
 # ────────
 error_recovery:
-  agent_dispatch_timeout: "Retry once with reduced scope (fewer research actions). If second timeout, mark as 'timeout' and continue."
+  agent_dispatch_timeout: "Dispatch the same iteration once more (redispatch_once). If it still fails, record it as error and continue."
   state_file_missing: "If JSONL missing during loop, reconstruct from iteration files. If strategy missing, create minimal version."
   consecutive_failures: "See step_check_convergence rule 1a. The script counts trailing failed iterations from the state log and returns stop reason error."
   continuity_save_failure: "Preserve the research/ packet as backup. Log warning."

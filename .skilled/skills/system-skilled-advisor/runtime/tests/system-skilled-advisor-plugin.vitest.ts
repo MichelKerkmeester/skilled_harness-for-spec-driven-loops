@@ -272,6 +272,19 @@ describe('system-skilled-advisor OpenCode plugin', () => {
       recommendation: { skillId: 'system-deep-loop', confidence: 0.82, uncertainty: 0.2, needsMode: true },
       expectedHead: 'Advisor: live; use system-deep-loop (needs a mode) 0.82/0.20 pass.',
     },
+    {
+      name: 'a floored row keeps the flag that marks it as a weak match',
+      recommendation: { skillId: 'sk-code', confidence: 0.82, uncertainty: 0.2, confidenceFloored: true },
+      expectedHead: 'Advisor: live; use sk-code 0.82/0.20 pass, weak match.',
+    },
+    {
+      name: 'a typed command keeps the flag that leaves the weak mark off',
+      recommendation: {
+        skillId: 'sk-doc', confidence: 0.82, uncertainty: 0.2, confidenceFloored: true,
+        command: '/create:changelog', policy: 'start', ownerSkillId: 'sk-doc', typed: true,
+      },
+      expectedHead: 'Advisor: live; use sk-doc → /create:changelog (start) 0.82/0.20 pass.',
+    },
   ])('$name', async ({ recommendation, expectedHead }) => {
     mockBridgeSuccess(cliResponse([recommendation]));
     const hooks = await makePlugin();

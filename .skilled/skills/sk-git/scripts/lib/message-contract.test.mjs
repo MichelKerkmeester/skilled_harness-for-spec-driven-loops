@@ -90,6 +90,11 @@ test('a conforming commit passes and git-generated subjects pass through', () =>
   }
 });
 
+test('the commit help shows a message its own rules accept, on one line where a sentence quotes it', () => {
+  assert.deepEqual(validateCommit(COMMIT.help.example, COMMIT), { errors: [], warnings: [], passthrough: false });
+  assert.equal(COMMIT.help.expected.includes('\n'), false);
+});
+
 test('optional commit rules stay inactive when their contract keys are absent', () => {
   const contract = {
     ...COMMIT,

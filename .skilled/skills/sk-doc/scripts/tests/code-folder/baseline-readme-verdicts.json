@@ -1,5 +1,5 @@
 {
-  "count": 1113,
+  "count": 1109,
   "mode": "readme",
   "results": [
     {
@@ -8309,16 +8309,6 @@
       "auto_fixable_count": 0,
       "blocking_errors": [],
       "document_type": "readme",
-      "file": ".skilled/skills/system-spec-kit/runtime/handlers/save/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
       "file": ".skilled/skills/system-spec-kit/runtime/hooks/README.md",
       "return_code": 0,
       "total_issues": 0,
@@ -8469,16 +8459,6 @@
       "auto_fixable_count": 0,
       "blocking_errors": [],
       "document_type": "readme",
-      "file": ".skilled/skills/system-spec-kit/runtime/lib/extraction/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
       "file": ".skilled/skills/system-spec-kit/runtime/lib/graph/README.md",
       "return_code": 0,
       "total_issues": 1,
@@ -8618,16 +8598,6 @@
       "auto_fixable_count": 0,
       "blocking_errors": [],
       "document_type": "readme",
-      "file": ".skilled/skills/system-spec-kit/runtime/tests/_support/hooks/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "readme",
       "file": ".skilled/skills/system-spec-kit/runtime/tests/adversarial/README.md",
       "return_code": 0,
       "total_issues": 0,
@@ -8669,16 +8639,6 @@
       "blocking_errors": [],
       "document_type": "unknown",
       "file": ".skilled/skills/system-spec-kit/runtime/tests/fixtures/README.md",
-      "return_code": 0,
-      "total_issues": 0,
-      "valid": true,
-      "warnings": []
-    },
-    {
-      "auto_fixable_count": 0,
-      "blocking_errors": [],
-      "document_type": "unknown",
-      "file": ".skilled/skills/system-spec-kit/runtime/tests/fixtures/hooks/README.md",
       "return_code": 0,
       "total_issues": 0,
       "valid": true,

@@ -32,6 +32,12 @@ import {
   processEnvDumpMessage,
   processEnvDumpTarget,
 } from './process-env-dump.mjs';
+import {
+  PROCESS_KILL_PATTERN_GUARD,
+  PROCESS_KILL_PATTERN_RULE_ID,
+  processKillPatternMessage,
+  processKillPatternTarget,
+} from './process-kill-pattern.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. RULE LOADING
@@ -850,14 +856,15 @@ export function evaluate(command, rules, options = {}) {
  * @param {string} command - raw command text.
  * @param {string} skillsRoot - directory holding the `cli-*` packets.
  * @param {Object} [options] - forwarded to `evaluate` (checks, context, version).
- * One more verdict applies to every shell command, dispatch or not: a command that would print a
- * process environment is refused, because a key passed to a process sits in that listing. It
- * carries the pseudo-skill name `env-dump-guard`, so each adapter that denies on a `block`
- * violation denies it with no change of its own.
+ * Two more verdicts apply to every shell command, dispatch or not. A command that would print a
+ * process environment is refused, because a key passed to a process sits in that listing. A kill
+ * by pattern or shared name is refused, because it can stop processes of other sessions. They
+ * carry the pseudo-skill names `env-dump-guard` and `process-kill-guard`, so each adapter that
+ * denies on a `block` violation denies them with no change of its own.
  *
  * @returns {Array<{skill: string, violations: Array<object>}>} one item per packet with at
- *   least one violation, in command order, then the process-environment verdict when it applies;
- *   empty when nothing resolves or nothing is violated.
+ *   least one violation, in command order, then the process-environment and process-kill
+ *   verdicts when they apply; empty when nothing resolves or nothing is violated.
  */
 export function evaluateDispatch(command, skillsRoot, options = {}) {
   const verdicts = [];
@@ -869,6 +876,8 @@ export function evaluateDispatch(command, skillsRoot, options = {}) {
   }
   const dump = evaluateProcessEnvDump(command);
   if (dump) verdicts.push(dump);
+  const kill = evaluateProcessKillPattern(command);
+  if (kill) verdicts.push(kill);
   return verdicts;
 }
 
@@ -894,6 +903,32 @@ export function evaluateProcessEnvDump(command) {
       severity: 'block',
       message: processEnvDumpMessage(target),
       check: 'processEnvDumpTarget',
+      passed: false,
+    }],
+  };
+}
+
+/**
+ * The process-kill verdict for one shell command, or null. A throw counts as satisfied. An
+ * adapter that skips `evaluateDispatch` on a command that is no dispatch calls this instead.
+ * @param {string} command
+ * @returns {{skill: string, violations: Array<object>}|null}
+ */
+export function evaluateProcessKillPattern(command) {
+  let target = null;
+  try {
+    target = processKillPatternTarget(String(command || ''));
+  } catch {
+    return null; // A check that throws must never block a command (fail-open)
+  }
+  if (!target) return null;
+  return {
+    skill: PROCESS_KILL_PATTERN_GUARD,
+    violations: [{
+      id: PROCESS_KILL_PATTERN_RULE_ID,
+      severity: 'block',
+      message: processKillPatternMessage(target),
+      check: 'processKillPatternTarget',
       passed: false,
     }],
   };

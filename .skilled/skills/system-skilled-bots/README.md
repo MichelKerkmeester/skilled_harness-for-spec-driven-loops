@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.29.0
+version: 1.0.31.0
 ---
 
 # Skilled Bots
@@ -35,7 +35,7 @@ Skilled Bots runs AI bots for work you would otherwise remember to do yourself: 
 
 Bots keep their own memory, ask you when they need a decision, deliver what each run made and can chat with you through a messaging channel. `bots activity` shows at a glance which bots need you, which are working, which failed and which are done.
 
-This skill is also the route into that runtime. `hub-router.json` scores a bot request and picks one mode. `mode-registry.json` maps that mode to its packet folder. The hub itself holds no per-mode logic. Every routing signal names a bot or the bot-only term needs-you, so a request to run tests or schedule a meeting never reaches it.
+This skill is also the route into that runtime. `hub-router.json` scores a bot request and picks one mode. `mode-registry.json` maps that mode to its packet folder. The hub itself holds no per-mode logic. Every routing signal names a bot or the bot-only term needs-you, apart from `~link chat`, `software factory` and `setup factory`. A request to run tests or schedule a meeting never reaches it.
 
 ### What's Inside
 
@@ -254,6 +254,12 @@ Releases live in `changelog/` with one file per release, named `v[version].md`.
 
 | Release | Entry |
 |---|---|
+| 1.2.0.0 | [`changelog/v1.2.0.0.md`](./changelog/v1.2.0.0.md) |
+| 1.1.0.0 | [`changelog/v1.1.0.0.md`](./changelog/v1.1.0.0.md) |
+| 1.0.7.0 | [`changelog/v1.0.7.0.md`](./changelog/v1.0.7.0.md) |
+| 1.0.6.0 | [`changelog/v1.0.6.0.md`](./changelog/v1.0.6.0.md) |
+| 1.0.5.0 | [`changelog/v1.0.5.0.md`](./changelog/v1.0.5.0.md) |
+| 1.0.4.0 | [`changelog/v1.0.4.0.md`](./changelog/v1.0.4.0.md) |
 | 1.0.3.0 | [`changelog/v1.0.3.0.md`](./changelog/v1.0.3.0.md) |
 | 1.0.2.0 | [`changelog/v1.0.2.0.md`](./changelog/v1.0.2.0.md) |
 | 1.0.1.0 | [`changelog/v1.0.1.0.md`](./changelog/v1.0.1.0.md) |

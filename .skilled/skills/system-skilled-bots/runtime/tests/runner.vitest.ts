@@ -2356,3 +2356,57 @@ describe('a bot run marks its commits with a trailer', () => {
     expect(seen?.env.SKILLED_BOT_COMMIT_TRAILER).toBe(`Skilled-Bot: manual-ok run ${outcome.runId}`);
   });
 });
+
+describe('a command the builder refuses', () => {
+  it('keeps the builder text on the record, so the refused model is named', async () => {
+    const world = botWorld();
+    // The real builder checks that pi can be found before it checks the model, and refuses before anything is started.
+    const bin = join(world.home, 'pi-bin');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'pi'), '#!/bin/sh\nexit 1\n');
+    chmodSync(join(bin, 'pi'), 0o755);
+    world.env['PATH'] = `${bin}:${world.env['PATH'] as string}`;
+    writeBot(world, 'refused-model', '---\nid: refused-model\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: no-such-model}\nisolation: shared\nsandbox: read-only\n---\nReview the notes.\n');
+    const outcome = await runBot(world.input('refused-model'));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'executor-command-invalid', class: 'author' });
+    expect(record(world, outcome).exit).toMatchObject({
+      reason: 'executor-command-invalid',
+      detail: expect.stringContaining("cli-pi model 'no-such-model' is not in the enforced allowlist"),
+    });
+  }, 60_000);
+
+  it('adds no detail when the builder gave no text', async () => {
+    const world = botWorld();
+    const outcome = await runBot(world.input('manual-ok', {
+      buildCommand: () => {
+        throw 'not an error object';
+      },
+    }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'executor-command-invalid' });
+    expect(record(world, outcome).exit).not.toHaveProperty('detail');
+  }, 60_000);
+
+  it('keeps no fragment of an inherited OpenCode config the builder could not parse', async () => {
+    const world = botWorld();
+    // The parser quotes the text around its error, and an inline config may hold a provider key there.
+    world.env['OPENCODE_CONFIG_CONTENT'] = '{"provider":{"options":{"apiKey":sk-frag-0123456789abcdef}}}';
+    writeBot(world, 'broken-config', '---\nid: broken-config\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode}\nisolation: shared\nsandbox: read-only\n---\nReview the notes.\n');
+    const outcome = await runBot(world.input('broken-config'));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'executor-command-invalid' });
+    expect(record(world, outcome).exit.detail).toBe('cli-opencode read-only cannot merge into OPENCODE_CONFIG_CONTENT: not valid JSON');
+  }, 60_000);
+
+  it('keeps the builder text on one bounded line, with no terminal code and no known secret', async () => {
+    const world = botWorld();
+    world.env['ANTHROPIC_API_KEY'] = 'known-secret-0123456789abcdef';
+    const outcome = await runBot(world.input('manual-ok', {
+      buildCommand: () => {
+        throw new Error(`model 'a\u001b[31m\nb\u202e' refused known-secret-0123456789abcdef ${'x'.repeat(5_000)}`);
+      },
+    }));
+    const detail = record(world, outcome).exit.detail ?? '';
+    expect(detail).toMatch(/^model 'a \[31m b ' refused /);
+    expect(detail).not.toContain('known-secret-0123456789abcdef');
+    expect(detail).toHaveLength(1_000);
+  }, 60_000);
+});

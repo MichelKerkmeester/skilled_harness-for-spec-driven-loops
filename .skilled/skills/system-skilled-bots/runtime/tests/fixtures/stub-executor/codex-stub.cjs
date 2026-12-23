@@ -131,8 +131,37 @@ if (parkEdit !== null) {
   finish(0);
 }
 
+// STUB:write=<file>|<line> writes one line of a file in its working folder, one directive per line,
+// the way a bot leaves a change or a packet behind. Without `|` the file holds a note of the run.
+const written = new Map();
+for (const line of prompt.split('\n').filter((entry) => entry.startsWith('STUB:write='))) {
+  const [name, ...text] = line.slice('STUB:write='.length).split('|');
+  written.set(name, [...(written.get(name) ?? []), text.length === 0 ? `work of ${runId}` : text.join('|')]);
+}
+for (const [name, lines] of written) {
+  const target = path.resolve(process.cwd(), name);
+  // A directive is text of a prompt, so it gets no say outside the folder the run works in. A
+  // checkout holds links to shared folders, so the nearest real folder counts and not the name.
+  let folder = path.dirname(target);
+  while (!fs.existsSync(folder)) folder = path.dirname(folder);
+  const isInside = target.startsWith(`${process.cwd()}${path.sep}`)
+    && `${fs.realpathSync(folder)}${path.sep}`.startsWith(`${process.cwd()}${path.sep}`)
+    && !fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink();
+  if (!isInside) {
+    process.stderr.write(`STUB:write refused: ${name}\n`);
+    process.exit(8);
+  }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, `${lines.join('\n')}\n`);
+}
+
+// STUB:last=<line> prints that line last, the way a bot closes on its result line. A run that
+// carries an answer then asks no second question, and a run that asks does not print the line.
+const last = directive('last');
+const answered = prompt.split('\n').some((line) => line.startsWith('Answer: '));
+
 if (directive('decide-empty') !== null) print('[NEEDS-DECISION] \n');
-const decide = directive('decide');
+const decide = answered && last !== null ? null : directive('decide');
 if (decide !== null) {
   print(`working...\n[NEEDS-DECISION] ${decide}\n`);
   const options = prompt.split('\n').filter((line) => line.startsWith('STUB:option=')).map((line) => line.slice('STUB:option='.length));
@@ -180,6 +209,6 @@ if (json && say?.startsWith('{"type":"turn.completed"')) turnCompleted = say;
 else if (say !== null) print(`${say}\n`);
 const stderrText = directive('stderr');
 if (stderrText !== null) process.stderr.write(`${stderrText}\n`);
-print('stub done\n');
+print(`${last === null || decide !== null ? 'stub done' : last}\n`);
 const exitCode = directive('exit');
 finish(exitCode === null ? 0 : Number(exitCode));

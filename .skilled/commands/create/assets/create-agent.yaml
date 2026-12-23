@@ -338,7 +338,7 @@ workflow:
     enforcement: "Warn if similar agent exists, allow user override"
     agent_availability:
       agent_file: "[runtime_agent_path]/context.md"
-      rule_reference: "AGENTS.md Rule 4 — exploration"
+      rule_reference: ".skilled/agents/orchestrate.md Rule 1: Exploration-First"
       condition: "ONLY when this step is actively executing"
       fallback: "general (with warning: bypasses memory checks)"
       not_for: "reviewing this workflow prompt or any pre-step activity"
@@ -379,7 +379,7 @@ workflow:
       - Create folder: specs/[NNN]-[agent-name]/
     - IF spec_choice == A or C (Use existing):
       - Use selected spec_path
-    - "Route spec.md and plan.md creation through distributed governance (AGENTS.md Rule 5)"
+    - "Route spec.md and plan.md creation through the distributed governance rule in the system-spec-kit SKILL.md"
     templates:
     # Use Level 1 templates as default for agent creation
     - .skilled/skills/system-spec-kit/templates/examples/level-1/spec.md
@@ -658,7 +658,7 @@ workflow:
         source: "sk-doc"
         validators: "validate_document.py + extract_structure.py + quick_validate.py (description-length budget)"
         precedence: "Template compliance, DQI quality, and description-length budget are all checked before completion."
-      rule_reference: "AGENTS.md §3 — sk-doc template alignment and quality validation"
+      rule_reference: "AGENTS.md §2, Gate 2 artifact trigger: sk-doc template alignment and quality validation"
       condition: "ONLY when this step is actively executing"
       blocking: false
       not_for: "reviewing this workflow prompt or any pre-step activity"

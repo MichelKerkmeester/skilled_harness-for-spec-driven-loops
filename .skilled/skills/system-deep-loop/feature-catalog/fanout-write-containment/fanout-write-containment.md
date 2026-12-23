@@ -6,7 +6,7 @@ trigger_phrases:
   - "preserve rather than revert out-of-scope writes"
   - "unattributed out-of-scope writes"
   - "shared checkout churn detection"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Fan-Out Write Containment (system-deep-loop)
@@ -49,6 +49,24 @@ stated, not hidden: a lane write to a file an operator already had open is repor
 contested. A path the lane itself quarantined on an earlier pass stays the lane's, and restore keeps
 the single-owner reading. A brand-new file a second session creates mid-run cannot be told apart
 this way and is still reported as a preserved advisory.
+
+A copy is never replaced. A retried lane takes its snapshot over the copies its earlier attempt left,
+and by then the file may hold what that attempt wrote. When the bytes at a path differ from the copy,
+the new ones go to `.later/<n>/` in the same folder, so each attempt restores from what it saw and
+the operator's first text stays. A lane with such a folder always keeps its copies.
+
+The baseline copies live only as long as someone may need them. When a lane passes and no attempt of
+it was reported as a finding, an advisory or a contested path, the runner compares its
+`containment/baseline` folder with the tree at close, and removes it when every copy has the same
+bytes and the same kind at the same path. A failed, stopped or reported lane keeps the folder, and
+so does a lane whose check lost to a held git lock, because that check read nothing.
+
+The comparison is needed because the guard reads git status before and after. A lane that restores
+the committed text of a file the operator had changed, or commits over it, leaves a clean status and
+no report, and the copy is then the only one left. The comparison may take two seconds per lane, and
+past that the copies stay. Whenever they stay for a reason found here, or because the removal
+failed, the ledger gets one `containment_baseline_kept` warning with the reason and the lane still
+passes.
 
 A churn detector watches for a burst of newly dirty paths between heartbeats. One writer's ordinary
 edits come and go; a burst is a second writer, and once that is proven the run latches preservation

@@ -24,7 +24,8 @@ import { statusWorld, writeRecord } from './status-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { RunHistoryEntry } from '../lib/run-history.js';
-import type { PullRequestEvidence, RunRecord } from '../lib/run-record.js';
+import type { PullRequestEvidence, RunRecord, WorktreeEvidence } from '../lib/run-record.js';
+import type { RunChange } from '../lib/run-changes.js';
 
 afterEach(cleanupTemp);
 
@@ -223,6 +224,23 @@ describe('IO-15 run records are listed newest first', () => {
     expect(at).toBeGreaterThan(-1);
     expect(lines[at - 1]).toMatch(/^delivery /);
     expect(lines[at + 1]).toMatch(/^run folder /);
+  });
+
+  it('names the work commit of a kept tree after its branch, and adds nothing for a tree without one', () => {
+    const world = statusWorld();
+    const record = writeRecord(world.stateRoot, { identity: IDENTITY, botId: 'a', runId: 'r1', dispatchedAt: '2026-11-20T09:00:00.000Z', repositoryPath: '/checkouts/acme-tool' });
+    const workCommit = '0123456789ab'.padEnd(40, 'c');
+    const worktree = { postureSource: 'definition' as const, baseCommit: workCommit, links: [], createdDirs: [], setupMs: 1, disposition: 'kept' as const, keptReason: 'dirty', detail: null };
+    const change: RunChange = { state: 'read', files: [{ path: 'a.txt', status: 'changed', top: false, added: null, removed: null }], folders: [], added: null, removed: null };
+    const detailOf = (tree: WorktreeEvidence) => runDetail({ ...record, evidence: { ...record.evidence, worktreePath: '/trees/001-bot-a', branch: 'worktrees/001-bot-a', worktree: tree } }, null, change);
+
+    const plain = detailOf(worktree);
+    expect(plain.worktree).toEqual({ path: '/trees/001-bot-a', branch: 'worktrees/001-bot-a', keptReason: 'dirty', diffStat: '1 file changed' });
+    expect(formatRunDetail(plain)).toContain('worktree /trees/001-bot-a branch worktrees/001-bot-a kept dirty: 1 file changed');
+
+    const atCommit = detailOf({ ...worktree, workCommit });
+    expect(atCommit.worktree).toEqual({ ...plain.worktree, workCommit });
+    expect(formatRunDetail(atCommit)).toContain('worktree /trees/001-bot-a branch worktrees/001-bot-a commit 0123456789ab kept dirty: 1 file changed');
   });
 
   it('run detail carries the success line since the approval', () => {

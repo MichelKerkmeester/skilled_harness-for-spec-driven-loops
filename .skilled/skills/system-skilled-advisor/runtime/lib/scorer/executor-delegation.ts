@@ -601,14 +601,18 @@ export function applyExecutorDelegationOverride(
 
   const rest: AdvisorScoredRecommendation[] = [];
   let executorRec: AdvisorScoredRecommendation | null = null;
+  let liftedFromFloor = false;
   for (const rec of ranked) {
     if (rec.skill === liftId) {
+      liftedFromFloor = rec.confidenceFloored === true && rec.confidence < ROUTE_CONFIDENCE;
       executorRec = {
         ...rec,
         confidence: Math.max(rec.confidence, ROUTE_CONFIDENCE),
         uncertainty: Math.min(rec.uncertainty, ROUTE_UNCERTAINTY),
         passes_threshold: ROUTE_CONFIDENCE >= ctx.confidenceThreshold && ROUTE_UNCERTAINTY <= ctx.uncertaintyThreshold,
         reason: appendEvidence(rec.reason, decision.evidence),
+        // A raised row rests on the executor the prompt names, not on the floor.
+        ...(liftedFromFloor ? { confidenceFloored: undefined } : {}),
       };
       continue;
     }
@@ -639,6 +643,9 @@ export function applyExecutorDelegationOverride(
       ...executorRec,
       confidence,
       passes_threshold: confidence >= ctx.confidenceThreshold && executorRec.uncertainty <= ctx.uncertaintyThreshold,
+      // A hub that only the floor carried sits this close because it was placed
+      // here, so it is the runner of the workflow and not a rival to its owner.
+      ...(liftedFromFloor ? { heldBelow: workflowOwner.skill } : {}),
     };
     return [workflowOwner, hubBelowOwner, ...rest];
   }

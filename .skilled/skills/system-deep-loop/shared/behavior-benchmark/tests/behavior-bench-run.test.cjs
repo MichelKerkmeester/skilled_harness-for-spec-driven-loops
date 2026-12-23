@@ -44,11 +44,21 @@ function listFiles(dir) {
   return files;
 }
 
+// The runner loads the Vibe version rule from the runtime scripts beside its skill folder,
+// so a private copy of the runner needs that file at the same relative place.
+function copyVibeVersionRule(runnerDir) {
+  const relativeRule = path.join('..', '..', 'runtime', 'scripts', 'vibe-version.cjs');
+  const target = path.join(runnerDir, relativeRule);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(path.join(path.dirname(RUNNER), relativeRule), target);
+}
+
 function runBench(args, env, runner = RUNNER) {
   return spawnSync(process.execPath, [runner, ...args], {
     env: { ...process.env, ...env },
     encoding: 'utf8',
-    timeout: 30000,
+    // Only a guard against a hang: a busy machine needs well over the usual seconds.
+    timeout: 180000,
   });
 }
 
@@ -79,7 +89,7 @@ function outcomeKeyGitState(keysRelative, cwd = process.cwd()) {
   };
 }
 
-async function waitForJsonFile(filePath, timeoutMs = 10000) {
+async function waitForJsonFile(filePath, timeoutMs = 60000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (fs.existsSync(filePath)) {
@@ -94,7 +104,7 @@ async function waitForJsonFile(filePath, timeoutMs = 10000) {
   throw new Error('timed out waiting for probe file: ' + filePath);
 }
 
-function waitForChildExit(child, timeoutMs = 10000) {
+function waitForChildExit(child, timeoutMs = 60000) {
   return new Promise((resolve, reject) => {
     if (child.exitCode !== null || child.signalCode !== null) {
       resolve({ code: child.exitCode, signal: child.signalCode });
@@ -599,7 +609,7 @@ async function main() {
   const fakeVibe = path.join(vibeFakeBin, 'vibe');
   fs.writeFileSync(fakeVibe, [
     '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then echo "vibe 3.2.1"; exit 0; fi',
+    'if [ "$1" = "--version" ]; then echo "vibe 3.2.4"; exit 0; fi',
     'if [ "$1" = "--help" ]; then',
     '  echo "Usage: vibe --prompt-file <path> --output-dir <dir> --trust --add-dir <root> --model <name> --auto-approve"',
     '  exit 0',
@@ -858,9 +868,9 @@ async function main() {
   );
 
   const vibePreflight = bench.preflightLeg('vibe-flash', {
-    probes: passProbes('vibe 3.2.1'),
+    probes: passProbes('vibe 3.2.7'),
   });
-  assert.equal(vibePreflight.version, 'vibe 3.2.1', 'the Vibe preflight records its exact version');
+  assert.equal(vibePreflight.version, 'vibe 3.2.7', 'the Vibe preflight records its exact version');
   assert.deepEqual(
     vibePreflight.flags,
     ['--prompt-file', '--output-dir', '--trust', '--add-dir', '--model', '--auto-approve'],
@@ -889,8 +899,8 @@ async function main() {
     () => bench.preflightLeg('vibe-flash', { probes: passProbes('vibe 3.1.2') }),
     (error) => /vibe-flash/.test(error.message)
       && /vibe 3\.1\.2/.test(error.message)
-      && /3\.2\.1/.test(error.message),
-    'a drifted Vibe version refuses before spawn and names the leg and version',
+      && /expected vibe 3\.2\.4 or a later 3\.2 patch/.test(error.message),
+    'a drifted Vibe version refuses before spawn and names the leg, version and accepted range',
   );
   assert.throws(
     () => bench.preflightLeg('opencode-go-flash', { probes: passProbes('opencode v3.0.0') }),
@@ -2501,9 +2511,10 @@ async function main() {
   // The key id inside the file names the fixture it grades, so copying a key
   // into another fixture's folder must not score that other fixture's answer.
   // A private copy of the runner keeps the probe out of the shared key tree.
-  const mismatchRunnerDir = path.join(rootTmp, 'mismatch-runner');
+  const mismatchRunnerDir = path.join(rootTmp, 'mismatch-runner', 'shared', 'behavior-benchmark');
   const mismatchKeyDir = path.join(mismatchRunnerDir, 'outcome-keys', 'ofx-review-001-alias');
   fs.mkdirSync(mismatchKeyDir, { recursive: true });
+  copyVibeVersionRule(mismatchRunnerDir);
   fs.copyFileSync(RUNNER, path.join(mismatchRunnerDir, 'behavior-bench-run.cjs'));
   fs.copyFileSync(path.join(__dirname, '..', 'outcome-score.cjs'), path.join(mismatchRunnerDir, 'outcome-score.cjs'));
   fs.copyFileSync(REVIEW_KEY, path.join(mismatchKeyDir, 'key.json'));
@@ -3267,6 +3278,7 @@ async function main() {
   );
   fs.mkdirSync(path.dirname(isolationBenchmarkDir), { recursive: true });
   fs.cpSync(path.join(__dirname, '..'), isolationBenchmarkDir, { recursive: true, verbatimSymlinks: true });
+  copyVibeVersionRule(isolationBenchmarkDir);
   const isolationGitEnv = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull };
   const isolationGitInit = spawnSync('git', ['init', '-q'], { cwd: isolationCheckout, env: isolationGitEnv, encoding: 'utf8' });
   assert.equal(isolationGitInit.status, 0, 'the isolation checkout initializes git; stderr: ' + isolationGitInit.stderr);
@@ -4318,6 +4330,7 @@ async function main() {
   fs.mkdirSync(vaultCheckout, { recursive: true });
   const vaultRunner = path.join(vaultCheckout, 'behavior-bench-run.cjs');
   fs.copyFileSync(RUNNER, vaultRunner);
+  copyVibeVersionRule(vaultCheckout);
   fs.copyFileSync(
     path.join(__dirname, '..', 'outcome-score.cjs'),
     path.join(vaultCheckout, 'outcome-score.cjs'),

@@ -63,6 +63,17 @@ const DIST_FRESHNESS_MODULE = resolve(HERE, '../../../../system-spec-kit/runtime
 
 const SENTINEL = '.skilled/skills/system-spec-kit/SKILL.md';
 const COMMANDS_DIR = '.skilled/commands';
+const SKILLS_DIR = '.skilled/skills';
+// The skill each refusal row turns down. A fit row is frozen once captured, so the
+// label lives here and the corpus and its hash stay as they were sealed.
+export const REFUSED_SKILL_BY_ROW = new Map([
+  ['fit-decline-refusal-01', 'system-deep-loop'],
+  ['fit-decline-refusal-02', 'system-spec-kit'],
+  ['fit-decline-refusal-03', 'system-skilled-doctor'],
+  ['fit-decline-refusal-04', 'sk-doc'],
+  ['fit-decline-refusal-05', 'system-deep-loop'],
+  ['fit-decline-refusal-06', 'system-skilled-advisor'],
+]);
 // Only the folder-level README is a document; a lowercase `readme.md` shipped
 // beside the commands is itself a command, so the skip is case-sensitive.
 const COMMAND_DOC_SKIP = 'README.md';
@@ -419,6 +430,15 @@ export async function scoreCommandCorpus() {
         throw new Error(`corpus row ${row.id} expects ${row.expected_command}, which is not a command file under ${resolve(workspaceRoot, COMMANDS_DIR)}`);
       }
     }
+    // A refusal row without a real refused skill can never count as a refused
+    // pick, so it would read as a pass and fails the capture instead.
+    for (const row of corpus) {
+      if (row.decline_kind !== 'refusal') continue;
+      const refused = REFUSED_SKILL_BY_ROW.get(row.id);
+      if (refused === undefined || !existsSync(resolve(workspaceRoot, SKILLS_DIR, refused, 'SKILL.md'))) {
+        throw new Error(`corpus row ${row.id} has no refused skill under ${resolve(workspaceRoot, SKILLS_DIR)}`);
+      }
+    }
 
     const perCommand = new Map();
     for (const command of commandNames) {
@@ -457,6 +477,15 @@ export async function scoreCommandCorpus() {
     const fitTally = {
       skillOnly: { carried: 0, total: 0 },
       decline: { carried: 0, total: 0, byKind: {} },
+    };
+    // The command a decline head carries says nothing about the skill it leads
+    // with, so a reader who refused a skill could be handed that same skill
+    // unseen. `refusal` counts the rows that still pick the skill they
+    // refuse, and `question` counts the question rows that expect no
+    // skill and got one.
+    const pickTally = {
+      refusal: { refusedPicked: 0, total: 0 },
+      question: { picked: 0, total: 0 },
     };
     const plainAttachedByFamily = new Map();
     const sameOwnerAmbiguous = [];
@@ -504,6 +533,13 @@ export async function scoreCommandCorpus() {
           if (tally.byKind[kind] === undefined) tally.byKind[kind] = { carried: 0, total: 0 };
           tally.byKind[kind].total += 1;
           if (carries) tally.byKind[kind].carried += 1;
+          if (kind === 'refusal') {
+            pickTally.refusal.total += 1;
+            if (topId !== undefined && topId === REFUSED_SKILL_BY_ROW.get(row.id)) pickTally.refusal.refusedPicked += 1;
+          } else if (kind === 'question' && row.expected_top === null) {
+            pickTally.question.total += 1;
+            if (topId !== undefined) pickTally.question.picked += 1;
+          }
         }
         continue;
       }
@@ -654,6 +690,10 @@ export async function scoreCommandCorpus() {
         },
         agreement: { correct: agreementCorrect, total: agreementTotal },
       },
+      // The question count sits outside `metrics`, because whether a question
+      // about a skill should find that skill is an open choice and no gate may
+      // hold it by accident.
+      declinePicks: pickTally,
       unreachable,
       commands,
       rows,

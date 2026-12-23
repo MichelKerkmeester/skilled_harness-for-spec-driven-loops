@@ -24,8 +24,8 @@ permissions:
 # The corpus check is the chart packet's contract: forty-two families over every shipped form.
 # Until this existed it ran only when somebody chose to run it, and two reviews found twenty-one
 # assertions inside it that passed for a reason other than the one their message gave. This blocks,
-# unlike the advisory job, because the packet is green with no backlog behind it — a gate that
-# nobody has to triage is a gate people still read.
+# because the packet is green with no backlog behind it — a gate that nobody has to triage is a
+# gate people still read.
 #
 # The render gate is deliberately not here. It drives an installed browser, and the one test that
 # needs one says so and skips rather than passing quietly.

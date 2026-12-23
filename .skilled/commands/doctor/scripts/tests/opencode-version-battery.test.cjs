@@ -475,6 +475,17 @@ test('C1: v2 lists a nested project and allows the ancestor folder and the built
   assert.deepEqual(result.details, [`listed: ${V2_BUILTIN_COMMANDS.length + 3}`, 'required: 2']);
 });
 
+// The names are spelled out, because a test that reads the battery's own list
+// passes whatever that list is missing.
+test('v2 names its built-in commands, so automation is not a stray', (t) => {
+  const root = tempRoot(t);
+  commandFile(root, 'a');
+  const result = legCommandListed(
+    'v2', ['a', 'init', 'review', 'goal', 'automation'], allowedCommandSources(root, emptyEnv(t)),
+  );
+  assert.equal(result.status, 'PASS', resultText(result));
+});
+
 test('C2: v2 without the ancestor folder fails naming the ancestor command, then passes', (t) => {
   const isolated = tempRoot(t);
   commandFile(isolated, 'a');

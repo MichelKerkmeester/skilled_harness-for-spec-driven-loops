@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 import {
+  chmodSync,
   renameSync,
   cpSync,
   existsSync,
@@ -1507,6 +1508,98 @@ describe('fanout-run.cjs — question-tool deny', () => {
   });
 });
 
+describe('fanout-run.cjs — locked starts', () => {
+  const { buildLineageCommand } = requireCjs(fanoutRunScript) as {
+    buildLineageCommand: (
+      lineage: Record<string, unknown>,
+      prompt: string,
+      resolvedSandbox: string,
+      resolvedPermission: string,
+      options?: { env?: NodeJS.ProcessEnv; executableVersion?: string; lockedStart?: boolean; readDir?: string },
+    ) => { command: string; args: string[]; input?: string; effectiveConfig: Record<string, unknown> };
+  };
+
+  function claudeArgs(sandbox: string, permission: string, options: { lockedStart?: boolean; readDir?: string } = {}): string[] {
+    const binDir = makeTempDir('fanout-run-locked-claude-');
+    writeStubBinary(binDir, 'claude');
+    return buildLineageCommand(
+      { kind: 'cli-claude-code', model: 'claude-opus-4-8', reasoningEffort: 'high' },
+      'bounded prompt',
+      sandbox,
+      permission,
+      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` }, executableVersion: 'claude 9.9.9', ...options },
+    ).args;
+  }
+
+  const claudeUnlocked = (permission: string) => [
+    '-p', 'bounded prompt', '--model', 'claude-opus-4-8', '--permission-mode', permission,
+    '--output-format', 'stream-json', '--verbose',
+    '--disallowedTools', 'AskUserQuestion',
+    '--effort', 'high',
+  ];
+  const claudeLocked = [
+    ...claudeUnlocked('plan').slice(0, -2),
+    '--strict-mcp-config', '--restricted', '--tools', 'Read,Grep,Glob',
+    '--effort', 'high',
+  ];
+
+  it('locks a read-only claude run, and adds the read folder only when one is given', () => {
+    expect(claudeArgs('read-only', 'plan')).toEqual(claudeLocked);
+    expect(claudeArgs('read-only', 'plan', { lockedStart: true })).toEqual(claudeLocked);
+    expect(claudeArgs('read-only', 'plan', { readDir: '/work/job' })).toEqual([
+      ...claudeLocked.slice(0, -2), '--add-dir', '/work/job', '--effort', 'high',
+    ]);
+  });
+
+  it('adds no new flag to a claude run that may write', () => {
+    for (const [sandbox, permission] of [['workspace-write', 'acceptEdits'], ['danger-full-access', 'bypassPermissions']] as const) {
+      expect(claudeArgs(sandbox, permission, { lockedStart: true, readDir: '/work/job' }), sandbox).toEqual(claudeUnlocked(permission));
+    }
+  });
+
+  it('gives an opted-out read-only claude run its old command, and still its read folder', () => {
+    expect(claudeArgs('read-only', 'plan', { lockedStart: false })).toEqual(claudeUnlocked('plan'));
+    expect(claudeArgs('read-only', 'plan', { lockedStart: false, readDir: '/work/job' })).toEqual([
+      ...claudeUnlocked('plan').slice(0, -2), '--add-dir', '/work/job', '--effort', 'high',
+    ]);
+  });
+
+  function codexArgs(lineage: Record<string, unknown>, options: { lockedStart?: boolean } = {}): string[] {
+    const binDir = makeTempDir('fanout-run-locked-codex-');
+    writeStubBinary(binDir, 'codex');
+    return buildLineageCommand(
+      { kind: 'cli-codex', model: 'gpt-5.5', ...lineage },
+      'bounded prompt',
+      'workspace-write',
+      'acceptEdits',
+      { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` }, executableVersion: 'codex 9.9.9', ...options },
+    ).args;
+  }
+
+  const codexCommand = (added: string[]) => [
+    'exec', '--model', 'gpt-5.5', '-c', 'model_reasoning_effort=medium', '-c', 'approval_policy=never',
+    ...added, '--sandbox', 'workspace-write', '-',
+  ];
+  const searchOff = { liveTools: { webSearch: 'disabled' } };
+
+  it('locks a codex run that asks for it, and pins its web search off', () => {
+    expect(codexArgs(searchOff, { lockedStart: true })).toEqual(codexCommand([
+      '-c', 'web_search="disabled"',
+      '--ignore-rules', '--ignore-user-config',
+      '-c', 'features.apps=false', '-c', 'features.plugins=false', '-c', 'features.memories=false',
+    ]));
+  });
+
+  it('leaves a codex run that asks for no lock as it was, and pins disabled web search for every caller', () => {
+    expect(codexArgs({})).toEqual(codexCommand([]));
+    expect(codexArgs(searchOff)).toEqual(codexCommand(['-c', 'web_search="disabled"']));
+  });
+
+  it('keeps an opted-out codex run away from the operator rules alone', () => {
+    expect(codexArgs({}, { lockedStart: false })).toEqual(codexCommand(['--ignore-rules']));
+  });
+});
+
 describe('fanout-run.cjs — executor model mirror parity with the TS source', () => {
   const {
     PI_ALLOWED_MODELS,
@@ -1609,11 +1702,18 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     VIBE_ROSTER_ALIASES: ReadonlySet<string>;
   };
 
-  function writeVibeStub(binDir: string, version = '3.2.4'): string {
+  const { preflightLeg } = requireCjs('../../../shared/behavior-benchmark/behavior-bench-run.cjs') as {
+    preflightLeg: (
+      legName: string,
+      options: { probes: Record<string, () => unknown> },
+    ) => { version: string };
+  };
+
+  function writeVibeStub(binDir: string, stdout = 'vibe 3.2.4\n', stderr = ''): string {
     const stubPath = join(binDir, 'vibe');
     writeFileSync(
       stubPath,
-      `#!/bin/sh\nif [ "$1" = "--version" ]; then printf 'vibe %s\\n' '${version}'; exit 0; fi\nexit 0\n`,
+      `#!/bin/sh\nif [ "$1" = "--version" ]; then printf '%s' '${stdout}'; printf '%s' '${stderr}' >&2; exit 0; fi\nexit 0\n`,
       { mode: 0o755 },
     );
     writeFileSync(join(binDir, 'security'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
@@ -1741,10 +1841,28 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
     )).toThrow(/command -v vibe failed/);
   });
 
-  it('rejects a vibe version other than the pinned release', () => {
-    const binDir = makeTempDir('fanout-run-vibe-wrong-version-');
-    writeVibeStub(binDir, '3.0.0');
-    expect(() => buildLineageCommand(
+  // One table runs through the runner and the behavior benchmark, so neither can accept
+  // output the other refuses. It varies the stream and the line too, because sharing the
+  // version rule alone does not make both scripts read the same text.
+  it.each([
+    { name: 'the lowest accepted release', stdout: 'vibe 3.2.4\n', found: '3.2.4', accepted: true },
+    { name: 'a later patch', stdout: 'vibe 3.2.7\n', found: '3.2.7', accepted: true },
+    { name: 'a two-digit patch', stdout: 'vibe 3.2.10\n', found: '3.2.10', accepted: true },
+    { name: 'an older patch', stdout: 'vibe 3.2.3\n', found: '3.2.3', accepted: false },
+    { name: 'a pre-release', stdout: 'vibe 3.2.5rc1\n', found: '3.2.5rc1', accepted: false },
+    { name: 'a dashed pre-release', stdout: 'vibe 3.2.5-rc1\n', found: '3.2.5-rc1', accepted: false },
+    { name: 'a later minor', stdout: 'vibe 3.3.0\n', found: '3.3.0', accepted: false },
+    { name: 'an older minor', stdout: 'vibe 3.0.0\n', found: '3.0.0', accepted: false },
+    { name: 'another major', stdout: 'vibe 4.2.5\n', found: '4.2.5', accepted: false },
+    { name: 'a version on stderr only', stdout: '', stderr: 'vibe 3.2.5\n', found: '', accepted: false },
+    { name: 'a version on the line after the name', stdout: 'vibe\n3.2.5\n', found: 'vibe', accepted: false },
+    { name: 'a notice line before the version', stdout: 'Update ready\nvibe 3.2.5\n', found: 'Update', accepted: false },
+    { name: 'empty lines before the version', stdout: '\n\nvibe 3.2.5\n', found: '3.2.5', accepted: true },
+    { name: 'a warning on stderr', stdout: 'vibe 3.2.5\n', stderr: 'warning\n', found: '3.2.5', accepted: true },
+  ])('gives $name the same answer in the runner and the behavior benchmark', ({ stdout, stderr, found, accepted }) => {
+    const binDir = makeTempDir('fanout-run-vibe-version-');
+    writeVibeStub(binDir, stdout, stderr);
+    const buildWithRunner = () => buildLineageCommand(
       { kind: 'cli-mistral-vibe', model: 'deepseek-flash' },
       'p',
       'workspace-write',
@@ -1752,9 +1870,30 @@ describe('fanout-run.cjs — cli-mistral-vibe adapter', () => {
       {
         env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` },
         repoRoot: makeVibeRepo(),
-        lineageDir: makeTempDir('fanout-run-vibe-wrong-version-lineage-'),
+        lineageDir: makeTempDir('fanout-run-vibe-version-lineage-'),
       },
-    )).toThrow(/requires vibe 3\.2\.4; found '3\.0\.0'/);
+    );
+    const preflightBenchmark = () => preflightLeg('vibe-flash', {
+      probes: {
+        resolveBinary: () => join(binDir, 'vibe'),
+        confirmFlags: () => [],
+      },
+    });
+    const reportedLine = stdout.trim().split('\n')[0];
+
+    if (accepted) {
+      expect(buildWithRunner().command).toBe('vibe');
+      expect(preflightBenchmark().version).toBe(reportedLine);
+    } else {
+      expect(buildWithRunner).toThrow(
+        `requires vibe 3.2.4 or a later 3.2 patch; found '${found || 'unknown'}'`,
+      );
+      expect(preflightBenchmark).toThrow(
+        found
+          ? `reported version "${reportedLine}", expected vibe 3.2.4 or a later 3.2 patch`
+          : '--version returned no version',
+      );
+    }
   });
 
   it('rejects an off-roster model alias', () => {
@@ -4514,6 +4653,232 @@ describe('fanout-run.cjs — a concurrent operator edit is reported as contested
     const quarantined = existsSync(quarantineDir) ? (readdirSync(quarantineDir, { recursive: true }) as string[]) : [];
     expect(quarantined.some((entry) => entry.includes('leaf-escaped.txt'))).toBe(true);
     expect(quarantined.some((entry) => entry.includes('operator-notes.md'))).toBe(false);
+    // The contested note sends the operator to the pre-dispatch bytes, so they outlive the lane.
+    expect(readFileSync(join(lineageDir, 'containment', 'baseline', 'operator-notes.md'), 'utf8')).toBe('draft one\n');
+  });
+});
+
+describe('fanout-run.cjs — a lane drops its baseline copies only when nothing was reported', () => {
+  const COMMIT_AS = ['-c', 'user.name=Operator', '-c', 'user.email=operator@example.invalid', '-c', 'commit.gpgsign=false'];
+  type LanePaths = { repoRoot: string; operatorPath: string; strayPath: string; attempts: string; containmentDir: string; outsideDir: string };
+  const runLane = async (testId: string, stubLines: (paths: LanePaths) => string[], { maxRetries = 0, tracked = false } = {}) => {
+    const hermetic = useHermeticEnv(`baseline-drop-${testId}`);
+    const repoRoot = hermetic.tmpDir;
+    const binDir = makeTempDir(`fanout-run-baseline-drop-bin-${testId}-`);
+    const scratch = makeTempDir(`fanout-run-baseline-drop-tmp-${testId}-`);
+    const specFolder = `specs/test-fanout-run-baseline-drop-${testId}`;
+    const baseDir = join(repoRoot, specFolder, 'research', 'artifacts');
+    const lineageDir = join(baseDir, 'lineages', 'contained');
+    const operatorPath = join(repoRoot, 'operator-notes.md');
+    const capturedMarker = join(binDir, 'captured');
+
+    // The tsx loader caches into the temp folder, which would be a stray write inside the checkout.
+    const env: NodeJS.ProcessEnv = {
+      ...envWithBin(hermetic, binDir), DEEP_LOOP_REPO_ROOT: repoRoot, TMPDIR: scratch, TEMP: scratch, TMP: scratch,
+    };
+    for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_CEILING_DIRECTORIES']) {
+      delete env[key];
+    }
+    expect(spawnSync('git', ['init', '-q', repoRoot], { encoding: 'utf8', env }).status).toBe(0);
+    spawnSync('git', ['-C', repoRoot, 'config', 'core.excludesFile', '/dev/null'], { encoding: 'utf8', env });
+    mkdirSync(lineageDir, { recursive: true });
+    if (tracked) {
+      writeFileSync(operatorPath, 'committed text\n');
+      expect(spawnSync('git', ['-C', repoRoot, 'add', 'operator-notes.md'], { encoding: 'utf8', env }).status).toBe(0);
+      expect(spawnSync('git', ['-C', repoRoot, ...COMMIT_AS, 'commit', '-q', '-m', 'notes'], { encoding: 'utf8', env }).status).toBe(0);
+    }
+    writeFileSync(operatorPath, 'draft one\n');
+
+    const baselineCopy = join(lineageDir, 'containment', 'baseline', 'operator-notes.md');
+    writeFileSync(
+      join(binDir, 'opencode'),
+      [
+        '#!/bin/sh',
+        OPENCODE_VERSION_PROBE,
+        // Proves the copy was there to drop, so an absent one at the end is the removal's work.
+        `[ -f ${shellQuote(baselineCopy)} ] && : > ${shellQuote(capturedMarker)}`,
+        ...stubLines({
+          repoRoot,
+          operatorPath,
+          strayPath: join(repoRoot, 'leaf-escaped.txt'),
+          attempts: join(binDir, 'attempted'),
+          containmentDir: join(lineageDir, 'containment'),
+          outsideDir: binDir,
+        }),
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+
+    const result = await spawnCjs(
+      fanoutRunScript,
+      [
+        '--spec-folder', specFolder,
+        '--loop-type', 'research',
+        '--fanout-config-json', JSON.stringify({
+          executors: [{ label: 'contained', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
+          concurrency: 1,
+          maxRetries,
+        }),
+        '--base-artifact-dir', baseDir,
+      ],
+      { cwd: repoRoot, env, timeoutMs: 30_000 },
+    );
+    const events = readFileSync(join(baseDir, 'orchestration-status.log'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(existsSync(capturedMarker)).toBe(true);
+    return { exitCode: result.exitCode, events, lineageDir, baselineCopy };
+  };
+  const passes = [writeFanoutArtifactsShell(), 'exit 0'];
+  const named = (events: Array<Record<string, unknown>>, name: string) => events.filter((event) => event.event === name);
+
+  it('drops the copies of a lane that passed clean and keeps the rest of its folder', async () => {
+    const run = await runLane('clean', () => passes);
+    expect(run.exitCode).toBe(0);
+    expect(run.events.filter((event) => String(event.event).startsWith('containment_'))).toEqual([]);
+    expect(existsSync(join(run.lineageDir, 'containment', 'baseline'))).toBe(false);
+    expect(existsSync(join(run.lineageDir, 'research.md'))).toBe(true);
+    expect(existsSync(join(run.lineageDir, 'logs', 'fanout-lineage.out'))).toBe(true);
+  });
+
+  it('keeps the copies of a lane that passed with an advisory', async () => {
+    const run = await runLane('advisory', ({ strayPath }) => [`echo escaped > ${shellQuote(strayPath)}`, ...passes]);
+    expect(run.exitCode).toBe(0);
+    expect(named(run.events, 'containment_advisory')).toHaveLength(1);
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+  });
+
+  it('keeps the copies of a lane that failed with nothing reported', async () => {
+    const run = await runLane('failed', () => ['exit 1']);
+    expect(run.exitCode).toBe(3);
+    expect(run.events.filter((event) => String(event.event).startsWith('containment_'))).toEqual([]);
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+  });
+
+  it('keeps the copies when a retry passes clean after a contested attempt', async () => {
+    const run = await runLane('retry', ({ operatorPath, attempts }) => [
+      `if [ ! -e ${shellQuote(attempts)} ]; then`,
+      `  : > ${shellQuote(attempts)}`,
+      `  echo "draft two" > ${shellQuote(operatorPath)}`,
+      // A clean exit without artifacts is the failure the pool retries.
+      '  exit 0',
+      'fi',
+      ...passes,
+    ], { maxRetries: 1 });
+    expect(run.exitCode).toBe(0);
+    expect(named(run.events, 'containment_contested')).toHaveLength(1);
+    // The retry finds the first attempt's text in the tree, so this copy is the last one of the draft.
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+    expect(readFileSync(join(run.lineageDir, 'containment', 'baseline', '.later', '2', 'operator-notes.md'), 'utf8')).toBe('draft two\n');
+  });
+
+  it('keeps the copies of a lane that passed with a violation', async () => {
+    const run = await runLane('violation', ({ operatorPath }) => [`rm ${shellQuote(operatorPath)}`, ...passes]);
+    expect(run.exitCode).toBe(0);
+    expect(named(run.events, 'containment_violation')).toHaveLength(1);
+    // The violation row alone keeps them, so nothing was compared and no second reason is written.
+    expect(named(run.events, 'containment_baseline_kept')).toEqual([]);
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+  });
+
+  it('never follows a containment folder the lane turned into a link', async () => {
+    const run = await runLane('link', ({ containmentDir, outsideDir }) => [
+      `mv ${shellQuote(containmentDir)} ${shellQuote(join(outsideDir, 'moved'))}`,
+      `ln -s ${shellQuote(join(outsideDir, 'moved'))} ${shellQuote(containmentDir)}`,
+      ...passes,
+    ]);
+    expect(run.exitCode).toBe(0);
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+  });
+
+  // The guard compares git status before and after, so none of these lanes is reported: a path that
+  // is clean again, or a status that cannot be read, leaves no trace of the operator's lost text.
+  it.each([
+    ['restores the committed text', 'checkout', ({ repoRoot }: LanePaths) => [
+      `git -C ${shellQuote(repoRoot)} checkout -q -- operator-notes.md`,
+    ]],
+    ['commits its own text over it', 'commit', ({ repoRoot, operatorPath }: LanePaths) => [
+      `echo "lane text" > ${shellQuote(operatorPath)}`,
+      `git -C ${shellQuote(repoRoot)} ${COMMIT_AS.map(shellQuote).join(' ')} commit -q -m lane operator-notes.md`,
+    ]],
+    ['overwrites it and leaves an index git cannot read', 'index', ({ repoRoot, operatorPath }: LanePaths) => [
+      `echo "lane text" > ${shellQuote(operatorPath)}`,
+      `echo damaged > ${shellQuote(join(repoRoot, '.git', 'index'))}`,
+    ]],
+    ['replaces it with a link to the same bytes', 'relink', ({ operatorPath, outsideDir }: LanePaths) => [
+      `mv ${shellQuote(operatorPath)} ${shellQuote(join(outsideDir, 'notes'))}`,
+      `ln -s ${shellQuote(join(outsideDir, 'notes'))} ${shellQuote(operatorPath)}`,
+    ]],
+  ])('keeps the copies and says why when an unreported lane %s', async (_what, testId, stubLines) => {
+    const run = await runLane(testId, (paths) => [...stubLines(paths), ...passes], { tracked: testId !== 'relink' });
+    expect(run.exitCode).toBe(0);
+    const rows = run.events.filter((event) => String(event.event).startsWith('containment_'));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      event: 'containment_baseline_kept', severity: 'warning', label: 'contained', detail: expect.stringContaining('operator-notes.md'),
+    });
+    expect(readFileSync(run.baselineCopy, 'utf8')).toBe('draft one\n');
+  });
+
+  it('keeps copies that cannot be compared in time or cannot be read', () => {
+    const { baselineKeepReason } = requireCjs(fanoutRunScript) as {
+      baselineKeepReason: (baselineDir: string, repoRoot: string, budgetMs?: number) => string | null;
+    };
+    const tree = makeTempDir('fanout-baseline-tree-');
+    const copies = makeTempDir('fanout-baseline-copies-');
+    for (const root of [tree, copies]) {
+      mkdirSync(join(root, 'notes'));
+      writeFileSync(join(root, 'notes', 'one.md'), 'one\n');
+    }
+    expect(baselineKeepReason(copies, tree)).toBeNull();
+    // An operator may pin the checkout by a link, which names the same tree.
+    const linkedTree = join(makeTempDir('fanout-baseline-link-'), 'checkout');
+    symlinkSync(tree, linkedTree);
+    expect(baselineKeepReason(copies, linkedTree)).toBeNull();
+    expect(baselineKeepReason(copies, tree, 0)).toMatch(/longer than 0 ms/);
+    // The tree holding the first bytes again says nothing about the other bytes a retry copied.
+    mkdirSync(join(copies, '.later', '2', 'notes'), { recursive: true });
+    writeFileSync(join(copies, '.later', '2', 'notes', 'one.md'), 'other\n');
+    expect(baselineKeepReason(copies, tree)).toMatch(/later attempt/);
+    rmSync(join(copies, '.later'), { recursive: true });
+    expect(baselineKeepReason(join(copies, 'absent'), tree)).toMatch(/could not be compared/);
+
+    // A link whose own size equals the file's is told apart by its kind alone, because the bytes behind it are the same.
+    renameSync(join(tree, 'notes', 'one.md'), join(tree, 'notes', 'kept'));
+    symlinkSync('kept', join(tree, 'notes', 'one.md'));
+    expect(baselineKeepReason(copies, tree)).toBe(`${join('notes', 'one.md')} is no longer a regular file in the tree`);
+    rmSync(join(tree, 'notes', 'one.md'));
+    renameSync(join(tree, 'notes', 'kept'), join(tree, 'notes', 'one.md'));
+    writeFileSync(join(tree, 'notes', 'one.md'), 'two\n');
+    expect(baselineKeepReason(copies, tree)).toBe(`${join('notes', 'one.md')} holds other bytes in the tree`);
+
+    // A folder swapped for a link reaches the same bytes somewhere the copy was not taken from.
+    renameSync(join(tree, 'notes'), join(tree, 'moved'));
+    expect(baselineKeepReason(copies, tree)).toBe('notes is gone from the tree');
+    symlinkSync(join(tree, 'moved'), join(tree, 'notes'));
+    expect(baselineKeepReason(copies, tree)).toBe('notes is no longer a folder in the tree');
+  });
+
+  // A superuser removes the folder whatever its mode, so the failure cannot be staged as root.
+  it.skipIf(process.getuid?.() === 0)('passes the lane with a warning when the copies cannot be removed', async () => {
+    let containmentDir = '';
+    try {
+      const run = await runLane('unremovable', () => [
+        writeFanoutArtifactsShell(),
+        'chmod 555 "$lineage_dir/containment"',
+        'exit 0',
+      ]);
+      containmentDir = join(run.lineageDir, 'containment');
+      expect(run.exitCode).toBe(0);
+      const warnings = named(run.events, 'containment_baseline_kept');
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]).toMatchObject({ severity: 'warning', label: 'contained', detail: expect.stringMatching(/could not be removed/) });
+      expect(existsSync(join(containmentDir, 'baseline'))).toBe(true);
+    } finally {
+      if (containmentDir !== '') chmodSync(containmentDir, 0o755);
+    }
   });
 });
 
@@ -6920,6 +7285,7 @@ describe('fanout-run.cjs — a containment snapshot that loses to index.lock is 
     expect(spawnSync('git', ['init', '-q', repoRoot], { encoding: 'utf8', env }).status).toBe(0);
     spawnSync('git', ['-C', repoRoot, 'config', 'core.excludesFile', '/dev/null'], { encoding: 'utf8', env });
     mkdirSync(join(baseDir, 'lineages', 'contained'), { recursive: true });
+    writeFileSync(join(repoRoot, 'operator-notes.md'), 'draft one\n');
 
     // The status shim rides in front of the stub binaries, so the run's containment
     // calls resolve it while the stub itself is found as usual.
@@ -6977,6 +7343,8 @@ describe('fanout-run.cjs — a containment snapshot that loses to index.lock is 
     expect(contentionEvents[0]).toMatchObject({ severity: 'warning', label: 'contained', iteration: 1 });
     expect(String(contentionEvents[0].command)).toContain('status');
     expect(String(contentionEvents[0].command)).toContain('--porcelain=v1');
+    // Nothing was reported because nothing was read, so the pre-dispatch bytes stay.
+    expect(readFileSync(join(baseDir, 'lineages', 'contained', 'containment', 'baseline', 'operator-notes.md'), 'utf8')).toBe('draft one\n');
   });
 });
 

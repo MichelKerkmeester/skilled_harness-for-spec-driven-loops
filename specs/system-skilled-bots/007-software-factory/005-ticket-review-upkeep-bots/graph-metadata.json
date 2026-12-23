@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots",
+  "spec_folder": "system-skilled-bots/007-software-factory/005-ticket-review-upkeep-bots",
+  "parent_id": "system-skilled-bots/007-software-factory",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "ticket review upkeep bots",
+      "phase 5 ticket review upkeep bots",
+      "ticket review upkeep bots plan",
+      "ticket review upkeep bots tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "ticket review upkeep bots implementation summary"
+    ],
+    "key_topics": [
+      "ticket",
+      "review",
+      "upkeep",
+      "bots",
+      "phase",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "feature-catalog/feature-catalog.md",
+      "runtime/tests/README.md",
+      ".skilled/skills/sk-code/ROUTER.md"
+    ],
+    "entities": [],
+    "causal_summary": "After phase 004 the factory can claim a ticket and publish a diff, but only a stub does the work in between",
+    "created_at": "2026-12-22T06:14:07Z",
+    "last_save_at": "2026-12-23T04:29:00.870Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:824cf6afa45875dbe596966cccae504e8140ad5d5255bf55fb68ba87f2ed82e3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "ec2bf8f818d518dec5de4182d254fc7107d9f7f9637bd4939bd52bf61e3823fd",
+      "plan.md": "a2293c44a766159fc80d632f000534a3fcd27dfff4365c4fe93f0cadb40cd819",
+      "tasks.md": "ce29fb0fb06f54e886b4366cbbce6a2789ef67420575a6abbb30f3cd8c2bc90b",
+      "implementation-summary.md": "08b58e71a3185feeef701b67aa6c52731a800819a40fb54f4f90fc5ebfbeeba2"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

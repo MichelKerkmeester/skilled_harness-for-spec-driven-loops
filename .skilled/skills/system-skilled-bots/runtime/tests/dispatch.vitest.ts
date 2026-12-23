@@ -10,7 +10,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,6 +19,7 @@ import {
   FINAL_ANSWER_FILE,
   GOAL_SLICE_BUDGET_BYTES,
   PROMPT_BUDGET_CHARS,
+  READ_DIR_ENV,
   REQUEST_BLOCK_CLOSE,
   REQUEST_BLOCK_OPEN,
   REQUEST_PROMPT_HEADER,
@@ -1232,6 +1233,91 @@ describe('seatbelt confinement', () => {
     expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'HEAD')}")`);
     expect(profile).toContain(`(deny file-write* (subpath "${join(common, 'index')}")`);
     expect(profile).toContain(`(deny file-write* (subpath "${siblingHead}")`);
+  });
+});
+
+describe('the start a bot run gets', () => {
+  const RUN_ID = 'start-dispatch-run';
+
+  /** Dispatch one run through the real command builder, with a stand-in for its CLI, and read back the command line it spawned. */
+  async function argsOf(
+    kind: 'cli-codex' | 'cli-claude-code',
+    sandboxMode: 'read-only' | 'workspace-write',
+    extra: { env?: NodeJS.ProcessEnv; input?: Partial<Parameters<typeof dispatchHeadless>[0]> } = {},
+  ) {
+    const root = tempDir('bots-start-dispatch-');
+    const bin = join(root, 'bin');
+    const cwd = join(root, 'work');
+    for (const folder of [bin, cwd, join(root, 'tmp'), join(root, 'home')]) mkdirSync(folder);
+    const cli = kind === 'cli-codex' ? 'codex' : 'claude';
+    writeFileSync(join(bin, cli), `#!/bin/sh\n[ "$1" = "--version" ] || : > '${root}/started'\necho done\n`, { mode: 0o755 });
+    const stateLogPath = join(root, 'state.jsonl');
+    writeFileSync(stateLogPath, '');
+    const outcome = await dispatchHeadless({
+      executor: parseExecutorConfig({ kind, model: 'm-1', sandboxMode, timeoutSeconds: 30 }),
+      prompt: 'Read one file.',
+      cwd,
+      runId: RUN_ID,
+      parentEnv: { PATH: `${bin}:/usr/bin:/bin`, HOME: join(root, 'home'), TMPDIR: join(root, 'tmp'), ...TEST_MARKER_ENV, ...extra.env },
+      boundSeconds: 30,
+      boundIsBudget: false,
+      stateLogPath,
+      receiptDir: join(root, 'receipts'),
+      stdoutLogPath: join(root, 'stdout.log'),
+      guard: { ancestryCmdlines: [], statePaths: [] },
+      ...extra.input,
+    });
+    const receipt = join(root, 'receipts', `dispatch-${RUN_ID}.intent.json`);
+    return {
+      outcome,
+      started: existsSync(join(root, 'started')),
+      args: existsSync(receipt) ? (JSON.parse(readFileSync(receipt, 'utf8')) as { facts: { args: string[] } }).facts.args : null,
+    };
+  }
+
+  const codex = (added: string[]) => ['exec', '--model', 'm-1', '-c', 'model_reasoning_effort=medium', '-c', 'approval_policy=never', ...added, '--sandbox', 'workspace-write', '-'];
+  const claude = (added: string[]) => [
+    '-p', 'Read one file.', '--model', 'm-1', '--permission-mode', 'plan',
+    '--output-format', 'stream-json', '--verbose', '--disallowedTools', 'AskUserQuestion', ...added,
+  ];
+  const LOCKED_CLAUDE = ['--strict-mcp-config', '--restricted', '--tools', 'Read,Grep,Glob'];
+
+  it('starts a codex bot without the operator rules, config and web search', async () => {
+    const run = await argsOf('cli-codex', 'workspace-write', { env: { [READ_DIR_ENV]: 'not/absolute' } });
+    expect(run.started, JSON.stringify(run.outcome)).toBe(true);
+    // The read folder is a Claude flag, so its variable neither reaches nor stops a codex run.
+    expect(run.args).toEqual(codex([
+      '-c', 'web_search="disabled"',
+      '--ignore-rules', '--ignore-user-config',
+      '-c', 'features.apps=false', '-c', 'features.plugins=false', '-c', 'features.memories=false',
+    ]));
+  });
+
+  it('starts a read-only claude bot with read tools alone, and with the read folder the run names', async () => {
+    expect((await argsOf('cli-claude-code', 'read-only')).args).toEqual(claude(LOCKED_CLAUDE));
+    const job = tempDir('bots-start-job-');
+    expect((await argsOf('cli-claude-code', 'read-only', { env: { [READ_DIR_ENV]: job } })).args).toEqual(claude([...LOCKED_CLAUDE, '--add-dir', job]));
+  });
+
+  it('refuses a claude run whose read folder is relative, missing or a file, and starts no child', async () => {
+    const folder = tempDir('bots-start-job-');
+    writeFileSync(join(folder, 'job.json'), '{}');
+    // The relative path names a folder that does exist from here, so only its form can refuse it.
+    for (const value of [relative(process.cwd(), folder), join(folder, 'absent'), join(folder, 'job.json')]) {
+      const run = await argsOf('cli-claude-code', 'read-only', { env: { [READ_DIR_ENV]: value } });
+      expect(run.outcome, value).toMatchObject({ clean: false, reason: 'executor-command-invalid', dispatched: false });
+      expect(run.outcome.detail, value).toContain(READ_DIR_ENV);
+      expect(run.started, value).toBe(false);
+      expect(run.args, value).toBeNull();
+    }
+  });
+
+  it('gives an opted-out bot its old start, except that codex still ignores the operator rules', async () => {
+    const input = { lockedStart: false };
+    expect((await argsOf('cli-codex', 'workspace-write', { input })).args).toEqual(codex(['--ignore-rules']));
+    expect((await argsOf('cli-claude-code', 'read-only', { input })).args).toEqual(claude([]));
+    const job = tempDir('bots-start-job-');
+    expect((await argsOf('cli-claude-code', 'read-only', { input, env: { [READ_DIR_ENV]: job } })).args).toEqual(claude(['--add-dir', job]));
   });
 });
 

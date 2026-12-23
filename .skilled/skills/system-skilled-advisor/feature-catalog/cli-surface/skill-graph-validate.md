@@ -7,7 +7,7 @@ trigger_phrases:
   - "validate skill graph schema"
   - "broken edges dependency cycles"
   - "reciprocal symmetry drift"
-version: 0.8.1.0
+version: 0.8.2.0
 ---
 
 # Skill graph validate
@@ -20,7 +20,7 @@ version: 0.8.1.0
 edges, recommended weight-band violations, reciprocal-symmetry drift and
 lightweight dependency-cycle errors. For schema-v2 nodes it also emits
 `DERIVED-FRESHNESS` warnings when the `derived` payload is invalid or missing,
-has no parseable sync timestamp, or carries a stale `sanitizer_version`.
+has no parseable author timestamp, or carries a stale `sanitizer_version`.
 
 ---
 

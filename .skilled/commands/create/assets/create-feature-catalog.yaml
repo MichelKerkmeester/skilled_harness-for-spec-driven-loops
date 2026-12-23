@@ -305,7 +305,7 @@ workflow:
       - Create folder: specs/[NNN]-[skill_name]-feature-catalog/
     - IF spec_choice == A or C (Existing or Related):
       - Use selected spec_path
-    - "Route spec.md, plan.md, tasks.md, and acceptance-criteria.md creation through distributed governance (AGENTS.md Rule 5), matching this family's Level 2 documentation_level"
+    - "Route spec.md, plan.md, tasks.md, and acceptance-criteria.md creation through the distributed governance rule in the system-spec-kit SKILL.md, matching this family's Level 2 documentation_level"
     templates:
     # Use Level 2 templates as default for feature catalog package creation
     - .skilled/skills/system-spec-kit/templates/examples/level-2/spec.md

@@ -46,6 +46,25 @@ function tsxChildEnv(extra) {
   return env;
 }
 
+// tsx reads tsconfig.json from the working directory when none is named, and a
+// `paths` entry there can map a package to a file of that folder. These scripts
+// run inside other repositories, so tsx loads with this runtime's own config.
+// The variable is restored after the load, because a dispatched executor inherits
+// this environment and its own tsx must keep reading its own project.
+const TSX_TSCONFIG = path.join(__dirname, '..', 'tsconfig.json');
+
+/** Registers the tsx CommonJS hook in this process. A second call finds it cached. */
+function registerTsx() {
+  const prior = process.env.TSX_TSCONFIG_PATH;
+  process.env.TSX_TSCONFIG_PATH = TSX_TSCONFIG;
+  try {
+    require('tsx/cjs');
+  } finally {
+    if (prior === undefined) delete process.env.TSX_TSCONFIG_PATH;
+    else process.env.TSX_TSCONFIG_PATH = prior;
+  }
+}
+
 // Repo root used for write-containment. Precedence:
 //   1. DEEP_LOOP_REPO_ROOT, when an operator pins it explicitly (a blank or
 //      whitespace-only value is ignored so a stray export cannot break scope).
@@ -78,4 +97,4 @@ function resolveContainmentRepoRoot(env, cwd, opts) {
   return cwd;
 }
 
-module.exports = { tsxChildEnv, resolveContainmentRepoRoot, realpathSafe, isSubpath };
+module.exports = { TSX_TSCONFIG, registerTsx, tsxChildEnv, resolveContainmentRepoRoot, realpathSafe, isSubpath };

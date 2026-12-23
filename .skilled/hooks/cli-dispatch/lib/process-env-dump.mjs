@@ -355,14 +355,15 @@ export function processEnvDumpTarget(command, depth = 0) {
 }
 
 /**
- * The refusal text for one form `processEnvDumpTarget` named. It names the three safe
- * replacements, so the agent that asked for a listing has a way to get what it wanted.
+ * The refusal text for one form `processEnvDumpTarget` named. It names a safe replacement for
+ * each thing such a command is usually run for, so the agent that asked has a way to get it.
  * @param {string} target
  * @returns {string}
  */
 export function processEnvDumpMessage(target) {
-  return `${target} prints a process environment or a full command line, and a key passed to a process sits there. `
+  return `${target} prints a process environment, and a key passed to a process sits there. `
     + 'To find process ids, run pgrep -f <pattern> without -l. '
+    + 'To list matches with their run time and command, run ps -Ao pid=,etime=,command= | grep <pattern>. '
     + 'To test that a process is alive, run kill -0 <pid>. '
     + 'To test that a variable is set without printing it, run [ -n "${NAME-}" ] && echo set. '
     + "To search variable names without their values, run awk 'BEGIN{for(k in ENVIRON) print k}' | grep <pattern>.";

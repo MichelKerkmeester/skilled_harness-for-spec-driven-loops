@@ -1,6 +1,6 @@
 ---
 title: "Freshness Library: Advisor Cache And Trust State"
-description: "Freshness, cache invalidation, rebuild and trust-state helpers for skill-advisor generated data."
+description: "Freshness, cache invalidation, SQLite integrity and trust-state helpers for skill-advisor generated data."
 trigger_phrases:
   - "advisor freshness"
   - "trust state"
@@ -13,12 +13,11 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`lib/freshness/` evaluates whether generated advisor data can be trusted. It manages cache invalidation, generation metadata, rebuild-from-source behavior, SQLite integrity checks and trust-state values.
+`lib/freshness/` evaluates whether generated advisor data can be trusted. It manages cache invalidation, generation metadata, SQLite integrity checks and trust-state values.
 
 Current state:
 
 - Encodes trust-state values and helpers.
-- Supports rebuild-from-source decisions when generated data is stale.
 - Checks cache invalidation and SQLite integrity signals.
 
 ---
@@ -29,7 +28,6 @@ Current state:
 freshness/
 +-- cache-invalidation.ts   # Cache invalidation checks
 +-- generation.ts           # Generation freshness metadata
-+-- rebuild-from-source.ts  # Rebuild decision helpers
 +-- sqlite-integrity.ts     # SQLite integrity checks
 +-- trust-state-values.ts   # Trust-state constants
 +-- trust-state.ts          # Trust-state evaluation
@@ -46,8 +44,7 @@ freshness/
 | `trust-state-values.ts` | Defines trust-state constants. |
 | `cache-invalidation.ts` | Detects cache invalidation conditions. |
 | `generation.ts` | Reads and compares generation metadata. |
-| `rebuild-from-source.ts` | Decides whether a source rebuild is needed. |
-| `sqlite-integrity.ts` | Checks SQLite data integrity signals. |
+| `sqlite-integrity.ts` | Runs a read-only `quick_check`. `initDb()` in `../skill-graph/skill-graph-db.ts` moves a corrupt file aside on its verdict. |
 
 ---
 
@@ -75,7 +72,6 @@ generated advisor state
 | Entrypoint | Type | Purpose |
 |---|---|---|
 | `trust-state.ts` | TypeScript module | Computes advisor trust state. |
-| `rebuild-from-source.ts` | TypeScript module | Rebuild decision helper. |
 | `cache-invalidation.ts` | TypeScript module | Cache invalidation helper. |
 | `sqlite-integrity.ts` | TypeScript module | Database integrity helper. |
 

@@ -1,0 +1,30 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/007-software-factory/004-feeder-and-ticket-trackers",
+  "description": "The bots runtime cannot start a bot from a GitHub issue, gives a ClickUp bot only a task id and keeps no attempt count",
+  "keywords": [
+    "bots",
+    "runtime",
+    "cannot",
+    "start",
+    "bot",
+    "github",
+    "issue",
+    "gives",
+    "clickup",
+    "only",
+    "task",
+    "keeps",
+    "attempt",
+    "count"
+  ],
+  "lastUpdated": "2026-12-22T11:46:53.206Z",
+  "specId": "004",
+  "folderSlug": "feeder-and-ticket-trackers",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

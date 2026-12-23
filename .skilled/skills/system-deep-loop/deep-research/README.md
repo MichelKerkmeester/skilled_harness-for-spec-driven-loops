@@ -8,7 +8,7 @@ trigger_phrases:
   - "iterative research"
   - "autonomous research"
   - "/deep:research"
-version: 1.14.37.0
+version: 1.14.38.0
 ---
 
 # deep-research
@@ -300,7 +300,7 @@ The skill ships a feature catalog and a manual testing playbook. The checks belo
 | [`assets/deep-research-strategy.md`](./assets/deep-research-strategy.md) | Strategy template with key questions and next focus |
 | [`assets/deep-research-dashboard.md`](./assets/deep-research-dashboard.md) | Dashboard template with the convergence trend |
 | [`assets/prompt-pack-iteration.md.tmpl`](./assets/prompt-pack-iteration.md.tmpl) | Per-round prompt template dispatched to the agent |
-| [`assets/runtime-capabilities.json`](./assets/runtime-capabilities.json) | Declared capability manifest checked at runtime |
+| [`assets/runtime-capabilities.json`](./assets/runtime-capabilities.json) | Capability manifest that tests check |
 | [`feature-catalog/`](./feature-catalog/) | 30 features across four categories |
 | [`manual-testing-playbook/`](./manual-testing-playbook/) | 77 scenarios with expected signals and verdict rules |
 | [`behavior-benchmark/`](./behavior-benchmark/) | Behavior benchmark for the command surface under realistic prompts |

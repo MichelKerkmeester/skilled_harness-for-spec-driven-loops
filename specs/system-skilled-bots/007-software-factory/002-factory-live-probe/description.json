@@ -1,0 +1,41 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/007-software-factory/002-factory-live-probe",
+  "description": "The factory design rests on facts nobody has measured with a live bot",
+  "keywords": [
+    "factory",
+    "design",
+    "rests",
+    "facts",
+    "nobody",
+    "measured",
+    "live",
+    "bot"
+  ],
+  "lastUpdated": "2026-12-22T16:35:28.722Z",
+  "specId": "002",
+  "folderSlug": "factory-live-probe",
+  "parentChain": [
+    "system-skilled-bots",
+    "007-software-factory"
+  ],
+  "memorySequence": 16,
+  "memoryNameHistory": [
+    "22-12-26_07-33__planned-the-live-probe-as-part-of-the-plans-for.md",
+    "22-12-26_07-37__read-the-plans-of-phases-003-to-007-against-the.md",
+    "22-12-26_07-47__corrected-the-shared-contract-and-the-plans-of.md",
+    "22-12-26_07-51__planning-of-phases-002-to-007-is-finished-and.md",
+    "22-12-26_08-11__built-the-private-scratch-repository-the-factory.md",
+    "22-12-26_08-29__prepared-the-paid-runs-and-corrected-the-phase.md",
+    "22-12-26_11-52__planned-phase-009-and-the-component-check-of.md",
+    "22-12-26_12-08__judged-the-short-stage-of-the-factory-live-probe.md",
+    "22-12-26_12-25__factory-live-probe-wrote-the-verdict-table-and.md",
+    "22-12-26_13-10__probe-script-passes-81-of-81-checks.md",
+    "22-12-26_13-19__made-the-probe-script-recover-from-a-cut-off.md",
+    "22-12-26_13-19__made-the-probe-script-recover-from-a-cut-off.md",
+    "22-12-26_14-50__speckit-pass-1-ran-to-its-end-and-was-judged-by.md",
+    "22-12-26_15-22__pass-1-findings-were-carried-into-the-plans-of.md",
+    "22-12-26_17-28__factory-live-probe-pass-2-the-operator-approved.md",
+    "22-12-26_17-35__factory-live-probe-pass-2-the-build-run-ended-in.md"
+  ]
+}

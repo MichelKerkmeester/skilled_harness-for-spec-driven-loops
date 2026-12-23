@@ -508,7 +508,7 @@ workflow:
 
   step_5_planning:
     purpose: Create technical plan with implementation approach
-    # Tool selection delegated to AGENTS.md Section 8
+    # Tool selection delegated to AGENTS.md Section 5
     parallel_dispatch_note: "Dispatches 4 parallel agents via Task tool (Architecture, Feature, Dependency, Test Explorers). No question asked - integral to this phase."
     # AGENT AVAILABILITY (conditional) — routing metadata, not dispatch instructions
     inline_parallel_exploration:

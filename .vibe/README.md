@@ -55,7 +55,7 @@ Run these steps from the repository root.
    vibe --version </dev/null
    ```
 
-   Expected output: `vibe 3.2.1`. The dispatch contract for this repository expects that release.
+   Expected output: `vibe 3.2.4` or a later 3.2 patch. The dispatch contract for this repository accepts that range.
 
 2. Start a session with the project folder trusted.
 

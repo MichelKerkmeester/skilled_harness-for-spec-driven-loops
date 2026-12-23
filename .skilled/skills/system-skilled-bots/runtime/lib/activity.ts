@@ -17,6 +17,9 @@
 // Nothing here opens a path or asks the clock, so a caller decides what "now"
 // means and a test can pin it.
 
+import { HANDED_OFF, vendorLine } from './run-record.js';
+
+import type { VendorFacts } from './run-record.js';
 import type { IndexSnapshot, RunSummary } from './status-index.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -57,14 +60,16 @@ export interface ActivityRow {
   schedule: string | null;
   /**
    * Why the row is where it is, in the runtime's own words: the refusal cause or exit reason of a
-   * failed or stopped run, `no-update` for a quiet completed run, the cause a queued request waits on.
-   * Null when the state says it all.
+   * failed or stopped run, `no-update` for a quiet completed run, `handed-off` for a completed run
+   * whose vendor still holds the work, the cause a queued request waits on. Null when the state says it all.
    */
   reason: string | null;
   /** What the reason alone does not say, such as the provider marker, the exit class or a wait's end. Null for none. */
   detail: string | null;
   /** What a live run is doing, read from its output log. Null on every other row. */
   progress: RunProgress | null;
+  /** The vendor task of a delegated run as one line: its state, the pull request and the vendor's page. Absent on a local run. */
+  vendor?: string;
 }
 
 /** One step of a live run, so a list can say what the bot is doing. */
@@ -159,6 +164,8 @@ export interface ActivitySources {
   describe?: DescribeStart;
   /** Keys of snapshot items a derived read says are withdrawn, so they draw no needs_you row. */
   withdrawn?: ReadonlySet<string>;
+  /** The vendor facts of each delegated run by its run key, from the record as it stands now. */
+  vendors?: ReadonlyMap<string, VendorFacts>;
 }
 
 /** The key an item row and the withdrawn set share. */
@@ -185,10 +192,16 @@ function parseSummary(row: SnapshotRunRow): SummaryWithActor | null {
   }
 }
 
-/** The reason and detail a run row carries: why a run stopped or failed, or that a completed one found nothing to tell. */
-function runWhy(summary: SummaryWithActor, state: ActivityGroupId): { reason: string | null; detail: string | null } {
+/**
+ * The reason and detail a run row carries: why a run stopped or failed, that a completed one found
+ * nothing to tell, or that its work went on at a vendor.
+ */
+function runWhy(summary: SummaryWithActor, state: ActivityGroupId, vendor: VendorFacts | null): { reason: string | null; detail: string | null } {
   const detail = typeof summary.exitDetail === 'string' && summary.exitDetail !== '' ? summary.exitDetail : null;
-  if (state === 'done') return { reason: summary.noUpdate === true ? 'no-update' : null, detail: null };
+  if (state === 'done') {
+    const reason = vendor?.working === true ? HANDED_OFF : summary.noUpdate === true ? 'no-update' : null;
+    return { reason, detail: vendor === null ? null : vendorLine(vendor) };
+  }
   const reason = summary.refusalCause ?? summary.exitReason;
   if (state === 'failed') return { reason, detail: detail ?? (summary.exitClass !== null ? `class ${summary.exitClass}` : null) };
   return { reason, detail };
@@ -217,7 +230,7 @@ function summaryActor(summary: SummaryWithActor): string | null {
 }
 
 /** The key an item and a run row share, so an item can find the run that parked on it. */
-function runKey(identityKey: string, runId: string): string {
+export function runKey(identityKey: string, runId: string): string {
   return `${identityKey}\u0000${runId}`;
 }
 
@@ -311,12 +324,14 @@ export function buildActivity(sources: ActivitySources): ActivityPayload {
     actorByRun.set(runKey(run.identityKey, run.runId), actor);
     const state = runGroup(summary);
     if (state === null) continue;
+    const vendor = sources.vendors?.get(runKey(run.identityKey, run.runId)) ?? null;
     const elapsed = Date.parse(summary.endedAt ?? '') - Date.parse(summary.dispatchedAt);
     rows.push({
       botId: run.botId, identity: run.identity, state, at: summary.dispatchedAt, actor, runId: summary.runId,
       trigger: typeof summary.source === 'string' ? summary.source : null,
       durationMs: elapsed >= 0 ? elapsed : null,
-      schedule: null, ...runWhy(summary, state), progress: null,
+      schedule: null, ...runWhy(summary, state, vendor), progress: null,
+      ...(vendor === null ? {} : { vendor: vendorLine(vendor) }),
     });
   }
 

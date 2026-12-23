@@ -7,7 +7,7 @@ trigger_phrases:
   - "doctor deep-loop"
 importance_tier: normal
 contextType: implementation
-version: 1.4.6.0
+version: 1.4.7.0
 ---
 
 # Deep Loop Runtime Integration Points
@@ -98,7 +98,7 @@ Production imports resolve from this skill's own `node_modules` via bare specifi
 
 - `executor-config.ts` and `prompt-pack.ts` import `zod` (declared in this skill's `package.json`).
 - `coverage-graph-db.ts` and `coverage-graph-signals.ts` import `better-sqlite3` (declared here; pinned to the same version `system-spec-kit` uses so the native binding stays ABI-compatible).
-- The `*.cjs` scripts boot the tsx loader through `require.resolve('tsx')`, which resolves from this skill's own `node_modules`.
+- The `*.cjs` scripts boot tsx through `scripts/tsx-loader.mjs`, which resolves it from this skill's own `node_modules` and names this runtime's `tsconfig.json`, so a tsconfig in the working directory cannot redirect an import.
 
 The dependency versions are kept in lockstep with `system-spec-kit` (see `package.json`), which is why graph metadata still lists `system-spec-kit` under `depends_on`. The suite runs via `npm test` (local `vitest.config.ts`).
 

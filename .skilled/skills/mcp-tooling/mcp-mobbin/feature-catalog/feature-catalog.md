@@ -1,21 +1,21 @@
 ---
 title: "mcp-mobbin: Feature Catalog"
-description: "Unified capability inventory for the mcp-mobbin transport: the single documented read tool search_screens and the four query-intent research domains (apps, screens, flows, elements) it serves, each with the inferred Code Mode callable, documented inputs, and read-only classification."
+description: "Unified capability inventory for the mcp-mobbin transport: the single documented read tool search_screens and the four query-intent research domains (apps, screens, flows, elements) it serves, each with the confirmed Code Mode callable, documented inputs, and read-only classification."
 trigger_phrases:
   - "mobbin"
   - "mobbin feature catalog"
   - "mobbin capabilities"
 last_updated: "2026-07-16"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # mcp-mobbin: Feature Catalog
 
 This document is the canonical capability inventory for the `mcp-mobbin` skill. The root catalog acts as the system-level directory: it names the three live-discovered tools (2026-07-16 fixture), maps the research intents onto them, and tags every capability read-only, since the entire live-listed provider surface is read-only. The skill searches Mobbin's library of real app UI screenshots through the registered `mobbin` Code Mode manual as design-research evidence, with `sk-design-md-generator` as the measured-extraction companion (a live site's real CSS to a Style Reference of extracted design tokens) for any measured-reference pairing.
 
-> **Naming status (read first).** The Code Mode callables are **CONFIRMED by live pre-auth discovery 2026-07-16** ([`../references/discovery-fixture-2026-07-16.json`](../references/discovery-fixture-2026-07-16.json)): dotted discovery names `mobbin.mobbin.{search_screens,search_flows,search_sections}`, TS callables `mobbin.mobbin_search_screens(...)` etc. The `mobbin` manual **is registered**; operator OAuth pends for CALLS. A per-session `tool_info` confirmation still precedes first use, and the packet fails closed on drift.
+> **Naming status (read first).** The Code Mode callables are **CONFIRMED by live pre-auth discovery 2026-07-16** ([`../references/discovery-fixture-2026-07-16.json`](../references/discovery-fixture-2026-07-16.json)): dotted discovery names `mobbin.mobbin.{search_screens,search_flows,search_sections}`, TS callables `mobbin.mobbin_search_screens(...)` etc. The `mobbin` manual **is registered**; an authenticated call passed on 2026-12-16 ([run report](../../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). A per-session `tool_info` confirmation still precedes first use, and the packet fails closed on drift.
 
-> **Verification note.** Live discovery (2026-07-16) lists **three read-only tools**, superseding the one-tool documented contract from the official `mobbin/skills` repository. Live calls require a paid account (Pro, Team, or Enterprise; Free has no MCP access) and completed browser OAuth — there is no API key. Declared input/output schemas are in the fixture; the actual authenticated response shape is unexercised — verify any argument or result field with `tool_info` before relying on it, and preserve unknown response fields, never strip them.
+> **Verification note.** Live discovery (2026-07-16) lists **three read-only tools**, superseding the one-tool documented contract from the official `mobbin/skills` repository. Live calls require a paid account (Pro, Team, or Enterprise; Free has no MCP access) and completed browser OAuth — there is no API key. Declared input/output schemas are in the fixture; no live search response is recorded yet — verify any argument or result field with `tool_info` before relying on it, and preserve unknown response fields, never strip them.
 
 ---
 

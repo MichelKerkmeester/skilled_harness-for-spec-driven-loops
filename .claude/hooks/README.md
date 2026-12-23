@@ -93,7 +93,7 @@ One row per link. The Event column names the Claude Code event and matcher that 
 | `spec-gate-answer.mjs` | PostToolUse AskUserQuestion | `.skilled/skills/system-spec-kit/runtime/hooks/claude/spec-gate-answer.mjs` | Binds, rebinds or skips the session's spec folder from an answered folder question, with no output. |
 | `retry-loop-stall.cjs` | PostToolUse, PostToolUseFailure (every tool) | `.skilled/hooks/retry-loop-stall/claude/retry-loop-stall.cjs` | Adds one advisory when the same tool fails three times in a row, and clears the count on a success. |
 | `env-secret-guard-after.cjs` | PostToolUse Bash | `.skilled/hooks/env-secret-guard/command-hook/env-secret-guard-after.cjs` | Runs the after-call branch of the guard, undoing a dotenv write and reporting a leaked value. |
-| `session-stop.js` | Stop | `.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/session-stop.js` | Stores the token snapshot and updates session state. |
+| `session-stop.js` | Stop | `.skilled/skills/system-spec-kit/runtime/dist/hooks/claude/session-stop.js` | Records queued operator answers in the bound packet and shows the ones still waiting for a save. |
 | `completion-evidence-stop.cjs` | Stop | `.skilled/skills/system-spec-kit/runtime/hooks/claude/completion-evidence-stop.cjs` | Advises when a completion claim carries no packet evidence. |
 | `handover-stop-arm.mjs` | Stop | `.skilled/hooks/session-handover/claude/handover-stop-arm.mjs` | Arms the relaunch and writes the operator notice. |
 | `ask-surface-stop.cjs` | Stop | `.skilled/hooks/ask-surface-guard/claude/ask-surface-stop.cjs` | Blocks the turn when a question belongs in the question tool. |

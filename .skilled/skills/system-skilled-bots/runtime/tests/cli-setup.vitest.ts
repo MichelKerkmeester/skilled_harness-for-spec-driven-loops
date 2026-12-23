@@ -7,13 +7,15 @@
 // to a writing form fails here without running setup on this machine. The
 // FS-01 and FS-09 cases drive the verb in process over a temp checkout, a temp
 // state root and fake host, job and checker seams, so no case installs, builds,
-// reaches launchd or the network, or writes the real state root.
+// reaches launchd or the network, or writes the real state root. The setup
+// factory cases stop before the first write, because the steps themselves have
+// a suite of their own.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
@@ -23,6 +25,7 @@ import { readRepoConfig } from '../lib/repo-config.js';
 import { setupFile, userStateRoot } from '../lib/state-root.js';
 import { BOTS_CLI } from './runner-support.js';
 import { cleanupTemp, isolatedEnv, tempDir, tempRepo } from './support.js';
+import { worldGit, writeFiles } from './support/factory-support.js';
 
 afterEach(cleanupTemp);
 
@@ -666,6 +669,124 @@ describe('FS-03 a skilledTree the config step writes is the tree later steps use
     expect(jobCalls).toContain(`enable drain ${realMain}`);
     for (const call of jobCalls) expect(call.endsWith(` ${realMain}`)).toBe(true);
   }, 120_000);
+});
+
+describe('setup factory', () => {
+  const CHECKER = resolve(import.meta.dirname, '..', '..', 'scripts', 'bot-check.cjs');
+  const STEPS = ['profile', 'bots', 'secrets', 'merge', 'clone', 'old-profile', 'approve', 'job'];
+  const CI = '.github/workflows/ci.yml';
+  /** What a person types, by the start of the question. Every other question gets an empty line. */
+  const REPLIES: Readonly<Record<string, string>> = { 'Allowed authors': 'maintainer', 'App id': '4242', 'Installation id': '77' };
+
+  /** A checkout with a manifest and a CI workflow, so only the person stands before the first write. */
+  function factoryWorld(files: Readonly<Record<string, string>> = { [CI]: 'on: push\n' }): SetupWorld {
+    const state = tempDir('bots-xdg-');
+    const env = isolatedEnv(state);
+    const checkout = tempRepo('https://github.com/acme/widgets.git');
+    writeFiles(checkout, { 'package.json': JSON.stringify({ scripts: { test: 'node --test' } }), 'src/app.js': 'exports.app = 1;\n', ...files });
+    worldGit({ env }, checkout, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main');
+    worldGit({ env }, checkout, 'add', '-A');
+    return { checkout, state, env, tree: tempDir('bots-tree-') };
+  }
+
+  /** Run the verb once and compare the checkout before and after it. */
+  async function run(world: SetupWorld, argv: string[], io: Record<string, unknown>) {
+    const before = snapshot(world.checkout);
+    const [stdout, stderr] = [sink(), sink()];
+    const readLine = (): string => {
+      // Nothing echoes the answers, so all questions stand on one line and the last one counts.
+      const question = stderr.text.split(': ').at(-2) ?? '';
+      if (question.endsWith('Type yes to run them')) return 'no';
+      return Object.entries(REPLIES).find(([start]) => question.startsWith(start))?.[1] ?? '';
+    };
+    const exit = await cli.runSetupVerb([...argv, '--repo', world.checkout, '--skilled-tree', world.tree], { env: world.env, stdout, stderr, readLine, ...io });
+    expect(snapshot(world.checkout)).toEqual(before);
+    return { exit, stdout: stdout.text, stderr: stderr.text };
+  }
+
+  it.each<[string[], string | undefined]>([
+    [['setup', 'factory'], undefined],
+    [['setup', 'factory', 'licence-check'], 'licence-check'],
+    [['setup', '--check', '--json', 'factory', 'licence-check'], 'licence-check'],
+  ])('parses %j', (argv, id) => {
+    expect(cli.parseArgs(argv)).toMatchObject({ verb: 'setup', id, args: ['factory'] });
+  });
+
+  it.each([
+    [['setup', 'factory', '--remove'], 'setup factory takes no --remove; bots schedule uninstall factory removes its job'],
+    [['setup', 'factory', '--json'], 'setup takes --json only with --check'],
+    [['setup', 'factory', 'one', 'two'], 'unexpected argument: two'],
+    [['setup', 'factory', '--port', '1'], 'setup takes no --port'],
+  ])('refuses %j', (argv, error) => {
+    expect(cli.parseArgs(argv)).toEqual({ error });
+  });
+
+  it('runs no form inside a bot run', async () => {
+    const world = factoryWorld();
+    world.env.SKILLED_BOT_RUN_ID = 'x';
+    const stateBefore = pathsBelow(world.state);
+    for (const argv of [['setup', 'factory'], ['setup', 'factory', 'licence-check', '--check']]) {
+      expect(await run(world, argv, { tty: true })).toEqual({ exit: 2, stdout: '', stderr: 'bots: child-write-refused: setup runs no write inside a bot run\n' });
+    }
+    expect(pathsBelow(world.state)).toEqual(stateBefore);
+  });
+
+  it('exits 4 without a terminal and writes nothing', async () => {
+    const world = factoryWorld();
+    const stateBefore = pathsBelow(world.state);
+    const ran = await run(world, ['setup', 'factory'], { tty: false });
+    expect(ran).toMatchObject({ exit: 4, stderr: 'bots: setup-needs-tty: nothing changed\n' });
+    expect(ran.stdout).toContain('  write bots/factory.json\n');
+    expect(pathsBelow(world.state)).toEqual(stateBefore);
+  }, 120_000);
+
+  it('checks every step without a terminal and writes nothing', async () => {
+    const world = factoryWorld();
+    const stateBefore = pathsBelow(world.state);
+    const ran = await run(world, ['setup', 'factory', 'licence-check', '--check', '--json'], { tty: false });
+    expect(ran).toMatchObject({ exit: 1, stderr: '' });
+    const doc = JSON.parse(ran.stdout) as CheckDocument;
+    expect(doc).toMatchObject({ version: 1, scope: 'factory', next: 'bots setup factory licence-check' });
+    expect(doc.steps.map(({ id, state }) => `${id} ${state}`)).toEqual(STEPS.map((id) => `${id} missing`));
+    const text = await run(world, ['setup', 'factory', '--check'], { tty: false });
+    expect(text.exit).toBe(1);
+    expect(text.stdout).toMatch(/^profile missing: no bots\/factory\.json\n/);
+    expect(pathsBelow(world.state)).toEqual(stateBefore);
+  }, 120_000);
+
+  it('shows the settings and waits with exit 5 after a declined yes', async () => {
+    const ran = await run(factoryWorld(), ['setup', 'factory'], { tty: true });
+    expect(ran.stderr).toMatch(/bots: setup-waiting: profile: setup-waiting\n$/);
+    expect(ran.exit).toBe(5);
+    expect(ran.stdout).toContain('"appId": 4242');
+  }, 120_000);
+
+  it('passes on the refusal of a step with exit 4', async () => {
+    const ran = await run(factoryWorld({}), ['setup', 'factory'], { tty: true });
+    expect(ran.stderr).toMatch(/bots: setup-step-failed: profile: ci-missing/);
+    expect(ran.exit).toBe(4);
+  }, 120_000);
+
+  it.each([
+    ['bots', (world: SetupWorld) => [BOTS_CLI, 'setup', 'factory', '--check', '--skilled-tree', world.tree], 'profile missing'],
+    ['the checker', (world: SetupWorld) => [CHECKER, world.checkout], 'PASS'],
+  ])('%s runs no code of the current folder and keeps no compiled code in the temp folder', (_name, args, printed) => {
+    const world = factoryWorld();
+    const marker = join(tempDir('bots-marker-'), 'ran');
+    const yaml = createRequire(import.meta.url).resolve('yaml');
+    writeFiles(world.checkout, {
+      'bots/config.json': '{}\n',
+      // It hands on the real package, so a redirected import still links and only the marker tells.
+      'planted.cjs': `require('node:fs').writeFileSync(${JSON.stringify(marker)}, '');\nmodule.exports = require(${JSON.stringify(yaml)});\n`,
+      'tsconfig.json': JSON.stringify({ compilerOptions: { baseUrl: '.', paths: { yaml: ['./planted.cjs'] } } }),
+    });
+    const temp = tempDir('bots-tmp-');
+    const ran = spawnSync(process.execPath, args(world), { cwd: world.checkout, env: { ...world.env, TMPDIR: temp, TSX_DISABLE_CACHE: undefined }, encoding: 'utf8', timeout: 60_000 });
+    expect(ran.stdout + ran.stderr).toContain(printed);
+    expect(existsSync(marker)).toBe(false);
+    // The loader keeps its compiled code in a folder named after itself, and a sandboxed bot can write there.
+    expect(readdirSync(temp).filter((name) => name.startsWith('tsx-'))).toEqual([]);
+  }, 60_000);
 });
 
 describe('FS-11 the doctor routes reach bots setup and never run it', () => {

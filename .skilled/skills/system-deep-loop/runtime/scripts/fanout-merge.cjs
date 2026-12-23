@@ -80,7 +80,7 @@ function collectUnrankedSeverities(findings, lineage, out) {
 // 1. TSX BOOTSTRAP
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TSX_LOADER = require.resolve('tsx');
+const TSX_LOADER = require.resolve('./tsx-loader.mjs');
 
 // The merged registry and attribution share the runtime's atomic-state helpers,
 // which are TypeScript ESM. Re-exec once under the tsx loader so the dynamic
@@ -1359,7 +1359,7 @@ const FILE_REF_PATTERN = /^(.*):(\d+)(?:-(\d+))?$/;
 // helper, which is TypeScript and resolves only once the tsx hook is loaded. Deriving
 // a seal already loads that hook on this path, and a second require is cached.
 function loadSealedReferenceHelpers() {
-  require('tsx/cjs');
+  require('./runtime-bootstrap.cjs').registerTsx();
   return require('../lib/sealed-reference-artifacts/index.ts');
 }
 

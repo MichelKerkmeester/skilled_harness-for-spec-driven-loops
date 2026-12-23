@@ -48,6 +48,9 @@ function createFixtureHost(range, directories = {}, options = {}) {
       return directories[directoryPath] ?? [];
     },
     homeDirectory: FIXTURE_HOME,
+    // Without this the resolver falls back to the real environment, where a set NVM_DIR
+    // moves the nvm root away from the fixture home.
+    environment: options.environment ?? {},
     pathEntries: options.pathEntries ?? [],
     runningInterpreter: options.runningInterpreter ?? {
       path: '/fixture/runtime/v25.6.1/bin/node',
@@ -87,13 +90,6 @@ function candidateFor(candidates, candidatePath) {
 function formatVersion(version) {
   return `${version.major}.${version.minor}.${version.patch}`;
 }
-
-// The server manifest is untracked, so a checkout that has not installed the
-// server does not carry it. Skipping with the reason keeps that state legible
-// instead of failing the workspace gate on a clean clone.
-const SERVER_MANIFEST_SKIP = fs.existsSync(SERVER_MANIFEST_PATH)
-  ? false
-  : 'the vendored server manifest is absent from this checkout';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. RANGE CONTRACT TESTS
@@ -307,21 +303,29 @@ describe('node engine resolution', () => {
   });
 
   // Asserted as a property of the answer rather than as one machine's path, so
-  // the suite travels to a host with a different interpreter layout.
-  test('resolves the real host to an interpreter satisfying the declared range', {
-    skip: SERVER_MANIFEST_SKIP,
-  }, () => {
+  // the suite travels to a host with a different interpreter layout. The server
+  // needs a Node major a host may not have installed, so one interpreter at the
+  // range's lower bound joins the host's own search path. Every other candidate
+  // is still the host's, read through the default host access.
+  test('resolves the real host to an interpreter satisfying the declared range', () => {
     const declaredRange = JSON.parse(
       fs.readFileSync(SERVER_MANIFEST_PATH, 'utf8'),
     ).engines.node;
+    const lowerBound = `v${formatVersion(parseNodeEngineRange(declaredRange).lowerBound)}`;
+    const binDirectory = path.join(REAL_HOST_ROOT, 'declared', lowerBound, 'bin');
+    writeInterpreterStub(path.join(binDirectory, 'node'), lowerBound);
+    const pathEntries = [
+      ...(process.env.PATH ?? '').split(path.delimiter).filter(Boolean),
+      binDirectory,
+    ];
 
-    const result = resolveNodeInterpreter({ manifestPath: SERVER_MANIFEST_PATH });
+    const result = resolveNodeInterpreter({ manifestPath: SERVER_MANIFEST_PATH, pathEntries });
 
     assert.equal(result.range, declaredRange);
     assert.equal(result.reason, null);
     assert.ok(result.path, `no interpreter on this host satisfies ${declaredRange}`);
 
-    const selected = enumerateNodeCandidates().find(
+    const selected = enumerateNodeCandidates({ pathEntries }).find(
       (candidate) => candidate.path === result.path,
     );
     assert.ok(selected, 'the resolved interpreter must be one of the enumerated candidates');

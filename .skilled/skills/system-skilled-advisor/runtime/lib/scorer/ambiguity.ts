@@ -23,8 +23,9 @@ export const AMBIGUITY_CONFIDENCE_MARGIN = 0.05;
 // One exception: a skill the typed-command bound capped just below the top
 // (`heldBelow` or `heldBy` names the top) sits close only because of that cap,
 // which already ranked the pair from the user's command. Counting that gap as
-// a tie would report the explicit command as a coin flip. Two skills close on
-// their own evidence still cluster.
+// a tie would report the explicit command as a coin flip. A CLI hub that only the
+// confidence floor carried, placed under its workflow owner, is held the same way.
+// Two skills close on their own evidence still cluster.
 //
 // The confidence margin has one exception of its own. A confidence floor pins
 // many unrelated skills to the same confidence, so a floored member never ties

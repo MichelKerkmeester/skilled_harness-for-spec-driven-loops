@@ -1,25 +1,21 @@
 ---
-title: "Derived Library: Skill Metadata Extraction"
-description: "Extraction, provenance, sanitization and trust-lane helpers for derived skill-advisor metadata."
+title: "Derived Library: Trust Lanes And Path Containment"
+description: "Trust-lane names and workspace path containment for derived skill-advisor metadata."
 trigger_phrases:
   - "derived skill metadata"
-  - "advisor metadata extraction"
+  - "key file path containment"
   - "trust lanes"
 ---
 
-# Derived Library: Skill Metadata Extraction
+# Derived Library: Trust Lanes And Path Containment
 
 ---
 
 ## 1. OVERVIEW
 
-`lib/derived/` builds and cleans derived metadata used by skill-advisor recommendations. It extracts source fields, removes unsafe or low-quality content, records provenance and assigns trust lanes for downstream routing.
+`lib/derived/` holds two small helpers for the `derived` block of a skill's `graph-metadata.json`. One names the trust lanes and says which belong to the author. The other keeps a declared key file inside the workspace.
 
-Current state:
-
-- Extracts derived metadata from skill sources.
-- Applies anti-stuffing and sanitization rules.
-- Tracks provenance and trust-lane classification for advisor use.
+The block itself is authored. Metadata is sanitized in `../skill-graph/metadata-sanitizer.ts`.
 
 ---
 
@@ -27,11 +23,8 @@ Current state:
 
 ```text
 derived/
-+-- anti-stuffing.ts   # Content stuffing checks
-+-- extract.ts         # Derived metadata extraction
-+-- provenance.ts      # Provenance helpers
-+-- sanitizer.ts       # Prompt-safe metadata sanitization
-+-- trust-lanes.ts     # Trust-lane classification
++-- provenance.ts      # Workspace path containment
++-- trust-lanes.ts     # Trust-lane names and the author-lane test
 `-- README.md
 ```
 
@@ -41,11 +34,8 @@ derived/
 
 | File | Responsibility |
 |---|---|
-| `extract.ts` | Extracts derived skill metadata from source records. |
-| `sanitizer.ts` | Sanitizes derived text before advisor use. |
-| `anti-stuffing.ts` | Detects content stuffing patterns. |
-| `provenance.ts` | Preserves metadata provenance details. |
-| `trust-lanes.ts` | Classifies metadata into advisor trust lanes. |
+| `provenance.ts` | `workspaceRelativeFilePath()` returns a path relative to the workspace, or `null` for an absolute path, one that escapes the workspace or a link that leads out of it. |
+| `trust-lanes.ts` | Defines `DerivedTrustLane` and `isAuthorLane()`. |
 
 ---
 
@@ -53,18 +43,20 @@ derived/
 
 | Boundary | Rule |
 |---|---|
-| Imports | May import schema types and local metadata helpers. |
-| Exports | Export derived metadata helpers, not scorer ranking decisions. |
-| Ownership | Put metadata extraction and sanitization here. Put final scoring in `../scorer/`. |
+| Imports | Node built-ins only. |
+| Exports | Export path and trust-lane helpers, not scorer ranking decisions. |
+| Ownership | Put final scoring in `../scorer/` and metadata sanitizing in `../skill-graph/`. |
 
 Main flow:
 
 ```text
-skill source metadata
-  -> extract derived fields
-  -> sanitize and check stuffing
-  -> attach provenance and trust lane
-  -> scorer consumes safe metadata
+derived.key_files entry
+  -> workspaceRelativeFilePath
+  -> ../daemon/watcher.ts watches the file, or ignores a null path
+
+lane score
+  -> isAuthorLane
+  -> ../lifecycle/age-haircut.ts keeps an author score and ages the rest
 ```
 
 ---
@@ -73,9 +65,8 @@ skill source metadata
 
 | Entrypoint | Type | Purpose |
 |---|---|---|
-| `extract.ts` | TypeScript module | Derived metadata extraction. |
-| `sanitizer.ts` | TypeScript module | Prompt-safe metadata cleanup. |
-| `trust-lanes.ts` | TypeScript module | Trust-lane classification. |
+| `provenance.ts` | TypeScript module | Path containment for watched key files. |
+| `trust-lanes.ts` | TypeScript module | Author-lane test for the age haircut. |
 
 ---
 
@@ -94,5 +85,5 @@ Expected result: exit code `0`.
 ## 7. RELATED
 
 - [`../README.md`](../README.md)
-- [`../../schemas/README.md`](../../schemas/README.md)
-- [`../scorer/README.md`](../scorer/README.md)
+- [`../daemon/README.md`](../daemon/README.md)
+- [`../lifecycle/README.md`](../lifecycle/README.md)

@@ -19,7 +19,7 @@
 // 1. TSX BOOTSTRAP
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TSX_LOADER = require.resolve('tsx');
+const TSX_LOADER = require.resolve('./tsx-loader.mjs');
 const isTsxLoaded = process.env.DEEP_LOOP_TSX_LOADED === '1';
 
 function runTsxBootstrap() {
@@ -694,7 +694,7 @@ function maskNarrative(artifactDir, iteration, options = {}) {
 // here and costs nothing until a seal is actually derived. The CLI entrypoint also
 // re-execs under the loader, so a child run takes this path already warm.
 function loadSealLibrary(loopType) {
-  require('tsx/cjs');
+  require('./runtime-bootstrap.cjs').registerTsx();
   return loopType === 'review'
     ? require('../lib/deep-review-sealed-artifacts/index.ts')
     : require('../lib/deep-research-sealed-artifacts/index.ts');

@@ -25,7 +25,7 @@ fi
 
 readonly SCRIPT_NAME="${0##*/}"
 
-readonly V2_PKG="@opencode/cli@2.3.2"
+readonly V2_PKG="@opencode/cli@2.5.1"
 
 # Every path derives from HOME, so a throwaway HOME isolates the whole run
 readonly PREFIX="$HOME/.local"
@@ -170,6 +170,26 @@ pinned_installed() {
     return 1
 }
 
+# True when a version output names an OpenCode 2 release above the pinned one
+is_newer_v2() {
+    local output="$1" pinned="$2" minor patch
+    local pattern='(^|[[:space:]])[vV]?2\.([0-9]+)\.([0-9]+)([-+][^[:space:]]*)?([[:space:]]|$)'
+    if [[ "$(printf '%s\n' "$output" | classify_version)" != "v2" ]] || [[ ! "$output" =~ $pattern ]]; then
+        return 1
+    fi
+    minor="${BASH_REMATCH[2]}"
+    patch="${BASH_REMATCH[3]}"
+    if [[ ! "$pinned" =~ $pattern ]]; then
+        return 1
+    fi
+    # Base 10 is forced, because bash reads a leading zero as octal
+    if ((10#$minor != 10#${BASH_REMATCH[2]})); then
+        ((10#$minor > 10#${BASH_REMATCH[2]}))
+        return
+    fi
+    ((10#$patch > 10#${BASH_REMATCH[3]}))
+}
+
 # Print one version probe line; succeed only when the shape matches the wanted major
 probe_shape() {
     local path="$1" want="$2" output shape
@@ -267,8 +287,22 @@ mode_check() {
 
 # Install v2 into the default prefix so the name opencode answers with v2
 mode_v2() {
+    local installed
+
     print_paths
     ensure_probe_dir
+
+    # The binary is asked and not the npm manifest, because an install from another
+    # prefix can stand behind this name and the pin must not replace a newer one
+    if [[ -x "$BIN/opencode" ]]; then
+        installed="$(probe_version "$BIN/opencode")"
+        if is_newer_v2 "$installed" "${V2_PKG##*@}"; then
+            log_info "installed: $installed, pinned: ${V2_PKG##*@}"
+            log_pass "the installed OpenCode 2 is newer than the pin, so nothing was changed"
+            return 0
+        fi
+    fi
+
     require_npm
 
     if pinned_installed "$PREFIX/lib/node_modules/@opencode/cli/package.json" \
@@ -303,7 +337,7 @@ usage() {
 Usage: $SCRIPT_NAME <v2|check>
 
 Modes:
-  v2         Install OpenCode 2 into the default prefix
+  v2         Install the pinned OpenCode 2 into the default prefix, or keep a newer 2.x
   check      Report what each name resolves to; change nothing
 
 Exit Codes:

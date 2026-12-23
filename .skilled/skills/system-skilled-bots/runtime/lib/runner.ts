@@ -112,7 +112,7 @@ import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES as BASE_REFUSAL_CAUSES, 
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
 import { costSourceBasis, readRunCost } from './run-cost.js';
-import { ANSWER_UNREADABLE, AWAITING_DECISION, COST_CAPPED, GATEWAY_UNAVAILABLE, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
+import { ANSWER_UNREADABLE, AWAITING_DECISION, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { endSteps, findPiSessionFile, startStepRecorder } from './run-steps-recorder.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
@@ -212,8 +212,12 @@ const LEASE_HEARTBEAT_TTL_MS = 10 * 60_000;
 const LEASE_HEARTBEAT_INTERVAL_MS = 15_000;
 const MINUTE_MS = 60_000;
 const WORKFLOW = 'system-skilled-bots';
+/** The exit of a run whose command the builder refused before any child started. */
+const COMMAND_INVALID = 'executor-command-invalid';
 /** Failed exits whose record keeps the dispatch's detail, because the reason alone does not say what happened. */
-const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, COST_CAPPED, GATEWAY_UNAVAILABLE]);
+const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, COST_CAPPED, GATEWAY_UNAVAILABLE, COMMAND_INVALID]);
+/** The longest builder error a record keeps: room for a refused model and the list of allowed ones. */
+const COMMAND_INVALID_DETAIL_MAX = 1_000;
 /** How often a run's control timer reads its stop request and its output log. */
 const CONTROL_POLL_MS = 1_000;
 /** How long a run whose child has ended waits for its step recorder to read the rest of the log. */
@@ -263,6 +267,8 @@ export type RunRequest =
       conversationId?: string | null;
       /** The idempotency key of the queued request, written on the record so a run names the event that started it. */
       eventKey?: string | null;
+      /** The full id of the commit the bot's own tree starts at. Absent for the checkout's HEAD. */
+      workCommit?: string;
       /**
        * Present only when the request is run again as a recovery: the run a dead drain had started
        * for it, or null when the evidence named no run.
@@ -369,7 +375,7 @@ const ACTION_TOO_LONG = 'action-too-long';
 export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   PROVIDER_UNAVAILABLE,
   'executor-unavailable',
-  'executor-command-invalid',
+  COMMAND_INVALID,
   READ_ONLY_UNCONFINED,
   SEATBELT_NESTED,
   SEATBELT_UNAVAILABLE,
@@ -418,6 +424,8 @@ export type RunOutcome =
       recordPath: string | null;
       /** The final answer text, read from the copy the post-run scan already redacted, or null when none was read. */
       answer: string | null;
+      /** Present when a vendor took the task over, so the run is done while its work is not. */
+      handedOff?: true;
     }
   | { kind: 'awaiting-decision'; runId: string; recordPath: string | null; itemId: string };
 
@@ -916,6 +924,7 @@ function activeTreeEvidence(tree: BotWorktree, postureSource: WorktreeEvidence['
   return {
     postureSource,
     baseCommit: tree.baseCommit,
+    ...(tree.workCommit !== undefined ? { workCommit: tree.workCommit } : {}),
     links: tree.links,
     createdDirs: tree.createdDirs,
     setupMs: tree.setupMs,
@@ -1345,6 +1354,23 @@ function changedKeyValues(names: readonly string[], before: readonly CheckoutCon
 }
 
 /**
+ * The builder's error text as a record may keep it: one bounded line with no known secret.
+ *
+ * The text quotes the bot's own definition and, for an inherited inline config that does not
+ * parse, the characters around the fault. Those can be part of a provider key the scan cannot
+ * know, so the parser's quote is dropped whole.
+ *
+ * @param known - The values the text is checked against.
+ * @param detail - The builder's error text.
+ * @returns The text to record.
+ */
+function commandInvalidDetail(known: KnownSecrets, detail: string): string {
+  const unquoted = detail.replace(/not valid JSON \(.*$/s, 'not valid JSON');
+  const line = scanAnswer(known, unquoted).text.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]+/g, ' ').trim();
+  return line.slice(0, COMMAND_INVALID_DETAIL_MAX);
+}
+
+/**
  * The final answer of a recorded run, read back from its run folder for a reader such as
  * `bots runs show`. The stdout log is the copy the post-run scan already redacted, and the
  * decoded answer is checked again against every stored value, as the run itself checked it,
@@ -1385,6 +1411,8 @@ function declaredPosture(definition: BotDefinition | null, config: RepoConfig): 
     model: typeof definition?.runtime.model === 'string' ? definition.runtime.model : null,
     apps: [],
     secretsUsed: [],
+    // A killed run is closed from the seed written before the posture is judged, so the opt-out stands in it from the start.
+    ...(definition?.lockedStart === false ? { lockedStart: false as const } : {}),
   };
 }
 
@@ -1438,6 +1466,8 @@ function parkedTreeFor(
         branch: evidence.branch,
         baseSource: null,
         baseCommit: kept.baseCommit ?? '',
+        // Without it an unchanged tree would end by the merged check, which refuses a pull request head's branch.
+        ...(kept.workCommit !== undefined ? { workCommit: kept.workCommit } : {}),
         links: kept.links,
         createdDirs: kept.createdDirs,
         skipped: [],
@@ -2403,6 +2433,13 @@ async function runSeeded(
     }
     seed.posture = posture.value.posture;
 
+    // Only a tree of its own can start at another commit. A bot that opens its own pull request would open
+    // a second one from there, and a cloud delegate works on a vendor branch and never in the tree.
+    const workCommit = request.kind === 'queued' ? request.workCommit : undefined;
+    if (workCommit !== undefined && (posture.value.posture.isolation !== 'worktree' || definition.pullRequest !== undefined || delegateKind !== null)) {
+      return await refusalRecord(context.stateRoot, seed, 'worktree-refused', 'work-commit-unsupported', null, nonce);
+    }
+
     // A filtered config narrows only a child that starts in its own tree, because the project
     // pin resolves against the child's working folder. A declaration anywhere else is refused
     // before any config is read, so the refusal names the isolation the author can change.
@@ -2611,6 +2648,7 @@ async function runSeeded(
         botId: input.botId,
         config: context.config,
         env,
+        ...(workCommit !== undefined ? { workCommit } : {}),
         ...(input.namingScript !== undefined ? { namingScript: input.namingScript } : {}),
       });
       if (!made.ok) {
@@ -2947,6 +2985,7 @@ async function runSeeded(
         ...(egress !== undefined ? { egress } : {}),
         // The posture already decided the boundary, so dispatch only wraps what it was handed.
         ...(posture.value.posture.confinement !== undefined ? { confinement: posture.value.posture.confinement } : {}),
+        ...(posture.value.posture.lockedStart === false ? { lockedStart: false } : {}),
         ...(delegateKind !== null
           ? {
               delegate: delegateKind,
@@ -3144,6 +3183,9 @@ async function runSeeded(
     }
     const signal = answer !== null ? parseDecisionMarker(answer) : { kind: 'none' as const };
 
+    // A vendor that took the task over has only just started, so the checkout does not hold its work yet.
+    // Every step that would judge that work, or start more of it, is left out of this run.
+    const handedOff = outcome.clean && outcome.delegate?.state === HANDED_OFF;
     let exit: RunRecord['exit'];
     let result: RunOutcome;
     if (signal.kind === 'question') {
@@ -3274,11 +3316,13 @@ async function runSeeded(
       result = { kind: 'failed', reason: ANSWER_UNREADABLE, class: 'environment', runId, recordPath: null, recursionGuard: false };
     } else if (outcome.clean) {
       exit = { reason: STOP.converged as string, class: null, needsYouItemId: null, refusal: null };
-      result = { kind: 'completed', runId, recordPath: null, answer };
+      result = { kind: 'completed', runId, recordPath: null, answer, ...(handedOff ? { handedOff: true } : {}) };
       // A run that says it succeeded is checked by the bot's own postcheck, in the folder it worked in, with
       // the precheck's environment and bound. Only the exit code counts. A failed check is the bot's failure
       // and counts toward the streak; the work it did stays on disk, so its request is never run again.
-      if (definition.postcheck !== null) {
+      if (definition.postcheck !== null && handedOff) {
+        observe(seed, 'postcheck', 'skipped', { reason: HANDED_OFF });
+      } else if (definition.postcheck !== null) {
         const checked = await runPrecheck(definition.postcheck, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (group) => {
           watch.child(group);
           if (group !== null) postcheckChild = { ...group, startToken: processStartToken(group.pid) };
@@ -3293,7 +3337,9 @@ async function runSeeded(
       // A bot that opted in has the spec folder it changed checked by the spec validator, under the
       // same bound. Only its RESULT: PASSED line passes; a validator missing from the tree fails too,
       // because the operator asked for the check.
-      if (result.kind === 'completed' && specValidateFolder !== null && specBefore !== null && folderFingerprint(specValidateFolder) !== specBefore) {
+      if (handedOff && specValidateFolder !== null) {
+        observe(seed, 'spec-validate', 'skipped', { reason: HANDED_OFF });
+      } else if (result.kind === 'completed' && specValidateFolder !== null && specBefore !== null && folderFingerprint(specValidateFolder) !== specBefore) {
         const validator = specValidatorPath(context.skilledTree);
         const checked = existsSync(validator)
           ? await runPrecheck(SPEC_VALIDATE_SCRIPT, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (group) => {
@@ -3312,9 +3358,8 @@ async function runSeeded(
       if (result.kind === 'completed' && answer !== null && parseNoUpdateMarker(answer)) seed.noUpdate = true;
     } else {
       const reason = outcome.reason ?? 'error';
-      const detail = DETAILED_EXITS.has(reason) && outcome.detail !== null
-        ? withReleaseFailure(outcome.detail, releaseFailure)
-        : releaseFailure;
+      const kept = DETAILED_EXITS.has(reason) ? outcome.detail : null;
+      const detail = withReleaseFailure(kept !== null && reason === COMMAND_INVALID ? commandInvalidDetail(known, kept) : kept, releaseFailure);
       exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...(detail !== null ? { detail } : {}) };
       result = {
         kind: 'failed',
@@ -3570,7 +3615,10 @@ async function runSeeded(
     // state folder when the checkout is gone, with the precheck's own environment and bound.
     let until: UntilObservation | null = null;
     const untilCheck = definition.routine?.untilCheck ?? null;
-    if (result.kind === 'completed' && untilCheck !== null && !stoppingAfterEvent) {
+    if (result.kind === 'completed' && untilCheck !== null && handedOff) {
+      // An unmet check would queue a continuation, and each one opens another vendor session for the same task.
+      observe(seed, 'until-check', 'skipped', { reason: HANDED_OFF });
+    } else if (result.kind === 'completed' && untilCheck !== null && !stoppingAfterEvent) {
       const cwd = existsSync(context.checkoutRoot) ? context.checkoutRoot : identityStatePaths(context.stateRoot, context.identity).base;
       const checked = await runPrecheck(untilCheck, cwd, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, watch.child);
       // The helper reports a printed [SILENT] marker as precheck-silent, but for this check only the exit code counts.
@@ -3594,6 +3642,8 @@ async function runSeeded(
             key: `${CONTINUE_SOURCE}:${next.root}:${next.count}:${runId}`,
             origin: `run:${runId}`,
             target: { identity: context.identity, path: context.checkoutRoot },
+            // The next run goes on from this one, so it starts where this one's tree did and not at HEAD.
+            ...(tree?.workCommit !== undefined ? { workCommit: tree.workCommit } : {}),
           });
           const sent = built.ok ? enqueueRequest(context.stateRoot, built.value) : built;
           observe(seed, 'until-continue', sent.ok ? 'queued' : 'refused', sent.ok ? { request: sent.value.requestId, count: next.count } : { reason: sent.reason });

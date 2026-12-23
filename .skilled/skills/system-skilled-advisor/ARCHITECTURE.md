@@ -8,7 +8,7 @@ trigger_phrases:
   - "advisor daemon"
   - "skill graph"
 importance_tier: "important"
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # Architecture: system-skilled-advisor
@@ -74,7 +74,7 @@ system-skilled-advisor/
 │   ├── skill-advisor-cli.ts # Nine-command CLI over the daemon IPC
 │   ├── handlers/            # Command handlers
 │   ├── tools/               # Command definitions and dispatcher
-│   ├── lib/                 # 21 flat modules (caller-context, df-idf, route-exclusions,
+│   ├── lib/                 # 21 flat modules (caller-context, generation, route-exclusions,
 │   │                        # render, prompt-cache, ...) and 12 domain folders: scorer,
 │   │                        # daemon, freshness, lifecycle, skill-graph, ipc, ...
 │   ├── schemas/             # Zod and JSON contracts
@@ -114,7 +114,7 @@ The advisor treats its SQLite skill graph as the durable record. Recommendations
 **Key modules:**
 
 - `runtime/handlers/advisor-recommend.ts` owns the read path.
-- `runtime/lib/freshness/rebuild-from-source.ts` owns the write path.
+- `runtime/lib/skill-graph/skill-graph-db.ts` owns the write path.
 - `runtime/lib/daemon/watcher.ts` owns the file-change loop.
 
 ---

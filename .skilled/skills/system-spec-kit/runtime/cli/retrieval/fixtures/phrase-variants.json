@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a30ea65cbdfb8df1b4a072ccebb755684be2c060d88ba851ff25492c2e03f52e",
+  "manifestHash": "b6162d4e81c8940dd848cd2fbee368280be3cd432cc3951c2cf4fbc59ba98b8f",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -2259,6 +2259,9 @@
     ],
     "007 sk prompt parent complete": [
       "007-sk-prompt-parent complete"
+    ],
+    "007 software factory operator decisions": [
+      "007-software-factory operator decisions"
     ],
     "007 source diversity quality class operator decisions": [
       "007-source-diversity-quality-class operator decisions"
@@ -8399,9 +8402,6 @@
     "a1 extend quality loop authored tasks": [
       "a1 extend quality loop authored tasks"
     ],
-    "a7 sanitizer": [
-      "a7 sanitizer"
-    ],
     "a8 3 recall union rescoped refuted": [
       "A8-3 recall union rescoped refuted"
     ],
@@ -8692,9 +8692,6 @@
     ],
     "activation matrix rollback plan": [
       "activation matrix rollback plan"
-    ],
-    "active corpus stats": [
-      "active corpus stats"
     ],
     "active decisions contract": [
       "active decisions contract"
@@ -9363,9 +9360,6 @@
     "adr utilization review": [
       "adr utilization review"
     ],
-    "adversarial rejection": [
-      "adversarial rejection"
-    ],
     "adversarial self check": [
       "adversarial self-check"
     ],
@@ -9829,6 +9823,9 @@
     "advisor folder merges": [
       "advisor folder merges"
     ],
+    "advisor follows a refusal": [
+      "advisor follows a refusal"
+    ],
     "advisor freshness": [
       "advisor freshness"
     ],
@@ -9994,6 +9991,9 @@
     "advisor job timeout row": [
       "advisor job timeout row"
     ],
+    "advisor json guard": [
+      "advisor json guard"
+    ],
     "advisor lane metadata scoring": [
       "advisor lane metadata scoring"
     ],
@@ -10107,9 +10107,6 @@
     ],
     "advisor mcp tools": [
       "advisor mcp tools"
-    ],
-    "advisor metadata extraction": [
-      "advisor metadata extraction"
     ],
     "advisor metrics temp dir symlink": [
       "advisor metrics temp dir symlink"
@@ -11962,20 +11959,11 @@
     "aggregateevents reducer extension": [
       "aggregateEvents reducer extension"
     ],
-    "ai 001": [
-      "ai-001"
-    ],
     "ai 002": [
       "ai-002"
     ],
     "ai 003": [
       "ai-003"
-    ],
-    "ai 004": [
-      "ai-004"
-    ],
-    "ai 005": [
-      "ai-005"
     ],
     "ai 006": [
       "ai-006"
@@ -13136,10 +13124,6 @@
     "anti slop design": [
       "anti-slop design"
     ],
-    "anti stuffing": [
-      "anti stuffing",
-      "anti-stuffing"
-    ],
     "anti verdict softening": [
       "anti-verdict-softening"
     ],
@@ -13506,6 +13490,15 @@
     ],
     "approve all from bot": [
       "approve all from bot"
+    ],
+    "approve and reject card": [
+      "approve and reject card"
+    ],
+    "approve and reject card frames": [
+      "approve and reject card frames"
+    ],
+    "approve card build plan": [
+      "approve card build plan"
     ],
     "approved chain and step cap": [
       "approved chain and step cap"
@@ -14643,6 +14636,9 @@
     ],
     "ask user question hook": [
       "ask user question hook"
+    ],
+    "ask vibe or pi in plain words": [
+      "ask vibe or pi in plain words"
     ],
     "askuserquestion capture": [
       "askuserquestion capture"
@@ -17335,6 +17331,9 @@
     "block pgrep fl": [
       "block pgrep -fl"
     ],
+    "block pkill f": [
+      "block pkill -f"
+    ],
     "block shell commands that print a process environment": [
       "block shell commands that print a process environment"
     ],
@@ -17650,6 +17649,9 @@
     "bot checker every refusal": [
       "bot checker every refusal"
     ],
+    "bot cloud hand off": [
+      "bot cloud hand-off"
+    ],
     "bot commit trailer": [
       "bot commit trailer"
     ],
@@ -17802,6 +17804,9 @@
     ],
     "bot routing grammar": [
       "bot routing grammar"
+    ],
+    "bot run at a pull request head": [
+      "bot run at a pull request head"
     ],
     "bot run exit codes": [
       "bot run exit codes"
@@ -18079,6 +18084,9 @@
     "bots doc alignment findings": [
       "bots doc alignment findings"
     ],
+    "bots don t ask again": [
+      "bots don't ask again"
+    ],
     "bots drain": [
       "bots drain"
     ],
@@ -18093,6 +18101,9 @@
     ],
     "bots exit codes": [
       "bots exit codes"
+    ],
+    "bots factory json settings file": [
+      "bots factory json settings file"
     ],
     "bots fixture propose": [
       "bots fixture propose"
@@ -18150,6 +18161,9 @@
     ],
     "bots list verb": [
       "bots list verb"
+    ],
+    "bots live run view": [
+      "bots live run view"
     ],
     "bots logic build": [
       "bots logic build"
@@ -18219,6 +18233,9 @@
     ],
     "bots quarantine resend paragraph": [
       "bots quarantine resend paragraph"
+    ],
+    "bots question card": [
+      "bots question card"
     ],
     "bots readiness session note": [
       "bots readiness session note"
@@ -18340,8 +18357,14 @@
     "bots setup channel": [
       "bots setup channel"
     ],
+    "bots setup factory": [
+      "bots setup factory"
+    ],
     "bots short help": [
       "bots short help"
+    ],
+    "bots show follow": [
+      "bots show follow"
     ],
     "bots show timeline read": [
       "bots show timeline read"
@@ -18405,6 +18428,9 @@
     ],
     "bots terminal app and messaging clients": [
       "bots terminal app and messaging clients"
+    ],
+    "bots terminal app drawings": [
+      "bots terminal app drawings"
     ],
     "bots terminal app ux research": [
       "bots terminal app ux research"
@@ -19341,9 +19367,6 @@
     "busy bot wait criteria": [
       "busy bot wait criteria"
     ],
-    "busy retry": [
-      "busy retry"
-    ],
     "by angle research": [
       "by angle research"
     ],
@@ -20263,12 +20286,6 @@
     ],
     "cardinal fidelity rule": [
       "cardinal fidelity rule"
-    ],
-    "cardinality cap": [
-      "cardinality cap"
-    ],
-    "cardinality cap derived": [
-      "cardinality cap derived"
     ],
     "careful queue tail": [
       "careful queue tail"
@@ -22346,6 +22363,24 @@
     ],
     "chart visual upgrade": [
       "chart visual upgrade"
+    ],
+    "chat and bots list steps": [
+      "chat and bots list steps"
+    ],
+    "chat and bots list steps acceptance criteria": [
+      "chat and bots list steps acceptance criteria"
+    ],
+    "chat and bots list steps decision record": [
+      "chat and bots list steps decision record"
+    ],
+    "chat and bots list steps implementation summary": [
+      "chat and bots list steps implementation summary"
+    ],
+    "chat and bots list steps plan": [
+      "chat and bots list steps plan"
+    ],
+    "chat and bots list steps tasks": [
+      "chat and bots list steps tasks"
     ],
     "chat and font build": [
       "chat and font build"
@@ -26011,6 +26046,9 @@
     "cli mistral vibe 1 0 5 0": [
       "cli-mistral-vibe 1.0.5.0"
     ],
+    "cli mistral vibe 1 0 6 0": [
+      "cli-mistral-vibe 1.0.6.0"
+    ],
     "cli mistral vibe creation phase parent spec": [
       "cli mistral vibe creation phase parent spec"
     ],
@@ -26067,6 +26105,9 @@
     ],
     "cli mistral vibe v1 0 5 0": [
       "cli-mistral-vibe v1.0.5.0"
+    ],
+    "cli mistral vibe v1 0 6 0": [
+      "cli-mistral-vibe v1.0.6.0"
     ],
     "cli opencode": [
       "cli opencode"
@@ -26241,6 +26282,9 @@
     ],
     "cli opencode 2 0 8 0": [
       "cli-opencode 2.0.8.0"
+    ],
+    "cli opencode 2 0 9 0": [
+      "cli-opencode 2.0.9.0"
     ],
     "cli opencode authoring complete": [
       "cli-opencode authoring complete"
@@ -26535,6 +26579,9 @@
     ],
     "cli opencode v2 0 8 0": [
       "cli-opencode v2.0.8.0"
+    ],
+    "cli opencode v2 0 9 0": [
+      "cli-opencode v2.0.9.0"
     ],
     "cli opencode version detection": [
       "cli-opencode version detection"
@@ -29387,6 +29434,9 @@
     "code mode fresh clone build tasks": [
       "code mode fresh clone build tasks"
     ],
+    "code mode handshake timeout": [
+      "code mode handshake timeout"
+    ],
     "code mode js yaml override": [
       "code mode js yaml override"
     ],
@@ -31364,6 +31414,9 @@
     "commit grammar decision": [
       "commit grammar decision"
     ],
+    "commit hint example": [
+      "commit hint example"
+    ],
     "commit hook checks": [
       "commit hook checks"
     ],
@@ -31433,6 +31486,9 @@
     ],
     "commit identifier minting": [
       "commit identifier minting"
+    ],
+    "commit message body hint": [
+      "commit message body hint"
     ],
     "commit message contract json": [
       "commit message contract json"
@@ -32505,6 +32561,9 @@
     "confidence floor counter": [
       "confidence floor counter"
     ],
+    "confidence floor mark": [
+      "confidence floor mark"
+    ],
     "confidence floored follow up": [
       "confidence-floored follow-up"
     ],
@@ -33074,6 +33133,9 @@
     ],
     "containment auto scope tasks": [
       "containment auto-scope tasks"
+    ],
+    "containment baseline cleanup": [
+      "containment baseline cleanup"
     ],
     "containment baseline prune": [
       "containment baseline prune"
@@ -34403,6 +34465,9 @@
     "corpus expansion and gallery tasks": [
       "corpus expansion and gallery tasks"
     ],
+    "corpus hash over trigger phrases": [
+      "corpus hash over trigger phrases"
+    ],
     "corpus holdout parity": [
       "corpus holdout parity"
     ],
@@ -34462,6 +34527,9 @@
     ],
     "corpus shipped": [
       "corpus shipped"
+    ],
+    "corpus statistics removed": [
+      "corpus statistics removed"
     ],
     "corpus stats cache": [
       "corpus stats cache"
@@ -40143,6 +40211,9 @@
     "deep research 1 16 1 0": [
       "deep-research 1.16.1.0"
     ],
+    "deep research 1 16 2 0": [
+      "deep-research 1.16.2.0"
+    ],
     "deep research 1 2 0 0": [
       "deep-research 1.2.0.0"
     ],
@@ -40379,6 +40450,9 @@
     ],
     "deep research install scripts doctor": [
       "deep research install scripts doctor"
+    ],
+    "deep research iteration timeout": [
+      "deep research iteration timeout"
     ],
     "deep research iterations": [
       "deep research iterations"
@@ -40844,6 +40918,9 @@
     "deep research v1 16 1 0": [
       "deep-research v1.16.1.0"
     ],
+    "deep research v1 16 2 0": [
+      "deep-research v1.16.2.0"
+    ],
     "deep research v1 2 0 0": [
       "deep-research v1.2.0.0"
     ],
@@ -40982,6 +41059,9 @@
     ],
     "deep review 1 13 1 0": [
       "deep-review 1.13.1.0"
+    ],
+    "deep review 1 13 2 0": [
+      "deep-review 1.13.2.0"
     ],
     "deep review 1 2 0 0": [
       "deep-review 1.2.0.0"
@@ -41303,6 +41383,9 @@
     ],
     "deep review iteration recorded": [
       "deep_review.iteration_recorded"
+    ],
+    "deep review iteration timeout": [
+      "deep review iteration timeout"
     ],
     "deep review leaf agent": [
       "deep-review leaf agent"
@@ -41847,6 +41930,9 @@
     ],
     "deep review v1 13 1 0": [
       "deep-review v1.13.1.0"
+    ],
+    "deep review v1 13 2 0": [
+      "deep-review v1.13.2.0"
     ],
     "deep review v1 2 0 0": [
       "deep-review v1.2.0.0"
@@ -42873,9 +42959,6 @@
     "derived command policy": [
       "derived command policy"
     ],
-    "derived extraction": [
-      "derived extraction"
-    ],
     "derived failures recomputable": [
       "derived failures recomputable"
     ],
@@ -42921,6 +43004,9 @@
     "derived metadata repair tool": [
       "derived metadata repair tool"
     ],
+    "derived metadata sanitizer version": [
+      "derived metadata sanitizer version"
+    ],
     "derived ownership map implementation summary": [
       "derived ownership map implementation summary"
     ],
@@ -42929,9 +43015,6 @@
     ],
     "derived packet repair": [
       "derived packet repair"
-    ],
-    "derived provenance": [
-      "derived provenance"
     ],
     "derived quality class": [
       "derived quality_class"
@@ -42959,9 +43042,6 @@
     ],
     "derived skill metadata": [
       "derived skill metadata"
-    ],
-    "derived skill metadata schema": [
-      "derived skill metadata schema"
     ],
     "derived staleness walker": [
       "derived staleness walker"
@@ -43293,6 +43373,39 @@
     "design operating register": [
       "design operating register"
     ],
+    "design parity bot": [
+      "design parity bot"
+    ],
+    "design parity bot acceptance criteria": [
+      "design parity bot acceptance criteria"
+    ],
+    "design parity bot implementation summary": [
+      "design parity bot implementation summary"
+    ],
+    "design parity bot plan": [
+      "design parity bot plan"
+    ],
+    "design parity bot tasks": [
+      "design parity bot tasks"
+    ],
+    "design parity check": [
+      "design parity check"
+    ],
+    "design perfection": [
+      "design perfection"
+    ],
+    "design perfection acceptance criteria": [
+      "design perfection acceptance criteria"
+    ],
+    "design perfection implementation summary": [
+      "design perfection implementation summary"
+    ],
+    "design perfection plan": [
+      "design perfection plan"
+    ],
+    "design perfection tasks": [
+      "design perfection tasks"
+    ],
     "design pipeline unit tests": [
       "design pipeline unit tests"
     ],
@@ -43476,9 +43589,6 @@
     "deterministic edge promotion": [
       "deterministic edge promotion"
     ],
-    "deterministic extraction": [
-      "deterministic extraction"
-    ],
     "deterministic extractor": [
       "deterministic extractor"
     ],
@@ -43502,9 +43612,6 @@
     ],
     "deterministic multihop recall": [
       "deterministic multihop recall"
-    ],
-    "deterministic n gram": [
-      "deterministic n-gram"
     ],
     "deterministic packet relocation": [
       "deterministic packet relocation"
@@ -43652,9 +43759,6 @@
     ],
     "devpass llm gateway route": [
       "devpass llm gateway route"
-    ],
-    "df idf corpus": [
-      "df-idf corpus"
     ],
     "dfidf cache reuse": [
       "DFIDF cache reuse"
@@ -48211,6 +48315,9 @@
     "edge presence currentness plan": [
       "edge presence currentness plan"
     ],
+    "edge provenance": [
+      "edge provenance"
+    ],
     "edge ratchet fix tasks": [
       "edge ratchet fix tasks"
     ],
@@ -49168,6 +49275,9 @@
     "empty packet closure gate": [
       "empty packet closure gate"
     ],
+    "empty packet entity list": [
+      "empty packet entity list"
+    ],
     "empty parent purpose backfill": [
       "empty parent purpose backfill"
     ],
@@ -49569,12 +49679,6 @@
     ],
     "entity density routing plan": [
       "entity density routing plan"
-    ],
-    "entity denylist": [
-      "entity denylist"
-    ],
-    "entity extraction": [
-      "entity extraction"
     ],
     "entity linker noise": [
       "entity linker noise"
@@ -51934,8 +52038,50 @@
     "factory better sqlite3 probe fix plan": [
       "factory better-sqlite3 probe fix plan"
     ],
+    "factory bots": [
+      "factory bots"
+    ],
+    "factory build verdict": [
+      "factory build verdict"
+    ],
+    "factory cycle": [
+      "factory cycle"
+    ],
+    "factory design parity": [
+      "factory design parity"
+    ],
+    "factory diff guard acceptance": [
+      "factory diff guard acceptance"
+    ],
     "factory egress guard tasks": [
       "factory egress guard tasks"
+    ],
+    "factory feeder closure": [
+      "factory feeder closure"
+    ],
+    "factory feeder cycle": [
+      "factory feeder cycle"
+    ],
+    "factory feeder publisher contract": [
+      "factory feeder publisher contract"
+    ],
+    "factory fixer shared attempt count": [
+      "factory fixer shared attempt count"
+    ],
+    "factory live probe": [
+      "factory live probe"
+    ],
+    "factory live probe implementation summary": [
+      "factory live probe implementation summary"
+    ],
+    "factory live probe plan": [
+      "factory live probe plan"
+    ],
+    "factory live probe results": [
+      "factory live probe results"
+    ],
+    "factory live probe tasks": [
+      "factory live probe tasks"
     ],
     "factory metadata probe": [
       "factory metadata probe"
@@ -51946,8 +52092,29 @@
     "factory probe better sqlite3 regression task": [
       "factory probe better-sqlite3 regression task"
     ],
+    "factory profile fields": [
+      "factory profile fields"
+    ],
+    "factory profile setup": [
+      "factory profile setup"
+    ],
+    "factory publisher": [
+      "factory publisher"
+    ],
+    "factory publisher closure gate": [
+      "factory publisher closure gate"
+    ],
+    "factory publisher guard": [
+      "factory publisher guard"
+    ],
     "factory readactiveollamaembedderfromdb shard": [
       "factory readActiveOllamaEmbedderFromDb shard"
+    ],
+    "factory setup acceptance criteria": [
+      "factory setup acceptance criteria"
+    ],
+    "factory setup step list": [
+      "factory setup step list"
     ],
     "factory shard fallback": [
       "factory shard fallback"
@@ -51964,6 +52131,9 @@
     "factory shard fallback tasks": [
       "factory shard fallback tasks"
     ],
+    "factory ticket trackers": [
+      "factory ticket trackers"
+    ],
     "factory ts egress guard": [
       "factory.ts egress guard"
     ],
@@ -51975,6 +52145,9 @@
     ],
     "factory voyage drift warning": [
       "factory voyage drift warning"
+    ],
+    "factory work commit acceptance": [
+      "factory work commit acceptance"
     ],
     "faded screenshots": [
       "faded screenshots"
@@ -52233,6 +52406,9 @@
     ],
     "fan out automation task breakdown": [
       "fan-out automation task breakdown"
+    ],
+    "fan out baseline copies": [
+      "fan-out baseline copies"
     ],
     "fan out budget table": [
       "fan-out budget table"
@@ -53223,6 +53399,21 @@
     "feedback retention reducer ts": [
       "feedback-retention-reducer.ts"
     ],
+    "feeder and ticket trackers": [
+      "feeder and ticket trackers"
+    ],
+    "feeder and ticket trackers acceptance": [
+      "feeder and ticket trackers acceptance"
+    ],
+    "feeder and ticket trackers implementation summary": [
+      "feeder and ticket trackers implementation summary"
+    ],
+    "feeder and ticket trackers plan": [
+      "feeder and ticket trackers plan"
+    ],
+    "feeder and ticket trackers tasks": [
+      "feeder and ticket trackers tasks"
+    ],
     "fence capability append boundary": [
       "fence capability append boundary"
     ],
@@ -53500,6 +53691,9 @@
     ],
     "figma to code check": [
       "figma to code check"
+    ],
+    "figma to code parity bot": [
+      "figma to code parity bot"
     ],
     "figma to code playbook category": [
       "figma to code playbook category"
@@ -54799,6 +54993,21 @@
     ],
     "fixed stride sample baseline": [
       "fixed stride sample baseline"
+    ],
+    "fixer and review rotation": [
+      "fixer and review rotation"
+    ],
+    "fixer and review rotation acceptance": [
+      "fixer and review rotation acceptance"
+    ],
+    "fixer and review rotation implementation summary": [
+      "fixer and review rotation implementation summary"
+    ],
+    "fixer and review rotation plan": [
+      "fixer and review rotation plan"
+    ],
+    "fixer and review rotation tasks": [
+      "fixer and review rotation tasks"
     ],
     "fixme sa star stress test cleanup": [
       "FIXME sa-star stress test cleanup"
@@ -61170,6 +61379,9 @@
     "hanging process reporter named handle": [
       "hanging-process reporter named handle"
     ],
+    "hanging tool server startup": [
+      "hanging tool server startup"
+    ],
     "hapimatic core recommendations build": [
       "hapimatic-core recommendations build"
     ],
@@ -62782,9 +62994,6 @@
     "hook rename tasks": [
       "hook rename tasks"
     ],
-    "hook replay harness": [
-      "hook replay harness"
-    ],
     "hook routing smoke test": [
       "hook-routing smoke test"
     ],
@@ -64096,12 +64305,6 @@
     "identity verified pid liveness": [
       "identity verified pid liveness"
     ],
-    "idf debounce": [
-      "idf debounce"
-    ],
-    "idf debounced": [
-      "idf debounced"
-    ],
     "idle continuation": [
       "idle continuation"
     ],
@@ -65398,9 +65601,6 @@
     "internal spec references": [
       "internal spec references"
     ],
-    "interprocess lock": [
-      "interprocess lock"
-    ],
     "interrupted migration fixture tasks": [
       "interrupted migration fixture tasks"
     ],
@@ -66112,6 +66312,9 @@
     "key context state machine": [
       "key context state machine"
     ],
+    "key file path containment": [
+      "key file path containment"
+    ],
     "key files watcher": [
       "key_files watcher"
     ],
@@ -66210,6 +66413,9 @@
     ],
     "kill levels adr": [
       "kill levels ADR"
+    ],
+    "kill processes by pattern": [
+      "kill processes by pattern"
     ],
     "kill scoping plan": [
       "kill scoping plan"
@@ -66748,6 +66954,9 @@
     ],
     "latent failure untraveled path": [
       "latent failure untraveled path"
+    ],
+    "later vibe patch accepted": [
+      "later vibe patch accepted"
     ],
     "latest iteration record merge": [
       "latest iteration record merge"
@@ -68192,9 +68401,6 @@
     "lexical grounding floor recommendation": [
       "lexical grounding floor recommendation"
     ],
-    "lexical idf": [
-      "lexical idf"
-    ],
     "lexical normalizer fts5": [
       "lexical normalizer fts5"
     ],
@@ -68995,6 +69201,15 @@
     "live review iteration format": [
       "live review iteration format"
     ],
+    "live run view": [
+      "live run view"
+    ],
+    "live run view contract": [
+      "live run view contract"
+    ],
+    "live run view operator decisions": [
+      "live run view operator decisions"
+    ],
     "live runs and playbook fixes": [
       "live runs and playbook fixes"
     ],
@@ -69072,6 +69287,24 @@
     ],
     "live verified evidence": [
       "live-verified evidence"
+    ],
+    "live view screen": [
+      "live view screen"
+    ],
+    "live view screen acceptance criteria": [
+      "live view screen acceptance criteria"
+    ],
+    "live view screen decision record": [
+      "live view screen decision record"
+    ],
+    "live view screen implementation summary": [
+      "live view screen implementation summary"
+    ],
+    "live view screen plan": [
+      "live view screen plan"
+    ],
+    "live view screen tasks": [
+      "live view screen tasks"
     ],
     "live vs archived rename boundary": [
       "live vs archived rename boundary"
@@ -69279,6 +69512,9 @@
     ],
     "llms txt templates": [
       "llms txt templates"
+    ],
+    "load bots code without the settings": [
+      "load bots code without the settings"
     ],
     "load collected data": [
       "load collected data"
@@ -70916,8 +71152,8 @@
     "marker preservation": [
       "marker preservation"
     ],
-    "mass deletion guard blocked commit": [
-      "mass deletion guard blocked commit"
+    "mass deletion guard blocked push": [
+      "mass deletion guard blocked push"
     ],
     "mass deletion zero saves": [
       "mass deletion zero saves"
@@ -71315,6 +71551,9 @@
     "mcp browser use 1 2 3 0": [
       "mcp-browser-use 1.2.3.0"
     ],
+    "mcp browser use 1 2 4 0": [
+      "mcp-browser-use 1.2.4.0"
+    ],
     "mcp browser use advisor routing": [
       "mcp-browser-use advisor routing"
     ],
@@ -71383,6 +71622,9 @@
     ],
     "mcp browser use v1 2 3 0": [
       "mcp-browser-use v1.2.3.0"
+    ],
+    "mcp browser use v1 2 4 0": [
+      "mcp-browser-use v1.2.4.0"
     ],
     "mcp child restart needed": [
       "mcp child restart needed"
@@ -71957,6 +72199,9 @@
     "mcp code mode 1 0 25 0": [
       "mcp-code-mode 1.0.25.0"
     ],
+    "mcp code mode 1 0 26 0": [
+      "mcp-code-mode 1.0.26.0"
+    ],
     "mcp code mode 1 0 3 0": [
       "mcp-code-mode 1.0.3.0"
     ],
@@ -72097,6 +72342,9 @@
     ],
     "mcp code mode v1 0 25 0": [
       "mcp-code-mode v1.0.25.0"
+    ],
+    "mcp code mode v1 0 26 0": [
+      "mcp-code-mode v1.0.26.0"
     ],
     "mcp code mode v1 0 3 0": [
       "mcp-code-mode v1.0.3.0"
@@ -72589,6 +72837,9 @@
     "mcp mobbin 1 1 1 0": [
       "mcp-mobbin 1.1.1.0"
     ],
+    "mcp mobbin 1 1 10 0": [
+      "mcp-mobbin 1.1.10.0"
+    ],
     "mcp mobbin 1 1 2 0": [
       "mcp-mobbin 1.1.2.0"
     ],
@@ -72648,6 +72899,9 @@
     ],
     "mcp mobbin v1 1 1 0": [
       "mcp-mobbin v1.1.1.0"
+    ],
+    "mcp mobbin v1 1 10 0": [
+      "mcp-mobbin v1.1.10.0"
     ],
     "mcp mobbin v1 1 2 0": [
       "mcp-mobbin v1.1.2.0"
@@ -73169,6 +73423,9 @@
     "mcp tooling 1 10 4 0": [
       "mcp-tooling 1.10.4.0"
     ],
+    "mcp tooling 1 10 5 0": [
+      "mcp-tooling 1.10.5.0"
+    ],
     "mcp tooling 1 2 0 0": [
       "mcp-tooling 1.2.0.0"
     ],
@@ -73408,6 +73665,9 @@
     ],
     "mcp tooling v1 10 4 0": [
       "mcp-tooling v1.10.4.0"
+    ],
+    "mcp tooling v1 10 5 0": [
+      "mcp-tooling v1.10.5.0"
     ],
     "mcp tooling v1 2 0 0": [
       "mcp-tooling v1.2.0.0"
@@ -76427,6 +76687,9 @@
     "metadata edge promoter tasks": [
       "metadata edge promoter tasks"
     ],
+    "metadata extraction code removed": [
+      "metadata extraction code removed"
+    ],
     "metadata fingerprint": [
       "metadata fingerprint"
     ],
@@ -76507,6 +76770,9 @@
     ],
     "metadata routing class": [
       "metadata routing class"
+    ],
+    "metadata sanitizer": [
+      "metadata sanitizer"
     ],
     "metadata signal vector": [
       "metadata signal vector"
@@ -77048,6 +77314,9 @@
     "mixed epoch promotion rejection": [
       "mixed epoch promotion rejection"
     ],
+    "mixed packet save error": [
+      "mixed packet save error"
+    ],
     "mixed track sweep guard": [
       "mixed track sweep guard"
     ],
@@ -77521,6 +77790,12 @@
     ],
     "mobbin search screens": [
       "mobbin search screens"
+    ],
+    "mobbin ships enabled": [
+      "mobbin ships enabled"
+    ],
+    "mobbin sign in": [
+      "mobbin sign-in"
     ],
     "mobbin tool surface": [
       "mobbin tool surface"
@@ -78464,6 +78739,21 @@
     "multi file quality check": [
       "multi file quality check"
     ],
+    "multi line secret scan": [
+      "multi line secret scan"
+    ],
+    "multi line secret scan acceptance criteria": [
+      "multi line secret scan acceptance criteria"
+    ],
+    "multi line secret scan implementation summary": [
+      "multi line secret scan implementation summary"
+    ],
+    "multi line secret scan plan": [
+      "multi line secret scan plan"
+    ],
+    "multi line secret scan tasks": [
+      "multi line secret scan tasks"
+    ],
     "multi model run artifact sealing": [
       "multi-model run artifact sealing"
     ],
@@ -78640,9 +78930,6 @@
     ],
     "my reminders": [
       "my reminders"
-    ],
-    "n gram extraction": [
-      "n-gram extraction"
     ],
     "name": [
       "name"
@@ -79836,8 +80123,8 @@
     "normalizer fingerprint": [
       "normalizer fingerprint"
     ],
-    "normalizer lint guardrail": [
-      "normalizer lint guardrail"
+    "normalizer lint retired": [
+      "NORMALIZER_LINT retired"
     ],
     "not bound packet in worktree": [
       "not_bound_packet in worktree"
@@ -80757,6 +81044,9 @@
     ],
     "offline certificate verifier tasks": [
       "offline certificate verifier tasks"
+    ],
+    "offline chat channel drain": [
+      "offline chat channel drain"
     ],
     "offline cli smoke": [
       "offline CLI smoke"
@@ -82075,6 +82365,9 @@
     ],
     "opencode pi handover parity tasks": [
       "opencode pi handover parity tasks"
+    ],
+    "opencode pinned at 2 5 1": [
+      "opencode pinned at 2.5.1"
     ],
     "opencode plugin": [
       "opencode plugin"
@@ -83532,6 +83825,9 @@
     ],
     "outdated database discard": [
       "outdated database discard"
+    ],
+    "outdated sk code rules bot": [
+      "outdated sk-code rules bot"
     ],
     "outlier identification": [
       "outlier identification"
@@ -86728,6 +87024,9 @@
     "phase 1 model effort atomic replay": [
       "phase 1 model effort atomic replay"
     ],
+    "phase 1 multi line secret scan": [
+      "phase 1 multi line secret scan"
+    ],
     "phase 1 ownership transfer": [
       "phase 1 ownership transfer"
     ],
@@ -86769,6 +87068,9 @@
     ],
     "phase 1 research": [
       "phase 1 research"
+    ],
+    "phase 1 research software factory loop bots": [
+      "phase 1 research software factory loop bots"
     ],
     "phase 1 residue check and cleanup tool": [
       "phase 1 residue check and cleanup tool"
@@ -87970,6 +88272,9 @@
     "phase 2 exempt and rewrite guard": [
       "phase 2 exempt and rewrite guard"
     ],
+    "phase 2 factory live probe": [
+      "phase 2 factory live probe"
+    ],
     "phase 2 flag registry and docs": [
       "phase 2 flag registry and docs"
     ],
@@ -88170,6 +88475,9 @@
     ],
     "phase 2 skilled release line": [
       "phase 2 skilled release line"
+    ],
+    "phase 2 small window fixes": [
+      "phase 2 small window fixes"
     ],
     "phase 2 state dir read check": [
       "phase 2 state dir read check"
@@ -88834,6 +89142,9 @@
     "phase 3 repin": [
       "phase 3 repin"
     ],
+    "phase 3 repo profile and publisher": [
+      "phase 3 repo profile and publisher"
+    ],
     "phase 3 retrieval feature design research": [
       "phase 3 retrieval feature design research"
     ],
@@ -88884,6 +89195,9 @@
     ],
     "phase 3 split upgrade legacy": [
       "phase 3 split upgrade legacy"
+    ],
+    "phase 3 step recorder and follow": [
+      "phase 3 step recorder and follow"
     ],
     "phase 3 subtrack archive and numbering": [
       "phase 3 subtrack archive and numbering"
@@ -89158,6 +89472,12 @@
     "phase 4 doctrine tasks": [
       "phase 4 doctrine tasks"
     ],
+    "phase 4 feeder and ticket trackers": [
+      "phase 4 feeder and ticket trackers"
+    ],
+    "phase 4 feeder criteria": [
+      "phase 4 feeder criteria"
+    ],
     "phase 4 final deep review": [
       "phase 4 final deep review"
     ],
@@ -89241,6 +89561,9 @@
     ],
     "phase 4 pi ambiguous denial": [
       "phase 4 pi ambiguous denial"
+    ],
+    "phase 4 pi and vibe steps": [
+      "phase 4 pi and vibe steps"
     ],
     "phase 4 playbook scenarios": [
       "phase 4 playbook scenarios"
@@ -89533,6 +89856,9 @@
     "phase 5 listener health and retention": [
       "phase 5 listener health and retention"
     ],
+    "phase 5 live view screen": [
+      "phase 5 live view screen"
+    ],
     "phase 5 living memory": [
       "phase 5 living memory"
     ],
@@ -89692,6 +90018,9 @@
     "phase 5 tests and closeout": [
       "phase 5 tests and closeout"
     ],
+    "phase 5 ticket review upkeep bots": [
+      "phase 5 ticket review upkeep bots"
+    ],
     "phase 5 trim duplicated and dead agent text": [
       "phase 5 trim duplicated and dead agent text"
     ],
@@ -89773,6 +90102,9 @@
     "phase 6 approval grants": [
       "phase 6 approval grants"
     ],
+    "phase 6 chat and bots list steps": [
+      "phase 6 chat and bots list steps"
+    ],
     "phase 6 ci truth checks": [
       "phase 6 ci truth checks"
     ],
@@ -89844,6 +90176,9 @@
     ],
     "phase 6 fix write recipe move destination": [
       "phase 6 fix write recipe move destination"
+    ],
+    "phase 6 fixer and review rotation": [
+      "phase 6 fixer and review rotation"
     ],
     "phase 6 gate 2 binding and runtime pointers": [
       "phase 6 gate 2 binding and runtime pointers"
@@ -90226,6 +90561,9 @@
     "phase 7 python scorer strip parity": [
       "phase 7 python scorer strip parity"
     ],
+    "phase 7 recipes and repository fit": [
+      "phase 7 recipes and repository fit"
+    ],
     "phase 7 remediation deep review": [
       "phase 7 remediation deep review"
     ],
@@ -90282,6 +90620,9 @@
     ],
     "phase 7 status index": [
       "phase 7 status index"
+    ],
+    "phase 7 step search and depth": [
+      "phase 7 step search and depth"
     ],
     "phase 7 system deep loop changelogs": [
       "phase 7 system deep loop changelogs"
@@ -90360,6 +90701,12 @@
     ],
     "phase 8 deferred surface items": [
       "phase 8 deferred surface items"
+    ],
+    "phase 8 design parity bot": [
+      "phase 8 design parity bot"
+    ],
+    "phase 8 design perfection": [
+      "phase 8 design perfection"
     ],
     "phase 8 docs and pictures": [
       "phase 8 docs and pictures"
@@ -90666,6 +91013,9 @@
     ],
     "phase 9 second review remediation": [
       "phase 9 second review remediation"
+    ],
+    "phase 9 sk code alignment bot": [
+      "phase 9 sk code alignment bot"
     ],
     "phase 9 sk code browser evidence": [
       "phase 9 sk code browser evidence"
@@ -91355,6 +91705,21 @@
     ],
     "pi and opencode adapters plan": [
       "Pi and OpenCode adapters plan"
+    ],
+    "pi and vibe steps": [
+      "pi and vibe steps"
+    ],
+    "pi and vibe steps acceptance criteria": [
+      "pi and vibe steps acceptance criteria"
+    ],
+    "pi and vibe steps implementation summary": [
+      "pi and vibe steps implementation summary"
+    ],
+    "pi and vibe steps plan": [
+      "pi and vibe steps plan"
+    ],
+    "pi and vibe steps tasks": [
+      "pi and vibe steps tasks"
     ],
     "pi answer reminder": [
       "pi answer reminder"
@@ -92218,6 +92583,9 @@
     "pi session compaction continuity": [
       "pi session compaction continuity"
     ],
+    "pi session file steps": [
+      "pi session file steps"
+    ],
     "pi session goal tasks": [
       "pi session goal tasks"
     ],
@@ -92612,6 +92980,9 @@
     ],
     "plain offer reach tasks": [
       "plain offer reach tasks"
+    ],
+    "plain refusal is followed": [
+      "plain refusal is followed"
     ],
     "plain run reasons in the bots screen": [
       "plain run reasons in the bots screen"
@@ -95136,6 +95507,9 @@
     "program graph metadata stale": [
       "program graph metadata stale"
     ],
+    "progress step bots list": [
+      "progress step bots list"
+    ],
     "progress updates acceptance criteria": [
       "progress updates acceptance criteria"
     ],
@@ -95875,9 +96249,6 @@
     ],
     "provenance existence test task": [
       "provenance existence test task"
-    ],
-    "provenance fingerprint": [
-      "provenance fingerprint"
     ],
     "provenance fingerprint prefilter": [
       "provenance fingerprint prefilter"
@@ -96689,6 +97060,9 @@
     ],
     "quality gate result values": [
       "quality gate result values"
+    ],
+    "quality gate route resources": [
+      "quality gate route resources"
     ],
     "quality gate runner": [
       "quality gate runner"
@@ -98846,6 +99220,21 @@
     ],
     "recipe smoke run codex stub": [
       "recipe smoke run codex stub"
+    ],
+    "recipes and repository fit": [
+      "recipes and repository fit"
+    ],
+    "recipes and repository fit acceptance": [
+      "recipes and repository fit acceptance"
+    ],
+    "recipes and repository fit implementation summary": [
+      "recipes and repository fit implementation summary"
+    ],
+    "recipes and repository fit plan": [
+      "recipes and repository fit plan"
+    ],
+    "recipes and repository fit tasks": [
+      "recipes and repository fit tasks"
     ],
     "reciprocal contradicts edges dormant": [
       "reciprocal contradicts edges dormant"
@@ -102815,9 +103204,6 @@
     "repeating findings": [
       "repeating findings"
     ],
-    "repetition density demote": [
-      "repetition density demote"
-    ],
     "rephrased queries": [
       "rephrased queries"
     ],
@@ -103048,6 +103434,21 @@
     ],
     "repo hygiene summary": [
       "repo hygiene summary"
+    ],
+    "repo profile and publisher": [
+      "repo profile and publisher"
+    ],
+    "repo profile and publisher acceptance criteria": [
+      "repo profile and publisher acceptance criteria"
+    ],
+    "repo profile and publisher implementation summary": [
+      "repo profile and publisher implementation summary"
+    ],
+    "repo profile and publisher plan": [
+      "repo profile and publisher plan"
+    ],
+    "repo profile and publisher tasks": [
+      "repo profile and publisher tasks"
     ],
     "repo readme cleanup phase": [
       "repo README cleanup phase"
@@ -104395,6 +104796,18 @@
     ],
     "research sibling loop docs": [
       "research sibling loop docs"
+    ],
+    "research software factory loop bots": [
+      "research software factory loop bots"
+    ],
+    "research software factory loop bots implementation summary": [
+      "research software factory loop bots implementation summary"
+    ],
+    "research software factory loop bots plan": [
+      "research software factory loop bots plan"
+    ],
+    "research software factory loop bots tasks": [
+      "research software factory loop bots tasks"
     ],
     "research spec conflict detection": [
       "research spec conflict detection"
@@ -108047,6 +108460,9 @@
     "route categories save command": [
       "route categories save command"
     ],
+    "route command resources": [
+      "route command resources"
+    ],
     "route diagram resources": [
       "route_diagram_resources"
     ],
@@ -110856,9 +111272,6 @@
     "save from a linked repository": [
       "save from a linked repository"
     ],
-    "save handler": [
-      "save handler"
-    ],
     "save handler readme doc sync": [
       "save handler readme doc sync"
     ],
@@ -112425,6 +112838,9 @@
     "second pass subjects and attribution tasks": [
       "second pass subjects and attribution tasks"
     ],
+    "second repository pull request proof": [
+      "second repository pull request proof"
+    ],
     "second research lineage advisor": [
       "second research lineage advisor"
     ],
@@ -113174,6 +113590,9 @@
     ],
     "session deduplication": [
       "session deduplication"
+    ],
+    "session end save removed": [
+      "session-end save removed"
     ],
     "session extraction and enrichment": [
       "session extraction and enrichment"
@@ -115699,6 +116118,9 @@
     "sk code 3 12 14 0": [
       "sk-code 3.12.14.0"
     ],
+    "sk code 3 12 15 0": [
+      "sk-code 3.12.15.0"
+    ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
     ],
@@ -115866,6 +116288,21 @@
     ],
     "sk code alignment audit": [
       "sk-code alignment audit"
+    ],
+    "sk code alignment bot": [
+      "sk code alignment bot"
+    ],
+    "sk code alignment bot acceptance criteria": [
+      "sk code alignment bot acceptance criteria"
+    ],
+    "sk code alignment bot implementation summary": [
+      "sk code alignment bot implementation summary"
+    ],
+    "sk code alignment bot plan": [
+      "sk code alignment bot plan"
+    ],
+    "sk code alignment bot tasks": [
+      "sk code alignment bot tasks"
     ],
     "sk code alignment implementation": [
       "sk-code alignment implementation"
@@ -116839,6 +117276,9 @@
     "sk code quality 1 13 22 0": [
       "sk-code-quality 1.13.22.0"
     ],
+    "sk code quality 1 13 23 0": [
+      "sk-code-quality 1.13.23.0"
+    ],
     "sk code quality 1 13 3 0": [
       "sk-code-quality 1.13.3.0"
     ],
@@ -117000,6 +117440,9 @@
     ],
     "sk code quality v1 13 22 0": [
       "sk-code-quality v1.13.22.0"
+    ],
+    "sk code quality v1 13 23 0": [
+      "sk-code-quality v1.13.23.0"
     ],
     "sk code quality v1 13 3 0": [
       "sk-code-quality v1.13.3.0"
@@ -118023,6 +118466,9 @@
     ],
     "sk code v3 12 14 0": [
       "sk-code v3.12.14.0"
+    ],
+    "sk code v3 12 15 0": [
+      "sk-code v3.12.15.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -120057,6 +120503,9 @@
     "sk design 3 0 5 0": [
       "sk-design 3.0.5.0"
     ],
+    "sk design 3 0 6 0": [
+      "sk-design 3.0.6.0"
+    ],
     "sk design advisor identity": [
       "sk-design advisor identity"
     ],
@@ -120751,6 +121200,9 @@
     "sk design v3 0 5 0": [
       "sk-design v3.0.5.0"
     ],
+    "sk design v3 0 6 0": [
+      "sk-design v3.0.6.0"
+    ],
     "sk doc": [
       "sk doc"
     ],
@@ -120996,6 +121448,9 @@
     ],
     "sk doc 4 0 0 0": [
       "sk-doc 4.0.0.0"
+    ],
+    "sk doc 4 0 1 0": [
+      "sk-doc 4.0.1.0"
     ],
     "sk doc aligned code readmes": [
       "sk-doc aligned code readmes"
@@ -121537,6 +121992,9 @@
     "sk doc v4 0 0 0": [
       "sk-doc v4.0.0.0"
     ],
+    "sk doc v4 0 1 0": [
+      "sk-doc v4.0.1.0"
+    ],
     "sk doc validation off switch": [
       "sk-doc validation off switch"
     ],
@@ -121633,6 +122091,9 @@
     ],
     "sk git 1 11 2 0": [
       "sk-git 1.11.2.0"
+    ],
+    "sk git 1 11 20 0": [
+      "sk-git 1.11.20.0"
     ],
     "sk git 1 11 3 0": [
       "sk-git 1.11.3.0"
@@ -121981,6 +122442,9 @@
     ],
     "sk git v1 11 2 0": [
       "sk-git v1.11.2.0"
+    ],
+    "sk git v1 11 20 0": [
+      "sk-git v1.11.20.0"
     ],
     "sk git v1 11 3 0": [
       "sk-git v1.11.3.0"
@@ -125548,6 +126012,9 @@
     "skip redispatch executor missing": [
       "skip redispatch executor missing"
     ],
+    "skip router md": [
+      "skip ROUTER.md"
+    ],
     "skip spec validation": [
       "skip spec validation"
     ],
@@ -125706,6 +126173,27 @@
     ],
     "small skill changelogs tasks": [
       "small skill changelogs tasks"
+    ],
+    "small window bots app": [
+      "small window bots app"
+    ],
+    "small window fixes": [
+      "small window fixes"
+    ],
+    "small window fixes acceptance criteria": [
+      "small window fixes acceptance criteria"
+    ],
+    "small window fixes decision record": [
+      "small window fixes decision record"
+    ],
+    "small window fixes implementation summary": [
+      "small window fixes implementation summary"
+    ],
+    "small window fixes plan": [
+      "small window fixes plan"
+    ],
+    "small window fixes tasks": [
+      "small window fixes tasks"
     ],
     "smaller re pin stage": [
       "smaller re-pin stage"
@@ -125873,6 +126361,24 @@
     ],
     "soft delete tombstones": [
       "soft delete tombstones"
+    ],
+    "software factory": [
+      "software factory"
+    ],
+    "software factory code folder": [
+      "software factory code folder"
+    ],
+    "software factory loop bots": [
+      "software factory loop bots"
+    ],
+    "software factory phase parent spec": [
+      "software factory phase parent spec"
+    ],
+    "software factory release": [
+      "software factory release"
+    ],
+    "software factory shared contract": [
+      "software factory shared contract"
     ],
     "sol high sol max fanout review": [
       "sol-high sol-max fanout review"
@@ -126656,9 +127162,6 @@
     ],
     "spec folder move destination": [
       "spec folder move destination"
-    ],
-    "spec folder mutex": [
-      "spec folder mutex"
     ],
     "spec folder names": [
       "spec folder names"
@@ -129640,6 +130143,9 @@
     "standards template round trip tasks": [
       "standards template round trip tasks"
     ],
+    "standing permissions of bots": [
+      "standing permissions of bots"
+    ],
     "start browser debugging session": [
       "start browser debugging session"
     ],
@@ -130165,11 +130671,41 @@
     "step plans": [
       "step plans"
     ],
+    "step recorder and follow": [
+      "step recorder and follow"
+    ],
+    "step recorder and follow acceptance criteria": [
+      "step recorder and follow acceptance criteria"
+    ],
+    "step recorder and follow implementation summary": [
+      "step recorder and follow implementation summary"
+    ],
+    "step recorder and follow plan": [
+      "step recorder and follow plan"
+    ],
+    "step recorder and follow tasks": [
+      "step recorder and follow tasks"
+    ],
     "step refresh lineage context": [
       "step_refresh_lineage_context"
     ],
     "step refutation pass": [
       "step_refutation_pass"
+    ],
+    "step search and depth": [
+      "step search and depth"
+    ],
+    "step search and depth acceptance criteria": [
+      "step search and depth acceptance criteria"
+    ],
+    "step search and depth implementation summary": [
+      "step search and depth implementation summary"
+    ],
+    "step search and depth plan": [
+      "step search and depth plan"
+    ],
+    "step search and depth tasks": [
+      "step search and depth tasks"
     ],
     "stock chart register": [
       "stock chart register"
@@ -130262,9 +130798,6 @@
     "stop hook reap ownerless daemon": [
       "stop hook reap ownerless daemon"
     ],
-    "stop hook sandbox": [
-      "stop hook sandbox"
-    ],
     "stop main protection violation logging": [
       "stop main-protection violation logging"
     ],
@@ -130321,6 +130854,9 @@
     ],
     "stop switches": [
       "stop switches"
+    ],
+    "stop the bot in plain words": [
+      "stop the bot in plain words"
     ],
     "stop the handover live shell check from counting": [
       "stop the handover live shell check from counting"
@@ -132062,6 +132598,12 @@
     "system cli orchestration 2 1 1 0": [
       "system-cli-orchestration 2.1.1.0"
     ],
+    "system cli orchestration 2 1 10 0": [
+      "system-cli-orchestration 2.1.10.0"
+    ],
+    "system cli orchestration 2 1 11 0": [
+      "system-cli-orchestration 2.1.11.0"
+    ],
     "system cli orchestration 2 1 2 0": [
       "system-cli-orchestration 2.1.2.0"
     ],
@@ -132247,6 +132789,12 @@
     ],
     "system cli orchestration v2 1 1 0": [
       "system-cli-orchestration v2.1.1.0"
+    ],
+    "system cli orchestration v2 1 10 0": [
+      "system-cli-orchestration v2.1.10.0"
+    ],
+    "system cli orchestration v2 1 11 0": [
+      "system-cli-orchestration v2.1.11.0"
     ],
     "system cli orchestration v2 1 2 0": [
       "system-cli-orchestration v2.1.2.0"
@@ -132523,6 +133071,15 @@
     ],
     "system deep loop 2 3 12 0": [
       "system-deep-loop 2.3.12.0"
+    ],
+    "system deep loop 2 3 13 0": [
+      "system-deep-loop 2.3.13.0"
+    ],
+    "system deep loop 2 3 14 0": [
+      "system-deep-loop 2.3.14.0"
+    ],
+    "system deep loop 2 3 15 0": [
+      "system-deep-loop 2.3.15.0"
     ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
@@ -132850,6 +133407,15 @@
     ],
     "system deep loop v2 3 12 0": [
       "system-deep-loop v2.3.12.0"
+    ],
+    "system deep loop v2 3 13 0": [
+      "system-deep-loop v2.3.13.0"
+    ],
+    "system deep loop v2 3 14 0": [
+      "system-deep-loop v2.3.14.0"
+    ],
+    "system deep loop v2 3 15 0": [
+      "system-deep-loop v2.3.15.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -133523,6 +134089,9 @@
     "system skilled advisor 2 1 1 0": [
       "system-skilled-advisor 2.1.1.0"
     ],
+    "system skilled advisor 2 1 10 0": [
+      "system-skilled-advisor 2.1.10.0"
+    ],
     "system skilled advisor 2 1 2 0": [
       "system-skilled-advisor 2.1.2.0"
     ],
@@ -133540,6 +134109,12 @@
     ],
     "system skilled advisor 2 1 7 0": [
       "system-skilled-advisor 2.1.7.0"
+    ],
+    "system skilled advisor 2 1 8 0": [
+      "system-skilled-advisor 2.1.8.0"
+    ],
+    "system skilled advisor 2 1 9 0": [
+      "system-skilled-advisor 2.1.9.0"
     ],
     "system skilled advisor cli trusted": [
       "SYSTEM_SKILLED_ADVISOR_CLI_TRUSTED"
@@ -133580,6 +134155,9 @@
     "system skilled advisor v2 1 1 0": [
       "system-skilled-advisor v2.1.1.0"
     ],
+    "system skilled advisor v2 1 10 0": [
+      "system-skilled-advisor v2.1.10.0"
+    ],
     "system skilled advisor v2 1 2 0": [
       "system-skilled-advisor v2.1.2.0"
     ],
@@ -133598,6 +134176,12 @@
     "system skilled advisor v2 1 7 0": [
       "system-skilled-advisor v2.1.7.0"
     ],
+    "system skilled advisor v2 1 8 0": [
+      "system-skilled-advisor v2.1.8.0"
+    ],
+    "system skilled advisor v2 1 9 0": [
+      "system-skilled-advisor v2.1.9.0"
+    ],
     "system skilled bots": [
       "system-skilled-bots"
     ],
@@ -133615,6 +134199,21 @@
     ],
     "system skilled bots 1 0 4 0": [
       "system-skilled-bots 1.0.4.0"
+    ],
+    "system skilled bots 1 0 5 0": [
+      "system-skilled-bots 1.0.5.0"
+    ],
+    "system skilled bots 1 0 6 0": [
+      "system-skilled-bots 1.0.6.0"
+    ],
+    "system skilled bots 1 0 7 0": [
+      "system-skilled-bots 1.0.7.0"
+    ],
+    "system skilled bots 1 1 0 0": [
+      "system-skilled-bots 1.1.0.0"
+    ],
+    "system skilled bots 1 2 0 0": [
+      "system-skilled-bots 1.2.0.0"
     ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
@@ -133663,6 +134262,21 @@
     ],
     "system skilled bots v1 0 4 0": [
       "system-skilled-bots v1.0.4.0"
+    ],
+    "system skilled bots v1 0 5 0": [
+      "system-skilled-bots v1.0.5.0"
+    ],
+    "system skilled bots v1 0 6 0": [
+      "system-skilled-bots v1.0.6.0"
+    ],
+    "system skilled bots v1 0 7 0": [
+      "system-skilled-bots v1.0.7.0"
+    ],
+    "system skilled bots v1 1 0 0": [
+      "system-skilled-bots v1.1.0.0"
+    ],
+    "system skilled bots v1 2 0 0": [
+      "system-skilled-bots v1.2.0.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
@@ -134299,6 +134913,15 @@
     ],
     "system spec kit 2 19 3 0": [
       "system-spec-kit 2.19.3.0"
+    ],
+    "system spec kit 2 19 4 0": [
+      "system-spec-kit 2.19.4.0"
+    ],
+    "system spec kit 2 19 5 0": [
+      "system-spec-kit 2.19.5.0"
+    ],
+    "system spec kit 2 19 6 0": [
+      "system-spec-kit 2.19.6.0"
     ],
     "system spec kit 2 6 1 0": [
       "system-spec-kit 2.6.1.0"
@@ -135001,6 +135624,15 @@
     ],
     "system spec kit v2 19 3 0": [
       "system-spec-kit v2.19.3.0"
+    ],
+    "system spec kit v2 19 4 0": [
+      "system-spec-kit v2.19.4.0"
+    ],
+    "system spec kit v2 19 5 0": [
+      "system-spec-kit v2.19.5.0"
+    ],
+    "system spec kit v2 19 6 0": [
+      "system-spec-kit v2.19.6.0"
     ],
     "system spec kit v2 2 0 0": [
       "system-spec-kit v2.2.0.0"
@@ -137247,6 +137879,18 @@
     "throwaway world fixture": [
       "throwaway world fixture"
     ],
+    "ticket review upkeep bots": [
+      "ticket review upkeep bots"
+    ],
+    "ticket review upkeep bots implementation summary": [
+      "ticket review upkeep bots implementation summary"
+    ],
+    "ticket review upkeep bots plan": [
+      "ticket review upkeep bots plan"
+    ],
+    "ticket review upkeep bots tasks": [
+      "ticket review upkeep bots tasks"
+    ],
     "tiebreak insertion rule": [
       "tiebreak insertion rule"
     ],
@@ -137363,6 +138007,12 @@
     ],
     "timeout sizing tasks": [
       "timeout sizing tasks"
+    ],
+    "timeoutseconds deep research": [
+      "timeoutSeconds deep research"
+    ],
+    "timeoutseconds deep review": [
+      "timeoutSeconds deep review"
     ],
     "timer status": [
       "timer status"
@@ -138545,6 +139195,9 @@
     "trigger index tasks": [
       "trigger index tasks"
     ],
+    "trigger index unchanged after a text edit": [
+      "trigger index unchanged after a text edit"
+    ],
     "trigger index zero hit fallback": [
       "trigger index zero-hit fallback"
     ],
@@ -138833,6 +139486,21 @@
     ],
     "tsconfig baseline standards": [
       "tsconfig baseline standards"
+    ],
+    "tsconfig load hole": [
+      "tsconfig load hole"
+    ],
+    "tsconfig load hole acceptance criteria": [
+      "tsconfig load hole acceptance criteria"
+    ],
+    "tsconfig load hole implementation summary": [
+      "tsconfig load hole implementation summary"
+    ],
+    "tsconfig load hole plan": [
+      "tsconfig load hole plan"
+    ],
+    "tsconfig load hole tasks": [
+      "tsconfig load hole tasks"
     ],
     "tsconfig quick reference": [
       "tsconfig quick reference"
@@ -143043,6 +143711,9 @@
     "vibe operator answer queue": [
       "vibe operator answer queue"
     ],
+    "vibe output streaming": [
+      "vibe output streaming"
+    ],
     "vibe p": [
       "vibe -p"
     ],
@@ -143054,6 +143725,9 @@
     ],
     "vibe parity with opencode extensions hooks plugins": [
       "vibe parity with opencode extensions hooks plugins"
+    ],
+    "vibe patch update": [
+      "vibe patch update"
     ],
     "vibe post agent": [
       "vibe post_agent"
@@ -143331,6 +144005,9 @@
     ],
     "vibe unified session folder": [
       "vibe unified session folder"
+    ],
+    "vibe version rule": [
+      "vibe version rule"
     ],
     "vibehome quota pool": [
       "vibeHome quota pool"
@@ -143948,6 +144625,9 @@
     ],
     "weak follow up session receipt": [
       "weak follow-up session receipt"
+    ],
+    "weak match advisor line": [
+      "weak match advisor line"
     ],
     "weak model authoring baseline": [
       "weak model authoring baseline"
@@ -144588,6 +145268,9 @@
     "why compaction loses the purpose": [
       "why compaction loses the purpose"
     ],
+    "why did my bot fail": [
+      "why did my bot fail"
+    ],
     "why did the bot ask": [
       "why did the bot ask"
     ],
@@ -144731,9 +145414,6 @@
     ],
     "withhold a command where none fits": [
       "withhold a command where none fits"
-    ],
-    "withspecfolderlock": [
-      "withSpecFolderLock"
     ],
     "wobble strokes": [
       "wobble strokes"

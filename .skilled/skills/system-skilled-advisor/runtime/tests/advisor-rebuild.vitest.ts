@@ -180,6 +180,7 @@ describe('advisor_rebuild handler', () => {
 
     expect(result.rebuilt).toBe(true);
     expect(readStatus).toHaveBeenNthCalledWith(1, { workspaceRoot: alternateRoot, checkArtifactIntegrity: true });
+    expect(readStatus).toHaveBeenNthCalledWith(2, { workspaceRoot: alternateRoot, checkArtifactIntegrity: true });
     // drift: 026 release
     expect(indexSkills).toHaveBeenCalledWith(`${alternateRoot}/.skilled/skills`);
     expect(publishGeneration).toHaveBeenCalledWith(expect.objectContaining({

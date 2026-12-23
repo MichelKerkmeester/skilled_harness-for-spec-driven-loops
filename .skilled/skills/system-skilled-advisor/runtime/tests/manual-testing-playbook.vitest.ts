@@ -42,20 +42,20 @@ function actualScenarioFiles(): string[] {
 }
 
 describe('skill advisor manual testing playbook inventory', () => {
-  it('keeps the root playbook aligned with the live 52-scenario corpus', () => {
+  it('keeps the root playbook aligned with the live 49-scenario corpus', () => {
     const markdown = readFileSync(rootPlaybook, 'utf8');
     const rows = listedScenarioRows(markdown);
     const files = actualScenarioFiles();
 
-    expect(markdown).toContain('52 scenario files across 9 categories');
-    expect(markdown).toContain('all 52 scenario files are `PASS`');
+    expect(markdown).toContain('49 scenario files across 9 categories');
+    expect(markdown).toContain('all 49 scenario files are `PASS`');
     expect(markdown).not.toMatch(/\b24-scenario\b|\b24 scenarios\b/);
-    expect(rows).toHaveLength(52);
-    expect(new Set(rows.map((row) => row.id)).size).toBe(52);
-    expect(files).toHaveLength(52);
+    expect(rows).toHaveLength(49);
+    expect(new Set(rows.map((row) => row.id)).size).toBe(49);
+    expect(files).toHaveLength(49);
     expect(files.filter((file) => /\/\d{3}-[^/]*\.md$/.test(file))).toHaveLength(0);
     expect(markdown).toContain(
-      'The category tree holds 52 scenario files named by feature, none of them',
+      'The category tree holds 49 scenario files named by feature, none of them',
     );
     expect(markdown).not.toContain('scenario files plus no');
 

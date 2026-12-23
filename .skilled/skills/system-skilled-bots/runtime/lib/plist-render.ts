@@ -19,6 +19,8 @@
 // any exit rather than on a schedule.
 // The Signal daemon and the tunnel jobs, WhatsApp's and the event intake's,
 // are kept alive the same way and run the host tool directly, on loopback only.
+// The software factory's job is kept alive too and runs its own program, which
+// no `bots` verb starts.
 // The runner applies its own allowlist to everything else. The renderer only
 // builds text. It reads and writes nothing, so the module that installs a job
 // stays the one place that touches the scheduler.
@@ -224,6 +226,22 @@ export interface TunnelPlistInput extends DaemonPlistInput {
 /** A value a rendered job can hold. */
 type PlistValue = string | number | boolean | PlistValue[] | { [key: string]: PlistValue };
 
+/** The fields the software factory's job is rendered from. */
+export interface FactoryPlistInput {
+  label: string;
+  /** Absolute interpreter, resolved at install time. */
+  interpreter: string;
+  /** Absolute path of `factory.cjs` in the Skilled tree, never one a bot can write. */
+  factoryPath: string;
+  checkoutRoot: string;
+  /** The PATH of the job: the folders resolved at install time, ahead of launchd's own. */
+  path: string;
+  logPath: string;
+  throttleSeconds: number;
+  stateHome?: string | null;
+  pinned?: PinnedJobValues | null;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 2. PROGRAM ARGUMENTS
 // ───────────────────────────────────────────────────────────────────
@@ -332,6 +350,11 @@ export function tunnelProgramArguments(input: Pick<TunnelPlistInput, 'toolPath' 
     return origin === null ? [input.toolPath, 'tunnel', 'run', input.tunnel.name] : [input.toolPath, 'tunnel', '--url', origin, 'run', input.tunnel.name];
   }
   return [input.toolPath, 'tunnel', '--url', origin ?? WHATSAPP_LOCAL_URL];
+}
+
+/** The argument vector of the software factory's job. The profile says where the clone is, so only the person's checkout is named. */
+export function factoryProgramArguments(input: Pick<FactoryPlistInput, 'interpreter' | 'factoryPath' | 'checkoutRoot'>): string[] {
+  return [input.interpreter, input.factoryPath, 'run', '--repo', input.checkoutRoot];
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -699,6 +722,44 @@ export function renderTunnelPlist(input: TunnelPlistInput): Result<string> {
   };
   const environment = environmentValue(input.stateHome, input.pinned, false);
   if (environment !== null) top.EnvironmentVariables = environment;
+  top.ThrottleInterval = input.throttleSeconds;
+  top.StandardOutPath = input.logPath;
+  top.StandardErrorPath = input.logPath;
+  return { ok: true, value: renderDocument(top) };
+}
+
+/**
+ * Render the kept-alive job of the software factory. The feeder calls the
+ * drain and the profile's commands itself, so the job carries a PATH that
+ * finds them under launchd.
+ *
+ * @returns The property-list text, or `path-not-absolute` naming the field or `throttle-invalid`.
+ */
+export function renderFactoryPlist(input: FactoryPlistInput): Result<string> {
+  const checked = checkPaths(
+    withStateHome(
+      {
+        interpreter: input.interpreter,
+        factoryPath: input.factoryPath,
+        checkoutRoot: input.checkoutRoot,
+        logPath: input.logPath,
+      },
+      input.stateHome,
+      input.pinned,
+    ),
+  );
+  if (!checked.ok) return checked;
+  // A relative entry would be looked up in the checkout, where a bot can put a program.
+  if (!input.path.split(':').every((folder) => isAbsolute(folder))) return { ok: false, reason: 'path-not-absolute', detail: 'path' };
+  if (!Number.isSafeInteger(input.throttleSeconds) || input.throttleSeconds < 1) return { ok: false, reason: 'throttle-invalid' };
+  const top: Record<string, PlistValue> = {
+    Label: input.label,
+    ProgramArguments: factoryProgramArguments(input),
+    WorkingDirectory: input.checkoutRoot,
+    RunAtLoad: true,
+    KeepAlive: true,
+    EnvironmentVariables: { ...environmentValue(input.stateHome, input.pinned, false), PATH: input.path },
+  };
   top.ThrottleInterval = input.throttleSeconds;
   top.StandardOutPath = input.logPath;
   top.StandardErrorPath = input.logPath;

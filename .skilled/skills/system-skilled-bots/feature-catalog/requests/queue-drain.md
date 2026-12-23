@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots drain"
   - "drain the bot queue"
   - "bot request quarantine"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Queue drain (bots drain)
@@ -39,7 +39,7 @@ Only a fault that would hit every request alike stops the pass: no identity, no 
 
 ### Output
 
-The pass prints one line per request with its id and outcome (`ran`, `retry`, `deferred`, `quarantined` or `lost-claim`), plus one more after a `ran` line when a chain step could not be queued: `chain step lost: <reason>`, which names no request id. A request skipped for its `notBefore` prints no line. When requests are left in the watched folder for a later pass, `bots drain` reports the count and exits 1.
+The pass prints one line per request with its id and outcome (`ran`, `retry`, `deferred`, `quarantined` or `lost-claim`), plus one more after a `ran` line when a chain step could not be queued or waits for work a run handed off to a vendor cloud: `chain step lost: <reason>`, which names no request id. A request skipped for its `notBefore` prints no line. When requests are left in the watched folder for a later pass, `bots drain` reports the count and exits 1.
 
 ---
 
