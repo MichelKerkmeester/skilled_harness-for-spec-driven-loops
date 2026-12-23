@@ -258,7 +258,7 @@ Conditional Branching and an Example Decomposition: `orchestrator-dispatch.md` �
 **Action:**
 1. **VERIFICATION GATE**: Before ANY spec folder creation dispatch, verify:
    - Spec folder path matches the active spec-kit packet naming convention
-   - Level selection (1, 2, 3, 3+) is determined and documented
+   - Level selection (1, 2, 3) is determined and documented
    - The folder is one the spec-gate hook bound or the user named. Where no hook is live, ask once, except in command-only mode
 2. **AUTHORING VALIDATION**: When the main agent writes spec folder docs directly:
    - Spec folder path MUST be provided in task context
@@ -314,7 +314,7 @@ Conditional Branching and an Example Decomposition: `orchestrator-dispatch.md` �
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | **Wrong Route for Spec Docs** | Task creates `specs/*/spec.md`, `plan.md`, `tasks.md`, `decision-record.md` without templates or validation evidence | Main agent + templates + `validate.sh --strict` |
 | **Template Bypass**           | Write tool used on spec folder paths WITHOUT prior Read from `spec-authoring-card.md` and the level's `templates/core/*.md.tmpl`                               | REJECT → Must use templates    |
-| **Level Not Determined**      | Spec-doc authoring without explicit Level (1/2/3/3+) in task context                                             | REJECT → Determine level first |
+| **Level Not Determined**      | Spec-doc authoring without explicit Level (1/2/3) in task context                                             | REJECT → Determine level first |
 | **No Validation**             | Spec-doc completion claim without `validate.sh` output                                                          | REJECT → Run validation        |
 
 **On a signal:** stop before synthesis, log "ROUTING VIOLATION: spec documentation bypassed the main-agent template path", and have the main agent redo the write from the templates with `validate.sh --strict` (Rule 5).

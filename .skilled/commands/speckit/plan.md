@@ -50,7 +50,7 @@ is a workflow input, never an execution mode.
 | `--phase-names` | comma-separated list | Names for those children, in order. |
 | `--phase-folder` | `PATH` | Targets one existing child instead of decomposing. |
 | `--spec-folder` | `PATH` | Binds the packet that owns this run's writes. |
-| `--level` | `1` \| `2` \| `3` \| `3+` | Overrides the recommended documentation level. |
+| `--level` | `1` \| `2` \| `3` | Overrides the recommended documentation level. |
 | `--start-state` | `empty-folder` \| `partial-folder` \| `repair-mode` \| `placeholder-upgrade` \| `populated-folder` | Declares the folder state instead of letting the workflow classify it. |
 | `--repair-mode` | `MODE` | Selects the repair path when the folder needs metadata repair or an intake resume before planning. |
 | `--record-relationships` | `yes` \| `no` | Gate on writing packet relationships. Default `no`. |

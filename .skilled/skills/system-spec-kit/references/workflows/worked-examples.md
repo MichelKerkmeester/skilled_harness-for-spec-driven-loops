@@ -8,7 +8,7 @@ trigger_phrases:
   - "feature implementation example"
 importance_tier: normal
 contextType: general
-version: 1.6.5.0
+version: 1.6.6.0
 ---
 
 # Worked Examples Reference
@@ -236,10 +236,10 @@ specs/010-graphql-migration/
 | Rollback Planning | Checklist includes rollback validation |
 | Future Reference | ADR serves as historical documentation |
 
-### Phased Coordination Root (Level 3+)
+### Phased Coordination Root (Level 3)
 
 Scenario: Large multi-phase effort requiring root coordination.
-1. Create root spec folder (Level 3+): `specs/022-feature/`
+1. Create root spec folder (Level 3): `specs/022-feature/`
 2. Root `spec.md` is a coordination document with point-in-time snapshot: directory counts, phase status
 3. Create child phases: `specs/022-feature/001-epic/`, `specs/022-feature/002-indexing/`
 4. Each child has Parent Spec, Predecessor, Successor navigation metadata

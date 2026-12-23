@@ -1,4 +1,4 @@
-<!-- IF level:1,2,3,3+ -->
+<!-- IF level:1,2,3 -->
 ---
 <!-- IF level:1 -->
 title: "Tasks: [NAME] [template:level-1/tasks.md]"
@@ -8,9 +8,6 @@ title: "Tasks: [NAME] [template:level-2/tasks.md]"
 <!-- /IF -->
 <!-- IF level:3 -->
 title: "Tasks: [NAME] [template:level-3/tasks.md]"
-<!-- /IF -->
-<!-- IF level:3+ -->
-title: "Tasks: [NAME] [template:level_3+/tasks.md]"
 <!-- /IF -->
 description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
 trigger_phrases:
@@ -31,9 +28,6 @@ contextType: "general"
 <!-- /IF -->
 <!-- IF level:3 -->
 <!-- SPECKIT_LEVEL: 3 -->
-<!-- /IF -->
-<!-- IF level:3+ -->
-<!-- SPECKIT_LEVEL: 3+ -->
 <!-- /IF -->
 <!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
 
@@ -110,7 +104,7 @@ contextType: "general"
 
 ---
 
-<!-- IF level:2,3,3+ -->
+<!-- IF level:2,3 -->
 ## Verification Checklist
 <!-- FILL: Fill each checklist section below. GOOD: Each CHK line names the command that answers it. WEAK: The checklist is done. -->
 
@@ -224,7 +218,7 @@ contextType: "general"
 
 ---
 
-<!-- IF level:3,3+ -->
+<!-- IF level:3 -->
 <!-- ANCHOR:arch-verify -->
 ## L3+: Architecture Verification
 <!-- FILL: L3+ means Level 3 and above, so this section stays at Level 3. Write one check per ADR, or delete the section when the packet records no ADR. GOOD: CHK-100 [P0] ADR-001 is followed by T002. WEAK: Architecture is verified. -->

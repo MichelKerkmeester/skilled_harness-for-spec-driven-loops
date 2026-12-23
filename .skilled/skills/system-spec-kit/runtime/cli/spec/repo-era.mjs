@@ -257,7 +257,10 @@ function readDeclaredLevel(specText) {
  * @returns {{ required: string[], known: boolean }} Required file names.
  */
 function requiredDocumentsForLevel(level, implementationStarted) {
-  const contract = level ? TEMPLATE_MANIFEST.levels?.[level] : null;
+  // No packet is created at 3+ any more, and one that still declares it is held
+  // to the Level 3 contract.
+  const contractLevel = level === '3+' ? '3' : level;
+  const contract = contractLevel ? TEMPLATE_MANIFEST.levels?.[contractLevel] : null;
   if (!contract) return { required: [], known: false };
 
   const required = [

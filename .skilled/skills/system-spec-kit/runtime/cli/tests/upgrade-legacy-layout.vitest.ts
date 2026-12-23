@@ -12,7 +12,7 @@ import { planLayoutMove } from '../spec/upgrade-legacy.mjs';
 import { sandbox, copy, runUpgrade, makeLayoutRoot, runLayoutSteps, initLayoutRepo, fileContentDigests, treeFingerprint, setupSandbox, teardownSandbox } from './helpers/upgrade-legacy-harness';
 
 beforeAll(setupSandbox, 180_000);
-afterAll(teardownSandbox);
+afterAll(teardownSandbox, 180_000);
 
 // ───────────────────────────────────────────────────────────────────
 // planLayoutMove

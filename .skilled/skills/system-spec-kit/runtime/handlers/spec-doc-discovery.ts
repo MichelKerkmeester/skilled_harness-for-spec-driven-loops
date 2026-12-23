@@ -253,9 +253,8 @@ export function detectSpecLevel(specPath: string): number | null {
     // Parse SPECKIT_LEVEL marker when present.
     const levelMatch = header.match(/<!--\s*SPECKIT_LEVEL:\s*(\d\+?)\s*-->/i);
     if (levelMatch) {
-      const levelStr = levelMatch[1];
-      if (levelStr === '3+') return 4;
-      const level = parseInt(levelStr, 10);
+      // parseInt drops the plus, so a packet that still declares 3+ reads as Level 3.
+      const level = parseInt(levelMatch[1], 10);
       if (level >= 1 && level <= 3) return level;
     }
 

@@ -25,7 +25,9 @@ const ANCHOR_OPEN_RE = /<!--\s*ANCHOR:([A-Za-z0-9][A-Za-z0-9_-]*)\s*-->/g;
 const ANCHOR_CLOSE_LINE_RE = /<!--\s*\/ANCHOR:([A-Za-z0-9][A-Za-z0-9_-]*)\s*-->/;
 const DYNAMIC_DECISION_RECORD_RE = /^(?:ADR|DR)-\d+\s*:/i;
 const CUSTOM_ALLOWED_ANCHORS = {
-  '3+': {
+  // The governance anchors have no template section. Packets written at the former
+  // Level 3+ carry them and are compared as Level 3, so they are not extras there.
+  '3': {
     'spec.md': [
       'executive-summary',
       'nfr',
@@ -36,7 +38,12 @@ const CUSTOM_ALLOWED_ANCHORS = {
       'compliance',
       'stakeholders',
       'changelog',
+      'approval-workflow',
+      'compliance-checkpoints',
+      'stakeholder-matrix',
+      'change-log',
     ],
+    'plan.md': ['ai-execution', 'workstreams', 'communication'],
   },
   'review': {
     'spec.md': [
@@ -75,7 +82,7 @@ const DOC_TEMPLATE_NAMES = {
   'review-report.md': 'review-report.md.tmpl',
   'timeline.md': 'timeline.md.tmpl',
 };
-const VALID_LEVELS = new Set(['1', '2', '3', '3+', 'phase', 'review', 'research']);
+const VALID_LEVELS = new Set(['1', '2', '3', 'phase', 'review', 'research']);
 const DOCUMENT_NAME_RE = /^(?:[A-Za-z0-9][A-Za-z0-9_-]*\/)?[A-Za-z0-9][A-Za-z0-9_-]*\.md$/u;
 
 const STATIC_PHASE_PARENT_ADDENDUM = {
@@ -112,9 +119,10 @@ function normalizeLevel(level) {
   if (raw === '') {
     throw new Error('Level is required');
   }
-  if (raw === '1' || raw === '2' || raw === '3' || raw === '3+') return raw;
-  if (raw === '4') return '3+';
-  if (raw === '3+') return '3+';
+  if (raw === '1' || raw === '2' || raw === '3') return raw;
+  // No packet is created at 3+ any more, and one that still declares it is held
+  // to the Level 3 contract. A bare 4 is the numeric form of the same level.
+  if (raw === '3+' || raw === '4') return '3';
   if (raw === 'phase' || raw === 'phase-parent') return 'phase';
   if (raw === 'review') return 'review';
   if (raw === 'research') return 'research';

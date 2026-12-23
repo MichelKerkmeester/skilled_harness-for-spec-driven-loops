@@ -19,7 +19,7 @@ contextType: "general"
 
 Current responsibilities:
 
-- Show how Level 1 through Level 3+ documentation scales.
+- Show how Level 1 through Level 3 documentation scales.
 - Provide comparison material for authors and reviewers.
 - Keep examples separate from templates that users copy for new work.
 
@@ -46,8 +46,7 @@ examples/
 +-- README.md
 +-- level-1/      # Minimal scope and lightweight planning example
 +-- level-2/      # Verification-focused example
-+-- level-3/      # Architecture and decision-record example
-`-- level-3+/     # Governance and coordination example
+`-- level-3/      # Architecture and decision-record example
 ```
 
 Example folders mirror level contracts, but they are not source templates. Source templates live under `templates/core/`, `templates/addons/` and `templates/packet-types/`, and the manifest maps public levels to those templates.
@@ -66,10 +65,8 @@ examples/
 |   `-- implementation-summary.md
 +-- level-2/
 |   `-- level docs
-+-- level-3/
-|   `-- level docs with decision-record.md
-`-- level-3+/
-    `-- level docs with governance depth
+`-- level-3/
+    `-- level docs with decision-record.md
 ```
 
 ---
@@ -81,7 +78,6 @@ examples/
 | `level-1/` | Shows the smallest complete spec packet shape. |
 | `level-2/` | Shows checklist-backed validation depth. |
 | `level-3/` | Shows decision records and architecture-level planning. |
-| `level-3+/` | Shows expanded coordination and governance depth. |
 
 ---
 

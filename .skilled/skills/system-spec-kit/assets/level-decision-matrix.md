@@ -8,12 +8,12 @@ trigger_phrases:
   - "secondary factors override"
 importance_tier: normal
 contextType: planning
-version: 1.6.3.0
+version: 1.6.4.0
 ---
 
 # Level Decision Matrix - Complexity Scoring Guide
 
-Quick reference for selecting documentation levels (1-3+) based on LOC guidance and complexity factors.
+Quick reference for selecting documentation levels (1-3) based on LOC guidance and complexity factors.
 
 ---
 
@@ -44,7 +44,6 @@ This matrix helps determine the appropriate documentation level for any task. Us
 | **1: Baseline**     | <100             | `spec.md` + `plan.md` + `tasks.md` + `implementation-summary.md`    | (foundation)                       | All features - minimum documentation |
 | **2: Verification** | 100-499          | Level 1 + `acceptance-criteria.md`; verification checklist inside `tasks.md` | Closure criteria + QA checklist    | Needs systematic validation          |
 | **3: Full**         | ≥500             | Level 2 file set; `decision-record.md` on request                   | ADR + optional research            | Complex/architectural changes        |
-| **3+: Extended**    | Complexity 80+   | Level 3 + approval workflow + compliance + stakeholders             | Review tracking + coordination     | High-complexity, multi-workstream    |
 
 **Progressive Enhancement Model:**
 ```text
@@ -53,8 +52,6 @@ Level 1 (Baseline):     spec.md + plan.md + tasks.md + implementation-summary.md
 Level 2 (Verification): Level 1 + acceptance-criteria.md, with the verification checklist inside tasks.md
                               ↓
 Level 3 (Full):         Level 2 + optional decision-record.md + optional research/research.md
-                              ↓
-Level 3+ (Extended):    Level 3 + approval workflow + compliance + stakeholder tracking
 ```
 
 ---
@@ -261,7 +258,6 @@ If scope grows during implementation, escalate by adding the required files:
 | ---------- | -------------------------- | --------------------------------------------------------------- |
 | 1 → 2      | Add verification           | `acceptance-criteria.md` and the tasks.md checklist             |
 | 2 → 3      | Add decision documentation | No new file (`decision-record.md` and `research/research.md` on request) |
-| 3 → 3+     | Add governance             | AI execution protocol + extended checklist; approval workflow in spec.md, sign-off section in tasks.md + multi-agent coordination patterns |
 
 **Changelog example:**
 ```markdown
@@ -322,7 +318,7 @@ Architectural decision? ──YES──→ Level 3 (add decision-record.md)
 - [template-mapping.md](./template-mapping.md) - Template routing and task mapping
 
 ### Reference Files
-- level specifications reference - Complete Level 1-3+ requirements
+- level specifications reference - Complete Level 1-3 requirements
 - [quick-reference.md](../references/workflows/quick-reference.md) - Commands, checklists, and troubleshooting
 - [template-guide.md](../references/templates/template-guide.md) - Template selection and quality standards
 

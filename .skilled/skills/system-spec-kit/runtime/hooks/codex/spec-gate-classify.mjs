@@ -21,7 +21,7 @@ async function main() {
   // the turn: a question appended to the user's own message stalls
   // instruction-literal models and re-asks for a whole session. Delivery moved
   // to the first mutation (see spec-gate-enforce.mjs).
-  guardCore.runClassifyGate({ prompt, sessionID, projectDir, env: process.env, runtimeLabel: 'Codex' });
+  guardCore.runClassifyGate({ prompt, sessionID, projectDir, env: process.env });
   return approve();
 }
 

@@ -13,7 +13,7 @@ import { recordFindings } from '../spec/upgrade-legacy.mjs';
 import { DIRTY_PACKET, sandbox, runUpgrade, manifest, upgradeManifestPath, clearUpgradeManifest, resetSandbox, commitChanges, writeLegacyPacket, prepareDirtyManifest, nestedQuestionsSpec, treeFingerprint, setupSandbox, teardownSandbox } from './helpers/upgrade-legacy-harness';
 
 beforeAll(setupSandbox, 180_000);
-afterAll(teardownSandbox);
+afterAll(teardownSandbox, 180_000);
 
 // A link inside a packet can point anywhere, so a write or a before-image must
 // be confined to the packet folder. Each case plants a link whose target lives in

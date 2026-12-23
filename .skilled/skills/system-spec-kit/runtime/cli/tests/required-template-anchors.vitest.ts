@@ -59,7 +59,7 @@ afterEach(() => {
 describe('required template anchors', () => {
   it('matches the template-structure required set for every level and document', () => {
     let compared = 0;
-    for (const level of ['1', '2', '3', '3+', 'phase']) {
+    for (const level of ['1', '2', '3', 'phase']) {
       const contract = loadLevelContract(level);
       const docs = new Set<string>([
         ...contract.requiredCoreDocs,
@@ -75,7 +75,7 @@ describe('required template anchors', () => {
         compared += 1;
       }
     }
-    expect(compared).toBeGreaterThanOrEqual(40);
+    expect(compared).toBeGreaterThanOrEqual(30);
   });
 
   it('fails a v2.3 spec.md that lost its requirements section, naming the heading to restore', { timeout: 30_000 }, () => {

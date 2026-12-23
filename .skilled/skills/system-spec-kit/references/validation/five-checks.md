@@ -9,7 +9,7 @@ trigger_phrases:
   - "decision evaluation framework"
 importance_tier: normal
 contextType: planning
-version: 1.6.2.0
+version: 1.6.3.0
 ---
 
 # Five Checks Framework
@@ -29,7 +29,7 @@ Catch a weak decision while it is still cheap to change, before any code depends
 **Mandatory Application:**
 - Changes exceeding 100 LOC
 - Architectural decisions
-- Level 3/3+ spec folders
+- Level 3 spec folders
 - Any decision with long-term implications
 
 **Recommended Application:**
@@ -274,7 +274,7 @@ REMEDIATION:
 
 ### Placement in decision-record.md
 
-For Level 3/3+ spec folders, include Five Checks in the decision record:
+For Level 3 spec folders, include Five Checks in the decision record:
 
 ```markdown
 ## Decision: [Decision Title]
@@ -304,7 +304,7 @@ For Level 3/3+ spec folders, include Five Checks in the decision record:
 ### Cross-Reference
 
 - **Templates:** `.skilled/skills/system-spec-kit/templates/`
-- **Level 3 and Level 3+ Templates:** Share the same Five Checks section (`decision-record.md.tmpl` renders an identical table for both); approval tracking, if needed, is added as a separate section.
+- **Level 3 Template:** `decision-record.md.tmpl` renders the Five Checks section; approval tracking, if needed, is added as a separate section.
 
 ---
 
@@ -328,4 +328,4 @@ RESULT: [X/5 PASS] -> [PROCEED/RECONSIDER]
 - [Structured Gate Decision Format](./decision-format.md) - Standard format for documenting decisions
 - [Acceptance Criteria Template](../../templates/addons/acceptance-criteria.md.tmpl) - the Level 2+ closure gate
 - [SKILL.md - Validation Workflow](../../SKILL.md) - Overview of validation workflows (Section 3)
-- [Decision Record Template](../../templates/addons/decision-record.md.tmpl) - For documenting Level 3/3+ decisions
+- [Decision Record Template](../../templates/addons/decision-record.md.tmpl) - For documenting Level 3 decisions

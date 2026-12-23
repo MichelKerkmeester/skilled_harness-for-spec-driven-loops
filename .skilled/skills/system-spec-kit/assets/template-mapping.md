@@ -8,7 +8,7 @@ trigger_phrases:
   - "required templates by level"
 importance_tier: normal
 contextType: planning
-version: 1.6.6.0
+version: 1.6.7.0
 ---
 
 # Template Mapping - Level to File Assignments
@@ -27,7 +27,7 @@ For cross-phase campaigns, keep one template set per owning phase folder rather 
 
 ### Usage
 
-1. Determine your documentation level (1, 2, 3, or 3+)
+1. Determine your documentation level (1, 2, or 3)
 2. Scaffold the required templates using the provided bash commands
 3. Follow the step-by-step template usage guide for proper folder setup
 4. Verify all placeholders are filled before proceeding
@@ -39,7 +39,7 @@ For cross-phase campaigns, keep one template set per owning phase folder rather 
 
 ### Resolution Model
 
-Spec folders are scaffolded through the Level contract resolver. The resolver selects the required files for the requested Level and renders the template content during `create.sh`; AI-facing instructions should talk about Level 1, Level 2, Level 3, Level 3+, and phase-parent contracts only.
+Spec folders are scaffolded through the Level contract resolver. The resolver selects the required files for the requested Level and renders the template content during `create.sh`; AI-facing instructions should talk about Level 1, Level 2, Level 3, and phase-parent contracts only.
 
 **Critical Rule:** Use the Level contract for the chosen Level. Never freehand required spec-folder documents.
 
@@ -53,8 +53,6 @@ Level 1 (Baseline):     spec.md + plan.md + tasks.md + implementation-summary.md
 Level 2 (Verification): Level 1 + acceptance-criteria.md
                               ↓
 Level 3 (Full):         Level 2 + optional decision-record.md + optional research/research.md
-                              ↓
-Level 3+ (Extended):    Level 3 + approval workflow + compliance + stakeholder tracking
 ```
 
 | Level               | Required Files                     | Adds To Previous        | Scaffold Commands          |
@@ -62,14 +60,13 @@ Level 3+ (Extended):    Level 3 + approval workflow + compliance + stakeholder t
 | **1: Baseline**     | `spec.md` + `plan.md` + `tasks.md` + `implementation-summary.md` | (foundation)            | See Level 1 commands below |
 | **2: Verification** | Level 1 + `acceptance-criteria.md` | Closure criteria        | See Level 2 commands below |
 | **3: Full**         | Level 2 files with Level 3 sections | ADRs in `plan.md`, or in `decision-record.md` on request, + optional research | See Level 3 commands below |
-| **3+: Extended**    | Level 3 + approval workflow + compliance + stakeholders | Review tracking + coordination | See Level 3+ commands below |
 | **Phase Parent**    | `spec.md` + `description.json` + `graph-metadata.json` (lean trio) | None (control file only) | `create.sh --phase --phases N --phase-names a,b,c <description>` |
 
 **Phase Parent** rows above apply when the target folder qualifies as a phase parent (≥1 direct child matching `^[0-9]{3}-[a-z0-9][a-z0-9-]*$` AND ≥1 such child has `spec.md` OR `description.json`). At a phase parent:
 - **Required:** `spec.md` (lean, rendered from `templates/packet-types/phase-parent.spec.md.tmpl`), `description.json`, `graph-metadata.json`
 - **Prohibited at parent (live in children only):** `plan.md`, `tasks.md`, `checklist.md`, `decision-record.md`, `implementation-summary.md`
 
-Phase children continue to follow the normal Level 1–3+ rows above for their assigned level. Tolerant policy: legacy phase parents that retain heavy docs continue to validate without churn.
+Phase children continue to follow the normal Level 1–3 rows above for their assigned level. Tolerant policy: legacy phase parents that retain heavy docs continue to validate without churn.
 
 **Level 1 Scaffold Commands (Baseline):**
 ```bash
@@ -92,17 +89,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/templates/inline-gate-renderer.
   .skilled/skills/system-spec-kit/templates/addons/research.md.tmpl
 ```
 
-**Level 3+ Scaffold Commands (complete set):**
-```bash
-bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 3+ --path specs/###-name --name feature-name
-# Optional:
-mkdir -p specs/###-name/research
-bash .skilled/skills/system-spec-kit/runtime/cli/templates/inline-gate-renderer.sh \
-  --level 3+ \
-  --out-dir specs/###-name/research \
-  .skilled/skills/system-spec-kit/templates/addons/research.md.tmpl
-```
-
 ---
 
 ## 4. OPTIONAL TEMPLATES (Any Level)
@@ -111,7 +97,7 @@ These templates are OPTIONAL and can be added at any documentation level:
 
 | Template File | Render As     | When to Use                          | Render Command                                                                        |
 | ------------- | ------------- | ------------------------------------ | ------------------------------------------------------------------------------------- |
-| `research/research.md` | `research/research.md` | Comprehensive research documentation (Level 3+ typical) | Render `templates/addons/research.md.tmpl` with `inline-gate-renderer --level N --out-dir specs/###-name/research` |
+| `research/research.md` | `research/research.md` | Comprehensive research documentation (Level 3 typical) | Render `templates/addons/research.md.tmpl` with `inline-gate-renderer --level N --out-dir specs/###-name/research` |
 
 **Notes:**
 - These are OPTIONAL - only render when the packet benefits from them
@@ -176,28 +162,6 @@ specs/045-user-dashboard/
 - **decision-record.md**, when created: Context, options considered, decision made, rationale, consequences
 
 **Enforcement:** `FILE_EXISTS` fails strict validation when a required file is missing. An absent `decision-record.md` is skipped
-
----
-
-### Level 3+: Extended Documentation
-
-```text
-specs/046-enterprise-migration/
-├── spec.md                      (REQUIRED - from Level 3, +approval workflow, +compliance, +stakeholders)
-├── plan.md                      (REQUIRED - from Level 3, +AI execution framework, +workstream coordination)
-├── tasks.md                     (REQUIRED - from Level 3, +3-tier format, +AI protocol, +workstreams)
-├── implementation-summary.md    (REQUIRED - from Level 3)
-├── acceptance-criteria.md       (from Level 2; governance sections render inside spec.md)
-├── decision-record.md           (OPTIONAL - on request, +decision authority, +review requirements)
-└── research/research.md         (OPTIONAL - comprehensive research)
-```
-
-**Additional expectations:**
-- **Extended checklist**: 100-150 items with P0/P1/P2 prioritization and approval tracking
-- **AI execution framework**: Pre-task checklists, execution rules, status tracking for multi-agent work
-- **Approval workflow**: Stakeholder tracking with reviewer checkpoints and compliance gates
-
-**Enforcement:** `FILE_EXISTS` fails strict validation when a required file is missing. All Level 3+ templates include `SPECKIT_LEVEL: 3+` frontmatter.
 
 ---
 
@@ -279,7 +243,7 @@ Content that will be indexed...
 5. **Use canonical filenames** - a separate decision file is named `decision-record.md`. Topic-specific ADR files are supplemental artifacts, not replacements
 6. **Keep sections relevant** - State "N/A" instead of deleting sections
 7. **Link sibling documents** - Cross-reference spec.md ↔ plan.md ↔ tasks.md
-8. **Document level changes** - Note upgrades/downgrades in `implementation-summary.md` or in the spec.md CHANGE LOG section at Level 3+
+8. **Document level changes** - Note upgrades/downgrades in `implementation-summary.md`
 9. **Keep history immutable** - Append to history, don't rewrite
 10. **Validate before coding** - Complete pre-implementation checklist first
 11. **Organize by priority** - Use P0/P1/P2 priority markers in checklists (P0=blocker, P1=must-do, P2=can-defer)
@@ -320,12 +284,7 @@ bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 2 --path
 bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 3 --path specs/###-name --name feature-name
 ```
 
-**Level 3+ (Extended) - Complete set:**
-```bash
-bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 3+ --path specs/###-name --name feature-name
-```
-
-### Step 5: Copy Optional Templates (Level 3/3+ - If Needed)
+### Step 5: Copy Optional Templates (Level 3 - If Needed)
 
 ```bash
 # Comprehensive Research
@@ -391,14 +350,6 @@ Get explicit "yes/go ahead/proceed" before ANY file changes.
 - [implementation-summary.md](../templates/core/implementation-summary.md.tmpl) - Completion summary template
 - [acceptance-criteria.md](../templates/addons/acceptance-criteria.md.tmpl) - The closure-gate template
 - [decision-record.md](../templates/addons/decision-record.md.tmpl) - Architecture Decision Records template
-
-**Level 3+ Templates (Extended):**
-- [spec template](../templates/core/spec.md.tmpl) - Requirements with approval workflow and compliance checkpoints
-- [plan.md](../templates/core/plan.md.tmpl) - Implementation plan with AI execution framework and workstream coordination
-- [tasks.md](../templates/core/tasks.md.tmpl) - Task breakdown with 3-tier format and AI execution protocol
-- [implementation-summary.md](../templates/core/implementation-summary.md.tmpl) - Completion summary template
-- [acceptance-criteria.md](../templates/addons/acceptance-criteria.md.tmpl) - The closure-gate template; the approval workflow renders in spec.md and the sign-off section in tasks.md
-- [decision-record.md](../templates/addons/decision-record.md.tmpl) - Decision records with authority and review requirements
 
 **Optional Templates:**
 - [research.md.tmpl](../templates/addons/research.md.tmpl) - Render to `research/research.md` for Level 3 research packets

@@ -161,7 +161,7 @@ afterAll(() => {
   for (const root of [host, plain]) {
     if (root) fs.rmSync(root, { recursive: true, force: true });
   }
-});
+}, 180_000);
 
 describe('upgrade-legacy run from a host repository', () => {
   it('scans the host specs/ and leaves out a folder the host ignores', { timeout: 180_000 }, () => {

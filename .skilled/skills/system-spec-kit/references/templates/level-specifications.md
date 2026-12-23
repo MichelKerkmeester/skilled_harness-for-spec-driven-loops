@@ -8,10 +8,10 @@ trigger_phrases:
   - "progressive enhancement levels"
 importance_tier: important
 contextType: planning
-version: 1.6.9.0
+version: 1.6.10.0
 ---
 
-# Level Specifications - Complete Level 1-3+ Requirements
+# Level Specifications - Complete Level 1-3 Requirements
 
 Open this when you need the exact files and template contents a given level requires and the reason a higher level is worth its extra weight.
 
@@ -63,8 +63,6 @@ Level 1 (Core):         Essential what/why/how
 Level 2 (Verification): +Quality gates, NFRs, edge cases
          ↓ +Arch
 Level 3 (Full):         +Architecture decisions, ADRs, risk matrix
-         ↓ +Govern
-Level 3+ (Extended):    +Enterprise governance, AI protocols
 ```
 
 ### What Each Level ADDS (Value Scaling)
@@ -74,7 +72,6 @@ Level 3+ (Extended):    +Enterprise governance, AI protocols
 | **L1 (Core)** | Essential what/why/how | Problem, scope, requirements, success criteria |
 | **L2 (+Verify)** | Quality gates | NFRs, edge cases, acceptance criteria, phase dependencies |
 | **L3 (+Arch)** | Architecture decisions | Executive summary, ADRs, risk matrix, milestones |
-| **L3+ (+Govern)** | Enterprise governance | Approval workflow, compliance, AI protocols |
 
 **Key Points:**
 - LOC thresholds are **SOFT GUIDANCE** (not enforcement)
@@ -374,153 +371,7 @@ Level 3+ (Extended):    +Enterprise governance, AI protocols
 
 ---
 
-## 5. LEVEL 3+: EXTENDED DOCUMENTATION (COMPLEXITY SCORE: 80-100)
-
-### When to Use
-
-Level 3+ is auto-detected via complexity scoring for highly complex tasks:
-- Multi-agent coordination required
-- Complex architectural changes with high stakes
-- Large-scale migrations or rewrites
-- Tasks requiring explicit AI execution protocols
-- High coordination needs across multiple systems
-
-### Required Files (Level 3 + Extended Features)
-
-- `spec.md` (from Level 3) - With Complexity Assessment section
-- `plan.md` (from Level 3) - With AI Execution Framework, dependency graphs
-- `tasks.md` (from Level 3) - With 3-Tier Task Format, AI Execution Protocol
-- `acceptance-criteria.md` (from Level 3) - the closure-gate criteria; the sign-off section lives in tasks.md
-- `implementation-summary.md` (from Level 3) - Required completion artifact for all levels
-
-### Optional Files
-
-- `decision-record.md` - Architecture Decision Records (lazy add-on: `--with-lazy-addons` or on request)
-- `timeline.md` - Chronological event log (lazy add-on at every level)
-
-### Extended Features (Auto-Enabled)
-
-| Feature | Description | Template Section |
-|---------|-------------|------------------|
-| AI Execution Protocol | Pre-task checklist, execution rules, status format | tasks.md, plan.md |
-| Dependency Graph | Full DAG visualization of task dependencies | plan.md |
-| Extended verification | 100-150 items with P0/P1/P2 prioritization | tasks.md |
-| Sign-Off Section | One approver row the author fills with the real approver | tasks.md |
-| Workstream Organization | Parallel workstream tracking and coordination | tasks.md |
-
-### AI Execution Protocol Components
-
-**Pre-Task Checklist (9 steps):**
-1. Load spec.md and verify scope hasn't changed
-2. Load plan.md and identify current phase
-3. Load tasks.md and find next uncompleted task
-4. Verify task dependencies are satisfied
-5. Load tasks.md and identify relevant P0/P1 verification items
-6. Check for blocking issues in decision-record.md
-7. Verify handover.md and implementation-summary.md for context from previous sessions
-8. Confirm understanding of success criteria
-9. Begin implementation only after all checks pass
-
-**Execution Rules Table:**
-| Rule | Description |
-|------|-------------|
-| TASK-SEQ | Complete tasks in dependency order |
-| TASK-SCOPE | Stay within task boundary, no scope creep |
-| TASK-VERIFY | Verify each task against acceptance criteria |
-| TASK-DOC | Update status immediately on completion |
-
-**Status Reporting Format:**
-```
-## Status Update - [TIMESTAMP]
-- **Task**: T### - [Description]
-- **Status**: [IN_PROGRESS | COMPLETED | BLOCKED]
-- **Evidence**: [Link to code/test/artifact]
-- **Blockers**: [None | Description]
-- **Next**: T### - [Next task]
-```
-
-### Content Expectations
-
-**All Level 3 content expectations PLUS:**
-
-**spec.md additions:**
-- Complexity Assessment table with 5-dimension scores
-- Executive Summary (2-3 paragraphs for stakeholders)
-
-**plan.md additions:**
-- AI Execution Framework section
-- Full dependency graph (ASCII or DAG)
-- Phase execution flowcharts (complex phases)
-
-**tasks.md additions:**
-- 3-Tier Task Format with full metadata
-- AI Execution Protocol section
-- Workstream organization (if parallel work)
-- Status reporting format
-
-**tasks.md verification additions:**
-- Extended Verification section (Level 3+)
-- Sign-Off section with one approver row, filled with the real approver
-- Verification Summary table
-
-### Example Scenarios
-
-**Good fits for Level 3+:**
-- Multi-agent implementation with 10+ parallel workstreams
-- Platform migration affecting 50+ files
-- Security audit remediation with compliance requirements
-- Real-time collaboration feature with complex state management
-- Database migration with zero-downtime requirements
-- API versioning with backward compatibility constraints
-
-### Template Sources
-
-**Manifest templates (scaffolded by `create.sh`):**
-- `templates/core/spec.md.tmpl`
-- `templates/core/plan.md.tmpl`
-- `templates/core/tasks.md.tmpl`
-- `templates/addons/acceptance-criteria.md.tmpl`
-- `templates/addons/decision-record.md.tmpl`
-- `templates/core/implementation-summary.md.tmpl`
-
-**Addendum source (+Govern):**
-- `templates/core/spec.md.tmpl`
-- `templates/core/plan.md.tmpl`
-- `templates/core/tasks.md.tmpl`
-
-**Optional:**
-- `templates/addons/research.md.tmpl` (render into `research/research.md` when needed)
-
-### Creating Level 3+ Spec Folder
-
-```bash
-# Specify level directly (recommended)
-bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh "Complex migration" --level 3+
-```
-
-### Template Adaptation
-
-**All Level 3 adaptations PLUS:**
-
-1. Fill Complexity Assessment table with actual scores
-2. Write Executive Summary for stakeholder communication
-3. Create AI Execution Protocol with project-specific rules
-4. Build dependency graph showing all task relationships
-5. Expand checklist to 100+ items covering all validation areas
-6. Add approval tracking section with reviewers
-7. Organize workstreams if parallel work streams exist
-8. Remove all sample content and placeholders
-
-### Coordination-Root Profile
-
-When the spec folder serves as a coordination root for a multi-phase effort, Level 3+ additionally requires:
-- Point-in-time directory snapshot (total dirs, top-level, numbered)
-- Direct-phase documentation map with current status values
-- ADR record establishing source-of-truth precedence (e.g., current tree truth over historical synthesis)
-
----
-
-## 6. LEVEL MIGRATION
+## 5. LEVEL MIGRATION
 
 ### Script-Assisted Upgrade (Recommended)
 
@@ -533,9 +384,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-level.sh specs/042
 # Upgrade to Level 3 (chains through intermediate levels automatically)
 bash .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-level.sh specs/042-feature/ --to 3
 
-# Upgrade to Level 3+ (approval workflow + compliance)
-bash .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-level.sh specs/042-feature/ --to 3+
-
 # Preview changes without modifying files
 bash .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-level.sh specs/042-feature/ --to 3 --dry-run
 ```
@@ -546,7 +394,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-level.sh specs/042
 | ------ | ---- | ------------------------------------------------------ |
 | L1 → L2 | +Verify | `acceptance-criteria.md` + the verification region in tasks.md |
 | L2 → L3 | +Arch   | addendum sections (`decision-record.md` on request) |
-| L3 → L3+ | +Govern | Extended governance sections + AI protocols          |
 | L1 → L3 | Skip-level | Chains through L2 automatically                 |
 
 **Post-Upgrade: AI Auto-Populate (Mandatory)**
@@ -572,7 +419,6 @@ If the script is unavailable, manually add the required files:
 | ------ | -------------------------- | ------------------------------------------------------ | ------------ |
 | 1 → 2  | Add verification           | Render `templates/addons/acceptance-criteria.md.tmpl` for Level 2     |              |
 | 2 → 3  | Add decision documentation | Promote Level 2 sections; `decision-record.md` stays on request |              |
-| 3 → 3+ | Add governance             | Re-render affected manifest templates for Level 3+             |              |
 
 **Changelog example:**
 
@@ -603,7 +449,7 @@ If the script is unavailable, manually add the required files:
 
 ---
 
-## 7. STATUS FIELD CONVENTION
+## 6. STATUS FIELD CONVENTION
 
 Every spec.md should include a status field to track lifecycle:
 
@@ -645,7 +491,7 @@ active (resume)
 
 ---
 
-## 8. UPDATE AN EXISTING SPEC OR CREATE A NEW ONE
+## 7. UPDATE AN EXISTING SPEC OR CREATE A NEW ONE
 
 ### When to UPDATE Existing Spec
 
@@ -720,7 +566,7 @@ Search existing specs (folder names, titles)
 
 ---
 
-## 9. CROSS-CUTTING TEMPLATES (ANY LEVEL)
+## 8. CROSS-CUTTING TEMPLATES (ANY LEVEL)
 
 Some templates are not level-specific but can be used at any documentation level. These support session management, context preservation, and work summaries.
 
@@ -745,7 +591,6 @@ Some templates are not level-specific but can be used at any documentation level
 - Level 1: `templates/core/implementation-summary.md.tmpl`
 - Level 2: `templates/core/implementation-summary.md.tmpl`
 - Level 3: `templates/core/implementation-summary.md.tmpl`
-- Level 3+: `templates/core/implementation-summary.md.tmpl`
 
 **Why Required for ALL Levels:**
 - `implementation-summary.md` documents outcomes, lessons learned, and deviations from plan
@@ -768,11 +613,11 @@ Some templates are not level-specific but can be used at any documentation level
 
 ---
 
-## 10. PHASE-AWARE SPECIFICATIONS
+## 9. PHASE-AWARE SPECIFICATIONS
 
 ### Phases as a Behavioral Overlay
 
-Phases are a **behavioral overlay** on the existing level system, not a new level tier. Any documentation level can technically use phases, though Level 3 and Level 3+ specifications are the most common candidates due to their inherent complexity.
+Phases are a **behavioral overlay** on the existing level system, not a new level tier. Any documentation level can technically use phases, though Level 3 specifications are the most common candidates due to their inherent complexity.
 
 ### How Phases Interact with Levels
 
@@ -781,7 +626,6 @@ Phases are a **behavioral overlay** on the existing level system, not a new leve
 | Level 1 | Rare | Simple tasks rarely need decomposition |
 | Level 2 | Uncommon | Moderate complexity usually fits one folder |
 | Level 3 | Common | Complex features benefit from parallel work streams |
-| Level 3+ | Very common | Enterprise-scale work often requires phase decomposition |
 
 ### Phase Detection Thresholds
 
@@ -804,7 +648,7 @@ See [phase-definitions.md](../structure/phase-definitions.md) for complete phase
 
 ---
 
-## 11. RELATED RESOURCES
+## 10. RELATED RESOURCES
 
 ### Reference Files
 - [quick-reference.md](../workflows/quick-reference.md) - Commands, checklists, and troubleshooting
@@ -834,10 +678,6 @@ See [phase-definitions.md](../structure/phase-definitions.md) for complete phase
 - All Level 2 templates + architecture decisions
 - [decision-record.md.tmpl](../../templates/addons/decision-record.md.tmpl) - ADRs
 - [research.md.tmpl](../../templates/addons/research.md.tmpl) - Optional research template copied into `research/research.md`
-
-**Level 3+ (governance):**
-- All Level 3 templates + approval workflow, compliance, stakeholders
-- Approval tracking in the Verification Checklist inside `tasks.md` and in `acceptance-criteria.md`
 
 **Session Management Templates (Any Level):**
 - [handover.md.tmpl](../../templates/addons/handover.md.tmpl) - Session context transfer

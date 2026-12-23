@@ -8,7 +8,7 @@ trigger_phrases:
   - "workstream file ownership"
 importance_tier: normal
 contextType: planning
-version: 1.6.0.14
+version: 1.6.1.0
 ---
 
 # Parallel Dispatch Configuration - Agent Parallelization Settings
@@ -158,7 +158,7 @@ spec_creation_parallel:
 
 ### Reference Files
 - [quick-reference.md](../references/workflows/quick-reference.md) - Commands, checklists, and troubleshooting
-- level specifications reference - Complete Level 1-3+ requirements
+- level specifications reference - Complete Level 1-3 requirements
 
 ### Scripts
 - Level contract resolver - manifest-backed Level contract rendering

@@ -1,15 +1,15 @@
 ---
 name: system-spec-kit
-description: "Spec-folder workflow + context preservation: Levels 1-3+, validation, trigger-index, ripgrep retrieval. Required for file changes."
+description: "Spec-folder workflow + context preservation: Levels 1-3, validation, trigger-index, ripgrep retrieval. Required for file changes."
 allowed-tools: [Bash, Edit, Glob, Grep, Read, Task, Write]
-version: 2.19.6.0
+version: 2.19.7.0
 ---
 
 <!-- Keywords: spec-kit, speckit, documentation-workflow, spec-folder, template-enforcement, context-preservation, progressive-documentation, validation, trigger-index, retrieval-conventions, ripgrep-retrieval, continuity-writer, handover, opencode-goal, goal-plugin, active_goal, session-goal, importance-tiers -->
 
 # Spec Kit - Mandatory Conversation Documentation
 
-Orchestrates mandatory spec folder creation for all conversations involving file modifications. Ensures proper documentation level selection (1-3+), template usage, and context preservation through AGENTS.md-enforced workflows.
+Orchestrates mandatory spec folder creation for all conversations involving file modifications. Ensures proper documentation level selection (1-3), template usage, and context preservation through AGENTS.md-enforced workflows.
 
 ## 1. WHEN TO USE
 
@@ -198,7 +198,7 @@ That README covers Claude and OpenCode hook folders. OpenCode uses plugin-backed
 
 ### ✅ ALWAYS
 
-1. **Determine level (1/2/3/3+) before ANY file changes** - Count LOC, assess complexity/risk
+1. **Determine level (1/2/3) before ANY file changes** - Count LOC, assess complexity/risk
 2. **Scaffold from contract-backed templates** - Use `create.sh` or `inline-gate-renderer`, NEVER create from scratch
 3. **Fill ALL placeholders** - Remove placeholder markers and sample content
 4. **Ask A/B/C/D when the spec-gate hook raises the question** - A `SPEC FOLDER QUESTION` notice or a denied write is the signal: present the options with one recommended, wait for selection. A `SPEC GATE: bound` notice is announced in one line instead of asked. With no live spec-gate hook, ask once before the session's first write. When new work starts that falls outside the bound packet or after a skip (`references/workflows/quick-reference.md` §8), ask once more and route it the same way: an existing packet, a phase child, a sub-track, another track or a new packet. Name the spec folder in the question, put the full spec path in each A to C option label and label D as `D) Skip`: the hook binds, rebinds or skips the session from the question tool's answer, or from a typed reply that is one existing or planned folder path, optionally after a letter A to C or a lead-in such as `use` or `move to`. **Child dispatch:** when `AI_SESSION_CHILD=1` marks a non-interactive worker bound to a lineage directory, Gate 3 is pre-resolved to that directory and the worker does not ask.

@@ -58,14 +58,6 @@
       "reason": "It uses semantic lanes for colour roles in a design system. Not the advisor lane."
     },
     {
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/semantic-communities/community-projection.ts",
-      "reason": "semantic_shadow_only is a deep-loop coverage metric that shares the name. Not the advisor lane."
-    },
-    {
-      "path": ".skilled/skills/system-deep-loop/runtime/tests/unit/semantic-communities.vitest.ts",
-      "reason": "A case asserts semantic_shadow_only, the deep-loop coverage metric of the same name. Not the advisor lane."
-    },
-    {
       "path": ".skilled/skills/sk-doc/sk-create-benchmark/references/shared/case-studies.md",
       "reason": "Teaching case studies of past embedder bake-offs for the retired memory server and a code index. Not the advisor lane."
     },

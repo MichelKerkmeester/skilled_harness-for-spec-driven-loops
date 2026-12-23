@@ -64,7 +64,6 @@ async function main() {
     sessionID,
     projectDir,
     env,
-    runtimeLabel: 'vibe',
   });
 
   // The gate is open and the core has a question for this session. The model
@@ -75,7 +74,6 @@ async function main() {
 
   addContext(core.GATE_3_DEFERRED_INSTRUCTION);
   core.recordGate3NoticeDelivered({ sessionID, projectDir, env, channel: 'classify-deferral' });
-  result.observe();
 }
 
 await runGuard(main, 'spec-gate-classify');

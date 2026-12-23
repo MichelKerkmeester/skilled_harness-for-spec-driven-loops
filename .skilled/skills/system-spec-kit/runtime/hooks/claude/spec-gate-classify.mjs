@@ -37,7 +37,6 @@ async function main() {
     sessionID,
     projectDir,
     env: process.env,
-    runtimeLabel: 'Claude Code',
   });
   return approve();
 }

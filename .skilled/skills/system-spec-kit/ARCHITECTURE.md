@@ -8,7 +8,7 @@ trigger_phrases:
   - "resume ladder"
   - "spec-kit runtime subsystems"
 importance_tier: "important"
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # Architecture: system-spec-kit
@@ -195,7 +195,7 @@ Spec-kit's quality gates run at three layers.
 |---|---|---|
 | ADR-001 | Canonical continuity surfaces own the durable record; generated memory is search-only | Accepted |
 | ADR-002 | Phase parents validate as the lean trio (spec + description + graph-metadata) | Accepted |
-| ADR-005 | 4-level documentation contract (Levels 1, 2, 3, 3+) with manifest templates | Accepted |
+| ADR-005 | 3-level documentation contract (Levels 1, 2, 3) with manifest templates | Accepted |
 | ADR-006 | Save gate runs 3 layers (intake, router, quality review) on every save | Accepted |
 
 ---

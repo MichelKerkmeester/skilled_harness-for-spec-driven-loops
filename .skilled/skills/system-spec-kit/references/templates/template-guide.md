@@ -8,7 +8,7 @@ trigger_phrases:
   - "template composition reference"
 importance_tier: normal
 contextType: general
-version: 1.6.12.0
+version: 1.6.13.0
 ---
 
 # Template Guide - Template Selection, Adaptation & Quality Standards
@@ -35,8 +35,6 @@ Level 1 (Baseline):     spec.md + plan.md + tasks.md + implementation-summary.md
 Level 2 (Verification): Level 1 + acceptance-criteria.md
                                ↓
 Level 3 (Full):         Level 2 file set + architecture sections; every add-on stays lazy
-                               ↓
-Level 3+ (Extended):    Level 3 + governance/AI protocol content
 ```
 
 ### Core Principles
@@ -77,7 +75,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/templates/inline-gate-renderer.
 - Level 1: baseline sections only
 - Level 2: baseline + verification sections
 - Level 3: Level 2 + architecture sections
-- Level 3+: Level 3 + governance sections
 - Spec folders no longer get changelogs, so the templates hold no changelog template. New entries go to `.skilled/changelog/` through `/create:changelog`.
 
 > **Note:** Maintainers should use `inline-gate-renderer --level N --out-dir DIR file...` after modifying manifest templates to inspect rendered output before running validation tests.
@@ -87,7 +84,7 @@ bash .skilled/skills/system-spec-kit/runtime/cli/templates/inline-gate-renderer.
 **Why render, not open:** A raw manifest `*.md.tmpl` is the full ungated file (hundreds of lines). Rendering it to a level yields only that level's content — much smaller and exactly what the agent needs. Reading the raw file re-introduces the token wall the level gate exists to avoid.
 
 ```bash
-bash .skilled/skills/system-spec-kit/runtime/cli/templates/inline-gate-renderer.sh --level <1|2|3|3+|phase> <path-to-template.md.tmpl>
+bash .skilled/skills/system-spec-kit/runtime/cli/templates/inline-gate-renderer.sh --level <1|2|3|phase> <path-to-template.md.tmpl>
 ```
 
 Omit `--out-dir` to print the level-rendered content to STDOUT. Do not open raw `*.md.tmpl` files to read their content; render them to the target level instead.
@@ -228,29 +225,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/templates/inline-gate-renderer.
 
 **Enforcement:** none. `decision-record.md` is a lazy add-on at every level; the level-match rule only warns when one appears in a Level 1 packet
 
----
-
-### Level 3+: Extended Governance (Complexity score: 80-100)
-
-**Required Templates:** Same file set as Level 3, rendered at Level 3+.
-
-**Scaffold command:**
-```bash
-bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 3+ --path specs/###-name --name feature-name
-```
-
-**When to use:**
-- Multi-agent or multi-workstream coordination
-- High-risk architectural or governance-heavy work
-- Compliance requirements and formal approval tracking
-
-**Level 3+ expectations:**
-- AI execution protocol sections remain intact and project-specific
-- The Verification Checklist section inside `tasks.md` keeps its P0/P1/P2 protocol and sign-off section, and `acceptance-criteria.md` tracks closure; no level scaffolds a separate checklist file
-- Governance, approval, and stakeholder communication sections are populated
-
-**Enforcement:** Hard block if required Level 3 files are missing; quality gates rely on the `tasks.md` Verification Checklist, `acceptance-criteria.md` and validation scripts
-
 **If spec is a coordination-root packet:**
 
 - Replace the executive summary with a coordination overview.
@@ -359,13 +333,13 @@ submissions are duplicates.
 **Step 1: Scaffold or Render Template**
 ```bash
 bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level <N> --path specs/###-name --name feature-name
-# Where <N> is 1, 2, 3, or 3+ matching your documentation level
+# Where <N> is 1, 2, or 3 matching your documentation level
 ```
 
 **Step 2: Fill Metadata Block**
 - Set created date (today)
 - Set status (usually "draft" or "active")
-- Set level (1/2/3/3+)
+- Set level (1/2/3)
 - Set estimated LOC
 - Add other metadata as needed
 
@@ -493,7 +467,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/templates/inline-gate-renderer.
   --level 2 \
   --out-dir specs/###-name \
   .skilled/skills/system-spec-kit/templates/addons/acceptance-criteria.md.tmpl
-# Or render with --level 3+ when the packet is Level 3+
 ```
 
 **Sections to fill:**
@@ -751,7 +724,7 @@ Task tool -> @debug for specs/007-feature/
 5. **Use the canonical required filename** - `decision-record.md` (topic-specific ADR files are supplemental)
 6. **Keep sections relevant** - State "N/A" instead of deleting sections
 7. **Link sibling documents** - Cross-reference spec.md ↔ plan.md ↔ tasks.md
-8. **Document level changes** - Use `upgrade-level.sh` for level upgrades (recommended), then auto-populate placeholder content. Record the change in `implementation-summary.md` or in the spec.md CHANGE LOG section at Level 3+
+8. **Document level changes** - Use `upgrade-level.sh` for level upgrades (recommended), then auto-populate placeholder content. Record the change in `implementation-summary.md`
 9. **Keep history immutable** - Append to history, don't rewrite
 10. **Validate before coding** - Complete pre-implementation checklist first
 11. **Apply ToC policy consistently** - Only `research/research.md` may include a Table of Contents section; keep standard spec artifacts ToC-free
@@ -1181,7 +1154,6 @@ Templates are stored as `*.md.tmpl` files and rendered by Level:
 | Level 1 | `templates/spec-kit-docs.json` | spec.md, plan.md, tasks.md, implementation-summary.md |
 | Level 2 | `templates/spec-kit-docs.json` | Level 1 + acceptance-criteria.md |
 | Level 3 | `templates/spec-kit-docs.json` | Level 2 file set; decision-record.md and research/research.md stay lazy add-ons |
-| Level 3+ | `templates/spec-kit-docs.json` | Level 3 + governance sections |
 | Phase Parent | `templates/packet-types/phase-parent.spec.md.tmpl` | lean parent spec.md |
 
 **Level 1 Templates:**

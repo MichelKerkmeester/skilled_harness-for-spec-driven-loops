@@ -73,7 +73,7 @@ function expectAnchorsWellOrdered(content: string, label: string): void {
 }
 
 describe('manifest template golden snapshots', () => {
-  for (const level of ['1', '2', '3', '3+'] as RenderLevel[]) {
+  for (const level of ['1', '2', '3'] as RenderLevel[]) {
     it(`renders required docs for Level ${level} from manifest templates`, () => {
       const contract = resolveLevelContract(level);
       const lifecycleDocs = Object.values(contract.lifecycleRequiredDocs).flat();

@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { PACKET, sandbox, copy, runUpgrade, validate, validateJson, downgradeRows, manifest, upgradeManifestPath, clearUpgradeManifest, resetSandbox, commitChanges, writeLegacyPacket, nestedQuestionsSpec, setupSandbox, teardownSandbox } from './helpers/upgrade-legacy-harness';
 
 beforeAll(setupSandbox, 180_000);
-afterAll(teardownSandbox);
+afterAll(teardownSandbox, 180_000);
 
 describe('upgrade-legacy', () => {
   afterEach(resetSandbox, 60_000);

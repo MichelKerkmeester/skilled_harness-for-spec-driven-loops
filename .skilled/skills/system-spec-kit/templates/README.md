@@ -6,7 +6,7 @@ trigger_phrases:
   - "template system"
   - "spec kit templates"
   - "template manifest"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Templates
@@ -120,8 +120,7 @@ templates/
 ├── examples/
 │   ├── level-1/
 │   ├── level-2/
-│   ├── level-3/
-│   └── level-3+/
+│   └── level-3/
 └── scratch/
 ```
 
@@ -139,7 +138,7 @@ templates/
 | `core/plan.md.tmpl`                   | Renders implementation plan documents.                                           |
 | `core/tasks.md.tmpl`                  | Renders task breakdown documents.                                                |
 | `core/implementation-summary.md.tmpl` | Renders delivery summaries and continuity anchors.                               |
-| `addons/acceptance-criteria.md.tmpl`    | Renders the closure-gating acceptance criteria for Levels 2, 3 and 3+.           |
+| `addons/acceptance-criteria.md.tmpl`    | Renders the closure-gating acceptance criteria for Levels 2 and 3.               |
 | `addons/decision-record.md.tmpl`        | Renders architecture decision records.                                           |
 | `addons/handover.md.tmpl`               | Renders handover documents for memory-save workflows.                            |
 | `addons/goal.md.tmpl`                   | Renders the durable directive an operator sets as the session objective.        |
@@ -147,7 +146,7 @@ templates/
 | `addons/research.md.tmpl`               | Renders `research/research.md` research notes.                                   |
 | `addons/timeline.md.tmpl`               | Renders the chronological event log.                                             |
 | `EXTENSION-GUIDE.md`                      | Explains how maintainers add a new document type.                                |
-| `examples/`                               | Shows rendered output for Levels 1, 2, 3 and 3+. Phase-parent scaffolding is defined by the manifest template contract. |
+| `examples/`                               | Shows rendered output for Levels 1, 2 and 3. Phase-parent scaffolding is defined by the manifest template contract. |
 
 ---
 

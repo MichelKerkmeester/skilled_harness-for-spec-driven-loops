@@ -6,7 +6,7 @@ trigger_phrases:
   - "check-example-drift"
   - "example anchor drift"
   - "example description check"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Example drift guard
@@ -27,7 +27,7 @@ The guard calls `runtime/cli/utils/template-structure.js compare <level> <doc> <
 
 ### Level Coverage
 
-The guard checks Levels 1, 2, 3 and 3+ and fails when any of them has no example document, because a model reads the example at its own level.
+The guard checks Levels 1, 2 and 3 and fails when any of them has no example document, because a model reads the example at its own level.
 
 ### Description Check
 

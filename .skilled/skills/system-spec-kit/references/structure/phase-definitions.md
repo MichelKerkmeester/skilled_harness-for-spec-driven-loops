@@ -9,7 +9,7 @@ trigger_phrases:
   - "suggested phase counts"
 importance_tier: normal
 contextType: planning
-version: 1.6.7.0
+version: 1.6.8.0
 ---
 
 # Phase Definitions
@@ -22,7 +22,7 @@ This document defines the phase decomposition taxonomy, detection scoring, folde
 
 ### Purpose
 
-Phases are a **behavioral overlay** on the existing documentation level system (Levels 1-3+). They are NOT a new level tier. Instead, phases decompose a single complex specification into multiple independent child spec folders, each representing a distinct work stream.
+Phases are a **behavioral overlay** on the existing documentation level system (Levels 1-3). They are NOT a new level tier. Instead, phases decompose a single complex specification into multiple independent child spec folders, each representing a distinct work stream.
 
 **Key distinction:** Levels describe documentation depth (how thoroughly to document). Phases describe work decomposition (how to split large work into manageable parts).
 
@@ -61,7 +61,7 @@ Phase decomposition is suggested when BOTH conditions are met:
 - **Phase score threshold:** phase complexity score >= 25 (out of 50-point maximum, scored above)
 - **Level threshold:** documentation level >= 3 (from `recommend-level.sh` 100-point level scoring)
 
-> **Scoring systems clarification:** The 50-point phase complexity score (this section) is separate from the 100-point level recommendation score used by `recommend-level.sh`. The level score determines documentation depth (L1/L2/L3/L3+); the phase score determines whether to decompose into child folders. Both thresholds must be met independently.
+> **Scoring systems clarification:** The 50-point phase complexity score (this section) is separate from the 100-point level recommendation score used by `recommend-level.sh`. The level score determines documentation depth (L1/L2/L3); the phase score determines whether to decompose into child folders. Both thresholds must be met independently.
 
 If only one condition is met, the specification proceeds as a standard (non-phased) spec folder.
 
@@ -162,7 +162,7 @@ specs/###-parent-feature/
 │   ├── plan.md
 │   ├── tasks.md
 │   ├── acceptance-criteria.md # Level 2+
-│   ├── decision-record.md     # Level 3+
+│   ├── decision-record.md     # Level 3
 │   └── implementation-summary.md  # Created post-implementation
 ├── 002-api-layer/             # Phase 2 (same shape as 001)
 └── 003-frontend/              # Phase 3 (same shape as 001)
@@ -296,7 +296,7 @@ This validates:
 
 ### Reference Files
 - [sub-folder-versioning.md](./sub-folder-versioning.md) - Sequential versioning within spec folders (distinct from parallel phase decomposition)
-- level specifications reference - Complete Level 1-3+ requirements and progressive enhancement model
+- level specifications reference - Complete Level 1-3 requirements and progressive enhancement model
 - [validation-rules.md](../validation/validation-rules.md) - Validation rules reference
 
 ### Related Skills

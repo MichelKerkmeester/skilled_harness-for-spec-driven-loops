@@ -182,12 +182,6 @@ available_templates:
     tasks: .skilled/skills/system-spec-kit/templates/core/tasks.md.tmpl
     decision_record: .skilled/skills/system-spec-kit/templates/addons/decision-record.md.tmpl
     implementation_summary: .skilled/skills/system-spec-kit/templates/core/implementation-summary.md.tmpl
-  level_3_plus:
-    spec: .skilled/skills/system-spec-kit/templates/core/spec.md.tmpl
-    plan: .skilled/skills/system-spec-kit/templates/core/plan.md.tmpl
-    tasks: .skilled/skills/system-spec-kit/templates/core/tasks.md.tmpl
-    decision_record: .skilled/skills/system-spec-kit/templates/addons/decision-record.md.tmpl
-    implementation_summary: .skilled/skills/system-spec-kit/templates/core/implementation-summary.md.tmpl
   shared:
     research: .skilled/skills/system-spec-kit/templates/addons/research.md.tmpl
     handover: .skilled/skills/system-spec-kit/templates/addons/handover.md.tmpl

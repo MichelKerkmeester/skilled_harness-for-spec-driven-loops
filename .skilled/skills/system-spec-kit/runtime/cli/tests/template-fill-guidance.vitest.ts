@@ -8,7 +8,7 @@ import { renderInlineGates, type RenderLevel } from '../templates/inline-gate-re
 
 const SKILL_ROOT = path.resolve(__dirname, '../../..');
 const TEMPLATE_ROOT = path.join(SKILL_ROOT, 'templates');
-const LEVELS: RenderLevel[] = ['1', '2', '3', '3+'];
+const LEVELS: RenderLevel[] = ['1', '2', '3'];
 const DOCS = ['spec', 'plan', 'tasks', 'implementation-summary'] as const;
 
 const ANCHOR_COUNTS: Record<string, number> = {
@@ -24,10 +24,6 @@ const ANCHOR_COUNTS: Record<string, number> = {
   '3/plan': 12,
   '3/tasks': 21,
   '3/implementation-summary': 6,
-  '3+/spec': 13,
-  '3+/plan': 15,
-  '3+/tasks': 21,
-  '3+/implementation-summary': 6,
 };
 
 // An H3 that opens its own anchor is a section with its own fill note, so it splits from

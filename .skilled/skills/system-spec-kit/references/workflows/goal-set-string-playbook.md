@@ -12,7 +12,7 @@ trigger_phrases:
   - "durable slice"
 importance_tier: normal
 contextType: implementation
-version: 1.12.5.0
+version: 1.12.6.0
 ---
 
 # Goal Set-String Playbook
@@ -129,7 +129,7 @@ detail outranks any summary of it.
 DONE WHEN:
 - validate.sh --strict recursive over this packet exits 0
 - Every phase reports its acceptance criteria closeable
-- The document resolves to a template at 1/2/3/3+/phase and to nothing at review
+- The document resolves to a template at 1/2/3/phase and to nothing at review
 - A packet with no goal document validates exactly as before
 ```
 

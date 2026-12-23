@@ -8,7 +8,7 @@ trigger_phrases:
   - "save method selection"
 importance_tier: normal
 contextType: implementation
-version: 1.6.14.0
+version: 1.6.15.0
 ---
 
 # Memory Save Workflow - Context Preservation Methods
@@ -418,7 +418,7 @@ Each canonical doc section holds one kind of content. The eight categories below
 |----------|----------------|-------|
 | `narrative_progress` | `implementation-summary.md::what-built` | Substantive system or packet delta |
 | `narrative_delivery` | `implementation-summary.md::how-delivered` | Sequencing, gating, rollout, and verification path |
-| `decision` | `decision-record.md::adr-NNN` on L3/L3+ or `implementation-summary.md::decisions` on L1/L2 | Choice, tradeoff, rationale |
+| `decision` | `decision-record.md::adr-NNN` on L3 or `implementation-summary.md::decisions` on L1/L2 | Choice, tradeoff, rationale |
 | `handover_state` | `handover.md::session-notes` | Recent action, blocker, resume order, next safe action |
 | `research_finding` | `research/research.md::findings` | Investigation result or cited evidence |
 | `task_update` | `tasks.md::<phase-anchor>` | Task or checklist mutation |

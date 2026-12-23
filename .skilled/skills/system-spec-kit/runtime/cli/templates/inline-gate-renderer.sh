@@ -24,7 +24,7 @@ IFS= read -r -d '' FALLBACK_JS <<'NODE' || true
 'use strict';
 const fs = require('fs');
 
-const VALID_LEVELS = new Set(['1', '2', '3', '3+', 'phase', 'review', 'research']);
+const VALID_LEVELS = new Set(['1', '2', '3', 'phase', 'review', 'research']);
 const GATE_OPEN = /^\s*<!--\s*IF\s+(.+?)\s*-->\s*$/u;
 const GATE_CLOSE = /^\s*<!--\s*\/IF\s*-->\s*$/u;
 const GATE_EMPTY = /^\s*<!--\s*IF\s+(.+?)\s*-->\s*<!--\s*\/IF\s*-->\s*$/u;
@@ -246,7 +246,8 @@ function parseCliArgs(args) {
   if (levelIndex === -1 || !args[levelIndex + 1]) {
     return null;
   }
-  const level = args[levelIndex + 1];
+  // Older packets declare 3+, which reads as Level 3. The gate grammar stays without it.
+  const level = args[levelIndex + 1] === '3+' ? '3' : args[levelIndex + 1];
   const outDir = outDirIndex >= 0 ? args[outDirIndex + 1] : undefined;
   if (outDirIndex >= 0 && !outDir) {
     return null;
@@ -273,7 +274,7 @@ async function main() {
     if (parsed && 'error' in parsed) {
       console.error(`inline-gate-renderer: unknown option: ${parsed.error}`);
     }
-    console.error('Usage: inline-gate-renderer.sh --level <1|2|3|3+|phase|review|research> [--out-dir DIR file...] [template-file]');
+    console.error('Usage: inline-gate-renderer.sh --level <1|2|3|phase|review|research> [--out-dir DIR file...] [template-file]');
     process.exitCode = 2;
     return;
   }
