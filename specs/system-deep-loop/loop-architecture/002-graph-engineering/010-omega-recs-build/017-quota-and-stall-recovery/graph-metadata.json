@@ -10,7 +10,8 @@
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/004-stall-watchdog-evidence-check",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/005-account-failover-dispatch",
     "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/006-vibe-account-pools",
-    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/007-vibe-native-sign-in"
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/007-vibe-native-sign-in",
+    "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal"
   ],
   "manual": {
     "depends_on": [],
@@ -54,153 +55,20 @@
       ".skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md",
       ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "cli-guards.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/cli-guards.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "fanout-pool.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-pool.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "fanout-run.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "fallback-router.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/fallback-router.ts",
-        "source": "derived"
-      },
-      {
-        "name": "quota-recovery.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-recovery.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "quota-pool-registry.cjs",
-        "kind": "file",
-        "path": ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "fallback-router.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/runtime/feature-catalog/executor/fallback-router.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-deep-loop/runtime/lib/deep-loop/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Packet",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement When",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Too Many Requests",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Decision Record",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Operator Decisions",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Verbatim Operator Answers Each",
-        "kind": "proper_noun",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "text",
-        "kind": "technology",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Appendix: Verbatim Operator Answers",
-        "kind": "heading",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "Q001",
-        "kind": "heading",
-        "path": "decision-record.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "When a fan-out lineage dies on a provider refusal, `detectQuotaExhaustion` in `cli-guards.cjs` matches plain \"Too Many Requests\" lines as well as real allowance exhaustion, and `classifyLineageFailure` then marks every such lineage `quota` with `retryable: false`",
     "created_at": "2026-12-17T06:16:49Z",
-    "last_save_at": "2026-12-19T10:04:07.817Z",
+    "last_save_at": "2026-12-23T17:47:13.340Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:34a56124942b721c64018171885812af517d06c3b2227d2b266654572cf7ffb9",
+    "source_fingerprint": "sha256:ad0568063d4b45bb2da2c94f5b1574fae53b18e0c22a8189d9f06403c859c39a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "65a1ea4df5f72ee125256ecd4d75ee20c695baeeff4fe2eb7bc015b0cacfdf1d",
+      "spec.md": "fb17d8c061c53eb87ffac414287fe86aefa5875c0390ff657d0e8fe52d2534d6",
       "decision-record.md": "3702084a3974123419b4c7575d864ecc84c98524370044d52041d7d980aabb85"
     },
     "last_active_child_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/007-vibe-native-sign-in",

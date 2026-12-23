@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal",
+  "spec_folder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal",
+  "parent_id": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "pool removal",
+      "phase 8 pool removal",
+      "pool removal plan",
+      "pool removal tasks",
+      "pool removal implementation summary"
+    ],
+    "key_topics": [
+      "pool",
+      "removal",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "vibe",
+      "account",
+      "pools",
+      "left",
+      "code"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/SKILL.md",
+      ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/references/providers-and-models.md",
+      ".skilled/skills/system-cli-orchestration/cli-mistral-vibe/references/cli-reference.md",
+      ".skilled/skills/system-cli-orchestration/feature-catalog/mistral-vibe-dispatch-mode/mistral-vibe-dispatch-mode.md",
+      ".skilled/skills/system-deep-loop/runtime/scripts/lib/quota-pool-registry.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "The Vibe account pools left the code in phase 007, but the cli-mistral-vibe docs still explained Vibe by the pools it no longer has and one registry comment still described a Vibe pool home",
+    "created_at": "2026-12-23T17:45:57Z",
+    "last_save_at": "2026-12-23T17:47:07.328Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3f225bd4b94d70b8cb0f34e14005141fa9dc497f367632307e5968180ceb177d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6b4511d35bef2eb30b3ca21c42e6ccf8dfcd1c181e61b01126530e5f40855776",
+      "plan.md": "039ca7932ee8d6135453e9fd69c1c16efa0b0605bf5afb572a00ac355979c501",
+      "tasks.md": "7eb80b1b582ad8d3f5d29d4187397d73a21183eb00531372e7bd45c1357c6fbd",
+      "implementation-summary.md": "2ba5f705f01788722567f5bee1765785db4db1dc4f7d4a03aa524079746d8caf"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
