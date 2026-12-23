@@ -2,10 +2,10 @@
   "counts": {
     "duplicate-phrase": 51,
     "missing-frontmatter": 7386,
-    "ok": 22208,
+    "ok": 22217,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31219,
+  "documentsScanned": 31228,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "a44eae9db8565e1b78afb52e1e7e13af35a56dc7be500d3edc84635cbbcd96e6",
+  "manifestHash": "9f4364790b398b4c45559364a2c54769b5505416edf926550826fd5621605ea4",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48397,
+      "ok": 48418,
       "prose-sentence": 24,
       "single-token": 150,
       "stop-word-only": 1,

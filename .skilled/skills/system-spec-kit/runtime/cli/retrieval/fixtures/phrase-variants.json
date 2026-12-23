@@ -1,5 +1,5 @@
 {
-  "manifestHash": "a44eae9db8565e1b78afb52e1e7e13af35a56dc7be500d3edc84635cbbcd96e6",
+  "manifestHash": "9f4364790b398b4c45559364a2c54769b5505416edf926550826fd5621605ea4",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -71335,6 +71335,9 @@
     "mcp browser use 1 2 3 0": [
       "mcp-browser-use 1.2.3.0"
     ],
+    "mcp browser use 1 2 4 0": [
+      "mcp-browser-use 1.2.4.0"
+    ],
     "mcp browser use advisor routing": [
       "mcp-browser-use advisor routing"
     ],
@@ -71403,6 +71406,9 @@
     ],
     "mcp browser use v1 2 3 0": [
       "mcp-browser-use v1.2.3.0"
+    ],
+    "mcp browser use v1 2 4 0": [
+      "mcp-browser-use v1.2.4.0"
     ],
     "mcp child restart needed": [
       "mcp child restart needed"
@@ -73201,6 +73207,9 @@
     "mcp tooling 1 10 4 0": [
       "mcp-tooling 1.10.4.0"
     ],
+    "mcp tooling 1 10 5 0": [
+      "mcp-tooling 1.10.5.0"
+    ],
     "mcp tooling 1 2 0 0": [
       "mcp-tooling 1.2.0.0"
     ],
@@ -73440,6 +73449,9 @@
     ],
     "mcp tooling v1 10 4 0": [
       "mcp-tooling v1.10.4.0"
+    ],
+    "mcp tooling v1 10 5 0": [
+      "mcp-tooling v1.10.5.0"
     ],
     "mcp tooling v1 2 0 0": [
       "mcp-tooling v1.2.0.0"
@@ -96740,6 +96752,9 @@
     "quality gate result values": [
       "quality gate result values"
     ],
+    "quality gate route resources": [
+      "quality gate route resources"
+    ],
     "quality gate runner": [
       "quality gate runner"
     ],
@@ -108094,6 +108109,9 @@
     "route categories save command": [
       "route categories save command"
     ],
+    "route command resources": [
+      "route command resources"
+    ],
     "route diagram resources": [
       "route_diagram_resources"
     ],
@@ -115746,6 +115764,9 @@
     "sk code 3 12 14 0": [
       "sk-code 3.12.14.0"
     ],
+    "sk code 3 12 15 0": [
+      "sk-code 3.12.15.0"
+    ],
     "sk code 3 12 2 0": [
       "sk-code 3.12.2.0"
     ],
@@ -116886,6 +116907,9 @@
     "sk code quality 1 13 22 0": [
       "sk-code-quality 1.13.22.0"
     ],
+    "sk code quality 1 13 23 0": [
+      "sk-code-quality 1.13.23.0"
+    ],
     "sk code quality 1 13 3 0": [
       "sk-code-quality 1.13.3.0"
     ],
@@ -117047,6 +117071,9 @@
     ],
     "sk code quality v1 13 22 0": [
       "sk-code-quality v1.13.22.0"
+    ],
+    "sk code quality v1 13 23 0": [
+      "sk-code-quality v1.13.23.0"
     ],
     "sk code quality v1 13 3 0": [
       "sk-code-quality v1.13.3.0"
@@ -118070,6 +118097,9 @@
     ],
     "sk code v3 12 14 0": [
       "sk-code v3.12.14.0"
+    ],
+    "sk code v3 12 15 0": [
+      "sk-code v3.12.15.0"
     ],
     "sk code v3 12 2 0": [
       "sk-code v3.12.2.0"
@@ -120104,6 +120134,9 @@
     "sk design 3 0 5 0": [
       "sk-design 3.0.5.0"
     ],
+    "sk design 3 0 6 0": [
+      "sk-design 3.0.6.0"
+    ],
     "sk design advisor identity": [
       "sk-design advisor identity"
     ],
@@ -120798,6 +120831,9 @@
     "sk design v3 0 5 0": [
       "sk-design v3.0.5.0"
     ],
+    "sk design v3 0 6 0": [
+      "sk-design v3.0.6.0"
+    ],
     "sk doc": [
       "sk doc"
     ],
@@ -121043,6 +121079,9 @@
     ],
     "sk doc 4 0 0 0": [
       "sk-doc 4.0.0.0"
+    ],
+    "sk doc 4 0 1 0": [
+      "sk-doc 4.0.1.0"
     ],
     "sk doc aligned code readmes": [
       "sk-doc aligned code readmes"
@@ -121583,6 +121622,9 @@
     ],
     "sk doc v4 0 0 0": [
       "sk-doc v4.0.0.0"
+    ],
+    "sk doc v4 0 1 0": [
+      "sk-doc v4.0.1.0"
     ],
     "sk doc validation off switch": [
       "sk-doc validation off switch"
@@ -125600,6 +125642,9 @@
     ],
     "skip redispatch executor missing": [
       "skip redispatch executor missing"
+    ],
+    "skip router md": [
+      "skip ROUTER.md"
     ],
     "skip spec validation": [
       "skip spec validation"
@@ -132115,6 +132160,9 @@
     "system cli orchestration 2 1 10 0": [
       "system-cli-orchestration 2.1.10.0"
     ],
+    "system cli orchestration 2 1 11 0": [
+      "system-cli-orchestration 2.1.11.0"
+    ],
     "system cli orchestration 2 1 2 0": [
       "system-cli-orchestration 2.1.2.0"
     ],
@@ -132303,6 +132351,9 @@
     ],
     "system cli orchestration v2 1 10 0": [
       "system-cli-orchestration v2.1.10.0"
+    ],
+    "system cli orchestration v2 1 11 0": [
+      "system-cli-orchestration v2.1.11.0"
     ],
     "system cli orchestration v2 1 2 0": [
       "system-cli-orchestration v2.1.2.0"
@@ -132585,6 +132636,9 @@
     ],
     "system deep loop 2 3 14 0": [
       "system-deep-loop 2.3.14.0"
+    ],
+    "system deep loop 2 3 15 0": [
+      "system-deep-loop 2.3.15.0"
     ],
     "system deep loop 2 3 2 0": [
       "system-deep-loop 2.3.2.0"
@@ -132918,6 +132972,9 @@
     ],
     "system deep loop v2 3 14 0": [
       "system-deep-loop v2.3.14.0"
+    ],
+    "system deep loop v2 3 15 0": [
+      "system-deep-loop v2.3.15.0"
     ],
     "system deep loop v2 3 2 0": [
       "system-deep-loop v2.3.2.0"
@@ -133708,6 +133765,9 @@
     "system skilled bots 1 0 6 0": [
       "system-skilled-bots 1.0.6.0"
     ],
+    "system skilled bots 1 0 7 0": [
+      "system-skilled-bots 1.0.7.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -133761,6 +133821,9 @@
     ],
     "system skilled bots v1 0 6 0": [
       "system-skilled-bots v1.0.6.0"
+    ],
+    "system skilled bots v1 0 7 0": [
+      "system-skilled-bots v1.0.7.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"
