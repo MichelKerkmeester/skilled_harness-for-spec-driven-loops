@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/012-vibe-bot-sign-in",
+  "spec_folder": "system-skilled-bots/012-vibe-bot-sign-in",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "vibe bot sign in",
+      "vibe bots sign in on macos without",
+      "vibe bot sign in plan",
+      "vibe bot sign in tasks",
+      "012-vibe-bot-sign-in operator decisions",
+      "vibe bot sign in implementation summary"
+    ],
+    "key_topics": [
+      "vibe",
+      "bot",
+      "sign",
+      "bots",
+      "macos",
+      "without",
+      "plan",
+      "tasks",
+      "012-vibe-bot-sign-in",
+      "operator",
+      "decisions",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/executor-login.vitest.ts",
+      ".skilled/skills/system-skilled-bots/INSTALL-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
+      ".skilled/skills/system-skilled-bots/assets/bot-template.txt",
+      ".skilled/skills/system-skilled-bots/skilled-bot-creation/references/bot-definition.md"
+    ],
+    "entities": [],
+    "causal_summary": "A bot on `cli-mistral-vibe` inherits `MISTRALAPIKEY` from the shell that starts it",
+    "created_at": "2026-12-23T17:30:09Z",
+    "last_save_at": "2026-12-23T17:50:53.896Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a0170d86bdc1b9c4e93737c518303c8b842d24bbaa3d8f12bcf20bf204e8e85c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6fdbb9249f2c236e96905644632dd77f8f61d1e9b9ee5acb1d6b5958722d9b43",
+      "plan.md": "9cf8067dcb2b911139c6c205a143b6324ec2367bd04db3282bbb8b1f1674a1e0",
+      "tasks.md": "0fbc3f1b55e7d06d6c50b5b4d3a9e248c069d45cf0fe6210d3a5ca64fffc9700",
+      "decision-record.md": "c1cc23acc4e14559d4095a0ba322cbbd31e4be31621913d99103fc088ec81322",
+      "implementation-summary.md": "0441fd35659fae406256f0f1dfca328484915c7312daf725356aae0cd56f1b8e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
