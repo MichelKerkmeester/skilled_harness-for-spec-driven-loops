@@ -97,7 +97,7 @@ A test run counts only when it names at least one passed test.
 
 - [x] All tasks marked `[x]`. Evidence: no open task line is left.
 - [x] No `[B]` blocked tasks remaining
-- [x] The last report in `scratch/rounds/` is named in `acceptance-criteria.md`. It is `round-4.md`, in AC-023
+- [x] The last report in `scratch/rounds/` is named in `acceptance-criteria.md`. It is `round-9.md`, in AC-023
 <!-- /ANCHOR:completion -->
 
 ---

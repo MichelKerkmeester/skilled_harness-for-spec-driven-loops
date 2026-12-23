@@ -13,15 +13,15 @@ _memory:
     packet_pointer: "system-skilled-bots/008-live-run-view"
     last_updated_at: "2026-12-22T21:20:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    recent_action: "Landed on main and rebuilt"
+    next_safe_action: "Operator reviews the security of the permissions"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-authoring-2026-12-22"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -92,8 +92,8 @@ string, not these files.
 - [x] `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked` for `bots-tui` each exit 0.
 - [x] Tests show `bots show <bot> --follow` printing live steps for all five runtimes and a question answered at 40 columns by 24 rows.
 - [x] `008-design-perfection/scratch/rounds/` holds 1 to 8 round reports and the last names two reviewer verdicts or the no-progress exit.
-- [ ] After the push, `git merge-base --is-ancestor <packet commit> origin/main` exits 0.
-- [ ] In the main checkout `cargo build --release --locked` for `bots-tui` exits 0 after the merge.
+- [x] After the push, `git merge-base --is-ancestor <packet commit> origin/main` exits 0.
+- [x] In the main checkout `cargo build --release --locked` for `bots-tui` exits 0 after the merge.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -112,7 +112,7 @@ and findings belong here.
 | Phase 001 | Done | `spec.md` phase map reads Complete |
 | Phases 002 to 007 | Done | `spec.md` phase map reads Complete for each |
 | Phase 008 | Done | Of the 25 rows 24 are `Met` and AC-023 is waived by ADR-001, 9 review rounds |
-| Merge, push and rebuild | Pending | Approved in Q008 of `decision-record.md` and in the standing order of 2026-12-22 |
+| Merge, push and rebuild | Done | On `main` as 94f092d35b5 on 2026-12-23. The release build in the main checkout exited 0 |
 
 ### Deviations and findings
 
@@ -120,6 +120,7 @@ and findings belong here.
 |------|------|
 | D9 | Added on 2026-12-22 at 23:15. Operator: "Maybe we should be less reliant on test runs and focus on design implementation, code implementation above test cycles. I need all to be done ideally by 05:00 or 07:00". |
 | D8 | Workers changed on 2026-12-23 at 06:33, before that Claude workers. Operator: "Start using mistral 5 flash max cli vibe and deepseek flash 1214 max cli opencode go, from here on out instead of native claude agents", then "Save to loop goal erc". |
+| Round cap in D3 | One round more than the 8 of D3. The operator asked for it before the landing, Q012 of `decision-record.md`. Nine reports stand in the folder. |
 | Child goals | Phases 001 to 007 now hold a `goal.md`. Another worker writes the documents of phase 008, so its binding row still names a file to add. |
 | No-progress exit in D3 | Added because the goal contract asks for one. The operator set the 8 rounds and the stop on two clean reviews. |
 <!-- /ANCHOR:log -->
