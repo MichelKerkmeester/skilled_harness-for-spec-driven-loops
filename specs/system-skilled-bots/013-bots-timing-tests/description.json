@@ -1,0 +1,23 @@
+{
+  "specFolder": "system-skilled-bots/013-bots-timing-tests",
+  "description": "Repair the time-bound bots tests and the focus walk on slow machines",
+  "keywords": [
+    "repair",
+    "time-bound",
+    "bots",
+    "tests",
+    "focus",
+    "walk",
+    "slow",
+    "machines"
+  ],
+  "lastUpdated": "2026-12-23T20:06:19.994Z",
+  "specId": "013",
+  "folderSlug": "bots-timing-tests",
+  "parentChain": [
+    "system-skilled-bots"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

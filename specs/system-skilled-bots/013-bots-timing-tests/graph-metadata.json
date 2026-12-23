@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/013-bots-timing-tests",
+  "spec_folder": "system-skilled-bots/013-bots-timing-tests",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "bots timing tests",
+      "repair the time bound bots tests",
+      "bots timing tests plan",
+      "bots timing tests tasks",
+      "bots timing tests implementation summary"
+    ],
+    "key_topics": [
+      "bots",
+      "timing",
+      "tests",
+      "repair",
+      "time",
+      "bound",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "workflow",
+      "runtime"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/factory/capture.ts",
+      ".skilled/skills/system-skilled-bots/runtime/tests/run-steps-runner.vitest.ts"
+    ],
+    "entities": [],
+    "causal_summary": "The workflow Bots Runtime Tests failed on three pushes to `main` in a row on 2026-12-23, each time on one test that passes on a quiet computer",
+    "created_at": "2026-12-23T20:06:19Z",
+    "last_save_at": "2026-12-23T20:33:04.668Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f27f542ac2be22fc20920dc3a99d429574284f69be19fd7f026b7a766ba08ebe",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0eb1075f491827d4adfd3731c22be8b57eddef3951a606706526af5501501387",
+      "plan.md": "c24ce0278ad6b7135539be97df936742c17b17fe4f30d4873565044d3fe03793",
+      "tasks.md": "9729edc96a9d407872391d939ca2130e3c4e204622f408b1c9b9d540acca7ddc",
+      "implementation-summary.md": "a5cfd17fd71e6fbb8bc529814ac590b4c6794809e15e2b035a7d4bac842184b8"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
