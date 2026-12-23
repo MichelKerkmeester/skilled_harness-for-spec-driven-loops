@@ -504,17 +504,3 @@ For code review, see `deep-review` skill (`.skilled/skills/system-deep-loop/deep
 
 **Research path:** `/deep:research` → `/speckit:plan` → `/speckit:implement`
 **Review:** `/deep:review` → (if issues) `/speckit:plan` → `/speckit:implement`
-
-### Offline Optimization
-
-Convergence thresholds and recovery settings used by this command are a governed maintenance surface managed by the offline loop optimizer (042.004). The optimizer tunes deterministic numeric thresholds offline against real run traces and emits advisory-only candidate patches.
-
-**Key constraints:**
-- Optimization is offline only -- it does not run during live research sessions
-- Promotion is advisory-only until replay fixtures and behavioral suites exist
-- Prompt optimization is deferred future work (Phase 4b) and will use generated prompt packs, never direct agent markdown mutation
-
-**References:**
-- Optimizer configuration: `.skilled/skills/system-spec-kit/runtime/cli/optimizer/optimizer-manifest.json`
-- Tunable thresholds: `convergenceThreshold`, `stuckThreshold`, `maxIterations`
-- Convergence reference: `.skilled/skills/system-deep-loop/deep-research/references/convergence/convergence.md`

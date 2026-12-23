@@ -9,7 +9,7 @@ import { renderInlineGates } from '../templates/inline-gate-renderer';
 
 const tmpl = fs.readFileSync(path.resolve(__dirname, '../../../templates/addons/research.md.tmpl'), 'utf8');
 
-type RenderLevel = '1' | '2' | '3' | '3+' | 'phase';
+type RenderLevel = '1' | '2' | '3' | 'phase';
 
 function render(level: RenderLevel): string {
   return renderInlineGates(tmpl, level);
@@ -20,8 +20,7 @@ function lines(s: string): number {
 }
 
 describe('research.md.tmpl level gating', () => {
-  it('level 3, 3+, and phase render identically (full document)', () => {
-    expect(render('3')).toBe(render('3+'));
+  it('level 3 and phase render identically (full document)', () => {
     expect(render('3')).toBe(render('phase'));
     expect(render('3')).toContain('## 7. INTEGRATION PATTERNS');
     expect(render('3')).toContain('## 16. ACKNOWLEDGEMENTS');
@@ -45,7 +44,7 @@ describe('research.md.tmpl level gating', () => {
   });
 
   it('no render leaks inline gate markers', () => {
-    const levels: RenderLevel[] = ['1', '2', '3', '3+', 'phase'];
+    const levels: RenderLevel[] = ['1', '2', '3', 'phase'];
     for (const level of levels) {
       expect(render(level)).not.toContain('<!-- IF');
       expect(render(level)).not.toContain('<!-- /IF');

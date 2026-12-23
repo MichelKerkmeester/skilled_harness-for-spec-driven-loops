@@ -10,7 +10,7 @@ trigger_phrases:
   - "intake lock"
 importance_tier: important
 contextType: planning
-version: 1.6.3.0
+version: 1.6.4.0
 ---
 
 # Intake Contract Reference
@@ -43,7 +43,7 @@ All intake surfaces return the same `start_state`, `repair_mode`, relationship d
 **Inputs** (resolved by caller before entering the intake workflow):
 - `$ARGUMENTS` — optional feature description plus pre-binding flags
 - `--spec-folder=PATH` — explicit target (bypass auto-discovery)
-- `--level=N` — pre-set documentation level (1 / 2 / 3 / 3+)
+- `--level=N` — pre-set documentation level (1 / 2 / 3)
 - `--start-state=STATE` — pre-classified folder state
 - `--repair-mode=MODE` — pre-selected repair mode
 - `--record-relationships=yes|no` — relationship-capture toggle
@@ -52,7 +52,7 @@ All intake surfaces return the same `start_state`, `repair_mode`, relationship d
 - `--supersedes=PACKET_ID[,PACKET_ID...]` — seed supersedes
 - `--intake-only` — (plan.md only) halt after Emit phase
 
-> **Phase parent note.** When the invoking workflow targets a folder that already qualifies as a phase parent (≥1 NNN-named populated child), level selection and Level extension composition do not apply at the parent level. The intake publishes only the lean trio (`spec.md` + `description.json` + `graph-metadata.json`) using `templates/packet-types/phase-parent.spec.md.tmpl` as the parent scaffold. Heavy docs live in the children. Phase children created alongside the parent still go through the full Level 1–3+ contract for their assigned level.
+> **Phase parent note.** When the invoking workflow targets a folder that already qualifies as a phase parent (≥1 NNN-named populated child), level selection and Level extension composition do not apply at the parent level. The intake publishes only the lean trio (`spec.md` + `description.json` + `graph-metadata.json`) using `templates/packet-types/phase-parent.spec.md.tmpl` as the parent scaffold. Heavy docs live in the children. Phase children created alongside the parent still go through the full Level 1–3 contract for their assigned level.
 
 **Outputs** (returned to caller, or surfaced alongside caller-local preflight state when the invoking workflow emits both):
 - `feature_description` — free-text description
@@ -136,7 +136,7 @@ All missing inputs are gathered in a SINGLE consolidated prompt. Never split int
 
 - **Q0. Feature Description** — what the spec folder captures
 - **Q1. Target Folder State** — A) empty/create · B) partial/resume · C) repair metadata · D) populated/review
-- **Q2. Documentation Level** — recommendation from `recommend-level.sh`; keep or override to Level 1 / 2 / 3 / 3+
+- **Q2. Documentation Level** — recommendation from `recommend-level.sh`; keep or override to Level 1 / 2 / 3
 - **Q3. Record Relationships Now?** — A) No · B) Yes
 - **Q4+. Relationship Entries** (only if Q3 = Yes) — grouped `depends_on`, `related_to`, `supersedes` with `packet_id` key and dedup per relation type
 
@@ -152,7 +152,7 @@ Parse the response into the returned contract fields. In `:auto` mode, proceed o
 
 The Emit phase stages and commits three files atomically:
 
-1. `spec.md` — canonical specification (per Level 1 / 2 / 3 / 3+ template)
+1. `spec.md` — canonical specification (per Level 1 / 2 / 3 template)
 2. `description.json` — generated via `node .skilled/skills/system-spec-kit/runtime/cli/dist/spec-folder/generate-description.js <folder> <base>`
 3. `graph-metadata.json` — generated via backfill or authored with supersedes/depends_on from `manual_relationships`
 
@@ -280,7 +280,7 @@ Reads `handover.md` and `_memory.continuity` for `reentry_reason` and `resume_qu
 
 | Category | Paths |
 |----------|-------|
-| Spec-kit templates | `.skilled/skills/system-spec-kit/templates/` (Level 1 / 2 / 3 / 3+) |
+| Spec-kit templates | `.skilled/skills/system-spec-kit/templates/` (Level 1 / 2 / 3) |
 | Phase-parent template | `templates/packet-types/phase-parent.spec.md.tmpl` (lean trio template) |
 | Recommend-level helper | `.skilled/skills/system-spec-kit/runtime/cli/spec/recommend-level.sh` |
 | Create helper | `.skilled/skills/system-spec-kit/runtime/cli/spec/create.sh` |

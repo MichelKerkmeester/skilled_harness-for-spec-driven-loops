@@ -8,7 +8,7 @@ trigger_phrases:
   - "level mapping thresholds"
 importance_tier: normal
 contextType: planning
-version: 1.6.5.0
+version: 1.6.6.0
 ---
 
 # Level Selection Guide - Complexity Scoring Algorithm
@@ -30,7 +30,7 @@ Use this guide when deciding whether to follow the complexity recommendation or 
 > Use `--level N` with `.skilled/skills/system-spec-kit/runtime/cli/spec/create.sh` to select a level directly.
 
 The complexity detection system automatically analyzes task descriptions to:
-- Recommend appropriate documentation levels (1, 2, 3, or 3+)
+- Recommend appropriate documentation levels (1, 2, or 3)
 - Enable level-appropriate template features via COMPLEXITY_GATE markers
 - Scale section counts dynamically based on complexity
 
@@ -104,15 +104,7 @@ A series parent is the one exception. It groups separate small packets that chan
 | 45-69     | 2     | Verification | Complex tasks, full verification         |
 | 70+       | 3     | Full         | Critical/architectural, comprehensive    |
 
-**Level 3+ (Extended)** is an override applied on top of Level 3, not a separate score band. Coordination-root packets governing multi-phase efforts should use Level 3+ regardless of complexity score, as they require governance artifacts (phase maps, ADR records) not covered by Level 3.
-
-### Level 3+ (Extended) Features
-
-Level 3+ includes everything from Level 3 plus:
-- AI Execution Protocol section
-- Dependency graph visualization (ASCII/DAG)
-- No separate checklist file: the Verification Checklist stays a section inside `tasks.md`, as at Level 3, and `acceptance-criteria.md` gates closure
-- Sign-off requirements
+Coordination-root packets governing multi-phase efforts should use Level 3 regardless of complexity score.
 
 ---
 
@@ -131,9 +123,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh "Add OAuth2 auth
 
 # Create Level 3 spec folder
 bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh "Major architecture redesign" --level 3
-
-# Create Level 3+ spec folder (extended)
-bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh "Platform migration" --level 3+
 ```
 
 **Template Source:**
@@ -141,7 +130,6 @@ Templates are Level-gated manifest files rendered by `create.sh`:
 - Level 1 - spec.md, plan.md, tasks.md, implementation-summary.md
 - Level 2 - Level 1 plus acceptance-criteria.md
 - Level 3 - Level 2 file set; decision-record.md is a lazy add-on that `--with-lazy-addons` adds
-- Level 3+ - Level 3 file set with governance sections rendered by gate
 
 > **Source of truth for template LOC counts:** [level-specifications.md](./level-specifications.md)
 
@@ -151,14 +139,14 @@ Templates are Level-gated manifest files rendered by `create.sh`:
 
 Sections scale based on detected complexity:
 
-| Section | Level 1 | Level 2 | Level 3 | Level 3+ |
-|---------|---------|---------|---------|----------|
-| User Stories (spec.md) | 1-2 | 2-4 | 4-8 | 8-15 |
-| Phases (plan.md) | 2-3 | 3-5 | 5-8 | 8-12 |
-| Tasks (tasks.md) | 5-15 | 15-50 | 50-100+ | 100+ |
-| Checklist Items | 10-20 | 30-50 | 60-100 | 100-150 |
-| AI Protocol | None | None | Optional | Required |
-| Dependency Graph | None | Table | ASCII | Full DAG |
+| Section | Level 1 | Level 2 | Level 3 |
+|---------|---------|---------|---------|
+| User Stories (spec.md) | 1-2 | 2-4 | 4-8 |
+| Phases (plan.md) | 2-3 | 3-5 | 5-8 |
+| Tasks (tasks.md) | 5-15 | 15-50 | 50-100+ |
+| Checklist Items | 10-20 | 30-50 | 60-100 |
+| AI Protocol | None | None | Optional |
+| Dependency Graph | None | Table | ASCII |
 
 ---
 
@@ -171,10 +159,9 @@ Validates declared level matches actual content metrics:
 - User story count within expected range
 - Phase count within expected range
 - Task count within expected range
-- AI protocol present for Level 3+
 
 ### check-ai-protocols.sh
-For Level 3+ specs, validates AI protocol components:
+For Level 3 specs, warns when an AI protocol component is missing:
 - Pre-Task Checklist present
 - Execution Rules table present
 - Status Reporting Format present
@@ -212,13 +199,11 @@ Templates are selected from `templates/spec-kit-docs.json`:
 | Level 1 | `templates/spec-kit-docs.json` | Baseline templates (spec, plan, tasks, implementation-summary) |
 | Level 2 | `templates/spec-kit-docs.json` | Level 1 + acceptance-criteria.md |
 | Level 3 | `templates/spec-kit-docs.json` | Level 2 file set with architecture sections; add-ons stay lazy |
-| Level 3+ | `templates/spec-kit-docs.json` | Level 3 file set with governance sections |
 
 **Example paths:**
 - `templates/core/spec.md.tmpl` - Level-gated spec template
 - `templates/addons/acceptance-criteria.md.tmpl` - The closure-gate document scaffolded at Level 2 and above
 - `templates/addons/decision-record.md.tmpl` - Level-gated ADR template
-- `templates/core/spec.md.tmpl` - Level 3+ spec sections are rendered by gate
 
 ### Reference Documentation
 - [level-specifications.md](./level-specifications.md) - Complete level requirements

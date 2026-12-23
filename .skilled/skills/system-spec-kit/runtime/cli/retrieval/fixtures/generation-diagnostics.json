@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7391,
-    "ok": 22333,
+    "missing-frontmatter": 7374,
+    "ok": 22331,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31349,
+  "documentsScanned": 31330,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "b6162d4e81c8940dd848cd2fbee368280be3cd432cc3951c2cf4fbc59ba98b8f",
+  "manifestHash": "3cd31120e0ce7419f822d4784abce00b7da91f99112e36f110a4a617fa99a34d",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -28,16 +28,16 @@
       "prose-sentence": 15,
       "single-token": 344,
       "stop-word-only": 9,
-      "template-default": 22
+      "template-default": 17
     },
     "phrases": {
       "editor-fallback": 1,
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48574,
+      "ok": 48587,
       "prose-sentence": 24,
-      "single-token": 150,
+      "single-token": 151,
       "stop-word-only": 1,
       "template-default": 19
     }
@@ -30717,24 +30717,6 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/claim-continuity/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/conditional-fanin/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/contradiction-supersession/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/system-deep-loop/runtime/lib/council/README.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -30742,12 +30724,6 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-deep-loop/runtime/lib/coverage-graph/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/cycle-detection/README.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -30801,19 +30777,7 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/dispatch-receipts/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/system-deep-loop/runtime/lib/event-envelope/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/health-degeneration-harness/README.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
@@ -30843,79 +30807,13 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/next-focus/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/partial-failure-policy/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/path-coverage-termination/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/provenance-reduction/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/system-deep-loop/runtime/lib/replay-fingerprint/README.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {
       "category": "missing-frontmatter",
       "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/result-envelopes/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
       "path": ".skilled/skills/system-deep-loop/runtime/lib/sealed-reference-artifacts/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/semantic-communities/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/stopping-clocks/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/stream-fold-gauges/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/transactional-projections/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/voc-allocation/README.md",
-      "reason": "no trigger_phrases key in frontmatter"
-    },
-    {
-      "category": "missing-frontmatter",
-      "line": 2,
-      "path": ".skilled/skills/system-deep-loop/runtime/lib/write-set-conflict-graph/README.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {

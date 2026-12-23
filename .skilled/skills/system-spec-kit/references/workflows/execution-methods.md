@@ -8,7 +8,7 @@ trigger_phrases:
   - "context saving commands"
 importance_tier: normal
 contextType: implementation
-version: 1.6.3.0
+version: 1.6.4.0
 ---
 
 # Execution Methods Reference
@@ -211,7 +211,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/templates/inline-gate-renderer.
 | Level 1 | Core only |
 | Level 2 | Core + level2-verify addendum |
 | Level 3 | Core + level2-verify + level3-arch addendums |
-| Level 3+ | Core + all addendums |
 
 **When to Use:**
 - After modifying Level contract templates

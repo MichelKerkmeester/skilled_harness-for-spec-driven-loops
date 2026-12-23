@@ -26,11 +26,12 @@ _TEMPLATE_UTILS_LOADED=1
 
 # ───────────────────────────────────────────────────────────────
 # Get level-specific templates directory path.
-# Maps documentation level (1, 2, 3, 3+) to the appropriate folder.
+# Maps documentation level (1, 2, 3) to the appropriate folder. A packet that
+# still declares 3+ reads as Level 3.
 #
 # Usage: dir=$(get_level_templates_dir "2" "/path/to/templates")
 # Args:
-# $1 - Documentation level: 1, 2, 3, or 3+
+# $1 - Documentation level: 1, 2, or 3
 # $2 - Base templates directory path
 # Returns: Prints resolved directory path to stdout
 # ───────────────────────────────────────────────────────────────
@@ -40,8 +41,7 @@ get_level_templates_dir() {
     case "$level" in
         1) printf '%s\n' "$base_dir/level-1" ;;
         2) printf '%s\n' "$base_dir/level-2" ;;
-        3) printf '%s\n' "$base_dir/level-3" ;;
-        "3+"|4) printf '%s\n' "$base_dir/level-3+" ;;
+        3|"3+"|4) printf '%s\n' "$base_dir/level-3" ;;
         *) printf '%s\n' "$base_dir/level-1" ;;  # Default fallback
     esac
 }
@@ -198,12 +198,12 @@ _ensure_dest_within_dir() {
 _normalize_template_level() {
     local level_or_dir="$1"
     case "$level_or_dir" in
-        1|2|3|"3+"|phase|review|research) printf '%s\n' "$level_or_dir" ;;
+        1|2|3|phase|review|research) printf '%s\n' "$level_or_dir" ;;
+        "3+") printf '%s\n' "3" ;;
         phase-parent) printf '%s\n' "phase" ;;
         */level-1) printf '%s\n' "1" ;;
         */level-2) printf '%s\n' "2" ;;
-        */level-3) printf '%s\n' "3" ;;
-        */level-3+) printf '%s\n' "3+" ;;
+        */level-3|*/level-3+) printf '%s\n' "3" ;;
         */phase_parent) printf '%s\n' "phase" ;;
         *) printf '%s\n' "1" ;;
     esac
@@ -255,7 +255,7 @@ _inline_gate_renderer_path() {
 #
 # Usage: resolve_level_contract "3"
 # Args:
-# $1 - Documentation level: 1, 2, 3, 3+, or phase
+# $1 - Documentation level: 1, 2, 3, or phase
 # Returns: Prints contract JSON to stdout
 # ───────────────────────────────────────────────────────────────
 resolve_level_contract() {
@@ -276,7 +276,7 @@ resolve_level_contract() {
         node - "$level" "$manifest" <<'NODE'
 const fs = require('fs');
 const [level, manifestPath] = process.argv.slice(2);
-const VALID_LEVELS = new Set(['1', '2', '3', '3+', 'phase', 'review', 'research']);
+const VALID_LEVELS = new Set(['1', '2', '3', 'phase', 'review', 'research']);
 const DOCUMENT_NAME_RE = /^(?:[A-Za-z0-9][A-Za-z0-9_-]*\/)?[A-Za-z0-9][A-Za-z0-9_-]*\.md$/u;
 
 function contractError(cause) {

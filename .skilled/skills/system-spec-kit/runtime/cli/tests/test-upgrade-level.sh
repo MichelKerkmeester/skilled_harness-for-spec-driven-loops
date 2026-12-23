@@ -110,10 +110,19 @@ fi
 # Invalid --to value
 exit_code=0
 output=$(bash "$UPGRADE_SCRIPT" "$tmp_dir/spec-test" --to 5 2>&1) || exit_code=$?
-if [[ "$exit_code" -ne 0 ]] && echo "$output" | grep -qi "must be 2, 3, or 3+\|invalid"; then
+if [[ "$exit_code" -ne 0 ]] && echo "$output" | grep -qi "must be 2 or 3\|invalid"; then
     pass "Invalid --to value rejected (exit=$exit_code)"
 else
     fail "Expected non-zero + invalid level error; got exit=$exit_code, output: $output"
+fi
+
+# The retired level names the one that replaced it
+exit_code=0
+output=$(bash "$UPGRADE_SCRIPT" "$tmp_dir/spec-test" --to 3+ 2>&1) || exit_code=$?
+if [[ "$exit_code" -ne 0 ]] && echo "$output" | grep -q "no longer exists. Use --to 3"; then
+    pass "Retired --to 3+ is refused and names Level 3 (exit=$exit_code)"
+else
+    fail "Expected non-zero + a pointer to Level 3; got exit=$exit_code, output: $output"
 fi
 
 # ── Test 3: Missing spec.md ──────────────────────────────────
@@ -184,6 +193,18 @@ if [[ "$exit_code" -ne 0 ]] && echo "$output" | grep -qi "already at level 3\|al
     pass "Detects Level 3 from SPECKIT_LEVEL marker (exit=$exit_code)"
 else
     fail "Expected 'Already at Level 3'; got exit=$exit_code, output: $output"
+fi
+
+# A packet that still declares 3+ reads as Level 3, so there is nothing to upgrade
+mkdir -p "$tmp_dir2/retired-level"
+sed 's/SPECKIT_LEVEL: 3/SPECKIT_LEVEL: 3+/' "$tmp_dir2/marker-detect/spec.md" > "$tmp_dir2/retired-level/spec.md"
+
+exit_code=0
+output=$(bash "$UPGRADE_SCRIPT" "$tmp_dir2/retired-level" --to 3 2>&1) || exit_code=$?
+if [[ "$exit_code" -ne 0 ]] && echo "$output" | grep -qF "Already at Level 3+"; then
+    pass "Declared 3+ counts as Level 3 (exit=$exit_code)"
+else
+    fail "Expected 'Already at Level 3+'; got exit=$exit_code, output: $output"
 fi
 
 # An undeclared level falls back to the files present. The save step writes

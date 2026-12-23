@@ -9,12 +9,12 @@ trigger_phrases:
   - "phase parent structure"
 importance_tier: normal
 contextType: planning
-version: 1.6.1.0
+version: 1.6.2.0
 ---
 
 # Phase System
 
-The phase system decomposes complex specifications into independently trackable child spec folders. Phases are a **behavioral overlay** on existing documentation levels (Levels 1-3+), not a new level tier. Levels describe documentation depth; phases describe work decomposition.
+The phase system decomposes complex specifications into independently trackable child spec folders. Phases are a **behavioral overlay** on existing documentation levels (Levels 1-3), not a new level tier. Levels describe documentation depth; phases describe work decomposition.
 
 ---
 
@@ -22,7 +22,7 @@ The phase system decomposes complex specifications into independently trackable 
 
 ### Purpose
 
-The phase system is a behavioral overlay on existing documentation levels (Levels 1-3+), not a new level tier, that decomposes complex specifications into independently trackable child spec folders. Levels describe documentation depth; phases describe work decomposition.
+The phase system is a behavioral overlay on existing documentation levels (Levels 1-3), not a new level tier, that decomposes complex specifications into independently trackable child spec folders. Levels describe documentation depth; phases describe work decomposition.
 
 ### When to Use
 

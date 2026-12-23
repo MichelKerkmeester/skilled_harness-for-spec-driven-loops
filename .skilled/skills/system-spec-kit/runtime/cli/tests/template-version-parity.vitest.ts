@@ -65,10 +65,10 @@ describe('template version parity', () => {
     }
   });
 
-  it('keeps the lazy add-on list identical across the four numbered levels', () => {
+  it('keeps the lazy add-on list identical across the three numbered levels', () => {
     const manifest = loadManifest();
     const base = [...manifest.levels['1'].lazyAddonDocs].sort();
-    for (const level of ['2', '3', '3+']) {
+    for (const level of ['2', '3']) {
       expect([...manifest.levels[level].lazyAddonDocs].sort(), `level ${level}`).toEqual(base);
     }
   });

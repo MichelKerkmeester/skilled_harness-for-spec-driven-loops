@@ -78,6 +78,16 @@ describe('create.sh option parsing', () => {
     expect(specsEntries()).toEqual(before);
   });
 
+  it('refuses the retired level 3+, names level 3 and writes nothing', () => {
+    const before = specsEntries();
+    const result = run(['--level', '3+', 'Retired level title']);
+
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toContain('--level 3+ no longer exists. Use --level 3');
+    expect(specsEntries()).toEqual(before);
+  });
+
   it('still writes goal.md for --with-goal', () => {
     const result = run(['--level', '1', '--with-goal', 'Goal flag title']);
     expect(result.status, result.stderr).toBe(0);

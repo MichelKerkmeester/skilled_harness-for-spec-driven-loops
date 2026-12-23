@@ -131,7 +131,7 @@ validator_actual_result() {
         printf '%s\n' "fail"
     elif [[ "$exit_code" -eq 1 ]]; then
         printf '%s\n' "fail"
-    elif printf '%s\n' "$output" | grep -Eq 'Summary: Errors: 0[[:space:]]+Warnings: [1-9][0-9]*|warnings=[1-9][0-9]*'; then
+    elif grep -Eq 'Summary: Errors: 0[[:space:]]+Warnings: [1-9][0-9]*|warnings=[1-9][0-9]*' <<< "$output"; then
         printf '%s\n' "warn"
     else
         printf '%s\n' "pass"
@@ -340,7 +340,7 @@ ${test_entry}"
     
     # Compare
     if [[ "$actual" = "$expect" ]]; then
-        if [[ -n "$expected_rule" ]] && ! printf '%s\n' "$output" | grep -Fq "$expected_rule"; then
+        if [[ -n "$expected_rule" ]] && ! grep -Fq "$expected_rule" <<< "$output"; then
             echo -e "${RED}✗${NC} $name ${DIM}[${time_display}]${NC}"
             echo -e "  ${RED}Expected rule marker not found:${NC} $expected_rule" >&2
             echo -e "  ${DIM}Output:${NC}"

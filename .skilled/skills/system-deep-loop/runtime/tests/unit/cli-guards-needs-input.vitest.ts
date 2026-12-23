@@ -69,6 +69,32 @@ describe('classifyLineageFailure needs_input', () => {
   });
 });
 
+describe('classifyLineageFailure salvage and exit record', () => {
+  it('retries a sweep that recovered some iterations and lost others, and keeps its counts', () => {
+    expect(classifyLineageFailure({ exitCode: 0, salvage: { salvaged: 1, failed: 1 } })).toEqual({
+      failure_class: 'artifact_miss',
+      retry_verdict: 'transient',
+      retryable: true,
+      exit_code: 0,
+      timed_out: false,
+      salvage: { salvaged: 1, failed: 1 },
+      reset_at: null,
+    });
+  });
+
+  it('keeps the exit code of a plain failure and does not retry it', () => {
+    expect(classifyLineageFailure({ exitCode: 2, timedOut: false, salvage: null })).toEqual({
+      failure_class: 'exit',
+      retry_verdict: 'fatal',
+      retryable: false,
+      exit_code: 2,
+      timed_out: false,
+      salvage: null,
+      reset_at: null,
+    });
+  });
+});
+
 describe('quota exhaustion', () => {
   it('finds a provider refusal in stderr and keeps its wording', () => {
     const stderr = 'starting session\nYour weekly usage quota has been exhausted\n';

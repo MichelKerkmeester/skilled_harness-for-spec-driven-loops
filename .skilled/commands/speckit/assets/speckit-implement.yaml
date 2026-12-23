@@ -211,9 +211,6 @@ available_templates:
   level_3:
     tasks: .skilled/skills/system-spec-kit/templates/core/tasks.md.tmpl
     implementation_summary: .skilled/skills/system-spec-kit/templates/core/implementation-summary.md.tmpl
-  level_3_plus:
-    tasks: .skilled/skills/system-spec-kit/templates/core/tasks.md.tmpl
-    implementation_summary: .skilled/skills/system-spec-kit/templates/core/implementation-summary.md.tmpl
   shared:
     handover: .skilled/skills/system-spec-kit/templates/addons/handover.md.tmpl
     debug_delegation: .skilled/skills/system-spec-kit/templates/addons/debug-delegation.md.tmpl

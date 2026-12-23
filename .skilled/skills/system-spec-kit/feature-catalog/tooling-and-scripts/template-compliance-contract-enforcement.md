@@ -7,7 +7,7 @@ trigger_phrases:
   - structural validation on first write
   - agent spec authoring contract
   - anchor-to-H2 mapping
-version: 1.6.0.16
+version: 1.6.1.0
 ---
 
 # Template Compliance Contract Enforcement
@@ -36,7 +36,7 @@ The system comprises 4 components spanning references, agent definitions, and va
 
 ### Shared Contract Source of Truth
 
-**1. Shared reference file (`references/validation/template-compliance-contract.md`):** Canonical source of truth for structural contracts at all documentation levels (L1, L2, L3, L3+). Generated from `template-structure.js loadTemplateContract()` output. Defines the exact heading hierarchy, required anchors, and enforcement rules that all agents must follow. Versioned at 1.0.0.
+**1. Shared reference file (`references/validation/template-compliance-contract.md`):** Canonical source of truth for structural contracts at all documentation levels (L1, L2, L3). Generated from `template-structure.js loadTemplateContract()` output. Defines the exact heading hierarchy, required anchors, and enforcement rules that all agents must follow. Versioned at 1.0.0.
 
 ### Agent Knowledge Embedding (Layer 1)
 
@@ -58,7 +58,7 @@ The system comprises 4 components spanning references, agent definitions, and va
 
 | File | Layer | Role |
 |------|-------|------|
-| `.skilled/skills/system-spec-kit/references/validation/template-compliance-contract.md` | Reference | Canonical structural contract for L1-L3+ |
+| `.skilled/skills/system-spec-kit/references/validation/template-compliance-contract.md` | Reference | Canonical structural contract for L1-L3 |
 | `.skilled/skills/system-spec-kit/runtime/cli/utils/template-structure.js` | Engine | Contract extraction CLI |
 
 ---

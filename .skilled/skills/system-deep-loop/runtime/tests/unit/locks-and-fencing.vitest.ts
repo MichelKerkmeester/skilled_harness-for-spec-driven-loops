@@ -829,6 +829,39 @@ describe('guarded state, fan-out, and resume mutations', () => {
     });
   });
 
+  it('reads no state before the first write and refuses stored state whose digest does not match', async () => {
+    const root = temporaryRoot('state-integrity');
+    const coordinator = createCoordinator(root, createClock());
+    const store = new FencedStateStore(root, coordinator);
+    const resource = checkpointResource();
+    expect(store.readVerified<ControlState>(resource)).toBeNull();
+
+    await store.replace<ControlState>({
+      lease: await coordinator.acquire(acquireRequest(resource, 'worker-a')),
+      expectedVersion: 0,
+      continuityIdentity: 'continuity-1',
+      nextState: { status: 'waiting', dispatchCount: 0 },
+    });
+    const { resourceDigest } = canonicalizeProtectedResource(resource);
+    const statePath = join(root, 'fenced-protected-state-v1', `${resourceDigest}.json`);
+    const stored = JSON.parse(readFileSync(statePath, 'utf8')) as { state: ControlState };
+    writeFileSync(statePath, JSON.stringify({
+      ...stored,
+      state: { ...stored.state, dispatchCount: 1 },
+    }), 'utf8');
+
+    let failure: unknown;
+    try {
+      store.readVerified<ControlState>(resource);
+    } catch (error: unknown) {
+      failure = error;
+    }
+    expect(failure).toMatchObject({
+      code: LocksAndFencingErrorCodes.MALFORMED_STATE,
+      message: 'Protected state integrity digest does not match',
+    });
+  });
+
   it.each(mutableResourceCases())(
     'rejects stale $label mutations after a successor epoch',
     async ({ label, resource }) => {

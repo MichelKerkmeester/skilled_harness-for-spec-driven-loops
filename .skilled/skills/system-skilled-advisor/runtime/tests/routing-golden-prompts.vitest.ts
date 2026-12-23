@@ -36,7 +36,6 @@ process.env.SPECKIT_SKILL_ADVISOR_FORCE_LOCAL = '1';
 process.env.VITEST = 'true';
 delete process.env.SPECKIT_ADVISOR_LANE_WEIGHTS_JSON;
 delete process.env.SPECKIT_ADVISOR_LANE_SHADOW_WEIGHTS_JSON;
-delete process.env.SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW;
 
 const { scoreAdvisorPrompt } = await import('../lib/scorer/fusion.js');
 const { COMPILED_ROUTING_HUBS } = await import('../lib/compiled-routing-flag.js');

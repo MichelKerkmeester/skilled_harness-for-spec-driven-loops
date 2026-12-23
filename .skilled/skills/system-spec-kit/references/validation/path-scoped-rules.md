@@ -8,7 +8,7 @@ trigger_phrases:
   - "location-based validation"
 importance_tier: important
 contextType: implementation
-version: 2.1.5.0
+version: 2.1.6.0
 ---
 
 # Path-Scoped Validation Rules - Location-Based Validation
@@ -24,7 +24,7 @@ Open this when a file sits somewhere unusual, such as a scratch or template dire
 Path-scoped rules apply different validation to each file based on file location, documentation level and file type:
 
 - File location (scratch/, memory/, templates/)
-- Documentation level (1/2/3/3+/phase parent)
+- Documentation level (1/2/3/phase parent)
 - File type (spec.md, decision-record.md, etc.)
 
 ### When to Use

@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Feature Catalog"
 description: "Unified reference combining the complete feature inventory and current-reality reference for the deep-review review-loop system."
-version: 1.11.14.0
+version: 1.11.15.0
 ---
 
 # deep-review: Feature Catalog
@@ -567,11 +567,11 @@ See [`severity-system/quality-gates.md`](../feature-catalog/severity-system/qual
 
 #### Description
 
-Applies the shared minimum-iteration floor, fail-closed stop policy, runtime capability validation, and optimizer invariant locks to review mode.
+Applies the shared minimum-iteration floor, fail-closed stop policy and runtime capability validation to review mode.
 
 #### How It Works
 
-`deep-review-config.json` declares `antiConvergence.minIterations = 2`, `convergenceMode = "default"`, and `stopPolicy = "fail-closed"`. The runtime capability matrix repeats the fail-closed policy, the shared resolver rejects missing or permissive policy, and the optimizer manifest locks convergence mode while rejecting `minIterations > maxIterations` candidates.
+`deep-review-config.json` declares `antiConvergence.minIterations = 2`, `convergenceMode = "default"`, and `stopPolicy = "fail-closed"`. The runtime capability matrix repeats the fail-closed policy, and the shared resolver rejects missing or permissive policy.
 
 #### Source Files
 

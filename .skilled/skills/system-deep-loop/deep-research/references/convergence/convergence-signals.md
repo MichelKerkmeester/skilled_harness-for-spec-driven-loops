@@ -11,7 +11,7 @@ trigger_phrases:
   - "convergence threshold tuning"
 importance_tier: normal
 contextType: implementation
-version: 1.14.3.0
+version: 1.14.4.0
 ---
 
 # Convergence Signals Reference
@@ -214,5 +214,3 @@ Dashboard and registry fields derived from these signals are documented in `../s
 | Faster completion | Raise `convergenceThreshold`, lower `maxIterations` |
 | More stuck recovery | Lower `stuckThreshold` cautiously |
 | Fewer false stops | Keep legal-stop and graph gates enabled |
-
-Optimizer-managed fields are described in `convergence-reference-only.md`. Optimizer proposals are advisory and do not override locked stop-contract fields.

@@ -85,12 +85,5 @@
     "findings-registry.json": "auto-generated",
     "iteration-*.md": "write-once",
     "research/research.md": "mutable"
-  },
-  "_optimizerManaged": {
-    "description": "Fields managed by the offline loop optimizer (042.004). See optimizer-manifest.json for the canonical tunable/locked field registry.",
-    "manifestPath": ".skilled/skills/system-spec-kit/runtime/cli/optimizer/optimizer-manifest.json",
-    "tunableFields": ["convergenceThreshold", "stuckThreshold", "maxIterations"],
-    "lockedFields": ["lineage", "reducer", "fileProtection", "sessionId", "status", "antiConvergence.convergenceMode", "antiConvergence.depthMode", "antiConvergence.stopPolicy"],
-    "promotionMode": "advisory-only"
   }
 }

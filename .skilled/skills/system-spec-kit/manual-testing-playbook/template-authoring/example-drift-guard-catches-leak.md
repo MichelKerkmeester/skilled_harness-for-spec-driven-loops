@@ -1,7 +1,7 @@
 ---
 title: "479 -- Example drift guard catches a leaked description"
 description: "This scenario validates that the example drift guard passes a clean tree and fails a copy whose description holds a leaked comment tail."
-version: 1.0.2.0
+version: 1.0.3.0
 id: template-authoring-example-drift-guard-catches-leak
 ---
 
@@ -27,7 +27,7 @@ Operators run the guard twice, once on the clean tree and once on a copy with on
 - Prompt: `Check every template example for drift, then prove the guard notices a description that leaked the end of an HTML comment.`
 - Preconditions: A checkout with Node, bash, perl, `rg` and `awk` on PATH, and `runtime/cli/spec/check-example-drift.sh` present. The scenario needs no network.
 - Expected execution process: Run the guard on the tree, copy one example into a scratch folder, inject a leaked comment tail into its description, run the guard on the scratch folder, then remove the scratch folder.
-- Expected signals: The clean run prints `EXAMPLE_DRIFT_OK` and exits 0. The broken run exits 1 and prints five `FAIL` lines: one with `description holds an HTML comment tail`, one with `description does not end with a period`, because the injected tail now follows the period, and three with `no example docs`, because the scratch tree holds only a Level 2 example and the guard requires one at Levels 1, 2, 3 and 3+. The broken run does not print `EXAMPLE_DRIFT_OK`.
+- Expected signals: The clean run prints `EXAMPLE_DRIFT_OK` and exits 0. The broken run exits 1 and prints four `FAIL` lines: one with `description holds an HTML comment tail`, one with `description does not end with a period`, because the injected tail now follows the period, and two with `no example docs`, because the scratch tree holds only a Level 2 example and the guard requires one at Levels 1, 2 and 3. The broken run does not print `EXAMPLE_DRIFT_OK`.
 - Desired user-visible outcome: The operator sees the guard accept the tree and reject the injected defect.
 - Pass/fail: PASS if the clean run exits 0 with `EXAMPLE_DRIFT_OK` and the broken run exits 1 with the description failure. FAIL if either run returns the other verdict.
 
@@ -84,7 +84,7 @@ test ! -d "$OUT" && echo "cleanup=ok"
 
 ### Expected
 
-Step 1 prints `clean_exit=0`, then `EXAMPLE_DRIFT_OK`. Step 2 prints a description line that ends with `leaked -->"`. Step 3 prints `broken_exit=1`, then `1`, then `5`, then `3`, then `0`. The five `FAIL` lines are the comment-tail failure, a `description does not end with a period` failure on the same file, and `no example docs` for Level 1, Level 3 and Level 3+. Step 4 prints `cleanup=ok`.
+Step 1 prints `clean_exit=0`, then `EXAMPLE_DRIFT_OK`. Step 2 prints a description line that ends with `leaked -->"`. Step 3 prints `broken_exit=1`, then `1`, then `4`, then `2`, then `0`. The four `FAIL` lines are the comment-tail failure, a `description does not end with a period` failure on the same file, and `no example docs` for Level 1 and Level 3. Step 4 prints `cleanup=ok`.
 
 ### Evidence
 
@@ -95,8 +95,8 @@ Step 1 prints `clean_exit=0`, then `EXAMPLE_DRIFT_OK`. Step 2 prints a descripti
 
 ### Pass / Fail
 
-- **Pass**: The clean run exits 0 with `EXAMPLE_DRIFT_OK`, and the broken run exits 1 with exactly one comment-tail failure, five `FAIL` lines in all, three of them `no example docs`, and no `EXAMPLE_DRIFT_OK`.
-- **Fail**: The clean run fails, the broken run passes, the comment-tail count is not 1, or the `FAIL` count is not 5.
+- **Pass**: The clean run exits 0 with `EXAMPLE_DRIFT_OK`, and the broken run exits 1 with exactly one comment-tail failure, four `FAIL` lines in all, two of them `no example docs`, and no `EXAMPLE_DRIFT_OK`.
+- **Fail**: The clean run fails, the broken run passes, the comment-tail count is not 1, or the `FAIL` count is not 4.
 
 ### Failure Triage
 

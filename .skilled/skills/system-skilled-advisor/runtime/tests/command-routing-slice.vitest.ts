@@ -40,7 +40,7 @@ const RECAPTURE = BASELINE_READ_PATH === BASELINE_PATH
   ? 'node scripts/routing-accuracy/capture-command-routing-baseline.mjs --write'
   : 'node scripts/routing-accuracy/capture-command-routing-baseline.mjs > scripts/routing-accuracy/command-routing-baseline.host.json';
 
-// The capture projects these seven names to score reproducibly. A harness imports
+// The capture projects these six names to score reproducibly. A harness imports
 // the module and scores in process, so the projection has to be undone before
 // the call returns or it silently changes how every later test scores.
 const PROJECTED_ENV = [
@@ -49,7 +49,6 @@ const PROJECTED_ENV = [
   'PYTHONDONTWRITEBYTECODE',
   'SPECKIT_ADVISOR_LANE_WEIGHTS_JSON',
   'SPECKIT_ADVISOR_LANE_SHADOW_WEIGHTS_JSON',
-  'SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW',
   'SPECKIT_PRIVATE_SKILL_ROOTS',
 ] as const;
 

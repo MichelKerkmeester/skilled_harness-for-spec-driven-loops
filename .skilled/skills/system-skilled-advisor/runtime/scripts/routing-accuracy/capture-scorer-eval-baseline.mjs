@@ -55,7 +55,6 @@ process.env.SPECKIT_SKILL_ADVISOR_FORCE_LOCAL = '1';
 process.env.PYTHONDONTWRITEBYTECODE = '1';
 delete process.env.SPECKIT_ADVISOR_LANE_WEIGHTS_JSON;
 delete process.env.SPECKIT_ADVISOR_LANE_SHADOW_WEIGHTS_JSON;
-delete process.env.SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW;
 // Private `local-*` skills linked in through this variable live outside the
 // checkout, so a baseline measured on a clean checkout must not see them.
 delete process.env.SPECKIT_PRIVATE_SKILL_ROOTS;

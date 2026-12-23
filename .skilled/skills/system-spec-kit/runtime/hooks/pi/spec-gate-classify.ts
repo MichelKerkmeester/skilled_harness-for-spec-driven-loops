@@ -44,7 +44,6 @@ export default function specGateClassify(pi: ExtensionAPI): void {
         sessionID,
         projectDir: ctx.cwd,
         env: process.env,
-        runtimeLabel: "Pi",
       });
       if (question && !ctx.hasUI) {
         // No dialog exists in this mode, so hand the model the deferral once:

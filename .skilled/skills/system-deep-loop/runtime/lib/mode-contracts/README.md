@@ -9,7 +9,7 @@ description: "Defines the contract shape and the required substrate-port types e
 
 ## 1. OVERVIEW
 
-The shared plug-in interface that every `system-deep-loop` workflow mode (research and review) must satisfy to run on the common runtime. `mode-contract-types.ts` fixes the contract shape: resume snapshot, certificate, convergence hooks and provided capabilities. `substrate-ports.ts` declares the runtime-service port types a mode is given (ledger, budget authority, lease coordinator, health projector, sealed artifact store, gauge registry). The module holds types plus frozen contract constants. `index.ts` re-exports four of those constants as runtime values (`MODE_CONTRACT_INTERFACE_VERSION`, `MODE_CONTRACT_SHAPE`, `ModeConvergenceHookSet` and `ModeProvidedCapabilities`) and every `mode-contract-types.ts` export as a type.
+The shared plug-in interface that every `system-deep-loop` workflow mode (research and review) must satisfy to run on the common runtime. `mode-contract-types.ts` fixes the contract shape: resume snapshot, certificate, convergence hooks and provided capabilities. `substrate-ports.ts` declares the runtime-service port types a mode is given (ledger, budget authority, lease coordinator, sealed artifact store). Services without a module in this tree are opaque handles. The module holds types plus frozen contract constants. `index.ts` re-exports four of those constants as runtime values (`MODE_CONTRACT_INTERFACE_VERSION`, `MODE_CONTRACT_SHAPE`, `ModeConvergenceHookSet` and `ModeProvidedCapabilities`) and every `mode-contract-types.ts` export as a type.
 
 ---
 
@@ -18,7 +18,7 @@ The shared plug-in interface that every `system-deep-loop` workflow mode (resear
 | File | Purpose |
 |------|---------|
 | `mode-contract-types.ts` | The shared contract every workflow mode must satisfy (resume snapshot, certificate, convergence hooks) |
-| `substrate-ports.ts` | The substrate-port types (ledger, budget authority, lease coordinator, health projector, sealed artifact store, gauge registry) a mode is given. `mode-contract-types.ts` consumes them |
+| `substrate-ports.ts` | The substrate-port types (ledger, budget authority, lease coordinator, sealed artifact store and opaque host services) a mode is given. `mode-contract-types.ts` consumes them |
 | `index.ts` | Public API barrel: re-exports four contract constants as values and the `mode-contract-types.ts` surface as types |
 
 ---

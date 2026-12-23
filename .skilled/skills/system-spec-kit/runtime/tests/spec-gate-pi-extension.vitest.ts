@@ -13,18 +13,6 @@ import { execFileSync } from "node:child_process";
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
-// Points at the advisor's built policy-plan module, the file the guard core itself
-// imports; the check below turns an unbuilt checkout into a build hint.
-const advisorPolicyPlan = new URL(
-  "../../../system-skilled-advisor/runtime/dist/runtime/lib/policy-plan.js",
-  import.meta.url,
-);
-if (!existsSync(advisorPolicyPlan)) {
-  throw new Error(
-    "spec-gate-core imports system-skilled-advisor/runtime/dist/runtime/lib/policy-plan.js, which this checkout has not built. Run: bash .skilled/skills/sk-git/scripts/worktree-naming.sh provision",
-  );
-}
-
 const { default: specGateClassify } = await import("../hooks/pi/spec-gate-classify");
 const { default: specGateEnforce } = await import("../hooks/pi/spec-gate-enforce");
 const core = await import("../hooks/lib/spec-gate/spec-gate-core.mjs");

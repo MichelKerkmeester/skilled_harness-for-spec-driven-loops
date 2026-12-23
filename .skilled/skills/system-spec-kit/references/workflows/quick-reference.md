@@ -8,7 +8,7 @@ trigger_phrases:
   - "quick troubleshooting lookup"
 importance_tier: normal
 contextType: general
-version: 1.6.13.0
+version: 1.6.14.0
 ---
 
 # Quick Reference - Commands, Checklists & Troubleshooting
@@ -40,7 +40,6 @@ Quick reference for spec folder management, commands, and troubleshooting using 
 Level 1 (Baseline):     spec.md + plan.md + tasks.md + implementation-summary.md
 Level 2 (Verification): Level 1 + acceptance-criteria.md
 Level 3 (Full):         Level 2 + optional decision-record.md + optional research
-Level 3+ (Extended):    Level 3 + governance/AI execution content
 ```
 
 ### Key Points
@@ -57,13 +56,11 @@ Level 3+ (Extended):    Level 3 + governance/AI execution content
 | Any task (baseline) | 1 | spec.md + plan.md + tasks.md + implementation-summary.md | timeline.md (any level) |
 | Needs QA validation | 2 | L1 + acceptance-criteria.md | timeline.md (any level) |
 | Complex/architectural | 3 | L2 file set | decision-record.md, research/research.md, timeline.md |
-| Enterprise/governance heavy | 3+ | L3 file set rendered at Level 3+ | research/research.md, timeline.md |
 
 **LOC as one input to `runtime/cli/spec/recommend-level.sh`, which scores it with file count and risk:**
 - <100 LOC suggests Level 1
 - 100-499 LOC suggests Level 2
 - >=500 LOC suggests Level 3
-- High complexity/risk and governance needs suggest Level 3+
 
 ---
 
@@ -85,12 +82,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 2 --path
 
 ```bash
 bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 3 --path specs/###-name --name feature-name
-```
-
-### Level 3+: Extended Documentation (complete set)
-
-```bash
-bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 3+ --path specs/###-name --name feature-name
 ```
 
 ### Optional Templates (Level 3 Only)
@@ -181,13 +172,12 @@ Use `generate-context.js` for routine metadata saves. Quick direct edits are all
 
 Before making ANY file changes, verify:
 
-- [ ] Determined level (1/2/3/3+) or exempt (typo fix)
+- [ ] Determined level (1/2/3) or exempt (typo fix)
 - [ ] Created `/specs/[###-short-name]/`
 - [ ] Scaffolded ALL REQUIRED templates for chosen level:
   - [ ] Level 1: spec.md + plan.md + tasks.md + implementation-summary.md
   - [ ] Level 2: Level 1 + acceptance-criteria.md
   - [ ] Level 3: Level 2 file set (decision-record.md on request)
-  - [ ] Level 3+: Use full Level 3 file set rendered at Level 3+
 - [ ] Rendered template output names are correct
 - [ ] Filled ALL template sections with actual content
 - [ ] Removed placeholder text and sample sections
@@ -296,9 +286,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-level.sh specs/042
 # Upgrade to Level 3 (chains through intermediate levels)
 bash .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-level.sh specs/042-feature/ --to 3
 
-# Upgrade to Level 3+
-bash .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-level.sh specs/042-feature/ --to 3+
-
 # Preview changes first
 bash .skilled/skills/system-spec-kit/runtime/cli/spec/upgrade-level.sh specs/042-feature/ --to 3 --dry-run
 ```
@@ -317,11 +304,10 @@ Then verify placeholders are fully resolved:
 |------|----|--------------|
 | 1 → 2 | Add verification | acceptance-criteria.md |
 | 2 → 3 | Add decision documentation | No new file (decision-record.md and research/research.md on request) |
-| 3 → 3+ | Add governance | Extended governance sections + AI protocols |
 
 **Always:**
 - Update `level:` field in metadata
-- Record the escalation in `implementation-summary.md` or in the spec.md CHANGE LOG section at Level 3+
+- Record the escalation in `implementation-summary.md`
 - Keep existing documentation (progressive - don't delete)
 - Inform user of level change
 
@@ -611,7 +597,6 @@ specs/###-parent/
 Checklist verification is **MANDATORY** for all Level 2+ documentation:
 - Level 2: Features requiring QA validation (100-499 LOC guidance)
 - Level 3: Complex/architectural work (>=500 LOC guidance)
-- Level 3+: Complex governance/multi-agent work (high complexity/risk)
 
 The verification region of `tasks.md` is an **ACTIVE VERIFICATION TOOL**, not passive documentation.
 

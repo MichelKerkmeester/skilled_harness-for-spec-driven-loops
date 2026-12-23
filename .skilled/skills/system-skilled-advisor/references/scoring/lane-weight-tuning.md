@@ -7,7 +7,7 @@ trigger_phrases:
   - "advisor weight calibration"
 importance_tier: "normal"
 contextType: "implementation"
-version: 0.8.8.0
+version: 0.8.9.0
 ---
 
 # Lane Weight Tuning Guide
@@ -76,7 +76,7 @@ Set one lane to 0 in `SPECKIT_ADVISOR_LANE_WEIGHTS_JSON`, for example `{"lexical
 
 **Step 3: Make the change.**
 
-Edit `runtime/lib/scorer/lane-registry.ts:8-18` (live and shadow weights per lane) or `lane-registry.ts:43-45` (`DEFAULT_SHADOW_WEIGHTS`). Keep both sums close to 1.0 to preserve the calibration assumptions in `scoring-constants.ts`.
+Edit `LANE_DEFINITIONS` in `runtime/lib/scorer/lane-registry.ts`, which holds the live weight (`defaultWeight`) and the shadow weight (`defaultShadowWeight`) of each lane. Keep both sums close to 1.0 to preserve the calibration assumptions in `scoring-constants.ts`.
 
 For experiments:
 
@@ -150,5 +150,5 @@ Confirm the baseline numbers return. Document the rollback rationale in the orig
 
 - [`advisor-scorer.md`](./advisor-scorer.md), lane attribution model + fusion + 16 confidence calibration constants.
 - [`feature-catalog/scorer-fusion/weights-config.md`](../../feature-catalog/scorer-fusion/weights-config.md), canonical current weights.
-- `runtime/lib/scorer/lane-registry.ts:8-18,43-45`, live + shadow weight source-of-truth.
+- `LANE_DEFINITIONS` in `runtime/lib/scorer/lane-registry.ts`, live + shadow weight source-of-truth.
 - `runtime/lib/scorer/scoring-constants.ts:141-170`, confidence calibration constants.

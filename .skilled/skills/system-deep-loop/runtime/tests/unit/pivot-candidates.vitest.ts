@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   deduplicatePivotCandidate,
+  deduplicatePivotCandidates,
   validatePivotCandidate,
 } from '../../lib/deep-loop/pivot-candidates.js';
 
@@ -59,6 +60,24 @@ describe('pivot candidate validation and deduplication', () => {
     }
   });
 
+  it('keeps the first of two candidates that share an id and lists the second as rejected', () => {
+    const first = candidate();
+    const second = candidate({
+      title: 'Measure queue fairness under burst load',
+      focus: 'Compare scheduling fairness when independent producers burst concurrently',
+      relevanceRationale: 'A distinct execution path can explain the unresolved behavior',
+      fingerprint: 'sha256:queue-fairness',
+    });
+
+    const result = deduplicatePivotCandidates([first, second], []);
+
+    expect(result.accepted).toEqual([first]);
+    expect(result.rejected).toHaveLength(1);
+    expect(result.rejected[0]?.rejections).toEqual([
+      expect.objectContaining({ code: 'duplicate_id', priorCandidateId: first.id }),
+    ]);
+  });
+
   it('accepts a genuinely novel direction', () => {
     const result = deduplicatePivotCandidate(candidate({
       id: 'candidate-002',
@@ -85,5 +104,22 @@ describe('pivot candidate validation and deduplication', () => {
         expect.objectContaining({ code: 'invalid_candidate', field: 'evidenceRefs' }),
       ]));
     }
+  });
+
+  it.each<[string, Partial<Record<keyof PivotCandidate, unknown>>]>([
+    ['id', { id: '' }],
+    ['focus', { focus: '' }],
+    ['fingerprint', { fingerprint: '' }],
+    ['seatProvenance', { seatProvenance: [] }],
+    ['boundaryVerdict.status', {
+      boundaryVerdict: { status: 'outside_boundary', rationale: 'The direction leaves the boundary' },
+    }],
+  ])('rejects a candidate with an invalid %s and names only that field', (field, overrides) => {
+    const result = validatePivotCandidate({ ...candidate(), ...overrides });
+
+    expect(result).toMatchObject({
+      valid: false,
+      rejections: [{ code: 'invalid_candidate', field }],
+    });
   });
 });

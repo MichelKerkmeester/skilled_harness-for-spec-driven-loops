@@ -12,10 +12,10 @@ parent: "system-deep-loop/loop-architecture/001-deep-loop-innovation"
 _memory:
   continuity:
     packet_pointer: "system-deep-loop/loop-architecture/001-deep-loop-innovation/004-gate-closeout-and-drift/001-whole-system-gate"
-    last_updated_at: "2026-08-18T23:59:00Z"
-    last_updated_by: "orchestrator"
-    recent_action: "Retained phase-016 as the final whole-system gate under the 009 cutover path"
-    next_safe_action: "Execute the frozen-SHA gate only after the 009/004 fleet cutover lands"
+    last_updated_at: "2026-12-22T19:00:00Z"
+    last_updated_by: "claude"
+    recent_action: "Closed the gate plan without running it"
+    next_safe_action: "None, 012-runtime-enablement/005-whole-system-gate holds the gate result"
     blockers: []
     key_files: []
     completion_pct: 0
@@ -29,7 +29,9 @@ _memory:
 
 # Feature Specification: Whole-System Gate
 
-> **RETAINED as the final whole-system gate.** Under the operator's 2026-08-18 cutover-path decision (recorded in the `004-gate-closeout-and-drift/003-drift-census-and-plan-revalidation` verdict), the live authority cutover + legacy retirement now run via the `009-innovation-gap-remediation` path (pilot 009/003 -> fleet 009/004 -> closeout 009/005), which supersedes phases 015/017. This phase-016 gate is unchanged in purpose: it remains the final exact-SHA whole-system acceptance gate, now fed by the 009 path (its prerequisite is the 009 fleet cutover + legacy retirement, not the retired standalone phase-015).
+> **CLOSED, not executed** (operator decision 2026-12-22). Stage B of this gate cannot run as written. Its mode gates name eight workstreams, and the runtime now ships reducers for deep-research and deep-review only. The health and degeneration harness, the cycle signals and the stopping clocks that REQ-007 needs had no caller outside their own tests and are deleted. The question this gate asked has its answer in `012-runtime-enablement/005-whole-system-gate`, which ran a frozen-SHA gate on the enabled runtime, and `012-runtime-enablement/010-full-enablement-finalize` records its PASS. Stage A stays as the record of the pre-cutover validation run. The text below is history and gives no work.
+>
+> Before this decision the gate was retained as the final whole-system gate under the 2026-08-18 cutover-path decision, recorded in the `004-gate-closeout-and-drift/003-drift-census-and-plan-revalidation` verdict.
 
 > Phase adjacency under the `036-deep-loop-innovation` parent (grouping order, not a runtime dependency): predecessor `004-legacy-writer-retirement`; successor `002-integrate-latest-and-closeout`.
 
@@ -41,7 +43,7 @@ _memory:
 | **Packet** | system-deep-loop/loop-architecture/001-deep-loop-innovation/001-whole-system-gate |
 | **Level** | 2 |
 | **Priority** | P0 |
-| **Status** | Planned |
+| **Status** | Planned (Closed 2026-12-22, will not be executed) |
 | **Created** | 2026-07-15 |
 | **Owner skill** | system-deep-loop |
 | **Origin** | Phase 016 of the 006 recommendations-implementation program; final pre-integration gate in `manifest/phase-tree.json` |

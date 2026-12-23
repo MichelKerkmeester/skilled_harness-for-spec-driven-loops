@@ -34,7 +34,7 @@ templates/
 
 ## 4. ENTRYPOINTS
 
-- `resolveLevelContract(level)` returns a `LevelContract` for levels `1`, `2`, `3`, `3+`, `phase`, `review` or `research`.
+- `resolveLevelContract(level)` returns a `LevelContract` for levels `1`, `2`, `3`, `phase`, `review` or `research`.
 - `serializeLevelContract(contract)` converts `Map` fields into plain objects for JSON-safe consumers.
 
 ---

@@ -10,10 +10,10 @@
 #   L2 → L3:  Promote L2: sections to numbered, add Risk Matrix/User Stories (decision-record.md stays a lazy add-on)
 #   Every upgrade also scaffolds implementation-summary.md when the packet predates it, since the
 #   presence rule requires it once implementation starts.
-#   L3 → L3+: Add governance sections to spec.md, plan.md
+#   Level 3 is the highest level. A packet that still declares 3+ reads as Level 3.
 #   Skip-levels (e.g., L1→L3) chain through intermediate upgrades automatically.
 #
-# Usage: upgrade-level.sh <spec-folder> --to <2|3|3+> [--dry-run] [--verbose] [--json] [--keep-backups]
+# Usage: upgrade-level.sh <spec-folder> --to <2|3> [--dry-run] [--verbose] [--json] [--keep-backups]
 #
 # Exit codes: 0=success, 1=validation error, 2=upgrade error, 3=backup error
 
@@ -47,7 +47,6 @@ TEMPLATES_DIR="$(cd "${SCRIPT_DIR}/../../../templates" 2>/dev/null && pwd)" || {
 }
 ADDENDUM_L2="${TEMPLATES_DIR}/addendum/level2-verify"
 ADDENDUM_L3="${TEMPLATES_DIR}/addendum/level3-arch"
-ADDENDUM_L3PLUS="${TEMPLATES_DIR}/addendum/level3-plus-govern"
 
 # The per-level addendum fragments these paths once pointed at no longer exist:
 # the gated templates absorbed them, so a level's additions are now expressed as
@@ -158,7 +157,7 @@ stamp_created_doc() {
         s/session_id: "(?:template-session|\[SESSION-ID\])"/session_id: "scaffold-$ENV{PACKET_NAME}"/g;
         s/\[###-feature-name\]/$ENV{PACKET_NAME}/g;
         s/\[PACKET-ID\]/$ENV{PACKET_NAME}/g;
-        s/\| \*\*Level\*\* \| \[1\/2\/3\/3\+\] \|/| **Level** | $ENV{DOC_LEVEL} |/g;
+        s/\| \*\*Level\*\* \| \[1\/2\/3\] \|/| **Level** | $ENV{DOC_LEVEL} |/g;
         s/\[YYYY-MM-DD\]/$ENV{TODAY}/g;
         s/ \[template:[^\]]+\]//g;
     ' "$file"
@@ -260,14 +259,14 @@ error_exit() {
 
 show_usage() {
     cat >&2 <<'USAGE'
-Usage: upgrade-level.sh <spec-folder> --to <2|3|3+> [options]
+Usage: upgrade-level.sh <spec-folder> --to <2|3> [options]
 
 Upgrades an existing spec folder to a higher documentation level.
 Preserves all user-written content while injecting new template sections.
 
 Required:
   <spec-folder>         Path to existing spec folder
-  --to <level>          Target level: 2, 3, or 3+
+  --to <level>          Target level: 2 or 3
 
 Options:
   --dry-run             Show what would change without modifying files
@@ -279,12 +278,11 @@ Options:
 Upgrade Paths:
   L1 → L2:   Adds acceptance-criteria.md, NFR/Edge/Complexity sections, phase dependencies
   L2 → L3:   Promotes L2 sections, adds dependency graph and milestones (decision-record.md on request)
-  L3 → L3+:  Adds governance sections, AI execution framework
   Skip-levels (e.g., L1→L3) chain through intermediate upgrades automatically.
 
 Examples:
   upgrade-level.sh specs/007-auth --to 2
-  upgrade-level.sh specs/007-auth --to 3+ --dry-run
+  upgrade-level.sh specs/007-auth --to 3 --dry-run
   upgrade-level.sh specs/007-auth --to 3 --verbose --keep-backups
 
 Exit codes:
@@ -302,15 +300,18 @@ while [[ $i -le $# ]]; do
     case "$arg" in
         --to)
             if [[ $((i + 1)) -gt $# ]]; then
-                error_exit "--to requires a target level (2, 3, or 3+)" 1
+                error_exit "--to requires a target level (2 or 3)" 1
             fi
             i=$((i + 1))
             next_arg="${!i}"
             if [[ "$next_arg" == --* ]]; then
-                error_exit "--to requires a target level (2, 3, or 3+)" 1
+                error_exit "--to requires a target level (2 or 3)" 1
             fi
-            if [[ ! "$next_arg" =~ ^(2|3|3\+)$ ]]; then
-                error_exit "--to must be 2, 3, or 3+" 1
+            if [[ "$next_arg" == "3+" ]]; then
+                error_exit "--to 3+ no longer exists. Use --to 3, the highest level" 1
+            fi
+            if [[ ! "$next_arg" =~ ^(2|3)$ ]]; then
+                error_exit "--to must be 2 or 3" 1
             fi
             TARGET_LEVEL="$next_arg"
             ;;
@@ -420,8 +421,7 @@ level_to_numeric() {
     case "$lvl" in
         1)  echo 1 ;;
         2)  echo 2 ;;
-        3)  echo 3 ;;
-        "3+") echo 4 ;;
+        3|"3+") echo 3 ;;
         *)  echo 0 ;;
     esac
 }
@@ -752,10 +752,6 @@ upgrade_plan() {
             fragment_path="$(derive_addendum_fragment plan.md 2 3 "$plan_file")" || fragment_path=""
             idempotency_pattern="## L3: DEPENDENCY GRAPH"
             ;;
-        "3-3+")
-            fragment_path="$(derive_addendum_fragment plan.md 3 3+ "$plan_file")" || fragment_path=""
-            idempotency_pattern="## L3+: AI EXECUTION FRAMEWORK"
-            ;;
         *)
             warn "No plan.md upgrade fragment for L${from_level} → L${to_level}"
             return 0
@@ -882,11 +878,6 @@ create_new_files() {
             # no required document; an upgrade that created it left upgraded and
             # fresh packets with different file sets.
             verbose "No new files needed for L2 → L3; decision-record.md stays a lazy add-on rendered on demand"
-            ;;
-
-        "3-3+")
-            # L3→L3+: No new files — extended content is appended to existing files
-            verbose "No new files needed for L3 → L3+"
             ;;
 
         *)
@@ -1221,136 +1212,7 @@ upgrade_spec_l2_to_l3() {
 }
 
 # ───────────────────────────────────────────────────────────────
-# 14. SPEC.MD UPGRADE: L3 → L3+
-# ───────────────────────────────────────────────────────────────
-
-upgrade_spec_l3_to_l3plus() {
-    local spec_file="$SPEC_FOLDER/spec.md"
-    local suffix_path=""
-    suffix_path="$(derive_addendum_fragment spec.md 3 3+)" || suffix_path=""
-    if [[ -n "$suffix_path" ]]; then
-        local _filtered
-        _filtered="$(mktemp)"
-        filter_sections_absent_from "$suffix_path" "$SPEC_FOLDER/spec.md" > "$_filtered"
-        rm -f "$suffix_path"
-        suffix_path="$_filtered"
-    fi
-
-    if [[ ! -f "$spec_file" ]]; then
-        warn "spec.md not found in $SPEC_FOLDER — skipping spec upgrade"
-        return 0
-    fi
-
-    if [[ ! -f "$suffix_path" ]]; then
-        warn "L3+ spec suffix not found: $suffix_path"
-        return 2
-    fi
-
-    # Idempotency check: look for the L3+ governance sections
-    if grep -qE '^## (12\. )?APPROVAL WORKFLOW' "$spec_file" 2>/dev/null; then
-        info "spec.md already contains APPROVAL WORKFLOW — skipping L3→L3+ upgrade"
-        return 0
-    fi
-    if grep -qE '^## L3\+:.*APPROVAL' "$spec_file" 2>/dev/null; then
-        info "spec.md already contains L3+ APPROVAL section — skipping"
-        return 0
-    fi
-
-    if [[ "$DRY_RUN" == "true" ]]; then
-        info "DRY RUN: Would inject governance sections (12-15) into spec.md"
-        return 0
-    fi
-
-    verbose "Injecting L3+ governance sections into spec.md"
-
-    # Extract ONLY sections 12-15 from the L3+ suffix
-    # (sections 7-11 are already present from L3)
-    local governance_sections
-    governance_sections=$(awk '/^## 12\. APPROVAL WORKFLOW/,0 { print }' "$suffix_path")
-
-    if [[ -z "$governance_sections" ]]; then
-        warn "Could not extract governance sections (12-15) from $suffix_path"
-        return 2
-    fi
-
-    # Also update the complexity table label from Level 3 to Level 3+
-    # (if not already updated)
-    local needs_complexity_update=false
-    if grep -qF 'Level 3**' "$spec_file" 2>/dev/null; then
-        if ! grep -qF 'Level 3+**' "$spec_file" 2>/dev/null; then
-            needs_complexity_update=true
-        fi
-    fi
-
-    # Write governance sections to temp file for awk
-    local gov_tmp="${spec_file}.gov.tmp"
-    printf '%s\n' "$governance_sections" > "$gov_tmp"
-
-    # Find OPEN QUESTIONS and insert governance sections before it, renumber
-    local tmp_file="${spec_file}.tmp"
-
-    awk -v gov_file="$gov_tmp" -v fix_complexity="$needs_complexity_update" '
-    BEGIN {
-        inserted = 0
-        # Read governance sections from file
-        gov_content = ""
-        while ((getline line < gov_file) > 0) {
-            if (gov_content != "") gov_content = gov_content "\n"
-            gov_content = gov_content line
-        }
-        close(gov_file)
-    }
-    {
-        line = $0
-
-        # Update complexity label if needed
-        if (fix_complexity == "true") {
-            # Change "Level 3**" to "Level 3+**" but not "Level 3+**" (already done)
-            # Use a two-step approach: mark existing 3+ to protect, change 3, restore
-            if (line ~ /Level 3\*\*/ && line !~ /Level 3\+\*\*/) {
-                gsub(/Level 3\*\*/, "Level 3+**", line)
-            }
-        }
-
-        # Before OPEN QUESTIONS, insert governance sections
-        if (line ~ /^## [0-9]+\. OPEN QUESTIONS/ && !inserted) {
-            # Print governance sections
-            print gov_content
-            print ""
-
-            # Renumber OPEN QUESTIONS: +4 (for sections 12,13,14,15)
-            if (match(line, /[0-9]+/)) {
-                old_num = substr(line, RSTART, RLENGTH) + 0
-            }
-            new_num = old_num + 4
-            sub(/## [0-9]+\. OPEN QUESTIONS/, "## " new_num ". OPEN QUESTIONS", line)
-            inserted = 1
-        }
-
-        print line
-    }
-    ' "$spec_file" > "$tmp_file"
-
-    # Clean up
-    rm -f "$gov_tmp"
-
-    # Validate output
-    if [[ ! -s "$tmp_file" ]]; then
-        rm -f "$tmp_file"
-        warn "L3→L3+ spec.md transformation produced empty output"
-        return 2
-    fi
-
-    # Atomic write
-    mv "$tmp_file" "$spec_file"
-
-    MODIFIED_FILES+=("spec.md")
-    verbose "spec.md L3→L3+ upgrade complete"
-    return 0
-}
-
-# ───────────────────────────────────────────────────────────────
-# 15. SPEC.MD UPGRADE ROUTER
+# 14. SPEC.MD UPGRADE ROUTER
 # ───────────────────────────────────────────────────────────────
 
 upgrade_spec() {
@@ -1364,9 +1226,6 @@ upgrade_spec() {
         2-3)
             upgrade_spec_l2_to_l3
             ;;
-        "3-3+")
-            upgrade_spec_l3_to_l3plus
-            ;;
         *)
             warn "No spec.md upgrade defined for L${from_level} → L${to_level}"
             return 0
@@ -1375,7 +1234,7 @@ upgrade_spec() {
 }
 
 # ───────────────────────────────────────────────────────────────
-# 16. MARKER UPDATE FUNCTION
+# 15. MARKER UPDATE FUNCTION
 # ───────────────────────────────────────────────────────────────
 
 update_markers() {
@@ -1463,7 +1322,7 @@ update_markers() {
 }
 
 # ───────────────────────────────────────────────────────────────
-# 17. JSON OUTPUT FUNCTION
+# 16. JSON OUTPUT FUNCTION
 # ───────────────────────────────────────────────────────────────
 
 output_json() {
@@ -1558,7 +1417,7 @@ ENDJSON
 }
 
 # ───────────────────────────────────────────────────────────────
-# 18. SINGLE-STEP UPGRADE
+# 17. SINGLE-STEP UPGRADE
 # ───────────────────────────────────────────────────────────────
 
 perform_single_upgrade() {
@@ -1610,7 +1469,7 @@ perform_single_upgrade() {
 }
 
 # ───────────────────────────────────────────────────────────────
-# 19. MAIN ORCHESTRATION
+# 18. MAIN ORCHESTRATION
 # ───────────────────────────────────────────────────────────────
 
 main() {
@@ -1649,7 +1508,7 @@ main() {
     target_num=$(level_to_numeric "$TARGET_LEVEL")
 
     # Map numeric back to level string
-    # 1→"1", 2→"2", 3→"3", 4→"3+"
+    # 1→"1", 2→"2", 3→"3"
     local step_from="$CURRENT_LEVEL"
     if [[ $((current_num + 1)) -le "$target_num" ]]; then
         # Need one or more steps
@@ -1663,7 +1522,6 @@ main() {
                 1) from_str="1" ;;
                 2) from_str="2" ;;
                 3) from_str="3" ;;
-                4) from_str="3+" ;;
             esac
 
             # Convert next_num to level string
@@ -1672,7 +1530,6 @@ main() {
                 1) to_str="1" ;;
                 2) to_str="2" ;;
                 3) to_str="3" ;;
-                4) to_str="3+" ;;
             esac
 
             chain_from+=("$from_str")

@@ -7,9 +7,8 @@
 set -euo pipefail
 
 # Rule: AI_PROTOCOLS
-# Severity: error
-# Description: Validates that AI execution protocols are present for
-#   Level 3+ specs that require them.
+# Severity: warn
+# Description: Reports AI execution protocol components a Level 3 packet lacks.
 
 # ───────────────────────────────────────────────────────────────
 # 1. HELPER FUNCTIONS
@@ -135,7 +134,6 @@ run_check() {
     RULE_REMEDIATION=""
 
     local warnings=()
-    local errors=()
 
     # Phase parents keep plan.md and tasks.md in their child folders under the
     # lean trio policy, so there is nowhere on the parent to hold the protocol.
@@ -152,8 +150,12 @@ run_check() {
         declared_level="$level"
     fi
 
-    # Only check for Level 3 and 3+
-    if [[ "$declared_level" != "3" ]] && [[ "$declared_level" != "3+" ]]; then
+    # A packet that still declares 3+ is held to the Level 3 contract
+    if [[ "$declared_level" == "3+" ]]; then
+        declared_level="3"
+    fi
+
+    if [[ "$declared_level" != "3" ]]; then
         RULE_STATUS="pass"
         RULE_MESSAGE="AI protocol check not applicable for Level $declared_level"
         return 0
@@ -161,11 +163,7 @@ run_check() {
 
     # Check for main AI protocol section
     if ! _ai_has_protocol_section "$folder"; then
-        if [[ "$declared_level" = "3+" ]]; then
-            errors+=("Level 3+ requires AI Execution Protocol section")
-        else
-            warnings+=("Level 3 should include AI Execution Protocol section")
-        fi
+        warnings+=("Level 3 should include AI Execution Protocol section")
     fi
 
     # Check individual components and track score
@@ -195,24 +193,11 @@ run_check() {
         warnings+=("Missing Blocked Task Protocol")
     fi
 
-    # For Level 3+, require at least 3 components
-    if [[ "$declared_level" = "3+" ]] && [[ "$protocol_score" -lt 3 ]]; then
-        errors+=("Level 3+ requires at least 3/4 AI protocol components (found $protocol_score)")
-    fi
-
     # ───────────────────────────────────────────────────────────────
     # 3. RESULTS
     # ───────────────────────────────────────────────────────────────
 
-    if [[ ${#errors[@]} -gt 0 ]]; then
-        RULE_STATUS="fail"
-        RULE_MESSAGE="AI protocol validation errors"
-        RULE_DETAILS=("${errors[@]-}")
-        if [[ -n "${warnings[*]-}" ]]; then
-            RULE_DETAILS+=("${warnings[@]}")
-        fi
-        RULE_REMEDIATION="Add AI Execution Protocol section with required components"
-    elif [[ ${#warnings[@]} -gt 0 ]]; then
+    if [[ ${#warnings[@]} -gt 0 ]]; then
         RULE_STATUS="warn"
         RULE_MESSAGE="AI protocol incomplete ($protocol_score/4 components)"
         RULE_DETAILS=("${warnings[@]}")

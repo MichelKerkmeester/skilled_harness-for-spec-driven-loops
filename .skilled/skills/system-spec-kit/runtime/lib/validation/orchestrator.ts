@@ -180,7 +180,9 @@ fi
 // ───────────────────────────────────────────────────────────────────
 
 function normalizeLevel(raw: string): SpecKitLevel {
-  if (raw === '3+') return '3+';
+  // No packet is created at 3+ any more, and one that still declares it is held
+  // to the Level 3 contract.
+  if (raw === '3+') return '3';
   if (raw === 'phase' || raw === 'phase-parent') return 'phase';
   if (raw === 'review') return 'review';
   if (raw === 'research') return 'research';

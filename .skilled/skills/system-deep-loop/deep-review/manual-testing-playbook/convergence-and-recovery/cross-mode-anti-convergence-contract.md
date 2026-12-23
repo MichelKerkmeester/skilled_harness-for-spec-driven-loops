@@ -1,7 +1,7 @@
 ---
 title: "DRV-068 -- Cross-mode anti-convergence contract"
-description: "Verify that deep-review participates in the cross-mode antiConvergence contract with a minimum iteration floor, fail-closed runtime stop policy, and optimizer invariant locks."
-version: 1.11.0.1
+description: "Verify that deep-review participates in the cross-mode antiConvergence contract with a minimum iteration floor and a fail-closed runtime stop policy."
+version: 1.11.1.0
 ---
 
 # DRV-068 -- Cross-mode anti-convergence contract
@@ -12,11 +12,11 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates the `deep-review` slice of the cross-mode anti-convergence contract. The objective is to confirm that review mode declares a minimum iteration floor, exposes a fail-closed runtime stop policy, resolves capabilities through the shared runtime helper, and protects the contract from optimizer drift.
+This scenario validates the `deep-review` slice of the cross-mode anti-convergence contract. The objective is to confirm that review mode declares a minimum iteration floor, exposes a fail-closed runtime stop policy and resolves capabilities through the shared runtime helper.
 
 ### WHY THIS MATTERS
 
-Review loops can produce convincing but incomplete early STOP decisions when only one pass has run. The anti-convergence floor makes that early stop illegal unless the configured minimum has been satisfied, while the runtime and optimizer guards keep capability loading and tuning from weakening the stop policy.
+Review loops can produce convincing but incomplete early STOP decisions when only one pass has run. The anti-convergence floor makes that early stop illegal unless the configured minimum has been satisfied, while the runtime guard keeps capability loading from weakening the stop policy.
 
 ---
 
@@ -24,13 +24,13 @@ Review loops can produce convincing but incomplete early STOP decisions when onl
 
 Operators should run this as a deterministic documentation-and-config check against the shipped files.
 
-- Objective: Verify `deep-review` has `antiConvergence.minIterations: 2`, `convergenceMode: "default"`, `stopPolicy: "fail-closed"`, a runtime capability matrix with fail-closed stop policy, and optimizer invariant locks for convergence mode plus `minIterations <= maxIterations`.
-- Real user request: Check whether deep-review can stop after one iteration or tune around its anti-convergence floor.
-- Prompt: `Validate the deep-review anti-convergence floor, fail-closed stop policy, runtime capability resolver, and optimizer invariant guard.`
-- Expected execution process: Inspect the review config and runtime capability matrix, then inspect the shared runtime resolver and optimizer manifest.
-- Desired user-facing outcome: The user understands that review mode declares a 2-iteration floor, fails closed when runtime stop policy is missing or wrong, and rejects optimizer candidates where the floor exceeds `maxIterations`.
-- Expected signals: `antiConvergence.minIterations` equals `2`; `stopPolicy` equals `fail-closed`; `runtime-capabilities.cjs` rejects missing or non-fail-closed stop policy; optimizer manifest locks convergence mode and carries `minIterations<=maxIterations`.
-- Pass/fail posture: PASS if all four anchors agree. FAIL if any anchor is missing, permissive, or contradictory.
+- Objective: Verify `deep-review` has `antiConvergence.minIterations: 2`, `convergenceMode: "default"`, `stopPolicy: "fail-closed"` and a runtime capability matrix with fail-closed stop policy.
+- Real user request: Check whether deep-review can stop after one iteration or load without a fail-closed stop policy.
+- Prompt: `Validate the deep-review anti-convergence floor, fail-closed stop policy and runtime capability resolver.`
+- Expected execution process: Inspect the review config and runtime capability matrix, then inspect the shared runtime resolver.
+- Desired user-facing outcome: The user understands that review mode declares a 2-iteration floor and fails closed when runtime stop policy is missing or wrong.
+- Expected signals: `antiConvergence.minIterations` equals `2`; `stopPolicy` equals `fail-closed`; `runtime-capabilities.cjs` rejects missing or non-fail-closed stop policy.
+- Pass/fail posture: PASS if all three anchors agree. FAIL if any anchor is missing, permissive, or contradictory.
 
 ---
 
@@ -45,30 +45,29 @@ Operators should run this as a deterministic documentation-and-config check agai
 
 ### Prompt
 
-Validate the deep-review anti-convergence floor, fail-closed stop policy, runtime capability resolver, and optimizer invariant guard.
+Validate the deep-review anti-convergence floor, fail-closed stop policy and runtime capability resolver.
 
 ### Commands
 
 1. `bash: rg -n '"antiConvergence"|"minIterations": 2|"convergenceMode": "default"|"stopPolicy": "fail-closed"' .skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json`
 2. `bash: rg -n '"stopPolicy": "fail-closed"' .skilled/skills/system-deep-loop/deep-review/assets/runtime-capabilities.json`
 3. `bash: rg -n 'missing stopPolicy|stopPolicy must be "fail-closed"|validateStopPolicy' .skilled/skills/system-deep-loop/runtime/lib/deep-loop/runtime-capabilities.cjs`
-4. `bash: rg -n 'antiConvergence.convergenceMode|convergenceMode|minIterations<=maxIterations|minIterations|maxIterations' .skilled/skills/system-spec-kit/runtime/cli/optimizer/optimizer-manifest.json`
 
 ### Expected
 
-The config declares the review floor and fail-closed policy, the runtime matrix repeats fail-closed policy, the shared resolver rejects missing or invalid stop policy, and the optimizer manifest locks convergence mode while requiring `minIterations <= maxIterations`.
+The config declares the review floor and fail-closed policy, the runtime matrix repeats fail-closed policy, and the shared resolver rejects missing or invalid stop policy.
 
 ### Evidence
 
-Capture the matching lines from the four command outputs.
+Capture the matching lines from the three command outputs.
 
 ### Pass/Fail
 
-PASS if all commands return the expected anchors with no contradictory values. FAIL if `minIterations`, `stopPolicy`, resolver validation, or optimizer invariant metadata is absent or permissive.
+PASS if all commands return the expected anchors with no contradictory values. FAIL if `minIterations`, `stopPolicy` or resolver validation is absent or permissive.
 
 ### Failure Triage
 
-Privilege the live config and runtime helper over older references. If the optimizer manifest path changes, use `rg --files .skilled/skills | rg 'optimizer-manifest\.json$'` and rerun the invariant check against the discovered path.
+Privilege the live config and runtime helper over older references.
 
 ---
 
@@ -85,11 +84,10 @@ Privilege the live config and runtime helper over older references. If the optim
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json` | Review anti-convergence config and optimizer-managed locked fields |
+| `.skilled/skills/system-deep-loop/deep-review/assets/deep-review-config.json` | Review anti-convergence config |
 | `.skilled/skills/system-deep-loop/deep-review/assets/runtime-capabilities.json` | Review runtime capability matrix with fail-closed stop policy |
 | `.skilled/skills/system-deep-loop/deep-review/scripts/runtime-capabilities.cjs` | Review shim around the shared runtime capability resolver |
 | `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/runtime-capabilities.cjs` | Shared fail-closed stop-policy validation |
-| `.skilled/skills/system-spec-kit/runtime/cli/optimizer/optimizer-manifest.json` | Optimizer invariant group and locked convergence-mode fields |
 
 ---
 

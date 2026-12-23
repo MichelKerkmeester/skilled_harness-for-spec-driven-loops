@@ -6,7 +6,7 @@ trigger_phrases:
   - "mcp validate tool"
   - "release gate slices"
   - "corpus holdout parity"
-version: 0.8.3.0
+version: 0.8.4.0
 ---
 
 # advisor_validate Command
@@ -57,8 +57,6 @@ Telemetry is published as prompt-safe rollups rather than raw prompt content:
 
 `telemetry.outcomes.totals` reports durable outcome counts and `recordedThisRun` reflects any `outcomeEvents` supplied on the validating call.
 
-Default-off feedback calibration is available only when `SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_SHADOW` is explicitly enabled. In that mode, `advisor_validate` writes bounded JSONL calibration reports from accepted/corrected/ignored outcome records, including proposed-vs-current lane-weight or threshold signals with no automatic promotion. The live recommendation scorer does not read those reports, and byte-identical live scoring is expected with the flag off or on.
-
 ---
 
 ## 3. SOURCE FILES
@@ -69,15 +67,12 @@ Default-off feedback calibration is available only when `SPECKIT_ADVISOR_FEEDBAC
 |---|---|---|
 | `.skilled/skills/system-skilled-advisor/runtime/handlers/advisor-validate.ts` | Handler | Source reference |
 | `.skilled/skills/system-skilled-advisor/runtime/schemas/advisor-tool-schemas.ts` | Schema | Source reference |
-| `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/feedback-calibration.ts` | Library | default-off shadow calibration reducer and report persistence |
-| `.skilled/skills/system-skilled-advisor/runtime/lib/scorer/weights-config.ts` | Library | read-only proposal builder that leaves live defaults unchanged |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
 | `.skilled/skills/system-skilled-advisor/runtime/tests/handlers/advisor-validate.vitest.ts` | Automated test | Validation reference |
-| `.skilled/skills/system-skilled-advisor/runtime/tests/scorer/advisor-feedback-calibration.vitest.ts` | Automated test | reducer guardrails and byte-identical live scoring |
 | `.skilled/skills/system-skilled-advisor/runtime/tests/parity/` | Automated test | Python/TS parity harness |
 | `Playbook scenario [NC-003](../../manual-testing-playbook/native-cli-tools/native-validate-slices.md).` | Manual playbook | Source reference |
 

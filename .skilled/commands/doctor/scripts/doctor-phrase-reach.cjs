@@ -168,7 +168,6 @@ function freezeRegime(instant) {
   process.env.SPECKIT_SKILL_ADVISOR_FORCE_LOCAL = '1';
   delete process.env.SPECKIT_ADVISOR_LANE_WEIGHTS_JSON;
   delete process.env.SPECKIT_ADVISOR_LANE_SHADOW_WEIGHTS_JSON;
-  delete process.env.SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW;
 
   // The derived lane discounts each skill by its age at scoring time, so score at
   // the instant the accuracy baseline was captured; a later calendar day must not

@@ -20,8 +20,6 @@ description: "Fixed input files and generator helpers consumed by the vitest and
 | `generate-phase1-5-dataset.ts` | CLI generator that expands a spec folder's `eval-dataset-100.json` into a balanced per-intent evaluation dataset for memory-search ranking tests. |
 | `session-data-factory.ts` | Default, overridable `SessionData` builder shared by save-pipeline integration and E2E tests. |
 | `subtrack-tree.mjs` | Builds one specs tree with a track, a flat packet, a declared sub-track holding a phase parent, its `z_archive/`, an undeclared folder and a symlinked sub-track, plus a flat-only tree, for the track-level tool suites. |
-| `deep-loop-optimizer/` | Sample corpus and baseline/candidate config JSON for the deep-loop config-optimizer replay and search tests. |
-| `deep-loop-replay/` | Recorded per-packet replay fixtures (`028/`, `040/`) for the optimizer replay corpus test. |
 | `is-phase-parent/` | `mixed`/`populated` folder trees exercising phase-parent detection. |
 | `memory-quality/` | Numbered `F-AC*`/`F-DUP*`/`F-CHECK-DUP*`/`F-MIG*` fixture files, one behavior each, for the memory-quality gate tests. |
 | `multi-ai-council/` | Sample council-output markdown (full, minimal, missing-required) for council artifact-persistence tests. |
@@ -33,7 +31,7 @@ description: "Fixed input files and generator helpers consumed by the vitest and
 
 ## 3. TESTS
 
-Consuming suites live in the parent [`runtime/cli/tests/`](../README.md) directory, for example `optimizer-replay-runner.vitest.ts`, `template-structure.vitest.ts` and `sync-phase-map-status.vitest.ts`.
+Consuming suites live in the parent [`runtime/cli/tests/`](../README.md) directory, for example `template-structure.vitest.ts` and `sync-phase-map-status.vitest.ts`.
 
 ---
 

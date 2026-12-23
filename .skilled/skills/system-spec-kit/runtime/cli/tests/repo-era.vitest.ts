@@ -391,6 +391,18 @@ describe('repository era report', () => {
     expect(packet?.levelDocuments.status).toBe('match');
   });
 
+  it('holds a packet that still declares 3+ to the Level 3 document set', () => {
+    const root = makeTemporaryRoot();
+    writePacket(root, 'specs/fixture-track/001-old-level', { level: '3+' });
+    writePacket(root, 'specs/fixture-track/002-current-level', { level: '3' });
+
+    const [old, current] = classifyRepo(root).packets;
+
+    expect(old?.levelDocuments.level).toBe('3+');
+    expect(old?.levelDocuments.status).toBe('match');
+    expect(old?.levelDocuments.required).toEqual(current?.levelDocuments.required);
+  });
+
   it('checks phase parents against the lean trio instead of their declared level', () => {
     const root = makeTemporaryRoot();
     const parentDirectory = writePacket(root, 'specs/fixture-track/030-parent', {

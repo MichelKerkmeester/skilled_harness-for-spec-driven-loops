@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { renderInlineGates, type RenderLevel } from '../templates/inline-gate-renderer';
 
-const LEVELS: RenderLevel[] = ['1', '2', '3', '3+', 'phase', 'review', 'research'];
+const LEVELS: RenderLevel[] = ['1', '2', '3', 'phase', 'review', 'research'];
 const WRAPPER_SOURCE = path.resolve(__dirname, '../templates/inline-gate-renderer.sh');
 const TEMPLATES_ROOT = path.resolve(__dirname, '../../../templates');
 
@@ -88,13 +88,13 @@ describe('inline gate renderer fallback', () => {
     'level one only',
     '<!-- /IF -->',
     '',
-    '<!-- IF level:2, 3, 3+, -->',
+    '<!-- IF level:2, 3, -->',
     'outer',
     '<!-- IF level:3 AND NOT level:1 -->',
     'inner',
     '<!-- /IF -->',
     '<!-- /IF -->',
-    '<!-- IF (level:1 OR level:phase) AND NOT level:3+ -->',
+    '<!-- IF (level:1 OR level:phase) AND NOT level:3 -->',
     'grouped',
     '<!-- /IF -->',
     'A <!-- IF level:1 --><!-- /IF -->',
@@ -121,6 +121,12 @@ describe('inline gate renderer fallback', () => {
 
   it('reads the template from stdin when no file is given', () => {
     const result = runWrapper(['--level', '3'], syntheticTemplate);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toBe(renderInlineGates(syntheticTemplate, '3'));
+  });
+
+  it('reads the level 3+ of an older packet as Level 3', () => {
+    const result = runWrapper(['--level', '3+'], syntheticTemplate);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toBe(renderInlineGates(syntheticTemplate, '3'));
   });

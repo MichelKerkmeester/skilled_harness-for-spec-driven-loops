@@ -62,7 +62,6 @@ lib/
 +-- shared/                     # Small advisor-local shared helpers
 +-- utils/                      # Small utility functions
 +-- advisor-runtime-values.ts   # Runtime defaults and constants
-+-- policy-plan.ts              # Advisor policy delivery-state machine + observed-receipt confirmation (epoch>=1 floor)
 +-- prompt-policy.ts            # Prompt handling policy
 +-- render.ts                   # Prompt-safe output rendering
 +-- subprocess.ts               # Child-process wrapper helpers
@@ -102,7 +101,6 @@ lib/
 +-- generation.ts
 +-- legacy-env-aliases.ts
 +-- metrics.ts
-+-- policy-plan.ts
 +-- private-skill-target.cjs
 +-- private-skill-target.ts
 +-- prompt-cache.ts

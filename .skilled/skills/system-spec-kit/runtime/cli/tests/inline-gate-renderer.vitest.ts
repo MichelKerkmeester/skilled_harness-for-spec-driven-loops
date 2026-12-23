@@ -48,17 +48,18 @@ describe('inline gate renderer', () => {
   });
 
   it('supports multi-level lists', () => {
-    expect(evaluateGateExpression('level:2,3,3+', '3+')).toBe(true);
-    expect(evaluateGateExpression('level:2,3,3+', '1')).toBe(false);
+    expect(evaluateGateExpression('level:2,3', '3')).toBe(true);
+    expect(evaluateGateExpression('level:2,3', '1')).toBe(false);
   });
 
   it('supports comma-list whitespace and trailing commas', () => {
-    expect(evaluateGateExpression('level:2, 3, 3+', '3')).toBe(true);
+    expect(evaluateGateExpression('level:2, 3', '3')).toBe(true);
     expect(evaluateGateExpression('level:1, 2,', '2')).toBe(true);
   });
 
   it('rejects unknown expression levels instead of silently stripping blocks', () => {
     expect(() => evaluateGateExpression('level:bogus', '1')).toThrow(/Unsupported inline gate level/);
+    expect(() => evaluateGateExpression('level:3,3+', '3')).toThrow(/Unsupported inline gate level: 3\+/);
   });
 
   it('renders same-line empty gates as empty content', () => {
@@ -82,7 +83,7 @@ describe('inline gate renderer', () => {
 
   it('supports boolean expressions', () => {
     expect(evaluateGateExpression('level:3 AND NOT level:1', '3')).toBe(true);
-    expect(evaluateGateExpression('(level:1 OR level:2) AND NOT level:3+', '2')).toBe(true);
+    expect(evaluateGateExpression('(level:1 OR level:2) AND NOT level:3', '2')).toBe(true);
     expect(evaluateGateExpression('level:1 OR level:phase', 'phase')).toBe(true);
   });
 
@@ -122,6 +123,22 @@ describe('inline gate renderer', () => {
 
     expect(fs.readFileSync(path.join(outDir, 'first.md'), 'utf8')).toBe('A\nB\n');
     expect(fs.readFileSync(path.join(outDir, 'second.md'), 'utf8')).toBe('yes\n');
+  });
+
+  it('reads the level 3+ of an older packet as Level 3', () => {
+    const stdout = execFileSync(
+      process.execPath,
+      [
+        '--import',
+        path.resolve(__dirname, '../../../node_modules/tsx/dist/loader.mjs'),
+        path.resolve(__dirname, '../templates/inline-gate-renderer.ts'),
+        '--level',
+        '3+',
+      ],
+      { input: '<!-- IF level:3 -->\nyes\n<!-- /IF -->\n', encoding: 'utf8' },
+    );
+
+    expect(stdout).toBe('yes\n');
   });
 
   it('reads a template path given before --level instead of waiting on stdin', () => {

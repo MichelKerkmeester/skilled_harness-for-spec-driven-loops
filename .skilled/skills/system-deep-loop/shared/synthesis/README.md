@@ -1,7 +1,7 @@
 ---
 title: "Synthesis: shared resource-map render seam"
 description: "Re-export seam for the resource-map markdown renderer shared deep-loop research and review reducers consume."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # Synthesis
@@ -28,8 +28,6 @@ Two reducers import `resource-map.cjs`:
 
 - [`../../deep-research/scripts/reduce-state.cjs`](../../deep-research/scripts/reduce-state.cjs)
 - [`../../runtime/scripts/reduce-state.cjs`](../../runtime/scripts/reduce-state.cjs)
-
-[`../../runtime/lib/write-set-conflict-graph/shipped-census.ts`](../../runtime/lib/write-set-conflict-graph/shipped-census.ts) does not import it. It names `resource-map.cjs` as a file in its shipped census data.
 
 ---
 

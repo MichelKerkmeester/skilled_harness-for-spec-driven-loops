@@ -1,13 +1,10 @@
-<!-- IF level:1,2,3,3+ -->
+<!-- IF level:1,2,3 -->
 ---
 <!-- IF level:2 -->
 title: "Feature Specification: [NAME] [template:level-2/spec.md]"
 <!-- /IF -->
 <!-- IF level:1 -->
 title: "Feature Specification: [NAME] [template:level-1/spec.md]"
-<!-- /IF -->
-<!-- IF level:3+ -->
-title: "Feature Specification: [NAME] [template:level_3+/spec.md]"
 <!-- /IF -->
 <!-- IF level:3 -->
 title: "Feature Specification: [NAME] [template:level-3/spec.md]"
@@ -21,9 +18,6 @@ trigger_phrases:
 importance_tier: "normal"
 contextType: "general"
 ---
-<!-- IF level:3+ -->
-<!-- SPECKIT_LEVEL: 3+ -->
-<!-- /IF -->
 # Feature Specification: [NAME]
 
 <!-- IF level:2 -->
@@ -35,21 +29,14 @@ contextType: "general"
 <!-- IF level:1,2 -->
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core | v2.4 -->
 <!-- /IF -->
-<!-- IF level:3+ -->
-<!-- SPECKIT_TEMPLATE_SOURCE: spec-core + level2-verify + level3-arch + level3-plus-govern | v2.4 -->
-<!-- /IF -->
 <!-- IF level:3 -->
 <!-- SPECKIT_LEVEL: 3 -->
 <!-- SPECKIT_TEMPLATE_SOURCE: spec-core + level2-verify + level3-arch | v2.4 -->
 <!-- /IF -->
-<!-- IF level:3,3+ -->
-<!-- IF level:3+ -->
-<!-- /IF -->
+<!-- IF level:3 -->
 <!-- IF level:3 -->
 <!-- /IF -->
 
-<!-- IF level:3+ -->
-<!-- /IF -->
 <!-- IF level:3 -->
 <!-- /IF -->
 
@@ -66,7 +53,7 @@ contextType: "general"
 
 <!-- /IF -->
 ---
-<!-- IF level:1,2,3+ -->
+<!-- IF level:1,2 -->
 
 <!-- /IF -->
 <!-- ANCHOR:metadata -->
@@ -76,13 +63,10 @@ contextType: "general"
 | Field | Value |
 |-------|-------|
 <!-- IF level:2 -->
-| **Level** | [1/2/3/3+] |
+| **Level** | [1/2/3] |
 <!-- /IF -->
 <!-- IF level:1 -->
 | **Level** | 1 |
-<!-- /IF -->
-<!-- IF level:3+ -->
-| **Level** | 3+ |
 <!-- /IF -->
 <!-- IF level:3 -->
 | **Level** | 3 |
@@ -160,7 +144,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|---------------------|
 | REQ-001 | [YOUR_VALUE_HERE: Requirement description] | [YOUR_VALUE_HERE: How to verify it's done] |
 <!-- /IF -->
-<!-- IF level:2,3,3+ -->
+<!-- IF level:2,3 -->
 | ID | Requirement |
 |----|-------------|
 | REQ-001 | [YOUR_VALUE_HERE: Requirement description] |
@@ -173,7 +157,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|---------------------|
 | REQ-002 | [YOUR_VALUE_HERE: Requirement description] | [YOUR_VALUE_HERE: How to verify it's done] |
 <!-- /IF -->
-<!-- IF level:2,3,3+ -->
+<!-- IF level:2,3 -->
 | ID | Requirement |
 |----|-------------|
 | REQ-002 | [YOUR_VALUE_HERE: Requirement description] |
@@ -207,7 +191,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ---
 
-<!-- IF level:2,3,3+ -->
+<!-- IF level:2,3 -->
 
 <!-- IF level:2 -->
 ---
@@ -217,7 +201,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- FILL: Name one measurable limit per line. Write `N/A` and one reason when the packet runs no service, or delete the whole section. GOOD: The option adds under 5 ms to a run. WEAK: Performance is good. -->
 <!-- /ANCHOR:nfr -->
 <!-- /IF -->
-<!-- IF level:3,3+ -->
+<!-- IF level:3 -->
 ## 7. NON-FUNCTIONAL REQUIREMENTS
 <!-- FILL: Name one measurable limit per line. Write `N/A` and one reason when the packet runs no service, or delete the whole section. GOOD: The option adds under 5 ms to a run. WEAK: Performance is good. -->
 <!-- /IF -->
@@ -229,9 +213,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-P02**: [YOUR_VALUE_HERE: Throughput target - e.g., 100 req/sec]
 <!-- /IF -->
 <!-- /IF -->
-<!-- IF level:3+ -->
-- **NFR-P01**: [YOUR_VALUE_HERE: Response time target]
-<!-- /IF -->
 
 ### Security
 <!-- IF level:2,3 -->
@@ -240,9 +221,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - **NFR-S02**: [YOUR_VALUE_HERE: Data protection - e.g., TLS + encrypted at rest]
 <!-- /IF -->
 <!-- /IF -->
-<!-- IF level:3+ -->
-- **NFR-S01**: [YOUR_VALUE_HERE: Auth requirement]
-<!-- /IF -->
 
 ### Reliability
 <!-- IF level:2,3 -->
@@ -250,9 +228,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- IF level:2 -->
 - **NFR-R02**: [YOUR_VALUE_HERE: Error rate - e.g., <1%]
 <!-- /IF -->
-<!-- /IF -->
-<!-- IF level:3+ -->
-- **NFR-R01**: [YOUR_VALUE_HERE: Uptime target]
 <!-- /IF -->
 
 ---
@@ -267,7 +242,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - Failure path: [YOUR_VALUE_HERE: Exit code and message]
 <!-- /ANCHOR:edge-cases -->
 <!-- /IF -->
-<!-- IF level:3,3+ -->
+<!-- IF level:3 -->
 ## 8. EDGE CASES
 <!-- FILL: Name the empty input, the maximum input and the failure path. One line each. GOOD: Empty input: an empty `logs/archive/` deletes nothing and exits 0. Maximum: `--keep 3` over 10,000 archives keeps the newest 3. Failure path: a missing `--keep` value exits 2 with usage. WEAK: Handle edge cases. -->
 
@@ -283,7 +258,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## L2: COMPLEXITY ASSESSMENT
 <!-- FILL: Score each row with the number the change earns. The total must match the level. Write `N/A` with one reason, or delete the whole section. GOOD: Scope 6/25: one option in `scripts/rotate-logs.sh`. Total 18/100. WEAK: Complexity is medium. -->
 <!-- /IF -->
-<!-- IF level:3,3+ -->
+<!-- IF level:3 -->
 ## 9. COMPLEXITY ASSESSMENT
 <!-- FILL: Score each row with the number the change earns. The total must match the level. GOOD: Scope 6/25: one option in `scripts/rotate-logs.sh`. Total 18/100. WEAK: Complexity is medium. -->
 <!-- /IF -->
@@ -294,7 +269,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | Scope | [YOUR_VALUE_HERE: /25] | [YOUR_VALUE_HERE: Files, LOC, systems] |
 | Risk | [YOUR_VALUE_HERE: /25] | [YOUR_VALUE_HERE: Auth, API, breaking changes] |
 <!-- /IF -->
-<!-- IF level:3,3+ -->
+<!-- IF level:3 -->
 | Dimension | Score | Triggers |
 |-----------|-------|----------|
 | Scope | [YOUR_VALUE_HERE: /25] | [YOUR_VALUE_HERE: Files: X, LOC: Y, Systems: Z] |
@@ -305,12 +280,9 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | **Total** | **[YOUR_VALUE_HERE: /70]** | **Level 2** |
 <!-- /ANCHOR:complexity -->
 <!-- /IF -->
-<!-- IF level:3,3+ -->
+<!-- IF level:3 -->
 | Multi-Agent | [YOUR_VALUE_HERE: /15] | [YOUR_VALUE_HERE: Workstreams: X] |
 | Coordination | [YOUR_VALUE_HERE: /15] | [YOUR_VALUE_HERE: Dependencies: X] |
-<!-- IF level:3+ -->
-| **Total** | **[YOUR_VALUE_HERE: /100]** | **Level 3+** |
-<!-- /IF -->
 <!-- IF level:3 -->
 | **Total** | **[YOUR_VALUE_HERE: /100]** | **Level 3** |
 <!-- /IF -->
@@ -337,7 +309,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - [YOUR_VALUE_HERE: Question 2 requiring clarification]
 <!-- /ANCHOR:questions -->
 <!-- /IF -->
-<!-- IF level:3,3+ -->
+<!-- IF level:3 -->
 ## 10. RISK MATRIX
 <!-- FILL: List each risk with impact, likelihood and one mitigation. GOOD: R1: a missing `--keep` value deletes every archive. Impact H, likelihood L. Mitigation: a test pins exit 2 before any delete. WEAK: Some risks exist. -->
 
@@ -358,24 +330,10 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ---
 
-<!-- IF level:3+ -->
-<!-- ANCHOR:approval-workflow -->
-## 12. APPROVAL WORKFLOW
-<!-- FILL: Name the real approver for each checkpoint and the date it passed. GOOD: Spec review: operator, 2026-10-24. WEAK: Approvals pending. -->
-<!-- /IF -->
 <!-- IF level:3 -->
 ### US-002: [YOUR_VALUE_HERE: Title] (Priority: P1)
 <!-- /IF -->
 
-<!-- IF level:3+ -->
-| Checkpoint | Approver | Status | Date |
-|------------|----------|--------|------|
-| Spec Review | [YOUR_VALUE_HERE: Role/Name] | [YOUR_VALUE_HERE: Pending/Approved] | [YOUR_VALUE_HERE: Date] |
-| Design Review | [YOUR_VALUE_HERE: Role/Name] | [YOUR_VALUE_HERE: Pending/Approved] | [YOUR_VALUE_HERE: Date] |
-| Implementation Review | [YOUR_VALUE_HERE: Role/Name] | [YOUR_VALUE_HERE: Pending/Approved] | [YOUR_VALUE_HERE: Date] |
-| Launch Approval | [YOUR_VALUE_HERE: Role/Name] | [YOUR_VALUE_HERE: Pending/Approved] | [YOUR_VALUE_HERE: Date] |
-<!-- /ANCHOR:approval-workflow -->
-<!-- /IF -->
 <!-- IF level:3 -->
 **As a** [YOUR_VALUE_HERE: user type], **I want** [YOUR_VALUE_HERE: needed behavior], **so that** [YOUR_VALUE_HERE: benefit].
 
@@ -384,55 +342,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 ---
 
-<!-- IF level:3+ -->
-<!-- ANCHOR:compliance-checkpoints -->
-## 13. COMPLIANCE CHECKPOINTS
-<!-- FILL: Mark each box or write `N/A` with one reason. Never leave the template wording. GOOD: Mark N/A with the reason: the option reads no user data and opens no socket. WEAK: Compliance checked. -->
-
-### Security Compliance
-- [ ] Security review completed
-- [ ] OWASP Top 10 addressed
-- [ ] Data protection requirements met
-
-### Code Compliance
-- [ ] Coding standards followed
-- [ ] License compliance verified
-<!-- /ANCHOR:compliance-checkpoints -->
-
----
-
-<!-- ANCHOR:stakeholder-matrix -->
-## 14. STAKEHOLDER MATRIX
-<!-- FILL: Name each stakeholder, their interest and how you update them. GOOD: Build team, high interest, weekly note. WEAK: Stakeholders informed. -->
-
-| Stakeholder | Role | Interest | Communication |
-|-------------|------|----------|---------------|
-| [YOUR_VALUE_HERE: Name] | Product | High | [YOUR_VALUE_HERE: Weekly sync] |
-| [YOUR_VALUE_HERE: Name] | Engineering | High | [YOUR_VALUE_HERE: Daily standup] |
-<!-- /ANCHOR:stakeholder-matrix -->
-
----
-
-<!-- ANCHOR:change-log -->
-## 15. CHANGE LOG
-<!-- FILL: Add one row per version with the date and the change. GOOD: v1.0 2026-10-24: added `--keep <n>`. WEAK: Initial version. -->
-
-### v1.0 ([YOUR_VALUE_HERE: Date])
-**Initial specification**
-<!-- /ANCHOR:change-log -->
-
----
-
-<!-- IF level:3+ -->
-<!-- ANCHOR:questions -->
-## 16. OPEN QUESTIONS
-<!-- FILL: Write each open question as one line. Write `None` when nothing blocks. GOOD: Does a missing `--keep` value delete every archive? Decision: no, a missing value exits 2. WEAK: Edge cases are unclear. -->
-
-- [YOUR_VALUE_HERE: Question 1 requiring clarification]
-- [YOUR_VALUE_HERE: Question 2 requiring clarification]
-<!-- /ANCHOR:questions -->
-<!-- /IF -->
-<!-- /IF -->
 <!-- IF level:3 -->
 <!-- ANCHOR:questions -->
 ## 12. OPEN QUESTIONS
@@ -443,7 +352,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- /ANCHOR:questions -->
 <!-- /IF -->
 <!-- /IF -->
-<!-- IF level:3,3+ -->
+<!-- IF level:3 -->
 
 ---
 
@@ -458,8 +367,6 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ---
 
 <!-- IF level:1,2 -->
-<!-- /IF -->
-<!-- IF level:3+ -->
 <!-- /IF -->
 <!-- IF level:3 -->
 <!-- /IF -->

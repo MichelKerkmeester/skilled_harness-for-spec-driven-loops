@@ -1,4 +1,4 @@
-<!-- IF level:1,2,3,3+ -->
+<!-- IF level:1,2,3 -->
 ---
 <!-- /IF -->
 <!-- IF level:1 -->
@@ -10,10 +10,7 @@ title: "Implementation Plan: [NAME] [template:level-2/plan.md]"
 <!-- IF level:3 -->
 title: "Implementation Plan: [NAME] [template:level-3/plan.md]"
 <!-- /IF -->
-<!-- IF level:3+ -->
-title: "Implementation Plan: [NAME] [template:level_3+/plan.md]"
-<!-- /IF -->
-<!-- IF level:1,2,3,3+ -->
+<!-- IF level:1,2,3 -->
 description: "[2-3 sentences: what this implements and the technical approach]"
 trigger_phrases:
   - "implementation plan"
@@ -35,10 +32,7 @@ contextType: "general"
 <!-- IF level:3 -->
 <!-- SPECKIT_LEVEL: 3 -->
 <!-- /IF -->
-<!-- IF level:3+ -->
-<!-- SPECKIT_LEVEL: 3+ -->
-<!-- /IF -->
-<!-- IF level:1,2,3,3+ -->
+<!-- IF level:1,2,3 -->
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
 
 ---
@@ -94,7 +88,7 @@ contextType: "general"
 [YOUR_VALUE_HERE: Brief description of how data moves through the system]
 <!-- /ANCHOR:architecture -->
 
-<!-- IF level:2,3,3+ -->
+<!-- IF level:2,3 -->
 ---
 
 <!-- ANCHOR:affected-surfaces -->
@@ -135,7 +129,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 <!-- IF level:1 -->
 N/A — record any testing beyond the verification tasks in `tasks.md` here.
 <!-- /IF -->
-<!-- IF level:2,3,3+ -->
+<!-- IF level:2,3 -->
 | Test Type | Scope | Tools |
 |-----------|-------|-------|
 | Unit | [YOUR_VALUE_HERE: Components/functions] | [YOUR_VALUE_HERE: Jest/pytest/etc.] |
@@ -153,7 +147,7 @@ N/A — record any testing beyond the verification tasks in `tasks.md` here.
 <!-- IF level:1 -->
 N/A — record dependencies beyond the components named in the architecture here.
 <!-- /IF -->
-<!-- IF level:2,3,3+ -->
+<!-- IF level:2,3 -->
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | [YOUR_VALUE_HERE: System/Library] | [YOUR_VALUE_HERE: Internal/External] | [YOUR_VALUE_HERE: Green/Yellow/Red] | [YOUR_VALUE_HERE: Impact] |
@@ -169,7 +163,7 @@ N/A — record dependencies beyond the components named in the architecture here
 <!-- IF level:1 -->
 N/A — record rollback steps beyond reverting the scoped change here.
 <!-- /IF -->
-<!-- IF level:2,3,3+ -->
+<!-- IF level:2,3 -->
 - **Trigger**: [YOUR_VALUE_HERE: Conditions requiring rollback]
 - **Procedure**: [YOUR_VALUE_HERE: How to revert changes]
 <!-- /IF -->
@@ -178,7 +172,7 @@ N/A — record rollback steps beyond reverting the scoped change here.
 ---
 
 <!-- /IF -->
-<!-- IF level:2,3,3+ -->
+<!-- IF level:2,3 -->
 
 ---
 
@@ -200,7 +194,7 @@ Setup ──► Implementation ──► Verification
 ---
 
 <!-- /IF -->
-<!-- IF level:3,3+ -->
+<!-- IF level:3 -->
 
 ---
 
@@ -283,108 +277,9 @@ Setup ──► Implementation ──► Verification
 ---
 
 <!-- /IF -->
-<!-- IF level:3+ -->
-
----
-
-<!-- ANCHOR:ai-execution -->
-## L3+: AI EXECUTION FRAMEWORK
-<!-- FILL: Name the workers, their files and the order. Keep file ownership disjoint. GOOD: One worker owns `scripts/rotate-logs.sh`. One owns its test. WEAK: Agents work in parallel. -->
-
-### Tier 1: Sequential Foundation
-**Files**: spec.md (sections 1-3)
-**Duration**: ~60s
-**Agent**: Primary
-
-### Tier 2: Parallel Execution
-| Agent | Focus | Files |
-|-------|-------|-------|
-| Plan Agent | plan.md | Technical approach |
-| Checklist Agent | tasks.md | Verification items |
-| Requirements Agent | spec.md (4-6) | Requirements detail |
-
-**Duration**: ~90s (parallel)
-
-### Tier 3: Integration
-**Agent**: Primary
-**Task**: Merge outputs, resolve conflicts
-**Duration**: ~60s
-
-### Pre-Task Checklist
-- [ ] Read spec.md, this plan and tasks.md before the first edit
-- [ ] Confirm the target files match the workstream file ownership below
-- [ ] Know the verification command for the task before starting it
-
-### Execution Rules
-
-| Rule | Requirement |
-|------|-------------|
-| TASK-SEQ | Execute tasks in dependency order; parallel work stays inside one workstream |
-| TASK-SCOPE | Touch only the files the task names; report anything else as a finding |
-| TASK-VERIFY | Run the task's verification before marking it complete |
-
-### Status Reporting Format
-
-`[TASK-ID] [DONE | IN PROGRESS | BLOCKED] - one line of evidence`
-
-### Blocked Task Protocol
-1. Mark the task BLOCKED with the blocking fact
-2. Record the fact in the tasks.md blocked section
-3. Continue with the next unblocked task; escalate after two blocked tasks
-<!-- /ANCHOR:ai-execution -->
-
----
-
-<!-- ANCHOR:workstreams -->
-## L3+: WORKSTREAM COORDINATION
-<!-- FILL: Name each workstream, its owner and its files. One file per owner. GOOD: W-A owns `scripts/rotate-logs.sh`. W-B owns its test. WEAK: Work is split into streams. -->
-
-### Workstream Definition
-
-| ID | Name | Owner | Files | Status |
-|----|------|-------|-------|--------|
-| W-A | [YOUR_VALUE_HERE: Core Logic] | [YOUR_VALUE_HERE: Primary] | [YOUR_VALUE_HERE: file1.ts, file2.ts] | [YOUR_VALUE_HERE: Active] |
-| W-B | [YOUR_VALUE_HERE: UI Components] | [YOUR_VALUE_HERE: Secondary] | [YOUR_VALUE_HERE: comp1.tsx, comp2.tsx] | [YOUR_VALUE_HERE: Active] |
-| W-C | [YOUR_VALUE_HERE: Tests] | [YOUR_VALUE_HERE: Primary] | [YOUR_VALUE_HERE: test/*.ts] | [YOUR_VALUE_HERE: Blocked on W-A] |
-
-### Sync Points
-
-| Sync ID | Trigger | Participants | Output |
-|---------|---------|--------------|--------|
-| SYNC-001 | W-A, W-B complete | All agents | Integration test |
-| SYNC-002 | All workstreams | All agents | Final verification |
-
-### File Ownership Rules
-- Each file owned by ONE workstream
-- Cross-workstream changes require SYNC
-- Conflicts resolved at sync points
-<!-- /ANCHOR:workstreams -->
-
----
-
-<!-- ANCHOR:communication -->
-## L3+: COMMUNICATION PLAN
-<!-- FILL: Name the update cadence and the escalation path. GOOD: A note in `goal.md` section 4 after each task. WEAK: Communicate regularly. -->
-
-### Checkpoints
-- **Daily**: Status update in tasks.md
-- **Per Phase**: Review meeting notes
-- **Blockers**: Immediate escalation
-
-### Escalation Path
-1. Technical blockers → Engineering Lead
-2. Scope changes → Product Owner
-3. Resource issues → Project Manager
-<!-- /ANCHOR:communication -->
-
----
-
-<!-- /IF -->
 <!-- IF level:1 -->
 <!-- /IF -->
 <!-- IF level:2 -->
 <!-- /IF -->
 <!-- IF level:3 -->
-<!-- /IF -->
-<!-- IF level:3+ -->
 <!-- /IF -->

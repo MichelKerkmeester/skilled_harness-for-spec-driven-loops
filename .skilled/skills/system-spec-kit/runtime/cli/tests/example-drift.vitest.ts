@@ -78,11 +78,11 @@ describe('example drift guard', () => {
 
   it('fails when a level folder is empty', () => {
     const copy = copyExamples();
-    const level = path.join(copy, 'level-3+');
+    const level = path.join(copy, 'level-3');
     for (const file of fs.readdirSync(level)) fs.rmSync(path.join(level, file));
     const run = runGuard(copy);
     expect(run.status).toBe(1);
-    expect(run.output).toContain('no example docs for Level 3+');
+    expect(run.output).toContain('no example docs for Level 3');
   });
 
   it('refuses to report success when rg is missing', () => {

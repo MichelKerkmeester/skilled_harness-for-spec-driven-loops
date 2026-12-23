@@ -1,7 +1,7 @@
 ---
 title: "244 -- Template Composition System"
 description: "This scenario validates Level-based packet generation and vocabulary invariance for the current template flow."
-version: 1.6.1.0
+version: 1.6.2.0
 id: tooling-and-scripts-template-composition-system
 expected_workflow_mode: system-spec-kit
 expected_leaf_resources:
@@ -20,7 +20,7 @@ This scenario validates template composition system for `244`. It focuses on con
 ## 2. SCENARIO CONTRACT
 
 
-- Objective: Confirm Level 1, Level 2, Level 3, Level 3+, and phase-parent packet generation plus strict validation.
+- Objective: Confirm Level 1, Level 2, Level 3, and phase-parent packet generation plus strict validation.
 - Real user request: `Please validate the Template Composition System by scaffolding one packet for each supported Level, validating each packet strictly, and running the workflow-invariance test. Tell me whether every generated packet is valid and whether public docs stayed on Level vocabulary.`
 - Prompt: `Scaffold one packet for each supported Level, validate each packet with strict mode, run the workflow-invariance test, and report cited pass/fail evidence.`
 - Expected execution process: Run the documented TEST EXECUTION command sequence, capture the transcript and evidence, compare the observed output against the expected signals, and return the pass/fail verdict.
@@ -47,12 +47,10 @@ Scaffold one packet for each supported Level, validate each packet with strict m
 5. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$TMPDIR/test-2" --strict`
 6. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 3 --path "$TMPDIR/test-3" --name "test-3"`
 7. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$TMPDIR/test-3" --strict`
-8. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 3+ --path "$TMPDIR/test-3-plus" --name "test-3-plus"`
-9. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$TMPDIR/test-3-plus" --strict`
-10. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level phase-parent --path "$TMPDIR/test-phase-parent" --name "test-phase-parent"`
-11. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$TMPDIR/test-phase-parent" --strict`
-12. `cd .skilled/skills/system-spec-kit/runtime/cli && npx vitest run tests/workflow-invariance.vitest.ts`
-13. `rm -rf "$TMPDIR"`
+8. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level phase-parent --path "$TMPDIR/test-phase-parent" --name "test-phase-parent"`
+9. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$TMPDIR/test-phase-parent" --strict`
+10. `cd .skilled/skills/system-spec-kit/runtime/cli && npx vitest run tests/workflow-invariance.vitest.ts`
+11. `rm -rf "$TMPDIR"`
 
 ### Expected
 
@@ -167,40 +165,7 @@ Summary: Errors: 2  Warnings: 0
 RESULT: FAILED
 ```
 
-8. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 3+ --path "$TMPDIR/test-3-plus" --name "test-3-plus"`
-
-```text
-description.json created in /private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/test-3-plus
-(node:68447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-
-───────────────────────────────────────────────────────────────────
-  SpecKit: Spec Folder Created Successfully
-───────────────────────────────────────────────────────────────────
-
-  BRANCH_NAME:  test-3-plus
-  FEATURE_NUM:  000
-  DOC_LEVEL:    Level 3+
-  SPEC_FOLDER:  /private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/test-3-plus
-```
-
-9. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$TMPDIR/test-3-plus" --strict`
-
-```text
-Spec Folder Validation v3.0.0
-
-  Folder: /var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/test-3-plus
-  Level:  3+
-
-x GENERATED_METADATA_INTEGRITY: Generated metadata integrity found 2 violation(s) (enforced)
-x GENERATED_METADATA_DRIFT: Generated metadata drift found 2 drifted field(s) (enforced)
-
-Summary: Errors: 2  Warnings: 0
-
-RESULT: FAILED
-```
-
-10. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level phase-parent --path "$TMPDIR/test-phase-parent" --name "test-phase-parent"`
+8. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level phase-parent --path "$TMPDIR/test-phase-parent" --name "test-phase-parent"`
 
 ```text
 description.json created in /private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/test-phase-parent
@@ -218,7 +183,7 @@ description.json created in /private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000
   SPEC_FOLDER:  /private/var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/test-phase-parent
 ```
 
-11. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$TMPDIR/test-phase-parent" --strict`
+9. `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$TMPDIR/test-phase-parent" --strict`
 
 ```text
 Auto-enabled recursive validation: child phase or sub-track folders detected.
@@ -250,13 +215,13 @@ Summary: Errors: 2  Warnings: 0
 RESULT: FAILED
 ```
 
-12. `cd .skilled/skills/system-spec-kit/runtime/cli && npx vitest run tests/workflow-invariance.vitest.ts`
+10. `cd .skilled/skills/system-spec-kit/runtime/cli && npx vitest run tests/workflow-invariance.vitest.ts`
 
 ```text
 Not re-run in the original transcript; the documented command now uses the npm workspace path for the scripts package.
 ```
 
-13. `rm -rf "$TMPDIR"`
+11. `rm -rf "$TMPDIR"`
 
 ```text
 rm: /var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T//com.apple.ImageIOXPCService: Operation not permitted
@@ -267,7 +232,7 @@ rm: /var/folders/3c/zfqcqsts0kn19cgblj82gqhm0000gn/T/: Operation not permitted
 
 ### Pass / Fail
 
-- **FAIL**: Strict validation failed for generated Level 1, Level 2, Level 3, Level 3+, and phase-parent packets; the workflow-invariance command must be re-run with the npm workspace command above; cleanup also failed with `Operation not permitted` errors.
+- **FAIL**: Strict validation failed for generated Level 1, Level 2, Level 3, and phase-parent packets; the workflow-invariance command must be re-run with the npm workspace command above; cleanup also failed with `Operation not permitted` errors.
 
 ### Failure Triage
 

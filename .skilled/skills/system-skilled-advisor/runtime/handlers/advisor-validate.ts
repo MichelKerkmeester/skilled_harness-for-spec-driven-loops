@@ -30,7 +30,6 @@ import {
   readAdvisorHookHealthSection,
   summarizeAdvisorHookOutcomeRecords,
 } from '../lib/metrics.js';
-import { recordAdvisorFeedbackCalibrationIfEnabled } from '../lib/scorer/feedback-calibration.js';
 import {
   AdvisorValidateInputSchema,
   AdvisorValidateOutputSchema,
@@ -684,21 +683,6 @@ export async function validateAdvisor(input: AdvisorValidateInput = { confirmHea
   const regressionSuite = evaluateRegressionCases(loadRegressionCases(workspaceRoot), workspaceRoot);
   const outcomeSummary = summarizeAdvisorHookOutcomeRecords(workspaceRoot);
   const scopedOutcomeTotals = summarizeScopedOutcomeTotals(outcomeSummary.records, selectedSkillSlug);
-  const calibrationRecords = [
-    ...outcomeSummary.records,
-    ...recordedOutcomeRecords,
-  ].filter((record) => matchesOutcomeScope(record, selectedSkillSlug));
-  recordAdvisorFeedbackCalibrationIfEnabled({
-    workspaceRoot,
-    records: calibrationRecords,
-    options: {
-      skillSlug: selectedSkillSlug,
-      currentThresholds: {
-        confidenceThreshold: VALIDATION_THRESHOLD_SEMANTICS.runtimeRouting.confidenceThreshold,
-        uncertaintyThreshold: VALIDATION_THRESHOLD_SEMANTICS.runtimeRouting.uncertaintyThreshold,
-      },
-    },
-  });
   const perSkill = [...full.aggregates.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([skillId, aggregate]) => ({

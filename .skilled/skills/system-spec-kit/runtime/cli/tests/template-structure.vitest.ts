@@ -46,10 +46,56 @@ afterEach(() => {
 
 describe('template structure helper', () => {
   it('resolves live template paths by level and basename', () => {
-    expect(normalizeLevel('3+')).toBe('3+');
+    expect(normalizeLevel('3+')).toBe('3');
+    expect(normalizeLevel('4')).toBe('3');
     expect(resolveTemplatePath('2', 'plan.md')).toMatch(/templates\/core\/plan\.md\.tmpl$/);
     expect(resolveTemplatePath('3+', 'decision-record.md')).toMatch(/templates\/addons\/decision-record\.md\.tmpl$/);
     expect(resolveTemplatePath('phase', 'spec.md')).toMatch(/templates\/packet-types\/phase-parent\.spec\.md\.tmpl$/);
+  });
+
+  it('accepts the governance anchors of a packet that still declares 3+', () => {
+    const specAnchors = ['approval-workflow', 'compliance-checkpoints', 'stakeholder-matrix', 'change-log'];
+    const planAnchors = ['ai-execution', 'workstreams', 'communication'];
+    for (const [basename, anchors] of [['spec.md', specAnchors], ['plan.md', planAnchors]] as const) {
+      const governance = anchors.map((id) => `<!-- ANCHOR:${id} -->\n## L3+: ${id}\n<!-- /ANCHOR:${id} -->\n`).join('\n');
+      const docPath = createTempDoc(basename, `${readRenderedTemplate('3', basename)}\n${governance}`);
+
+      const result = compareDocumentToTemplate('3+', basename, docPath);
+
+      expect(result.supported, basename).toBe(true);
+      expect(result.anchors.missing, basename).toEqual([]);
+      expect(result.anchors.extras, basename).toEqual([]);
+    }
+  });
+
+  it('gives a packet that declares 3+ the same validation result as its Level 3 twin', () => {
+    const validateScript = path.resolve(__dirname, '../spec/validate.sh');
+    const fixture = path.resolve(__dirname, '../test-fixtures/063-template-compliant-level3');
+    const reportFor = (declared: '3' | '3+') => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'template-structure-'));
+      tempDirs.push(root);
+      const folder = path.join(root, '063-template-compliant-level3');
+      fs.cpSync(fixture, folder, { recursive: true });
+      for (const name of fs.readdirSync(folder).filter((entry) => entry.endsWith('.md'))) {
+        const file = path.join(folder, name);
+        const text = fs.readFileSync(file, 'utf8')
+          .replace(/SPECKIT_LEVEL: 3 -->/gu, `SPECKIT_LEVEL: ${declared} -->`)
+          .replace(/\| \*\*Level\*\* \| 3 \|/gu, `| **Level** | ${declared} |`);
+        fs.writeFileSync(file, text, 'utf8');
+      }
+      const description = path.join(folder, 'description.json');
+      fs.writeFileSync(description, JSON.stringify({ ...JSON.parse(fs.readFileSync(description, 'utf8')), level: declared }), 'utf8');
+      const run = spawnSync('bash', [validateScript, folder, '--no-recursive', '--strict', '--json'], { encoding: 'utf8' });
+      const report = JSON.parse(run.stdout) as { level: string; entries: Array<{ rule: string; status: string }> };
+      return { exit: run.status, level: report.level, rules: report.entries.map(({ rule, status }) => `${rule}: ${status}`) };
+    };
+
+    const old = reportFor('3+');
+
+    expect(old.level).toBe('3');
+    expect(old.rules).toContain('LEVEL_MATCH: pass');
+    expect(old.rules).toContain('DESCRIPTION_SHAPE: pass');
+    expect(old).toEqual(reportFor('3'));
   });
 
   it('rejects missing or invalid CLI levels', () => {

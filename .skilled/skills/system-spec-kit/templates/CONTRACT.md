@@ -5,7 +5,7 @@ trigger_phrases:
   - "template manifest"
   - "level contract manifest"
   - "spec-kit-docs json"
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Template Manifest
@@ -16,7 +16,7 @@ version: 1.0.3.0
 
 `templates/` (the `core/`, `addons/` and `packet-types/` folders plus `spec-kit-docs.json`) is private implementation infrastructure for Spec Kit template contracts. It maps public Level values to the document set, lazy document lifecycle and section gates consumed by scaffolding and validation code.
 
-Public and AI-facing surfaces must keep using Level 1, Level 2, Level 3, Level 3+ and phase-parent wording. Private JSON taxonomy stays inside this directory and implementation code.
+Public and AI-facing surfaces must keep using Level 1, Level 2, Level 3 and phase-parent wording. Private JSON taxonomy stays inside this directory and implementation code.
 
 ---
 
@@ -41,7 +41,7 @@ templates/
 |---|---|
 | `spec-kit-docs.json` | Maps public levels to internal contract definitions. |
 | `*.md.tmpl` | Provides gated markdown source for rendered packet docs. |
-| `addons/acceptance-criteria.md.tmpl` | Provides the closure-gating acceptance criteria document for Levels 2, 3 and 3+. |
+| `addons/acceptance-criteria.md.tmpl` | Provides the closure-gating acceptance criteria document for Levels 2 and 3. |
 | `phase-parent.spec.md.tmpl` | Provides the lean parent spec for phase workflows. |
 | `review.spec.md.tmpl` | Provides the review-record spec for the review packet type. |
 | `review-report.md.tmpl` | Provides the nine-section report a hand-authored review packet starts from; the deep-review loop writes its own. |

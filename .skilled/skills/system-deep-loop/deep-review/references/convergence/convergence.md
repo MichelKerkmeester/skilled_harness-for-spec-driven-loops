@@ -9,7 +9,7 @@ trigger_phrases:
   - "composite convergence vote"
 importance_tier: important
 contextType: implementation
-version: 1.11.34.0
+version: 1.11.35.0
 ---
 
 # Deep Review Convergence
@@ -103,7 +103,7 @@ The shared convergence runtime accepts four values. Review legality, security ga
 
 #### Expansive Depth Mode
 
-`--depth-mode=expansive` grows a depth-capped frontier of sub-target nodes beside the review target. The value lands in `antiConvergence.depthMode`, and the caps live in `expansiveDepth`: `maxDepth` 3, `maxChildrenPerNode` 6, a review root up to 8 depth-1 children because the seed asks for 3 to 8 sub-targets, a `budgetSplit` of 0.5/0.35/0.15 across the depth bands and `maxFrontierNodes`, which defaults to half of `maxIterations` unless the config sets a number. Two flags set the caps when the config is created: `--frontier-max-depth=N` writes `maxDepth` and `--frontier-max-nodes=N` writes `maxFrontierNodes`; both take a positive integer, need `--depth-mode=expansive` on a single-executor run, and are refused on a fan-out config. Once a band's spend reaches its `budgetSplit` share of `maxIterations`, the reducer closes every open or active node in that band as `exhausted` with reason `budget`, and an unspent share rolls down to the next band only after its own band holds no open node. The run cap never prunes a depth-1 seed, which only the root-children cap bounds, but every seed that is not pruned, answered ones included, counts toward the live total that later admissions are checked against. When the cap is the seed option (`--max-iterations=seed`, or the seed answer to setup's cap question), the run sizes its budget from the seed: `min(24, max(7, 2 × D × (S + maxDepth − 1)))` iterations for S seeded depth-1 nodes and D the four canonical dimensions less traceability when the config's `reviewDimensions` list leaves it out, plus each custom name it adds, each counted once, and on a single-executor run the seed step prints the derived budget. Since D is never below three, the ceiling of 24 binds from the second seed at three and from the first at four or more, so one run cannot fund every node at every depth of a wide review; split a wide review with fan-out, where each lineage with no matrix `iterations` value sizes its own budget from its share of the seed, with D fixed at the canonical four because a lineage reviews only those. A lineage dealt no seed node, or a run whose seeds were all pruned, runs at its loop default of 7 instead. A fan-out parent seeds before its root config exists, so its seed step prints no whole-seed budget: the runner writes the largest lineage cap into the root config's `maxIterations` and prints the run's budget table as one `[fanout-run] budget table:` line on stderr. The node cap stays half the budget, which leaves room for at least two nodes past depth 1. An explicit `--max-iterations`, marker, setup answer or fan-out matrix `iterations` value always wins, even below the derived value, and the seed warns when it leaves no room past depth 1. Iteration time varies by executor and model: a measured fan-out run took 0.5 to 5 minutes an iteration and committed reviews 1.5 to 3.7 minutes, so a 24-iteration review on the slowest of those can reach `maxDurationMinutes` (120) before its iteration cap. A fan-out parent seeds before any config exists, so its node cap falls back to 10, which the depth-1 seed does not answer to. The mode is locked against the optimizer; the `expansiveDepth` block is in neither its tunable nor its locked list. An absent flag means `default`, which runs exactly as before.
+`--depth-mode=expansive` grows a depth-capped frontier of sub-target nodes beside the review target. The value lands in `antiConvergence.depthMode`, and the caps live in `expansiveDepth`: `maxDepth` 3, `maxChildrenPerNode` 6, a review root up to 8 depth-1 children because the seed asks for 3 to 8 sub-targets, a `budgetSplit` of 0.5/0.35/0.15 across the depth bands and `maxFrontierNodes`, which defaults to half of `maxIterations` unless the config sets a number. Two flags set the caps when the config is created: `--frontier-max-depth=N` writes `maxDepth` and `--frontier-max-nodes=N` writes `maxFrontierNodes`; both take a positive integer, need `--depth-mode=expansive` on a single-executor run, and are refused on a fan-out config. Once a band's spend reaches its `budgetSplit` share of `maxIterations`, the reducer closes every open or active node in that band as `exhausted` with reason `budget`, and an unspent share rolls down to the next band only after its own band holds no open node. The run cap never prunes a depth-1 seed, which only the root-children cap bounds, but every seed that is not pruned, answered ones included, counts toward the live total that later admissions are checked against. When the cap is the seed option (`--max-iterations=seed`, or the seed answer to setup's cap question), the run sizes its budget from the seed: `min(24, max(7, 2 × D × (S + maxDepth − 1)))` iterations for S seeded depth-1 nodes and D the four canonical dimensions less traceability when the config's `reviewDimensions` list leaves it out, plus each custom name it adds, each counted once, and on a single-executor run the seed step prints the derived budget. Since D is never below three, the ceiling of 24 binds from the second seed at three and from the first at four or more, so one run cannot fund every node at every depth of a wide review; split a wide review with fan-out, where each lineage with no matrix `iterations` value sizes its own budget from its share of the seed, with D fixed at the canonical four because a lineage reviews only those. A lineage dealt no seed node, or a run whose seeds were all pruned, runs at its loop default of 7 instead. A fan-out parent seeds before its root config exists, so its seed step prints no whole-seed budget: the runner writes the largest lineage cap into the root config's `maxIterations` and prints the run's budget table as one `[fanout-run] budget table:` line on stderr. The node cap stays half the budget, which leaves room for at least two nodes past depth 1. An explicit `--max-iterations`, marker, setup answer or fan-out matrix `iterations` value always wins, even below the derived value, and the seed warns when it leaves no room past depth 1. Iteration time varies by executor and model: a measured fan-out run took 0.5 to 5 minutes an iteration and committed reviews 1.5 to 3.7 minutes, so a 24-iteration review on the slowest of those can reach `maxDurationMinutes` (120) before its iteration cap. A fan-out parent seeds before any config exists, so its node cap falls back to 10, which the depth-1 seed does not answer to. An absent flag means `default`, which runs exactly as before.
 
 After the review floor, an expansive run that still holds an open or active node turns a stop candidate into `CONTINUE` with reasonDetail `frontierOpen`, whichever candidate it was, `all_dimensions_clean` or a composite convergence vote. The veto never creates a stop of its own and never outranks the iteration cap, consecutive failures, stuck recovery, pause, the max-duration stop, `--convergence-mode=off`, `--stop-policy=max-iterations` or the `minIterations` floor. Under stuck recovery the handler closes the active node as `exhausted` with reason `stuck`, so a node the run cannot fund stops holding the veto open.
 
@@ -622,34 +622,3 @@ Stuck-recovery strategies, the convergence report format, and graph-aware review
 An identity is the iteration's executor kind and model written `<kind>:<model>` in lower case, and `native` when the iteration has no executor row or the state log does not map it. A record with no iteration contributes no identity.
 
 The block is telemetry only. No guard, gate, `blockedBy` entry or decision reads it, so an input with the block and the same input without it produce the same `decision`, `stopReason` and `blockedBy`.
-
----
-
-## 9. OPTIMIZER-TUNABLE THRESHOLDS
-
-The following convergence thresholds are managed by the offline loop optimizer. Changes to these fields are proposed through the optimizer's advisory-only promotion gate and reviewed by humans before adoption.
-
-### Tunable Fields (Optimizer-Managed)
-
-| Field | Default | Range | Description |
-|-------|---------|-------|-------------|
-| `convergenceThreshold` | 0.10 | 0.01-0.20 | General convergence sensitivity |
-| `stuckThreshold` | 2 | 1-5 | Consecutive no-progress iterations before recovery |
-| `maxIterations` | 7 | 3-20 | Hard iteration ceiling |
-| `compositeStopScore` | 0.60 | 0.40-0.80 | Weighted stop score needed before guard evaluation |
-
-### Locked Fields (Not Optimizer-Tunable)
-
-The following fields are runtime contracts and MUST NOT be modified by the optimizer:
-
-- `stopReason` enum values and semantics
-- `blocked_stop` event structure and gate names
-- Depth mode (`antiConvergence.depthMode`); the `expansiveDepth` caps are in neither the tunable nor the locked list
-- Lineage fields (`sessionId`, `lineageMode`, `generation`)
-- Reducer configuration and file protection policies
-- Review dimensions (`reviewDimensions`) and product mode (`mode`)
-
-### Canonical Manifest
-
-The authoritative registry of tunable vs locked fields is maintained at:
-`.skilled/skills/system-spec-kit/runtime/cli/optimizer/optimizer-manifest.json`

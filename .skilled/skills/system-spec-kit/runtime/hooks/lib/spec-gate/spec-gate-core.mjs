@@ -34,13 +34,6 @@
 // ───────────────────────────────────────────────────────────────────
 
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import {
-  buildDeliveryReceipt,
-  GATE_SPEC_FOLDER_QUESTION_ID,
-  hashPolicyBlock as hashCanonicalPolicyBlock,
-  recordObservedPolicyDelivery,
-} from '../../../../../system-skilled-advisor/runtime/dist/runtime/lib/policy-plan.js';
 import {
   appendFileSync,
   lstatSync,
@@ -93,12 +86,10 @@ export const DISABLED_ENV = 'SYSTEM_SPEC_GATE_DISABLED';
 export const COMMAND_ONLY_ENV = 'SYSTEM_SPEC_GATE_COMMAND_ONLY';
 /**
  * Repeat-suppression override. Suppression is default-on through the persisted delivery
- * marker on the session's gate state; `1` only arms the legacy shadow telemetry that
- * records the decision, while an explicit off value (`0`/`false`/`no`/`off`) makes every
- * in-gate mutation carry the notice again.
+ * marker on the session's gate state, and an explicit off value (`0`/`false`/`no`/`off`)
+ * makes every in-gate mutation carry the notice again. Any other value changes nothing.
  */
 export const GATE_3_DELIVERY_SUPPRESSION_ENV = 'SYSTEM_SPEC_GATE_3_DELIVERY_SUPPRESSION';
-export const GATE_3_DELIVERY_SHADOW_ID = 'shadow.gate3-delivery-suppression.v1';
 /**
  * Cross-runtime convention for an orchestrated child/dispatched sub-session
  * (see worktree-session.sh's own child-detection branch and the system-cli-orchestration
@@ -233,26 +224,7 @@ export const GATE_3_DEFERRED_INSTRUCTION = [
 // once-per-session shape every other channel delivers.
 export const GATE_3_DENY_DETAIL = `DENIED: this Write/Edit needs a bound spec folder first.\n${GATE_3_MUTATION_NOTICE}\nNext: ask the operator the question above, then retry the same call.`;
 
-const GATE_3_DELIVERY_KIND = 'gate-question';
-const GATE_3_DELIVERY_HASH_ALGORITHM = 'sha256';
-const GATE_3_RELAY_CANDIDATE = '005';
-const MAX_GATE_3_SHADOW_RECEIPTS = 256;
-const MAX_GATE_3_DELIVERY_STATE_ENTRIES = 256;
-const MAX_GATE_3_LIFECYCLE_SESSIONS = 64;
-const MAX_GATE_3_SHADOW_ERRORS = 16;
-const MAX_GATE_3_SESSION_ID_LENGTH = 256;
 const MAX_GATE_3_FINGERPRINT_LENGTH = 512;
-const GATE_3_DELIVERY_STATE = new Map();
-const GATE_3_SHADOW_RECEIPTS = [];
-const GATE_3_LIFECYCLE_EPOCHS = new Map();
-const GATE_3_SHADOW_ERRORS = [];
-const GATE_3_ERROR_LATCHED = new Set();
-
-function hashGate3DeliveryValue(value) {
-  return createHash(GATE_3_DELIVERY_HASH_ALGORITHM)
-    .update(JSON.stringify(value), 'utf8')
-    .digest('hex');
-}
 
 function normalizedGate3Fingerprint(value) {
   if (typeof value !== 'string') return null;
@@ -261,123 +233,8 @@ function normalizedGate3Fingerprint(value) {
   return normalized;
 }
 
-function normalizedGate3Session(sessionID) {
-  const normalized = normalizedGate3Fingerprint(sessionID);
-  if (!normalized || normalized.length > MAX_GATE_3_SESSION_ID_LENGTH) return null;
-  if (normalized === UNKNOWN_SESSION_ID) return null;
-  if (normalized === '__global__' || normalized === '<unknown>') return null;
-  if (/^(?:unknown|unresolved|ambiguous)(?:$|[-_:])/i.test(normalized)) return null;
-  return normalized;
-}
-
-function gate3QuestionHash() {
-  return hashCanonicalPolicyBlock({
-    id: GATE_SPEC_FOLDER_QUESTION_ID,
-    content: GATE_3_QUESTION,
-    order: 4,
-  });
-}
-
-function recordGate3ShadowError(label) {
-  if (GATE_3_SHADOW_ERRORS.length >= MAX_GATE_3_SHADOW_ERRORS) {
-    GATE_3_SHADOW_ERRORS.shift();
-  }
-  GATE_3_SHADOW_ERRORS.push({ label, at: Date.now() });
-}
-
-function boundGate3ErrorLatch() {
-  while (GATE_3_ERROR_LATCHED.size > MAX_GATE_3_LIFECYCLE_SESSIONS) {
-    const oldest = GATE_3_ERROR_LATCHED.values().next().value;
-    if (typeof oldest !== 'string') break;
-    GATE_3_ERROR_LATCHED.delete(oldest);
-  }
-}
-
-function latchGate3SessionFullDelivery(sessionID) {
-  const session = normalizedGate3Session(sessionID);
-  if (!session) return;
-  clearGate3SessionDelivery(sessionID);
-  GATE_3_ERROR_LATCHED.add(session);
-  boundGate3ErrorLatch();
-}
-
-function pushGate3ShadowReceipt(receipt) {
-  if (GATE_3_SHADOW_RECEIPTS.length >= MAX_GATE_3_SHADOW_RECEIPTS) {
-    GATE_3_SHADOW_RECEIPTS.shift();
-  }
-  GATE_3_SHADOW_RECEIPTS.push(receipt);
-}
-
-function boundGate3DeliveryState() {
-  while (GATE_3_DELIVERY_STATE.size > MAX_GATE_3_DELIVERY_STATE_ENTRIES) {
-    const oldest = GATE_3_DELIVERY_STATE.keys().next().value;
-    if (oldest === undefined) break;
-    GATE_3_DELIVERY_STATE.delete(oldest);
-  }
-}
-
-function boundGate3LifecycleEpochs() {
-  while (GATE_3_LIFECYCLE_EPOCHS.size > MAX_GATE_3_LIFECYCLE_SESSIONS) {
-    const oldest = GATE_3_LIFECYCLE_EPOCHS.keys().next().value;
-    if (typeof oldest !== 'string') break;
-    GATE_3_LIFECYCLE_EPOCHS.delete(oldest);
-  }
-}
-
-/** Build an observed host receipt for Gate-3 question delivery tests and adapters. */
-export function buildGate3ObservedReceipt(lifecycleEpoch = 0) {
-  const epoch = validGate3LifecycleEpoch(lifecycleEpoch) ?? 0;
-  const questionHash = gate3QuestionHash();
-  return buildDeliveryReceipt({
-    shadowId: GATE_3_DELIVERY_SHADOW_ID,
-    plannedHash: questionHash,
-    emittedHash: questionHash,
-    byteCount: Buffer.byteLength(GATE_3_QUESTION, 'utf8'),
-    lifecycleEpoch: epoch,
-    transformMessageIdentity: null,
-    hostReceiptStatus: 'observed',
-  });
-}
-
-/** Return the current lifecycle epoch for a confirmed session key. */
-export function currentGate3LifecycleEpoch(sessionID) {
-  const session = normalizedGate3Session(sessionID);
-  if (!session) return 0;
-  return GATE_3_LIFECYCLE_EPOCHS.get(session) ?? 0;
-}
-
-/** Advance lifecycle epoch for a session and clear its delivery shadow state. */
-export function advanceGate3LifecycleEpoch(sessionID, _reason) {
-  const session = normalizedGate3Session(sessionID);
-  if (!session) return 0;
-  clearGate3SessionDelivery(sessionID);
-  const next = (GATE_3_LIFECYCLE_EPOCHS.get(session) ?? 0) + 1;
-  GATE_3_LIFECYCLE_EPOCHS.set(session, next);
-  boundGate3LifecycleEpochs();
-  return next;
-}
-
-/** Clear process-local Gate-3 delivery entries for one session. */
-export function clearGate3SessionDelivery(sessionID) {
-  const session = normalizedGate3Session(sessionID);
-  if (!session) return;
-  for (const [key, value] of GATE_3_DELIVERY_STATE.entries()) {
-    if (value?.session === session) {
-      GATE_3_DELIVERY_STATE.delete(key);
-    }
-  }
-}
-
-function validGate3LifecycleEpoch(value) {
-  return Number.isInteger(value) && value >= 0 ? value : null;
-}
-
 function gate3Environment(env) {
   return env && typeof env === 'object' ? env : process.env;
-}
-
-function gate3SuppressionFlagEnabled(env) {
-  return gate3Environment(env)[GATE_3_DELIVERY_SUPPRESSION_ENV] === '1';
 }
 
 // The repeat-suppression contract for mutation-time delivery: an undelivered
@@ -395,8 +252,7 @@ function gate3EmissionAlwaysOn(env) {
 
 // The marker fields live in the same per-session state file as the gate
 // status, so suppression survives runtimes that lose process memory between
-// events -- every hook invocation is a fresh process -- and does not depend on
-// the in-memory lifecycle-epoch/shadow machinery, which stays telemetry.
+// events -- every hook invocation is a fresh process.
 // Known window: two mutations that start in the same session before either
 // records its marker can both deliver, because the check and the write are
 // separate steps across processes. A lock would buy a quieter repeat, at the
@@ -466,9 +322,9 @@ export function shouldDeliverGate3Deferral(request = {}) {
 /**
  * Record that the question, or the deferral instruction standing in for it,
  * reached the operator through some channel, so no later surface in this
- * session delivers it again. Adapter-invoked after its envelope is written
- * (mirroring observe()); a failed write only means a later mutation may ask
- * again, never that a mutation is blocked.
+ * session delivers it again. Adapter-invoked after its envelope is written, as
+ * runEnforceGate's observe() is; a failed write only means a later mutation may
+ * ask again, never that a mutation is blocked.
  *
  * @param {{ sessionID?: string, projectDir?: string, channel?: string, env?: NodeJS.ProcessEnv }} request
  * @returns {boolean} Whether the marker landed on disk.
@@ -677,220 +533,6 @@ export function bindQuestionToolAnswer(request = {}) {
   } catch (_) {
     return reject('internal');
   }
-}
-
-function gate3ReceiptStatus(receipt) {
-  if (receipt === 'configured' || receipt === 'observed') return receipt;
-  if (receipt && typeof receipt === 'object') {
-    if (receipt.hostReceiptStatus === 'configured' || receipt.hostReceiptStatus === 'observed') {
-      return receipt.hostReceiptStatus;
-    }
-  }
-  return 'unobserved';
-}
-
-function gate3DeliveryConfirmed(request) {
-  const receipt = request.receipt;
-  if (!receipt || typeof receipt !== 'object') return false;
-  if (receipt.hostReceiptStatus !== 'observed') return false;
-  const epoch = validGate3LifecycleEpoch(request.lifecycleEpoch);
-  if (epoch === null || epoch < 1) return false;
-  const questionHash = gate3QuestionHash();
-  return receipt.plannedHash === questionHash && receipt.lifecycleEpoch === epoch;
-}
-
-function gate3StateFields(gateState = {}) {
-  if (!gateState || typeof gateState !== 'object' || Array.isArray(gateState)) return null;
-  const status = normalizedGate3Fingerprint(gateState.status);
-  const directTaskScopeFingerprint = normalizedGate3Fingerprint(gateState.taskScopeFingerprint);
-  const taskFingerprint = normalizedGate3Fingerprint(gateState.taskFingerprint);
-  const scopeFingerprint = normalizedGate3Fingerprint(gateState.scopeFingerprint);
-  const taskScopeFingerprint = directTaskScopeFingerprint
-    ?? (taskFingerprint && scopeFingerprint ? JSON.stringify([taskFingerprint, scopeFingerprint]) : null);
-  const answerState = normalizedGate3Fingerprint(gateState.answerState ?? 'awaiting-answer');
-  const lifecycleState = normalizedGate3Fingerprint(gateState.lifecycleState ?? 'steady');
-  if (!status || !taskScopeFingerprint || !answerState || !lifecycleState) return null;
-  return { status, taskScopeFingerprint, answerState, lifecycleState };
-}
-
-/** Hash the gate state that determines whether a relay is unchanged. */
-export function buildGate3StateHash(gateState = {}) {
-  const fields = gate3StateFields(gateState);
-  return fields ? hashGate3DeliveryValue(fields) : null;
-}
-
-/** Hash the three delivery-scope dimensions without retaining raw session data. */
-export function buildGate3DeliveryKey({ sessionID, lifecycleEpoch, gateStateHash } = {}) {
-  const session = normalizedGate3Session(sessionID);
-  const epoch = validGate3LifecycleEpoch(lifecycleEpoch);
-  const stateHash = normalizedGate3Fingerprint(gateStateHash);
-  if (!session || epoch === null || !stateHash) return null;
-  return hashGate3DeliveryValue({ session, lifecycleEpoch: epoch, gateStateHash: stateHash });
-}
-
-function gate3DeliveryRequestKey(request = {}) {
-  const gateStateHash = buildGate3StateHash(request.gateState);
-  const key = buildGate3DeliveryKey({
-    sessionID: request.sessionID,
-    lifecycleEpoch: request.lifecycleEpoch,
-    gateStateHash,
-  });
-  return { gateStateHash, key };
-}
-
-/**
- * Return whether a full Gate-3 relay has already been confirmed for the same
- * open state in the same session and lifecycle epoch. This is a delivery
- * predicate only; callers that classify turns or enforce mutations do not use
- * it.
- */
-export function shouldSuppressGate3Delivery(request = {}) {
-  try {
-    const environment = gate3Environment(request.env);
-    if (!gate3SuppressionFlagEnabled(environment)
-      || environment[DISABLED_ENV] === '1'
-      || isChildSession(environment)
-      || (request.deliveryKind ?? GATE_3_DELIVERY_KIND) !== GATE_3_DELIVERY_KIND
-      || request.question !== GATE_3_QUESTION) {
-      return false;
-    }
-
-    const session = normalizedGate3Session(request.sessionID);
-    if (session && GATE_3_ERROR_LATCHED.has(session)) return false;
-
-    const stateFields = gate3StateFields(request.gateState);
-    if (!stateFields || stateFields.status !== 'open') return false;
-    const { key } = gate3DeliveryRequestKey(request);
-    return key !== null && GATE_3_DELIVERY_STATE.has(key);
-  } catch (_) {
-    return false;
-  }
-}
-
-function gate3ShadowReceipt(request, gateStateHash, key, suppressionEligible) {
-  const lifecycleEpoch = validGate3LifecycleEpoch(request.lifecycleEpoch);
-  const questionHash = hashCanonicalPolicyBlock({
-    id: GATE_SPEC_FOLDER_QUESTION_ID,
-    content: GATE_3_QUESTION,
-    order: 4,
-  });
-  const receipt = buildDeliveryReceipt({
-    shadowId: GATE_3_DELIVERY_SHADOW_ID,
-    plannedHash: questionHash,
-    emittedHash: questionHash,
-    byteCount: Buffer.byteLength(GATE_3_QUESTION, 'utf8'),
-    lifecycleEpoch: lifecycleEpoch ?? 0,
-    transformMessageIdentity: null,
-    hostReceiptStatus: gate3ReceiptStatus(request.receipt),
-  });
-  return Object.freeze({
-    ...receipt,
-    sessionKeyHash: normalizedGate3Session(request.sessionID)
-      ? hashGate3DeliveryValue(normalizedGate3Session(request.sessionID))
-      : null,
-    gateStateHash,
-    deliveryKeyHash: key,
-    suppressionEligible,
-    suppressionConsumed: false,
-  });
-}
-
-function recordGate3ObservedEmission(request = {}) {
-  try {
-    const epoch = validGate3LifecycleEpoch(request.lifecycleEpoch);
-    const sessionId = normalizedGate3Session(request.sessionID);
-    if (epoch === null || epoch <= 0 || !sessionId) return;
-    const runtime = typeof request.runtime === 'string' && request.runtime.length > 0
-      ? request.runtime
-      : 'unknown';
-    recordObservedPolicyDelivery({
-      runtime,
-      candidate: GATE_3_RELAY_CANDIDATE,
-      blockId: GATE_SPEC_FOLDER_QUESTION_ID,
-      content: GATE_3_QUESTION,
-      contentHash: gate3QuestionHash(),
-      lifecycleEpoch: epoch,
-      sessionId,
-      sessionIdentityConfirmed: true,
-    });
-  } catch (_) {
-    // Host observation is fail-open so a throwing sink cannot affect delivery.
-  }
-}
-
-/**
- * Observe a Gate-3 question delivery without changing the returned relay.
- * Confirmed deliveries seed the next shadow decision; no shadow decision is
- * consumed by this phase.
- */
-export function observeGate3QuestionDelivery(request = {}) {
-  const safeRequest = request && typeof request === 'object' ? request : {};
-  const question = typeof safeRequest.question === 'string' ? safeRequest.question : null;
-  try {
-    const environment = gate3Environment(safeRequest.env);
-    const shadowEnabled = gate3SuppressionFlagEnabled(environment);
-    const childSession = isChildSession(environment);
-    if (!shadowEnabled || environment[DISABLED_ENV] === '1') {
-      GATE_3_DELIVERY_STATE.clear();
-      return { question, suppressionEligible: false, suppressionConsumed: false };
-    }
-    const { gateStateHash, key } = gate3DeliveryRequestKey(safeRequest);
-    const suppressionEligible = question !== null && shouldSuppressGate3Delivery({
-      ...safeRequest,
-      deliveryKind: safeRequest.deliveryKind ?? GATE_3_DELIVERY_KIND,
-      question,
-    });
-
-    if (shadowEnabled && !childSession && question === GATE_3_QUESTION) {
-      const receipt = gate3ShadowReceipt(safeRequest, gateStateHash, key, suppressionEligible);
-      pushGate3ShadowReceipt(receipt);
-      if (typeof safeRequest.onShadowReceipt === 'function') {
-        try { safeRequest.onShadowReceipt(receipt); } catch (_) {
-          recordGate3ShadowError('onShadowReceipt');
-          latchGate3SessionFullDelivery(safeRequest.sessionID);
-        }
-      }
-    }
-
-    if (safeRequest.emitted === true && !childSession && question === GATE_3_QUESTION) {
-      recordGate3ObservedEmission(safeRequest);
-    }
-
-    if (shadowEnabled
-      && !childSession
-      && question === GATE_3_QUESTION
-      && key !== null
-      && gate3DeliveryConfirmed(safeRequest)
-      && gate3StateFields(safeRequest.gateState)?.status === 'open') {
-      const session = normalizedGate3Session(safeRequest.sessionID);
-      GATE_3_DELIVERY_STATE.set(key, {
-        gateStateHash,
-        lifecycleEpoch: safeRequest.lifecycleEpoch,
-        session,
-      });
-      boundGate3DeliveryState();
-    }
-
-    return { question, suppressionEligible, suppressionConsumed: false };
-  } catch (_) {
-    recordGate3ShadowError('observeGate3QuestionDelivery');
-    latchGate3SessionFullDelivery(safeRequest.sessionID);
-    return { question, suppressionEligible: false, suppressionConsumed: false };
-  }
-}
-
-/** Return immutable shadow receipts for verification or a host-owned logger. */
-export function getGate3ShadowReceipts() {
-  return Object.freeze(GATE_3_SHADOW_RECEIPTS.map((receipt) => ({ ...receipt })));
-}
-
-/** Clear process-local delivery state and receipts for an isolated lifecycle. */
-export function resetGate3DeliveryShadow() {
-  GATE_3_DELIVERY_STATE.clear();
-  GATE_3_SHADOW_RECEIPTS.length = 0;
-  GATE_3_LIFECYCLE_EPOCHS.clear();
-  GATE_3_SHADOW_ERRORS.length = 0;
-  GATE_3_ERROR_LATCHED.clear();
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -2702,37 +2344,23 @@ export function evaluateMutation(request) {
 // ───────────────────────────────────────────────────────────────────
 // 9. ADAPTER ORCHESTRATION
 // ───────────────────────────────────────────────────────────────────
-// Every runtime adapter used to copy the same two sequences: classify, then
-// build the delivery-observation arguments; evaluate, then append the warning
-// log. The sequences are policy, not transport, so they live here once and an
-// adapter keeps only what its runtime shapes: payload parsing and the envelope.
+// Every runtime adapter used to copy the same two sequences: classify and read
+// the question; evaluate, then append the warning log. The sequences are policy,
+// not transport, so they live here once and an adapter keeps only what its
+// runtime shapes: payload parsing and the envelope.
 
 /**
- * Classify one user turn and hand back the Gate 3 question with a deferred
- * observer. The adapter writes its envelope first and calls `observe()` after,
- * so delivery is recorded only once the runtime has the text.
+ * Classify one user turn and hand back the Gate 3 question, or null when the
+ * turn raises none.
  *
- * @param {{prompt: string, reportWrappers?: string[], sessionID: string|undefined, projectDir: string, env?: NodeJS.ProcessEnv, runtimeLabel: string}} request
- * @returns {{question: string|null, observe: () => void}}
+ * @param {{prompt: string, reportWrappers?: string[], sessionID: string|undefined, projectDir: string, env?: NodeJS.ProcessEnv}} request
+ * @returns {{question: string|null}}
  */
 export function runClassifyGate(request = {}) {
   const env = request.env ?? process.env;
-  const { prompt, sessionID, projectDir, runtimeLabel, reportWrappers } = request;
+  const { prompt, sessionID, projectDir, reportWrappers } = request;
   const result = classifyIntent({ prompt, sessionID, projectDir, env, reportWrappers });
-  if (!result || !result.question) return { question: null, observe: () => {} };
-  const { stateDir } = resolveGuardPaths(projectDir);
-  const lifecycleEpoch = currentGate3LifecycleEpoch(sessionID);
-  const observeArgs = {
-    question: result.question,
-    sessionID,
-    lifecycleEpoch,
-    gateState: readGateState(stateDir, sessionID),
-    env,
-    emitted: true,
-    runtime: runtimeLabel,
-    receipt: buildGate3ObservedReceipt(lifecycleEpoch),
-  };
-  return { question: result.question, observe: () => observeGate3QuestionDelivery(observeArgs) };
+  return { question: result?.question || null };
 }
 
 /**

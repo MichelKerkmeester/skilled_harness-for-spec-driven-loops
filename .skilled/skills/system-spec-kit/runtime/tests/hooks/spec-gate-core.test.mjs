@@ -115,37 +115,6 @@ function nextSessionID() {
   return `test-session-${sessionCounter}-${Date.now()}`;
 }
 
-function makeGate3DeliveryRequest(overrides = {}) {
-  const lifecycleEpoch = overrides.lifecycleEpoch ?? 0;
-  const receipt = overrides.receipt
-    ?? (overrides.deliveryConfirmed ? core.buildGate3ObservedReceipt(lifecycleEpoch) : undefined);
-  return {
-    question: core.GATE_3_QUESTION,
-    sessionID: nextSessionID(),
-    lifecycleEpoch,
-    gateState: {
-      status: 'open',
-      taskScopeFingerprint: 'task-alpha|scope-alpha',
-      answerState: 'awaiting-answer',
-      lifecycleState: 'steady',
-    },
-    env: {
-      [core.GATE_3_DELIVERY_SUPPRESSION_ENV]: '1',
-      [core.CHILD_SESSION_ENV]: '0',
-    },
-    ...overrides,
-    receipt,
-  };
-}
-
-function observedGate3Request(overrides = {}) {
-  const lifecycleEpoch = overrides.lifecycleEpoch ?? 0;
-  return makeGate3DeliveryRequest({
-    ...overrides,
-    receipt: overrides.receipt ?? core.buildGate3ObservedReceipt(lifecycleEpoch),
-  });
-}
-
 // ───────────────────────────────────────────────────────────────────
 // Golden loop
 // ───────────────────────────────────────────────────────────────────
@@ -368,9 +337,8 @@ test('a D answer naming a real folder binds and satisfies (path outranks the ski
   }
 });
 
-test('Gate-3 delivery flag off preserves byte-identical baseline output', () => {
-  core.resetGate3DeliveryShadow();
-  const baseline = [
+test('Gate-3 question, mutation notice and choice labels keep their exact text', () => {
+  const question = [
     'SPEC FOLDER QUESTION: this turn looks like it will mutate a file. Before any Write/Edit, pick one:',
     'A) Use an existing spec folder (reply with its path, e.g. specs/<track>/<NNN-name>)',
     'B) Create a new spec folder for new or unrelated work (reply with a new path, e.g. specs/<track>/<NNN-name>)',
@@ -388,336 +356,12 @@ test('Gate-3 delivery flag off preserves byte-identical baseline output', () => 
     'For a new folder, start /speckit:plan, or /speckit:complete when the operator asked for the build itself: read that command document in full and follow it without :auto.',
     'Once the folder is chosen, write its spec documents by following .skilled/skills/system-spec-kit/references/workflows/spec-authoring-card.md.',
   ].join('\n');
-  assert.deepEqual(Buffer.from(core.GATE_3_QUESTION, 'utf8'), Buffer.from(baseline, 'utf8'));
+  assert.deepEqual(Buffer.from(core.GATE_3_QUESTION, 'utf8'), Buffer.from(question, 'utf8'));
   assert.deepEqual(Buffer.from(core.GATE_3_MUTATION_NOTICE, 'utf8'), Buffer.from(mutationNotice, 'utf8'));
   assert.equal(core.GATE_3_CHOICE_EXISTING, 'Use an existing spec folder');
   assert.equal(core.GATE_3_CHOICE_NEW, 'Create a new spec folder for new or unrelated work');
   assert.equal(core.GATE_3_CHOICE_RELATED, 'Use a related folder, phase child, new or existing sub-track, or a series parent for a different change to the same artifact as an existing packet in the same track');
   assert.equal(core.GATE_3_CHOICE_SKIP, 'Skip - no spec folder needed for this change');
-  assert.equal(core.buildGate3ObservedReceipt().plannedHash, '7bfa6f48d565d916b9827c8f51e65cd9fc60a5be424901e833a810a3c46c8f2b');
-  const seededRequest = observedGate3Request();
-  core.observeGate3QuestionDelivery(seededRequest);
-  const result = core.observeGate3QuestionDelivery({ ...seededRequest, env: { [core.CHILD_SESSION_ENV]: '0' } });
-
-  assert.deepEqual(Buffer.from(result.question, 'utf8'), Buffer.from(baseline, 'utf8'));
-  assert.equal(result.suppressionEligible, false);
-  assert.equal(result.suppressionConsumed, false);
-  assert.equal(core.getGate3ShadowReceipts().length, 1);
-
-  const reenabled = core.observeGate3QuestionDelivery({
-    ...seededRequest,
-    receipt: undefined,
-  });
-  assert.equal(reenabled.suppressionEligible, false, 'turning the flag off must clear delivery state');
-  assert.deepEqual(Buffer.from(reenabled.question, 'utf8'), Buffer.from(baseline, 'utf8'));
-});
-
-test('Gate-3 shadow receipt records the planned and emitted full relay', () => {
-  core.resetGate3DeliveryShadow();
-  const receipts = [];
-  const firstRequest = observedGate3Request({
-    sessionID: 'receipt-session',
-    lifecycleEpoch: 1,
-    onShadowReceipt: (receipt) => receipts.push(receipt),
-  });
-  core.observeGate3QuestionDelivery(firstRequest);
-  const repeated = core.observeGate3QuestionDelivery({ ...firstRequest, receipt: undefined });
-
-  assert.equal(repeated.suppressionEligible, true);
-  assert.equal(repeated.suppressionConsumed, false);
-  assert.equal(receipts.length, 2);
-  assert.equal(receipts[0].plannedHash, receipts[0].emittedHash);
-  assert.equal(receipts[1].plannedHash, receipts[1].emittedHash);
-  assert.equal(receipts[1].byteCount, Buffer.byteLength(core.GATE_3_QUESTION, 'utf8'));
-  assert.equal(receipts[0].gateStateHash, receipts[1].gateStateHash);
-  assert.equal(receipts[1].suppressionEligible, true);
-  assert.equal(receipts[1].suppressionConsumed, false);
-  assert.deepEqual(Buffer.from(repeated.question, 'utf8'), Buffer.from(core.GATE_3_QUESTION, 'utf8'));
-});
-
-test('Gate-3 delivery flag off does not create a shadow receipt', () => {
-  core.resetGate3DeliveryShadow();
-  const baseline = core.GATE_3_QUESTION;
-  const result = core.observeGate3QuestionDelivery(observedGate3Request({
-    env: { [core.CHILD_SESSION_ENV]: '0' },
-  }));
-
-  assert.deepEqual(Buffer.from(result.question, 'utf8'), Buffer.from(baseline, 'utf8'));
-  assert.equal(result.suppressionEligible, false);
-  assert.equal(result.suppressionConsumed, false);
-  assert.deepEqual(core.getGate3ShadowReceipts(), []);
-});
-
-test('Gate-3 delivery state hash separates task/scope, answer, epoch, and session', () => {
-  const baseState = {
-    status: 'open',
-    taskScopeFingerprint: 'task-alpha|scope-alpha',
-    answerState: 'awaiting-answer',
-    lifecycleState: 'steady',
-  };
-  const baseHash = core.buildGate3StateHash(baseState);
-  assert.ok(baseHash);
-  assert.notEqual(
-    baseHash,
-    core.buildGate3StateHash({ ...baseState, taskScopeFingerprint: 'task-beta|scope-beta' }),
-  );
-  assert.notEqual(
-    baseHash,
-    core.buildGate3StateHash({ ...baseState, answerState: 'invalid-answer' }),
-  );
-
-  const baseKey = core.buildGate3DeliveryKey({ sessionID: 'session-alpha', lifecycleEpoch: 0, gateStateHash: baseHash });
-  assert.ok(baseKey);
-  assert.notEqual(baseKey, core.buildGate3DeliveryKey({ sessionID: 'session-beta', lifecycleEpoch: 0, gateStateHash: baseHash }));
-  assert.notEqual(baseKey, core.buildGate3DeliveryKey({ sessionID: 'session-alpha', lifecycleEpoch: 1, gateStateHash: baseHash }));
-  assert.equal(core.buildGate3DeliveryKey({ sessionID: core.UNKNOWN_SESSION_ID, lifecycleEpoch: 0, gateStateHash: baseHash }), null);
-  assert.equal(core.buildGate3DeliveryKey({ sessionID: '__global__', lifecycleEpoch: 0, gateStateHash: baseHash }), null);
-  assert.equal(core.buildGate3DeliveryKey({ sessionID: '<unknown>', lifecycleEpoch: 0, gateStateHash: baseHash }), null);
-});
-
-test('Gate-3 observed receipt is required to seed delivery suppression state', () => {
-  core.resetGate3DeliveryShadow();
-  const base = makeGate3DeliveryRequest({ sessionID: 'observed-required-session' });
-  core.observeGate3QuestionDelivery(base);
-  assert.equal(
-    core.observeGate3QuestionDelivery({ ...base, receipt: undefined }).suppressionEligible,
-    false,
-  );
-
-  core.resetGate3DeliveryShadow();
-  const seeded = observedGate3Request({ sessionID: 'observed-required-session', lifecycleEpoch: 1 });
-  core.observeGate3QuestionDelivery(seeded);
-  assert.equal(
-    core.observeGate3QuestionDelivery({ ...seeded, receipt: undefined }).suppressionEligible,
-    true,
-  );
-});
-
-test('Gate-3 observer failure latches session so afterFailure suppression stays ineligible', () => {
-  core.resetGate3DeliveryShadow();
-  const seeded = observedGate3Request({ sessionID: 'after-failure-session' });
-  core.observeGate3QuestionDelivery(seeded);
-  core.observeGate3QuestionDelivery({
-    ...seeded,
-    receipt: undefined,
-    onShadowReceipt: () => {
-      throw new Error('sink failure');
-    },
-  });
-  const afterFailure = core.observeGate3QuestionDelivery({ ...seeded, receipt: undefined });
-  assert.equal(afterFailure.suppressionEligible, false);
-});
-
-test('Gate-3 fallback state identity separates delimiter-colliding task and scope pairs', () => {
-  const first = core.buildGate3StateHash({
-    status: 'open',
-    taskFingerprint: 'a|b',
-    scopeFingerprint: 'c',
-    answerState: 'awaiting-answer',
-    lifecycleState: 'steady',
-  });
-  const second = core.buildGate3StateHash({
-    status: 'open',
-    taskFingerprint: 'a',
-    scopeFingerprint: 'b|c',
-    answerState: 'awaiting-answer',
-    lifecycleState: 'steady',
-  });
-
-  assert.ok(first);
-  assert.ok(second);
-  assert.notEqual(first, second);
-});
-
-test('Gate-3 delivery matrix keeps only unchanged repeated positive eligible for suppression', () => {
-  const outcomes = [];
-  const record = (label, result, baseline) => {
-    assert.equal(result.question, baseline, `${label} changed the baseline relay`);
-    assert.equal(result.suppressionConsumed, false, `${label} consumed a shadow decision`);
-    outcomes.push({ label, eligible: result.suppressionEligible });
-  };
-
-  core.resetGate3DeliveryShadow();
-  record(
-    'read-only',
-    core.observeGate3QuestionDelivery(makeGate3DeliveryRequest({ question: null })),
-    null,
-  );
-
-  const firstRequest = observedGate3Request({ sessionID: 'matrix-session', lifecycleEpoch: 1 });
-  record('first positive', core.observeGate3QuestionDelivery(firstRequest), core.GATE_3_QUESTION);
-
-  record(
-    'repeated unchanged positive',
-    core.observeGate3QuestionDelivery({ ...firstRequest, receipt: undefined }),
-    core.GATE_3_QUESTION,
-  );
-  const repeatReceipts = core.getGate3ShadowReceipts();
-  assert.equal(repeatReceipts.length, 2);
-  assert.equal(repeatReceipts[0].plannedHash, repeatReceipts[0].emittedHash);
-  assert.equal(repeatReceipts[1].plannedHash, repeatReceipts[1].emittedHash);
-  assert.equal(repeatReceipts[1].suppressionEligible, true);
-  assert.equal(repeatReceipts[1].suppressionConsumed, false);
-  assert.equal(repeatReceipts[1].byteCount, Buffer.byteLength(core.GATE_3_QUESTION, 'utf8'));
-
-  record(
-    'invalid answer',
-    core.observeGate3QuestionDelivery({
-      ...observedGate3Request({ sessionID: 'matrix-session' }),
-      gateState: { ...firstRequest.gateState, answerState: 'invalid-answer' },
-    }),
-    core.GATE_3_QUESTION,
-  );
-
-  const { root, folderRel } = makeWorkspace();
-  try {
-    for (const [letter, expectedStatus] of [['A', 'satisfied'], ['B', 'satisfied'], ['C', 'satisfied'], ['D', 'skipped']]) {
-      const sessionID = nextSessionID();
-      const interactiveEnv = { [core.CHILD_SESSION_ENV]: '0' };
-      const opened = core.classifyIntent({
-        prompt: 'implement the matrix change',
-        sessionID,
-        projectDir: root,
-        env: interactiveEnv,
-      });
-      assert.equal(opened.status, 'open');
-      const answer = letter === 'D' ? 'D' : `${letter}, use ${folderRel}`;
-      const answered = core.classifyIntent({ prompt: answer, sessionID, projectDir: root, env: interactiveEnv });
-      assert.equal(answered.status, expectedStatus);
-    }
-    record('valid A-D', core.observeGate3QuestionDelivery(makeGate3DeliveryRequest({ question: null })), null);
-  } finally {
-    cleanup(root);
-  }
-
-  record(
-    'new task/scope',
-    core.observeGate3QuestionDelivery({
-      ...observedGate3Request({ sessionID: 'matrix-session' }),
-      gateState: { ...firstRequest.gateState, taskScopeFingerprint: 'task-beta|scope-beta' },
-    }),
-    core.GATE_3_QUESTION,
-  );
-
-  record(
-    'recovery',
-    core.observeGate3QuestionDelivery({
-      ...observedGate3Request({ sessionID: 'matrix-session', lifecycleEpoch: 1 }),
-      gateState: { ...firstRequest.gateState, lifecycleState: 'resumed' },
-    }),
-    core.GATE_3_QUESTION,
-  );
-
-  const { root: enforcementRoot } = makeWorkspace();
-  try {
-    const sessionID = nextSessionID();
-    core.classifyIntent({ prompt: 'implement the matrix change', sessionID, projectDir: enforcementRoot, env: { [core.CHILD_SESSION_ENV]: '0' } });
-    const denied = core.evaluateMutation({
-      tool: 'write',
-      filePath: 'src/login.ts',
-      sessionID,
-      projectDir: enforcementRoot,
-      env: { [core.ENFORCE_ENV]: '1', [core.CHILD_SESSION_ENV]: '0' },
-    });
-    assert.equal(denied.decision, 'deny');
-    record(
-      'enforcement denial',
-      core.observeGate3QuestionDelivery(makeGate3DeliveryRequest({
-        question: denied.detail,
-        deliveryKind: 'enforcement',
-        sessionID,
-      })),
-      core.GATE_3_DENY_DETAIL,
-    );
-  } finally {
-    cleanup(enforcementRoot);
-  }
-
-  record(
-    'child bypass',
-    core.observeGate3QuestionDelivery(makeGate3DeliveryRequest({
-      question: null,
-      env: {
-        [core.GATE_3_DELIVERY_SUPPRESSION_ENV]: '1',
-        [core.CHILD_SESSION_ENV]: '1',
-      },
-    })),
-    null,
-  );
-  const childFullRelay = core.observeGate3QuestionDelivery(observedGate3Request({
-    sessionID: 'matrix-child-session',
-    env: {
-      [core.GATE_3_DELIVERY_SUPPRESSION_ENV]: '1',
-      [core.CHILD_SESSION_ENV]: '1',
-    },
-  }));
-  assert.equal(childFullRelay.question, core.GATE_3_QUESTION);
-  assert.equal(childFullRelay.suppressionEligible, false);
-  assert.equal(childFullRelay.suppressionConsumed, false);
-
-  record(
-    'disabled',
-    core.observeGate3QuestionDelivery(makeGate3DeliveryRequest({
-      question: null,
-      env: {
-        [core.GATE_3_DELIVERY_SUPPRESSION_ENV]: '1',
-        [core.DISABLED_ENV]: '1',
-        [core.CHILD_SESSION_ENV]: '0',
-      },
-    })),
-    null,
-  );
-
-  const throwingState = {};
-  Object.defineProperty(throwingState, 'status', { get() { throw new Error('state read failed'); } });
-  record(
-    'error',
-    core.observeGate3QuestionDelivery(makeGate3DeliveryRequest({ gateState: throwingState })),
-    core.GATE_3_QUESTION,
-  );
-
-  const eligibleRows = outcomes.filter((outcome) => outcome.eligible);
-  assert.equal(outcomes.length, 11);
-  assert.deepEqual(eligibleRows.map((outcome) => outcome.label), ['repeated unchanged positive']);
-});
-
-test('Gate-3 observed emission rejects lifecycle epoch zero at the sink', async () => {
-  const policyPlan = await import('../../../../system-skilled-advisor/runtime/dist/runtime/lib/policy-plan.js');
-  policyPlan.clearPolicyObservationSink();
-  core.resetGate3DeliveryShadow();
-  core.observeGate3QuestionDelivery(observedGate3Request({
-    lifecycleEpoch: 0,
-    emitted: true,
-    sessionID: 'gate3-epoch-zero',
-  }));
-  assert.equal(policyPlan.getPolicyObservationRecords().length, 0);
-});
-
-test('Gate-3 delivery confirmation rejects lifecycle epoch zero', () => {
-  core.resetGate3DeliveryShadow();
-  const epochZeroRequest = observedGate3Request({
-    sessionID: 'gate3-epoch-zero-confirm',
-    lifecycleEpoch: 0,
-  });
-  core.observeGate3QuestionDelivery(epochZeroRequest);
-  const epochZeroRepeat = core.observeGate3QuestionDelivery({
-    ...epochZeroRequest,
-    receipt: undefined,
-  });
-  assert.equal(epochZeroRepeat.suppressionEligible, false);
-
-  core.resetGate3DeliveryShadow();
-  const epochOneRequest = observedGate3Request({
-    sessionID: 'gate3-epoch-one-confirm',
-    lifecycleEpoch: 1,
-  });
-  core.observeGate3QuestionDelivery(epochOneRequest);
-  const epochOneRepeat = core.observeGate3QuestionDelivery({
-    ...epochOneRequest,
-    receipt: undefined,
-  });
-  assert.equal(epochOneRepeat.suppressionEligible, true);
-  console.log('GATE3_EPOCH_FLOOR epoch0=REJECT epoch1=ACCEPT');
 });
 
 test('Gate-3 adapters: classify emits no question, enforce acknowledges its notice', () => {
@@ -756,16 +400,6 @@ test('Gate-3 adapters: classify emits no question, enforce acknowledges its noti
   assert.ok(piEnforce.includes('ctx.ui.select'));
   assert.ok(piEnforce.includes('bindGate3Answer'));
   assert.ok(piEnforce.includes('gateOpenUndelivered'));
-});
-
-test('Gate-3 suppression predicate has no classify or enforcement call site', () => {
-  const source = readFileSync(CORE_SOURCE_PATH, 'utf8');
-  const predicateName = 'shouldSuppressGate3Delivery';
-  const classifyStart = source.indexOf('export function classifyIntent');
-  const enforceStart = source.indexOf('export function evaluateMutation');
-  assert.ok(classifyStart !== -1 && enforceStart !== -1);
-  assert.equal(source.slice(classifyStart, enforceStart).includes(predicateName), false);
-  assert.equal(source.slice(enforceStart).includes(predicateName), false);
 });
 
 test('isAnswerAttempt: answer-shaped turns are attempts, ordinary prose is not', () => {
@@ -2751,20 +2385,17 @@ test('WS4 child matrix: bash is a complete allow no-op for a child session too',
   }
 });
 
-test('runClassifyGate returns no question and a no-op observer for a non-mutating prompt', () => {
+test('runClassifyGate returns no question for a non-mutating prompt', () => {
   const { root } = makeWorkspace();
-  const out = core.runClassifyGate({ prompt: 'what does this file do', sessionID: 'orchestration-1', projectDir: root, env: {}, runtimeLabel: 'Test' });
+  const out = core.runClassifyGate({ prompt: 'what does this file do', sessionID: 'orchestration-1', projectDir: root, env: {} });
   assert.equal(out.question, null);
-  assert.equal(typeof out.observe, 'function');
-  assert.doesNotThrow(() => out.observe());
 });
 
-test('runClassifyGate surfaces the Gate-3 question with an observer for a mutating prompt', () => {
+test('runClassifyGate surfaces the Gate-3 question for a mutating prompt', () => {
   const { root } = makeWorkspace();
-  const out = core.runClassifyGate({ prompt: 'edit the config file and save it', sessionID: 'orchestration-2', projectDir: root, env: {}, runtimeLabel: 'Test' });
+  const out = core.runClassifyGate({ prompt: 'edit the config file and save it', sessionID: 'orchestration-2', projectDir: root, env: {} });
   assert.equal(typeof out.question, 'string');
   assert.ok(out.question.length > 0);
-  assert.doesNotThrow(() => out.observe());
 });
 
 test('runEnforceGate returns the verdict shape and never throws on a bare request', () => {

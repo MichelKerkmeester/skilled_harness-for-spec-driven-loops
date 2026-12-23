@@ -2353,8 +2353,8 @@ function rebuildResearchRegistryFromState(stateRecords, label, iterationFindings
 /**
  * Reconstruct a minimal research findings registry from a lineage state log.
  *
- * Module consumers, the result-envelope legacy shadow among them, compare against this
- * shape, so it leaves out the gap metrics and returns null when no finding was rebuilt.
+ * Module consumers compare against this shape, so it leaves out the gap metrics and
+ * returns null when no finding was rebuilt.
  *
  * @param {Array<Object>} stateRecords - Parsed JSONL state records.
  * @param {string} label - Lineage label, for attribution.

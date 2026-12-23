@@ -8,7 +8,7 @@ trigger_phrases:
   - "strict validate first try"
 importance_tier: normal
 contextType: implementation
-version: 2.7.3.0
+version: 2.7.4.0
 ---
 
 # Spec Folder Write Recipe
@@ -35,7 +35,7 @@ When `/speckit:complete` or any other workflow needs to write a new spec folder,
 
 - Spec folder track decided (e.g., `skilled-agent-orchestration/`, `00--ai-systems/`, etc.)
 - Next packet number known (highest `[0-9][0-9][0-9]-*` + 1 in track)
-- Documentation level decided (Level 1, 2, 3, or 3+)
+- Documentation level decided (Level 1, 2, or 3)
 
 ---
 

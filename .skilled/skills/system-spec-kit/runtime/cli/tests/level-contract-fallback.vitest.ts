@@ -13,7 +13,7 @@ import {
   type SpecKitLevel,
 } from '../../lib/templates/level-contract-resolver';
 
-const LEVELS: SpecKitLevel[] = ['1', '2', '3', '3+', 'phase', 'review', 'research'];
+const LEVELS: SpecKitLevel[] = ['1', '2', '3', 'phase', 'review', 'research'];
 const TEMPLATE_UTILS_SOURCE = path.resolve(__dirname, '../lib/template-utils.sh');
 const MANIFEST_SOURCE = path.resolve(__dirname, '../../../templates/spec-kit-docs.json');
 

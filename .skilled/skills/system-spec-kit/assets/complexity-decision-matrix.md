@@ -8,7 +8,7 @@ trigger_phrases:
   - "feature decision matrix"
 importance_tier: normal
 contextType: planning
-version: 1.6.4.0
+version: 1.6.5.0
 ---
 
 # Complexity Decision Matrix - Quick Reference for Level Selection
@@ -100,42 +100,37 @@ For cross-phase campaigns, treat boundary-management overhead as part of the com
 | ----------- | ----- | ------------ | ------------------------------------------- | ----------------------------- |
 | 0-25        | 1     | Baseline     | spec, plan, tasks, impl-summary             | None                          |
 | 26-55       | 2     | Verification | Level 1 + checklist                         | dep-graph (table)             |
-| 56-79       | 3     | Full         | Level 2 + decision-record                   | dep-graph (ASCII)             |
-| 80-100      | 3+    | Extended     | Level 3 + AI protocols + extended checklist | All features                  |
+| 56-100      | 3     | Full         | Level 2 + decision-record                   | dep-graph (ASCII)             |
 
 **Coordination-Root Override**: Root coordination packets governing multi-phase efforts
-(phase maps, ADR records, tree-truth governance) should be classified as Level 3+
-regardless of complexity score, as they require governance artifacts not covered by Level 3.
+(phase maps, ADR records, tree-truth governance) should be classified as Level 3
+regardless of complexity score.
 
 ---
 
 ## 4. FEATURE DECISION MATRIX
 
-| Feature               | Level 1 | Level 2 | Level 3  | Level 3+ |
-| --------------------- | ------- | ------- | -------- | -------- |
-| Basic templates       | ✓       | ✓       | ✓        | ✓        |
-| Checklist             | -       | ✓       | ✓        | ✓        |
-| Decision record       | -       | -       | ✓        | ✓        |
-| Dep graph (table)     | -       | ✓       | ✓        | ✓        |
-| Dep graph (ASCII)     | -       | -       | ✓        | ✓        |
-| Dep graph (DAG)       | -       | -       | -        | ✓        |
-| AI execution protocol | -       | -       | Optional | Required |
-| Extended checklist    | -       | -       | -        | ✓        |
-| Approval tracking     | -       | -       | -        | ✓        |
-| Workstream org        | -       | -       | -        | ✓        |
+| Feature               | Level 1 | Level 2 | Level 3  |
+| --------------------- | ------- | ------- | -------- |
+| Basic templates       | ✓       | ✓       | ✓        |
+| Checklist             | -       | ✓       | ✓        |
+| Decision record       | -       | -       | ✓        |
+| Dep graph (table)     | -       | ✓       | ✓        |
+| Dep graph (ASCII)     | -       | -       | ✓        |
+| AI execution protocol | -       | -       | Optional |
 
 ---
 
 ## 5. CONTENT SCALING MATRIX
 
-| Content Type         | Level 1 | Level 2 | Level 3 | Level 3+ |
-| -------------------- | ------- | ------- | ------- | -------- |
-| User Stories         | 1-2     | 2-4     | 4-8     | 8-15     |
-| Phases               | 2-3     | 3-5     | 5-8     | 8-12     |
-| Tasks                | 5-15    | 15-50   | 50-100  | 100+     |
-| Checklist items      | 10-20   | 30-50   | 60-100  | 100-150  |
-| Requirements         | 3-5     | 5-10    | 8-15    | 15+      |
-| Acceptance scenarios | 2-4     | 4-8     | 6-12    | 12+      |
+| Content Type         | Level 1 | Level 2 | Level 3 |
+| -------------------- | ------- | ------- | ------- |
+| User Stories         | 1-2     | 2-4     | 4-8     |
+| Phases               | 2-3     | 3-5     | 5-8     |
+| Tasks                | 5-15    | 15-50   | 50-100  |
+| Checklist items      | 10-20   | 30-50   | 60-100  |
+| Requirements         | 3-5     | 5-10    | 8-15    |
+| Acceptance scenarios | 2-4     | 4-8     | 6-12    |
 
 ---
 
@@ -178,7 +173,6 @@ Choose the appropriate template **style** based on user experience and requireme
 | ----- | --------------- | ------------------------------------------------- |
 | 23-27 | L1/L2 boundary  | If any risk factors, choose L2                    |
 | 53-57 | L2/L3 boundary  | If architectural impact, choose L3                |
-| 77-82 | L3/L3+ boundary | If multi-agent or AI protocols needed, choose L3+ |
 
 ---
 
@@ -191,8 +185,8 @@ Choose the appropriate template **style** based on user experience and requireme
 | "Create reusable modal component"        | 38    | 2     | Multiple files, needs testing    |
 | "Implement OAuth2 authentication"        | 62    | 3     | Auth risk, multiple systems      |
 | "Add payment processing with Stripe"     | 71    | 3     | High risk, external integration  |
-| "Platform migration with 10 workstreams" | 89    | 3+    | Multi-agent, high coordination   |
-| "Real-time collaboration feature"        | 85    | 3+    | Complex state, high coordination |
+| "Platform migration with 10 workstreams" | 89    | 3     | Multi-agent, high coordination   |
+| "Real-time collaboration feature"        | 85    | 3     | Complex state, high coordination |
 
 ---
 
@@ -207,9 +201,6 @@ bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh "Add authenticat
 
 # Create spec folder with Level 3
 bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh "Major refactor" --level 3
-
-# Create spec folder with Level 3+ (extended)
-bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh "Platform migration" --level 3+
 ```
 
 ---
@@ -222,7 +213,7 @@ bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh "Platform migrat
 - [parallel-dispatch-config.md](./parallel-dispatch-config.md) - Complexity scoring and agent dispatch
 
 ### Reference Files
-- level specifications reference - Complete Level 1-3+ requirements
+- level specifications reference - Complete Level 1-3 requirements
 - [template-guide.md](../references/templates/template-guide.md) - Template selection and quality standards
 
 ### Scripts

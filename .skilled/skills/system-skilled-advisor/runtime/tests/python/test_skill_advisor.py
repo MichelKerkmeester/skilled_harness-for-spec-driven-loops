@@ -2805,12 +2805,11 @@ def test_route_exclusions_in_fallback():
 
 
 def test_native_bridge_forwards_location_overrides():
-    """The native bridge child gets the two location overrides the native scorer reads."""
-    name = "BRIDGE-ENV: the native bridge forwards the feedback path and route-exclusions folder and drops unlisted keys"
+    """The native bridge child gets the location override the native scorer reads."""
+    name = "BRIDGE-ENV: the native bridge forwards the route-exclusions folder and drops unlisted keys"
     try:
         advisor = load_module("skill_advisor", "skill_advisor.py")
         env = advisor._native_bridge_env({
-            "SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_PATH": "/tmp/advisor-feedback.jsonl",
             "SPECKIT_ADVISOR_ROUTE_EXCLUSIONS_DIR": "/tmp/advisor-route-config",
             "AWS_SECRET_ACCESS_KEY": "should-not-leak",
         })
@@ -2818,7 +2817,6 @@ def test_native_bridge_forwards_location_overrides():
         fail_test(name, str(exc))
         return
     expected = {
-        "SPECKIT_ADVISOR_FEEDBACK_CALIBRATION_PATH": "/tmp/advisor-feedback.jsonl",
         "SPECKIT_ADVISOR_ROUTE_EXCLUSIONS_DIR": "/tmp/advisor-route-config",
         "SPECKIT_ADVISOR_DOC_TRIGGERS": "true",
     }

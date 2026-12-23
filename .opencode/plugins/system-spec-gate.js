@@ -199,7 +199,6 @@ async function MkSpecGatePlugin(ctx) {
         }
         if (eventType === 'session.compacted') {
           const compactedSession = String(sessionIdFromEvent(input));
-          guardCore.advanceGate3LifecycleEpoch(compactedSession, eventType);
           // A compaction starts a new stretch of work in the same session, so the
           // one-time question may be put once more.
           guardCore.rearmGate3NoticeDelivery({ sessionID: compactedSession, projectDir, env: process.env });

@@ -8,7 +8,7 @@ trigger_phrases:
   - "isolated continuity artifacts"
 importance_tier: normal
 contextType: general
-version: 1.6.3.0
+version: 1.6.4.0
 ---
 
 # Sub-Folder Versioning - Iterative Work Organization Pattern
@@ -87,7 +87,7 @@ If creating a sub-folder, the user (with AI guidance):
 .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh \
   --subfolder specs/<track> \
   --topic memory-overhaul \
-  --level 3+ \
+  --level 3 \
   "Wave 1 follow-up"
 ```
 

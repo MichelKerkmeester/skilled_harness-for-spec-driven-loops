@@ -561,7 +561,7 @@ get_suggestion_for_rule() {
             echo "Search the file for [PLACEHOLDER] patterns and replace them with real content."
             ;;
         LEVEL_DECLARED|LEVEL)
-            echo "Add a Level row to the spec.md metadata table: | **Level** | 1 | (or 2, 3, 3+)"
+            echo "Add a Level row to the spec.md metadata table: | **Level** | 1 | (or 2, 3)"
             ;;
         ANCHORS_VALID|ANCHORS)
             echo "Fix memory file anchors: ensure each <!-- anchor:id --> has a matching <!-- /anchor:id -->."

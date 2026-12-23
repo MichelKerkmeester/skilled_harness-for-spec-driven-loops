@@ -16,7 +16,7 @@ import { renderInlineGates } from '../templates/inline-gate-renderer';
 import { PACKET, DIRTY_PACKET, sandbox, copy, runUpgrade, validate, downgradeRows, manifest, upgradeManifestPath, clearUpgradeManifest, resetSandbox, refreshCopiedDistMtimes, commitChanges, writeLegacyPacket, prepareDirtyManifest, readmeRecoveryScript, setCopy, setSandbox, setupSandbox, teardownSandbox } from './helpers/upgrade-legacy-harness';
 
 beforeAll(setupSandbox, 180_000);
-afterAll(teardownSandbox);
+afterAll(teardownSandbox, 180_000);
 
 describe('upgrade-legacy', () => {
   afterEach(resetSandbox, 60_000);

@@ -746,7 +746,85 @@ describe('boundary receipts', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
-// 3. EFFECT ORDERING AND IDEMPOTENCY
+// 3. AUTHORIZED EVIDENCE WRITER
+// ───────────────────────────────────────────────────────────────────
+
+describe('authorized evidence writer', () => {
+  function reconciledEvent(
+    harness: Harness,
+    overrides: Readonly<{ reasonCode?: string; terminalStatus?: string }> = {},
+  ) {
+    return prepareEventWrite({
+      envelope_version: CURRENT_ENVELOPE_VERSION,
+      event_id: 'effect-reconciled-1',
+      event_type: EFFECT_RECONCILED_EVENT_TYPE,
+      event_version: 1,
+      stream_id: 'recoverable-effect:run-1:logical-effect-1',
+      stream_sequence: 1,
+      occurred_at: T1,
+      recorded_at: T1,
+      producer: PRODUCER,
+      authority_epoch: 1,
+      correlation_id: 'effect-correlation',
+      causation_id: null,
+      idempotency_key: 'effect-reconciled-1',
+      payload: {
+        recovery_id: 'recovery-1',
+        intent_event_id: 'effect-intent-1',
+        verdict: 'not_applied',
+        reason_code: overrides.reasonCode ?? 'observed-not-applied',
+        evidence_digest: EVIDENCE_DIGEST,
+        attempt: 1,
+        claim: claim(),
+        retry_decision: 'execute_once',
+        terminal_status: overrides.terminalStatus ?? 'retrying',
+        observed_at: T2,
+      },
+    }, harness.registry);
+  }
+
+  it('returns the original receipt when the same event is appended again', async () => {
+    const harness = createHarness('writer-retry');
+    const event = reconciledEvent(harness);
+    const first = await harness.writer.append(event);
+    const retry = await harness.writer.append(event);
+
+    expect(first.status).toBe('appended');
+    expect(retry.status).toBe('idempotent');
+    expect(retry.receipt).toEqual(first.receipt);
+    expect(await harness.writer.readVerifiedEvents()).toHaveLength(1);
+  });
+
+  it('rejects changed facts under an event id that is already recorded', async () => {
+    const harness = createHarness('writer-conflict');
+    await harness.writer.append(reconciledEvent(harness));
+
+    await expect(
+      harness.writer.append(reconciledEvent(harness, { reasonCode: 'changed-reason' })),
+    ).rejects.toMatchObject({ code: ReceiptEffectErrorCodes.AUTHORIZED_APPEND_FAILED });
+    expect(await harness.writer.readVerifiedEvents()).toHaveLength(1);
+  });
+
+  it('passes a failure of the append step through unchanged and records nothing', async () => {
+    const harness = createHarness('writer-failure');
+    const failure = new Error('lease lookup failed');
+    const writer = createIndependentWriter({
+      ...harness,
+      get ledgerLease(): Promise<FencedLease> { return Promise.reject(failure); },
+    });
+
+    await expect(writer.append(reconciledEvent(harness))).rejects.toBe(failure);
+    expect(await harness.writer.readVerifiedEvents()).toHaveLength(0);
+  });
+
+  it('refuses a reconciled event with an unknown terminal status', () => {
+    const harness = createHarness('writer-status');
+    expect(() => reconciledEvent(harness, { terminalStatus: 'unknown' })).toThrowError();
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
+// 4. EFFECT ORDERING AND IDEMPOTENCY
 // ───────────────────────────────────────────────────────────────────
 
 describe('effect ordering and idempotency', () => {
@@ -1045,7 +1123,7 @@ describe('effect ordering and idempotency', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
-// 4. CRASH AND RECOVERY
+// 5. CRASH AND RECOVERY
 // ───────────────────────────────────────────────────────────────────
 
 describe('crash and recovery', () => {
@@ -1430,7 +1508,7 @@ describe('crash and recovery', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
-// 5. ADAPTERS, REPLAY, AND LEGACY COMPATIBILITY
+// 6. ADAPTERS, REPLAY, AND LEGACY COMPATIBILITY
 // ───────────────────────────────────────────────────────────────────
 
 describe('adapter conformance and replay', () => {

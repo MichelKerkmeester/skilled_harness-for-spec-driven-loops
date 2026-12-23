@@ -1,7 +1,7 @@
 ---
 title: "deep-review: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review protocol, orchestration guidance, and per-scenario validation files for the deep-review skill."
-version: 1.13.22.0
+version: 1.13.23.0
 ---
 
 # deep-review: Manual Testing Playbook
@@ -563,7 +563,7 @@ verify that when review stability signals nominate STOP but graph-backed dimensi
 #### Scenario Contract
 Prompt: `Validate the graph-backed legal-stop gate and report whether blocked-stop state persists when coverage fails.`
 
-Expected signals: review convergence docs describe `blockedStop` when legal-stop gates fail. Graph convergence handler enforces review `dimensionCoverage`. Fixture evidence shows `blocked_stop` with `blockedBy: ["dimensionCoverage", ...]`.
+Expected signals: review convergence docs describe `blockedStop` when legal-stop gates fail. Graph convergence handler enforces review `dimensionCoverage`. Fixture evidence shows `blocked_stop` with `blockedBy: ["dimensionCoverageGate", ...]`.
 
 #### Test Execution
 > **Feature File:** [DRV-032](../manual-testing-playbook/convergence-and-recovery/graph-convergence-review.md)
@@ -597,12 +597,12 @@ Expected signals: corrupt JSONL exits `2` without `--lenient`. `corruptionWarnin
 ### DRV-068 | Cross-mode anti-convergence contract
 
 #### Description
-Verify review mode declares the shared anti-convergence floor, fail-closed stop policy, runtime capability validation, and optimizer invariant locks.
+Verify review mode declares the shared anti-convergence floor, fail-closed stop policy and runtime capability validation.
 
 #### Scenario Contract
-Prompt: `Validate the deep-review anti-convergence floor, fail-closed stop policy, runtime capability resolver, and optimizer invariant guard.`
+Prompt: `Validate the deep-review anti-convergence floor, fail-closed stop policy and runtime capability resolver.`
 
-Expected signals: `deep-review-config.json` has `antiConvergence.minIterations = 2`, `convergenceMode = "default"`, and `stopPolicy = "fail-closed"`; runtime capabilities repeat fail-closed policy; the shared runtime resolver rejects missing or permissive policy; the optimizer manifest locks convergence mode and carries `minIterations<=maxIterations`.
+Expected signals: `deep-review-config.json` has `antiConvergence.minIterations = 2`, `convergenceMode = "default"`, and `stopPolicy = "fail-closed"`; runtime capabilities repeat fail-closed policy; the shared runtime resolver rejects missing or permissive policy.
 
 #### Test Execution
 > **Feature File:** [DRV-068](../manual-testing-playbook/convergence-and-recovery/cross-mode-anti-convergence-contract.md)

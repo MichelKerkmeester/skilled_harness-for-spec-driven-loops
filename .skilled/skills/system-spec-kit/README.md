@@ -9,7 +9,7 @@ trigger_phrases:
   - "documentation levels"
   - "memory save"
   - "spec folder workflow"
-version: 2.7.56.0
+version: 2.7.57.0
 ---
 
 # System Spec Kit
@@ -27,7 +27,7 @@ version: 2.7.56.0
 | **Use it for** | Keeping the reasoning behind a file change after the session ends |
 | **Invoke with** | "spec folder", "spec kit" or the Gate 3 question |
 | **Works on** | File-modifying conversations and the Markdown docs under `specs/` |
-| **Produces** | A templated spec folder at Level 1, 2, 3 or 3+, with continuity state a later session can read |
+| **Produces** | A templated spec folder at Level 1, 2 or 3, with continuity state a later session can read |
 
 ### What It Does
 
@@ -41,7 +41,7 @@ Each capability has one job. Together they cover what a packet holds and how a l
 
 | Capability | What the skill operates |
 |---|---|
-| **Documentation levels** | Four levels, from the Level 1 baseline to the Level 3+ governance set, each with its own template contract |
+| **Documentation levels** | Three levels, from the Level 1 baseline to the Level 3 architecture set, each with its own template contract |
 | **Phase parents** | A lean parent folder holding `spec.md`, `description.json`, `graph-metadata.json` and an optional `decision-record.md`, with numbered child folders that carry the working docs |
 | **Validation** | The 44-rule registry in `runtime/cli/lib/validator-registry.json`, run over a packet by `validate.sh` |
 | **Continuity** | The packet's own `handover.md` and `_memory.continuity` state, maintained through `/speckit:save` and read back by `/speckit:resume` |
@@ -125,7 +125,6 @@ Levels match documentation depth to the size of the change. The LOC ranges are g
 | **1** | under 100 LOC | The base set, then `implementation-summary.md` once implementation starts | Small features and single-file fixes |
 | **2** | 100 to 499 LOC | `acceptance-criteria.md`, scaffolded at creation and checked by the closure rule | Work that needs verification across more than one file |
 | **3** | 500 LOC and up | Optional `decision-record.md` for architecture calls | Architecture changes and complex refactors |
-| **3+** | High complexity and governance needs | Approval workflow, compliance fields and AI execution protocols | Work that needs review tracking |
 | **Phase parent** | One or more child phase folders | `spec.md`, `description.json` and the child list in `graph-metadata.json`, plus an optional `decision-record.md` | A feature split into parallel or multi-session phases |
 
 ### Phase Parents

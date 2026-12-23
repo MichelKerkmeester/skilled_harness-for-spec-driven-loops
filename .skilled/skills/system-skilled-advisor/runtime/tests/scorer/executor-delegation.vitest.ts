@@ -67,12 +67,11 @@ function loadFixture(): DelegationFixture {
 }
 
 // Freeze the native ranking env so the TS top-1 is deterministic across
-// machines/CI (lane-weight and lexical-shadow overrides would otherwise shift
+// machines/CI (a lane-weight override would otherwise shift
 // ranking). Done before any scoreAdvisorPrompt call.
 function freezeNativeEnv(): void {
   delete process.env.SPECKIT_ADVISOR_LANE_WEIGHTS_JSON;
   delete process.env.SPECKIT_ADVISOR_LANE_SHADOW_WEIGHTS_JSON;
-  delete process.env.SPECKIT_ADVISOR_BM25_LEXICAL_SHADOW;
 }
 
 function nativeTop(prompt: string): string {

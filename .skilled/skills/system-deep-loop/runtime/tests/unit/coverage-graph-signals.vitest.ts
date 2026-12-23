@@ -319,6 +319,23 @@ describe('coverage-graph-signals', () => {
     expect(windowed).toBeGreaterThan(0.20);
   });
 
+  it('computeWindowedGraphNoveltyDelta counts recent evidence edges and leaves older ones out', () => {
+    const edge = (iteration: number, index = 0) => ({
+      id: `edge-${iteration}-${index}`,
+      sourceId: 'late-finding',
+      targetId: 'question-1',
+      relation: 'EVIDENCE_FOR',
+      iteration,
+    });
+    const nodes = [{ id: 'late-finding', kind: 'FINDING', iteration: 7 }];
+    const oldEdges = Array.from({ length: 40 }, (_, index) => edge(1, index));
+    const edges = [...oldEdges, edge(4), edge(5), edge(6), edge(7)];
+
+    // Two new items, the late node and the late edge, over five in the window.
+    expect(signalsModule.computeWindowedGraphNoveltyDelta(nodes, edges, snapshotsThrough(6), 3))
+      .toBeCloseTo(2 / 5, 5);
+  });
+
   it('computeWindowedGraphNoveltyDelta clamps early history to the full-history result', () => {
     const nodes = [
       { id: 'old-finding-1', kind: 'FINDING', iteration: 1 },

@@ -166,6 +166,11 @@ describe('continuity identity shape and authorization', () => {
     expect(() => parseIdentity('dli.v1.unknown.' + 'a'.repeat(64))).toThrowError();
     const claim = mintIdentityValue(ContinuityIdentityKinds.CLAIM, token(20));
     expect(() => validateIdentityRef({ ...claim, kind: 'lineage' })).toThrowError();
+    for (const malformed of [null, [claim], { ...claim, label: 'extra' }, { ...claim, schema_version: 2 }]) {
+      expect(() => validateIdentityRef(malformed)).toThrowError(
+        expect.objectContaining({ code: ContinuityIdentityErrorCodes.INVALID_IDENTITY }),
+      );
+    }
     expect(() => assertIdentityKind(claim, ContinuityIdentityKinds.LINEAGE)).toThrowError();
   });
 

@@ -108,7 +108,7 @@
       "SPECKIT_AC_CLOSURE",
       "SPECKIT_AC_CLOSURE_CUTOFF"
     ],
-    "description": "Gates packet closure on acceptance-criteria.md at Levels 2, 3 and 3+; unmet criteria block a completion claim and a waiver must cite an ADR that exists. Packets created before the cutoff stay advisory."
+    "description": "Gates packet closure on acceptance-criteria.md at Levels 2 and 3; unmet criteria block a completion claim and a waiver must cite an ADR that exists. Packets created before the cutoff stay advisory."
   },
   {
     "rule_id": "ANCHORS_VALID",
@@ -192,9 +192,9 @@
       "AI_PROTOCOL"
     ],
     "script_path": "rules/check-ai-protocols.sh",
-    "severity": "error",
+    "severity": "warn",
     "category": "authored_template",
-    "description": "Validates AI execution protocol sections in high-governance specs."
+    "description": "Reports missing AI execution protocol sections in Level 3 packets."
   },
   {
     "rule_id": "COMPLEXITY_MATCH",

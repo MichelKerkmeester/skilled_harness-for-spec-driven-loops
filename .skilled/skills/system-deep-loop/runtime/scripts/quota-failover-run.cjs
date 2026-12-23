@@ -298,7 +298,12 @@ function runAttempt(binary, args, env, stdinBuffer) {
       process.stderr.write(chunk);
       stderrTail = appendTail(stderrTail, chunk);
     });
-    if (stdinBuffer !== null) child.stdin.end(stdinBuffer);
+    if (stdinBuffer !== null) {
+      // A CLI may end without reading its stdin. The write then fails with EPIPE, and
+      // without a listener that would end this process and hide the CLI's own exit code.
+      child.stdin.on('error', () => {});
+      child.stdin.end(stdinBuffer);
+    }
     const forward = (signal) => child.kill(signal);
     process.on('SIGINT', forward);
     process.on('SIGTERM', forward);

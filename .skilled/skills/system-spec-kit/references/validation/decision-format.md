@@ -9,7 +9,7 @@ trigger_phrases:
   - "adr decision records"
 importance_tier: important
 contextType: general
-version: 1.6.4.0
+version: 1.6.5.0
 ---
 
 # Structured Gate Decision Format
@@ -61,7 +61,7 @@ GATE: [NAME] | DECISION: [PASS/BLOCK] | CONFIDENCE: [H/M/L] | EVIDENCE: [brief]
 
 ### Architectural Decision Records (ADR)
 
-For Level 3 and Level 3+ spec folders, `decision-record.md` may also contain ADR entries:
+For Level 3 spec folders, `decision-record.md` may also contain ADR entries:
 - **ADR-NNN**: Unique identifier (e.g., ADR-001)
 - **Status**: proposed | accepted | superseded | deprecated
 - **Context**: Problem statement and constraints
@@ -319,9 +319,9 @@ ALTERNATIVE: N/A - P0 items cannot be skipped
 
 ---
 
-## 6. SESSION DECISION LOG (LEVEL 3+)
+## 6. SESSION DECISION LOG (LEVEL 3)
 
-- **Optionality:** For Level 3+ spec folders, you may optionally maintain a decision log table in decision-record.md.
+- **Optionality:** For Level 3 spec folders, you may optionally maintain a decision log table in decision-record.md.
 - **Authoring-only status:** This is an authoring convention only.
 - **Template scaffolding:** The live `decision-record.md.tmpl` does not scaffold a Session Decision Log section, and the validator does not require it.
 
@@ -391,7 +391,7 @@ Before recording a decision:
 ## 8. RELATED RESOURCES
 
 - [Five Checks Framework](./five-checks.md) - Evaluation framework for significant decisions
-- [Decision Record Template](../../templates/addons/decision-record.md.tmpl) - For Level 3/3+ spec folders
+- [Decision Record Template](../../templates/addons/decision-record.md.tmpl) - For Level 3 spec folders
 - [SKILL.md - Gates Overview](../../SKILL.md) - Gate system documentation
 - [AGENTS.md - Section 2](../../../../../AGENTS.md) - Gate definitions and protocols
 

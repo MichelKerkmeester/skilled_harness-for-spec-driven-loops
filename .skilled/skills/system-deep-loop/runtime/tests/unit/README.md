@@ -39,23 +39,19 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `check-ledger-stem-producers.vitest.ts` | Checks the check-ledger-stem-producers rule cases and runs the checker against the committed tree. |
 | `check-projection-coverage.vitest.ts` | Checks the check-projection-coverage conformance rules. |
 | `check-protocol-append-sites.vitest.ts` | Checks the check-protocol-append-sites conformance rules and the retired append-site exemptions. |
-| `claim-continuity.vitest.ts` | Executable checks for the claim continuity runtime contract. |
-| `cli-guards-needs-input.vitest.ts` | Checks `detectPendingQuestion` and the `needs_input` and quota-exhaustion classes of `classifyLineageFailure`. |
+| `cli-guards-needs-input.vitest.ts` | Checks `detectPendingQuestion`, the `needs_input` and quota-exhaustion classes of `classifyLineageFailure`, and the retry of a partly salvaged run. |
 | `cli-guards-writer-lock.vitest.ts` | Executable checks for the cli guards writer lock runtime contract. |
 | `cli-matrix.vitest.ts` | Executable checks for the cli matrix runtime contract. |
 | `combo-matrix.vitest.ts` | Executable checks for the combo matrix runtime contract. |
 | `compile-command-contracts.vitest.ts` | Executable checks for the compile command contracts runtime contract. |
 | `completed-lineage-state-cli.vitest.ts` | Checks the `completed-lineage-state.cjs` CLI: it writes the terminal row for the named loop and exits 2 with usage when the lineage dir is missing. |
-| `conditional-fanin.vitest.ts` | Executable checks for the conditional fanin runtime contract. |
 | `continuity-identities.vitest.ts` | Executable checks for the continuity identities runtime contract. |
 | `continuity-thread.vitest.ts` | Executable checks for the continuity thread runtime contract. |
-| `contradiction-supersession.vitest.ts` | Executable checks for the contradiction supersession runtime contract. |
 | `convergence-score-delta.vitest.ts` | Executable checks for the convergence score delta runtime contract. |
 | `coverage-graph-db.vitest.ts` | Executable checks for the coverage graph db runtime contract. |
 | `coverage-graph-query.vitest.ts` | Executable checks for the coverage graph query runtime contract. |
 | `coverage-graph-signals.vitest.ts` | Executable checks for the coverage graph signals runtime contract. |
 | `cutover-binding.vitest.ts` | Checks that cutover binding resolution refuses a binding that would invent an actor or a commit. |
-| `cycle-detection.vitest.ts` | Executable checks for the cycle detection runtime contract. |
 | `deep-loop-fanout-wiring.vitest.ts` | Checks that both workflows hand config values to the fan-out steps, including the seed command with an explicit budget before the root config exists. |
 | `deep-loop-save-full-auto-yaml.vitest.ts` | Checks that the deep loop save step runs the continuity writer with `--full-auto` and the four continuity fields. |
 | `deep-loop-stage-artifact-dir.vitest.ts` | Runs the synthesis staging step's `git add` against the repository ignore rules, including the status ledger ignore rule. |
@@ -94,7 +90,6 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `dispatch-failure.vitest.ts` | Executable checks for the dispatch failure runtime contract. |
 | `dispatch-iteration.vitest.ts` | Checks the dispatch-iteration CLI refusals, its `--claude-config-dir` option and Claude dispatch. |
 | `dispatch-iteration-preamble.vitest.ts` | Checks that every single-executor iteration prompt opens with the pre-resolved Gate 3 lines in the same wording as the fan-out lineage prompt. |
-| `dispatch-receipts.vitest.ts` | Executable checks for the dispatch receipts runtime contract. |
 | `divergent-pivot-cli.vitest.ts` | Checks the divergent-pivot CLI usage failures and its retry contract. |
 | `divergent-pivot-seat-scope.vitest.ts` | Executable checks that a divergent pivot counts only its own seat outputs against the per-attempt cap. |
 | `doc-drift-severity-rule.vitest.ts` | Checks that the documentation drift severity rule is stated once in the review doctrine and matched by the deep-review severity table and the iteration prompt. |
@@ -143,7 +138,6 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `finding-identity.vitest.ts` | Checks `groupFindingIdentities` and `countDistinctFindings`: repeated rows count once, distinct findings stay apart and keys do not depend on row order. Also checks `groupFindingClusters`: a shared-anchor restatement joins two lineages, a hub anchor alone and the same words with no shared line stay apart as candidates, a merged finding filed by two lineages joins without an anchor, cluster keys and the first 50 candidates hold for two arrival orders, the recorded fixture joins exactly three cross-lineage duplicates and 500 findings cluster in under a second. |
 | `fs-durability.vitest.ts` | Checks that fsyncPath flushes a file and a directory and throws on a missing path, and that makeTempPath builds distinct sibling temp paths. |
 | `graph-read-only.vitest.ts` | Checks the read-only mode of the graph scripts. |
-| `health-degeneration-harness.vitest.ts` | Executable checks for the health degeneration runtime contract. |
 | `hermetic-env.vitest.ts` | Checks the `createHermeticEnv` and `resolveRepositoryRoot` test helpers. |
 | `hierarchical-budgets-errors.vitest.ts` | Checks that budget reducer errors name the missing scope or reservation. |
 | `iteration-findings.vitest.ts` | Checks `parseIterationMarkdownFindings`. |
@@ -167,20 +161,15 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `mode-append-gateway.vitest.ts` | Checks the mode append gateway, its projection relative path and its idempotency key. |
 | `mode-contracts-shape.vitest.ts` | Pins the mode-contracts constant sets (capabilities, convergence hooks, substrate ports, required port list) and checks they are frozen. |
 | `next-focus-iteration-verdict.vitest.ts` | Checks that `reduceReviewState` projects the iteration's Next Focus lines and drops the review verdict line. |
-| `next-focus.vitest.ts` | Executable checks for the next focus runtime contract. |
 | `observability-events.vitest.ts` | Executable checks for the observability events runtime contract. |
 | `opencode-dual-dispatch.vitest.ts` | Executable checks for the OpenCode dual dispatch runtime contract: version parsing and binary resolution precedence, cache invalidation, CJS/ESM parser parity and the per-version lineage argv builders, including the refusal to dispatch native v2. |
 | `operator-text-shell-steps.vitest.ts` | Runs each workflow shell step that takes operator text under bash and checks that the text arrives intact while nothing in it executes. |
-| `optimizer-manifest-anti-convergence.vitest.ts` | Executable checks for the optimizer manifest anti convergence runtime contract. |
-| `partial-failure-policy.vitest.ts` | Executable checks for the partial failure policy runtime contract. |
-| `path-coverage-termination.vitest.ts` | Executable checks for the path coverage termination runtime contract. |
 | `per-mode-authority-flip.vitest.ts` | Checks `selectAuthorityRoute`, `isValidAuthorityRecord` and `AuthorityRegistry`. |
 | `permissions-gate.vitest.ts` | Executable checks for the permissions gate runtime contract. |
 | `pivot-candidates.vitest.ts` | Executable checks for the pivot candidates runtime contract. |
 | `post-dispatch-receipt-validator.vitest.ts` | Executable checks for the post dispatch receipt validator runtime contract. |
 | `post-dispatch-validate.vitest.ts` | Executable checks for the post dispatch validate runtime contract. |
 | `prompt-pack.vitest.ts` | Executable checks for the prompt pack runtime contract. |
-| `provenance-reduction.vitest.ts` | Executable checks for the provenance reduction runtime contract. |
 | `receipts-and-effect-recovery.vitest.ts` | Executable checks for the receipts and effect recovery runtime contract. |
 | `record-iteration-evidence.vitest.ts` | Checks the record-iteration-evidence capture and `bindCitations`: byte-identical reruns, bound quotes, unresolved or out-of-range refs and refs that leave the root. |
 | `reduce-state-refinement-other-file.vitest.ts` | Checks that a review refinement at another file or dimension stays its own registry entry linked to its target, while a same-file refinement still folds in. |
@@ -190,7 +179,6 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `rereview.vitest.ts` | Checks the re-review snapshot, changed files, plan refusals, generation outcomes and command line against a temp git repository. |
 | `rereview-workflow-wiring.vitest.ts` | Checks the re-review wiring in the review workflow, and runs the plan step's shell to show a refusal moves the archive back. |
 | `research-depth-mode-golden.vitest.ts` | Executable checks that a default research run keeps its pre-expansive output, apart from the expansive-only persona paragraph the test strips from the lineage prompt. |
-| `result-envelopes.vitest.ts` | Executable checks for the result envelopes runtime contract. |
 | `review-archive-retention.vitest.ts` | Checks that archive retention keeps the newest archive whole, strips only bulk from older ones, removes a symlinked bulk folder as a link, removes a bulk folder that holds read-only folders, and runs after both restart archive paths and the re-review plan. |
 | `review-dashboard-verdict.vitest.ts` | Checks the provisional review verdict that `reduceReviewState` derives. |
 | `review-depth-mode-golden.vitest.ts` | Executable checks that a default review run keeps its pre-expansive output, apart from the expansive-only persona paragraph the test strips from the lineage prompt. |
@@ -207,7 +195,6 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `sealed-reference-artifacts.vitest.ts` | Executable checks for the sealed reference artifacts runtime contract. |
 | `secret-redaction.vitest.ts` | Checks `secret-redaction.cjs`: every credential shape in `SECRET_PATTERNS` masks to `[redacted:<class>]` and is idempotent, a url and an email stay readable until the identity tier masks them, `hasSecret` answers per shape, `redactProviderIdentity` keeps masked json parseable, and `redactJsonStrings` masks string leaves without mutating its input. |
 | `self-check-adjudication.vitest.ts` | Checks self-check adjudication through the append gateway. |
-| `semantic-communities.vitest.ts` | Executable checks for the semantic communities runtime contract. |
 | `setup-cp-sandbox-guard.vitest.ts` | Checks that both command-flow `setup-cp-sandbox.sh` scripts refuse `/tmp` itself, `.` and `..` segments and a symlink escape before any `rm -rf`, with `rm`, `cp` and `ln` stubbed. |
 | `sleep.vitest.ts` | Executable checks for the sleep runtime contract. |
 | `spawn-cjs.vitest.ts` | Executable checks for the spawn cjs runtime contract. |
@@ -217,8 +204,6 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `stop-decision-yaml-contract.vitest.ts` | Checks that the research and review workflows bind `depth_mode` beside `convergence_mode` and wire the expansive frontier steps. |
 | `stop-decision.vitest.ts` | Checks the stop decision thresholds, signals and quality guards. |
 | `stop-policy-yaml-parity.vitest.ts` | Checks stop policy parity across the runtime-loop workflows and the convergence algorithm contract. |
-| `stopping-clocks.vitest.ts` | Executable checks for the stopping clocks runtime contract. |
-| `stream-fold-gauges.vitest.ts` | Executable checks for the stream fold gauges runtime contract. |
 | `synthesis-closeout-counts.vitest.ts` | Checks the synthesis-closeout severity count guard. |
 | `synthesis-closeout-latest-record.vitest.ts` | Checks that synthesis-closeout reads the latest iteration records. |
 | `synthesis-closeout-refinements.vitest.ts` | Checks how synthesis-closeout counts refinements. |
@@ -226,14 +211,12 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `synthesis-closeout-writes.vitest.ts` | Checks the write inventory `synthesis-closeout.cjs` stages: a dispatch whose intent recorded no completion lists as `uncertain`, a read-only dispatch stays out of both lists, a retry's archived attempts sit beside the current one, an incomplete synthesis still carries its inventory, and every staged event passes the ledger gateway preflight. |
 | `terminal-gates.vitest.ts` | Checks `computeTerminalGates`, the traceability the configured dimensions owe and the terminal-gates CLI. |
 | `traceability-rollup.vitest.ts` | Checks `normalizeTraceabilityChecks`, traceability status parsing and `buildTraceabilityRollup`. |
-| `transactional-projections.vitest.ts` | Executable checks for the transactional projections runtime contract. |
 | `trustworthy-state-records.vitest.ts` | Executable checks for the trustworthy state records runtime contract. |
 | `typo-flags.vitest.ts` | Checks that the deep-loop CLIs reject typo flags. |
 | `unknown-options.vitest.ts` | Checks that the deep-loop CLIs reject unknown options. |
 | `validate-playbook-package-list.vitest.ts` | Checks that the stress playbook validator reads `vitest list` lines with and without a project-name prefix. |
 | `verify-authority-cli.vitest.ts` | Checks the independent verify-authority CLI. |
 | `verify-iteration.vitest.ts` | Executable checks for the verify iteration runtime contract. |
-| `voc-allocation.vitest.ts` | Executable checks for the voc allocation runtime contract. |
 | `workflow-event-dir-binding.vitest.ts` | Checks that workflow command blocks bind `EVENT_DIR` before using it. |
 | `workflow-lock-lifetime.vitest.ts` | Checks the workflow lock lifetime contract. |
 | `workflow-max-duration.vitest.ts` | Checks the workflow max duration contract. |
@@ -242,7 +225,6 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | `workflow-steps.vitest.ts` | Checks the workflow step programs for prior-lineage, extend and generation. |
 | `write-containment-yaml-call-sites.vitest.ts` | Executable checks that every /deep workflow containment call site reports contested paths. |
 | `write-containment.vitest.ts` | Executable checks for the write containment runtime contract. |
-| `write-set-conflict-graph.vitest.ts` | Executable checks for the write set conflict graph runtime contract. |
 
 ---
 

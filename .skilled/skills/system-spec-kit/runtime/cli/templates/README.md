@@ -43,7 +43,7 @@ templates/
 
 ## 4. USAGE NOTES
 
-- Supported render levels are `1`, `2`, `3`, `3+` and `phase`.
+- Supported render levels are `1`, `2`, `3` and `phase`.
 - Gate markers are ignored inside fenced code blocks so examples remain intact.
 - Empty gate markers are validated and removed from output.
 - Use the shell wrapper when a Bash script needs to call the renderer.

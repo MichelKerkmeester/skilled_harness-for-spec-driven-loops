@@ -1,14 +1,11 @@
 // ───────────────────────────────────────────────────────────────────
-// MODULE: Shadow Policy Planner Serializer Parity Tests
+// MODULE: Advisor and Gate Serializer Parity Tests
 // ───────────────────────────────────────────────────────────────────
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import {
-  GATE_SPEC_FOLDER_QUESTION_ID,
-  POLICY_BLOCK_REGISTRY,
-} from '../../lib/policy-plan.js';
+import { GATE_3_QUESTION } from '../../../../system-spec-kit/runtime/hooks/lib/spec-gate/spec-gate-core.mjs';
 import {
   renderAdvisorBrief,
   renderAdvisorFallbackDirective,
@@ -83,16 +80,8 @@ function currentContext(name: ContextName): string | null {
       return renderAdvisorBrief(ADVISOR_RESULT);
     case 'fallback':
       return renderAdvisorFallbackDirective();
-    case 'gate': {
-      const definition = POLICY_BLOCK_REGISTRY.find((candidate) => (
-        candidate.id === GATE_SPEC_FOLDER_QUESTION_ID
-      ));
-      const content = definition?.content();
-      if (typeof content !== 'string') {
-        throw new Error('The Gate owner did not expose its current question text');
-      }
-      return content;
-    }
+    case 'gate':
+      return GATE_3_QUESTION;
     case 'readOnly':
       return null;
   }
@@ -145,7 +134,7 @@ function diffForCase(fixture: RuntimeFixture, parityCase: ParityCase): string {
 // 4. TESTS
 // ───────────────────────────────────────────────────────────────────
 
-describe('policy planner native serializer parity', () => {
+describe('advisor and gate native serializer parity', () => {
   it('loads the complete four-runtime, five-case fixture matrix', () => {
     expect(RUNTIME_FIXTURES.map((fixture) => fixture.runtime)).toEqual([
       'claude',

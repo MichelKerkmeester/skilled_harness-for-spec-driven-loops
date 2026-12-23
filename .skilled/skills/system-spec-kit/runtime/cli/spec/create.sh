@@ -8,14 +8,12 @@
 #   Templates/
 #   ├── level-1/        # Core only (~270 LOC total)
 #   ├── level-2/        # Core + Verification (~390 LOC)
-#   ├── level-3/        # Core + Verification + Architecture (~540 LOC)
-#   └── level_3+/       # All addendums (~640 LOC)
+#   └── level-3/        # Core + Verification + Architecture (~540 LOC)
 #
 # LEVEL SCALING (Value-based, not just length):
 #   L1: Essential what/why/how - spec, plan, tasks; summary follows lifecycle
 #   L2: +Quality gates, verification - merged into tasks.md
 #   L3: +Architecture guidance - decision-record.md is on-demand
-#   L3+: +Enterprise governance - extended content
 #
 # Also creates scratch/ directories.
 
@@ -51,7 +49,7 @@ child_doc_level() {
     #   Prints the requested level, or 1 when DOC_LEVEL names a mode rather than a level
 
     case "$DOC_LEVEL" in
-        1|2|3|3+) printf '%s' "$DOC_LEVEL" ;;
+        1|2|3) printf '%s' "$DOC_LEVEL" ;;
         *) printf '1' ;;
     esac
 }
@@ -96,8 +94,12 @@ while [[ $i -le $# ]]; do
                 echo 'Error: --level requires a value (1, 2, or 3)' >&2
                 exit 1
             fi
-            if [[ ! "$next_arg" =~ ^(1|2|3|3\+|phase-parent|review|research)$ ]]; then
-                echo 'Error: --level must be 1, 2, 3, 3+, phase-parent, review or research' >&2
+            if [[ "$next_arg" == "3+" ]]; then
+                echo 'Error: --level 3+ no longer exists. Use --level 3, the highest level' >&2
+                exit 1
+            fi
+            if [[ ! "$next_arg" =~ ^(1|2|3|phase-parent|review|research)$ ]]; then
+                echo 'Error: --level must be 1, 2, 3, phase-parent, review or research' >&2
                 exit 1
             fi
             if [[ "$next_arg" == "phase-parent" ]]; then
@@ -279,8 +281,8 @@ while [[ $i -le $# ]]; do
             echo ""
             echo "Options:"
             echo "  --json              Output in JSON format"
-            echo "  --level N           Documentation level: 1, 2, 3, or 3+ (extended)"
-            echo "                      1=baseline, 2=verification, 3=full, 3+=extended"
+            echo "  --level N           Documentation level: 1, 2, or 3"
+            echo "                      1=baseline, 2=verification, 3=full"
             echo "                      Default: 1"
             echo "                      Creates spec-sections/ with modular documentation"
             echo "  --with-lazy-addons  Add timeline.md and decision-record.md"
@@ -317,9 +319,6 @@ while [[ $i -le $# ]]; do
             echo ""
             echo "  Level 3 (Core + Verify + Arch): +Architecture guidance"
             echo "    Adds: executive summary, risk matrix, ADR guidance"
-            echo ""
-            echo "  Level 3+ (All addendums):    +Enterprise governance"
-            echo "    Adds: approval workflow, compliance, stakeholder matrix, AI protocols"
             echo ""
             echo "Template Composition:"
             echo "  Core templates (~270 LOC) are shared across all levels."
@@ -955,10 +954,9 @@ finalize_scaffold_templates() {
             s/packet_pointer: "[^"]+"/packet_pointer: "$ENV{PACKET_POINTER}"/g;
             s/system-spec-kit\/templates\/level-1/$ENV{PACKET_POINTER}/g;
             s/system-spec-kit\/templates\/level-2/$ENV{PACKET_POINTER}/g;
-            s/system-spec-kit\/templates\/level-3\+/$ENV{PACKET_POINTER}/g;
             s/system-spec-kit\/templates\/level-3/$ENV{PACKET_POINTER}/g;
             s/\| \*\*Spec Folder\*\* \| scaffold\/([^|]+) \|/| **Spec Folder** | $ENV{RAW_PACKET_POINTER} |/g;
-            s/\| \*\*Level\*\* \| \[1\/2\/3\/3\+\] \|/| **Level** | $ENV{DOC_LEVEL} |/g;
+            s/\| \*\*Level\*\* \| \[1\/2\/3\] \|/| **Level** | $ENV{DOC_LEVEL} |/g;
             s/\[YYYY-MM-DD\]/$ENV{TODAY}/g;
             s/last_updated_at: "[^"]+"/last_updated_at: "$ENV{NOW_ISO}"/g;
             s{\[YOUR_VALUE_HERE: packet-id\]}{$ENV{RAW_PACKET_POINTER}}g;
@@ -2525,17 +2523,11 @@ else
            echo "    ✓ Lifecycle: implementation-summary.md (scaffolded; required after implementation starts)"
            echo "    ✓ +Verify: merged verification/testing in tasks.md, NFRs, edge cases, phase dependencies"
            echo "      (Quality gates - adds ~120 LOC)" ;;
-        3|"3+") echo "    ✓ Core: spec.md + plan.md + tasks.md"
+        3) echo "    ✓ Core: spec.md + plan.md + tasks.md"
            echo "    ✓ Lifecycle: implementation-summary.md (scaffolded; required after implementation starts)"
            echo "    ✓ +Verify: merged verification/testing in tasks.md, NFRs, edge cases"
            echo "    ✓ +Arch: executive summary, risk matrix, decision guidance"
-           if [[ "$DOC_LEVEL" = "3+" ]]; then
-               echo "    ✓ +Govern: approval workflow, compliance, AI protocols"
-               echo "      (Full governance - adds ~100 LOC)"
-           else
-               echo "      (Architecture decisions - adds ~150 LOC)"
-           fi
-           ;;
+           echo "      (Architecture decisions - adds ~150 LOC)" ;;
     esac
     echo ""
     echo "  Next steps:"

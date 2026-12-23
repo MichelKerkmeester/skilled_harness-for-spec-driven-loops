@@ -8,7 +8,7 @@ set -euo pipefail
 
 # Rule: AC_CLOSURE
 # Severity: error
-# Description: Gates packet closure on acceptance-criteria.md at Levels 2, 3 and 3+.
+# Description: Gates packet closure on acceptance-criteria.md at Levels 2 and 3.
 #   A packet may close when every criterion is Met, Waived or Superseded.
 #   Waived and Superseded rows must name a decision record that exists.
 #   Packets created before the rollout cutoff stay advisory on every branch.

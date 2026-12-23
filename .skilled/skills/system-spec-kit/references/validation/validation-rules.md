@@ -9,7 +9,7 @@ trigger_phrases:
   - "continuity freshness fix"
 importance_tier: important
 contextType: implementation
-version: 2.7.21.0
+version: 2.7.23.0
 ---
 
 # Validation Rules Reference - Complete Rule Reference
@@ -57,13 +57,13 @@ CLI taxonomy: `0` = success, `1` = user error, `2` = validation error, and `3` =
 | `PLACEHOLDER_FILLED` | ERROR or WARNING | Core files | No unfilled template tokens. A v2.3 doc warns while Draft |
 | `LEVEL_DECLARED`     | INFO     | spec.md       | Level explicitly stated in metadata            |
 | `AC_COVERAGE`        | INFO     | acceptance-criteria.md | Advisory traceability scan over each criterion's Verification cell (on by default; `SPECKIT_AC_COVERAGE_ENFORCE=true` makes an under-floor result fail) |
-| `AC_CLOSURE`         | ERROR    | acceptance-criteria.md | Closure gate for Levels 2/3/3+: unmet criteria block a completion claim, waivers must cite a real ADR |
+| `AC_CLOSURE`         | ERROR    | acceptance-criteria.md | Closure gate for Levels 2/3: unmet criteria block a completion claim, waivers must cite a real ADR |
 | `CONTINUITY_FRESHNESS` | WARNING | completion claims | Opt-in strict-only completion freshness check |
 | `ANCHORS_VALID`      | ERROR    | spec docs with anchored templates | Anchors present, paired and not nested (adr-NNN may hold adr-NNN-*); a v2.3 doc also keeps each anchor its template requires |
 | `FOLDER_NAMING`      | ERROR    | Folder path   | Folder follows ###-short-name convention       |
 | `FRONTMATTER_VALID`  | ERROR    | spec docs     | YAML frontmatter properly structured           |
 | `COMPLEXITY_MATCH`   | WARNING  | All levels    | Content metrics match declared level           |
-| `AI_PROTOCOLS`       | ERROR    | Level 3/3+    | AI execution protocols present                 |
+| `AI_PROTOCOLS`       | WARNING  | Level 3       | AI execution protocols present                 |
 | `LEVEL_MATCH`        | ERROR    | All files     | Level consistent across all spec files         |
 | `SPEC_DOC_SUFFICIENCY` | ERROR  | spec docs, goal.md | Anchor sufficiency; for `goal.md` also the durable budget (one limit: fail past 4000) and binding-row existence |
 | `FRONTMATTER_VALUES` | WARNING  | packet docs   | `contextType` or `importance_tier` outside sk-create-frontmatter's `frontmatter-values.json`; aliases are legal |
@@ -79,7 +79,7 @@ CLI taxonomy: `0` = success, `1` = user error, `2` = validation error, and `3` =
 
 **Rule ID:** `AC_CLOSURE`
 
-**Scope:** Levels 2, 3 and 3+. Level 1 keeps acceptance criteria inline in `spec.md` and is never gated.
+**Scope:** Levels 2 and 3. Level 1 keeps acceptance criteria inline in `spec.md` and is never gated.
 
 **Rollout:** forward-only behind `SPECKIT_AC_CLOSURE_CUTOFF` (default `2026-08-30`), compared against the `Created` date in the packet's `spec.md` metadata table. A packet created on or before the cutoff, or whose date cannot be read, is advisory on **every** branch — presence, waiver integrity and completion alike — and is never blocked. A malformed override falls back to the default rather than being compared as a string, which would otherwise grandfather the whole repository. This mirrors the `CANONICAL_SAVE_CUTOFF` pattern rather than introducing a third grandfathering mechanism.
 
@@ -253,7 +253,7 @@ The rule's helper, `runtime/cli/rules/check-decision-carried-by-helper.mjs`, pri
 | **review** | `spec.md`, `review/review-report.md` (lean review record, entered only via the `<!-- SPECKIT_LEVEL: review -->` marker, waives plan/tasks/decision-record/implementation-summary) |
 | **Phase Parent** | `spec.md`, `description.json`, `graph-metadata.json` (lean trio only; heavy docs live in phase children, except an optional `decision-record.md` for decisions that span the phases) |
 
-> **Phase Parent Mode:** A spec folder is treated as a phase parent when at least one direct child matches `^[0-9]{3}-[a-z0-9][a-z0-9-]*$` AND that child has `spec.md` OR `description.json`. Detection is implemented identically by `is_phase_parent()` (shell, in `runtime/cli/lib/shell-common.sh`) and `isPhaseParent()` (ESM JS, at `runtime/cli/dist/spec/is-phase-parent.js`). When detected, FILE_EXISTS skips Level-N file requirements at the parent and accepts only the lean trio. Phase children continue to follow their own Level 1/2/3/3+ contract. Tolerant policy: legacy phase parents that retain heavy docs continue to validate without churn.
+> **Phase Parent Mode:** A spec folder is treated as a phase parent when at least one direct child matches `^[0-9]{3}-[a-z0-9][a-z0-9-]*$` AND that child has `spec.md` OR `description.json`. Detection is implemented identically by `is_phase_parent()` (shell, in `runtime/cli/lib/shell-common.sh`) and `isPhaseParent()` (ESM JS, at `runtime/cli/dist/spec/is-phase-parent.js`). When detected, FILE_EXISTS skips Level-N file requirements at the parent and accepts only the lean trio. Phase children continue to follow their own Level 1/2/3 contract. Tolerant policy: legacy phase parents that retain heavy docs continue to validate without churn.
 
 ### Implementation Summary (All Levels)
 
@@ -678,7 +678,7 @@ bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --level 1 --path
 | ----- | ------------ | ------- | --------- |
 | 1     | 1-2          | 2-3     | 5-15      |
 | 2     | 2-4          | 3-5     | 15-50     |
-| 3/3+  | 4-15         | 5-12    | 50-200    |
+| 3     | 4-15         | 5-12    | 50-200    |
 
 ### Detection Patterns
 
@@ -716,11 +716,11 @@ Either adjust the declared level or modify content to match:
 
 ## 10. AI_PROTOCOLS
 
-**Severity:** ERROR
+**Severity:** WARNING
 
-**Description:** Validates that Level 3 and 3+ specs include AI execution protocol sections for agent guidance. For Level 3+, missing protocol components are reported as errors.
+**Description:** Reports Level 3 specs that lack AI execution protocol sections for agent guidance. A missing component is a warning, so this rule never fails a run.
 
-### Required for Level 3+
+### Expected at Level 3
 
 | Component             | Location        | Purpose                           |
 | --------------------- | --------------- | --------------------------------- |
@@ -732,8 +732,7 @@ Either adjust the declared level or modify content to match:
 
 ### Scoring
 
-- Level 3: Should have protocol section (warning if missing)
-- Level 3+: Must have at least 3/4 components (error if fewer)
+- Level 3: Should have the protocol section and all four components (warning for each one missing)
 - Phase parent: skipped. Under the lean trio policy its `plan.md` and `tasks.md` live in the child folders, which carry the protocol.
 
 ### Detection Patterns
@@ -748,7 +747,7 @@ Either adjust the declared level or modify content to match:
 
 ### Examples
 
-**Pass (Level 3+):**
+**Pass (Level 3):**
 ```markdown
 ## AI EXECUTION PROTOCOL
 
@@ -771,12 +770,7 @@ If blocked: Stop, document blocker, request help
 
 ### How to Fix
 
-Add the AI Execution Protocol section to plan.md or tasks.md. Reference the Level 3 templates:
-
-```bash
-# See protocol examples in templates
-cat .skilled/skills/system-spec-kit/templates/core/plan.md.tmpl
-```
+Add the AI Execution Protocol section to plan.md or tasks.md. The pass example above shows every component.
 
 ---
 
@@ -801,7 +795,8 @@ cat .skilled/skills/system-spec-kit/templates/core/plan.md.tmpl
 | 1     | spec.md, plan.md, tasks.md, implementation-summary.md (enforced once implementation starts — see §3) |
 | 2     | Level 1 + acceptance-criteria.md                                                        |
 | 3     | Level 2 + decision-record.md                                                  |
-| 3+    | Level 3 set + Level-3+ governance section gates (see template-compliance-contract.md §6) |
+
+An older packet that declares `3+` is held to the Level 3 row (see template-compliance-contract.md §6).
 
 ### Examples
 

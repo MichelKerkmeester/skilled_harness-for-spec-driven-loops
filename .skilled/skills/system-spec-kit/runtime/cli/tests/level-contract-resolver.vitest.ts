@@ -30,9 +30,7 @@ describe('resolveLevelContract', () => {
     expect(resolveLevelContract('2').optionalAddonDocs).toEqual(['acceptance-criteria.md']);
     expect(resolveLevelContract('3').requiredAddonDocs).toEqual([]);
     expect(resolveLevelContract('3').optionalAddonDocs).toEqual(['acceptance-criteria.md']);
-    expect(resolveLevelContract('3+').requiredAddonDocs).toEqual([]);
-    expect(resolveLevelContract('3+').optionalAddonDocs).toEqual(['acceptance-criteria.md']);
-    for (const level of ['1', '2', '3', '3+'] as const) {
+    for (const level of ['1', '2', '3'] as const) {
       expect(resolveLevelContract(level).lifecycleRequiredDocs).toEqual({
         afterImplementationStarts: ['implementation-summary.md'],
       });
@@ -73,8 +71,8 @@ describe('resolveLevelContract', () => {
 
   it('serializes section gate Map without leaking internal taxonomy fields', () => {
     const serialized = serializeLevelContract(resolveLevelContract('3'));
-    expect(serialized.sectionGates['risk-matrix']).toEqual(['3', '3+']);
-    expect(serialized.sectionGatesByDocument['spec.md']['risk-matrix']).toEqual(['3', '3+']);
+    expect(serialized.sectionGates['risk-matrix']).toEqual(['3']);
+    expect(serialized.sectionGatesByDocument['spec.md']['risk-matrix']).toEqual(['3']);
     expect(serialized.optionalAddonDocs).toEqual(['acceptance-criteria.md']);
     expect(serialized.lifecycleRequiredDocs).toEqual({
       afterImplementationStarts: ['implementation-summary.md'],
@@ -103,7 +101,7 @@ describe('resolveLevelContract', () => {
     expect(second.lifecycleRequiredDocs).toEqual({
       afterImplementationStarts: ['implementation-summary.md'],
     });
-    expect(second.sectionGates.get('metadata')).toEqual(['1', '2', '3', '3+']);
+    expect(second.sectionGates.get('metadata')).toEqual(['1', '2', '3']);
   });
 
   it('normalizes invalid level errors to level-only vocabulary', () => {

@@ -19,7 +19,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 TEMPLATES="$ROOT/templates"
 UTIL="$ROOT/runtime/cli/utils/template-structure.js"
 EXAMPLES="${1:-$TEMPLATES/examples}"
-LEVELS=(1 2 3 3+)
+LEVELS=(1 2 3)
 DRIFT='^(missing_anchor|out_of_order_anchor|extra_anchor)'
 status=0
 

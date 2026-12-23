@@ -1,6 +1,6 @@
 ---
 title: Template Compliance Contract
-description: Canonical structural contract defining exact heading and anchor requirements for all spec folder documents at each documentation level (L1-L3+).
+description: Canonical structural contract defining exact heading and anchor requirements for all spec folder documents at each documentation level (L1-L3).
 trigger_phrases:
   - "template compliance contract"
   - "heading anchor requirements"
@@ -8,7 +8,7 @@ trigger_phrases:
   - "level contract headings"
 importance_tier: important
 contextType: implementation
-version: 1.6.1.0
+version: 1.6.2.0
 ---
 
 # Template Compliance Contract
@@ -155,7 +155,6 @@ OPEN QUESTIONS numbering varies by level:
 - Level 1: `## 7. OPEN QUESTIONS`
 - Level 2: `## 10. OPEN QUESTIONS`
 - Level 3: `## 12. OPEN QUESTIONS`
-- Level 3+: `## 16. OPEN QUESTIONS`
 
 ### plan.md — `# Implementation Plan: [Title]`
 
@@ -240,15 +239,9 @@ These sub-anchors are template-provided and allowed by the contract engine (`bui
 
 ---
 
-## 6. LEVEL 3+ CONTRACT
+## 6. PACKETS THAT DECLARE 3+
 
-Level 3+ retains the full Level 3 structural contract and adds a governance layer on top.
-
-### Governance Expansion (Level 3+ only)
-
-`spec-kit-docs.json` assigns Level 3+ the `governance-expansion` capability in addition to Level 3's `implementation`, `qa-verification`, and `architecture-decisions` presets. This activates Level-3+-only section gates across `spec.md`, `plan.md`, `tasks.md`, and `implementation-summary.md` (anchors gated with `"3+"` in their `sectionGates` arrays) that are absent at Level 3.
-
-Other extended governance requirements (approval tracking, compliance checkpoints, extended checklists) are content-level concerns enforced by quality-audit.sh, not by structural template contracts.
+No packet is created at Level 3+ any more. An older packet that still declares `3+` keeps its marker and is held to the Level 3 contract above. Its governance anchors, four in `spec.md` and three in `plan.md`, are allowed at Level 3 and never required.
 
 ---
 
@@ -257,8 +250,8 @@ Other extended governance requirements (approval tracking, compliance checkpoint
 Beyond structural compliance, `validate.sh` enforces minimum content quantities.
 Agents MUST meet these thresholds to avoid warnings:
 
-| Metric | Level 1 | Level 2 | Level 3/3+ |
-|--------|---------|---------|------------|
+| Metric | Level 1 | Level 2 | Level 3 |
+|--------|---------|---------|---------|
 | spec.md H2 sections | ≥ 5 | ≥ 7 | ≥ 10 |
 | plan.md H2 sections | ≥ 4 | ≥ 6 | ≥ 8 |
 | Requirements (`REQ-*` in spec.md) | ≥ 3 | ≥ 5 | ≥ 8 |
@@ -273,7 +266,7 @@ Agents MUST meet these thresholds to avoid warnings:
 
 Phase **children** (e.g., `specs/NNN-name/001-phase/`) inherit the base contract for their level plus phase-specific addenda. These are enforced automatically by `validate.sh` via `inferPhaseSpecAddenda()` in `template-structure.js`. No additional agent knowledge is needed for children — follow the base contract and validate after writing.
 
-Phase **parents** are NOT subject to Level 1–3+ structural contracts.
+Phase **parents** are NOT subject to Level 1–3 structural contracts.
 
 A folder qualifies as a phase parent when both hold:
 

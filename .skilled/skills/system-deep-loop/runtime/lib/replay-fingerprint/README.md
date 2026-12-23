@@ -30,7 +30,7 @@ Deterministic replay-integrity primitive for the convergent-architecture runtime
 
 ## 3. CONSUMERS
 
-Foundational primitive shared across the sibling domains in `../`. These folders import it: `blinded-adjudication`, `claim-continuity`, `contradiction-supersession`, `deep-loop/continuity-identity`, `deep-research-ledger-schema`, `deep-review-ledger-schema`, `hierarchical-budgets`, `legacy-projections`, `locks-and-fencing`, `mode-append-gateway`, `mode-contracts`, `path-coverage-termination`, `receipts-and-effect-recovery`, `semantic-communities` and `stream-fold-gauges` (gauge replay).
+Foundational primitive shared across the sibling domains in `../`. These folders import it: `blinded-adjudication`, `deep-loop/continuity-identity`, `deep-research-ledger-schema`, `deep-review-ledger-schema`, `hierarchical-budgets`, `legacy-projections`, `locks-and-fencing`, `mode-append-gateway`, `mode-contracts` and `receipts-and-effect-recovery`.
 
 ---
 

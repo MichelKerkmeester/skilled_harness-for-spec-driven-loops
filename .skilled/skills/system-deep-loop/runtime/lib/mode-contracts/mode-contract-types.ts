@@ -19,25 +19,6 @@ import type { SealedArtifactReference } from '../sealed-reference-artifacts/inde
 import type {
   ContinuityIdentityFrontier,
 } from '../deep-loop/continuity-identity/index.js';
-import type {
-  CycleEvaluationResult,
-} from '../cycle-detection/index.js';
-import type {
-  HealthAggregate,
-  HealthSignal,
-} from '../health-degeneration-harness/health-harness-types.js';
-import type {
-  PathCoverageEvaluation,
-} from '../path-coverage-termination/index.js';
-import type {
-  StoppingClockObservation,
-  StoppingClockKinds,
-  StoppingClockStates,
-} from '../stopping-clocks/index.js';
-import type {
-  VocAllocationPlan,
-  VocAssessment,
-} from '../voc-allocation/index.js';
 import type { VerifiedLedgerEvent } from '../authorized-ledger/index.js';
 import type {
   ModeSubstratePortName,
@@ -237,6 +218,13 @@ export const ModeCertificateFieldSet = Object.freeze({
 // ───────────────────────────────────────────────────────────────────
 
 /**
+ * A signal value a convergence hook wraps.
+ * Opaque on purpose: no mode implements these hooks, and a hook only passes its signal on to an observation, so naming
+ * evaluator fields here would describe modules this tree does not ship.
+ */
+export type ModeConvergenceSignal = object;
+
+/**
  * One convergence signal of a given kind with its evidence references; it is an observation only and decides nothing.
  */
 export interface ModeConvergenceObservation<TSignal> {
@@ -255,31 +243,31 @@ export const ModeConvergenceObservationFieldSet = Object.freeze({
 
 /** Stopping-clock observations with the kind and state vocabularies they draw on. */
 export interface ModeStoppingClockSignals {
-  readonly kinds: typeof StoppingClockKinds;
-  readonly states: typeof StoppingClockStates;
-  readonly observations: readonly StoppingClockObservation[];
+  readonly kinds: readonly string[];
+  readonly states: readonly string[];
+  readonly observations: readonly ModeConvergenceSignal[];
 }
 
 /** Individual health signals plus their aggregate. */
 export interface ModeHealthSignals {
-  readonly signals: readonly HealthSignal[];
-  readonly aggregate: HealthAggregate;
+  readonly signals: readonly ModeConvergenceSignal[];
+  readonly aggregate: ModeConvergenceSignal;
 }
 
 /** Observer hooks a mode provides for coverage, cycles, stopping clocks, value of computation and health. */
 export interface ModeConvergenceHooks {
   readonly observeCoverage: (
-    signal: PathCoverageEvaluation,
-  ) => ModeConvergenceObservation<PathCoverageEvaluation>;
+    signal: ModeConvergenceSignal,
+  ) => ModeConvergenceObservation<ModeConvergenceSignal>;
   readonly observeCycle: (
-    signal: CycleEvaluationResult,
-  ) => ModeConvergenceObservation<CycleEvaluationResult>;
+    signal: ModeConvergenceSignal,
+  ) => ModeConvergenceObservation<ModeConvergenceSignal>;
   readonly observeStoppingClocks: (
     signal: ModeStoppingClockSignals,
   ) => ModeConvergenceObservation<ModeStoppingClockSignals>;
   readonly observeValueOfComputation: (
-    signal: VocAssessment | VocAllocationPlan,
-  ) => ModeConvergenceObservation<VocAssessment | VocAllocationPlan>;
+    signal: ModeConvergenceSignal,
+  ) => ModeConvergenceObservation<ModeConvergenceSignal>;
   readonly observeHealth: (
     signal: ModeHealthSignals,
   ) => ModeConvergenceObservation<ModeHealthSignals>;
