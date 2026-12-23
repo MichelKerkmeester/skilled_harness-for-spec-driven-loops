@@ -29,7 +29,7 @@ The frame is three bands: the header line, the body and the status bar, with the
 | Open-bot tab row | 1 | 1 | One tab per open bot in the order opened: its state glyph, the bot's shown name and a `×` close mark, the shown tab in reverse video. A narrow row windows whole tabs around the shown one and counts the hidden ones `‹N` and `N›` at its ends |
 | Schedule line | 2 | 2 | `Schedule   <summary>`, with `Next <time>` once a next fire is known. A scheduled bot ends the row with `e Edit  p Pause`, or `p Resume` while it is paused. A bot that runs only when asked reads `On demand`. The row draws once the timeline read lets it draw |
 | Transcript window | 3 to 17 | 3 to 33 | The newest turns that fit, bottom aligned, with the working line and the notice row under them when they draw |
-| Composer's top edge | 18 | 34 | A plain grey rule filled to the column width, carrying the `stash` word while the draft holds one, the hidden-row counts of a long draft and the shown bot's name in capitals at its far end, each field dropped from the left as the width runs out |
+| Composer's top edge | 18 | 34 | A plain grey rule filled to the column width, carrying the `stash` word while the draft holds one and the hidden-row counts of a long draft at its far end, each field dropped from the left as the width runs out |
 | Composer | 19 | 35 | `❯ ` and the draft, or `❯ Message <bot>` at rest, `❯ Answer <bot>` while a question of the bot waits, over the rows the draft wraps to, with its side cells blank |
 | Composer's bottom edge | 20 | 36 | `────`, a plain grey rule filled to the column width, drawn only in a tall body |
 

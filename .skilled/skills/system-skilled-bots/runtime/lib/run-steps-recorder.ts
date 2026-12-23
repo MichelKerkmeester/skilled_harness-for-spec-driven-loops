@@ -19,7 +19,7 @@ import { appendFileSync, closeSync, constants, fstatSync, lstatSync, openSync, r
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, receiveMessageOnPort, Worker, workerData } from 'node:worker_threads';
 
 import { fileDiff } from './run-steps-diff.js';
@@ -79,6 +79,17 @@ interface WorkerInput extends RecorderInput {
 type WorkerMessage = { type: 'secret'; name: string; value: string } | { type: 'stop' };
 
 const WORKER_MARK = 'skilled-bots-step-recorder';
+
+/**
+ * What the worker runs first. It does not take over the loader this process reads TypeScript with, and Node 22 ignores
+ * one that is passed as a flag. Without a named tsconfig, tsx reads the one of the current folder, whose paths can map
+ * a package to that folder's code.
+ */
+const WORKER_START = [
+  `const { register } = require(${JSON.stringify(createRequire(import.meta.url).resolve('tsx/esm/api'))});`,
+  `register({ tsconfig: ${JSON.stringify(fileURLToPath(new URL('../tsconfig.json', import.meta.url)))} });`,
+  `import(${JSON.stringify(new URL('./run-steps-recorder.ts', import.meta.url).href)});`,
+].join('\n');
 
 /** How often the worker looks at the log, and how much it reads each time. */
 const TICK_MS = 250;
@@ -280,9 +291,10 @@ export function startStepRecorder(input: RecorderInput): StepRecorder | null {
 
   try {
     const data: WorkerInput = { ...input, mark: WORKER_MARK, stepsFd, wake };
-    worker = new Worker(new URL('./run-steps-recorder.ts', import.meta.url), {
-      // A worker does not take over the loader this process reads TypeScript with.
-      execArgv: ['--import', pathToFileURL(createRequire(import.meta.url).resolve('tsx/esm')).href],
+    worker = new Worker(WORKER_START, {
+      eval: true,
+      // The flags of this process stay out of the worker, which registers its own loader.
+      execArgv: [],
       workerData: data,
       // Whatever the thread prints stays out of the run's own output, since it could quote the log.
       stdout: true,
