@@ -10,6 +10,8 @@
 pub mod bot_page;
 /// The bots panel: every bot once under the heading of its group, the quiet groups folded.
 pub mod bot_panel;
+/// The live view: every step of the shown bot's run, over the page or over the whole screen.
+pub mod live_run;
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -17,7 +19,7 @@ pub mod bot_panel;
 
 use ratatui::buffer::CellDiffOption;
 use ratatui::layout::Rect;
-use ratatui::text::Line;
+use ratatui::text::{Line, Span};
 use ratatui::widgets::{Clear, Paragraph};
 use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
@@ -29,7 +31,7 @@ use crate::layout::overlay;
 use crate::state::{Size, State};
 use crate::style::ascii::ascii_symbol;
 use crate::style::look::Look;
-use crate::style::metrics::{MIN_COLS, MIN_ROWS};
+use crate::style::metrics::{LIVE_PANEL_FROM, MIN_COLS, MIN_ROWS};
 use crate::style::Theme;
 use crate::Options;
 
@@ -82,16 +84,31 @@ fn draw_search_marks(frame: &mut Frame, state: &State, look: &Look) {
     let Some(search) = &state.transcript_search else {
         return;
     };
-    if search.query.is_empty() || state.viewer.is_some() {
+    if state.viewer.is_some() {
         return;
     }
-    let needle: Vec<char> = search.query.to_lowercase().chars().collect();
     let area = crate::layout::frame::body_rect(state);
+    let rows = crate::screens::bot_page::transcript_rows(state, area).into_iter();
+    let rows = rows.filter(|(_, kind)| kind.is_some());
+    let rows = rows.map(|(y, _)| Rect::new(area.x, y, area.width, 1));
+    mark_rows(frame, rows, &search.query, look);
+}
+
+/// Patches every cell of these one-row areas that draws this text, case aside, with the
+/// selected-row role.
+pub(crate) fn mark_rows(
+    frame: &mut Frame,
+    rows: impl IntoIterator<Item = Rect>,
+    query: &str,
+    look: &Look,
+) {
+    if query.is_empty() {
+        return;
+    }
+    let needle: Vec<char> = query.to_lowercase().chars().collect();
     let role = look.role(|roles| roles.row_selected);
-    for (y, kind) in crate::screens::bot_page::transcript_rows(state, area) {
-        if kind.is_none() {
-            continue;
-        }
+    for area in rows {
+        let y = area.y;
         let buffer = frame.buffer_mut();
         // Each drawn character with the first cell it takes, a wide one's second cell skipped.
         let mut cells: Vec<(u16, char, u16)> = Vec::new();
@@ -150,6 +167,11 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         crate::components::health_page::draw_health(frame, sheet, state, &look);
         return;
     }
+    // The live view draws nothing of the page, so the page is not laid out under it.
+    if state.live.is_some() {
+        draw_live(frame, area, state, &look);
+        return;
+    }
     // A bar too narrow to hold its own warning hands the flag back, and the status bar draws it.
     let overflow = header::draw_top_bar(frame, b.top, state, &look);
     // The status bar holds the keys at its left and the status line at its right, so the line is
@@ -172,7 +194,7 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     // which set their titles on it, wherever the main pane keeps a row for its own rule.
     // The health sheet covers the whole pane and draws its own rule, so the frame's rule is
     // judged by the pane under it; otherwise the column beside the sheet would lose its rule.
-    let under = overlay::split(split.main, state).0;
+    let under = split.main;
     let kept = match state.health.is_some() {
         true => under,
         false => crate::layout::palette::pane(state, under),
@@ -207,10 +229,9 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     // and a panel never opens across the divider. A panel that is open takes the bottom of that
     // rectangle, so the pane above it is laid out in the rows it keeps and the list it holds
     // scrolls within them.
-    let (main, _) = overlay::split(split.main, state);
     // The command menu and the help panel take the bottom of that rectangle under one rule as
     // well, so the pane above them is laid out in the rows they keep too.
-    let main = crate::layout::palette::pane(state, main);
+    let main = crate::layout::palette::pane(state, split.main);
     // The page's fields dock to the bottom of that rectangle under one rule as well, so the
     // transcript and the composer above them keep the rows they leave.
     let fields = chat_fields(state, &look, split.main);
@@ -239,6 +260,10 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         true => draw_list(frame, main, state, &look),
         false => {
             draw_page(frame, main, state, theme);
+            draw_covering_page(frame, state, &look);
+            if let Some(at) = bot_page::card_caret(state, &look, main) {
+                frame.set_cursor_position(at);
+            }
         }
     }
     // A panel docked under the panes opens on its own rule, so the panes' bottom rule gives way
@@ -269,6 +294,64 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     }
 }
 
+/// Draws the live view with its key line and the help panel when it is open. A wide frame keeps the
+/// header line and the bots panel, which ends where the steps do.
+fn draw_live(frame: &mut Frame, area: Rect, state: &State, look: &Look) {
+    let b = crate::layout::frame::bands_titled(area, look.titles_rows());
+    let mut overflow = None;
+    if area.width >= LIVE_PANEL_FROM {
+        overflow = header::draw_top_bar(frame, b.top, state, look);
+        let body = Rect {
+            height: b.body.height.saturating_sub(1),
+            ..b.body
+        };
+        let ruled = match look.titles_rows() {
+            true => Rect::new(body.x, b.top.bottom(), body.width, body.height),
+            false => body,
+        };
+        frame_rules(frame, ruled, look);
+        draw_sidebar(
+            frame,
+            split_in(body, state).sidebar,
+            body,
+            true,
+            state,
+            look,
+        );
+    }
+    let status = status_line::bar_parts(
+        state,
+        look,
+        usize::from(b.footer.width),
+        overflow.as_deref(),
+    );
+    footer_keys::draw(frame, b.footer, state, look, &status);
+    live_run::draw(frame, state, look);
+    if let Some((live, find)) = state
+        .live
+        .as_ref()
+        .and_then(|l| l.find.as_ref().map(|f| (l, f)))
+    {
+        mark_rows(frame, live_run::word_cells(state, live), &find.query, look);
+    }
+    if state.help.is_some() {
+        let main = crate::layout::palette::panels_main(state, b.body);
+        crate::components::help_panel::draw_help(frame, main, state, look);
+    }
+}
+
+/// Draws the page that stands in the place of the shown bot's one: the permissions, or another
+/// repository, which the list also previews while its pick stands on it.
+fn draw_covering_page(frame: &mut Frame, state: &State, look: &Look) {
+    use crate::components::{elsewhere_page, permissions_page};
+    let area = permissions_page::page_rect(state);
+    if state.permissions.is_some() {
+        permissions_page::draw(frame, area, state, look);
+    } else if let Some(page) = state.elsewhere.as_ref().or(state.picked_elsewhere()) {
+        elsewhere_page::draw_page(frame, area, state, page, look);
+    }
+}
+
 /// Draws the shown bot's page into the body: its title, schedule line, timeline and composer, or
 /// the first-run block where no bot is set up yet.
 fn draw_page(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) -> usize {
@@ -286,6 +369,8 @@ fn draw_page(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) -> usi
     let caret = composer.is_some()
         && state.chat_view.mode == crate::state::ChatMode::Typing
         && state.overlay.is_none()
+        && state.permissions.is_none()
+        && state.elsewhere.is_none()
         && state.palette.is_none();
     // The page draws its rule in the accent while it holds the keys, so a prompt, the menu, help,
     // the health page or the bots panel holding them quiets it.
@@ -504,6 +589,23 @@ fn draw_list(frame: &mut Frame, pane: Rect, state: &State, look: &Look) {
     );
     crate::components::pane_frame::band(frame, list, &lines, look);
     frame.render_widget(Paragraph::new(lines), list);
+    let failure = crate::layout::frame::questions_failure(state);
+    let foot = Rect::new(pane.x, list.bottom(), pane.width, failure.len() as u16);
+    let failure: Vec<Line> = failure
+        .into_iter()
+        .enumerate()
+        .map(|(at, words)| {
+            let mark = match at {
+                0 => look.glyph(|glyphs| glyphs.failed),
+                _ => " ",
+            };
+            Line::from(vec![
+                Span::styled(mark, look.role(|roles| roles.mark_failed)),
+                Span::styled(format!(" {words}"), look.role(|roles| roles.status_failed)),
+            ])
+        })
+        .collect();
+    frame.render_widget(Paragraph::new(failure), foot);
 }
 
 /// Draws the thin rule down the right edge of the bots column, in the divider's quiet role. A
@@ -750,15 +852,18 @@ mod tests {
             ..Palette::default()
         });
         let drawn = rows(&state, 80, 24);
-        // The pane above keeps rows 1 to 14, its bottom row giving way to the menu's own rule, and
+        // The pane above keeps rows 1 to 15, its bottom row giving way to the menu's own rule, and
         // the menu takes the rest.
-        assert_eq!(drawn[14].trim(), "", "{}", drawn[14]);
-        assert_eq!(drawn[15].trim_end(), format!("  {}", "\u{2500}".repeat(76)));
-        assert!(drawn[16].starts_with("  Commands"), "{}", drawn[16]);
-        assert!(drawn[16].trim_end().ends_with("1 of 2"), "{}", drawn[16]);
-        assert_eq!(drawn[18].trim_end(), "  /hea");
-        assert_eq!(drawn[20].trim_end(), "    health       what each bot needs");
-        for row in &drawn[15..23] {
+        assert_eq!(drawn[15].trim(), "", "{}", drawn[15]);
+        assert_eq!(drawn[16].trim_end(), format!("  {}", "\u{2500}".repeat(76)));
+        assert!(drawn[17].starts_with("  Commands"), "{}", drawn[17]);
+        assert!(drawn[17].trim_end().ends_with("1 of 1"), "{}", drawn[17]);
+        assert_eq!(drawn[19].trim_end(), "  /hea");
+        assert_eq!(
+            drawn[21].trim_end(),
+            "    health   what each bot needs \u{b7} Alt+S"
+        );
+        for row in &drawn[16..23] {
             assert!(!row.contains('\u{256d}'), "{row}");
             assert!(!row.contains('\u{2502}'), "{row}");
         }

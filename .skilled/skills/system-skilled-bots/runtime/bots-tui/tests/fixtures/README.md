@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`fixtures/` holds the program the `answer_flow`, `chat`, `cli_client`, `end_to_end` and `pty_smoke` targets run in place of the real bots CLI, and the JSON payloads that program prints. The `panes` and `render_keys` targets draw from built states and never run it. `bots` is a bash script. It reads no index, opens no state folder and starts no schedule, so a test drives the screen through every read and every answer with no runtime behind it.
+`fixtures/` holds the program the `answer_flow`, `chat`, `cli_client`, `end_to_end`, `live` and `pty_smoke` targets run in place of the real bots CLI, and the JSON payloads that program prints. The `panes` and `render_keys` targets draw from built states and never run it. `bots` is a bash script. It reads no index, opens no state folder and starts no schedule, so a test drives the screen through every read and every answer with no runtime behind it.
 
 The folder sits under `tests/`, beside `common/`. `common/fixture.rs` names the script in its `FIXTURE` constant and builds a `Program` that runs it through `bash`. `pty_smoke.rs` names the same path in a constant of its own. The payloads are read directly as well, through `include_str!` in `panes/support.rs` and by path in `chat/support.rs`, so a frame test parses the same bytes the fake CLI prints.
 
@@ -24,6 +24,7 @@ The folder sits under `tests/`, beside `common/`. `common/fixture.rs` names the 
 ```text
 fixtures/
 ├── bots                       # the fake bots CLI, a bash script the CLI-driven targets run
+├── conversations/             # six seeded conversations the conversations target draws
 └── payloads/                  # the canned JSON payloads the script prints and the frame tests parse
 ```
 
@@ -52,6 +53,8 @@ Both flags are read before the verb and only before it. The loop stops at the fi
 | `fixture-chat-fds stdout=open` | `chat --message`, before the stdin read. The field reads `open` or `null`. |
 | `fixture-chat-stdin <text>` | `chat --message`, after the stdin read. |
 | `fixture-chat-done` | `chat-slow` on `chat --message`, after the reply is appended. |
+| `fixture-chat-stopped <1 or no>` | `chat-stoppable` on `chat --message`, once its wait ends. `1` means a SIGTERM ended it. |
+| `fixture-follow-pid <pid>` | `follow-hold` on `show --follow`, before the first step. |
 
 The fd lines test `/dev/fd/1` and `/dev/fd/2` against `/dev/null` on the descriptor itself, never inside a command substitution, which would make stdout a pipe of its own. Each probe tries up to five times and reads `null` from any try that matches: on macOS a stat of `/dev/fd/N` fails now and then while another process stats the same N, and `-ef` reads that failed stat as "not the same file". A false `null` would need the same device and inode, so the retry cannot hide an open descriptor.
 
@@ -69,15 +72,24 @@ An `inbox` read that carries `--with` answers the refresh document instead of th
 |---|---|
 | `ok` | Answers normally. This is the default. |
 | `slow` | Sleeps two seconds, then answers normally. |
+| `run-slow` | `run` sleeps three seconds, then prints `bots: run done`. |
 | `hold-answer` | On `answer`, logs how its stdout and stderr are open, waits until `release-answer` exists beside the log, at most 10 s, then answers. |
 | `slow-hold-answer` | The `answer` verb holds as in `hold-answer`. Every other verb waits while `hold-reads` exists beside the log, at most 10 s, then answers as `ok`. |
+| `questions` | `inbox` prints `payloads/inbox.questions.json`. |
+| `revoke-reopens` | `grants revoke --json` names a question it opened again. |
+| `take-back-started`, `take-back-expired` | `answer --take-back` prints `already-started` or `expired`. |
+| `take-back-mute` | `answer --take-back` exits 0 and prints no result. |
 | `fail-VERB` | Exits 1 with `bots: index locked` for that one verb. |
 | `refuse-REASON` | Exits 4 with `bots: REASON` when the verb is `answer`. |
-| `empty` | The read verbs print empty payloads. |
+| `verb-refuse-REASON` | Exits 4 with `bots: REASON` when the verb is `run`, `pause`, `resume`, `enable` or `disable`. |
+| `empty` | The five read verbs print empty payloads. |
 | `warn` | `inbox` prints its payload plus a did-not-read warning on stderr. |
 | `refresh-garbage` | `inbox --with` prints `not json` instead of the document. |
+| `refresh-slow` | Only `inbox --with` stalls until the read deadline kills it. A plain `inbox` read answers at once. |
+| `fresh-expiry` | `inbox` prints its payload with every expiry moved to 2099, so a real clock still finds the items open. |
 | `chat-empty` | `chat --transcript` prints the empty transcript. |
 | `chat-refuse-REASON` | `chat --message` exits 4 with `bots: REASON`. |
+| `chat-read-refuse-REASON` | `chat --transcript` exits 4 with the JSON refusal object for the reason. |
 | `chat-usage` | `chat --message` exits 2 with an empty-message error. |
 | `chat-sleep` | `chat --message` sleeps a minute, then answers. |
 | `chat-slow` | `chat --message` sleeps two seconds, then answers. |
@@ -87,6 +99,15 @@ An `inbox` read that carries `--with` answers the refresh document instead of th
 | `chat-child-stderr-then-cli` | The same two lines, then a `bots: warning:` line the CLI writes itself, and answer 0. |
 | `chat-child-stderr-then-fail` | The same two lines and the same CLI line, then append a failed reply and exit 1. |
 | `chat-child-stderr-only-fail` | The same two lines alone, then append a failed reply and exit 1. |
+| `chat-steps` | `chat --message` writes three more step lines, a beat apart, then answers. |
+| `chat-stoppable` | `chat --message` waits. On SIGTERM it records a stopped reply and exits 1. |
+| `chat-unstoppable` | `chat --message` ignores SIGTERM and sleeps half a minute. |
+| `follow-hold` | `show --follow` prints the first half of the steps and stays open with SIGTERM ignored. |
+| `follow-split` | `show --follow` writes its second line in two pieces, a beat apart. |
+| `follow-old` | `show --follow` exits 2 as a CLI that does not know the option. |
+| `follow-none` | `show --follow` exits 4 because no steps were kept. |
+| `follow-break` | `show --follow` exits 1 after three lines and goes on once `--after` is given. |
+| `follow-dead` | `show --follow` exits 1 after three lines because the runner is gone. |
 
 `fail-VERB` and `refuse-REASON` match by prefix, so `fail-status` and `refuse-not-approved` are the forms a test passes.
 
@@ -103,10 +124,18 @@ An `inbox` read that carries `--with` answers the refresh document instead of th
 | `inbox` | `payloads/inbox.json` |
 | `inbox --with <names>` | The refresh document: the `inbox` part first, then one part per named verb, each the answer that verb's own `--json` call would give |
 | `routines` | `payloads/routines.json` |
+| `list` | `payloads/board.json` |
+| `show` | A timeline of the named bot with no entry in it |
+| `show --follow` | The records of `payloads/steps.jsonl`, from the record after `--after`, exit 0 |
+| `run`, `pause`, `resume`, `enable`, `disable` | `bots: <verb> done` on stdout, exit 0 |
 | `answer` | `bots: answered` on stdout, exit 0 |
+| `answer --take-back` | `{"version":1,"id":"<id>","result":"reopened"}`, exit 0 |
+| `grants list --all` | `payloads/permissions.json` |
+| `grants revoke --json` | `{"version":1,"grantId":"<id>","reopenedItemId":null}`, exit 0 |
 | `grants list` | `{"version":1,"grants":[]}`, no live grant |
 | `grants revoke` | `bots: grant <id> revoked; its bot asks again` on stdout, exit 0 |
 | `runs show` | `payloads/run-show.json` with its `runId` set to the run id asked for |
+| `chat --list` | `payloads/chat-list.json`, two conversations of the hello bot, newest first |
 | `chat --transcript` | `payloads/chat-empty.json` under `empty` or `chat-empty`, else `payloads/chat-transcript.json` with the appended lines spliced in |
 | `chat --message` | Reads one line from stdin. `chat-refuse-*` exits 4 and `chat-usage` exits 2 before anything is appended. Every other scenario appends the human message and the reply to `chat-appended.jsonl`, then exits with the scenario's code |
 | anything else | `bots: unknown verb: <verb>` on stderr, exit 2 |

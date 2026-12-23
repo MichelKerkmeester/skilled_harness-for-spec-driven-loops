@@ -27,8 +27,8 @@ use bots_tui::model::{ConversationSummary, Message, Role, StatusPayload, StatusR
 use bots_tui::screens;
 use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{
-    AnswerOk, ChatError, ChatMode, ChatSending, Effect, FailKind, Msg, NoticeKey, Palette, Payload,
-    Read, Scope, Size, Source, State, StatusLine,
+    AnswerOk, ChatError, ChatMode, Effect, FailKind, Msg, NoticeKey, Palette, Payload, Read, Scope,
+    Size, Source, State, StatusLine,
 };
 use bots_tui::style::look::{Look, Tier};
 use bots_tui::style::sheet::SHEET;
@@ -392,12 +392,11 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
             "{cols}x{rows}: the old folded ask is drawn:\n{text}"
         );
         assert!(
-            text.matches("Alt+N").count() == usize::from(cols != 46)
-                && !drawn[1..].join("\n").contains("Alt+N"),
+            drawn[0].contains("Ctrl+N") && !drawn[1..].join("\n").contains("Ctrl+N"),
             "{cols}x{rows}: the old ask row key is drawn:\n{text}"
         );
         assert_eq!(
-            page.matches("? hello asks \u{b7} Decision").count(),
+            page.matches("? hello asks").count(),
             1,
             "{cols}x{rows}: the pinned card is not drawn once:\n{text}"
         );
@@ -438,7 +437,7 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
             40u16,
             "Three merges: the lint fix, the changelog and the CI cache bump.",
         ),
-        (80u16, 24u16, "and the CI cache bump."),
+        (80u16, 24u16, "the CI cache bump."),
         (46u16, 36u16, "and the CI cache bump."),
     ] {
         let mut state = chat_state_at(cols, rows, fresh_transcript());
@@ -745,8 +744,7 @@ fn ui_01_the_cursor_sits_after_the_draft_only_while_typing() {
 }
 
 /// An empty draft in typing mode draws the dim hint that names the bot one blank cell past the
-/// prompt, because the caret holds the cell between them. One typed character removes the hint and
-/// a send in flight keeps it away.
+/// prompt, because the caret holds the cell between them. One typed character removes the hint.
 #[test]
 fn ui_22_an_empty_draft_draws_the_hint_until_a_character_is_typed() {
     let mut state = support::base(80, 24);
@@ -758,7 +756,7 @@ fn ui_22_an_empty_draft_draws_the_hint_until_a_character_is_typed() {
     let (row, at) = rows
         .iter()
         .enumerate()
-        .find_map(|(y, text)| text.find("\u{276f}   Message hello").map(|at| (y, at)))
+        .find_map(|(y, text)| text.find("\u{276f} Answer hello").map(|at| (y, at)))
         .expect("the composer draws the hint");
     let x = rows[row][..at].chars().count() + 2;
     let dim = Theme::new(&Options::default()).colors().dim;
@@ -771,31 +769,18 @@ fn ui_22_an_empty_draft_draws_the_hint_until_a_character_is_typed() {
     update(&mut state, Msg::Key(Key::Char('x')));
     let (rows, _) = draw_cells(&state);
     for row in &rows {
-        assert!(!row.contains("Message hello"), "{row}");
+        assert!(!row.contains("Answer hello"), "{row}");
     }
     assert!(
         rows.iter().any(|row| row.contains("\u{276f} x")),
         "the composer does not draw the typed character: {rows:#?}"
     );
-
-    state.chat_view.draft = String::new();
-    state.chat_view.sending = Some(ChatSending {
-        bot: support::hello(),
-        text: "is the release ready?".to_string(),
-        removed: 0,
-        started_at: support::now(),
-    });
-    let (rows, _) = draw_cells(&state);
-    for row in &rows {
-        assert!(!row.contains("Message hello"), "{row}");
-    }
 }
 
-/// While the card holds the keys the composer gives way to the notice that the draft is kept, and
-/// the draft draws in the composer again once the answer lands.
+/// While the card holds the keys the composer gives way to it with the draft kept, and the draft
+/// draws in the composer again once the answer lands.
 #[test]
-fn the_card_notice_keeps_the_draft_and_the_answer_landing_brings_it_back() {
-    // The notice draws in full only where the page beside the column is wide enough for it.
+fn the_card_keeps_the_draft_and_the_answer_landing_brings_it_back() {
     let mut state = support::base(120, 30);
     land_chat(&mut state, "chat-transcript.json");
     update(&mut state, Msg::Key(Key::Enter));
@@ -805,19 +790,12 @@ fn the_card_notice_keeps_the_draft_and_the_answer_landing_brings_it_back() {
     assert_eq!(state.chat_view.draft, "half a thought");
 
     update(&mut state, Msg::Key(Key::Alt('n')));
-    assert!(state.overlay_view.on_card, "the card holds the keys");
+    assert!(state.card.is_some(), "the card holds the keys");
     let rows = draw_frame(&state, 120, 30);
-    let notice = rows
-        .iter()
-        .find(|row| row.contains("Draft saved for hello"))
-        .unwrap_or_else(|| panic!("no draft notice:\n{}", rows.join("\n")));
     assert!(
-        notice.contains("Draft saved for hello. Close the question to resume writing."),
-        "{notice}"
-    );
-    assert!(
-        !notice.contains('❯'),
-        "a prompt glyph stands in front: {notice}"
+        rows.iter().all(|row| !row.contains("half a thought")),
+        "the box stands beside the card:\n{}",
+        rows.join("\n")
     );
     assert_eq!(
         state.chat_view.draft, "half a thought",
@@ -825,10 +803,16 @@ fn the_card_notice_keeps_the_draft_and_the_answer_landing_brings_it_back() {
     );
 
     // An answer leaves only after a frame drew the question and the chosen reply.
-    state.question_seen = bots_tui::layout::chat::question_seen_after(&state);
-    update(&mut state, Msg::Key(Key::Char('y')));
-    state.question_seen = bots_tui::layout::chat::question_seen_after(&state);
-    update(&mut state, Msg::Key(Key::Enter));
+    bots_tui::layout::chat::card_drawn(&mut state);
+    update(&mut state, Msg::Key(Key::Char('3')));
+    bots_tui::layout::chat::card_drawn(&mut state);
+    let effects = update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::SendAnswer(_))),
+        "{effects:?}"
+    );
     let id = state
         .overlay
         .as_ref()
@@ -1162,9 +1146,7 @@ fn composer_top_rule(frame: &[String]) -> String {
     frame[top_rule_row(frame)].clone()
 }
 
-/// Ctrl+S sets the draft aside and draws the stash mark in the composer's top rule before the bot's
-/// name, and a second
-/// Ctrl+S puts the text back and drops the mark.
+/// Ctrl+S sets the draft aside and draws the stash mark in the composer's top rule, and a second Ctrl+S puts the text back and drops the mark.
 #[test]
 fn tx_13_ctrl_s_stashes_the_draft_and_brings_it_back() {
     let mut state = typing("run the report", 14);
@@ -1179,10 +1161,7 @@ fn tx_13_ctrl_s_stashes_the_draft_and_brings_it_back() {
     let stashed = composer_top_rule(&draw_frame(&state, 80, 24));
     // The boxed page closes the rule on its corner and the ruled page runs it straight on.
     let stashed = stashed.trim_end();
-    assert!(
-        stashed.ends_with(" stash ─ HELLO ─╮") || stashed.ends_with(" stash ─ HELLO ──"),
-        "{stashed}"
-    );
+    assert!(stashed.ends_with(" stash ──"), "{stashed}");
 
     update(&mut state, Msg::Key(Key::Ctrl('s')));
     assert_eq!(state.chat_view.draft, "run the report");
@@ -1585,7 +1564,7 @@ fn chat_a_failed_read_draws_the_failure_state() {
             "{cols}x{rows}:\n{all}"
         );
         assert!(
-            all.contains("r Retry \u{b7} d Technical details"),
+            all.contains("Ctrl+P refresh \u{b7} Ctrl+P fields"),
             "{cols}x{rows}:\n{all}"
         );
         assert!(!all.contains("No messages yet"), "{cols}x{rows}:\n{all}");
@@ -1615,7 +1594,7 @@ fn chat_a_send_on_a_failed_read_writes_no_message() {
     let (drawn, _) = frame_and_cursor(&state, 120, 40);
     let all = drawn.join("\n");
     assert!(all.contains("Not sent: the last read failed"), "{all}");
-    assert!(all.contains("r retry"), "{all}");
+    assert!(all.contains("Ctrl+P refresh"), "{all}");
 }
 
 /// A draft whose last row fills the composer's width moves the caret to a new row, so the cursor
@@ -1691,7 +1670,7 @@ fn chat_a_held_composer_offers_no_typing_and_keeps_its_step() {
             );
             let (drawn, _) = frame_and_cursor(&state, cols, rows);
             let all = drawn.join("\n");
-            for offer in ["Enter type", "Press Enter", "type + Enter", "Enter to type"] {
+            for offer in ["Enter Type", "Press Enter", "type + Enter", "Enter to type"] {
                 assert!(
                     !all.contains(offer),
                     "{name} at {cols}x{rows} offers {offer:?}:\n{all}"
@@ -1711,7 +1690,7 @@ fn chat_a_held_composer_offers_no_typing_and_keeps_its_step() {
         );
         let (drawn, _) = frame_and_cursor(&state, 24, 8);
         let all = drawn.join("\n");
-        for offer in ["Enter type", "Press Enter", "type + Enter", "Enter to type"] {
+        for offer in ["Enter Type", "Press Enter", "type + Enter", "Enter to type"] {
             assert!(
                 !all.contains(offer),
                 "{name} at 24x8 offers {offer:?}:\n{all}"
@@ -4009,7 +3988,7 @@ fn tx_06_a_send_that_waits_for_a_busy_bot_is_not_put_back() {
             .position(|line| line.contains("the line is held for it"))
             .unwrap_or_else(|| panic!("{mode:?} draws no notice row:\n{}", frame.join("\n")));
         assert!(
-            !frame[notice].contains("send again") && !frame[notice].contains("Enter type"),
+            !frame[notice].contains("send again") && !frame[notice].contains("Enter Type"),
             "{mode:?}: {}",
             frame[notice]
         );
@@ -4304,8 +4283,8 @@ fn tx_06_a_click_on_the_queued_line_focuses_the_composer_and_the_notice_keeps_it
     state.mouse = true;
     type_text(&mut state, "waiting");
     update(&mut state, Msg::Key(Key::Enter));
-    // Esc would stop the send that is out, so Ctrl+C leaves the input.
-    update(&mut state, Msg::Key(Key::Ctrl('c')));
+    // Ctrl+C asks about the send that is out, so Esc leaves the input.
+    update(&mut state, Msg::Key(Key::Esc));
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     let frame = draw_frame(&state, 80, 24);
     let row = frame
@@ -4327,7 +4306,7 @@ fn tx_06_a_click_on_the_queued_line_focuses_the_composer_and_the_notice_keeps_it
     assert_eq!(queued_text(&state).as_deref(), Some("waiting"));
     update(&mut state, Msg::Release);
 
-    update(&mut state, Msg::Key(Key::Ctrl('c')));
+    update(&mut state, Msg::Key(Key::Esc));
     state.last_error = Some(StatusLine {
         source: Source::ChatSend,
         text: "bots: chat --message exited 2: refused".to_string(),
@@ -4337,14 +4316,14 @@ fn tx_06_a_click_on_the_queued_line_focuses_the_composer_and_the_notice_keeps_it
     let notice = frame
         .iter()
         .position(|line| {
-            line.contains("Enter type") && line.contains("bots: chat --message exited 2:")
+            line.contains("Enter Type") && line.contains("bots: chat --message exited 2:")
         })
         .unwrap_or_else(|| panic!("no notice:\n{}", frame.join("\n")));
     assert!(
         frame[notice + 1].contains("waiting"),
         "the queued line stands under the notice"
     );
-    let column = frame[notice].find("Enter type").expect("the label") as u16;
+    let column = frame[notice].find("Enter Type").expect("the label") as u16;
     let column = frame[notice][..usize::from(column)].chars().count() as u16;
     update(
         &mut state,

@@ -221,14 +221,14 @@ fn exit_4_puts_the_draft_back_and_sends_once_more() {
     );
 }
 
-/// The main context draws the shell's keys and the chat pane's scroll, type and title keys.
+/// The main context draws the shell's keys and the chat pane's scroll and type keys.
 #[test]
 fn keys_main_lines() {
     let state = chat_state(80, 24);
     let one = footer_keys::key_line(&state, FooterLine::One, 80);
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
-    assert_eq!(one, "Enter type · Tab bots · ↑↓ scroll · Ctrl+W close");
-    assert_eq!(two, "/ commands · ? help · t title · Ctrl+D exit");
+    assert_eq!(one, "Enter Type · Tab Bots · ↑↓ Scroll · Ctrl+W Close");
+    assert_eq!(two, "/ Commands · ? Help · Ctrl+D Exit");
     assert_labels_drawn(&state, &one, &two);
 }
 
@@ -242,9 +242,9 @@ fn keys_typing_lines() {
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
     assert_eq!(
         one,
-        "Enter send · Ctrl+J new line · Esc leave · ? every key · Tab bots"
+        "Enter Send · Ctrl+J New line · Esc Read · ? Every key · Tab Bots"
     );
-    assert_eq!(two, "Ctrl+D exit");
+    assert_eq!(two, "/ Commands · Ctrl+D Exit");
     assert_labels_drawn(&state, &one, &two);
 }
 
@@ -256,7 +256,10 @@ fn narrow_footer_drops_keys_from_the_right_whole() {
     state.chat_view.mode = ChatMode::Typing;
     let drawn = draw_frame(&state, 60, 20);
     let footer = drawn[19].trim_end();
-    assert_eq!(footer, " WRITE    Enter Send    Esc Leave    Tab Bots");
+    assert_eq!(
+        footer,
+        " WRITE    Enter Answer    Esc Read    Tab Bots    / Commands"
+    );
 }
 
 /// A send in flight trades the send key for the queue key, which holds one line behind the send.
@@ -274,9 +277,9 @@ fn keys_sending_lines() {
     let two = footer_keys::key_line(&state, FooterLine::Two, 80);
     assert_eq!(
         one,
-        "Enter queue · Ctrl+J new line · Esc stop · ? every key · Tab bots"
+        "Enter Queue · Ctrl+J New line · Ctrl+C Stop · Esc Read · ? Every key · Tab Bots"
     );
-    assert_eq!(two, "Ctrl+D exit");
+    assert_eq!(two, "/ Commands · Ctrl+D Exit");
     assert_labels_drawn(&state, &one, &two);
 }
 
@@ -301,9 +304,9 @@ fn worker_reads_go_on_while_a_send_is_out() {
     assert_eq!(app.state.status.last_ok_at, Some(now()));
     assert!(app.state.chat_view.sending.is_some());
     let bar = &draw_frame(&app.state, 80, 24)[0];
-    // The header line names the brand and the landed read's age, with no counts repeated.
+    // The header line names the brand and what the landed read found, with no age while it is new.
     assert!(
-        bar.starts_with(" BOTS") && bar.trim_end().ends_with("Updated 0s ago"),
+        bar.starts_with(" BOTS    2 need you") && !bar.contains("Updated"),
         "the bar does not name the landed read: {bar}"
     );
 
@@ -321,8 +324,8 @@ fn worker_reads_go_on_while_a_send_is_out() {
     );
     let bar = &draw_frame(&app.state, 80, 24)[0];
     assert!(
-        bar.starts_with(" BOTS") && bar.trim_end().ends_with("Updated 0s ago"),
-        "the bar drops the newest read's age: {bar}"
+        bar.starts_with(" BOTS    2 need you") && !bar.contains("Updated"),
+        "the bar ages the newest read: {bar}"
     );
 
     kill_group_of(&fx);
@@ -781,6 +784,7 @@ fn ui_13_enter_removes_a_zero_width_space_and_names_the_count() {
     // A draft of hidden characters only sends nothing, and the count is still drawn.
     let mut state = chat_state(80, 24);
     state.chat_view.mode = ChatMode::Typing;
+    no_question(&mut state);
     assert!(update(&mut state, Msg::Paste("\u{200b}\u{200b}".to_string())).is_empty());
 
     let effects = update(&mut state, Msg::Key(Key::Enter));
@@ -908,7 +912,7 @@ fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
 
     let drawn = draw_frame(&state, 80, 24);
     assert!(
-        drawn.iter().any(|row| row.contains("working\u{2026} 3s")),
+        drawn.iter().any(|row| row.contains("working 3s")),
         "no working line counts the seconds: {drawn:#?}"
     );
 
@@ -921,7 +925,7 @@ fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
             ..Options::default()
         },
     );
-    let row = match ascii.iter().find(|row| row.contains("working... 3s")) {
+    let row = match ascii.iter().find(|row| row.contains("working 3s")) {
         Some(row) => row,
         None => panic!("no ascii working line counts the seconds: {ascii:#?}"),
     };
@@ -1552,7 +1556,11 @@ fn a_chat_read_refusal_reads_as_a_sentence_with_a_step() {
                 reason == "bot-unknown",
                 "{reason} at {cols}x{rows}:\n{frame}"
             );
-            update(&mut state, Msg::Key(Key::Char('d')));
+            update(&mut state, Msg::Key(Key::Ctrl('p')));
+            for c in "fields".chars() {
+                update(&mut state, Msg::Key(Key::Char(c)));
+            }
+            update(&mut state, Msg::Key(Key::Enter));
             let fields = draw_frame(&state, cols, rows).join("\n");
             if cols >= 141 {
                 assert!(

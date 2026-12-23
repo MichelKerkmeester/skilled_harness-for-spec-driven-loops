@@ -161,25 +161,33 @@ const USAGE = [
   '  bridge run [--once]',
   '                 long-poll the shared state service, claim one ready run at a time, run',
   '                 it with this machine\'s executors and report its record back',
-  '  answer <item-id> <text> [--as <name>] [--scope once|deny|always|bypass] [--expires <hours>] [--target <type>:<value>] [--json]',
+  '  answer <item-id> <text> [--as <name>] [--scope once|deny|always|bypass] [--expires <hours>] [--target <type>:<value>] [--hold <seconds>] [--shown <digest>] [--json]',
+  '  answer <item-id> --take-back [--as <name>] [--json]',
   '                 answer a needs-you item and queue the run that continues it, or',
   '                 confirm or reject a memory or skill proposal, or dismiss a failure',
   '                 notice; --as records who answered',
   '                 and needs a tty unless it is you; --scope records what the',
   '                 answer grants, once or deny, whatever the text says; with no',
   '                 --scope the word deny records deny, a bare no is refused as',
-  '                 unclear and any other text records once;',
-  '                 --scope always approves the item once and lets its bot',
-  '                 act on that kind of action without asking for --expires hours,',
+  '                 unclear and any other text records once; only approve or yes',
+  '                 approves an action, and a question that asks for an answer takes',
+  '                 any words, no among them, and approves nothing;',
+  '                 --scope always approves the item once and lets its bot do',
+  '                 exactly the action it showed without asking for --expires hours,',
   '                 1 to 24, which it needs; it is refused for pay, credentials,',
   '                 merge and deploy, which ask every time; --target names the one',
-  '                 place it holds for, which send, share and post need:',
+  '                 place it holds for instead, which send, share and post need:',
   '                 recipient:<email or @handle>, channel:#<name> or domain:<host>;',
   '                 --scope bypass approves the item once and lets its bot act',
-  '                 without asking for --expires hours on every option-free',
-  '                 question except pay, send, merge, deploy and credentials;',
+  '                 without asking for --expires 1, one hour, or 20 answers on every',
+  '                 option-free question except pay, send, merge, deploy and',
+  '                 credentials;',
   '                 always and bypass come from the terminal only;',
   '                 conversation is refused grant-scope-unsupported;',
+  '                 --hold starts the next run 0 to 60 seconds later, --shown is the',
+  '                 digest of the skill draft or test you read, another is refused;',
+  '                 --take-back takes the answer back, with a permission it gave,',
+  '                 until its run has started, and always prints one document;',
   '                 --json prints what the answer recorded as one document',
   '  grants list [--all | --history] [--json]',
   '                 list each live standing grant with its bot, kind, expiry and target,',
@@ -394,7 +402,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The form of a run id on the command line, the safe segment the runtime's state-root module accepts.
 const RUN_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -478,7 +486,7 @@ const VERB_SPECS = {
   inbox: { ids: 0, options: ['json', 'all', 'with'] },
   enqueue: { ids: 1, options: [...ENQUEUE_OPTIONS, 'json'] },
   drain: { ids: 0, options: ['scheduled'] },
-  answer: { ids: 2, options: ['as', 'scope', 'expires', 'target', 'json'] },
+  answer: { ids: 2, options: ['as', 'scope', 'expires', 'target', 'hold', 'shown', 'take-back', 'json'] },
   grants: { ids: 2, options: ['json', 'history', 'all'] },
   chat: { ids: 1, options: ['message', 'transcript', 'list', 'conversation', 'json', 'reset', 'delete', 'prune', 'older-than', 'search', 'rename'] },
   remember: { ids: 1, options: REMEMBER_OPTIONS },
@@ -503,7 +511,7 @@ const VERB_SPECS = {
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
 const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', ...FLAG_OPTIONS]);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -1136,6 +1144,12 @@ function parseArgs(argv) {
   }
   if (verb === 'answer') {
     if (ids.length === 0) return { error: 'answer needs an item id and the answer text' };
+    if (options['take-back'] === true) {
+      if (ids.length > 1) return { error: 'answer --take-back takes no text' };
+      const extra = ['scope', 'expires', 'target', 'hold', 'shown'].find((name) => options[name] !== undefined);
+      if (extra !== undefined) return { error: `answer --take-back takes no --${extra}` };
+      return { verb, id: ids[0], args: [], options };
+    }
     if (ids.length === 1 || ids[1].trim() === '') return { error: 'answer needs the answer text' };
     if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
     return { verb, id: ids[0], args: [ids[1]], options };
@@ -1287,8 +1301,8 @@ function loadRuntime() {
 }
 
 // The verbs that only read a state root. Each names the extra module it needs beyond the context,
-// the repository config and the installer, so a read never loads the runner, its dispatch or its
-// delivery.
+// the repository config and the installer, so a read never loads the runner or its
+// delivery. A card's facts need the stored secrets, so the machine form of the inbox loads dispatch.
 const LIGHT_VERBS = new Map([
   ['status', []],
   ['activity', []],
@@ -1343,6 +1357,13 @@ function describeRefusal(result) {
     return 'bots: run-folder-refused: the Skilled tree is a linked worktree; pass --skilled-tree <primary checkout> or set "skilledTree" in bots/config.json';
   }
   return `bots: ${result.reason}${detail}`;
+}
+
+// One printed document of the app. Half a surrogate pair in any text becomes U+FFFD, because the app's strict
+// JSON reader refuses the whole document over one, and with it the rows of every other bot.
+function payloadText(payload) {
+  const whole = (_key, value) => (typeof value === 'string' ? value.replace(/\p{Surrogate}/gu, '\ufffd') : value);
+  return JSON.stringify(payload, whole, 2);
 }
 
 // Under --json a refusal is one object on stderr and no prose line, so a script reads the reason the
@@ -1525,7 +1546,32 @@ async function drainVerb(rt, checkoutRoot, skilledTree, scheduled, resolveEnv) {
   return 0;
 }
 
+// Taking an answer back prints one document in every form, because the word in it is all there is to say.
+function takeBackVerb(rt, parsed, checkoutRoot, resolveEnv) {
+  const taken = rt.answer.takeBackAnswer({
+    checkoutRoot,
+    itemId: parsed.id,
+    env: process.env,
+    resolveEnv,
+    surface: 'terminal',
+    actor: parsed.options.as === undefined ? undefined : parsed.options.as.trim(),
+    scheduled: process.env[SCHEDULED_FIRE_ENV] === '1',
+  });
+  if (!taken.ok) {
+    writeRefusal(process.stderr, rt, taken, parsed.options.json === true);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  process.stdout.write(`${JSON.stringify({ version: 1, id: taken.value.itemId, result: taken.value.result })}\n`);
+  return 0;
+}
+
+// An option that is not a whole number reaches the runtime as one that is none, so the runtime names its own refusal.
+function wholeNumber(value) {
+  return /^[0-9]+$/.test(value) ? Number(value) : Number.NaN;
+}
+
 function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+  if (parsed.options['take-back'] === true) return takeBackVerb(rt, parsed, checkoutRoot, resolveEnv);
   // A target that does not read is a mistyped call, so it is a usage refusal before anything is read or written.
   if (parsed.options.target !== undefined) {
     const target = rt.stateRoot.parseGrantTarget(parsed.options.target);
@@ -1543,8 +1589,9 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     scheduled: process.env[SCHEDULED_FIRE_ENV] === '1',
     scope: parsed.options.scope,
     ...(parsed.options.target === undefined ? {} : { target: parsed.options.target }),
-    // A value that is not a whole number reaches the runtime as one, so the runtime refuses it grant-expiry-required.
-    ...(parsed.options.expires === undefined ? {} : { expires: /^[0-9]+$/.test(parsed.options.expires) ? Number(parsed.options.expires) : Number.NaN }),
+    ...(parsed.options.expires === undefined ? {} : { expires: wholeNumber(parsed.options.expires) }),
+    ...(parsed.options.hold === undefined ? {} : { hold: wholeNumber(parsed.options.hold) }),
+    ...(parsed.options.shown === undefined ? {} : { shown: parsed.options.shown }),
   });
   if (!result.ok) {
     writeRefusal(process.stderr, rt, result, parsed.options.json === true);
@@ -1561,16 +1608,17 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
       status,
       requestId: status === 'reviewed' ? null : requestId,
       kind: result.value.kind ?? null,
-      // A grant with no target keeps the row it always had, and a narrowed one adds its target.
-      grant: grant === undefined ? null : { grantId: grant.grantId, botId: grant.botId, kind: grant.kind, grantedBy: grant.grantedBy, grantedAt: grant.grantedAt, expiresAt: grant.expiresAt, ...(grant.target === undefined ? {} : { target: grant.target }) },
+      // A grant names the one action or the one place it covers. A bypass covers neither.
+      grant: grant === undefined ? null : { grantId: grant.grantId, botId: grant.botId, kind: grant.kind, grantedBy: grant.grantedBy, grantedAt: grant.grantedAt, expiresAt: grant.expiresAt, covers: grant.covers ?? null, action: grant.action ?? null, ...(grant.target === undefined ? {} : { target: grant.target }) },
       installedSkill: skill === undefined ? null : { name: skill.name, status: skill.status, path: skill.path },
     })}\n`);
     return 0;
   }
-  // A bypass names the kinds it leaves asking, a grant with no target prints the line it always printed, and a
-  // narrowed one names where it reaches.
+  // A bypass names the kinds it leaves asking, a grant for a place names where it reaches, and one for an action
+  // says under its line which action that is.
   if (grant !== undefined && grant.kind === 'bypass') process.stdout.write(`bots: bypass ${grant.grantId} lets ${grant.botId} act without asking, except pay, send, merge, deploy and credentials, until ${grant.expiresAt}\n`);
   else if (grant !== undefined) process.stdout.write(`bots: grant ${grant.grantId} lets ${grant.botId} ${grant.kind}${grant.target === undefined ? '' : ` to ${rt.stateRoot.formatGrantTarget(grant.target)}`} without asking until ${grant.expiresAt}\n`);
+  if (grant?.action !== undefined) process.stdout.write(`bots: it covers this one action and no other: ${rt.conversation.cleanMessageText(grant.action)}\n`);
   // A review item settles in place and queues no resume, so it reports the kind that settled it.
   if (status === 'reviewed') {
     process.stdout.write(`bots: item ${itemId} answered; ${result.value.kind ?? 'decision'} review recorded\n`);
@@ -1621,7 +1669,7 @@ async function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   }
   const grants = listed.value;
   if (json) {
-    process.stdout.write(`${JSON.stringify({ version: 1, grants }, null, 2)}\n`);
+    process.stdout.write(`${payloadText({ version: 1, grants })}\n`);
     return 0;
   }
   if (grants.length === 0) {
@@ -1630,10 +1678,11 @@ async function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     return 0;
   }
   for (const grant of grants) {
-    // A grant with no target prints the row it always printed, and a narrowed one adds where it reaches.
+    // A bot can hold several permissions of one kind, so each row says what it is for.
+    const action = grant.action === null ? '' : `\tfor ${rt.conversation.cleanMessageText(grant.action)}`;
     const target = grant.target === undefined ? '' : `\tto ${rt.stateRoot.formatGrantTarget(grant.target)}`;
     const ended = grant.endedBecause === null ? '' : `\tended ${grant.endedBecause}`;
-    process.stdout.write(`${grant.grantId}\t${grant.botId}\t${grant.kind}\tuntil ${grant.expiresAt}\tby ${grant.grantedBy}${target}${ended}\n`);
+    process.stdout.write(`${grant.grantId}\t${grant.botId}\t${grant.kind}\tuntil ${grant.expiresAt}\tby ${grant.grantedBy}${target}${action}${ended}\n`);
   }
   return 0;
 }
@@ -1851,7 +1900,7 @@ function transcriptVerb(chat, json) {
     process.stderr.write(`bots: ${read.skippedLines} line(s) of ${chat.path} did not parse and were skipped${torn}\n`);
   }
   if (json) {
-    process.stdout.write(`${JSON.stringify({ version: 1, conversationId: chat.conversationId, messages: read.messages }, null, 2)}\n`);
+    process.stdout.write(`${payloadText({ version: 1, conversationId: chat.conversationId, messages: read.messages })}\n`);
     return 0;
   }
   const unanswered = chat.rt.conversation.unansweredIds(read.messages);
@@ -1881,7 +1930,7 @@ function listVerb(rt, contextValue, checkoutRoot, botId, json) {
   const conversations = rt.conversation.listConversations(contextValue.stateRoot, contextValue.identity, botId, secrets.known);
   if (json) {
     const alias = rt.conversation.botAliases(checkoutRoot).get(botId) ?? null;
-    process.stdout.write(`${JSON.stringify({ version: 1, botId, alias, conversations }, null, 2)}\n`);
+    process.stdout.write(`${payloadText({ version: 1, botId, alias, conversations })}\n`);
     return 0;
   }
   // The channel column is read from the id's shape and the ids its messages carry, so a name a person typed is never
@@ -2828,23 +2877,29 @@ function whenGiven(key, value) {
   return value === undefined ? {} : { [key]: value };
 }
 
-// The open needs-you items of one identity, newest first, each with the text a chat without buttons
-// receives. A record that does not read still prints the question, because a prompt a person cannot
-// see is a prompt nobody answers.
-function openPrompts(needsYou, runRecord, delivery, stateRoot, identity, env, checkoutRoot) {
+// The open needs-you items of one identity, newest first, each with the text every other chat gets
+// and what it may be answered with. A record that does not read still prints the question, because a
+// prompt a person cannot see is a prompt nobody answers. Its change counts as unread, so no yes is
+// offered beside it. The listener asks for this list at each line and each tick, so the caller keeps
+// the measured changes: one reads a whole tree, and the answer itself measures again.
+function openPrompts(needsYou, runRecord, delivery, runChanges, stateRoot, identity, env, checkoutRoot, measured) {
   return needsYou.listNeedsYouItems(stateRoot, identity, new Date(), checkoutRoot).items
     .filter((listing) => listing.state === 'open')
     .reverse()
     .map(({ item }) => {
       const read = runRecord.readRunRecord(stateRoot, identity, item.runId);
-      let text;
+      let notice = `Needs-you item ${item.id}: ${item.question}`;
       if (read.ok) {
         const message = delivery.deliveryMessage(read.value.record, item, stateRoot, env);
-        text = `${message.title}\n${message.body}\n\n${delivery.choiceBlock(item, 'text')}`;
-      } else {
-        text = `Needs-you item ${item.id}: ${item.question}\n\n${delivery.choiceBlock(item, 'text')}`;
+        notice = `${message.title}\n${message.body}`;
       }
-      return { itemId: item.id, botId: item.botId, options: item.options, expiresAt: item.expiresAt, text };
+      const change = () => {
+        if (!read.ok) return { state: 'failed', files: [] };
+        if (!measured.has(item.id)) measured.set(item.id, runChanges.runChange(stateRoot, read.value.record, { env }));
+        return measured.get(item.id);
+      };
+      const { text, choices, words } = delivery.chatMessage({ item, channel: 'terminal', notice, change });
+      return { itemId: item.id, botId: item.botId, options: item.options, choices, words, expiresAt: item.expiresAt, text };
     });
 }
 
@@ -3032,11 +3087,13 @@ async function listenVerb(rt, ctx, io) {
     const mod = await runtimeModule(row.module);
     let context;
     if (name === 'terminal') {
-      const [needsYou, runRecord, delivery] = await Promise.all([
+      const [needsYou, runRecord, delivery, runChanges] = await Promise.all([
         runtimeModule('needs-you'),
         runtimeModule('run-record'),
         runtimeModule('delivery'),
+        runtimeModule('run-changes'),
       ]);
+      const measured = new Map();
       context = {
         stateRoot,
         identity,
@@ -3048,7 +3105,7 @@ async function listenVerb(rt, ctx, io) {
         osUser: osUser() ?? undefined,
         input: io.stdin ?? process.stdin,
         output: io.stdout,
-        listOpen: () => openPrompts(needsYou, runRecord, delivery, stateRoot, identity, io.env, checkoutRoot),
+        listOpen: () => openPrompts(needsYou, runRecord, delivery, runChanges, stateRoot, identity, io.env, checkoutRoot, measured),
         knownSecrets: () => rt.dispatch.collectAllKnownSecrets(io.env, checkoutRoot, stateRoot, identity),
         // The same request drain the chat verb runs, so a terminal message is one run.
         drainRequest: async (requestId) => {
@@ -4254,6 +4311,21 @@ async function schedulePreviewVerb(rt, parsed, checkoutRoot) {
 // 11. STATUS & SCREEN VERBS
 // ─────────────────────────────────────────────────────────────────────────────
 
+// The reader of everything a card draws beside the words of one question. The stored secrets are read
+// at most once, and only when an open skill proposal needs them.
+async function questionRow({ stateRoot, identity, checkoutRoot }) {
+  const [permission, facts, dispatch] = await Promise.all([runtimeModule('standing-permission'), runtimeModule('question-facts'), runtimeModule('dispatch')]);
+  let read = null;
+  const known = () => {
+    read ??= dispatch.collectAllKnownSecrets(process.env, checkoutRoot, stateRoot, identity);
+    return read.ok ? read.value : null;
+  };
+  return (item, state) => ({
+    ...permission.itemPermissionFacts(item, state, permission.standingPlace({ stateRoot, identity, botId: item.botId, checkoutRoot, env: process.env })),
+    ...facts.questionFacts({ stateRoot, identity, item, state, env: process.env, known }),
+  });
+}
+
 // The inbox read resolves the context itself, so a refresh part captures the same refusal line and
 // exit code the plain verb prints. It writes only to io, so one process can answer several reads.
 async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io = { stdout: process.stdout, stderr: process.stderr }) {
@@ -4269,8 +4341,7 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
     io.stderr.write(`bots: read failed: the needs-you folder (${listError}); open items may be hidden\n`);
     return rt.runner.EXIT_CODES.runFailure;
   }
-  const permission = await runtimeModule('standing-permission');
-  const factsOf = (item, state) => permission.itemPermissionFacts(item, state, permission.standingPlace({ stateRoot, identity, botId: item.botId, checkoutRoot, env: process.env }));
+  const factsOf = parsed.options.json === true ? await questionRow({ stateRoot, identity, checkoutRoot }) : null;
   const all = parsed.options.all === true;
   const shown = items.filter((listing) => listing.state !== 'answered' || all);
   if (parsed.options.json === true) {
@@ -4297,7 +4368,7 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
       expiresAt: item.expiresAt,
       answer: item.answer,
       grants: item.grants ?? null,
-      // The stored kind, the arguments and what a card may offer, so no reader takes any of them from the words.
+      // What the question asks, shows and may offer, so no reader takes any of it from the words.
       ...factsOf(item, state),
       ...(state === 'withdrawn' && withdrawnCause !== null ? { withdrawnCause } : {}),
       // The count is printed only on an item that carries one, so a row for an item nobody has
@@ -4306,7 +4377,7 @@ async function inboxVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io =
         ? { sightings: item.sightings, lastSightingRunId: item.lastSightingRunId ?? null, lastSightingSource: item.lastSightingSource ?? null }
         : {}),
     }));
-    io.stdout.write(`${JSON.stringify({ version: 1, items: payload }, null, 2)}\n`);
+    io.stdout.write(`${payloadText({ version: 1, items: payload })}\n`);
   } else {
     if (shown.length === 0 && unreadable.length === 0) {
       io.stdout.write(all ? 'bots: no needs-you items\n' : 'bots: no open or expired needs-you items\n');
@@ -4467,7 +4538,7 @@ async function timelineVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     answered: parsed.options.answered === true,
   });
   if (json) {
-    process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+    process.stdout.write(`${payloadText(payload)}\n`);
     return 0;
   }
   const lines = timeline.formatTimeline(payload);
@@ -4739,7 +4810,7 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
     const scope = status.checkoutScope(checkoutRoot, resolveEnv, stateRoot);
     // Open items in other repositories travel as counts only, so no question of theirs draws here.
     const scoped = { ...report.value, checkout: { ...scope, waitingElsewhere: status.waitingElsewhere(report.value.rows, scope.identity) } };
-    io.stdout.write(`${JSON.stringify(scoped, null, 2)}\n`);
+    io.stdout.write(`${payloadText(scoped)}\n`);
   } else {
     for (const line of status.formatStatus(report.value)) io.stdout.write(`${line}\n`);
     if (report.value.rows.length === 0) io.stdout.write(`${EMPTY_TEACHING.status}\n`);
@@ -4789,7 +4860,7 @@ async function activityVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout:
     return 0;
   }
   if (options.json === true) {
-    io.stdout.write(`${JSON.stringify(report.value, null, 2)}\n`);
+    io.stdout.write(`${payloadText(report.value)}\n`);
     return 0;
   }
   const lines = activityModule.formatActivity(report.value);
@@ -4831,7 +4902,7 @@ async function runsVerb(rt, parsed, checkoutRoot, resolveEnv) {
   // A record that did not read is named rather than dropped, so a short list never reads as the whole history.
   for (const file of history.skipped) process.stderr.write(`bots: ${file} did not read and was left out\n`);
   if (options.json === true) {
-    process.stdout.write(`${JSON.stringify({ version: contract.PAYLOAD_CONTRACT, runs: history.entries, skipped: history.skipped }, null, 2)}\n`);
+    process.stdout.write(`${payloadText({ version: contract.PAYLOAD_CONTRACT, runs: history.entries, skipped: history.skipped })}\n`);
     return 0;
   }
   if (history.entries.length === 0) {
@@ -4852,13 +4923,15 @@ async function runShowVerb(rt, parsed, checkoutRoot, resolveEnv) {
   let stateRootModule;
   let contract;
   let runner;
+  let facts;
   try {
-    [runHistory, repoConfig, stateRootModule, contract, runner] = await Promise.all([
+    [runHistory, repoConfig, stateRootModule, contract, runner, facts] = await Promise.all([
       runtimeModule('run-history'),
       runtimeModule('repo-config'),
       runtimeModule('state-root'),
       runtimeModule('contract'),
       runtimeModule('runner'),
+      runtimeModule('question-facts'),
     ]);
   } catch (error) {
     process.stderr.write(`bots: the run history modules did not load: ${error instanceof Error ? error.message : String(error)}\n`);
@@ -4886,24 +4959,13 @@ async function runShowVerb(rt, parsed, checkoutRoot, resolveEnv) {
     return rt.runner.EXIT_CODES.refused;
   }
   const answer = runner.readRunAnswer(stateRoot, record, process.env);
-  const detail = runHistory.runDetail(record, answer, keptTreeDiffStat(record), runHistory.sinceApprovalForRun(stateRoot, record));
+  const detail = runHistory.runDetail(record, answer, facts.shownChange(stateRoot, record, process.env), runHistory.sinceApprovalForRun(stateRoot, record));
   if (options.json === true) {
-    process.stdout.write(`${JSON.stringify({ version: contract.PAYLOAD_CONTRACT, run: detail }, null, 2)}\n`);
+    process.stdout.write(`${payloadText({ version: contract.PAYLOAD_CONTRACT, run: detail })}\n`);
     return 0;
   }
   for (const line of runHistory.formatRunDetail(detail)) process.stdout.write(`${line}\n`);
   return 0;
-}
-
-// What changed in a tree a run kept, against the commit it was branched from, or null.
-function keptTreeDiffStat(record) {
-  const tree = record.evidence.worktree;
-  const path = record.evidence.worktreePath;
-  if (!tree || tree.disposition !== 'kept' || typeof path !== 'string' || !require('node:fs').existsSync(path)) return null;
-  const range = typeof tree.baseCommit === 'string' && tree.baseCommit !== '' ? [tree.baseCommit] : [];
-  const diff = spawnSync('git', ['-C', path, 'diff', '--shortstat', ...range], { encoding: 'utf8', timeout: 10000 });
-  const text = typeof diff.stdout === 'string' ? diff.stdout.trim() : '';
-  return diff.status === 0 ? (text === '' ? 'no changes' : text) : null;
 }
 
 // Ending a run is a write on the bot's lease folder, so it runs no form inside a bot run. The verb
@@ -5056,7 +5118,7 @@ async function routinesVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, i
   const streaks = routineState.failureStreaks(stateRoot, identity, rows.map((row) => row.botId), context.value.config.fatigueThreshold);
   for (const row of rows) row.failureStreak = streaks.get(row.botId) ?? 0;
   if (options.json === true) {
-    io.stdout.write(`${JSON.stringify({ version: contract.PAYLOAD_CONTRACT, routines: rows }, null, 2)}\n`);
+    io.stdout.write(`${payloadText({ version: contract.PAYLOAD_CONTRACT, routines: rows })}\n`);
     return 0;
   }
   // A read that failed is not an empty list, so the empty line is printed only when every read worked.
@@ -6131,4 +6193,4 @@ if (require.main === module) {
 // 14. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { parseArgs, channelLists, scheduleVerb, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, runGatewayVerb, gatewayBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };
+module.exports = { parseArgs, openPrompts, channelLists, scheduleVerb, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, runGatewayVerb, gatewayBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };

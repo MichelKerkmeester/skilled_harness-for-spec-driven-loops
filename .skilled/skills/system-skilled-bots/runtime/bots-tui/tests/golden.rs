@@ -34,12 +34,14 @@ use ratatui::Terminal;
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::Key;
 use bots_tui::model::{
-    parse_utc, ActivityGroup, ActivityRow, ConversationSummary, Grant, InboxItem, ItemEntry,
-    ItemState, KeptTree, ListenerRow, Message, MessageEntry, Role, Routine, RunDelivery, RunDetail,
-    RunEntry, RunExit, RunState, ScheduleEntry, SinceApproval, StandingGrant, StatusLastRun,
-    StatusPayload, StatusRow, TimelineEntry, TimelinePayload, Transcript,
+    parse_utc, ActivityGroup, ActivityRow, ConversationSummary, InboxItem, ItemEntry, ItemState,
+    KeptTree, ListenerRow, Message, MessageEntry, QuestionFacts, Role, Routine, RunDelivery,
+    RunDetail, RunEntry, RunExit, RunState, ScheduleEntry, SinceApproval, StandingGrant,
+    StatusLastRun, StatusPayload, StatusRow, TimelineEntry, TimelinePayload, Transcript,
+    Whereabouts,
 };
 use bots_tui::screens;
+use bots_tui::state::card::{Answer, Card, Ended, Enter, Found, Opening};
 use bots_tui::state::{
     AnswerError, AnsweredRow, ChatError, ChatMode, ChatSending, FailKind, Group, Health, Msg,
     Outcome, Overlay, Palette, Payload, Phase, Read, ReadError, Remote, RunRead, Scope, Shown,
@@ -52,6 +54,8 @@ use bots_tui::update::answers::on_answered;
 use bots_tui::update::reads::on_fetched;
 use bots_tui::update::update;
 use bots_tui::Options;
+
+use common::live;
 
 // ───────────────────────────────────────────────────────────────────
 // 3. CONSTANTS
@@ -103,6 +107,14 @@ const HINTS: &[(u16, u16, Mode)] = &[
     (60, 24, Mode::Color),
 ];
 
+/// The widths a failed read is named at, and the short window its cause still has a row in.
+const FAILED_READ: &[(u16, u16, Mode)] = &[
+    (24, 24, Mode::Color),
+    (40, 24, Mode::Color),
+    (60, 24, Mode::Color),
+    (40, 11, Mode::Color),
+];
+
 /// The windows with room for one view: the two narrowest usual heights, a short one and the widest.
 const ONE_VIEW: &[(u16, u16, Mode)] = &[
     (24, 24, Mode::Color),
@@ -110,6 +122,28 @@ const ONE_VIEW: &[(u16, u16, Mode)] = &[
     (40, 24, Mode::Color),
     (59, 24, Mode::Color),
 ];
+
+/// The live view at every width it changes shape at, on the shortest screen, and in the two plain
+/// modes.
+const LIVE_SHOTS: &[(u16, u16, Mode)] = &[
+    (24, 24, Mode::Color),
+    (32, 24, Mode::Color),
+    (40, 24, Mode::Color),
+    (60, 24, Mode::Color),
+    (80, 32, Mode::Color),
+    (100, 30, Mode::Color),
+    (120, 36, Mode::Color),
+    (160, 40, Mode::Color),
+    (24, 8, Mode::Color),
+    (80, 32, Mode::Ascii),
+    (80, 32, Mode::Mono),
+];
+
+/// The size the design draws each other state of the live view at.
+const LIVE_STATE: &[(u16, u16, Mode)] = &[(72, 14, Mode::Color)];
+
+/// The narrow windows a card is drawn in, at the two widths its rows take a shorter form.
+const SMALL_CARD: &[(u16, u16, Mode)] = &[(46, 24, Mode::Color), (32, 24, Mode::Color)];
 
 /// The two sizes the ascii sweep draws every whole frame at.
 const SWEPT: &[(u16, u16, Mode)] = &[(80, 24, Mode::Ascii), (24, 8, Mode::Ascii)];
@@ -176,6 +210,22 @@ const PANEL_SHOTS: &[(u16, u16, Mode)] = &[
     (80, 24, Mode::Color),
     (120, 40, Mode::Color),
     (80, 12, Mode::Color),
+    (80, 24, Mode::Mono),
+    (80, 24, Mode::Ascii),
+];
+
+/// The phone in one colour tier.
+const PHONE: &[(u16, u16, Mode)] = &[(46, 24, Mode::Color)];
+
+/// The low windows where the last line has to win its row.
+const SHORT: &[(u16, u16, Mode)] = &[(80, 12, Mode::Color), (32, 12, Mode::Color)];
+
+/// The panel's own shots and the narrow low window, for a card that waits for no choice.
+const CLOSED_SHOTS: &[(u16, u16, Mode)] = &[
+    (80, 24, Mode::Color),
+    (120, 40, Mode::Color),
+    (80, 12, Mode::Color),
+    (32, 12, Mode::Color),
     (80, 24, Mode::Mono),
     (80, 24, Mode::Ascii),
 ];
@@ -691,6 +741,7 @@ fn sweep_prompt(cols: u16, rows: u16) -> State {
         caret: 0,
         rerun: None,
     });
+    open_card_on(&mut state);
     state
 }
 
@@ -935,6 +986,17 @@ fn bot_page_bypass(cols: u16, rows: u16) -> State {
         granted_by: "ada".to_string(),
         granted_at: "2026-11-25T21:12:04.000Z".to_string(),
         expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+        covers: Default::default(),
+        action: Default::default(),
+        target: Default::default(),
+        item_id: Default::default(),
+        question: Default::default(),
+        uses: Default::default(),
+        max_uses: Default::default(),
+        last_used_at: Default::default(),
+        last_run_id: Default::default(),
+        state: Default::default(),
+        ended_because: Default::default(),
     }];
     state
 }
@@ -980,6 +1042,7 @@ fn long_bot_names(cols: u16, rows: u16) -> State {
         question: question.to_string(),
         state: ItemState::Open,
         at: "2026-11-25T21:08:04.000Z".to_string(),
+        facts: approval_of(question, None),
         ..InboxItem::default()
     };
     state.inbox.rows = vec![
@@ -1001,6 +1064,17 @@ fn long_bot_names(cols: u16, rows: u16) -> State {
         granted_by: "ada".to_string(),
         granted_at: "2026-11-25T21:12:04.000Z".to_string(),
         expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+        covers: Default::default(),
+        action: Default::default(),
+        target: Default::default(),
+        item_id: Default::default(),
+        question: Default::default(),
+        uses: Default::default(),
+        max_uses: Default::default(),
+        last_used_at: Default::default(),
+        last_run_id: Default::default(),
+        state: Default::default(),
+        ended_because: Default::default(),
     }];
     state.activity = Remote {
         rows: vec![ActivityGroup {
@@ -1033,7 +1107,7 @@ fn bot_page_runs_unavailable(cols: u16, rows: u16) -> State {
 }
 
 /// The hello page with its question and a second bot's waiting, after the next-waiting key opened
-/// hello's card, an arrow rested the cursor on `Approve once` and the first Enter armed it.
+/// hello's card and an arrow chose `Yes`, so the next Enter sends it.
 fn bot_page_card_armed(cols: u16, rows: u16) -> State {
     let mut state = bot_page_timeline(cols, rows);
     let ask = |id: &str, bot: &str, question: &str, at: &str, options: &[&str]| InboxItem {
@@ -1044,16 +1118,20 @@ fn bot_page_card_armed(cols: u16, rows: u16) -> State {
         at: at.to_string(),
         options: options.iter().map(|option| option.to_string()).collect(),
         expires_at: "2026-11-26T21:12:04.000Z".to_string(),
+        facts: answer_of(question),
         ..InboxItem::default()
     };
     state.inbox.rows = vec![
-        ask(
-            "20261125T211204Z-7c1e9a40",
-            "hello",
-            "Ship the release?",
-            "2026-11-25T21:12:04.000Z",
-            &[],
-        ),
+        InboxItem {
+            facts: approval_of("Ship the release?", Some("git push --tags")),
+            ..ask(
+                "20261125T211204Z-7c1e9a40",
+                "hello",
+                "Ship the release?",
+                "2026-11-25T21:12:04.000Z",
+                &[],
+            )
+        },
         ask(
             "20261125T210504Z-3f9d2b11",
             "digest",
@@ -1062,17 +1140,51 @@ fn bot_page_card_armed(cols: u16, rows: u16) -> State {
             &["email", "chat"],
         ),
     ];
-    for key in [Key::Alt('n'), Key::Down, Key::Enter] {
+    for key in [Key::Ctrl('n'), Key::Down] {
         press_and_show(&mut state, key);
     }
+    assert_eq!(chosen(&state), Some(Answer::Yes), "no Yes was chosen");
     state
+}
+
+/// The answer the open card has chosen.
+fn chosen(state: &State) -> Option<Answer> {
+    state.card.as_ref().and_then(|card| card.chosen())
 }
 
 /// Reduces one key and notes what the frame drawn after it shows of the open question, as the loop
 /// does, because an answer leaves only after such a frame.
 fn press_and_show(state: &mut State, key: Key) {
     update(state, Msg::Key(key));
-    state.question_seen = bots_tui::layout::chat::question_seen_after(state);
+    land_change(state);
+    bots_tui::layout::chat::card_drawn(state);
+    state.footer_unseen = false;
+}
+
+/// Lands the read of the run behind the open question, which changed nothing. A yes waits for it.
+fn land_change(state: &mut State) {
+    let Some(open) = state.overlay.as_ref() else {
+        return;
+    };
+    let run_id = open.item_id.0.clone();
+    let read = state.overlay_view.run.as_ref();
+    if read.is_some_and(|read| read.run_id == run_id && read.detail.is_some()) {
+        return;
+    }
+    let detail = RunDetail {
+        run_id: run_id.clone(),
+        ..RunDetail::default()
+    };
+    state.overlay_view.run = Some(RunRead {
+        run_id,
+        detail: Some(detail),
+        error: None,
+    });
+    let item = open.item.clone();
+    let facts = state.card_facts(&item);
+    if let Some(card) = state.card.as_mut() {
+        card.update(facts);
+    }
 }
 
 /// The hello page with one long question open that no small window holds beside its answers: 260
@@ -1096,46 +1208,56 @@ fn question_unread(cols: u16, rows: u16) -> State {
             "Stop the run".to_string(),
         ],
         expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+        facts: answer_of(
+            "The live view plan covers one screen, but the review found that small windows and \
+             narrow boards break the same way. Should this run widen the scope of 014 to fix \
+             both, or keep the plan as written and hand the small windows to a new spec that \
+             starts later?",
+        ),
         ..InboxItem::default()
     }];
-    press_and_show(&mut state, Key::Alt('n'));
-    assert!(state.overlay_view.on_card, "Alt+N opened no question");
+    press_and_show(&mut state, Key::Ctrl('n'));
+    assert!(state.overlay_view.on_card, "Ctrl+N opened no question");
     state
 }
 
-/// The same question after the first answer was chosen and `Enter` read on to the last line.
+/// The same question after `Enter` read on to the last line and the first answer was chosen.
 fn question_read(cols: u16, rows: u16) -> State {
     let mut state = question_unread(cols, rows);
-    press_and_show(&mut state, Key::Char('1'));
     read_to_the_end(&mut state);
+    press_and_show(&mut state, Key::Char('1'));
     state
 }
 
 /// The same question read to its end with an answer of the operator's own, up for review.
 fn question_typed(cols: u16, rows: u16) -> State {
     let mut state = question_unread(cols, rows);
+    read_to_the_end(&mut state);
     for c in "widen it, but keep the phone sizes".chars() {
         press_and_show(&mut state, Key::Char(c));
     }
-    press_and_show(&mut state, Key::Enter);
-    read_to_the_end(&mut state);
     state
 }
 
-/// Presses `Enter` for as long as it reads on, so the frame shows the answer the next one sends.
+/// Presses `Enter` for as long as it reads on, so the frame shows the last line.
 fn read_to_the_end(state: &mut State) {
     for _ in 0..40 {
-        let armed = state.overlay_view.armed.is_some();
-        let read = bots_tui::layout::chat::reading(state);
-        if armed && read.question && read.answer {
+        if state
+            .card
+            .as_ref()
+            .is_some_and(|card| card.unread().is_none())
+        {
             return;
         }
         press_and_show(state, Key::Enter);
     }
-    panic!("the question never came to its end");
+    panic!(
+        "the question never came to its end at {:?}: top {} card {:?}",
+        state.size, state.overlay_view.top, state.card
+    );
 }
 
-/// The same page after the second Enter sent the approval and it landed: the receipt names the
+/// The same page after Enter sent the approval and it landed: the receipt names the
 /// next bot that waits, and the page keeps showing hello.
 fn bot_page_receipt(cols: u16, rows: u16) -> State {
     let mut state = bot_page_card_armed(cols, rows);
@@ -1563,6 +1685,7 @@ fn prompt_state(cols: u16, rows: u16, options: Vec<String>, phase: Phase) -> Sta
         caret: 0,
         rerun: None,
     });
+    open_card_on(&mut state);
     state
 }
 
@@ -1827,6 +1950,34 @@ fn stale_index_state(cols: u16, rows: u16) -> State {
 // The answer panel, the command menu and the help panel draw over the body. The builders below copy
 // the state lines of the tests that draw them, so each frame records the state its test asserts over.
 
+/// What the runtime says of an approval: the question, the command it asks to run and that no
+/// secret was taken out of it. Without these the card reads as one from an older command, and a
+/// command without the folder it runs in takes no yes.
+fn approval_of(question: &str, command: Option<&str>) -> QuestionFacts {
+    QuestionFacts {
+        asks: Some("approval".to_string()),
+        asked: Some(question.to_string()),
+        args: command.map(|command| serde_json::json!({ "command": command })),
+        masked: Some(false),
+        runs_in: command.map(|_| Whereabouts {
+            kind: "checkout".to_string(),
+            path: "~/code/shop".to_string(),
+            branch: Some("main".to_string()),
+        }),
+        ..QuestionFacts::default()
+    }
+}
+
+/// What the runtime says of a plain question, which takes words and runs nothing.
+fn answer_of(question: &str) -> QuestionFacts {
+    QuestionFacts {
+        asks: Some("answer".to_string()),
+        asked: Some(question.to_string()),
+        masked: Some(false),
+        ..QuestionFacts::default()
+    }
+}
+
 /// The decision item the answer panel's tests open: one question and no options.
 fn hello_item() -> InboxItem {
     InboxItem {
@@ -1837,6 +1988,7 @@ fn hello_item() -> InboxItem {
         at: "2026-11-25T21:12:04.000Z".to_string(),
         expires_at: "2026-11-26T21:12:04.000Z".to_string(),
         options: Vec::new(),
+        facts: approval_of("Ship the release?", Some("git push --tags")),
         ..InboxItem::default()
     }
 }
@@ -1851,24 +2003,64 @@ fn digest_item() -> InboxItem {
         at: "2026-11-25T21:05:04.000Z".to_string(),
         expires_at: "2026-11-26T21:05:04.000Z".to_string(),
         options: vec!["email".to_string(), "chat".to_string()],
+        facts: answer_of("Which channel?"),
         ..InboxItem::default()
     }
 }
 
-/// The decision item with the standing grant its prompt offers as a second row.
+/// The decision item the runtime offers a permission on, its second answer row.
 fn granted_hello_item() -> InboxItem {
     let mut item = hello_item();
-    item.grants = Some(Grant {
-        kind: "send".to_string(),
-        rung: "kind".to_string(),
-    });
+    item.facts.standing = Some(
+        serde_json::from_value(serde_json::json!({
+            "offer": true, "kind": "write", "covers": "action", "maxHours": 24
+        }))
+        .expect("the offer parses"),
+    );
     item
+}
+
+/// Opens the card of the question the state holds and draws it, as the reducer does, because a
+/// question without its card draws nothing to answer.
+fn open_card_on(state: &mut State) {
+    let Some(open) = state.overlay.as_ref() else {
+        return;
+    };
+    let (item, phase, words) = (open.item.clone(), open.phase.clone(), open.buffer.clone());
+    let opening = match words.is_empty() {
+        true => Opening::Asked,
+        false => Opening::Words(words),
+    };
+    land_change(state);
+    let mut card = Card::open(state.card_facts(&item), opening);
+    if item.state == ItemState::Withdrawn {
+        card.end(Ended::Withdrawn(item.withdrawn_cause.clone()));
+    } else if item.state == ItemState::Expired || phase == Phase::Gone {
+        card.end(Ended::Expired);
+    }
+    state.card = Some(card);
+    state.overlay_view.on_card = true;
+    bots_tui::layout::chat::card_drawn(state);
+}
+
+/// Chooses the first answer of the open card and sends it, so the card waits on its reply.
+fn send_first_answer(state: &mut State) {
+    bots_tui::layout::chat::card_drawn(state);
+    let card = state.card.as_mut().expect("the card is open");
+    assert!(card.choose(1), "the first answer can be chosen");
+    bots_tui::layout::chat::card_drawn(state);
+    let card = state.card.as_mut().expect("the card is open");
+    assert!(
+        matches!(card.press_enter(), Enter::Send(_)),
+        "Enter did not send the chosen answer"
+    );
 }
 
 /// A state at the shot's size with this item open in this phase, the panel tests' own builder.
 fn panel_state(item: InboxItem, phase: Phase, buffer: &str, cols: u16, rows: u16) -> State {
     // The answer only ever opens as the card on its bot's page, so the record draws it there.
-    State {
+    let sending = phase == Phase::Sending;
+    let mut state = State {
         size: Size { cols, rows },
         now: PANEL_NOW,
         chat_view: bots_tui::state::ChatView {
@@ -1889,7 +2081,12 @@ fn panel_state(item: InboxItem, phase: Phase, buffer: &str, cols: u16, rows: u16
             rerun: None,
         }),
         ..State::default()
+    };
+    open_card_on(&mut state);
+    if sending {
+        send_first_answer(&mut state);
     }
+    state
 }
 
 /// The same overlay on the shell the answer flow draws, with its status read landed.
@@ -1899,7 +2096,7 @@ fn flow_state(item: InboxItem, phase: Phase, buffer: &str, cols: u16, rows: u16)
     };
     // The answer only ever opens as the card on its bot's page, so the record draws it there.
     state.chat_view.bot = Some(BotId(item.bot_id.clone()));
-    state.overlay_view.on_card = true;
+    let sending = phase == Phase::Sending;
     state.overlay = Some(Overlay {
         item_id: item.id.clone(),
         options: item.options.clone(),
@@ -1909,6 +2106,10 @@ fn flow_state(item: InboxItem, phase: Phase, buffer: &str, cols: u16, rows: u16)
         caret: buffer.chars().count(),
         rerun: None,
     });
+    open_card_on(&mut state);
+    if sending {
+        send_first_answer(&mut state);
+    }
     state
 }
 
@@ -1933,31 +2134,56 @@ fn panel_typing(cols: u16, rows: u16) -> State {
     )
 }
 
+/// The answer panel after nobody replied to a send and the question could not be read again.
+fn panel_unknown(cols: u16, rows: u16) -> State {
+    let mut state = panel_sending(cols, rows);
+    let card = state.card.as_mut().expect("the card is open");
+    card.timed_out();
+    card.found(Found::Unreadable);
+    bots_tui::layout::chat::card_drawn(&mut state);
+    state
+}
+
 /// The answer panel while a send is in flight, every shortcut but close locked.
 fn panel_sending(cols: u16, rows: u16) -> State {
     panel_state(hello_item(), Phase::Sending, "", cols, rows)
 }
 
+/// Sends the first answer and lands a refusal of it.
+fn refuse(state: &mut State) {
+    send_first_answer(state);
+    let id = state
+        .overlay
+        .as_ref()
+        .expect("the question is open")
+        .item_id
+        .clone();
+    on_answered(
+        state,
+        id,
+        "approve".to_string(),
+        Scope::Once,
+        Err(AnswerError {
+            kind: FailKind::Exit(4),
+            refusal: Some("answer-not-approver".to_string()),
+            rerun: None,
+            line: "bots: answer-not-approver".to_string(),
+        }),
+    );
+}
+
 /// The answer panel after a refusal, the stderr line drawn under the panel.
 fn panel_refused(cols: u16, rows: u16) -> State {
-    let line = "bots: answer-not-approver";
-    let mut state = panel_state(
-        hello_item(),
-        Phase::Refused(line.to_string()),
-        "",
-        cols,
-        rows,
-    );
-    state.last_error = Some(StatusLine {
-        source: Source::Answer,
-        text: line.to_string(),
-    });
+    let mut state = panel_state(hello_item(), Phase::Idle, "", cols, rows);
+    refuse(&mut state);
     state
 }
 
 /// The answer panel on an item that is no longer open.
 fn panel_gone(cols: u16, rows: u16) -> State {
-    panel_state(hello_item(), Phase::Gone, "", cols, rows)
+    let mut item = hello_item();
+    item.expires_at = "2026-11-25T20:14:04.000Z".to_string();
+    panel_state(item, Phase::Gone, "", cols, rows)
 }
 
 /// The answer panel on a decision item that carries a standing grant.
@@ -1965,34 +2191,12 @@ fn panel_grant(cols: u16, rows: u16) -> State {
     panel_state(granted_hello_item(), Phase::Idle, "", cols, rows)
 }
 
-/// The answer panel with the grant row's confirm line open.
+/// The same card with the permission chosen.
 fn panel_grant_confirm(cols: u16, rows: u16) -> State {
-    let mut state = panel_state(granted_hello_item(), Phase::Idle, "", cols, rows);
-    state.overlay_view.confirm = true;
-    state
-}
-
-/// The decision item whose kind a bypass reaches, so the prompt offers the grant and the bypass.
-fn bypassable_hello_item() -> InboxItem {
-    let mut item = hello_item();
-    item.grants = Some(Grant {
-        kind: "write".to_string(),
-        rung: "kind".to_string(),
-    });
-    item
-}
-
-/// The answer panel offering the bypass row under the grant row.
-fn panel_bypass(cols: u16, rows: u16) -> State {
-    panel_state(bypassable_hello_item(), Phase::Idle, "", cols, rows)
-}
-
-/// The answer panel with the bypass row's confirm line open at its second length, four hours.
-fn panel_bypass_confirm(cols: u16, rows: u16) -> State {
-    let mut state = panel_state(bypassable_hello_item(), Phase::Idle, "", cols, rows);
-    state.overlay_view.cursor = Some(2);
-    state.overlay_view.confirm = true;
-    state.overlay_view.bypass_length = 1;
+    let mut state = panel_grant(cols, rows);
+    let card = state.card.as_mut().expect("the card is open");
+    assert!(card.choose(2), "the permission can be chosen");
+    bots_tui::layout::chat::card_drawn(&mut state);
     state
 }
 
@@ -2029,18 +2233,8 @@ fn flow_sending(cols: u16, rows: u16) -> State {
 
 /// The answer panel after the flow's write was refused.
 fn flow_refused(cols: u16, rows: u16) -> State {
-    let line = "bots: answer-not-approver";
-    let mut state = flow_state(
-        hello_item(),
-        Phase::Refused(line.to_string()),
-        "",
-        cols,
-        rows,
-    );
-    state.last_error = Some(StatusLine {
-        source: Source::Answer,
-        text: line.to_string(),
-    });
+    let mut state = flow_state(hello_item(), Phase::Idle, "", cols, rows);
+    refuse(&mut state);
     state
 }
 
@@ -2053,6 +2247,7 @@ fn flow_expired(cols: u16, rows: u16) -> State {
         state: ItemState::Expired,
         at: "2026-11-24T20:14:04.000Z".to_string(),
         expires_at: "2026-11-25T20:14:04.000Z".to_string(),
+        facts: approval_of("Delete the old runs?", Some("rm -r runs/old")),
         ..InboxItem::default()
     };
     flow_state(item, Phase::Gone, "", cols, rows)
@@ -2063,10 +2258,12 @@ fn flow_grant(cols: u16, rows: u16) -> State {
     flow_state(granted_hello_item(), Phase::Idle, "", cols, rows)
 }
 
-/// The answer panel while the flow waits on the grant's confirm line.
+/// The same card with the permission chosen.
 fn flow_grant_confirm(cols: u16, rows: u16) -> State {
-    let mut state = flow_state(granted_hello_item(), Phase::Idle, "", cols, rows);
-    state.overlay_view.confirm = true;
+    let mut state = flow_grant(cols, rows);
+    let card = state.card.as_mut().expect("the card is open");
+    assert!(card.choose(2), "the permission can be chosen");
+    bots_tui::layout::chat::card_drawn(&mut state);
     state
 }
 
@@ -2082,6 +2279,7 @@ fn timed_out_state(cols: u16, rows: u16) -> State {
         state: ItemState::Open,
         at: "2026-11-24T09:00:00.000Z".to_string(),
         expires_at: "2026-11-25T09:00:00.000Z".to_string(),
+        facts: approval_of("Ship the release?", Some("git push --tags")),
         ..InboxItem::default()
     };
     let mut state = State {
@@ -2093,11 +2291,13 @@ fn timed_out_state(cols: u16, rows: u16) -> State {
         item_id: item.id.clone(),
         options: Vec::new(),
         item,
-        phase: Phase::Sending,
+        phase: Phase::Idle,
         buffer: String::new(),
         caret: 0,
         rerun: None,
     });
+    open_card_on(&mut state);
+    send_first_answer(&mut state);
     on_answered(
         &mut state,
         ItemId(id.to_string()),
@@ -2116,7 +2316,11 @@ fn timed_out_state(cols: u16, rows: u16) -> State {
 /// The same panel after a typed line was added under the re-run command.
 fn timed_out_typing(cols: u16, rows: u16) -> State {
     let mut state = timed_out_state(cols, rows);
-    update(&mut state, Msg::Key(Key::Char('t')));
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
+    for c in "rename".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    update(&mut state, Msg::Key(Key::Enter));
     for c in "hold".chars() {
         update(&mut state, Msg::Key(Key::Char(c)));
     }
@@ -2675,27 +2879,54 @@ fn panels_entries() -> Vec<Entry> {
         state_entry("panel: the decision prompt", PANEL_SHOTS, panel_decision),
         state_entry("panel: the choice prompt", PANEL_SHOTS, panel_choice),
         state_entry("panel: the typed answer", PANEL_SHOTS, panel_typing),
-        state_entry("panel: a sending answer", PANEL_SHOTS, panel_sending),
-        state_entry("panel: a refused answer", PANEL_SHOTS, panel_refused),
+        state_entry("panel: a sending answer", CLOSED_SHOTS, panel_sending),
+        state_entry("panel: a refused answer", CLOSED_SHOTS, panel_refused),
+        state_entry("panel: an answer nobody knows of", SHORT, panel_unknown),
         state_entry("panel: a gone answer", PANEL_SHOTS, panel_gone),
-        state_entry("panel: an item with a grant", PANEL_SHOTS, panel_grant),
+        state_entry("phone: the decision prompt", PHONE, panel_decision),
+        state_entry("phone: the choice prompt", PHONE, panel_choice),
+        state_entry("phone: the steps of a finished run", PHONE, live::done),
+        state_entry("panel: a permission on offer", PANEL_SHOTS, panel_grant),
         state_entry(
-            "panel: the grant confirm line",
+            "panel: the permission chosen",
             PANEL_SHOTS,
             panel_grant_confirm,
-        ),
-        state_entry("panel: a bypass on offer", PANEL_SHOTS, panel_bypass),
-        state_entry(
-            "panel: the bypass confirm line",
-            PANEL_SHOTS,
-            panel_bypass_confirm,
         ),
         state_entry(
             "panel: a long question scrolled",
             PANEL_SHOTS,
             panel_scrolled,
         ),
-        state_entry("failed questions read", HINTS, failed_questions),
+        // The view of a run at work at each width it changes shape at, on the shortest screen and in
+        // the two plain modes, then each state of its own at the width the design draws them at.
+        state_entry("live: working", LIVE_SHOTS, live::working),
+        state_entry("live: finished", LIVE_STATE, live::done),
+        state_entry("live: a question waits", LIVE_STATE, live::asking),
+        state_entry("live: thinking not shared", LIVE_STATE, live::unshared),
+        state_entry("live: quiet", LIVE_STATE, live::quiet),
+        state_entry("live: nothing kept", LIVE_STATE, live::nothing_kept),
+        state_entry("live: find", LIVE_STATE, live::finding),
+        state_entry(
+            "live: working in a narrow window",
+            &[(46, 24, Mode::Color)],
+            live::working,
+        ),
+        state_entry(
+            "chat: a thought while a run works",
+            &[
+                (120, 36, Mode::Color),
+                (80, 24, Mode::Color),
+                (46, 24, Mode::Color),
+                (32, 24, Mode::Color),
+            ],
+            live::thinking_in_chat,
+        ),
+        state_entry(
+            "bot page: the card in a small window",
+            SMALL_CARD,
+            bot_page_card_armed,
+        ),
+        state_entry("failed questions read", FAILED_READ, failed_questions),
         state_entry("run detail keys", HINTS, mockup_run_detail),
         state_entry("narrow: list", ONE_VIEW, bots_list),
         state_entry("narrow: page", ONE_VIEW, bot_page_timeline),
@@ -2708,9 +2939,9 @@ fn panels_entries() -> Vec<Entry> {
         state_entry("answer: a send in flight", FLOW_SHOTS, flow_sending),
         state_entry("answer: a refusal keeps the item", FLOW_SHOTS, flow_refused),
         state_entry("answer: an expired item", FLOW_SHOTS, flow_expired),
-        state_entry("answer: the standing grant", FLOW_SHOTS, flow_grant),
+        state_entry("answer: a permission on offer", FLOW_SHOTS, flow_grant),
         state_entry(
-            "answer: the standing grant confirm",
+            "answer: the permission chosen",
             FLOW_SHOTS,
             flow_grant_confirm,
         ),
@@ -2885,6 +3116,7 @@ fn withdrawn_card(cols: u16, rows: u16) -> State {
         id: ItemId("20261125T211204Z-7c1e9a40".to_string()),
         bot_id: "hello".to_string(),
         question: "Ship the withdrawn release?".to_string(),
+        facts: approval_of("Ship the withdrawn release?", Some("git push --tags")),
         state: ItemState::Withdrawn,
         withdrawn_cause: Some("approval-changed".to_string()),
         at: "2026-11-25T21:12:04.000Z".to_string(),
@@ -2902,6 +3134,7 @@ fn withdrawn_card(cols: u16, rows: u16) -> State {
         caret: 0,
         rerun: None,
     });
+    open_card_on(&mut state);
     state
 }
 
@@ -2940,6 +3173,7 @@ fn withdrawn_success_sheet(cols: u16, rows: u16) -> State {
     state.health = Some(Health {
         scroll: 0,
         settings: false,
+        ids: false,
         run: Some(RunRead {
             run_id: "20261125T210404Z-e7d1c0a5".to_string(),
             detail: Some(detail),
@@ -3020,6 +3254,10 @@ fn mockup_ask(
         at: at.to_string(),
         expires_at: expires.to_string(),
         options: options.iter().map(|option| option.to_string()).collect(),
+        facts: match options.is_empty() {
+            true => approval_of(question, None),
+            false => answer_of(question),
+        },
         ..InboxItem::default()
     }
 }
@@ -3358,12 +3596,7 @@ fn mockup_pinned_question(cols: u16, rows: u16) -> State {
         caret: 0,
         rerun: None,
     });
-    state.overlay_view.on_card = true;
-    state.overlay_view.cursor = Some(0);
-    state.overlay_view.armed = state
-        .overlay
-        .as_ref()
-        .map(|overlay| overlay.item_id.clone());
+    open_card_on(&mut state);
     state.chat_view.draft = "Summarize the canary results when ready.".to_string();
     state
 }
@@ -3588,6 +3821,7 @@ fn mockup_run_detail(cols: u16, rows: u16) -> State {
     state.health = Some(Health {
         scroll: 0,
         settings: false,
+        ids: false,
         run: Some(RunRead {
             run_id: run_id.to_string(),
             detail: Some(RunDetail {
@@ -3626,6 +3860,7 @@ fn mockup_run_detail(cols: u16, rows: u16) -> State {
                     failed: 1,
                 }),
                 injection_warnings: Vec::new(),
+                change: Default::default(),
             }),
             error: None,
         }),

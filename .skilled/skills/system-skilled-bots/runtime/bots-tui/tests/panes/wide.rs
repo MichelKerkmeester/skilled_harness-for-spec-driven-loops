@@ -245,22 +245,19 @@ fn vr_14_sidebar_line_follows_the_first_rule_that_applies() {
         );
     }
 
-    // A parked run and a run the payload gives no class have not failed, so they ended.
-    for (class, reason, words) in [
-        (
-            Some("operator"),
-            Some("awaiting-decision"),
-            "     7d  Waiting for your answer",
-        ),
-        (None, Some("disabled"), "     7d  disabled"),
-        (None, None, "     7d"),
+    // A run the payload gives no class has not failed, so it ended. A parked run with no question
+    // left to answer and a switched off bot are idle.
+    for (glyph, class, reason, words) in [
+        ('\u{25cb}', Some("operator"), Some("awaiting-decision"), ""),
+        ('\u{25cb}', None, Some("disabled"), "     disabled"),
+        ('\u{2713}', None, None, "     7d"),
     ] {
         let state = one_bot(Some(run(class, reason)));
         let drawn = draw_frame(&state, 140, 40, Options::default());
         let (first, second) = bot_lines(&drawn);
         assert_eq!(
             first,
-            format!("  \u{2713} {BOT}"),
+            format!("  {glyph} {BOT}"),
             "the first line for the exit {class:?} and {reason:?}"
         );
         assert_eq!(
@@ -405,7 +402,7 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
             row_of(&drawn, &head).is_none(),
             "{heading} docks \"{head}\" in a frame too short for a dock"
         );
-        assert_whole_footer(&drawn, rows, "Tab bots", "/ commands");
+        assert_whole_footer(&drawn, rows, "Esc Bots", "/ Commands");
     }
 
     // The chat composer takes the body's last text row alone, with no rule above or below it, so
@@ -417,7 +414,7 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
     let drawn = draw_frame(&chat, cols, rows, opts);
     let composer = drawn
         .iter()
-        .position(|row| row.contains("Enter to type"))
+        .position(|row| row.contains("\u{276f} Answer hello"))
         .expect("the chat draws no composer");
     assert_eq!(
         composer, last_body,
@@ -429,7 +426,7 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
             "the chat draws a rule over its bare composer on row {y}: {row:?}"
         );
     }
-    assert_whole_footer(&drawn, rows, "Tab bots", "/ commands");
+    assert_whole_footer(&drawn, rows, "Esc Bots", "/ Commands");
 
     // A card this short still reaches the reader with its question and its first reply.
     let mut approval = base(cols, rows);
@@ -447,10 +444,10 @@ fn vr_15_landscape_draws_every_screen_without_a_cut_key() {
         "the card draws no question: {drawn:?}"
     );
     assert!(
-        drawn.iter().any(|row| row.contains("1  Approve once")),
-        "the card draws no first reply: {drawn:?}"
+        drawn.iter().any(|row| row.contains("3  No")),
+        "the card draws no reply: {drawn:?}"
     );
-    assert_whole_footer(&drawn, rows, "Type to answer", "Tab bots");
+    assert_whole_footer(&drawn, rows, "3 No", "Esc Later");
 }
 
 /// Draws one state into a terminal the case owns and returns every row's cells, so a case can

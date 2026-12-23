@@ -8,6 +8,8 @@
 // anywhere in the question wins, so a payment that also deletes reads as
 // pay.
 
+import { commandKinds, programMentions } from './command-kinds.js';
+
 import type { Result } from './repo-config.js';
 
 // ───────────────────────────────────────────────────────────────────
@@ -229,7 +231,8 @@ const GRANT_PATTERNS = new Map<ActionKind, readonly RegExp[]>(
 
 /** Keep the question verbatim, including any declaration token, clipped to what a grant stores. */
 export function clipAction(question: string): string {
-  return question.slice(0, ACTION_MAX);
+  // The cut can fall inside a surrogate pair, and a strict JSON reader refuses the whole inbox over half of one.
+  return question.slice(0, ACTION_MAX).replace(/\p{Surrogate}/gu, '\ufffd');
 }
 
 /** The stricter kind is the earlier one, so a declaration can raise a kind and never lower it. */
@@ -262,6 +265,29 @@ export function hasOddLetters(question: string): boolean {
   return !PLAIN_TEXT.test(question);
 }
 
+/** Plain printable text and line breaks, the only signs a command is read in. */
+const PLAIN_COMMAND = /^[\n\x20-\x7E]*$/;
+
+/**
+ * The same check for a command. It takes no curved quote, because a shell reads that as a letter and not as a quote.
+ */
+export function hasOddCommandLetters(command: string): boolean {
+  return !PLAIN_COMMAND.test(command);
+}
+
+/**
+ * Every kind a command holds or mentions, for the checks that only ever say no. A file name such as `old-mail.txt`
+ * counts too, so a card never draws one of these as a fact.
+ */
+export function commandMentions(command: string): ActionKind[] {
+  const found = new Set<ActionKind>([
+    ...commandKinds(command),
+    // A declaration is stripped from a question, and a command must not hide a word that way.
+    ...mentionedKinds(command.replaceAll('[', ' ')),
+  ]);
+  return CLASSIFIER_KINDS.filter((kind) => found.has(kind));
+}
+
 /** A word or sign that joins a second action to the first, or the end of a sentence with more text behind it. */
 const SECOND_ACTION = /\b(?:and|then|after)\b|[;&]|[!?][\s"'\u2019\u201D)\]]*[^\s!?"'\u2019\u201D)\]]|\.\s+\S/i;
 
@@ -273,16 +299,19 @@ export function mayNameSecondAction(question: string): boolean {
 /**
  * Whether a bypass for the whole bot may answer a question: only when its classified kind, every kind its words name
  * and every kind it declares all have a later gate and none is a payment, and its letters are ones the word lists can
- * be trusted over. The runner and the answer path read the same check, so the card never offers a bypass the runner
- * would not honour.
+ * be trusted over. The shown command is held to the same, because its bot words the question. A program that merges,
+ * deploys, sends or reads a secret counts wherever it stands in it. The runner and the answer path read the same check,
+ * so the card never offers a bypass the runner would not honour.
  *
  * @param kind - The question's classified kind.
  * @param question - The question as the bot parked it, declaration tokens included.
- * @returns True when no ungated kind and no payment is classified, named or declared, in plain letters.
+ * @param command - What the bot showed it will run or plans to do, null when it showed neither.
+ * @returns True when no ungated kind and no payment is classified, named, declared or shown, in plain letters.
  */
-export function bypassReaches(kind: string, question: string): boolean {
-  if (hasOddLetters(question)) return false;
-  return ![kind, ...mentionedKinds(question), ...declaredKinds(question)].some((each) => each === 'pay' || isUngatedActionKind(each));
+export function bypassReaches(kind: string, question: string, command: string | null = null): boolean {
+  if (hasOddLetters(question) || (command !== null && hasOddCommandLetters(command))) return false;
+  const shown = command === null ? [] : [...commandMentions(command), ...programMentions(command)];
+  return ![kind, ...mentionedKinds(question), ...declaredKinds(question), ...shown].some((each) => each === 'pay' || isUngatedActionKind(each));
 }
 
 /**

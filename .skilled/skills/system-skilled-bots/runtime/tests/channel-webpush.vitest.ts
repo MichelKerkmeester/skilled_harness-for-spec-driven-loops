@@ -15,8 +15,10 @@ import { createPublicKey, verify } from 'node:crypto';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { writePromptEntry } from '../lib/channel-approval.js';
+import { approvalText } from '../lib/approval-text.js';
+import { approvalQuestionOf, writePromptEntry } from '../lib/channel-approval.js';
 import { linksFile, readLinks, rosterAdd, startLink } from '../lib/channel-link.js';
+import { enqueueChannel, noticeKey } from '../lib/channel-queue.js';
 import {
   createWebPushTransport,
   deviceIdFor,
@@ -31,7 +33,7 @@ import {
   WEBPUSH_LISTEN_HOST,
   WEBPUSH_SUBSCRIBE_FAILURE_LIMIT,
 } from '../lib/channel-webpush.js';
-import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { needsYouExpiry, prepareApprovalItem, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { decryptPushPayload, deriveKeys, encryptPushPayload, fromBase64Url, toBase64Url, vapidAuthorization, vapidPublicKey } from '../lib/webpush-crypto.js';
@@ -67,6 +69,9 @@ const GROUP = 'skilled-conformance';
 
 /** The question a parked prompt asks. No byte of it may reach a push. */
 const QUESTION = 'Merge the fix branch into main tonight?';
+
+/** The action an approval of the same question shows. */
+const MERGE = { command: 'git merge fix' };
 
 /** One push the fake push service took. */
 interface Taken {
@@ -112,17 +117,20 @@ function world(): BotWorld {
   return made;
 }
 
-/** One open needs-you item with two options, and its prompt entry on the web push group, as a drain writes it. */
-function prompt(made: BotWorld): NeedsYouItem {
+/**
+ * One open needs-you item, prepared as a run prepares it, and its prompt entry on the web push group, as a drain writes
+ * it. It offers two replies, or it is an approval when it shows an action.
+ */
+function prompt(made: BotWorld, action: Record<string, string> = {}): NeedsYouItem {
   const created = new Date();
   const id = newRunId(created);
-  const item: NeedsYouItem = {
+  const prepared = prepareApprovalItem({
     id,
     runId: id,
     botId: 'manual-ok',
     identity: IDENTITY,
     question: QUESTION,
-    options: ['merge', 'wait'],
+    options: Object.keys(action).length === 0 ? ['merge', 'wait'] : null,
     createdAt: created.toISOString(),
     expiresAt: needsYouExpiry(created, 7),
     evidence: [],
@@ -130,9 +138,17 @@ function prompt(made: BotWorld): NeedsYouItem {
     specFolder: null,
     answer: null,
     resumeRequestId: null,
-  };
+  }, action);
+  if (!prepared.ok) throw new Error(prepared.reason);
+  const item = prepared.value;
   const stored = writeNeedsYouItem(made.stateRoot, item);
   if (!stored.ok) throw new Error(stored.reason);
+  if (item.asks === 'approval') {
+    // The choices of an approval are read from the message that was queued for it.
+    const { text } = approvalText(approvalQuestionOf(item, null), 'webpush');
+    const queued = enqueueChannel({ stateRoot: made.stateRoot, identity: IDENTITY, key: noticeKey(id, 'webpush'), channel: 'webpush', conversationId: GROUP, text, itemId: id, runId: id });
+    if (!queued.ok) throw new Error(queued.reason);
+  }
   const entry = writePromptEntry({ stateRoot: made.stateRoot, identity: IDENTITY, itemId: id, channel: 'webpush', conversation: GROUP });
   if (!entry.ok) throw new Error(entry.reason);
   return item;
@@ -193,7 +209,7 @@ async function sendPrompt(adapter: WebPushTransport, service: { taken: Taken[] }
     conversationId: GROUP,
     text: `Skilled bot manual-ok: needs your decision\n${QUESTION}\n\nPress a button to answer.`,
     itemId: item.id,
-    choices: ['merge', 'wait'],
+    choices: item.options ?? ['YES', 'NO'],
   });
   if (!sent.ok) throw new Error(`${sent.error.kind}: ${sent.error.message}`);
   const url = String(opened(service.taken[service.taken.length - 1]).url);
@@ -428,14 +444,48 @@ describe('web push page server', () => {
     }
   }, 120_000);
 
-  it('roster: an answer from a device linked to an actor off the roster is refused and records nothing', async () => {
+  it('approval: a yes the host cannot stand behind records nothing and spends no token, and the no answers once', async () => {
+    const made = world();
+    const service = await pushService();
+    const adapter = transport(made);
+    const { base, running } = await serve(adapter);
+    try {
+      seedWebPushDevice({ stateRoot: made.stateRoot, identity: IDENTITY, checkoutRoot: made.checkoutRoot, env: made.env }, 'ada', `${service.origin}/push/one`);
+      const item = prompt(made, MERGE);
+      const ref = await sendPrompt(adapter, service, item);
+      const choices = (await postJson(base, '/api/prompt', { ref })).data.choices as { label: string; token: string }[];
+      expect(choices.map((choice) => choice.label)).toEqual(['YES', 'NO']);
+
+      // The run left no record, so nobody knows what else it changed. A second post meets the same refusal, not a spent token.
+      for (let post = 0; post < 2; post += 1) {
+        const yes = await postJson(base, '/api/answer', { itemId: item.id, choice: 1, token: choices[0].token });
+        expect(yes).toMatchObject({ status: 200, data: { reason: 'approval-not-shown' } });
+      }
+      const open = readNeedsYouItem(made.stateRoot, IDENTITY, item.id);
+      expect(open.ok && open.value.answer).toBeNull();
+
+      expect(await postJson(base, '/api/answer', { itemId: item.id, choice: 2, token: choices[1].token })).toMatchObject({ status: 200, data: { reason: null } });
+      const refused = readNeedsYouItem(made.stateRoot, IDENTITY, item.id);
+      expect(refused.ok && refused.value.answer).toMatchObject({ text: 'no', scope: 'deny', by: 'ada', surface: 'channel:webpush' });
+      expect(await postJson(base, '/api/answer', { itemId: item.id, choice: 2, token: choices[1].token })).toEqual({ status: 409, data: { error: 'webpush-token-replayed' } });
+    } finally {
+      await adapter.stop();
+      await running;
+      await service.close();
+    }
+  }, 120_000);
+
+  it.each([
+    ['a question with replies', {}],
+    ['an approval', MERGE],
+  ])('roster: an answer to %s from a device linked to an actor off the roster is refused and records nothing', async (_label, action) => {
     const made = world();
     const service = await pushService();
     const adapter = transport(made);
     const { base, running } = await serve(adapter);
     try {
       seedWebPushDevice({ stateRoot: made.stateRoot, identity: IDENTITY, checkoutRoot: made.checkoutRoot, env: made.env }, 'mallory', `${service.origin}/push/one`);
-      const item = prompt(made);
+      const item = prompt(made, action);
       const ref = await sendPrompt(adapter, service, item);
       const choices = (await postJson(base, '/api/prompt', { ref })).data.choices as { token: string }[];
       const refused = await postJson(base, '/api/answer', { itemId: item.id, choice: 1, token: choices[0].token });

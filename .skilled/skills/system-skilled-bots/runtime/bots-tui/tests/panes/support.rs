@@ -95,6 +95,7 @@ pub fn surface_of(payload: &Payload) -> Surface {
         Payload::Timeline(_) => panic!("a timeline lands through Msg::Shown"),
         Payload::Grants(_) => panic!("the grants land through Msg::GrantsListed"),
         Payload::Run(_) => panic!("a run's detail lands through Msg::RunShown"),
+        Payload::Permissions(_) => panic!("the permissions land through Msg::PermissionsListed"),
     }
 }
 

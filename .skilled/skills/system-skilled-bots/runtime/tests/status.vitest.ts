@@ -28,7 +28,7 @@ import { parseLaunchctlPrint, printLabel } from '../lib/launchctl-print.js';
 import { enqueueFromCheckout, queuePaths } from '../lib/request-queue.js';
 import { writeRunRecord } from '../lib/run-record.js';
 import { identityStatePaths, installFile, needsYouFile, registerRoot, runRoot, statusIndexFile, writeGenerationStamp } from '../lib/state-root.js';
-import { checkPath, formatStatus, routineNextFire, statusReport, unregisterIdentity } from '../lib/status.js';
+import { checkPath, formatStatus, routineNextFire, statusReport, unregisterIdentity, waitingElsewhere } from '../lib/status.js';
 import { rebuildIndex } from '../lib/status-index.js';
 import { setSwitch } from '../lib/switches.js';
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
@@ -395,6 +395,60 @@ describe('needs-you rows', () => {
 });
 
 // ───────────────────────────────────────────────────────────────────
+// Answers on their way and other repositories
+// ───────────────────────────────────────────────────────────────────
+
+describe('an answered bot and another repository', () => {
+  const NOW = new Date('2026-11-23T12:00:00Z');
+  const EXPIRES = '2026-12-30T00:00:00.000Z';
+
+  function asked(world: StatusWorld, checkout: string, identity: string, botId: string, runId: string): ReturnType<typeof writeStatusItem> {
+    writeRecord(world.stateRoot, { identity, botId, runId, dispatchedAt: at(1), repositoryPath: checkout, skilledTree: world.skilledTree });
+    return writeStatusItem(world.stateRoot, { identity, botId, id: runId, createdAt: at(1), expiresAt: EXPIRES });
+  }
+
+  it('says an answer waits for its run while the request is queued or claimed and not once it is done', () => {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, 'acme/tool');
+    const item = asked(world, checkout, 'acme/tool', 'alpha', 'r1');
+    rebuild(world, NOW);
+    expect(bot(report(world, { now: NOW }), 'acme/tool', 'alpha').resumePending).toBe(false);
+
+    const requestId = `rq-${'a'.repeat(32)}`;
+    writeFileSync(needsYouFile(world.stateRoot, 'acme/tool', 'r1'), JSON.stringify({ ...item, answer: { text: 'merge', answeredAt: NOW.toISOString() }, resumeRequestId: requestId }));
+    // An answer that queued nothing, as with no resume asked for, waits for no run.
+    expect(bot(report(world, { now: NOW }), 'acme/tool', 'alpha').resumePending).toBe(false);
+
+    const { inbox, claimed } = identityStatePaths(world.stateRoot, 'acme/tool').requests;
+    for (const folder of [inbox, claimed]) {
+      mkdirSync(folder, { recursive: true });
+      const file = join(folder, `${requestId}.json`);
+      writeFileSync(file, '{}');
+      expect(bot(report(world, { now: NOW }), 'acme/tool', 'alpha').resumePending).toBe(true);
+      rmSync(file);
+    }
+    expect(bot(report(world, { now: NOW }), 'acme/tool', 'alpha').resumePending).toBe(false);
+  });
+
+  it('names the folder of another repository, and none when the asking bots run in two or in a missing one', () => {
+    const world = statusWorld();
+    const one = statusCheckout(world, 'other/one');
+    const two = statusCheckout(world, 'other/two');
+    const second = statusCheckout(world, 'other/two');
+    asked(world, one, 'other/one', 'alpha', 'r1');
+    asked(world, two, 'other/two', 'alpha', 'r2');
+    asked(world, second, 'other/two', 'beta', 'r3');
+    asked(world, join(one, 'gone'), 'other/three', 'alpha', 'r4');
+    rebuild(world, NOW);
+    expect(waitingElsewhere(report(world, { now: NOW }).rows, 'acme/tool')).toEqual([
+      { identity: 'other/one', waiting: 1, checkout: one },
+      { identity: 'other/three', waiting: 1, checkout: null },
+      { identity: 'other/two', waiting: 2, checkout: null },
+    ]);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────
 // Reinstall flag
 // ───────────────────────────────────────────────────────────────────
 
@@ -708,6 +762,7 @@ describe('working place', () => {
       pathState: 'present',
       previousPath: null,
       installed: false,
+      resumePending: false,
       labels: [],
       launchd: [],
       reinstall: [],

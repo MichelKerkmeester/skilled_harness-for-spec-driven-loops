@@ -199,7 +199,7 @@
     ],
     "causal_summary": "While a bot works, no command shows what it does",
     "created_at": "2026-12-22T14:06:33Z",
-    "last_save_at": "2026-12-22T22:22:41.516Z",
+    "last_save_at": "2026-12-23T04:35:11.400Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,13 +210,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:24fc6b3634010a3986bf0d2accd55dcdf6434baea1a235972cd88c10bcf27475",
+    "source_fingerprint": "sha256:d5e9c51ad6096ae33a03b2d4cd2c8289c0afcd870b88b0802055e806a543baa1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e996cf4357fd24654e26eb2e61c2a9b76dcb01acb96fe740d13f2071c17ff05e",
       "plan.md": "d182a9366651edfd8685b73fe5e3e95ba188a4672ba44a030600bfa003496e5c",
-      "tasks.md": "3591db0661ae7bee118c4604816b720095b49e9a13ef789ea4fdcf0c1c97a318",
-      "implementation-summary.md": "36156f39a8ef6f62380dc92530fee7f8038357dde4c4f887635cb03c18def4b7"
+      "tasks.md": "90985f58d542acc62cd7a382e9fe389c2cbf5ca09db2019602a31967e8edf2e9",
+      "implementation-summary.md": "da361834678ee194844ab625271d7c780ff5edd8c69985d1525433c355febf6d"
     },
     "last_active_child_id": null,
     "last_active_at": null

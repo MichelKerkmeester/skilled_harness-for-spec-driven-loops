@@ -13,9 +13,13 @@
 use crate::ids::{BotId, ItemId};
 use crate::keys::{FooterLine, Key};
 use crate::model::{
-    ActivityRow, InboxItem, ItemState, RunState, StatusLastRun, StatusPayload, StatusRow,
+    ActivityRow, InboxItem, ItemState, RunDetail, RunExit, RunState, StatusLastRun, StatusPayload,
+    StatusRow,
 };
-use crate::state::{AnswerOk, ChatMode, Command, Msg, Phase, Remote, Scope, Size, State};
+use crate::state::{
+    AnswerError, AnswerOk, ChatMode, Command, FailKind, Health, Msg, Phase, Remote, RunRead, Scope,
+    Size, State,
+};
 use crate::update::update;
 
 // ───────────────────────────────────────────────────────────────────
@@ -82,6 +86,23 @@ fn desk() -> State {
     state
 }
 
+/// The rows of one whole frame of the screen.
+fn bots_frame(state: &State) -> Vec<String> {
+    let backend = ratatui::backend::TestBackend::new(state.size.cols, state.size.rows);
+    let mut terminal = ratatui::Terminal::new(backend).expect("the test terminal opens");
+    terminal
+        .draw(|frame| crate::screens::draw(frame, state, &crate::Options::default()))
+        .expect("the frame draws");
+    let buffer = terminal.backend().buffer();
+    (0..state.size.rows)
+        .map(|y| {
+            (0..state.size.cols)
+                .map(|x| buffer[(x, y)].symbol())
+                .collect()
+        })
+        .collect()
+}
+
 /// Presses one key.
 fn press(state: &mut State, key: Key) {
     update(state, Msg::Key(key));
@@ -107,7 +128,6 @@ fn alt_n_lands_on_the_next_waiting_bots_card() {
     press(&mut state, Key::Alt('n'));
     assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
     assert_eq!(landed(&state), Some(("i1".to_string(), true)));
-    assert_eq!(state.overlay_view.armed, None, "landing arms nothing");
     press(&mut state, Key::Alt('n'));
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
     assert_eq!(landed(&state), Some(("i2".to_string(), true)));
@@ -144,8 +164,8 @@ fn alt_n_lands_on_the_next_waiting_bots_card() {
     assert_eq!(quiet.chat_view.bot, Some(BotId("alpha".to_string())));
 }
 
-/// An answer that lands on a card leaves a receipt naming the next waiting question and keeps the
-/// answered bot shown, so the selection follows it.
+/// An answer that lands on a card leaves a receipt and keeps the answered
+/// bot shown, so the selection follows it.
 #[test]
 fn a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot() {
     let mut state = desk();
@@ -171,12 +191,8 @@ fn a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot() {
     );
     assert!(state.overlay.is_none());
     let receipt = state.receipt.as_ref().expect("a receipt");
-    assert_eq!(receipt.words, "Approved once");
+    assert_eq!(receipt.words, "You said yes");
     assert_eq!(receipt.bot, "beta");
-    assert_eq!(
-        receipt.next,
-        Some(("gamma".to_string(), "Question i1?".to_string()))
-    );
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
     // The answered bot no longer waits, so the column moves it below the bot that does,
     // and the shown bot is still the one answered.
@@ -297,24 +313,20 @@ fn an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown() {
     assert_eq!(crate::state::unseen_count(&state), 1);
 }
 
-/// On a question card the footer leads with the key that answers it, and the second line names
-/// one exit key.
+/// On a question card the footer leads with the key that answers it.
 #[test]
 fn the_footer_leads_with_the_cards_action() {
+    let footer = |state: &State| {
+        let frame = bots_frame(state);
+        frame.last().cloned().unwrap_or_default()
+    };
     let mut state = desk();
     press(&mut state, Key::Alt('n'));
-    let fresh = crate::components::footer_keys::labels(&state, FooterLine::One);
-    assert!(
-        !fresh.contains(&"Enter arm"),
-        "nothing is chosen: {fresh:?}"
-    );
-    press(&mut state, Key::Down);
-    let one = crate::components::footer_keys::labels(&state, FooterLine::One);
-    assert_eq!(one.first().copied(), Some("Enter arm"), "{one:?}");
-    assert_eq!(one.last().copied(), Some("Tab bots"), "{one:?}");
-    let two = crate::components::footer_keys::labels(&state, FooterLine::Two);
-    assert!(!two.contains(&"Ctrl+C exit"), "{two:?}");
-    assert!(two.contains(&"Ctrl+D exit"), "{two:?}");
+    let fresh = footer(&state);
+    assert!(fresh.starts_with(" ANSWER    3 No"), "{fresh}");
+    press(&mut state, Key::Char('3'));
+    let chosen = footer(&state);
+    assert!(chosen.starts_with(" ANSWER    Enter Send No"), "{chosen}");
 }
 /// A send that ends on the page names its bot and `done` on the status row, and a background
 /// run that ends while the page is shown names its bot too, because every page reads Activity.
@@ -662,10 +674,7 @@ fn alt_n_keeps_a_half_typed_answer() {
     press(&mut state, Key::Alt('n'));
     press(&mut state, Key::Char('o'));
     press(&mut state, Key::Char('k'));
-    assert_eq!(
-        state.overlay.as_ref().map(|open| open.buffer.as_str()),
-        Some("ok")
-    );
+    assert_eq!(state.card.as_ref().map(|card| card.words()), Some("ok"));
     press(&mut state, Key::Alt('n'));
     assert_eq!(
         state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
@@ -674,9 +683,9 @@ fn alt_n_keeps_a_half_typed_answer() {
     press(&mut state, Key::Alt('n'));
     let open = state.overlay.as_ref().expect("the prompt is open");
     assert_eq!(open.item_id.0, "i1");
-    assert_eq!(open.buffer, "ok", "the typed answer came back");
-    assert_eq!(open.phase, Phase::Typing);
-    assert_eq!(open.caret, 2);
+    let card = state.card.as_ref().expect("the card is open");
+    assert_eq!(card.words(), "ok", "the typed answer came back");
+    assert_eq!(card.caret(), 2);
 }
 
 /// Whether any effect writes: an answer, a verb or a chat send, the effects nothing here may ask
@@ -767,7 +776,6 @@ fn a_menu_answer_lands_where_alt_n_would() {
     assert!(state.palette.is_none());
     assert_eq!(state.chat_view.bot, walked.chat_view.bot);
     assert_eq!(landed(&state), landed(&walked));
-    assert_eq!(state.overlay_view.armed, None);
     assert_eq!(
         state.overlay.as_ref().map(|open| open.item_id.0.as_str()),
         Some("i1")
@@ -775,7 +783,7 @@ fn a_menu_answer_lands_where_alt_n_would() {
 }
 
 /// A question whose word opens with the typed letters never outranks the key those letters name,
-/// nor arms Enter: `ref` runs `r refresh` with the answer listed below it, and a needle only the
+/// nor arms Enter: `ref` runs `refresh` with the answer listed below it, and a needle only the
 /// question holds lists the answer with no row armed, so Enter opens nothing.
 #[test]
 fn a_question_word_never_arms_its_answer() {
@@ -788,7 +796,7 @@ fn a_question_word_never_arms_its_answer() {
     let listed = crate::state::palette_listed(&state);
     assert_eq!(
         listed.first().map(|entry| entry.command.clone()),
-        Some(Command::Key("r refresh")),
+        Some(Command::Key("refresh")),
         "{listed:?}"
     );
     assert!(
@@ -830,6 +838,7 @@ fn a_question_word_never_arms_its_answer() {
 /// read gives it.
 fn failed_on_activity(reason: Option<&str>, detail: Option<&str>) -> State {
     let mut state = desk();
+    state.zone = crate::state::Zone::Panel;
     state.chat_view.bot = Some(BotId("beta".to_string()));
     if let Some(row) = state
         .status
@@ -848,7 +857,7 @@ fn failed_on_activity(reason: Option<&str>, detail: Option<&str>) -> State {
     state
 }
 
-/// On a page whose bot's last run failed, the ask key puts an unsent line naming the run and its
+/// In the list on a bot whose last run failed, the ask key puts an unsent line naming the run and its
 /// reason in the message box, ready to send with Enter.
 #[test]
 fn a_failed_row_becomes_an_unsent_chat_draft() {
@@ -869,16 +878,17 @@ fn a_failed_row_becomes_an_unsent_chat_draft() {
     assert!(update(&mut stranger, Msg::Key(Key::Char('a'))).is_empty());
 }
 
-/// On the page the key asks about the shown bot's last run, the one the bots column
-/// marks, and the footer names it there.
+/// In the list the key asks about the shown bot's last run, the one the column marks, and the
+/// footer names it there.
 #[test]
 fn the_shown_bots_failed_run_becomes_a_draft_from_another_tab() {
     let mut state = desk();
+    state.zone = crate::state::Zone::Panel;
     if let Some(run) = state.status.rows.rows[0].last_run.as_mut() {
         run.exit_reason = Some("hub-down".to_string());
         run.exit_class = Some("hub".to_string());
     }
-    assert!(crate::components::footer_keys::labels(&state, FooterLine::One).contains(&"a ask"));
+    assert!(crate::components::footer_keys::labels(&state, FooterLine::One).contains(&"a Ask why"));
     let effects = update(&mut state, Msg::Key(Key::Char('a')));
     assert!(!writes(&effects), "{effects:?}");
     assert_eq!(state.chat_view.bot, Some(BotId("alpha".to_string())));
@@ -888,8 +898,9 @@ fn the_shown_bots_failed_run_becomes_a_draft_from_another_tab() {
     );
 
     // A last run that ended well offers nothing.
-    let calm = desk();
-    assert!(!crate::components::footer_keys::labels(&calm, FooterLine::One).contains(&"a ask"));
+    let mut calm = desk();
+    calm.zone = crate::state::Zone::Panel;
+    assert!(!crate::components::footer_keys::labels(&calm, FooterLine::One).contains(&"a Ask why"));
 }
 
 /// A draft already in the composer is set aside as Ctrl+S would set it aside, never overwritten,
@@ -912,6 +923,7 @@ fn the_failure_draft_sets_a_typed_draft_aside() {
 
     // A second press finds its own line in the composer and sets nothing more aside.
     state.chat_view.mode = ChatMode::Main;
+    state.zone = crate::state::Zone::Panel;
     press(&mut state, Key::Char('a'));
     assert_eq!(state.chat_view.stash, "half a line");
 
@@ -1027,4 +1039,363 @@ fn a_bot_with_two_questions_ranks_by_its_oldest() {
         .first()
         .map(|item| item.bot_id.clone());
     assert_eq!(first.as_deref(), Some("a"));
+}
+
+/// Answers the open card with a plain yes that lands.
+fn land_yes(state: &mut State, id: &str) {
+    if let Some(open) = state.overlay.as_mut() {
+        open.phase = Phase::Sending;
+    }
+    state.pending_answers.push(ItemId(id.to_string()));
+    update(
+        state,
+        Msg::Answered {
+            id: ItemId(id.to_string()),
+            text: "approve".to_string(),
+            scope: Scope::Once,
+            outcome: Ok(AnswerOk { warning: None }),
+        },
+    );
+}
+
+/// After an answer the other question of the same bot stays at rest, so a key pressed next never
+/// lands on it. The key for the next question opens it, what was answered stays known, and a
+/// question that arrives later still opens by itself.
+#[test]
+fn after_an_answer_the_bots_next_question_waits_to_be_asked_for() {
+    let mut state = desk();
+    state.inbox.rows = vec![
+        open("i2", "beta", "2026-12-01T00:02:00.000Z"),
+        open("i3", "beta", "2026-12-01T00:03:00.000Z"),
+    ];
+    press(&mut state, Key::Ctrl('n'));
+    assert_eq!(landed(&state), Some(("i2".to_string(), true)));
+    land_yes(&mut state, "i2");
+    assert_eq!(landed(&state), None, "the next question opened by itself");
+    update(&mut state, Msg::Branch { name: None });
+    assert_eq!(landed(&state), None, "it opened with a later message");
+
+    let mut asked = state.clone();
+    press(&mut asked, Key::Ctrl('n'));
+    assert_eq!(landed(&asked), Some(("i3".to_string(), true)));
+    let words = asked.receipt.as_ref().map(|receipt| receipt.words.as_str());
+    assert_eq!(words, Some("You said yes"));
+
+    let later = open("i4", "beta", "2026-12-01T00:09:00.000Z");
+    state.inbox.rows.push(later);
+    update(&mut state, Msg::Branch { name: None });
+    assert_eq!(landed(&state), Some(("i4".to_string(), true)));
+}
+
+/// A card left while its answer is on its way brings up no other question of the bot, neither then
+/// nor once the answer lands, and the page still says what was answered.
+#[test]
+fn a_card_left_while_its_answer_is_out_brings_up_no_other_question() {
+    let two = || {
+        let mut state = desk();
+        state.inbox.rows = vec![
+            open("i2", "beta", "2026-12-01T00:02:00.000Z"),
+            open("i3", "beta", "2026-12-01T00:03:00.000Z"),
+        ];
+        for item in &mut state.inbox.rows {
+            item.facts.asks = Some("answer".to_string());
+            item.options = vec!["Now".to_string(), "Later".to_string()];
+        }
+        // On a small window the whole question stands on the screen, so its answer can leave.
+        state.size = Size { cols: 46, rows: 24 };
+        state
+    };
+    let mut state = two();
+    press(&mut state, Key::Ctrl('n'));
+    for key in [Key::Char('1'), Key::Enter] {
+        crate::layout::chat::card_drawn(&mut state);
+        press(&mut state, key);
+    }
+    assert_eq!(state.pending_answers, [ItemId("i2".to_string())]);
+    press(&mut state, Key::Esc);
+    assert_eq!(landed(&state), None, "the card did not close alone");
+    land_yes(&mut state, "i2");
+    assert_eq!(landed(&state), None, "a question opened with the answer");
+    let words = state.receipt.as_ref().map(|receipt| receipt.words.as_str());
+    assert_eq!(words, Some("You said yes"));
+
+    // The pass answers from the menu, with no card open at all.
+    let mut passed = two();
+    passed.chat_view.bot = Some(BotId("beta".to_string()));
+    super::overlay::send_pass(&mut passed, ItemId("i2".to_string()), 1);
+    update(&mut passed, Msg::Branch { name: None });
+    assert_eq!(landed(&passed), None, "a question opened after the pass");
+}
+
+/// The detail of one run of alpha, ended for the reason and the class given.
+fn run_sheet(state: &mut State, reason: &str, class: Option<&str>) {
+    state.health = Some(Health {
+        run: Some(RunRead {
+            run_id: "r7".to_string(),
+            detail: Some(RunDetail {
+                run_id: "r7".to_string(),
+                bot_id: "alpha".to_string(),
+                exit: RunExit {
+                    reason: reason.to_string(),
+                    class: class.map(str::to_string),
+                    ..RunExit::default()
+                },
+                ..RunDetail::default()
+            }),
+            ..RunRead::default()
+        }),
+        ..Health::default()
+    });
+}
+
+/// On the detail of a failed run the key writes the question about that run and leads to its page.
+/// A run that ended well, the health page and the settings neither name the key nor take it.
+#[test]
+fn a_failed_runs_detail_asks_why_that_run_failed() {
+    let footer = |state: &State| bots_frame(state).last().cloned().unwrap_or_default();
+    let mut state = desk();
+    run_sheet(&mut state, "timeout", Some("budget"));
+    let named = footer(&state);
+    assert!(named.contains("a Ask why"), "{named}");
+    let effects = update(&mut state, Msg::Key(Key::Char('a')));
+    assert!(!writes(&effects), "{effects:?}");
+    assert_eq!(
+        state.chat_view.draft,
+        "Run r7 failed: timeout (budget). What went wrong?"
+    );
+    assert_eq!(state.chat_view.mode, ChatMode::Typing);
+    assert!(state.health.is_none(), "the detail still covers the page");
+
+    // The bot's newest run failed, which says nothing about the run on screen.
+    let failed_last = || {
+        let mut state = desk();
+        if let Some(run) = state.status.rows.rows[0].last_run.as_mut() {
+            run.exit_reason = Some("timeout".to_string());
+            run.exit_class = Some("budget".to_string());
+        }
+        state
+    };
+    let mut well = failed_last();
+    run_sheet(&mut well, "converged", None);
+    let mut health = failed_last();
+    health.health = Some(Health::default());
+    let mut settings = failed_last();
+    settings.health = Some(Health {
+        settings: true,
+        ..Health::default()
+    });
+    for mut calm in [well, health, settings] {
+        let line = footer(&calm);
+        assert!(!line.contains("Ask why"), "{line}");
+        press(&mut calm, Key::Char('a'));
+        assert!(calm.chat_view.draft.is_empty() && calm.health.is_some());
+    }
+}
+
+/// The line about a failed run answers no question that rests on the page, so `Enter` opens the
+/// question with nothing chosen and the line stays in the message box.
+#[test]
+fn the_line_about_a_failed_run_never_answers_a_resting_question() {
+    let mut state = desk();
+    state.inbox.rows = vec![open("i9", "alpha", "2026-12-01T00:01:00.000Z")];
+    state.closed_questions = vec![ItemId("i9".to_string())];
+    run_sheet(&mut state, "timeout", Some("budget"));
+    press(&mut state, Key::Char('a'));
+    let line = state.chat_view.draft.clone();
+    assert!(line.starts_with("Run r7 failed"), "{line}");
+    press(&mut state, Key::Enter);
+    assert_eq!(landed(&state), Some(("i9".to_string(), true)));
+    let card = state.card.as_ref().expect("the question is open");
+    assert_eq!((card.words(), card.chosen()), ("", None));
+    assert_eq!(state.chat_view.draft, line);
+
+    // Words begun as the question's answer go aside for the line, which is still none.
+    let mut begun = desk();
+    begun.inbox.rows = vec![open("i9", "alpha", "2026-12-01T00:01:00.000Z")];
+    begun.closed_questions = vec![ItemId("i9".to_string())];
+    press(&mut begun, Key::Char('w'));
+    assert_eq!(
+        begun.chat_view.draft_answers,
+        Some(ItemId("i9".to_string()))
+    );
+    run_sheet(&mut begun, "timeout", Some("budget"));
+    press(&mut begun, Key::Char('a'));
+    assert_eq!(
+        (
+            begun.chat_view.draft.as_str(),
+            begun.chat_view.stash.as_str()
+        ),
+        (line.as_str(), "w")
+    );
+    assert_eq!(begun.chat_view.draft_answers, None);
+}
+
+/// An answer that failed after its card was left for another bot brings its own card back with the
+/// bot's page, and no other question in its place.
+#[test]
+fn a_failed_answer_comes_back_with_its_bot() {
+    // Steps through the bots column until this bot's page is shown.
+    let show = |state: &mut State, bot: &str| {
+        for _ in 0..3 {
+            if state
+                .chat_view
+                .bot
+                .as_ref()
+                .is_none_or(|shown| shown.0 != bot)
+            {
+                press(state, Key::Alt('j'));
+            }
+        }
+        let shown = state.chat_view.bot.as_ref().map(|shown| shown.0.as_str());
+        assert_eq!(shown, Some(bot));
+    };
+    let mut state = desk();
+    state.inbox.rows = vec![
+        open("i2", "beta", "2026-12-01T00:02:00.000Z"),
+        open("i3", "beta", "2026-12-01T00:03:00.000Z"),
+    ];
+    for item in &mut state.inbox.rows {
+        item.facts.asks = Some("answer".to_string());
+        item.options = vec!["Now".to_string(), "Later".to_string()];
+    }
+    state.size = Size { cols: 46, rows: 24 };
+    press(&mut state, Key::Ctrl('n'));
+    for key in [Key::Char('1'), Key::Enter] {
+        crate::layout::chat::card_drawn(&mut state);
+        press(&mut state, key);
+    }
+    let sent = ItemId("i2".to_string());
+    assert_eq!(state.pending_answers, std::slice::from_ref(&sent));
+    show(&mut state, "alpha");
+    update(
+        &mut state,
+        Msg::Answered {
+            id: sent,
+            text: "Now".to_string(),
+            scope: Scope::Once,
+            outcome: Err(AnswerError {
+                kind: FailKind::Exit(1),
+                refusal: None,
+                rerun: None,
+                line: "the answer could not be written".to_string(),
+            }),
+        },
+    );
+    assert_eq!(landed(&state), None, "it took the other bot's page");
+    show(&mut state, "beta");
+    assert_eq!(landed(&state), Some(("i2".to_string(), true)));
+}
+
+/// The run detail names who waits and the key to them at the right of its title. A phone keeps the
+/// title and the bot's name alone.
+#[test]
+fn a_run_detail_names_who_waits_in_its_title() {
+    let title = |cols: u16| {
+        let mut state = desk();
+        state.size.cols = cols;
+        run_sheet(&mut state, "timeout", Some("budget"));
+        let read = state.health.as_mut().and_then(|sheet| sheet.run.as_mut());
+        let run = read.and_then(|read| read.detail.as_mut());
+        run.expect("the detail is read").dispatched_at = "2026-12-01T00:00:00.000Z".to_string();
+        let rows = bots_frame(&state);
+        let row = rows.into_iter().find(|row| row.contains("RUN DETAIL"));
+        row.expect("the title is drawn").trim_end().to_string()
+    };
+    for cols in [80, 140] {
+        let row = title(cols);
+        assert!(row.ends_with("2 need you   Ctrl+N Next"), "{cols}: {row}");
+    }
+    assert!(title(32).ends_with("RUN DETAIL  alpha"), "{}", title(32));
+}
+
+/// The key for the next question works over every sheet: it opens the question and leaves nothing
+/// over it. With nothing waiting the sheet stays and the key says so.
+#[test]
+fn the_next_question_opens_from_every_sheet() {
+    type Open = fn(&mut State);
+    let sheets: [(&str, Open); 6] = [
+        ("health", |state| state.health = Some(Health::default())),
+        ("settings", |state| {
+            state.health = Some(Health {
+                settings: true,
+                ..Health::default()
+            });
+        }),
+        ("run detail", |state| run_sheet(state, "converged", None)),
+        ("help", |state| state.help = Some(Default::default())),
+        ("menu", |state| state.palette = Some(Default::default())),
+        ("fields", |state| state.chat_detail = true),
+    ];
+    let bare = |state: &State| {
+        state.health.is_none()
+            && state.help.is_none()
+            && state.palette.is_none()
+            && !state.chat_detail
+    };
+    for (name, open_sheet) in sheets {
+        for key in [Key::Ctrl('n'), Key::Alt('n')] {
+            let mut state = desk();
+            open_sheet(&mut state);
+            press(&mut state, key);
+            assert_eq!(landed(&state), Some(("i1".to_string(), true)), "{name}");
+            assert!(bare(&state), "{name} stays over the question");
+
+            let mut quiet = desk();
+            quiet.inbox.rows.clear();
+            open_sheet(&mut quiet);
+            press(&mut quiet, key);
+            assert!(!bare(&quiet), "{name} closed with nothing to open");
+            let said = quiet.toast.as_ref().map(|toast| toast.text.as_str());
+            assert_eq!(said, Some("nothing waits on you"), "{name}");
+        }
+    }
+}
+
+/// Health names the bots the list shows under `NEEDS YOU` and `FAILED`, in the list's own order,
+/// and another bot only for a fault of its setup.
+#[test]
+fn health_and_the_list_name_the_same_bots_in_the_same_order() {
+    use crate::screens::bot_panel::Entry;
+    use crate::state::{Group, HealthRow};
+
+    let mut state = desk();
+    let failed = |id: &str, at: &str| {
+        let mut row = bot(id, "r1");
+        if let Some(run) = row.last_run.as_mut() {
+            run.dispatched_at = Some(at.to_string());
+            run.exit_reason = Some("timeout".to_string());
+            run.exit_class = Some("budget".to_string());
+        }
+        row
+    };
+    // The payload's own order is neither the list's nor the alphabet's.
+    let rows = &mut state.status.rows.rows;
+    rows.insert(0, failed("delta", "2026-12-01T00:00:00.000Z"));
+    rows.push(failed("epsilon", "2026-12-01T00:05:00.000Z"));
+    let mut unloaded = bot("zeta", "r1");
+    unloaded.state = "unloaded".to_string();
+    rows.push(unloaded);
+
+    let mut group = None;
+    let mut listed = Vec::new();
+    for entry in crate::screens::bot_panel::entries(&state, 200) {
+        match entry {
+            Entry::Heading { group: next, .. } => group = Some(next),
+            Entry::Name(id) if matches!(group, Some(Group::NeedsYou | Group::Failed)) => {
+                listed.push(id.to_string());
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(listed.len(), 4, "{listed:?}");
+    let named: Vec<String> = crate::state::health_rows(&state)
+        .into_iter()
+        .filter_map(|row| match row {
+            HealthRow::Bot { name, .. } => Some(name),
+            _ => None,
+        })
+        .collect();
+    let (same, other) = named.split_at(listed.len().min(named.len()));
+    assert_eq!(same, listed);
+    assert_eq!(other, ["zeta"]);
 }

@@ -368,6 +368,8 @@ describe('pull request step through the runner', () => {
       const notice = readNeedsYouItem(world.stateRoot, IDENTITY, `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`);
       if (!notice.ok) throw new Error(notice.reason);
       expect(notice.value.question, keys).toBe(`This repository's git config changed during run ${runId} of bot planter: ${keys}. Nothing was undone. Reply dismiss once you have looked.`);
+      if (keys === 'core.fsmonitor') expect(notice.value).toMatchObject({ notice: 'config-changed', changedKeys: [{ key: keys, before: 'false', after: '/tmp/run-me' }] });
+      if (keys === 'submodule.recurse') expect(notice.value.changedKeys).toEqual([{ key: keys, before: null, after: 'true' }]);
     }
   }, 180_000);
 

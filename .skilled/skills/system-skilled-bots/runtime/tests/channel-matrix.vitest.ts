@@ -39,7 +39,7 @@ import {
 import { drainQueue, enqueueChannel, listQueueEntries, noticeKey, readQueueEntry } from '../lib/channel-queue.js';
 import { readApprovalIndex, writePromptEntry } from '../lib/channel-approval.js';
 import { readSeenRecord, REPLIES } from '../lib/channel.js';
-import { needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { needsYouExpiry, prepareApprovalItem, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { newRunId } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { approveChannelBot, temporaryStateRoot } from './channel-support.js';
@@ -284,12 +284,12 @@ function roomLines(world: TemporaryStateRoot, room = ROOM): string[] {
     .map((entry) => entry.text);
 }
 
-/** An open needs-you item with two named options, so a reply picks one by its number. */
+/** An open needs-you item with two named options, prepared as a run prepares it, so a reply picks one by its number. */
 function openItem(world: TemporaryStateRoot): NeedsYouItem {
   approveChannelBot(world, 'digest');
   const now = new Date();
   const id = newRunId(now);
-  const item: NeedsYouItem = {
+  const prepared = prepareApprovalItem({
     id,
     runId: id,
     botId: 'digest',
@@ -303,10 +303,11 @@ function openItem(world: TemporaryStateRoot): NeedsYouItem {
     specFolder: null,
     answer: null,
     resumeRequestId: null,
-  };
-  const written = writeNeedsYouItem(world.stateRoot, item);
+  });
+  if (!prepared.ok) throw new Error(prepared.reason);
+  const written = writeNeedsYouItem(world.stateRoot, prepared.value);
   if (!written.ok) throw new Error(written.reason);
-  return item;
+  return prepared.value;
 }
 
 /** The drain hooks the CLI passes, so a prompt entry writes its approval index entry before it is sent. */

@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-22T22:10:00Z"
     last_updated_by: "claude-code"
     recent_action: "Wrote the evidence of the step recorder and follow"
-    next_safe_action: "Remove the scratch folder of the paid runs, then run the final gate"
+    next_safe_action: "Run the final gate"
     blockers: []
     key_files: []
     session_dedup:

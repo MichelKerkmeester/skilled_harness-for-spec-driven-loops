@@ -60,11 +60,12 @@ use bots_tui::style::sheet::SHEET;
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 127 states.
-const STATES: [(&str, usize); 31] = [
+/// number of gallery entries it holds. The counts add up to the library's 126 states.
+const STATES: [(&str, usize); 34] = [
     ("activity_row", 0),
     ("composer", 7),
     ("detail_block", 2),
+    ("elsewhere_page", 1),
     ("empty_state", 3),
     ("first_run", 2),
     ("footer_keys", 8),
@@ -73,12 +74,15 @@ const STATES: [(&str, usize); 31] = [
     ("health_page", 2),
     ("help_panel", 2),
     ("highlight", 2),
+    // The rule that fits a footer draws nothing itself, its rows are drawn by `footer_keys`.
+    ("key_fit", 0),
     ("markdown", 3),
-    ("palette_confirm", 2),
+    ("palette_confirm", 1),
     ("palette_panel", 5),
     ("panel", 4),
     ("pane_frame", 4),
-    ("question_card", 4),
+    ("permissions_page", 2),
+    ("question_card", 1),
     ("rule", 3),
     ("schedule_line", 4),
     ("scroll_marker", 6),
@@ -342,7 +346,7 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
 }
 
 /// Every role line of the sheet, destructured so a role the sheet gains fails to compile here.
-fn every_role() -> [Line<Role, Roles>; 61] {
+fn every_role() -> [Line<Role, Roles>; 60] {
     let Roles {
         app_title,
         flag_failed,
@@ -414,9 +418,8 @@ fn every_role() -> [Line<Role, Roles>; 61] {
         // The day heading no longer draws dashed rules, this role's only draw. A change that
         // paints with it adds its line to the array below.
         panel_dash: _,
-        working_verb,
     } = SHEET.roles;
-    let lines: [Line<Role, Roles>; 61] = [
+    let lines: [Line<Role, Roles>; 60] = [
         ("app_title", app_title, |roles| &mut roles.app_title),
         ("flag_failed", flag_failed, |roles| &mut roles.flag_failed),
         ("flag_stale", flag_stale, |roles| &mut roles.flag_stale),
@@ -521,16 +524,13 @@ fn every_role() -> [Line<Role, Roles>; 61] {
         }),
         ("row_picked", row_picked, |roles| &mut roles.row_picked),
         ("turn_band", turn_band, |roles| &mut roles.turn_band),
-        ("working_verb", working_verb, |roles| {
-            &mut roles.working_verb
-        }),
     ];
     pick_reaches(&lines, SHEET.roles);
     lines
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
+fn every_glyph() -> [Line<Glyph, Glyphs>; 27] {
     let Glyphs {
         needs_you,
         working,
@@ -541,7 +541,6 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
         recurring,
         unknown,
         focus_mark,
-        overlay_mark,
         composer_prompt,
         reply,
         rule,
@@ -559,7 +558,6 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
         idle,
         fold_closed,
         fold_open,
-        branch,
         turn_mark,
         // The day heading no longer draws dashed rules, so the sweep cannot see this glyph or its
         // stand-in. A change that paints with it adds its line back.
@@ -568,7 +566,7 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
         more_before,
         more_after,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 29] = [
+    let lines: [Line<Glyph, Glyphs>; 27] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -578,9 +576,6 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
         ("recurring", recurring, |glyphs| &mut glyphs.recurring),
         ("unknown", unknown, |glyphs| &mut glyphs.unknown),
         ("focus_mark", focus_mark, |glyphs| &mut glyphs.focus_mark),
-        ("overlay_mark", overlay_mark, |glyphs| {
-            &mut glyphs.overlay_mark
-        }),
         ("composer_prompt", composer_prompt, |glyphs| {
             &mut glyphs.composer_prompt
         }),
@@ -597,7 +592,6 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 29] {
         ("idle", idle, |glyphs| &mut glyphs.idle),
         ("fold_closed", fold_closed, |glyphs| &mut glyphs.fold_closed),
         ("fold_open", fold_open, |glyphs| &mut glyphs.fold_open),
-        ("branch", branch, |glyphs| &mut glyphs.branch),
         ("turn_mark", turn_mark, |glyphs| &mut glyphs.turn_mark),
         ("tab_close", tab_close, |glyphs| &mut glyphs.tab_close),
         ("more_before", more_before, |glyphs| &mut glyphs.more_before),
@@ -1189,7 +1183,15 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
             }
         }
         for (panel, keys) in [
-            ("fields", vec![Key::Char('d')]),
+            // A letter is text in the box, so the fields panel is reached through the menu.
+            (
+                "fields",
+                [Key::Ctrl('p')]
+                    .into_iter()
+                    .chain("fields".chars().map(Key::Char))
+                    .chain([Key::Enter])
+                    .collect(),
+            ),
             ("command menu", vec![Key::Char('/')]),
             ("help", vec![Key::Char('?')]),
         ] {
@@ -1214,7 +1216,7 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
             );
             // No panel covers the input: one that fits under it docks there, and one that would
             // fill the body docks above it and takes the rows left.
-            let drawn = surroundings(&state, cols, rows, "Enter to type", panel);
+            let drawn = surroundings(&state, cols, rows, "Answer hello", panel);
             assert!(
                 drawn.prompt < status_row,
                 "the {panel} at {cols}x{rows} covered the input:\n{}",

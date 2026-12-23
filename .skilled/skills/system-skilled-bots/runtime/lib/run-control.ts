@@ -203,8 +203,9 @@ function stepsTail(path: string): string {
 
 /** What a step is about in one line, empty when its records in the tail do not say. */
 function stepTitle(step: Record<string, unknown>): string {
-  if (step.type === 'thinking') return 'Thinking';
   const text = step.type === 'tool' ? step.title : step.text;
+  // A thought whose words are withheld is still a step the run was at.
+  if (step.type === 'thinking' && (typeof text !== 'string' || text.trim() === '')) return 'Thinking';
   if (typeof text !== 'string') return '';
   const line = Array.from(text.trim().split('\n')[0] ?? '').slice(0, STEP_CAPS.title).join('');
   // A strict JSON reader refuses the whole activity payload, every bot's row included, over half a surrogate pair.
@@ -246,7 +247,9 @@ export function readRunStep(runFolder: string | null): RunStep | null {
     // A run can reach its own folder, so no field is passed on unchecked.
     const since = new Date(typeof step.since === 'string' ? step.since : NaN);
     if (typeof kind !== 'string' || !EVENT_WORD.test(kind) || title === '' || Number.isNaN(since.getTime())) continue;
-    return { kind, title, since: since.toISOString() };
+    // A thought and a speech are recorded once they are whole, so only a tool call can still be going.
+    const isRunning = step.type === 'tool' && step.state === 'running';
+    return { kind, title, since: since.toISOString(), running: isRunning };
   }
   return null;
 }

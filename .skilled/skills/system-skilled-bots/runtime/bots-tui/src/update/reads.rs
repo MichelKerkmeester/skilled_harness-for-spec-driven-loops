@@ -9,7 +9,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use crate::ids::{BotId, EpochMs, ItemId, Surface};
-use crate::layout::chat::{chat_lines, chat_max_scroll, chat_width, page_previewed};
+use crate::layout::chat::{chat_lines, chat_max_scroll, chat_width, page_previewed, ChatLine};
 use crate::model::{
     parse_utc, ActivityGroup, ActivityRow, BoardRow, InboxItem, Role, Routine, RunState,
     StatusPayload, Transcript,
@@ -76,6 +76,8 @@ pub fn refresh(state: &mut State) -> Vec<Effect> {
             }
         }
     }
+    // An open page of permissions counts down what it lists, so it is read as often as the rest.
+    effects.extend(super::permissions::refresh(state));
     state.next_poll_at = state.now + if state.quiet { 10_000 } else { 5_000 };
     state.quiet = true;
     effects
@@ -137,18 +139,85 @@ pub fn on_fetched(
         return;
     }
     set_in_flight(state, surface, false);
-    // A selection holds cells, so the text under it is read before and after the read: a read that
+    keeping_selection(state, |state| on_read(state, surface, generation, outcome));
+}
+
+/// Runs a change that may draw other text under the selection, which then goes.
+pub(super) fn keeping_selection(state: &mut State, change: impl FnOnce(&mut State)) {
+    // A selection holds cells, so the text under it is read before and after the change: one that
     // moves other text under it clears it, and the release then copies nothing.
     let selected = state
         .selection
         .map(|selection| selection.text(&crate::selection::frame(state)));
-    on_read(state, surface, generation, outcome);
+    change(state);
     if let (Some(before), Some(selection)) = (selected, state.selection) {
         if selection.text(&crate::selection::frame(state)) != before {
             state.selection = None;
             state.press = None;
         }
     }
+}
+
+/// The lines of the page under a scrolled window and how far up it stands, absent at rest, where
+/// the window follows the newest line.
+type ScrolledPage = Option<(usize, Vec<ChatLine>)>;
+
+fn scrolled_page(state: &State) -> ScrolledPage {
+    let scroll = state.chat_view.scroll_from_bottom;
+    (scroll > 0).then(|| (scroll, chat_lines(state, chat_width(state))))
+}
+
+/// Puts a scrolled window back over the lines it drew, whatever a change added or took away above
+/// or below them. A window that was moved since stays where it was moved to.
+fn hold_page(state: &mut State, before: ScrolledPage) {
+    let scroll = state.chat_view.scroll_from_bottom;
+    let Some((_, before)) = before.filter(|(was, _)| *was == scroll) else {
+        return;
+    };
+    let after = chat_lines(state, chat_width(state));
+    if after == before {
+        return;
+    }
+    let end = before.len().saturating_sub(scroll);
+    let pairs = before.iter().zip(&after);
+    let same_above = pairs.take_while(|(old, new)| old == new).count();
+    let pairs = before.iter().rev().zip(after.iter().rev());
+    let same_below = pairs.take_while(|(old, new)| old == new).count();
+    // The change stands above the window's last line, so the way up from the foot is the same.
+    if end > same_above && scroll < same_below {
+        return;
+    }
+    // A read can change the page at both ends at once, so the last turn that opens over the
+    // window's last line says where that line went.
+    let turn = before[..end]
+        .iter()
+        .rposition(|line| matches!(line, ChatLine::Head(_)));
+    let moved = turn.and_then(|at| Some((at, after.iter().position(|line| *line == before[at])?)));
+    let end = moved.map_or(end, |(from, to)| end - from + to);
+    // At rest the next line would take the window along, so a page that got shorter than the
+    // window's place leaves it one line up.
+    state.chat_view.scroll_from_bottom = after
+        .len()
+        .saturating_sub(end)
+        .max(1)
+        .min(chat_max_scroll(state));
+    // The change can leave the kept place among the lines under the window at rest, which the
+    // whole-transcript viewer owns.
+    off_rest_lines(state);
+}
+
+/// Runs a change of the page's lines under a window that keeps its place: a scrolled one draws the
+/// lines it drew, and one that moved to show the open card still shows it.
+pub(super) fn holding_page<T>(state: &mut State, change: impl FnOnce(&mut State) -> T) -> T {
+    if super::overlay::follows_card(state) {
+        let done = change(state);
+        super::overlay::place_question(state);
+        return done;
+    }
+    let before = scrolled_page(state);
+    let done = change(state);
+    hold_page(state, before);
+    done
 }
 
 /// Stores one read's reply, once `on_fetched` has matched its generation.
@@ -163,12 +232,10 @@ pub(super) fn on_read(
     let follow = surface == Surface::Chat && super::overlay::follows_card(state);
     // A transcript read that lands while the window is scrolled keeps the window where it was, so
     // the lines the read added above it do not move it.
-    let before =
-        if surface == Surface::Chat && outcome.is_ok() && state.chat_view.scroll_from_bottom > 0 {
-            Some(chat_lines(state, chat_width(state)).len())
-        } else {
-            None
-        };
+    let before = match surface == Surface::Chat && outcome.is_ok() {
+        true => scrolled_page(state),
+        false => None,
+    };
     match outcome {
         Ok(read) => {
             let snapshot = rows_snapshot(state, surface);
@@ -235,15 +302,7 @@ pub(super) fn on_read(
             });
         }
     }
-    if let Some(before) = before {
-        let after = chat_lines(state, chat_width(state)).len();
-        state.chat_view.scroll_from_bottom = (state.chat_view.scroll_from_bottom
-            + after.saturating_sub(before))
-        .min(chat_max_scroll(state));
-        // The lines the read added can leave the kept place among the ones under the window at
-        // rest, which the whole-transcript viewer owns.
-        off_rest_lines(state);
-    }
+    hold_page(state, before);
     if follow {
         super::overlay::place_question(state);
     }
@@ -622,22 +681,20 @@ pub fn on_shown(state: &mut State, bot: BotId, generation: u64, outcome: Result<
     state.timelines.in_flight = false;
     // The timeline's entries stand on the page beside the card, so a card the page moved to show
     // stays in view when they land.
-    let follow = super::overlay::follows_card(state);
-    let shown = state.timelines.by_bot.entry(bot.0).or_default();
-    match outcome {
-        Ok(Read {
-            payload: Payload::Timeline(payload),
-            ..
-        }) => {
-            shown.payload = Some(payload);
-            shown.error = None;
+    holding_page(state, |state| {
+        let shown = state.timelines.by_bot.entry(bot.0).or_default();
+        match outcome {
+            Ok(Read {
+                payload: Payload::Timeline(payload),
+                ..
+            }) => {
+                shown.payload = Some(payload);
+                shown.error = None;
+            }
+            Ok(_) => {}
+            Err(error) => shown.error = Some(error.line),
         }
-        Ok(_) => {}
-        Err(error) => shown.error = Some(error.line),
-    }
-    if follow {
-        super::overlay::place_question(state);
-    }
+    });
 }
 
 /// Keeps the answered marks a read issued after the answer can clear, and the rows they mark.
@@ -1396,9 +1453,13 @@ mod tests {
             Payload::Inbox(inbox_payload()),
         );
 
-        let effects =
-            crate::update::overlay::open_prompt(&mut state, &ItemId("F1".to_string()), true);
-        assert!(effects.is_empty());
+        let effects = crate::update::overlay::open_question(
+            &mut state,
+            &ItemId("F1".to_string()),
+            crate::state::card::Opening::Asked,
+        );
+        let read = |effect: &Effect| matches!(effect, Effect::FetchRun { .. });
+        assert!(effects.iter().all(read), "{effects:?}");
         assert_eq!(phase_of(&state), Some(Phase::Idle));
 
         state.activity.generation = 1;
@@ -1527,18 +1588,13 @@ mod tests {
         );
     }
 
-    /// A read that lands more of the conversation keeps the chosen answer in view while the page
-    /// stands where it last moved to show it.
+    /// A read that lands more of the conversation keeps the chosen answer in view, so the next
+    /// `Enter` still sends the answer on screen.
     #[test]
     fn a_page_read_keeps_the_chosen_answer_in_view() {
-        use crate::layout::chat::card_shows;
-
         for (cols, rows) in [(80, 16), (80, 12), (100, 40)] {
             let mut state = chosen_answer(cols, rows);
-            assert!(card_shows(&state, Some(5), false), "{cols}x{rows}");
-            // The read finds the page scrolled up from the card but still following it.
-            state.chat_view.scroll_from_bottom = 2;
-            state.overlay_view.revealed_at = Some(2);
+            assert!(answer_in_view(&mut state), "{cols}x{rows}");
             let generation = state.chat.generation;
             let read = Payload::Chat(crate::model::Transcript {
                 messages: conversation(30),
@@ -1546,7 +1602,7 @@ mod tests {
             });
             deliver(&mut state, Surface::Chat, generation, read);
             assert_eq!(state.chat.rows.messages.len(), 30, "the read landed");
-            assert!(card_shows(&state, Some(5), false), "{cols}x{rows}");
+            assert!(answer_in_view(&mut state), "{cols}x{rows}");
         }
     }
 }

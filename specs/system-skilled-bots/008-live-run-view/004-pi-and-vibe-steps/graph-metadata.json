@@ -201,7 +201,7 @@
     ],
     "causal_summary": "Pi and Vibe print only their final answer and they print it at the end of a run",
     "created_at": "2026-12-22T14:06:34Z",
-    "last_save_at": "2026-12-22T22:22:37.211Z",
+    "last_save_at": "2026-12-23T01:04:51.621Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,12 +212,12 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:87ad9a3fc73b9f5dc28a2ea0a31e7b33ed16c32166a65cddb626367135ee5423",
+    "source_fingerprint": "sha256:ea997f623a7513640f9310cf6a081479c59f38b10fa7f89c8d4ed5360d4ce951",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5bbdcf2c32b97ceadb2848e53500b917139fa064d9ff2bc604edd8f00d4aef36",
       "plan.md": "b3761266a77203fee1275d7ff07f0c99dae08facf7cdc0c2d17ad6e69fa03ee8",
-      "tasks.md": "204a322960f9f9b0e1bf9427ff4093bb4bd150b4f2ba86329c1bab7dd7e2ae08",
+      "tasks.md": "4e690f07d2d1cf7c379c036348fdfeebc33e18b944ab8d654df2852bea94fb35",
       "implementation-summary.md": "c349fd28e8ccb59224d2b5fa65b10bffd549f18e1d8cab5b3cc81ef2134b76dd"
     },
     "last_active_child_id": null,

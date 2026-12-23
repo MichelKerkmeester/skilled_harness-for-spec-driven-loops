@@ -12,17 +12,21 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::model::{calm_state_word, RunDetail, StatusRow};
+use crate::model::{calm_state_word, parse_utc, RunDetail, RunEntry, StatusRow};
+use crate::text::age::{compact_age, short_date};
 use crate::text::printable;
 
-use super::{bot_name, bots_by_attention, PaneState, State};
+use super::{
+    bot_name, bots_by_attention, group_of, run_standing, step_count, waiting_items, Group,
+    PaneState, RunStanding, State, Timelines,
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
 /// The line the page draws when no bot and no listener needs a look.
-pub const CALM_LINE: &str = "Nothing needs a look.";
+pub const CALM_LINE: &str = "Every bot is fine.";
 
 /// The listener states that need a look: failing polls, a credential the provider refused, a stop
 /// the provider forced for a setting a relaunch cannot fix, or no listener running at all. Any
@@ -50,6 +54,8 @@ pub struct Health {
     pub scroll: usize,
     /// The sheet shows the screen's settings rather than what the bots need.
     pub settings: bool,
+    /// The rows name the item that holds a bot and the launchd jobs it lost.
+    pub ids: bool,
     /// The sheet shows this run's detail rather than what the bots need.
     pub run: Option<RunRead>,
 }
@@ -120,12 +126,12 @@ pub enum FieldInk {
 pub enum HealthRow {
     /// The blank row between two blocks.
     Gap,
-    /// A bot's heading: the name the screen draws for it and its state word.
+    /// A bot's heading: its mark and the name the screen draws for it, as the bots list does.
     Bot {
-        /// The bot's shown name.
+        /// The bot's shown name, or the rest of a name too long for one row.
         name: String,
-        /// The bot's state word, empty when the read names none.
-        state: String,
+        /// The group whose mark leads the row, absent on a row that carries a long name on.
+        mark: Option<Group>,
     },
     /// One thing a bot needs, under its heading.
     Detail(String),
@@ -147,13 +153,13 @@ pub enum HealthRow {
     Section(&'static str),
     /// A horizontal rule across the run detail sheet's width.
     Rule,
-    /// The diagnosis headline: the failed or done glyph and word in the state ink bold, four
-    /// spaces, then the reason in the primary ink. A failure draws on the error band.
+    /// The diagnosis headline: the mark and the words every place uses for the run, how many steps
+    /// it took and why it ended. A failure draws on the error band.
     Diagnosis {
-        /// Whether the run ended cleanly.
-        ok: bool,
-        /// The reason or summary the payload carries.
-        reason: String,
+        /// How the run stands.
+        standing: RunStanding,
+        /// How many steps it took, 0 while that is not known.
+        steps: usize,
     },
     /// The consequence under the diagnosis, indented two spaces in the secondary ink on the same
     /// band.
@@ -186,12 +192,16 @@ pub enum HealthRow {
 
 /// The health page's rows from the status read, in the bots column's attention order.
 ///
-/// A bot gets a block when its state word is not one the bots column reads as calm, or when it
-/// carries a detail whatever its word, so a held bot names
-/// its holder and a bot whose launchd job is not loaded says so even while its state reads `ok`.
-/// Every string the payload carries passes through `printable` here, once, before any cell holds
-/// it.
+/// The page lists the bots the list shows under `NEEDS YOU` and `FAILED`, so the two never
+/// disagree, and any other bot only for a setup fault. Every string the payload carries passes
+/// through `printable` here, once, before any cell holds it.
 pub fn health_rows(state: &State) -> Vec<HealthRow> {
+    health_rows_with(state, state.health.as_ref().is_some_and(|open| open.ids))
+}
+
+/// The same rows, with `ids` naming the item that holds a bot and the launchd jobs it lost. Ids
+/// are noise until something has to be looked up, so they are off unless asked for.
+fn health_rows_with(state: &State, ids: bool) -> Vec<HealthRow> {
     let mut rows: Vec<HealthRow> = Vec::new();
     match state.status.pane_state() {
         PaneState::Loading => return vec![HealthRow::Note(WAITING_LINE.to_string())],
@@ -206,19 +216,19 @@ pub fn health_rows(state: &State) -> Vec<HealthRow> {
     }
     let mut said = false;
     for row in bots_by_attention(state) {
-        let details = bot_details(row);
-        let word = row.state.as_str();
-        if details.is_empty() && calm_state_word(word) {
+        let group = group_of(state, row);
+        let faults = bot_details(row, group, ids);
+        if faults.is_empty() && !matches!(group, Group::NeedsYou | Group::Failed) {
             continue;
         }
-        if !rows.is_empty() {
-            rows.push(HealthRow::Gap);
-        }
+        rows.push(HealthRow::Gap);
         rows.push(HealthRow::Bot {
             name: printable(&bot_name(state, &row.bot_id)),
-            state: printable(word),
+            mark: Some(group),
         });
-        rows.extend(details);
+        rows.extend(cause(state, row, group));
+        rows.extend(next_run(state, row, group));
+        rows.extend(faults);
         said = true;
     }
     let down: Vec<HealthRow> = state
@@ -235,16 +245,88 @@ pub fn health_rows(state: &State) -> Vec<HealthRow> {
         })
         .collect();
     if !down.is_empty() {
-        if !rows.is_empty() {
-            rows.push(HealthRow::Gap);
-        }
+        rows.push(HealthRow::Gap);
         rows.extend(down);
         said = true;
     }
     if !said {
+        rows.push(HealthRow::Gap);
         rows.push(HealthRow::Note(CALM_LINE.to_string()));
     }
     rows
+}
+
+/// Why the list puts this bot where it does: how long its oldest question has waited, or when and
+/// why its last run failed.
+fn cause(state: &State, row: &StatusRow, group: Group) -> Option<HealthRow> {
+    let words = match group {
+        Group::NeedsYou => {
+            let oldest = waiting_items(state)
+                .into_iter()
+                .filter(|item| item.bot_id == row.bot_id)
+                .min_by_key(|item| parse_utc(&item.at));
+            match oldest {
+                Some(item) => format!(
+                    "Waits for your answer, {}",
+                    compact_age(state.now, &item.at)
+                ),
+                // A question the inbox read has not brought yet has no age to name.
+                None => "Waits for your answer".to_string(),
+            }
+        }
+        Group::Failed => {
+            let run = row.last_run.as_ref()?;
+            let mut words = "Failed".to_string();
+            if let Some(at) = run
+                .dispatched_at
+                .as_deref()
+                .filter(|at| parse_utc(at).is_some())
+            {
+                match compact_age(state.now, at).as_str() {
+                    "now" => words.push_str(" just now"),
+                    age => words.push_str(&format!(" {age} ago")),
+                }
+            }
+            if let Some(reason) = run.exit_reason.as_deref().filter(|word| !word.is_empty()) {
+                words.push_str(&format!(": {}", reason_in_a_sentence(reason)));
+            }
+            words
+        }
+        _ => return None,
+    };
+    Some(HealthRow::Detail(printable(&words)))
+}
+
+/// A reason's headline as it reads after a colon, with no capital in the middle of the line.
+fn reason_in_a_sentence(reason: &str) -> String {
+    if reason == "postcheck-failed" {
+        return "the postcheck failed".to_string();
+    }
+    let headline = reason_headline(reason);
+    let mut chars = headline.chars();
+    match chars.next() {
+        Some(first) => first.to_lowercase().chain(chars).collect(),
+        None => headline,
+    }
+}
+
+/// When the board says the bot runs next. A bot that waits for an answer is held by its
+/// question, so no time is promised for it.
+fn next_run(state: &State, row: &StatusRow, group: Group) -> Option<HealthRow> {
+    if group == Group::NeedsYou {
+        return None;
+    }
+    let at = state
+        .board
+        .rows
+        .iter()
+        .find(|board| board.id == row.bot_id)?
+        .next_fire_at
+        .as_deref()
+        .and_then(parse_utc)
+        .filter(|at| *at > state.now)?;
+    let when = short_date(state.now, at, state.local_offset).replace("Tomorrow", "tomorrow");
+    Some(HealthRow::Detail(format!("Next run {when}")))
 }
 
 /// The settings page's rows: a line that says how a setting changes, then each setting with its
@@ -309,12 +391,41 @@ pub fn settings_rows(state: &State) -> Vec<HealthRow> {
 
 /// Whether a run's exit reads as a failure: a class the screen counts as failed, or an operator
 /// stop that was not a wait for a decision.
-fn exit_failed(run: &RunDetail) -> bool {
+pub(super) fn exit_failed(run: &RunDetail) -> bool {
     match run.exit.class.as_deref() {
         Some("author" | "environment" | "hub" | "budget") => true,
         Some("operator") => run.exit.reason != "awaiting-decision",
         _ => false,
     }
+}
+
+/// How a run stands by its own detail, in the words of every other place, and how many steps it took
+/// where its steps were read to the end.
+fn diagnosis(state: &State, run: &RunDetail) -> (RunStanding, usize) {
+    let reason = run.exit.reason.as_str();
+    let refused = run.exit.refusal.is_some() && run.exit.class.is_none();
+    let word = match reason {
+        "awaiting-decision" | "stopped-by-operator" => "stopped",
+        _ if exit_failed(run) => "failed",
+        // A refusal without a class is a stop and no fault.
+        _ if refused => "stopped",
+        _ => "done",
+    };
+    let entry = RunEntry {
+        at: run.dispatched_at.clone(),
+        run_id: Some(run.run_id.clone()),
+        state: word.to_string(),
+        duration_ms: run
+            .duration_minutes
+            .map(|minutes| (minutes * 60_000.0).round() as u64),
+        reason: Some(reason.to_string()),
+        ..RunEntry::default()
+    };
+    let steps = match Timelines::read_to_end(state, &entry) {
+        true => step_count(&state.steps),
+        false => 0,
+    };
+    (run_standing(state, &entry), steps)
 }
 
 /// A run record keeps only a raw reason code, so the headline reads a few plain words for each
@@ -383,7 +494,7 @@ fn exit_reason(run: &RunDetail) -> String {
 /// changes and delivery the run left, then what happened, where to look and the run record. A read
 /// still out or one that failed says so on a note row instead. Every string the payload carries
 /// passes through `printable` here, and a line whose data is not held is omitted.
-pub fn run_rows(_state: &State, read: &RunRead) -> Vec<HealthRow> {
+pub fn run_rows(state: &State, read: &RunRead) -> Vec<HealthRow> {
     let Some(run) = read.detail.as_ref() else {
         let note = match read.error.as_deref() {
             Some(error) => format!("The run read failed: {error}"),
@@ -395,11 +506,9 @@ pub fn run_rows(_state: &State, read: &RunRead) -> Vec<HealthRow> {
     let reason = exit_reason(run);
     let headline = reason_headline(&run.exit.reason);
     let mut rows = vec![HealthRow::Gap];
-    // The diagnosis leads: the outcome word and the reason in plain words, then what follows.
-    rows.push(HealthRow::Diagnosis {
-        ok: !failed,
-        reason: printable(&headline),
-    });
+    // The diagnosis leads: how the run stands and why, then what follows.
+    let (standing, steps) = diagnosis(state, run);
+    rows.push(HealthRow::Diagnosis { standing, steps });
     if let Some(detail) = run.exit.detail.as_deref() {
         rows.push(HealthRow::Consequence(printable(detail)));
     }
@@ -568,24 +677,10 @@ fn run_steps(run: &RunDetail, failed: bool, headline: &str) -> Vec<(bool, String
     steps
 }
 
-/// What one bot row says beyond its state word, in the order an operator would act on it: the
-/// other states that apply, the path, the reinstall and its fix, the holder, then the jobs launchd
-/// does not hold.
-fn bot_details(row: &StatusRow) -> Vec<HealthRow> {
+/// The setup faults of one bot, in the order an operator would act on them: the state, the path,
+/// the reinstall and its fix, then the schedule. The fix command is always drawn whole.
+fn bot_details(row: &StatusRow, group: Group, ids: bool) -> Vec<HealthRow> {
     let mut details: Vec<HealthRow> = Vec::new();
-    // The flags list the shown state word too, and `ok` says nothing, so only the others are named.
-    let others: Vec<&str> = row
-        .flags
-        .iter()
-        .map(String::as_str)
-        .filter(|flag| *flag != row.state && *flag != "ok")
-        .collect();
-    if !others.is_empty() {
-        details.push(HealthRow::Detail(printable(&format!(
-            "also {}",
-            others.join(", ")
-        ))));
-    }
     let path = row.path.as_deref().unwrap_or_default();
     match row.path_state.as_deref() {
         Some("missing") => details.push(HealthRow::Detail(printable(&format!(
@@ -607,22 +702,46 @@ fn bot_details(row: &StatusRow) -> Vec<HealthRow> {
             row.reinstall.join(", ")
         ))));
     }
+    // A pause or a switch is the operator's own choice, so neither is a fault. Any other word
+    // that is not calm is named only when no line above already says what is wrong.
+    let word = row.state.as_str();
+    if details.is_empty() && !calm_state_word(word) && !matches!(word, "paused" | "disabled") {
+        let said = match word {
+            "launchd-failed" => "Its schedule job failed".to_string(),
+            "run-folder-gone" => "The folder of its last run is gone".to_string(),
+            "spend-paused" => "Paused by the spend limit".to_string(),
+            "needs-reinstall" => "Its schedule needs a reinstall".to_string(),
+            "unknown" => "Its state could not be read".to_string(),
+            other => format!("State: {other}"),
+        };
+        details.push(HealthRow::Detail(printable(&said)));
+    }
     if let Some(fix) = row.fix.as_deref() {
         details.push(HealthRow::Detail("to fix it, run:".to_string()));
         details.push(HealthRow::Fix(printable(fix)));
     }
+    // A bot under `NEEDS YOU` already says what holds it.
     if let Some(holder) = row.held_by.as_deref() {
-        details.push(HealthRow::Detail(printable(&format!("held by {holder}"))));
+        if ids {
+            details.push(HealthRow::Detail(printable(&format!("held by {holder}"))));
+        } else if group != Group::NeedsYou {
+            details.push(HealthRow::Detail("Held by an open question".to_string()));
+        }
     }
-    for job in row
+    let lost: Vec<&str> = row
         .launchd
         .iter()
         .filter(|job| job.presence == "not-loaded")
-    {
-        details.push(HealthRow::Detail(printable(&format!(
-            "launchd job not loaded: {}",
-            job.label
-        ))));
+        .map(|job| job.label.as_str())
+        .collect();
+    if !lost.is_empty() {
+        details.push(HealthRow::Detail("Schedule is not loaded".to_string()));
+        if ids {
+            details.extend(
+                lost.into_iter()
+                    .map(|label| HealthRow::Detail(printable(&format!("job {label}")))),
+            );
+        }
     }
     details
 }
@@ -635,7 +754,7 @@ fn bot_details(row: &StatusRow) -> Vec<HealthRow> {
 mod tests {
     use super::*;
 
-    use crate::model::{KeptTree, LaunchdJob, ListenerRow, StatusPayload};
+    use crate::model::{BoardRow, KeptTree, LaunchdJob, ListenerRow, StatusLastRun, StatusPayload};
     use crate::state::Remote;
 
     /// A code the runner writes reads in plain words, and a code the table has never seen reads
@@ -686,6 +805,11 @@ mod tests {
         }
     }
 
+    /// The page with nothing to look at.
+    fn calm() -> Vec<HealthRow> {
+        vec![HealthRow::Gap, HealthRow::Note(CALM_LINE.to_string())]
+    }
+
     /// The detail rows of the block headed by one bot.
     fn block(rows: &[HealthRow], id: &str) -> Vec<HealthRow> {
         let start = rows
@@ -699,11 +823,11 @@ mod tests {
             .collect()
     }
 
-    /// A bot that needs a reinstall after its checkout moved gets every detail in its block, the
-    /// fix on a row of its own; a held bot names its holder; a job launchd does not hold is named
-    /// under an `ok` bot; and a bot with nothing to say gets no block.
+    /// A bot that needs a reinstall after its checkout moved gets every fault in its block, the
+    /// fix on a row of its own, and the ids of a holder and of a lost job stay off until asked
+    /// for. A bot with nothing to say gets no block.
     #[test]
-    fn health_each_bot_with_something_to_say_gets_its_block() {
+    fn health_each_bot_with_a_fault_gets_its_block() {
         let mut moved = bot("mover", "needs-reinstall");
         moved.flags = vec!["missing".to_string(), "needs-reinstall".to_string()];
         moved.path = Some("/new/place".to_string());
@@ -720,43 +844,97 @@ mod tests {
             state: "not loaded".to_string(),
         }];
         let state = landed(
-            vec![moved, held, unloaded, bot("calm", "ok")],
+            vec![
+                moved,
+                held,
+                unloaded,
+                bot("calm", "ok"),
+                bot("resting", "paused"),
+            ],
             vec![listener("telegram", "up")],
         );
         let rows = health_rows(&state);
+        let line = |text: &str| HealthRow::Detail(text.to_string());
         assert_eq!(
             block(&rows, "mover"),
             vec![
-                HealthRow::Detail("also missing".to_string()),
-                HealthRow::Detail("path missing: /new/place".to_string()),
-                HealthRow::Detail("moved from /old/place to /new/place".to_string()),
-                HealthRow::Detail("needs reinstall: checkout moved, label changed".to_string()),
-                HealthRow::Detail("to fix it, run:".to_string()),
+                line("path missing: /new/place"),
+                line("moved from /old/place to /new/place"),
+                line("needs reinstall: checkout moved, label changed"),
+                line("to fix it, run:"),
                 HealthRow::Fix("bots schedule install mover".to_string()),
             ]
         );
         assert_eq!(
             block(&rows, "waiter"),
-            vec![HealthRow::Detail(
-                "held by 20261125T210504Z-3f9d2b11".to_string()
-            )]
+            vec![line("Held by an open question")]
         );
         assert_eq!(
             block(&rows, "sleeper"),
-            vec![HealthRow::Detail(
-                "launchd job not loaded: com.skilled.bots.sleeper.0".to_string()
-            )]
+            vec![line("Schedule is not loaded")]
         );
-        assert!(
-            !rows
-                .iter()
-                .any(|row| matches!(row, HealthRow::Bot { name, .. } if name == "calm")),
-            "{rows:?}"
+        let named = health_rows_with(&state, true);
+        assert_eq!(
+            block(&named, "waiter"),
+            vec![line("held by 20261125T210504Z-3f9d2b11")]
         );
+        assert_eq!(
+            block(&named, "sleeper"),
+            vec![
+                line("Schedule is not loaded"),
+                line("job com.skilled.bots.sleeper.0"),
+            ]
+        );
+        for quiet in ["calm", "resting"] {
+            assert!(
+                !rows
+                    .iter()
+                    .any(|row| matches!(row, HealthRow::Bot { name, .. } if name == quiet)),
+                "{rows:?}"
+            );
+        }
         assert!(!rows.contains(&HealthRow::Note(CALM_LINE.to_string())));
-        // One blank row stands between two blocks and none opens the page.
-        assert_ne!(rows.first(), Some(&HealthRow::Gap));
-        assert_eq!(rows.iter().filter(|row| **row == HealthRow::Gap).count(), 2);
+        // One blank row stands over each block, the first one under the page's title.
+        assert_eq!(rows.first(), Some(&HealthRow::Gap));
+        assert_eq!(rows.iter().filter(|row| **row == HealthRow::Gap).count(), 3);
+    }
+
+    /// A bot whose last run failed stands on the page as it does in the list, with when and why,
+    /// then the next run. A failure with no time and no reason still says it failed.
+    #[test]
+    fn health_a_failed_bot_says_when_why_and_what_runs_next() {
+        let mut nightly = bot("nightly", "ok");
+        nightly.last_run = Some(StatusLastRun {
+            dispatched_at: Some("2026-11-25T21:00:00.000Z".to_string()),
+            exit_reason: Some("postcheck-failed".to_string()),
+            exit_class: Some("author".to_string()),
+            ..StatusLastRun::default()
+        });
+        let mut bare = bot("bare", "ok");
+        bare.last_run = Some(StatusLastRun {
+            exit_class: Some("hub".to_string()),
+            ..StatusLastRun::default()
+        });
+        let mut state = landed(vec![nightly, bare], Vec::new());
+        state.now = parse_utc("2026-11-25T21:04:00.000Z").expect("the instant parses");
+        state.board.rows = vec![BoardRow {
+            id: "nightly".to_string(),
+            next_fire_at: Some("2026-11-26T02:00:00.000Z".to_string()),
+            ..BoardRow::default()
+        }];
+        state.local_offset = |_| 0;
+        let rows = health_rows(&state);
+        assert_eq!(
+            block(&rows, "nightly"),
+            vec![
+                HealthRow::Detail("Failed 4m ago: the postcheck failed".to_string()),
+                HealthRow::Detail("Next run tomorrow 02:00".to_string()),
+            ]
+        );
+        assert_eq!(
+            block(&rows, "bare"),
+            vec![HealthRow::Detail("Failed".to_string())]
+        );
     }
 
     /// Each listener that is down gets a line of its own, after the bots; with nothing down and
@@ -774,15 +952,13 @@ mod tests {
         assert_eq!(
             health_rows(&state),
             vec![
+                HealthRow::Gap,
                 HealthRow::Listener("listener down: telegram (o/r)".to_string()),
                 HealthRow::Listener("listener down: email (o/r)".to_string()),
             ]
         );
         let quiet = landed(vec![bot("calm", "ok")], vec![listener("telegram", "up")]);
-        assert_eq!(
-            health_rows(&quiet),
-            vec![HealthRow::Note(CALM_LINE.to_string())]
-        );
+        assert_eq!(health_rows(&quiet), calm());
     }
 
     /// A degraded listener, one stopped on a rejected credential and one the provider halted each
@@ -803,6 +979,7 @@ mod tests {
         assert_eq!(
             health_rows(&state),
             vec![
+                HealthRow::Gap,
                 HealthRow::Listener("listener degraded: telegram (o/r)".to_string()),
                 HealthRow::Listener("listener credential-rejected: slack (o/r)".to_string()),
                 HealthRow::Listener("listener halted: discord (o/r)".to_string()),
@@ -812,8 +989,7 @@ mod tests {
     }
 
     /// Each state word the bots column reads as calm leaves the page calm when the bot has nothing
-    /// else to say, so a fresh world of bots that never ran reads the calm line alone; a held bot
-    /// that names its holder still gets its block.
+    /// else to say, so a fresh world of bots that never ran reads the calm line alone.
     #[test]
     fn health_the_calm_words_of_the_bots_column_leave_the_page_calm() {
         let state = landed(
@@ -825,23 +1001,7 @@ mod tests {
             ],
             vec![listener("telegram", "up")],
         );
-        assert_eq!(
-            health_rows(&state),
-            vec![HealthRow::Note(CALM_LINE.to_string())]
-        );
-        let mut held = bot("waiter", "held");
-        held.held_by = Some("20261125T210504Z-3f9d2b11".to_string());
-        let rows = health_rows(&landed(vec![held, bot("fresh", "never-run")], Vec::new()));
-        assert_eq!(
-            rows,
-            vec![
-                HealthRow::Bot {
-                    name: "waiter".to_string(),
-                    state: "held".to_string(),
-                },
-                HealthRow::Detail("held by 20261125T210504Z-3f9d2b11".to_string()),
-            ]
-        );
+        assert_eq!(health_rows(&state), calm());
     }
 
     /// Before a read lands the page says so rather than calling the bots calm, a failed first read
@@ -866,7 +1026,7 @@ mod tests {
         assert_eq!(rows.first(), Some(&HealthRow::Note(STALE_LINE.to_string())));
         assert!(rows.contains(&HealthRow::Bot {
             name: "stuck".to_string(),
-            state: "launchd-failed".to_string(),
+            mark: Some(Group::Idle),
         }));
     }
 
@@ -890,10 +1050,14 @@ mod tests {
         );
         assert_eq!(
             health_rows(&state),
-            vec![HealthRow::Bot {
-                name: "b".to_string(),
-                state: "launchd-failed".to_string(),
-            }]
+            vec![
+                HealthRow::Gap,
+                HealthRow::Bot {
+                    name: "b".to_string(),
+                    mark: Some(Group::Idle),
+                },
+                HealthRow::Detail("Its schedule job failed".to_string()),
+            ]
         );
     }
 
@@ -918,7 +1082,7 @@ mod tests {
         let text: Vec<String> = rows
             .iter()
             .map(|row| match row {
-                HealthRow::Bot { name, state } => format!("{name} {state}"),
+                HealthRow::Bot { name, .. } => name.clone(),
                 HealthRow::Setting { name, value } => format!("{name} {value}"),
                 HealthRow::Detail(text)
                 | HealthRow::Fix(text)
@@ -926,7 +1090,7 @@ mod tests {
                 | HealthRow::Note(text)
                 | HealthRow::Consequence(text) => text.clone(),
                 HealthRow::Section(words) => words.to_string(),
-                HealthRow::Diagnosis { reason, .. } => reason.clone(),
+                HealthRow::Diagnosis { standing, .. } => standing.words.clone(),
                 HealthRow::Field { label, value, .. } => format!("{label} {value}"),
                 HealthRow::Step { text, .. } => text.clone(),
                 HealthRow::Facts(pairs) => pairs
@@ -945,7 +1109,7 @@ mod tests {
                 "{line:?}"
             );
         }
-        assert!(text.contains(&"x?[31m held?".to_string()), "{text:?}");
+        assert!(text.contains(&"x?[31m".to_string()), "{text:?}");
         assert!(
             text.contains(&"bots schedule install x?[2J".to_string()),
             "{text:?}"

@@ -1,7 +1,7 @@
 ---
 title: "BOT-061 -- The composer edits, stashes and holds a draft without sending it"
 description: "This scenario proves that the Chat composer grows a row per line feed and stops at six, that `Ctrl+J`, a backslash then `Enter`, `Ctrl+W`, `Ctrl+K`, `Ctrl+Y`, `Ctrl+A`, `Ctrl+E`, `Ctrl+S`, `Ctrl+U`, `Esc` and `Enter` edit, set aside, clear and keep the draft, and that no line is sent."
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # BOT-061 -- The composer edits, stashes and holds a draft without sending it
@@ -16,7 +16,7 @@ The operator opens the screen at 60 columns by 30 rows and writes a draft in the
 
 ### Why This Matters
 
-A composer that can only append and send cannot hold a paragraph, and a `Ctrl+J` that sends turns every line break into a message the bot answers. A draft that cannot be edited or set aside makes the operator retype what they already wrote, and a second `Ctrl+S` that clears instead of restoring loses the only copy. The six row cap is what keeps the transcript in view while a long draft is written: the rows past the window are counted on the frame's edges, so a row is never dropped without a number that says so.
+A composer that can only append and send cannot hold a paragraph, and a `Ctrl+J` that sends turns every line break into a message the bot answers. A draft that cannot be edited or set aside makes the operator retype what they already wrote, and a second `Ctrl+S` that clears instead of restoring loses the only copy. The six row cap is what keeps the transcript in view while a long draft is written: the rows past the window are counted on the composer's rule, so a row is never dropped without a number that says so.
 
 ---
 
@@ -26,7 +26,7 @@ A composer that can only append and send cannot hold a paragraph, and a `Ctrl+J`
 - Real user request: `Show me that the chat composer can write and edit a multi line message, set it aside and get it back, and never send it.`
 - Prompt: `Show me that the chat composer can write and edit a multi line message, set it aside and get it back, and never send it.`
 - Expected execution process: build the binary, open the screen at 60x30, do the twelve turns in it, leave with `Ctrl+D` twice, then read the conversation as JSON.
-- Expected signals: the composer draws one, two, three and six rows and never seven. The top edge of the composer's frame closes on the bot's name in capitals, `PB-CHAT`, and carries `stash` before it only while the draft is set aside and `↑ 1 more line` before it for the seventh row. Every edit and put back lands the named word. The page's title row carries the one `pb-chat` tab and no count. The transcript read prints `"messages": []` with `exit=0`.
+- Expected signals: the composer draws one, two, three and six rows and never seven. The composer's rule is plain, and ends on `stash` only while the draft is set aside and on `↑ 1 more line` for the seventh row. Every edit and put back lands the named word. The page's title row carries the one `pb-chat` tab and no count. The transcript read prints `"messages": []` with `exit=0`.
 - Desired user-visible outcome: the operator writes and edits a multi line message, sets it aside and gets it back, and leaves the screen with the conversation still empty.
 - Pass/fail: PASS if every turn draws the rows, the caret and the text named below and the transcript read holds no message. FAIL if a row or a word differs, the composer draws a seventh row, the `stash` mark stays while the stash is empty, or the transcript holds a message.
 
@@ -42,7 +42,7 @@ A composer that can only append and send cannot hold a paragraph, and a `Ctrl+J`
 
 > **No live state.** The world holds one chat bot of its own under a throwaway folder, and `pbots` and `pui` both read that folder's state root, so nothing here touches the operator's own bots.
 
-> **The size matters.** Resize the terminal to 60 columns by 30 rows before the first turn. The composer draws its two grey rules and grows its rows by the body height, so a smaller window draws fewer than six rows.
+> **The size matters.** Resize the terminal to 60 columns by 30 rows before the first turn. The composer draws its grey rule and grows its rows by the body height, so a smaller window draws fewer than six rows.
 
 ### Commands
 
@@ -82,15 +82,15 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the composer takes the keys on the bot page
 
 - Action: resize the terminal to 60 columns by 30 rows and leave it on the bot page.
-- Expected: the screen opens on the bot page already typing, so the composer's one row reads `❯   Message pb-chat` once the first read has chosen the bot. The at rest row `❯ Enter to type` is not drawn at the open: Turn 10's `Esc` draws it.
-- Expected: the page's title row carries the one `pb-chat` tab with its state glyph, its name and its `×` close mark, and no count stands on it. The chat pane draws no rule around itself.
-- Expected: the composer stands between two grey rules, the top one a plain rule that closes on `PB-CHAT` and holds no `stash` word and no `↑` count, because 60x30 leaves 26 text rows and the composer draws its frame from nine. The status line under the frame draws no message count, and from 90 columns up it names the keys the input takes.
+- Expected: the screen opens on the bot page already typing, so the composer's one row reads `❯ Message pb-chat` once the first read has chosen the bot and the status bar opens on `WRITE`.
+- Expected: the page's title row carries the one `pb-chat ×` tab, its name and its close mark, with no state glyph because the bot has not run yet and no count. The chat pane draws no rule around itself.
+- Expected: the composer stands under one grey rule that is plain from end to end, with no `stash` word and no `↑` count, and over the rule of the status bar. The status bar names the keys the input takes, `Enter Send`, `Esc Read` and `Tab Bots`, and draws no message count.
 
 ### Turn 2 -- Ctrl+J puts the draft on two rows
 
 - Action: type `first line`, press `Ctrl+J`, then type `second line`.
 - Expected: the composer draws two rows: `❯ first line` and `  second line`, and the caret sits at the end of the second.
-- Expected: the frame's top edge still closes on `PB-CHAT` with no `↑` and no `stash`, because every draft row is drawn.
+- Expected: the composer's rule is still plain, with no `↑` and no `stash`, because every draft row is drawn.
 - Expected: the page's title row still carries the one `pb-chat` tab and no count.
 
 ### Turn 3 -- a backslash before Enter adds a third row
@@ -118,36 +118,36 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the two `Backspace` presses take the character before the caret, so the row reads `  Athird lin`: `E` goes first and then the `e` of `line`, and the `A` at the line start survives, because `Backspace` never reaches past the caret.
 - Expected: `Ctrl+A` then `Ctrl+K` blanks the third row, and typing `third line` draws `  third line` again with the caret at the end of it.
 
-### Turn 7 -- Ctrl+S sets the draft aside and the frame's top edge reads stash
+### Turn 7 -- Ctrl+S sets the draft aside and the composer's rule reads stash
 
 - Action: press `Ctrl+S`.
-- Expected: the composer's one row reads `❯   Message pb-chat`, because the draft is empty and the composer is still typing.
-- Expected: the frame's top edge reads `stash ─ PB-CHAT ──` at its end, so `stash` stands before the name and the name still closes the edge.
+- Expected: the composer's one row reads `❯ Message pb-chat`, because the draft is empty and the composer is still typing.
+- Expected: the composer's rule reads `stash ──` at its right end.
 - Expected: the page's title row still carries the one `pb-chat` tab and no count.
 
 ### Turn 8 -- a second Ctrl+S brings the draft back
 
 - Action: press `Ctrl+S`.
 - Expected: the three rows return: `❯ first line`, `  second line` and `  third line`, with the caret at the end of the third.
-- Expected: the frame's top edge still closes on `PB-CHAT` and holds no `stash` word, because the stash is empty again.
+- Expected: the composer's rule is plain again and holds no `stash` word, because the stash is empty.
 
 ### Turn 9 -- Ctrl+U clears the draft and Up recalls it
 
 - Action: press `Ctrl+U`, then press `Up`.
-- Expected: after `Ctrl+U` the composer's one row reads `❯   Message pb-chat`, the draft holds nothing and the frame's top edge holds no count.
+- Expected: after `Ctrl+U` the composer's one row reads `❯ Message pb-chat`, the draft holds nothing and the composer's rule holds no count.
 - Expected: `Up` recalls the draft the clear kept as the newest history line, so the three rows return as `❯ first line`, `  second line` and `  third line`.
 
 ### Turn 10 -- Esc leaves typing and keeps the draft, and Enter returns
 
 - Action: press `Esc`, then press `Enter`.
-- Expected: after `Esc` the composer's one row reads `❯ Enter to type`, because a composer at rest names what `Enter` does instead of drawing the draft.
-- Expected: the draft is kept, so `Enter` returns to typing and draws the three rows again with their text unchanged.
+- Expected: after `Esc` the chip on the status bar reads `READ`. The composer keeps the draft in view in the quiet ink, or reads `❯ Message pb-chat` when it is empty.
+- Expected: `Enter` returns to typing, so the bar opens on `WRITE` again. The three rows stand with their text unchanged and nothing is sent.
 
 ### Turn 11 -- the composer stops at six rows
 
 - Action: press `Ctrl+U`, then type `one`, `Ctrl+J`, `two`, `Ctrl+J`, `three`, `Ctrl+J`, `four`, `Ctrl+J`, `five`, `Ctrl+J`, `six`, `Ctrl+J`, `seven`.
-- Expected: the composer draws six rows and never a seventh: `❯ two`, `  three`, `  four`, `  five`, `  six` and `  seven`. The prompt stands on the first row the frame shows, so the scrolled draft still opens on it.
-- Expected: the frame's top edge reads `↑ 1 more line ─ PB-CHAT ──` at its end, so the seventh row is counted rather than dropped, and the frame's bottom edge holds no `↓` count.
+- Expected: the composer draws six rows and never a seventh: `❯ two`, `  three`, `  four`, `  five`, `  six` and `  seven`. The prompt stands on the first row the composer shows, so the scrolled draft still opens on it.
+- Expected: the composer's rule reads `↑ 1 more line ──` at its right end, so the seventh row is counted rather than dropped, and nothing under the last row holds a `↓` count.
 - Expected: the page's title row still carries the one `pb-chat` tab and no count.
 
 ### Turn 12 -- nothing was sent and the screen exits
@@ -158,17 +158,17 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The composer draws one row, then two, then three, and six at most, between its two grey rules at 60x30.
-- The frame's top edge closes on `PB-CHAT` at every turn, with `stash` before it while the draft is set aside and `↑ 1 more line` before it for the seventh row.
+- The composer draws one row, then two, then three, and six at most, under its one grey rule at 60x30.
+- The composer's rule is plain at every turn, except for `stash` at its right end while the draft is set aside and `↑ 1 more line` for the seventh row.
 - `Ctrl+W` takes `line`, `Ctrl+K` takes the whole third line, and `Ctrl+Y` puts each back where the caret was.
 - `Ctrl+A` and `Ctrl+E` reach the line ends, proved by the letters landing before `third` and after `line`.
 - `Ctrl+U` keeps the draft as the newest history line and `Up` recalls it.
-- `Esc` keeps the draft and `Enter` draws it again.
+- `Esc` keeps the draft on screen under `READ`, and `Enter` types in it again.
 - The page's title row carries the one `pb-chat` tab at every turn and the transcript read prints no message.
 
 ### Evidence
 
-Copy the frame at four decisive moments: the two row composer after Turn 2, the `stash` edge and empty composer after Turn 7, the six row composer with `↑ 1 more line` after Turn 11, and the exit hint at the status bar's right end after the first `Ctrl+D` in Turn 12. Keep the build's `exit=0`, and the whole transcript read with its `"messages": []` line and its `exit=0`.
+Copy the frame at four decisive moments: the two row composer after Turn 2, the `stash` rule and empty composer after Turn 7, the six row composer with `↑ 1 more line` after Turn 11, and the exit hint at the status bar's right end after the first `Ctrl+D` in Turn 12. Keep the build's `exit=0`, and the whole transcript read with its `"messages": []` line and its `exit=0`.
 
 ### Pass / Fail
 
@@ -179,7 +179,7 @@ Copy the frame at four decisive moments: the two row composer after Turn 2, the 
 ### Failure Triage
 
 1. `error: manifest path ... does not exist`: the crate is missing. Read the crate list in the phase 003 spec before running any turn.
-2. The composer draws one bare row with no frame: the body is under `COMPOSER_FRAMED_ROWS`, so the terminal is too short. Resize to 30 rows and read the size breakpoints.
+2. The composer draws with no rule above it: the page is under `COMPOSER_FRAMED_ROWS`, so the terminal is too short. Resize to 30 rows and read the size breakpoints.
 3. The composer draws fewer than six rows with a seven line draft: `chat_draft_drawn_rows` takes its room from the transcript window, so a short body caps the rows below `COMPOSER_MAX_ROWS`. Resize and compare the drawn count with the constant.
 4. `Ctrl+J` sends the line instead of opening a row: the terminal did not grant the disambiguated key, so the line feed arrived as `Enter`. The screen asks for it at start-up with `DISAMBIGUATE_ESCAPE_CODES`; note the terminal as the environment cause, and use the backslash then `Enter` row, which works in every terminal.
 5. A backslash then `Enter` sends: the backslash was not the character before the caret, so the `AfterBackslash` condition never held. Put the caret just after the backslash and press `Enter` again.
@@ -188,9 +188,9 @@ Copy the frame at four decisive moments: the two row composer after Turn 2, the 
 8. `Ctrl+A` or `Ctrl+E` seems to do nothing: the caret alone moves, so watch the cursor cell rather than the text, or repeat the Turn 6 letters that land on either side of the word.
 9. The `stash` mark never appears: the draft was empty and the stash was empty, where the key does nothing. Type a draft first.
 10. `Up` moves the caret up a row instead of recalling: recall happens only from the first row. Recall after `Ctrl+U`, where the draft is empty.
-11. The exit hint reads `Ctrl+D again drops draft`: the status bar is too narrow for the long form. Widen the terminal to 100 columns.
+11. The exit hint reads `Ctrl+D again drops draft`: the status bar is too narrow for the long form. Widen the terminal to 60 columns or more.
 12. The transcript lists a message: a key sent the draft. Read the turn that sent it and check the key table against the terminal's report of it.
-13. The rules draw `>` in place of `❯` and `-` in place of `─`: the screen is in mono or ASCII form, so the glyph falls back. Run at a colour terminal without `--ascii`.
+13. The composer draws `>` in place of `❯` and its rule `-` in place of `─`: the screen is in ASCII form, so the glyphs fall back. Run without `--ascii`.
 
 ---
 
@@ -209,7 +209,7 @@ Copy the frame at four decisive moments: the two row composer after Turn 2, the 
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The Chat rows: `Ctrl+J`, the backslash `Enter`, `Ctrl+S`, `Ctrl+U`, the word and line deletes, the puts back and the caret moves |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/` | The stash swap, the clear that keeps the draft, the history recall, the readline edit and the six row cap |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The drawn draft rows, the caret, the two rules and the `stash` mark on its top rule |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The drawn draft rows, the caret, the rule and the `stash` mark on it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | `COMPOSER_FRAMED_ROWS` and `COMPOSER_MAX_ROWS` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The page's title row, the tab strip that draws the shown tab's state glyph, its name and its `×` close mark, with no message count |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | The key mapping `Ctrl+J` and the backslash `Enter` depend on |

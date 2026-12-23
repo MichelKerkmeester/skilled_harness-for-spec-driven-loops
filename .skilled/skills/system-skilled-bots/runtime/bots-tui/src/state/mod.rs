@@ -6,6 +6,8 @@
 
 /// What needs the operator next: waiting items, bots in attention order and runs not seen yet.
 mod attention;
+/// The card that asks the operator, as a model without drawing.
+pub mod card;
 /// The chat's data and the questions the screen asks about it: searches, held asks and notices.
 mod chat;
 
@@ -35,6 +37,9 @@ mod palette;
 
 /// The status line, the outcome marks, the toasts and the counts the header, the status bar and the pane titles draw.
 pub mod status;
+
+/// The page of standing permissions and the page of another repository.
+pub mod permissions;
 
 /// The bots open as tabs above the page and the pages the inactive ones left behind.
 mod tabs;
@@ -66,8 +71,8 @@ pub use attention::{
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
     file_list_filter, file_list_matches, file_list_passes, held_message, history_matches,
-    notice_key_label, own_turns, print_text, refusal_of, refusal_words, turn_words,
-    words_for_shown, ChatFailed, ChatMode, ChatQueued, ChatSending, ChatView, FileList,
+    letters_are_text, notice_key_label, own_turns, print_text, refusal_of, refusal_words,
+    turn_words, words_for_shown, ChatFailed, ChatMode, ChatQueued, ChatSending, ChatView, FileList,
     HistorySearch, NoticeKey, TranscriptSearch,
 };
 
@@ -94,26 +99,23 @@ pub use identity::{
 };
 
 pub use live::{
-    newer_run, step_count, LiveView, Place, ReaderState, RunStep, StepLine, StepLineKind, StepRows,
-    StepStore, Usage, STEPS_KEPT,
+    live_matches, newer_run, step_count, step_place, step_text, FindRestore, FoundLines, LiveFind,
+    LiveView, Place, ReaderState, RunStep, StepLine, StepLineKind, StepRows, StepStore, Usage,
+    STEPS_KEPT,
 };
 
-pub(crate) use live::newest_run;
+pub(crate) use live::{newest_run, working_run};
 
 pub use messages::{
-    AnswerError, AnswerOk, ChatError, ChatOk, Effect, FailKind, FollowEnd, Msg, Payload, Read,
-    ReadError, Scope, Verb,
+    AnswerCall, AnswerError, AnswerOk, ChatError, ChatOk, Effect, FailKind, FollowEnd, Msg,
+    Payload, PermissionRevoked, Read, ReadError, Scope, TakeBack, Verb, HOLD_SECONDS,
 };
 
-pub use overlay::{
-    bypass_expiry, confirming_bypass, grant_expiry, list_rows, row_label, AnswerFrame, ListRow,
-    Overlay, OverlayView, Part, Phase, QuestionFrame, QuestionSeen, Receipt, BYPASS_HOURS,
-    GRANT_HOURS,
-};
+pub use overlay::{bypass_expiry, Overlay, OverlayView, Phase, Receipt};
 
 pub use palette::{
-    ask_line, initials_at, menu_bot, palette_armed, palette_listed, pause_verb, run_label, Command,
-    MenuEntry, Palette,
+    ask_line, initials_at, menu_bot, palette_armed, palette_listed, pass_offer, pause_verb,
+    run_label, Command, MenuEntry, Palette, PASS_HOURS,
 };
 
 pub(crate) use palette::palette_keys;
@@ -125,12 +127,13 @@ pub use tabs::{
 
 pub use timeline::{
     folded_counts, local_day, page_has_events, page_item_at, page_items, page_schedule, page_stale,
-    page_unread, parked_item_id, shown_timeline, utc_day, PageItem, Shown, Timelines, Unread,
+    page_unread, parked_item_id, run_length, run_standing, shown_timeline, utc_day, PageItem,
+    RunStanding, Shown, Timelines, Unread,
 };
 
 pub use status::{
     bot_count, finished_run, first_run, is_notice, open_count, read_failure_text, spinner_moving,
-    working_count, Announced, AnsweredRow, Finished, Outcome, Source, StatusLine, Toast,
+    working_count, Announced, AnsweredRow, Finished, LastSaid, Outcome, Source, StatusLine, Toast,
     FINISHED_MS, TOAST_MS,
 };
 
@@ -237,8 +240,8 @@ pub struct State {
     pub routines: Remote<Vec<Routine>>,
     /// The `list --json` payload: every bot once with its group, schedule and next fire.
     pub board: Remote<Vec<BoardRow>>,
-    /// The `grants list --json` payload: the standing grants the menu offers to revoke, read each
-    /// time the menu opens and after a revoke lands.
+    /// The `grants list --json` payload: the permissions that stand, read each time the
+    /// menu opens and after one is taken back.
     pub grants: Remote<Vec<StandingGrant>>,
     /// When a refresh last issued the grants read, so the poll reads them at most every
     /// `GRANTS_EVERY_MS` rather than on every pass.
@@ -267,15 +270,30 @@ pub struct State {
     /// The questions the operator closed to write a message. Each one waits closed until the
     /// operator opens it again, so no read takes the keys back from what they write.
     pub closed_questions: Vec<ItemId>,
+    /// Whether the click being handled came right after another one on the same cell, measured on
+    /// the time of the presses. The clock of this state stands still between two ticks.
+    pub click_repeats: bool,
+    /// The questions the operator put off with `Esc`, the one put off first at the front. The key to
+    /// the next question shows each other one before it comes back to these.
+    pub later_questions: Vec<ItemId>,
     /// The decision or choice overlay, when open.
     pub overlay: Option<Overlay>,
     /// The prompt's cursor, reset each time a prompt opens or closes.
     pub overlay_view: OverlayView,
-    /// What the drawn frames showed of the open question, absent until one drew it. Only the loop
-    /// writes it, after a frame reached the terminal.
-    pub question_seen: Option<QuestionSeen>,
     /// The line the last answer given on a card left on its bot's page.
     pub receipt: Option<Receipt>,
+    /// The card that asks for a yes or a no, absent while none is open.
+    pub card: Option<card::Card>,
+    /// The page of standing permissions, absent while it is closed.
+    pub permissions: Option<permissions::PermissionsPage>,
+    /// The page of a question that waits in another repository, absent while it is closed.
+    pub elsewhere: Option<permissions::ElsewherePage>,
+    /// The other repository the pick of the bots list stands on, absent while it stands on a bot.
+    pub panel_elsewhere: Option<permissions::ElsewherePage>,
+    /// `Enter` means something else than on the last frame: the run ended while the question whether
+    /// to stop it stood, or the menu now waits on a confirm line. It waits until a frame has shown
+    /// what it does.
+    pub footer_unseen: bool,
     /// The command menu, when open.
     pub palette: Option<Palette>,
     /// The help panel, absent while it is closed.
@@ -331,6 +349,8 @@ pub struct State {
     pub pending_verbs: Vec<(Verb, BotId)>,
     /// Outcome words drawn on answered rows until a later inbox read.
     pub answered: Vec<AnsweredRow>,
+    /// The newest answer given from this window to each bot.
+    pub last_said: Vec<LastSaid>,
     /// The checkout passed as `--repo`, which names this screen's own identity.
     pub checkout: Option<String>,
     /// The branch the checkout has out, read once a read cycle on the read worker, absent outside
@@ -408,10 +428,16 @@ impl Default for State {
             timelines: Default::default(),
             question_owed: false,
             closed_questions: Default::default(),
+            click_repeats: false,
+            later_questions: Vec::new(),
             overlay: Default::default(),
             overlay_view: Default::default(),
-            question_seen: None,
             receipt: None,
+            card: None,
+            permissions: None,
+            elsewhere: None,
+            panel_elsewhere: None,
+            footer_unseen: false,
             palette: Default::default(),
             help: Default::default(),
             health: None,
@@ -436,6 +462,7 @@ impl Default for State {
             pending_answers: Default::default(),
             pending_verbs: Default::default(),
             answered: Default::default(),
+            last_said: Vec::new(),
             checkout: Default::default(),
             branch: None,
             select: Default::default(),
@@ -564,15 +591,16 @@ impl State {
             && self.overlay.is_none()
             && self.rename.is_none()
             && self.transcript_search.is_none()
+            && self.permissions.is_none()
+            && self.elsewhere.is_none()
             && !self.chat_detail
     }
 
-    /// The key and the name of the view the frame does not draw, absent where it draws both.
-    pub fn other_view(&self) -> Option<&'static str> {
-        self.one_view().then(|| match self.list_shown() {
-            true => "Tab Page",
-            false => "Tab List",
-        })
+    /// The other repository the pick of the bots list stands on, while the list holds the keys.
+    pub fn picked_elsewhere(&self) -> Option<&permissions::ElsewherePage> {
+        self.panel_elsewhere
+            .as_ref()
+            .filter(|_| self.zone == Zone::Panel && self.chat_view.mode == ChatMode::Main)
     }
 
     /// Whether the frame gives each pane a title row of its own under a rule beneath the header

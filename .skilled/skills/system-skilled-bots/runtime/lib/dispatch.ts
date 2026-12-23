@@ -461,7 +461,8 @@ function quotedText(text: string, start: number): string | null {
 /**
  * The entries of a dotenv file, one per line. A value of several lines comes
  * a second time under a name of its own, with real line breaks where the file
- * writes `\n`, because a program prints such a key line by line.
+ * writes `\n`, because a program prints such a key line by line. So does a
+ * quoted value with a comment behind it, bare, as a program reads it.
  */
 function parseDotenv(text: string): Array<[string, string]> {
   const pairs: Array<[string, string]> = [];
@@ -479,6 +480,7 @@ function parseDotenv(text: string): Array<[string, string]> {
     }
     pairs.push([key, value]);
     const quoted = /^["']/.test(rest) ? quotedText(lf, lineEnd - rest.length) : null;
+    if (quoted !== null && !quoted.includes('\n') && quoted !== value) pairs.push([`${key} (bare value)`, quoted]);
     const decoded = (quoted ?? value).replace(/(?:\\r)?\\n/g, '\n');
     if (decoded.includes('\n')) pairs.push([`${key} (line breaks)`, decoded]);
   }
@@ -902,7 +904,7 @@ export function buildBotPrompt(input: {
     {
       name: 'decision-marker',
       lines: [
-        `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess. Before an action that sends a message, merges, deploys or uses credentials, print one ${ARGS_MARKER.trim()} <json> line after the options with the exact arguments.`,
+        `If you reach a decision only a person can make, print one line that starts with ${DECISION_MARKER.trim()} followed by the question, then optionally one ${OPTION_MARKER.trim()} line per choice, and stop. Do not guess. Before an action that deletes, sends, shares, posts, merges, deploys, pays or uses credentials, or any other action that needs a yes, print the question and then one ${ARGS_MARKER.trim()} <json> line with exactly what you will do: {"command":"..."} for a command, {"plan":["..."]} for a plan, else one field per detail. Print no ${OPTION_MARKER.trim()} line beside ${ARGS_MARKER.trim()}: the person answers yes or no.`,
       ],
     },
     {

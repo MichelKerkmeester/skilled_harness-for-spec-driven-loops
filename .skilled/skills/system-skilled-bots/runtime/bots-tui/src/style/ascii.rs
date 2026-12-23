@@ -35,6 +35,22 @@ pub fn ascii_symbol(symbol: &str) -> Option<&'static str> {
         "\u{25cc}" => "o",
         "\u{2298}" => "-",
         "\u{23bf}" => "\\",
+        // The sign that joins the lines of a command. A shell reads a semicolon there the same way.
+        "\u{23ce}" => ";",
+        // The marks that carry a meaning keep it, whoever wrote them into the row.
+        "\u{2713}" => "+",
+        "\u{25cb}" => ".",
+        "\u{273b}" => "~",
+        "\u{25cf}" => "=",
+        "\u{25e6}" => "-",
+        "\u{2022}" => "-",
+        "\u{21aa}" => "\\",
+        // One cell holds no bracket, so a fold mark that reaches this pass keeps only its sign.
+        "\u{25b8}" => "+",
+        "\u{25be}" => "-",
+        "\u{201c}" | "\u{201d}" => "\"",
+        // A dashed rule stays a rule and not a row of corners.
+        "\u{254c}" => "-",
         other => {
             let mut chars = other.chars();
             match (chars.next(), chars.next()) {
@@ -74,10 +90,22 @@ mod tests {
         assert_eq!(ascii_symbol("\u{25cc}"), Some("o"));
         assert_eq!(ascii_symbol("\u{2298}"), Some("-"));
         assert_eq!(ascii_symbol("\u{23bf}"), Some("\\"));
+        assert_eq!(ascii_symbol("\u{23ce}"), Some(";"));
         assert_eq!(ascii_symbol("\u{250c}"), Some("+"));
         assert_eq!(ascii_symbol("\u{2514}"), Some("+"));
         assert_eq!(ascii_symbol("\u{257f}"), Some("+"));
-        assert_eq!(ascii_symbol("\u{2713}"), Some("?"));
+        assert_eq!(ascii_symbol("\u{2713}"), Some("+"));
+        assert_eq!(ascii_symbol("\u{25cb}"), Some("."));
+        assert_eq!(ascii_symbol("\u{273b}"), Some("~"));
+        assert_eq!(ascii_symbol("\u{25cf}"), Some("="));
+        assert_eq!(ascii_symbol("\u{25e6}"), Some("-"));
+        assert_eq!(ascii_symbol("\u{21aa}"), Some("\\"));
+        assert_eq!(ascii_symbol("\u{25b8}"), Some("+"));
+        assert_eq!(ascii_symbol("\u{25be}"), Some("-"));
+        assert_eq!(ascii_symbol("\u{201c}"), Some("\""));
+        assert_eq!(ascii_symbol("\u{201d}"), Some("\""));
+        assert_eq!(ascii_symbol("\u{254c}"), Some("-"));
+        assert_eq!(ascii_symbol("\u{2605}"), Some("?"));
         assert_eq!(ascii_symbol("\u{1f680}"), Some("?"));
         assert_eq!(ascii_symbol("caf\u{e9}"), Some("?"));
 

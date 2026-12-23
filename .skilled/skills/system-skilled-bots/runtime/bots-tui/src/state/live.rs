@@ -10,12 +10,13 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use crate::ids::{BotId, EpochMs};
-use crate::model::{parse_utc, RunEntry, StepRecord, TimelineEntry};
-use crate::text::plain_output;
+use crate::ids::{BotId, EpochMs, ItemId};
+use crate::model::{parse_utc, InboxItem, RunEntry, StepCut, StepRecord, TimelineEntry};
+use crate::text::markdown::MdLine;
+use crate::text::{count, plain_output};
 
 use super::messages::FollowEnd;
-use super::{shown_timeline, State};
+use super::{bot_working, shown_bot, shown_timeline, waiting_items, State};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES AND CONSTANTS
@@ -61,6 +62,9 @@ pub struct StepStore {
     pub reader: ReaderState,
     /// How the last follow ended, absent while one is out and before the first.
     pub outcome: Option<FollowEnd>,
+    /// Whether the last read broke and no record came since. A read that is tried again keeps it,
+    /// so the words about it do not flicker.
+    pub failing: bool,
 }
 
 /// Whether a follow is out.
@@ -104,12 +108,60 @@ pub struct LiveView {
     pub run: Option<String>,
     /// The number of the picked step, absent before one is picked.
     pub picked: Option<u64>,
-    /// The numbers of the steps drawn open.
+    /// The question whose card the view was opened from, which closing the view opens again.
+    pub card: Option<ItemId>,
+    /// Whether every step is drawn open, the ones that still come among them.
+    pub open_all: bool,
+    /// The numbers of the steps that differ from `open_all`: the ones drawn open while it is off,
+    /// the ones drawn folded while it is on.
     pub open: BTreeSet<u64>,
+    /// Whether the status row asks if the run must stop.
+    pub stopping: bool,
     /// Where the view stands in the steps.
     pub place: Place,
     /// The wrapped rows of each step, by its number.
     pub rows: BTreeMap<u64, StepRows>,
+    /// The find in the steps, absent while it is closed.
+    pub find: Option<LiveFind>,
+}
+
+/// The find in the live view's steps.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct LiveFind {
+    /// The text looked for.
+    pub query: String,
+    /// Whether the letters still go into the text.
+    pub typing: bool,
+    /// The match last gone to, as `live_matches` names it, absent before the first.
+    pub at: Option<(u64, usize)>,
+    /// The view as it was when the find opened, which closing the find gives back.
+    pub restore: FindRestore,
+    /// What was found in each step, kept because a long run is too much text to read for a frame.
+    pub found: BTreeMap<u64, FoundLines>,
+}
+
+/// What a find changes of the view: its place, its picked step and the steps drawn open.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FindRestore {
+    /// Where the view stood.
+    pub place: Place,
+    /// The picked step.
+    pub picked: Option<u64>,
+    /// Whether every step was drawn open.
+    pub open_all: bool,
+    /// The steps that differed from that.
+    pub open: BTreeSet<u64>,
+}
+
+/// The lines of one step that hold the text of a find, and what they were looked up for.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FoundLines {
+    /// The step's record number.
+    pub seq: u64,
+    /// Whether the steps were wide enough for the line numbers of a patch.
+    pub wide: bool,
+    /// The lines, top to bottom.
+    pub lines: Vec<usize>,
 }
 
 /// Where the live view stands in the steps.
@@ -138,17 +190,35 @@ pub struct StepRows {
     pub width: u16,
     /// Whether the step was open.
     pub open: bool,
+    /// How many rows of a thought or of speech were kept folded.
+    pub words: usize,
+    /// Whether a thought without words had a row of its own.
+    pub withheld: bool,
+    /// Whether the blank row under the step was left out, because nothing stands below it.
+    pub bare: bool,
+    /// Whether code in the step's words draws in one color.
+    pub plain_code: bool,
     /// The rows.
     pub lines: Vec<StepLine>,
 }
 
 /// One row of a step: plain text and what it is, never a color.
+///
+/// A row about the run itself also names its clock time, its verb and its fact.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct StepLine {
     /// What the row holds.
     pub kind: StepLineKind,
     /// The row's words.
     pub text: String,
+    /// The same words with what each run of them means, on a row of a thought or of speech.
+    pub md: Option<MdLine>,
+    /// The instant a row about the run stands for.
+    pub at: Option<EpochMs>,
+    /// The word that opens a row about the run.
+    pub verb: &'static str,
+    /// The fact at the right edge of a row about the run.
+    pub fact: String,
 }
 
 /// What one row of a step holds.
@@ -165,11 +235,44 @@ pub enum StepLineKind {
     Removed,
     /// The count of rows that are folded or were cut.
     More,
+    /// A sentence of the view about the run, over the first step or under the last one. A row that
+    /// opens on a space goes on with the sentence above it.
+    Note,
+    /// The sentence over the steps that says why there is no thinking to read.
+    NoThinking,
+    /// The row that says what the run does now, though no tool runs.
+    Busy,
+    /// The question the run ended on.
+    Asks,
 }
 
 // ───────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
+
+impl StepLine {
+    /// A row that holds nothing but its words.
+    pub fn new(kind: StepLineKind, text: impl Into<String>) -> Self {
+        StepLine {
+            kind,
+            text: text.into(),
+            ..StepLine::default()
+        }
+    }
+
+    /// Whether this is the blank row that sets a step apart from the next one.
+    pub(crate) fn is_blank(&self) -> bool {
+        self.kind == StepLineKind::Body && self.text.is_empty() && self.md.is_none()
+    }
+
+    /// Whether the row is about the run and belongs to no step.
+    pub(crate) fn is_note(&self) -> bool {
+        matches!(
+            self.kind,
+            StepLineKind::Note | StepLineKind::NoThinking | StepLineKind::Busy | StepLineKind::Asks
+        )
+    }
+}
 
 impl StepStore {
     /// Takes one record in: it updates the step with its type and id, or becomes a new one.
@@ -178,6 +281,7 @@ impl StepStore {
     /// terminal. A type this build does not know is left out.
     pub fn add(&mut self, record: StepRecord) {
         let record = cleaned(record);
+        self.failing = false;
         self.last_seq = self.last_seq.max(record.seq);
         match record.record.as_str() {
             "run" => {
@@ -197,6 +301,7 @@ impl StepStore {
     /// Notes how the follow ended, with its line cleaned as every other text.
     pub fn finish(&mut self, end: FollowEnd) {
         self.reader = ReaderState::Idle;
+        self.failing = matches!(end, FollowEnd::Failed(_));
         self.outcome = Some(match end {
             FollowEnd::Failed(line) => FollowEnd::Failed(one_line(&line)),
             end => end,
@@ -269,7 +374,65 @@ impl StepStore {
     }
 }
 
+impl State {
+    /// The run whose steps are read, as the shown bot's page names it.
+    pub(crate) fn read_run(&self) -> Option<&RunEntry> {
+        let run_id = self.steps.run_id.as_ref()?;
+        let page = shown_timeline(self)?.payload.as_ref()?;
+        page.entries.iter().find_map(|entry| match entry {
+            TimelineEntry::Run(run) if run.run_id.as_ref() == Some(run_id) => Some(run),
+            _ => None,
+        })
+    }
+
+    /// Whether the run whose steps are read is over, so nothing of it is live any more.
+    ///
+    /// Its own last record says it first. Before that record is read the page says it.
+    pub fn live_over(&self) -> bool {
+        let steps = &self.steps;
+        let ended = matches!(
+            steps.outcome,
+            Some(FollowEnd::NoEnd | FollowEnd::NothingKept | FollowEnd::NoRun)
+        );
+        if steps.end.is_some() || ended {
+            return true;
+        }
+        match self.read_run() {
+            Some(run) => run.state != "working",
+            None => {
+                steps.run.is_none() && !shown_bot(self).is_some_and(|bot| bot_working(self, bot))
+            }
+        }
+    }
+
+    /// The question the run whose steps are read ended on, absent once it no longer waits. A newer
+    /// run may have asked what waits now, so an older run never claims it.
+    pub fn live_question(&self) -> Option<&InboxItem> {
+        let asked = self.steps.end.as_ref()?.outcome.as_deref() == Some("awaiting-decision");
+        let newest = newest_run(self).and_then(|run| run.run_id.as_ref());
+        if !asked || newest > self.steps.run_id.as_ref() {
+            return None;
+        }
+        let bot = shown_bot(self)?;
+        let mut waiting = waiting_items(self).into_iter();
+        waiting.find(|item| item.bot_id == bot)
+    }
+}
+
 impl LiveView {
+    /// Whether a step is drawn open.
+    pub fn is_open(&self, step: u64) -> bool {
+        self.open.contains(&step) != self.open_all
+    }
+
+    /// Draws a step open or folded, whatever the others are.
+    pub(crate) fn set_open(&mut self, step: u64, open: bool) {
+        match open == self.open_all {
+            true => self.open.remove(&step),
+            false => self.open.insert(step),
+        };
+    }
+
     /// The rows a window this tall draws, top to bottom: each step's number and the index of its
     /// row in `rows`. The keys and the drawing both read it, so a key acts on what the eye sees.
     pub fn window(&self, height: usize) -> Vec<(u64, usize)> {
@@ -337,6 +500,12 @@ pub(crate) fn newest_run(state: &State) -> Option<&RunEntry> {
     working.or_else(|| runs().max_by(newest))
 }
 
+/// The run the shown bot works on, absent while none does. A run with a reason has lost its runner,
+/// so no step of it comes any more.
+pub(crate) fn working_run(state: &State) -> Option<&RunEntry> {
+    newest_run(state).filter(|run| run.state == "working" && run.reason.is_none())
+}
+
 /// The run of the shown bot that started after the one whose steps are read, absent while there is
 /// none. A view that was opened for one run stays with it, so it has none either.
 pub fn newer_run(state: &State) -> Option<String> {
@@ -356,6 +525,64 @@ pub fn newer_run(state: &State) -> Option<String> {
 pub fn step_count(store: &StepStore) -> usize {
     let kept = store.steps.iter().filter(|step| is_counted(&step.record));
     store.dropped_counted + kept.count()
+}
+
+/// The place of a step among the counted ones, so `step_place` of the last one is `step_count`. A
+/// step that is not counted has the place of the counted one before it.
+pub fn step_place(store: &StepStore, number: u64) -> usize {
+    let before = store.steps.iter().take_while(|step| step.number <= number);
+    store.dropped_counted + before.filter(|step| is_counted(&step.record)).count()
+}
+
+/// Every match of a find, oldest first: the number of its step and its line in that step.
+pub fn live_matches(find: &LiveFind) -> impl DoubleEndedIterator<Item = (u64, usize)> + '_ {
+    let steps = find.found.iter();
+    steps.flat_map(|(step, found)| found.lines.iter().map(|line| (*step, *line)))
+}
+
+/// All the store keeps of one step, as text to copy: its title and its whole body, with a line at
+/// the place where something was cut. No fold and no wrap of the drawn rows is in it.
+pub fn step_text(step: &RunStep) -> String {
+    let record = &step.record;
+    let mut parts: Vec<String> = Vec::new();
+    let title = record.title.as_ref().filter(|title| !title.is_empty());
+    parts.extend(title.or(record.name.as_ref()).cloned());
+    parts.extend(record.why.clone());
+    for file in record.files.iter().flatten() {
+        parts.push(format!("{} {}", file.change, file.path));
+        let patch = file.patch.as_deref();
+        parts.extend(patch.map(|patch| with_cut_note(patch, file.cut.as_ref())));
+    }
+    for item in record.items.iter().flatten() {
+        parts.push(format!("[{}] {}", item.state, item.text));
+    }
+    for body in [&record.text, &record.output].into_iter().flatten() {
+        parts.push(with_cut_note(body, record.cut.as_ref()));
+    }
+    let parts = parts.iter().map(|part| part.trim_end());
+    let parts: Vec<&str> = parts.filter(|part| !part.is_empty()).collect();
+    parts.join("\n")
+}
+
+/// A text with a line that says what was cut, at the place it was cut from.
+fn with_cut_note(text: &str, cut: Option<&StepCut>) -> String {
+    let note = match cut {
+        Some(cut) if cut.by_cli => "(The CLI cut this output)".to_string(),
+        Some(cut) if cut.lines > 0 => {
+            format!("(middle cut, {})", count(cut.lines, "line", "lines"))
+        }
+        Some(cut) if cut.chars > 0 => {
+            format!(
+                "(middle cut, {})",
+                count(cut.chars, "character", "characters")
+            )
+        }
+        _ => return text.to_string(),
+    };
+    let mut lines: Vec<&str> = text.trim_end().split('\n').collect();
+    let at = cut.map_or(0, |cut| cut.at).min(lines.len());
+    lines.insert(at, &note);
+    lines.join("\n")
 }
 
 fn is_counted(record: &StepRecord) -> bool {
@@ -527,6 +754,31 @@ mod tests {
             store.add(serde_json::from_str(line).unwrap_or_else(|error| panic!("{line}: {error}")));
         }
         store
+    }
+
+    /// Opening every step flips what the set of single steps means, so one step can still be folded
+    /// alone and the ones that come later open too.
+    #[test]
+    fn one_step_folds_alone_while_all_are_open() {
+        let mut live = LiveView::default();
+        live.set_open(3, true);
+        assert!(live.is_open(3) && !live.is_open(4));
+        live.set_open(3, false);
+        assert!(live.open.is_empty());
+        live.open_all = true;
+        live.set_open(3, false);
+        assert!(!live.is_open(3) && live.is_open(4) && live.is_open(900));
+    }
+
+    /// A read that broke stays said while it is tried again and until a record comes.
+    #[test]
+    fn a_broken_read_is_known_until_a_record_comes() {
+        let mut store = StepStore::default();
+        store.finish(FollowEnd::Failed("bots: steps-unreadable".to_string()));
+        store.outcome = None;
+        assert!(store.failing);
+        store.add(StepRecord::default());
+        assert!(!store.failing);
     }
 
     /// The sample run the fake CLI prints.

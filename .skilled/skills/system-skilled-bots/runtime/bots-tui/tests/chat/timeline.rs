@@ -10,7 +10,10 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use bots_tui::state::State;
+use bots_tui::keys::Key;
+use bots_tui::model::{ActivityGroup, ActivityRow, RunState};
+use bots_tui::state::{ChatMode, Msg, State};
+use bots_tui::update::update;
 
 use crate::support::{self, draw_frame, land_chat, land_show, timeline};
 
@@ -55,12 +58,12 @@ fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
     let frame = draw_frame(&page(120, 36), 120, 36);
     let drawn = frame.join("\n");
     let schedule = row_of(&frame, "every day at 09:00").unwrap_or_else(|| panic!("{drawn}"));
-    let failed = row_of(&frame, "run failed").unwrap_or_else(|| panic!("{drawn}"));
-    let today = row_of(&frame, " Today ").unwrap_or_else(|| panic!("{drawn}"));
+    let failed = row_of(&frame, "\u{d7} failed").unwrap_or_else(|| panic!("{drawn}"));
+    let today = row_of(&frame, " Today").unwrap_or_else(|| panic!("{drawn}"));
     let asked = row_of(&frame, "what changed on main").unwrap_or_else(|| panic!("{drawn}"));
-    let working = row_of(&frame, "run working").unwrap_or_else(|| panic!("{drawn}"));
+    let working = row_of(&frame, "\u{25d0} working").unwrap_or_else(|| panic!("{drawn}"));
     let card = row_of(&frame, "hello asks").unwrap_or_else(|| panic!("{drawn}"));
-    let composer = row_of(&frame, "Enter to type")
+    let composer = row_of(&frame, "Answer hello")
         .and_then(|at| at.checked_sub(1))
         .unwrap_or_else(|| panic!("{drawn}"));
     assert!(
@@ -69,7 +72,7 @@ fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
     );
     assert!(working < card && card < composer, "{drawn}");
     // Nothing of the conversation stands between the card's last line and the composer's rule.
-    let answers = row_of(&frame, "  Deny").unwrap_or_else(|| panic!("{drawn}"));
+    let answers = row_of(&frame, "Ship the release?").unwrap_or_else(|| panic!("{drawn}"));
     assert!(
         frame[answers + 1..composer]
             .iter()
@@ -95,8 +98,8 @@ fn card_once_draws_the_open_question_one_time() {
     assert_eq!(rows_with(&frame, "Ship the release?"), 1, "{drawn}");
     assert_eq!(rows_with(&frame, "hello asks"), 1, "{drawn}");
     assert!(drawn.contains("Expires in 23h"), "{drawn}");
-    assert_eq!(rows_with(&frame, "  Approve once"), 1, "{drawn}");
-    assert_eq!(rows_with(&frame, "  Deny"), 1, "{drawn}");
+    // At rest it names no answer: those stand on the card that `Enter` opens.
+    assert_eq!(rows_with(&frame, "1  Yes"), 0, "{drawn}");
 }
 
 /// A question the chat parked is stored twice, as the parked message and as the item; the page
@@ -165,13 +168,8 @@ fn runs_unavailable_keeps_a_stale_page_and_names_a_first_failure() {
     let frame = draw_frame(&state, 124, 36);
     let drawn = frame.join("\n");
     let schedule = row_of(&frame, "every day at 09:00").unwrap_or_else(|| panic!("{drawn}"));
-    // The stale word stands in front of the schedule line's keys.
-    assert!(
-        frame[schedule]
-            .trim_end()
-            .ends_with("stale   e Edit  p Pause"),
-        "{drawn}"
-    );
+    // The stale word ends the schedule line, which names no key.
+    assert!(frame[schedule].trim_end().ends_with("stale"), "{drawn}");
     assert!(drawn.contains("hello asks"), "{drawn}");
 
     let mut first = support::base(120, 36);
@@ -225,8 +223,8 @@ fn day_lines_follow_the_operators_own_day() {
     let noon = row_of(&frame, "noon push").unwrap_or_else(|| panic!("{drawn}"));
     let evening = row_of(&frame, "evening push").unwrap_or_else(|| panic!("{drawn}"));
     let night = row_of(&frame, "night push").unwrap_or_else(|| panic!("{drawn}"));
-    let today = row_of(&frame, " Today ").unwrap_or_else(|| panic!("{drawn}"));
-    assert_eq!(rows_with(&frame, " Today "), 1, "{drawn}");
+    let today = row_of(&frame, " Today").unwrap_or_else(|| panic!("{drawn}"));
+    assert_eq!(rows_with(&frame, " Today"), 1, "{drawn}");
     assert!(
         noon < evening && evening < today && today < night,
         "{drawn}"
@@ -241,9 +239,59 @@ fn timeline_order_draws_runs_on_a_page_with_no_turn() {
     land_chat(&mut state, "chat-empty.json");
     land_show(&mut state, Ok(timeline("show-hello.json")));
     let drawn = draw_frame(&state, 120, 36).join("\n");
-    assert!(drawn.contains("run failed"), "{drawn}");
-    assert!(drawn.contains("run working"), "{drawn}");
+    assert!(drawn.contains("\u{d7} failed"), "{drawn}");
+    assert!(drawn.contains("\u{25d0} working"), "{drawn}");
     assert!(drawn.contains("every day at 09:00"), "{drawn}");
+}
+
+/// The question to stop a run stands on the page while the talk still loads and has no row for that
+/// run, and once the talk is there it stands in the row of the run alone.
+#[test]
+fn the_stop_question_stands_on_a_page_that_loads() {
+    for cols in [80u16, 46, 32] {
+        for loads in [true, false] {
+            let mut state = match loads {
+                true => support::base(cols, 24),
+                false => page(cols, 24),
+            };
+            state.activity.last_ok_at = Some(state.now);
+            state.activity.rows = vec![ActivityGroup {
+                rows: vec![ActivityRow {
+                    identity: "hello".to_string(),
+                    bot_id: "hello".to_string(),
+                    at: "2026-11-25T21:13:00.000Z".to_string(),
+                    state: RunState::Working,
+                    run_id: Some("20261125T211300Z-0a1b2c3d".to_string()),
+                    ..ActivityRow::default()
+                }],
+                ..ActivityGroup::default()
+            }];
+            update(&mut state, Msg::Key(Key::Ctrl('c')));
+            let frame = draw_frame(&state, cols, 24);
+            let drawn = frame.join("\n");
+            assert_eq!(
+                rows_with(&frame, "Stop hello?"),
+                1,
+                "{cols}, {loads}:\n{drawn}"
+            );
+        }
+    }
+}
+
+/// A draft that is kept stands on the page, and the next letter joins what stands there.
+#[test]
+fn a_kept_draft_stays_on_the_page() {
+    let mut state = page(80, 24);
+    support::no_question(&mut state);
+    for letter in "abc".chars() {
+        update(&mut state, Msg::Key(Key::Char(letter)));
+    }
+    update(&mut state, Msg::Key(Key::Esc));
+    assert_eq!(state.chat_view.mode, ChatMode::Main);
+    let frame = draw_frame(&state, 80, 24);
+    assert_eq!(rows_with(&frame, "❯ abc"), 1, "{}", frame.join("\n"));
+    update(&mut state, Msg::Key(Key::Char('d')));
+    assert_eq!(state.chat_view.draft, "abcd");
 }
 
 /// On a short screen the tab strip stands on the page's title row and keeps the bot's name and
@@ -263,43 +311,26 @@ fn the_title_on_a_rule_keeps_its_key_whole() {
             "{cols}x{rows}: {page:?}"
         );
         assert!(
-            !page.contains("Alt+N") && !page.contains("Needs you"),
+            !page.contains("Ctrl+N") && !page.contains("Needs you"),
             "{page:?}"
         );
     }
 }
-/// The schedule line's own keys stand at the pane's right edge in one column at a wide and a
-/// narrow size, with no page title key repeating them above.
+/// The schedule line names no key at a wide or a narrow size: the ones that edit and pause a bot
+/// stand in the footer of the bots list. Below 60 columns the line gives its row to the talk.
 #[test]
-fn the_title_and_schedule_lines_end_in_one_column() {
+fn the_schedule_line_names_no_key() {
     for (cols, rows) in [(140u16, 40u16), (80, 24)] {
         let state = page(cols, rows);
         let frame = draw_frame(&state, cols, rows);
-        if cols >= 140 {
-            let row = row_of(&frame, "e Edit  p Pause").unwrap_or_else(|| {
-                panic!(
-                    "{cols}x{rows} draws no schedule keys:\n{}",
-                    frame.join("\n")
-                )
-            });
-            let page = on_page(&frame[row]).trim_end();
-            assert!(page.ends_with("e Edit  p Pause"), "{cols}x{rows}: {page:?}");
-        } else {
-            let row = row_of(&frame, "every day at 09:00").unwrap_or_else(|| {
-                panic!(
-                    "{cols}x{rows} draws no schedule line:\n{}",
-                    frame.join("\n")
-                )
-            });
-            let page = on_page(&frame[row]);
-            assert!(
-                !page.contains("e Edit") && !page.contains("\u{2026}"),
-                "{cols}x{rows}: a narrow schedule line does not drop its keys whole: {page:?}"
-            );
-        }
+        let row = row_of(&frame, "every day at 09:00")
+            .unwrap_or_else(|| panic!("{cols}x{rows}:\n{}", frame.join("\n")));
+        let page = on_page(&frame[row]);
         assert!(
-            !frame.join("\n").contains("next waiting"),
-            "{cols}x{rows}: an old page title key is drawn"
+            !page.contains("Edit") && !page.contains("Pause"),
+            "{cols}x{rows}: {page:?}"
         );
     }
+    let narrow = draw_frame(&page(46, 24), 46, 24).join("\n");
+    assert!(!narrow.contains("every day at 09:00"), "{narrow}");
 }

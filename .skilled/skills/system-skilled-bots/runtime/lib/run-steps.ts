@@ -340,8 +340,9 @@ function spoken(id: unknown, content: unknown): LooseStep[] {
   return text ? [{ type: 'say', id, text }] : [];
 }
 
-function thinking(id: unknown, form: 'text' | 'summary', text: unknown, parent?: unknown): LooseStep {
-  return text ? { type: 'thinking', id, form, text, parent } : { type: 'thinking', id, form: 'withheld', parent };
+function thinking(id: unknown, form: 'text' | 'summary', text: unknown, parent?: unknown, ms?: unknown): LooseStep {
+  // A runtime that withholds the words still says how long it thought.
+  return text ? { type: 'thinking', id, form, text, parent, ms } : { type: 'thinking', id, form: 'withheld', parent, ms };
 }
 
 /** A to-do list as Claude Code and OpenCode write it. The whole list comes each time, so it has one id. */
@@ -445,9 +446,9 @@ function createClaudeReader(): StepReader {
   const todoCalls = new Set<unknown>();
   const denied = new Set<unknown>();
 
-  const readBlock = (block: Raw, id: string, parent: unknown): LooseStep[] => {
-    if (block.type === 'thinking') return [thinking(id, 'summary', block.thinking, parent)];
-    if (block.type === 'redacted_thinking') return [thinking(id, 'summary', undefined, parent)];
+  const readBlock = (block: Raw, id: string, parent: unknown, ms: unknown): LooseStep[] => {
+    if (block.type === 'thinking') return [thinking(id, 'summary', block.thinking, parent, ms)];
+    if (block.type === 'redacted_thinking') return [thinking(id, 'summary', undefined, parent, ms)];
     if (block.type === 'text') return [{ type: 'say', id, text: block.text, parent }];
     if (block.type !== 'tool_use') return [];
     if (block.name === 'TodoWrite') {
@@ -499,7 +500,7 @@ function createClaudeReader(): StepReader {
     const message = asObject(rawMessage);
     const parent = rest.parent_tool_use_id ?? undefined;
     const blocks = asObjects(message.content);
-    if (type === 'assistant') return blocks.flatMap((block, index) => readBlock(block, `${message.id}:${rest.uuid}:${index}`, parent));
+    if (type === 'assistant') return blocks.flatMap((block, index) => readBlock(block, `${message.id}:${rest.uuid}:${index}`, parent, rest.thinking_duration_ms));
     if (type !== 'user') return null;
     const results = blocks.filter((block) => block.type === 'tool_result' && !todoCalls.has(block.tool_use_id));
     // The detail belongs to the one result of the line. With several it is not known to which.
@@ -543,8 +544,12 @@ function readOpencode(event: unknown): LooseStep[] | null {
       return [];
     case 'text':
       return [{ type: 'say', id: part.id, text: part.text }];
-    case 'reasoning':
-      return [thinking(part.id, 'text', part.text)];
+    case 'reasoning': {
+      const { start, end } = asObject(part.time);
+      // A time with one end missing would read as a count from 1970.
+      const ms = typeof start === 'number' && typeof end === 'number' ? end - start : undefined;
+      return [thinking(part.id, 'text', part.text, undefined, ms)];
+    }
     case 'tool_use':
       return [readOpencodeTool(part)];
     case 'step_finish': {

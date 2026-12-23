@@ -160,6 +160,35 @@ export function parseMemory(text: string): { entries: MemoryEntry[]; skippedLine
   return { entries, skippedLines };
 }
 
+/**
+ * The characters a terminal does not show: the C0 and C1 controls other than
+ * tab, line feed and carriage return, and DEL, because a terminal acts on them
+ * rather than showing them, the line and paragraph separators, the direction
+ * marks, overrides and isolates, the zero-width spaces and joiners, the
+ * invisible operators, the soft hyphen, the byte order mark, the letters of
+ * other scripts that draw as nothing, and the tag characters with the block
+ * behind them, which can spell a whole instruction nobody sees. The sixteen
+ * variation selectors of ordinary emoji are absent on purpose.
+ */
+const HIDDEN_CHARACTER = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u00AD\u034F\u061C\u115F\u1160\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\u3164\uFEFF\uFFA0\u{E0000}-\u{E0FFF}]/u;
+
+/**
+ * The first character a terminal would not show, with its code point and its
+ * 1-based line, so a refusal names where to look.
+ *
+ * @returns The first hit, or null when the text holds none.
+ */
+export function findHiddenCharacter(text: string): { codePoint: string; line: number } | null {
+  const lines = text.split('\n');
+  for (let index = 0; index < lines.length; index += 1) {
+    const found = HIDDEN_CHARACTER.exec(lines[index]);
+    if (found === null) continue;
+    const code = found[0].codePointAt(0) ?? 0;
+    return { codePoint: `U+${code.toString(16).toUpperCase().padStart(4, '0')}`, line: index + 1 };
+  }
+  return null;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. READ & RENDER
 // ───────────────────────────────────────────────────────────────────
@@ -263,7 +292,7 @@ function invalidField(entry: MemoryEntryInput, text: string): string | null {
 
 /**
  * Check an append without writing. The order is the protocol's: the text
- * length, the fields, the entry bound, then the byte bound.
+ * length, the fields, the characters, the entry bound, then the byte bound.
  *
  * @returns The line to append and the counts it would leave, or a refusal.
  */
@@ -276,6 +305,11 @@ export function checkMemoryAppend(
   if (text.length > MEMORY_LIMITS.text) return { ok: false, reason: 'memory-entry-too-long', detail: String(text.length) };
   const invalid = invalidField(entry, text);
   if (invalid !== null) return { ok: false, reason: 'memory-entry-invalid', detail: invalid };
+  // A fact goes into every later prompt, so nobody may confirm text they could not see.
+  const hidden = findHiddenCharacter(text);
+  if (hidden !== null) {
+    return { ok: false, reason: 'memory-hidden-character', detail: `${hidden.codePoint} at line ${hidden.line}` };
+  }
 
   const current = readTextOrEmpty(path);
   const parsed = parseMemory(current);

@@ -323,11 +323,16 @@ pub(super) fn chat_first_choice(state: &mut State) -> bool {
     let bots = chat_bots(state);
     if state.start_on_chat && !bots.is_empty() {
         state.start_on_chat = false;
-        let on_list = state.one_view() && state.chat_view.draft.trim().is_empty();
+        let remembered = start_bot(state, &bots);
+        // With no bot remembered the list holds the keys, on the bot that needs the operator most.
+        let on_list =
+            remembered.is_none() || state.one_view() && state.chat_view.draft.trim().is_empty();
         if on_list {
             state.zone = Zone::Panel;
         }
-        let Some(bot) = start_bot(state, &bots) else {
+        let listed = crate::state::bots_by_attention(state);
+        let first = listed.first().map(|row| BotId(row.bot_id.clone()));
+        let Some(bot) = remembered.or(first) else {
             return false;
         };
         state.chat_view.bot = Some(bot.clone());
@@ -436,6 +441,8 @@ pub(super) fn draft_failed_run(state: &mut State) -> Vec<Effect> {
         return Vec::new();
     };
     close_chat_lines(state);
+    // Asked from a run's detail, the line stands on the page under it.
+    super::lists::leave_sheets(state);
     let effects = choose_chat_bot(state, bot);
     let view = &mut state.chat_view;
     // A recalled sent line stands in the composer over the draft it kept aside, and that kept
@@ -445,9 +452,12 @@ pub(super) fn draft_failed_run(state: &mut State) -> Vec<Effect> {
     }
     let notice = if view.draft.is_empty() || view.draft == line {
         view.draft = line;
+        view.draft_answers = None;
         None
     } else if view.stash.is_empty() {
         view.stash = std::mem::replace(&mut view.draft, line);
+        // The words set aside may have answered a question on the page, and this line never does.
+        view.draft_answers = None;
         Some("Your draft is set aside; Ctrl+S brings it back")
     } else {
         Some("The composer holds a draft and a set-aside one, so the question was not written")
@@ -482,6 +492,16 @@ pub fn on_chat_action(state: &mut State, action: Action) -> Vec<Effect> {
 
 /// The chat pane's actions before the chip rule is applied.
 pub(super) fn chat_action(state: &mut State, action: Action) -> Vec<Effect> {
+    let sends = matches!(action, Action::SendText | Action::QueueText);
+    if sends && state.chat_view.mode == ChatMode::Typing {
+        // The bot refuses every message while its question is open, so `Enter` leads to it.
+        if let Some(effects) = super::lists::answer_with_draft(state) {
+            return effects;
+        }
+        if super::lists::hold_for_unread_question(state) {
+            return Vec::new();
+        }
+    }
     match state.chat_view.mode {
         ChatMode::Main => match action {
             Action::MoveUp => {
@@ -516,6 +536,14 @@ pub(super) fn chat_action(state: &mut State, action: Action) -> Vec<Effect> {
                     state.chat_view.history_index = None;
                 }
                 Vec::new()
+            }
+            // A letter starts the message, and does in the box what it does there.
+            Action::TypeChar(c) => {
+                let _ = chat_action(state, Action::EnterText);
+                match state.chat_view.mode {
+                    ChatMode::Typing => super::on_key(state, Key::Char(c)),
+                    ChatMode::Main => Vec::new(),
+                }
             }
             _ => Vec::new(),
         },
@@ -700,13 +728,6 @@ pub(super) fn chat_action(state: &mut State, action: Action) -> Vec<Effect> {
                 state.chat_view.saved_draft.clear();
                 Vec::new()
             }
-            // The bot refuses every message while its question is open, so the words answer it.
-            Action::SendText | Action::QueueText
-                if super::lists::answer_with_draft(state)
-                    || super::lists::hold_for_unread_question(state) =>
-            {
-                Vec::new()
-            }
             Action::SendText => {
                 // A conversation whose last read failed takes no send: the line would go to a
                 // conversation the screen cannot read back, so the draft stays untouched and the
@@ -836,7 +857,10 @@ pub fn on_chat_sent(
     text: String,
     outcome: Result<ChatOk, ChatError>,
 ) -> Vec<Effect> {
-    let mut effects = end_chat_send(state, bot, conversation, text, outcome);
+    // The working line and the steps under it go, and a scrolled window keeps its place.
+    let mut effects = super::reads::holding_page(state, |state| {
+        end_chat_send(state, bot, conversation, text, outcome)
+    });
     // Each bot an ask named is its own send, so one that failed or was stopped holds none of the
     // others back. A line queued behind the send went out first and holds the next one.
     if state.chat_view.sending.is_none() {
@@ -1920,19 +1944,27 @@ mod on_chat_action {
         assert!(state.chat_view.sending.is_some());
     }
 
-    /// Esc while a send is out asks the chat worker to stop it and keeps the input open. A second
-    /// Esc while that stop runs changes nothing, so it can neither leave nor stop twice.
+    /// Asks whether the run must stop and says yes.
+    fn stop(state: &mut State) -> Vec<Effect> {
+        update(state, Msg::Key(Key::Ctrl('c')));
+        // The question stands on the screen before it is answered.
+        state.footer_unseen = false;
+        update(state, Msg::Key(Key::Enter))
+    }
+
+    /// `Ctrl+C` and `Enter` while a send is out ask the chat worker to stop it and keep the input
+    /// open. The same again while that stop runs signals nothing twice.
     #[test]
-    fn esc_stops_a_pending_send_and_a_second_esc_does_nothing() {
+    fn a_confirmed_stop_ends_a_pending_send_once() {
         let mut state = state_on_chat();
         send_out(&mut state, "hi");
 
-        let effects = update(&mut state, Msg::Key(Key::Esc));
+        let effects = stop(&mut state);
         assert_eq!(effects, vec![Effect::ChatStop]);
         assert!(state.chat_view.stopping);
         assert_eq!(state.chat_view.mode, ChatMode::Typing);
 
-        let effects = update(&mut state, Msg::Key(Key::Esc));
+        let effects = stop(&mut state);
         assert!(effects.is_empty(), "{effects:?}");
         assert!(state.chat_view.stopping);
         assert_eq!(state.chat_view.mode, ChatMode::Typing);
@@ -1955,7 +1987,7 @@ mod on_chat_action {
     fn a_stopped_send_restores_no_text_and_draws_no_failure() {
         let mut state = state_on_chat();
         send_out(&mut state, "hi");
-        update(&mut state, Msg::Key(Key::Esc));
+        stop(&mut state);
         update(
             &mut state,
             Msg::ChatProgress {
@@ -2008,7 +2040,7 @@ mod on_chat_action {
         for outcome in outcomes {
             let mut state = state_on_chat();
             send_out(&mut state, "hi");
-            update(&mut state, Msg::Key(Key::Esc));
+            stop(&mut state);
 
             on_chat_sent(
                 &mut state,
@@ -2187,24 +2219,17 @@ mod on_chat_action {
         );
     }
 
-    /// `b` on the page at rest is no key: the bots list and the menu pick a bot, so the key
-    /// changes nothing, opens no list and starts no read, at a width where the panel stacks and at
-    /// one where it stands beside the page.
+    /// `b` on the page at rest is a letter: it starts the message, opens no list and starts no
+    /// read, at a width where the panel stacks and at one where it stands beside the page.
     #[test]
-    fn b_on_the_page_does_nothing_and_opens_no_picker() {
+    fn b_on_the_page_starts_the_message() {
         for cols in [80, 120] {
             let mut state = state_on_chat();
             state.size.cols = cols;
-            let before = state.clone();
             let effects = update(&mut state, Msg::Key(Key::Char('b')));
             assert!(effects.is_empty(), "{cols}: {effects:?}");
-            assert_eq!(state, before, "{cols}");
-            assert_eq!(state.chat_view.mode, ChatMode::Main, "{cols}");
-            assert_eq!(
-                context_stack(&state),
-                vec![Context::Page, Context::Main],
-                "{cols}"
-            );
+            assert_eq!(state.chat_view.draft, "b", "{cols}");
+            assert_eq!(context_stack(&state), vec![Context::Composer], "{cols}");
         }
     }
 
@@ -2243,7 +2268,10 @@ mod on_chat_action {
         let mut state = state_on_chat();
         let effects = update(&mut state, Msg::Paste("a\nb\rc".to_string()));
         assert!(effects.is_empty());
-        assert!(state.chat_view.draft.is_empty());
+        assert_eq!(
+            state.chat_view.draft, "a\nb\nc",
+            "a paste starts the message"
+        );
     }
 
     /// A paste on the open menu types its first line into the filter and drops the rest.

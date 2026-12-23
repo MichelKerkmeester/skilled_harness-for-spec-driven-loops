@@ -280,7 +280,7 @@ describe('the current step of a live run', () => {
       if (!payload.ok) throw new Error(payload.reason);
       return payload.value.groups.find((group) => group.id === 'working')?.rows[0]?.progress;
     };
-    expect(progressUnder({})).toEqual({ outputBytes: 0, lastOutputAt: null, lastEvent: null, step: { kind: 'command', title: 'npm run build', since: at(2) } });
+    expect(progressUnder({})).toEqual({ outputBytes: 0, lastOutputAt: null, lastEvent: null, step: { kind: 'command', title: 'npm run build', since: at(2), running: true } });
     const none = { outputBytes: 0, lastOutputAt: null, lastEvent: null };
     expect(progressUnder({ SKILLED_BOT_RUN_ID: 'x' })).toEqual(none);
     expect(progressUnder({ AI_SESSION_CHILD: '1' })).toEqual(none);
@@ -295,14 +295,17 @@ describe('the current step of a live run', () => {
 
   it('is the newest running tool, else the newest tool, thought or speech', () => {
     const read = { type: 'tool', id: 't2', kind: 'read', name: 'Read', title: 'notes.md', state: 'running' };
-    expect(readRunStep(stepsFolder([...opening, build, read]))).toEqual({ kind: 'read', title: 'notes.md', since: at(3) });
+    expect(readRunStep(stepsFolder([...opening, build, read]))).toEqual({ kind: 'read', title: 'notes.md', since: at(3), running: true });
     // A later record carries only what changed, so the call keeps its first title and time.
-    expect(readRunStep(stepsFolder([...opening, build, read, { type: 'tool', id: 't2', state: 'ok' }]))).toEqual({ kind: 'command', title: 'npm run build', since: at(2) });
+    expect(readRunStep(stepsFolder([...opening, build, read, { type: 'tool', id: 't2', state: 'ok' }]))).toEqual({ kind: 'command', title: 'npm run build', since: at(2), running: true });
     const done = { type: 'tool', id: 't1', state: 'ok' };
-    expect(readRunStep(stepsFolder([...opening, build, done]))).toEqual({ kind: 'command', title: 'npm run build', since: at(2) });
-    expect(readRunStep(stepsFolder([...opening, build, done, { type: 'thinking', id: 'k1', form: 'withheld' }]))).toEqual({ kind: 'thinking', title: 'Thinking', since: at(4) });
+    // A step that has ended says so, so a list does not show it as the current one.
+    expect(readRunStep(stepsFolder([...opening, build, done]))).toEqual({ kind: 'command', title: 'npm run build', since: at(2), running: false });
+    expect(readRunStep(stepsFolder([...opening, build, done, { type: 'thinking', id: 'k1', form: 'withheld' }]))).toEqual({ kind: 'thinking', title: 'Thinking', since: at(4), running: false });
+    const thought = { type: 'thinking', id: 'k1', form: 'summary', text: '\nThe install page still names the old flag.\nNext.' };
+    expect(readRunStep(stepsFolder([...opening, build, done, thought]))).toEqual({ kind: 'thinking', title: 'The install page still names the old flag.', since: at(4), running: false });
     const long = `\n${'a'.repeat(199)}\u{1f642}tail\nsecond line`;
-    expect(readRunStep(stepsFolder([...opening, build, done, { type: 'say', id: 's1', text: long }]))).toEqual({ kind: 'say', title: `${'a'.repeat(199)}\u{1f642}`, since: at(4) });
+    expect(readRunStep(stepsFolder([...opening, build, done, { type: 'say', id: 's1', text: long }]))).toEqual({ kind: 'say', title: `${'a'.repeat(199)}\u{1f642}`, since: at(4), running: false });
   });
 
   it('skips a half written last line and gives nothing once the run has ended', () => {

@@ -18,6 +18,7 @@ use crate::model::{
 use crate::text::age::{age, clock};
 use crate::text::printable;
 
+use super::status::{LastSaid, Outcome as AnswerMark};
 use super::{local_day, reason_headline, State};
 
 // ───────────────────────────────────────────────────────────────────
@@ -305,12 +306,15 @@ pub fn note_seen(state: &mut State) {
     }
 }
 
-/// The six groups a bot stands in, the most urgent first. The order is the panel's, the header's
-/// and the next-waiting walk's, so the three never disagree about which bot comes first.
+/// The groups of the bots list, the most urgent first. The order is the panel's, the header's and
+/// the next-waiting walk's, so the three never disagree about which bot comes first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Group {
     /// An item of the bot waits on an answer from this screen.
     NeedsYou,
+    /// Questions wait in another repository. No bot of this checkout stands here: the panel
+    /// lists the other repositories under it.
+    Elsewhere,
     /// The bot's last run failed. It stays here once seen, until a later run ends otherwise,
     /// so a failure is never dressed as an ending.
     Failed,
@@ -318,16 +322,17 @@ pub enum Group {
     Working,
     /// The bot has a fire due: a next fire on the board or a scheduled row in the Activity read.
     Scheduled,
-    /// The bot has finished a run and nothing above holds.
+    /// The bot's last run ended without asking anything and nothing above holds.
     Done,
-    /// The bot has never run and has nothing due.
+    /// The bot never ran, is switched off or asked a question that brings no run.
     Idle,
 }
 
 impl Group {
     /// Every group, most urgent first.
-    pub const ALL: [Group; 6] = [
+    pub const ALL: [Group; 7] = [
         Group::NeedsYou,
+        Group::Elsewhere,
         Group::Failed,
         Group::Working,
         Group::Scheduled,
@@ -339,6 +344,7 @@ impl Group {
     pub fn title(self) -> &'static str {
         match self {
             Group::NeedsYou => "Needs you",
+            Group::Elsewhere => "Elsewhere",
             Group::Failed => "Failed",
             Group::Working => "Working",
             Group::Scheduled => "Scheduled",
@@ -458,7 +464,10 @@ fn scheduled(state: &State, bot: &str) -> bool {
             })
 }
 
-/// The first group that holds for a bot, in the order of `Group::ALL`.
+/// The group a bot stands in: the first rule that holds, most urgent first.
+///
+/// A bot that asked and was not yet heard from again is never called done. Its answer waits for a
+/// run, or no run comes, or its question is still being read.
 pub fn group_of(state: &State, row: &StatusRow) -> Group {
     let bot = row.bot_id.as_str();
     if waiting_items(state).iter().any(|item| item.bot_id == bot)
@@ -472,13 +481,158 @@ pub fn group_of(state: &State, row: &StatusRow) -> Group {
     if bot_working(state, bot) {
         return Group::Working;
     }
+    if state.answer_queued(row) {
+        return Group::Scheduled;
+    }
+    if row.switched_off() {
+        return Group::Idle;
+    }
+    if parked(row) {
+        return match unlisted_question(state, bot) {
+            true => Group::NeedsYou,
+            false => Group::Idle,
+        };
+    }
     if scheduled(state, bot) {
         return Group::Scheduled;
     }
     if row.last_run.is_none() {
         return Group::Idle;
     }
-    Group::Done
+    match unlisted_question(state, bot) {
+        true => Group::NeedsYou,
+        false => Group::Done,
+    }
+}
+
+/// Whether the bot's last run ended to ask a question.
+fn parked(row: &StatusRow) -> bool {
+    row.last_run
+        .as_ref()
+        .is_some_and(|run| run.exit_reason.as_deref() == Some("awaiting-decision"))
+}
+
+impl StatusRow {
+    /// Whether the bot's last fire found it switched off.
+    pub(crate) fn switched_off(&self) -> bool {
+        self.last_run
+            .as_ref()
+            .is_some_and(|run| run.exit_reason.as_deref() == Some("disabled"))
+    }
+}
+
+/// Whether the status read names a question of this bot that the list of questions does not hold
+/// yet, because that list is still being read or is older than the status read.
+fn unlisted_question(state: &State, bot: &str) -> bool {
+    let behind = state.inbox.last_ok_at < state.status.last_ok_at;
+    behind
+        && state.status.rows.rows.iter().any(|row| {
+            row.kind == "needs-you"
+                && row.state == "needs-you"
+                && row.bot_id == bot
+                && state
+                    .own_identity
+                    .as_deref()
+                    .is_none_or(|own| row.identity == own)
+                && !state
+                    .inbox
+                    .rows
+                    .iter()
+                    .any(|item| row.item_id.as_deref() == Some(item.id.0.as_str()))
+        })
+}
+
+impl State {
+    /// Whether an answer of this bot waits for its run: the runtime says so, this screen has one
+    /// out or just landed, or the inbox holds one newer than the last status read.
+    pub(crate) fn answer_queued(&self, row: &StatusRow) -> bool {
+        row.resume_pending
+            || self.inbox.rows.iter().any(|item| {
+                item.bot_id == row.bot_id
+                    && (self.pending_answers.contains(&item.id)
+                        || self.answered.iter().any(|mark| mark.id == item.id)
+                        || (parked(row) && self.answered_after_status(item)))
+            })
+    }
+
+    fn answered_after_status(&self, item: &InboxItem) -> bool {
+        let at = item
+            .answer
+            .as_ref()
+            .and_then(|answer| parse_utc(&answer.answered_at));
+        item.state == ItemState::Answered
+            && at
+                .zip(self.status.last_ok_at)
+                .is_some_and(|(at, read)| at > read)
+    }
+
+    /// What became of the question a bot asked, in the words of its second row. Absent while the
+    /// bot asked nothing or nothing is known about the question.
+    pub(crate) fn asked_words(&self, row: &StatusRow) -> Option<&'static str> {
+        let own = || {
+            self.inbox
+                .rows
+                .iter()
+                .filter(|item| item.bot_id == row.bot_id)
+        };
+        if self.answer_queued(row) {
+            let newest = own()
+                .filter_map(|item| answered_at(self, item).map(|at| (at, item)))
+                .max_by_key(|(at, _)| *at);
+            let said = self
+                .said_to(row)
+                .filter(|said| newest.is_none_or(|(at, _)| said.at >= at))
+                .map(|said| said.outcome);
+            let mark = said.or_else(|| newest.and_then(|(_, item)| self.answer_mark(item)));
+            return Some(match mark {
+                Some(AnswerMark::Approved) => "Yes. Runs next.",
+                Some(AnswerMark::Denied) => "No. Runs next.",
+                _ => "Answered. Runs next.",
+            });
+        }
+        if !parked(row) {
+            return None;
+        }
+        match own().max_by_key(|item| parse_utc(&item.at))?.state {
+            ItemState::Expired => Some("Question expired"),
+            ItemState::Withdrawn => Some("Question withdrawn"),
+            ItemState::Answered => Some("Answered. No run queued."),
+            _ => None,
+        }
+    }
+
+    /// The answer given from this window that this bot's next run is for. One that was taken back
+    /// or whose run began speaks for nothing any more.
+    fn said_to(&self, row: &StatusRow) -> Option<&LastSaid> {
+        let began = row
+            .last_run
+            .as_ref()
+            .and_then(|run| parse_utc(run.dispatched_at.as_deref()?));
+        self.last_said.iter().find(|said| {
+            said.bot == row.bot_id
+                && said.taken_back_at.is_none()
+                && began.is_none_or(|began| began <= said.at)
+        })
+    }
+
+    /// Whether an answer was a yes, a no or words, from this screen's mark or the stored answer.
+    fn answer_mark(&self, item: &InboxItem) -> Option<AnswerMark> {
+        if let Some(mark) = self.answered.iter().find(|mark| mark.id == item.id) {
+            return Some(mark.outcome);
+        }
+        let answer = item.answer.as_ref()?;
+        let text = answer.text.as_str();
+        if answer.scope.as_deref() == Some("deny") || text == "deny" {
+            return Some(AnswerMark::Denied);
+        }
+        // Only an approval can be answered yes or no. Words to a plain question stay words.
+        Some(match item.facts.asks.as_deref() {
+            Some("answer") => AnswerMark::Answered,
+            _ if text == "approve" || text == "yes" => AnswerMark::Approved,
+            Some("approval") if text == "no" => AnswerMark::Denied,
+            _ => AnswerMark::Answered,
+        })
+    }
 }
 
 /// How many bots have a run at work, whatever group a more urgent state puts them in.
@@ -489,8 +643,8 @@ pub fn bots_at_work(state: &State) -> usize {
 }
 
 /// How many bots stand in each group, in the order of `Group::ALL`, which the header line counts.
-pub fn group_counts(state: &State) -> [usize; 6] {
-    let mut counts = [0; 6];
+pub fn group_counts(state: &State) -> [usize; 7] {
+    let mut counts = [0; 7];
     for row in bot_rows(state) {
         let at = Group::ALL
             .iter()
@@ -568,19 +722,31 @@ pub fn waiting_walk(state: &State) -> Vec<&InboxItem> {
 /// From an open question it is the next one in the walk, wrapping, and from a question that no
 /// longer waits it is the first. With none open it is the shown bot's oldest question when that
 /// bot waits, so the key first puts the cursor on the card already in front of the operator, and
-/// the first in the walk otherwise.
+/// the first in the walk otherwise. A question the operator put off comes last, the one put off
+/// first before the others.
 pub fn next_card(state: &State, after: Option<&ItemId>) -> Option<ItemId> {
-    let walk = waiting_walk(state);
-    let picked = match after {
-        Some(after) => match walk.iter().position(|item| &item.id == after) {
-            Some(at) => walk.get(at + 1).or_else(|| walk.first()),
-            None => walk.first(),
-        },
-        None => shown_bot(state)
-            .and_then(|shown| walk.iter().find(|item| item.bot_id == shown))
-            .or_else(|| walk.first()),
-    };
-    picked.map(|item| item.id.clone())
+    let mut walk = waiting_walk(state);
+    if let Some(at) = walk.iter().position(|item| Some(&item.id) == after) {
+        walk.rotate_left(at + 1);
+    }
+    let put_off = |item: &&InboxItem| state.later_questions.iter().position(|id| id == &item.id);
+    let shown = shown_bot(state).filter(|_| after.is_none());
+    let mut fresh = walk
+        .iter()
+        .copied()
+        .filter(|item| put_off(item).is_none() && Some(&item.id) != after);
+    let first = fresh.clone().next();
+    fresh
+        .find(|item| Some(item.bot_id.as_str()) == shown)
+        .or(first)
+        .or_else(|| {
+            walk.iter()
+                .copied()
+                .filter(|item| Some(&item.id) != after)
+                .min_by_key(put_off)
+        })
+        .or_else(|| walk.first().copied())
+        .map(|item| item.id.clone())
 }
 
 /// The bot after or before the shown one in attention order, wrapping, or the first bot when the
@@ -628,6 +794,9 @@ pub fn failed_runs(state: &State) -> Vec<(String, String)> {
 /// It reads the shown bot's last run, the one the bots panel marks. A bot with no conversation to
 /// ask in offers nothing.
 pub fn failed_draft(state: &State) -> Option<(BotId, String)> {
+    if let Some(health) = state.health.as_ref() {
+        return sheet_draft(state, health);
+    }
     let shown = shown_bot(state)?;
     let row = bot_rows(state).find(|row| row.bot_id == shown)?;
     let run = row.last_run.as_ref().filter(|run| run_failed(run))?;
@@ -642,6 +811,17 @@ pub fn failed_draft(state: &State) -> Option<(BotId, String)> {
         return None;
     }
     Some((bot, failed_line(run_id, reason, detail)))
+}
+
+/// The line about the run whose detail is open. The other sheets show no run, so they ask nothing.
+fn sheet_draft(state: &State, health: &super::Health) -> Option<(BotId, String)> {
+    let run = health.run.as_ref()?.detail.as_ref()?;
+    let bot = BotId(run.bot_id.clone());
+    if !super::health::exit_failed(run) || !super::chat::chat_bots(state).contains(&bot) {
+        return None;
+    }
+    let (reason, class) = (run.exit.reason.as_str(), run.exit.class.as_deref());
+    Some((bot, failed_line(Some(&run.run_id), Some(reason), class)))
 }
 
 /// The line that asks a bot about one failed run, naming the run and the reason it carries.
@@ -857,7 +1037,7 @@ mod tests {
 
     use crate::components::detail_block::is_open;
     use crate::model::{
-        Grant, InboxItem, MessageEntry, Role, RunDelivery, RunDetail, RunEntry, StatusPayload,
+        InboxItem, MessageEntry, Role, RunDelivery, RunDetail, RunEntry, StatusPayload,
         TimelineEntry, TimelinePayload,
     };
     use crate::state::{open_count, AnsweredRow, Outcome, PreviewOutcome, Remote, RunRead, Shown};
@@ -873,8 +1053,8 @@ mod tests {
             at: at.to_string(),
             options: Vec::new(),
             expires_at: String::new(),
-            grants: None::<Grant>,
             withdrawn_cause: None,
+            facts: Default::default(),
         }
     }
 
@@ -1032,6 +1212,7 @@ mod tests {
                 output_bytes: 10,
                 last_output_at: last_output_at.map(str::to_string),
                 last_event: None,
+                step: None,
             }),
             ..ActivityRow::default()
         }
@@ -1193,7 +1374,97 @@ mod tests {
         assert_eq!(group("later"), Group::Scheduled);
         assert_eq!(group("ran"), Group::Done);
         assert_eq!(group("fresh"), Group::Idle);
-        assert_eq!(group_counts(&state), [1, 1, 1, 1, 1, 1]);
+        assert_eq!(group_counts(&state), [1, 0, 1, 1, 1, 1, 1]);
+    }
+
+    /// A bot whose run ended to ask is never done: an answer waits for its run, or the second
+    /// row says why none comes. A read older than the answer does not undo it.
+    #[test]
+    fn a_bot_that_asked_is_never_done() {
+        let mut state = one_per_group();
+        let asked = |state: &State| {
+            let row = bot_rows(state)
+                .find(|row| row.bot_id == "ran")
+                .expect("the bot is listed");
+            (group_of(state, row), state.asked_words(row))
+        };
+        for row in &mut state.status.rows.rows {
+            if row.bot_id == "ran" {
+                row.last_run.as_mut().expect("it ran").exit_reason =
+                    Some("awaiting-decision".to_string());
+            }
+        }
+        // Nothing is known of the question while it is still being read.
+        assert_eq!(asked(&state), (Group::Idle, None));
+        let mut unread = state.clone();
+        // The status read is the newer one, so the questions read cannot speak about its row.
+        unread.status.last_ok_at = Some(2);
+        unread.status.rows.rows.push(StatusRow {
+            kind: "needs-you".to_string(),
+            state: "needs-you".to_string(),
+            bot_id: "ran".to_string(),
+            item_id: Some("q9".to_string()),
+            ..StatusRow::default()
+        });
+        assert_eq!(asked(&unread).0, Group::NeedsYou);
+
+        state
+            .inbox
+            .rows
+            .push(item("q9", "ran", "2026-12-01T00:06:00Z"));
+        for (kind, words) in [
+            (ItemState::Expired, "Question expired"),
+            (ItemState::Withdrawn, "Question withdrawn"),
+            (ItemState::Answered, "Answered. No run queued."),
+        ] {
+            state.inbox.rows.last_mut().expect("pushed").state = kind;
+            assert_eq!(asked(&state), (Group::Idle, Some(words)));
+        }
+
+        // The answer is newer than the status read, so that read cannot speak about its run.
+        let answered = state.inbox.rows.last_mut().expect("pushed");
+        answered.facts.asks = Some("approval".to_string());
+        answered.answer = Some(crate::model::Answer {
+            text: "approve".to_string(),
+            answered_at: "2026-12-01T00:07:00Z".to_string(),
+            ..Default::default()
+        });
+        assert_eq!(asked(&state), (Group::Scheduled, Some("Yes. Runs next.")));
+
+        state.status.last_ok_at = parse_utc("2026-12-01T00:08:00Z");
+        let answer = state.inbox.rows.last_mut().expect("pushed");
+        answer.answer.as_mut().expect("answered").scope = Some("deny".to_string());
+        assert_eq!(asked(&state).0, Group::Idle);
+        for row in &mut state.status.rows.rows {
+            if row.bot_id == "ran" {
+                row.resume_pending = true;
+            }
+        }
+        assert_eq!(asked(&state), (Group::Scheduled, Some("No. Runs next.")));
+        // An answer sent from this screen counts before any read has seen it.
+        state
+            .status
+            .rows
+            .rows
+            .iter_mut()
+            .for_each(|row| row.resume_pending = false);
+        state.pending_answers.push(ItemId("q9".to_string()));
+        assert_eq!(asked(&state).0, Group::Scheduled);
+    }
+
+    /// A bot whose last fire found it switched off is idle, whatever its schedule says.
+    #[test]
+    fn a_switched_off_bot_is_idle() {
+        let mut state = one_per_group();
+        for row in &mut state.status.rows.rows {
+            if row.bot_id == "ran" {
+                row.last_run.as_mut().expect("it ran").exit_reason = Some("disabled".to_string());
+            }
+        }
+        let row = bot_rows(&state)
+            .find(|row| row.bot_id == "ran")
+            .expect("the bot is listed");
+        assert_eq!(group_of(&state, row), Group::Idle);
     }
 
     /// A bot that both asks and failed stands in Needs you alone, since the first group that holds
@@ -1209,7 +1480,7 @@ mod tests {
             .find(|row| row.bot_id == "broke")
             .expect("the bot is listed");
         assert_eq!(group_of(&state, row), Group::NeedsYou);
-        assert_eq!(group_counts(&state), [2, 0, 1, 1, 1, 1]);
+        assert_eq!(group_counts(&state), [2, 0, 0, 1, 1, 1, 1]);
     }
 
     /// While the first questions read has failed, the status read's open question of this identity
@@ -1234,7 +1505,11 @@ mod tests {
                 .expect("the bot is listed");
             group_of(state, row)
         };
-        assert_eq!(group(&state, "ran"), Group::Done, "no read has failed yet");
+        assert_eq!(
+            group(&state, "ran"),
+            Group::NeedsYou,
+            "a question still being read never leaves its bot done"
+        );
         state.inbox.error = Some("index locked".to_string());
         assert_eq!(group(&state, "ran"), Group::NeedsYou);
         assert_eq!(

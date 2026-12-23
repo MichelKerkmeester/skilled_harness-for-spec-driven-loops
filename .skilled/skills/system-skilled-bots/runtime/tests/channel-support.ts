@@ -19,6 +19,8 @@ import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 
 import { approveDefinition, digestOf } from '../lib/approval.js';
+import { approvalText } from '../lib/approval-text.js';
+import { approvalQuestionOf } from '../lib/channel-approval.js';
 import { checkDeclared, CAPABILITY_MATRIX, CHANNEL_DESCRIPTORS, CHANNEL_NAMES, writeChannelConfig } from '../lib/channel.js';
 import { createDiscordTransport } from '../lib/channel-discord.js';
 import { attachmentsFolder } from '../lib/channel-format.js';
@@ -35,6 +37,10 @@ import { createTerminalTransport, terminalConversationId } from '../lib/channel-
 import { createWebPushTransport, deviceIdFor, subscriptionsFile } from '../lib/channel-webpush.js';
 import { createWhatsAppTransport } from '../lib/channel-whatsapp.js';
 import { linkKey, linksFile } from '../lib/channel-link.js';
+import { enqueueChannel, noticeKey } from '../lib/channel-queue.js';
+import { needsYouExpiry, prepareApprovalItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { writeRunRecord } from '../lib/run-record.js';
+import { newRunId } from '../lib/runner.js';
 import { setSecret } from '../lib/secrets.js';
 import { userStateRoot, writeStateFile } from '../lib/state-root.js';
 import { decryptPushPayload, fromBase64Url } from '../lib/webpush-crypto.js';
@@ -55,6 +61,7 @@ import type {
 import type { IMessageSender } from '../lib/channel-imessage.js';
 import type { EmailMailClient, EmailOutbound } from '../lib/channel-email.js';
 import type { TelegramTransport } from '../lib/channel-telegram.js';
+import type { NeedsYouItem } from '../lib/needs-you.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. CONSTANTS
@@ -127,6 +134,60 @@ export function approveChannelBot(world: TemporaryStateRoot, botId: string): voi
     writeFileSync(path, `---\nid: ${botId}\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nReport on the notes folder.\n`);
   }
   approveDefinition({ stateRoot: world.stateRoot, identity: world.identity, checkoutRoot: world.checkoutRoot, botId, definitionDigest: digestOf(readFileSync(path)), by: 'enable' });
+}
+
+/**
+ * Park one approval the way a run stores it now: the item says what it asks
+ * for and holds the action it shows, and the run that asked could only read,
+ * so nothing else has to be shown beside it.
+ */
+export function parkApproval(world: TemporaryStateRoot, botId: string): NeedsYouItem {
+  approveChannelBot(world, botId);
+  const now = new Date();
+  const id = newRunId(now);
+  const prepared = prepareApprovalItem(
+    {
+      id,
+      runId: id,
+      botId,
+      identity: world.identity,
+      question: 'Delete the old drafts?',
+      options: [],
+      createdAt: now.toISOString(),
+      expiresAt: needsYouExpiry(now, 7),
+      evidence: [],
+      prompt: 'The parked prompt.',
+      specFolder: null,
+      answer: null,
+      resumeRequestId: null,
+    },
+    { command: 'rm -r drafts' },
+  );
+  if (!prepared.ok) throw new Error(prepared.reason);
+  const runFolder = tempDir('bots-run-');
+  const record = writeRunRecord(world.stateRoot, {
+    schemaVersion: 1,
+    identity: { repository: world.identity, repositoryPath: world.checkoutRoot, botId, runId: id, definitionDigest: digestOf(readFileSync(join(world.checkoutRoot, 'bots', botId, 'BOT.md'))) },
+    request: { requestId: 'req-1', leaseNonce: 'nonce-1', resultEventId: 'evt-1', firedSlot: null },
+    dispatch: { source: 'manual', scheduledAt: null, dispatchedAt: now.toISOString(), latenessSeconds: null, latenessClass: null, skippedSlots: { count: 0, slots: [] } },
+    budget: { declared: { maxIterations: 6, maxDurationMinutes: 120, timeoutSeconds: 900 }, measured: { iterations: 1, elapsedMinutes: 1, costUsd: null, costSource: null } },
+    posture: { isolation: 'shared', sandbox: 'read-only', executorKind: 'cli-codex', model: null, apps: [] },
+    exit: { reason: 'awaiting-decision', class: 'operator', needsYouItemId: id },
+    evidence: { runFolder, ledgerDir: `${runFolder}/ledger`, receiptDir: `${runFolder}/receipts`, observabilityStream: `${runFolder}/events.jsonl`, worktreePath: null, branch: null },
+    delivery: [],
+  });
+  if (!record.ok) throw new Error(`${record.reason} ${record.detail ?? ''}`);
+  const written = writeNeedsYouItem(world.stateRoot, prepared.value);
+  if (!written.ok) throw new Error(written.reason);
+  return prepared.value;
+}
+
+/** Queue the message of an approval to one chat under the key and with the text delivery gives it. */
+export function queueApproval(world: TemporaryStateRoot, item: NeedsYouItem, channel: ChannelName, conversationId: string): string {
+  const key = noticeKey(item.runId, channel);
+  const queued = enqueueChannel({ stateRoot: world.stateRoot, identity: world.identity, key, channel, conversationId, text: approvalText(approvalQuestionOf(item, null), channel).text, itemId: item.id, runId: item.runId });
+  if (!queued.ok) throw new Error(queued.reason);
+  return key;
 }
 
 // ───────────────────────────────────────────────────────────────────

@@ -180,7 +180,8 @@ fn one_reverse_video_name_at_low_colour() {
                 "{cols}x{rows} {tier:?} mono {mono}: the panel pick, the active tab and the chip reverse: {words:?}"
             );
             assert!(words[0].contains(&shown), "{words:?}");
-            assert!(words.iter().any(|word| word == "WRITE"), "{words:?}");
+            // The message box is not open yet, so the chip says the page is being read.
+            assert!(words.iter().any(|word| word == "READ"), "{words:?}");
         }
     }
 }
@@ -265,8 +266,8 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
     let rows = panel_rows(&cells(&state, &colour));
     let done = rows
         .iter()
-        .position(|row| row.trim_start().starts_with("DONE"))
-        .expect("the Done group draws open");
+        .position(|row| row.trim_start().starts_with("IDLE"))
+        .expect("the Idle group draws open");
     update(
         &mut state,
         Msg::Click {
@@ -274,11 +275,11 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
             row: done as u16,
         },
     );
-    assert!(state.panel_folded.contains(&Group::Done));
+    assert!(state.panel_folded.contains(&Group::Idle));
     let rows = panel_rows(&cells(&state, &colour));
     assert!(
         rows.iter()
-            .any(|row| row.trim_start().starts_with("\u{25b8} DONE")),
+            .any(|row| row.trim_start().starts_with("\u{25b8} IDLE")),
         "{rows:#?}"
     );
     update(
@@ -288,12 +289,12 @@ fn panel_click_reads_the_rows_the_draw_laid_out() {
             row: done as u16,
         },
     );
-    assert!(state.panel_open.contains(&Group::Done));
-    assert!(!state.panel_folded.contains(&Group::Done));
+    assert!(state.panel_open.contains(&Group::Idle));
+    assert!(!state.panel_folded.contains(&Group::Idle));
     assert_eq!(state.zone, Zone::Panel);
     let rows = panel_rows(&cells(&state, &colour));
     assert!(
-        rows.iter().any(|row| row.trim_start().starts_with("DONE")),
+        rows.iter().any(|row| row.trim_start().starts_with("IDLE")),
         "{rows:#?}"
     );
 
@@ -377,7 +378,7 @@ fn draws_list(rows: &[String]) -> bool {
 /// Whether a frame draws the page, which keeps its message box at every size here.
 fn draws_page(rows: &[String]) -> bool {
     rows.iter()
-        .any(|row| row.contains("\u{276f} Enter to type"))
+        .any(|row| row.contains("\u{276f} Message hello"))
 }
 
 /// The page of a bot that asks nothing, with a conversation, both questions of the fixture waiting
@@ -408,12 +409,13 @@ fn below_sixty_columns_one_view_fills_the_body() {
         let mut state = talked(cols, rows);
         let page = frame_rows(&state);
         assert!(draws_page(&page) && !draws_list(&page), "{at}: {page:#?}");
-        assert!(page[0].trim_end().ends_with("Tab List"), "{at}: {page:#?}");
+        // The key to the other view stands in the footer and never in the header.
+        assert!(!page[0].contains("Tab "), "{at}: {page:#?}");
 
         press(&mut state, Key::Tab);
         let list = frame_rows(&state);
         assert!(draws_list(&list) && !draws_page(&list), "{at}: {list:#?}");
-        assert!(list[0].trim_end().ends_with("Tab Page"), "{at}: {list:#?}");
+        assert!(!list[0].contains("Tab "), "{at}: {list:#?}");
         // The list starts right under the header's rule, so no row repeats what the header says.
         assert!(list[2].contains("NEEDS YOU  2"), "{at}: {list:#?}");
 
@@ -503,4 +505,88 @@ fn a_resize_across_sixty_keeps_the_view() {
     assert!(narrow.iter().any(|row| row.contains("\u{276f} h")));
     press(&mut state, Key::Tab);
     assert!(draws_list(&frame_rows(&state)));
+}
+
+/// Where the list stands alone the cause of a failed questions read has rows of its own under it,
+/// and the status bar keeps its keys. The shortest list keeps its bots and the status bar says it.
+#[test]
+fn a_failed_questions_read_says_its_cause_under_the_narrow_list() {
+    let failed = |cols: u16, rows: u16, cause: &str| {
+        let mut state = base(cols, rows);
+        fail(&mut state, bots_tui::ids::Surface::Inbox);
+        if let Some(line) = state.inbox.error.as_mut() {
+            *line = format!("bots: inbox --json exited 1: {cause}");
+        }
+        state.zone = Zone::Panel;
+        draw_frame(&state, cols, rows, Options::default())
+    };
+    for (cols, rows) in [(24, 24), (40, 11), (40, 24), (59, 24)] {
+        let drawn = failed(cols, rows, "index locked");
+        let foot = drawn[usize::from(rows) - 3].trim_end();
+        assert_eq!(foot, " \u{d7} index locked", "{cols}x{rows}: {drawn:#?}");
+        let keys = drawn.last().expect("a frame has rows");
+        assert!(keys.contains("Enter Open"), "{cols}x{rows}: {keys}");
+        assert!(!keys.contains('\u{d7}'), "{cols}x{rows}: {keys}");
+        assert!(drawn[0].contains("Questions not read"), "{cols}x{rows}");
+    }
+    let drawn = failed(
+        40,
+        24,
+        "the state folder is a link \u{1b}[31mto another disk",
+    );
+    assert_eq!(
+        drawn[20].trim_end(),
+        " \u{d7} the state folder is a link ?[31mto"
+    );
+    assert_eq!(drawn[21].trim_end(), "   another disk");
+    let drawn = failed(40, 24, &"locked index ".repeat(20));
+    assert!(drawn[21].contains('\u{2026}'), "{drawn:#?}");
+    let drawn = failed(24, 8, "index locked");
+    assert!(!drawn.join("\n").contains("index locked"), "{drawn:#?}");
+}
+
+/// Another repository has its own group right after the bots that need you, on a phone too, and
+/// a quiet bot with nothing to say takes one row.
+#[test]
+fn another_repository_is_listed_and_a_quiet_bot_takes_one_row() {
+    for cols in [46, 140] {
+        let mut state = base(cols, 40);
+        land(&mut state, Payload::Inbox(inbox_fixture()));
+        let checkout = state
+            .status
+            .rows
+            .checkout
+            .get_or_insert_with(Default::default);
+        checkout.waiting_elsewhere = vec![
+            bots_tui::model::WaitingElsewhere {
+                identity: "acme/shop".to_string(),
+                waiting: 1,
+                checkout: None,
+            },
+            bots_tui::model::WaitingElsewhere {
+                identity: "acme/quiet".to_string(),
+                waiting: 0,
+                checkout: None,
+            },
+        ];
+        for row in &mut state.status.rows.rows {
+            if row.bot_id == "archive" {
+                row.last_run = None;
+            }
+        }
+        state.zone = Zone::Panel;
+        let rows = draw_frame(&state, cols, 40, Options::default());
+        let at = |text: &str| {
+            rows.iter()
+                .position(|row| row.contains(text))
+                .unwrap_or_else(|| panic!("{text} at {cols}: {rows:#?}"))
+        };
+        assert!(at("NEEDS YOU  2") < at("ELSEWHERE  1"));
+        assert!(at("ELSEWHERE  1") < at("FAILED  1"));
+        assert_eq!(at("? acme/shop"), at("ELSEWHERE  1") + 1);
+        assert_eq!(at("1 question"), at("? acme/shop") + 1);
+        assert!(!rows.join("\n").contains("acme/quiet"), "{rows:#?}");
+        let below: String = rows[at("\u{25cb} archive") + 1].chars().take(24).collect();
+        assert_eq!(below.trim(), "", "{rows:#?}");
+    }
 }

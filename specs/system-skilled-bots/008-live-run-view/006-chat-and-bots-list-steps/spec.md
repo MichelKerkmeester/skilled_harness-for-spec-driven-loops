@@ -141,7 +141,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | The activity read gives a working row `progress.step` {`kind`, `title`, `since`} read from `events.jsonl`, also while `stdout.log` is still empty. A missing, unreadable or newer-version file gives no `step` and leaves the rest of the row as today. |
+| REQ-001 | The activity read gives a working row `progress.step` {`kind`, `title`, `since`} read from `events.jsonl`, also while `stdout.log` is still empty. A missing, unreadable or newer-version file gives no `step` and leaves the rest of the row as today. Phase 008 added `running`: see `../shared-contract.md` section 6.8. |
 | REQ-002 | Inside a bot run (`SKILLED_BOT_RUN_ID` set or `AI_SESSION_CHILD=1`) the activity read carries no `step`. |
 | REQ-003 | A step title appears in no text output. `detail`, `formatActivity`, `formatExplain` and `formatTimeline` print the same text with and without a `step`. |
 
@@ -150,8 +150,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 | ID | Requirement |
 |----|-------------|
 | REQ-004 | The second line of a working bot in the bots list opens with the age, as phase 002 leaves it, and then shows the step as verb and title, for example `12m  Run npm run build`. After 5 minutes with no new output (`QUIET_MS`) it shows `No new step for <span>`. With no step the line holds what phase 002 puts there. |
-| REQ-005 | While the shown bot works and the app holds its steps, the chat draws a head line (clock time, working mark, elapsed time, step count, `Ctrl+T Live`) and the last 4 steps, or 3 below 60 columns. The step count drops first when the line is narrow. Step text is plain text. With no steps the chat draws today's rows. |
-| REQ-006 | While a chat send from this app is in flight, the working line with `Esc to stop` stays and the last step rows stand under it. |
+| REQ-005 | While the shown bot works and the app holds its steps, the chat draws a head line (clock time, working mark, elapsed time, step count, `Ctrl+T Live`) and the last 4 steps, or 3 below 60 columns. The step count drops first when the line is narrow. Step text is plain text. With no steps the chat draws today's rows. The words are now `Ctrl+T Steps`: see ADR-001 in `decision-record.md`. |
+| REQ-006 | While a chat send from this app is in flight, the working line with `Esc to stop` stays and the last step rows stand under it. The words `Esc to stop` are gone: see ADR-001 in `decision-record.md`. |
 | REQ-007 | The app follows the shown bot's run while that bot works, also with the full view closed. It holds at most one follow read. A follow that ends without steps for any reason leaves today's rows. This widens the rule of phase 005 that closing the view ends the read: it now ends only when the shown bot does not work. A bot change, the end of the run and quitting still end it. |
 | REQ-008 | Inside the full view Alt+J and Alt+K show the next and the previous bot. The view stays open and the follow moves to that bot. |
 | REQ-009 | After the run ends, while the app still holds its steps, one line with the state mark, step count and run length stands above the reply. |
@@ -227,7 +227,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- The mockup `w120` shows `No new step for 2m`. This spec uses the existing 5 minute `QUIET_MS`, because the field carries no running state. A shorter limit is the operator's choice.
+- The mockup `w120` shows `No new step for 2m`. This spec uses the existing 5 minute `QUIET_MS`, because the field carried no running state when this was written. A shorter limit is the operator's choice.
 <!-- /ANCHOR:questions -->
 
 ---

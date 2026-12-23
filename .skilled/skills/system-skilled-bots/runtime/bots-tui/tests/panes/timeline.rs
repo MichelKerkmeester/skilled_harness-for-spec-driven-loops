@@ -8,11 +8,16 @@
 
 use bots_tui::ids::{BotId, ItemId};
 use bots_tui::keys::Key;
+use bots_tui::layout::chat::{card_drawn, chat_width, chat_window, chat_window_rows, ChatLine};
 use bots_tui::model::{
-    ItemEntry, ItemState, KeptTree, RunDelivery, RunDetail, RunEntry, RunExit, SinceApproval,
-    StatusLastRun, StatusRow, TimelineEntry, TimelinePayload, Transcript,
+    ItemEntry, ItemState, KeptTree, Message, Role, RunDelivery, RunDetail, RunEntry, RunExit,
+    SinceApproval, StandingGrant, StatusLastRun, StatusRow, TimelineEntry, TimelinePayload,
+    Transcript,
 };
-use bots_tui::state::{Effect, Msg, Payload, Read, State};
+use bots_tui::state::{
+    AnswerOk, ChatOk, ChatSending, Effect, FollowEnd, Msg, OverlayView, Payload, Read, Scope,
+    State, TakeBack,
+};
 use bots_tui::update::update;
 use bots_tui::Options;
 
@@ -195,7 +200,7 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
         if !wide {
             for text in [
                 "RUN DETAIL",
-                "FAILED",
+                "× failed",
                 "WHAT HAPPENED",
                 "WHERE TO LOOK",
                 "RUN RECORD",
@@ -209,8 +214,7 @@ fn run_detail_opens_from_the_menu_and_draws_reason_times_and_steps() {
         let phrases: &[&str] = if wide {
             &[
                 "RUN DETAIL",
-                "FAILED",
-                "Ran out of time",
+                "× failed after 30m · Ran out of time",
                 "ran past 30 minutes",
                 "Local changes kept",
                 "2 files changed",
@@ -271,7 +275,7 @@ fn run_detail_entry_names_its_run_and_fits_the_menu() {
             _ => unreachable!(),
         }
     });
-    let whole = "failed, git push rejected by the remote";
+    let whole = "failed · git push rejected by the remote";
     for cols in [80, 70, 60] {
         let rows = 24;
         let mut state = page_with(cols, rows, vec![long_reason.clone()]);
@@ -613,7 +617,7 @@ fn run_detail_draws_the_success_line_since_approval() {
 }
 
 /// The run detail sheet at 100 columns leads with the diagnosis before the metadata: the title
-/// line draws `RUN DETAIL` first, then the `× FAILED` row, then the `WHAT HAPPENED`,
+/// line draws `RUN DETAIL` first, then the `× failed` row, then the `WHAT HAPPENED`,
 /// `WHERE TO LOOK` and `RUN RECORD` sections in that order.
 #[test]
 fn run_detail_leads_with_the_diagnosis_before_the_sections() {
@@ -652,7 +656,9 @@ fn run_detail_leads_with_the_diagnosis_before_the_sections() {
     }
     let flat = seen.split_whitespace().collect::<Vec<_>>().join(" ");
     let title = flat.find("RUN DETAIL").expect("the title draws RUN DETAIL");
-    let diagnosis = flat.find("FAILED").expect("the diagnosis draws FAILED");
+    let diagnosis = flat
+        .find("× failed")
+        .expect("the diagnosis says that it failed");
     let happened = flat
         .find("WHAT HAPPENED")
         .expect("the WHAT HAPPENED section draws");
@@ -751,4 +757,1046 @@ fn expired_sample_draws_one_group_of_thirty() {
     let state = page_with(80, 24, payload.entries);
     let frame = draw_frame(&state, 80, 24, Options::default()).join("\n");
     assert!(frame.contains("▸ 30 expired questions"), "{frame}");
+}
+
+// ───────────────────────────────────────────────────────────────────
+// THE STEPS OF THE HELD RUN
+// ───────────────────────────────────────────────────────────────────
+
+/// The run the step cases follow.
+const RUN: &str = "20261125T210204Z-a1b2c3d4";
+
+/// A run of `hello` that began twelve minutes before the screen's clock, in one state.
+fn run_at_work(word: &str) -> RunEntry {
+    RunEntry {
+        at: "2026-11-25T21:02:04.000Z".to_string(),
+        run_id: Some(RUN.to_string()),
+        state: word.to_string(),
+        trigger: Some("chat".to_string()),
+        detail: Some("last event assistant, 2.0 KB".to_string()),
+        ..RunEntry::default()
+    }
+}
+
+/// Lands a read of the page that names this one run and gives what it asked for.
+fn land_run(state: &mut State, run: RunEntry) -> Vec<Effect> {
+    state.timelines.generation += 1;
+    let generation = state.timelines.generation;
+    update(
+        state,
+        Msg::Shown {
+            bot: BotId("hello".to_string()),
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Timeline(TimelinePayload {
+                    entries: vec![TimelineEntry::Run(run)],
+                    ..TimelinePayload::default()
+                }),
+                warning: None,
+            }),
+        },
+    )
+}
+
+/// Lands these records from the follow that is out, numbered on from the last one read.
+fn land_records(state: &mut State, records: &[serde_json::Value]) {
+    let from = state.steps.last_seq + 1;
+    let records = (from..)
+        .zip(records)
+        .map(|(seq, record)| {
+            let mut record = record.clone();
+            record["seq"] = seq.into();
+            if record["at"].is_null() {
+                record["at"] = "2026-11-25T21:13:23.000Z".into();
+            }
+            serde_json::from_value(record).expect("a record")
+        })
+        .collect();
+    let id = state.steps.reader_id;
+    update(
+        state,
+        Msg::Steps {
+            id,
+            records,
+            unread: 0,
+        },
+    );
+}
+
+fn command(id: &str, title: &str, word: &str) -> serde_json::Value {
+    serde_json::json!({"type": "tool", "id": id, "kind": "command", "title": title, "state": word})
+}
+
+/// The records of a run that thought, edited, failed a command and runs the next one.
+fn five_steps() -> Vec<serde_json::Value> {
+    let mut lint = command("c", "npm run lint", "failed");
+    lint["exit"] = 1.into();
+    vec![
+        serde_json::json!({"type": "run", "runId": RUN, "at": "2026-11-25T21:02:04.000Z"}),
+        serde_json::json!({"type": "task", "text": "Fix the empty address form"}),
+        command("a", "git status", "ok"),
+        serde_json::json!({"type": "thinking", "id": "t", "form": "withheld"}),
+        serde_json::json!({"type": "thinking", "id": "b", "form": "summary",
+            "text": "I will check **how** the lookup client reports a timeout before I change it."}),
+        serde_json::json!({"type": "tool", "id": "e", "kind": "edit", "state": "ok",
+            "title": "src/checkout/address-form.tsx",
+            "files": [{"path": "src/checkout/address-form.tsx", "change": "update",
+                "patch": "@@ -1,1 +1,3 @@\n-a\n+b\n+c\n+d\n"}]}),
+        lint,
+        command("d", "npm run build", "running"),
+    ]
+}
+
+/// The page of `hello` with one question of the operator, its run at work and that run's steps.
+fn watched(cols: u16, rows: u16) -> State {
+    let mut state = page_with(cols, rows, Vec::new());
+    land(&mut state, Payload::Chat(talk(1, None)));
+    land_run(&mut state, run_at_work("working"));
+    land_records(&mut state, &five_steps());
+    state
+}
+
+/// A conversation of this many questions, the last one answered by the followed run with `reply`.
+fn talk(questions: usize, reply: Option<&str>) -> Transcript {
+    let turn = |id: String, role: Role, text: String, run: Option<&str>| Message {
+        id,
+        bot_id: "hello".to_string(),
+        role,
+        text,
+        at: "2026-11-25T21:02:00.000Z".to_string(),
+        run_id: run.map(str::to_string),
+        by: "ada".to_string(),
+    };
+    let mut messages: Vec<Message> = (0..questions)
+        .map(|n| turn(format!("q{n}"), Role::Human, format!("Question {n}"), None))
+        .collect();
+    messages.extend(reply.map(|text| Message {
+        at: "2026-11-25T21:14:04.000Z".to_string(),
+        ..turn("r".to_string(), Role::Bot, text.to_string(), Some(RUN))
+    }));
+    Transcript {
+        version: 1,
+        conversation_id: "hello".to_string(),
+        messages,
+    }
+}
+
+/// The page's own rows, without the blanks around them.
+fn page_rows(state: &State) -> Vec<String> {
+    let (cols, rows) = (state.size.cols, state.size.rows);
+    let (body, _) = draw_body(state, cols, rows, Options::default());
+    body.iter()
+        .map(|row| row.trim().to_string())
+        .filter(|row| !row.is_empty())
+        .collect()
+}
+
+/// The rows from the one with these words on, this many.
+fn rows_from(state: &State, words: &str, count: usize) -> Vec<String> {
+    let rows = page_rows(state);
+    let at = rows.iter().position(|row| row.contains(words));
+    let at = at.unwrap_or_else(|| panic!("no row says {words:?}: {rows:#?}"));
+    rows[at..].iter().take(count).cloned().collect()
+}
+
+/// How many follows and how many stops a message asked for.
+fn follow_effects(effects: &[Effect]) -> (usize, usize) {
+    let of = |is: fn(&Effect) -> bool| effects.iter().filter(|effect| is(effect)).count();
+    (
+        of(|effect| matches!(effect, Effect::Follow { .. })),
+        of(|effect| matches!(effect, Effect::FollowStop)),
+    )
+}
+
+/// A run at work draws one head with its time, its step count and the key, its newest thought in
+/// two rows and its last steps, in place of the row its log gave. The task, which is the turn
+/// above, and a thought without words are not among them, and no Markdown sign is drawn.
+#[test]
+fn a_run_at_work_draws_its_last_four_steps() {
+    let state = watched(80, 24);
+    let rows = rows_from(&state, "Ctrl+T Steps", 6);
+    assert!(rows[0].contains("◐ working 12m · 5 steps "), "{rows:#?}");
+    assert!(rows[0].ends_with("Ctrl+T Steps"), "{rows:#?}");
+    assert!(
+        rows[1].starts_with("✻ Think I will check how the"),
+        "{rows:#?}"
+    );
+    assert!(rows[2].starts_with("reports a timeout"), "{rows:#?}");
+    let cells = |row: &str| row.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert_eq!(cells(&rows[3]), "✓ Edit address-form.tsx +3 -1");
+    assert_eq!(cells(&rows[4]), "× Run npm run lint exit 1");
+    assert_eq!(cells(&rows[5]), "◐ Run npm run build 41s");
+    let page = page_rows(&state).join("\n");
+    for gone in ["run working", "last event", "git status", "Fix the empty"] {
+        assert!(!page.contains(gone), "{gone:?} is drawn:\n{page}");
+    }
+}
+
+/// Every fact ends in the column the head's key ends in, and every mark stands under the head's,
+/// at each width the page draws the block in.
+#[test]
+fn the_steps_line_up_with_their_head() {
+    for cols in [38, 52, 59, 60, 80, 100, 120, 200] {
+        let state = watched(cols, 24);
+        let (body, _) = draw_body(&state, cols, 24, Options::default());
+        let head = body.iter().position(|row| row.contains("working 12m"));
+        let head = head.unwrap_or_else(|| panic!("no head at {cols}: {body:#?}"));
+        let wide = bots_tui::layout::chat::text_column(&state) == 7;
+        let last = body.iter().position(|row| row.contains("npm run b"));
+        let last = last.unwrap_or_else(|| panic!("no last step at {cols}: {body:#?}"));
+        // A small pane has three steps, a wide one four and a second row where the thought needs it.
+        let rows = if wide { 4..=5 } else { 3..=3 };
+        assert!(rows.contains(&(last - head)), "{cols}: {body:#?}");
+        let block = &body[head..=last];
+        let end = |row: &String| row.trim_end().chars().count();
+        let build = block.last().expect("the last step");
+        assert!(build.contains("npm run b"), "{cols}: {body:#?}");
+        assert!(block[0].contains("Ctrl+T"), "{cols}: {body:#?}");
+        assert_eq!(end(build), end(&block[0]), "{cols}: {body:#?}");
+        let mark = |row: &String| row.chars().position(|c| "◐✻✓×".contains(c));
+        // The rows of a small pane hang two columns in, those of a wide one under the words.
+        let under = mark(&block[0]).map(|at| if wide { at } else { at - 5 });
+        for row in block[1..].iter().filter(|row| mark(row).is_some()) {
+            assert_eq!(mark(row), under, "{cols}: {body:#?}");
+        }
+    }
+}
+
+/// Where one view fills the frame the block has three steps and its head no count.
+#[test]
+fn a_narrow_page_draws_three_steps_and_no_count() {
+    let state = watched(59, 20);
+    let rows = rows_from(&state, "Ctrl+T Steps", 4);
+    assert!(rows[0].contains("◐ working 12m  "), "{rows:#?}");
+    assert!(rows[1].starts_with("✻ Think"), "{rows:#?}");
+    assert!(rows[3].starts_with("◐ Run"), "{rows:#?}");
+    assert!(!page_rows(&state).join("\n").contains("steps"));
+}
+
+/// A run keeps the row its log gave while no step is held and while the steps held are of another
+/// run. One that lost its runner says why.
+#[test]
+fn a_run_without_held_steps_keeps_its_rows() {
+    let plain = |state: &State| {
+        let rows = rows_from(state, "◐ working 12m", 2);
+        assert!(!rows[0].contains("steps"), "{rows:#?}");
+        assert_eq!(rows[1], "last event assistant, 2.0 KB", "{rows:#?}");
+    };
+    let mut state = page_with(80, 24, Vec::new());
+    land_run(&mut state, run_at_work("working"));
+    plain(&state);
+    land_records(&mut state, &five_steps()[..2]);
+    plain(&state);
+
+    let mut state = watched(80, 24);
+    state.steps.run_id = Some("20261125T200000Z-00000000".to_string());
+    plain(&state);
+
+    let mut state = watched(80, 24);
+    let mut left = run_at_work("working");
+    left.reason = Some("leftover-child".to_string());
+    land_run(&mut state, left);
+    let page = page_rows(&state).join("\n");
+    assert!(page.contains("◐ working 12m · "), "{page}");
+    assert!(!page.contains("npm run build"), "{page}");
+}
+
+/// One follow reads the shown bot's run while it works, whether the view is open or not. Closing
+/// the view on a bot that rests ends the read.
+#[test]
+fn one_follow_reads_the_shown_run() {
+    let mut state = page_with(80, 24, Vec::new());
+    assert_eq!(state.steps.reader_id, 0);
+    let effects = land_run(&mut state, run_at_work("working"));
+    assert_eq!(follow_effects(&effects), (1, 0));
+    let effects = land_run(&mut state, run_at_work("working"));
+    assert_eq!(follow_effects(&effects), (0, 0));
+    land_records(&mut state, &five_steps());
+    for key in [Key::Ctrl('t'), Key::Ctrl('t')] {
+        let effects = update(&mut state, Msg::Key(key));
+        assert_eq!(follow_effects(&effects), (0, 0), "{key:?}");
+    }
+    assert!(state.live.is_none());
+    assert!(page_rows(&state).join("\n").contains("Ctrl+T Steps"));
+
+    let mut state = page_with(80, 24, Vec::new());
+    let effects = land_run(&mut state, run_at_work("done"));
+    assert_eq!(follow_effects(&effects), (0, 0));
+    let effects = update(&mut state, Msg::Key(Key::Ctrl('t')));
+    assert_eq!(follow_effects(&effects), (1, 0));
+    let effects = update(&mut state, Msg::Key(Key::Ctrl('t')));
+    assert_eq!(follow_effects(&effects), (0, 1));
+}
+
+/// A runtime without the verb is asked once, says nothing on the page and leaves its rows.
+#[test]
+fn an_old_runtime_keeps_the_rows_and_is_asked_once() {
+    let mut state = page_with(80, 24, Vec::new());
+    let effects = land_run(&mut state, run_at_work("working"));
+    assert_eq!(follow_effects(&effects), (1, 0));
+    let before = page_rows(&state);
+    let id = state.steps.reader_id;
+    let end = FollowEnd::NoVerb;
+    assert_eq!(update(&mut state, Msg::FollowEnded { id, end }), []);
+    let effects = land_run(&mut state, run_at_work("working"));
+    assert_eq!(follow_effects(&effects), (0, 0));
+    assert_eq!(page_rows(&state), before);
+}
+
+/// While a send is out its row reads as that of any run with a mark that moves, and the steps stand
+/// under it with no second head. A question on the page keeps those rows for itself.
+#[test]
+fn a_send_draws_the_steps_under_its_working_line() {
+    let mut state = watched(80, 24);
+    state.chat_view.sending = Some(ChatSending {
+        bot: BotId("hello".to_string()),
+        text: "Question 0".to_string(),
+        removed: 0,
+        started_at: state.now - 13 * 60_000,
+    });
+    let rows = rows_from(&state, "working 12m · 5 steps", 6);
+    assert!(rows[0].ends_with("Ctrl+T Steps"), "{rows:#?}");
+    assert!(!rows[0].contains('◐'), "{rows:#?}");
+    assert!(rows[1].starts_with("✻ Think I will check"), "{rows:#?}");
+    assert!(rows[5].starts_with("◐ Run"), "{rows:#?}");
+    let page = page_rows(&state).join("\n");
+    assert_eq!(page.matches("Ctrl+T Steps").count(), 1, "{page}");
+    assert!(!page.contains("Esc to stop"), "{page}");
+
+    let asked = TimelineEntry::Item(ItemEntry {
+        id: ItemId("q".to_string()),
+        at: "2026-11-25T21:03:00.000Z".to_string(),
+        question: "Which channel?".to_string(),
+        state: ItemState::Open,
+        expires_at: "2026-11-26T21:03:00.000Z".to_string(),
+        ..ItemEntry::default()
+    });
+    let shown = state.timelines.by_bot.get_mut("hello").expect("a read");
+    let payload = shown.payload.as_mut().expect("a payload");
+    payload.entries.push(asked);
+    let page = page_rows(&state).join("\n");
+    assert!(
+        page.contains("Which channel?") && page.contains("working 12m"),
+        "{page}"
+    );
+    assert!(!page.contains("npm run build"), "{page}");
+}
+
+/// The page is read less often than a send goes out, so it can still name the run before the send
+/// as working. The steps of that run are not drawn as those of the new send.
+#[test]
+fn a_send_draws_no_step_of_the_run_before_it() {
+    let mut state = watched(80, 24);
+    state.chat_view.sending = Some(ChatSending {
+        bot: BotId("hello".to_string()),
+        text: "Question 0".to_string(),
+        removed: 0,
+        started_at: state.now,
+    });
+    let page = page_rows(&state).join("\n");
+    assert!(page.contains(" working 0s"), "{page}");
+    assert!(!page.contains("npm run build"), "{page}");
+}
+
+/// Once the run ended its row stands above its reply and says how it ended, after how long and
+/// after how many steps. Steps read in part give no count.
+#[test]
+fn the_reply_stands_under_the_row_of_its_run() {
+    let mut state = watched(80, 24);
+    land_run(&mut state, run_at_work("done"));
+    land(&mut state, Payload::Chat(talk(1, Some("All fixed."))));
+    let page = page_rows(&state).join("\n");
+    assert!(page.contains("✓ done"), "{page}");
+    assert!(
+        page.contains("All fixed.") && !page.contains(" steps"),
+        "{page}"
+    );
+    let mut end = serde_json::json!({
+        "type": "end", "outcome": "completed", "at": "2026-11-25T21:14:04.000Z"
+    });
+    land_records(&mut state, &[end.clone()]);
+    let rows = rows_from(&state, "5 steps", 3);
+    assert!(
+        rows[0].starts_with("21:02  ✓ done in 12m · 5 steps  "),
+        "{rows:#?}"
+    );
+    assert!(rows[0].ends_with("Ctrl+T Steps"), "{rows:#?}");
+    assert!(rows[1].starts_with("21:14  "), "{rows:#?}");
+    assert_eq!(rows[2], "All fixed.");
+    for (outcome, reason, words) in [
+        (
+            "failed",
+            "timeout",
+            "× failed after 12m · Ran out of time   Ctrl+T",
+        ),
+        (
+            "failed",
+            "stopped-by-operator",
+            "⊘ stopped after 12m · 5 steps",
+        ),
+        ("awaiting-decision", "", "? asked you a question"),
+    ] {
+        end["outcome"] = outcome.into();
+        end["reason"] = reason.into();
+        state.steps.end = Some(serde_json::from_value(end.clone()).expect("an end"));
+        let rows = rows_from(&state, "21:02  ", 9);
+        assert!(
+            rows.iter().any(|row| row.contains(words)),
+            "{words}: {rows:#?}"
+        );
+    }
+}
+
+/// The turns a scrolled window draws, with the marker that counts the lines above them.
+fn held_lines(state: &State) -> Vec<ChatLine> {
+    let window = chat_window(state, chat_width(state), chat_window_rows(state));
+    let turn = |line: &ChatLine| {
+        matches!(
+            line,
+            ChatLine::Earlier(..) | ChatLine::Text(_) | ChatLine::Head(_)
+        )
+    };
+    window.into_iter().filter(turn).collect()
+}
+
+/// A window the operator scrolled up keeps its lines while the block comes, grows and rolls, when
+/// it becomes one line, when the send returns and when the reply lands, in either order.
+#[test]
+fn a_scrolled_window_holds_still_through_the_whole_run() {
+    for (reply_first, sending) in [(false, false), (true, false), (false, true), (true, true)] {
+        let at = format!("reply first {reply_first}, sending {sending}");
+        let mut state = page_with(80, 24, Vec::new());
+        land(&mut state, Payload::Chat(talk(30, None)));
+        if sending {
+            state.chat_view.sending = Some(ChatSending {
+                bot: BotId("hello".to_string()),
+                text: "Question 29".to_string(),
+                removed: 0,
+                started_at: state.now - 13 * 60_000,
+            });
+        }
+        state.chat_view.scroll_from_bottom = 20;
+        let held = held_lines(&state);
+        assert!(held.len() > 6, "{held:#?}");
+        let still = |state: &State, what: &str| assert_eq!(held_lines(state), held, "{at}: {what}");
+        land_run(&mut state, run_at_work("working"));
+        still(&state, "the run begins");
+        for record in five_steps() {
+            land_records(&mut state, &[record]);
+            still(&state, "a step");
+        }
+        let end = serde_json::json!({"type": "end", "outcome": "completed"});
+        land_records(&mut state, &[end]);
+        if sending {
+            update(
+                &mut state,
+                Msg::ChatSent {
+                    bot: BotId("hello".to_string()),
+                    conversation: None,
+                    text: "Question 29".to_string(),
+                    outcome: Ok(ChatOk {
+                        code: 0,
+                        warning: None,
+                    }),
+                },
+            );
+            still(&state, "the send returns");
+        }
+        for reply in [reply_first, !reply_first] {
+            if reply {
+                let talk = talk(30, Some("One.\n\nTwo.\n\nThree."));
+                land(&mut state, Payload::Chat(talk));
+                still(&state, "the reply");
+            } else {
+                land_run(&mut state, run_at_work("done"));
+                still(&state, "the run ends");
+            }
+        }
+    }
+}
+
+/// A read that takes an old run from the top of the page and puts the run at work at its foot
+/// leaves the turns of a scrolled window where they were.
+#[test]
+fn a_scrolled_window_holds_still_when_the_page_changes_at_both_ends() {
+    let mut state = page_with(80, 24, Vec::new());
+    land(&mut state, Payload::Chat(talk(30, None)));
+    land_run(
+        &mut state,
+        RunEntry {
+            at: "2026-11-25T20:00:00.000Z".to_string(),
+            run_id: Some("20261125T200000Z-00000000".to_string()),
+            state: "failed".to_string(),
+            ..RunEntry::default()
+        },
+    );
+    state.chat_view.scroll_from_bottom = 20;
+    let turns = |state: &State| {
+        let mut lines = held_lines(state);
+        lines.retain(|line| matches!(line, ChatLine::Text(_) | ChatLine::Head(_)));
+        lines
+    };
+    let held = turns(&state);
+    assert!(held.len() > 6, "{held:#?}");
+    land_run(&mut state, run_at_work("working"));
+    assert_eq!(turns(&state), held);
+}
+
+/// A window scrolled up inside the reply keeps its lines when the line above that reply goes,
+/// because the live view reads the run again, and when it comes back.
+#[test]
+fn a_window_inside_the_reply_holds_still() {
+    let mut state = watched(80, 24);
+    let reply: Vec<String> = (0..60).map(|n| format!("- Line {n}")).collect();
+    land(&mut state, Payload::Chat(talk(1, Some(&reply.join("\n")))));
+    land_run(&mut state, run_at_work("done"));
+    let mut records = five_steps();
+    records.push(serde_json::json!({"type": "end", "outcome": "completed"}));
+    land_records(&mut state, &records[7..]);
+    let id = state.steps.reader_id;
+    let end = FollowEnd::Ended;
+    update(&mut state, Msg::FollowEnded { id, end });
+    state.chat_view.scroll_from_bottom = 20;
+    let text = |state: &State| {
+        let mut lines = held_lines(state);
+        lines.retain(|line| matches!(line, ChatLine::Text(_)));
+        lines
+    };
+    let held = text(&state);
+    press(&mut state, Key::Ctrl('t'));
+    assert!(state.live.is_some() && state.steps.steps.is_empty());
+    assert_eq!(text(&state), held);
+    land_records(&mut state, &records);
+    assert_eq!(text(&state), held);
+}
+
+// ───────────────────────────────────────────────────────────────────
+// THE TALK AS IT IS DRAWN
+// ───────────────────────────────────────────────────────────────────
+
+/// The page's rows from the first one with these words on, without the blanks at their ends. The
+/// pane's own margin is dropped, so a row starts where its clock time does.
+fn drawn_from(state: &State, words: &str, count: usize) -> Vec<String> {
+    let (cols, rows) = (state.size.cols, state.size.rows);
+    let (body, _) = draw_body(state, cols, rows, Options::default());
+    let at = body.iter().position(|row| row.contains(words));
+    let at = at.unwrap_or_else(|| panic!("no row says {words:?}: {body:#?}"));
+    let margin = body[at].chars().take_while(|c| *c == ' ').count();
+    body[at..]
+        .iter()
+        .take(count)
+        .map(|row| {
+            let row: String = row.chars().skip(margin).collect();
+            row.trim_end().to_string()
+        })
+        .collect()
+}
+
+/// The rows of a drawing, without the indent it has in this file.
+fn drawing(rows: &str) -> Vec<String> {
+    rows.trim_matches('\n')
+        .lines()
+        .map(|row| {
+            row.strip_prefix("        ")
+                .unwrap_or(row)
+                .trim_end()
+                .to_string()
+        })
+        .collect()
+}
+
+/// The run of a sent message with the steps of the drawing: a thought, an edit, a failed command
+/// and a running one.
+fn sent(cols: u16) -> State {
+    let mut state = watched(cols, 24);
+    let mut records = five_steps();
+    records[4]["text"] =
+        "**Reading the form**\n\nThe lookup can time out. I will check how the lookup \
+        client reports a timeout before I change the form."
+            .into();
+    state.steps = bots_tui::state::StepStore::default();
+    land_run(&mut state, run_at_work("working"));
+    land_records(&mut state, &records);
+    state
+}
+
+#[test]
+fn a_run_at_work_equals_the_drawing() {
+    for (cols, words, drawn) in [
+        (
+            120,
+            "working 12m",
+            "
+        21:02  ◐ working 12m · 5 steps                                       Ctrl+T Steps
+               ✻ Think  I will check how the lookup client reports a timeout before I
+                        change the form.
+               ✓ Edit   src/checkout/address-form.tsx                               +3 -1
+               × Run    npm run lint                                               exit 1
+               ◐ Run    npm run build                                                 41s",
+        ),
+        (
+            80,
+            "working 12m",
+            "
+        21:02  ◐ working 12m · 5 steps          Ctrl+T Steps
+               ✻ Think I will check how the lookup client
+                       reports a timeout before I change th…
+               ✓ Edit  address-form.tsx                +3 -1
+               × Run   npm run lint                   exit 1
+               ◐ Run   npm run build                     41s",
+        ),
+        (
+            60,
+            "working 12m",
+            "
+        21:02  ◐ working 12m      Ctrl+T
+          ✻ Think I will check how the…
+          × Run   npm run lint    exit 1
+          ◐ Run   npm run build      41s",
+        ),
+        (
+            46,
+            "working 12m",
+            "
+        21:02  ◐ working 12m            Ctrl+T Steps
+          ✻ Think I will check how the lookup clien…
+          × Run   npm run lint                exit 1
+          ◐ Run   npm run build                  41s",
+        ),
+        (
+            32,
+            "working 12m",
+            "
+        21:02  ◐ working 12m    Ctrl+T
+          ✻ Think I will check how th…
+          × Run   npm run lint  exit 1
+          ◐ Run   npm run build    41s",
+        ),
+    ] {
+        let drawn = drawing(drawn);
+        let state = sent(cols);
+        assert_eq!(drawn_from(&state, words, drawn.len()), drawn, "{cols}");
+    }
+}
+
+/// A finished run with its reply, at the three widths of the drawing.
+#[test]
+fn a_finished_run_equals_the_drawing() {
+    let reply = "The form now shows a retry state when the lookup times out. 32 tests pass.";
+    for (cols, drawn) in [
+        (
+            80,
+            "
+        21:02  ✓ done in 12m · 5 steps          Ctrl+T Steps
+
+        21:14  hello
+               The form now shows a retry state when the
+               lookup times out. 32 tests pass.",
+        ),
+        (
+            46,
+            "
+        21:02  ✓ done in 12m            Ctrl+T Steps
+
+        21:14  hello
+          The form now shows a retry state when the
+          lookup times out. 32 tests pass.",
+        ),
+        (
+            32,
+            "
+        21:02  ✓ done in 12m    Ctrl+T
+
+        21:14  hello
+          The form now shows a retry
+          state when the lookup times
+          out. 32 tests pass.",
+        ),
+    ] {
+        let mut state = watched(cols, 24);
+        land_run(&mut state, run_at_work("done"));
+        let end = serde_json::json!({
+            "type": "end", "outcome": "completed", "at": "2026-11-25T21:14:04.000Z"
+        });
+        land_records(&mut state, &[end]);
+        land(&mut state, Payload::Chat(talk(1, Some(reply))));
+        let drawn = drawing(drawn);
+        assert_eq!(drawn_from(&state, "✓ done", drawn.len()), drawn, "{cols}");
+    }
+}
+
+/// An approval of `hello` that was answered, with what the answer said.
+fn answered(id: &str, at: &str, answer: serde_json::Value) -> TimelineEntry {
+    let mut item = serde_json::json!({
+        "at": "2026-11-25T01:00:00.000Z", "kind": "item", "itemKind": null, "id": id, "state": "answered",
+        "question": "Delete last year's build folders?",
+        "asks": "approval", "asked": "Delete last year's build folders?",
+        "args": {"command": "rm -r dist/2025-*"},
+        "expiresAt": "2026-11-26T01:00:00.000Z", "answer": answer
+    });
+    item["answer"]["answeredAt"] = at.into();
+    serde_json::from_value(item).expect("an answered item")
+}
+
+/// What the screen keeps once a yes to this question of `hello` was sent and landed: the question
+/// opened with the key, its yes chosen and sent.
+fn just_answered(id: &str) -> OverlayView {
+    let mut state = base(80, 24);
+    state.chat_view.bot = Some(BotId("hello".to_string()));
+    let item = serde_json::json!({
+        "id": id, "botId": "hello", "state": "open", "at": "2026-11-25T21:12:04.000Z",
+        "question": "Delete the folders?", "asked": "Delete the folders?", "asks": "approval",
+        "args": {"command": "rm -r dist"}, "masked": false, "commandKinds": ["delete"],
+        "kindShown": "delete", "expiresAt": "2026-11-26T01:14:04.000Z",
+        "where": {"kind": "checkout", "path": "~/code/shop", "branch": null}
+    });
+    state.inbox.last_ok_at = Some(state.now);
+    state.inbox.rows = vec![serde_json::from_value(item).expect("an open question")];
+    let mut call = None;
+    for key in [Key::Ctrl('n'), Key::Char('1'), Key::Enter] {
+        let stack = bots_tui::state::context_stack(&state);
+        let action = bots_tui::keys::resolve(&stack, &key, &bots_tui::state::cond(&state));
+        let effects = match action {
+            Some(action @ bots_tui::keys::Action::CardEnter) => {
+                bots_tui::update::overlay::on_overlay_action(&mut state, action)
+            }
+            _ => update(&mut state, Msg::Key(key)),
+        };
+        // The run behind the question changed nothing, and a yes waits until that is known.
+        for effect in &effects {
+            if let Effect::FetchRun { run_id } = effect {
+                let shown = Msg::RunShown {
+                    run_id: run_id.clone(),
+                    outcome: Ok(Read {
+                        payload: Payload::Run(Box::default()),
+                        warning: None,
+                    }),
+                };
+                update(&mut state, shown);
+            }
+        }
+        call = effects.into_iter().find_map(|effect| match effect {
+            Effect::SendAnswer(call) => Some(call),
+            _ => None,
+        });
+        card_drawn(&mut state);
+    }
+    let card = state.card.as_ref().map(|card| format!("{card:#?}"));
+    let call = call.unwrap_or_else(|| panic!("the yes is not sent: {card:?}"));
+    let answered = Msg::Answered {
+        id: call.id,
+        text: call.text,
+        scope: call.scope.unwrap_or(Scope::Once),
+        outcome: Ok(AnswerOk { warning: None }),
+    };
+    update(&mut state, answered);
+    assert!(state.overlay_view.given.is_some(), "the yes landed");
+    state.overlay_view
+}
+
+/// The page of the drawing: a yes a permission gave at night, an answer of another person, a no
+/// with words that has not started and a yes a moment ago.
+fn four_answers(cols: u16) -> State {
+    let you = |text: &str, scope: &str| serde_json::json!({"text": text, "by": "sam", "scope": scope, "surface": "terminal"});
+    let entries = vec![
+        answered(
+            "a",
+            "2026-11-25T02:00:00.000Z",
+            serde_json::json!({"text": "approve", "by": "sam", "scope": "once", "grantId": "g1"}),
+        ),
+        answered(
+            "b",
+            "2026-11-25T21:10:00.000Z",
+            serde_json::json!({"text": "approve", "by": "anna", "scope": "once",
+                "surface": "channel:telegram"}),
+        ),
+        answered(
+            "c",
+            "2026-11-25T21:12:00.000Z",
+            you(
+                "Move them to archive/ first. Delete them when the size matches.",
+                "deny",
+            ),
+        ),
+        answered("d", "2026-11-25T21:14:04.000Z", you("approve", "once")),
+    ];
+    let mut state = page_with(cols, 60, entries);
+    land(&mut state, Payload::Chat(talk(0, None)));
+    state.timelines.operator = Some("sam".to_string());
+    state.grants.rows = vec![StandingGrant {
+        grant_id: "g1".to_string(),
+        bot_id: "hello".to_string(),
+        granted_by: "sam".to_string(),
+        granted_at: "2026-11-24T21:14:00.000Z".to_string(),
+        expires_at: "2026-11-25T21:14:00.000Z".to_string(),
+        ..StandingGrant::default()
+    }];
+    let row = state.status.rows.rows.iter_mut();
+    for row in row.filter(|row| row.bot_id == "hello") {
+        row.resume_pending = true;
+    }
+    state.overlay_view = just_answered("d");
+    state
+}
+
+#[test]
+fn the_answers_equal_the_drawing() {
+    for (cols, drawn) in [
+        (
+            80,
+            "
+        02:00  ✓ Yes by your permission of yesterday 21:14
+               Delete last year's build folders?
+               rm -r dist/2025-*
+
+        21:10  ✓ anna said yes, by Telegram · runs next
+               Delete last year's build folders?
+               rm -r dist/2025-*
+
+        21:12  ⊘ You said no · runs next           Take back
+               Delete last year's build folders?
+               rm -r dist/2025-*
+               “Move them to archive/ first. Delete them
+               when the size matches.”
+
+        21:14  ✓ You said yes           Ctrl+X Take back 10s
+               Delete last year's build folders?
+               rm -r dist/2025-*",
+        ),
+        (
+            46,
+            "
+        02:00  ✓ Yes by permission, yesterday 21:14
+          Delete last year's build folders?
+          rm -r dist/2025-*
+
+        21:10  ✓ anna said yes, by Telegram
+          Delete last year's build folders?
+          rm -r dist/2025-*
+
+        21:12  ⊘ You said no · runs next   Take back
+          Delete last year's build folders?
+          rm -r dist/2025-*
+          “Move them to archive/ first. Delete them
+          when the size matches.”
+
+        21:14  ✓ You said yes   Ctrl+X Take back 10s
+          Delete last year's build folders?
+          rm -r dist/2025-*",
+        ),
+        (
+            32,
+            "
+        02:00  ✓ Yes by permission
+          Delete last year's build
+          folders?
+          rm -r dist/2025-*
+          Given yesterday 21:14
+
+        21:10  ✓ anna said yes
+          Delete last year's build
+          folders?
+          rm -r dist/2025-*
+          By Telegram
+
+        21:12  ⊘ You said no
+          Delete last year's build
+          folders?
+          rm -r dist/2025-*
+          “Move them to archive/
+          first. Delete them when the
+          size matches.”
+          Take back
+
+        21:14  ✓ You said yes
+          Delete last year's build
+          folders?
+          rm -r dist/2025-*
+          Ctrl+X Take back 10s",
+        ),
+    ] {
+        let state = four_answers(cols);
+        let drawn = drawing(drawn);
+        assert_eq!(drawn_from(&state, "02:00  ✓", drawn.len()), drawn, "{cols}");
+    }
+}
+
+/// The key stands only while it acts: typed text takes it and leaves the words, after the ten
+/// seconds it loses its count, and once a run began there is nothing to take back.
+#[test]
+fn the_way_back_stands_only_while_it_acts() {
+    let last = |state: &State| drawn_from(state, "21:14  ✓ You said yes", 1).remove(0);
+    let mut state = four_answers(80);
+    state.chat_view.draft = "wait".to_string();
+    let row = last(&state);
+    assert!(
+        row.ends_with("  Take back") && !row.contains("Ctrl+X"),
+        "{row:?}"
+    );
+    state.chat_view.draft.clear();
+    state.now += 11_000;
+    let row = last(&state);
+    assert_eq!(row, "21:14  ✓ You said yes · runs next   Ctrl+X Take back");
+    let shown = state.timelines.by_bot.get_mut("hello").expect("a read");
+    let payload = shown.payload.as_mut().expect("a payload");
+    payload.entries.push(TimelineEntry::Run(RunEntry {
+        at: "2026-11-25T21:14:14.000Z".to_string(),
+        ..run_at_work("working")
+    }));
+    for row in &mut state.status.rows.rows {
+        row.resume_pending = false;
+    }
+    assert_eq!(last(&state), "21:14  ✓ You said yes");
+}
+
+/// A permission given with a yes says until when it stands, and says so when it was not kept.
+#[test]
+fn a_permission_given_with_a_yes_says_until_when() {
+    let mut state = four_answers(80);
+    let given = state.overlay_view.given.as_mut().expect("the answer");
+    given.permission_until = Some(state.now + 24 * 3_600_000);
+    assert_eq!(
+        drawn_from(&state, "21:14  ✓", 5)[3..],
+        drawing(
+            "
+               Not asked again until tomorrow 21:14. End it
+               with / permissions."
+        )
+    );
+    state.grants.generation += 1;
+    state.grants.in_flight = false;
+    assert_eq!(
+        drawn_from(&state, "21:14  ✓", 5)[3..],
+        drawing(
+            "
+               The permission was not kept. hello asks again
+               next time."
+        )
+    );
+}
+
+/// The words sent with a no stand in the talk at once, before a read names the answer.
+#[test]
+fn a_no_with_words_stands_in_the_talk_at_once() {
+    let mut state = four_answers(80);
+    let shown = state.timelines.by_bot.get_mut("hello").expect("a read");
+    let payload = shown.payload.as_mut().expect("a payload");
+    let TimelineEntry::Item(item) = &mut payload.entries[3] else {
+        unreachable!()
+    };
+    item.state = ItemState::Open;
+    item.answer = None;
+    let id = item.id.clone();
+    let text = "Keep them this time.".to_string();
+    let call = bots_tui::state::AnswerCall {
+        id: id.clone(),
+        text: text.clone(),
+        scope: Some(Scope::Deny),
+        hold: Some(10),
+        target: None,
+        shown: None,
+    };
+    state.note_sent(&call, "hello".to_string());
+    let answered = Msg::Answered {
+        id,
+        text,
+        scope: Scope::Deny,
+        outcome: Ok(AnswerOk { warning: None }),
+    };
+    update(&mut state, answered);
+    let rows = drawn_from(&state, "21:14  ⊘", 4);
+    assert!(rows[0].starts_with("21:14  ⊘ You said no"), "{rows:#?}");
+    assert_eq!(rows[3], "       “Keep them this time.”");
+}
+
+/// What the take back did stands in place of the answer it took.
+#[test]
+fn a_take_back_says_what_it_did() {
+    let mut state = four_answers(80);
+    for (fate, words, gone) in [
+        (
+            TakeBack::Reopened,
+            "⊘ Taken back. The question is open again.",
+            true,
+        ),
+        (
+            TakeBack::Expired,
+            "⊘ Taken back. The question had expired, no",
+            true,
+        ),
+        (
+            TakeBack::AlreadyStarted,
+            "hello is already at work on it.",
+            false,
+        ),
+    ] {
+        state.overlay_view.given.as_mut().expect("the answer").fate = Some(fate);
+        let page = page_rows(&state).join("\n");
+        assert!(page.contains(words), "{page}");
+        assert_eq!(page.contains("You said yes"), !gone, "{page}");
+        let row = page.lines().find(|row| row.contains(words));
+        let row = row.expect("the row is drawn").trim_start();
+        assert!(row.starts_with("21:14  "), "{row}");
+    }
+}
+
+/// An answer to a plain question is no approval, whatever its word is, and one that was given with
+/// more than one line says how much it was.
+#[test]
+fn an_answer_says_what_it_was_for() {
+    let mut state = four_answers(80);
+    let shown = state.timelines.by_bot.get_mut("hello").expect("a read");
+    let payload = shown.payload.as_mut().expect("a payload");
+    let TimelineEntry::Item(item) = &mut payload.entries[3] else {
+        unreachable!()
+    };
+    item.facts.args = Some(serde_json::json!({"command": "a\nb\nc"}));
+    assert_eq!(
+        drawn_from(&state, "21:14  ✓", 3)[2],
+        "       Command  3 lines"
+    );
+    let shown = state.timelines.by_bot.get_mut("hello").expect("a read");
+    let payload = shown.payload.as_mut().expect("a payload");
+    let TimelineEntry::Item(item) = &mut payload.entries[3] else {
+        unreachable!()
+    };
+    item.facts.args = None;
+    assert_eq!(
+        drawn_from(&state, "21:14  ✓", 3)[2],
+        "       Nothing was shown."
+    );
+    let shown = state.timelines.by_bot.get_mut("hello").expect("a read");
+    let payload = shown.payload.as_mut().expect("a payload");
+    let TimelineEntry::Item(item) = &mut payload.entries[3] else {
+        unreachable!()
+    };
+    item.facts.asks = Some("answer".to_string());
+    item.answer.as_mut().expect("an answer").text = "yes".to_string();
+    let rows = drawn_from(&state, "21:14  ✓", 3);
+    assert!(rows[0].starts_with("21:14  ✓ You answered"), "{rows:#?}");
+    assert_eq!(rows[2], "       “yes”");
+}
+
+/// A question at rest says who wants what and until when, and never its answers.
+#[test]
+fn a_question_at_rest_equals_the_drawing() {
+    let item = serde_json::json!({
+        "at": "2026-11-25T21:10:00.000Z", "kind": "item", "itemKind": null, "id": "q", "state": "open",
+        "question": "Delete last year's build folders?", "options": ["Yes", "No"],
+        "asks": "approval", "asked": "Delete last year's build folders?", "kindShown": "delete",
+        "args": {"command": "rm -r dist/2025-*"}, "expiresAt": "2026-11-26T01:14:04.000Z"
+    });
+    let entry = serde_json::from_value(item).expect("an open item");
+    let state = page_with(80, 40, vec![entry]);
+    let rows = drawn_from(&state, "? hello wants to delete", 4);
+    assert!(rows[0].ends_with("Expires in 4h"), "{rows:#?}");
+    assert_eq!(rows[0].chars().count(), 52, "{rows:#?}");
+    assert_eq!(rows[1], "  Delete last year's build folders?");
+    assert_eq!(rows[2], "  rm -r dist/2025-*");
+    assert_eq!(rows[3], "");
+    let asked = drawn_from(&state, "asked you a question", 1).remove(0);
+    assert_eq!(
+        asked,
+        "21:10  ? asked you a question           Ctrl+T Steps"
+    );
 }

@@ -21,7 +21,7 @@ import { PINNED_IDENTITY_ENV } from '../lib/identity.js';
 import { defaultSeams, installSchedule, readInstallRecord } from '../lib/installer.js';
 import { buildBotLabel } from '../lib/label.js';
 import { botMemoryFile, readMemoryFile, sharedMemoryFile } from '../lib/memory.js';
-import { listNeedsYouItems, needsYouExpiry, needsYouState, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
+import { listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, writeNeedsYouItem } from '../lib/needs-you.js';
 import { renderBotPlist, SCHEDULED_FIRE_ENV } from '../lib/plist-render.js';
 import { requestIdFor } from '../lib/request-record.js';
 import { EMPTY_ROUTINE_STATE, FATIGUE_QUESTION, readRoutineState, recordLastRun, routineStateFile, writeRoutineState } from '../lib/routine-state.js';
@@ -52,6 +52,7 @@ import { cleanupTemp, REAL_CHECKOUT, tempDir, writeConfig } from './support.js';
 
 import type { InstallerSeams } from '../lib/installer.js';
 import type { NeedsYouGrant, NeedsYouItem } from '../lib/needs-you.js';
+import type { QuestionFacts } from '../lib/question-facts.js';
 import type { RunRecord } from '../lib/run-record.js';
 import type { BotWorld } from './runner-support.js';
 
@@ -317,6 +318,14 @@ interface FixtureRow {
   grants: null;
 }
 
+/** A row as the command prints it now, with what the question asks, shows and may offer. */
+interface InboxRow extends FixtureRow, QuestionFacts {
+  actionKind: string | null;
+  args: null;
+  standing: { offer: false; because: string } | null;
+  askedAgain: null;
+}
+
 interface FixturePayload {
   version: number;
   items: FixtureRow[];
@@ -358,7 +367,18 @@ function shiftedItem(item: FixtureItem): NeedsYouItem {
   };
 }
 
-function shiftedRow(row: FixtureRow): FixtureRow {
+/** What each fixture question asks. The fixture predates these fields, and its items store none of them. */
+const FIXTURE_QUESTIONS: Record<string, Pick<InboxRow, 'actionKind' | 'asks' | 'yesNo'>> = {
+  // `release` is as often a thing as a deed, so the question alone approves nothing.
+  hello: { actionKind: 'post', asks: 'answer', yesNo: true },
+  // Nobody can say yes to a question that offers replies.
+  digest: { actionKind: 'other', asks: 'answer', yesNo: false },
+  archive: { actionKind: 'delete', asks: 'approval', yesNo: false },
+};
+
+function shiftedRow(row: FixtureRow): InboxRow {
+  const asks = FIXTURE_QUESTIONS[row.botId];
+  if (asks === undefined) throw new Error(`the fixture names no question of ${row.botId}`);
   return {
     ...row,
     at: shiftedInstant(row.at),
@@ -366,10 +386,25 @@ function shiftedRow(row: FixtureRow): FixtureRow {
     expiresAt: shiftedInstant(row.expiresAt),
     answer: shiftedAnswer(row.answer),
     grants: null,
+    ...asks,
+    args: null,
+    // The one open question shows no action, and an answered one offers nothing.
+    standing: row.state === 'open' ? { offer: false, because: 'not-shown' } : null,
+    askedAgain: null,
+    asked: row.question,
+    masked: false,
+    commandKinds: null,
+    kindShown: null,
+    clash: null,
+    where: null,
+    notice: null,
+    changedKeys: null,
+    askedAgainAt: null,
+    proposal: null,
   };
 }
 
-function shiftedPayload(payload: FixturePayload): FixturePayload {
+function shiftedPayload(payload: FixturePayload): { version: number; items: InboxRow[] } {
   return { version: payload.version, items: payload.items.map(shiftedRow) };
 }
 
@@ -411,7 +446,7 @@ function installerSeams(agentsDir: string): Partial<InstallerSeams> {
   };
 }
 
-/** Write one open item carrying a grant, so the grant's own columns can be read back. */
+/** Write one open item the way a parked run does, so the grant's own columns can be read back. */
 function writeGrantedItem(world: BotWorld, botId: string, question: string, grants: NeedsYouGrant | null): NeedsYouItem {
   const created = new Date();
   const id = newRunId(created);
@@ -431,9 +466,11 @@ function writeGrantedItem(world: BotWorld, botId: string, question: string, gran
     resumeRequestId: null,
     grants,
   };
-  const written = writeNeedsYouItem(world.stateRoot, item);
+  const prepared = prepareApprovalItem(item);
+  if (!prepared.ok) throw new Error(prepared.reason);
+  const written = writeNeedsYouItem(world.stateRoot, prepared.value);
   if (!written.ok) throw new Error(written.reason);
-  return item;
+  return prepared.value;
 }
 
 /** Write one open memory proposal, so the count a repeat leaves on it can be read back. */
@@ -511,8 +548,8 @@ describe('bots inbox', () => {
   it('prints the grant on the item line and its json row', () => {
     const world = botWorld();
     approveBots(world);
-    const born: NeedsYouGrant = { kind: 'post', action: 'Ship the release?', rung: 'kind', scope: null, grantedBy: null, grantedAt: null };
-    const granted = writeGrantedItem(world, 'manual-ok', 'Ship the release?', born);
+    const born: NeedsYouGrant = { kind: 'post', action: 'Post the release notes?', rung: 'kind', scope: null, grantedBy: null, grantedAt: null };
+    const granted = writeGrantedItem(world, 'manual-ok', 'Post the release notes?', born);
     const bare = writeGrantedItem(world, 'manual-ok', 'Ship the release?', null);
 
     const text = runCli(world, ['inbox']);
@@ -552,20 +589,36 @@ describe('bots inbox', () => {
     });
     // A counted row adds the three sighting keys and nothing else to the uncounted row shape.
     expect(Object.keys(countedRow ?? {}).sort()).toEqual([
+      'actionKind',
       'answer',
+      'args',
+      'asked',
+      'askedAgain',
+      'askedAgainAt',
+      'asks',
       'at',
       'botId',
+      'changedKeys',
+      'clash',
+      'commandKinds',
       'createdAt',
       'expiresAt',
       'grants',
       'id',
       'kind',
+      'kindShown',
       'lastSightingRunId',
       'lastSightingSource',
+      'masked',
+      'notice',
       'options',
+      'proposal',
       'question',
       'sightings',
+      'standing',
       'state',
+      'where',
+      'yesNo',
     ]);
     // An item with no count keeps the row shape the screen already read, so no key is added.
     const uncounted = payload.items.find((row) => row.id === bare.id);
@@ -898,6 +951,8 @@ function writeFatiguedCrash(world: BotWorld, now: Date): NeedsYouItem {
     specFolder: null,
     answer: null,
     resumeRequestId: null,
+    asks: 'answer',
+    notice: 'fatigue',
     grants: fatigueGrant(),
   };
   const written = writeNeedsYouItem(world.stateRoot, item);
@@ -909,7 +964,7 @@ function writeFatiguedCrash(world: BotWorld, now: Date): NeedsYouItem {
 }
 
 describe('bots enable', () => {
-  it('answers the fatigue item with a grant and no resume', () => {
+  it('answers the fatigue item, approves nothing and queues no resume', () => {
     const world = botWorld();
     const now = new Date();
     const item = writeFatiguedCrash(world, now);
@@ -924,14 +979,9 @@ describe('bots enable', () => {
     expect(needsYouState(answered.value)).toBe('answered');
     expect(answered.value.answer?.text).toBe('enabled');
     expect(answered.value.resumeRequestId).toBe(requestIdFor('crash', 'fatigue-1'));
-    // The answer's scope, actor and instant land on the grant in the same write.
-    const answer = answered.value.answer;
-    if (answer == null) throw new Error('the fatigue item carries no answer');
-    expect(answered.value.grants?.kind).toBe('other');
-    expect(answered.value.grants?.rung).toBe('bot');
-    expect(answered.value.grants?.scope).toBe('once');
-    expect(answered.value.grants?.grantedBy).toBe(answer.by);
-    expect(answered.value.grants?.grantedAt).toBe(answer.answeredAt);
+    // The answer names who gave it, and it settles a question that approves nothing, so no later reader finds a grant.
+    expect(answered.value.answer).toMatchObject({ by: userInfo().username, scope: 'once' });
+    expect(answered.value.grants).toBeNull();
     // The answer is recorded and no resume is queued, so nothing waits on a run.
     // The root holds the request folders themselves, so only the folders are read.
     for (const [name, folder] of Object.entries(queueOf(world))) {
@@ -1165,8 +1215,8 @@ describe('bots answer --scope', () => {
   it('grant-scope-unsupported', () => {
     const world = botWorld();
     approveBots(world);
-    const born: NeedsYouGrant = { kind: 'post', action: 'Ship the release?', rung: 'kind', scope: null, grantedBy: null, grantedAt: null };
-    const item = writeGrantedItem(world, 'manual-ok', 'Ship the release?', born);
+    const born: NeedsYouGrant = { kind: 'post', action: 'Post the release notes?', rung: 'kind', scope: null, grantedBy: null, grantedAt: null };
+    const item = writeGrantedItem(world, 'manual-ok', 'Post the release notes?', born);
 
     // A conversation-wide allow has no store, so it is refused and the item keeps its born grant.
     for (const scope of ['conversation']) {
@@ -1179,9 +1229,9 @@ describe('bots answer --scope', () => {
       expect(stored.value.grants).toEqual(born);
     }
 
-    const once = writeGrantedItem(world, 'manual-ok', 'Ship the release?', born);
+    const once = writeGrantedItem(world, 'manual-ok', 'Post the release notes?', born);
     expect(runCli(world, ['answer', once.id, 'yes', '--scope', 'once']).status).toBe(0);
-    const deny = writeGrantedItem(world, 'manual-ok', 'Ship the release?', born);
+    const deny = writeGrantedItem(world, 'manual-ok', 'Post the release notes?', born);
     expect(runCli(world, ['answer', deny.id, 'yes', '--scope', 'deny']).status).toBe(0);
   }, 60_000);
 });
@@ -1228,7 +1278,7 @@ describe('the activity and inbox payloads', () => {
     const payload = JSON.parse(all.stdout) as { version: number; items: Record<string, unknown>[] };
     expect(payload).toEqual(shiftedPayload(INBOX_FIXTURE.expectAll));
 
-    const keys = ['id', 'botId', 'kind', 'question', 'state', 'at', 'options', 'createdAt', 'expiresAt', 'answer', 'grants', 'actionKind', 'args', 'standing', 'askedAgain'];
+    const keys = ['id', 'botId', 'kind', 'question', 'state', 'at', 'options', 'createdAt', 'expiresAt', 'answer', 'grants', 'actionKind', 'args', 'standing', 'askedAgain', 'asks', 'asked', 'yesNo', 'masked', 'commandKinds', 'kindShown', 'clash', 'where', 'notice', 'changedKeys', 'askedAgainAt', 'proposal'];
     expect(payload.items).toHaveLength(3);
     for (const item of payload.items) expect(Object.keys(item)).toEqual(keys);
   }, 60_000);

@@ -1,7 +1,7 @@
 ---
 title: "BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed"
 description: "This scenario proves that under `--bell-failed` the screen posts one OSC 9 notification naming the bot and the first words of the question that waits, never the old count wording, and one per failed run naming the bot, by counting the bytes the screen wrote."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-103 -- A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed
@@ -46,7 +46,7 @@ The notice used to fire only when the open count rose, so an item answered and a
 
 > **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question or reply differently still passes when the behaviour under test holds, because the turns check what the screen does with it, not the words.
 
-> **Keys from tmux.** A runner driving the screen through tmux sends `Alt+N` as `send-keys M-n`, `Alt+J` as `M-j` and `Alt+K` as `M-k`. A click is sent as the terminal's own mouse bytes with `send-keys -H`, as the turn that needs one spells out.
+> **Keys from tmux.** A runner driving the screen through tmux sends `Ctrl+N` as `send-keys C-n`, `Alt+J` as `M-j` and `Alt+K` as `M-k`. A click is sent as the terminal's own mouse bytes with `send-keys -H`, as the turn that needs one spells out.
 
 > **The bell waits for the screen to lose focus.** The screen asks its terminal to report focus. A terminal that reports it gets the notification or the bell only while the screen's window or pane is not the focused one, so run the second shell in another window or pane and keep it in front until the notice shows. A terminal that never reports focus, such as tmux with `focus-events off`, rings as before whatever has focus.
 
@@ -102,7 +102,7 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the screen opens with nothing waiting
 
 - Action: run the block and wait for the first reads to land.
-- Expected: the page draws `No bot chosen.` with `Press Tab and pick one in the bots list.` under it, because the world defines two bots and records no last one, so no composer row draws. Picking a bot in the bots panel gives its page the composer hint `❯ Enter to type` at rest or `❯   Message pb-ask` while it holds the keys. No notification has posted.
+- Expected: the bots panel holds the keys, because the world defines two bots and records no last one: the status bar opens on `BOTS` with `Enter Open`, both bots stand under `IDLE  2` and the page beside them reads `pb-ask · 2 bots ready` with no tab and no composer row. No notification has posted.
 
 ### Turn 2 -- a question parks and a run fails
 

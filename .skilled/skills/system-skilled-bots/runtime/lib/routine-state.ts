@@ -16,12 +16,12 @@ import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loo
 import { classifyAction, clipAction } from './action-kind.js';
 import { decideApproval } from './approval-ladder.js';
 import { LOCAL_ONLY } from './definition.js';
-import { fatigueQuestion, isFatigueQuestion, listNeedsYouItems, needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
+import { fatigueQuestion, isFatigueItem, isFatigueQuestion, listNeedsYouItems, needsYouExpiry, readNeedsYouItem, writeNeedsYouItem } from './needs-you.js';
 import { AWAITING_DECISION, readRunRecord, streakExempt } from './run-record.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE } from './state-root.js';
 import { readSwitch, setSwitch } from './switches.js';
 
-import type { NeedsYouItem } from './needs-you.js';
+import type { ChangedKey, ItemNotice, NeedsYouItem } from './needs-you.js';
 import type { Result } from './repo-config.js';
 import type { RunRecord } from './run-record.js';
 
@@ -490,7 +490,7 @@ export function evaluateFatigue(input: FatigueInput): Result<string | null> {
   // Reusing the open notice keeps one notice when a stop between two writes is
   // repaired by a later failed run.
   const open = listNeedsYouItems(stateRoot, identity, now).items.find(
-    (listing) => listing.state === 'open' && listing.item.botId === botId && isFatigueQuestion(listing.item.question),
+    (listing) => listing.state === 'open' && listing.item.botId === botId && isFatigueItem(listing.item),
   );
   const itemId = state.fatigueItemId ?? open?.item.id ?? input.runId;
 
@@ -512,6 +512,9 @@ export function evaluateFatigue(input: FatigueInput): Result<string | null> {
       specFolder: null,
       answer: null,
       resumeRequestId: null,
+      // The runtime asks whether to go on and names the reason of the failures, which may hold a word such as merge.
+      asks: 'answer',
+      notice: 'fatigue',
       grants: {
         kind: classified.value,
         action: clipAction(question),
@@ -568,6 +571,10 @@ export interface FailureNoticeInput {
   noticeId?: string;
   /** The question in place of the failure wording, for a notice that is not about a failure. */
   question?: string;
+  /** Which notice this is. Defaults to `failure`. */
+  notice?: ItemNotice;
+  /** The config keys the run changed, for a `config-changed` notice. */
+  changedKeys?: ChangedKey[];
   now?: Date;
 }
 
@@ -606,6 +613,8 @@ export function raiseFailureNotice(input: FailureNoticeInput): Result<string | n
     answer: null,
     resumeRequestId: null,
     kind: 'failure-notice',
+    notice: input.notice ?? 'failure',
+    ...(input.changedKeys !== undefined ? { changedKeys: input.changedKeys } : {}),
     grants: {
       kind: classified.value,
       action: clipAction(question),

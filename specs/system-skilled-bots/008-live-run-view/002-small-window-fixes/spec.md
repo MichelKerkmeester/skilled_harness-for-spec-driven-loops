@@ -179,7 +179,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-001 | Alt+N before the questions are read, then `1` and Enter, produces no `ChatSend` and leaves the draft as it was. When the read lands, the oldest question opens. When the read fails, the app says the questions were not read. |
 | REQ-002 | A question of 260 characters with three answers can be answered at 24x24, 32x24, 40x24, 50x24, 59x24, 60x24, 40x12 and 80x12, with a picked answer and with a typed answer. |
-| REQ-003 | An answer is sent only after every line of the question was drawn, while the whole chosen answer is on the screen and after two presses (choose, then send). A burst of Enter keys that arrives before the next frame is drawn sends nothing. |
+| REQ-003 | An answer is sent only after every line of the question was drawn, while the whole chosen answer is on the screen and after two presses (choose, then send). A burst of Enter keys that arrives before the next frame is drawn sends nothing. Changed: see ADR-001 in `decision-record.md`. |
 | REQ-004 | Below 60 columns the app shows the list or the page, never both. Tab switches. With at least one bot the app opens on the list. |
 | REQ-005 | At every width from 24 columns the top line shows how many bots need the operator. When the questions were not read it says `Questions not read` instead of showing no count. |
 
@@ -189,8 +189,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-006 | An open question keeps the chosen answer in view after a resize and after a page read. |
 | REQ-007 | The open question shows its deadline at every width, and nothing in it names a key that does nothing. |
-| REQ-008 | From 80 columns up the approved question card keeps its box, title and deadline. Its answers and its send line stay in place when the question scrolls. |
-| REQ-009 | A key hint uses its short form before it is dropped, and hints are dropped from the last one. The first hint is always shown from 24 columns. An error in the bottom line is not dropped to make room for a hint after the first. |
+| REQ-008 | From 80 columns up the approved question card keeps its box, title and deadline. Its answers and its send line stay in place when the question scrolls. Changed: see ADR-001 in `decision-record.md`. |
+| REQ-009 | A key hint uses its short form before it is dropped, and hints are dropped from the last one. The first hint is always shown from 24 columns. An error in the bottom line is not dropped to make room for a hint after the first. Changed: see ADR-001 in `decision-record.md`. |
 | REQ-010 | While the first read of the questions has failed, each bot with an open question in the status read stands under `MAY NEED YOU` with the line `Open question, text not read`. |
 | REQ-022 | A waiting question of the shown bot is open by itself, drawn as the approved question card with one answer per line, so no key press is needed to reach it. With an empty message box it holds the keys: a number or an arrow picks and `Enter` sends. With words in the message box the draft keeps the keys, and a click on an answer opens the question and picks that answer. A first click picks and a second click on the picked answer sends. `Esc` closes the question to write a message, and it stays closed until the operator opens it again or another question arrives. No key and no click on a visible answer ever becomes a chat message. Words sent from the message box while a question of that bot waits never go out as a message either, because the bot refuses every message until its question is answered. The app opens the question with those words as the answer, picked when they name an answer or its number, and one more `Enter` sends it. Added on 2026-12-22 after the operator typed `1` at an unopened question and it went to the bot as a message: "the choice should be claude code style, where you can click the buttons not just type". The operator then typed `approve` twice with the same result: "keeps failing, the app is bugged" |
 | REQ-011 | Below 60 columns message text starts two columns in, a click never reaches the hidden view and a resize across 60 columns keeps the view that held the keys. |
@@ -259,7 +259,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - Empty input: with no bots the page is shown at every width, as today, and Tab does nothing. Alt+N with a finished read and no question still says "nothing waits on you".
 - Maximum input: a chosen answer taller than the answer area is shown from its first line, the arrows scroll it and it must be drawn to its end before it can be sent.
 - Failure path: the questions read fails while Alt+N is held. The hold ends, the message field gets no held key and the app says the questions were not read.
-- Changed question: when the open question gets another text or another item, the drawn part starts again from zero. A resize that changes the line breaks does the same.
+- Changed question: when the open question gets another text or another item, the drawn part starts again from zero. A resize that changes the line breaks does the same. The resize changed: see ADR-001 in `decision-record.md`.
 - Smallest window: at 24x8 the question view keeps at least one question line, the chosen answer and the send line.
 <!-- /ANCHOR:edge-cases -->
 

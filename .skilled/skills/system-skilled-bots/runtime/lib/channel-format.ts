@@ -52,7 +52,7 @@ export type PromptRung = 'buttons' | 'numbered' | 'code';
  * Walk the buttons ladder for one prompt on one channel.
  *
  * Buttons when the channel draws them for this prompt: it declares buttons,
- * the prompt has no more choices than the channel draws, and every drawn label
+ * the prompt has a choice and no more of them than the channel draws, and every drawn label
  * fits the channel's cap, measured on the label as drawn because the number
  * and its two spaces are part of it. Else a numbered reply when a chat on the
  * channel can type one back: the choices go out numbered, or as YES and NO,
@@ -61,7 +61,7 @@ export type PromptRung = 'buttons' | 'numbered' | 'code';
  */
 export function promptRung(channel: ChannelName, choices: readonly string[]): PromptRung {
   const capabilities = CAPABILITY_MATRIX[channel];
-  if (capabilities.buttons === true && choices.length <= (BUTTON_COUNT_MAX[channel] ?? Infinity)) {
+  if (capabilities.buttons === true && choices.length > 0 && choices.length <= (BUTTON_COUNT_MAX[channel] ?? Infinity)) {
     const cap = BUTTON_LABEL_MAX[channel] ?? Infinity;
     if (drawnButtonLabels(choices).every((label) => [...label].length <= cap)) return 'buttons';
   }

@@ -227,9 +227,9 @@ describe('bots chat', () => {
     expect(parkedMessages).toHaveLength(2);
     const itemId = parkedMessages[1].runId;
     if (itemId === null) throw new Error('the parked message carries no run id');
-    expect(parked.stdout).toBe(`needs-decision › needs you: Merge the fix branch or open a PR?\n    Arguments: {} (item ${itemId})\n`);
+    expect(parked.stdout).toBe(`needs-decision › needs you: Merge the fix branch or open a PR? (item ${itemId})\n`);
     expect(parked.stderr).toContain(`bots: answer it with: bots answer ${itemId} <text>`);
-    expect(parkedMessages[1].text).toBe(`needs you: Merge the fix branch or open a PR?\nArguments: {} (item ${itemId})`);
+    expect(parkedMessages[1].text).toBe(`needs you: Merge the fix branch or open a PR? (item ${itemId})`);
 
     const failed = chat(world, ['chat', 'crash', '--message', 'go']);
     expect(failed.status).toBe(1);
@@ -472,7 +472,7 @@ describe('IO-33 chat --list', () => {
 describe('IO-31 a grant-answered question leaves no needs-you line', () => {
   it('appends no needs-you message when the parked item already holds an answer', async () => {
     const world = botWorld();
-    writeBot(world, 'grant-send', '---\nid: grant-send\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nEmail the weekly notes when they are ready.\nSTUB:decide=Email the weekly notes to ada@example.com?\n');
+    writeBot(world, 'grant-send', '---\nid: grant-send\ntrigger: {kind: manual}\nruntime: {kind: cli-codex}\nisolation: shared\n---\nEmail the weekly notes when they are ready.\nSTUB:decide=Email the weekly notes to ada@example.com?\nSTUB:args={"to":"ada@example.com"}\n');
     giveGrant(world, { botId: 'grant-send', kind: 'send', target: ADA });
 
     const queued = enqueueFromCheckout(

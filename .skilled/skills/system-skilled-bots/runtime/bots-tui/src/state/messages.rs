@@ -123,6 +123,27 @@ pub enum Msg {
         /// The reply or the composed failure.
         outcome: Result<AnswerOk, AnswerError>,
     },
+    /// The reply to taking an answer back.
+    TookBack {
+        /// The item whose answer was to be taken back.
+        id: ItemId,
+        /// What became of it, or the composed failure.
+        outcome: Result<TakeBack, AnswerError>,
+    },
+    /// The reply to taking a permission back.
+    PermissionTaken {
+        /// The permission the call named.
+        grant_id: String,
+        /// The question that opened again, or the composed failure.
+        outcome: Result<PermissionRevoked, AnswerError>,
+    },
+    /// The read of every permission, the ended ones included.
+    PermissionsListed {
+        /// The generation the read was issued at.
+        generation: u64,
+        /// The payload or the composed failure.
+        outcome: Result<Read, ReadError>,
+    },
     /// An operator verb's reply.
     VerbSent {
         /// The verb that was sent.
@@ -183,13 +204,6 @@ pub enum Msg {
         generation: u64,
         /// The payload or the composed failure.
         outcome: Result<Read, ReadError>,
-    },
-    /// One grant revoke's reply.
-    Revoked {
-        /// The grant the revoke named.
-        grant_id: String,
-        /// The reply or the composed failure.
-        outcome: Result<AnswerOk, AnswerError>,
     },
     /// One run's detail read's reply.
     RunShown {
@@ -257,6 +271,8 @@ pub enum Payload {
     Timeline(TimelinePayload),
     /// The `grants list --json` payload: the standing grants still live.
     Grants(Vec<StandingGrant>),
+    /// The `grants list --all --json` payload: the permissions that stand and the ones that ended.
+    Permissions(Vec<StandingGrant>),
     /// The `runs show --json` payload: one run's detail.
     Run(Box<RunDetail>),
 }
@@ -379,6 +395,24 @@ pub enum Effect {
         /// The scope the answer carries.
         scope: Scope,
     },
+    /// One answer with what the card bound it to, run on the write worker. Its reply is
+    /// [`Msg::Answered`].
+    SendAnswer(AnswerCall),
+    /// Take the newest answer of an item back before its run starts.
+    TakeBack {
+        /// The answered item.
+        id: ItemId,
+    },
+    /// Take one permission back and learn which question opened again.
+    TakePermission {
+        /// The permission to end.
+        grant_id: String,
+    },
+    /// One read of every permission, run on the read worker.
+    FetchPermissions {
+        /// The generation the read is issued at.
+        generation: u64,
+    },
     /// One operator verb on one bot, run on the write worker.
     Verb {
         /// The verb to send.
@@ -424,11 +458,6 @@ pub enum Effect {
     FetchGrants {
         /// The generation the read is issued at.
         generation: u64,
-    },
-    /// One revoke of a standing grant, run on the write worker after its confirm line.
-    RevokeGrant {
-        /// The grant to revoke.
-        grant_id: String,
     },
     /// One read of a run's detail, run on the read worker.
     FetchRun {
@@ -506,6 +535,44 @@ pub enum Scope {
     /// `--scope bypass --expires <hours>`, the approval of every later question from the bot,
     /// except the four ungated kinds, that the prompt's bypass row sends.
     Bypass(u32),
+}
+
+/// How long the run of an answer given in the app waits, so that it can be taken back.
+pub const HOLD_SECONDS: u32 = 10;
+
+/// One answer and everything it is bound to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AnswerCall {
+    /// The answered item.
+    pub id: ItemId,
+    /// The text of the answer.
+    pub text: String,
+    /// The scope, absent for an answer that approves nothing.
+    pub scope: Option<Scope>,
+    /// The seconds the new run waits, absent to start it at once.
+    pub hold: Option<u32>,
+    /// The one place a standing permission covers, as `type:value`.
+    pub target: Option<String>,
+    /// The digest of the draft that was shown, for a proposal.
+    pub shown: Option<String>,
+}
+
+/// What taking an answer back did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TakeBack {
+    /// The question is open again.
+    Reopened,
+    /// The new run had already started, so the answer stands.
+    AlreadyStarted,
+    /// The question ran out while its answer waited.
+    Expired,
+}
+
+/// What taking a permission back did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PermissionRevoked {
+    /// The question that opened again, absent when none did.
+    pub reopened: Option<ItemId>,
 }
 
 /// The six operator verbs the command menu sends through the write worker, each on one bot.

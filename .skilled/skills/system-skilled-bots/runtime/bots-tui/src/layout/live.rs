@@ -13,13 +13,14 @@ use ratatui::layout::Rect;
 use unicode_width::UnicodeWidthStr;
 
 use crate::layout::frame::state_split;
-use crate::model::{StepCut, StepFile, StepRecord};
-use crate::state::{RunStep, State, StepLine, StepLineKind};
+use crate::model::{parse_utc, StepCut, StepFile, StepRecord};
+use crate::state::{FollowEnd, ReaderState, RunStep, Size, State, StepLine, StepLineKind};
 use crate::style::metrics::{
     BODY_MARGIN, LIVE_PANEL_FROM, RULED_SIDEBAR_FROM, TITLE_ROW_FROM_ROWS,
 };
 use crate::text::age::elapsed_label;
-use crate::text::{clip, count, wrap};
+use crate::text::markdown::{render, Mark};
+use crate::text::{clip, count, printable, wrap};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES AND CONSTANTS
@@ -64,11 +65,31 @@ const MARK_COLUMN: usize = 2;
 /// The fewest cells a title keeps beside a fact, below which the fact goes.
 const TITLE_MIN: usize = 6;
 
-/// The rows a folded step shows of a thought, of speech or of a reason.
-const FOLDED_WORDS: usize = 6;
+/// The cells the bar in front of a thought and the space after it take.
+const BAR_COLUMN: usize = 2;
 
-/// The last lines a folded failed step shows of its output.
-const FOLDED_FAILED: usize = 3;
+/// The columns a subagent's step stands further in than the step it belongs to.
+const NEST_COLUMN: usize = 2;
+
+/// The rows a folded step shows of a thought, of speech or of a reason, in a roomy window, in a
+/// smaller one and in the smallest.
+const FOLDED_WORDS: [usize; 3] = [10, 6, 2];
+
+/// The window height from which a folded thought gets its most rows.
+const ROOMY_FROM_ROWS: u16 = 24;
+
+/// The window height below which a folded thought leaves room for the step under it.
+const TIGHT_BELOW_ROWS: u16 = 12;
+
+/// How long a run may be still before the view says what is known of it.
+const SILENT_FROM_MS: i64 = 3_000;
+
+/// The steps width from which a thought says that it is a summary beside how long it took.
+const FORM_FROM: u16 = 46 - 2 * BODY_MARGIN;
+
+/// A width no text of a step reaches, since the recorder cuts it long before. A find reads whole
+/// lines at it, and a rule is drawn over it, so it is no larger than it must be.
+const UNWRAPPED: usize = 1 << 16;
 
 /// The first line of a patch that compares the file with the start of the run, so it may hold
 /// changes of earlier steps too.
@@ -145,16 +166,62 @@ pub fn verb_column(width: u16) -> usize {
     }
 }
 
-/// How many cells the title and the fact of a first row get.
+/// How far in a step stands under the subagent it belongs to. A narrow row says it by its mark.
+fn nest_column(record: &StepRecord, width: u16) -> usize {
+    match record.parent.is_some() && has_clock(width) {
+        true => NEST_COLUMN,
+        false => 0,
+    }
+}
+
+/// The column the rows under a step's first one start on, before the bar of a thought.
+pub fn body_column(record: &StepRecord, width: u16) -> usize {
+    text_column(width) + nest_column(record, width)
+}
+
+/// The column the own words under a step's first row start on.
+pub fn words_column(record: &StepRecord, width: u16) -> usize {
+    body_column(record, width)
+        + match record.record.as_str() {
+            "thinking" => BAR_COLUMN,
+            _ => 0,
+        }
+}
+
+/// The cells of a row under a step's first one.
+fn body_room(record: &StepRecord, width: u16) -> usize {
+    let taken = words_column(record, width);
+    usize::from(width).saturating_sub(taken).max(1)
+}
+
+/// How many rows of a thought or of speech a folded step shows in a window of this size.
+pub fn folded_words(size: Size) -> usize {
+    let [roomy, small, tight] = FOLDED_WORDS;
+    if size.rows < TIGHT_BELOW_ROWS {
+        tight
+    } else if size.cols >= RULED_SIDEBAR_FROM && size.rows >= ROOMY_FROM_ROWS {
+        roomy
+    } else {
+        small
+    }
+}
+
+/// How many cells the title and the fact of a first row get, `column` being where its verb starts.
 ///
 /// The fact stays whole, since it is the news, but it never takes more than half the row or the
 /// cells a short title leaves, and it goes when it would leave the title nothing to be known by.
-pub fn head_room(verb: &str, title: &str, fact: usize, width: u16) -> (usize, usize) {
+pub fn head_room(
+    verb: &str,
+    title: &str,
+    fact: usize,
+    width: u16,
+    column: usize,
+) -> (usize, usize) {
     let verb = match verb.width() {
         0 => 0,
         verb => verb_column(width).max(verb + 1),
     };
-    let room = usize::from(width).saturating_sub(text_column(width) + verb);
+    let room = usize::from(width).saturating_sub(column + verb);
     let title = title.width();
     if fact == 0 || title + 2 + fact <= room {
         return (
@@ -192,10 +259,11 @@ pub fn head_words(record: &StepRecord, width: u16) -> HeadWords {
         ..HeadWords::default()
     };
     match record.record.as_str() {
-        "thinking" => titled(match record.form.as_deref() {
-            Some("summary") => "Thinking, summary",
-            _ => "Thinking",
-        }),
+        "thinking" => HeadWords {
+            title: "Thinking".to_string(),
+            facts: thinking_facts(record, width),
+            ..HeadWords::default()
+        },
         "say" => titled(match is_final(record) {
             true => "Final answer",
             false => "Says",
@@ -226,6 +294,25 @@ pub fn head_words(record: &StepRecord, width: u16) -> HeadWords {
             facts: tool_facts(record, width),
         },
     }
+}
+
+/// Whether a thought came without its words.
+fn is_wordless(record: &StepRecord) -> bool {
+    record.record == "thinking" && body_lines(record.text.as_deref()).0.is_empty()
+}
+
+/// What is known of a thought beside its words: that it is a summary and how long it took. Where
+/// cells are few the time alone stays.
+fn thinking_facts(record: &StepRecord, width: u16) -> Vec<String> {
+    if is_wordless(record) {
+        return vec!["not shared".to_string()];
+    }
+    // A thought of less than a second still took some time.
+    let took = record.ms.filter(|ms| *ms > 0).map(|ms| ms.max(1_000));
+    let took = took.map(|ms| elapsed_label(i64::try_from(ms).unwrap_or(i64::MAX)));
+    let summary = record.form.as_deref() == Some("summary");
+    let form = (summary && (width >= FORM_FROM || took.is_none())).then(|| "summary".to_string());
+    form.into_iter().chain(took).collect()
 }
 
 /// Whether a step is the run's final answer, which draws whole even when folded.
@@ -371,45 +458,135 @@ fn words_on_one_line(text: Option<&str>) -> String {
 // 5. ROWS OF A STEP
 // ───────────────────────────────────────────────────────────────────
 
+/// The rows a step takes at this width in a window of a common height.
+pub fn step_rows(step: &RunStep, open: bool, width: u16) -> Vec<StepLine> {
+    let [roomy, small, _] = FOLDED_WORDS;
+    let words = if has_clock(width) { roomy } else { small };
+    step_rows_within(step, open, width, words, false)
+}
+
 /// The rows a step takes at this width: its first row, the rows under it and, when it has any, one
-/// blank row that sets it apart from the next step.
+/// blank row that sets it apart from the next step. Folded, a thought or speech keeps `words` rows.
 ///
-/// A thought without words takes none, since the view says once that a model does not share them.
+/// A thought without words takes one row where `withheld` says that others came with words, and
+/// none otherwise, since the view then says it once for the whole run.
 /// A row of a folded step may hold more than the width, so the one who draws it can mark the cut.
 /// A row of an open step always fits.
-pub fn step_rows(step: &RunStep, open: bool, width: u16) -> Vec<StepLine> {
+pub fn step_rows_within(
+    step: &RunStep,
+    open: bool,
+    width: u16,
+    words: usize,
+    withheld: bool,
+) -> Vec<StepLine> {
     let record = &step.record;
-    if record.record == "thinking" && body_lines(record.text.as_deref()).0.is_empty() {
+    let wordless = is_wordless(record);
+    if wordless && !withheld {
         return Vec::new();
     }
-    let room = usize::from(width).saturating_sub(text_column(width)).max(1);
+    let room = body_room(record, width);
     let head = head_words(record, width);
     let mut rows = Vec::new();
     if open {
         rows.extend(whole_title(record, &head, width, room));
     }
-    match record.record.as_str() {
-        "thinking" | "say" => rows.extend(spoken_rows(record, open, room)),
-        "task" => rows.extend(task_rows(record, open, room)),
-        "plan" => rows.extend(plan_rows(record, open, room)),
-        "tool" if open => rows.extend(open_tool_rows(record, has_clock(width), room)),
-        "tool" => rows.extend(folded_tool_rows(record, has_clock(width), room)),
-        _ => {}
+    if !wordless {
+        rows.extend(body_rows(record, open, has_clock(width), room, words));
     }
     if !rows.is_empty() {
-        rows.push(StepLine {
-            kind: StepLineKind::Body,
-            text: String::new(),
-        });
+        rows.push(StepLine::new(StepLineKind::Body, ""));
     }
-    rows.insert(
-        0,
-        StepLine {
-            kind: StepLineKind::Head,
-            text: format!("{} {}", head.verb, head.title).trim().to_string(),
-        },
-    );
+    let title = format!("{} {}", head.verb, head.title);
+    rows.insert(0, StepLine::new(StepLineKind::Head, title.trim()));
     rows
+}
+
+/// The rows of what a step holds, under its title.
+fn body_rows(
+    record: &StepRecord,
+    open: bool,
+    wide: bool,
+    room: usize,
+    words: usize,
+) -> Vec<StepLine> {
+    match record.record.as_str() {
+        "thinking" | "say" => spoken_rows(record, open, room, words),
+        "task" => task_rows(record, open, room),
+        "plan" => plan_rows(record, open, room),
+        "tool" if open => open_tool_rows(record, wide, room),
+        "tool" => folded_tool_rows(record, wide, room),
+        _ => Vec::new(),
+    }
+}
+
+/// The lines of a step that hold this text, case aside: 0 is its title, and the lines an open step
+/// draws under it follow. A count of what was cut is no line of the step, so it never matches.
+pub fn matching_lines(step: &RunStep, query: &str, wide: bool) -> Vec<usize> {
+    let query = query.to_lowercase();
+    if query.is_empty() {
+        return Vec::new();
+    }
+    let lines = find_lines(&step.record, wide).into_iter().enumerate();
+    lines
+        .filter(|(_, line)| line.kind != StepLineKind::More)
+        .filter(|(_, line)| line.text.to_lowercase().contains(&query))
+        .map(|(at, _)| at)
+        .collect()
+}
+
+/// The title and the lines under it, none of them wrapped, so a text is found over a line break
+/// the width made.
+fn find_lines(record: &StepRecord, wide: bool) -> Vec<StepLine> {
+    let title = StepLine::new(StepLineKind::Head, find_title(record).unwrap_or_default());
+    let body = body_rows(record, true, wide, usize::MAX, 0);
+    std::iter::once(title).chain(body).collect()
+}
+
+/// The words of a first row that are the step's own, absent where the view names the step itself.
+/// An edit of several files names each of them under its first row.
+pub fn find_title(record: &StepRecord) -> Option<String> {
+    let several = record.files.as_ref().is_some_and(|files| files.len() > 1);
+    let own = matches!(record.record.as_str(), "tool" | "task" | "note");
+    (own && !several).then(|| head_words(record, u16::MAX).title)
+}
+
+/// The row of an open step on which the text found in one of its lines begins. Row 0 is the first
+/// row, which a folded step draws too.
+pub fn match_row(step: &RunStep, line: usize, query: &str, width: u16) -> usize {
+    let record = &step.record;
+    let room = body_room(record, width);
+    let whole = whole_title(record, &head_words(record, width), width, room).len();
+    if line == 0 && whole == 0 {
+        return 0;
+    }
+    let rows = step_rows(step, true, width);
+    let lines = find_lines(record, has_clock(width));
+    // Wrapping drops blanks alone, so the other characters say where in the rows a line stands.
+    let solid = |text: &str| text.chars().filter(|c| !c.is_whitespace()).count();
+    let mut row = if line == 0 { 1 } else { 1 + whole };
+    for earlier in lines.iter().take(line).skip(1) {
+        let mut left = solid(&earlier.text);
+        loop {
+            left = left.saturating_sub(rows.get(row).map_or(left, |row| solid(&row.text)));
+            row += 1;
+            if left == 0 {
+                break;
+            }
+        }
+    }
+    let text = lines.get(line).map(|line| line.text.to_lowercase());
+    let text = text.unwrap_or_default();
+    let mut before = text
+        .find(&query.to_lowercase())
+        .map_or(0, |at| solid(&text[..at]));
+    while let Some(here) = rows.get(row).map(|row| solid(&row.text)) {
+        if before < here || here == 0 {
+            break;
+        }
+        before -= here;
+        row += 1;
+    }
+    row.min(rows.len().saturating_sub(1))
 }
 
 /// The whole title under a first row that had to cut it, so an open step hides nothing.
@@ -428,31 +605,91 @@ fn whole_title(record: &StepRecord, head: &HeadWords, width: u16, room: usize) -
         ("tool", Some("read" | "edit")) => words_on_one_line(record.title.as_deref()),
         _ => head.title.clone(),
     };
-    if head.title != whole || head.title.width() > head_room(head.verb, &head.title, fact, width).0
-    {
+    let column = body_column(record, width);
+    let room_there = head_room(head.verb, &head.title, fact, width, column).0;
+    if head.title != whole || head.title.width() > room_there {
         return wrapped(&whole, room, StepLineKind::Body).collect();
     }
     Vec::new()
 }
 
-/// A thought or speech: its first rows, or all of them when it is open or the final answer.
-fn spoken_rows(record: &StepRecord, open: bool, room: usize) -> Vec<StepLine> {
-    if open || is_final(record) {
-        return whole_body(record.text.as_deref(), record.cut.as_ref(), room);
+/// A thought or speech, by the marks it was written with: its first rows, or all of them when it is
+/// open or the final answer. The rows of a thought stand close, since its bar already ties them
+/// together.
+fn spoken_rows(record: &StepRecord, open: bool, room: usize, words: usize) -> Vec<StepLine> {
+    let whole = open || is_final(record);
+    let cut = record.cut.as_ref();
+    let (lines, skipped) = body_lines(record.text.as_deref());
+    // A folded text counts what was cut with the rows it hides.
+    let place = cut
+        .filter(|_| whole)
+        .map(|cut| cut.at.saturating_sub(skipped));
+    let (before, after) = lines.split_at(place.map_or(lines.len(), |at| at.min(lines.len())));
+    let mut rows = md_rows(before, room);
+    if whole {
+        let gone = cut.and_then(cut_row);
+        rows.extend(
+            gone.iter()
+                .flat_map(|row| wrapped(&row.text, room, row.kind)),
+        );
     }
-    first_rows(record.text.as_deref(), record.cut.as_ref(), room)
+    rows.extend(md_rows(after, room));
+    if record.record == "thinking" {
+        rows.retain(|row| !row.is_blank());
+    }
+    match whole {
+        true => rows,
+        false => folded(rows, cut, words),
+    }
+}
+
+/// Lines written as markdown, wrapped to `room` cells.
+///
+/// The words of a row leave out the bar of a quote and the cells of a rule. The width decides how
+/// often those stand, and a find counts the words of a line to know the rows it takes.
+fn md_rows(lines: &[&str], room: usize) -> Vec<StepLine> {
+    if lines.is_empty() {
+        return Vec::new();
+    }
+    let text = lines.join("\n");
+    let room = room.min(UNWRAPPED);
+    let mut drawn = render(&text, room);
+    // A symbol that a selector turns into an emoji is one cell to the wrap and two on the screen.
+    if drawn.iter().any(|line| line.text().width() > room) {
+        drawn = render(&text, room / 2);
+    }
+    drawn
+        .into_iter()
+        .map(|line| {
+            let words = line.segs.iter();
+            let words = words.filter(|seg| !matches!(seg.mark, Mark::QuoteBar | Mark::Rule));
+            let words: String = words.map(|seg| seg.text.as_str()).collect();
+            StepLine {
+                md: (!line.segs.is_empty()).then_some(line),
+                ..StepLine::new(StepLineKind::Body, words.trim_end())
+            }
+        })
+        .collect()
 }
 
 /// The first wrapped rows of a text and the count of the rest.
-fn first_rows(text: Option<&str>, cut: Option<&StepCut>, room: usize) -> Vec<StepLine> {
-    let mut rows: Vec<StepLine> = body_lines(text)
+fn first_rows(text: Option<&str>, room: usize) -> Vec<StepLine> {
+    let rows = body_lines(text)
         .0
         .into_iter()
         .flat_map(|line| wrapped(line, room, StepLineKind::Body))
         .collect();
-    let hidden = rows.len().saturating_sub(FOLDED_WORDS);
-    rows.truncate(FOLDED_WORDS);
-    rows.extend(more_row(hidden, cut));
+    folded(rows, None, FOLDED_WORDS[1])
+}
+
+/// The first rows of these and the count of the others. A single hidden row is shown, since the
+/// row that counts it takes the same room.
+fn folded(mut rows: Vec<StepLine>, cut: Option<&StepCut>, shown: usize) -> Vec<StepLine> {
+    let hidden = rows.len().saturating_sub(shown);
+    if hidden != 1 || is_cut(cut) {
+        rows.truncate(shown);
+        rows.extend(more_row(hidden, cut));
+    }
     rows
 }
 
@@ -460,10 +697,13 @@ fn first_rows(text: Option<&str>, cut: Option<&StepCut>, room: usize) -> Vec<Ste
 fn task_rows(record: &StepRecord, open: bool, room: usize) -> Vec<StepLine> {
     let (lines, skipped) = body_lines(record.text.as_deref());
     let rest = lines.get(1..).unwrap_or_default();
+    let cut = record.cut.as_ref();
     if open {
-        return with_cut(rest, record.cut.as_ref(), skipped + 1, room);
+        return with_cut(rest, cut, skipped + 1, room);
     }
-    Vec::from_iter(more_row(rest.len(), record.cut.as_ref()))
+    let rest = rest.iter();
+    let rest = rest.map(|line| StepLine::new(StepLineKind::Body, line.trim()));
+    folded(rest.collect(), cut, 0)
 }
 
 /// The items of a plan. The rows after an item's first one open on two spaces, which leaves the
@@ -480,44 +720,45 @@ fn plan_rows(record: &StepRecord, open: bool, room: usize) -> Vec<StepLine> {
             for line in lines.iter_mut().skip(1) {
                 *line = format!("  {line}");
             }
-            lines.into_iter().map(|text| StepLine {
-                kind: StepLineKind::Body,
-                text,
-            })
+            let lines = lines.into_iter();
+            lines.map(|text| StepLine::new(StepLineKind::Body, text))
         })
         .collect()
 }
 
 fn folded_tool_rows(record: &StepRecord, wide: bool, room: usize) -> Vec<StepLine> {
-    let preview = |shown| last_lines(record, shown);
     match (record.state.as_deref(), record.kind.as_deref()) {
         (Some("ended"), _) => Vec::new(),
-        (Some("denied"), _) => first_rows(record.why.as_deref(), None, room),
-        (Some("failed"), _) => match preview(FOLDED_FAILED) {
-            rows if rows.is_empty() => first_rows(record.why.as_deref(), None, room),
+        (Some("denied"), _) => first_rows(record.why.as_deref(), room),
+        (Some("failed"), _) => match last_line(record) {
+            rows if rows.is_empty() => first_rows(record.why.as_deref(), room),
             rows => rows,
         },
         // Its first row already counts what it gave.
         (_, Some("read" | "search")) => Vec::new(),
         (_, Some("edit")) => folded_edit_rows(record, wide),
-        _ => preview(1),
+        _ => last_line(record),
     }
 }
 
-/// The last lines of a tool's output that are not blank, and the count of the others.
-fn last_lines(record: &StepRecord, shown: usize) -> Vec<StepLine> {
+/// The last line of a tool's output that is not blank, and the count of the others.
+fn last_line(record: &StepRecord) -> Vec<StepLine> {
+    let cut = record.cut.as_ref();
     let lines = body_lines(record.output.as_deref()).0;
+    // One line more takes the room of the row that would count it.
+    let shown = if lines.len() == 2 && !is_cut(cut) {
+        2
+    } else {
+        1
+    };
     let words = lines.iter().rev().filter(|line| !line.trim().is_empty());
     let mut rows: Vec<StepLine> = words
         .take(shown)
-        .map(|line| StepLine {
-            kind: StepLineKind::Body,
-            text: line.trim_end().to_string(),
-        })
+        .map(|line| StepLine::new(StepLineKind::Body, line.trim_end()))
         .collect();
     rows.reverse();
     if !rows.is_empty() {
-        rows.extend(more_row(lines.len() - rows.len(), record.cut.as_ref()));
+        rows.extend(more_row(lines.len() - rows.len(), cut));
     }
     rows
 }
@@ -537,12 +778,11 @@ fn folded_edit_rows(record: &StepRecord, wide: bool) -> Vec<StepLine> {
         gone.chars = gone.chars.saturating_add(cut.chars);
         gone.by_cli |= cut.by_cli;
     }
-    let hidden = changed.len().saturating_sub(shown);
-    changed.truncate(shown);
-    if !changed.is_empty() && files.iter().any(is_so_far) {
+    let any = !changed.is_empty();
+    changed = folded(changed, Some(&gone), shown);
+    if any && files.iter().any(is_so_far) {
         changed.insert(0, so_far_row());
     }
-    changed.extend(more_row(hidden, Some(&gone)));
     changed
 }
 
@@ -613,21 +853,22 @@ fn body_lines(text: Option<&str>) -> (Vec<&str>, usize) {
     (lines[skipped..].to_vec(), skipped)
 }
 
+/// Whether a part of a text went before it was read.
+fn is_cut(cut: Option<&StepCut>) -> bool {
+    cut.is_some_and(|cut| cut.by_cli || cut.lines > 0 || cut.chars > 0)
+}
+
 /// The row that counts what a folded step does not show.
 fn more_row(hidden: usize, cut: Option<&StepCut>) -> Option<StepLine> {
     let cut = cut.cloned().unwrap_or_default();
     let text = match hidden.saturating_add(cut.lines) {
         // How much the CLI took is not known, so a count would claim too much.
         _ if cut.by_cli => return cut_row(&cut),
-        0 if cut.chars == 0 => return None,
-        0 => format!("{} more characters", grouped(cut.chars)),
-        1 => "1 more line".to_string(),
+        // A single line is worth no count, and one that was cut cannot be shown.
+        0 | 1 => return cut_row(&cut),
         lines => format!("{} more lines", grouped(lines)),
     };
-    Some(StepLine {
-        kind: StepLineKind::More,
-        text,
-    })
+    Some(StepLine::new(StepLineKind::More, text))
 }
 
 /// The row that says what the recorder or the CLI took out of a text.
@@ -635,14 +876,12 @@ fn cut_row(cut: &StepCut) -> Option<StepLine> {
     let text = match (cut.lines, cut.chars) {
         _ if cut.by_cli => "The CLI cut this output".to_string(),
         (0, 0) => return None,
-        (0, chars) => format!("{} characters left out", grouped(chars)),
-        (1, _) => "1 line left out".to_string(),
-        (lines, _) => format!("{} lines left out", grouped(lines)),
+        (0, 1) => "(middle cut, 1 character)".to_string(),
+        (0, chars) => format!("(middle cut, {} characters)", grouped(chars)),
+        (1, _) => "(middle cut, 1 line)".to_string(),
+        (lines, _) => format!("(middle cut, {} lines)", grouped(lines)),
     };
-    Some(StepLine {
-        kind: StepLineKind::More,
-        text,
-    })
+    Some(StepLine::new(StepLineKind::More, text))
 }
 
 /// A number with a comma between its thousands.
@@ -663,16 +902,19 @@ fn grouped(number: usize) -> String {
 fn wrapped(line: &str, room: usize, kind: StepLineKind) -> impl Iterator<Item = StepLine> {
     let words = line.trim_start_matches(' ').trim_end();
     let indent = (line.len() - line.trim_start_matches(' ').len()).min(room / 2);
+    // A format width ends at 65,535, and the find reads a line whole with whatever indent it has.
+    let blanks = " ".repeat(indent);
     wrap_within(words, room - indent)
         .into_iter()
-        .map(move |text| StepLine {
-            kind,
-            text: format!("{:indent$}{text}", "").trim_end().to_string(),
-        })
+        .map(move |text| StepLine::new(kind, format!("{blanks}{text}").trim_end()))
 }
 
 /// Text wrapped at a display width, by the rule `cut_to` cuts by.
 fn wrap_within(text: &str, room: usize) -> Vec<String> {
+    // No character takes more cells than bytes, so this much text is one row.
+    if text.len() <= room {
+        return vec![text.to_string()];
+    }
     let rows = wrap(text, room);
     if rows.iter().any(|row| row.width() > room) {
         return wrap(text, room / 2);
@@ -681,7 +923,176 @@ fn wrap_within(text: &str, room: usize) -> Vec<String> {
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 6. PATCHES
+// 6. SENTENCES ABOUT THE RUN
+// ───────────────────────────────────────────────────────────────────
+
+/// The name people know a runtime by.
+pub fn runtime_name(kind: &str) -> String {
+    match kind {
+        "cli-codex" => "Codex",
+        "cli-claude-code" => "Claude Code",
+        "cli-opencode" => "OpenCode",
+        "cli-pi" => "Pi",
+        "cli-mistral-vibe" => "Mistral Vibe",
+        other => other,
+    }
+    .to_string()
+}
+
+/// What the view says about the run it shows: the rows over the first step and the rows under the
+/// last one, each wrapped to `room` cells. They scroll with the steps, so on a small screen they
+/// take no row from them.
+pub fn note_rows(state: &State, width: u16, room: usize) -> (Vec<StepLine>, Vec<StepLine>) {
+    let steps = &state.steps;
+    let mut above = Vec::new();
+    if steps.dropped > 0 {
+        let gone = count(steps.dropped, "earlier step is", "earlier steps are");
+        above.extend(note(&format!("{gone} not shown."), room));
+    }
+    if let Some(words) = no_thinking(state) {
+        // The sentence starts at the left edge, one cell in, with a mark of its own.
+        let room = usize::from(width).saturating_sub(1 + MARK_COLUMN).max(1);
+        above.extend(wrap_note(&words, room, StepLineKind::NoThinking));
+    }
+    let mut below = Vec::new();
+    if steps.unread > 0 {
+        let lines = count(steps.unread, "line", "lines");
+        below.extend(note(&format!("{lines} could not be read."), room));
+    }
+    let reading = steps.reader == ReaderState::Reading;
+    let unread = steps.run.is_none() && steps.steps.is_empty();
+    match &steps.outcome {
+        _ if state.live_unsupported => {
+            below.extend(note("This bots runtime has no live view yet", room));
+        }
+        // With steps to show the status row says it, so no step moves.
+        _ if steps.failing => {
+            let words = "The steps could not be read. The run is not affected.";
+            below.extend(note(words, room).into_iter().filter(|_| unread));
+        }
+        None if reading && unread => below.extend(note("Reading the steps.", room)),
+        None if reading => below.extend(now_row(state, width)),
+        None | Some(FollowEnd::Ended | FollowEnd::NoVerb | FollowEnd::Failed(_)) => {}
+        Some(FollowEnd::NoEnd) => below.extend(note(
+            "The run ended without a last record. Open steps may be incomplete.",
+            room,
+        )),
+        Some(FollowEnd::NothingKept) => below.extend(note(
+            "No steps were kept for this run. Its answer and its outcome are in the run detail.",
+            room,
+        )),
+        Some(FollowEnd::NoRun) => below.extend(note("This bot has no run yet.", room)),
+        Some(FollowEnd::NewerFormat) => below.extend(note(
+            "These steps use a newer format. Rebuild bots ui to read them.",
+            room,
+        )),
+    }
+    below.extend(asks_row(state));
+    (above, below)
+}
+
+/// Whether words of a thought arrived. A thought without words then gets a row that says so.
+pub fn has_thoughts(state: &State) -> bool {
+    let mut steps = state.steps.steps.iter().map(|step| &step.record);
+    steps.any(|record| record.record == "thinking" && !is_wordless(record))
+}
+
+/// Why a run that is over shows no thinking, in no more words than are known. Nothing is said while
+/// it works, since a thought may still come, or once a step left that may have been one.
+fn no_thinking(state: &State) -> Option<String> {
+    let steps = &state.steps;
+    if steps.end.is_none() || steps.dropped > 0 || has_thoughts(state) {
+        return None;
+    }
+    let withheld = steps.steps.iter().any(|step| is_wordless(&step.record));
+    Some(match steps.usage().thinking_tokens {
+        Some(tokens) if tokens > 0 => {
+            let tokens = usize::try_from(tokens).unwrap_or(usize::MAX);
+            let noun = if tokens == 1 { "token" } else { "tokens" };
+            let used = format!("It used {} thinking {noun}.", grouped(tokens));
+            format!("This model does not share its thinking. {used}")
+        }
+        _ if withheld => "This model does not share its thinking.".to_string(),
+        Some(_) => "The model reported no thinking in this run.".to_string(),
+        None => "No thinking arrived in this run.".to_string(),
+    })
+}
+
+/// The row that says what a run does while no tool runs and no record comes.
+///
+/// A runtime that names a tool at its start leaves only the model. Of one that names it at its end
+/// nobody can say what runs, so the row says no more than that.
+fn now_row(state: &State, width: u16) -> Option<StepLine> {
+    let steps = &state.steps;
+    let run = steps.run.as_ref().filter(|_| !state.live_over())?;
+    let records = steps.steps.iter().map(|step| &step.record);
+    let runs = |record: &StepRecord| record.state.as_deref() == Some("running");
+    if records
+        .clone()
+        .any(|record| record.record == "tool" && runs(record))
+    {
+        return None;
+    }
+    let newest = records
+        .chain(&steps.usage_records)
+        .chain([run])
+        .max_by_key(|record| record.seq)?;
+    let at = parse_utc(&newest.at)?;
+    let quiet = state.now.saturating_sub(at);
+    if quiet < SILENT_FROM_MS {
+        return None;
+    }
+    let names_start = run.shares.as_ref().and_then(|shares| shares.tool_start) == Some(true);
+    let asks_again = newest.record == "note" && newest.level.as_deref() == Some("warn");
+    let (verb, long, short) = match (names_start, asks_again) {
+        (true, true) => ("Model", "waiting for the provider", "waiting"),
+        (true, false) => ("Model", "thinking or writing", "at work"),
+        (false, _) => ("Busy", "no new step", "no new step"),
+    };
+    let fact = elapsed_label(quiet);
+    let taken = text_column(width) + verb_column(width) + 2 + fact.width();
+    let words = match taken + long.width() <= usize::from(width) {
+        true => long,
+        false => short,
+    };
+    Some(StepLine {
+        at: Some(at),
+        verb,
+        fact,
+        ..StepLine::new(StepLineKind::Busy, words)
+    })
+}
+
+/// The question a run ended on, as its last row.
+fn asks_row(state: &State) -> Option<StepLine> {
+    let item = state.live_question()?;
+    let asked = item.facts.asked.as_deref().unwrap_or(&item.question);
+    let line = asked.lines().map(str::trim).find(|line| !line.is_empty());
+    let end = state.steps.end.as_ref().map(|end| end.at.as_str());
+    Some(StepLine {
+        at: end.and_then(parse_utc).or_else(|| parse_utc(&item.at)),
+        verb: "Asks",
+        ..StepLine::new(StepLineKind::Asks, printable(line.unwrap_or_default()))
+    })
+}
+
+/// One sentence, wrapped.
+fn note(words: &str, room: usize) -> Vec<StepLine> {
+    wrap_note(words, room, StepLineKind::Note)
+}
+
+/// A sentence whose rows after the first open on a space, which tells them from the next sentence.
+fn wrap_note(words: &str, room: usize, kind: StepLineKind) -> Vec<StepLine> {
+    let mut rows = Vec::new();
+    for line in wrap_within(words, room) {
+        let lead = if rows.is_empty() { "" } else { " " };
+        rows.push(StepLine::new(kind, format!("{lead}{line}")));
+    }
+    rows
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 7. PATCHES
 // ───────────────────────────────────────────────────────────────────
 
 fn is_so_far(file: &StepFile) -> bool {
@@ -690,10 +1101,7 @@ fn is_so_far(file: &StepFile) -> bool {
 }
 
 fn so_far_row() -> StepLine {
-    StepLine {
-        kind: StepLineKind::Body,
-        text: SO_FAR_LINE.trim_start_matches("# ").to_string(),
-    }
+    StepLine::new(StepLineKind::Body, SO_FAR_LINE.trim_start_matches("# "))
 }
 
 /// The lines of one file's patch.
@@ -733,10 +1141,7 @@ fn patch_lines(file: &StepFile) -> Vec<PatchLine<'_>> {
                 }
                 None => line.to_string(),
             };
-            rows.push(PatchLine::About(StepLine {
-                kind: StepLineKind::Body,
-                text,
-            }));
+            rows.push(PatchLine::About(StepLine::new(StepLineKind::Body, text)));
             continue;
         }
         // After a whole hunk a patch of several parts names the next file.
@@ -840,27 +1245,22 @@ fn patch_rows(file: &StepFile, wide: bool, room: Option<usize>) -> Vec<StepLine>
             None => format!("  {:digits$} {sign} ", ""),
         };
         let Some(room) = room else {
-            rows.push(StepLine {
-                kind,
-                text: format!("{lead}{code}").trim_end().to_string(),
-            });
+            rows.push(StepLine::new(kind, format!("{lead}{code}").trim_end()));
             continue;
         };
         let under = " ".repeat(lead.len());
         let inner = room.saturating_sub(lead.len()).max(2);
         for (at, row) in wrapped(code, inner, kind).enumerate() {
             let lead = if at == 0 { &lead } else { &under };
-            rows.push(StepLine {
-                kind,
-                text: format!("{lead}{}", row.text).trim_end().to_string(),
-            });
+            let text = format!("{lead}{}", row.text);
+            rows.push(StepLine::new(kind, text.trim_end()));
         }
     }
     rows
 }
 
 // ───────────────────────────────────────────────────────────────────
-// 7. TESTS
+// 8. TESTS
 // ───────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
@@ -956,8 +1356,8 @@ mod tests {
         }
     }
 
-    /// A failed command of 26 lines shows its last three and counts the rest at every width. Open,
-    /// it shows every line.
+    /// A failed command of 26 lines shows its last one and counts the rest at every width. Open, it
+    /// shows every line.
     #[test]
     fn a_failed_command_folds_to_its_last_lines() {
         let output: Vec<String> = (1..=26).map(|line| format!("line {line}")).collect();
@@ -968,14 +1368,7 @@ mod tests {
         for width in [38, 78] {
             assert_eq!(
                 rows(failed.clone(), false, width),
-                [
-                    "Run npm run lint",
-                    "line 24",
-                    "line 25",
-                    "line 26",
-                    "More| 23 more lines",
-                    ""
-                ]
+                ["Run npm run lint", "line 26", "More| 25 more lines", ""]
             );
             assert_eq!(rows(failed.clone(), true, width).len(), 28);
         }
@@ -1006,7 +1399,7 @@ mod tests {
                 "Added|   42 + if (result.timedOut) {",
                 "Added|   43 +   return <AddressRetry />;",
                 "Added|   44 + }",
-                "More| 1 more line",
+                "Added|   45 + track(result);",
                 "",
             ]
         );
@@ -1100,7 +1493,7 @@ mod tests {
             [
                 "Run npm test",
                 "first",
-                "More| 1,204 lines left out",
+                "More| (middle cut, 1,204 lines)",
                 "last",
                 ""
             ]
@@ -1112,7 +1505,7 @@ mod tests {
         run["cut"] = serde_json::json!({"at": 1, "lines": 0, "chars": 12});
         assert_eq!(
             rows(run.clone(), true, 78)[2],
-            "More| 12 characters left out"
+            "More| (middle cut, 12 characters)"
         );
         run["cut"]["byCli"] = true.into();
         assert_eq!(
@@ -1148,7 +1541,7 @@ mod tests {
             38,
         );
         assert_eq!(thought.len(), 9, "{thought:?}");
-        assert_eq!(thought[0], "Thinking, summary");
+        assert_eq!(thought[0], "Thinking");
         assert!(thought[7].starts_with("More| "), "{thought:?}");
         let answer = serde_json::json!({"type": "say", "final": true, "text": long});
         assert!(rows(answer.clone(), false, 38).len() > 20);
@@ -1205,6 +1598,54 @@ mod tests {
             ),
         ] {
             assert_eq!(rows(record.clone(), false, 78), folded, "{record}");
+        }
+    }
+
+    /// A folded thought keeps as many rows as its window has room for, shows a single row more in
+    /// place of its count, and says where the recorder cut it once it is open.
+    #[test]
+    fn a_thought_folds_by_the_window() {
+        assert_eq!(
+            [(60, 24), (59, 24), (60, 23), (80, 12), (24, 8)]
+                .map(|(cols, rows)| folded_words(Size { cols, rows })),
+            [10, 6, 6, 6, 2]
+        );
+        let lines = |count: usize| {
+            let lines: Vec<String> = (1..=count).map(|n| format!("row {n}")).collect();
+            serde_json::json!({"type": "thinking", "text": lines.join("\n\n")})
+        };
+        let shown = |count, words| {
+            let rows = step_rows_within(&step(lines(count)), false, 78, words, false);
+            let last = rows.len() - 2;
+            (last, rows[last].text.clone())
+        };
+        assert_eq!(shown(11, 10), (11, "row 11".to_string()));
+        assert_eq!(shown(12, 10), (11, "2 more lines".to_string()));
+        assert_eq!(shown(3, 2), (3, "row 3".to_string()));
+        let mut cut = lines(4);
+        cut["cut"] = serde_json::json!({"at": 4, "lines": 214, "chars": 9_000});
+        assert_eq!(
+            rows(cut, true, 78)[1..5],
+            ["row 1", "row 2", "More| (middle cut, 214 lines)", "row 3"]
+        );
+    }
+
+    /// A find goes to the row its text stands on, past a quote, a rule and a wrap.
+    #[test]
+    fn match_row_reads_past_markdown() {
+        let text = format!(
+            "> {}\n\n---\n\n- **one**\n- the needle",
+            "quoted ".repeat(12)
+        );
+        for record in ["thinking", "say"] {
+            let step = step(serde_json::json!({"type": record, "text": text}));
+            for width in [30, 78] {
+                let line = matching_lines(&step, "needle", has_clock(width));
+                assert_eq!(line.len(), 1, "{record} {width}");
+                let row = match_row(&step, line[0], "needle", width);
+                let rows = step_rows(&step, true, width);
+                assert!(rows[row].text.contains("needle"), "{record} {width}: {row}");
+            }
         }
     }
 

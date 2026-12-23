@@ -14,10 +14,10 @@ use crate::layout::palette::{help_visible, palette_visible};
 use super::answers::send_verb;
 use super::apply;
 use super::lists::open_card;
-use crate::state::status::{Source, StatusLine, Toast, TOAST_MS};
+use crate::state::status::{Toast, TOAST_MS};
 use crate::state::{
-    menu_bot, palette_armed, palette_keys, palette_listed, AnswerError, AnswerOk, Command, Effect,
-    Health, Help, MenuEntry, Palette, Payload, Read, ReadError, RunRead, State,
+    menu_bot, palette_armed, palette_keys, palette_listed, pass_offer, ChatMode, Command, Effect,
+    Health, Help, MenuEntry, Palette, Payload, Read, ReadError, RunRead, State, Zone, PASS_HOURS,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -84,12 +84,14 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             // it and lists the page's commands, the same menu Ctrl+P opens everywhere else.
             state.help = None;
             state.health = None;
-            state.live = None;
+            super::live::close(state);
+            super::permissions::close(state);
+            state.timelines.stop_asks = None;
             state.chat_detail = false;
             state.palette = Some(Palette::default());
-            // The grants change only on an answer or a revoke, and the menu lists the shown bot's
-            // conversations, so both are read each time the menu opens: a revoke offers what is
-            // granted now and a conversation started elsewhere is listed.
+            // The grants change only on an answer or a permission taken back, and the menu lists the
+            // shown bot's conversations, so both are read each time the menu opens: a conversation
+            // started elsewhere is listed.
             let mut effects: Vec<Effect> = issue_grants_fetch(state).into_iter().collect();
             effects.extend(super::chat::list_conversations(state));
             effects
@@ -192,6 +194,7 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                     if let Some(palette) = state.palette.as_mut() {
                         palette.confirm = confirm;
                     }
+                    state.footer_unseen = true;
                     Vec::new()
                 }
                 Command::Key(label) => {
@@ -201,6 +204,14 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                         .map(|(_, action)| action);
                     state.palette = None;
                     match action {
+                        // The menu is the way back while the message box holds words, where the key
+                        // does nothing.
+                        Some(Action::TakeBack) => super::answers::take_back_newest(state),
+                        Some(action @ Action::RenameConversation) => {
+                            state.chat_view.mode = ChatMode::Main;
+                            state.zone = Zone::Pane;
+                            apply(state, action)
+                        }
                         Some(action) => apply(state, action),
                         None => Vec::new(),
                     }
@@ -221,6 +232,11 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                     state.palette = None;
                     apply(state, Action::OpenLive)
                 }
+                Command::OlderSteps(run_id) => {
+                    state.palette = None;
+                    super::live::open(state, Some(run_id));
+                    Vec::new()
+                }
                 Command::Settings => {
                     state.palette = None;
                     state.health = Some(Health {
@@ -229,11 +245,17 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                     });
                     Vec::new()
                 }
-                // A revoke waits on its confirm line, so one stray Enter never undoes a grant.
-                Command::Revoke(grant) => {
+                // The pass waits on its confirm line, since it says yes without a person after.
+                // One whose card was not read to its end opens there with nothing chosen.
+                Command::NoQuestions(id) if pass_offer(state).is_none_or(|it| it.id != id) => {
+                    state.palette = None;
+                    open_card(state, id)
+                }
+                Command::NoQuestions(id) => {
                     if let Some(palette) = state.palette.as_mut() {
-                        palette.revoke = Some(grant);
+                        palette.pass = Some(id);
                     }
+                    state.footer_unseen = true;
                     Vec::new()
                 }
                 // The run's detail opens on the sheet the health page draws on, which reads it.
@@ -315,19 +337,19 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             }
         }
         Action::PaletteConfirm => {
-            let revoke = state
-                .palette
-                .as_ref()
-                .and_then(|palette| palette.revoke.clone());
-            if let Some(grant) = revoke {
-                // A line the operator cannot read whole must not revoke.
-                if !crate::layout::palette::palette_confirm_shown(state) {
+            // Some terminals send `Enter` as another key, so the line itself waits for its frame.
+            if state.footer_unseen {
+                return Vec::new();
+            }
+            if let Some(id) = state.palette.as_ref().and_then(|menu| menu.pass.clone()) {
+                // A line the operator cannot read whole must not say yes. A question that changed
+                // since the line came up is asked about anew.
+                let offered = pass_offer(state).is_some_and(|item| item.id == id);
+                if !crate::layout::palette::palette_confirm_shown(state) || !offered {
                     return Vec::new();
                 }
                 state.palette = None;
-                return vec![Effect::RevokeGrant {
-                    grant_id: grant.grant_id,
-                }];
+                return super::overlay::send_pass(state, id, PASS_HOURS);
             }
             let Some((verb, bot)) = state
                 .palette
@@ -346,7 +368,7 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
         Action::PaletteBack => {
             if let Some(palette) = state.palette.as_mut() {
                 palette.confirm = None;
-                palette.revoke = None;
+                palette.pass = None;
             }
             Vec::new()
         }
@@ -375,8 +397,7 @@ pub(super) fn issue_grants_fetch(state: &mut State) -> Option<Effect> {
 }
 
 /// Takes the live grants read's reply. A failed read keeps the grants of the last one that landed
-/// and says nothing on the status row, because the menu only offers what it knows; a revoke of a
-/// grant gone since is refused by the CLI and says so.
+/// and says nothing on the status row, because the page of permissions says it.
 pub fn on_grants_listed(state: &mut State, generation: u64, outcome: Result<Read, ReadError>) {
     if generation != state.grants.generation {
         return;
@@ -387,18 +408,15 @@ pub fn on_grants_listed(state: &mut State, generation: u64, outcome: Result<Read
             payload: Payload::Grants(rows),
             ..
         }) => {
-            // The menu lists the grants between other commands, so a read that adds or drops one
-            // moves the rows under the cursor; the selection follows the entry it was on.
+            // A read that lands while the menu is open can add or drop an entry, so the selection
+            // follows the one it was on.
             let held = state
                 .palette
                 .as_ref()
                 .and_then(|palette| palette_listed(state).get(palette.selected).cloned());
             state.grants.rows = rows;
             if let Some(held) = held {
-                let same = |entry: &MenuEntry| match (&entry.command, &held.command) {
-                    (Command::Revoke(now), Command::Revoke(was)) => now.grant_id == was.grant_id,
-                    (now, was) => now == was,
-                };
+                let same = |entry: &MenuEntry| entry.command == held.command;
                 if let Some(at) = palette_listed(state).iter().position(same) {
                     if let Some(palette) = state.palette.as_mut() {
                         palette.selected = at;
@@ -410,43 +428,6 @@ pub fn on_grants_listed(state: &mut State, generation: u64, outcome: Result<Read
         }
         Ok(_) => {}
         Err(error) => state.grants.error = Some(error.line),
-    }
-}
-
-/// Takes one revoke's reply: a revoked grant leaves the menu at once and the grants are read
-/// again, and a refusal takes the status row.
-pub fn on_revoked(
-    state: &mut State,
-    grant_id: &str,
-    outcome: Result<AnswerOk, AnswerError>,
-) -> Vec<Effect> {
-    match outcome {
-        Err(error) => {
-            state.last_error = Some(StatusLine {
-                source: Source::Verb,
-                text: error.line,
-            });
-            Vec::new()
-        }
-        Ok(_) => {
-            let bot = state
-                .grants
-                .rows
-                .iter()
-                .find(|grant| grant.grant_id == grant_id)
-                .map(|grant| crate::state::bot_name(state, &grant.bot_id));
-            state.grants.rows.retain(|grant| grant.grant_id != grant_id);
-            let text = match bot {
-                Some(bot) => format!("Revoked grant {grant_id}; {bot} asks again"),
-                None => format!("Revoked grant {grant_id}"),
-            };
-            state.toast = Some(Toast {
-                text: crate::text::printable(&text),
-                failed: false,
-                until: state.now.saturating_add(TOAST_MS),
-            });
-            issue_grants_fetch(state).into_iter().collect()
-        }
     }
 }
 

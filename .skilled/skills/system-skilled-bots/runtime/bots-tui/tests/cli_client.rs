@@ -17,13 +17,15 @@ use ratatui::Terminal;
 use unicode_width::UnicodeWidthStr;
 
 use bots_tui::cli::{
-    answer, chat_list, chat_send_in, chat_transcript_in, grants, read, revoke_grant, run_show,
-    send_verb, send_verb_unbounded, Program,
+    answer, chat_list, chat_send_in, chat_transcript_in, grants, permissions, read, run_show,
+    send_answer, send_verb, send_verb_unbounded, show, take_back, take_permission, Program,
 };
-use bots_tui::ids::{BotId, Surface};
-use bots_tui::model::{StatusPayload, StatusRow};
+use bots_tui::ids::{BotId, ItemId, Surface};
+use bots_tui::model::{InboxItem, QuestionFacts, StatusPayload, StatusRow};
 use bots_tui::screens;
-use bots_tui::state::{FailKind, Payload, Remote, Scope, Size, State, Verb};
+use bots_tui::state::{
+    AnswerCall, FailKind, Payload, Remote, Scope, Size, State, TakeBack, Verb, HOLD_SECONDS,
+};
 use bots_tui::Options;
 use common::fixture::{fixture, Fixture};
 use common::frames::load_frame;
@@ -316,7 +318,7 @@ fn frame_loader_reads_frame_1() {
     // The bots panel's first heading stands beside the page's tab strip on the row under the rule
     // beneath the header line, and the strip names archive as the shown tab.
     assert!(
-        frame[4].contains("NEEDS YOU  2") && frame[2].contains("│  \u{2713} archive \u{d7}"),
+        frame[4].contains("NEEDS YOU  2") && frame[2].contains("│  archive \u{d7}"),
         "{frame:#?}"
     );
     assert!(frame[2].contains("BOTS  4"), "{frame:#?}");
@@ -454,16 +456,15 @@ fn the_show_read_ends_the_options_before_the_bot() {
     assert!(flag < ends, "{answered:?}");
 }
 
-/// The grants read, the revoke and the run detail read each go out as the CLI takes them, with a
-/// grant or run id after the `--` so an id is never read as a flag, and the run detail names the
-/// run it was asked for.
+/// The grants read and the run detail read go out as the CLI takes them, and the run detail names
+/// the run it was asked for. The words that take a permission back while the screen closes and the
+/// ones of the run detail put the id after the `--`, so an id is never read as a flag.
 #[test]
-fn grants_revoke_and_run_show_pass_their_ids_after_the_double_dash() {
+fn a_grant_and_a_run_id_stand_after_the_double_dash() {
     let fx = fixture("grants_and_runs", "ok");
     let cancel = AtomicBool::new(false);
     let listed = grants(&fx.program, &cancel).expect("the fixture lists the grants");
     assert_eq!(listed.payload, Payload::Grants(Vec::new()));
-    revoke_grant(&fx.program, "-g1", &cancel).expect("the fixture revokes the grant");
     let shown = run_show(&fx.program, "-r1", &cancel).expect("the fixture shows the run");
     match shown.payload {
         Payload::Run(run) => {
@@ -478,9 +479,13 @@ fn grants_revoke_and_run_show_pass_their_ids_after_the_double_dash() {
         fx.logged(),
         vec![
             format!("grants list --json --repo {repo}"),
-            format!("grants revoke --repo {repo} -- -g1"),
             format!("runs show --json --repo {repo} -- -r1"),
         ]
+    );
+    let revoke = fx.program.grant_revoke_argv("-g1");
+    assert!(
+        revoke.ends_with(&["--".to_string(), "-g1".to_string()]),
+        "{revoke:?}"
     );
 }
 
@@ -503,4 +508,212 @@ fn a_run_detail_for_another_run_is_an_error_and_the_grants_sample_parses() {
         }
         other => panic!("expected the grants, got {other:?}"),
     }
+}
+
+/// The one inbox read of the fake CLI under a scenario.
+fn inbox_of(fx: &Fixture) -> Vec<InboxItem> {
+    let outcome = read(&fx.program, Surface::Inbox, &AtomicBool::new(false))
+        .expect("the fixture answers an inbox read");
+    match outcome.payload {
+        Payload::Inbox(items) => items,
+        other => panic!("expected the inbox, got {other:?}"),
+    }
+}
+
+/// Every field a card draws from reaches the row, the offer and the place it covers included.
+#[test]
+fn an_inbox_row_carries_what_a_card_reads() {
+    let fx = fixture("card_fields", "questions");
+    let items = inbox_of(&fx);
+    let command = &items[0].facts;
+    assert_eq!(command.asks.as_deref(), Some("approval"));
+    assert_eq!(command.asked.as_deref(), Some("Delete the build folders?"));
+    assert_eq!(
+        command
+            .args
+            .as_ref()
+            .and_then(|args| args["command"].as_str()),
+        Some("rm -r dist/2025-*")
+    );
+    assert_eq!(command.command_kinds, Some(vec!["delete".to_string()]));
+    let place = command
+        .runs_in
+        .as_ref()
+        .expect("the row says where it runs");
+    assert_eq!(place.kind, "copy");
+    let offer = command.standing.as_ref().expect("the row holds an offer");
+    assert!(offer.offer);
+    assert_eq!(offer.max_hours, Some(24));
+    assert_eq!(
+        command.clash.as_ref().map(|clash| clash.row.as_str()),
+        Some("also")
+    );
+
+    let posted = &items[1].facts;
+    let target = posted
+        .standing
+        .as_ref()
+        .and_then(|offer| offer.target.clone());
+    assert_eq!(
+        target.map(|target| target.value),
+        Some("#releases".to_string())
+    );
+    let changed = posted.changed_keys.as_deref().unwrap_or_default();
+    assert_eq!(changed[0].before, None);
+
+    let proposal = items[2]
+        .facts
+        .proposal
+        .as_ref()
+        .expect("a skill is proposed");
+    assert_eq!(proposal.placeholder, Some(false));
+    assert!(proposal.draft_digest.is_some());
+}
+
+/// A row from an older runtime says nothing about itself, so nothing on it can open a yes or a
+/// permission.
+#[test]
+fn a_row_without_the_new_fields_offers_nothing() {
+    let fx = fixture("older_row", "ok");
+    let facts = inbox_of(&fx)[0].facts.clone();
+    assert_eq!(facts, QuestionFacts::default());
+    assert!(facts.standing.is_none() && facts.asks.is_none() && facts.masked.is_none());
+}
+
+/// An answer names its wait, its place and the draft it was shown, all before the `--`, and one
+/// that approves nothing names no scope.
+#[test]
+fn an_answer_carries_what_it_is_bound_to() {
+    let fx = fixture("bound_answer", "ok");
+    let mut call = AnswerCall {
+        id: ItemId("-i1".to_string()),
+        text: "no".to_string(),
+        scope: None,
+        hold: Some(HOLD_SECONDS),
+        target: None,
+        shown: None,
+    };
+    send_answer(&fx.program, &call, &AtomicBool::new(false)).expect("the fixture answers");
+    call.scope = Some(Scope::Always(8));
+    call.target = Some("channel:#releases".to_string());
+    call.shown = Some("9f2c".to_string());
+    call.hold = Some(600);
+    send_answer(&fx.program, &call, &AtomicBool::new(false)).expect("the fixture answers");
+    let repo = fx.dir.display();
+    assert_eq!(
+        fx.logged(),
+        vec![
+            format!("answer --hold 10 --repo {repo} -- -i1 no"),
+            format!(
+                "answer --scope always --expires 8 --target channel:#releases --hold 60 --shown 9f2c --repo {repo} -- -i1 no"
+            ),
+        ]
+    );
+}
+
+/// A take back says which of the three things happened, and a print it cannot read is a failure
+/// that says the call may have landed.
+#[test]
+fn a_take_back_says_what_became_of_the_answer() {
+    let id = ItemId("i1".to_string());
+    for (scenario, expected) in [
+        ("ok", TakeBack::Reopened),
+        ("take-back-started", TakeBack::AlreadyStarted),
+        ("take-back-expired", TakeBack::Expired),
+    ] {
+        let fx = fixture(&format!("take_back_{scenario}"), scenario);
+        let took = take_back(&fx.program, &id, &AtomicBool::new(false));
+        assert_eq!(took, Ok(expected), "{scenario}");
+        assert_eq!(
+            fx.logged(),
+            vec![format!(
+                "answer --take-back --repo {} -- i1",
+                fx.dir.display()
+            )]
+        );
+    }
+    let fx = fixture("take_back_mute", "take-back-mute");
+    let error = take_back(&fx.program, &id, &AtomicBool::new(false))
+        .expect_err("a print without a result is no take back");
+    assert_eq!(error.kind, FailKind::Parse);
+    assert!(error.rerun.is_some(), "{error:?}");
+}
+
+/// The page of permissions reads the ended ones too, and taking one back says which question
+/// opened again.
+#[test]
+fn the_permissions_are_listed_whole_and_taken_back_by_id() {
+    let fx = fixture("all_permissions", "revoke-reopens");
+    let cancel = AtomicBool::new(false);
+    let listed = permissions(&fx.program, &cancel).expect("the fixture lists them");
+    match listed.payload {
+        Payload::Permissions(rows) => {
+            assert_eq!(rows.len(), 2);
+            assert_eq!(rows[0].covers.as_deref(), Some("action"));
+            assert_eq!((rows[0].uses, rows[0].max_uses), (Some(3), Some(20)));
+            assert_eq!(rows[1].ended_because.as_deref(), Some("expired"));
+            assert_eq!(
+                rows[1].target.as_ref().map(|t| t.place.as_str()),
+                Some("channel")
+            );
+        }
+        other => panic!("expected the permissions, got {other:?}"),
+    }
+    let taken = take_permission(&fx.program, "-g1", &cancel).expect("the fixture revokes");
+    assert_eq!(
+        taken.reopened,
+        Some(ItemId("20261125T211204Z-7c1e9a40".to_string()))
+    );
+    let repo = fx.dir.display();
+    assert_eq!(
+        fx.logged(),
+        vec![
+            format!("grants list --all --json --repo {repo}"),
+            format!("grants revoke --json --repo {repo} -- -g1"),
+        ]
+    );
+}
+
+/// The page asks for the answered questions, the run detail carries the measured change and the
+/// status fields of this screen read when they are printed and stay empty when they are not.
+#[test]
+fn answered_rows_the_change_and_the_small_fields_are_read() {
+    let fx = fixture("small_fields", "ok");
+    let cancel = AtomicBool::new(false);
+    let bot = BotId("hello".to_string());
+    show(&fx.program, &bot, &cancel).expect("the fixture shows the bot");
+    assert!(
+        fx.logged()[0].starts_with("show --json --answered --repo "),
+        "{:?}",
+        fx.logged()
+    );
+    let shown = run_show(&fx.program, "r1", &cancel).expect("the fixture shows the run");
+    match shown.payload {
+        Payload::Run(run) => {
+            let change = run.change.expect("the sample measured a change");
+            assert_eq!((change.state.as_str(), change.added), ("read", Some(14)));
+            assert!(change.files[0].top);
+        }
+        other => panic!("expected a run's detail, got {other:?}"),
+    }
+    let status: StatusPayload = serde_json::from_str(
+        r##"{"rows":[{"kind":"bot","resumePending":true},{"kind":"bot"}],
+            "checkout":{"waitingElsewhere":[{"identity":"a/b","waiting":1,"checkout":"/code/shop"}]}}"##,
+    )
+    .expect("the status parses");
+    assert!(status.rows[0].resume_pending && !status.rows[1].resume_pending);
+    let elsewhere = status
+        .checkout
+        .expect("the payload names a checkout")
+        .waiting_elsewhere;
+    assert_eq!(elsewhere[0].checkout.as_deref(), Some("/code/shop"));
+}
+
+/// A run's detail measures the changed files, so it outlasts the limit the other reads are held to.
+#[test]
+fn a_run_detail_outlasts_the_limit_of_the_other_reads() {
+    let mut fx = fixture("slow_detail", "slow");
+    fx.program.read_timeout = Duration::from_secs(1);
+    let shown = run_show(&fx.program, "r1", &AtomicBool::new(false));
+    assert!(shown.is_ok(), "{shown:?}");
 }

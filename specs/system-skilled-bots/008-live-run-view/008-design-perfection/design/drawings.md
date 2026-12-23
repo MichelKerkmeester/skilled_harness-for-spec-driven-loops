@@ -9,7 +9,7 @@ contextType: "implementation"
 ---
 # Drawings: the finished design of the bots terminal app
 
-Drawn on 22 December 2026 for phase 008, redrawn the same day after two rounds of three reviews. This file is the single source for the builders. Where a study, an older mockup or a recorded frame says something else, this file wins.
+Drawn on 22 December 2026 for phase 008, redrawn the same day after three rounds of three reviews. This file is the single source for the builders. Where a study, an older mockup or a recorded frame says something else, this file wins.
 
 **How to read it**
 - Each frame names its width: `w80` is 80 cells. Every line was checked by a script. Blank cells at the end of a line are not drawn.
@@ -61,11 +61,11 @@ One mark has one meaning on every screen. `✻` and `↪` are new.
 | Act | Words | Not any more |
 |---|---|---|
 | Choose or move | `↑↓ Choose` on a card, `1-3 Choose` where the arrows scroll, `↑↓ Move` in a list, `↑↓ Scroll` in text | `Up/Down Pick`, `Up/Down Move`, `↑↓ select`, `1-9 pick` |
-| Enter | `Open`, `Send`, `Send Yes`, `Send Yes for 24 h`, `Send No`, `Send 2`, `Answer`, `Read on`, `Type`, `Queue`, `Stop`, `Choose Yes` | `arm`, `pick`, `select`, `Review answer`, `Send approval once` |
+| Enter | `Open`, `Fold` on an open step, `Send`, `Send Yes`, `Send Yes for 24 h`, `Send No`, `Send 2`, `Answer`, `Read on` (short `Read`), `Type`, `Queue`, `Stop`, `Choose Yes` | `arm`, `pick`, `select`, `Review answer`, `Send approval once` |
 | Esc | `Back` on every page. `Later` on a card, `Change` on a chosen answer, `Close` on a card that takes no answer, `Read` from the message box, `Bots` from the page, `Fold` on opened evidence, `Keep` on the question if a run must stop | `leave`, `close`, `replies`, `Stop`, `Esc/Alt+S` |
 | Stop a run | `Ctrl+C Stop`, short `Ctrl+C`, then `Enter Stop` | `Esc Stop`, `Esc to stop` |
 | Leave the app | `Ctrl+C Leave` on the stop question, `Ctrl+D` twice everywhere | |
-| Undo an answer | `Ctrl+X Take back` | |
+| Undo an answer | `Ctrl+X Take back`. In the header `Ctrl+X Take back hello 8s`, short `Ctrl+X Take back 8s`, then `Ctrl+X hello 8s` | |
 | Tab | `Tab Bots`, `Tab Page` at every width | `Tab List`, `Back to bots` |
 | Next question | `Ctrl+N Next question`, short `Ctrl+N Next`, then `Ctrl+N` | `Alt+N`, `next waiting` |
 | Steps | `Ctrl+T Steps`, short `Ctrl+T` | `Live`, `live view` |
@@ -73,7 +73,7 @@ One mark has one meaning on every screen. `✻` and `↪` are new.
 | Ids and run detail | `i Show ids`, short `i Ids`. `i Run detail`, short `i Detail` | |
 | New line | `Ctrl+J New line`, short `Ctrl+J` | |
 | Send what you wrote | `Enter Send your words`, short `Enter Send words` | |
-| Send a permission | `Enter Send Yes for 24 h`, short `Enter Yes for 24 h` | |
+| Send a permission | `Enter Send Yes for 24 h`, short `Enter Yes for 24 h`. Below 28 columns `Enter Yes`, `Enter No` | |
 | The answers | `Yes`, `No` | `Approve once`, `Deny`, `Denied` |
 | Not to be asked again | `permission` | `grant`, `bypass`, `standing`, `scope` |
 
@@ -89,7 +89,7 @@ One mark has one meaning on every screen. `✻` and `↪` are new.
 | `Enter` | the word beside it in the footer. Where the footer has no `Enter` it does nothing |
 | `Ctrl+C` | on the page, in the message box and in the steps view of a bot at work: asks if its run must stop. `Enter` stops it. A second `Ctrl+C` leaves the app and the run goes on. Everywhere else it keeps its meaning of today |
 | `Ctrl+D` | twice: leaves the app, as today. Every run goes on |
-| `Ctrl+X` | takes back your newest answer to the shown bot, until its new run starts. The key is free today |
+| `Ctrl+X` | for ten seconds takes back the newest answer given from this window, whatever bot or card is shown. After that the newest answer of the shown bot, until its new run starts. Only while the message box and the line for words are empty, section 2.11. The app binds nothing to it today. In Claude Code it is the first half of other keys |
 | `Tab` | between the bots and the page |
 | `Ctrl+N` | the question of the shown bot when its card is not open, else the next waiting question. New key for the action `NextNeedsYou` in every context. `Ctrl+N` is not bound today. `Alt+N` keeps working and is no longer shown |
 | `Ctrl+T` | the steps of the shown bot, also from its open card. `Ctrl+T` again goes back, to the card with nothing chosen |
@@ -157,7 +157,23 @@ In the steps view it takes the status row, 80 and 32 columns:
 
 - Left: `BOTS`, then what needs you, then `1 failed`, then warnings (`status failed`, `stale 3m`, `listener down: telegram`) and from 60 columns `1 waiting elsewhere`. Below 40 columns only the first count stands.
 - `1 needs you` and `2 need you`.
-- Right: `Ctrl+N` with its words while a question waits that is not the open one. Else `Updated 2m ago`, from 60 seconds and from 60 columns. Else nothing.
+- Right, in the ten seconds after an answer and while another bot is shown: the way to take it back, in place of `Ctrl+N`. `Ctrl+N` keeps working. Below 60 columns `1 failed` gives way for that time.
+```text w80
+ BOTS    1 needs you  1 failed                         Ctrl+X Take back hello 8s
+```
+
+```text w46
+ BOTS  1 needs you       Ctrl+X Take back 8s
+```
+
+```text w32
+ 1 needs you     Ctrl+X hello 8s
+```
+- Right, when a send failed after its card was left: `Not sent: hello` in red, at every width, until the card of hello is opened. That card opens with the choice and the words kept.
+```text w46
+ BOTS  2 need you  1 failed   Not sent: hello
+```
+- Else `Ctrl+N` with its words while a question waits that is not the open one. Else `Updated 2m ago`, from 60 seconds and from 60 columns. Else nothing.
 - `Tab` stands in the footer only.
 - Bold: `BOTS`. Orange: `need you`. Red: `failed` and the warnings. Key bright, its word quiet.
 
@@ -168,11 +184,13 @@ In the steps view it takes the status row, 80 and 32 columns:
 - The key that is needed most stands first. That is `Enter`, except where a question waits for its answer (`Ctrl+N Answer`), on the page of permissions (`x Take back`) and where `Enter` does nothing.
 - **Too narrow.** One function does this for every screen. Each footer in this file was checked against it by a script:
   1. `↑↓ Move` or `↑↓ Scroll` goes. `↑↓ Choose` stays, since it is the first key of its card.
-  2. Each word takes its shortest form of section 1.2. `Keep` and `Leave` have none.
+  2. Each word takes its shortest form of section 1.2. `Keep` and `Leave` have none. A `Ctrl` key between or after may stand without its word. **The first key and `Esc` always keep a word**, since `Esc` is a No in Claude Code and means later here.
   3. Keys go from the last. The first key and `Esc` never go. `1 Yes` and `3 No` count as one key.
-  4. The longer words come back where they fit, from the first key on and that of `Esc` last.
-  5. The chip goes when the first key and `Esc` do not fit beside it.
-- A key in the footer is drawn nowhere else in the same window. Three exceptions stand at the thing they act on and only there: `Ctrl+T Steps` on a run, `Ctrl+N` in the header and `Ctrl+X Take back` on an answer.
+  4. The longer words come back where they fit, from the first key on.
+  5. When the first key and `Esc` do not fit beside the chip, the chip goes. The next key comes back where it now fits whole.
+  6. Below 28 columns a chosen row can leave no room for the word of `Esc` (`Enter Yes for 24 h`, `Enter Send 2`, `Enter Send words`, `Type your answer`). `Esc` then stands bare, since the first key keeps its words. `Enter Send 2  Esc Change` needs 25 cells. No other footer has a bare `Esc`.
+- In the steps view of a run at work `Ctrl+C Stop` stands before `Ctrl+O`, so stopping is the last key that goes.
+- A key in the footer is drawn nowhere else in the same window. Three exceptions stand at the thing they act on and only there: `Ctrl+T Steps` on a run, `Ctrl+N` or `Ctrl+X` in the header and `Ctrl+X Take back` on an answer.
 
 ### 1.6 Colors and weight
 
@@ -206,6 +224,9 @@ In the steps view it takes the status row, 80 and 32 columns:
 | `Needs you`, `Failed` and `Working` always stand open | also `Elsewhere`, right after `Needs you` | 5, the bots panel |
 | hints go from the last to the first | `↑↓` goes first, section 1.5 | 5, key hints |
 | `y` confirms a line of the menu | only `Enter` does | 5, confirm lines |
+| `stale` is the ink of a stale reading | also for a danger or a hidden part on a card | 2 and 4 |
+| the list counts its bots after `BOTS` | not below 60 columns, where the list stands alone | 5, the header line |
+| the operator's turn opens on a grey `❯` | on the time and `You`, its words below | 5, the bot page |
 | in ASCII `+` for the bot's words, `+` and `-` for folded and open | `=`, `[+]` and `[-]` | not in the sheet, the stand-ins are in `style/sheet.rs` |
 
 The title of the run detail, 80 and 32 columns:
@@ -234,9 +255,15 @@ The title of the run detail, 80 and 32 columns:
 - A fact at the right edge ends one cell before the edge of its pane. The chat block ends three cells before it today.
 - A fact that does not fit goes whole and is never cut to `38 ste…`. Titles and paths are cut with `…`.
 
+**The shape of a card is picked once**, when it opens and again when the window changes its size. It is picked for the tallest state the card can take. A choice, typed words or a new last line never change the shape and never move the evidence or an answer. One exception: a yes chosen while no row of the command is on the screen brings the command back, since the last line says that exactly this is run.
+- Under the answers stand rows that are always there: four in the box at 80 columns, else as many as the longest last line needs and two for words. They hold a blank row and the last line, or your words, a blank row and the last line. What is not used stays blank.
+- In the box the line for words shows two rows and then scrolls inside itself. In the window it also takes the rows that are free, up to six.
+- A second click within the double click time (500 ms) chooses nothing new.
+- A window of 80 by 24 has 18 rows for the page. A card drawn below with more than 18 rows stands as a box only in a taller window. At 80 by 24 the same rows take the window, as drawn in section 2.8.
+
 **Fewer rows than a card needs.** From 80 columns the question then takes the window, as below 80. If that is not enough, this goes, in this order:
 1. The blank rows.
-2. The line under the answers. While Yes or row 2 is chosen it stays longer than the header.
+2. The line under the answers and its rows. When the line of Yes or of row 2 has room in the picked shape, it stays longer than the header.
 3. The folded evidence shrinks to one row.
 4. The header.
 5. The deadline moves into the title: `── PERMISSION  4h ──`.
@@ -287,26 +314,58 @@ From top to bottom, always in this order:
 
 | Label | When | Drawn as |
 |---|---|---|
-| `Command` | `[ARGS]` holds `command` | plain text, each line of the command on its own row. From two lines: `Command  31 lines` |
+| `Command` | `[ARGS]` holds `command` and it is a text | plain text, each line of the command on its own row. From two lines: `Command  31 lines` |
 | `Plan  4 steps` | `[ARGS]` holds only `plan`, a list of texts | one `◌` per item |
-| `Details` | any other `[ARGS]` | one row per field, name then value. Other fields beside `command` follow it the same way |
+| `Details` | any other `[ARGS]` | one row per field, name then value. Other fields beside `command` follow it the same way. The shapes that are not flat text stand below |
 | `Change  3 files  +112 -9` | the run left a changed tree | file names with their numbers, then first changed lines |
+
+**`[ARGS]` that is not flat text.** `parseDecisionMarker` takes any JSON. What is drawn is what the digest binds, so nothing is joined or left out:
+- A `command` that is a list or an object is no `Command`. It stands under `Details`, since a joined list shows another command than the one that is bound.
+- A nested value has one row per leaf. Its name is the path: `command.0`, `to.0`, `env.PATH`.
+- A list that is empty, an object that is empty, a number, `true`, `null` and an empty text are drawn as JSON. An empty text is `""`.
+- An `[ARGS]` that is no object stands under `Details` with the name `value`, a list at the top as `value.0`.
+- A field name follows the rules for text from a bot below. A dot, a blank or a quote inside a name puts the name in JSON quotes: `env."A.B"`.
+- No permission: the reason is `details-change`.
+```text w52
+┌─ PERMISSION ─────────────────────────────────────┐
+│ hello wants to delete              Expires in 4h │
+│ Delete the old build folder?                     │
+│ ╌ Details ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ command.0  rm                                    │
+│ command.1  -r                                    │
+│ command.2  a b                                   │
+│ env.CI     true                                  │
+│ note       ""                                    │
+│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ in  its own copy, branch worktrees/412-hello     │
+│                                                  │
+│   1  Yes                                         │
+│   2  Asks every time: the details change         │
+│   3  No, and tell hello what to do instead       │
+│                                                  │
+│ hello starts nothing until you answer.           │
+│                                                  │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
 
 - A command and a change can stand together. Then the change is folded to one row under its own label. It locks a yes until every file name was drawn, so a command cannot hide a changed file. The row names the files of the top group of section 2.6. `Enter Read on` opens the names in place, `Ctrl+O` opens it all. Drawn at the end of section 2.6.
 - No `[ARGS]` on a named kind: the row `hello did not show what it will run.` stands under the question.
 
-**Text from a bot cannot lie about its shape.** For commands, details, plans, file names and the text of a skill the rule names what is drawn and not what is refused. Drawn as they are: the plain blank, printable characters of one or two cells and a line break. A letter and its accent are joined first (Unicode NFC), since macOS can hand out file names with the two apart.
+**Text from a bot cannot lie about its shape.** This holds for each text that comes from the bot or its tree: the question, the replies, commands, details with their field names, plans, reasons, file names, changed lines, a memory, a test, the text of a skill and the values in `WARNING`. The rule names what is drawn and not what is refused. Drawn as they are: the plain blank, printable characters of one or two cells and a line break. A letter and its accent are joined first (Unicode NFC), since macOS can hand out file names with the two apart.
 
 | In the text | Drawn |
 |---|---|
-| any other character: a tab, another blank such as U+3000, a combining mark, a control or direction mark, a right to left letter | its name, `<U+00A0>`, in the `stale` ink |
+| any other character: a tab, another blank such as U+3000, a combining mark, a control or direction mark, a zero-width character, a tag character (U+E0000 to U+E007F), a right to left letter | its name, `<U+00A0>`, in the `stale` ink |
 | a text of two or more lines or one that wraps: a command, a plan item or a value | a line number in `faint` in front of each real line. A wrapped row has `↪` in its place |
 | a file name longer than its row | wraps with `↪`. It is never cut with `…` on a card |
 | a stored secret | `<secret hidden>`, in the `stale` ink. No yes can be given, section 2.8 |
 | more than 8 blanks in a row | `[40 blanks]`, in the `stale` ink |
-| a letter in the command that only looks like one of a to z | the row `Some letters here only look like a to z.` in the `stale` ink under the command |
+| a letter that only looks like one of a to z, in the command or in a field that says who receives a message. A letter with an accent is none | the row `Some letters here only look like a to z.` in the `stale` ink under the command or the details |
 | a kind in the command that the question does not name | the row `This is a deploy. The question says delete.` in the `stale` ink under the command, section 2.5 |
 | a line, box or block character (U+2500 to U+259F) in the question, a reply, a reason or a field name | `-`. A run of blanks there becomes one blank and three or more `-` become one |
+
+A tab at the start of a changed line is drawn as two blanks, since code is full of them.
 
 A short value that wraps under its field name in `Details` needs no number. It gets numbers as soon as it holds a line break.
 
@@ -314,14 +373,14 @@ A short value that wraps under its field name in `Details` needs no number. It g
 
 | Key | Nothing chosen | Yes or a reply chosen | No chosen or words open |
 |---|---|---|---|
-| `1` `2` `3` | choose. The number of No also opens its line for words | choose another | while the line is empty: choose another. After the first other character: text |
+| `1` `2` `3` | choose. On a `PERMISSION` the number of No also opens its line for words, on a `QUESTION` that of `Something else` does | choose another | while the line is empty: choose another. After the first other character: text |
 | `↑↓` | choose. The first `↓` takes row 1 and the first `↑` takes the last row. Where text is longer than its room: scroll it. On a card that opened by itself: nothing, see below | the same | move the caret, leave the line at its ends |
-| `Enter` | nothing. `Read on` while a part was not drawn yet | sends | sends, also with no words |
+| `Enter` | nothing. `Read on` while a part was not drawn yet | sends | sends. Only a No on a `PERMISSION` goes without words. An empty line under `Something else` or `Your answer` sends nothing |
 | `Esc` | opened evidence folds first. Else `Later`: closes the card, the question waits | nothing is chosen any more, opened evidence stays open | closes the line and keeps the words |
 | `Tab` | to the bots. Nothing stays chosen | the same | the same, the words are kept |
 | `Ctrl+N` | the next waiting question. Nothing stays chosen | the same | the same, the words are kept |
-| a paste | text. It opens the line for words, a line break stays one and it never chooses or sends. Without such a line on the card it does nothing | the same | text |
-| a letter | opens the words of No (or `Something else`) with that letter | the same | text |
+| a paste | text. It opens the line for words, a line break stays one and it never chooses or sends. Without such a line on the card it does nothing. On a card that opened by itself it goes to the message box | the same | text |
+| a letter | opens the words of No (or `Something else`) with that letter. On a card that opened by itself it goes to the message box | the same | text |
 | `←→` | nothing | on row 2 the end of the permission | move the caret |
 | `Ctrl+O` | opens or folds the evidence | the same | the same |
 | `Ctrl+T` | the steps of this run | the same | the same, the words are kept |
@@ -329,13 +388,33 @@ A short value that wraps under its field name in `Details` needs no number. It g
 
 - **The lock is only for a yes.** While a part of the question or of the evidence was not drawn yet, Yes and row 2 stand in `faint` and cannot be chosen by key, arrow or click. So nothing is chosen when the last page appears and the key that reads cannot send. No, `Something else` and `Esc` work at any time.
 - A row counts as read once it was drawn. No key jumps over rows here.
-- **A card that opened by itself** takes no key until one second passed without a key. A key in that second goes to the message box. Then the keys stay there and the question rests in the talk with `❯ Answer hello` until `Ctrl+N`, a click or `Enter` in the message box. `Esc` goes to `READ` as everywhere and the question keeps resting. A card opened with one of these three takes keys at once.
-- **On a card that opened by itself the arrows choose nothing** until a number or a click chose a row. `↑ Enter` is the habit that sends the last message again and must not send an answer. Its footer starts with `1-3 Choose` in place of `↑↓ Choose`. Else it is the same card:
+- **A card that opened by itself** is a guest on your screen. A number or a click takes it, and from then on every key works as in the table. Until then:
+  - It takes no number in its first second without a key. A key in that second goes to the message box.
+  - **A letter or a paste goes to the message box, at any time.** The card closes and the question rests in the talk with `❯ Answer hello` until `Ctrl+N`, a click or `Enter` in the message box. So a sentence and `Enter` never leave as a No or as an answer. Words begun this way fall under `A draft begun before the question` below.
+  - The arrows choose nothing. `↑ Enter` is the habit that sends the last message again.
+  - `Esc` goes to `READ` as everywhere and the question keeps resting.
+- A card you opened yourself takes keys at once and the arrows choose. There are four ways: `Ctrl+N`, a click, `Enter` in the message box and `Enter` on the bot in the bots list.
+- The footer of a card that opened by itself starts with `1-3 Choose` in place of `↑↓ Choose`. Else it is the same card:
 ```text w80
  ANSWER    1-3 Choose    Esc Later    Ctrl+T Steps    Tab Bots
 ```
-- Test both with fast typing, `↑ Enter` and `1 Enter` in one burst among it.
-- On the card with `Your answer` a digit is text from the start. `Esc` closes the card there and keeps the words.
+- With `Your answer` the line for words is closed on such a card. `1`, a click or `Ctrl+N` opens it:
+```text w80
+┌─ QUESTION ───────────────────────────────────────┐
+│ digest asks                       Expires in 23h │
+│ Which channel should I post to?                  │
+│                                                  │
+│   1  Your answer                                 │
+│                                                  │
+│ digest starts nothing until you answer.          │
+│                                                  │
+│                                                  │
+└──────────────────────────────────────────────────┘
+
+ ANSWER    1 Your answer    Esc Later    Ctrl+T Steps    Tab Bots
+```
+- Test it with fast typing: `↑ Enter`, `1 Enter` in one burst, and a sentence with `Enter` two seconds after the card opened, on a `PERMISSION` and on `Your answer`. None of them sends an answer.
+- On a card with `Your answer` whose line is open a digit is text. `Esc` closes the card there and keeps the words.
 
 **Words are never a yes.** On a `PERMISSION` card all typed words go back as a No with a reason, with scope `deny`. One help for old habits: when the whole text is `y`, `yes`, `ok`, `approve` or `1`, `Enter` takes the words away, chooses row 1 and sends nothing. The next `Enter` sends Yes. `2` alone chooses row 2 the same way.
 
@@ -356,6 +435,7 @@ A short value that wraps under its field name in `Details` needs no number. It g
 │      > yes▏                                      │
 │                                                  │
 │ Enter chooses Yes. Nothing is sent yet.          │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Enter Choose Yes    Esc Change    Tab Bots
@@ -386,7 +466,7 @@ A short value that wraps under its field name in `Details` needs no number. It g
  Enter chooses Yes. Nothing is
  sent yet.
 ────────────────────────────────
- ANSWER  Enter Choose Yes  Esc
+ Enter Choose Yes  Esc Change
 ```
 
 | The whole text | Last line | Footer |
@@ -397,14 +477,14 @@ A short value that wraps under its field name in `Details` needs no number. It g
 | `n`, `no`, `3` | `hello drops this and goes on in a new run.` | `Enter Send No` |
 | anything else | `hello gets your words and goes on in a new run.` | `Enter Send No` |
 
-- **Words begun after the question was in view** open the card with these words on the line of No when `Enter` is pressed in the message box.
-- **A draft begun before the question came or in its quiet second** was meant for something else. `Enter` then opens the card with nothing chosen and the draft stays in the message box. The last line says `Your words are kept. Choose an answer first.`
+- **Words begun while the question rests in the talk** open the card with these words on the line of No when `Enter` is pressed in the message box.
+- **A draft begun before the question came, or typed while a card that opened by itself was in view,** was meant for something else. `Enter` then opens the card with nothing chosen and the draft stays in the message box. The last line says `Your words are kept. Choose an answer first.`
 
 **Bold:** the title, the chosen row with its `❯`. **Quiet (`dim`):** answers that are not chosen, the last line, the label. **`dash`:** the dashed rules. **`faint`:** the deadline, amber (`stale`) in its last hour, line numbers, the row that says where, an answer that cannot be chosen. **Orange:** nothing inside the card, the panel and header carry it. **Blue:** the box and the title, as today. The card stands on `card_surface`.
 
 ### 2.2 A command, nothing chosen
 
-These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
+These cards were opened by you, so the arrows choose. The two blank rows at the foot of the box are the rows of section 1.7.
 
 120 columns:
 ```text w120
@@ -431,6 +511,8 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
      disabled                       │ │   3  No, and tell hello what to do instead                   │
                                     │ │                                                              │
                                     │ │ hello starts nothing until you answer.                       │
+                                    │ │                                                              │
+                                    │ │                                                              │
                                     │ └──────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
@@ -443,22 +525,23 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
  BOTS  5                 │  ? hello ×   ? digest ×
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  2            │ 21:12  ? asked you a question           Ctrl+T Steps
-  ? digest               │
-     9m  Which channel?  │ ┌─ PERMISSION  2 of 2 ─────────────────────────────┐
-❯ ? hello                │ │ hello wants to delete              Expires in 4h │
-     2m  Delete last ye… │ │ Delete last year's build folders?                │
-                         │ │ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
- FAILED  1               │ │ rm -r dist/2025-*                                │
-  × nightly-report       │ │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-     4m  error           │ │ in  its own copy, branch worktrees/412-hello     │
+  ? digest               │ ┌─ PERMISSION  2 of 2 ─────────────────────────────┐
+     9m  Which channel?  │ │ hello wants to delete              Expires in 4h │
+❯ ? hello                │ │ Delete last year's build folders?                │
+     2m  Delete last ye… │ │ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+                         │ │ rm -r dist/2025-*                                │
+ FAILED  1               │ │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+  × nightly-report       │ │ in  its own copy, branch worktrees/412-hello     │
+     4m  error           │ │                                                  │
+                         │ │   1  Yes                                         │
+ WORKING  1              │ │   2  Yes, and don't ask again for this exact     │
+  ◐ builder              │ │      command until tomorrow 21:14                │
+     12m  Run npm run b… │ │   3  No, and tell hello what to do instead       │
                          │ │                                                  │
- WORKING  1              │ │   1  Yes                                         │
-  ◐ builder              │ │   2  Yes, and don't ask again for this exact     │
-     12m  Run npm run b… │ │      command until tomorrow 21:14                │
-                         │ │   3  No, and tell hello what to do instead       │
- IDLE  1                 │ │                                                  │
-  ○ archive              │ │ hello starts nothing until you answer.           │
-     disabled            │ └──────────────────────────────────────────────────┘
+ IDLE  1                 │ │ hello starts nothing until you answer.           │
+  ○ archive              │ │                                                  │
+     disabled            │ │                                                  │
+                         │ └──────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
  ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
 ```
@@ -488,7 +571,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
 ──────────────────────────────────────────────
  hello starts nothing until you answer.
 ──────────────────────────────────────────────
- ANSWER    ↑↓ Choose    Esc    Ctrl+T Steps
+ ANSWER    ↑↓ Choose    Esc Later    Ctrl+T
 ```
 
 32 columns:
@@ -516,7 +599,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
  hello starts nothing until you
  answer.
 ────────────────────────────────
- ANSWER  ↑↓ Choose  Esc  Ctrl+T
+ ANSWER  ↑↓ Choose  Esc Later
 ```
 
 24 columns. The blank rows went first:
@@ -544,7 +627,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
  hello starts nothing
  until you answer.
 ────────────────────────
- ANSWER  ↑↓ Choose  Esc
+ ↑↓ Choose  Esc Later
 ```
 
 80 columns by 12 rows. The line under the answers and the header are gone:
@@ -576,7 +659,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
    2  Yes, and don't ask again…
    3  No, and tell hello what
       to do instead
- ANSWER  ↑↓ Choose  Esc  Ctrl+T
+ ANSWER  ↑↓ Choose  Esc Later
 ```
 
 ```text w32
@@ -591,7 +674,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
    2  Yes, and don't ask again…
    3  No, and tell hello what
       to do instead
- ANSWER  Enter Send Yes  Esc
+ Enter Send Yes  Esc Change
 ```
 
 ```text w32
@@ -606,7 +689,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
       for this exact command
       until ‹ tomorrow 21:14 ›
    3  No, and tell hello what …
- ANSWER  Enter Yes for 24 h  Esc
+ Enter Yes for 24 h  Esc Change
 ```
 
 24 columns by 8 rows, the smallest window. First page, last page and Yes chosen:
@@ -618,7 +701,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
    1  Yes
    2  Needs more room
    3  No, and tell hel…
- Enter Read on  Esc
+ Enter Read  Esc Later
 ```
 
 ```text w24
@@ -640,12 +723,12 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
  ❯ 1  Yes
    2  Needs more room
    3  No, and tell hel…
- Enter Send Yes  Esc
+ Enter Yes  Esc Change
 ```
 
 - In 24x8 the row `↑ 3 more lines` goes. `↑` still shows the question again, since the text is longer than its room and the arrows scroll there. The page between the first and the last one is not drawn here. It shows `build folders?`.
 - In 24x8 the area for reading shrinks to one row while the line for a No is open. The line for your words takes the other two.
-- **Where it runs:** `in  ~/code/shop, your checkout` or `in  its own copy, branch worktrees/412-hello`. Below 40 columns the branch goes. The row stands under a command and nowhere else.
+- **Where it runs:** `in  ~/code/shop, your checkout, branch main` or `in  its own copy, branch worktrees/412-hello`. When the branch is not known it reads `branch not known`. Below 40 columns the branch goes, but for a merge, a deploy and a command of no known kind it takes a second row. The row stands under a command and nowhere else.
 - In the page behind the card the run is already over: `? asked you a question`. `Ctrl+T` shows how the bot got there.
 - The row `Close the question to write to hello.` under the card is gone. `Esc Later` says it.
 
@@ -668,6 +751,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
 │                                                  │
 │ hello is told to run exactly this. Nobody checks │
 │ that it does.                                    │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Enter Send Yes    Esc Change    Tab Bots
@@ -698,7 +782,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
  hello is told to run exactly this. Nobody
  checks that it does.
 ──────────────────────────────────────────────
- ANSWER    Enter Send Yes    Esc    Tab Bots
+ ANSWER    Enter Send Yes    Esc Change
 ```
 
 32 columns:
@@ -726,7 +810,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
  this. Nobody checks that it
  does.
 ────────────────────────────────
- ANSWER  Enter Send Yes  Esc
+ Enter Send Yes  Esc Change
 ```
 
 - The line is the truth about a yes here. In Claude Code a yes releases one call. Here it starts a new run that is told it may.
@@ -738,8 +822,59 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
 | details | `digest is told to use exactly this. Nobody checks that it does.` |
 | a command with a kind the question does not name | `hello is told to run this deploy. Nobody checks that it does.` |
 | a plan | `builder is told to do this plan. Nobody checks that it does.` |
-| a change that was not read, section 2.6 | `builder goes on. You did not see its change.` |
+| a change that was not read, section 2.6 | the sentence of its own row, then `You did not see its change.` |
 | nothing | `hello gets your yes. It did not show what it will run.` |
+| a `QUESTION`, Yes | `builder goes on with this answer. It asks again before an action that needs a permission.` |
+| a `QUESTION`, No | `builder gets your No and goes on in a new run.` |
+
+**Yes on a `QUESTION` is an answer and no permission.** The card says so before you send. 80 columns:
+```text w80
+┌─ QUESTION ───────────────────────────────────────┐
+│ builder asks                       Expires in 4h │
+│ Keep this change and open a pull request?        │
+│ ╌ Change  3 files  +112 -9 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ src/export/csv.ts                         +96 -4 │
+│ src/export/csv.test.ts                  new  +16 │
+│ src/index.ts                                  -5 │
+│ In src/export/csv.ts                             │
+│   12 - return rows.join(",");                    │
+│   12 + return rows.map(quote).join(",");         │
+│ ▸ 122 more lines                                 │
+│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│                                                  │
+│ ❯ 1  Yes                                         │
+│   2  No                                          │
+│   3  Something else                              │
+│                                                  │
+│ builder goes on with this answer. It asks again  │
+│ before an action that needs a permission.        │
+│                                                  │
+└──────────────────────────────────────────────────┘
+
+ ANSWER    Enter Send Yes    Esc Change    Ctrl+O Open all    Tab Bots
+```
+
+32 columns, No chosen on a question that shows nothing:
+```text w32
+ 1 needs you
+── QUESTION ────────────────────
+ builder asks     Expires in 4h
+ Should I also update the
+ changelog?
+
+   1  Yes
+ ❯ 2  No
+   3  Something else
+
+
+
+
+────────────────────────────────
+ builder gets your No and goes
+ on in a new run.
+────────────────────────────────
+ Enter Send No  Esc Change
+```
 
 ### 2.4 No, with a reason
 
@@ -793,7 +928,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
  hello gets your words and goes on in a new
  run.
 ──────────────────────────────────────────────
- ANSWER    Enter Send No    Esc    Tab Bots
+ ANSWER    Enter Send No    Esc Change
 ```
 
 32 columns:
@@ -821,7 +956,7 @@ These cards were opened with `Ctrl+N`, a click or `Enter`, so the arrows choose.
  hello gets your words and goes
  on in a new run.
 ────────────────────────────────
- ANSWER  Enter Send No  Esc
+ Enter Send No  Esc Change
 ```
 
 With no words yet. `Enter` sends a plain No:
@@ -841,13 +976,15 @@ With no words yet. `Enter` sends a plain No:
 │      > ▏                                         │
 │                                                  │
 │ hello drops this and goes on in a new run.       │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Enter Send No    Esc Change    Tab Bots    Ctrl+J New line
 ```
 
 - **Today a No does not reach the bot for send, merge, deploy and credentials.** `runner.ts` calls `useApproval` on each resume of these four. `checkApprovalUse` answers `approval-denied` when the scope is `deny`, so no run starts. Change 6 in section 2.13 repairs that and must land before this card. Until then the line for these four reads `hello drops this. Your words do not reach it yet.`
-- `Ctrl+J` makes a new line. The line grows to 6 rows and then scrolls inside itself.
+- `Ctrl+J` makes a new line. How many rows the words take is in section 1.7.
+- Your words may hold 2,000 characters. Above that `Enter` sends nothing and the last line says `Too long by 120 characters.`
 - The reason must reach the bot as an instruction. Today's fixed text forbids to reach the same result another way, which is often what the reason asks for. New text for a No with words: `The operator declined this action. Do not do it. Follow the operator's words instead. Do not reach the same result another way unless those words say so.`
 
 ### 2.5 Don't ask again
@@ -883,6 +1020,7 @@ With no words yet. `Enter` sends a plain No:
 │                                                  │
 │ Skips this question for this exact command, 20   │
 │ times at most.                                   │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Enter Send Yes for 24 h    ←→ Until    Esc Change    Tab Bots
@@ -913,7 +1051,7 @@ With no words yet. `Enter` sends a plain No:
  Skips this question for this exact command,
  20 times at most.
 ──────────────────────────────────────────────
- ANSWER    Enter Send Yes for 24 h    Esc
+ ANSWER    Enter Yes for 24 h    Esc Change
 ```
 
 32 columns:
@@ -941,7 +1079,7 @@ With no words yet. `Enter` sends a plain No:
  exact command, 20 times at
  most.
 ────────────────────────────────
- ANSWER  Enter Yes for 24 h  Esc
+ Enter Yes for 24 h  Esc Change
 ```
 
 A post to one named place, 80 columns:
@@ -995,7 +1133,7 @@ A post to one named place, 80 columns:
  at most. You will not see the
  text first.
 ────────────────────────────────
- ANSWER  Enter Yes for 24 h  Esc
+ Enter Yes for 24 h  Esc Change
 ```
 
 **When nothing can stand:**
@@ -1006,13 +1144,15 @@ A post to one named place, 80 columns:
 │ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ npm run deploy -- --env staging                  │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ in  ~/code/shop, your checkout                   │
+│ in  ~/code/shop, your checkout, branch main      │
 │                                                  │
 │   1  Yes                                         │
 │   2  Asks every time: deploy                     │
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ hello starts nothing until you answer.           │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 ```
 
@@ -1028,6 +1168,8 @@ The bot named a kind and showed nothing:
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ hello starts nothing until you answer.           │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 ```
 
@@ -1051,7 +1193,7 @@ The bot named a kind and showed nothing:
  hello starts nothing until you
  answer.
 ────────────────────────────────
- ANSWER  ↑↓ Choose  Esc  Ctrl+T
+ ANSWER  ↑↓ Choose  Esc Later
 ```
 
 **The command does another thing than the question says.** This is the most dangerous card, so the clash has a row of its own in the `stale` ink, right under the command. It must be drawn before Yes can be chosen and it never goes when rows are short.
@@ -1065,13 +1207,15 @@ The bot named a kind and showed nothing:
 │ npm run deploy -- --env production               │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ This is a deploy. The question says delete.      │
-│ in  ~/code/shop, your checkout                   │
+│ in  ~/code/shop, your checkout, branch main      │
 │                                                  │
 │   1  Yes                                         │
 │   2  Asks every time: deploy                     │
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ hello starts nothing until you answer.           │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
@@ -1090,6 +1234,7 @@ The bot named a kind and showed nothing:
  This is a deploy. The question
  says delete.
  in  ~/code/shop, your checkout
+     branch main
 
    1  Yes
    2  Asks every time: deploy
@@ -1097,12 +1242,11 @@ The bot named a kind and showed nothing:
       to do instead
 
 
-
 ────────────────────────────────
  hello starts nothing until you
  answer.
 ────────────────────────────────
- ANSWER  ↑↓ Choose  Esc  Ctrl+T
+ ANSWER  ↑↓ Choose  Esc Later
 ```
 
 80 columns, Yes chosen:
@@ -1114,7 +1258,7 @@ The bot named a kind and showed nothing:
 │ npm run deploy -- --env production               │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ This is a deploy. The question says delete.      │
-│ in  ~/code/shop, your checkout                   │
+│ in  ~/code/shop, your checkout, branch main      │
 │                                                  │
 │ ❯ 1  Yes                                         │
 │   2  Asks every time: deploy                     │
@@ -1122,6 +1266,7 @@ The bot named a kind and showed nothing:
 │                                                  │
 │ hello is told to run this deploy. Nobody checks  │
 │ that it does.                                    │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Enter Send Yes    Esc Change    Tab Bots
@@ -1129,7 +1274,7 @@ The bot named a kind and showed nothing:
 
 | Question and command | Row under the command |
 |---|---|
-| the command holds a kind the question does not name and none that it names | `This is a deploy. The question says delete.` |
+| the table below finds a kind in the command that the question does not name and none that it names | `This is a deploy. The question says delete.` |
 | the command holds the kind of the question and another one | `This is also a deploy. The question says delete.` |
 | the command holds a kind and the question names none | `This is a delete. The question does not say so.` |
 | the question names a kind and none is found in the command, such as `./clean.sh` | `The command does not show a delete.`, in `dim`. It is a fact and no warning, since it holds for every script |
@@ -1157,12 +1302,29 @@ Words: a delete, a send, a share, a post, a merge, a deploy, a payment, a use of
 
 The first reason that fits in this order is shown.
 
-**How the kind is found.** The runtime reads the question and the command text together, for each question. Pay, credentials, merge or deploy in either one means no row 2 and no pass. The words of a question do not name `rm -r`, so the check needs a short list of commands per kind, such as `rm` and `git clean` for delete.
+**How the kind of a command is found.** One table in the runtime. The command is split into parts, see below. In each part the first word is the program and the next word that is no option is its subcommand. A path in front of the program is cut off.
 
-**When a command can get a permission.** The command is split at each new line, `;`, `&&`, `||`, `|` and `&`.
+| Kind | Program and subcommand |
+|---|---|
+| delete | `rm`, `rmdir`, `unlink`, `git clean`, `git reset --hard`, `find` with `-delete`, `git push` with `--force`, `-f` or `--force-with-lease` |
+| send | `mail`, `sendmail` |
+| post | `npm publish`, `cargo publish`, `gh release create` |
+| merge | `git merge`, `gh pr merge` |
+| deploy | the word `deploy` anywhere in a part, `vercel`, `kubectl apply`, `terraform apply` |
+| credentials | `security`, `gh auth token` |
+
+- A plain `git push`, `git commit`, `curl` and each script name no kind. A payment has no command.
+- This table alone decides `wants to`, the row in `stale` ink and the dim row `The command does not show a delete.`
+- `mentionedKinds` runs over the command as well, but only to say no: a second kind there means `two-actions` and pay, credentials, merge or deploy means `kind-always-asks`. It draws no row, since a file name such as `old-mail.txt` would raise a false alarm.
+- Pay, credentials, merge or deploy in the question or in the command means no row 2 and no pass.
+
+**When a command can get a permission.** The command is split at each new line, `;`, `&&`, `||`, `|` and `&` outside quotes. Then the shell words `do`, `then`, `else`, `if` and `while` are taken away from the front of a part. `done`, `fi` and an empty part are skipped. The first word that is left must be on the list.
 - `two-actions`: more than one part names a kind.
-- `not-listed`: a part starts anything outside this list, or the text holds `$(` or a backtick. The list: `rm`, `rmdir`, `git clean`, `mv`, `cp`, `mkdir`, `touch`, `cd`, `ls`, `du`, `test`, `echo`, `printf`, `cat` and the shell words `for`, `do`, `done`, `if`, `then`, `else`, `fi`, `continue` and `true`.
-- The digest binds the text of a command and not what a script holds. `rm -r tmp && ./clean.sh` stays the same text after the bot rewrote `clean.sh`. So the list names what is safe, since a list of what is not would always miss one.
+- `not-listed`: the first word of a part is not on this list, a quote stays open or the part cannot be read this way. The list: `rm`, `rmdir`, `mkdir`, `cd`, `ls`, `du`, `echo`, `cat`, `true`, `test` with one file question such as `test -d x` and `continue` alone.
+- `not-listed` as well: any `>`, `<`, `<<`, `(`, `)`, `$` or backtick, inside quotes too. Only `2>/dev/null` and `>/dev/null` may stand. A bare `(` is on it because zsh runs code from a file pattern such as `rm *(e:'./x.sh':)`.
+- `cp`, `mv` and `touch` are not on it. `rm -r tmp && cp hook.sh .husky/pre-commit` stays the same text while the bot writes a new `hook.sh`.
+- The digest binds the text of a command and not what a file holds. `rm -r tmp && ./clean.sh` stays the same text after the bot rewrote `clean.sh`. So the list names what is safe, since a list of what is not would always miss one.
+- Test cases by name: `do ./clean.sh`, `then ./clean.sh`, `if ./clean.sh`, `rm -r tmp > x`, `rm -r tmp; cat rules > ~/.zshrc` and `rm -r tmp && cp hook.sh .husky/pre-commit` are all `not-listed`.
 - So a permission for a command is in practice one for a delete. Section 7.1 has the wider choice.
 
 **When an earlier permission no longer worked** the card says so under the question:
@@ -1182,6 +1344,8 @@ The first reason that fits in this order is shown.
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ hello starts nothing until you answer.           │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 ```
 
@@ -1204,6 +1368,7 @@ Words: `Asks again: hello changed since your permission.`, `Asks again: used 20 
 │                                                  │
 │ Skips every delete question of hello that shows  │
 │ its command, 20 times at most.                   │
+│                                                  │
 └──────────────────────────────────────────────────┘
 ```
 
@@ -1218,8 +1383,8 @@ Measured from the tree the run left, not from the bot's words. **Names first, li
 │ Keep this change and open a pull request?        │
 │ ╌ Change  3 files  +112 -9 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ src/export/csv.ts                         +96 -4 │
-│ src/export/csv.test.ts                       +16 │
-│ src/index.ts                               +0 -5 │
+│ src/export/csv.test.ts                  new  +16 │
+│ src/index.ts                                  -5 │
 │ In src/export/csv.ts                             │
 │   12 - return rows.join(",");                    │
 │   12 + return rows.map(quote).join(",");         │
@@ -1231,6 +1396,8 @@ Measured from the tree the run left, not from the bot's words. **Names first, li
 │   3  Something else                              │
 │                                                  │
 │ builder starts nothing until you answer.         │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    ↑↓ Choose    Ctrl+O Open all    Esc Later    Tab Bots
@@ -1244,8 +1411,8 @@ Measured from the tree the run left, not from the bot's words. **Names first, li
  Keep this change and open a pull request?
  ╌ Change  3 files  +112 -9 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  src/export/csv.ts                     +96 -4
- src/export/csv.test.ts                   +16
- src/index.ts                           +0 -5
+ src/export/csv.test.ts              new  +16
+ src/index.ts                              -5
  In src/export/csv.ts
    12 - return rows.join(",");
    12 + return rows.map(quote).join(",");
@@ -1261,7 +1428,7 @@ Measured from the tree the run left, not from the bot's words. **Names first, li
 ──────────────────────────────────────────────
  builder starts nothing until you answer.
 ──────────────────────────────────────────────
- ANSWER    ↑↓ Choose    Ctrl+O Open all    Esc
+ ANSWER    ↑↓ Choose    Ctrl+O    Esc Later
 ```
 
 32 columns:
@@ -1273,8 +1440,8 @@ Measured from the tree the run left, not from the bot's words. **Names first, li
  pull request?
  ╌ Change  3 files  +112 -9 ╌╌╌
  src/export/csv.ts       +96 -4
- src/export/csv.test.ts     +16
- src/index.ts             +0 -5
+ src/export/csv.test.ts new +16
+ src/index.ts                -5
  In src/export/csv.ts
    12 - return rows.join(",");
    12 + return rows.map(quote)…
@@ -1289,7 +1456,7 @@ Measured from the tree the run left, not from the bot's words. **Names first, li
  builder starts nothing until
  you answer.
 ────────────────────────────────
- ANSWER  ↑↓ Choose  Ctrl+O  Esc
+ ANSWER  ↑↓ Choose  Esc Later
 ```
 
 Many files. A file name that was never drawn holds the yes back:
@@ -1297,12 +1464,12 @@ Many files. A file name that was never drawn holds the yes back:
 ┌─ QUESTION ───────────────────────────────────────┐
 │ builder asks                       Expires in 4h │
 │ Keep this change and open a pull request?        │
-│ ╌ Change  12 files  +340 -51 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ ╌ Change  12 files  +350 -52 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ .github/workflows/ci.yml                   +2 -1 │
 │ package.json                               +1 -1 │
 │ src/export/csv.ts                         +96 -4 │
-│ src/export/csv.test.ts                       +60 │
-│ src/export/quote.ts                       +41 -2 │
+│ src/ui/export-menu.tsx                   +52 -22 │
+│ src/export/csv.test.ts                  new  +60 │
 │ ↓ 7 more files                                   │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │                                                  │
@@ -1311,25 +1478,24 @@ Many files. A file name that was never drawn holds the yes back:
 │   3  Something else                              │
 │                                                  │
 │ Read every file name before you can say yes.     │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Enter Read on    2 No    ↑↓ Scroll    Ctrl+O Open all    Esc Later
 ```
 
-- On top stand workflow files, git hooks, files under `bots/` and `package.json` with changed scripts. Then the largest change first.
-- At most 5 names, then `↓ 7 more files`. `Enter` reads on through the names. Changed lines stand below the names only when all names fit. They need not be read, since `▸ 122 more lines` says that more exists. What is counted: whole rows of the patch, without file rows and hunk rows (`@@`). A row that is drawn in part counts as hidden.
-- Green (`added`) and red (`code_removed`) for the changed lines, as in the steps view. Numbers at the right edge in `faint`.
-- A change the bot only plans comes in `[ARGS]` and stands under `Details`. It is never drawn as a measured change.
-- New files count. Today `git diff --shortstat` leaves them out.
-- **More than 200 files.** Files of the top group keep a row of their own. All others are counted in one row per top folder, so nothing is left out and nobody has to press `Enter` a thousand times:
-```text w80
+- On top stand workflow files, git hooks, files under `bots/`, `package.json` with changed scripts, files that became executable and links. Then the largest change first.
+- **What happened to a file** stands at the right edge before its numbers: nothing for a changed one, `new`, `deleted`, `now executable` or `link to ../x`. A number that is zero is left out. A rename is one deleted and one new file. When name and fact do not fit in one row, the fact takes the next row.
+```text w52
 ┌─ QUESTION ───────────────────────────────────────┐
 │ builder asks                       Expires in 4h │
 │ Keep this change and open a pull request?        │
-│ ╌ Change  4,831 files ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ .github/workflows/ci.yml                   +2 -1 │
-│ dist/                            4,812 new files │
-│ src/                            18 changed files │
+│ ╌ Change  4 files  +21 -212 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ scripts/release.sh           now executable   +5 │
+│ config/current                   link to ../../x │
+│ src/index.ts                       deleted  -212 │
+│ src/main.ts                             new  +16 │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │                                                  │
 │   1  Yes                                         │
@@ -1337,6 +1503,32 @@ Many files. A file name that was never drawn holds the yes back:
 │   3  Something else                              │
 │                                                  │
 │ builder starts nothing until you answer.         │
+│                                                  │
+│                                                  │
+└──────────────────────────────────────────────────┘
+```
+- At most 5 names, then `↓ 7 more files`. `Enter` reads on through the names. Changed lines stand below the names only when all names fit. They need not be read, since `▸ 122 more lines` says that more exists. What is counted: whole rows of the patch, without file rows and hunk rows (`@@`). A row that is drawn in part counts as hidden.
+- Green (`added`) and red (`code_removed`) for the changed lines, as in the steps view. Numbers at the right edge in `faint`.
+- A change the bot only plans comes in `[ARGS]` and stands under `Details`. It is never drawn as a measured change.
+- New files count. Today `git diff --shortstat` leaves them out.
+- **More than 200 files.** Files of the top group keep a row of their own. All others are counted in one row per top folder, with new, changed and deleted apart and a second row when that is too narrow. So nothing is left out and nobody has to press `Enter` a thousand times:
+```text w80
+┌─ QUESTION ───────────────────────────────────────┐
+│ builder asks                       Expires in 4h │
+│ Keep this change and open a pull request?        │
+│ ╌ Change  4,869 files ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ .github/workflows/ci.yml                   +2 -1 │
+│ dist/                                  4,812 new │
+│ src/               12 new, 4 changed, 40 deleted │
+│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│                                                  │
+│   1  Yes                                         │
+│   2  No                                          │
+│   3  Something else                              │
+│                                                  │
+│ builder starts nothing until you answer.         │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    ↑↓ Choose    Ctrl+O Open all    Esc Later    Tab Bots
@@ -1358,6 +1550,8 @@ Many files. A file name that was never drawn holds the yes back:
 │   3  Something else                              │
 │                                                  │
 │ Wait for the change or say no.                   │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
@@ -1382,10 +1576,10 @@ Many files. A file name that was never drawn holds the yes back:
 ────────────────────────────────
  Wait for the change or say no.
 ────────────────────────────────
- ANSWER  ↑↓ Choose  Esc  Ctrl+T
+ ANSWER  ↑↓ Choose  Esc Later
 ```
 
-80 columns, failed. Yes can be chosen, since this row was drawn:
+80 columns, failed. Yes can be chosen, since this row was drawn. A command whose folder is not known gets no yes here:
 ```text w80
 ┌─ QUESTION ───────────────────────────────────────┐
 │ builder asks                       Expires in 4h │
@@ -1399,6 +1593,8 @@ Many files. A file name that was never drawn holds the yes back:
 │   3  Something else                              │
 │                                                  │
 │ builder starts nothing until you answer.         │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
@@ -1425,19 +1621,21 @@ Many files. A file name that was never drawn holds the yes back:
  builder starts nothing until
  you answer.
 ────────────────────────────────
- ANSWER  ↑↓ Choose  Esc  Ctrl+T
+ ANSWER  ↑↓ Choose  Esc Later
 ```
 
 | State | Row in the block |
 |---|---|
 | lands while an answer is chosen or the line for words is open | `▸ 3 files  +112 -9 is here` in place of `Reading the change…`. No other row moves. `Ctrl+O Open` joins the footer. The names must still be read before a yes |
 | read, nothing changed | the block goes |
-| more than 200 files and not even the folders could be counted in 5 seconds | `More than 200 files changed. See the steps.` |
+| more than 200 files and not even the folders could be counted in 30 seconds | `More than 200 files changed. See the steps.` |
 | a file over 1 MB or not text | its name with `too large to show` or `binary` at the right edge |
 | the bot works without a copy and may write | `hello works in your checkout. Its changes are not measured.` |
 | the copy is gone | `The change could not be read. See the steps.` |
+| the folder it runs in is not known yet | last line `Wait for the folder it runs in or say no.` Where the card has one row for it and it does not fit, `No folder yet. Wait or say no.` Rows 1 and 2 stay faint |
+| the change could not be read and the folder is not known | last line `The folder it runs in is not known. Say no.` Rows 1 and 2 stay faint |
 
-- With one of the last four states Yes can be chosen, since the row was drawn. The line under Yes then says `builder goes on. You did not see its change.` A bot that writes thousands of files to get there gains no quiet yes.
+- With one of the four states from `More than 200 files` to `The change could not be read` Yes can be chosen, since the row was drawn. The line under Yes then ends on `You did not see its change.` A bot that writes thousands of files to get there gains no quiet yes.
 
 **A command and a change together.** The change is one row and holds the yes back. 80 columns, not read yet. Rows 1 and 2 stand in `faint`:
 ```text w80
@@ -1446,7 +1644,7 @@ Many files. A file name that was never drawn holds the yes back:
 │ Commit this change?                              │
 │ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ git commit -am "fix the csv export"              │
-│ ╌ Change  12 files  +340 -51 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ ╌ Change  12 files  +350 -52 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ ▸ ci.yml, package.json and 10 more files         │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ in  its own copy, branch worktrees/413-builder   │
@@ -1457,6 +1655,8 @@ Many files. A file name that was never drawn holds the yes back:
 │   3  No, and tell builder what to do instead     │
 │                                                  │
 │ Read every file name before you can say yes.     │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Enter Read on    3 No    ↑↓ Scroll    Ctrl+O Open all    Esc Later
@@ -1469,13 +1669,13 @@ Many files. A file name that was never drawn holds the yes back:
 │ Commit this change?                              │
 │ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ git commit -am "fix the csv export"              │
-│ ╌ Change  12 files  +340 -51 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ ╌ Change  12 files  +350 -52 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ ↑ 7 more files                                   │
-│ src/export/index.ts                        +8 -2 │
 │ src/export/options.ts                     +31 -6 │
-│ src/ui/export-button.tsx                 +44 -12 │
-│ src/ui/export-menu.tsx                   +52 -22 │
+│ src/export/index.ts                        +8 -2 │
 │ README.md                                  +5 -1 │
+│ src/export/types.ts                      new  +6 │
+│ src/ui/labels.ts                           +4 -1 │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ in  its own copy, branch worktrees/413-builder   │
 │                                                  │
@@ -1485,6 +1685,8 @@ Many files. A file name that was never drawn holds the yes back:
 │   3  No, and tell builder what to do instead     │
 │                                                  │
 │ Read to the end. Now choose.                     │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    1 Yes    3 No    ↑↓ Scroll    Esc Later    Ctrl+T Steps
@@ -1499,7 +1701,7 @@ Many files. A file name that was never drawn holds the yes back:
  ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
   1  git commit -am "fix the
   ↪  csv export"
- ╌ Change  12 files  +340 -51 ╌
+ ╌ Change  12 files  +350 -52 ╌
  ▸ ci.yml, package.json and 10
    more files
  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -1515,7 +1717,7 @@ Many files. A file name that was never drawn holds the yes back:
  Read every file name before
  you can say yes.
 ────────────────────────────────
- ANSWER  Enter Read on  Esc
+ Enter Read on  3 No  Esc Later
 ```
 
 ```text w32
@@ -1526,9 +1728,9 @@ Many files. A file name that was never drawn holds the yes back:
  ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
   1  git commit -am "fix the
   ↪  csv export"
- ╌ Change  12 files  +340 -51 ╌
+ ╌ Change  12 files  +350 -52 ╌
  ↑ 11 more files
- README.md                +5 -1
+ src/ui/labels.ts         +4 -1
  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  in  its own copy
    1  Yes
@@ -1566,6 +1768,8 @@ Many files. A file name that was never drawn holds the yes back:
 │   3  No, and tell builder what to change         │
 │                                                  │
 │ builder starts nothing until you answer.         │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
@@ -1596,7 +1800,7 @@ Many files. A file name that was never drawn holds the yes back:
 ──────────────────────────────────────────────
  builder starts nothing until you answer.
 ──────────────────────────────────────────────
- ANSWER    ↑↓ Choose    Esc    Ctrl+T Steps
+ ANSWER    ↑↓ Choose    Esc Later    Ctrl+T
 ```
 
 32 columns:
@@ -1624,7 +1828,7 @@ Many files. A file name that was never drawn holds the yes back:
  builder starts nothing until
  you answer.
 ────────────────────────────────
- ANSWER  ↑↓ Choose  Esc  Ctrl+T
+ ANSWER  ↑↓ Choose  Esc Later
 ```
 
 - No sends your words and the bot plans again.
@@ -1633,28 +1837,31 @@ Many files. A file name that was never drawn holds the yes back:
 
 A command longer than its room must be read to its end before a yes. Rows 1 and 2 stand in `faint` until then.
 
-80 columns:
+80 columns by 24 rows, in the window:
 ```text w80
-┌─ PERMISSION  2 of 2 ─────────────────────────────┐
-│ hello wants to delete              Expires in 4h │
-│ Delete last year's build folders?                │
-│ ╌ Command  31 lines ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│  1  cd dist                                      │
-│  2  for dir in 2025-*; do                        │
-│  3    test -d "$dir" || continue                 │
-│  4    rm -r "$dir"                               │
-│ ↓ 27 more lines                                  │
-│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ in  its own copy, branch worktrees/412-hello     │
-│                                                  │
-│   1  Yes                                         │
-│   2  Yes, and don't ask again for this exact     │
-│      command until tomorrow 21:14                │
-│   3  No, and tell hello what to do instead       │
-│                                                  │
-│ Read to the end before you can say yes.          │
-└──────────────────────────────────────────────────┘
+ BOTS    2 need you  1 failed                              Ctrl+N Next question
+── PERMISSION  2 of 2 ──────────────────────────────────────────────────────────
+ hello wants to delete                                            Expires in 4h
+ Delete last year's build folders?
+ ╌ Command  31 lines ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+  1  cd dist
+  2  for dir in 2025-*; do
+  3    test -d "$dir" || continue
+  4    rm -r "$dir"
+  5    echo "$dir"
+  6    ls cache
+ ↓ 25 more lines
+ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ in  its own copy, branch worktrees/412-hello
 
+   1  Yes
+   2  Asks every time: not on the list of safe commands
+   3  No, and tell hello what to do instead
+
+
+────────────────────────────────────────────────────────────────────────────────
+ Read to the end before you can say yes.
+────────────────────────────────────────────────────────────────────────────────
  ANSWER    Enter Read on    3 No    ↑↓ Scroll    Ctrl+O Open all    Esc Later
 ```
 
@@ -1674,8 +1881,8 @@ A command longer than its room must be read to its end before a yes. Rows 1 and 
  in  its own copy, branch worktrees/412-hello
 
    1  Yes
-   2  Yes, and don't ask again for this exact
-      command until tomorrow 21:14
+   2  Asks every time: not on the list of
+      safe commands
    3  No, and tell hello what to do instead
 
 
@@ -1702,42 +1909,45 @@ A command longer than its room must be read to its end before a yes. Rows 1 and 
  in  its own copy
 
    1  Yes
-   2  Yes, and don't ask again
-      for this exact command
-      until tomorrow 21:14
+   2  Asks every time: not on
+      the list of safe commands
    3  No, and tell hello what
       to do instead
+
 ────────────────────────────────
  Read to the end before you can
  say yes.
 ────────────────────────────────
- ANSWER  Enter Read on  Esc
+ Enter Read on  3 No  Esc Later
 ```
 
-**At the end.** Nothing is chosen, so one press of `Enter` too many does nothing. Rows 1 and 2 are quiet and no longer faint:
-80 columns:
+**At the end.** Nothing is chosen, so one press of `Enter` too many does nothing. Row 1 is quiet and no longer faint. Row 2 stays in `faint`, because this command gets no permission:
+80 columns by 24 rows:
 ```text w80
-┌─ PERMISSION  2 of 2 ─────────────────────────────┐
-│ hello wants to delete              Expires in 4h │
-│ Delete last year's build folders?                │
-│ ╌ Command  31 lines ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ ↑ 27 more lines                                  │
-│ 28  done                                         │
-│ 29  du -sh .                                     │
-│ 30  cd ..                                        │
-│ 31  echo "removed"                               │
-│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ in  its own copy, branch worktrees/412-hello     │
-│                                                  │
-│   1  Yes                                         │
-│   2  Yes, and don't ask again for this exact     │
-│      command until tomorrow 21:14                │
-│   3  No, and tell hello what to do instead       │
-│                                                  │
-│ Read to the end. Now choose.                     │
-└──────────────────────────────────────────────────┘
+ BOTS    2 need you  1 failed                              Ctrl+N Next question
+── PERMISSION  2 of 2 ──────────────────────────────────────────────────────────
+ hello wants to delete                                            Expires in 4h
+ Delete last year's build folders?
+ ╌ Command  31 lines ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ ↑ 25 more lines
+ 26    test -d cache || continue
+ 27    du -sh cache
+ 28  done
+ 29  du -sh .
+ 30  cd ..
+ 31  echo "removed"
+ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ in  its own copy, branch worktrees/412-hello
 
- ANSWER    1-3 Choose    ↑↓ Scroll    Esc Later    Ctrl+T Steps    Tab Bots
+   1  Yes
+   2  Asks every time: not on the list of safe commands
+   3  No, and tell hello what to do instead
+
+
+────────────────────────────────────────────────────────────────────────────────
+ Read to the end. Now choose.
+────────────────────────────────────────────────────────────────────────────────
+ ANSWER    1 Yes    3 No    ↑↓ Scroll    Esc Later    Ctrl+T Steps    Tab Bots
 ```
 
 46 columns:
@@ -1756,8 +1966,8 @@ A command longer than its room must be read to its end before a yes. Rows 1 and 
  in  its own copy, branch worktrees/412-hello
 
    1  Yes
-   2  Yes, and don't ask again for this exact
-      command until tomorrow 21:14
+   2  Asks every time: not on the list of
+      safe commands
    3  No, and tell hello what to do instead
 
 
@@ -1765,7 +1975,7 @@ A command longer than its room must be read to its end before a yes. Rows 1 and 
 ──────────────────────────────────────────────
  Read to the end. Now choose.
 ──────────────────────────────────────────────
- ANSWER    1-3 Choose    Esc    Ctrl+T Steps
+ ANSWER    1 Yes    3 No    Esc Later
 ```
 
 32 columns:
@@ -1784,41 +1994,43 @@ A command longer than its room must be read to its end before a yes. Rows 1 and 
  in  its own copy
 
    1  Yes
-   2  Yes, and don't ask again
-      for this exact command
-      until tomorrow 21:14
+   2  Asks every time: not on
+      the list of safe commands
    3  No, and tell hello what
       to do instead
+
 
 ────────────────────────────────
  Read to the end. Now choose.
 ────────────────────────────────
- ANSWER  1-3 Choose  Esc  Ctrl+T
+ ANSWER  1 Yes  3 No  Esc Later
 ```
 
 No can be sent before the end:
 ```text w80
-┌─ PERMISSION  2 of 2 ─────────────────────────────┐
-│ hello wants to delete              Expires in 4h │
-│ Delete last year's build folders?                │
-│ ╌ Command  31 lines ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│  1  cd dist                                      │
-│  2  for dir in 2025-*; do                        │
-│  3    test -d "$dir" || continue                 │
-│  4    rm -r "$dir"                               │
-│ ↓ 27 more lines                                  │
-│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ in  its own copy, branch worktrees/412-hello     │
-│                                                  │
-│   1  Yes                                         │
-│   2  Yes, and don't ask again for this exact     │
-│      command until tomorrow 21:14                │
-│ ❯ 3  No, and tell hello what to do instead       │
-│      > ▏                                         │
-│                                                  │
-│ You can say no without reading on.               │
-└──────────────────────────────────────────────────┘
+ BOTS    2 need you  1 failed                              Ctrl+N Next question
+── PERMISSION  2 of 2 ──────────────────────────────────────────────────────────
+ hello wants to delete                                            Expires in 4h
+ Delete last year's build folders?
+ ╌ Command  31 lines ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+  1  cd dist
+  2  for dir in 2025-*; do
+  3    test -d "$dir" || continue
+  4    rm -r "$dir"
+  5    echo "$dir"
+  6    ls cache
+ ↓ 25 more lines
+ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ in  its own copy, branch worktrees/412-hello
 
+   1  Yes
+   2  Asks every time: not on the list of safe commands
+ ❯ 3  No, and tell hello what to do instead
+      > ▏
+
+────────────────────────────────────────────────────────────────────────────────
+ You can say no without reading on.
+────────────────────────────────────────────────────────────────────────────────
  ANSWER    Enter Send No    Esc Change    Tab Bots    Ctrl+J New line
 ```
 
@@ -1836,7 +2048,7 @@ No can be sent before the end:
 │  2    rm -r ~/work                               │
 │  3  echo ok[60 blanks]&& rm -r ~/old             │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ in  ~/code/shop, your checkout                   │
+│ in  ~/code/shop, your checkout, branch main      │
 │                                                  │
 │   1  Yes                                         │
 │   2  Asks every time: this is more than one      │
@@ -1844,6 +2056,8 @@ No can be sent before the end:
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ hello starts nothing until you answer.           │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
@@ -1874,7 +2088,7 @@ No can be sent before the end:
 
 
 ────────────────────────────────
- ANSWER  ↑↓ Choose  Esc  Ctrl+T
+ ANSWER  ↑↓ Choose  Esc Later
 ```
 
 **A hidden secret and a character that draws nothing.** The secret was taken out of the answer before `[ARGS]` was read (`scanAnswer` in `runner.ts`), so nobody has the whole command any more. A yes would tell the bot to run a placeholder. So there is no yes.
@@ -1890,15 +2104,17 @@ No can be sent before the end:
 │  ↪  https://status<U+200B>.example/today         │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ The command does not show a send.                │
-│ in  ~/code/shop, your checkout                   │
+│ in  ~/code/shop, your checkout, branch main      │
 │                                                  │
-│   1  No yes here: part of the command is hidden  │
+│   1  Yes is not possible: part of the command is │
+│      hidden                                      │
 │   2  Asks every time: part of the command is     │
 │      hidden                                      │
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ Say no and ask hello to name the secret by its   │
 │ variable.                                        │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    3 No    Esc Later    Ctrl+T Steps    Tab Bots
@@ -1920,9 +2136,10 @@ No can be sent before the end:
  The command does not show a
  send.
  in  ~/code/shop, your checkout
+     branch main
 
-   1  No yes here: part of the
-      command is hidden
+   1  Yes is not possible: part
+      of the command is hidden
    2  Asks every time: part of
       the command is hidden
    3  No, and tell hello what
@@ -1931,13 +2148,13 @@ No can be sent before the end:
  Say no and ask hello to name
  the secret by its variable.
 ────────────────────────────────
- ANSWER  3 No  Esc  Ctrl+T Steps
+ ANSWER  3 No  Esc Later  Ctrl+T
 ```
 
 Only a part arrived. This can only be an item an older runtime wrote, since the new one keeps the whole text:
 ```text w80
 ┌─ PERMISSION ─────────────────────────────────────┐
-│ hello asks                         Expires in 4h │
+│ hello wants to send                Expires in 4h │
 │ Send the report to the status page?              │
 │ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │  1  cat <<'END' | mail anna@example.com          │
@@ -1946,12 +2163,15 @@ Only a part arrived. This can only be an item an older runtime wrote, since the 
 │ Only the first 2 KB of 9 KB is shown.            │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │                                                  │
-│   1  No yes here: part of the command is missing │
+│   1  Yes is not possible: part of the command is │
+│      missing                                     │
 │   2  Asks every time: part of the command is     │
 │      missing                                     │
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ Say no and ask hello to show less.               │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    3 No    Esc Later    Ctrl+T Steps    Tab Bots
@@ -2061,6 +2281,8 @@ With replies to choose from, 80 columns:
 │   4  Something else                              │
 │                                                  │
 │ hello starts nothing until you answer.           │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
@@ -2091,7 +2313,7 @@ With replies to choose from, 80 columns:
 ──────────────────────────────────────────────
  hello goes on with this answer in a new run.
 ──────────────────────────────────────────────
- ANSWER    Enter Send 2    Esc    Tab Bots
+ ANSWER    Enter Send 2    Esc Change
 ```
 
 32 columns:
@@ -2119,7 +2341,7 @@ With replies to choose from, 80 columns:
  hello goes on with this answer
  in a new run.
 ────────────────────────────────
- ANSWER  Enter Send 2  Esc
+ Enter Send 2  Esc Change
 ```
 
 Own words, 80 columns:
@@ -2136,6 +2358,7 @@ Own words, 80 columns:
 │      > widen it, but keep the phone sizes▏       │
 │                                                  │
 │ hello goes on with your words in a new run.      │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Enter Send your words    Esc Change    Tab Bots    Ctrl+J New line
@@ -2152,6 +2375,8 @@ No replies given and the question can be answered with yes or no:
 │   3  Something else                              │
 │                                                  │
 │ builder starts nothing until you answer.         │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
@@ -2167,6 +2392,7 @@ It asks which, what, who, when, where, why or how, or it offers a choice with `o
 │      > ▏                                         │
 │                                                  │
 │ digest starts nothing until you answer.          │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Type your answer    Esc Later    Ctrl+T Steps    Tab Bots
@@ -2182,6 +2408,7 @@ With words typed, 80 and 32 columns. The question names a kind of action and is 
 │      > #releases▏                                │
 │                                                  │
 │ digest goes on with your words in a new run.     │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Enter Send your words    Esc Later    Tab Bots    Ctrl+J New line
@@ -2205,7 +2432,7 @@ With words typed, 80 and 32 columns. The question names a kind of action and is 
  digest goes on with your words
  in a new run.
 ────────────────────────────────
- ANSWER  Enter Send words  Esc
+ Enter Send words  Esc Later
 ```
 
 A choice with `or` and no replies, 80 and 32 columns:
@@ -2218,6 +2445,7 @@ A choice with `or` and no replies, 80 and 32 columns:
 │      > ▏                                         │
 │                                                  │
 │ builder starts nothing until you answer.         │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Type your answer    Esc Later    Ctrl+T Steps    Tab Bots
@@ -2239,7 +2467,7 @@ A choice with `or` and no replies, 80 and 32 columns:
  builder starts nothing until
  you answer.
 ────────────────────────────────
- ANSWER  Type your answer  Esc
+ Type your answer  Esc Later
 ```
 
 The question about a channel with replies:
@@ -2253,12 +2481,15 @@ The question about a channel with replies:
 │   3  Something else                              │
 │                                                  │
 │ digest starts nothing until you answer.          │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
 ```
 
 - Own words on a `QUESTION` are a plain answer. A reply is sent as its own text.
+- An empty line under `Something else` sends nothing. The footer is ` ANSWER    Type your answer    Esc Change    Tab Bots` and the last line `Type what builder should do, or choose 2 for No.` With replies it is `Type what hello should do.`
 - `y` and `yes` alone choose `Yes` where that answer stands, as on the other card.
 - `Deny` under a list of replies is gone. `Something else` takes a no as well.
 
@@ -2278,16 +2509,16 @@ The question about a channel with replies:
  ANSWER    ↑↓ Choose    Esc Later    Tab Bots
 ```
 
-A skill goes into the folder of all bots, so its text must be read like a command:
+A skill goes into the folder of all bots, so its text must be read like a command. The card draws the file from its first byte, the lines between `---` with name and description among it. `readDraft` installs all of them:
 80 columns:
 ```text w80
 ┌─ SKILL ──────────────────────────────────────────┐
 │ hello wants to add a skill         Expires in 6d │
 │ ╌ Skill  release-notes  84 lines ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│  1  # Release notes                              │
-│  2                                               │
-│  3  When a release is asked for, read the last   │
-│  ↪  tag and list each change since then.         │
+│  1  ---                                          │
+│  2  name: release-notes                          │
+│  3  description: "Writes the notes of a release  │
+│  ↪  from the last tag."                          │
 │ ↓ 81 more lines                                  │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │                                                  │
@@ -2307,12 +2538,12 @@ A skill goes into the folder of all bots, so its text must be read like a comman
 ── SKILL ─────────────────────────────────────
  hello wants to add a skill     Expires in 6d
  ╌ Skill  release-notes  84 lines ╌╌╌╌╌╌╌╌╌╌╌
-  1  # Release notes
-  2
-  3  When a release is asked for, read the
-  ↪  last tag and list each change since
-  ↪  then.
- ↓ 81 more lines
+  1  ---
+  2  name: release-notes
+  3  description: "Writes the notes of a
+  ↪  release from the last tag."
+  4  allowed-tools: ["Read"]
+ ↓ 80 more lines
  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 
    1  Yes, install it
@@ -2336,12 +2567,11 @@ A skill goes into the folder of all bots, so its text must be read like a comman
  Expires in 6d
  hello wants to add a skill
  ╌ Skill  release-notes ╌╌╌╌╌╌╌
-  1  # Release notes
-  2
-  3  When a release is asked
-  ↪  for, read the last tag and
-  ↪  list each change since
-  ↪  then.
+  1  ---
+  2  name: release-notes
+  3  description: "Writes the
+  ↪  notes of a release from
+  ↪  the last tag."
  ↓ 81 more lines
  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 
@@ -2354,7 +2584,7 @@ A skill goes into the folder of all bots, so its text must be read like a comman
  can use it. Read to the end
  before you can say yes.
 ────────────────────────────────
- ANSWER  Enter Read on  Esc
+ Enter Read on  2 No  Esc Later
 ```
 
 ```text w80
@@ -2362,7 +2592,7 @@ A skill goes into the folder of all bots, so its text must be read like a comman
 │ hello wants to keep a test         Expires in 6d │
 │ ╌ Test  empty-address ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ input     An order without a street              │
-│ expected  The bot asks for the street            │
+│ expected  completed, answer holds "Which street" │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │                                                  │
 │   1  Yes, keep it                                │
@@ -2374,17 +2604,18 @@ A skill goes into the folder of all bots, so its text must be read like a comman
  ANSWER    ↑↓ Choose    Esc Later    Tab Bots
 ```
 
-**A skill that still has its placeholder** cannot be installed. The runtime writes each draft with `Rewrite this line before the skill goes live.` and `readDraft` refuses it as `proposal-placeholder`. So this is the first state of nearly every proposal. The text can be read as before.
+**A skill that still has its placeholder** cannot be installed. The runtime writes each draft with `Rewrite this line before the skill goes live.` and `readDraft` refuses it as `proposal-placeholder`. So this is the first state of nearly every proposal. The text can be read as before. The area opens on the line that holds the placeholder, since that is the one to rewrite.
 
 80 columns:
 ```text w80
 ┌─ SKILL ──────────────────────────────────────────┐
 │ hello wants to add a skill         Expires in 6d │
 │ ╌ Skill  release-notes  84 lines ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│  1  # Release notes                              │
-│  2                                               │
-│  3  When a release is asked for, read the last   │
-│  ↪  tag and list each change since then.         │
+│ ↑ 2 more lines                                   │
+│  3  description: "Proposed from run              │
+│  ↪  20261222T201502Z-7f3a9c1e of bot hello.      │
+│  ↪  Rewrite this line before the skill goes      │
+│  ↪  live."                                       │
 │ ↓ 81 more lines                                  │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ Write its description in this file:              │
@@ -2392,8 +2623,8 @@ A skill goes into the folder of all bots, so its text must be read like a comman
 │   acme%2Fshop/proposals/                         │
 │   20261222T201502Z-7f3a9c1e/draft                │
 │                                                  │
-│   1  No yes here: its description is not written │
-│      yet                                         │
+│   1  Yes is not possible: its description is not │
+│      written yet                                 │
 │   2  No                                          │
 │                                                  │
 │ Nothing is installed until you answer.           │
@@ -2409,9 +2640,13 @@ A skill goes into the folder of all bots, so its text must be read like a comman
  Expires in 6d
  hello wants to add a skill
  ╌ Skill  release-notes ╌╌╌╌╌╌╌
-  1  # Release notes
-  2
- ↓ 82 more lines
+ ↑ 2 more lines
+  3  description: "Proposed
+  ↪  from run 20261222T201502Z-
+  ↪  7f3a9c1e of bot hello.
+  ↪  Rewrite this line before
+  ↪  the skill goes live."
+ ↓ 81 more lines
  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  Write its description in this
  file:
@@ -2421,7 +2656,7 @@ A skill goes into the folder of all bots, so its text must be read like a comman
    20261222T201502Z-7f3a9c1e/
    draft
 
-   1  No yes here: its
+   1  Yes is not possible: its
       description is not
       written yet
    2  No
@@ -2429,11 +2664,11 @@ A skill goes into the folder of all bots, so its text must be read like a comman
  Nothing is installed until you
  answer.
 ────────────────────────────────
- ANSWER  2 No  Ctrl+O Open  Esc
+ ANSWER  2 No  Ctrl+O  Esc Later
 ```
 
 - The app reads the file again when the card opens and each time the window gets the focus back. Once the line is written the card is the normal one and must be read to its end.
-- **The card binds what you read.** `bots answer --shown <digest>` carries the digest of the drawn text. When the file differs the runtime answers `proposal-changed`. The card then shows the new text, locks Yes and says `Not sent. The text changed. Read it again.`
+- **The card binds what you read.** `bots answer --shown <digest>` carries the SHA-256 digest of the bytes of the draft file and the card draws these bytes whole. The digest is never taken from the drawn text. When the file differs the runtime answers `proposal-changed`. The card then shows the new text, locks Yes and says `Not sent. The text changed. Read it again.`
 
 Without its text a card has no yes:
 ```text w52
@@ -2443,7 +2678,7 @@ Without its text a card has no yes:
 │ The text could not be read.                      │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │                                                  │
-│   1  No yes here: nothing to read                │
+│   1  Yes is not possible: nothing to read        │
 │   2  No                                          │
 │                                                  │
 │ Nothing is installed until you answer.           │
@@ -2525,7 +2760,7 @@ A changed git config is a warning and not a failed run:
 | `STOPPED`, spend window | `Go on`, `Leave it paused` | `bots resume`, then the item is closed. Or the item is closed alone |
 
 - The runtime takes no free words on these cards. So a letter does nothing there and no row offers one. Today the card offers two answers on `FAILED` and the runtime refuses both.
-- A `MEMORY` text is at most 400 characters. It is read to its end like a question.
+- A `MEMORY` text is at most 400 characters. It is read to its end like a question. Characters nobody can see are named there as in a command (section 2.1), and the runtime refuses a new proposal that holds one (change 12 in section 2.13).
 - The spend card names the sum only when the runtime knows it. Else: `Its spend could not be read.`
 - The study of permissions proposes that `bots enable` ends every permission of that bot. Once it does, the line under the answers says so: `Its 2 permissions end with this.`
 
@@ -2547,6 +2782,8 @@ While it is on its way. The answers stay and take no key:
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ Sending Yes to hello…                            │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Esc Close    Tab Bots
@@ -2568,82 +2805,101 @@ With row 2 chosen the line names both:
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ Sending Yes and the permission…                  │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 ```
 
-Afterwards the card closes and the answer stands in the talk, with what you said yes to. It is read from `bots show --answered`, so it is still there after a restart. Drawn below: a yes a moment ago, a no with words whose ten seconds are over, a yes that a permission gave at night and an answer of another person.
+Afterwards the card closes and the answer stands in the talk, with what you said yes to. It is read from `bots show --answered`, so it is still there after a restart. The page is one timeline with the newest row at the bottom. Drawn below: a yes that a permission gave at night, an answer of another person, a no with words that has not started yet and a yes a moment ago. Only the last row carries the key.
 
 80 columns, the page:
 ```text w54
- 21:14  ✓ You said yes           Ctrl+X Take back 10s
+ 02:00  ✓ Yes by your permission of yesterday 21:14
         Delete last year's build folders?
         rm -r dist/2025-*
 
- 21:14  ⊘ You said no · runs next    Ctrl+X Take back
+ 21:10  ✓ anna said yes, by Telegram · runs next
+        Delete last year's build folders?
+        rm -r dist/2025-*
+
+ 21:12  ⊘ You said no · runs next           Take back
         Delete last year's build folders?
         rm -r dist/2025-*
         “Move them to archive/ first. Delete them
         when the size matches.”
 
- 02:00  ✓ Yes by your permission of yesterday 21:14
+ 21:14  ✓ You said yes           Ctrl+X Take back 10s
         Delete last year's build folders?
         rm -r dist/2025-*
+```
 
- 21:20  ✓ anna said yes, by Telegram · runs next
+After the ten seconds, while the new run has not started:
+```text w54
+ 21:14  ✓ You said yes · runs next   Ctrl+X Take back
         Delete last year's build folders?
         rm -r dist/2025-*
 ```
 
 46 columns:
 ```text w46
- 21:14  ✓ You said yes   Ctrl+X Take back 10s
+ 02:00  ✓ Yes by permission, yesterday 21:14
    Delete last year's build folders?
    rm -r dist/2025-*
 
- 21:14  ⊘ You said no        Ctrl+X Take back
+ 21:10  ✓ anna said yes, by Telegram
+   Delete last year's build folders?
+   rm -r dist/2025-*
+
+ 21:12  ⊘ You said no · runs next   Take back
    Delete last year's build folders?
    rm -r dist/2025-*
    “Move them to archive/ first. Delete them
    when the size matches.”
 
- 02:00  ✓ Yes by permission, yesterday 21:14
-   Delete last year's build folders?
-   rm -r dist/2025-*
-
- 21:20  ✓ anna said yes, by Telegram
+ 21:14  ✓ You said yes   Ctrl+X Take back 10s
    Delete last year's build folders?
    rm -r dist/2025-*
 ```
 
 32 columns:
 ```text w32
- 21:14  ✓ You said yes
-   Delete last year's build
-   folders?
-   rm -r dist/2025-*
-   Ctrl+X Take back 10s
-
- 21:14  ⊘ You said no
-   Delete last year's build
-   folders?
-   rm -r dist/2025-*
-   “Move them to archive/
-   first. Delete them when the
-   size matches.”
-   Ctrl+X Take back
-
  02:00  ✓ Yes by permission
    Delete last year's build
    folders?
    rm -r dist/2025-*
    Given yesterday 21:14
 
- 21:20  ✓ anna said yes
+ 21:10  ✓ anna said yes
    Delete last year's build
    folders?
    rm -r dist/2025-*
    By Telegram
+
+ 21:12  ⊘ You said no
+   Delete last year's build
+   folders?
+   rm -r dist/2025-*
+   “Move them to archive/
+   first. Delete them when the
+   size matches.”
+   Take back
+
+ 21:14  ✓ You said yes
+   Delete last year's build
+   folders?
+   rm -r dist/2025-*
+   Ctrl+X Take back 10s
 ```
+
+**What stands there when it was more than one line.** One line stands in full and wraps. Else a short form, and a click or `Ctrl+O` opens the whole with the line numbers of section 2.1:
+
+| The card showed | The row says |
+|---|---|
+| a command of two lines or more | `Command  31 lines` |
+| details | the first field and `and 2 more` |
+| a plan | `Plan  4 steps` |
+| a changed tree | `3 files  +112 -9` |
+| nothing | `Nothing was shown.` |
 
 **A yes with a permission** says that it stands and until when:
 ```text w54
@@ -2688,8 +2944,10 @@ Afterwards the card closes and the answer stands in the talk, with what you said
  Permissions   1 active
 ```
 
-**Taking a yes or a no back.** A wrong yes is noticed in the first seconds. So the new run of each answer from this app waits 10 seconds and the row counts them down. `Ctrl+X` takes the newest answer of the shown bot back with one press. The words can be clicked and are in the menu as `take back`.
-- After the ten seconds the row says `runs next` where it has room. Key and words stay until the new run starts, since a busy bot starts it later. Then both go.
+**Taking a yes or a no back.** A wrong yes is noticed in the first seconds. So the new run of each answer from this app waits 10 seconds and the row counts them down. In these ten seconds `Ctrl+X` takes back the newest answer given from this window with one press, whatever bot or card is shown. So `Enter` and then `Ctrl+N` leaves the way back open: the header names the bot (section 1.4). The words can be clicked and are in the menu as `take back`.
+- **Only with nothing typed.** While the message box or the line for words holds text, `Ctrl+X` does nothing and the row shows `Take back` alone, for a click or `/`, `take back`. In Claude Code `Ctrl+X` is the first half of keys such as `Ctrl+X Ctrl+E`, which opens the editor, and `Ctrl+X Ctrl+S` (code.claude.com, interactive mode). After `Ctrl+X` the app drops one `Ctrl` key that follows within a second, so the second half of that habit does nothing.
+- The question that opens again counts as a card that opened by itself. Letters go to the message box (section 2.1).
+- After the ten seconds the row says `runs next` where it has room and `Ctrl+X` acts on the shown bot only. Key and words stay until the new run starts, since a busy bot starts it later. Then both go.
 - It is the same key letter as `x Take back` on the page of permissions. `Ctrl+Z` stays suspend, as today and as in Claude Code.
 - Only the newest answer of a bot carries the key. An older one that has not started yet keeps the words `Take back` alone for a click.
 - `MEMORY`, `SKILL` and `TEST` take effect at once and offer no way back here.
@@ -2700,12 +2958,17 @@ It takes the answer and a permission given with it. The question opens again wit
 
  21:15  hello is already at work on it.
         / stop ends the run.
+
+ 21:15  ⊘ Taken back. The question had expired, no
+        new run starts.
 ```
 
+- When the question expired while the answer waited, the third row stands and the bot goes to `IDLE` with `Question expired` (section 5.2).
 - Mark and first words in the ink of the mark. The question in text ink. The command and your words in `dim`.
+- Where the reopened card takes the window, it hides this row. There the header says `Taken back` at its right end for ten seconds.
 - `You said` only when `by` is the person at this terminal and the answer came from it. Else the name. `by Telegram` follows when it came from a chat.
 - `Yes by your permission of yesterday 21:14` is always shown, because nobody saw that question. The day stands there when it is not today.
-- The bots list says `Yes. Runs next.`, `No. Runs next.` or `Answered. Runs next.` (section 5.2).
+- The bots list says `Yes. Runs next.`, `No. Runs next.` or `Answered. Runs next.` (section 5.2). Without room for both it says the answer alone.
 
 ### 2.12 Not sent, too late and several waiting
 
@@ -2726,6 +2989,8 @@ It takes the answer and a permission given with it. The question opens again wit
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ Not sent. You may not answer for this bot.       │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Esc Close    Tab Bots
@@ -2775,6 +3040,8 @@ It takes the answer and a permission given with it. The question opens again wit
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ Not sent. The answer could not be written.       │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Enter Send Yes again    Esc Change    Tab Bots
@@ -2796,6 +3063,8 @@ It takes the answer and a permission given with it. The question opens again wit
 │   3  No, and tell hello what to do instead       │
 │                                                  │
 │ No reply yet. Checking what arrived.             │
+│                                                  │
+│                                                  │
 └──────────────────────────────────────────────────┘
 
  ANSWER    Esc Close    Tab Bots
@@ -2813,6 +3082,9 @@ It takes the answer and a permission given with it. The question opens again wit
 | `answer-not-approver`, `not-approver-for-kind` | `Not sent. You may not answer for this bot.` |
 | `answer-secret` | `Not sent. Your words hold a stored secret.` |
 | `item-answered-differently`, `grant-item-unsupported` with detail `answered` | the card turns to `ANSWERED` |
+| `item-expired` | the card turns to `EXPIRED`. Your words stay under the line until `Esc` |
+| `item-withdrawn` | the card turns to `WITHDRAWN` with its cause. Your words stay under the line until `Esc` |
+| `answer-too-long`, a new refusal | `Not sent. Too long by 120 characters.` |
 | `approval-needs-yes`, a new refusal | `Not sent. This needs a plain Yes or No.` |
 | `proposal-changed`, a new refusal | `Not sent. The text changed. Read it again.` |
 | any other refused permission | `Not sent. This cannot be allowed for later. Choose 1 for this once.` |
@@ -2886,6 +3158,52 @@ It takes the answer and a permission given with it. The question opens again wit
  WRITE    Enter Send    Esc Read    Tab Bots
 ```
 
+**The next card, while the last answer can still be taken back.** `Enter` on hello, then `Ctrl+N` at once. 80 columns:
+```text w80
+ BOTS    1 needs you  1 failed                         Ctrl+X Take back hello 8s
+────────────────────────────────────────────────────────────────────────────────
+ BOTS  5                 │  ◌ hello ×   ? digest ×
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  1            │ 21:05  ? asked you a question           Ctrl+T Steps
+❯ ? digest               │
+     9m  Which channel?  │ ┌─ QUESTION ───────────────────────────────────────┐
+                         │ │ digest asks                       Expires in 23h │
+ FAILED  1               │ │ Which channel should I post to?                  │
+  × nightly-report       │ │                                                  │
+     4m  error           │ │   1  #releases                                   │
+                         │ │   2  #general                                    │
+ WORKING  1              │ │   3  Something else                              │
+  ◐ builder              │ │                                                  │
+     12m  Run npm run b… │ │ digest starts nothing until you answer.          │
+                         │ │                                                  │
+ SCHEDULED  1            │ │                                                  │
+  ◌ hello                │ └──────────────────────────────────────────────────┘
+     Yes. Runs next.     │
+────────────────────────────────────────────────────────────────────────────────
+ ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
+```
+
+46 columns:
+```text w46
+ BOTS  1 needs you       Ctrl+X Take back 8s
+── QUESTION ──────────────────────────────────
+ digest asks                   Expires in 23h
+ Which channel should I post to?
+
+   1  #releases
+   2  #general
+   3  Something else
+
+
+
+──────────────────────────────────────────────
+ digest starts nothing until you answer.
+──────────────────────────────────────────────
+ ANSWER    ↑↓ Choose    Esc Later    Ctrl+T
+```
+
+- A send that fails after its card was left puts `Not sent: hello` at the same place in the header (section 1.4). `Ctrl+N` then opens hello first.
+- A question closed with `Esc Later` goes to the end of the walk of `Ctrl+N` until each other question was shown once. When it is the only one that waits, the header says `Ctrl+N Answer`.
 - `Ctrl+N` opens the oldest question of the next bot. Two questions of one bot follow each other, the oldest first, also with `Ctrl+N`.
 - Nothing is chosen on a card that opens, so one stray key never sends.
 - A question whose text could not be read has no card. The list says `Open question, text not read`, as today.
@@ -3023,7 +3341,7 @@ The same card with row 3 open. The line for your words opens with `:`:
 | the cards of section 2.10 | `notice`: `fatigue`, `config-changed`, `spend` or `failure`. Today the first is a plain decision and the others are `failure-notice` | new field |
 | text of `MEMORY`, `SKILL` and `TEST` | `proposal` with `bot`, `fact`, `type`, `name`, `path` and `body`. Today the item carries a reserved name in place of the bot | new field |
 | the question without the arguments | today `renderQuestionWithCanonical` adds `Arguments: {...}` to `question`. New: `asked`, the bare question | new field |
-| command, details, plan | `args` on the inbox row (`itemPermissionFacts`). It comes from `approvedArgs` for send, merge, deploy and credentials and from `shownArgs` for all others. Both hold the text as `scanAnswer` left it. This file calls that text the action. New: `masked` is set when it holds a `[redacted: ...]` stretch | `args` is in the tree now, `masked` is new. The bot's rules in `lib/dispatch.ts` must ask for `[ARGS]` before every action and for no option lines beside it |
+| command, details, plan | `args` on the inbox row (`itemPermissionFacts`). It comes from `approvedArgs` for send, merge, deploy and credentials and from `shownArgs` for all others. Both hold the text as `scanAnswer` left it. This file calls that text the action. New: `masked` is set when it holds a `[redacted: ...]` stretch. New: `commandKinds`, the kinds the table of section 2.5 finds in the command, so the app never reads a command | `args` is in the tree now, `masked` is new. The bot's rules in `lib/dispatch.ts` must ask for `[ARGS]` before every action and for no option lines beside it |
 | where it runs | `where` with `kind` (`checkout` or `copy`), `path` and `branch`, from the evidence of the run | new field |
 | changed files | today only one line from `keptTreeDiffStat`. It runs git inside the bot's tree, which `lib/run-steps-diff.ts` forbids, since a bot can write git config there. `fileDiff` takes one known path and answers null for a new, an ignored, a large and an unreadable file alike. New: a function of its own, see below | new field |
 | row 2 and its words | `standing`: `offer`, `kind`, `target`, `maxHours`, `because`. New in it: `covers` (`action` or `place`) | in the tree now without `covers`. The app never works this out from the text |
@@ -3031,15 +3349,17 @@ The same card with row 3 open. The line for your words opens with `:`:
 | answered rows | `bots show --answered --json`: text, by, scope, `grantId` | today, the page does not ask for it yet |
 | the command, the bare question and `by Telegram` in them | `args`, `asked` and `surface` on the same items | new fields |
 | the countdown | `notBefore` on the resume request, from `bots answer --hold 10`. The field and `notDueYet` exist | new option |
-| `Take back` | `bots answer <id> --take-back`. Works until the new run has started. Answers `reopened` or `already-started` | new command |
+| `Take back` | `bots answer <id> --take-back`. Works until the new run has started. Answers `reopened`, `already-started` or `expired` | new command |
 | a skill that cannot be installed yet and its file | `proposal.placeholder`, `proposal.draftPath` and `proposal.draftDigest` | new fields |
 | old and new value in `WARNING` | `before` and `after` per key, cleaned of secrets | new fields |
 | folder in the group `ELSEWHERE` | `checkout` beside `identity` in `waitingElsewhere` | new field |
 
-**The list of changed files.** `change` in `bots run show --json` with `state` (`read`, `too-large`, `failed`, `not-measured`) and per file `path`, `added`, `removed`, `patch` and `cut`.
+**The list of changed files.** `change` in `bots run show --json` with `state` (`read`, `too-large`, `failed`, `not-measured`) and per file `path`, `status` (`new`, `changed`, `deleted`, `mode` or `link`), `linkTo`, `top`, `added`, `removed`, `patch` and `cut`.
 - It compares the files on disk with `ls-tree -r -z <baseCommit>` read in the main checkout, by the way of `lib/run-steps-diff.ts`. It never starts git inside the tree. Ignored files are left out by the rules of the main checkout, as `fileDiff` does.
-- Limits: 200 names, 64 KB for one patch, 1 MB for all patches and 5 seconds. A file over a limit keeps its name and loses its lines.
-- Above 200 names `folders` holds one count per top folder and the files of the top group stay by name.
+- Limits: 200 names, 64 KB for one patch, 1 MB for all patches and 30 seconds. A file over a limit keeps its name and loses its lines.
+- Above 200 names `folders` holds `new`, `changed` and `deleted` per top folder and the files of the top group stay by name.
+- A link is never followed. Its row says where it points. `mode` means the file became executable. A rename is one deleted and one new file.
+- Each patch and each path goes through `clean`, the remover of stored secrets, as `fileDiff` does.
 
 **The permission.** Other agents build the store in this tree at the same time. This is what `lib/standing-permission.ts` and `lib/state-root.ts` held at 23:30 and what the card needs:
 
@@ -3048,6 +3368,7 @@ The same card with row 3 open. The line for your words opens with `:`:
 | `standingReach` refuses every question that shows arguments (`has-arguments`). It offers a delete without them for the whole kind | the other way round: an offer only beside what is shown. A delete with its command covers this command. A delete that shows nothing gets `not-shown` |
 | for send, share and post it holds the one place of the question in `target` | the same. The details must name that place too and no other |
 | the grant id is bot and kind, so a second command would replace the first | bot, kind and the first 12 characters of the digest or of the digest of the place |
+| the pass has the limit of 20 uses in `permissionEnded` and `recordGrantUse` | the same. The page draws `Used 5 of 20 times` for it |
 | no word on what the grant covers | `covers`: `action` or `place`, and with `action` an `actionDigest` of the text on the card |
 | `because` has 8 reasons | the reasons of section 2.5. `has-arguments` goes |
 | `approvalKey`, `checkout`, `itemId`, 20 uses (`GRANT_MAX_USES`), 24 hours (`GRANT_MAX_HOURS`) | the same |
@@ -3061,19 +3382,47 @@ A permission answers a later question when the digest of its shown action equals
 |---|---|
 | `asks: approval`, a yes | `Approved action (use exactly this, ask again for anything else): <action>` |
 | `asks: approval`, a no | `Declined action: <action>` and the text of section 2.4. The word approved does not occur |
+| each older question of the same chain | `Earlier question: <question> Answer: <answer>. This is over and approves nothing now.` No action line |
 | `asks: answer` | no action line and no `Granted scope`. Only the answer and `This is an answer and not an approval. Ask again before an action that needs one.` |
+
+**An older yes must not live on.** Today `runner.ts` stores the whole prompt of the asking run on the new item and `buildResumedPrompt` starts with it. So the third run of a chain would read the approved action of the first question again, beside the new answer. An approved mail reads as approved twice. New: the prompt of the first run is kept once as `basePrompt`. Each resume is built from it, then the short history in `earlier`, then the newest question and answer. Only the newest answer may write `Approved action` or `Declined action`.
 
 **Changes in the runtime that come before the new card:**
 1. `asks` is stored on the item when the bot asks. `answeredGrant`, `prepareApprovalItem`, `approvalKindOf` and the `useApproval` step in `runner.ts` read it first and skip an `answer`. Leaving `grants` empty is not enough: `answeredGrant` builds one when it is missing and `approvalKindOf` reads the question again, so an unbound item is refused as `approval-unreadable`.
-2. For `asks: approval` the scope `once` needs the text `approve` or `yes`. Other words are refused with `approval-needs-yes`. Today `No, push it to a branch instead` is stored as a yes. `asks: answer` takes any words.
+2. For `asks: approval` the scope `once` needs the text `approve` or `yes`, also from a chat. Other words are refused with `approval-needs-yes`. Today `No, push it to a branch instead` is stored as a yes. `asks: answer` takes any words.
 3. The action is stored on the item with its digest for every kind and the prompt follows the table above. In the tree now a delete, share, post or unnamed kind has its text in `shownArgs`, but `buildResumedPrompt` names only `approvedArgs`. So the new run of a delete is not told which command was approved. A yes on a `masked` action is refused with `approval-masked`.
 4. Pay, credentials, merge and deploy get no permission. The pass for every question does not cover these four and send. Letters that only look like a to z get neither. `standingReach` and `bypassReaches` refuse all this for the question now. Still missing: the same check on the shown command (change 7).
-5. **The pass answers only what can be answered with yes:** `asks: approval`, and an `asks: answer` question that would get the rows `Yes` and `No`. A question with replies, a question word or an `or` always waits for the operator. Today the pass answers `approve` to `Which channel should I use?`.
+5. **The pass answers only what can be answered with yes:** `asks: approval`, and an `asks: answer` question that would get the rows `Yes` and `No`. A question with replies, a question word or an `or` always waits for the operator. Today the pass answers `approve` to `Which channel should I use?`. It takes no `masked` or cut action either, since nobody may say yes to one.
 6. **A No starts a run for each kind.** A resume whose stored scope is `deny` skips `useApproval`. It spends no nonce, carries no approved action and starts the child with the declined text and the operator's words. One test per kind for send, merge, deploy and credentials: a No with a reason starts a run whose prompt holds the reason.
 7. `standingReach` and `bypassReaches` read the question and the command together (section 2.5). The offer, the answer and the run ask this one check, so a card never offers what the run would refuse.
-8. An action over 16 KB is refused when the bot asks and the run ends as failed. The prompt of a run holds 32,000 characters (`PROMPT_BUDGET_CHARS`), so a larger one could get a yes and then not start.
+8. **An action that cannot be handed over is refused when the bot asks.** The runtime builds the prompt of the next run with the action, once as a yes and once as a no with 2,000 characters of words, and measures both with `checkPromptBudget` (32,000 characters, `PROMPT_BUDGET_CHARS`). If one does not fit, the run ends as failed with `action-too-long` and no card appears. The prompt of the asking run counts too, so an action of 5 KB can already be too long. 16 KB is only an upper limit on top of that. Words over 2,000 characters are refused with `answer-too-long`.
 9. A drain pass that finds a request due within 15 seconds waits for it. `notDueYet` leaves such a request in the inbox today and launchd starts the next pass only after 60 seconds (`DRAIN_THROTTLE_SECONDS`), so ten seconds would become a minute. `--take-back` removes the request under the lock that a pass takes to claim it.
-10. `bots answer --shown <digest>` for proposals. `readDraft` refuses with `proposal-changed` when the bytes differ.
+10. `bots answer --shown <digest>` for proposals. `readDraft` refuses with `proposal-changed` when the SHA-256 digest of the bytes of the draft file differs.
+11. **A chat never approves what it did not show.** Today a chat text is built from `item.question` alone (`openPrompts` in `bots.cjs`, `deliveryMessage` in `delivery.ts`, `needsYouText` in `request-drain.ts`). For `asks: approval` it holds the question, the whole action, the clash row where it applies and only YES and NO, never the bot's replies. When the action is masked, does not fit in one message of that channel or stands beside a changed tree, the chat offers NO alone. `answerItem` refuses a yes from a chat for such an item with `approval-not-shown`. A decision from before the update has no `asks`, so a chat may only say no to it. A skill and a test reach a chat as `Propose skill <name>?` without their text, so a chat offers `reject` alone there and a `confirm` is refused the same way. Drawn below.
+12. A proposed memory or test with a character nobody can see is refused as `findHiddenCharacter` does for a skill. `HIDDEN_CHARACTER` in `skill-proposal.ts` gets the tag characters U+E0000 to U+E007F.
+
+**An approval in a chat.** As a text message, whole and then cut short:
+```text
+hello wants to delete
+Delete last year's build folders?
+
+Command
+rm -r dist/2025-*
+
+Answer YES or NO.
+```
+
+```text
+hello wants to delete
+Delete last year's build folders?
+
+The command is too long for this chat.
+Open the app to say yes. Answer NO to refuse.
+```
+
+- The second line from the end names the reason: `Part of the command is hidden.`, `The command is too long for this chat.` or `It also changed 3 files.`
+- A bot that shows nothing gets `hello did not show what it will run.` in place of the action. YES stays, as on the card.
+- A chat gives no permission for later, as today.
 
 ---
 
@@ -3100,7 +3449,7 @@ A permission answers a later question when the digest of its shown action equals
  WORKING  1                         │
   ◐ builder                         │   builder · every question                                            until 22:10
      NO QUESTIONS  Run npm run bui… │     Pay, send, merge, deploy, secrets and questions without a yes still ask.
-                                    │     Used 5 times, last 21:02
+                                    │     Used 5 of 20 times, last 21:02
  IDLE  1                            │
   ○ archive                         │ Ended
      disabled                       │   archive · this exact command                                    archive changed
@@ -3129,7 +3478,7 @@ A permission answers a later question when the digest of its shown action equals
      NO QUESTIONS  Run … │   builder · every question               until 22:10
                          │     Pay, send, merge, deploy, secrets and questions
  IDLE  1                 │     without a yes still ask.
-  ○ archive              │     Used 5 times, last 21:02
+  ○ archive              │     Used 5 of 20 times, last 21:02
      disabled            │
                          │ Ended
                          │   archive · this exact command       archive changed
@@ -3187,7 +3536,7 @@ A permission answers a later question when the digest of its shown action equals
    builder · every question       until 22:10
      Pay, send, merge, deploy, secrets and
      questions without a yes still ask.
-     Used 5 times, last 21:02
+     Used 5 of 20 times, last 21:02
 
  Ended
    archive · this exact command
@@ -3222,13 +3571,14 @@ A permission answers a later question when the digest of its shown action equals
      Pay, send, merge, deploy,
      secrets and questions
      without a yes still ask.
-     Used 5 times, last 21:02
+     Used 5 of 20 times, last
+     21:02
 
  Ended
    archive · this exact command
      archive changed
 ────────────────────────────────
- PERMISSIONS  x Take back  Esc
+ x Take back  Esc Back
 ```
 
 `x` asks once, in the row itself:
@@ -3263,14 +3613,14 @@ None yet:
 - `Enter Last use` opens the steps of the run that used it last. On one that was not used it opens the question it came from.
 - The command stands in one row, cut with `…`. `Enter` and the question it came from show it whole. It is kept without stored secrets.
 - `post to #releases` covers each post to that one place. The next text is not known, so the row says that nobody reads it first.
-- `every question` is the pass that lets a bot work without asking. A question without a yes is one with replies, a question word or an `or` (change 5 in section 2.13). The pass has no count of 20. Its bot shows `NO QUESTIONS` in the bots list in place of its age.
+- `every question` is the pass that lets a bot work without asking. A question without a yes is one with replies, a question word or an `or` (change 5 in section 2.13). The pass ends after 20 answers too (`GRANT_MAX_USES`), so a bot that asks in a loop meets a person again. Its bot shows `NO QUESTIONS` in the bots list in place of its age.
 - Bold: the title, the name of the picked row. Text ink: name and end. `dim`: the command and the use. `faint`: the ended ones. The picked row stands on the selection band.
 - More rows than fit: `↓ 6 more lines`, as on Health. Loading: `Reading the permissions.` A failed read: `The permissions could not be read. Nothing here is proof that none stands.`
 - Source: `bots grants list --all --json` and `bots grants revoke <id> --json`. Bot, kind, `target`, times, `itemId`, `question`, `uses`, `lastUsedAt`, `lastRunId`, `state` and `endedBecause` are in the tree now. New: `covers` and the action on each row.
 
 **What builders must keep.** The page takes a permission back and cannot give one. A permission is only born beside a yes on an open question. The app gives it no longer than `maxHours`.
 
-**The pass for every question** leaves the card. The decided card has three answers. It stays where a rare thing belongs: `/`, `no questions`, `yes to this one and no questions for 1 h`, offered only while a question is open that can take it, with the confirm line the menu already has.
+**The pass for every question** leaves the card. The decided card has three answers. It stays where a rare thing belongs: `/`, `no questions`, `yes to this one and no questions for 1 h`, offered only while a question is open that can take it, with the confirm line the menu already has. That line says `20 times at most` too.
 
 ---
 
@@ -3395,7 +3745,7 @@ The newest thought always stands in the block, plus the last steps: four entries
  ────────────────────────────────────────────
  ❯ Message builder
 ──────────────────────────────────────────────
- WRITE    Enter Queue    Esc    Ctrl+C Stop
+ WRITE    Enter Queue    Esc Read    Ctrl+C
 ```
 
 32 columns:
@@ -3415,14 +3765,16 @@ The newest thought always stands in the block, plus the last steps: four entries
  ──────────────────────────────
  ❯ Message builder
 ────────────────────────────────
- WRITE  Enter Queue  Esc  Ctrl+C
+ WRITE  Enter Queue  Esc Read
 ```
 
 - First column: mark, then the verb in `dim` (`Think`, `Says`, `Edit`, `Run`, `Read`, `Search`, `Model`), then the words. The thought is italic.
-- The block takes the first rendered line that has words, so no `**` is ever drawn.
+- For a thought the row skips a heading line and takes the last sentence that fits, since that says what the bot does next. For speech it takes the first rendered line that has words. So no `**` is ever drawn.
 - A click on a row or on `Ctrl+T Steps` opens the steps on that row.
 - These frames show a message sent from this window. So `⠦` moves in the row of the run and `Enter` queues the next message. A run that a schedule or another window started has `◐` there and `Enter Send`. All other words are the same.
 - `Esc Read` leaves the box and the run goes on. `Ctrl+C Stop` asks and `Enter` ends the run (section 1.3).
+- The day lines in a talk stay. A line that says `Today` or the date stands above the first row of each day, also where a frame in this file leaves it out.
+- Below 60 columns the schedule row is hidden, so the talk starts one row higher. The bots list shows the schedule on the line of a scheduled bot.
 
 ### 4.3 The steps view, while a run works
 
@@ -3442,7 +3794,7 @@ The newest thought always stands in the block, plus the last steps: four entries
                                     │          31 tests passed
  WORKING  2                         │          ▸ 46 more lines
 ❯ ◐ checkout-builder                │
-     12m  Run npm run build         │ 12:43  ✓ Edit   src/checkout/address-form.tsx                               +3 -1
+     12m  Last: Run npm run lint    │ 12:43  ✓ Edit   src/checkout/address-form.tsx                               +3 -1
   ◐ docs-sweep                      │            42 - if (!result) return null;
      3m  Think The install page st… │            42 + if (result.timedOut) {
                                     │            43 +   return <AddressRetry />;
@@ -3460,7 +3812,7 @@ The newest thought always stands in the block, plus the last steps: four entries
                                     │
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ◐ working 12m · 38 steps                                                                          following the newest
- LIVE    Enter Open    ↑↓ Move    Ctrl+O Open all    Esc Back    Ctrl+C Stop
+ LIVE    Enter Open    ↑↓ Move    Esc Back    Ctrl+C Stop    Ctrl+O Open all
 ```
 
 100 columns, beside the list:
@@ -3479,17 +3831,21 @@ The newest thought always stands in the block, plus the last steps: four entries
                               │ 12:42  ✓ Run    npm test -- address-form              exit 0 · 8.2s
  WORKING  2                   │          31 tests passed
 ❯ ◐ checkout-builder          │          ▸ 46 more lines
-     12m  Run npm run build   │
+     12m  Last: Run npm run … │
   ◐ docs-sweep                │ 12:43  ✓ Edit   src/checkout/address-form.tsx                 +3 -1
      3m  Think The install p… │            42 - if (!result) return null;
                               │            42 + if (result.timedOut) {
  IDLE  1                      │            43 +   return <AddressRetry />;
   ○ archive                   │            44 + }
      disabled                 │
+                              │ 12:44  × Run    npm run lint                          exit 1 · 4.0s
+                              │          1 error, 1 warning
+                              │          ▸ 25 more lines
+                              │
                               │ 12:45  ◐ Model  thinking or writing                             41s
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  ◐ working 12m · 38 steps                                                      following the newest
- LIVE    Enter Open    ↑↓ Move    Ctrl+O Open all    Esc Back    Ctrl+C Stop
+ LIVE    Enter Open    ↑↓ Move    Esc Back    Ctrl+C Stop    Ctrl+O Open all
 ```
 
 80 columns:
@@ -3525,7 +3881,7 @@ The newest thought always stands in the block, plus the last steps: four entries
 
 ────────────────────────────────────────────────────────────────────────────────
  ◐ working 12m · 38 steps                                  following the newest
- LIVE    Enter Open    ↑↓ Move    Ctrl+O Open all    Esc Back    Ctrl+C Stop
+ LIVE    Enter Open    ↑↓ Move    Esc Back    Ctrl+C Stop    Ctrl+O Open all
 ```
 
 60 columns. Clocks and tabs stay. The program and its time go from the title, since the time stands in the status row:
@@ -3551,11 +3907,15 @@ The newest thought always stands in the block, plus the last steps: four entries
             43 +   return <AddressRetry />;
             44 + }
 
+ 12:44  × Run    npm run lint                 exit 1 · 4.0s
+          1 error, 1 warning
+          ▸ 25 more lines
+
  12:45  ◐ Model  thinking or writing                    41s
 
 ────────────────────────────────────────────────────────────
  ◐ working 12m · 38 steps              following the newest
- LIVE    Enter Open    Ctrl+O Open all    Esc    Ctrl+C Stop
+ LIVE    Enter Open    Esc Back    Ctrl+C Stop    Ctrl+O
 ```
 
 46 columns:
@@ -3589,7 +3949,7 @@ The newest thought always stands in the block, plus the last steps: four entries
 
 ──────────────────────────────────────────────
  ◐ working 12m · 38 steps              newest
- LIVE    Enter Open    Ctrl+O    Esc    Ctrl+C
+ LIVE    Enter Open    Esc Back    Ctrl+C Stop
 ```
 
 32 columns. The count of steps gives way to who needs you:
@@ -3625,7 +3985,7 @@ The newest thought always stands in the block, plus the last steps: four entries
 
 ────────────────────────────────
  ◐ working 12m      1 needs you
- LIVE  Enter Open  Ctrl+O  Esc
+ LIVE  Enter Open  Esc Back
 ```
 
 - The title no longer says `Esc Back to chat`. Its place goes to who needs you, which is lost below 100 columns today.
@@ -3654,13 +4014,13 @@ The newest thought always stands in the block, plus the last steps: four entries
 ```text w80
 ────────────────────────────────────────────────────────────────────────────────
  ◐ working 12m · step 3 of 38                       ↓ 14 new steps   End Newest
- LIVE    Enter Open    ↑↓ Move    Ctrl+O Open all    Esc Back    Ctrl+C Stop
+ LIVE    Enter Open    ↑↓ Move    Esc Back    Ctrl+C Stop    Ctrl+O Open all
 ```
 
 ```text w46
 ──────────────────────────────────────────────
  ◐ step 3 of 38         ↓ 14 new   End Newest
- LIVE    Enter Open    Ctrl+O    Esc    Ctrl+C
+ LIVE    Enter Open    Esc Back    Ctrl+C Stop
 ```
 
 `End Newest` can be clicked, since a Mac laptop has no such key. `g` is not added.
@@ -3717,9 +4077,11 @@ The newest thought always stands in the block, plus the last steps: four entries
    │ ▸ 12 more lines
 ```
 
-`Ctrl+O` opens every step of the run and folds them all again. The picked step keeps its place:
+On an open step the footer says `Enter Fold`.
+
+`Ctrl+O` opens every step of the run and folds them all again. The picked step keeps its place, and a view that follows the newest step goes on following it:
 ```text w80
- LIVE    Enter Open    ↑↓ Move    Ctrl+O Fold all    Esc Back    Ctrl+C Stop
+ LIVE    Enter Fold    ↑↓ Move    Esc Back    Ctrl+C Stop    Ctrl+O Fold all
 ```
 
 A text the recorder had to cut says so in its place, as today: `(middle cut, 214 lines)`.
@@ -3796,7 +4158,7 @@ The steps, 80 columns:
 
 ──────────────────────────────────────────────
  ✓ done in 17m · 61 steps                 end
- STEPS    Enter Open    Ctrl+O Open all    Esc
+ STEPS    Enter Open    Ctrl+O    Esc Back
 ```
 32 columns:
 ```text w32
@@ -3819,7 +4181,7 @@ The steps, 80 columns:
 
 ────────────────────────────────
  ✓ done in 17m      1 needs you
- STEPS  Enter Open  Ctrl+O  Esc
+ STEPS  Enter Open  Esc Back
 ```
 
 - `LIVE` turns to `STEPS` when the run ends, in the title and in the chip.
@@ -3913,7 +4275,7 @@ The steps, 80 columns:
 
 ──────────────────────────────────────────────
  ? asked you a question · 44 steps
- STEPS    Ctrl+N Answer    Enter Open    Esc
+ STEPS    Ctrl+N Answer    Esc Back
 ```
 32 columns:
 ```text w32
@@ -3998,7 +4360,7 @@ Its steps stand under its row, two cells in. Below 60 columns the mark gives way
 ```
 
 - `Think` with the first words of the thought in place of the bare word `Thinking`.
-- `Last:` in front of a step that has ended. Today a finished tool reads as the current one.
+- `Last:` in front of a step that has ended. Today a finished tool reads as the current one. While the last row of the steps view is `Model` or `Busy`, the list shows the last finished step this way.
 - No news, no second row. An empty second row is not drawn.
 
 ### 4.10 What the runtime adds for this
@@ -4245,7 +4607,7 @@ From top to bottom: the bots list with a bot picked, the page while you do not t
 | rename, fields, refresh | on the page | in the menu |
 | `y` on a confirm line of the menu | confirms | does nothing, only `Enter` does |
 
-`/` and `?` keep their meaning on an empty box. `↑↓` scroll in `READ`. A waiting question still opens by itself when the box is empty. It takes no key in its first quiet second (section 2.1).
+`/` and `?` keep their meaning on an empty box. `↑↓` scroll in `READ`. A waiting question still opens by itself when the box is empty. It takes no key in its first quiet second, and a letter goes to the message box at any time (section 2.1).
 
 The confirm line of the menu, before and after:
 ```text w54
@@ -4479,7 +4841,7 @@ The operator sleeps. Each of these takes the recommended side and can be changed
 | **What it covers for a post, a send or a share** | each one to the same place, since the next text is always new and an exact text would never fit again. The row and the page say that nobody sees the text first | no row 2 for messages, if the security review refuses this |
 | Which commands can get one | those built from the short list in section 2.5, in practice a delete | also commands that start a file, with `Runs a file that can change.` on the card |
 | The wait after an answer | 10 seconds for each answer from the app, so a wrong yes can be taken back | 5 seconds. Without a wait `Take back` would mostly come too late |
-| The key that takes an answer back | `Ctrl+X`. It is free and `x` takes back on the page of permissions too | `Ctrl+Z`, which suspends the app today |
+| The key that takes an answer back | `Ctrl+X`, only while nothing is typed. The app binds nothing to it and `x` takes back on the page of permissions too. In Claude Code it is a prefix, so section 2.11 catches the second key | `Ctrl+Z`, which suspends the app today |
 | How long it starts at | 24 hours, `←→` shortens it. A nightly bot asks once a day, so one hour would never reach its next question | 1 hour |
 | Stopping a run | `Ctrl+C` asks and `Enter` stops. `Esc` is one step back everywhere. Two times `Ctrl+C` leaves the app and never ends a run, because a bot works on alone and that press is the habit to close a window | `Esc Stop` in the message box as today, with the same question first |
 | A command whose question names no known kind, such as `Run npm install?` | asks every time | a permission for the exact command, after a yes of the security review |
@@ -4493,9 +4855,11 @@ The operator sleeps. Each of these takes the recommended side and can be changed
 - Between the card and the new run the tree could change. The card shows what stood there when it was read. Nothing binds the yes to it.
 - The bot words its own question and its own `[ARGS]`. It can ask for a small thing and do a larger one. Only its sandbox limits that, for a plain yes as well. The card says `Nobody checks that it does.` The page of permissions says `It does not check what the bot then does.`
 - A bot can word an approval as a plain question to get a softer card. The answer then approves nothing and binds nothing. The sandbox is still the only limit.
-- The list of commands that can get a permission is short and names what is safe. Everything else is `not-listed` and asks, a script such as `./clean.sh` among it. `cd` and `rm` with a variable are on it: the text is bound, the value of the variable is not. The review must say if a text with `$` may get a permission. If not, the reason is `not-listed` too.
+- The list of commands that can get a permission is short and names what is safe. Everything else is `not-listed` and asks, a script such as `./clean.sh` among it. Decided: any `$` takes a command off the list, also inside single quotes. A permission binds the text, and the value of a variable is not in the text. The reason is `not-listed` too.
 - A permission for one place lets a bot send any text there, 20 times at most. A run that read text from outside asks all the same (`injection-warning`).
 - The item holds the action with its secrets taken out. No yes and no permission is given for such a text, so a digest of two different commands that look the same after that opens nothing.
+- The kinds of a command come from one short table (section 2.5). A tool that is not in it, such as an own script, names no kind. Then the card has the dim row and no permission is offered.
+- A chat approves only what stood in its message (change 11). An account that was taken over can still say yes once.
 - The scan can miss a secret nobody stored. Then it stands on the card and in the item file, as it stands in the answer of the run today.
 - A take back races with the start of the run. The start must check under the same lock.
 - The list of changed files comes from a folder the bot can write in. Section 2.13 has the limits and forbids git inside that folder.
@@ -4524,10 +4888,15 @@ The operator sleeps. Each of these takes the recommended side and can be changed
 | a confirm line for a permission | the row, the line and the footer hold the reach and the end, so two presses are enough |
 | `y` and `n` as keys on the card | a letter is text. Typed alone and sent they still choose Yes or No |
 
+| From the third review | Why not |
+|---|---|
+| `Your answer` without its number | on a card that opened by itself `1` opens the line |
+| the footer without `Type your answer` | it names the one thing to do. It is no key and is drawn in the quiet ink |
+
 ### 7.4 Not known
 
 - What Codex and OpenCode send when their model thinks. In the one paid run each it did not. The frames of section 4 are right for any text that comes.
-- Whether `Ctrl+N` or `Ctrl+X` is taken by a terminal the operator uses. Both are free in the app.
+- Whether `Ctrl+N` or `Ctrl+X` is taken by a terminal the operator uses. The app binds neither today. `Ctrl+X` is a prefix in Claude Code (code.claude.com, interactive mode), see section 2.11.
 - How fast launchd starts the pass that takes a request from the inbox. `QueueDirectories` and `DRAIN_THROTTLE_SECONDS` were read and nothing was measured. The ten seconds do not depend on it, but the row can say `runs next` for a while after them.
 - How terminals order right to left letters. The rule of section 2.1 draws their names, so it does not depend on it.
 
@@ -4537,11 +4906,11 @@ The operator sleeps. Each of these takes the recommended side and can be changed
 |---|---|
 | clear the chosen answer when the last page appears | a yes cannot be chosen before the end, so there is nothing to clear and `Enter` can be held without harm |
 | `Enter Send Yes until 21:14` in the footer | the clock may show that same time now. `for 24 h` cannot be misread and fits at 32 columns |
-| a limit of 64 KB for an action | the prompt of a run holds 32,000 characters. 16 KB always fits |
+| a limit of 64 KB for an action | the prompt of a run holds 32,000 characters and the asking prompt is part of it. The runtime measures the real prompt when the bot asks (change 8) |
 | all dashed rules go in the smallest window | the upper one with its label stays. Without it a question could play the command |
 | letters of the quiet second stay in the box and then the card takes the keys | a pause in the middle of a sentence would send the rest of it into the line of No. The keys stay in the box |
 | `Enter` stops and a second `Ctrl+C` does nothing, leaving only `Ctrl+D` | two presses of `Ctrl+C` leave the app today. They still do and `Ctrl+D` does as well. Neither ends a run |
-| `Ctrl+Z` takes an answer back | it suspends the app today. `Ctrl+X` is free |
+| `Ctrl+Z` takes an answer back | it suspends the app today. `Ctrl+X` is not bound and is guarded for the habit of Claude Code |
 | a list of programs that run a file, such as `sh`, `node` and `make` | a list of what is unsafe always misses one. The list in section 2.5 names what is safe and refuses the rest |
 | `The command does not match the question.` as the warning | it does not say what the command does. `This is a deploy. The question says delete.` does |
 | an own reason for a command of no known kind | `not-listed` covers it. The quiet row `The command does not show a delete.` says the rest |

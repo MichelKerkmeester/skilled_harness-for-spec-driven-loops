@@ -1,7 +1,7 @@
 ---
 title: "BOT-077 -- The first chat send draws the human turn, the working line and the reply"
-description: "This scenario proves that a first chat send from the composer draws the operator's turn as the head row `<hh:mm>  You` over `hello there`, the working line `⠋ pb-chat · working… 0s · Esc to stop` while the send is out, the reply as the head row `<hh:mm>  pb-chat` over `stub done` under the tab strip holding `pb-chat` and its close mark, and that the transcript read after exit holds two messages, `human` then `bot`."
-version: 1.0.10.0
+description: "This scenario proves that a first chat send from the composer draws the operator's turn as the head row `<hh:mm>  You` over `hello there`, the working line `<hh:mm>  ⠋ working 0s` while the send is out, the reply as the head row `<hh:mm>  pb-chat` over `stub done` under the tab strip holding `pb-chat` and its close mark, and that the transcript read after exit holds two messages, `human` then `bot`."
+version: 1.0.11.0
 ---
 
 # BOT-077 -- The first chat send draws the human turn, the working line and the reply
@@ -26,7 +26,7 @@ The first send is the one an operator uses to find out whether the screen talks 
 - Real user request: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 - Prompt: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 - Expected execution process: build the binary, make the world with one chat bot, open the screen on the bot page with the composer holding the keys, type `hello there` and press `Enter`, watch the turns land, leave with `Ctrl+D` twice, then read the transcript as JSON.
-- Expected signals: the composer row `❯   Message pb-chat` before the send. The working line `⠋ pb-chat · working… 0s · Esc to stop` while the send is out. The operator's turn as the head row `<hh:mm>  You` over the row `       hello there`. The reply as the head row `<hh:mm>  pb-chat` over the row `       stub done`. The pane's first row holding the tab strip `pb-chat ×`, the open bot's name and its close mark, with no message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
+- Expected signals: the composer row `❯ Message pb-chat` before the send. The working line `<hh:mm>  ⠋ working 0s` while the send is out. The operator's turn as the head row `<hh:mm>  You` over the row `       hello there`. The reply as the head row `<hh:mm>  pb-chat` over the row `       stub done`. The pane's first row holding the tab strip `pb-chat ×`, the open bot's name and its close mark, with no message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
 - Desired user-visible outcome: the operator sees the line they typed turn into a reply under the tab strip that holds the open bot's name and its close mark, and finds the same two messages in the file once the screen is gone.
 - Pass/fail: PASS if the two turns draw in that order with their head rows over their own words under the tab strip on the pane's first row and the read after exit holds two messages with roles `human` then `bot`. FAIL if a turn is missing, the strip names another bot, a head row names another bot or the read holds another count, order or role.
 
@@ -42,7 +42,7 @@ The first send is the one an operator uses to find out whether the screen talks 
 
 > **Executor stand-in.** `pui` and `pbots` put the shipped test executor first on `PATH`, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. The stub answers every send with the one line `stub done`, so no turn here waits on a model.
 
-> **The size matters.** Open the screen at 80 columns by 24 rows. A body of 8 text rows or fewer draws the composer as one bare row with no rules, and a terminal under 24 columns or 8 rows draws `Too small · Ctrl+D exit` alone, so the rows this scenario reads need the room.
+> **The size matters.** Open the screen at 80 columns by 24 rows. A body of 8 text rows or fewer draws the composer as one bare row with no rules, and a terminal under 24 columns or 8 rows draws `Too small · Ctrl+D Exit` alone, so the rows this scenario reads need the room.
 
 > **A send is fast.** The stub answers in well under a second, so the working line is drawn for a frame at most and a slow eye may never catch it. The turns and the read are the pass. The working line is read from the frame that catches it.
 
@@ -86,12 +86,12 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
 - Expected: the screen opens on the bot page, and the pane's first row holds the tab strip, which reads ` pb-chat ×`, the chosen bot's name and its close mark and nothing more. No row on the pane counts the conversation's messages.
 - Expected: the welcome block stands under the strip while the transcript holds no turn, its heading `pb-chat · 1 bot ready` over the line `No run yet`, because the bot has not run. It draws no key line under them, because a chosen bot's block gives its last run in place of the keys, which the footer already lists.
-- Expected: the composer's row, between its two grey rules, reads `❯   Message pb-chat`, the words a composer draws only while it holds the keys. Typing goes to `pb-chat` with no key pressed first.
+- Expected: the composer's row, between its two grey rules, reads `❯ Message pb-chat`, the words a composer draws only while it holds the keys. Typing goes to `pb-chat` with no key pressed first.
 
 ```text
  pb-chat ×
 
-❯   Message pb-chat
+❯ Message pb-chat
 ```
 
 The welcome block stands between the strip and the composer row, so the block above quotes the strip on the pane's first row and the composer row rather than adjacent rows.
@@ -100,12 +100,12 @@ The welcome block stands between the strip and the composer row, so the block ab
 
 - Action: with the composer focused, type `hello there` and press `Enter` once, then watch the pane until the reply lands.
 - Expected: while typing, the composer draws the draft as it was typed, `❯ hello there`, and the words `Message pb-chat` give way to it, because the words say what the next key does and the draft is what it acts on.
-- Expected: while the send is out, the transcript holds one row, the working line where the reply will land, and the tab strip above keeps the open bot's name alone. The working line reads `⠋ pb-chat · working… 0s · Esc to stop` where the mark is one of `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`, stepping every 250 ms, and the elapsed label counts whole seconds since the send.
+- Expected: while the send is out, the transcript holds one row, the working line where the reply will land, and the tab strip above keeps the open bot's name alone. The working line reads `<hh:mm>  ⠋ working 0s` where the mark is one of `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`, stepping every 250 ms, and the elapsed label counts whole seconds since the send.
 
 ```text
  pb-chat ×
 
-⠋ pb-chat · working… 0s · Esc to stop
+<hh:mm>  ⠋ working 0s
 ```
 
 - Expected: when the send returns, both turns draw, the blank row between them keeping the reply off the message above, and the tab strip on the pane's first row keeps the open bot's name alone, because it takes no title from the conversation and counts no turn. Each turn opens on a head row carrying the message's clock time in its own column, two spaces and then the speaker, `You` on the operator's turn and `pb-chat` on the reply, and the words of each turn start on the speaker's column under it. A plain reply draws no mark of its own.
@@ -133,8 +133,8 @@ The welcome block stands between the strip and the composer row, so the block ab
 
 ### Expected
 
-- The composer row `❯   Message pb-chat` on the first landed frame, with the tab strip `pb-chat ×` on the pane's first row above it.
-- The working line `⠋ pb-chat · working… 0s · Esc to stop` for the frames the send is out, with the tab strip `pb-chat ×` unchanged above it.
+- The composer row `❯ Message pb-chat` on the first landed frame, with the tab strip `pb-chat ×` on the pane's first row above it.
+- The working line `<hh:mm>  ⠋ working 0s` for the frames the send is out, with the tab strip `pb-chat ×` unchanged above it.
 - The operator's turn as the head row `<hh:mm>  You` over `hello there`, then the reply as the head row `<hh:mm>  pb-chat` over `stub done`, both under the same tab strip `pb-chat ×` that holds the open bot's name alone.
 - The notice row's state recorded, whether it stands empty or shows the executor audit line with `Enter sends it again`.
 - `Second Ctrl+D quits` at the right end of the status bar on the first press, the shell prompt after the second, and `exit=0` with two messages, `human` then `bot`, from the read.
@@ -152,7 +152,7 @@ Copy the first landed frame with the tab strip and the composer row. Copy the fr
 ### Failure Triage
 
 1. `error: manifest path ... does not exist`: the crate is missing. Read the crate table in the 020 terminal UX build spec before running any turn.
-2. The screen opens on another tab, or the composer row reads `❯ Enter to type`: the first status read has not landed, or it lists no bot. Wait one poll, then read `chat_first_choice` and `welcome_form` for the bot the read lists.
+2. The screen opens on another tab, or the composer names no bot: the first status read has not landed, or it lists no bot. Wait one poll, then read `chat_first_choice` and `welcome_form` for the bot the read lists.
 3. No turn draws and the pane's rows stand as they did: the send was refused, and a refusal puts the text back in the composer and names its reason on the notice row. Read the draft and the notice row before the transcript.
 4. The operator's turn draws and no reply follows it: the run failed or parked. Read the notice row, then the transcript read in the shell, where a bot message beginning `failed:` or `needs you:` is the outcome the run wrote.
 5. The transcript holds the operator's turn and no reply under it: one message was appended, or the pane drew a read that landed before the reply. The read after exit settles it, because two entries there mean the pane drew a stale read.

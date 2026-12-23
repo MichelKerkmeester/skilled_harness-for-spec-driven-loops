@@ -78,6 +78,10 @@ pub(super) fn stack_of(state: &State, palette_open: bool, help_open: bool) -> Ve
     if state.too_small() {
         return vec![Context::TooSmall];
     }
+    // The card takes the keys the way the prompt on the page's card does.
+    if state.card.is_some() {
+        return vec![Context::Card, Context::Overlay];
+    }
     // The prompt on the page's card stands in front of the card's own rows, so Tab and Ctrl+P
     // reach the card while every answer key reaches the prompt.
     if state.overlay.is_some() && state.overlay_view.on_card {
@@ -97,6 +101,13 @@ pub(super) fn stack_of(state: &State, palette_open: bool, help_open: bool) -> Ve
     }
     if state.live.is_some() {
         return vec![Context::Live];
+    }
+    // The steps of a permission's last use stand over its page, so they are asked first.
+    if state.permissions.is_some() {
+        return vec![Context::Permissions];
+    }
+    if state.elsewhere.is_some() {
+        return vec![Context::Elsewhere];
     }
     if detail_open(state) {
         return vec![Context::Detail];
@@ -129,24 +140,14 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
     // The chat pane's own modes count only while no overlay and no palette hold the keys.
     let chat = state.overlay.is_none() && !palette_open;
     Cond {
-        has_options: overlay.is_some_and(|open| !open.options.is_empty()),
         typing: overlay.is_some_and(|open| open.phase == Phase::Typing)
             || (chat && state.chat_view.mode == ChatMode::Typing),
-        // An item whose expiry has passed takes no answer, so its keys rest as a gone item's do
-        // even while a list read that predates the expiry still shows it open.
-        gone: overlay.is_some_and(|open| {
-            open.phase == Phase::Gone
-                || open.item.state == crate::model::ItemState::Withdrawn
-                || crate::model::parse_utc(&open.item.expires_at)
-                    .is_some_and(|until| until <= state.now)
-        }),
         sending: overlay.is_some_and(|open| open.phase == Phase::Sending)
             || (chat && state.chat_view.sending.is_some()),
         empty_draft: state.chat_view.draft.is_empty(),
         held: chat_held(state).is_some(),
         queued: state.chat_view.queued.is_some(),
-        failed_run: super::failed_draft(state).is_some(),
-        on_card: overlay.is_some() && state.overlay_view.on_card,
+        failed_run: super::menu_bot(state).is_some() && super::failed_draft(state).is_some(),
         // A page drawn alone hides the list its filter narrows, so its `Esc` goes to the list
         // first and the filter comes off there, in sight.
         filtered: state.panel_filter.is_some() && (!state.one_view() || state.list_shown()),
@@ -154,7 +155,7 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
         tabs_many: super::tab_order(state).len() > 1,
         tab_open: !super::tab_order(state).is_empty(),
         run_open: state.run_sheet(),
-        armed: overlay.is_some_and(|open| state.overlay_view.armed.as_ref() == Some(&open.item_id)),
+        at_work: chat && at_work(state),
         word_start: chat
             && state.chat_view.mode == ChatMode::Typing
             && (state.chat_view.caret == 0
@@ -168,21 +169,29 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
             && state.chat_view.mode == ChatMode::Typing
             && state.chat_view.caret > 0
             && state.chat_view.draft.chars().nth(state.chat_view.caret - 1) == Some('\\'),
-        // The menu and the prompt never hold the keys at once, so one fact serves both confirm lines.
-        confirming: (palette_open
+        confirming: palette_open
             && state
                 .palette
                 .as_ref()
-                .is_some_and(super::Palette::confirming))
-            || (state.overlay_view.confirm
-                && overlay
-                    .is_some_and(|open| matches!(open.phase, Phase::Idle | Phase::Refused(_)))),
-        bypassing: !palette_open
-            && overlay.is_some_and(|open| {
-                matches!(open.phase, Phase::Idle | Phase::Refused(_))
-                    && super::confirming_bypass(open, &state.overlay_view)
-            }),
+                .is_some_and(super::Palette::confirming),
     }
+}
+
+/// Whether the run `Ctrl+C` would ask about is at work: the one the steps view shows, else the shown
+/// bot's, a message of the operator's that is still out included.
+fn at_work(state: &State) -> bool {
+    if state.live.is_some() {
+        // A read that broke says nothing about the run, which may go on.
+        return !state.live_over();
+    }
+    super::shown_bot(state).is_some_and(|bot| {
+        super::bot_working(state, bot)
+            || state
+                .chat_view
+                .sending
+                .as_ref()
+                .is_some_and(|sending| sending.bot.0 == bot)
+    })
 }
 
 /// Whether the conversation's docked fields are what draws, so their keys hold.

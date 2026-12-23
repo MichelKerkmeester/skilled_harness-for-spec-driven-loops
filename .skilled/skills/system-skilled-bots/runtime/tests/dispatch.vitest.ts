@@ -59,7 +59,7 @@ function promptOf(result: ReturnType<typeof buildBotPrompt>): string {
 }
 
 const LEGACY_DECISION_LINE = 'If you reach a decision only a person can make, print one line that starts with [NEEDS-DECISION] followed by the question, then optionally one [OPTION] line per choice, and stop. Do not guess.';
-const DECISION_LINE = `${LEGACY_DECISION_LINE} Before an action that sends a message, merges, deploys or uses credentials, print one [ARGS] <json> line after the options with the exact arguments.`;
+const DECISION_LINE = `${LEGACY_DECISION_LINE} Before an action that deletes, sends, shares, posts, merges, deploys, pays or uses credentials, or any other action that needs a yes, print the question and then one [ARGS] <json> line with exactly what you will do: {"command":"..."} for a command, {"plan":["..."]} for a plan, else one field per detail. Print no [OPTION] line beside [ARGS]: the person answers yes or no.`;
 
 /** A committed golden prompt updated for the ARGS sentence the fixture predates. */
 function withArgsInstruction(text: string): string {
@@ -115,7 +115,7 @@ describe('secret-literal detector', () => {
         expect(findSecretLiteral(`the build printed ${line} and stopped`, known), form).toEqual({ kind: 'key', name: '.env:DEPLOY_KEY (line breaks)' });
       }
       // The value as the file writes it stays known, so nothing that was refused before gets through now.
-      if (form.startsWith('written')) expect([...known.keys()], form).toEqual(['.env:DEPLOY_KEY', '.env:DEPLOY_KEY (line breaks)']);
+      if (form.startsWith('written')) expect([...known.keys()].filter((name) => !name.endsWith('(bare value)')), form).toEqual(['.env:DEPLOY_KEY', '.env:DEPLOY_KEY (line breaks)']);
     }
   });
 
@@ -123,7 +123,7 @@ describe('secret-literal detector', () => {
     const files: Record<string, [string, Record<string, string>]> = {
       ordinary: [
         `# don't touch\nexport DB_PASS="fake-pass-1"\r\nEMPTY=\nQUOTES=""\n  TOKEN = 'fake token 2'\nNOTE="fake note" # the "old" one\nPORT=5432\nnot a pair\nTOKEN_B=fake-token-3 # it's here\n`,
-        { DB_PASS: 'fake-pass-1', TOKEN: 'fake token 2', NOTE: '"fake note" # the "old" one', TOKEN_B: "fake-token-3 # it's here" },
+        { DB_PASS: 'fake-pass-1', TOKEN: 'fake token 2', NOTE: '"fake note" # the "old" one', 'NOTE (bare value)': 'fake note', TOKEN_B: "fake-token-3 # it's here" },
       ],
       'an unclosed quote': [
         `OPEN="fake-open-1\nTOKEN="fake-token-2"\nLAST='fake-last-3\n# it's the end\n`,
@@ -131,7 +131,7 @@ describe('secret-literal detector', () => {
       ],
       'a quote inside a comment': [
         `TOKEN=fake-token-1 # say "hi\n# a "quote" and don't\nOTHER="fake-other-2" # it's\n`,
-        { TOKEN: 'fake-token-1 # say "hi', OTHER: `"fake-other-2" # it's` },
+        { TOKEN: 'fake-token-1 # say "hi', OTHER: `"fake-other-2" # it's`, 'OTHER (bare value)': 'fake-other-2' },
       ],
     };
     for (const [form, [text, expected]] of Object.entries(files)) {
@@ -202,7 +202,8 @@ describe('bot prompt', () => {
     expect(prompt).toContain('autonomous child-dispatch exemption');
     expect(prompt).toContain('Bound spec folder: specs/demo/001-tidy.');
     expect(prompt).toContain('[NEEDS-DECISION]');
-    expect(prompt).toContain('print one [ARGS] <json> line after the options with the exact arguments');
+    expect(prompt).toContain('print the question and then one [ARGS] <json> line with exactly what you will do');
+    expect(prompt).toContain('Print no [OPTION] line beside [ARGS]');
     expect(prompt.endsWith('Tidy the notes.')).toBe(true);
   });
 
@@ -659,7 +660,7 @@ describe('memory block', () => {
     expect(cut).toContain(MEMORY_BODY);
 
     const gone = promptOf(buildBotPrompt({
-      body: 'x'.repeat(30_800),
+      body: 'x'.repeat(30_500),
       specFolder: null,
       memoryBlocks: [shared],
       requestPrompt: conversation(2),
@@ -890,7 +891,7 @@ describe('WF-01 the request text of a queued request is wrapped as untrusted dat
     expect(cut.split('\n').at(-1)).toBe(REQUEST_BLOCK_CLOSE);
 
     const gone = promptOf(buildBotPrompt({
-      body: 'x'.repeat(30_800),
+      body: 'x'.repeat(30_500),
       specFolder: null,
       memoryBlocks: [shared],
       requestPrompt: conversation(2),

@@ -1,7 +1,7 @@
 ---
 title: "BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking"
-description: "This scenario proves that the screen asks its terminal for focus reports, that a run of the shown bot ending while the screen's pane has lost focus stays marked `new` until the pane is focused again, that a question parked while the pane is focused posts no notice, and that one parked while it is not posts one, by reading the screen inside tmux with `focus-events on` and counting the bytes the pane wrote."
-version: 1.0.2.0
+description: "This scenario proves that the screen asks its terminal for focus reports, that a run of the shown bot ending while the screen's pane has lost focus stands under `DONE` with its age when the operator comes back, that a question parked while the pane is focused posts no notice, and that one parked while it is not posts one, by reading the screen inside tmux with `focus-events on` and counting the bytes the pane wrote."
+version: 1.0.3.0
 ---
 
 # BOT-191 -- The screen keeps a run new while you look away, and rings only when you are not looking
@@ -12,25 +12,25 @@ This document is the execution contract for `BOT-191`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one bot to run and two asking bots, then opens the screen with `--bell` in a tmux pane whose bytes `pipe-pane` copies to a file, with tmux's `focus-events` on. The screen is set to show `pb-note`, and a small second pane takes the focus. A run of `pb-note` from that pane marks `pb-note` `new` although the screen shows it, and focusing the screen's pane clears the mark. A question parked while the screen's pane has the focus posts no notice, but one parked while the second pane has it posts one. The closing count reads the notices and the focus requests from the copied bytes.
+The operator builds the release binary and a throwaway world with one bot to run and two asking bots, then opens the screen with `--bell` in a tmux pane whose bytes `pipe-pane` copies to a file, with tmux's `focus-events` on. The screen is set to show `pb-note`, and a small second pane takes the focus. A run of `pb-note` from that pane moves its row from `IDLE` to `DONE` with `now` and its result, and the row and the page still say so once the screen's pane has the focus again. A question parked while the screen's pane has the focus posts no notice, but one parked while the second pane has it posts one. The closing count reads the notices and the focus requests from the copied bytes.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-A run that ended while the operator worked in another window was counted as seen because its bot was on screen, though nobody looked at it. The bell rang while the operator watched the screen, telling them what they could already see. A terminal that reports focus lets the screen do neither. A terminal or tmux that reports nothing keeps the screen's old behaviour, so this scenario turns `focus-events` on.
+A run that ends while the operator works in another window is news, and the bots panel has to hold it in place until the operator looks: under `DONE`, first, with its age and its result. The bell must not ring while the operator watches the screen, because it tells them what they can already see. A terminal that reports focus lets the screen know the difference. A terminal or tmux that reports nothing gets the bell every time, so this scenario turns `focus-events` on.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove that the screen requests focus reports, keeps the shown bot's run `new` until its pane is focused again, posts no notice while its pane is focused and one while it is not, and turns the reports off when it exits.
+- Objective: Prove that the screen requests focus reports, holds the shown bot's run under `DONE` with its age while its pane is out of focus and after it is back, posts no notice while its pane is focused and one while it is not, and turns the reports off when it exits.
 - Real user request: `Only ping me about my bots when I'm not already looking at the screen, and don't mark things seen while I'm away.`
 - Prompt: `Only ping me about my bots when I'm not already looking at the screen, and don't mark things seen while I'm away.`
 - Expected execution process: build the binary, make the world, turn `focus-events` on and copy the pane's bytes, open the screen with `--bell`, show `pb-note`, split a second pane, run `pb-note` from it, focus the screen's pane, park `pb-ask-a` with a delay and focus the screen's pane before it lands, park `pb-ask-b` with the second pane focused, leave with `Ctrl+D` twice, then count the bytes.
-- Expected signals: the `pb-note` run prints `exit=0`, and with the second pane focused the `pb-note` line ends with `new` while the open-bot tab row still draws the `pb-note` tab with no count. Once the screen's pane is focused the mark clears. Both parks print `exit=5`. The count prints `focus-on=1 focus-off=1 asks-a=0 asks-b=1`.
+- Expected signals: the `pb-note` run prints `exit=0`, and with the second pane focused `pb-note` leaves `IDLE` and stands under `DONE  1` with `now  Finished`, while the open-bot tab row draws the `✓ pb-note ×` tab with no count. Once the screen's pane is focused the row stays there and its age counts on. Both parks print `exit=5`. The count prints `focus-on=1 focus-off=1 asks-a=0 asks-b=1`.
 - Desired user-visible outcome: the operator sees news kept for them while they were away, and hears from the screen only when they are not looking at it.
-- Pass/fail: PASS if the mark holds while the second pane is focused and clears once the screen's pane is, and the count line reads as named. FAIL if the mark clears while the second pane is focused, stays after the screen's pane is focused, `asks-a` is not 0, `asks-b` is not 1, or either focus count is 0.
+- Pass/fail: PASS if the run stands under `DONE` with its age while the second pane is focused and stays there once the screen's pane is, and the count line reads as named. FAIL if the row stays under `IDLE` or loses its result on the focus change, `asks-a` is not 0, `asks-b` is not 1, or either focus count is 0.
 
 ---
 
@@ -108,33 +108,43 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- the screen opens on `pb-note` with nothing new
 
-- Action: run the first block and wait for the first reads to land. Press `Esc`, then `Alt+J` until the caption on the chat pane's first row names `pb-note`.
-- Expected: the open-bot tab row draws a tab for each bot shown so far, each with its state glyph, name and `×` close mark and no count, and no line of the bots panel ends with `new`.
+- Action: run the first block and wait for the first reads to land. The bots panel has the keys, because the world holds three bots and remembers none. Press `Alt+J` until the `❯` stands on `pb-note`, then press `Enter` to open its page and `Esc` to leave typing.
+- Expected: the open-bot tab row draws the one tab `pb-note ×` with no state glyph and no count, because walking the panel opens no tab. The bots panel holds all three bots under `IDLE  3` and none has a second row.
 
-### Turn 2 -- a run of the shown bot while you look away stays new
+### Turn 2 -- a run of the shown bot while you look away is held under DONE
 
 - Action: press `Ctrl+B` then `:`, type `split-window -v -l 6` and press `Enter`. The new pane has the focus. In it set `W` to the world path step 1 printed and run `"$W/pbots" run pb-note; echo "exit=$?"`, then wait up to fifteen seconds without leaving the pane.
-- Expected: the second pane prints `exit=0`. In the screen above it the `pb-note` line ends with `new` while the open-bot tab row still draws the `pb-note` tab with no count, although the page still shows `pb-note`.
+- Expected: the second pane prints `exit=0`. In the screen above it `pb-note` leaves `IDLE` and stands under `DONE  1` with `now  Finished` on its second row, the open-bot tab row draws `✓ pb-note ×` with no count and the page draws the run as `✓ done in <n>s`:
 
-### Turn 3 -- focusing the screen clears the mark
+```text
+ DONE  1
+❯ ✓ pb-note
+     now  Finished
+
+ IDLE  2
+  ○ pb-ask-a
+  ○ pb-ask-b
+```
+
+### Turn 3 -- focusing the screen finds the run where it landed
 
 - Action: press `Ctrl+B o` to focus the screen's pane.
-- Expected: within a second the `pb-note` line no longer ends with `new` and the open-bot tab row still draws the `pb-note` tab with no count.
+- Expected: `pb-note` still stands under `DONE  1` with its result and the `✓ pb-note ×` tab still carries no count. Only the age moves on, from `now` to `1m` after a minute.
 
 ### Turn 4 -- a question parked while you look posts no notice
 
 - Action: press `Ctrl+B o` to go to the second pane, run `sleep 10; "$W/pbots" run pb-ask-a; echo "exit=$?"`, and at once press `Ctrl+B o` to go back to the screen's pane. Stay there for twenty-five seconds.
-- Expected: the bots panel's `Needs you` heading counts one item, and no notification shows.
+- Expected: the header line reads `1 needs you`, the bots panel's `NEEDS YOU  1` heading holds `pb-ask-a` with its question, and no notification shows.
 
 ### Turn 5 -- a question parked while you look away posts one
 
 - Action: press `Ctrl+B o` to go to the second pane, read that the park printed `exit=5`, run `"$W/pbots" run pb-ask-b; echo "exit=$?"`, and wait fifteen seconds without leaving the pane. Then press `Ctrl+B o` and `Ctrl+D` twice in the screen, and run the count block.
-- Expected: the second park prints `exit=5`, the bots panel's `Needs you` heading counts two items, and the count block prints `focus-on=1 focus-off=1 asks-a=0 asks-b=1`.
+- Expected: the second park prints `exit=5`, the bots panel's `NEEDS YOU  2` heading holds both questions, and the count block prints `focus-on=1 focus-off=1 asks-a=0 asks-b=1`.
 
 ### Expected
 
-- No `new` mark and no count on the open-bot tab row on the first frame.
-- `new` on the `pb-note` line after the run while the second pane has the focus, gone once the screen's pane has it; the open-bot tab row carries no count throughout.
+- All three bots under `IDLE  3` and no count on the open-bot tab row on the first frame.
+- `pb-note` under `DONE  1` with `now  Finished` after the run while the second pane has the focus, and still there once the screen's pane has it; the open-bot tab row carries no count throughout.
 - `asks-a=0` for the question parked while the screen's pane had the focus, `asks-b=1` for the one parked while it did not.
 - `focus-on=1` and `focus-off=1`: the screen asked for focus reports once and turned them off when it left.
 
@@ -145,14 +155,14 @@ Copy the frame of Turns 2 and 3 with the bots panel and the open-bot tab row. Co
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: the mark clears while the second pane has the focus, stays after the screen's pane has it, `asks-a` is not `0`, `asks-b` is not `1`, or either focus count is `0`.
+- **Fail**: the run stays under `IDLE` or loses its result on a focus change, `asks-a` is not `0`, `asks-b` is not `1`, or either focus count is `0`.
 - **Skip**: no tmux or no interactive terminal, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never asking, naming the blocker
 
 ### Failure Triage
 
-1. The mark never shows in Turn 2 and `asks-a=1`: the screen never heard a focus change, so it kept its old behaviour. Read `tmux show -g focus-events`, which must print `focus-events on`, and run the screen after setting it.
+1. `asks-a=1` with both focus counts at 1: the screen never heard a focus change, so it rings every time. Read `tmux show -g focus-events`, which must print `focus-events on`, and run the screen after setting it.
 2. `focus-on=0`: the pane was not copied, or the screen exited before the copy began. Rerun with `tmux pipe-pane -o` set before `"$W/pui"`.
-3. The mark stays after Turn 3: no status read or focus report reached the screen yet. Wait one poll, up to ten seconds, then read `note_seen` in `state/attention.rs`.
+3. The row stays under `IDLE` after Turn 2: no status read has landed yet. Wait one poll, up to ten seconds, then press `Ctrl+P` in the screen, pick `refresh` and read again.
 4. `asks-a=1`: the park landed before the focus came back. Lengthen the `sleep` and go back to the screen's pane at once.
 5. A park prints `exit=0`: the bot answered instead of asking. For the external variant rerun the park, the model must print the `[NEEDS-DECISION]` line.
 
@@ -173,7 +183,7 @@ Copy the frame of Turns 2 and 3 with the bots panel and the open-bot tab row. Co
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs` | Turns focus reports on at launch and off on every way out, beside mouse capture |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | Maps the terminal's focus-in and focus-out reports to the focus message |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `note_seen` marks the shown bot's run seen only while the screen is focused or its focus is unknown |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `group_of` puts the ended run under Done, and `note_seen` counts the shown bot's run as seen only while the screen is focused or its focus is unknown |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | `ring` posts the notice or the bell only while the screen is unfocused or its focus is unknown |
 
 ---

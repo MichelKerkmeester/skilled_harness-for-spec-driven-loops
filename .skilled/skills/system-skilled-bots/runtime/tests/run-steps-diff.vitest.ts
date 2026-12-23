@@ -148,6 +148,8 @@ describe('file diff of a run', () => {
     // The rules of the checkout count, so a bot cannot take a file off the list.
     writeFileSync(join(treePath, '.gitignore'), '');
     writeFileSync(join(treePath, 'was-binary'), 'text now\n');
+    // Git looks for a zero byte at the start only and would show these lines, which nobody cleaned.
+    writeFileSync(join(treePath, 'late-zero.txt'), `${'x\n'.repeat(5000)}\0\n`);
     writeFileSync(join(treePath, 'large.txt'), 'x\n'.repeat(524_289));
     execFileSync('mkfifo', [join(treePath, 'pipe')]);
     // The first setting makes git take its rules from the bot's tree, the second tells capitals from small letters.
@@ -155,7 +157,7 @@ describe('file diff of a run', () => {
     tree.git(checkoutRoot, 'config', 'core.ignorecase', 'false');
 
     const outsideOnes = ['link.txt', 'folder/secret.txt', '../a.txt', join(outside, 'secret.txt'), join(checkoutRoot, 'a.txt'), '.', ''];
-    for (const path of [...outsideOnes, 'inner-link.txt', '.env', 'private/notes.txt', 'public/notes.txt', 'PRIVATE/notes.txt', 'A.TXT', 'was-binary', 'large.txt', 'pipe', 'never-there']) {
+    for (const path of [...outsideOnes, 'inner-link.txt', '.env', 'private/notes.txt', 'public/notes.txt', 'PRIVATE/notes.txt', 'A.TXT', 'was-binary', 'late-zero.txt', 'large.txt', 'pipe', 'never-there']) {
       expect(tree.diff(path, 'add'), path).toBeNull();
     }
     expect(tree.diff('folder/gone.txt', 'delete')).toBeNull();

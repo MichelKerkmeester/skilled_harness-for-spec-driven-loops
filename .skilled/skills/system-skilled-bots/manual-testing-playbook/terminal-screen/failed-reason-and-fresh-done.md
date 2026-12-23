@@ -1,7 +1,7 @@
 ---
 title: "BOT-124 -- A failed row names its reason, and a new run renews the done row"
 description: "This scenario proves that a failed row draws the reason its run recorded on one quiet line under its name, and that a new run of a finished bot shows its age anew on the done row."
-version: 1.0.8.1
+version: 1.0.9.0
 ---
 
 # BOT-124 -- A failed row names its reason, and a new run renews the done row
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-124`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with a bot that fails, `pb-fail`, and a bot that finishes, `pb-note`. After one run of each the operator dismisses the failure notice the failed run left in the inbox, then opens the screen at 100 columns by 30 rows and presses `Tab` to reach the bots panel. The Failed group holds one `× pb-fail` line with its age and `Executor crashed` under it, the plain words for the `crash` that run's own `failed: crash (class environment)` line printed. From a second shell the operator runs `pb-note` again while the screen stays open. On the next read the `pb-note` row shows the age of the new run. Showing `pb-note` with `Alt+J` marks its row as the shown one.
+The operator builds the release binary and a throwaway world with a bot that fails, `pb-fail`, and a bot that finishes, `pb-note`. After one run of each the operator dismisses the failure notice the failed run left in the inbox, then opens the screen at 100 columns by 30 rows, which starts on the bots panel. The `FAILED` group holds one `× pb-fail` line with its age and `Executor crashed` under it, the plain words for the `crash` that run's own `failed: crash (class environment)` line printed. From a second shell the operator runs `pb-note` again while the screen stays open. On the next read the `pb-note` row shows the age of the new run. Showing `pb-note` with `Alt+J` marks its row as the shown one.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
@@ -27,8 +27,8 @@ The row that most needs a reason must carry it, so the line under the name holds
 - Objective: Prove a failed row names its reason on one quiet line, and a new run of a finished bot renews the age on its row.
 - Real user request: `Show me which finished runs are new, and why a run failed.`
 - Prompt: `Show me which finished runs are new, and why a run failed.`
-- Expected execution process: build the binary, make the world, run both bots once, dismiss the failure notice, open the screen at 100x30, press `Tab`, read the Failed row and the line under it, read the Done group once its age reads a minute or more, run pb-note again from a second shell, wait for the next read, read the Done row, press `Alt+J` until pb-note is shown, read the row again, then leave with `Ctrl+D` twice.
-- Expected signals: the first runs print a non-zero exit for pb-fail and `exit=0` for pb-note. The dismiss prints `exit=0`. The Failed group holds `× pb-fail` with one line under it that reads the age and `Executor crashed`, the words for the `crash` that run's own `failed:` line printed, and no third line. After the second pb-note run the `✓ pb-note` row's second line opens on `now`. After `Alt+J` shows pb-note its row carries the focus mark and the selection band.
+- Expected execution process: build the binary, make the world, run both bots once, dismiss the failure notice, open the screen at 100x30, read the Failed row and the line under it, read the Done group once its age reads a minute or more, run pb-note again from a second shell, wait for the next read, read the Done row, press `Alt+J` until pb-note is shown, read the row again, then leave with `Ctrl+D` twice.
+- Expected signals: the first runs print a non-zero exit for pb-fail and `exit=0` for pb-note. The dismiss prints `exit=0`. The `FAILED` group holds `× pb-fail` with one line under it that reads the age and `Executor crashed`, the words for the `crash` that run's own `failed:` line printed, and no third line. After the second pb-note run the `✓ pb-note` row's second line opens on `now`. After `Alt+J` shows pb-note its row carries the focus mark and the selection band.
 - Desired user-visible outcome: the operator sees which finished runs are new and reads why a run failed.
 - Pass/fail: PASS if every expected signal holds. FAIL if the failed row draws no reason or words for a reason its run line did not print, or the done row keeps the old age after the new run.
 
@@ -87,7 +87,7 @@ for b in pb-fail pb-note; do "$W/pbots" enable "$b" >/dev/null 2>&1; "$W/pbots" 
 # The first failure leaves a notice in the inbox, which holds pb-fail under Needs you until it is dismissed.
 NOTICE="$("$W/pbots" inbox --json | "$NODE" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).items[0].id))')"
 "$W/pbots" answer "$NOTICE" dismiss; echo "exit=$?"
-# 2. Open the screen at 100 columns by 30 rows. Press Tab, do turns 1 to 3, then press Ctrl+D twice.
+# 2. Open the screen at 100 columns by 30 rows. Do turns 1 to 3, then press Ctrl+D twice.
 "$W/pui"
 ```
 
@@ -98,10 +98,10 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- a failed row names its reason on one quiet line
 
-- Action: press `Tab` so the bots panel holds the keys, compare the line under `× pb-fail` with the `failed: crash (class environment)` line the first run printed, and read that line again with `capture-pane -e -p`.
-- Expected: the Failed group holds `× pb-fail`, and the one line under it reads the age of the run and then `Executor crashed`, the plain words for the `crash` its own run line printed.
+- Action: the bots panel holds the keys at the open, because the world holds two bots and remembers none. Compare the line under `× pb-fail` with the `failed: crash (class environment)` line the first run printed, and read that line again with `capture-pane -e -p`.
+- Expected: the `FAILED  1` group holds `× pb-fail`, and the one line under it reads the age of the run and then `Executor crashed`, the plain words for the `crash` its own run line printed.
 - Expected: `Executor crashed` draws in the tile's dim grey and the age before it in the quiet meta ink.
-- Expected: the row takes exactly those two lines, so the line after the reason is blank or the next group's heading, never a third indented line.
+- Expected: the row takes exactly those two lines, so the line after the reason is blank or the next group's heading, never a third indented line. The header line reads `1 failed` beside `BOTS`.
 - Expected: on the external variant, the line under `× pb-fail` reads the plain words for the one reason its own `failed:` line printed, `Ran out of time` for the `timeout` a model that does not answer inside the bot's 4-second budget leaves. A model that completed instead of failing leaves no Failed group, and the turn is recorded SKIP with that note.
 
 ### Turn 2 -- a new run renews the done row
@@ -133,7 +133,7 @@ Copy the bots panel at each turn, the styled `capture-pane -e -p` of the line un
 ### Failure Triage
 
 1. The age under `✓ pb-note` did not change: the read had not landed, or the age read `now` before the second run. Press `r` and wait.
-2. The panel does not hold the keys: press `Tab` again and read the status bar, which opens on `BOTS`.
+2. The status bar does not open on `BOTS`: the page holds the keys. Press `Tab` once.
 3. `? pb-fail` stands under `NEEDS YOU` and no Failed group draws: the failure notice is still open. Run the dismiss line of step 1.
 4. No line under `× pb-fail`: the read landed before the run's record did. Press `r` and read again.
 

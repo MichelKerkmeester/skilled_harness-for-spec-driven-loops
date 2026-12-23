@@ -1,10 +1,10 @@
 ---
-title: "BOT-194 -- A failed run offers `a ask` and opens Chat with an unsent question, setting a typed draft aside"
-description: "This scenario proves that on a failed run of a chat bot the footer draws `a ask`, that `a` opens Chat on that bot with the line `Run <run id> failed: crash (environment). What went wrong?` in typing mode, and that a typed draft is set aside by the same rule `Ctrl+S` uses rather than overwritten, with a second press leaving the composer as it stands."
-version: 1.0.2.0
+title: "BOT-194 -- A failed run offers `a Ask why` and opens Chat with an unsent question, setting a typed draft aside"
+description: "This scenario proves that on a failed run of a chat bot the bots panel's footer draws `a Ask why`, that `a` in the panel opens Chat on that bot with the line `Run <run id> failed: crash (environment). What went wrong?` in typing mode, and that a typed draft is set aside by the same rule `Ctrl+S` uses rather than overwritten, with a second press leaving the composer as it stands."
+version: 1.0.4.0
 ---
 
-# BOT-194 -- A failed run offers `a ask` and opens Chat with an unsent question, setting a typed draft aside
+# BOT-194 -- A failed run offers `a Ask why` and opens Chat with an unsent question, setting a typed draft aside
 
 This document is the execution contract for `BOT-194`. It names the world, the keys and what the screen must show, and it gives one bash block an operator runs from a plain terminal.
 
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-194`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator uses a throwaway world with one chat bot, `pb-fail`, whose one manual run ends failed. The screen opens at 140 columns by 40 rows on the bot page with the composer focused. The operator types `half a line`, leaves the composer with `Esc`, and the first footer line names `a ask`. Pressing `a` opens the bot page on `pb-fail` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, the word `stash` on its top edge and the notice `Your draft is set aside; Ctrl+S brings it back`. `Ctrl+S` puts `half a line` back. A second `a` leaves the composer as it stands and says `The composer holds a draft and a set-aside one, so the question was not written`.
+The operator uses a throwaway world with one chat bot, `pb-fail`, whose one manual run ends failed. The screen opens at 140 columns by 40 rows on the bot page with the failed run asked as a `FAILED` card over it. `Esc` closes the card. The operator types `half a line`, gives the bots panel the keys with `Tab`, and the footer names `a Ask why`. On the page a letter is text, so the key works in the panel alone and the command menu's `ask why` does the same from anywhere. Pressing `a` opens the bot page on `pb-fail` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, the word `stash` on its top edge and the notice `Your draft is set aside; Ctrl+S brings it back`. `Ctrl+S` puts `half a line` back. A second `a` leaves the composer as it stands and says `The composer holds a draft and a set-aside one, so the question was not written`.
 
 The scenario runs once, with the shipped stub executor, because the failed run is forced with `STUB:exit=1` and a real model cannot be asked to fail on demand.
 
@@ -24,13 +24,13 @@ A failed run is the moment the operator wants to ask the bot what happened. Rety
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the footer offers `a ask` on a failed run, that `a` opens Chat on the failed bot with the unsent question in typing mode, and that the set-aside rule protects a draft already in the composer.
+- Objective: Prove the bots panel's footer offers `a Ask why` on a failed run, that `a` opens Chat on the failed bot with the unsent question in typing mode, and that the set-aside rule protects a draft already in the composer.
 - Real user request: `A bot run failed. Let me ask it what went wrong without losing the line I was typing.`
 - Prompt: `A bot run failed. Let me ask it what went wrong without losing the line I was typing.`
-- Expected execution process: make the world, run `pb-fail` once and read its failed line, open the screen, type `half a line`, press `Esc`, read the Chat footer, press `a`, read the composer and the notices, press `Ctrl+S`, read the composer, press `Esc` and `a` again, read the composer and the notice, then leave with `Ctrl+D` twice.
-- Expected signals: the run prints `bots: pb-fail run <run id> failed: crash (class environment)` and `exit=1`. The first footer line names `a ask` on the bot page at rest while `pb-fail`'s last run is failed. `a` opens the page titled `pb-fail · 0 messages` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, `stash` on its top edge and `Your draft is set aside; Ctrl+S brings it back` at the status bar's right end. `Ctrl+S` puts `half a line` back. A second `a` leaves it there and says `The composer holds a draft and a set-aside one, so the question was not written`.
+- Expected execution process: make the world, run `pb-fail` once and read its failed line, open the screen, close the `FAILED` card with `Esc`, type `half a line`, press `Tab`, read the panel's footer, press `a`, read the composer and the notices, press `Ctrl+S`, read the composer, press `Tab` and `a` again, read the composer and the notice, then leave with `Ctrl+D` twice.
+- Expected signals: the run prints `bots: pb-fail run <run id> failed: crash (class environment)` and `exit=1`. The footer names `a Ask why` in the bots panel while `pb-fail`'s last run is failed. `a` opens the page of `pb-fail` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, `stash` on its top edge and `Your draft is set aside; Ctrl+S brings it back` at the status bar's right end. `Ctrl+S` puts `half a line` back. A second `a` leaves it there and says `The composer holds a draft and a set-aside one, so the question was not written`.
 - Desired user-visible outcome: the operator gets an editable question about the failed run and keeps the draft they were writing.
-- Pass/fail: PASS if every expected line holds. FAIL if the footer misses `a ask`, `a` opens something other than Chat on `pb-fail`, the composer misses the question or its run id or reason, the typed draft is gone or overwritten, or a notice misses its words.
+- Pass/fail: PASS if every expected line holds. FAIL if the footer misses `a Ask why`, `a` opens something other than Chat on `pb-fail`, the composer misses the question or its run id or reason, the typed draft is gone or overwritten, or a notice misses its words.
 
 ---
 
@@ -91,26 +91,28 @@ printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" -
 rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the footer offers `a ask` on a failed run
+### Turn 1 -- the bots panel's footer offers `a Ask why` on a failed run
 
-- Action: wait for the composer to read `Message pb-fail`, type `half a line`, press `Esc`, and read the first footer line.
-- Expected: the composer at rest reads `Enter to type`, and the first footer line on the bot page names `a ask`.
+- Action: wait for the `FAILED` card, press `Esc`, type `half a line`, press `Tab`, and read the footer.
+- Expected: the card reads `pb-fail failed`, the item's words and the one answer `1  Seen, close this`. `Esc` closes it with nothing sent, the composer reads `❯ Answer pb-fail` and the footer starts `READ    Enter Type`.
+- Expected: the first letter starts the message, so the composer holds `half a line` and the footer starts `WRITE    Enter Answer`.
+- Expected: after `Tab` the footer starts `BOTS    Enter Open` and names `a Ask why`.
 
 ### Turn 2 -- `a` opens Chat with the unsent question and sets the draft aside
 
 - Action: press `a` and read the frame.
-- Expected: the page is titled `pb-fail · 0 messages` and the composer holds `Run <run id> failed: crash (environment). What went wrong?`, with the run id and the class the `failed:` line printed.
-- Expected: the composer's top edge carries the word `stash`, the first footer line names `Enter send`, and the status bar's right end reads `Your draft is set aside; Ctrl+S brings it back`.
+- Expected: the page of `pb-fail` holds the keys and its composer holds `Run <run id> failed: crash (environment). What went wrong?`, with the run id and the class the `failed:` line printed.
+- Expected: the composer's top edge carries the word `stash`, the footer reads `WRITE` and names `Enter Answer`, because the failed run still waits on you, and the status bar's right end reads `Your draft is set aside; Ctrl+S brings it back`.
 
 ### Turn 3 -- Ctrl+S brings the typed draft back
 
 - Action: press `Ctrl+S` and read the composer.
-- Expected: the composer holds `half a line`, the top edge still carries `stash`, and the first footer line still names `Enter send`.
+- Expected: the composer holds `half a line`, the top edge still carries `stash`, and the footer still names `Enter Answer`.
 
 ### Turn 4 -- a second `a` leaves both drafts as they stand
 
-- Action: press `Esc`, press `a`, and read the frame.
-- Expected: the page titled `pb-fail · 0 messages` is shown again, the composer still holds `half a line`, and the top edge still carries `stash`.
+- Action: press `Tab`, press `a`, and read the frame.
+- Expected: the page of `pb-fail` holds the keys again, the composer still holds `half a line`, and the top edge still carries `stash`.
 - Expected: the status bar's right end reads `The composer holds a draft and a set-aside one, so the question was not written`.
 
 ### Turn 5 -- leave the screen
@@ -120,24 +122,24 @@ rm -rf "$W" && unset -f bot
 
 ### Expected
 
-- The first footer line names `a ask` on the bot page at rest while `pb-fail`'s last run is failed.
+- The footer names `a Ask why` in the bots panel while `pb-fail`'s last run is failed.
 - `a` opens Chat on `pb-fail` with `Run <run id> failed: crash (environment). What went wrong?` in the composer, the word `stash` on its top edge and `Your draft is set aside; Ctrl+S brings it back` at the status bar's right end.
 - `Ctrl+S` puts `half a line` back, and a second `a` leaves it there and says `The composer holds a draft and a set-aside one, so the question was not written`.
 
 ### Evidence
 
-Copy the bot page frame at rest with `a ask` in the first footer line. Copy the Chat frame with the composer line, the `stash` edge and the set-aside notice. Copy the frame after `Ctrl+S` with `half a line`, and the frame after the second `a` with its notice. Name the run id from the `failed:` line the run printed.
+Copy the frame with `a Ask why` in the bots panel's footer. Copy the Chat frame with the composer line, the `stash` edge and the set-aside notice. Copy the frame after `Ctrl+S` with `half a line`, and the frame after the second `a` with its notice. Name the run id from the `failed:` line the run printed.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: the footer misses `a ask`, `a` does not open Chat with the question, the question misses the run id or the reason, the typed draft is gone or overwritten, or a notice misses its words.
+- **Fail**: the footer misses `a Ask why`, `a` does not open Chat with the question, the question misses the run id or the reason, the typed draft is gone or overwritten, or a notice misses its words.
 - **Skip**: no tmux or interactive terminal, the release binary missing, or the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, naming the blocker.
 
 ### Failure Triage
 
-1. `a` types into the composer instead of asking: the composer still has the keys. Press `Esc` first. The first footer line must name `a ask`.
-2. The first footer line misses `a ask`: the page does not show `pb-fail`, or the status read has not landed. Show `pb-fail`'s page again, wait one poll and read again.
+1. `a` types into the composer instead of asking: the page still has the keys, where a letter starts a message. The footer must start `BOTS` before `a`. If one `Tab` from `WRITE` leads to `READ` and not to `BOTS`, the keys never moved to the page after the first `a`: read `draft_failed_run` in `src/update/chat.rs`.
+2. The footer misses `a Ask why`: the page does not show `pb-fail`, or the status read has not landed. Show `pb-fail`'s page again, wait one poll and read again.
 3. The composer misses `stash`: the terminal is narrower than 140 columns, so the top edge drops the word. Resize to 140 columns by 40 rows.
 4. The notice is gone before it is read: it lasts a few seconds. Press `a` again and read the status bar at once.
 
@@ -158,12 +160,12 @@ Copy the bot page frame at rest with `a ask` in the first footer line. Copy the 
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/attention.rs` | `failed_draft` picks the failed run, and `failed_line` builds `Run <id> failed: <reason> (<detail>). What went wrong?` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `draft_failed_run` opens Chat, writes the line, sets a typed draft aside and draws the two notices |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The one `a ask` row, in the Main context, under `When::FailedRun` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/shell.rs` | The one `a Ask why` row, in the Panel context, under `When::FailedRun` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | `failed_run` sets that condition from `failed_draft`, so the footer draws the key only when a run is in reach |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The composer's top edge carries the word `stash` while a draft is set aside |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The status bar's right end draws the set-aside notice |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/attention_tests.rs` | The draft, shown-bot and set-aside tests |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | The footer, help and menu test for `a ask` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | The footer, help and menu test for `a Ask why` |
 
 ---
 

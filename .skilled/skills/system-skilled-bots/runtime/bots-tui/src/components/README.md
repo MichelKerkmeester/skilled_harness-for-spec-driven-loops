@@ -20,7 +20,7 @@ The parts fall into kinds by what they build. A row part builds one line of a li
 
 On a terminal whose look draws surfaces, the parts also give the frame its depth. A part that draws on a plane names it through `Look::on`, one of the raised, selection or ask surfaces, so the roles it asks for resolve against that plane's pair, a pair of six colours: the fill and the five inks chosen against it. The sheet still names a chrome surface and the ask draws through its pair, but no part paints the chrome fill. The header line and the status bar draw on the page with no fill. The ruled sheet lifts no plane but the selection band behind a picked row, and its other fill is the band behind the operator's chat line. The surfaces draw only at 256 colours and truecolor, so a 16-colour, mono or `--ascii` frame keeps the page and every part draws as it did. No part names a fill value of its own.
 
-`mod.rs` declares the 30 part files and holds `clip_spans`, the styled cut that the row parts share.
+`mod.rs` declares the 34 part files and holds `clip_spans`, the styled cut that the row parts share.
 
 ---
 
@@ -63,35 +63,39 @@ The folder is flat. Every Rust file below holds one part, and `mod.rs` is the ro
 src/components/
 ├── mod.rs              # the library root and clip_spans, the styled cut the row parts share
 ├── activity_row.rs     # one activity row: the focus mark, the state marker and three columns
-├── composer.rs         # the chat composer: draft rows, caret, the two plain rules that count hidden rows, and the bare row a short body draws
+├── composer.rs         # the chat composer: draft rows, caret, the plain rule above them that counts hidden rows, and the bare row a short body draws
 ├── detail_block.rs     # the shown conversation's fields, docked under the transcript
+├── elsewhere_page.rs  # the page of a question that waits in another repository, with the commands that open it
 ├── empty_state.rs      # the notes the page draws while its conversation holds nothing to show
 ├── first_run.rs        # the page drawn while the repository holds no bot
 ├── footer_keys.rs      # the status bar: the keys at its left, read from the key table, and the bar end at its right
 ├── group_heading.rs    # the heading line over a group of activity rows
-├── header.rs           # the header line: the brand, what needs you and the read age or a flag at its right edge
+├── header.rs           # the header line: the brand, what needs you, a warning and one thing at its right edge, such as the next question, the way to take an answer back or the read age
 ├── highlight.rs        # the role each kind of code draws in, and a one-line block helper the gallery draws with
 ├── health_page.rs      # the health page: the rule it docks under, its title and a block per bot that needs a look, paged
 ├── help_panel.rs       # the help panel: the bold rule it docks under and the sections of keys it pages
+├── key_fit.rs          # the one rule that fits a footer's keys into the width
 ├── markdown.rs         # one rendered line of a reply, each run in the role its meaning names
-├── palette_confirm.rs  # the confirm rows a menu draws under its entries, a verb's or a revoke's, and the lone line a frame shows without one
+├── palette_confirm.rs  # the confirm rows a menu draws under its entries, a verb's or the pass's
 ├── palette_panel.rs    # the command menu: its rule, title line, filter line, rows and confirm text
 ├── pane_frame.rs       # one pane's rule and title, its lines, the composer, the fills, the OSC 8 cells and the paint call
 ├── panel.rs            # the bold rule every docked panel draws, the raised rows under it and the bordered box a frame may still use
-├── question_card.rs    # the card a waiting question draws in the timeline, and its answer lines while the cursor is on it
+├── permissions_page.rs # the page of standing permissions, one block for each, with the ended ones below
+├── question_card.rs    # the open question, as a box on the page or across the whole window
 ├── rule.rs             # a pane's plain rule with its title on the top edge
-├── schedule_line.rs    # the line under the page title: when the bot runs next and the keys that edit or pause it
+├── schedule_line.rs    # the line under the page title: when the bot runs next, and the line that counts its permissions
 ├── scroll_marker.rs    # the markers naming the messages or the earlier lines a scrolled transcript hides
 ├── selection_mark.rs   # the selection role patched over the cells a selection covers
-├── sidebar.rs          # the bots panel's lines: each bot's glyph and name, then the age of its news and what it says
+├── sidebar.rs          # the bots panel's lines: each bot's glyph and name, then the age of its news and what it says, a working bot's current step among it
+├── step_row.rs         # one step of a run: its mark, what it did, the fact at its right edge and the rows under it
 ├── tab_strip.rs        # the open-bot tab row above the page: layout, draw and click hit test
 ├── status_line.rs      # the status bar's right end: the exit hint, a toast, the failure, the unplaced flag or a run that just finished
 ├── status_mark.rs      # the marker glyph one run state draws and the style it draws in
-├── timeline_event.rs   # one run or message line of the page's timeline, the expired questions' group line and the split line that sets a right part on the last column
+├── timeline_event.rs   # one run of the page's timeline with its newest steps, a question at rest or answered, the expired questions' group line and the split line that sets a right part on the last column
 ├── too_small.rs        # the one line drawn below the size floor
 ├── turn.rs             # one transcript turn: its mark, its text and the muted facts under it, the lines the chat pane raises as one exchange
 ├── welcome.rs          # the Chat block centred while a conversation holds no turn: its forms and its key lines
-├── working_line.rs     # the line a chat turn draws while the bot behind it works
+├── working_line.rs     # the row of the run behind a message that is out, with a mark that moves
 └── README.md
 ```
 
@@ -108,21 +112,26 @@ src/components/
 | `pane_frame.rs` | `link_cells` | Writes one OSC 8 pair into the cells of each `http` or `https` run in a chat reply or the page. A look without links writes nothing, so every cell keeps its text, its ink and its fill. |
 | `pane_frame.rs` | `LinkRuns` | The backend wrapper the screen draws through. It sends each run of neighbouring same-target link cells in one draw as one open, the bare characters and one close, so a link's bytes grow with its length once per row. |
 | `panel.rs` | `raise` | Paints a docked panel's rows, blank rows included, on the raised surface under its rule and returns the rectangle and the look those rows draw with. |
-| `header.rs` | `draw_top_bar` | Draws the header line on the page: the brand in bold, the waiting and failed counts and the read age or a flag at its right end. No cell of it holds a fill. |
+| `header.rs` | `draw_top_bar` | Draws the header line on the page: the brand in bold, the waiting and failed counts and any warning, and one thing at its right end. No cell of it holds a fill. |
 | `status_mark.rs` | `state_color`, `marker` | A state draws as its glyph in its own colour, never on a chip, at every tier. |
 | `welcome.rs` | `welcome_rows` | The welcome block's rows, centred on the open page of the chat pane. A chosen bot with no run keeps them on the first rows. |
 | `turn.rs` | `head_line`, `text_line`, `failed_text_line`, `failed_note_line` | One turn's head line, its text lines and the failed note. The chat pane draws every turn as plain text on the page, a blank row between two exchanges. |
-| `composer.rs` | `chat_composer_block` | The composer's rows and caret and, in a tall body, the one plain grey rule above them, naming the bot in capitals at its far end beside the counts of the draft rows the window hides. The screen's own rule under the page closes it below, so the composer draws no second rule. The frame grows to six rows and counts the draft rows it hides on that rule. `pane_frame::paint_open` draws it at the foot of the chat pane, on the page. |
+| `composer.rs` | `chat_composer_block` | The composer's rows and caret and, in a tall body, the one plain grey rule above them, carrying the counts of the draft rows the window hides. The screen's own rule under the page closes it below, so the composer draws no second rule. The frame grows to six rows and counts the draft rows it hides on that rule. `pane_frame::paint_open` draws it at the foot of the chat pane, on the page. |
 | `panel.rs` | `rule_line`, `block` | `rule_line` is the bold rule a docked panel draws across its top row, the one mark that sets it off from the pane above. `block` is the bordered box a frame may still draw a panel's rows inside, and a nonzero `above` or `below` adds a right-aligned count of the rows it hides. |
 | `sidebar.rs` | `panel_name_line`, `panel_news_line`, `sidebar_lines`, `sidebar_lines_with_tiles` | The two lines of a bot row in the bots panel, the first for the mark and the name alone, and a plain column of bots: their count, then two lines and a blank for each. |
 | `tab_strip.rs` | `layout`, `line`, `hit` | The open-bot tab row: one tab per open bot in opening order with state glyph, shown name and close mark, active tab reversed, whole-tab windowing and the shared click hit test. |
 | `markdown.rs` | `md_spans` | The spans of one rendered reply line: the sheet's list mark in place of the typed marker and each block run in its kind's role while highlighting is on. |
 | `highlight.rs` | `token_style`, `code_spans` | `token_style` is the one place a kind of code meets its role, and a rendered reply's block runs reach it through `md_spans`. `code_spans` tokenizes one standalone line by its tag. No screen calls it: the gallery and this file's tests draw with it. |
-| `health_page.rs` | `row_line`, `draw_health` | The sheet the health page, the settings and one run's detail share, titled `Health`, `Settings` or `Run <run-id>`, its rows in their roles and its draw: a bot's heading in the panel's bold, a listener that is down in the failure role, the calm line in the hint role, and a window of rows under the kept title. |
+| `health_page.rs` | `row_line`, `wrapped_rows`, `draw_health` | The sheet the health page, the settings and one run's detail share, titled `Health`, `Settings` or `RUN DETAIL`, its rows in their roles and its draw: a bot's heading in the panel's bold, a listener that is down in the failure role, the calm line in the hint role, and a window of rows under the kept title. |
+| `step_row.rs` | `step_lines`, `head_line`, `note_line` | One step as the live view draws it, its first row alone as the page draws it under a run at work and a sentence about the run. |
+| `timeline_event.rs` | `event_line`, `step_line`, `talk_line`, `standing_line` | The row of a run, one of its newest steps, one row of a question and the one form every row of a run takes. |
+| `key_fit.rs` | `fit_keys`, `Fitted` | Fits the keys of a footer into its width, so no screen shortens or drops a key in its own way. |
+| `permissions_page.rs` | `draw`, `page_rect`, `permission_at`, `page_keys` | The page of standing permissions and the row a click names. |
+| `elsewhere_page.rs` | `draw` | The page that says where to answer a question of another repository. |
 | `status_mark.rs` | `marker`, `state_color` | The one place a `RunState` becomes a character and the one place it becomes a style, so a state reads the same in every list. |
 | `empty_state.rs` | `note_line`, `chat_empty_lines`, `CHAT_NO_BOTS`, `CHAT_NO_BOT`, `CHAT_EMPTY_NOTE` | The fixed words the page draws when it holds nothing, so one state reads the same wherever it shows. |
 | `first_run.rs` | `first_run_body` | The page drawn while the repository holds no bot, naming the setup command and the one gap the reader can close. |
-| `footer_keys.rs` | `labels`, `bar_line`, `draw` | The hints the status bar draws, in the order of the current mode. A narrow bar writes them short from the last to the first, then drops them from the last and keeps the first. The status line stands at its right end. |
+| `footer_keys.rs` | `labels`, `bar_line`, `draw` | The chip and the keys of the place the screen is in, the most needed key first. `key_fit.rs` decides what a narrow bar shortens and drops. The status line stands at its right end. |
 
 ---
 
@@ -130,7 +139,7 @@ src/components/
 
 | Boundary | Rule |
 |---|---|
-| Inputs | Every part takes a `&Look`, and beside it the payload row, the state, the area or the width it draws from. The one exception is `palette_confirm::draw_confirm_line`, which takes the `Style` the palette already resolved so the panel and its confirm line draw as one. |
+| Inputs | Every part takes a `&Look`, and beside it the payload row, the state, the area or the width it draws from. The one exception is `palette_confirm::text_lines`, which takes the `Style` the palette already resolved so the panel and its confirm line draw as one. |
 | Outputs | A part returns a `Line`, a `Vec<Line>`, a `Body` or a `Composer`, or it draws into the `Frame` it was handed. Nothing here writes a file, a socket or a child process. |
 | Look | A colour, a weight, a border and a glyph come from `style::sheet::SHEET` through `Look`. No file here spells one. |
 | Surfaces | A part names a plane, never a fill. It draws through `Look::on(surface)` so the roles it asks for resolve against that plane's pair, or paints a whole rectangle with `Look::surface_style`. No part paints the chrome fill, and the ask draws through the chrome pair. The surfaces draw only at 256 colours and truecolor, so a 16-colour, mono or `--ascii` frame keeps the page and every part draws as it did. |
@@ -157,7 +166,7 @@ Expected result: the run prints each component name, each state name and the dra
 
 The gallery holds five checks:
 
-- `every_component_has_every_state` compares the `STATES` table with the files on disk, so a file without a row, a row without a file, a wrong count and a state drawn twice all fail. The table names 118 states across the 30 component files.
+- `every_component_has_every_state` compares the `STATES` table with the files on disk, so a file without a row, a row without a file, a wrong count and a state drawn twice all fail. The table names 130 states across 34 component files.
 - `every_state_draws` draws each entry into a test terminal a margin larger than its area, so a blank state and a draw that lands outside its area both fail.
 - `every_key_reaches_a_cell` moves one line of the style sheet at a time and fails when no drawn state changes, so a key that no part reads is named.
 - `gallery_shows_every_component` prints and writes the frames.

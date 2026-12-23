@@ -54,6 +54,7 @@ function sharedWorld(): BotWorld {
 }
 
 const SEND_QUESTION = 'Send the weekly notes to the customer?';
+// A yes that passes the roster is given at the terminal. A chat takes one only for an item its message showed in full.
 
 describe('per-bot owners and per-kind approvers', () => {
   it('refuses a member who is not listed for the action kind and accepts a listed approver', () => {
@@ -79,7 +80,7 @@ describe('per-bot owners and per-kind approvers', () => {
       itemId: item.id,
       text: 'approve',
       env: world.env,
-      surface: 'channel',
+      surface: 'terminal',
       actor: 'alice',
     });
     expect(accepted).toMatchObject({ ok: true, value: { status: 'enqueued' } });
@@ -95,7 +96,7 @@ describe('per-bot owners and per-kind approvers', () => {
       itemId: item.id,
       text: 'approve',
       env: world.env,
-      surface: 'channel',
+      surface: 'terminal',
       actor: 'bob',
     });
     expect(accepted).toMatchObject({ ok: true, value: { status: 'enqueued' } });
@@ -123,7 +124,7 @@ describe('per-bot owners and per-kind approvers', () => {
       answerItem({ checkoutRoot: world.checkoutRoot, itemId: sendItem.id, text: 'approve', env: world.env, surface: 'channel', actor: 'bob' }),
     ).toMatchObject({ ok: false, reason: 'not-approver-for-kind' });
     expect(
-      answerItem({ checkoutRoot: world.checkoutRoot, itemId: sendItem.id, text: 'approve', env: world.env, surface: 'channel', actor: 'alice' }),
+      answerItem({ checkoutRoot: world.checkoutRoot, itemId: sendItem.id, text: 'approve', env: world.env, surface: 'terminal', actor: 'alice' }),
     ).toMatchObject({ ok: true });
 
     const deleteItem = writeItem(world, 'manual-ok', { question: 'Delete the old notes?' });
@@ -131,7 +132,7 @@ describe('per-bot owners and per-kind approvers', () => {
       answerItem({ checkoutRoot: world.checkoutRoot, itemId: deleteItem.id, text: 'approve', env: world.env, surface: 'channel', actor: 'bob' }),
     ).toMatchObject({ ok: false, reason: 'not-approver-for-kind' });
     expect(
-      answerItem({ checkoutRoot: world.checkoutRoot, itemId: deleteItem.id, text: 'approve', env: world.env, surface: 'channel', actor: 'alice' }),
+      answerItem({ checkoutRoot: world.checkoutRoot, itemId: deleteItem.id, text: 'approve', env: world.env, surface: 'terminal', actor: 'alice' }),
     ).toMatchObject({ ok: true });
   });
 
@@ -154,7 +155,7 @@ describe('per-bot owners and per-kind approvers', () => {
       itemId: item.id,
       text: 'approve',
       env: world.env,
-      surface: 'channel',
+      surface: 'terminal',
       actor: approvers[49] as string,
     });
     expect(listed).toMatchObject({ ok: true });
@@ -386,7 +387,7 @@ describe('per-owner executor credentials', () => {
       itemId: item.id,
       text: `The token is ${aliceToken}`,
       env: world.env,
-      surface: 'channel',
+      surface: 'terminal',
       actor: 'alice',
     });
     expect(refused).toMatchObject({ ok: false, reason: 'answer-secret' });
@@ -397,7 +398,7 @@ describe('per-owner executor credentials', () => {
       itemId: item.id,
       text: 'approve',
       env: world.env,
-      surface: 'channel',
+      surface: 'terminal',
       actor: 'alice',
     });
     expect(unreadable).toMatchObject({ ok: false, reason: 'secret-store-unreadable' });

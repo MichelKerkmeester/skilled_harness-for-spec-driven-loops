@@ -72,6 +72,9 @@ pub struct WaitingElsewhere {
     pub identity: String,
     /// How many of its items are open.
     pub waiting: u64,
+    /// The folder to open to answer them, absolute. Absent when not known or in an older
+    /// payload.
+    pub checkout: Option<String>,
 }
 
 /// One bot's row in the status payload.
@@ -116,6 +119,8 @@ pub struct StatusRow {
     pub fix: Option<String>,
     /// The open item that holds the bot, absent when nothing does and in an older payload.
     pub held_by: Option<String>,
+    /// Whether an answer waits for its run. False in an older payload.
+    pub resume_pending: bool,
 }
 
 /// One launchd job of a bot, as the status read reports it.
@@ -213,7 +218,7 @@ pub struct ActivityRow {
     pub progress: Option<RunProgress>,
 }
 
-/// How far a live run has got: what it has written and when, never its text.
+/// How far a live run has got: what it has written and when, never its text, and the step it is on.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct RunProgress {
@@ -223,6 +228,22 @@ pub struct RunProgress {
     pub last_output_at: Option<String>,
     /// The type word of the last event the run printed, absent for plain text.
     pub last_event: Option<String>,
+    /// The step the run is on, absent while none is known and in an older payload.
+    pub step: Option<RunStep>,
+}
+
+/// The step a live run is on: its newest running tool, else the newest thing it did.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default)]
+pub struct RunStep {
+    /// The tool's kind, or `thinking` or `say`.
+    pub kind: String,
+    /// The command, the path or the query, the word `Thinking` or the first line said.
+    pub title: String,
+    /// When the step began.
+    pub since: String,
+    /// False once the step has ended. Absent in an older payload, which cannot say.
+    pub running: Option<bool>,
 }
 
 /// The `inbox --json` payload.
@@ -257,12 +278,13 @@ pub struct InboxItem {
     pub options: Vec<String>,
     /// When the item stops being answerable.
     pub expires_at: String,
-    /// The grant the item carries, when it carries one.
-    pub grants: Option<Grant>,
     /// The answer, once someone gave one. Absent on an open or expired item and in an older payload.
     pub answer: Option<Answer>,
     /// Why a withdrawn item can no longer be answered, absent on every other item.
     pub withdrawn_cause: Option<String>,
+    /// What the question asks and shows, and what a card may offer for it.
+    #[serde(flatten)]
+    pub facts: QuestionFacts,
 }
 
 /// The answer an answered item carries.
@@ -279,16 +301,153 @@ pub struct Answer {
     pub scope: Option<String>,
     /// The standing grant that gave the answer, absent when a person typed it.
     pub grant_id: Option<String>,
+    /// Where the answer came from: `terminal` or `channel:<name>`.
+    pub surface: Option<String>,
 }
 
-/// A grant an inbox item carries.
+/// What the runtime says about one question beside its words.
+///
+/// Every field is absent from an older runtime, and an absent field never opens a yes or a
+/// permission. The words the runtime sends stay text here, so a word this build does not know is
+/// kept rather than failing the whole read.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
-pub struct Grant {
-    /// The grant's kind.
+pub struct QuestionFacts {
+    /// `approval` or `answer`.
+    pub asks: Option<String>,
+    /// The question without its `Arguments:` line.
+    pub asked: Option<String>,
+    /// Whether a plain question can be answered with yes or no.
+    pub yes_no: Option<bool>,
+    /// What the question shows: a command, a plan or fields.
+    pub args: Option<serde_json::Value>,
+    /// Whether a stored secret was taken out of the action.
+    pub masked: Option<bool>,
+    /// The kinds the runtime found in the command, absent without a command.
+    pub command_kinds: Option<Vec<String>>,
+    /// The kind for the title, absent when the title names none.
+    pub kind_shown: Option<String>,
+    /// How the command and the question differ.
+    pub clash: Option<Clash>,
+    /// Where the action would run.
+    #[serde(rename = "where")]
+    pub runs_in: Option<Whereabouts>,
+    /// What a permission would cover.
+    pub standing: Option<StandingOffer>,
+    /// Which notice card this is.
+    pub notice: Option<String>,
+    /// The settings a run changed, on a `config-changed` notice.
+    pub changed_keys: Option<Vec<ChangedKey>>,
+    /// Why an earlier permission did not answer.
+    pub asked_again: Option<String>,
+    /// When that permission ended, with `expired` only.
+    pub asked_again_at: Option<String>,
+    /// The memory, skill or test that is proposed.
+    pub proposal: Option<Proposal>,
+    /// Where an answered question was answered from.
+    pub surface: Option<String>,
+}
+
+/// How the command and the question differ.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct Clash {
+    /// `other`, `also`, `unsaid` or `not-shown`.
+    pub row: String,
+    /// The kind of the command.
+    pub command: Option<String>,
+    /// The kind of the question.
+    pub question: Option<String>,
+}
+
+/// Where an action would run.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct Whereabouts {
+    /// `checkout` or `copy`.
     pub kind: String,
-    /// The grant's rung.
-    pub rung: String,
+    /// The folder, with `~` for the home folder.
+    pub path: String,
+    /// The branch, absent when not known.
+    pub branch: Option<String>,
+}
+
+/// What a card may offer beside yes and no.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StandingOffer {
+    /// Whether this question can get a permission.
+    pub offer: bool,
+    /// The kind the permission would be for.
+    pub kind: Option<String>,
+    /// `action` or `place`.
+    pub covers: Option<String>,
+    /// The one place it covers, with `place`.
+    pub target: Option<GrantTarget>,
+    /// The longest end the runtime takes, in hours.
+    pub max_hours: Option<u32>,
+    /// Why there is no offer.
+    pub because: Option<String>,
+}
+
+/// The one place a permission covers.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct GrantTarget {
+    /// `recipient`, `channel` or `domain`.
+    #[serde(rename = "type")]
+    pub place: String,
+    /// The place itself.
+    pub value: String,
+}
+
+/// One setting a run changed.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct ChangedKey {
+    /// The setting's name.
+    pub key: String,
+    /// The old value, absent when not known.
+    pub before: Option<String>,
+    /// The new value.
+    pub after: String,
+}
+
+/// A memory, skill or test a bot proposes.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Proposal {
+    /// The bot that proposes it.
+    pub bot: String,
+    /// The kind of memory.
+    #[serde(rename = "type")]
+    pub memory_type: Option<String>,
+    /// The fact to remember.
+    pub fact: Option<String>,
+    /// The name of the skill or the test.
+    pub name: Option<String>,
+    /// Where it would be installed.
+    pub path: Option<String>,
+    /// The bytes of the draft as text.
+    pub body: Option<String>,
+    /// What a run of the test must produce.
+    pub expected: Option<Expected>,
+    /// Whether the draft still holds the line the runtime wrote.
+    pub placeholder: Option<bool>,
+    /// The draft file.
+    pub draft_path: Option<String>,
+    /// The digest of the draft's bytes, which the answer carries back.
+    pub draft_digest: Option<String>,
+}
+
+/// How a run of a proposed test must end.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Expected {
+    /// The outcome of the run.
+    pub outcome: String,
+    /// The texts its answer must hold.
+    pub answer_contains: Vec<String>,
 }
 
 /// The `routines --json` payload.
@@ -525,6 +684,8 @@ pub struct TimelinePayload {
 }
 
 /// One timeline entry, told apart by its `kind` key.
+// A page holds few entries, so the room a small one wastes costs less than a pointer on each question.
+#[allow(clippy::large_enum_variant)]
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum TimelineEntry {
@@ -614,10 +775,11 @@ pub struct ItemEntry {
     pub expires_at: String,
     /// The answer, once someone gave one.
     pub answer: Option<Answer>,
-    /// The grant the item carries.
-    pub grants: Option<Grant>,
     /// Why a withdrawn item can no longer be answered, absent on every other item.
     pub withdrawn_cause: Option<String>,
+    /// What the question asks and shows, and what a card may offer for it.
+    #[serde(flatten)]
+    pub facts: QuestionFacts,
 }
 
 /// The `grants list --json` payload: every standing grant still live in this checkout.
@@ -647,6 +809,28 @@ pub struct StandingGrant {
     pub granted_at: String,
     /// When the grant stops, ISO 8601 UTC.
     pub expires_at: String,
+    /// `action` or `place`, absent on the pass for every question.
+    pub covers: Option<String>,
+    /// The action it covers, with `action`.
+    pub action: Option<String>,
+    /// The place it covers, with `place`.
+    pub target: Option<GrantTarget>,
+    /// The question that gave it.
+    pub item_id: Option<String>,
+    /// The words of that question while the item is still there.
+    pub question: Option<String>,
+    /// How many questions it has answered.
+    pub uses: Option<u32>,
+    /// How many it may answer.
+    pub max_uses: Option<u32>,
+    /// When it last answered one.
+    pub last_used_at: Option<String>,
+    /// The run whose question it last answered.
+    pub last_run_id: Option<String>,
+    /// `active` or `ended`, absent from a list that names live permissions only.
+    pub state: Option<String>,
+    /// Why it ended.
+    pub ended_because: Option<String>,
 }
 
 /// The `runs show <run-id> --json` payload: one run's record, read back.
@@ -692,6 +876,8 @@ pub struct RunDetail {
     pub since_approval: Option<SinceApproval>,
     /// The injection rules the request's text tripped, audit only.
     pub injection_warnings: Vec<InjectionWarning>,
+    /// The files the run changed, absent when it was not asked to measure them.
+    pub change: Option<RunChange>,
 }
 
 /// The runs of a bot completed and failed under the approval now in force.
@@ -732,6 +918,58 @@ pub struct RunDelivery {
     pub state: String,
     /// What the channel said back, absent when it said nothing.
     pub evidence: Option<String>,
+}
+
+/// The measured change of a run.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct RunChange {
+    /// `read`, `too-large`, `failed` or `not-measured`.
+    pub state: String,
+    /// The changed files, the ones that stand on top first.
+    pub files: Vec<ChangedFile>,
+    /// The counts per folder, only when there are too many files to name.
+    pub folders: Vec<ChangedFolder>,
+    /// The lines that came, absent when a file has no number.
+    pub added: Option<u64>,
+    /// The lines that went, absent when a file has no number.
+    pub removed: Option<u64>,
+}
+
+/// One changed file.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ChangedFile {
+    /// The path from the root of the tree.
+    pub path: String,
+    /// `new`, `changed`, `deleted`, `mode` or `link`.
+    pub status: String,
+    /// Where a link points.
+    pub link_to: Option<String>,
+    /// Whether it stands above the others whatever its size.
+    pub top: bool,
+    /// The lines that came, absent for a binary or too large file.
+    pub added: Option<u64>,
+    /// The lines that went, absent for a binary or too large file.
+    pub removed: Option<u64>,
+    /// The hunks of the change.
+    pub patch: Option<String>,
+    /// What a limit left out of the patch.
+    pub cut: Option<StepCut>,
+}
+
+/// The changes under one top folder.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct ChangedFolder {
+    /// The folder.
+    pub path: String,
+    /// How many files are new.
+    pub new: u64,
+    /// How many files changed.
+    pub changed: u64,
+    /// How many files are gone.
+    pub deleted: u64,
 }
 
 /// A tree a run kept rather than removed.
@@ -957,7 +1195,7 @@ pub fn calm_state_word(word: &str) -> bool {
 }
 
 /// The contract major an absent `version` key reads as.
-fn contract_one() -> u32 {
+pub(crate) fn contract_one() -> u32 {
     1
 }
 
@@ -1146,40 +1384,6 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     let day_of_year = (153 * shifted_month + 2) / 5 + day - 1;
     let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
     era * 146_097 + day_of_era - 719_468
-}
-
-/// The civil date of a day count since 1970-01-01, by the civil-from-days arithmetic.
-fn civil_from_days(days: i64) -> (i64, i64, i64) {
-    let z = days + 719_468;
-    let era = (if z >= 0 { z } else { z - 146_096 }) / 146_097;
-    let day_of_era = z - era * 146_097;
-    let year_of_era =
-        (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
-    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
-    let shifted_month = (5 * day_of_year + 2) / 153;
-    let day = day_of_year - (153 * shifted_month + 2) / 5 + 1;
-    let month = if shifted_month < 10 {
-        shifted_month + 3
-    } else {
-        shifted_month - 9
-    };
-    let year = year_of_era + era * 400;
-    (if month <= 2 { year + 1 } else { year }, month, day)
-}
-
-/// The end of a standing grant as the prompt writes it: `HH:MM UTC` when it falls within 24 hours
-/// of now, and `YYYY-MM-DD HH:MM UTC` otherwise, so a later day is never read as today.
-pub fn until_label(now: EpochMs, until: EpochMs) -> String {
-    const DAY_MS: i64 = 86_400_000;
-    let days = until.div_euclid(DAY_MS);
-    let of_day = until.rem_euclid(DAY_MS);
-    let hour = of_day / 3_600_000;
-    let minute = (of_day % 3_600_000) / 60_000;
-    if until.saturating_sub(now) <= DAY_MS {
-        return format!("{hour:02}:{minute:02} UTC");
-    }
-    let (year, month, day) = civil_from_days(days);
-    format!("{year:04}-{month:02}-{day:02} {hour:02}:{minute:02} UTC")
 }
 
 /// Parses an ISO 8601 UTC timestamp into milliseconds since the epoch.
@@ -1739,43 +1943,5 @@ mod tests {
         assert!(older.reinstall.is_empty());
         assert_eq!(older.fix, None);
         assert_eq!(older.held_by, None);
-    }
-
-    /// A grant ending within a day reads as a bare time, and exactly 24 hours is still within.
-    #[test]
-    fn ui_30_until_label_writes_the_time_within_a_day() {
-        let now = 1_795_641_244_000;
-        assert_eq!(until_label(now, now + 3_600_000), "22:14 UTC");
-        assert_eq!(until_label(now, now + 86_400_000), "21:14 UTC");
-    }
-
-    /// A grant ending past a day carries its date, so a later day is never read as today.
-    #[test]
-    fn ui_30_until_label_writes_the_date_past_a_day() {
-        let now = 1_795_641_244_000;
-        assert_eq!(until_label(now, now + 90_000_000), "2026-11-26 22:14 UTC");
-        assert_eq!(
-            until_label(now, now + 86_400_000 + 60_000),
-            "2026-11-26 21:15 UTC"
-        );
-    }
-
-    /// The civil-from-days arithmetic inverts the days-from-civil one, era and leap day included.
-    #[test]
-    fn civil_from_days_inverts_days_from_civil() {
-        for (year, month, day) in [
-            (1970, 1, 1),
-            (2000, 2, 29),
-            (2026, 11, 25),
-            (1969, 12, 31),
-            (2400, 3, 1),
-        ] {
-            assert_eq!(
-                civil_from_days(days_from_civil(year, month, day)),
-                (year, month, day)
-            );
-        }
-        assert_eq!(until_label(0, 951_868_799_000), "2000-02-29 23:59 UTC");
-        assert_eq!(until_label(0, -1_800_000), "23:30 UTC");
     }
 }

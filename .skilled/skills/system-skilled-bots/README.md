@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.28.0
+version: 1.0.29.0
 ---
 
 # Skilled Bots
@@ -52,7 +52,7 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 
 ### See every bot on one screen
 
-`bots ui` opens the terminal screen. The bots panel on the left lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. The open-bot tabs on the right hold each bot's page: its schedule line, its timeline of runs and messages, any pinned question and a composer to talk to it. `Alt+N` jumps to the next waiting question and `Tab` moves to the bots panel. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [component reference](./assets/screenshots/components/index.md) names each visual part with its file, states and style roles.
+`bots ui` opens the terminal screen. The bots panel on the left lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. A question that waits in another repository stands there too, under elsewhere. The open-bot tabs on the right hold each bot's page: its schedule line, its timeline of runs and messages, any pinned question and a composer to talk to it. `Ctrl+N` jumps to the next waiting question, `Ctrl+T` shows each step of a run and `Tab` moves to the bots panel. On the page every letter you type starts a message, and the command menu (`Ctrl+P`) holds the rest by name. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [component reference](./assets/screenshots/components/index.md) names each visual part with its file, states and style roles.
 
 <p align="center">
   <img src="assets/screenshots/contact-sheet.png" alt="Contact sheet of the bots-ui terminal screen: a bot page, a pinned question, the bots panel, a run detail sheet, the command palette, the health page, the settings sheet and the first-run page on a desktop grid, then four of them on a phone grid" width="900" />
@@ -61,11 +61,11 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 
 ### Answer a question without leaving your seat
 
-When a run reaches a decision that is yours, it parks the question as a needs-you item and stops. The question card pins to the bot's page with its options and its expiry. A review line tells you what will be sent before anything is. `bots answer` does the same from the command line. The answer queues the run that continues the parked one.
+When a run reaches a decision that is yours, it parks the question as a needs-you item and stops. The question card pins to the bot's page with its options and its expiry. Choosing an answer sends nothing: the last line says what will happen and `Enter` sends it. `Ctrl+X` takes the answer back while its run has not started. `bots answer` does the same from the command line. The answer queues the run that continues the parked one.
 
 ### Spot what failed and why
 
-Select a bot in the panel and its preview shows the last run step by step, the schedule and the next run. It also says whether the delivery was confirmed. Press `a` to draft a question to that bot about what went wrong, with the run and the failure reason already filled in.
+Select a bot in the panel and its preview shows the last run step by step, the schedule and the next run. It also says whether the delivery was confirmed. Press `a` in the panel, or choose `ask why` in the command menu, to draft a question to that bot about what went wrong, with the run and the failure reason already filled in.
 
 ### Read one run end to end
 

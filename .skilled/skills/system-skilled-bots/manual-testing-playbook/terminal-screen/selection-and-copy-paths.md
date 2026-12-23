@@ -1,7 +1,7 @@
 ---
 title: "BOT-073 -- Every selection the body marks is copied, and the status bar names the path it took"
 description: "This scenario proves that a drag across a reply reverses its cells and on release leaves `Copied 9 characters with pbcopy` on the status bar while `pbpaste` prints `stub done`, that a double click takes the word and a triple click the whole drawn line, that `Ctrl+Shift+C` copies the held selection again and does nothing with nothing selected, that an arrow key, `Enter`, a typed character, a wheel step, a click, a tab change and a resize each clear the selection, and that the copy names `pbcopy and tmux`, `OSC 52` or `Copy failed: pbcopy not found` as the environment says."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-073 -- Every selection the body marks is copied, and the status bar names the path it took
@@ -101,7 +101,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: type `hello` and press `Enter`, then wait for the reply.
 - Expected: the transcript draws the operator's turn `hello` under a head line with the time and `You`. Under a blank line it draws the reply `stub done` under a head line with the time and `pb-chat`. Neither turn opens on a mark or draws a facts line under it.
-- Expected: the composer's hint comes back after the send, so its row reads `❯   Message pb-chat`, and the page's first row still holds the open-bot tab row: its `pb-chat` tab carries the bot's state glyph, its shown name and its `×` close mark, and the page draws no caption, so neither the conversation's title nor a message count stands there.
+- Expected: the composer's hint comes back after the send, so its row reads `❯ Message pb-chat`, and the page's first row still holds the open-bot tab row: its `pb-chat` tab carries the bot's state glyph, its shown name and its `×` close mark, and the page draws no caption, so neither the conversation's title nor a message count stands there.
 
 ### Turn 2 -- the drag marks the cells and the release copies them
 
@@ -132,11 +132,11 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: `Up` recalls the last sent line `hello` into the draft and drops the mark, because a key that moves the draft clears the selection.
 - Expected: the second `Ctrl+Shift+C` draws no toast and changes no cell, because with nothing selected the copy key does nothing.
 - Action: press `Ctrl+U` to empty the draft, then `Ctrl+C` once.
-- Expected: `Ctrl+U` empties the draft the recall filled, and `Ctrl+C` then leaves typing rather than copying or quitting, so the composer reads `❯ Enter to type`, the footer swaps to its at-rest keys `↑↓ scroll` and `Enter type`, and the status bar draws no copy toast.
+- Expected: `Ctrl+U` empties the draft the recall filled, and `Ctrl+C` then leaves typing rather than copying or quitting, so the footer swaps from `WRITE` to `READ` with `Enter Type` and `↑↓ Scroll`, the composer still reads `❯ Message pb-chat` and the status bar draws no copy toast.
 - Action: press `Ctrl+C` again, then `Esc`.
 - Expected: with the composer left and the draft empty, `Ctrl+C` is this screen's exit key, so the right end of the status bar reads `Second Ctrl+C quits`, which is the key `Ctrl+Shift+C` did not act as, and `Esc` puts the hint away without quitting.
 - Action: press `Enter` to type again.
-- Expected: `Enter` returns to the composer on the empty draft, so its row reads `❯   Message pb-chat` and the footer is back to `Enter send`.
+- Expected: `Enter` returns to the composer on the empty draft, so its row reads `❯ Message pb-chat` and the footer is back to `Enter Send`.
 
 ### Turn 6 -- an arrow key, `Enter` and a typed character each clear the selection
 
@@ -153,7 +153,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the mark drops at the notch, and the transcript does not move, because its day line and its two turns fit whole in the twenty-two rows the window holds at 100 by 30, so a transcript that fits its window whole takes no scroll and keeps the cut it drew: `hello` under its head line, the blank row, then `stub done` under its head line, and no row naming `lines above` or `newer messages`, because a transcript that fits its window draws neither marker.
 - Action: drag again, then click a blank row of the transcript.
 - Expected: the mark drops and the click selects nothing, because a blank row is no target.
-- Action: drag again, then press `Alt+N` and `Ctrl+Left`.
+- Action: drag again, then press `Ctrl+N` and `Ctrl+Left`.
 - Expected: the mark is gone when Chat draws again, because a tab change clears the selection.
 - Action: drag again, then resize the terminal window.
 - Expected: the mark is gone after the redraw, because a resize clears the selection and the press it came from.

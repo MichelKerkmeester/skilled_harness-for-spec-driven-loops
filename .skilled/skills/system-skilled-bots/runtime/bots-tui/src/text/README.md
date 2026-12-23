@@ -18,7 +18,7 @@ version: 1.0.0.0
 
 The folder holds no style. It names no colour, no weight, no border and no glyph, and it imports no style module. `clip` takes the ellipsis as an argument, so the caller decides the mark the cut leaves. The only name it takes from the screen state is the `EpochMs` type, a count of milliseconds, and it reads no `State` value.
 
-`mod.rs` holds the sanitizers, the cut, the pad, the count and the helpers that keep a line inside a width. Its `wrap` breaks at spaces, and a word wider than the line breaks after its last `/` that fits, else after its last `-`, else by character. A copy joins such a word again without a space. `age.rs` holds the formatters that turn a duration or a timestamp into the words a row draws. `draft.rs` wraps the composer's draft into rows, maps its caret to a row and column and back, and stands a long paste in as a chip. `markdown.rs` reads a reply's markdown into display lines at a width, and `highlight.rs` splits a line of a fenced block into the kinds of code it holds. Both name meanings only, so the components pick the look.
+`mod.rs` holds the sanitizers, the cut, the pad, the count and the helpers that keep a line inside a width. Its `wrap` breaks at spaces, and a word wider than the line breaks after its last `/` that fits, else after its last `-`, else by character. A copy joins such a word again without a space. `wrap_words` lets a word end right at the edge, for the app's own words on a card. `age.rs` holds the formatters that turn a duration or a timestamp into the words a row draws. `draft.rs` wraps the composer's draft into rows, maps its caret to a row and column and back, and stands a long paste in as a chip. `markdown.rs` reads a reply's markdown into display lines at a width, and `highlight.rs` splits a line of a fenced block into the kinds of code it holds. Both name meanings only, so the components pick the look.
 
 ---
 
@@ -47,13 +47,13 @@ text/
 | `mod.rs` | `pad` | Pads text with spaces to a display width and always adds at least one space. |
 | `mod.rs` | `count` | A count with its noun, singular at one and plural otherwise. |
 | `mod.rs` | `tail` | The tail of a text that fits a display width, so the newest typed character stays on screen. |
-| `mod.rs` | `head_within` | The head of a line that fits a display width, so the text after a caret stops at the edge. |
 | `mod.rs` | `tail_within` | The tail of a line that fits a display width, so the end of a long line stays in view. |
 | `age.rs` | `span` | The largest whole unit a duration fits, rounded down to seconds, minutes, hours or days. |
 | `age.rs` | `age_label` | How long ago an instant was (with `ago`) or how far ahead it is (with `in`). |
 | `age.rs` | `stale_label` | The age of the last good read as a stale flag. The header and every pane title draw this one formatter. |
 | `age.rs` | `instant` | A timestamp with its fraction dropped and a `Z` at the end. `?` when the text does not parse. |
 | `age.rs` | `age` | The age of a timestamp from `now`. `?` when the text does not parse. |
+| `age.rs` | `day_age` | The age of a timestamp, or `yesterday` for one of the local day before that is at least a day old. |
 | `age.rs` | `clock` | The UTC hour and minute of a timestamp as `HH:MM`. `?` when the text does not parse. |
 | `draft.rs` | `wrap_draft`, `draft_caret`, `draft_index_at` | The draft's rows at a width with no row starting on a space, the caret's row and column, and the character index a row and column point at. |
 | `draft.rs` | `PASTE_CHIP_LINES`, `expand_pastes`, `chip_spans` | The line count above which a paste lands as a chip, the draft with every chip replaced by its paste, and the spans the chips cover. |

@@ -252,7 +252,10 @@ fn heading(state: &State, look: &Look, form: &Form) -> Vec<Vec<(String, Kind)>> 
             )],
             vec![(printable(cause), Kind::Quiet)],
             vec![(
-                format!("r Retry {separator} d Technical details"),
+                match crate::state::letters_are_text(state) {
+                    true => format!("Ctrl+P refresh {separator} Ctrl+P fields"),
+                    false => format!("r Retry {separator} d Technical details"),
+                },
                 Kind::Quiet,
             )],
         ],

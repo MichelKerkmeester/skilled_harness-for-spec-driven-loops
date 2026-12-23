@@ -10,9 +10,10 @@
 
 use ratatui::layout::Rect;
 
-use crate::state::State;
+use crate::state::{questions_unread, read_failure_text, State};
 pub use crate::style::metrics::titles_rows;
 use crate::style::metrics::{BODY_MARGIN as MARGIN, CHROME_ROWS};
+use crate::text::{clip, printable, wrap};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -20,6 +21,9 @@ use crate::style::metrics::{BODY_MARGIN as MARGIN, CHROME_ROWS};
 
 /// The page columns between two panes, so two rules never touch.
 pub const PANE_GAP: u16 = 1;
+
+/// One row in this many of the list may say why a read failed, so the shortest list keeps its bots.
+const FAILURE_SHARE: u16 = 8;
 
 // ───────────────────────────────────────────────────────────────────
 // 3. TYPES
@@ -138,12 +142,38 @@ pub fn state_bands(state: &State) -> Bands {
     )
 }
 
-/// The main region a docked panel lays out in: the body less its margins and, beside it, the
-/// column of bots. The prompt's layout reads it here rather than through `state_split`, because the
-/// reducer holds the prompt out of the state while it applies a key, and the split must not change
-/// under it.
-pub fn docked_rect(state: &State) -> Rect {
-    split_body(state_bands(state).body, state.column_width()).main
+/// The rows at the foot of the list that say why the first read of the questions failed, while a
+/// narrow terminal shows the list alone and is tall enough to spare them. The status bar has no
+/// room there for more than the start of the command that failed, and the header line has already
+/// said what was not read, so the rows hold the cause alone.
+pub fn questions_failure(state: &State) -> Vec<String> {
+    let covered = state.palette.is_some() || state.help.is_some() || state.health.is_some();
+    let pane = state_split(state).sidebar;
+    let Some(pane) = pane.filter(|_| state.list_shown() && !covered && questions_unread(state))
+    else {
+        return Vec::new();
+    };
+    let most = usize::from(pane.height / FAILURE_SHARE);
+    if most == 0 {
+        return Vec::new();
+    }
+    let line = state.inbox.error.as_deref().unwrap_or_default();
+    let line = read_failure_text(line.lines().next().unwrap_or_default());
+    let cause = match line
+        .split_once(" exited ")
+        .and_then(|(_, end)| end.split_once(": "))
+    {
+        Some((_, cause)) if !cause.trim().is_empty() => cause,
+        _ => line.as_str(),
+    };
+    // A mark and a blank stand before the words.
+    let room = usize::from(pane.width).saturating_sub(2).max(1);
+    let mut rows = wrap(&printable(cause), room);
+    if rows.len() > most {
+        let rest = rows.split_off(most - 1).join(" ");
+        rows.push(clip(&rest, room, "\u{2026}"));
+    }
+    rows
 }
 
 /// The region a frame of the state's size draws its main panes into, rules included.

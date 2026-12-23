@@ -165,6 +165,20 @@ describe('run steps', () => {
     expect(closingRecords(text + closing.map((record) => JSON.stringify(record)).join('\n'), 'failed', null, AT)).toEqual([]);
   });
 
+  it('says how long a thought took where the runtime does, also for a withheld one', () => {
+    const claude = stream('cli-claude-code');
+    const assistant = (block: Record<string, unknown>, uuid: string): string =>
+      JSON.stringify({ type: 'assistant', uuid, thinking_duration_ms: 1500, message: { id: 'm1', content: [block] } });
+    expect(claude.line(assistant({ type: 'thinking', thinking: 'Look first.' }, 'u1'))[0]).toMatchObject({ form: 'summary', ms: 1500 });
+    expect(claude.line(assistant({ type: 'thinking', thinking: '' }, 'u2'))[0]).toMatchObject({ form: 'withheld', ms: 1500 });
+    const opencode = stream('cli-opencode');
+    const reasoning = (id: string, time: unknown): string => JSON.stringify({ type: 'reasoning', part: { id, text: 'Look first.', time } });
+    expect(opencode.line(reasoning('p1', { start: 1000, end: 3400 }))[0]).toMatchObject({ ms: 2400 });
+    expect(opencode.line(reasoning('p2', { start: 1000 }))[0]).not.toHaveProperty('ms');
+    const codex = stream().line(JSON.stringify({ type: 'item.completed', item: { id: 'r1', type: 'reasoning', text: 'Look first.' } }));
+    expect(codex[0]).not.toHaveProperty('ms');
+  });
+
   it('reads the OpenCode sample', () => {
     const steps = stream('cli-opencode');
     const records = fixtureLines('sample-opencode.jsonl').flatMap((line) => steps.line(line));

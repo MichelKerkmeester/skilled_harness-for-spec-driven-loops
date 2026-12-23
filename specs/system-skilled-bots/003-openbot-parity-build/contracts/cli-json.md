@@ -9,7 +9,7 @@ trigger_phrases:
   - "workflow check json"
 importance_tier: "important"
 contextType: "implementation"
-version: 1.2.0.0
+version: 1.3.0.0
 ---
 
 # The `--json` output of every `bots` verb
@@ -87,9 +87,30 @@ A reader that goes away is noticed at the next line written, because a pipe repo
 
 Wrong use: `--run`, `--after` and `--jsonl` without `--follow` say `--<name> needs --follow`. `--follow` with `--json` or `--answered` says `--follow takes no --<name>`. A bad value says `--run takes a run id` or `--after takes a whole number`. With `--json` on the line the answer is the usage object on stdout, as for every verb. A runtime built before the switch answers `bots: unknown option: --follow` with exit 2. A reader takes that first line to mean the runtime has no live view. [SOURCE: .skilled/bin/bots.cjs, followVerb] [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-follow.ts]
 
-A `working` row of `bots activity --json`, and the `progress` of a working run entry in `bots show <bot> --json`, may carry `progress.step` `{kind, title, since}`, the step the run is at, read from the last 131072 bytes of its `events.jsonl`. All three are strings. `kind` is the tool's kind, `thinking` or `say`. `title` is the tool's title, the word `Thinking` or the first line of what the bot said, cut to 200 characters. `since` is the ISO instant of the first record of that step. The step is the newest running tool call, else the newest tool call, thought or speech. The key is left out when there is no step to show: no file, a link or anything but a regular file, no step yet, an ended run or records of another version. It is also left out inside a bot run, one with `SKILLED_BOT_RUN_ID` set or `AI_SESSION_CHILD=1`, so a bot never reads another bot's step. No text form prints it. The key is additive and the payload version stays `1`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-control.ts, readRunStep]
+A `working` row of `bots activity --json`, and the `progress` of a working run entry in `bots show <bot> --json`, may carry `progress.step` `{kind, title, since, running}`, the step the run is at, read from the last 131072 bytes of its `events.jsonl`. The first three are strings and `running` is a boolean. `kind` is the tool's kind, `thinking` or `say`. `title` is the tool's title or the first line of the thought or of what the bot said, cut to 200 characters. A thought without words gives the word `Thinking`. `since` is the ISO instant of the first record of that step. `running` is true while a tool call is going and false for every other step. The step is the newest running tool call, else the newest tool call, thought or speech. The key is left out when there is no step to show: no file, a link or anything but a regular file, no step yet, an ended run or records of another version. It is also left out inside a bot run, one with `SKILLED_BOT_RUN_ID` set or `AI_SESSION_CHILD=1`, so a bot never reads another bot's step. No text form prints it. The key is additive and the payload version stays `1`. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/run-control.ts, readRunStep]
 
 The four screen verbs are fixed in the screen contract and this file copies nothing from it. A change to one of them is a change to that file first. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/design/contracts.md, the opening paragraph]
+
+A `bots inbox --json` item carries what a card draws beside the words of its question. `question` keeps the text with its `Arguments:` line for older apps. A missing key means an older runtime and opens no yes.
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `asks` | `approval`, `answer` or null | What the question asks for, null on a review and on a notice |
+| `asked` | string | The bare question |
+| `yesNo` | boolean | True when `asks` is `answer` and a plain yes or no settles it |
+| `args` | JSON or null | The parsed action |
+| `masked`, `commandKinds`, `notice`, `changedKeys`, `askedAgain`, `askedAgainAt` | as `records.md` section 1 | |
+| `kindShown` | action kind or null | The kind for `<bot> wants to ...`, null for `<bot> asks` |
+| `clash` | `{row, command, question}` or null | `row` is `other`, `also`, `unsaid` or `not-shown`: how the command differs from the question |
+| `where` | `{kind: checkout or copy, path, branch}` or null | Where the action runs, from the record of the run. `path` has `~` for the home folder |
+| `standing` | `{offer: true, kind, covers: action or place, target, maxHours}` or `{offer: false, because}` or null | What a card may offer |
+| `proposal` | `{bot, type?, fact?, name?, path?, body?, placeholder?, draftPath?, draftDigest?}` or null | For a memory, skill or test item. `draftDigest` stands on a skill only |
+
+`bots show <bot> --answered --json` adds `args`, `asked` and `surface` to each answered item. A bot in `bots status --json` carries `resumePending`, true while an answer waits for its run, and `checkout.waitingElsewhere[]` carries `checkout`, the folder to open or null. `progress.step` also carries `running`.
+
+`bots runs show <run-id> --json` carries `change`, `{state, files, folders, added, removed}` or null when the run kept no copy and could not write. `state` is `read`, `too-large`, `failed` or `not-measured`. Each file has `path`, `status` (`new`, `changed`, `deleted`, `mode` or `link`), `top`, `added`, `removed` and where they apply `linkTo`, `patch` and `cut`. Above 200 files `folders` holds `{path, new, changed, deleted}` and `files` the top group alone. A patch is at most 64 KB, all patches 1 MB and the measurement 30 seconds. Every path and patch is cleaned of stored secrets.
+
+`bots answer <id> <text> --json` prints `{version, itemId, status, requestId, kind, grant, installedSkill}`, where `grant` carries `covers` and `action`. `bots answer <id> --take-back` always prints one document `{"version":1,"id":"<id>","result":"reopened"}`, with `already-started` or `expired` as the other results. `bots grants revoke <id> --json` prints `{version, grantId, reopenedItemId}`.
 
 No other verb takes `--json` in any phase. `bots secret list` prints names and metadata as text only. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/008-vault/spec.md, REQ-003] A phase that gives a verb `--json` adds its row here in the same change.
 
@@ -265,18 +286,23 @@ The one approval the verb wrote, on one line. A refusal from the runtime writes 
 
 ### 3.10 `bots grants list --json`
 
-Every live standing grant of the identity, oldest grant id first: exactly the grants the approval ladder would honour now, so a grant that has ended is not listed. A grants folder that cannot be listed writes the error object of section 5 on stderr and exits 1, and inside a bot run every form of the verb is refused before the parser with exit 2 and nothing on stdout. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/state-root.ts:490-506] [SOURCE: .skilled/bin/bots.cjs:926-971]
+Every live permission of the identity, and with `--all` the ended ones too. A grants folder that cannot be listed writes the error object of section 5 on stderr and exits 1, and inside a bot run every form of the verb is refused before the parser with exit 2 and nothing on stdout. [SOURCE: .skilled/skills/system-skilled-bots/runtime/lib/standing-permission.ts, listPermissions] [SOURCE: .skilled/bin/bots.cjs, grantsVerb]
 
 | Key | Type | Null | Format |
 |-----|------|------|--------|
 | `version` | integer | no | `1` |
-| `grants` | array | no | one object per live grant, `[]` when none |
-| `grants[].grantId` | string | no | `<botId>.<kind>`, the id `bots grants revoke` takes |
-| `grants[].botId` | string | no | the bot the grant lets act |
-| `grants[].kind` | string | no | one of `pay`, `credentials`, `delete`, `send`, `share`, `post` |
-| `grants[].grantedBy` | string | no | the operator who gave the grant |
-| `grants[].grantedAt` | string | no | ISO 8601 UTC |
-| `grants[].expiresAt` | string | no | ISO 8601 UTC, 1 to 24 hours after `grantedAt` |
+| `grants` | array | no | one object per grant, `[]` when none |
+| `grants[].grantId` | string | no | as `records.md` section 18, the id `bots grants revoke` takes |
+| `grants[].botId`, `grants[].kind` | string | no | the bot and the kind of action, `bypass` for a bypass |
+| `grants[].grantedBy`, `grants[].grantedAt`, `grants[].expiresAt` | string | no | the operator and two ISO 8601 UTC instants |
+| `grants[].covers` | string | yes, on a bypass | `action` or `place` |
+| `grants[].action` | string | yes, unless `covers` is `action` | the action it covers |
+| `grants[].target` | object | absent unless `covers` is `place` | `{type, value}` |
+| `grants[].itemId`, `grants[].question` | string | yes | the question that gave it |
+| `grants[].uses`, `grants[].maxUses` | integer | no | answers so far and the limit, 20 |
+| `grants[].lastUsedAt`, `grants[].lastRunId` | string | yes | the last answer it gave |
+| `grants[].state` | string | no | `active` or `ended` |
+| `grants[].endedBecause` | string | yes | why it serves no more |
 
 ### 3.11 `bots setup --check --json`
 

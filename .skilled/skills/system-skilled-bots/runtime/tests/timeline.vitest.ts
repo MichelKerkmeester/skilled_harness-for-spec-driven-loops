@@ -69,6 +69,17 @@ describe('buildTimeline', () => {
     expect(answered[0]).toMatchObject({ kind: 'item', id: 'item-1', answer });
   });
 
+  it('passes on what the inbox read says about a question and where its answer came from', () => {
+    const answer = { text: 'approve', answeredAt: '2026-12-12T09:05:00.000Z', by: 'anna', scope: 'once', surface: 'channel:telegram' };
+    const asked: TimelineItem = { ...item('item-1', 'answered', '2026-12-12T09:01:00.000Z', answer), args: { command: 'rm -r dist' }, asks: 'approval', asked: 'Delete the build?', kindShown: 'delete' };
+    const [answered] = buildTimeline(sources({ items: [asked], answered: true })).entries;
+    expect(answered).toMatchObject({ args: { command: 'rm -r dist' }, asked: 'Delete the build?', asks: 'approval', kindShown: 'delete', surface: 'channel:telegram' });
+    // A read that lacks a field says null, and an open question has no surface.
+    const [open] = buildTimeline(sources({ items: [item('item-2', 'open', '2026-12-12T09:01:00.000Z')] })).entries;
+    expect(open).toMatchObject({ asks: null, where: null, clash: null });
+    expect(open).not.toHaveProperty('surface');
+  });
+
   it('puts the schedule first, folds a fire into it, and keeps queued and finished runs', () => {
     const activity: ActivityPayload = {
       version: 1,

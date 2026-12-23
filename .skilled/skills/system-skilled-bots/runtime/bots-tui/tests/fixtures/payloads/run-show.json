@@ -31,6 +31,29 @@
       "keptReason": "dirty",
       "diffStat": "2 files changed, 14 insertions(+)"
     },
+    "change": {
+      "state": "read",
+      "files": [
+        {
+          "path": "bin/release.sh",
+          "status": "mode",
+          "top": true,
+          "added": 0,
+          "removed": 0
+        },
+        {
+          "path": "docs/notes.md",
+          "status": "changed",
+          "top": false,
+          "added": 14,
+          "removed": 2,
+          "patch": "@@ -1 +1 @@\n-old\n+new\n"
+        }
+      ],
+      "folders": [],
+      "added": 14,
+      "removed": 2
+    },
     "answer": "Drafted the release notes and committed them.\nThe push was rejected because main moved; the tree is kept for a retry.",
     "sinceApproval": {
       "approvedAt": "2026-11-24T19:00:00.000Z",

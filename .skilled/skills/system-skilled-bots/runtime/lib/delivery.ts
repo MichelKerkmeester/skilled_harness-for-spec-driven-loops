@@ -37,18 +37,21 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
-import { chatMayHoldPrompt, chatOnlyNotifies, ESCALATION_WAITING, writeEscalation } from './channel-approval.js';
+import { approvalText } from './approval-text.js';
+import { approvalQuestionOf, chatAsk, chatMayHoldPrompt, chatOnlyNotifies, ESCALATION_WAITING, REJECT_ALONE_CHOICES, writeEscalation, YES_NO_CHOICES } from './channel-approval.js';
 import { readLinks } from './channel-link.js';
 import { enqueueChannel, noticeKey, promptForm, splitChatThread } from './channel-queue.js';
-import { NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY } from './channel.js';
+import { NETWORK_CHANNEL_NAMES, NUMBERED_ANSWERS_ONLY, offersYesNo } from './channel.js';
 import { LOCAL_ONLY } from './definition.js';
 import { collectAllKnownSecrets, findSecretLiteral, NO_UPDATE_EVIDENCE } from './dispatch.js';
-import { readNeedsYouItem } from './needs-you.js';
+import { itemAction, readNeedsYouItem } from './needs-you.js';
+import { runChange } from './run-changes.js';
 import { AWAITING_DECISION, postRunCausesOf, PROVIDER_UNAVAILABLE, pullRequestLine, readRunRecord, writeRunRecord } from './run-record.js';
 import { deliveryClaimFolder, recordFile, STATE_DIR_MODE, writeGenerationStamp } from './state-root.js';
 
+import type { ApprovalChange } from './approval-text.js';
 import type { EscalationTarget } from './channel-approval.js';
-import type { NetworkChannelName } from './channel.js';
+import type { ChannelName, NetworkChannelName } from './channel.js';
 import type { Delivery } from './definition.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { Result } from './repo-config.js';
@@ -286,9 +289,18 @@ export function deliveryMessage(
   return { title: `Skilled bot ${record.identity.botId}`, body: lines.join('\n') };
 }
 
-/** The choices a prompt offers: the item's options, or YES and NO. */
-function choicesOf(item: Pick<NeedsYouItem, 'options'>): string[] {
-  return item.options !== null && item.options.length > 0 ? item.options : ['YES', 'NO'];
+/**
+ * The lines a question that approves nothing ends with. Without choices the
+ * person's own words answer it. The button line stays the last one, because a
+ * mail takes it off by its place.
+ */
+function answerBlock(choices: readonly string[], words: boolean, form: 'buttons' | 'text', numbersOnly: boolean): string {
+  if (choices.length === 0) return words ? 'Type your answer as a reply.' : 'This answer needs words. Open the app to give it.';
+  const lines = [
+    ...(words ? ['You can also type your answer as a reply.'] : []),
+    ...(choices.length === 1 && choices[0] === REJECT_ALONE_CHOICES[0] ? ['Open the app to read it and to say yes.'] : []),
+  ];
+  return [...lines, choiceBlock({ options: offersYesNo(choices) ? null : [...choices] }, form, numbersOnly)].join('\n');
 }
 
 /**
@@ -301,6 +313,42 @@ export function choiceBlock(item: Pick<NeedsYouItem, 'options'>, form: 'buttons'
   const options = item.options;
   if (options === null || options.length === 0) return numbersOnly ? 'Reply 1 for YES or 2 for NO.' : 'Reply YES or NO.';
   return ['Reply with a number:', ...options.map((option, i) => `${i + 1}  ${option}`)].join('\n');
+}
+
+/** One open question as one chat is sent it. */
+export interface ChatMessage {
+  text: string;
+  /** What it may be answered with. Empty when only words answer it. */
+  choices: string[];
+  /** Whether a typed line of the person's own is an answer too. */
+  words: boolean;
+  /** The text for a chat whose buttons are refused, null when the message asks for no press. */
+  fallback: string | null;
+  /** False when nothing this chat can send answers the question, so it holds no prompt. */
+  isAnswerable: boolean;
+}
+
+/**
+ * Write one open question for one chat.
+ *
+ * An approval is the text of `approvalText` and nothing around it, because a
+ * line of its own could push the action over what one message holds. Every
+ * other question stands under the notice of its run.
+ *
+ * @param input.notice - The notice of the run, which the question already stands in.
+ * @param input.change - Measures what the run changed. It is called for an approval alone, because it reads the whole tree.
+ */
+export function chatMessage(input: { item: NeedsYouItem; channel: ChannelName; notice: string; change: () => ApprovalChange | null }): ChatMessage {
+  const { item, channel, notice } = input;
+  const ask = chatAsk(item, channel);
+  if (ask.kind === 'approval') {
+    const { text, choices } = approvalText(approvalQuestionOf(item, input.change()), channel);
+    return { text, choices, words: false, fallback: promptForm(channel, choices) === 'buttons' ? text : null, isAnswerable: true };
+  }
+  const { choices, words } = ask;
+  const form = choices.length === 0 ? 'text' : promptForm(channel, choices);
+  const write = (as: 'buttons' | 'text'): string => `${notice}\n\n${answerBlock(choices, words, as, NUMBERED_ANSWERS_ONLY[channel] === true)}`;
+  return { text: write(form), choices, words, fallback: form === 'buttons' ? write('text') : null, isAnswerable: choices.length > 0 || words };
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -455,17 +503,17 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
     item = found.ok ? found.value : null;
   }
   const message = deliveryMessage(record, item, input.stateRoot, env);
-  const textBlock = item !== null ? choiceBlock(item, 'text') : null;
+  const notice = `${message.title}\n${message.body}`;
   // A run whose child printed a stored value is never delivered, and a vault
   // that cannot be read withholds the send rather than checking against the
   // environment alone. The message's own literal is checked first, because
   // naming the key the message holds is the evidence an operator acts on.
   const leaked = postRunCausesOf(record).some((row) => row.cause === 'secret-in-output');
   const allKnown = collectAllKnownSecrets(env, input.checkoutRoot ?? null, input.stateRoot, input.identity);
-  // The check always runs over the text form whatever a channel draws, so the
-  // only label a chat can show is one the check saw, and a hit withholds the
-  // whole prompt.
-  const checked = textBlock === null ? `${message.title}\n${message.body}` : `${message.title}\n${message.body}\n\n${textBlock}`;
+  // The check runs over the notice, every reply and the whole action whatever a
+  // channel draws of them, so a chat can show nothing the check did not see, and
+  // a hit withholds the whole prompt.
+  const checked = [notice, ...(item?.options ?? []), ...(item === null ? [] : [itemAction(item) ?? ''])].join('\n');
   const secret = allKnown.ok ? findSecretLiteral(checked, allKnown.value) : null;
   mkdirSync(deliveryClaimFolder(input.stateRoot, input.identity), { recursive: true, mode: STATE_DIR_MODE });
 
@@ -481,6 +529,10 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
   };
   const withWriteFailure = (evidence: string | null, failures: string[]): string | null =>
     failures.length === 0 ? evidence : [evidence, `record write failed: ${failures.join('; ')}`].filter((part) => part !== null).join('; ');
+
+  // The whole tree is read for it, so it is measured once and only when a chat is asked for an approval.
+  let measured: { change: ApprovalChange | null } | null = null;
+  const change = (): ApprovalChange | null => (measured ??= { change: runChange(input.stateRoot, record, { env }) }).change;
 
   let sends = 0;
   // The record names where a desktop target went before anything is sent, so a pass that stops early still says so.
@@ -516,19 +568,19 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
           entry.state = 'not-attempted';
           entry.evidence = `channel-not-linked: ${entry.channel} sends only to a chat linked with the host's code`;
         } else {
-          const form = item !== null ? promptForm(entry.channel, choicesOf(item)) : 'text';
           // Nothing comes back from a chat that only notifies, so it can neither hold nor answer a prompt.
           const notifyOnly = chatOnlyNotifies(input.stateRoot, input.identity, { channel: entry.channel, conversation });
           // A notify-only channel gets the title and the outcome on one line, never the body or the question.
-          const text = notifyOnly
-            ? `${message.title}: ${outcomeWord(record)}`
-            : item !== null ? `${message.title}\n${message.body}\n\n${choiceBlock(item, form, NUMBERED_ANSWERS_ONLY[entry.channel] === true)}` : `${message.title}\n${message.body}`;
+          const prompt = notifyOnly || item === null ? null : chatMessage({ item, channel: entry.channel, notice, change });
+          const text = notifyOnly ? `${message.title}: ${outcomeWord(record)}` : prompt?.text ?? notice;
           // A prompt that asks for a press carries its text form as the fallback, so a chat whose buttons are refused still gets a prompt it can answer.
-          const fallback = !notifyOnly && item !== null && form === 'buttons' ? `${message.title}\n${message.body}\n\n${choiceBlock(item, 'text', NUMBERED_ANSWERS_ONLY[entry.channel] === true)}` : null;
+          const fallback = prompt?.fallback ?? null;
+          // A chat that cannot send the answer back is told of the question and never holds it, so the prompt stays with one that can.
+          const holdsNothing = notifyOnly || prompt?.isAnswerable === false;
           const key = noticeKey(input.runId, entry.channel);
           if (escalateAfterMs !== null && holderQueued) {
             // The send waits for escalation, which records its own outcome on this entry once it goes out.
-            waiting.push({ entry, target: { channel: entry.channel, conversation, chatThreadId: threadId, text, notifyOnly, ...(fallback !== null ? { fallback } : {}) } });
+            waiting.push({ entry, target: { channel: entry.channel, conversation, chatThreadId: threadId, text, notifyOnly: holdsNothing, ...(fallback !== null ? { fallback } : {}) } });
             entry.state = 'not-attempted';
             entry.evidence = ESCALATION_WAITING;
             persist();
@@ -541,7 +593,7 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
             channel: entry.channel,
             conversationId: conversation,
             text,
-            itemId: notifyOnly ? null : entry.itemId ?? null,
+            itemId: holdsNothing ? null : entry.itemId ?? null,
             runId: input.runId,
             chatThreadId: threadId,
             rich: fallback !== null && entry.itemId !== undefined && entry.itemId !== null ? { kind: 'buttons', fallback } : null,
@@ -558,7 +610,7 @@ export function deliverRecord(input: DeliverInput): Result<DeliverOutcome> {
             // The entry reads queued until the drain writes its final state, so no reader sees a prompt as delivered before the platform took it.
             entry.state = state === 'delivered' || state === 'failed' || state === 'unknown' ? state : 'queued';
             entry.evidence = key;
-            if (!notifyOnly && !holderQueued && chatMayHoldPrompt(input.stateRoot, input.identity, { channel: entry.channel, conversation })) {
+            if (!holdsNothing && !holderQueued && chatMayHoldPrompt(input.stateRoot, input.identity, { channel: entry.channel, conversation })) {
               holderQueued = true;
               firstHolder = { channel: entry.channel, conversation };
             }

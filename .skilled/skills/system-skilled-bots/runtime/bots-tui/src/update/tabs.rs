@@ -15,7 +15,7 @@ use crate::ids::BotId;
 use crate::model::BoardRow;
 use crate::state::{
     capture_page, fresh_page, neighbour_after_close, restore_page, step_tab, tab_order, Effect,
-    OverlayView, State,
+    State,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -45,6 +45,9 @@ pub(super) fn swap_page(state: &mut State, bot: &BotId) {
             let page = capture_page(state);
             if !previewing || state.tabs.open.contains(&shown) {
                 state.tabs.open_tab(&shown);
+                state.tabs.keep_page(&shown, page);
+            } else if !page.draft.is_empty() {
+                // Words typed before the list came up belong to the bot it opened on.
                 state.tabs.keep_page(&shown, page);
             }
         }
@@ -76,9 +79,7 @@ fn leave_card(state: &mut State) {
     if state.overlay.is_none() || !state.overlay_view.on_card {
         return;
     }
-    super::overlay::keep_typed_answer(state);
-    state.overlay = None;
-    state.overlay_view = OverlayView::default();
+    super::overlay::close_prompt(state);
 }
 
 /// Steps to the tab after the shown one, or before it, wrapping. One tab steps nowhere.

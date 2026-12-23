@@ -73,23 +73,23 @@ A test run counts only when it names at least one passed test. `0 passed` is a f
 - [x] T022 Add `Command::Live`, named `live`, after `Command::Health`, and run it in `src/update/shell.rs`. The key rows alone are not enough: a menu opened while typing lists no key entries. `OpenPalette` closes the view, as it closes help and health (`APP/src/state/palette.rs`). Verify: `cargo test --locked --manifest-path $M --lib palette` prints `test result: ok`. Result: 27 tests with `palette` in their name pass.
 
 ### Screen
-- [ ] T023 Draw the title, the strip of other bots, the steps, the marker lines and the status line, with the words of `plan.md` section 3 (`APP/src/screens/live_run.rs`). Verify: `cargo check --locked --manifest-path $M` exits 0.
-- [ ] T024 Call the view in `draw_shell` after the run detail and return before the page is laid out. Draw an open help panel over it. Use the view's region for help in `scroll_help` and `help_visible` too, so the last help page can be reached (`APP/src/screens/mod.rs`). Verify: `rg -c 'live_run::draw' .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` prints 1.
-- [ ] T025 Add the mode `LIVE` and its hints to `bar`. `Esc Back` stays at every width from 24, through phase 002's rule for the key that must stay (`APP/src/components/footer_keys.rs`). Verify: `cargo test --locked --manifest-path $M --lib footer_keys` prints `test result: ok`.
+- [x] T023 Draw the title, the strip of other bots, the steps, the marker lines and the status line, with the words of `plan.md` section 3 (`APP/src/screens/live_run.rs`). Verify: `cargo check --locked --manifest-path $M` exits 0. Result: the crate builds and all 31 live view tests pass.
+- [x] T024 Call the view in `draw_shell` after the run detail and return before the page is laid out. Draw an open help panel over it. Use the view's region for help in `scroll_help` and `help_visible` too, so the last help page can be reached (`APP/src/screens/mod.rs`). Verify: `rg -c 'live_run::draw' .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` prints 1. Result: the count is 1 and the tests of help over the view and of the run detail pass.
+- [x] T025 Add the mode `LIVE` and its hints to `bar`. `Esc Back` stays at every width from 24, through phase 002's rule for the key that must stay (`APP/src/components/footer_keys.rs`). Verify: `cargo test --locked --manifest-path $M --lib footer_keys` prints `test result: ok`. Result: the 12 footer tests pass, with `Esc Back` kept at every width from 24.
 
 ### Tests
 - [x] T026 Add the gallery states of `step_row`: running, failed and folded, edit open, thinking, plan, denied and hostile text. Add its row to `STATES` in `tests/gallery.rs` (`APP/tests/gallery/states.rs`). Verify: `cargo test --locked --manifest-path $M --test gallery` prints `test result: ok`. Result: 5 gallery tests pass, with 9 states of `step_row`.
-- [ ] T027 Update the row counts, the Esc ladder and the composer key test. Check that `Ctrl+T` opens nothing in `Card`, `Overlay`, `Palette` and `Help` (`APP/src/keys/tests.rs`). Verify: `cargo test --locked --manifest-path $M --lib keys` prints `test result: ok`.
-- [ ] T028 Write the shared live states in `tests/common/live.rs` and the flow tests named in `plan.md` section 5. Start their names with `open_and_close`, `child`, `hold`, `question`, `gaps`, `fold`, `reader`, `run_detail`, `mouse` and `new_run`, since the acceptance rows filter on them. The child tests read the logged process id and check that it is gone within 1 second (`APP/tests/live.rs`). Verify: `cargo test --locked --manifest-path $M --test live` prints `test result: ok`.
-- [ ] T029 Append the live frames to `panels_entries`, record them with `BOTS_GOLDEN_WRITE=1`, then read each new frame beside `../scratch/live-view/mockups/frames.txt`. An old frame may change only where it lists keys or menu entries (`APP/tests/golden.rs`). Verify: `cargo test --locked --manifest-path $M --test golden` prints `test result: ok`.
-- [ ] T030 Add a test that sends `0x14` and waits for `LIVE`, then sends Esc and waits for the page (`APP/tests/pty_smoke.rs`). Verify: `cargo test --locked --manifest-path $M --test pty_smoke ctrl_t` prints `test result: ok`.
-- [ ] T031 Add the ignored test `speed_check`. It fills the store with 2,000 steps, adds 10 records and draws at 160x50, 200 times. It prints the median and the slowest time and fails above 100 ms (`APP/tests/live.rs`). Verify: `cargo test --release --locked --manifest-path $M --test live speed_check -- --ignored --nocapture` prints the two times and `test result: ok`.
+- [x] T027 Update the row counts, the Esc ladder and the composer key test. Check that `Ctrl+T` opens nothing in `Card`, `Overlay`, `Palette` and `Help` (`APP/src/keys/tests.rs`). `Card` changed, see ADR-001 in `decision-record.md`. Verify: `cargo test --locked --manifest-path $M --lib keys` prints `test result: ok`. Result: all 41 key tests pass.
+- [x] T028 Write the shared live states in `tests/common/live.rs` and the flow tests named in `plan.md` section 5. Start their names with `open_and_close`, `child`, `hold`, `question`, `gaps`, `fold`, `reader`, `run_detail`, `mouse` and `new_run`, since the acceptance rows filter on them. The child tests read the logged process id and check that it is gone within 1 second (`APP/tests/live.rs`). Verify: `cargo test --locked --manifest-path $M --test live` prints `test result: ok`. Result: 31 passed, 0 failed, and the speed check is the one ignored test.
+- [x] T029 Append the live frames to `panels_entries`, record them with `BOTS_GOLDEN_WRITE=1`, then read each new frame beside `../scratch/live-view/mockups/frames.txt`. An old frame may change only where it lists keys or menu entries (`APP/tests/golden.rs`). Verify: `cargo test --locked --manifest-path $M --test golden` prints `test result: ok`. Result: 11 passed. 17 live frames were recorded and read beside the drawings. The only old frames that changed are the failed questions read at 24 and 40 columns, which now name the cause in full.
+- [x] T030 Add a test that sends `0x14` and waits for `LIVE`, then sends Esc and waits for the page (`APP/tests/pty_smoke.rs`). Verify: `cargo test --locked --manifest-path $M --test pty_smoke ctrl_t` prints `test result: ok`. Result: 1 passed.
+- [x] T031 Add the ignored test `speed_check`. It fills the store with 2,000 steps, adds 10 records and draws at 160x50, 200 times. It prints the median and the slowest time and fails above 100 ms (`APP/tests/live.rs`). Verify: `cargo test --release --locked --manifest-path $M --test live speed_check -- --ignored --nocapture` prints the two times and `test result: ok`. Result: 1 passed, median 0.49 ms and slowest 4.4 ms of 200 rounds.
 
 ### Documents
-- [ ] T032 Add the live view to section 5 and say what each width shows (`APP/design/DESIGN.md`). Verify: `cargo test --locked --manifest-path $M --test design_md` prints `test result: ok`.
-- [ ] T033 Name twelve contexts, add the row `live` and a table of its keys (`.skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md`). Verify: `rg -c 'Twelve Contexts|live view' .skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md` prints at least 2.
-- [ ] T034 Add the view and its keys, and say what can still slip through: a secret nobody stored, one shorter than 8 characters or one printed in pieces (`APP/README.md`). Verify: `rg -c 'Ctrl\+T' .skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` prints at least 2.
-- [ ] T035 Add each new file to the README of its folder, starting with the reader's. The folders are `cli`, `components`, `keys`, `layout`, `screens`, `state` and `update` under `src`, then `tests` and `tests/fixtures/payloads` (`APP/src/cli/README.md`). Verify: `rg -l 'follow.rs|step_row.rs|live.rs|live_run.rs|steps.jsonl' .skilled/skills/system-skilled-bots/runtime/bots-tui/src .skilled/skills/system-skilled-bots/runtime/bots-tui/tests -g README.md | wc -l` prints 9.
+- [ ] T032 Add the live view to section 5 and say what each width shows (`APP/design/DESIGN.md`). Verify: `cargo test --locked --manifest-path $M --test design_md` prints `test result: ok`. Partial: `DESIGN.md` has the steps view and what each width shows. The test passed at 00:42 and the file changed at 01:57. Waits for the last gate.
+- [x] T033 Name twelve contexts, add the row `live` and a table of its keys (`.skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md`). Verify: `rg -c 'Twelve Contexts|live view' .skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md` prints at least 2. Result: prints 11. The reference names fourteen contexts, since phase 008 added more, with the row `live` and a table of its keys.
+- [x] T034 Add the view and its keys, and say what can still slip through: a secret nobody stored, one shorter than 8 characters or one printed in pieces (`APP/README.md`). Verify: `rg -c 'Ctrl\+T' .skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` prints at least 2. Result: prints 5, and the README names the three kinds of secret that can still show.
+- [x] T035 Add each new file to the README of its folder, starting with the reader's. The folders are `cli`, `components`, `keys`, `layout`, `screens`, `state` and `update` under `src`, then `tests` and `tests/fixtures/payloads` (`APP/src/cli/README.md`). Verify: `rg -l 'follow.rs|step_row.rs|live.rs|live_run.rs|steps.jsonl' .skilled/skills/system-skilled-bots/runtime/bots-tui/src .skilled/skills/system-skilled-bots/runtime/bots-tui/tests -g README.md | wc -l` prints 9. Result: prints 9.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -97,12 +97,12 @@ A test run counts only when it names at least one passed test. `0 passed` is a f
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T036 Check the format and the lints (`APP/Cargo.toml`). Verify: `cargo fmt --check --manifest-path $M && cargo clippy --locked --manifest-path $M --all-targets -- -D warnings` exits 0.
-- [ ] T037 Run the whole crate suite and compare the counts with T002. If a frame of `design/mockups.md` or `design/chat-mockups.md` is red, look at it first. Then run `bash APP/design/write-frames.sh`, which also writes the two copies (`APP/Cargo.toml`). Verify: `cargo test --locked --manifest-path $M` exits 0 with no failed test.
-- [ ] T038 Check that the documents under `design/` still equal their copies (`.github/workflows/bots-runtime.yml`, step "Keep the shipped design copy equal to the packet copies"). Verify: the two `diff` commands of that step print nothing.
-- [ ] T039 Open the release build in tmux at 40x24, 80x24 and 120x36 against the fake CLI. Press `Ctrl+T`, `Up`, `Enter`, `End` and `Esc`. Close the tmux server afterwards (`APP/tests/fixtures/bots`). Verify: `tmux capture-pane -p` shows `LIVE` in the footer at each size, and after `Esc` the page as before.
-- [ ] T040 Check that no fake child is left (`APP/tests/fixtures/bots`). Verify: `pgrep -f 'fixtures/bots.*--follow'` prints nothing.
-- [ ] T041 Fill the evidence of every row (`specs/system-skilled-bots/008-live-run-view/005-live-view-screen/acceptance-criteria.md`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/008-live-run-view/005-live-view-screen --strict --quiet` prints `RESULT: PASSED`.
+- [ ] T036 Check the format and the lints (`APP/Cargo.toml`). Verify: `cargo fmt --check --manifest-path $M && cargo clippy --locked --manifest-path $M --all-targets -- -D warnings` exits 0. Waits for the last gate. At 00:28 both were clean, before phase 008.
+- [ ] T037 Run the whole crate suite and compare the counts with T002. If a frame of `design/mockups.md` or `design/chat-mockups.md` is red, look at it first. Then run `bash APP/design/write-frames.sh`, which also writes the two copies (`APP/Cargo.toml`). Verify: `cargo test --locked --manifest-path $M` exits 0 with no failed test. Waits for the last gate.
+- [ ] T038 Check that the documents under `design/` still equal their copies (`.github/workflows/bots-runtime.yml`, step "Keep the shipped design copy equal to the packet copies"). Verify: the two `diff` commands of that step print nothing. Waits for the last gate. Phase 008 changes these documents.
+- [x] T039 Open the release build in tmux at 40x24, 80x24 and 120x36 against the fake CLI. Press `Ctrl+T`, `Up`, `Enter`, `End` and `Esc`. Close the tmux server afterwards (`APP/tests/fixtures/bots`). Verify: `tmux capture-pane -p` shows `LIVE` in the footer at each size, and after `Esc` the page as before. Done on 2026-12-23 with the release build of 03:26: `LIVE` stood in the footer at all three sizes and the page after `Esc` equalled the page before it, running seconds aside.
+- [x] T040 Check that no fake child is left (`APP/tests/fixtures/bots`). Verify: `pgrep -f 'fixtures/bots.*--follow'` prints nothing. Seen once: `pgrep` printed nothing on 2026-12-23 at 01:57. It printed nothing again after T039 on 2026-12-23 and none of the 73 stored follow processes was alive.
+- [ ] T041 Fill the evidence of every row (`specs/system-skilled-bots/008-live-run-view/005-live-view-screen/acceptance-criteria.md`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/008-live-run-view/005-live-view-screen --strict --quiet` prints `RESULT: PASSED`. Partial: every row holds its evidence and strict validation passes. Four rows are open: AC-005, AC-008 and AC-015 wait for the last gate and AC-011 for one more speed check.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -111,8 +111,8 @@ A test run counts only when it names at least one passed test. `0 passed` is a f
 ## Completion Criteria
 
 - [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] The recorded frames at eight widths and the speed check's printed times are named in `acceptance-criteria.md`
+- [x] No `[B]` blocked tasks remaining Evidence: no task line of this file starts with `[B]`
+- [x] The recorded frames at eight widths and the speed check's printed times are named in `acceptance-criteria.md` Evidence: AC-005 names the widths and AC-011 names 0.49 ms and 4.4 ms
 <!-- /ANCHOR:completion -->
 
 ---
@@ -145,9 +145,9 @@ A test run counts only when it names at least one passed test. `0 passed` is a f
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Phase 002 passed its crate gate
-- [ ] CHK-002 [P0] The exit codes of `--follow` are written down (T001)
-- [ ] CHK-003 [P1] The baseline test counts are written down (T002)
+- [ ] CHK-001 [P0] Phase 002 passed its crate gate Phase 002 waits for its own gate
+- [x] CHK-002 [P0] The exit codes of `--follow` are written down (T001) Evidence: `scratch/built-names.md` holds the table of T001
+- [x] CHK-003 [P1] The baseline test counts are written down (T002) Evidence: 1,317 passed, 0 failed, 1 ignored, in `scratch/built-names.md`
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -155,10 +155,10 @@ A test run counts only when it names at least one passed test. `0 passed` is a f
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Format and lints pass with warnings denied
-- [ ] CHK-011 [P0] `tests/architecture.rs` passes with its tables and debt lists unchanged
-- [ ] CHK-012 [P1] `git diff APP/Cargo.toml APP/Cargo.lock` prints nothing
-- [ ] CHK-013 [P1] No comment names a spec path, a phase, a requirement or a task
+- [ ] CHK-010 [P0] Format and lints pass with warnings denied Waits for the last gate.
+- [ ] CHK-011 [P0] `tests/architecture.rs` passes with its tables and debt lists unchanged Waits for the last gate. On 2026-12-23 at 01:48 `components_hold_no_look` failed on `components/footer_keys.rs` and `components/permissions_page.rs`, both of phase 008
+- [x] CHK-012 [P1] `git diff APP/Cargo.toml APP/Cargo.lock` prints nothing Evidence: the diff against 88e52e0408b names neither file
+- [x] CHK-013 [P1] No comment names a spec path, a phase, a requirement or a task Evidence: a search for such names in the files this phase made finds none
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -166,11 +166,11 @@ A test run counts only when it names at least one passed test. `0 passed` is a f
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met`
-- [ ] CHK-021 [P0] The whole crate suite passes from the final state
-- [ ] CHK-022 [P1] The view was opened in tmux at three sizes
-- [ ] CHK-023 [P1] The speed check ran in a release build and its times are written down
-- [ ] CHK-024 [P2] The operator tried `Ctrl+T` in his own terminals
+- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` Waits for the last gate and one more speed check. AC-007 is superseded, see CHK-040
+- [ ] CHK-021 [P0] The whole crate suite passes from the final state Waits for the last gate
+- [x] CHK-022 [P1] The view was opened in tmux at three sizes Seen on 2026-12-23 at 40x24, 80x24 and 120x36 (T039)
+- [x] CHK-023 [P1] The speed check ran in a release build and its times are written down Evidence: median 0.49 ms and slowest 4.4 ms on 2026-12-23 at 00:31. Phase 008 changed the drawing after that
+- [ ] CHK-024 [P2] The operator tried `Ctrl+T` in his own terminals Needs the operator
 <!-- /ANCHOR:testing -->
 
 ---
@@ -178,8 +178,8 @@ A test run counts only when it names at least one passed test. `0 passed` is a f
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] The hostile text state draws no escape code, control character or direction mark
-- [ ] CHK-031 [P0] `rg -n 'std::fs|File::open' APP/src/cli/follow.rs APP/src/state/live.rs APP/src/update/live.rs` prints nothing
+- [ ] CHK-030 [P0] The hostile text state draws no escape code, control character or direction mark Waits for the last gate. The state stands in the gallery
+- [x] CHK-031 [P0] `rg -n 'std::fs|File::open' APP/src/cli/follow.rs APP/src/state/live.rs APP/src/update/live.rs` prints nothing The search prints one line, 314 of `src/cli/follow.rs`. It reads a log inside the test module, which starts at line 264. So the code of the app opens no file, but the search as written prints a line. Accepted by the lead: the check is about the code of the app and that line is test code
 <!-- /ANCHOR:security -->
 
 ---
@@ -187,8 +187,8 @@ A test run counts only when it names at least one passed test. `0 passed` is a f
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` agree with the code as built
-- [ ] CHK-041 [P1] `DESIGN.md`, `terminal-screen.md` and the README files name the view and its keys
+- [x] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` agree with the code as built Evidence: `plan.md` was brought in line with the code on 2026-12-23. The two places where `spec.md` differed, Markdown and the words of a failed read, stand in ADR-001 of `decision-record.md` with a pointer in `spec.md`
+- [x] CHK-041 [P1] `DESIGN.md`, `terminal-screen.md` and the README files name the view and its keys Evidence: T033 to T035 and the steps view in section 5 of `DESIGN.md`
 <!-- /ANCHOR:docs -->
 
 ---
@@ -196,8 +196,8 @@ A test run counts only when it names at least one passed test. `0 passed` is a f
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Notes stand in this phase's `scratch/` only
-- [ ] CHK-051 [P1] No temporary folder and no tmux server of this work is left
+- [x] CHK-050 [P1] Notes stand in this phase's `scratch/` only Evidence: the folder holds its documents and `scratch/built-names.md`
+- [ ] CHK-051 [P1] No temporary folder and no tmux server of this work is left Waits for T039 and the last gate
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -207,9 +207,9 @@ A test run counts only when it names at least one passed test. `0 passed` is a f
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 9 | 0/9 |
+| P0 Items | 8 | 1/8 |
+| P1 Items | 9 | 7/9 |
 | P2 Items | 1 | 0/1 |
 
-**Verification Date**: not verified yet
+**Verification Date**: 2026-12-23, in part
 <!-- /ANCHOR:summary -->

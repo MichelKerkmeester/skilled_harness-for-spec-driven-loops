@@ -1,7 +1,7 @@
 ---
 title: "BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title"
 description: "This scenario proves that a rename the CLI refuses, an empty title, a title over 80 characters, a title holding a stored secret and a conversation with no file, shows the CLI's line on the Chat notice row and changes no title."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title
@@ -46,7 +46,7 @@ A rename the CLI refuses must say why on the screen, or the operator thinks it l
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The screen opens with the message line holding the keys.** The bot page opens in typing mode, so a letter typed there goes into the message. A turn that presses `t` or `d` first presses `Esc` and waits one second, so the screen is at rest and the status bar names `t title`.
+> **A letter on the page is text.** The bot page opens with the message line holding the keys, and at rest a letter starts a message too. So the rename and the conversation's fields are opened from the command menu: `Ctrl+P`, the word `rename` or `fields`, then `Enter`.
 
 ### Commands
 
@@ -98,22 +98,22 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- an empty title
 
-- Action: open the screen at 140 columns by 30 rows on `pb-chat`, press `Esc` and wait one second, press `t`, then `Enter` with nothing typed, and copy the row above the message line.
+- Action: open the screen at 140 columns by 30 rows on `pb-chat`, press `Ctrl+P`, type `rename` and press `Enter`, then press `Enter` again with nothing typed, and copy the row above the message line.
 - Expected: `bots: chat --rename needs a title`.
 
 ### Turn 2 -- a title over 80 characters
 
-- Action: press `t`, type 81 `x` characters (`tmux send-keys -l "$(printf 'x%.0s' $(seq 1 81))"`), press `Enter` and copy the row.
+- Action: open the prompt again from the menu, type 81 `x` characters (`tmux send-keys -l "$(printf 'x%.0s' $(seq 1 81))"`), press `Enter` and copy the row.
 - Expected: `bots: title-too-long: 81 of 80 characters`.
 
 ### Turn 3 -- a title holding a stored secret
 
-- Action: press `t`, type `login zq-planted-7781abc`, press `Enter` and copy the row and the pane caption.
+- Action: open the prompt again from the menu, type `login zq-planted-7781abc`, press `Enter` and copy the row and the pane caption.
 - Expected: the row starts `bots: title-secret`, and the pane caption is still the tab strip naming `helper` and its close mark, with no message count and no conversation title.
 
 ### Turn 4 -- a conversation with no file
 
-- Action: press `Tab`, press `Down` until the page shows `pb-plain`, press `Tab`, then `t`, type `x`, press `Enter` and copy the row.
+- Action: press `Tab`, press `Down` until the page shows `pb-plain`, press `Tab`, open the prompt from the menu, type `x`, press `Enter` and copy the row.
 - Expected: `bots: conversation-missing: pb-plain`.
 
 ### Turn 5 -- nothing was renamed

@@ -21,6 +21,7 @@
       "durable directive",
       "completion criteria",
       "goal binding",
+      "chat and bots list steps decision record",
       "chat and bots list steps implementation summary"
     ],
     "key_topics": [
@@ -37,7 +38,7 @@
       "criteria",
       "packet"
     ],
-    "importance_tier": "normal",
+    "importance_tier": "important",
     "status": "draft",
     "key_files": [
       "spec.md",
@@ -45,11 +46,12 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "lib/README.md",
+      "specs/system-skilled-bots/003-openbot-parity-build/contracts/cli-json.md",
       ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
       "specs/system-skilled-bots/008-live-run-view/shared-contract.md",
-      "specs/system-skilled-bots/003-openbot-parity-build/contracts/cli-json.md",
       "runtime/package.json"
     ],
     "entities": [
@@ -84,6 +86,12 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
@@ -96,6 +104,12 @@
         "source": "derived"
       },
       {
+        "name": "cli-json.md",
+        "kind": "doc",
+        "path": "specs/system-skilled-bots/003-openbot-parity-build/contracts/cli-json.md",
+        "source": "derived"
+      },
+      {
         "name": "terminal-screen.md",
         "kind": "doc",
         "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
@@ -105,12 +119,6 @@
         "name": "shared-contract.md",
         "kind": "doc",
         "path": "specs/system-skilled-bots/008-live-run-view/shared-contract.md",
-        "source": "derived"
-      },
-      {
-        "name": "cli-json.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/003-openbot-parity-build/contracts/cli-json.md",
         "source": "derived"
       },
       {
@@ -190,17 +198,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The bots list leaves the second line of a working bot empty and the chat draws the fixed words `run working`",
     "created_at": "2026-12-22T14:06:36Z",
-    "last_save_at": "2026-12-22T22:20:50.927Z",
+    "last_save_at": "2026-12-23T02:11:04.854Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -209,15 +211,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e1ed873864fa4050e986d654cc1ba6260993f479da61dd688a2e80b91cc1c339",
+    "source_fingerprint": "sha256:d98c28d3e45d1206daeaf919708c93c2c9487f55dc4f3aed0526a5bd41117a39",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f48cd33321422da3fcdf522e0a8394000484e3fda7243c31d534014c344b8026",
-      "plan.md": "adfa6ccbd004a1f02a022af660d4f433dc82d09aaea74dfe13e615ab640c15f4",
-      "tasks.md": "7b809c19ff3539fdb877d759a206c6c653f8b9f2f428c944673229f74b8f40b5",
-      "implementation-summary.md": "e87aa997aefb52bf7736ecf146128a59aac0d23207ec45c240ad8fe48e380d72"
+      "spec.md": "f3a5368677286dae1821201c53a854c9a8d3226d360e89bd3fdf177e1b9c9356",
+      "plan.md": "d9ca02bc329de562b627722577996de56568ccf135eb146141e276ff12fab050",
+      "tasks.md": "8001f578eaa852cc23f7901c878cbfce6d601dd8b7cac202101d2016c4f3fbeb",
+      "decision-record.md": "826dc0982ff0d5132b8d9794d52b865b388b5fff73e9a49d47dec3628b990947",
+      "implementation-summary.md": "840b04a28b7b48387601152b9ea8261888cf33a9e9eb860a985af3c07f5506f1"
     },
     "last_active_child_id": null,
     "last_active_at": null

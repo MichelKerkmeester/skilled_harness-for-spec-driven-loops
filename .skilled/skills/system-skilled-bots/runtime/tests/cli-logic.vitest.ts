@@ -206,7 +206,8 @@ describe('bots status counts what waits elsewhere', () => {
     expect(run.status, run.stderr).toBe(0);
     const payload = JSON.parse(run.stdout) as { checkout: { identity: string; waitingElsewhere: Array<{ identity: string; waiting: number }> } };
     expect(payload.checkout.identity).toBe(IDENTITY);
-    expect(payload.checkout.waitingElsewhere).toEqual([{ identity: 'other/repo', waiting: 2 }]);
+    // The checkout those questions belong to is not registered here, so no path can be named for it.
+    expect(payload.checkout.waitingElsewhere).toEqual([{ identity: 'other/repo', checkout: null, waiting: 2 }]);
     expect(JSON.stringify(payload.checkout)).not.toContain('roadmap');
   });
 });

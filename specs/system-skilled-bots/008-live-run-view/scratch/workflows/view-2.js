@@ -262,6 +262,10 @@ YOUR JOB, in this order:
 Then tick with one short result each what you saw pass: T023 to T025 and T027 to T031 of phase 005, T001, T009 to T016 and T018 to T020 of phase 006, and T002, T011 to T016 and T019 of phase 007.
 ${save('land')}`, { ...O, label: 'land both lines + frames', phase: 'Land' })
 
+// The whole review, the documents and the gate of the live view are done with the design build, which changes the same files.
+const STOP_AFTER_LANDING = true
+if (STOP_AFTER_LANDING) return { landed: land }
+
 // Stage 5
 const HVR = `Before the first markdown write read ${W}/.skilled/skills/sk-doc/ROUTER.md and load what it names. Write short, plain sentences. No em dash, no semicolon and no comma before "and" or "or" in a list. Check each statement against the code. A reviewer may still repair code beside you, so read the final state of what you describe again at the end. Do not run the whole crate suite and do not tick tasks.md: the last builder ticks after a check.`
 const [review, docsDesign, docsGuide] = await parallel([

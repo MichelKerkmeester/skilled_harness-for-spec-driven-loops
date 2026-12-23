@@ -1,7 +1,7 @@
 ---
 title: "BOT-084 -- A copied reply returns through the composer as text or as one chip"
 description: "This scenario proves that a triple click copies the reply's own text and a double click the file path inside it as one word, each leaving `Copied N characters with pbcopy` on the status bar while `pbpaste` in a second shell prints what was taken, that a short paste lands in the composer as its text and a paste over ten lines lands as one chip that one `Backspace` takes whole, and that the send draws the pasted text as typed under its head row with the stand-in reply under it, and the read after exit holds four messages, human, bot, human, bot."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-084 -- A copied reply returns through the composer as text or as one chip
@@ -30,7 +30,7 @@ A reply is the one text the operator does not want to retype: it names the comma
 - Real user request: `Copy a line out of my bot's reply, paste it back into the message box, and send it.`
 - Prompt: `Copy a line out of my bot's reply, paste it back into the message box, and send it.`
 - Expected execution process: build the release binary, write the stand-in reply, open the screen at 100 columns by 30 rows, send `how do I test it?`, triple-click the reply row and read `pbpaste`, double-click the path and read `pbpaste`, press `Enter` and paste the path, stage twelve lines and paste them, press `Backspace`, press `Enter` to send, leave with `Ctrl+D` twice, then read the transcript as JSON.
-- Expected signals: the reply's line `Run cargo test --locked in the crate folder, then open target/release/bots-ui.` whole on one row under its head row `pb-chat`, its words with no mark in front of them. `Copied 78 characters with pbcopy` after the triple click and `pbpaste` printing the reply's own text, the inset left out. `Copied 22 characters with pbcopy` after the double click and `pbpaste` printing the path without the full stop. The composer row `❯ target/release/bots-ui` after the short paste. The chip row `❯ target/release/bots-ui[pasted 12 lines]` and the row `❯ target/release/bots-ui` after one `Backspace`. The working line `⠋ pb-chat · working… 0s · Esc to stop` while the send is out, and the tab strip `pb-chat ×` on the pane's first row, which names the bot and its close mark and carries no count or working word. The human turn `target/release/bots-ui` under its head row `<hh:mm>  You` and the reply again under the tab strip. `exit=0` and four messages, human, bot, human, bot, from the read.
+- Expected signals: the reply's line `Run cargo test --locked in the crate folder, then open target/release/bots-ui.` whole on one row under its head row `pb-chat`, its words with no mark in front of them. `Copied 78 characters with pbcopy` after the triple click and `pbpaste` printing the reply's own text, the inset left out. `Copied 22 characters with pbcopy` after the double click and `pbpaste` printing the path without the full stop. The composer row `❯ target/release/bots-ui` after the short paste. The chip row `❯ target/release/bots-ui[pasted 12 lines]` and the row `❯ target/release/bots-ui` after one `Backspace`. The working line `<hh:mm>  ⠋ working 0s` while the send is out, and the tab strip `pb-chat ×` on the pane's first row, which names the bot and its close mark and carries no count or working word. The human turn `target/release/bots-ui` under its head row `<hh:mm>  You` and the reply again under the tab strip. `exit=0` and four messages, human, bot, human, bot, from the read.
 - Desired user-visible outcome: the operator takes a reply apart with the mouse, hands a piece of it back through the composer, and sees the round trip land on the screen and in the file exactly as selected.
 - Pass/fail: PASS if each click copies the message's own text it marks, the inset left out of the triple click's copy, with the count it names, the short paste lands as its text and the long one as one chip that `Backspace` takes whole, and the send draws the pasted text as typed with the reply under it and the read holds four messages. FAIL if a click copies text the row does not hold or names another count, the short paste draws a chip or the long one draws its own lines, `Backspace` leaves part of a chip, the human turn draws other text than was pasted, or the read holds another count, order or role.
 
@@ -93,7 +93,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the send draws the reply with a row worth copying
 
 - Action: type `how do I test it?` and press `Enter` once, then watch the pane until the reply lands. The composer holds the keys from start-up, so no other key is pressed first.
-- Expected: while typing, the composer draws the draft after its prompt, `❯ how do I test it?`. While the send is out, the working line `⠋ pb-chat · working… 0s · Esc to stop` stands on its own row inside the pane where the reply will land, its mark stepping every 250 ms, and the pane's first row stays the tab strip `pb-chat ×`, which carries no working word.
+- Expected: while typing, the composer draws the draft after its prompt, `❯ how do I test it?`. While the send is out, the working line `<hh:mm>  ⠋ working 0s` stands on its own row inside the pane where the reply will land, its mark stepping every 250 ms, and the pane's first row stays the tab strip `pb-chat ×`, which carries no working word.
 
 - Expected: when the send returns, the operator's turn and the reply draw inside the pane with a blank row between them, under the tab strip `pb-chat ×` that names the bot and its close mark alone, because the pane draws no conversation title and no message count. Each turn opens on its head row, the clock time and `You` on the operator's turn and the clock time and `pb-chat` on the reply, and the words of both start on the column `You` stands in, because the operator's mark is a blank cell and a plain reply opens on no mark:
 
@@ -128,7 +128,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 4 -- the short paste lands in the composer as its text
 
 - Action: press `Enter` once, then paste with the chord the terminal carries, `Cmd+V` on macOS and `Ctrl+Shift+V` in most Linux terminals.
-- Expected: the press drops the selection the double click drew, because `Enter` is one of the keys that clear a selection, and it sends nothing, because the draft is empty and an empty send is dropped. The composer row still reads `❯   Message pb-chat`, the words it draws while it holds the keys, which it has held since the screen chose its bot at start-up.
+- Expected: the press drops the selection the double click drew, because `Enter` is one of the keys that clear a selection, and it sends nothing, because the draft is empty and an empty send is dropped. The composer row still reads `❯ Message pb-chat`, the words it draws while it holds the keys, which it has held since the screen chose its bot at start-up.
 - Expected: the paste lands in the draft at the caret as its text. A paste of ten lines or fewer is never a chip; a paste only draws as the chip `[pasted N lines]` over ten lines. The composer draws the pasted path after its prompt:
 
 ```text
@@ -158,7 +158,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 6 -- the send draws the pasted text as typed and the reply again
 
 - Action: press `Enter` once, then watch the pane until the reply lands.
-- Expected: while the send is out, the working line `⠋ pb-chat · working… 0s · Esc to stop` stands where the reply will land, and the pane's first row stays the tab strip `pb-chat ×`.
+- Expected: while the send is out, the working line `<hh:mm>  ⠋ working 0s` stands where the reply will land, and the pane's first row stays the tab strip `pb-chat ×`.
 
 - Expected: when the send returns, the human turn draws the pasted text as typed, because an operator's turn never draws as markdown, and the reply lands again under its own head row, with the tab strip above it unchanged at `pb-chat ×`. The first exchange stands above these rows, so the block below is the newest exchange rather than the whole transcript from the top down:
 
@@ -185,7 +185,7 @@ rm -rf "$W" && unset -f penv pbots pui
 - The triple click leaves `Copied 78 characters with pbcopy` at the status bar's right end and `pbpaste` prints the reply's own text with the inset left out.
 - The double click leaves `Copied 22 characters with pbcopy` at the status bar's right end and `pbpaste` prints the path without the full stop.
 - The short paste lands as its text, `❯ target/release/bots-ui`, and the twelve-line paste lands as one chip, `❯ target/release/bots-ui[pasted 12 lines]`, which one `Backspace` takes whole.
-- The send leaves the working line `⠋ pb-chat · working… 0s · Esc to stop` while it is out, then the human turn `target/release/bots-ui` under its head row `<hh:mm>  You` and the reply again under the tab strip `pb-chat ×`.
+- The send leaves the working line `<hh:mm>  ⠋ working 0s` while it is out, then the human turn `target/release/bots-ui` under its head row `<hh:mm>  You` and the reply again under the tab strip `pb-chat ×`.
 - `Second Ctrl+D quits` at the status bar's right end on the first press, the shell prompt after the second, and `exit=0` with four messages, human, bot, human, bot, from the read, the third carrying `"text": "target/release/bots-ui"`.
 
 ### Evidence
@@ -201,7 +201,7 @@ Copy the frame that catches the working line of the first send, and the frame wi
 ### Failure Triage
 
 1. `error: manifest path ... does not exist`: the crate is missing, or the release build failed. Read step 1's exit and its output before running any turn.
-2. The screen opens on another tab, or the composer row reads `❯ Enter to type`: the first status read has not landed, or it lists no bot. Wait one poll, then run `pbots status --json` and read the bots it names.
+2. The screen opens on another tab, or the composer names no bot: the first status read has not landed, or it lists no bot. Wait one poll, then run `pbots status --json` and read the bots it names.
 3. The status bar draws no toast after a release: the toast's three seconds passed, or the exit hint held the right end. Read the right end at once after the release, before touching any key.
 4. The triple click toast names a count other than 78: the terminal is narrower than the size note asks, so the reply wrapped and the triple click took the one drawn row under the pointer. Resize to 100 columns by 30 rows and rerun the scenario from a fresh world.
 5. Either count differs from the row it names while the reply is on one row: the stand-in printed a line other than the one this scenario fixes. Read `$W/reply.md` and the block's stand-in lines.

@@ -1,7 +1,7 @@
 ---
 title: "BOT-080 -- A send to a disabled bot draws the refused run's turn and the send's exit line, and the next send after enable works"
 description: "This scenario proves that a chat send to a bot a disabled switch holds is refused by the run and not by the verb, so the line lands and the refusal comes back as the turn `× failed: disabled` with the send's exit line beside `Enter sends it again` on the notice row, and that after `pbots enable` and a refresh the next send lands `● stub done` while the file after exit holds four messages."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-080 -- A send to a disabled bot draws the refused run's turn and the send's exit line, and the next send after enable works
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-080`. It names the switch, the 
 
 The operator builds the release binary, makes a throwaway world holding one chat bot, and disables the bot after the enable, so the runtime's disabled switch holds it. The screen opens on the bot page with the bot already chosen and the composer holding the keys, so the operator types `are you there` and presses `Enter` with no other key. The verb does not refuse the send: a disabled bot is read when the run starts, not when the line is sent, so the line is appended, one run is dispatched, and the run is refused under the disabled switch before any executor starts. The drain appends one bot message whose text is `failed: disabled`, the pane draws that turn under `×`, and it draws the send's exit line beside `Enter sends it again` on the notice row directly above the composer's top rule. The sent line comes back in the draft, because a send whose run failed after the message was appended puts its text back for `Enter` to send again, so the operator clears it with `Ctrl+U` before typing the second line, and the line stays as the newest composer history line.
 
-The operator then enables the bot from a second shell, presses `Esc` and `r` in the screen, and the pane redraws the same two turns. The next send lands the stub's reply `stub done`, and the file after exit holds four messages: the line, the refused run's reply, the second line and the reply.
+The operator then enables the bot from a second shell, runs the menu's `refresh` entry in the screen, and the pane redraws the same two turns. The next send lands the stub's reply `stub done`, and the file after exit holds four messages: the line, the refused run's reply, the second line and the reply.
 
 ### Why This Matters
 
@@ -27,8 +27,8 @@ A disabled bot is the state an operator creates on purpose and then forgets, and
 - Objective: Prove a chat send to a bot a disabled switch holds is refused by the run and not by the verb, so the line lands and the refusal comes back as the turn `× failed: disabled` with the send's exit line beside `Enter sends it again` on the notice row, and that after `pbots enable` and a refresh the next send lands its reply.
 - Real user request: `Send my bot a message while it is disabled, show me the refusal on the screen, then enable it and show me the next message gets through.`
 - Prompt: `Send my bot a message while it is disabled, show me the refusal on the screen, then enable it and show me the next message gets through.`
-- Expected execution process: build the binary, make the world with one chat bot, disable the bot after the enable, open the screen at 80 columns by 24 rows with the composer holding the keys, type `are you there` and press `Enter`, read the refused run's turn, the line back in the draft and the notice row, clear the draft with `Ctrl+U`, enable the bot from a second shell, press `Esc` and `r`, type `still there?` and send it, watch the reply land, leave with `Ctrl+D` twice, then read the transcript as JSON.
-- Expected signals: the pane's first row ` pb-chat ×`, the open-bot tab strip naming the bot the screen has open and the mark that closes its tab, with the schedule line `Schedule   On demand` as the first body row under it. The working line `⠋ pb-chat · working… 0s · Esc to stop` where the reply will land while the send is out. The refused run's turn `× failed: disabled` under its head row `<hh:mm>  pb-chat`. The notice row `× bots: chat --message exited 1: <request id> quarantined: disabled · Enter sends it again`, whose id the row clips with a `…` before the key at 80 columns. The sent line back in the draft as `❯ are you there`, then the composer's words `❯   Message pb-chat` once `Ctrl+U` clears it, with that line kept as the newest history line. `bots: pb-chat no longer disabled` with `exit=0` from the second shell and the same two turns redrawn after `r`. The reply `● stub done` under its head row `<hh:mm>  pb-chat` and the refused send's notice row cleared to a blank row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
+- Expected execution process: build the binary, make the world with one chat bot, disable the bot after the enable, open the screen at 80 columns by 24 rows with the composer holding the keys, type `are you there` and press `Enter`, read the refused run's turn, the line back in the draft and the notice row, clear the draft with `Ctrl+U`, enable the bot from a second shell, press `Esc` and run the menu's `refresh` entry, type `still there?` and send it, watch the reply land, leave with `Ctrl+D` twice, then read the transcript as JSON.
+- Expected signals: the pane's first row ` pb-chat ×`, the open-bot tab strip naming the bot the screen has open and the mark that closes its tab, with the schedule line `Schedule   On demand` as the first body row under it. The working line `<hh:mm>  ⠋ working 0s` where the reply will land while the send is out. The refused run's turn `× failed: disabled` under its head row `<hh:mm>  pb-chat`. The notice row `× bots: chat --message exited 1: <request id> quarantined: disabled · Enter sends it again`, whose id the row clips with a `…` before the key at 80 columns. The sent line back in the draft as `❯ are you there`, then the composer's words `❯ Message pb-chat` once `Ctrl+U` clears it, with that line kept as the newest history line. `bots: pb-chat no longer disabled` with `exit=0` from the second shell and the same two turns redrawn after the menu's `refresh` entry. The reply `● stub done` under its head row `<hh:mm>  pb-chat` and the refused send's notice row cleared to a blank row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
 - Desired user-visible outcome: the operator sees the disabled bot's refusal as a turn that names the reason and a row that names the send's own exit, enables the bot from a second shell, and finds the next message answered.
 - Pass/fail: PASS if the refused run's turn, the notice row with the exit line and `Enter sends it again`, the redraw after the enable and the landed reply all draw as named here, and the read after exit holds the four messages. FAIL if the turn is missing or names another reason word, the notice row is missing or names another line or key, the enable fails, the reply is missing or the file holds another count, order or text.
 
@@ -46,7 +46,7 @@ A disabled bot is the state an operator creates on purpose and then forgets, and
 
 > **Executor stand-in.** `pui` and `pbots` put the shipped test executor first on `PATH`, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. The stub answers every send with the one line `stub done`. The refused first send never reaches it, because the disabled switch is read before any executor starts, so no audit note runs for that send.
 
-> **The size matters.** Open the screen at 80 columns by 24 rows. The header line, the rule under it, the open-bot tab row and the status bar take four rows, so the pane holds 20 text rows, terminal rows minus 4. The open-bot tab row stands on the page's first row. With 8 text rows or fewer the composer is one bare row with no rules, so a failure has no row of its own above the composer and its line moves to the status bar's right end. A terminal under 24 columns or 8 rows draws `Too small · Ctrl+D exit` alone. The longest row this scenario reads is the notice row, and at 80 columns the send's exit line runs past it, because that line names the request the run quarantined. The row clips that id with a `…` and keeps the key label whole.
+> **The size matters.** Open the screen at 80 columns by 24 rows. The header line, the rule under it, the open-bot tab row and the status bar take four rows, so the pane holds 20 text rows, terminal rows minus 4. The open-bot tab row stands on the page's first row. With 8 text rows or fewer the composer is one bare row with no rules, so a failure has no row of its own above the composer and its line moves to the status bar's right end. A terminal under 24 columns or 8 rows draws `Too small · Ctrl+D Exit` alone. The longest row this scenario reads is the notice row, and at 80 columns the send's exit line runs past it, because that line names the request the run quarantined. The row clips that id with a `…` and keeps the key label whole.
 
 > **A send is fast.** The refusal reads a switch under the run's lease and the stub answers in well under a second, so the working line is drawn for a frame at most and a slow eye may never catch it. The turns and the notice row are the pass. The working line is read from the frame that catches it.
 
@@ -94,12 +94,12 @@ rm -rf "$W" && unset -f penv pbots pui
 - Expected: the pane's first row is the open-bot tab strip, which draws ` pb-chat ×` in reverse video: the chosen bot and the mark that closes its tab. No row of the page counts the conversation's messages.
 - Expected: the row under the strip is a plain rule, and the first body row under it is the schedule line, `Schedule   On demand`, the line a bot that runs only when asked draws.
 - Expected: the welcome block stands on the page under the schedule line while the transcript holds no turn, its heading `pb-chat · 1 bot ready` over the line `No run yet`, because the bot has not run. It draws no key line under them and no send line, because a chosen bot's block gives its last run in place of the keys, which the footer already lists.
-- Expected: the composer's row, between its two grey rules, reads `❯   Message pb-chat`, the words a composer draws while it holds the keys and no send is out. Typing goes to `pb-chat` with no key pressed first.
+- Expected: the composer's row, between its two grey rules, reads `❯ Message pb-chat`, the words a composer draws while it holds the keys and no send is out. Typing goes to `pb-chat` with no key pressed first.
 
 ```text
  pb-chat ×
 Schedule   On demand
-❯   Message pb-chat
+❯ Message pb-chat
 ```
 
 The strip stands on the pane's first row and the welcome block stands between the schedule line and the composer row, so the block above quotes those three rows rather than the rows between them. The composer's top rule carries the bot's own name at its left end, after the first two rule cells.
@@ -108,10 +108,10 @@ The strip stands on the pane's first row and the welcome block stands between th
 
 - Action: with the composer focused, type `are you there` and press `Enter` once.
 - Expected: while typing, the composer draws the draft as it was typed, `❯ are you there`, because the words that say what Enter does give way to the text it acts on.
-- Expected: while the send is out, the transcript holds one row, the working line where the reply will land, and no row above it changes, because the tab strip names the open bots and nothing more. The working line reads `⠋ pb-chat · working… 0s · Esc to stop`, where the mark is one of `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`, stepping every 250 ms, and the elapsed label counts whole seconds since the send.
+- Expected: while the send is out, the transcript holds one row, the working line where the reply will land, and no row above it changes, because the tab strip names the open bots and nothing more. The working line reads `<hh:mm>  ⠋ working 0s`, where the mark is one of `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`, stepping every 250 ms, and the elapsed label counts whole seconds since the send.
 
 ```text
-⠋ pb-chat · working… 0s · Esc to stop
+<hh:mm>  ⠋ working 0s
 ```
 
 - Expected: the verb appends the line and dispatches one run, and the run is refused under the disabled switch before any executor starts, so no reply of the stub's kind exists for this send. The drain appends one bot message whose text begins `failed: `, and the transcript draws that turn under the mark `×`, the mark every reply that begins `failed: ` opens on, followed by the reason the run recorded, which is `disabled` for the switch `pbots disable pb-chat` wrote. The transcript then holds the operator's line and the refused turn, and no row of the page counts them.
@@ -133,7 +133,7 @@ The strip stands on the pane's first row and the welcome block stands between th
 
 - Expected: the send appended the line and the run then failed under the switch, so the line comes back in front of the draft: the composer draws `❯ are you there` and `Enter` sends that line again. The notice row keeps its key while a draft is there for `Enter` to send. The line is the newest composer history line too, so `Up` recalls it once it has left the draft.
 - Action: press `Ctrl+U` once, the key that clears the whole draft, and read the composer and the notice row.
-- Expected: the draft is empty and the composer draws its words again, `❯   Message pb-chat`. The notice row keeps the refused send's line and drops its key label, so it reads `bots: chat --message exited 1: <request id> quarantined: disabled` with no failed mark in front of it, and the mark and the key leaving give the sentence the whole row, so the whole id shows and the `…` cuts the cause word instead. The resend key stands only while a draft is there for `Enter` to send.
+- Expected: the draft is empty and the composer draws its words again, `❯ Message pb-chat`. The notice row keeps the refused send's line and drops its key label, so it reads `bots: chat --message exited 1: <request id> quarantined: disabled` with no failed mark in front of it, and the mark and the key leaving give the sentence the whole row, so the whole id shows and the `…` cuts the cause word instead. The resend key stands only while a draft is there for `Enter` to send.
 
 ### Turn 3 -- a second shell enables the bot and a refresh reads the conversation again
 
@@ -147,26 +147,26 @@ node .skilled/bin/bots.cjs enable pb-chat --repo "$W/checkout" 2>/dev/null; echo
 
 - Expected: the enable prints `bots: pb-chat no longer disabled` with `exit=0`, so the switch that held the bot is gone. The world's own config names the state root, so the enable needs `--repo` and nothing else from the first shell.
 - Expected: the screen draws nothing new for the enable. A switch is read when a run starts, not pushed to a running screen, so the pane is unchanged until the operator acts.
-- Action: back in the screen, press `Esc` once, then press `r` once.
-- Expected: `Ctrl+U` left the composer typing with an empty draft, so `Esc` leaves typing first. At rest the row the composer draws reads `❯ Enter to type`, and the notice row's key comes back with the mode as `Enter type`, because at rest `Enter` focuses the composer rather than sending.
+- Action: back in the screen, press `Esc` once, then press `Ctrl+P`, type `refresh` and press `Enter`.
+- Expected: `Ctrl+U` left the composer typing with an empty draft, so `Esc` leaves typing first. At rest the row the composer draws still reads `❯ Message pb-chat`, and the notice row's key comes back with the mode as `Enter Type`, because at rest `Enter` focuses the composer rather than sending.
 
 ```text
-❯ Enter to type
+❯ Message pb-chat
 ```
 
-- Expected: `r` is the refresh key at rest, labeled `r refresh` in help, and it reads every surface again, the transcript included. The pane redraws the same two turns, because a refresh reads, it does not clear a send's line: the notice row keeps standing with the exit line and the key, back as `Enter type` while the chat is at rest.
+- Expected: the menu's `refresh` entry, whose words are `read everything again now`, reads every surface again, the transcript included. The pane redraws the same two turns, because a refresh reads, it does not clear a send's line: the notice row keeps standing with the exit line and the key, back as `Enter Type` while the chat is at rest.
 
 ### Turn 4 -- the next send after the enable lands its reply
 
 - Action: press `Enter` once, type `still there?`, then press `Enter` once.
-- Expected: the first `Enter` puts the composer in typing mode, and the row reads `❯   Message pb-chat` again. The notice row's key leaves while the draft is empty and returns as `Enter sends it again` on the first typed letter, because the resend key stands only while a draft is there for `Enter` to send. The draft then draws as it is typed, `❯ still there?`.
+- Expected: the first `Enter` puts the composer in typing mode, and the row reads `❯ Message pb-chat` again. The notice row's key leaves while the draft is empty and returns as `Enter sends it again` on the first typed letter, because the resend key stands only while a draft is there for `Enter` to send. The draft then draws as it is typed, `❯ still there?`.
 - Expected: while the send is out, the transcript holds the two turns it read and the working line where the reply will land, and no row above the transcript changes.
 
 ```text
 <hh:mm>  pb-chat
      × failed: disabled
 
-⠋ pb-chat · working… 0s · Esc to stop
+<hh:mm>  ⠋ working 0s
 ```
 
 - Expected: this run is not refused, because the switch is gone. The stub answers `stub done`, the drain appends one bot message for the answer, and the turn draws under the reply mark `●` with its head row above it, the fourth message the file will hold.
@@ -187,7 +187,7 @@ node .skilled/bin/bots.cjs enable pb-chat --repo "$W/checkout" 2>/dev/null; echo
 
 - Expected: the notice row is cleared. A send that exits 0 keeps no warning of its own, and an executor's audit note is dropped before a warning is picked, because the note reports how much child output the run kept back and never a failure to show. So the last body row above the composer's top rule is blank, with no failed mark and no `Enter sends it again` standing on it.
 - Expected: the row's presence, not its mark, is what tells the two sends apart. The refused first send wrote no audit note, because no executor started, so its exit line stood on the row until this send cleared it. A row that offers a key draws the failed mark whatever its line means, so the mark the refusal drew was no verdict on the send. Read the transcript to judge a send.
-- Expected: the draft is empty again, because a send that exits 0 puts nothing back, so the composer draws `❯   Message pb-chat`.
+- Expected: the draft is empty again, because a send that exits 0 puts nothing back, so the composer draws `❯ Message pb-chat`.
 
 ### Turn 5 -- the screen is left and the conversation is read
 
@@ -207,22 +207,22 @@ The block above is the four messages reduced to the two keys this scenario reads
 
 ### Expected
 
-- The composer row `❯   Message pb-chat`, the open-bot tab strip ` pb-chat ×` on the pane's first row and the schedule line `Schedule   On demand` under it in the first landed frame, with no row that names the switch and no row that counts the messages.
-- The working line `⠋ pb-chat · working… 0s · Esc to stop` for the frames the first send is out.
+- The composer row `❯ Message pb-chat`, the open-bot tab strip ` pb-chat ×` on the pane's first row and the schedule line `Schedule   On demand` under it in the first landed frame, with no row that names the switch and no row that counts the messages.
+- The working line `<hh:mm>  ⠋ working 0s` for the frames the first send is out.
 - The refused run's turn `× failed: disabled` under its head row `<hh:mm>  pb-chat`.
 - The notice row `× bots: chat --message exited 1: <request id> quarantined: disabled · Enter sends it again` on the last body row above the composer's top rule, with the id clipped by a `…` before the key.
-- The sent line back in the draft as `❯ are you there`, then `Ctrl+U` clearing it to `❯   Message pb-chat` and the row dropping its key, so the whole id shows and the `…` cuts the cause word.
-- `bots: pb-chat no longer disabled` with `exit=0` from the second shell, then the same two turns redrawn after `Esc` and `r`, with the row's key back as `Enter type` at rest.
+- The sent line back in the draft as `❯ are you there`, then `Ctrl+U` clearing it to `❯ Message pb-chat` and the row dropping its key, so the whole id shows and the `…` cuts the cause word.
+- `bots: pb-chat no longer disabled` with `exit=0` from the second shell, then the same two turns redrawn after `Esc` and the menu's `refresh` entry, with the row's key back as `Enter Type` at rest.
 - The reply `● stub done` under its head row `<hh:mm>  pb-chat`, with the refused send's notice row cleared to a blank last body row.
 - `Second Ctrl+D quits` at the status bar's right end on the first press, the shell prompt after the second, and `exit=0` with four messages in the order human, bot, human, bot, whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
 
 ### Evidence
 
-Copy the first landed frame with the open-bot tab strip on its first row, the schedule line under it and the composer row. Copy the frame that catches the working line. Copy the frame with the refused run's turn, its head row, the line back in the draft and the notice row whole, and note the quarantine sentence the exit line carries after its colon and the `…` the row puts in the id. Copy the frame after `Ctrl+U`, with the composer's words back and the row's key gone. Copy the second shell's enable output with its exit. Copy the frame after the refresh, with the row's key back as `Enter type`. Copy the frame with four messages and the reply, and note the blank row where the refusal's line stood. Copy the whole transcript object with `exit=0`, and note the `"by"` of the human messages against the `You` over their turns and the two run ids the bot messages carry.
+Copy the first landed frame with the open-bot tab strip on its first row, the schedule line under it and the composer row. Copy the frame that catches the working line. Copy the frame with the refused run's turn, its head row, the line back in the draft and the notice row whole, and note the quarantine sentence the exit line carries after its colon and the `…` the row puts in the id. Copy the frame after `Ctrl+U`, with the composer's words back and the row's key gone. Copy the second shell's enable output with its exit. Copy the frame after the refresh, with the row's key back as `Enter Type`. Copy the frame with four messages and the reply, and note the blank row where the refusal's line stood. Copy the whole transcript object with `exit=0`, and note the `"by"` of the human messages against the `You` over their turns and the two run ids the bot messages carry.
 
 ### Pass / Fail
 
-- **Pass**: the refused send draws its turn `× failed: disabled` and its notice row with the exit line and `Enter sends it again`, the sent line comes back in the draft and `Ctrl+U` clears it to `❯   Message pb-chat`, the enable prints `bots: pb-chat no longer disabled`, the refresh redraws the same turns, the next send lands `● stub done` on a blank notice row, and the read after exit prints `exit=0` with four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
+- **Pass**: the refused send draws its turn `× failed: disabled` and its notice row with the exit line and `Enter sends it again`, the sent line comes back in the draft and `Ctrl+U` clears it to `❯ Message pb-chat`, the enable prints `bots: pb-chat no longer disabled`, the refresh redraws the same turns, the next send lands `● stub done` on a blank notice row, and the read after exit prints `exit=0` with four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
 - **Fail**: the turn is missing or names another reason word, the notice row is missing or names another line or key, the line does not come back in the draft, the enable fails or prints another word, the reply is missing, a notice row still stands after the reply, or the file holds another count, another order or another text.
 - **Skip**: only when there is no interactive terminal, when `cargo` is missing, or when the release binary fails to build, naming the missing piece as the blocker and the environment as the cause.
 
@@ -240,7 +240,7 @@ Copy the first landed frame with the open-bot tab strip on its first row, the sc
 10. The mark draws as `x`, the bullet as `+` and the separator as `-`: the screen is in its `--ascii` form, so every glyph falls back. Run without `--ascii`.
 11. The working line never appears: the refusal and the stub answer in milliseconds, so the send can return before a frame draws the line. Read the line's source before calling it missing, because the row is built only while a send is out.
 12. The status bar's right end holds `✓ pb-chat done` for five seconds after a run finishes: a run that just finished holds that end, and the refusal's own words stay on the turn and the notice row, which are the rows this scenario reads.
-13. The page names neither the conversation's own title nor a count of its messages: the pane's first row is the open-bot tab strip and the first body row is the schedule line, so the pass reads the turns the transcript holds. The title `are you there` that the list read derives from the conversation's first human line stands in the Detail panel's `title` field, and the count stands in its `messages` field, which `d detail` opens under the transcript.
+13. The page names neither the conversation's own title nor a count of its messages: the pane's first row is the open-bot tab strip and the first body row is the schedule line, so the pass reads the turns the transcript holds. The title `are you there` that the list read derives from the conversation's first human line stands in the Detail panel's `title` field, and the count stands in its `messages` field, which the menu's `fields` entry opens under the transcript.
 
 ---
 
@@ -267,9 +267,9 @@ Copy the first landed frame with the open-bot tab strip on its first row, the sc
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The words the composer draws in each mode, and the hint a send in flight hides |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | The open-bot tab strip that stands on the pane's first row, one tab per open bot, the shown one drawn in reverse video with the mark that closes it and no count of messages |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/schedule_line.rs` | The schedule line, `Schedule   On demand` for a bot that runs only when asked, which is the page's first body row |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | The Detail panel `d detail` opens under the transcript, carrying the conversation's `title` and its `messages` count |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | The Detail panel the menu's `fields` entry opens under the transcript, carrying the conversation's `title` and its `messages` count |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line a send in flight draws where the reply will land |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The `Enter type`, `Esc leave`, `Up` history, `Ctrl+U clear`, `r refresh` and `Ctrl+D exit` rows |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The `Enter Type`, `Esc Read`, `Up` history, `Ctrl+U Clear` and `Ctrl+D Exit` rows |
 | `.skilled/bin/bots.cjs` | `sendMessage` appends the line, drains the request and returns the run's exit |
 | `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts` | The disabled switch read under the run's lease that refuses the run before any executor starts |
 | `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | The single appender: a quarantined chat request appends the bot message whose text is `failed: <reason>` |

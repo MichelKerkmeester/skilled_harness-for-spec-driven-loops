@@ -804,6 +804,35 @@ export function releaseClaim(folders: QueueFolders, name: string): Result<string
 }
 
 /**
+ * Take back a request whose run has not started, by the same rename a drain claims it with, so only one of the two
+ * can have it. A request a run was started for once goes back to where it was, because that run may have acted already.
+ *
+ * @returns `taken` with the request held in the claimed folder until `dropClaim` or `releaseClaim`, `started` when a
+ *   drain has it or a run was started for it, or `absent` when no folder holds it.
+ */
+export function takeWaitingRequest(folders: QueueFolders, name: string): Result<'taken' | 'started' | 'absent'> {
+  if (listInbox(folders).includes(name)) {
+    const claimed = claimRequest(folders, name);
+    if (claimed.ok) {
+      const read = readClaimed(folders, name);
+      if (read.ok && read.value.attempts === 0 && (read.value.recovery ?? null) === null) return { ok: true, value: 'taken' };
+      const released = releaseClaim(folders, name);
+      if (!released.ok) return released;
+      return read.ok ? { ok: true, value: 'started' } : read;
+    }
+    if (claimed.reason !== 'claim-lost') return claimed;
+  }
+  const isKnown = [folders.inbox, folders.claimed, folders.done, folders.quarantine].some((folder) => listFolder(folder).includes(name));
+  return { ok: true, value: isKnown ? 'started' : 'absent' };
+}
+
+/** Remove a request this process claimed, for an answer that was taken back. Nothing of it stays, so the next answer can send it again. */
+export function dropClaim(folders: QueueFolders, name: string): void {
+  rmSync(join(folders.claimed, name), { force: true });
+  removeOwner(folders, name);
+}
+
+/**
  * The wait before one retry or deferral, doubling with each one already
  * counted and never longer than the cap.
  */

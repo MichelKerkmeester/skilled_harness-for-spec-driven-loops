@@ -60,7 +60,8 @@
       "004-pi-and-vibe-steps/goal.md",
       "005-live-view-screen/goal.md",
       "006-chat-and-bots-list-steps/goal.md",
-      "007-step-search-and-depth/goal.md"
+      "007-step-search-and-depth/goal.md",
+      "008-design-perfection/goal.md"
     ],
     "entities": [
       {
@@ -196,13 +197,13 @@
         "source": "derived"
       },
       {
-        "name": "Operator Answers Verbatim",
+        "name": "Lead The",
         "kind": "proper_noun",
         "path": "decision-record.md",
         "source": "derived"
       },
       {
-        "name": "Choose Pi",
+        "name": "Operator Answers Verbatim",
         "kind": "proper_noun",
         "path": "decision-record.md",
         "source": "derived"
@@ -210,7 +211,7 @@
     ],
     "causal_summary": "While a bot works, the operator sees only `run working`",
     "created_at": "2026-12-22T14:06:31Z",
-    "last_save_at": "2026-12-22T22:19:35.732Z",
+    "last_save_at": "2026-12-23T04:35:11.487Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,11 +219,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:e1c7350ad64950bc0ccc96f1af147e5db880970c9c264acd02df340844146b51",
+    "source_fingerprint": "sha256:5081ae95ee255be51096f00c45a5540cf6b4f02e719335a67736ae639848d672",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9d7b1ccd73ce3804c364309ce8924bb1ee5c68cb50ee5c97e4c96e81d9f938a6",
-      "decision-record.md": "ce469d00ec46fc7fce68ed8d152f382a51bf909a63377f509528939d46a064b1"
+      "spec.md": "7a61ff05c45438cc02b6eef2ed9c42536bcdc5f6e31b6e4fb7e1d6ecb7ff57a0",
+      "decision-record.md": "25c97b4ae1ffcd423c886afe41854c104722fb9925472b078b4ef59ee2674b4d"
     },
     "last_active_child_id": "system-skilled-bots/008-live-run-view/002-small-window-fixes",
     "last_active_at": "2026-12-22T17:44:25.002Z"

@@ -118,7 +118,7 @@ impl<'t, B: Backend> App<'t, B> {
     pub fn new(terminal: &'t mut Terminal<B>, program: Program, opts: Options) -> App<'t, B> {
         let (tx, rx) = mpsc::channel::<Msg>();
         // The checkout names this screen's own identity, so it is read before the program moves on.
-        let state = State {
+        let mut state = State {
             // Every clock the screen draws reads the machine's own zone, because a routine's next
             // fire is a time the operator has to act on.
             local_offset: crate::local_offset,
@@ -140,6 +140,8 @@ impl<'t, B: Backend> App<'t, B> {
             // identity, so it is read before the program moves on.
             ..crate::state::start_state(Some(program.repo.to_string_lossy().into_owned()))
         };
+        // An answer given at a terminal carries this name, so the page can say which one was yours.
+        state.timelines.operator = std::env::var("USER").ok().filter(|name| !name.is_empty());
         // The loop thread never starts a process, so every read and write goes to the read worker
         // and every chat send to the chat worker.
         let chat = ChatWorker::spawn(program.clone(), tx.clone());
@@ -377,11 +379,14 @@ impl<'t, B: Backend> App<'t, B> {
                 | Effect::FetchRefresh { .. }
                 | Effect::FetchConversation { .. }
                 | Effect::Answer { .. }
+                | Effect::SendAnswer(_)
+                | Effect::TakeBack { .. }
+                | Effect::TakePermission { .. }
+                | Effect::FetchPermissions { .. }
                 | Effect::Verb { .. }
                 | Effect::ListConversations { .. }
                 | Effect::FetchShow { .. }
                 | Effect::FetchGrants { .. }
-                | Effect::RevokeGrant { .. }
                 | Effect::FetchRun { .. }
                 | Effect::RenameConversation { .. } => {
                     if let Some(worker) = &self.worker {
@@ -414,13 +419,27 @@ impl<'t, B: Backend> App<'t, B> {
         // A quick second or third press on one cell is a double- or triple-click, reduced after
         // the press itself, so the press keeps every meaning a single click has.
         let multi = match msg {
-            Msg::Click { column, row } => self.count_click(column, row, now),
+            Msg::Click { column, row } => {
+                let again = self.presses_footer_again(row, now);
+                let multi = self.count_click(column, row, now);
+                self.state.click_repeats = again || multi.is_some();
+                multi
+            }
             _ => None,
         };
         if let Some(code) = self.feed_one(msg, now) {
             return Some(code);
         }
         multi.and_then(|msg| self.handle(msg))
+    }
+
+    /// Whether a press on the footer follows another one there too fast to be meant for a new hint.
+    /// Any cell of the row counts, because a hand moves the pointer a little between two presses.
+    fn presses_footer_again(&self, row: u16, now: Instant) -> bool {
+        row + 1 == self.state.size.rows
+            && self.last_click.is_some_and(|(at, _, last, _)| {
+                last == row && now.saturating_duration_since(at) <= MULTI_CLICK
+            })
     }
 
     /// Counts a press on a cell against the last one and gives the multi-click it makes.
@@ -781,10 +800,12 @@ impl<'t, B: Backend> App<'t, B> {
         // The frame reached the terminal, so what it drew of the open question counts as seen. A
         // terminal that shrank before the loop heard of it cut the frame, so that one shows nothing.
         let whole = (area.width, area.height) == (self.state.size.cols, self.state.size.rows);
-        self.state.question_seen = match whole {
-            true => crate::layout::chat::question_seen_after(&self.state),
-            false => None,
-        };
+        if whole {
+            crate::layout::chat::card_drawn(&mut self.state);
+            self.state.footer_unseen = false;
+        } else if let Some(card) = self.state.card.as_mut() {
+            card.scrolled();
+        }
         Ok(())
     }
 }
@@ -1013,6 +1034,34 @@ mod tests {
     /// The calls the fixture logged, one per line.
     fn logged(log: &std::path::Path) -> String {
         std::fs::read_to_string(log).unwrap_or_default()
+    }
+
+    /// A second press on the footer counts as a repeat one cell beside the first too, and a press
+    /// elsewhere or after the double click time does not.
+    #[test]
+    fn a_quick_second_press_on_the_footer_repeats_on_any_cell() {
+        let dir = test_dir("footer-press-repeats");
+        let program = test_program(&dir.join("argv.log"), "ok");
+        let mut terminal = test_terminal();
+        let mut app = App::new(&mut terminal, program, Options::default());
+        app.handle(Msg::Resize { cols: 80, rows: 24 });
+        let start = Instant::now();
+        for (first, second, wait, repeats) in [
+            ((12, 23), (13, 23), 200, true),
+            ((12, 23), (13, 23), 501, false),
+            ((12, 20), (13, 20), 200, false),
+            ((12, 20), (12, 23), 200, false),
+        ] {
+            app.last_click = None;
+            for ((column, row), at) in [(first, 0), (second, wait)] {
+                app.feed(
+                    Msg::Click { column, row },
+                    start + Duration::from_millis(at),
+                );
+            }
+            let case = format!("{first:?} {second:?} {wait}");
+            assert_eq!(app.state.click_repeats, repeats, "{case}");
+        }
     }
 
     #[test]
@@ -1700,16 +1749,21 @@ mod tests {
     }
 
     /// A lone key that waits to see whether a run follows reaches the reducer as that key, so a
-    /// single `y` still confirms.
+    /// single `Enter` still confirms and a `y` never does.
     #[test]
     fn tx_10_a_lone_key_on_the_confirm_line_still_confirms() {
         let dir = test_dir("tx-10-confirm-key");
         let mut terminal = test_terminal();
         let mut app = confirming_app(&mut terminal, &dir.join("argv.log"));
         let t0 = Instant::now();
+        app.draw();
         assert_eq!(app.feed(Msg::Key(Key::Char('y')), t0), None);
         assert_eq!(app.flush_burst(t0 + Duration::from_millis(20)), None);
-        assert!(app.state.palette.is_none(), "the single y confirmed");
+        assert!(app.state.palette.is_some(), "a letter confirms nothing");
+        let t1 = t0 + Duration::from_millis(500);
+        assert_eq!(app.feed(Msg::Key(Key::Enter), t1), None);
+        assert_eq!(app.flush_burst(t1 + Duration::from_millis(20)), None);
+        assert!(app.state.palette.is_none(), "the single Enter confirmed");
     }
 
     /// Types a text at one instant into a fresh draft and returns the draft once the run is over.
@@ -1915,6 +1969,16 @@ mod tests {
         assert!(app.takes_text());
         app.state.live = Some(crate::state::LiveView::default());
         assert!(!app.takes_text());
+        // The find takes text, one key at a time, so nothing typed fast in it waits or is a paste.
+        let find = crate::state::LiveFind {
+            typing: true,
+            ..crate::state::LiveFind::default()
+        };
+        app.state.live = Some(crate::state::LiveView {
+            find: Some(find),
+            ..crate::state::LiveView::default()
+        });
+        assert!(!app.takes_text());
     }
 
     /// Quitting ends the child of a follow before the loop returns, though it ignores SIGTERM.
@@ -1996,7 +2060,7 @@ mod tests {
     }
 
     /// A `y` and a return that reach an open ask at one instant are a paste, so they answer
-    /// nothing and the ask stays idle.
+    /// nothing and the ask stays open.
     #[test]
     fn tx_10_a_burst_on_an_open_ask_never_answers() {
         let dir = test_dir("tx-10-ask-burst");
@@ -2037,9 +2101,9 @@ mod tests {
         assert_eq!(app.flush_burst(t1 + Duration::from_millis(200)), None);
         assert!(
             app.state
-                .overlay
+                .card
                 .as_ref()
-                .is_some_and(|overlay| overlay.phase == crate::state::Phase::Idle),
+                .is_some_and(|card| !card.is_closed()),
             "the burst answered the ask"
         );
         assert!(app.settle(Duration::from_secs(10)));

@@ -441,7 +441,7 @@ fn working_entry() -> Entry {
         LINE_COLS,
         1,
         move |frame, area, look| {
-            let line = working_line::line(&state, look, &hello(), usize::from(area.width));
+            let line = working_line::line(&state, look, usize::from(area.width));
             lines(frame, area, vec![line]);
         },
     )

@@ -67,6 +67,8 @@ pub enum Join {
     Space,
     /// The wrap cut a word that had no space to break at.
     Cut,
+    /// The wrap cut a row where this many blanks stand, on either side of the break.
+    Blank(u16),
 }
 
 /// One display line of a rendered reply.
@@ -104,6 +106,12 @@ type Row = Vec<Glyph>;
 // ───────────────────────────────────────────────────────────────────
 
 impl MdLine {
+    /// The cells the quote bars at the start of the line take, the blank after each one included.
+    pub fn bar_cells(&self) -> u16 {
+        let bars = self.segs.iter().filter(|seg| seg.mark == Mark::QuoteBar);
+        u16::try_from(bars.count().saturating_mul(2)).unwrap_or(u16::MAX)
+    }
+
     /// The line's text with every run joined.
     pub fn text(&self) -> String {
         let mut out = String::new();
@@ -270,15 +278,16 @@ fn block_lines(line: &str, tag: &str, width: usize) -> Vec<MdLine> {
     let mut row: Row = Vec::new();
     let mut used = 0usize;
     let mut join = Join::Line;
-    for glyph in glyphs {
+    for (at, &glyph) in glyphs.iter().enumerate() {
         let step = UnicodeWidthChar::width(glyph.0).unwrap_or(0);
         if used.saturating_add(step) > width && !row.is_empty() {
+            let next = cut_join(&row, &glyphs[at..], lines.is_empty());
             lines.push(MdLine {
                 segs: segs_of(&std::mem::take(&mut row)),
                 code: code.clone(),
                 join,
             });
-            join = Join::Cut;
+            join = next;
             used = 0;
         }
         row.push(glyph);
@@ -618,8 +627,8 @@ fn row_lines(glyphs: &[Glyph], width: usize, hang: Option<&str>) -> Vec<MdLine> 
 
 /// Breaks glyphs at a display width, at the last space that fits and hard when there is none.
 ///
-/// The walk breaks at the same column a draft breaks at, so a reply and the draft beside it read
-/// as one column. Each glyph keeps its meaning across a break. The first row takes `first` cells
+/// The walk breaks at spaces as a draft does, except that the space after a word that just fits
+/// needs no cell, since nothing is typed behind it. Each glyph keeps its meaning across a break. The first row takes `first` cells
 /// and every row after it `rest`, so a row that is hung later still fits the width. A wide
 /// character on a row of one cell is the one glyph that still overflows, since it cannot split.
 fn wrap_glyphs(glyphs: &[Glyph], first: usize, rest: usize) -> Vec<(Row, Join)> {
@@ -627,7 +636,7 @@ fn wrap_glyphs(glyphs: &[Glyph], first: usize, rest: usize) -> Vec<(Row, Join)> 
     let mut join = Join::Line;
     let mut row: Row = Vec::new();
     let mut used = 0usize;
-    for &(c, mark) in glyphs {
+    'glyphs: for (index, &(c, mark)) in glyphs.iter().enumerate() {
         let step = UnicodeWidthChar::width(c).unwrap_or(0);
         // The row is read again after a carry, since the tail carried onto a hung row can
         // already fill that narrower row on its own.
@@ -642,6 +651,17 @@ fn wrap_glyphs(glyphs: &[Glyph], first: usize, rest: usize) -> Vec<(Row, Join)> 
                 .iter()
                 .position(|(c, mark)| *c != ' ' && *mark != Mark::Bullet)
                 .unwrap_or(row.len());
+            if c == ' ' && lead < row.len() && row.last().is_some_and(|(c, _)| *c != ' ') {
+                // Blanks at the end of the text open no row of their own.
+                if glyphs[index..].iter().all(|(c, _)| *c == ' ') {
+                    break 'glyphs;
+                }
+                let next = cut_join(&row, &glyphs[index..], rows.is_empty());
+                rows.push((std::mem::take(&mut row), join));
+                join = next;
+                used = 0;
+                continue 'glyphs;
+            }
             match row
                 .iter()
                 .rposition(|(c, _)| *c == ' ')
@@ -650,9 +670,17 @@ fn wrap_glyphs(glyphs: &[Glyph], first: usize, rest: usize) -> Vec<(Row, Join)> 
                 Some(at) => {
                     // The space is dropped and what follows it carries over to the next row.
                     let rest = row.split_off(at + 1);
+                    // The row ends on its last space, so more blanks can only follow it when
+                    // nothing carries over.
+                    let after = if rest.is_empty() {
+                        &glyphs[index..]
+                    } else {
+                        &[]
+                    };
+                    let next = cut_join(&row, after, rows.is_empty());
                     row.truncate(at);
                     rows.push((std::mem::take(&mut row), join));
-                    join = Join::Space;
+                    join = next;
                     row = rest;
                     used = width_of(&row);
                 }
@@ -668,8 +696,9 @@ fn wrap_glyphs(glyphs: &[Glyph], first: usize, rest: usize) -> Vec<(Row, Join)> 
                         used = used.saturating_sub(1);
                         continue;
                     }
+                    let next = cut_join(&row, &glyphs[index..], rows.is_empty());
                     rows.push((std::mem::take(&mut row), join));
-                    join = Join::Cut;
+                    join = next;
                     used = 0;
                 }
             }
@@ -679,6 +708,21 @@ fn wrap_glyphs(glyphs: &[Glyph], first: usize, rest: usize) -> Vec<(Row, Join)> 
     }
     rows.push((row, join));
     rows
+}
+
+/// How the row after a break joins `row`: with the blanks that stand at the break, on either
+/// side of it, because a copy drops the blanks at the ends of a row.
+fn cut_join(row: &[Glyph], rest: &[Glyph], first: bool) -> Join {
+    let trail = row.iter().rev().take_while(|(c, _)| *c == ' ').count();
+    // A blank row after the first had its blanks counted at the break above it.
+    if !first && trail == row.len() {
+        return Join::Cut;
+    }
+    match trail + rest.iter().take_while(|(c, _)| *c == ' ').count() {
+        0 => Join::Cut,
+        1 => Join::Space,
+        blanks => Join::Blank(u16::try_from(blanks).unwrap_or(u16::MAX)),
+    }
 }
 
 /// The display width of a row, so the space a break freed is counted before the next character.
@@ -1067,7 +1111,7 @@ mod tests {
         }
         assert_eq!(
             texts(&lines[1..]),
-            vec!["    three", "    four", "    five", "    six", "    seven"]
+            vec!["    three", "    four", "    five six", "    seven"]
         );
         for line in &lines {
             let drawn = line.text();
@@ -1076,6 +1120,17 @@ mod tests {
                 "{drawn:?} is wider than the pane"
             );
         }
+    }
+
+    /// A word that ends on the last cell stays on its row, since the space after it is not drawn.
+    /// The blanks at the end of a text open no row of their own.
+    #[test]
+    fn a_row_that_just_fits_keeps_its_last_word() {
+        let lines = render("one two three four", 7);
+        assert_eq!(texts(&lines), ["one two", "three", "four"]);
+        assert_eq!(lines[1].join, Join::Space);
+        assert_eq!(texts(&render("- ab cd ef", 7)), ["- ab cd", "  ef"]);
+        assert_eq!(texts(&render("one two   ", 7)), ["one two"]);
     }
 
     /// A list item that is one word wider than the column keeps every character, and no line of

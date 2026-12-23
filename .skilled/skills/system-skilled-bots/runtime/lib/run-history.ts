@@ -23,6 +23,7 @@ import { identityKeys, openIndexInMemory, readIndex, readRecords } from './statu
 
 import type { SinceApproval } from './activity.js';
 import type { InjectionWarning } from './injection-scan.js';
+import type { RunChange } from './run-changes.js';
 import type { DeliveryEntry, PullRequestEvidence, RequestGrant, RunRecord } from './run-record.js';
 import type { GrantIdParts } from './state-root.js';
 import type { RunSummary } from './status-index.js';
@@ -146,6 +147,8 @@ export interface RunDetail {
   runFolder: string;
   /** A tree the run kept, with its branch and what changed in it; null when the run kept none. */
   worktree: { path: string; branch: string | null; keptReason: string | null; diffStat: string | null } | null;
+  /** The files the run changed, measured without the bot's own word for it; null when it kept no copy and could not write. */
+  change: RunChange | null;
   /** The run's final answer, from the copy the post-run scan redacted and checked again; null when there is none. */
   answer: string | null;
   /** The runs of the bot done and failed under the approval now in force, or null when no approval reads. */
@@ -196,8 +199,18 @@ export function sinceApprovalForRun(stateRoot: string, record: RunRecord): Since
   }
 }
 
-/** The detail of one run from its record, the answer, the diff stat and success window a caller read. */
-export function runDetail(record: RunRecord, answer: string | null, diffStat: string | null, sinceApproval: SinceApproval | null = null): RunDetail {
+/** A measured change in the words git counts one in, or null when it was not counted. */
+function diffStatOf(change: RunChange | null): string | null {
+  if (change === null || change.state !== 'read') return null;
+  // Above the most files that are named, the folders count the files that `files` does not name.
+  const count = change.folders.reduce((sum, folder) => sum + folder.new + folder.changed + folder.deleted, change.files.length);
+  if (count === 0) return 'no changes';
+  const lines = (sum: number | null, word: string, sign: string): string => (sum === null || sum === 0 ? '' : `, ${sum} ${word}${sum === 1 ? '' : 's'}(${sign})`);
+  return `${count} file${count === 1 ? '' : 's'} changed${lines(change.added, 'insertion', '+')}${lines(change.removed, 'deletion', '-')}`;
+}
+
+/** The detail of one run from its record, the answer, the measured change and success window a caller read. */
+export function runDetail(record: RunRecord, answer: string | null, change: RunChange | null, sinceApproval: SinceApproval | null = null): RunDetail {
   const tree = record.evidence.worktree;
   const kept = tree !== undefined && tree !== null && tree.disposition === 'kept' && record.evidence.worktreePath !== null;
   const pull = record.evidence.pullRequest ?? null;
@@ -216,7 +229,8 @@ export function runDetail(record: RunRecord, answer: string | null, diffStat: st
     pullRequest: pull,
     pullRequestLine: pull === null ? null : pullRequestLine(pull),
     runFolder: record.evidence.runFolder,
-    worktree: kept ? { path: record.evidence.worktreePath as string, branch: record.evidence.branch, keptReason: tree?.keptReason ?? null, diffStat } : null,
+    worktree: kept ? { path: record.evidence.worktreePath as string, branch: record.evidence.branch, keptReason: tree?.keptReason ?? null, diffStat: diffStatOf(change) } : null,
+    change,
     answer,
     sinceApproval,
     answeredBy: record.answeredBy ?? null,

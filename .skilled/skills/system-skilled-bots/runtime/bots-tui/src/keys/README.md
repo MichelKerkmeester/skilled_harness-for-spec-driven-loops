@@ -16,7 +16,7 @@ version: 2.0.0.0
 
 `keys/` owns the key table. Every binding the one-screen shell accepts is a row here, with the context it binds in, the conditions that gate it, the action it yields and the label the frame draws. A press arrives as a `Key` and `resolve` walks the context stack, so the first row whose context, key and conditions match gives the `Action` the reducer runs. No function in the folder changes the state and none draws a cell.
 
-The four row files split by owner, so a contributor edits the file named for the zone the key belongs to. `shell.rs` holds the panel, page and shared shell keys (focus, bot and tab movement, palette, help, refresh, edit, pause, health, exit, redraw, suspend and the `Esc` rows that step back to the list), `chat.rs` holds the bot page's scroll, typing, send, stash, history, search and title keys, `overlay.rs` holds the question card and prompt keys, and `health.rs` holds the health page's scroll, page and close keys. `mod.rs` holds the types, the conditions, the resolution and the palette's view of the table.
+The six row files split by owner, so a contributor edits the file named for the zone the key belongs to. `shell.rs` holds the panel, page and shared shell keys (focus, bot and tab movement, the next question, taking an answer back, palette, help, the steps, health, exit, redraw, suspend and the `Esc` rows that take a filter off). The letters `a`, `e`, `p` and `r` bind there in the panel alone. The next-question key has a row in every context but the too-small screen. `chat.rs` holds the bot page's scroll and the letter that starts a message, and the message box's typing, send, stash, history and search keys. `overlay.rs` holds the keys of an open question, `health.rs` holds the health page's scroll, page and close keys with `i` for the ids and, on a run's detail, `Ctrl+T` for its steps and `a` to ask why it failed, `live.rs` holds every key of the live view and `permissions.rs` holds the keys of the page of permissions and of the page of another repository. `mod.rs` holds the types, the conditions, the resolution and the palette's view of the table.
 
 The folder holds no look and no size. It names no colour, glyph or width, so a label and a description are the only text it owns. The status bar and the help panel read those labels from this table, so one row is written once and shown wherever it is named.
 
@@ -29,9 +29,11 @@ The crate modules this folder may name are `ids` and `keys` itself, as the impor
 ```text
 keys/
 ├── mod.rs      # the types, the conditions, the resolution and the palette view
-├── chat.rs     # the page's scroll, typing, send, history, search and title keys
-├── health.rs   # the health page's scroll, page and close keys
-├── overlay.rs  # the question card and prompt keys
+├── chat.rs     # the page's scroll and first letter, and the message box's typing, send, history and search keys
+├── health.rs   # the health page's scroll, page, ids and close keys
+├── live.rs     # the live view's keys, one row for each key the page keeps there
+├── overlay.rs  # the keys of an open question
+├── permissions.rs # the keys of the page of permissions and of the page of another repository
 ├── shell.rs    # the panel, page and shared shell keys
 ├── tests.rs    # the table's tests
 └── README.md
@@ -43,14 +45,16 @@ keys/
 
 | File | Key items |
 |---|---|
-| `mod.rs` | `Context`, `Key`, `KeyMatch`, `When`, `FooterLine`, `Row`, `ExitKey`, `Action`, `Cond`, `SelectKey`, `MOUSE_LABELS`, `OPEN_LINK_LABEL`, `MOUSE_HELP`, `rows`, `next_waiting_key`, `resolve`, `resolve_in`, `row_holds`, `acts_off_card`, `label_priority`, `palette_entries`, `palette_entries_in`, `palette_filtered`, `palette_filtered_in`, `palette_action`, `palette_action_in`, `description_of`, `description_in` |
+| `mod.rs` | `Context`, `Key`, `KeyMatch`, `When`, `FooterLine`, `Row`, `ExitKey`, `Action`, `Cond`, `SelectKey`, `MOUSE_LABELS`, `OPEN_LINK_LABEL`, `MOUSE_HELP`, `rows`, `next_waiting_key`, `resolve`, `resolve_in`, `resolving_row`, `row_holds`, `leads`, `label_priority`, `LOWEST_PRIORITY`, `palette_entries`, `palette_entries_in`, `palette_filtered`, `palette_filtered_in`, `palette_action`, `palette_action_in`, `description_of`, `description_in` |
 | `shell.rs` | `SHELL_ROWS`, `STACK_BACK_ROWS`, `SHELL_SPLIT` |
 | `overlay.rs` | `OVERLAY_ROWS` |
 | `chat.rs` | `CHAT_ROWS` |
 | `health.rs` | `HEALTH_ROWS` |
+| `live.rs` | `LIVE_ROWS` |
+| `permissions.rs` | `PERMISSIONS_ROWS` |
 | `tests.rs` | The test body of the `mod tests` that `mod.rs` declares under `#[cfg(test)]` |
 
-`mod.rs` declares the four row modules and re-exports their tables, so the rest of the crate names `keys::SHELL_ROWS` and its siblings without a module path.
+`mod.rs` declares the six row modules and re-exports their tables, so the rest of the crate names `keys::SHELL_ROWS` and its siblings without a module path.
 
 ### One row
 
@@ -66,21 +70,25 @@ keys/
 
 `KeyMatch` is what a row matches: `Exact(key)` for one key, `Digit` for the digits 1 to 9 where 0 never counts and `Printable` for any character that is not a control character. `Key` is the press after the event source maps it, and it carries `Char`, `Alt(char)`, `Ctrl(char)`, the named keys, `ShiftEnter`, `AltEnter` and `CopySelection` beside one `Other` for a key the screen does not bind.
 
-`Context` names the eleven places a press can land: `Main` (the one screen at rest), `Panel` (the bots panel holding the keys), `Page` (the shown bot's page holding the keys at rest), `Card` (the question card answering), `Overlay` (the decision or choice prompt), `Palette` (the command menu), `TooSmall` (below the size floor), `Composer` (the message box typing), `Help` (the help panel), `Detail` (the conversation fields) and `Health` (the health page).
+`Context` names the fourteen places a press can land: `Main` (the one screen at rest), `Panel` (the bots panel holding the keys), `Page` (the shown bot's page holding the keys at rest), `Card` (the open question on the page), `Overlay` (its answer keys), `Palette` (the command menu), `TooSmall` (below the size floor), `Composer` (the message box typing), `Help` (the help panel), `Detail` (the conversation fields), `Health` (the health page), `Live` (the live view of a run's steps), `Permissions` (the page of standing permissions) and `Elsewhere` (the page of a question that waits in another repository). The live view's context stands alone, so each key the page keeps there has a row of its own.
 
-`When` names one condition a row needs beyond its context, and `Cond` holds the facts those conditions read. The conditions cover the prompt's phase (`NoOptions`, `Options`, `NotTyping`, `Typing`, `NotGone`, `NotSending`, `Confirming`, `NotConfirming`, `Bypassing`, `OnCard`, `NotOnCard`, `Armed`, `NotArmed`), the page and panel (`Filtered`, `BotShown`, `TabsMany`, `TabOpen`) and the chat draft (`AfterBackslash`, `EmptyDraft`, `NotHeld`, `Sending`, `NotQueued`, `WordStart`, `FailedRun`). `Cond::default` is the closed and idle screen, which is what a caller uses when it needs the rows that bind there.
+`When` names one condition a row needs beyond its context, and `Cond` holds the facts those conditions read. The conditions cover the prompt's phase (`NotTyping`, `Typing`, `NotSending`, `Confirming`, `NotConfirming`), the page and panel (`Filtered`, `BotShown`, `TabsMany`, `TabOpen`) and the chat draft (`AfterBackslash`, `EmptyDraft`, `NotHeld`, `Sending`, `NotQueued`, `WordStart`, `FailedRun`), a run's detail (`RunOpen`) and a run at work (`AtWork`). `Cond::default` is the closed and idle screen, which is what a caller uses when it needs the rows that bind there.
 
-`Action` is what a key does, and the variants read in groups: focus and selection, the bot and tab order (`NextTab`, `PrevTab`, `CloseTab`, `NextBot`, `PrevBot`), the page and card, the palette, help, health and detail panels, the prompt's answer, the typed line's caret and its deletes, the chat's send, stash, search and history and the way out. `Action::Pick` and `TypeChar` carry a payload slot the pressed character fills, and `Action::Exit` carries the exit key so the first press draws the hint and the second one quits.
+`Action` is what a key does, and the variants read in groups: focus and selection, the bot and tab order (`NextTab`, `PrevTab`, `CloseTab`, `NextBot`, `PrevBot`), the page and card, the palette, help, health and detail panels, the live view's steps and find, the open question's answer, the typed line's caret and its deletes, the chat's send, stash, search and history and the way out. `Action::Pick` and `TypeChar` carry a payload slot the pressed character fills, and `Action::Exit` carries the exit key so the first press draws the hint and the second one quits.
 
 `FooterLine` is where a label lands: `One` and `Two` are the footer's two lines, and `Help` is listed in the help panel and drawn on no footer line. `ExitKey` is the two keys that leave the screen, `CtrlC` and `CtrlD`, and `ExitKey::name` is how the exit hint writes one.
 
+### Letters
+
+On the page a letter is text. The printable row of `Context::Page` starts a message while a bot is shown and its message box takes text, and it stands before the rows of `r` and `d`. Those two bind on the page only where no message can be typed. `/` and `?` stand before it and hold while the draft is empty. The rename prompt has no key of its own, the menu opens it.
+
 ### Resolution
 
-`next_waiting_key()` returns the label of the key bound to the next waiting question, such as `Alt+N`, so a line that sends the reader to the next question never types the key itself.
+`next_waiting_key()` returns the label of the key bound to the next waiting question, such as `Ctrl+N`, so a line that sends the reader to the next question never types the key itself.
 
 `resolve(&stack, &key, &cond)` returns the `Action` of the first row that matches, or `None`. It walks the context stack from its first entry, and inside one context it walks the table in the order `rows()` yields. A context nearer the front of the stack therefore wins over one further back, and a row nearer the front of the table wins inside one context. `resolve_in` takes the rows a caller hands it, so a test proves the walk on its own table.
 
-`rows()` yields the tables in this order: `SHELL_ROWS` up to `SHELL_SPLIT`, then `CHAT_ROWS`, then the rest of `SHELL_ROWS`, then `STACK_BACK_ROWS`, `OVERLAY_ROWS` and `HEALTH_ROWS`. `SHELL_SPLIT` is 9 and marks the first shell rows (the focus and panel movement rows), so the chat rows sit between them and the shared shell keys. `STACK_BACK_ROWS` come after the shell rows, so every nearer step takes `Esc` before it goes back to the list.
+`rows()` yields the tables in this order: `SHELL_ROWS` up to `SHELL_SPLIT`, then `CHAT_ROWS`, then the rest of `SHELL_ROWS`, then `STACK_BACK_ROWS`, `OVERLAY_ROWS`, `HEALTH_ROWS`, `LIVE_ROWS` and `PERMISSIONS_ROWS`. `SHELL_SPLIT` is 9 and marks the first shell rows (the focus and panel movement rows), so the chat rows sit between them and the shared shell keys. `STACK_BACK_ROWS` come after the shell rows, so every nearer step takes `Esc` before it goes back to the list.
 
 `action_for` fills the pressed character into the action a row carries. A `Digit` match on a `Pick(_)` row becomes the digit pressed, and a `Printable` match on a `PaletteType(_)` or a `TypeChar(_)` row becomes the character pressed. Any other match returns the row's action unchanged, so a row written without a payload slot keeps the value it holds.
 
@@ -88,13 +96,13 @@ keys/
 
 ### The palette's view
 
-`palette_entries` returns the rows the command menu lists: one row per distinct label, taken from the rows bound in the main context, on the page or on the card, in table order. `palette_entries_in` takes the rows a caller hands it. `palette_filtered` and `palette_filtered_in` narrow that list to the labels whose lowercased text contains the lowercased filter, and they keep the table order so typing a filter never reorders the menu.
+`palette_entries` returns the rows the command menu lists: one row per distinct label, taken from the rows bound in the main context, in the panel or on the page, in table order. `palette_entries_in` takes the rows a caller hands it. `palette_filtered` and `palette_filtered_in` narrow that list to the labels whose lowercased text contains the lowercased filter, and they keep the table order so typing a filter never reorders the menu.
 
 `palette_action` returns the action of the first row with a label that is bound where the menu was opened, because one label can cover several rows. `palette_action_in` takes the rows to search. A label bound nowhere in that stack returns `None`.
 
 `description_of` returns the description of the first row with a label anywhere in the table. `description_in` returns the description of the first row with that label that is bound in one stack and one set of facts, and falls back to the first row with the label anywhere. The stack-aware form exists because one label can name two keys that do different things where each binds, as `Enter` does on the prompt and in the message box.
 
-`label_priority` orders the labels of one footer line. The exit key comes first and the help key next. The ways out, such as a back, a close, a quit and an exit, come next, then Tab, which moves focus between the panel and the page, and then everything else.
+`label_priority` orders the labels of one footer line. The exit key comes first, then the help key and the `Enter` of the place that holds the keys. The ways out, such as a back, a close, a quit and an exit, come next, then Tab, which moves focus between the panel and the page, and then everything else, down to `LOWEST_PRIORITY`.
 
 ### The mouse labels
 
@@ -115,7 +123,7 @@ keys/
 | Row order | The order inside a table is the precedence inside one context, so a row is written beside the rows of its own file and the order of the tables carries the rest. |
 | Test code | `tests.rs` is declared under `#[cfg(test)]`, so `tests/architecture.rs` reads it as test code and never as a source of rows. |
 
-`state/context.rs` builds both halves of a press: `context_stack` returns the contexts the screen stands in and `cond` returns the facts a row reads. `update/mod.rs` calls `resolve` with those two. `components/footer_keys.rs` reads `rows`, `row_holds`, `acts_off_card` and `label_priority`, and `update/overlay.rs` reads `acts_off_card` to tell the keys a card out of the window still takes. `state/help.rs` reads `rows`, `row_holds`, `description_in` and the mouse labels. `state/palette.rs` reads `rows`, `row_holds`, `resolve` and `description_in` to describe the keys its menu offers.
+`state/context.rs` builds both halves of a press: `context_stack` returns the contexts the screen stands in and `cond` returns the facts a row reads. `update/mod.rs` calls `resolve` with those two. `components/footer_keys.rs` reads `rows`, `row_holds` and `label_priority`. `state/help.rs` reads `rows`, `row_holds`, `description_in` and the mouse labels. `state/palette.rs` reads `rows`, `row_holds`, `resolve` and `description_in` to describe the keys its menu offers.
 
 ---
 

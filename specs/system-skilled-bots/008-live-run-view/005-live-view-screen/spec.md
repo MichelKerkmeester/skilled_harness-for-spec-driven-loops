@@ -156,20 +156,20 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 | ID | Requirement |
 |----|-------------|
-| REQ-001 | `Ctrl+T` opens the live view of the shown bot from the bots panel, from its page and while a message is typed. The command menu opens it with `live`. `Ctrl+T`, `Esc` and `Ctrl+C` close it. After closing, the draft, the caret, the chat position and the zone that holds the keys are as they were |
+| REQ-001 | `Ctrl+T` opens the live view of the shown bot from the bots panel, from its page and while a message is typed. The command menu opens it with `live`. `Ctrl+T`, `Esc` and `Ctrl+C` close it. After closing, the draft, the caret, the chat position and the zone that holds the keys are as they were. `Ctrl+C` changed: see ADR-001 in `decision-record.md` |
 | REQ-002 | Records with the same `type` and `id` become one step, and a later record replaces only the fields it carries. Unknown fields and types are ignored. Every record type of the contract has a drawn form, except `usage` and `run`, which feed the title and the status line |
 | REQ-003 | The app runs at most one follow child. That child and its process group are gone within 1 second after the view closes, the shown bot changes, the app quits or the run ends |
 | REQ-004 | The view follows the newest step until the reader moves up or folds a step. Then no new step moves a drawn row, and the status line counts the new steps. `End` follows again |
 | REQ-005 | At 24, 32, 40, 60, 80, 100, 120 and 160 columns, with at least 8 rows, every row fits and the footer names `Esc`. Below 100 columns the view takes the whole screen. From 100 columns the bots panel stays at its left. An ASCII frame holds only ASCII, and a mono frame holds the same symbols as the color frame |
-| REQ-006 | An open question goes first. While a question card or prompt is open, `Ctrl+T` does nothing. When one opens over the live view, the view closes. While a question waits, the view's status line says so and names `Alt+N`, at every width |
-| REQ-007 | Text from a step is drawn as plain text after a second cleaning. No escape code, control character or invisible direction mark reaches a cell. Markdown and links in it stay plain characters |
+| REQ-006 | An open question goes first. While a question card or prompt is open, `Ctrl+T` does nothing. When one opens over the live view, the view closes. While a question waits, the view's status line says so and names `Alt+N`, at every width. Both keys changed: see ADR-001 in `decision-record.md` |
+| REQ-007 | Text from a step is drawn as plain text after a second cleaning. No escape code, control character or invisible direction mark reaches a cell. Markdown and links in it stay plain characters. Thoughts and speech changed: see ADR-001 in `decision-record.md` |
 | REQ-008 | The view says what it does not know. It covers a model that shares no thinking, a runtime that reports a step only at its end, output that was cut, each `gap` record, a run with no steps kept, a run that ended without an `end` record and older steps the app left out |
 
 ### P1 - Required (complete OR user-approved deferral)
 
 | ID | Requirement |
 |----|-------------|
-| REQ-009 | Steps are folded at first. A failed step shows its last lines, an edit up to four changed lines, or two below 60 columns, and any other step one line and a count. `Enter` opens and folds the picked step |
+| REQ-009 | Steps are folded at first. A failed step shows its last lines, an edit up to four changed lines, or two below 60 columns, and any other step one line and a count. `Enter` opens and folds the picked step. The failed step changed: see ADR-001 in `decision-record.md` |
 | REQ-010 | A CLI without `--follow` gives `This bots runtime has no live view yet` and is not asked again in this session. A record with a higher `v` gives a line that asks for a rebuild. A reader that stops early while the run still works is started again with `--after <last seq>` when the next page read lands |
 | REQ-011 | With 2,000 stored steps, one batch of 10 records plus one redraw at 160x50 takes at most 100 ms at the slowest in a release build. The reader sends at most 10 batches per second |
 | REQ-012 | `i` opens the run detail of the followed run, and closing it returns to the view. `Ctrl+T` in a run detail opens the live view of that run, so an older run can be read too |
@@ -233,7 +233,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 - No run yet: a bot that never ran draws `This bot has no run yet.`
 - Maximum input: at step 2,001 the oldest step leaves the store, and the first row says how many earlier steps are not shown
 - Broken line: a line that is not a record is counted, and the view draws one line for it. The reader goes on
-- Failure path: the reader's error line from the CLI stands in the view, cleaned. The steps already read stay
+- Failure path: the reader's error line from the CLI stands in the view, cleaned. The steps already read stay. The error line changed: see ADR-001 in `decision-record.md`
 - Window below 24 columns or 8 rows: the app draws its one size line, as today. The view is still open after the window grows
 <!-- /ANCHOR:edge-cases -->
 

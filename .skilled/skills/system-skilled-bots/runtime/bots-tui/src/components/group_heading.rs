@@ -40,7 +40,7 @@ pub(crate) fn titled_panel_line(
     look: &Look,
 ) -> Line<'static> {
     let ink = look.role(|roles| match group {
-        Group::NeedsYou => roles.mark_needs_you,
+        Group::NeedsYou | Group::Elsewhere => roles.mark_needs_you,
         Group::Failed => roles.flag_failed,
         Group::Working => roles.mark_working,
         Group::Done => roles.mark_done,

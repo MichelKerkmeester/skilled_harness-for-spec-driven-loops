@@ -1,0 +1,1914 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Card Layout
+// ───────────────────────────────────────────────────────────────────
+
+//! The card that asks the operator, as rows with their inks: what a frame draws, where each answer
+//! stands and what the operator saw of the text once that frame is on the screen.
+//!
+//! Every text of a bot goes through `text::shown`, so nothing in it draws as nothing or as more
+//! rows than it has. What was read is taken from the rows built here and from nowhere else, so a
+//! yes can never count for a row that no frame drew.
+
+// ───────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ───────────────────────────────────────────────────────────────────
+
+use std::borrow::{Borrow, Cow};
+use std::cell::RefCell;
+use std::collections::BTreeSet;
+use std::rc::Rc;
+
+use serde_json::Value;
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
+
+use crate::layout::chat::{chat_width, chat_window_rows, page_holds_card};
+use crate::model::{ChangedFile, ChangedFolder, ChangedKey, Expected, RunChange};
+use crate::state::card::{
+    folded_names, view, Answer, Body, Card, Clock, Drawn, Frame, Gate, LastLine, Part, Plan, Room,
+    Sort, View,
+};
+use crate::state::State;
+use crate::style::metrics::QUESTION_PAGE_BELOW;
+use crate::text::draft::{draft_caret, wrap_draft};
+use crate::text::shown::{self, Args, Block, Leaf, Piece, Role};
+use crate::text::wrap_words;
+
+// ───────────────────────────────────────────────────────────────────
+// 2. CONSTANTS
+// ───────────────────────────────────────────────────────────────────
+
+/// The widest a card's box grows on the page.
+const CARD_MAX_WIDTH: usize = 64;
+
+/// The cells for text from which a card names the branch. A pane under 46 cells takes the short
+/// forms, and one blank stands at each side of the text.
+const BRANCH_FROM: usize = 44;
+
+/// The most file names a folded card shows at once.
+const NAMES_SHOWN: usize = 5;
+
+/// The changed lines that stand under the names.
+const LINES_SHOWN: usize = 2;
+
+/// The most names the one row of a folded change spells out.
+const NAMES_FOLDED: usize = 3;
+
+/// The fewest rows a command and the names under it can share.
+const SPLIT_FROM: usize = 3;
+
+/// The cells of a line number in a patch.
+const PATCH_NUMBER: usize = 4;
+
+/// The cells in front of a changed line: its number, a blank, its sign and a blank.
+const PATCH_INDENT: usize = PATCH_NUMBER + 3;
+
+/// The cells in front of an answer up to its number.
+const ANSWER_MARK: usize = 2;
+
+/// The words the runtime writes where the description of a skill is still missing.
+const PLACEHOLDER: &str = "Rewrite this line before the skill goes live.";
+
+const ELLIPSIS: &str = "…";
+
+// ───────────────────────────────────────────────────────────────────
+// 3. TYPES
+// ───────────────────────────────────────────────────────────────────
+
+/// The ink one run of a card row draws in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tone {
+    /// The box, the title and the full rules.
+    Border,
+    /// Words to read.
+    Text,
+    /// The chosen answer.
+    Strong,
+    /// What stands beside the words: a label, the other answers, the last line.
+    Quiet,
+    /// The deadline, line numbers and what cannot be chosen.
+    Faint,
+    /// A danger or a hidden part.
+    Stale,
+    /// The dashed rules.
+    Dash,
+    /// A line that came.
+    Added,
+    /// A line that went.
+    Removed,
+    /// The words that say an answer did not land.
+    Error,
+    /// The sign that opens the line for the operator's words.
+    WordsMark,
+    /// The mark of a folded row.
+    Fold,
+}
+
+/// Some characters in one ink.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Run {
+    /// The characters.
+    pub text: String,
+    /// Their ink.
+    pub tone: Tone,
+}
+
+/// One row of a card.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Line {
+    /// The runs in draw order.
+    pub runs: Vec<Run>,
+}
+
+impl Line {
+    fn one(text: impl Into<String>, tone: Tone) -> Self {
+        Self::default().and(text, tone)
+    }
+
+    fn and(mut self, text: impl Into<String>, tone: Tone) -> Self {
+        self.push(text, tone);
+        self
+    }
+
+    fn push(&mut self, text: impl Into<String>, tone: Tone) {
+        let text = text.into();
+        if !text.is_empty() {
+            self.runs.push(Run { text, tone });
+        }
+    }
+
+    fn pieces(mut self, pieces: &[Piece], tone: Tone) -> Self {
+        for piece in pieces {
+            let tone = if piece.stale { Tone::Stale } else { tone };
+            self.push(piece.text.clone(), tone);
+        }
+        self
+    }
+
+    /// The row as plain text.
+    pub fn text(&self) -> String {
+        self.runs.iter().map(|run| run.text.as_str()).collect()
+    }
+
+    fn width(&self) -> usize {
+        self.runs.iter().map(|run| run.text.width()).sum()
+    }
+
+    /// The row with blanks up to `width`, cut with `…` when it is longer.
+    fn fit(self, width: usize) -> Self {
+        let have = self.width();
+        if have <= width {
+            return self.and(" ".repeat(width - have), Tone::Text);
+        }
+        let mut left = width.saturating_sub(1);
+        let mut cut = Self::default();
+        'runs: for run in self.runs {
+            let mut kept = String::new();
+            for c in run.text.chars() {
+                let cells = c.width().unwrap_or(0);
+                if cells > left {
+                    kept.push_str(ELLIPSIS);
+                    cut.push(kept, run.tone);
+                    break 'runs;
+                }
+                left -= cells;
+                kept.push(c);
+            }
+            cut.push(kept, run.tone);
+        }
+        let have = cut.width();
+        cut.and(" ".repeat(width.saturating_sub(have)), Tone::Text)
+    }
+}
+
+/// What a card shows beside its answers, as the runtime sent it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Content<'a> {
+    /// The question, or the fact of a proposed memory.
+    pub question: String,
+    /// The replies the bot offers, in its own characters.
+    pub replies: Vec<String>,
+    /// What stands between the dashed rules.
+    pub shown: Shown,
+    /// The change the run left, once it was read.
+    pub change: Option<&'a RunChange>,
+    /// Whether only a part of the action arrived.
+    pub cut: bool,
+    /// The file whose description is still to be written.
+    pub unwritten: Option<String>,
+}
+
+/// What stands between the dashed rules of a card.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum Shown {
+    /// Nothing.
+    #[default]
+    Nothing,
+    /// The action of the bot.
+    Action(Args),
+    /// The text of a skill, absent when it could not be read.
+    Skill {
+        /// Its name.
+        name: String,
+        /// Its text.
+        body: Option<String>,
+    },
+    /// The text of a test, absent when it could not be read.
+    Test {
+        /// Its name.
+        name: String,
+        /// Its text.
+        body: Option<String>,
+    },
+    /// The settings a run changed.
+    Settings(Vec<ChangedKey>),
+}
+
+/// The place of the text that scrolls.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Scroll {
+    /// The rows drawn.
+    pub view: View,
+    /// The first row `Enter` reads on from, so that paging draws each row.
+    pub next: usize,
+    /// All rows of the text.
+    pub of: usize,
+    /// Whether the text is longer than its room.
+    pub moves: bool,
+}
+
+impl Default for Scroll {
+    fn default() -> Self {
+        Self {
+            view: view(0, 0, 0, false),
+            next: 0,
+            of: 0,
+            moves: false,
+        }
+    }
+}
+
+/// One drawn card.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CardView {
+    /// Whether it is a box on the page rather than the whole window.
+    pub boxed: bool,
+    /// Whether the header of the window stands over it.
+    pub header: bool,
+    /// Its rows, borders and rules among them. The footer is not.
+    pub lines: Vec<Line>,
+    /// The cells of each row.
+    pub width: usize,
+    /// The cells its text wraps to.
+    pub text: usize,
+    /// The rows of each answer: its number, its first row and one past its last.
+    pub answers: Vec<(usize, usize, usize)>,
+    /// What scrolls.
+    pub scroll: Scroll,
+    /// The row of the text that brings the command back, while no row of the command is on the
+    /// screen.
+    pub command_at: Option<usize>,
+    /// The row of the first file name, where the names stand under the command in one text.
+    pub names_at: Option<usize>,
+    /// The row and the cell of the terminal's caret in the operator's words.
+    pub caret: Option<(usize, usize)>,
+    /// What the operator saw once this stands on the screen.
+    pub frame: Frame,
+    /// Whether the answer with a permission has room. It goes to `Card::set_standing_fits`.
+    pub standing_fits: bool,
+}
+
+/// One row of the evidence with the piece of text it belongs to, so what is out of sight is
+/// counted in lines and files and not in rows.
+#[derive(Clone, Debug, Default)]
+struct Row {
+    line: Line,
+    /// The line or the file the row counts for. Absent on a row that is a heading.
+    unit: Option<Unit>,
+    /// The file name the row is part of.
+    name: Option<usize>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Unit {
+    Action(usize),
+    Name(usize),
+    Patch(usize),
+}
+
+/// How the evidence shares its rows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Mode {
+    /// One text of its own.
+    Plain,
+    /// The action scrolls and the change stands under it in one row.
+    Folded,
+    /// The action stands and the names under it scroll.
+    Split,
+    /// All of it in one text. The patches stand in it once the evidence was opened.
+    Flow,
+}
+
+/// The rows of a change at one width.
+#[derive(Default)]
+struct ChangeRows {
+    names: Vec<Row>,
+    /// The first changed lines under the names, their file in front.
+    tail: Vec<Line>,
+    patch_lines: usize,
+    /// The names with their whole patches, which stand here once the evidence was opened.
+    patches: Vec<Row>,
+}
+
+/// What the rows of a change were laid out from: the change, the width and whether it was opened.
+type ChangeKey = (RunChange, usize, bool);
+
+/// Every part of a card at one width.
+struct Parts {
+    who: Vec<Line>,
+    question: Vec<Line>,
+    action_label: Option<Vec<String>>,
+    action: Vec<Row>,
+    change_label: Option<Vec<String>>,
+    /// The rows that stand in place of the names.
+    fold: Vec<Line>,
+    /// Whether those rows say why there are no names.
+    no_names: bool,
+    change: Rc<ChangeRows>,
+    notes: Vec<Line>,
+    warns: bool,
+    place: Vec<Line>,
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. FROM THE PAYLOAD
+// ───────────────────────────────────────────────────────────────────
+
+/// What the open card shows beside its answers, absent while no question is open.
+pub fn card_content(state: &State) -> Option<Content<'_>> {
+    let sort = &state.card.as_ref()?.facts().sort;
+    let item = &state.overlay.as_ref()?.item;
+    let facts = &item.facts;
+    let proposal = facts.proposal.as_ref();
+    let name = proposal
+        .and_then(|proposal| proposal.name.clone())
+        .unwrap_or_default();
+    let body = proposal
+        .and_then(|proposal| proposal.body.clone())
+        .filter(|body| !body.is_empty());
+    let shown = match sort {
+        Sort::Skill { .. } => Shown::Skill { name, body },
+        Sort::Test { .. } => Shown::Test {
+            name,
+            body: test_text(
+                body,
+                proposal.and_then(|proposal| proposal.expected.as_ref()),
+            ),
+        },
+        Sort::Warning { .. } => match facts.changed_keys.clone().unwrap_or_default() {
+            keys if keys.is_empty() => Shown::Nothing,
+            keys => Shown::Settings(keys),
+        },
+        _ => facts
+            .args
+            .as_ref()
+            .and_then(shown::args)
+            .map_or(Shown::Nothing, Shown::Action),
+    };
+    let question = match shown {
+        // The question of a skill or a test only repeats its name, which stands on the rule.
+        Shown::Skill { .. } | Shown::Test { .. } => String::new(),
+        _ => proposal
+            .and_then(|proposal| proposal.fact.clone())
+            .or_else(|| facts.asked.clone())
+            .unwrap_or_else(|| item.question.clone()),
+    };
+    let because = facts.standing.as_ref().and_then(|s| s.because.as_deref());
+    Some(Content {
+        question,
+        replies: item.options.clone(),
+        shown,
+        change: state
+            .overlay_view
+            .run
+            .as_ref()
+            .filter(|read| read.run_id == item.id.0)
+            .and_then(|read| read.detail.as_ref())
+            .and_then(|detail| detail.change.as_ref())
+            .filter(|change| change.state == "read" && change_files(change) > 0),
+        cut: because == Some("cut"),
+        unwritten: proposal
+            .filter(|proposal| proposal.placeholder == Some(true))
+            .and_then(|proposal| proposal.draft_path.clone()),
+    })
+}
+
+/// A test as the two fields the card draws: what goes in, and what must come out.
+fn test_text(prompt: Option<String>, expected: Option<&Expected>) -> Option<String> {
+    let expected = expected.map(|expected| {
+        std::iter::once(expected.outcome.clone())
+            .chain(
+                expected
+                    .answer_contains
+                    .iter()
+                    .map(|text| format!("answer holds {text:?}")),
+            )
+            .collect::<Vec<_>>()
+            .join(", ")
+    });
+    let mut fields = serde_json::Map::new();
+    if let Some(prompt) = prompt {
+        fields.insert("input".to_string(), Value::String(prompt));
+    }
+    if let Some(expected) = expected {
+        fields.insert("expected".to_string(), Value::String(expected));
+    }
+    (!fields.is_empty()).then(|| Value::Object(fields).to_string())
+}
+
+fn change_files(change: &RunChange) -> usize {
+    let counted: u64 = change
+        .folders
+        .iter()
+        .map(|folder| folder.new + folder.changed + folder.deleted)
+        .sum();
+    change.files.len() + usize::try_from(counted).unwrap_or(usize::MAX - change.files.len())
+}
+
+/// A text of a bot in one row, with everything unseen named.
+fn plain(text: &str, role: Role) -> String {
+    shown::lines(text, role)
+        .iter()
+        .map(|line| line.iter().map(|p| p.text.as_str()).collect::<String>())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 5. THE EVIDENCE
+// ───────────────────────────────────────────────────────────────────
+
+/// The rows of a text with its line numbers.
+fn block_rows(block: &Block) -> Vec<Row> {
+    block
+        .rows
+        .iter()
+        .map(|row| {
+            let gutter = match (block.numbered, row.continued) {
+                (false, _) => String::new(),
+                (true, false) => format!("{:>1$}  ", row.line, block.digits),
+                (true, true) => format!("{:>1$}  ", "↪", block.digits),
+            };
+            Row {
+                line: Line::one(gutter, Tone::Faint).pieces(&row.pieces, Tone::Text),
+                unit: Some(Unit::Action(row.line)),
+                name: None,
+            }
+        })
+        .collect()
+}
+
+/// Rows of the screen's own words among the evidence.
+fn said(words: &str, width: usize, unit: usize) -> Vec<Row> {
+    wrap_words(words, width.max(1))
+        .into_iter()
+        .map(|row| Row {
+            line: Line::one(row, Tone::Text),
+            unit: Some(Unit::Action(unit)),
+            name: None,
+        })
+        .collect()
+}
+
+/// One row per field, name then value. Names too long for a column of their own stand above.
+fn field_rows(fields: &[Leaf], width: usize) -> Vec<Row> {
+    let names: Vec<String> = fields.iter().map(|f| plain(&f.name, Role::Prose)).collect();
+    let column = names.iter().map(|name| name.width()).max().unwrap_or(0);
+    let beside = column + 2 <= width / 2 + 2;
+    let mut rows = Vec::new();
+    for field in fields {
+        let indent = if beside { column + 2 } else { 2 };
+        let value = shown::value_block(&field.value, width.saturating_sub(indent).max(1));
+        let name = shown::rows(&field.name, Role::Prose, width.max(1));
+        let mut lines: Vec<Line> = Vec::new();
+        if !beside {
+            lines.extend(
+                name.iter()
+                    .map(|r| Line::default().pieces(&r.pieces, Tone::Quiet)),
+            );
+        }
+        for (at, row) in block_rows(&value).into_iter().enumerate() {
+            let mut line = match name.first().filter(|_| beside && at == 0) {
+                Some(name) => {
+                    let line = Line::default().pieces(&name.pieces, Tone::Quiet);
+                    let pad = indent.saturating_sub(line.width());
+                    line.and(" ".repeat(pad), Tone::Text)
+                }
+                None => Line::one(" ".repeat(indent), Tone::Text),
+            };
+            line.runs.extend(row.line.runs);
+            lines.push(line);
+        }
+        let unit = rows.last().map_or(0, |row: &Row| match row.unit {
+            Some(Unit::Action(unit)) => unit + 1,
+            _ => 0,
+        });
+        rows.extend(lines.into_iter().map(|line| Row {
+            line,
+            unit: Some(Unit::Action(unit)),
+            name: None,
+        }));
+    }
+    rows
+}
+
+/// The rows between the dashed rules, with the label of the first one.
+fn action_rows(card: &Card, content: &Content, width: usize) -> (Option<Vec<String>>, Vec<Row>) {
+    let draft = |word: &str, name: &str, body: &Option<String>| {
+        let mut label = vec![word.to_string(), plain(name, Role::Prose)];
+        label.retain(|piece| !piece.is_empty());
+        let rows = match body {
+            Some(body) if word == "Test" => match serde_json::from_str::<Value>(body) {
+                Ok(value) => match shown::args(&value) {
+                    Some(Args::Details(mut fields)) => {
+                        // The parser sorts the names, and what goes in reads before what is expected.
+                        fields.sort_by_key(|field| !field.name.starts_with("input"));
+                        field_rows(&fields, width)
+                    }
+                    _ => block_rows(&shown::numbered_block(body, width)),
+                },
+                Err(_) => block_rows(&shown::numbered_block(body, width)),
+            },
+            Some(body) => {
+                let lines = shown::real_lines(body).len();
+                label.push(counted(lines, "line", "lines"));
+                block_rows(&shown::numbered_block(body, width))
+            }
+            None => said("The text could not be read.", width, 0),
+        };
+        (Some(label), rows)
+    };
+    let (label, mut rows) = match &content.shown {
+        Shown::Nothing => return (None, Vec::new()),
+        Shown::Action(Args::Command { command, rest }) => {
+            let mut rows = block_rows(&shown::command_block(command, width));
+            let from = shown::real_lines(command).len() + 1;
+            rows.extend(field_rows(rest, width).into_iter().map(|mut row| {
+                if let Some(Unit::Action(unit)) = &mut row.unit {
+                    *unit += from;
+                }
+                row
+            }));
+            (card.label(), rows)
+        }
+        Shown::Action(Args::Plan(steps)) => {
+            let mut rows = Vec::new();
+            for (at, step) in steps.iter().enumerate() {
+                let block = shown::value_block(step, width.saturating_sub(2).max(1));
+                for (row, drawn) in block_rows(&block).into_iter().enumerate() {
+                    let mark = if row == 0 { "◌ " } else { "  " };
+                    let mut line = Line::one(mark, Tone::Quiet);
+                    line.runs.extend(drawn.line.runs);
+                    rows.push(Row {
+                        line,
+                        unit: Some(Unit::Action(at)),
+                        name: None,
+                    });
+                }
+            }
+            (card.label(), rows)
+        }
+        Shown::Action(Args::Details(fields)) => (card.label(), field_rows(fields, width)),
+        Shown::Skill { name, body } => draft("Skill", name, body),
+        Shown::Test { name, body } => draft("Test", name, body),
+        Shown::Settings(keys) => {
+            let fields: Vec<Leaf> = keys
+                .iter()
+                .map(|key| Leaf {
+                    name: key.key.clone(),
+                    value: match &key.before {
+                        Some(before) => format!("{before} → {}", key.after),
+                        None => format!("now {}", key.after),
+                    },
+                })
+                .collect();
+            let label = vec!["Details".to_string(), counted(keys.len(), "key", "keys")];
+            (Some(label), field_rows(&fields, width))
+        }
+    };
+    if content.cut {
+        rows.extend(said(
+            "Only the first part of it is shown.",
+            width,
+            usize::MAX,
+        ));
+    }
+    (label, rows)
+}
+
+fn counted(n: usize, one: &str, many: &str) -> String {
+    format!("{} {}", grouped(n as u64), if n == 1 { one } else { many })
+}
+
+/// A number with a comma between the thousands.
+fn grouped(n: u64) -> String {
+    let digits = n.to_string();
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
+    for (at, digit) in digits.chars().enumerate() {
+        if at > 0 && (digits.len() - at).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(digit);
+    }
+    out
+}
+
+/// A name at the left and what happened to it at the right edge. A fact that does not fit beside
+/// the name takes the next row, and a long name wraps, since nobody may miss how it ends.
+fn named_rows(path: &str, facts: &[String], width: usize) -> Vec<Line> {
+    let mut name = shown::name_rows(path, width.max(1));
+    let one_row = name.len() == 1;
+    let first = Line::default().pieces(&name.remove(0).pieces, Tone::Text);
+    let used = first.width();
+    let mut rows = vec![first];
+    rows.extend(
+        name.iter()
+            .map(|row| Line::one("↪  ", Tone::Faint).pieces(&row.pieces, Tone::Text)),
+    );
+    let facts: Vec<&str> = facts
+        .iter()
+        .map(String::as_str)
+        .filter(|f| !f.is_empty())
+        .collect();
+    if facts.is_empty() {
+        return rows;
+    }
+    let (wide, tight) = (facts.join("  "), facts.join(" "));
+    let fits = [(&wide, 2), (&tight, 1)]
+        .into_iter()
+        .find(|(fact, gap)| one_row && used + gap + fact.width() <= width);
+    if let Some((fact, _)) = fits {
+        let pad = " ".repeat(width - used - fact.width());
+        let line = rows.remove(0);
+        return vec![line.and(pad, Tone::Text).and(fact, Tone::Faint)];
+    }
+    for row in wrap_words(&tight, width.max(1)) {
+        let pad = " ".repeat(width.saturating_sub(row.width()));
+        rows.push(Line::one(pad, Tone::Text).and(row, Tone::Faint));
+    }
+    rows
+}
+
+fn file_facts(file: &ChangedFile) -> Vec<String> {
+    let what = match file.status.as_str() {
+        "new" => "new".to_string(),
+        "deleted" => "deleted".to_string(),
+        "mode" => "now executable".to_string(),
+        "link" => match &file.link_to {
+            Some(to) => format!("link to {}", plain(to, Role::Prose)),
+            None => "now a link".to_string(),
+        },
+        _ => String::new(),
+    };
+    if file.status == "link" {
+        return vec![what];
+    }
+    let number = |sign: &str, n: Option<u64>| match n {
+        Some(n) if n > 0 => format!("{sign}{n}"),
+        _ => String::new(),
+    };
+    let numbers = match (file.added, file.removed, &file.cut) {
+        (None, None, Some(_)) => "too large to show".to_string(),
+        (None, None, None) if file.status != "mode" => "binary".to_string(),
+        (added, removed, _) => [number("+", added), number("-", removed)]
+            .into_iter()
+            .filter(|n| !n.is_empty())
+            .collect::<Vec<_>>()
+            .join(" "),
+    };
+    vec![what, numbers]
+}
+
+fn folder_facts(folder: &ChangedFolder) -> String {
+    [
+        (folder.new, "new"),
+        (folder.changed, "changed"),
+        (folder.deleted, "deleted"),
+    ]
+    .into_iter()
+    .filter(|(n, _)| *n > 0)
+    .map(|(n, word)| format!("{} {word}", grouped(n)))
+    .collect::<Vec<_>>()
+    .join(", ")
+}
+
+/// One row of a patch.
+enum PatchRow<'a> {
+    Hunk(String),
+    Line {
+        number: usize,
+        sign: char,
+        text: &'a str,
+    },
+}
+
+/// The rows of a patch with the number each line has in its file: the old one for a line that
+/// went, else the new one.
+fn patch_rows(patch: &str) -> Vec<PatchRow<'_>> {
+    let (mut old, mut new) = (0usize, 0usize);
+    let mut open = false;
+    let mut rows = Vec::new();
+    for line in patch.strip_suffix('\n').unwrap_or(patch).split('\n') {
+        if let Some((from, to)) = hunk(line) {
+            let first = |range: &str| range.split(',').next().and_then(|n| n.parse().ok());
+            (old, new) = (first(from).unwrap_or(1), first(to).unwrap_or(1));
+            open = true;
+            rows.push(PatchRow::Hunk(format!("@@ {from} → {to} @@")));
+            continue;
+        }
+        // What stands before the first hunk names the file, which has a row of its own.
+        if !open || line.starts_with('\\') {
+            continue;
+        }
+        let mut chars = line.chars();
+        let (number, sign) = match chars.next() {
+            Some('+') => {
+                new += 1;
+                (new - 1, '+')
+            }
+            Some('-') => {
+                old += 1;
+                (old - 1, '-')
+            }
+            _ => {
+                old += 1;
+                new += 1;
+                (new - 1, ' ')
+            }
+        };
+        rows.push(PatchRow::Line {
+            number,
+            sign,
+            text: chars.as_str(),
+        });
+    }
+    rows
+}
+
+/// The two ranges of a hunk row, without their signs.
+fn hunk(line: &str) -> Option<(&str, &str)> {
+    let (ranges, _) = line.strip_prefix("@@ -")?.split_once(" @@")?;
+    let (from, to) = ranges.split_once(" +")?;
+    let is_range =
+        |range: &str| !range.is_empty() && range.chars().all(|c| c.is_ascii_digit() || c == ',');
+    (is_range(from) && is_range(to)).then_some((from, to))
+}
+
+fn line_tone(sign: char) -> Tone {
+    match sign {
+        '+' => Tone::Added,
+        '-' => Tone::Removed,
+        _ => Tone::Quiet,
+    }
+}
+
+thread_local! {
+    /// The changes laid out last, the newest at the end. One key lays the same card out many times,
+    /// at the width of the box and at that of the window, and a change can be a megabyte long.
+    static LAID_OUT: RefCell<Vec<(ChangeKey, Rc<ChangeRows>)>> = const { RefCell::new(Vec::new()) };
+}
+
+/// The widths one frame can ask for.
+const LAID_OUT_KEPT: usize = 2;
+
+/// The rows of a change, laid out once for the same change, width and fold.
+fn change_rows(change: &RunChange, width: usize, opened: bool) -> Rc<ChangeRows> {
+    LAID_OUT.with_borrow_mut(|kept| {
+        let same = kept
+            .iter()
+            .find(|((of, at, open), _)| (*at, *open) == (width, opened) && of == change);
+        if let Some((_, rows)) = same {
+            return Rc::clone(rows);
+        }
+        let rows = Rc::new(ChangeRows::measure(change, width, opened));
+        if kept.len() == LAID_OUT_KEPT {
+            kept.remove(0);
+        }
+        kept.push(((change.clone(), width, opened), Rc::clone(&rows)));
+        rows
+    })
+}
+
+impl ChangeRows {
+    fn measure(change: &RunChange, width: usize, opened: bool) -> Self {
+        let mut names = Vec::new();
+        let mut patches = Vec::new();
+        let mut tail = Vec::new();
+        let mut patch_lines = 0;
+        for (at, file) in change.files.iter().enumerate() {
+            let rows = named_rows(&file.path, &file_facts(file), width);
+            patches.extend(rows.iter().map(|line| Row {
+                line: line.clone(),
+                unit: None,
+                name: Some(at),
+            }));
+            names.extend(rows.into_iter().map(|line| Row {
+                line,
+                unit: Some(Unit::Name(at)),
+                name: Some(at),
+            }));
+            let Some(patch) = &file.patch else {
+                // A file whose lines were counted and left out says so where they would stand.
+                if let (Some(_), Some(_)) = (&file.cut, file.added) {
+                    let line = Line::one("too large to show", Tone::Faint);
+                    patches.push(Row {
+                        line,
+                        ..Row::default()
+                    });
+                }
+                continue;
+            };
+            let rows = patch_rows(patch);
+            if tail.is_empty() {
+                tail = first_lines(&file.path, &rows, width);
+            }
+            if !opened {
+                let lines = rows
+                    .iter()
+                    .filter(|row| matches!(row, PatchRow::Line { .. }));
+                patch_lines += lines.count();
+                continue;
+            }
+            for row in rows {
+                match row {
+                    PatchRow::Hunk(ranges) => patches.push(Row {
+                        line: Line::one(ranges, Tone::Faint),
+                        ..Row::default()
+                    }),
+                    PatchRow::Line { number, sign, text } => {
+                        let room = width.saturating_sub(PATCH_INDENT).max(1);
+                        for row in shown::rows(text, Role::Changed, room) {
+                            let gutter = if row.continued {
+                                format!("{:>PATCH_NUMBER$}   ", "↪")
+                            } else {
+                                format!("{number:>PATCH_NUMBER$} ")
+                            };
+                            let mut line = Line::one(gutter, Tone::Faint);
+                            if !row.continued {
+                                line.push(format!("{sign} "), line_tone(sign));
+                            }
+                            patches.push(Row {
+                                line: line.pieces(&row.pieces, line_tone(sign)),
+                                unit: Some(Unit::Patch(patch_lines)),
+                                name: None,
+                            });
+                        }
+                        patch_lines += 1;
+                    }
+                }
+            }
+        }
+        let files = change.files.len();
+        for (at, folder) in change.folders.iter().enumerate() {
+            for line in named_rows(&folder.path, &[folder_facts(folder)], width) {
+                let row = Row {
+                    line,
+                    unit: Some(Unit::Name(files + at)),
+                    name: Some(files + at),
+                };
+                names.push(row.clone());
+                patches.push(row);
+            }
+        }
+        Self {
+            names,
+            tail,
+            patch_lines,
+            patches,
+        }
+    }
+}
+
+impl Parts {
+    /// Every part at the width its text wraps to.
+    fn measure(card: &Card, content: &Content, width: usize, clock: Clock) -> Self {
+        let words = |text: &str, tone: Tone| -> Vec<Line> {
+            wrap_words(text, width.max(1))
+                .into_iter()
+                .map(|row| Line::one(row, tone))
+                .collect()
+        };
+        let role = match card.facts().sort {
+            Sort::Memory => Role::Code,
+            _ => Role::Prose,
+        };
+        let mut question: Vec<Line> = Vec::new();
+        if !content.question.is_empty() {
+            question.extend(
+                shown::rows(&content.question, role, width.max(1))
+                    .iter()
+                    .map(|row| Line::default().pieces(&row.pieces, Tone::Text)),
+            );
+        }
+        for row in [card.again_row(clock), card.nothing_shown_row()]
+            .into_iter()
+            .flatten()
+        {
+            question.extend(words(&row, Tone::Quiet));
+        }
+        let (action_label, action) = action_rows(card, content, width);
+
+        let change = content.change;
+        let no_names = change.is_none();
+        let fold = match (card.change_row(), change) {
+            (Some(row), _) => marked(&row, width),
+            (None, Some(change)) => {
+                let top: Vec<String> = change
+                    .files
+                    .iter()
+                    .filter(|file| file.top)
+                    .take(NAMES_FOLDED)
+                    .map(|file| plain(&file.path, Role::Prose))
+                    .collect();
+                marked(&folded_names(&top, change_files(change)), width)
+            }
+            (None, None) => Vec::new(),
+        };
+        let mut notes = Vec::new();
+        let mut warns = false;
+        for note in card.notes() {
+            warns |= note.warns;
+            let tone = if note.warns { Tone::Stale } else { Tone::Quiet };
+            notes.extend(words(&note.text, tone));
+        }
+        Self {
+            who: words(&card.who(), Tone::Text),
+            question,
+            action_label,
+            action,
+            change_label: card.change_label(),
+            fold,
+            no_names,
+            change: change.map_or_else(Rc::default, |change| {
+                change_rows(change, width, card.is_opened())
+            }),
+            notes,
+            warns,
+            place: place_rows(card, content, width),
+        }
+    }
+
+    fn file_count(&self) -> usize {
+        self.change
+            .names
+            .last()
+            .and_then(|row| row.name)
+            .map_or(0, |at| at + 1)
+    }
+
+    /// The rows of names a folded card shows at once.
+    fn names_wanted(&self) -> usize {
+        let shown = self
+            .change
+            .names
+            .iter()
+            .filter(|row| row.name.is_some_and(|name| name < NAMES_SHOWN))
+            .count();
+        if shown < self.change.names.len() {
+            return shown + 1;
+        }
+        shown
+            + if self.action.is_empty() {
+                self.tail_rows()
+            } else {
+                0
+            }
+    }
+
+    /// The first changed lines and the row that counts the others.
+    fn tail_rows(&self) -> usize {
+        self.change.tail.len() + usize::from(self.hidden_lines(true) > 0)
+    }
+
+    /// The changed lines that stay out of sight. One that is cut counts as such.
+    fn hidden_lines(&self, with_tail: bool) -> usize {
+        let whole = |line: &&Line| !line.text().trim_end().ends_with(ELLIPSIS);
+        let drawn = self.change.tail.iter().skip(1).filter(whole).count();
+        self.change.patch_lines
+            - if with_tail {
+                drawn.min(self.change.patch_lines)
+            } else {
+                0
+            }
+    }
+
+    /// All of the evidence in one text.
+    fn flow(&self, patches: bool, width: usize) -> Vec<Cow<'_, Row>> {
+        let mut rows: Vec<Cow<Row>> = self.action.iter().map(Cow::Borrowed).collect();
+        let change = if patches {
+            &self.change.patches
+        } else {
+            &self.change.names
+        };
+        if let Some(label) = &self.change_label {
+            if self.action_label.is_some() {
+                rows.push(Cow::Owned(Row {
+                    line: dashed(label, width),
+                    ..Row::default()
+                }));
+            }
+            if self.no_names {
+                rows.extend(self.fold.iter().map(|line| {
+                    Cow::Owned(Row {
+                        line: line.clone(),
+                        unit: None,
+                        name: Some(0),
+                    })
+                }));
+            }
+        }
+        rows.extend(change.iter().map(Cow::Borrowed));
+        rows
+    }
+
+    fn body(&self, mode: Mode, flow: usize, deadline: Option<&str>, width: usize) -> Body {
+        let labels = usize::from(self.action_label.is_some());
+        let change = usize::from(self.change_label.is_some());
+        let (labels, evidence) = match mode {
+            Mode::Flow => ((labels + change).min(1), flow),
+            Mode::Split => (labels + change, self.action.len() + self.names_wanted()),
+            Mode::Folded => (labels + change + self.fold.len(), self.action.len()),
+            Mode::Plain if self.change_label.is_some() && self.change.names.is_empty() => {
+                (labels + change + self.fold.len(), self.action.len())
+            }
+            Mode::Plain if self.change_label.is_some() => (labels + change, self.names_wanted()),
+            Mode::Plain => (labels, self.action.len()),
+        };
+        Body {
+            deadline_apart: deadline.is_some_and(|deadline| !self.beside(deadline, width)),
+            question: self.who.len() - 1 + self.question.len(),
+            labels,
+            evidence,
+            under: self.notes.len() + self.place.len(),
+        }
+    }
+
+    /// Whether the deadline has room in the row of who wants what.
+    fn beside(&self, deadline: &str, width: usize) -> bool {
+        self.who.len() == 1 && self.who[0].width() + 2 + deadline.width() <= width
+    }
+}
+
+/// A row that opens with a fold mark, or with none, its later rows under its words.
+fn marked(row: &str, width: usize) -> Vec<Line> {
+    let Some(words) = row.strip_prefix("▸ ") else {
+        return wrap_words(row, width.max(1))
+            .into_iter()
+            .map(|row| Line::one(row, Tone::Text))
+            .collect();
+    };
+    wrap_words(words, width.saturating_sub(2).max(1))
+        .into_iter()
+        .enumerate()
+        .map(|(at, row)| match at {
+            0 => folded(&row),
+            _ => Line::one(format!("  {row}"), Tone::Quiet),
+        })
+        .collect()
+}
+
+fn folded(words: &str) -> Line {
+    Line::one("▸", Tone::Fold).and(format!(" {words}"), Tone::Quiet)
+}
+
+/// The first changed lines of a file under its name, each in one row.
+fn first_lines(path: &str, rows: &[PatchRow], width: usize) -> Vec<Line> {
+    let changed = rows.iter().filter_map(|row| match row {
+        PatchRow::Line { number, sign, text } if *sign != ' ' => Some((number, *sign, text)),
+        _ => None,
+    });
+    let mut lines: Vec<Line> = changed
+        .take(LINES_SHOWN)
+        .map(|(number, sign, text)| {
+            let mut line = Line::one(format!("{number:>PATCH_NUMBER$} "), Tone::Faint);
+            line.push(format!("{sign} "), line_tone(sign));
+            let text = text.trim_start_matches([' ', '\t']);
+            for pieces in shown::lines(text, Role::Changed) {
+                line = line.pieces(&pieces, line_tone(sign));
+            }
+            line.fit(width)
+        })
+        .collect();
+    if !lines.is_empty() {
+        let mut heading = Line::one("In ", Tone::Quiet);
+        for pieces in shown::lines(path, Role::Code) {
+            heading = heading.pieces(&pieces, Tone::Quiet);
+        }
+        lines.insert(0, heading.fit(width));
+    }
+    lines
+}
+
+/// Where a command would run, or the file a person has to write in first.
+fn place_rows(card: &Card, content: &Content, width: usize) -> Vec<Line> {
+    let mut rows = Vec::new();
+    for (at, words) in card.where_rows(width < BRANCH_FROM).iter().enumerate() {
+        for (row, words) in wrap_words(words, width.saturating_sub(4).max(1))
+            .into_iter()
+            .enumerate()
+        {
+            let lead = if at + row == 0 { "in  " } else { "    " };
+            rows.push(Line::one(format!("{lead}{words}"), Tone::Faint));
+        }
+    }
+    if let Some(path) = &content.unwritten {
+        let words = "Write its description in this file:";
+        rows.extend(
+            wrap_words(words, width.max(1))
+                .into_iter()
+                .map(|row| Line::one(row, Tone::Text)),
+        );
+        for row in path_rows(&plain(path, Role::Prose), width.saturating_sub(2).max(1)) {
+            rows.push(Line::one(format!("  {row}"), Tone::Text));
+        }
+    }
+    rows
+}
+
+/// A path that breaks after a `/`, and anywhere only where one folder is wider than the row.
+fn path_rows(path: &str, width: usize) -> Vec<String> {
+    let mut rows = vec![String::new()];
+    for folder in path.split_inclusive('/') {
+        let row = rows.last_mut().expect("there is always a row");
+        if !row.is_empty() && row.width() + folder.width() > width {
+            rows.push(String::new());
+        }
+        for c in folder.chars() {
+            let row = rows.last_mut().expect("there is always a row");
+            if row.width() + c.width().unwrap_or(0) > width && !row.is_empty() {
+                rows.push(c.to_string());
+            } else {
+                row.push(c);
+            }
+        }
+    }
+    rows
+}
+
+/// A dashed rule with its label. A label that does not fit loses its last pieces.
+fn dashed(label: &[String], width: usize) -> Line {
+    let mut pieces = label.len();
+    while pieces > 1 && 4 + label[..pieces].join("  ").width() > width {
+        pieces -= 1;
+    }
+    let words = label[..pieces].join("  ");
+    let line = Line::one("╌ ", Tone::Dash).and(words, Tone::Quiet);
+    let line = line.and(" ", Tone::Dash);
+    let fill = width.saturating_sub(line.width());
+    line.and("╌".repeat(fill), Tone::Dash).fit(width)
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 6. ONE FRAME
+// ───────────────────────────────────────────────────────────────────
+
+/// The rows a text draws in its room, with the marks that count what is out of sight.
+struct Window {
+    lines: Vec<Line>,
+    view: View,
+    scroll: Scroll,
+}
+
+/// Where all parts share one `area`, every row counts, since it holds the question and the command
+/// alike.
+fn window<R: Borrow<Row>>(rows: &[R], room: usize, top: usize, area: bool) -> Window {
+    let view = view(rows.len(), room, top, !area);
+    let hidden = |rows: &[R]| {
+        if area {
+            let count = rows.len().max(1);
+            return format!("{} more line{}", grouped(count as u64), plural(count));
+        }
+        let units: BTreeSet<Unit> = rows.iter().filter_map(|row| row.borrow().unit).collect();
+        let files = !units.is_empty() && units.iter().all(|unit| matches!(unit, Unit::Name(_)));
+        let count = units.len().max(1);
+        match files {
+            true => format!("{} more file{}", grouped(count as u64), plural(count)),
+            false => format!("{} more line{}", grouped(count as u64), plural(count)),
+        }
+    };
+    let mut lines = Vec::with_capacity(room);
+    if view.above {
+        let words = format!("↑ {}", hidden(&rows[..view.start]));
+        lines.push(Line::one(words, Tone::Quiet));
+    }
+    lines.extend(
+        rows[view.start..view.end]
+            .iter()
+            .map(|row| row.borrow().line.clone()),
+    );
+    if view.below {
+        let words = format!("↓ {}", hidden(&rows[view.end..]));
+        lines.push(Line::one(words, Tone::Quiet));
+    }
+    // A name that goes on below opens the next page, since it only counts once it was seen whole.
+    let split = rows.get(view.end).and_then(|row| row.borrow().name);
+    let next = match split {
+        Some(name) => (view.start + 1..view.end)
+            .rev()
+            .take_while(|at| rows[*at].borrow().name == Some(name))
+            .last()
+            .unwrap_or(view.end),
+        None => view.end,
+    };
+    Window {
+        lines,
+        view,
+        scroll: Scroll {
+            view,
+            next,
+            of: rows.len(),
+            moves: rows.len() > room,
+        },
+    }
+}
+
+fn plural(count: usize) -> &'static str {
+    if count == 1 {
+        ""
+    } else {
+        "s"
+    }
+}
+
+/// The file names a window drew whole, the first and one past the last.
+fn names_drawn<R: Borrow<Row>>(rows: &[R], view: &View) -> Option<(usize, usize)> {
+    let room = view.end - view.start;
+    let mut drawn: Option<(usize, usize)> = None;
+    let mut at = 0;
+    while at < rows.len() {
+        let Some(name) = rows[at].borrow().name else {
+            at += 1;
+            continue;
+        };
+        let of = rows[at..]
+            .iter()
+            .take_while(|row| Borrow::<Row>::borrow(*row).name == Some(name))
+            .count();
+        let end = at + of;
+        let ends_here = end > view.start && end <= view.end;
+        // A name taller than its room is read in pieces, and its last row ends it.
+        if ends_here && (at >= view.start || of > room) {
+            drawn = Some((drawn.map_or(name, |(first, _)| first), name + 1));
+        }
+        at = end;
+    }
+    drawn
+}
+
+/// The open card as the rows a frame draws, absent while none is open.
+pub fn card_view(state: &State) -> Option<CardView> {
+    let card = state.card.as_ref()?;
+    if state.too_small() {
+        return None;
+    }
+    let content = card_content(state)?;
+    Some(draw_card(
+        card,
+        &content,
+        room_of(state),
+        state.overlay_view.top,
+        clock_of(state),
+    ))
+}
+
+/// The clock the card's times are read on.
+fn clock_of(state: &State) -> Clock {
+    Clock {
+        now: state.now,
+        offset: state.local_offset,
+    }
+}
+
+/// The room of the open card: the window, and the page behind it where that holds a box.
+fn room_of(state: &State) -> Room {
+    let outer = chat_width(state).min(CARD_MAX_WIDTH);
+    let boxed = state.size.cols >= QUESTION_PAGE_BELOW && page_holds_card(state) && outer > 4;
+    Room {
+        window_rows: usize::from(state.size.rows),
+        window_text: usize::from(state.size.cols).saturating_sub(2),
+        page: boxed.then(|| (chat_window_rows(state), outer - 4)),
+    }
+}
+
+/// The first row `Enter Read on` shows. Ask for it before the key is handled, because the key can
+/// open the file names, which are another text that starts at its own first row.
+pub fn next_page(state: &State) -> usize {
+    card_view(state).map_or(0, |view| view.scroll.next)
+}
+
+/// The cells one row of the operator's words has on the open card.
+pub fn words_width(state: &State) -> usize {
+    card_view(state).map_or(1, |view| Card::words_width(view.text))
+}
+
+/// The row the card of a skill opens on: the one whose description is still to be written. Zero
+/// for every other card.
+pub fn first_row(state: &State) -> usize {
+    let (Some(card), Some(content)) = (state.card.as_ref(), card_content(state)) else {
+        return 0;
+    };
+    let (Some(_), Shown::Skill { body, .. }) = (&content.unwritten, &content.shown) else {
+        return 0;
+    };
+    let line = body.as_deref().and_then(|body| {
+        shown::real_lines(body)
+            .iter()
+            .position(|line| line.contains(PLACEHOLDER))
+    });
+    let (Some(line), Some(view)) = (line, card_view(state)) else {
+        return 0;
+    };
+    let (_, rows) = action_rows(card, &content, view.text);
+    rows.iter()
+        .position(|row| row.unit == Some(Unit::Action(line + 1)))
+        .unwrap_or(0)
+}
+
+/// Draws a card into the room it may take. `top` is the first row of the text that scrolls.
+pub fn draw_card(card: &Card, content: &Content, room: Room, top: usize, clock: Clock) -> CardView {
+    let first = one_frame(card, content, room, top, clock);
+    // The last line speaks of what was read, and this very frame reads. So the frame is drawn as
+    // the card stands once it was seen.
+    let mut seen = card.clone();
+    seen.drawn(&first.frame);
+    seen.set_standing_fits(first.standing_fits);
+    seen.hold_shape(first.boxed);
+    let mut view = one_frame(&seen, content, room, top, clock);
+    view.frame.turn = card.turn();
+    view
+}
+
+/// Tells the card what it showed once `drawn` stands on the screen.
+///
+/// The frame drew the card with its room for the answer with the permission already known, so that
+/// is told first and the frame counts for the card after it.
+pub fn saw(card: &mut Card, mut drawn: CardView) {
+    if drawn.frame.turn != card.turn() {
+        return;
+    }
+    card.set_standing_fits(drawn.standing_fits);
+    drawn.frame.turn = card.turn();
+    card.drawn(&drawn.frame);
+    card.hold_shape(drawn.boxed);
+}
+
+fn one_frame(card: &Card, content: &Content, room: Room, top: usize, clock: Clock) -> CardView {
+    let deadline = card.deadline(clock.now);
+    let until = deadline.as_ref().map(|deadline| deadline.text.as_str());
+    let measure = |width: usize| Parts::measure(card, content, width, clock);
+    // The shape holds the tallest state, so opening the names later moves no answer.
+    let tallest = |parts: &Parts, width: usize| {
+        let mut body = parts.body(Mode::Folded, 0, until, width);
+        body.evidence = parts.action.len() + parts.names_wanted();
+        if parts.action.is_empty() && !parts.change.names.is_empty() {
+            body.labels -= parts.fold.len();
+        }
+        body
+    };
+    let boxed = room.page.and_then(|(_, width)| {
+        let parts = measure(width);
+        let shape = card.shape(tallest(&parts, width), room);
+        shape.boxed.then_some((parts, shape))
+    });
+    let (parts, shape) = boxed.unwrap_or_else(|| {
+        let parts = measure(room.window_text);
+        let body = tallest(&parts, room.window_text);
+        (parts, card.shape(body, Room { page: None, ..room }))
+    });
+    let width = shape.text;
+
+    let has_both = parts.action_label.is_some() && !parts.change.names.is_empty();
+    let unread = matches!(card.unread(), Some(Part::Question | Part::Action));
+    let mut mode = match card.is_opened() {
+        true => Mode::Flow,
+        false if has_both && (card.is_change_folded() || unread) => Mode::Folded,
+        false if has_both => Mode::Split,
+        false => Mode::Plain,
+    };
+    let mut flow = parts.flow(card.is_opened(), width);
+    // Without names of its own a change that waits in one row still stands in that row.
+    let waits = !has_both
+        && !card.is_opened()
+        && !parts.change.names.is_empty()
+        && !parts.fold.is_empty()
+        && card.change_row().is_some();
+    if waits {
+        mode = Mode::Folded;
+    }
+    let mut plan = card.plan(parts.body(mode, flow.len(), until, width), &shape, clock);
+    // Where all parts share one area, or a command and the names have no room for two, the names
+    // stand in the one text. A folded row there would count as read with no name on the screen.
+    let crowded = plan.area.is_some() || mode == Mode::Split && plan.evidence < SPLIT_FROM;
+    if crowded && mode != Mode::Flow {
+        mode = Mode::Flow;
+        flow = parts.flow(false, width);
+        plan = card.plan(parts.body(mode, flow.len(), until, width), &shape, clock);
+    }
+    Painter {
+        card,
+        replies: &content.replies,
+        parts: &parts,
+        flow: &flow,
+        plan: &plan,
+        mode,
+        width,
+        top,
+        clock,
+        boxed: shape.boxed,
+        rows: shape.rows,
+    }
+    .paint()
+}
+
+/// The first `room` rows of a text. The last of them ends in an ellipsis when the text goes on.
+fn cut_rows(mut rows: Vec<Line>, room: usize, width: usize) -> Vec<Line> {
+    if rows.len() <= room {
+        return rows;
+    }
+    let next = rows.split_off(room).into_iter().next();
+    if let (Some(last), Some(next)) = (rows.last_mut(), next) {
+        let tone = last.runs.last().map_or(Tone::Text, |run| run.tone);
+        let mut whole = std::mem::take(last).and(" ", tone);
+        whole.runs.extend(next.runs);
+        // The blanks behind it tell `fit` that the text goes on.
+        *last = whole.and(" ".repeat(width), tone).fit(width);
+    }
+    rows
+}
+
+/// What one frame is painted from.
+struct Painter<'a> {
+    card: &'a Card,
+    replies: &'a [String],
+    parts: &'a Parts,
+    flow: &'a [Cow<'a, Row>],
+    plan: &'a Plan,
+    mode: Mode,
+    width: usize,
+    top: usize,
+    clock: Clock,
+    boxed: bool,
+    rows: usize,
+}
+
+impl Painter<'_> {
+    fn paint(&self) -> CardView {
+        let (card, parts, plan, width) = (self.card, self.parts, self.plan, self.width);
+        let mut lines: Vec<Line> = Vec::new();
+        let mut drawn: Vec<Drawn> = Vec::new();
+        let mut scroll = Scroll::default();
+        let mut command_at = None;
+        // A command and a change in one text.
+        let both = parts.action_label.is_some() && parts.change_label.is_some();
+        let deadline = card.deadline(self.clock.now);
+        let deadline = deadline.as_ref().filter(|_| !plan.deadline_in_title);
+        let ink = |last_hour| if last_hour { Tone::Stale } else { Tone::Faint };
+
+        let mut head = parts.who.clone();
+        if let Some(deadline) = deadline {
+            if parts.beside(&deadline.text, width) {
+                let pad = width - head[0].width() - deadline.text.width();
+                head[0].push(" ".repeat(pad), Tone::Text);
+                head[0].push(deadline.text.clone(), ink(deadline.last_hour));
+            } else if plan.area.is_none() {
+                head.insert(0, Line::one(deadline.text.clone(), ink(deadline.last_hour)));
+            }
+        }
+        head.extend(parts.question.iter().cloned());
+
+        if let Some(room) = plan.area {
+            let heading = |line: Line| {
+                Cow::Owned(Row {
+                    line,
+                    ..Row::default()
+                })
+            };
+            let label_at = head.len();
+            let mut rows: Vec<Cow<Row>> = head.into_iter().map(heading).collect();
+            let label = parts.action_label.as_ref().or(parts.change_label.as_ref());
+            rows.extend(label.map(|label| heading(dashed(label, width))));
+            rows.extend(self.flow.iter().map(|row| Cow::Borrowed(row.as_ref())));
+            rows.extend(parts.notes.iter().chain(&parts.place).cloned().map(heading));
+            // In one row the label would hide the command it names.
+            let command = label_at + usize::from(room < 3);
+            let window = window(&rows, room, self.top, true);
+            let action = label_at + 1..label_at + 1 + parts.action.len();
+            let hidden = window.view.end <= action.start || window.view.start >= action.end;
+            command_at = (parts.action_label.is_some() && hidden).then_some(command);
+            lines.extend(window.lines);
+            drawn.push(Drawn {
+                part: Part::All,
+                width,
+                of: rows.len(),
+                start: window.view.start,
+                end: window.view.end,
+            });
+            scroll = window.scroll;
+        } else {
+            drawn.push(Drawn {
+                part: Part::Question,
+                width,
+                of: head.len(),
+                start: 0,
+                end: head.len(),
+            });
+            lines.extend(head);
+            scroll = self.evidence(&mut lines, &mut drawn).unwrap_or(scroll);
+            if both && self.mode == Mode::Flow && scroll.view.start >= parts.action.len() {
+                command_at = Some(0);
+            }
+            // The file names behind the folded row are the next text once the action was read.
+            let names_next = card.unread() == Some(Part::Change) || scroll.view.end >= scroll.of;
+            if self.mode == Mode::Folded && names_next {
+                scroll.next = 0;
+            }
+            if plan.lower_rule {
+                lines.push(Line::one("╌".repeat(width), Tone::Dash));
+            }
+            if parts.warns {
+                drawn.push(Drawn {
+                    part: Part::Warning,
+                    width,
+                    of: parts.notes.len(),
+                    start: 0,
+                    end: parts.notes.len(),
+                });
+            }
+            lines.extend(parts.notes.iter().chain(&parts.place).cloned());
+        }
+        if plan.blank {
+            lines.push(Line::default());
+        }
+        let (answers, whole) = self.answers(&mut lines);
+        let words = self.words(&mut lines);
+        let mut view = self.finish(lines, (answers, whole), words, drawn, scroll);
+        view.command_at = command_at;
+        // One past the rule that labels the change, which then stands over the names itself.
+        view.names_at = (both && self.mode == Mode::Flow && plan.area.is_none())
+            .then_some(parts.action.len() + 1);
+        view
+    }
+
+    /// The rows between the dashed rules, their labels among them.
+    fn evidence(&self, lines: &mut Vec<Line>, drawn: &mut Vec<Drawn>) -> Option<Scroll> {
+        let (parts, width, room) = (self.parts, self.width, self.plan.evidence);
+        let action_drawn = |view: &View| Drawn {
+            part: Part::Action,
+            width,
+            of: parts.action.len(),
+            start: view.start.min(parts.action.len()),
+            end: view.end.min(parts.action.len()),
+        };
+        let names = |(start, end)| Drawn {
+            part: Part::Change,
+            width: 0,
+            // A row that says why there are no names is read when it was drawn.
+            of: if parts.no_names {
+                1
+            } else {
+                parts.file_count()
+            },
+            start,
+            end,
+        };
+        if self.mode == Mode::Flow {
+            // The change has a rule of its own in the text. Once it comes first, no row of the command
+            // is left, so the label over the text names the change and that rule is passed over.
+            let both = parts.action_label.is_some() && parts.change_label.is_some();
+            let rule = parts.action.len();
+            let top = self.top + usize::from(both && self.top == rule);
+            let mut window = window(self.flow, room, top, false);
+            // A text that ends here starts no lower, and the row of the rule stays free.
+            if both && window.view.start == rule {
+                window.lines.remove(usize::from(window.view.above));
+                window.lines.push(Line::default());
+            }
+            let label = match (&parts.action_label, &parts.change_label) {
+                (Some(_), Some(change)) if window.view.start >= rule => change,
+                (Some(action), _) => action,
+                (None, change) => change.as_ref()?,
+            };
+            lines.push(dashed(label, width));
+            if window.view.start < parts.action.len() {
+                drawn.push(action_drawn(&window.view));
+            }
+            drawn.extend(names_drawn(self.flow, &window.view).map(names));
+            lines.extend(window.lines);
+            return Some(window.scroll);
+        }
+        let mut scroll = None;
+        let mut left = room;
+        if let Some(label) = &parts.action_label {
+            lines.push(dashed(label, width));
+            let split = self.mode == Mode::Split;
+            let room = match split {
+                true => {
+                    let least = room.saturating_sub(parts.action.len()).max(2);
+                    room - parts.names_wanted().min(least)
+                }
+                false => room,
+            };
+            left -= room;
+            let top = if split { 0 } else { self.top };
+            let window = window(&parts.action, room, top, false);
+            drawn.push(action_drawn(&window.view));
+            lines.extend(window.lines);
+            scroll = Some(window.scroll).filter(|_| !split);
+        }
+        let Some(label) = &parts.change_label else {
+            return scroll;
+        };
+        lines.push(dashed(label, width));
+        if self.mode == Mode::Folded || parts.change.names.is_empty() {
+            lines.extend(parts.fold.iter().cloned());
+            if parts.no_names {
+                drawn.push(Drawn {
+                    part: Part::Change,
+                    width: 0,
+                    of: 1,
+                    start: 0,
+                    end: 1,
+                });
+            }
+            return scroll;
+        }
+        let window = window(&parts.change.names, left, self.top, false);
+        drawn.extend(names_drawn(&parts.change.names, &window.view).map(names));
+        let spare = left.saturating_sub(window.lines.len());
+        lines.extend(window.lines);
+        if parts.action_label.is_none() && parts.change.patch_lines > 0 && spare > 0 {
+            let whole = parts.tail_rows() <= spare;
+            if whole {
+                lines.extend(parts.change.tail.iter().cloned());
+            }
+            let hidden = parts.hidden_lines(whole);
+            if hidden > 0 {
+                let words = format!("{} more line{}", grouped(hidden as u64), plural(hidden));
+                lines.push(folded(&words));
+            }
+        }
+        Some(window.scroll)
+    }
+
+    /// The answers with the rows of each, and whether the chosen one stands whole.
+    fn answers(&self, lines: &mut Vec<Line>) -> (Vec<(usize, usize, usize)>, bool) {
+        let chosen = self.card.chosen_number();
+        let mut places = Vec::new();
+        let mut whole = true;
+        for (row, room) in self.card.rows(self.clock).iter().zip(&self.plan.answers) {
+            let is_chosen = chosen == Some(row.number);
+            let tone = match (is_chosen, row.gate) {
+                (true, _) => Tone::Strong,
+                (false, Gate::Open) if !self.card.is_closed() => Tone::Quiet,
+                (false, _) => Tone::Faint,
+            };
+            let indent = ANSWER_MARK + row.number.to_string().len() + 2;
+            let width = self.width.saturating_sub(indent).max(1);
+            let marks = (is_chosen && row.answer == Answer::Standing && !self.card.is_closed())
+                .then_some(('‹', '›'));
+            let mut texts: Vec<Line> = match row.answer {
+                // A reply goes back in the bot's own characters, but it is drawn with each of them
+                // named.
+                Answer::Reply(at) => shown::rows(
+                    self.replies.get(at).map_or("", String::as_str),
+                    Role::Prose,
+                    width,
+                )
+                .iter()
+                .map(|row| Line::default().pieces(&row.pieces, tone))
+                .collect(),
+                _ => {
+                    let rows = row.label.rows(width, marks);
+                    let split = |text: String| match marks {
+                        Some(marks) => value_marks(&text, marks, tone),
+                        None => Line::one(text, tone),
+                    };
+                    rows.into_iter().map(split).collect()
+                }
+            };
+            let start = lines.len();
+            if texts.len() > *room {
+                whole &= !is_chosen;
+                texts = cut_rows(texts, *room, width);
+            }
+            for at in 0..*room {
+                let lead = match at {
+                    0 => format!("{} {}  ", if is_chosen { "❯" } else { " " }, row.number),
+                    _ => " ".repeat(indent),
+                };
+                let mut line = Line::one(lead, tone);
+                if let Some(text) = texts.get(at) {
+                    line.runs.extend(text.runs.iter().cloned());
+                }
+                lines.push(line);
+            }
+            places.push((row.number, start, lines.len()));
+        }
+        (places, whole)
+    }
+
+    /// The line for the operator's words. Gives the rows it took and the caret in them.
+    fn words(&self, lines: &mut Vec<Line>) -> (usize, Option<(usize, usize)>) {
+        let (card, room) = (self.card, self.plan.words);
+        // A card that is over keeps the words that were typed and offers no line for new ones.
+        if room == 0 || card.is_over() && card.words().is_empty() {
+            return (0, None);
+        }
+        let width = Card::words_width(self.width);
+        let rows = wrap_draft(card.words(), width);
+        let (at, column) = draft_caret(card.words(), width, card.caret());
+        let first = (at + 1)
+            .saturating_sub(room)
+            .min(rows.len().saturating_sub(room));
+        for index in 0..room {
+            let mut line = Line::one(" ".repeat(5), Tone::Text);
+            match first + index {
+                0 => {
+                    line.push(">", Tone::WordsMark);
+                    line.push(" ", Tone::Text);
+                }
+                _ => line.push("  ", Tone::Text),
+            }
+            line.push(
+                rows.get(first + index).map_or("", String::as_str),
+                Tone::Text,
+            );
+            lines.push(line);
+        }
+        // Past the last cell of a full row the caret stays on that cell.
+        let caret = (lines.len() - room + at - first, 7 + column.min(width - 1));
+        (room, (!card.is_closed()).then_some(caret))
+    }
+
+    /// Puts the last line, the title and the edges around the rows.
+    fn finish(
+        &self,
+        mut lines: Vec<Line>,
+        (mut answers, whole): (Vec<(usize, usize, usize)>, bool),
+        (words, caret): (usize, Option<(usize, usize)>),
+        drawn: Vec<Drawn>,
+        scroll: Scroll,
+    ) -> CardView {
+        let plan = self.plan;
+        let whole_line = || self.last_line(self.card.last_line(self.clock));
+        let last = match (plan.line, plan.line_rule) {
+            (0, _) => Vec::new(),
+            (_, true) => whole_line(),
+            (rows, false) => {
+                let mut last = whole_line();
+                if last.len() > rows {
+                    if let Some(short) = self.card.short_line() {
+                        last = self.last_line(short);
+                    }
+                }
+                cut_rows(last, rows, self.width)
+            }
+        };
+        let last_whole = last.len() <= plan.line || plan.line == 0;
+        let outer = if self.boxed {
+            self.width + 4
+        } else {
+            self.width + 2
+        };
+        let framed = |line: Line| {
+            let line = line.fit(self.width);
+            let (left, right) = if self.boxed { ("│", "│") } else { ("", "") };
+            let mut whole = Line::one(left, Tone::Border).and(" ", Tone::Text);
+            whole.runs.extend(line.runs);
+            whole.and(" ", Tone::Text).and(right, Tone::Border)
+        };
+        let gap = plan.gap + (plan.words - words);
+        let rule = || Line::one("─".repeat(outer), Tone::Border);
+        let mut rows = vec![self.title(outer)];
+        for place in &mut answers {
+            place.1 += 1;
+            place.2 += 1;
+        }
+        if self.boxed {
+            // A card that is over has no answers, so the blank row that parts them is enough.
+            let over = self.card.is_over() && words == 0;
+            let above = usize::from(gap > 0 && !over);
+            lines.extend(std::iter::repeat_n(Line::default(), above));
+            lines.extend(last);
+            let below = if over { 0 } else { gap - above };
+            lines.extend(std::iter::repeat_n(Line::default(), below));
+            rows.extend(lines.into_iter().map(framed));
+            let edge = format!("└{}┘", "─".repeat(outer - 2));
+            rows.push(Line::one(edge, Tone::Border));
+        } else {
+            lines.extend(std::iter::repeat_n(Line::default(), gap));
+            rows.extend(lines.into_iter().map(framed));
+            if !last.is_empty() {
+                if plan.line_rule {
+                    rows.push(rule());
+                }
+                rows.extend(last.into_iter().map(framed));
+            }
+            if plan.footer_rule {
+                rows.push(rule());
+            }
+        }
+        // The footer keeps a row of the window, and the header one where it stands.
+        let most = match self.boxed {
+            true => self.rows,
+            false => self.rows.saturating_sub(1 + usize::from(plan.header)),
+        };
+        let fits = rows.len() <= most;
+        rows.truncate(most);
+        CardView {
+            boxed: self.boxed,
+            header: self.boxed || plan.header,
+            lines: rows,
+            width: outer,
+            text: self.width,
+            answers,
+            scroll,
+            command_at: None,
+            names_at: None,
+            // The title stands above, and the edge and a blank in front.
+            caret: caret.map(|(row, cell)| (row + 1, cell + 1 + usize::from(self.boxed))),
+            frame: Frame {
+                turn: self.card.turn(),
+                parts: drawn,
+                scrolls: scroll.moves,
+                choice: whole && fits && last_whole,
+            },
+            standing_fits: plan.standing_fits,
+        }
+    }
+
+    fn last_line(&self, line: LastLine) -> Vec<Line> {
+        let mut rows: Vec<Line> = Vec::new();
+        for (at, row) in wrap_words(&line.text, self.width.max(1))
+            .into_iter()
+            .enumerate()
+        {
+            match row
+                .strip_prefix("Not sent.")
+                .filter(|_| at == 0 && line.not_sent)
+            {
+                Some(rest) => {
+                    rows.push(Line::one("Not sent.", Tone::Error).and(rest, Tone::Quiet));
+                }
+                None => rows.push(Line::one(row, Tone::Quiet)),
+            }
+        }
+        rows
+    }
+
+    /// The upper edge with the title in it.
+    fn title(&self, outer: usize) -> Line {
+        let title = self.card.title();
+        let (open, close) = if self.boxed {
+            ("┌", "┐")
+        } else {
+            ("─", "")
+        };
+        let mut line = Line::one(format!("{open}─ {}", title.word), Tone::Border);
+        let deadline = self.card.deadline(self.clock.now);
+        match (deadline, title.place) {
+            (Some(deadline), _) if self.plan.deadline_in_title => {
+                let tone = if deadline.last_hour {
+                    Tone::Stale
+                } else {
+                    Tone::Border
+                };
+                line.push(format!("  {}", deadline.short), tone);
+            }
+            (_, Some((at, of))) => line.push(format!("  {at} of {of}"), Tone::Border),
+            _ => {}
+        }
+        line.push(" ", Tone::Border);
+        let fill = outer.saturating_sub(line.width() + close.width());
+        line.push(format!("{}{close}", "─".repeat(fill)), Tone::Border);
+        line
+    }
+}
+
+/// An answer whose value the arrows change, its two marks quiet beside the words.
+fn value_marks(text: &str, marks: (char, char), tone: Tone) -> Line {
+    let mut line = Line::default();
+    for piece in text.split_inclusive([marks.0, marks.1]) {
+        match piece
+            .chars()
+            .last()
+            .filter(|c| *c == marks.0 || *c == marks.1)
+        {
+            Some(mark) => {
+                line.push(&piece[..piece.len() - mark.len_utf8()], tone);
+                line.push(mark, Tone::Quiet);
+            }
+            None => line.push(piece, tone),
+        }
+    }
+    line
+}

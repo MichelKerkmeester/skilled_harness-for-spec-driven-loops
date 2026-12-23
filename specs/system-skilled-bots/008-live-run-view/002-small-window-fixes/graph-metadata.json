@@ -20,6 +20,7 @@
       "durable directive",
       "completion criteria",
       "goal binding",
+      "small window fixes decision record",
       "small window fixes implementation summary"
     ],
     "key_topics": [
@@ -36,7 +37,7 @@
       "directive",
       "completion"
     ],
-    "importance_tier": "normal",
+    "importance_tier": "important",
     "status": "draft",
     "key_files": [
       "spec.md",
@@ -44,11 +45,13 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md",
       "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/001-chat-ux-and-pane-map/design/mockups.md",
       "feature-catalog/feature-catalog.md",
-      "manual-testing-playbook/manual-testing-playbook.md"
+      "manual-testing-playbook/manual-testing-playbook.md",
+      ".github/workflows/bots-runtime.yml"
     ],
     "entities": [
       {
@@ -82,6 +85,12 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
@@ -103,6 +112,12 @@
         "name": "manual-testing-playbook.md",
         "kind": "doc",
         "path": "manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "bots-runtime.yml",
+        "kind": "config",
+        "path": ".github/workflows/bots-runtime.yml",
         "source": "derived"
       },
       {
@@ -182,23 +197,11 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Watch Set",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "In a small terminal window an operator cannot answer a long question",
     "created_at": "2026-12-22T14:06:33Z",
-    "last_save_at": "2026-12-22T22:39:48.815Z",
+    "last_save_at": "2026-12-23T04:35:11.415Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,15 +210,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:17945441e84d5595dcba0180912265295a9be4de3a2f8fc8b7245b8f92cf193e",
+    "source_fingerprint": "sha256:9a0ce28f28d6824c057619eedbff944509caec3f9a0b1bcd1e18a7539d38332f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "da7cbf323ec0557e1b675238de514a38ad173eb4c0c38e3b4d6ae4c4b988b28b",
+      "spec.md": "a8eaa4b8cae6b57e01a25c188a70e2b5d33a90b49a5a9c118094178f966e71cf",
       "plan.md": "b0dbf58090bf7820c56320ff70acf9d286c7d7c460efb0cfd50fd552af0e656f",
-      "tasks.md": "a8bc342efccd7ab1283543071365ae9fe3e0337baff29c60ef497695795ff60f",
-      "implementation-summary.md": "321858d54c6bb075474071e7495b651f64dc884d1eb201798f665a402027ee9a"
+      "tasks.md": "1697e1b25c91059fba1b03fd6a25b6fbb44ca9b300cef96b7512e5aee517b49d",
+      "decision-record.md": "7c03cfff42344065f46c483d7fcc14b49f517e2cf80ce357fc5ad0250cddf0d6",
+      "implementation-summary.md": "553661146240a53b7dbdfa45db5b51699a49c8088466010150bce17632c05183"
     },
     "last_active_child_id": null,
     "last_active_at": null

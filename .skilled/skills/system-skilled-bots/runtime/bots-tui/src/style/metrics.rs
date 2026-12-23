@@ -29,8 +29,8 @@ pub const BODY_MARGIN: u16 = 1;
 
 /// The width from which the frame draws the bots column beside the pane, read by the key logic so a
 /// key measures the pane the column leaves rather than the whole terminal. From here the page
-/// beside the column still holds a tab strip and a conversation, and a narrower terminal stacks
-/// the panel above the page instead.
+/// beside the column still holds a tab strip and a conversation, and a narrower terminal draws one
+/// of the two at a time, the list or the page.
 pub const RULED_SIDEBAR_FROM: u16 = 60;
 
 /// The width from which the live view leaves the top line and the bots panel in place and takes the
@@ -42,11 +42,6 @@ pub const LIVE_PANEL_FROM: u16 = 100;
 /// beside or under the list leaves its words too few cells there. Read by the frame and by the key
 /// logic, so both measure the same question.
 pub const QUESTION_PAGE_BELOW: u16 = 80;
-
-/// The fewest transcript rows the question card stands in: its two rules, a line of the question,
-/// the chosen answer and the line that says what `Enter` does. A window with fewer gives the open
-/// question the whole page, however wide it is.
-pub const QUESTION_CARD_ROWS: usize = 5;
 
 /// The fewest columns the bots column takes, its rule included.
 pub const RULED_SIDEBAR_MIN: u16 = 25;

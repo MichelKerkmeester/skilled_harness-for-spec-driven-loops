@@ -125,7 +125,7 @@ pub enum Ink {
     FailedDot,
     /// The faint fill behind inline code.
     Hover,
-    /// The band behind the question chip, where the REVIEW mode's mark draws.
+    /// The band behind the question chip, where the ANSWER mode's mark draws.
     QuestionBand,
     /// The surface a decision card draws on.
     CardSurface,
@@ -142,7 +142,7 @@ pub struct Inks {
     pub dim: Colour,
     /// The accent the shell uses for focus.
     pub accent: Colour,
-    /// The header's stale warning.
+    /// The header's stale warning, and a danger or a hidden part on a card.
     pub stale: Colour,
     /// An error.
     pub error: Colour,
@@ -264,7 +264,7 @@ pub struct Roles {
     pub flag_failed: Role,
     /// The header's warning that the readings are stale.
     pub flag_stale: Role,
-    /// The mark of a live bypass on the bots panel and the bot page.
+    /// The words on a bot that asks no questions, on the bots panel and the bot page.
     pub flag_bypass: Role,
     /// The thin rounded rule around a pane that does not hold the keys.
     pub pane_rule: Role,
@@ -387,8 +387,6 @@ pub struct Roles {
     pub turn_band: Role,
     /// The dashed rules a prompt draws above and below the text it asks about.
     pub panel_dash: Role,
-    /// The step a working send names, beside the spinner that marks it.
-    pub working_verb: Role,
 }
 
 /// A glyph, the stand-in an ASCII terminal draws in its place and the Nerd Font icon a terminal
@@ -425,8 +423,6 @@ pub struct Glyphs {
     pub unknown: Glyph,
     /// The mark in front of the focused row.
     pub focus_mark: Glyph,
-    /// The mark in front of the chosen line of a panel list.
-    pub overlay_mark: Glyph,
     /// The prompt in front of the composer.
     pub composer_prompt: Glyph,
     /// The mark that opens a bot's reply.
@@ -457,9 +453,6 @@ pub struct Glyphs {
     pub fold_closed: Glyph,
     /// The mark before a folded group's heading while the group is open.
     pub fold_open: Glyph,
-    /// The mark in front of the checkout's branch on the header line. It is an icon alone, so
-    /// without the Nerd Font it draws nothing.
-    pub branch: Glyph,
     /// The mark in front of each line of the operator's own turn.
     pub turn_mark: Glyph,
     /// The dashed rule a prompt draws above and below the text it asks about.
@@ -1501,14 +1494,11 @@ mod tests {
         let plain = Look::new(&SHEET, Tier::C16, false, false);
         let font = plain.with_nerd_font(true);
         let ascii = Look::new(&SHEET, Tier::C16, false, true).with_nerd_font(true);
-        assert_eq!(
-            font.glyph(|glyphs| glyphs.branch),
-            "\u{e0a0}",
-            "the branch icon"
-        );
-        // The branch carries no mark of its own, so without the font it draws none.
-        assert_eq!(plain.glyph(|glyphs| glyphs.branch), "");
-        assert_eq!(ascii.glyph(|glyphs| glyphs.branch), "");
+        let branch = icon("\u{e0a0}");
+        assert_eq!(font.glyph(|_| branch), "\u{e0a0}", "the branch icon");
+        // An icon carries no mark of its own, so without the font it draws none.
+        assert_eq!(plain.glyph(|_| branch), "");
+        assert_eq!(ascii.glyph(|_| branch), "");
         // A glyph with no icon draws its own mark under the font.
         assert_eq!(font.glyph(|glyphs| glyphs.needs_you), "?");
         assert_eq!(ascii.glyph(|glyphs| glyphs.needs_you), "!");

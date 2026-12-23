@@ -14,8 +14,9 @@
 # A show read prints the named bot's timeline with no entry in it. With --follow it prints the
 # steps of steps.jsonl instead, from the record after --after, and exits 0.
 #
-# A grants list read prints no live grant, a grants revoke says the grant it names is revoked, and
-# a runs show read prints run-show.json under the run id it names.
+# A grants list read prints no live grant and with --all prints permissions.json. A grants revoke
+# says the grant it names is revoked, with --json as a payload. A runs show read prints
+# run-show.json under the run id it names. An answer with --take-back says what it took back.
 #
 # An inbox read that carries --with answers the refresh document: the inbox part
 # first, then one part per named verb, each the answer that verb's own --json
@@ -32,6 +33,11 @@
 #   slow-hold-answer  a read waits while hold-reads exists, answer as in hold-answer
 #   fail-VERB         exit 1 with "bots: index locked" for that one verb
 #   refuse-REASON     exit 4 with "bots: REASON" when the verb is answer
+#   questions         inbox prints inbox.questions.json, the rows with every field of a card
+#   revoke-reopens    grants revoke --json names a question it opened again
+#   take-back-started  answer --take-back says the run already started
+#   take-back-expired  answer --take-back says the question had expired
+#   take-back-mute    answer --take-back exits 0 and prints nothing a client can read
 #   verb-refuse-REASON  exit 4 with "bots: REASON" when the verb is run, pause, resume, enable or disable
 #   empty             the five read verbs print empty payloads
 #   warn              inbox prints its payload plus a did-not-read warning
@@ -109,6 +115,8 @@ done
 VERB="${1-}"
 # The word after the verb, which names the grants action.
 ACTION="${2-}"
+# The option after the grants action, kept here since a function sees only its own arguments.
+OPTION="${3-}"
 
 # `--with` takes the argument after it, so that one is read here and never as a verb.
 WITH=""
@@ -149,6 +157,8 @@ ok_answer() {
     inbox)
       if [ "$SCENARIO" = "fresh-expiry" ]; then
         sed 's/"expiresAt": "2026-/"expiresAt": "2099-/' "$PAYLOADS/inbox.json"
+      elif [ "$SCENARIO" = "questions" ]; then
+        cat "$PAYLOADS/inbox.questions.json"
       else
         cat "$PAYLOADS/inbox.json"
       fi
@@ -163,7 +173,20 @@ ok_answer() {
       printf 'bots: %s done\n' "$VERB"
       ;;
     answer)
-      printf 'bots: answered\n'
+      if [ "$ACTION" = "--take-back" ]; then
+        case "$SCENARIO" in
+          take-back-started) TOOK="already-started" ;;
+          take-back-expired) TOOK="expired" ;;
+          *) TOOK="reopened" ;;
+        esac
+        if [ "$SCENARIO" = "take-back-mute" ]; then
+          printf 'bots: done\n'
+        else
+          printf '{"version":1,"id":"%s","result":"%s"}\n' "$LAST_ARG" "$TOOK"
+        fi
+      else
+        printf 'bots: answered\n'
+      fi
       ;;
     show)
       # The bot is the last argument, after the `--` that ends the options. Its timeline holds no
@@ -172,8 +195,16 @@ ok_answer() {
       ;;
     grants)
       # A revoke names its grant last, after the `--` that ends the options.
-      if [ "$ACTION" = "revoke" ]; then
+      if [ "$ACTION" = "revoke" ] && [ "$OPTION" = "--json" ]; then
+        REOPENED=null
+        if [ "$SCENARIO" = "revoke-reopens" ]; then
+          REOPENED='"20261125T211204Z-7c1e9a40"'
+        fi
+        printf '{"version":1,"grantId":"%s","reopenedItemId":%s}\n' "$LAST_ARG" "$REOPENED"
+      elif [ "$ACTION" = "revoke" ]; then
         printf 'bots: grant %s revoked; its bot asks again\n' "$LAST_ARG"
+      elif [ "$OPTION" = "--all" ]; then
+        cat "$PAYLOADS/permissions.json"
       else
         printf '{"version":1,"grants":[]}\n'
       fi
@@ -269,7 +300,7 @@ if [ "$VERB" = "inbox" ] && [ -n "$WITH" ]; then
   fi
   PART_SCENARIO="ok"
   case "$SCENARIO" in
-    fail-*|empty|warn|fresh-expiry)
+    fail-*|empty|warn|fresh-expiry|questions)
       PART_SCENARIO="$SCENARIO"
       ;;
   esac

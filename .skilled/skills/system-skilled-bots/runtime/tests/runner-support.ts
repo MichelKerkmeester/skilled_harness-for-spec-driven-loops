@@ -169,16 +169,16 @@ function grantBinding(world: BotWorld, input: GivenGrant): { approvalKey: string
 }
 
 /** Give a bot of a world a standing grant from ada, as an answer in this checkout would. */
-export function giveGrant(world: BotWorld, input: GivenGrant & { kind: ActionKind; target?: GrantTarget }): StandingGrant {
-  const { botId, kind, target, hours = 1, now } = input;
-  const written = writeStandingGrant(world.stateRoot, IDENTITY, { botId, kind, grantedBy: 'ada', hours, target, now, ...grantBinding(world, input) });
+export function giveGrant(world: BotWorld, input: GivenGrant & { kind: ActionKind; target?: GrantTarget; action?: string }): StandingGrant {
+  const { botId, kind, target, action, hours = 1, now } = input;
+  const written = writeStandingGrant(world.stateRoot, IDENTITY, { botId, kind, grantedBy: 'ada', hours, target, action, now, ...grantBinding(world, input) });
   if (!written.ok) throw new Error(`${written.reason} ${written.detail ?? ''}`);
   return written.value;
 }
 
 /** Give a bot of a world a bypass from ada, as an answer in this checkout would. */
 export function giveBypass(world: BotWorld, input: GivenGrant): BypassGrant {
-  const { botId, hours = 4, now } = input;
+  const { botId, hours = 1, now } = input;
   const written = writeBypassGrant(world.stateRoot, IDENTITY, { botId, grantedBy: 'ada', hours, now, ...grantBinding(world, input) });
   if (!written.ok) throw new Error(`${written.reason} ${written.detail ?? ''}`);
   return written.value;

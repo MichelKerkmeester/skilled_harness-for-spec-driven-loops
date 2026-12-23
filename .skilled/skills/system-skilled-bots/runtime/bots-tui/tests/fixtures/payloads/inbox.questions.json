@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "20261125T211204Z-7c1e9a40",
+      "botId": "hello",
+      "kind": null,
+      "question": "Delete the build folders?\nArguments: {\"command\":\"rm -r dist/2025-*\"}",
+      "state": "open",
+      "at": "2026-11-25T21:12:04.000Z",
+      "options": null,
+      "createdAt": "2026-11-25T21:12:04.000Z",
+      "expiresAt": "2026-11-26T21:12:04.000Z",
+      "answer": null,
+      "actionKind": "delete",
+      "asks": "approval",
+      "asked": "Delete the build folders?",
+      "args": { "command": "rm -r dist/2025-*" },
+      "masked": false,
+      "commandKinds": ["delete"],
+      "kindShown": "delete",
+      "clash": { "row": "also", "command": "deploy", "question": "delete" },
+      "where": { "kind": "copy", "path": "~/code/shop", "branch": "worktrees/412-hello" },
+      "standing": { "offer": true, "kind": "delete", "covers": "action", "target": null, "maxHours": 24 },
+      "askedAgain": "expired",
+      "askedAgainAt": "2026-11-25T09:12:00.000Z"
+    },
+    {
+      "id": "20261125T210504Z-3f9d2b11",
+      "botId": "digest",
+      "kind": null,
+      "question": "Post the notes?",
+      "state": "open",
+      "at": "2026-11-25T21:05:04.000Z",
+      "options": null,
+      "createdAt": "2026-11-25T21:05:04.000Z",
+      "expiresAt": "2026-11-26T21:05:04.000Z",
+      "answer": null,
+      "asks": "approval",
+      "standing": {
+        "offer": true,
+        "kind": "post",
+        "covers": "place",
+        "target": { "type": "channel", "value": "#releases" },
+        "maxHours": 24
+      },
+      "notice": "config-changed",
+      "changedKeys": [{ "key": "core.hooksPath", "before": null, "after": "hooks" }]
+    },
+    {
+      "id": "20261125T200004Z-51c2aa07",
+      "botId": "hello",
+      "kind": "SKILL",
+      "question": "Propose skill tidy-logs?",
+      "state": "open",
+      "at": "2026-11-25T20:00:04.000Z",
+      "options": null,
+      "createdAt": "2026-11-25T20:00:04.000Z",
+      "expiresAt": "2026-11-26T20:00:04.000Z",
+      "answer": null,
+      "proposal": {
+        "bot": "hello",
+        "name": "tidy-logs",
+        "path": "bots/hello/skills/tidy-logs/SKILL.md",
+        "body": "# Tidy logs\n",
+        "placeholder": false,
+        "draftPath": "/state/proposals/tidy-logs.draft.md",
+        "draftDigest": "9f2c4b7a1d3e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5061728394a5b6c7d8e"
+      }
+    }
+  ]
+}

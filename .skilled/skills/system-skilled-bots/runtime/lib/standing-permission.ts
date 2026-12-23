@@ -2,7 +2,8 @@
 // MODULE: Standing Permission
 // ───────────────────────────────────────────────────────────────────
 //
-// A standing permission skips one kind of question for one bot. It opens no
+// A standing permission skips the questions of one bot that show the same
+// action or name the same place. It opens no
 // file and no network the bot did not have, and it does not check that the
 // next run does only what was asked, which holds for a typed yes as well.
 //
@@ -19,31 +20,40 @@ import { readFileSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { ACTION_KIND_FALLBACK, ALWAYS_ASKED_KINDS, PLACE_KINDS, bypassReaches, declaredKinds, grantKinds, hasOddLetters, mayNameSecondAction, mentionedKinds, wordKind } from './action-kind.js';
+import { ACTION_KIND_FALLBACK, ALWAYS_ASKED_KINDS, PLACE_KINDS, bypassReaches, commandMentions, declaredKinds, grantKinds, hasOddCommandLetters, hasOddLetters, isUngatedActionKind, mayNameSecondAction, mentionedKinds } from './action-kind.js';
 import { approvalKeyOf, readApproval } from './approval.js';
+import { commandKinds, hasSeveralActions, isListedCommand } from './command-kinds.js';
 import { definitionPath, readDefinition } from './definition.js';
-import { acquireItemLock, approvalKindOf, askedQuestion, isFatigueQuestion, itemKind, listNeedsYouItems, readNeedsYouItem, releaseItemLock, writeNeedsYouItem } from './needs-you.js';
+import { acquireItemLock, approvalKindOf, askedQuestion, isFatigueItem, itemAction, itemAsks, itemKind, listNeedsYouItems, readNeedsYouItem, releaseItemLock, writeNeedsYouItem } from './needs-you.js';
+import { isMaskedAction, takesYes } from './question-kind.js';
 import { forgetSeenMarker, listInbox, queueFolders } from './request-queue.js';
 import { readRunRecord, writeRunRecord } from './run-record.js';
-import { GRANT_MAX_HOURS, GRANT_MAX_USES, canonicalPath, grantCoversQuestion, grantUses, installFile, listStoredGrants, questionTarget, readGrantHistory, readLiveBypass, readLiveGrant, revokeStandingGrant, stateRootWritableByRun, writeGenerationStamp } from './state-root.js';
+import { GRANT_MAX_HOURS, GRANT_MAX_USES, actionDigestOf, bypassGrantId, canonicalPath, formatGrantTarget, grantUses, installFile, isSameTarget, listStoredGrants, questionTarget, readGrant, readGrantHistory, revokeStandingGrant, stateRootWritableByRun, writeGenerationStamp } from './state-root.js';
 
 import type { ActionKind } from './action-kind.js';
 import type { NeedsYouItem, NeedsYouState } from './needs-you.js';
 import type { Result } from './repo-config.js';
-import type { AnyGrant, GrantHistoryLine, GrantTarget } from './state-root.js';
+import type { AnyGrant, GrantBinding, GrantHistoryLine, GrantTarget, StandingGrant } from './state-root.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-/** Why no permission may answer a question, whoever holds one. */
+/** Why no permission may answer a question, whoever holds one. The first that fits in this order is the one named. */
 export type StandingBlock =
   | 'kind-always-asks'
-  | 'two-actions'
-  | 'no-place'
-  | 'has-arguments'
   | 'has-options'
+  | 'command-differs'
+  | 'not-shown'
+  | 'masked'
+  | 'cut'
+  | 'two-actions'
+  | 'not-listed'
+  | 'no-place'
+  | 'details-change'
   | 'odd-letters'
+  | 'kind-unknown'
+  | 'plan'
   | 'full-access'
   | 'unsafe-state-folder';
 
@@ -51,11 +61,12 @@ export type StandingBlock =
 export type PermissionEnd = 'bot-changed' | 'other-checkout' | 'used-up';
 
 /** Why a bot that holds a permission asked all the same. */
-export type AskedAgain = StandingBlock | PermissionEnd | 'other-place' | 'injection-warning';
+export type AskedAgain = StandingBlock | PermissionEnd | 'expired' | 'other-place' | 'other-action' | 'injection-warning';
 
-/** What a card may offer for one question: a permission with the place it is held to, or the reason there is none. */
+/** What a card may offer for one question: a permission for what it shows or for the one place, or the reason there is none. */
 export type StandingOffer =
-  | { offer: true; kind: ActionKind; target: GrantTarget | null; maxHours: number }
+  | { offer: true; kind: ActionKind; covers: 'action'; target: null; maxHours: number }
+  | { offer: true; kind: ActionKind; covers: 'place'; target: GrantTarget; maxHours: number }
   | { offer: false; because: StandingBlock };
 
 /** One question as the bot asked it, before any arguments were written into its text. */
@@ -63,8 +74,8 @@ export interface StandingQuestion {
   question: string;
   options: readonly string[] | null;
   kind: ActionKind;
-  /** The canonical text of the arguments beside the question, null when it named none. */
-  args: string | null;
+  /** The canonical text of what the card shows beside the question, null when the bot showed nothing. */
+  action: string | null;
 }
 
 /** Where a permission would serve. */
@@ -120,49 +131,202 @@ export function placeBlock(place: StandingPlace): 'full-access' | 'unsafe-state-
 
 /** An item's question as `standingReach` reads it. */
 export function standingQuestionOf(item: NeedsYouItem): StandingQuestion {
-  return { question: askedQuestion(item), options: item.options, kind: approvalKindOf(item), args: askedArguments(item) };
+  return { question: askedQuestion(item), options: item.options, kind: approvalKindOf(item), action: itemAction(item) };
 }
 
-/** The canonical arguments an item names, bound or only shown, with an empty set read as none. */
-function askedArguments(item: Pick<NeedsYouItem, 'approvedArgs' | 'shownArgs'>): string | null {
-  const text = item.approvedArgs ?? item.shownArgs ?? null;
-  return text === null || text === '{}' ? null : text;
+/** What stands on the card, as far as the check has to tell it apart. */
+interface ShownAction {
+  shape: 'none' | 'cut' | 'command' | 'plan' | 'details';
+  /** The command, when it is one text. */
+  command: string | null;
+  /** Everything that may say what runs: the command with the fields beside it, a command in another shape or a plan. */
+  runs: string | null;
+  /** The fields of details that are flat text, null when any of them is not. */
+  fields: Readonly<Record<string, string>> | null;
+  /** Whether details name a kind the bypass never answers. */
+  isAlwaysAsked: boolean;
+}
+
+/** Every plain value of a parsed action and every name, as `nameText` gives it. It keeps a list of its own, since a bot can nest deeper than the call stack goes. */
+function leafTexts(value: unknown, nameText = (name: string): string => name): string[] {
+  const texts: string[] = [];
+  const open: unknown[] = [value];
+  while (open.length > 0) {
+    const next = open.pop();
+    if (typeof next !== 'object' || next === null) {
+      texts.push(String(next));
+      continue;
+    }
+    for (const [name, inner] of Object.entries(next).reverse()) {
+      open.push(inner);
+      if (!Array.isArray(next)) open.push(nameText(name));
+    }
+  }
+  return texts;
+}
+
+/** The name of a field as words, so that `autoDeploy`, `CIDeploy` and `access_token` read as what they name. */
+function fieldWords(name: string): string {
+  return name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z])([A-Z][a-z])/g, '$1 $2').replaceAll('_', ' ');
+}
+
+/** The same without `message`. A post and a commit have a field of that name, so alone it is a text and no action. */
+function actionFieldWords(name: string): string {
+  return fieldWords(name).replace(/(?<![a-z])messages?(?![a-z])/gi, ' ');
+}
+
+/** The words in the name of a field that holds a text for people. */
+const SENT_TEXT_FIELD = /(?<![a-z])(?:messages?|text|body|subject|content|caption)(?![a-z])/i;
+
+/**
+ * Whether the names or the values of details name a payment or a kind with no later gate, which the question may leave
+ * out. A text beside a receiver is a message to send, whatever the question says. The letters are not judged, since a
+ * text for people may be in any language.
+ */
+function namesAlwaysAsked(details: unknown): boolean {
+  let hasText = false;
+  let hasReceiver = false;
+  const texts = leafTexts(details, (name) => {
+    hasText ||= SENT_TEXT_FIELD.test(fieldWords(name));
+    hasReceiver ||= isReceiverField(name);
+    return actionFieldWords(name);
+  });
+  if (hasText && hasReceiver) return true;
+  return texts.some((text) => mentionedKinds(text.replaceAll('[', ' ')).some((each) => each === 'pay' || isUngatedActionKind(each)));
+}
+
+/** Read the stored text of an action. Only a text that is whole JSON shows what the bot wrote. */
+function readShownAction(action: string | null): ShownAction {
+  const none = { command: null, runs: null, fields: null, isAlwaysAsked: false };
+  if (action === null) return { ...none, shape: 'none' };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(action);
+  } catch {
+    return { ...none, shape: 'cut' };
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return { ...none, shape: 'details', isAlwaysAsked: namesAlwaysAsked(parsed) };
+  const { command, ...rest } = parsed as Record<string, unknown>;
+  if (typeof command === 'string') return { ...none, shape: 'command', command, runs: [command, ...leafTexts(rest)].join('\n') };
+  const { plan } = parsed as { plan?: unknown };
+  if (Object.keys(parsed).length === 1 && Array.isArray(plan) && plan.length > 0 && plan.every((step) => typeof step === 'string')) {
+    return { ...none, shape: 'plan', runs: plan.join('\n') };
+  }
+  const isFlat = Object.values(parsed).every((value) => typeof value === 'string' && value !== '');
+  return { ...none, shape: 'details', runs: command === undefined ? null : leafTexts(command).join(' '), fields: isFlat ? (parsed as Record<string, string>) : null, isAlwaysAsked: namesAlwaysAsked(parsed) };
+}
+
+/** The words in the name of a field that says who receives a message. A bare name in one is a place the reader does not know. */
+const RECEIVER_FIELD = /(?<![a-z])(?:to|cc|bcc|recipients?|channels?|chat|room|address|email|domain|host|url|webhook|destinations?|targets?|users?|usernames?|members?|people|person|groups?|teams?|workspaces?|servers?|conversations?|threads?|phones?|numbers?|handles?|audience|dm)(?![a-z])/i;
+
+/** The whole names of the fields that say what is sent and never who receives it. */
+const CONTENT_FIELD = /^(?:messages?|text|body|subject|content|caption|title|file|path|document|attachment)$/i;
+
+/** Whether a field says who receives a message, also as `sendTo` or `extra_channel`. */
+export function isReceiverField(name: string): boolean {
+  return RECEIVER_FIELD.test(fieldWords(name));
 }
 
 /**
- * Decide whether a permission may answer a question at all. The first line that fails sends it to the operator.
+ * The one place the question and its details name, and no field that sends the message to another. A field of any
+ * other name gives no place, because it may name a receiver in a form nobody reads, as an id does.
+ */
+function shownPlace(question: string, fields: Readonly<Record<string, string>>): GrantTarget | null {
+  const target = questionTarget(question, Object.entries(fields).flat());
+  if (target === null) return null;
+  const receivers = Object.entries(fields).filter(([name]) => !CONTENT_FIELD.test(name));
+  // One word, because a name beside the place, as in `#releases general`, is a second receiver nobody checked.
+  return receivers.every(([name, value]) => isReceiverField(name) && /^\s*\S+\s*$/.test(value) && questionTarget(value, [value]) !== null) ? target : null;
+}
+
+/** What the words of a question and its action name, and whether the two fit one yes. */
+interface QuestionFit {
+  /** Every kind the words mention, the bot declared and the command holds. */
+  named: readonly string[];
+  /** The command does something the words do not say. */
+  isOtherCommand: boolean;
+  /** One yes would cover more than one action. */
+  hasSecondAction: boolean;
+}
+
+/** Hold a question against what the card shows. A permission and the bypass both read this, so neither says yes where the other sees a difference. */
+function questionFit(asked: StandingQuestion, shown: ShownAction): QuestionFit {
+  const { question, kind } = asked;
+  const { shape, command, runs } = shown;
+  const isKnown = kind !== ACTION_KIND_FALLBACK;
+  const said = mentionedKinds(question);
+  const run = command === null ? [] : commandKinds(command);
+  const named = [...said, ...declaredKinds(question), ...(shape !== 'command' || runs === null ? [] : commandMentions(runs))];
+  const isOther = run.length > 0 && !run.some((each) => each === kind || said.includes(each));
+  // A script may do what the question says without showing it. A command of listed programs shows all it does.
+  const isMissing = command !== null && run.length === 0 && isKnown && isListedCommand(command);
+  // The words must name this kind and no other, in any form, and every kind the bot declared must be it too.
+  const namesOther = isKnown && named.some((each) => each !== kind);
+  return {
+    named,
+    isOtherCommand: isOther || isMissing,
+    hasSecondAction: namesOther || said.length > 1 || mayNameSecondAction(question) || (command !== null && hasSeveralActions(command)),
+  };
+}
+
+/**
+ * Decide whether a permission may answer a question at all. The question and what the card shows are read together,
+ * because the bot words both. The first line that fails sends it to the operator.
  *
- * @returns The offer, with the one place a send, share or post is held to, or the reason it is asked.
+ * @returns The offer, for the exact command or for the one place a send, share or post goes to, or the reason it is
+ *   asked.
  */
 export function standingReach(asked: StandingQuestion, place: StandingPlace): StandingOffer {
   const refuse = (because: StandingBlock): StandingOffer => ({ offer: false, because });
-  const { question, kind } = asked;
+  const { question, kind, action } = asked;
+  const shown = readShownAction(action);
+  const { shape, command, runs, fields } = shown;
+  const { named, isOtherCommand, hasSecondAction } = questionFit(asked, shown);
+
+  if ([kind, ...named].some((each) => each !== ACTION_KIND_FALLBACK && (ALWAYS_ASKED_KINDS as readonly string[]).includes(each))) return refuse('kind-always-asks');
   if (asked.options !== null && asked.options.length > 0) return refuse('has-options');
-  if (ALWAYS_ASKED_KINDS.includes(kind)) return refuse('kind-always-asks');
-  // The question's own words must name this kind and no other, in any form, through a word with one common sense, and
-  // every kind the bot declared must be it too. A mismatch means the words and the kind ask for different actions.
-  const oneKind =
-    wordKind(question) === kind &&
-    mentionedKinds(question).length === 1 &&
-    grantKinds(question).includes(kind) &&
-    declaredKinds(question).every((declared) => declared === kind);
-  if (!oneKind) return refuse('two-actions');
-  if (hasOddLetters(question)) return refuse('odd-letters');
-  if (mayNameSecondAction(question)) return refuse('two-actions');
-  // The words alone do not show what will run, so a person reads the arguments every time.
-  if (asked.args !== null) return refuse('has-arguments');
+  if (isOtherCommand) return refuse('command-differs');
+  if (shape === 'none') return refuse('not-shown');
+  if (action !== null && isMaskedAction(action)) return refuse('masked');
+  if (shape === 'cut') return refuse('cut');
+  if (hasSecondAction) return refuse('two-actions');
+  // A program that sends, shares or posts is on no list, so such a kind is never given for a command.
+  if (command !== null && (PLACE_KINDS.includes(kind) || !isListedCommand(command))) return refuse('not-listed');
+  let target: GrantTarget | null = null;
+  if (shape === 'details') {
+    if (fields === null || !PLACE_KINDS.includes(kind)) return refuse('details-change');
+    target = shownPlace(question, fields);
+    if (target === null) return refuse('no-place');
+  }
+  if (hasOddLetters(question) || (runs !== null && hasOddCommandLetters(runs))) return refuse('odd-letters');
+  if (shape === 'plan') return refuse('plan');
+  // A word with a second common sense places a question in a kind and earns no permission.
+  if (kind === ACTION_KIND_FALLBACK || !grantKinds(question).includes(kind)) return refuse('kind-unknown');
   const blocked = placeBlock(place);
   if (blocked !== null) return refuse(blocked);
-  const target = PLACE_KINDS.includes(kind) ? questionTarget(question) : null;
-  if (target === null && PLACE_KINDS.includes(kind)) return refuse('no-place');
-  return { offer: true, kind, target, maxHours: GRANT_MAX_HOURS };
+  return target === null
+    ? { offer: true, kind, covers: 'action', target, maxHours: GRANT_MAX_HOURS }
+    : { offer: true, kind, covers: 'place', target, maxHours: GRANT_MAX_HOURS };
 }
 
-/** Whether a bypass may answer a question in a place, or why not. Its kind and its words are `bypassReaches`'s to judge. */
+/**
+ * Whether a bypass may answer a question in a place, or why not. Nobody may say yes to a hidden or cut action, so a
+ * bypass does not either, nor to a command its question does not say or to two actions at once. The kinds and the words,
+ * those of the command among them, are `bypassReaches`'s to judge.
+ */
 function bypassBlock(asked: StandingQuestion, place: StandingPlace): StandingBlock | null {
-  if (asked.options !== null && asked.options.length > 0) return 'has-options';
-  if (hasOddLetters(asked.question)) return 'odd-letters';
-  if (!bypassReaches(asked.kind, asked.question)) return 'kind-always-asks';
+  const shown = readShownAction(asked.action);
+  const { shape, runs, isAlwaysAsked } = shown;
+  // The bypass says yes, so a question that wants a choice or a name waits for a person, whether or not it lists replies.
+  if ((asked.options !== null && asked.options.length > 0) || !takesYes(asked)) return 'has-options';
+  if (asked.action !== null && isMaskedAction(asked.action)) return 'masked';
+  if (shape === 'cut') return 'cut';
+  if (hasOddLetters(asked.question) || (runs !== null && hasOddCommandLetters(runs))) return 'odd-letters';
+  if (isAlwaysAsked || !bypassReaches(asked.kind, asked.question, runs)) return 'kind-always-asks';
+  // Behind the kinds, because a bypass that passes over one of those withheld nothing and the card says no reason.
+  const { isOtherCommand, hasSecondAction } = questionFit(asked, shown);
+  if (isOtherCommand) return 'command-differs';
+  if (hasSecondAction) return 'two-actions';
   return placeBlock(place);
 }
 
@@ -182,16 +346,24 @@ function permissionEnded(grant: AnyGrant, place: StandingPlace, uses: number): P
   return uses >= GRANT_MAX_USES ? 'used-up' : null;
 }
 
+/** Whether a permission was given for what this question offers one for: the same action or the same place. */
+function isCovered(grant: StandingGrant, asked: StandingQuestion, reach: StandingOffer): boolean {
+  if (!reach.offer || grant.kind !== reach.kind) return false;
+  if (grant.covers === 'action') return reach.covers === 'action' && asked.action !== null && actionDigestOf(asked.action) === grant.actionDigest;
+  return reach.covers === 'place' && isSameTarget(grant.target, reach.target);
+}
+
 /** What a run does with a parked question: the permission that answers it, or why one the bot holds does not. */
 export interface StandingDecision {
   grant: AnyGrant | null;
-  /** Set only when a live permission was held and passed over. */
-  passedOver: { grantId: string; because: AskedAgain } | null;
+  /** Set only when a permission was held and passed over. `endedAt` stands beside `expired` alone. */
+  passedOver: { grantId: string; because: AskedAgain; endedAt?: string } | null;
 }
 
 /**
- * Find the permission that answers a parked question. One for the question's kind is tried first, then the bot's
- * bypass, and the first reason a held one gives is the one reported.
+ * Find the permission that answers a parked question. One for what the question shows is tried first, then the bot's
+ * bypass. The reason reported is that of the permission that was given for this very question, else that of one for
+ * another action or place.
  *
  * @param flagged - True when outside text the run read tripped a high injection rule. It may be what steered the bot to
  *   this action, so nothing but a person answers.
@@ -202,53 +374,88 @@ export function decideStanding(input: { asked: StandingQuestion; place: Standing
   const history = readGrantHistory(stateRoot, identity);
   // A history that cannot be read cannot be counted, so it reads as used up.
   const usesOf = (grant: AnyGrant): number => (history.ok ? grantUses(history.value, grant).length : GRANT_MAX_USES);
+  const endOf = (grant: AnyGrant): AskedAgain | null => permissionEnded(grant, place, usesOf(grant)) ?? (flagged ? 'injection-warning' : null);
   let passedOver: StandingDecision['passedOver'] = null;
 
-  const byKind = readLiveGrant(stateRoot, identity, botId, asked.kind, now);
-  if (byKind !== null) {
+  const stored = listStoredGrants(stateRoot, identity, now);
+  const held = (stored.ok ? stored.value : []).filter(({ grant }) => grant.botId === botId && grant.kind === asked.kind);
+  if (held.length > 0) {
     const reach = standingReach(asked, place);
-    const because: AskedAgain | null = !reach.offer
-      ? reach.because
-      : permissionEnded(byKind, place, usesOf(byKind)) ?? (flagged ? 'injection-warning' : grantCoversQuestion(byKind, asked.question) ? null : 'other-place');
-    if (because === null) return { grant: byKind, passedOver: null };
-    passedOver = { grantId: byKind.grantId, because };
+    const fitting = held.find(({ grant }) => grant.kind !== 'bypass' && isCovered(grant, asked, reach));
+    const other = held.find(({ live }) => live);
+    if (fitting !== undefined) {
+      const { grant, live } = fitting;
+      const because = live ? endOf(grant) : 'expired';
+      if (because === null) return { grant, passedOver: null };
+      passedOver = { grantId: grant.grantId, because, ...(live ? {} : { endedAt: grant.expiresAt }) };
+    } else if (other !== undefined) {
+      const because = !reach.offer ? reach.because : reach.covers === 'action' ? 'other-action' : 'other-place';
+      passedOver = { grantId: other.grant.grantId, because };
+    }
   }
 
-  const bypass = readLiveBypass(stateRoot, identity, botId, now);
+  const bypass = readGrant(stateRoot, identity, bypassGrantId(botId), now);
   if (bypass !== null) {
-    const because: AskedAgain | null = bypassBlock(asked, place) ?? permissionEnded(bypass, place, usesOf(bypass)) ?? (flagged ? 'injection-warning' : null);
-    if (because === null) return { grant: bypass, passedOver: null };
-    // A bypass never covers these kinds, so nothing the operator expected was withheld.
-    if (because !== 'kind-always-asks') passedOver ??= { grantId: bypass.grantId, because };
+    const { grant, live } = bypass;
+    const block = bypassBlock(asked, place);
+    const because = block ?? (live ? endOf(grant) : 'expired');
+    if (because === null) return { grant, passedOver: null };
+    // A bypass never covers these kinds, so nothing the operator expected was withheld. An ended one withheld nothing
+    // it could not have answered.
+    if (because !== 'kind-always-asks' && (live || block === null)) passedOver ??= { grantId: grant.grantId, because, ...(live ? {} : { endedAt: grant.expiresAt }) };
   }
   return { grant: null, passedOver };
+}
+
+/**
+ * Whether the permission that answered an item is still the one it was answered under. The run that goes on asks this
+ * right before it starts, because the permission may have been taken back, or given again for something else, while
+ * the answer waited. One that only ran out of time stands, since it answered in time.
+ */
+export function answeringGrantStands(stateRoot: string, identity: string, item: NeedsYouItem): boolean {
+  const { answer } = item;
+  if (answer === null || answer.grantId === undefined) return true;
+  const grant = readGrant(stateRoot, identity, answer.grantId)?.grant;
+  if (grant === undefined || grant.botId !== item.botId || grant.grantedAt !== answer.grantFrom) return false;
+  if (grant.kind === 'bypass') return true;
+  const asked = standingQuestionOf(item);
+  if (grant.covers === 'action') return asked.action !== null && actionDigestOf(asked.action) === grant.actionDigest;
+  const { fields } = readShownAction(asked.action);
+  const target = fields === null ? null : shownPlace(asked.question, fields);
+  return target !== null && isSameTarget(grant.target, target);
 }
 
 /**
  * Check a permission an answer asks for, before anything is written.
  *
  * @param target - The place the caller named, null when it named none.
- * @returns What binds the permission to its bot and its checkout, or the refusal.
+ * @returns What binds the permission to its bot and its checkout and what it covers, or the refusal.
  */
 export function checkPermissionAsk(
   item: NeedsYouItem,
   place: StandingPlace,
   ask: { bypass: boolean; target: GrantTarget | null },
-): Result<{ approvalKey: string; checkout: string; itemId: string }> {
+): Result<{ binding: GrantBinding; target: GrantTarget | null; action: string | null }> {
   const asked = standingQuestionOf(item);
   const refuse = (reason: string, detail: string): Result<never> => ({ ok: false, reason, detail });
+  let target: GrantTarget | null = null;
+  let action: string | null = null;
   if (ask.bypass) {
     const because = bypassBlock(asked, place);
-    if (because === 'odd-letters') return refuse('grant-question-unclear', because);
+    if (because === 'odd-letters' || because === 'command-differs' || because === 'two-actions') return refuse('grant-question-unclear', because);
     if (because !== null) return refuse('grant-item-unsupported', because === 'kind-always-asks' ? 'ungated' : because);
   } else {
+    // An answer approves nothing, so there is nothing a permission could stand for.
+    if (itemAsks(item) === 'answer') return refuse('grant-item-unsupported', asked.options !== null && asked.options.length > 0 ? 'options' : 'answer');
     const reach = standingReach(asked, place);
     if (!reach.offer) {
       switch (reach.because) {
         case 'kind-always-asks':
-          return asked.kind === ACTION_KIND_FALLBACK ? refuse('grant-kind-too-wide', asked.kind) : refuse('grant-kind-always-asks', asked.kind);
+          return refuse('grant-kind-always-asks', ALWAYS_ASKED_KINDS.includes(asked.kind) ? asked.kind : reach.because);
+        case 'kind-unknown':
+          return refuse('grant-kind-too-wide', asked.kind);
         case 'no-place':
-          return refuse('grant-target-required', `the question names no one place to ${asked.kind} to`);
+          return refuse('grant-target-required', `the question and its details name no one place to ${asked.kind} to`);
         case 'has-options':
           return refuse('grant-item-unsupported', 'options');
         case 'full-access':
@@ -258,25 +465,68 @@ export function checkPermissionAsk(
           return refuse('grant-question-unclear', reach.because);
       }
     }
-    if (reach.target !== null && (ask.target === null || ask.target.type !== reach.target.type || ask.target.value !== reach.target.value)) {
-      return refuse('grant-target-required', `pass --target ${reach.target.type}:${reach.target.value}, the place the question names`);
+    if (reach.covers === 'place') {
+      if (ask.target === null || !isSameTarget(ask.target, reach.target)) return refuse('grant-target-required', `pass --target ${formatGrantTarget(reach.target)}, the place the question names`);
+      target = reach.target;
+    } else {
+      if (ask.target !== null) return refuse('grant-target-invalid', 'a permission for one exact command takes no place');
+      action = asked.action;
     }
-    // A kind that covers every place may still be narrowed, and then to a place this question names.
-    if (ask.target !== null && !grantCoversQuestion({ target: ask.target }, asked.question)) return refuse('grant-target-required', 'the question names another place');
   }
   const approval = readApproval(place.stateRoot, place.identity, place.botId);
   if (approval === null) return refuse('grant-item-unsupported', 'definition-unapproved');
-  return { ok: true, value: { approvalKey: approvalKeyOf(approval), checkout: canonicalPath(place.checkoutRoot), itemId: item.id } };
+  return { ok: true, value: { binding: { approvalKey: approvalKeyOf(approval), checkout: canonicalPath(place.checkoutRoot), itemId: item.id }, target, action } };
 }
 
 // ───────────────────────────────────────────────────────────────────
 // 5. TAKING ONE BACK
 // ───────────────────────────────────────────────────────────────────
 
+/** Take the name of the person who answered off the run that asked. A record that does not read is left alone. */
+export function clearAnsweredBy(stateRoot: string, identity: string, runId: string): void {
+  const parked = readRunRecord(stateRoot, identity, runId);
+  if (!parked.ok) return;
+  const { answeredByGrant: _grant, ...record } = parked.value.record;
+  writeRunRecord(stateRoot, { ...record, answeredBy: null });
+}
+
 /**
- * Open a question again whose permission was taken back before the bot went on. The answer, its request id and the
- * name on the parked run go, and the seen marker of the queued request goes with them, or the next answer would count
- * as one already sent.
+ * Open an answered question again. The answer, its request id and the name on the parked run go, and the seen marker
+ * of its request goes with them, or the next answer would count as one already sent. The caller holds the item's lock
+ * and sees to the request.
+ *
+ * @returns The open question, or the refusal of its write.
+ */
+export function reopenAnswered(stateRoot: string, identity: string, item: NeedsYouItem): Result<NeedsYouItem> {
+  const grants = item.grants === undefined || item.grants === null ? null : { ...item.grants, scope: null, grantedBy: null, grantedAt: null };
+  const open: NeedsYouItem = { ...item, answer: null, resumeRequestId: null, grants };
+  const written = writeNeedsYouItem(stateRoot, open);
+  if (!written.ok) return written;
+  forgetSeenMarker(queueFolders(stateRoot, identity), item.botId, item.id);
+  clearAnsweredBy(stateRoot, identity, item.runId);
+  return { ok: true, value: open };
+}
+
+/**
+ * End every permission an answer to one question gave. A permission that has been given again since by another question
+ * names that one and stays.
+ */
+export function endPermissionsOf(stateRoot: string, identity: string, itemId: string, options: { by?: string | null; now?: Date } = {}): Result<string[]> {
+  const stored = listStoredGrants(stateRoot, identity, options.now);
+  if (!stored.ok) return stored;
+  const ended: string[] = [];
+  for (const { grant } of stored.value) {
+    if (grant.itemId !== itemId) continue;
+    const revoked = revokeStandingGrant(stateRoot, identity, grant.grantId, options);
+    // One that went in between is ended, which is all this asks.
+    if (!revoked.ok && revoked.reason !== 'grant-unknown') return revoked;
+    ended.push(grant.grantId);
+  }
+  return { ok: true, value: ended };
+}
+
+/**
+ * Open a question again whose permission was taken back before the bot went on.
  *
  * @returns True when the question was opened, false when that permission no longer stands on it.
  */
@@ -288,15 +538,8 @@ export function reopenTakenBack(stateRoot: string, identity: string, itemId: str
     if (!read.ok) return read;
     const item = read.value;
     if (item.answer?.grantId !== grantId) return { ok: true, value: false };
-    const grants = item.grants === undefined || item.grants === null ? null : { ...item.grants, scope: null, grantedBy: null, grantedAt: null };
-    const written = writeNeedsYouItem(stateRoot, { ...item, answer: null, resumeRequestId: null, grants });
-    if (!written.ok) return written;
-    forgetSeenMarker(queueFolders(stateRoot, identity), item.botId, item.id);
-    const parked = readRunRecord(stateRoot, identity, item.runId);
-    if (parked.ok) {
-      const { answeredByGrant: _grant, ...record } = parked.value.record;
-      writeRunRecord(stateRoot, { ...record, answeredBy: null });
-    }
+    const opened = reopenAnswered(stateRoot, identity, item);
+    if (!opened.ok) return opened;
     writeGenerationStamp(stateRoot, identity, now);
     return { ok: true, value: true };
   } finally {
@@ -351,8 +594,8 @@ export interface ItemPermissionFacts {
 /** The permission facts of one inbox row. */
 export function itemPermissionFacts(item: NeedsYouItem, state: NeedsYouState, place: StandingPlace): ItemPermissionFacts {
   if (itemKind(item) !== 'decision') return { actionKind: null, args: null, standing: null, askedAgain: null };
-  const args = askedArguments(item);
-  const standing = state !== 'open' ? null : isFatigueQuestion(item.question) ? { offer: false as const, because: 'kind-always-asks' as const } : standingReach(standingQuestionOf(item), place);
+  const args = itemAction(item);
+  const standing = state !== 'open' ? null : isFatigueItem(item) ? { offer: false as const, because: 'kind-always-asks' as const } : standingReach(standingQuestionOf(item), place);
   return { actionKind: approvalKindOf(item), args: args === null ? null : JSON.parse(args) as unknown, standing, askedAgain: item.askedAgain ?? null };
 }
 
@@ -364,11 +607,17 @@ export interface PermissionRow {
   grantedBy: string;
   grantedAt: string;
   expiresAt: string;
+  /** What it answers for, null on a bypass and on an ended one of an older version. */
+  covers: 'action' | 'place' | null;
   target?: GrantTarget;
+  /** The action it covers, null when it covers a place. */
+  action: string | null;
   /** The question that gave it, and its words while the item is still there. */
   itemId: string | null;
   question: string | null;
   uses: number;
+  /** How often it may answer before a person is asked again. */
+  maxUses: number;
   lastUsedAt: string | null;
   /** The run whose question it answered last. */
   lastRunId: string | null;
@@ -389,7 +638,7 @@ export function listPermissions(input: { stateRoot: string; identity: string; ch
   const history = readGrantHistory(stateRoot, identity);
   if (!history.ok) return history;
 
-  const row = (grant: Omit<PermissionRow, 'question' | 'uses' | 'lastUsedAt' | 'lastRunId' | 'state'>): PermissionRow => {
+  const row = (grant: Omit<PermissionRow, 'question' | 'uses' | 'maxUses' | 'lastUsedAt' | 'lastRunId' | 'state'>): PermissionRow => {
     const uses = grantUses(history.value, grant);
     const last = uses.at(-1);
     const from = grant.itemId === null ? null : readNeedsYouItem(stateRoot, identity, grant.itemId);
@@ -397,6 +646,7 @@ export function listPermissions(input: { stateRoot: string; identity: string; ch
       ...grant,
       question: from !== null && from.ok ? askedQuestion(from.value) : null,
       uses: uses.length,
+      maxUses: GRANT_MAX_USES,
       lastUsedAt: last?.at ?? null,
       lastRunId: last?.itemId ?? null,
       state: grant.endedBecause === null ? 'active' : 'ended',
@@ -405,8 +655,8 @@ export function listPermissions(input: { stateRoot: string; identity: string; ch
 
   const rows = stored.value.map(({ grant, live }) => {
     const place = standingPlace({ ...input, botId: grant.botId });
-    const { schemaVersion: _version, approvalKey: _key, checkout: _checkout, ...shown } = grant;
-    return row({ ...shown, endedBecause: live ? placeBlock(place) ?? permissionEnded(grant, place, grantUses(history.value, grant).length) : 'expired' });
+    const { schemaVersion: _version, approvalKey: _key, checkout: _checkout, actionDigest: _digest, covers = null, action = null, ...shown } = grant;
+    return row({ ...shown, covers, action, endedBecause: live ? placeBlock(place) ?? permissionEnded(grant, place, grantUses(history.value, grant).length) : 'expired' });
   });
   if (input.all) {
     const kept = new Set(rows.map((entry) => entry.grantId));
@@ -427,7 +677,9 @@ export function listPermissions(input: { stateRoot: string; identity: string; ch
         grantedBy: line.by ?? 'unknown',
         grantedAt: line.at,
         expiresAt: line.expiresAt,
+        covers: line.covers ?? null,
         ...(line.target === null ? {} : { target: line.target }),
+        action: line.action ?? null,
         itemId: line.itemId ?? null,
         endedBecause: 'taken-back',
       }));

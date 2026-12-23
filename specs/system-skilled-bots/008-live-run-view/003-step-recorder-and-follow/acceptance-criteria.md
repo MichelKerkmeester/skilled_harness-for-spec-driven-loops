@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-22T14:06:34Z"
     last_updated_by: "claude-code"
     recent_action: "Wrote the evidence of each criterion"
-    next_safe_action: "Remove the scratch folder and run the final gate"
+    next_safe_action: "Run the final gate"
     blockers: []
     key_files: []
     session_dedup:
@@ -96,5 +96,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 
 **Closeable:** No
 
-Every row is met on the uncommitted tree. The packet is not closed: task T058 (remove the scratch folder) and the final gate are open.
+Every row is met on the uncommitted tree. The packet is not closed: the final gate is open.
 <!-- /ANCHOR:closure -->

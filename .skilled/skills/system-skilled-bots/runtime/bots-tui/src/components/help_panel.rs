@@ -145,8 +145,8 @@ mod tests {
     fn help_names_each_section_above_its_keys() {
         // One key per row makes the list longer than a short pane, so the pane is tall enough to
         // hold it whole.
-        let state = state_at(80, 90);
-        let placed = help(&state, Rect::new(0, 0, 80, 90));
+        let state = state_at(80, 200);
+        let placed = help(&state, Rect::new(0, 0, 80, 200));
         let start = placed.rows.len().saturating_sub(placed.room);
         let at = placed
             .rows
@@ -156,7 +156,7 @@ mod tests {
         assert_eq!(placed.rows.get(at - 1), Some(&HelpRow::Gap));
         let first = at.saturating_sub(start);
         assert!(matches!(placed.rows.get(at + 1), Some(HelpRow::Keys(_))));
-        let drawn = drawn(&state, 80, 90);
+        let drawn = drawn(&state, 80, 200);
         let at_row = usize::from(placed.panel.y) + 1 + first;
         assert_eq!(drawn[at_row].trim_end(), " Command menu");
         assert!(
@@ -176,8 +176,8 @@ mod tests {
         let at = usize::from(placed.panel.y);
         assert!(placed.room < placed.rows.len(), "{:?}", placed.room);
         let first = match placed.rows.first() {
-            Some(HelpRow::Keys(text)) => text.clone(),
-            other => panic!("the list opens with keys, not {other:?}"),
+            Some(HelpRow::Section(name)) => name.clone(),
+            other => panic!("the list opens with its title, not {other:?}"),
         };
         assert_eq!(rows[at + 1].trim_end(), format!(" {}", first.trim_end()));
         state.help = Some(HelpState { scroll: 1 });
@@ -192,10 +192,7 @@ mod tests {
         let placed = help(&state, Rect::new(0, 0, 80, 8));
         let left = placed.rows.len() - (placed.room - 1);
         let rows = drawn(&state, 80, 8);
-        assert_eq!(
-            rows[7].trim(),
-            format!("\u{2193} {left} more lines \u{b7} PgDn")
-        );
+        assert_eq!(rows[7].trim(), format!("\u{2193} {left} more lines"));
         state.help = Some(HelpState {
             scroll: placed.rows.len() - placed.room,
         });

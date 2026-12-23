@@ -9,14 +9,26 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::BotId;
-use crate::keys::Action;
-use crate::layout::live::{areas, step_rows};
-use crate::model::{StepRecord, TimelineEntry};
-use crate::state::{
-    menu_bot, newer_run, newest_run, shown_timeline, Effect, FollowEnd, Health, LiveView, Place,
-    ReaderState, RunRead, State, StepRows, StepStore,
+use ratatui::layout::Position;
+
+use crate::ids::{BotId, ItemId};
+use crate::keys::{Action, Key};
+use crate::layout::live::{
+    areas, folded_words, has_clock, has_thoughts, match_row, matching_lines, note_rows,
+    step_rows_within, text_column,
 };
+use crate::model::StepRecord;
+use crate::screens::live_run::newest_cells;
+use crate::state::card::Opening;
+use crate::state::{
+    live_matches, menu_bot, newer_run, newest_run, step_text, waiting_items, working_run, Effect,
+    FindRestore, FollowEnd, FoundLines, Health, LiveFind, LiveView, Place, ReaderState, RunRead,
+    State, StepLine, StepLineKind, StepRows, StepStore,
+};
+
+use super::answers::stop_run;
+use super::overlay::{close_prompt, open_question};
+use super::reads::{holding_page, keeping_selection};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -25,9 +37,18 @@ use crate::state::{
 /// Opens the live view on the shown bot's newest run, or on the run named.
 ///
 /// The draft, the page's place and the zone stay as they are, so closing the view gives them back.
+/// An open question makes room for the steps of the run that asked and is remembered, and the words
+/// typed for it are kept.
 pub(super) fn open(state: &mut State, run: Option<String>) {
-    if state.overlay.is_some() || menu_bot(state).is_none() {
+    if menu_bot(state).is_none() {
         return;
+    }
+    let card = state.overlay.as_ref().map(|open| open.item_id.clone());
+    if let Some(id) = &card {
+        close_prompt(state);
+        // Until then it must not open by itself, which would close the view.
+        state.closed_questions.retain(|closed| closed != id);
+        state.closed_questions.push(id.clone());
     }
     state.health = None;
     // The run detail was opened from this very view, which stands under it at its place.
@@ -42,28 +63,67 @@ pub(super) fn open(state: &mut State, run: Option<String>) {
     state.press = None;
     // With no follow out the store may hold an older run, or one that went on since.
     if state.steps.reader == ReaderState::Idle {
-        state.steps.bot = None;
+        holding_page(state, |state| state.steps.bot = None);
     }
     state.live = Some(LiveView {
         run,
+        card,
         ..LiveView::default()
     });
 }
 
-/// Closes the live view, which leaves its follow to `settle`.
+/// Opens the view for a click in the talk, on the step of this number where it still holds that one.
+pub(super) fn open_at(state: &mut State, number: Option<u64>) {
+    open(state, None);
+    let seen = state.steps.next_number;
+    let held = |number: &u64| state.steps.steps.iter().any(|step| step.number == *number);
+    let Some(step) = number.filter(held) else {
+        return;
+    };
+    if let Some(live) = state.live.as_mut() {
+        live.picked = Some(step);
+        live.set_open(step, true);
+        live.place = Place::Held { step, row: 0, seen };
+    }
+}
+
+/// Closes the view for a key, which leads back to the question it was opened from. The card stands
+/// there with nothing chosen, and a question that is over by now does not come back.
+fn go_back(state: &mut State) -> Vec<Effect> {
+    let card = state.live.as_mut().and_then(|live| live.card.take());
+    close(state);
+    let waits = |id: &ItemId| waiting_items(state).iter().any(|item| &item.id == id);
+    match card.filter(waits) {
+        Some(id) => {
+            state.closed_questions.retain(|closed| closed != &id);
+            open_question(state, &id, Opening::Asked)
+        }
+        None => Vec::new(),
+    }
+}
+
+/// Closes the live view, which leaves its follow to `settle`: it goes on for the chat while the
+/// shown bot works. Of a bot that rests it ends, and the steps it read so far belong to no page,
+/// since they are only a part of the run.
 pub(super) fn close(state: &mut State) {
-    state.live = None;
+    let was_open = state.live.take().is_some();
+    if was_open && state.steps.reader == ReaderState::Reading && working_run(state).is_none() {
+        state.steps.bot = None;
+    }
 }
 
 /// The live view's own actions.
 pub(super) fn on_action(state: &mut State, action: Action) -> Vec<Effect> {
+    if state.live.as_ref().is_some_and(|live| live.stopping) {
+        return answer_stop(state, action);
+    }
     match action {
         Action::OpenLive => {
             let run = state.health.as_ref().and_then(|health| health.run.as_ref());
             let run = run.map(|run| run.run_id.clone());
             open(state, run);
         }
-        Action::Close => close(state),
+        Action::Close => return go_back(state),
         Action::MoveUp => move_pick(state, true),
         Action::MoveDown => move_pick(state, false),
         Action::PageUp | Action::PageDown => {
@@ -72,15 +132,47 @@ pub(super) fn on_action(state: &mut State, action: Action) -> Vec<Effect> {
             scroll(state, action == Action::PageUp, page);
         }
         Action::LiveFold => fold(state),
+        Action::OpenAll => fold_all(state),
+        Action::AskStop => {
+            let works = !state.live_over();
+            if let Some(live) = state.live.as_mut() {
+                live.stopping = works;
+            }
+            // An `Enter` typed before the question was drawn was meant for something else.
+            state.footer_unseen |= works;
+        }
         Action::LiveTop => {
             hold_at(state, 0);
             pick_top(state);
         }
         Action::LiveNewest => follow_newest(state),
         Action::OpenRun => return open_run(state),
+        Action::LiveFind => open_find(state),
+        Action::LiveOlder | Action::LiveNewer => step_match(state, action == Action::LiveOlder),
+        Action::LiveCopy => return copy_step(state),
         _ => {}
     }
     Vec::new()
+}
+
+/// A key while the view asks whether the run must stop: `Enter` stops it, `Esc` keeps it and every
+/// other key does nothing, so no habit moves the view or ends a run by accident.
+fn answer_stop(state: &mut State, action: Action) -> Vec<Effect> {
+    let stops = matches!(action, Action::StopRun | Action::LiveFold);
+    if !stops && !matches!(action, Action::KeepRun | Action::Close) {
+        return Vec::new();
+    }
+    // Some terminals send `Enter` as another key, so the question itself waits for its frame.
+    if stops && state.footer_unseen {
+        return Vec::new();
+    }
+    if let Some(live) = state.live.as_mut() {
+        live.stopping = false;
+    }
+    match menu_bot(state).filter(|_| stops) {
+        Some(bot) => stop_run(state, bot),
+        None => Vec::new(),
+    }
 }
 
 /// One wheel step over the live view: one row.
@@ -88,15 +180,44 @@ pub(super) fn on_wheel(state: &mut State, up: bool) {
     scroll(state, up, 1);
 }
 
+/// A click in the live view: on the words that lead to the newest step it follows again, and on a
+/// step it picks that one and opens it, or folds it. A row that belongs to no step does nothing.
+pub fn on_click(state: &mut State, column: u16, row: u16) {
+    if state.live.as_ref().is_some_and(|live| live.stopping) {
+        return;
+    }
+    let at = Position::new(column, row);
+    if newest_cells(state).is_some_and(|cells| cells.contains(at)) {
+        return follow_newest(state);
+    }
+    let steps = areas(state).steps;
+    let Some(live) = state.live.as_mut().filter(|_| steps.contains(at)) else {
+        return;
+    };
+    let window = live.window(usize::from(steps.height));
+    let Some((step, line)) = window.get(usize::from(row - steps.y)).copied() else {
+        return;
+    };
+    let line = live.rows.get(&step).and_then(|rows| rows.lines.get(line));
+    if line.is_some_and(|line| !line.is_note() && !line.is_blank()) {
+        live.picked = Some(step);
+        fold(state);
+    }
+}
+
 /// Takes the records of the follow that is out.
 pub(super) fn on_steps(state: &mut State, id: u64, records: Vec<StepRecord>, unread: usize) {
     if !is_out(&state.steps, id) {
         return;
     }
-    for record in records {
-        state.steps.add(record);
-    }
     state.steps.unread += unread;
+    keeping_selection(state, |state| {
+        holding_page(state, |state| {
+            for record in records {
+                state.steps.add(record);
+            }
+        });
+    });
 }
 
 /// Takes the end of the follow that is out. A CLI without the verb is not asked again.
@@ -108,16 +229,19 @@ pub(super) fn on_ended(state: &mut State, id: u64, end: FollowEnd) {
     state.steps.finish(end);
 }
 
-/// Goes on with a follow that stopped early while its run still works, from the record after the
-/// last one read. Only a landed page read asks for it, so a follow that keeps failing starts again
-/// no faster than the page is read.
+/// Goes on with a follow that broke, from the record after the last one read, while its run works or
+/// the open view waits for it. Only a landed page read asks for it, so a follow that keeps failing
+/// starts again no faster than the page is read.
 pub(super) fn on_page_read(state: &mut State) -> Vec<Effect> {
     let Some((bot, _)) = wanted(state) else {
         return Vec::new();
     };
+    // A read that is still out after a whole poll works, though the run may have no news for it.
+    state.steps.failing &= state.steps.reader == ReaderState::Idle;
     let steps = &state.steps;
     let failed = matches!(steps.outcome, Some(FollowEnd::Failed(_)));
-    if !failed || steps.bot.as_ref() != Some(&bot) || !still_works(state) {
+    let needed = state.live.is_some() || still_works(state);
+    if !failed || steps.bot.as_ref() != Some(&bot) || !needed {
         return Vec::new();
     }
     let steps = &mut state.steps;
@@ -126,17 +250,32 @@ pub(super) fn on_page_read(state: &mut State) -> Vec<Effect> {
 }
 
 /// The bot, and the run when one is named, whose steps must be read now. A view that follows moves
-/// on to a run that started since.
+/// on to a run that started since. With the view closed the chat draws the run the bot works on.
 fn wanted(state: &State) -> Option<(BotId, Option<String>)> {
     if state.live_unsupported {
         return None;
     }
-    let live = state.live.as_ref()?;
+    let bot = menu_bot(state)?;
+    let Some(live) = state.live.as_ref() else {
+        let steps = &state.steps;
+        let here = steps.bot.as_ref() == Some(&bot);
+        let read = steps.run_id.clone().filter(|_| here);
+        return match working_run(state) {
+            // The steps may name a run the page has not been read since. One it names is judged by
+            // the page, so a newer run that was refused does not keep the read.
+            Some(run) => {
+                let ahead = read.filter(|_| state.read_run().is_none());
+                Some((bot, run.run_id.clone().max(ahead)))
+            }
+            // A run that ended has its last records still to come, and its follow then ends alone.
+            None => (here && steps.reader == ReaderState::Reading).then_some((bot, read)),
+        };
+    };
     let run = match live.place {
         Place::Follow => live.run.clone().or_else(|| newer_run(state)),
         Place::Held { .. } => live.run.clone(),
     };
-    Some((menu_bot(state)?, run))
+    Some((bot, run))
 }
 
 /// Brings the view and the follow in line with the state a message left: a question closes the
@@ -147,15 +286,17 @@ pub(super) fn settle(state: &mut State) -> Vec<Effect> {
     }
     let effects = settle_follow(state);
     lay_out(state);
+    look_up(state);
     effects
 }
 
 /// Starts or stops the follow when what is read is not what is wanted.
 fn settle_follow(state: &mut State) -> Vec<Effect> {
-    // A named run belongs to the bot it was opened on.
+    // A named run and the question the view came from belong to the bot it was opened on.
     if state.steps.bot.is_some() && state.steps.bot != state.chat_view.bot {
         if let Some(live) = state.live.as_mut() {
             live.run = None;
+            live.card = None;
         }
     }
     let Some((bot, run)) = wanted(state) else {
@@ -175,15 +316,17 @@ fn settle_follow(state: &mut State) -> Vec<Effect> {
     let known = run
         .clone()
         .or_else(|| newest_run(state).and_then(|newest| newest.run_id.clone()));
-    state.steps = StepStore {
+    let steps = StepStore {
         bot: Some(bot.clone()),
         run_id: run,
         reader_id: state.steps.reader_id,
         ..StepStore::default()
     };
+    holding_page(state, |state| state.steps = steps);
     if let Some(live) = state.live.as_mut() {
         *live = LiveView {
             run: live.run.take(),
+            card: live.card.take(),
             ..LiveView::default()
         };
     }
@@ -212,13 +355,7 @@ fn is_out(steps: &StepStore, id: u64) -> bool {
 
 /// Whether the shown bot's page says the run that is read still works.
 fn still_works(state: &State) -> bool {
-    let page = shown_timeline(state).and_then(|shown| shown.payload.as_ref());
-    page.is_some_and(|page| {
-        page.entries.iter().any(|entry| {
-            matches!(entry, TimelineEntry::Run(run)
-                if run.state == "working" && run.run_id == state.steps.run_id)
-        })
-    })
+    state.read_run().is_some_and(|run| run.state == "working")
 }
 
 /// Wraps the steps whose record, width or fold changed and forgets the ones that left the store.
@@ -228,40 +365,166 @@ fn lay_out(state: &mut State) {
         return;
     }
     let area = areas(state).steps;
+    let room = usize::from(area.width).saturating_sub(text_column(area.width));
+    let notes = note_rows(state, area.width, room.max(1));
+    let words = folded_words(state.size);
+    let withheld = has_thoughts(state);
+    let over = state.live_over();
     let steps = &state.steps;
     let Some(live) = state.live.as_mut() else {
         return;
     };
+    // A run that ended leaves nothing to stop.
+    live.stopping &= !over;
+    let height = usize::from(area.height);
+    let held = matches!(live.place, Place::Held { .. });
+    let (kept_above, stood_below) = take_notes(live, area.width);
     let oldest = steps.steps.front().map_or(steps.next_number, |s| s.number);
     live.rows = live.rows.split_off(&oldest);
     live.open = live.open.split_off(&oldest);
     live.picked = live.picked.map(|picked| picked.max(oldest));
     for step in &steps.steps {
-        let (seq, width, open) = (
-            step.record.seq,
-            area.width,
-            live.open.contains(&step.number),
-        );
+        let (seq, width, open) = (step.record.seq, area.width, live.is_open(step.number));
         let known = live.rows.get(&step.number);
-        if known.is_some_and(|rows| (rows.seq, rows.width, rows.open) == (seq, width, open)) {
+        // A row that a later thought gives an older one would move the rows a held view stands on.
+        let withheld = known
+            .filter(|_| held)
+            .map_or(withheld, |rows| rows.withheld);
+        let same = known.is_some_and(|rows| {
+            (rows.seq, rows.width, rows.open, rows.words, rows.withheld)
+                == (seq, width, open, words, withheld)
+        });
+        if same {
             continue;
         }
-        let lines = step_rows(step, open, width);
+        let lines = step_rows_within(step, open, width, words, withheld);
         live.rows.insert(
             step.number,
             StepRows {
                 seq,
                 width,
                 open,
+                words,
+                withheld,
                 lines,
+                ..StepRows::default()
             },
         );
     }
+    let plain_code = state.chat_view.highlight_off;
+    for rows in live.rows.values_mut() {
+        rows.plain_code = plain_code;
+    }
+    end_bare(live, notes.1.is_empty(), held);
+    let stands_below = put_notes(live, notes, kept_above);
+    fill_below(live, stood_below.saturating_sub(stands_below), height);
     // The place is written down as the window draws it, so a later step cannot move a row by
     // making room under it.
-    if matches!(live.place, Place::Held { .. }) {
-        let top = live.top(usize::from(area.height));
+    if held {
+        let top = live.top(height);
         hold(live, top, steps.next_number);
+    }
+}
+
+/// Leaves the blank row under the last step out where nothing stands below it, and gives it back to
+/// a step that something came under. A held view takes none away, since its rows would move.
+fn end_bare(live: &mut LiveView, nothing_below: bool, held: bool) {
+    let last = live.drawn_steps().next_back();
+    for (number, step) in &mut live.rows {
+        let ends = nothing_below && Some(*number) == last;
+        if step.bare && !ends {
+            step.lines.push(StepLine::new(StepLineKind::Body, ""));
+            step.bare = false;
+        } else if ends && !held && step.lines.last().is_some_and(StepLine::is_blank) {
+            step.lines.pop();
+            step.bare = true;
+        }
+    }
+}
+
+fn blank_note() -> StepLine {
+    StepLine::new(StepLineKind::Note, "")
+}
+
+/// Takes the sentences about the run out of the steps they stand with, so each step has its own
+/// rows alone again.
+///
+/// While the view is held it gives back the first step and the sentences that stood over it at this
+/// width, because a sentence that came or went there would move every row in the window. With them
+/// comes how many rows stood under the last step.
+fn take_notes(live: &mut LiveView, width: u16) -> (Option<(u64, Vec<StepLine>)>, usize) {
+    let first = live.drawn_steps().next();
+    let held = matches!(live.place, Place::Held { .. });
+    let mut above = None;
+    let mut below = 0;
+    for (number, step) in &mut live.rows {
+        let noted = |line: Option<&StepLine>| line.is_some_and(StepLine::is_note);
+        if held && Some(*number) == first && step.width == width {
+            let lines = step.lines.iter().take_while(|line| line.is_note());
+            above = Some((*number, lines.cloned().collect()));
+        }
+        if held && step.width == width {
+            below += step
+                .lines
+                .iter()
+                .rev()
+                .take_while(|line| line.is_note())
+                .count();
+        }
+        if noted(step.lines.first()) || noted(step.lines.last()) {
+            step.lines.retain(|line| !line.is_note());
+        }
+    }
+    (above, below)
+}
+
+/// Puts the sentences about the run over the first step and under the last one, where they scroll
+/// with the steps and every key counts them as it counts any other row. Gives back how many rows
+/// stand under the last step.
+fn put_notes(
+    live: &mut LiveView,
+    (mut above, mut below): (Vec<StepLine>, Vec<StepLine>),
+    kept_above: Option<(u64, Vec<StepLine>)>,
+) -> usize {
+    let first = live.drawn_steps().next();
+    let last = live.drawn_steps().next_back();
+    if !above.is_empty() {
+        above.push(blank_note());
+    }
+    if let Some((_, kept)) = kept_above.filter(|(number, _)| Some(*number) == first) {
+        above = kept;
+    }
+    if let Some(step) = first.and_then(|first| live.rows.get_mut(&first)) {
+        step.lines.splice(0..0, above);
+    }
+    if let Some(step) = last.and_then(|last| live.rows.get_mut(&last)) {
+        let set_apart = step.lines.last().is_some_and(StepLine::is_blank);
+        // What the run does now or asks reads as its next step, which stands right under a step of
+        // one row. A sentence never does.
+        let sentence = below
+            .first()
+            .is_some_and(|row| row.kind == StepLineKind::Note);
+        if sentence && !set_apart {
+            below.insert(0, blank_note());
+        }
+        let stands = below.len();
+        step.lines.extend(below);
+        return stands;
+    }
+    0
+}
+
+/// Fills a held window with blank rows under the last step where sentences left, at most as many as
+/// left. Without them the window would no longer be full and every row in it would move down.
+fn fill_below(live: &mut LiveView, left: usize, height: usize) {
+    let Place::Held { step, row, .. } = live.place else {
+        return;
+    };
+    let end = live.rows_before(step) + row + height;
+    let missing = end.saturating_sub(live.rows_before(u64::MAX)).min(left);
+    let last = live.drawn_steps().next_back();
+    if let Some(step) = last.and_then(|last| live.rows.get_mut(&last)) {
+        step.lines.extend((0..missing).map(|_| blank_note()));
     }
 }
 
@@ -301,8 +564,17 @@ fn pick_top(state: &mut State) {
 }
 
 /// Follows the newest step again, and the newest run with it.
+///
+/// An open find stays held on the last row instead, so no new step moves the row that is read.
 fn follow_newest(state: &mut State) {
+    let height = height(state);
     if let Some(live) = state.live.as_mut() {
+        if live.find.is_some() {
+            let newest = live.drawn_steps().next_back();
+            live.picked = newest;
+            let last = live.last_top(height);
+            return hold_at(state, last);
+        }
         live.place = Place::Follow;
         live.picked = None;
     }
@@ -367,12 +639,44 @@ fn fold(state: &mut State) {
         return;
     };
     let top = live.top(height);
-    if !live.open.remove(&pick) {
-        live.open.insert(pick);
-    }
+    live.set_open(pick, !live.is_open(pick));
     hold_at(state, top);
     lay_out(state);
     reveal(state, pick);
+}
+
+/// The place of a step's first row over the rows of every step. The sentences about the run stand
+/// with the rows of the first step.
+fn head_row(live: &LiveView, step: u64) -> usize {
+    let rows = live.rows.get(&step).map_or(&[][..], |rows| &rows.lines);
+    live.rows_before(step) + rows.iter().take_while(|line| line.is_note()).count()
+}
+
+/// Opens every step, or folds every one again. The picked step stays on its row of the window. A
+/// view that follows the newest step goes on following it.
+fn fold_all(state: &mut State) {
+    let height = height(state);
+    let Some(live) = state.live.as_mut() else {
+        return;
+    };
+    let Some(pick) = live.pick() else {
+        return;
+    };
+    let top = live.top(height);
+    let follows = live.place == Place::Follow && live.picked.is_none();
+    // The wheel can leave the pick a row or two over the window, and then it takes the first one.
+    let above = head_row(live, pick).saturating_sub(top);
+    live.open_all = !live.open_all;
+    live.open.clear();
+    if follows {
+        return lay_out(state);
+    }
+    live.picked = Some(pick);
+    hold_at(state, top);
+    lay_out(state);
+    let top = state.live.as_ref();
+    let top = top.map_or(0, |live| head_row(live, pick).saturating_sub(above));
+    hold_at(state, top);
 }
 
 /// Opens the detail of the run the view shows, over the view.
@@ -390,18 +694,196 @@ fn open_run(state: &mut State) -> Vec<Effect> {
     vec![Effect::FetchRun { run_id }]
 }
 
+/// Copies the picked step as the store keeps it, folded or not.
+fn copy_step(state: &State) -> Vec<Effect> {
+    let pick = state.live.as_ref().and_then(LiveView::pick);
+    let mut steps = state.steps.steps.iter();
+    let step = steps.find(|step| Some(step.number) == pick);
+    let text = step.map(step_text).unwrap_or_default();
+    match text.is_empty() {
+        true => Vec::new(),
+        false => vec![Effect::Copy { text }],
+    }
+}
+
 // ───────────────────────────────────────────────────────────────────
-// 3. TESTS
+// 3. FIND
+// ───────────────────────────────────────────────────────────────────
+
+/// Opens the find, or gives it the letters again. It holds the view, so the steps that come stay
+/// under the row that is read.
+fn open_find(state: &mut State) {
+    let height = height(state);
+    let Some(live) = state.live.as_mut() else {
+        return;
+    };
+    if let Some(find) = live.find.as_mut() {
+        find.typing = true;
+        return;
+    }
+    // Before the first step there is nothing to find and no place to hold.
+    let Some(pick) = live.pick() else {
+        return;
+    };
+    live.find = Some(LiveFind {
+        typing: true,
+        restore: FindRestore {
+            place: live.place,
+            picked: live.picked,
+            open_all: live.open_all,
+            open: live.open.clone(),
+        },
+        ..LiveFind::default()
+    });
+    live.picked = Some(pick);
+    let top = live.top(height);
+    hold_at(state, top);
+}
+
+/// Closes the find and gives back the place, the pick and the folds it was opened on.
+fn close_find(state: &mut State) {
+    let Some(live) = state.live.as_mut() else {
+        return;
+    };
+    if let Some(find) = live.find.take() {
+        live.place = find.restore.place;
+        live.picked = find.restore.picked;
+        live.open_all = find.restore.open_all;
+        live.open = find.restore.open;
+    }
+}
+
+/// A key while the find is open. While it takes typing, a character and Backspace edit the text
+/// and `Enter` goes to the newest match. After that `Enter` goes back to the match, `n` and `N`
+/// step to the next older and newer one, `c` copies the picked step and `Ctrl+F` takes typing
+/// again. `Esc` closes the find. The keys that move, close or leave the view and the one that opens
+/// a waiting question fall through, and every other key does nothing.
+pub(super) fn live_find_key(state: &mut State, key: Key) -> Option<Vec<Effect>> {
+    // The question to stop the run stands over the find and takes the keys first.
+    state.live.as_ref().filter(|live| !live.stopping)?;
+    let find = state.live.as_mut()?.find.as_mut()?;
+    match key {
+        Key::Ctrl('c' | 'd' | 'f' | 'l' | 'n' | 'o' | 't' | 'z')
+        | Key::Alt('n')
+        | Key::Up
+        | Key::Down
+        | Key::PageUp
+        | Key::PageDown
+        | Key::Home
+        | Key::End => return None,
+        Key::Esc => close_find(state),
+        Key::Char(c) if find.typing => edit_query(find, |query| query.push(c)),
+        Key::Backspace if find.typing => edit_query(find, |query| {
+            query.pop();
+        }),
+        Key::Enter => {
+            let newest = live_matches(find).next_back();
+            // With nothing found the text stays open, so the next letter still changes it.
+            if let Some(to) = find.at.filter(|_| !find.typing).or(newest) {
+                find.typing = false;
+                go_to_match(state, to);
+            }
+        }
+        Key::Char('n' | 'N' | 'c') => return None,
+        _ => {}
+    }
+    Some(Vec::new())
+}
+
+/// The first line of a paste goes into the text of the find while it takes typing.
+pub(super) fn find_paste(state: &mut State, text: &str) {
+    let find = state.live.as_mut().and_then(|live| live.find.as_mut());
+    if let Some(find) = find.filter(|find| find.typing) {
+        let line = text.lines().next().unwrap_or_default();
+        edit_query(find, |query| query.push_str(line));
+    }
+}
+
+/// Changes the text of the find, which makes everything found for the old one stale.
+fn edit_query(find: &mut LiveFind, edit: impl FnOnce(&mut String)) {
+    edit(&mut find.query);
+    find.at = None;
+    find.found.clear();
+}
+
+/// Looks the text of an open find up in the steps that are new or changed since the last time.
+fn look_up(state: &mut State) {
+    let wide = has_clock(areas(state).steps.width);
+    let steps = &state.steps;
+    let Some(find) = state.live.as_mut().and_then(|live| live.find.as_mut()) else {
+        return;
+    };
+    let oldest = steps.steps.front().map_or(steps.next_number, |s| s.number);
+    find.found = find.found.split_off(&oldest);
+    for step in &steps.steps {
+        let seq = step.record.seq;
+        let known = find.found.get(&step.number);
+        if known.is_some_and(|found| (found.seq, found.wide) == (seq, wide)) {
+            continue;
+        }
+        let lines = matching_lines(step, &find.query, wide);
+        find.found
+            .insert(step.number, FoundLines { seq, wide, lines });
+    }
+}
+
+/// Goes from the match last gone to to the next older or newer one, or stays on the last of them.
+fn step_match(state: &mut State, older: bool) {
+    let find = state.live.as_ref().and_then(|live| live.find.as_ref());
+    let Some((find, at)) = find.and_then(|find| find.at.map(|at| (find, at))) else {
+        return;
+    };
+    let to = match older {
+        true => live_matches(find).rfind(|to| *to < at),
+        false => live_matches(find).find(|to| *to > at),
+    };
+    go_to_match(state, to.unwrap_or(at));
+}
+
+/// Picks the step of a match, opens it where its first row does not show the match, and scrolls no
+/// further than the match needs to be in the window.
+fn go_to_match(state: &mut State, to: (u64, usize)) {
+    let area = areas(state).steps;
+    let (number, line) = to;
+    let mut steps = state.steps.steps.iter();
+    let step = steps.find(|step| step.number == number);
+    let Some((live, step)) = state.live.as_mut().zip(step) else {
+        return;
+    };
+    let Some(find) = live.find.as_mut() else {
+        return;
+    };
+    find.at = Some(to);
+    let row = match_row(step, line, &find.query, area.width);
+    live.picked = Some(number);
+    if row > 0 {
+        live.set_open(number, true);
+    }
+    lay_out(state);
+    let height = usize::from(area.height);
+    let Some(live) = state.live.as_ref() else {
+        return;
+    };
+    let head = head_row(live, number);
+    let row = head + row;
+    let least = (row + 1).saturating_sub(height);
+    // The first row of the step names it, so it stays in the window where both fit.
+    let most = if head >= least { head } else { row };
+    let top = live.top(height).max(least).min(most);
+    hold_at(state, top);
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. TESTS
 // ───────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    use crate::ids::ItemId;
     use crate::keys::Key;
-    use crate::model::{InboxItem, ItemState, RunEntry, StatusRow, TimelinePayload};
-    use crate::state::{ChatMode, Msg, Palette, Payload, Read, Size, Zone};
+    use crate::model::{InboxItem, ItemState, RunEntry, StatusRow, TimelineEntry, TimelinePayload};
+    use crate::state::{ChatMode, Msg, Palette, Payload, Read, Size, Verb, Zone};
     use crate::update::test_support::inbox_read;
     use crate::update::update;
 
@@ -550,9 +1032,9 @@ mod tests {
     /// Every way in opens the view and every way out gives the page back as it was.
     #[test]
     fn open_and_close_leaves_the_page_as_it_was() {
-        for close in [Key::Ctrl('t'), Key::Esc, Key::Ctrl('c')] {
+        for close in [Key::Ctrl('t'), Key::Esc] {
             for zone in [Zone::Pane, Zone::Panel] {
-                let mut state = page(&[("r1", "working")]);
+                let mut state = page(&[("r1", "done")]);
                 state.zone = zone;
                 state.chat_view.scroll_from_bottom = 3;
                 let before = (state.chat_view.clone(), state.zone);
@@ -591,7 +1073,7 @@ mod tests {
     fn open_and_close_through_the_menu() {
         let mut state = page(&[]);
         press(&mut state, Key::Ctrl('p'));
-        for c in "live".chars() {
+        for c in "steps".chars() {
             press(&mut state, Key::Char(c));
         }
         let effects = press(&mut state, Key::Enter);
@@ -602,6 +1084,31 @@ mod tests {
         let effects = press(&mut state, Key::Ctrl('p'));
         assert_eq!(state.palette, Some(Palette::default()));
         assert!(state.live.is_none() && effects.contains(&Effect::FollowStop));
+    }
+
+    /// The menu names the steps of each older run by its age, and `Enter` on one reads that run.
+    #[test]
+    fn the_menu_opens_the_steps_of_an_older_run() {
+        let mut state = page(&[("r1", "done"), ("r2", "done")]);
+        press(&mut state, Key::Ctrl('p'));
+        let older = |state: &State| {
+            let listed = crate::state::palette_listed(state);
+            let older = listed.into_iter().filter_map(|entry| match entry.command {
+                crate::state::Command::OlderSteps(id) => Some((id, entry.detail)),
+                _ => None,
+            });
+            Vec::from_iter(older)
+        };
+        assert_eq!(older(&state), []);
+        for c in "steps".chars() {
+            press(&mut state, Key::Char(c));
+        }
+        assert_eq!(older(&state), [("r1".to_string(), "done".to_string())]);
+        press(&mut state, Key::Down);
+        let effects = press(&mut state, Key::Enter);
+        assert_eq!(state.palette, None);
+        assert_eq!(live(&state).run.as_deref(), Some("r1"));
+        assert_eq!(follows(&effects).len(), 1);
     }
 
     /// Whatever moves the view, one follow at most is out, and what an older one still sends is
@@ -714,7 +1221,8 @@ mod tests {
                 unread: 0,
             },
         );
-        let folded = live(&state).rows[&3].lines.len();
+        // As the last step it has no blank row under it, which it gets once another one follows.
+        let folded = live(&state).rows[&3].lines.len() + 1;
         press(&mut state, Key::Enter);
         assert!(live(&state).open.contains(&3));
         assert!(live(&state).rows[&3].lines.len() > folded);
@@ -726,8 +1234,8 @@ mod tests {
         assert_eq!(live(&state).rows[&3].lines.len(), folded);
     }
 
-    /// A question that opens by itself closes the view and stops the follow, and while it is open
-    /// the key opens nothing.
+    /// A question that opens by itself closes the view and leaves the follow of a run at work to
+    /// the chat. The key on its card opens the view and leads back.
     #[test]
     fn question_closes_the_view() {
         let mut state = watching(3);
@@ -735,11 +1243,21 @@ mod tests {
         state.chat_view.draft.clear();
         let effects = land_question(&mut state);
         assert!(state.overlay.is_some() && state.live.is_none());
-        assert!(effects.contains(&Effect::FollowStop));
+        assert!(!effects.contains(&Effect::FollowStop));
+        assert_eq!(state.steps.reader, ReaderState::Reading);
+        // From its card the key opens the steps, and the same key goes back to the card.
         press(&mut state, Key::Ctrl('t'));
-        assert!(state.live.is_none());
-        // Closed by the operator, the question waits, and Alt+N in the view opens it again.
+        assert!(state.live.is_some() && state.overlay.is_none());
+        assert_eq!(update(&mut state, Msg::Branch { name: None }), []);
+        assert!(state.live.is_some(), "the question opened by itself");
+        press(&mut state, Key::Ctrl('t'));
+        assert!(state.live.is_none() && state.overlay.is_some());
+        // A question that was answered meanwhile does not come back.
+        press(&mut state, Key::Ctrl('t'));
+        let rows = std::mem::take(&mut state.inbox.rows);
         press(&mut state, Key::Esc);
+        assert!(state.live.is_none() && state.overlay.is_none());
+        state.inbox.rows = rows;
         press(&mut state, Key::Ctrl('t'));
         assert!(state.live.is_some());
         press(&mut state, Key::Alt('n'));
@@ -788,8 +1306,8 @@ mod tests {
         }
     }
 
-    /// A follow that stopped early goes on after the last record it read, once per page read, and
-    /// only while its run works.
+    /// A follow that broke goes on after the last record it read, once per page read, while its run
+    /// works. Of a run that ended only an open view asks again.
     #[test]
     fn reader_that_failed_goes_on_with_the_next_page_read() {
         let mut state = watching(5);
@@ -804,8 +1322,181 @@ mod tests {
         let effects = land_page(&mut state, &[("r1", "working")]);
         assert_eq!(follows(&effects), []);
         land_end(&mut state, failed());
+        assert!(state.steps.failing);
+        let effects = land_page(&mut state, &[("r1", "done")]);
+        assert_eq!(follows(&effects), [(3, "hello", Some("r1"), 5)]);
+        // The words about it stay while it is tried again, and go once the read holds.
+        assert!(state.steps.failing);
+        land_page(&mut state, &[("r1", "done")]);
+        assert!(!state.steps.failing);
+        land_end(&mut state, failed());
+        press(&mut state, Key::Esc);
         let effects = land_page(&mut state, &[("r1", "done")]);
         assert_eq!(follows(&effects), []);
+    }
+
+    /// Lands steps of four rows each: the title, two lines and the blank under them.
+    fn land_tall(state: &mut State, count: usize) {
+        let steps: Vec<serde_json::Value> = (0..count)
+            .map(|n| {
+                serde_json::json!({"type": "tool", "id": format!("tall-{n}"), "kind": "command",
+                    "title": format!("make {n}"), "state": "ok", "output": "a\nb\nc\nd"})
+            })
+            .collect();
+        land_records(state, &steps);
+    }
+
+    /// The row of the window the picked step starts on.
+    fn pick_row(state: &State) -> Option<usize> {
+        let pick = live(state).pick().expect("a step is picked");
+        let window = live(state).window(height(state));
+        window
+            .iter()
+            .position(|(step, row)| *step == pick && *row == 0)
+    }
+
+    /// One action opens every step and the same one folds them all, with the picked step on its row
+    /// both times. A step that comes meanwhile opens too, and one step can be folded alone.
+    #[test]
+    fn open_all_keeps_the_picked_step_on_its_row() {
+        for (cols, rows) in [(40, 20), (80, 24), (120, 30)] {
+            let mut state = page(&[("r1", "working")]);
+            update(&mut state, Msg::Resize { cols, rows });
+            press(&mut state, Key::Ctrl('t'));
+            land_tall(&mut state, 30);
+            for _ in 0..9 {
+                press(&mut state, Key::Up);
+            }
+            let before = pick_row(&state);
+            assert!(before.is_some());
+            on_action(&mut state, Action::OpenAll);
+            settle(&mut state);
+            assert_eq!(pick_row(&state), before, "{cols}x{rows}");
+            assert!(live(&state).rows.values().all(|rows| rows.open));
+            land_steps(&mut state, 1);
+            assert!(live(&state).rows.values().all(|rows| rows.open));
+            press(&mut state, Key::Enter);
+            let folded = live(&state).rows.values().filter(|rows| !rows.open);
+            assert_eq!(folded.count(), 1);
+            let before = pick_row(&state);
+            on_action(&mut state, Action::OpenAll);
+            settle(&mut state);
+            assert_eq!(pick_row(&state), before, "{cols}x{rows}");
+            assert!(live(&state).rows.values().all(|rows| !rows.open));
+        }
+    }
+
+    /// A view that follows the newest step goes on following it while every step is opened and
+    /// folded again.
+    #[test]
+    fn open_all_goes_on_following_the_newest() {
+        let mut state = watching(1);
+        land_tall(&mut state, 30);
+        for open in [true, false] {
+            on_action(&mut state, Action::OpenAll);
+            settle(&mut state);
+            assert_eq!(live(&state).open_all, open);
+            land_steps(&mut state, 1);
+            assert_eq!(live(&state).place, Place::Follow);
+            assert_eq!(live(&state).pick(), live(&state).drawn_steps().next_back());
+        }
+    }
+
+    /// A click picks a step and opens it, a second one folds it, and a row between two steps takes
+    /// none. The words at the end of the status row lead back to the newest step.
+    #[test]
+    fn click_opens_a_step_and_leads_to_the_newest() {
+        let mut state = watching(1);
+        land_tall(&mut state, 8);
+        let area = areas(&state).steps;
+        let row_of = |state: &State, step: u64, line: usize| {
+            let window = live(state).window(height(state));
+            let at = window.iter().position(|at| *at == (step, line));
+            area.y + u16::try_from(at.expect("the row is drawn")).expect("a row")
+        };
+        assert_eq!(newest_cells(&state), None);
+        let row = row_of(&state, 7, 1);
+        on_click(&mut state, 20, row);
+        assert_eq!(live(&state).pick(), Some(7));
+        assert!(live(&state).is_open(7));
+        settle(&mut state);
+        let row = row_of(&state, 7, 0);
+        on_click(&mut state, 20, row);
+        assert!(!live(&state).is_open(7));
+        settle(&mut state);
+        let before = state.live.clone();
+        let blank = live(&state).rows[&6].lines.len() - 1;
+        let row = row_of(&state, 6, blank);
+        on_click(&mut state, 20, row);
+        on_click(&mut state, 0, 0);
+        assert_eq!(state.live, before);
+        let cells = newest_cells(&state).expect("a held view names the way back");
+        on_click(&mut state, cells.x, cells.y);
+        assert_eq!(live(&state).place, Place::Follow);
+    }
+
+    /// The question to stop a run stands only while the run works.
+    #[test]
+    fn stop_question_goes_with_the_run() {
+        let mut state = watching(2);
+        on_action(&mut state, Action::AskStop);
+        assert!(live(&state).stopping);
+        land_records(
+            &mut state,
+            &[serde_json::json!({"type": "end", "outcome": "completed"})],
+        );
+        assert!(!live(&state).stopping);
+        on_action(&mut state, Action::AskStop);
+        assert!(!live(&state).stopping);
+    }
+
+    /// Only Enter on the question stops the run, `Esc` keeps it and the view with it, and no other
+    /// key or click does anything meanwhile, also over an open find.
+    #[test]
+    fn stop_question_takes_enter_and_esc_alone() {
+        for find in [false, true] {
+            let mut state = watching(40);
+            if find {
+                press(&mut state, Key::Ctrl('f'));
+            }
+            on_action(&mut state, Action::AskStop);
+            let asked = state.live.clone();
+            for key in [Key::Up, Key::PageUp, Key::Char('x'), Key::Char('i')] {
+                assert_eq!(press(&mut state, key), [], "{key:?}");
+            }
+            let top = areas(&state).steps.y;
+            on_click(&mut state, 20, top);
+            assert_eq!(state.live, asked);
+            assert_eq!(press(&mut state, Key::Esc), []);
+            assert!(!live(&state).stopping);
+            assert_eq!(live(&state).find.is_some(), find);
+            on_action(&mut state, Action::AskStop);
+            for early in [Key::Enter, Key::ShiftEnter] {
+                assert_eq!(
+                    press(&mut state, early),
+                    [],
+                    "the question was not drawn yet"
+                );
+            }
+            assert!(live(&state).stopping);
+            state.footer_unseen = false;
+            let bot = BotId("hello".to_string());
+            let verb = Verb::Stop;
+            assert_eq!(press(&mut state, Key::Enter), [Effect::Verb { verb, bot }]);
+            assert!(!live(&state).stopping);
+        }
+    }
+
+    /// The last step has no blank row under it, and gets it back once a step stands there.
+    #[test]
+    fn last_step_ends_the_view() {
+        let mut state = watching(1);
+        land_tall(&mut state, 1);
+        assert!(!live(&state).rows[&1].lines[2].is_blank());
+        assert_eq!(live(&state).rows[&1].lines.len(), 3);
+        land_steps(&mut state, 1);
+        assert!(live(&state).rows[&1].lines[3].is_blank());
+        assert_eq!(live(&state).rows[&2].lines.len(), 1);
     }
 
     /// Every other end is an answer, so the run is not asked for again until the view is opened anew.
@@ -818,7 +1509,8 @@ mod tests {
             FollowEnd::NewerFormat,
         ] {
             let mut state = page(&[("r1", "working")]);
-            assert_eq!(follows(&press(&mut state, Key::Ctrl('t'))).len(), 1);
+            assert_eq!(state.steps.reader_id, 1);
+            assert_eq!(follows(&press(&mut state, Key::Ctrl('t'))), []);
             assert_eq!(land_end(&mut state, end.clone()), []);
             let effects = land_page(&mut state, &[("r1", "working")]);
             assert_eq!(follows(&effects), [], "{end:?}");
@@ -910,17 +1602,19 @@ mod tests {
             ..Health::default()
         });
         let effects = press(&mut state, Key::Ctrl('t'));
-        assert_eq!(follows(&effects), [(1, "hello", Some("r1"), 0)]);
+        assert_eq!(follows(&effects), [(2, "hello", Some("r1"), 0)]);
         land_steps(&mut state, 3);
         land_end(&mut state, FollowEnd::Ended);
         assert_eq!(follows(&land_page(&mut state, &runs)), []);
         assert_eq!(newer_run(&state), None);
         let effects = press(&mut state, Key::Alt('j'));
-        assert_eq!(follows(&effects), [(2, "digest", None, 0)]);
+        assert_eq!(follows(&effects), [(3, "digest", None, 0)]);
         press(&mut state, Key::Alt('k'));
+        assert_eq!(state.steps.run_id.as_deref(), Some("r2"));
         press(&mut state, Key::Esc);
-        let effects = press(&mut state, Key::Ctrl('t'));
-        assert_eq!(follows(&effects), [(4, "hello", None, 0)]);
+        // The view and the chat now read the same run, so the one follow stays.
+        assert_eq!(follows(&press(&mut state, Key::Ctrl('t'))), []);
+        assert_eq!(state.steps.reader_id, 4);
     }
 
     /// Nothing of the page under the view takes the mouse. The bots panel does where it is drawn.
@@ -993,7 +1687,7 @@ mod tests {
             ..Health::default()
         });
         let effects = press(&mut state, Key::Ctrl('t'));
-        assert_eq!(follows(&effects), [(1, "hello", None, 0)]);
+        assert_eq!(follows(&effects), []);
         assert_eq!(state.steps.run_id.as_deref(), Some("r2"));
         let effects = land_page(&mut state, &[("r2", "done"), ("r3", "working")]);
         assert_eq!(follows(&effects), [(2, "hello", Some("r3"), 0)]);
@@ -1058,5 +1752,282 @@ mod tests {
         let effects = update(&mut state, Msg::Branch { name: None });
         assert_eq!(effects, [Effect::FollowStop]);
         assert!(state.live.is_none());
+    }
+
+    /// Lands these records from the follow that is out, numbered after the last one read.
+    fn land_records(state: &mut State, records: &[serde_json::Value]) {
+        let from = state.steps.last_seq + 1;
+        let records = (from..).zip(records).map(|(seq, record)| {
+            let mut record = record.clone();
+            record["seq"] = seq.into();
+            serde_json::from_value(record).expect("a step record")
+        });
+        let msg = Msg::Steps {
+            id: state.steps.reader_id,
+            records: records.collect(),
+            unread: 0,
+        };
+        update(state, msg);
+    }
+
+    fn typed(state: &mut State, text: &str) {
+        for c in text.chars() {
+            assert_eq!(press(state, Key::Char(c)), []);
+        }
+    }
+
+    fn find(state: &State) -> &LiveFind {
+        live(state).find.as_ref().expect("the find is open")
+    }
+
+    /// The rows in the window that hold this text.
+    fn rows_with(state: &State, text: &str) -> Vec<u64> {
+        let rows = live(state).window(height(state)).into_iter();
+        rows.filter(|(step, row)| live(state).rows[step].lines[*row].text.contains(text))
+            .map(|(step, _)| step)
+            .collect()
+    }
+
+    /// Enter goes to the newest match, n and N to the older and the newer one, into the body of a
+    /// folded step too. A new step moves no row meanwhile, and Esc gives the view back as it was.
+    #[test]
+    fn live_find_jumps_and_opens_folded_step() {
+        let long = |at: usize| {
+            let mut lines = vec!["plain".to_string(); 60];
+            lines[at] = format!("{}the Needle in it", "word ".repeat(40));
+            lines.join("\n")
+        };
+        let patch = "@@ -1,2 +1,2 @@\n-old\n+a needle\n context";
+        let records = [
+            serde_json::json!({"type": "tool", "id": "a", "kind": "read", "title": "src/needle.rs",
+                "state": "ok", "output": "one"}),
+            serde_json::json!({"type": "tool", "id": "b", "kind": "command", "title": "make",
+                "state": "ok", "output": long(30), "cut": {"at": 3, "lines": 9, "chars": 90}}),
+            serde_json::json!({"type": "tool", "id": "c", "kind": "edit", "title": "x.rs",
+                "state": "ok", "files": [{"path": "x.rs", "change": "update", "patch": patch}]}),
+        ];
+        for (cols, rows) in [(24, 8), (40, 12), (80, 24), (120, 30)] {
+            let at = format!("{cols}x{rows}");
+            let mut state = page(&[("r1", "working")]);
+            update(&mut state, Msg::Resize { cols, rows });
+            press(&mut state, Key::Ctrl('t'));
+            land_records(&mut state, &records);
+            land_steps(&mut state, 40);
+            let before = state.live.clone();
+            press(&mut state, Key::Ctrl('f'));
+            // The letters that act elsewhere are text here, and case does not matter.
+            typed(&mut state, "Ncir?n");
+            assert_eq!(find(&state).query, "Ncir?n", "{at}");
+            for _ in 0..6 {
+                press(&mut state, Key::Backspace);
+            }
+            typed(&mut state, "NEEDL");
+            update(&mut state, Msg::Paste("E\nmore".to_string()));
+            press(&mut state, Key::Enter);
+            assert_eq!(live_matches(find(&state)).count(), 3, "{at}");
+            assert_eq!(live(&state).pick(), Some(2), "{at}");
+            assert!(rows_with(&state, "a needle").contains(&2), "{at}");
+
+            press(&mut state, Key::Char('n'));
+            assert_eq!(live(&state).pick(), Some(1), "{at}");
+            assert!(live(&state).open.contains(&1), "{at}");
+            assert_eq!(rows_with(&state, "Needle"), [1], "{at}");
+            let held = drawn(&state);
+            land_steps(&mut state, 5);
+            assert_eq!(drawn(&state), held, "{at}");
+
+            // A title stands on the first row, so its step stays folded, but for a path that a
+            // narrow row shows the end of.
+            press(&mut state, Key::Char('n'));
+            assert_eq!(live(&state).pick(), Some(0), "{at}");
+            assert_eq!(live(&state).open.contains(&0), cols < 60, "{at}");
+            press(&mut state, Key::Char('n'));
+            assert_eq!(live(&state).pick(), Some(0), "{at}");
+            press(&mut state, Key::Char('N'));
+            assert_eq!(live(&state).pick(), Some(1), "{at}");
+            press(&mut state, Key::End);
+            let held = drawn(&state);
+            land_steps(&mut state, 5);
+            assert_eq!(drawn(&state), held, "{at}");
+
+            press(&mut state, Key::Esc);
+            assert_eq!(live(&state).find, None, "{at}");
+            let before = before.expect("the live view was open");
+            let now = live(&state);
+            assert_eq!((now.place, now.picked), (before.place, before.picked));
+            assert_eq!(now.open, before.open, "{at}");
+            press(&mut state, Key::Esc);
+            assert!(state.live.is_none(), "{at}");
+        }
+    }
+
+    /// What was cut is no match, though the row that counts it says the word. The view stays where
+    /// it is and the text can still be changed.
+    #[test]
+    fn live_find_without_match_moves_nothing() {
+        let mut state = watching(40);
+        let cut = serde_json::json!({"type": "tool", "id": "a", "kind": "command", "state": "ok",
+            "title": "make", "output": "a\nb", "cut": {"at": 1, "lines": 9, "chars": 90}});
+        land_records(&mut state, &[cut]);
+        press(&mut state, Key::PageUp);
+        let window = drawn(&state);
+        let before = state.live.clone().expect("the live view is open");
+        press(&mut state, Key::Ctrl('f'));
+        typed(&mut state, "middle cut");
+        for key in [Key::Enter, Key::Enter] {
+            press(&mut state, key);
+        }
+        assert_eq!(drawn(&state), window);
+        assert_eq!(live(&state).place, before.place);
+        assert_eq!(live(&state).open, before.open);
+        assert_eq!(live_matches(find(&state)).count(), 0);
+        typed(&mut state, "n");
+        assert_eq!(find(&state).query, "middle cutn");
+        press(&mut state, Key::Esc);
+        assert_eq!(live(&state), &before);
+    }
+
+    /// A question that lands while the find is open waits, so no letter answers it.
+    #[test]
+    fn live_question_waits_for_the_open_find() {
+        let mut state = watching(3);
+        state.chat_view.mode = ChatMode::Main;
+        state.chat_view.draft.clear();
+        press(&mut state, Key::Ctrl('f'));
+        land_question(&mut state);
+        typed(&mut state, "ny1");
+        assert!(state.overlay.is_none());
+        assert_eq!(find(&state).query, "ny1");
+        press(&mut state, Key::Alt('n'));
+        assert!(state.live.is_none() && state.overlay.is_some());
+    }
+
+    /// A line that opens on more blanks than a format width can hold is searched like any other.
+    #[test]
+    fn find_reads_a_line_of_blanks_longer_than_a_format_width() {
+        let mut state = watching(1);
+        let output = format!("{}end", " ".repeat(70_000));
+        let record = serde_json::json!({"type": "tool", "id": "a", "kind": "command",
+            "state": "ok", "title": "make", "output": output});
+        land_records(&mut state, &[record]);
+        press(&mut state, Key::Ctrl('f'));
+        typed(&mut state, "end");
+        assert_eq!(live_matches(find(&state)).count(), 1);
+        press(&mut state, Key::Enter);
+        assert_eq!(rows_with(&state, "end"), [1]);
+    }
+
+    /// The copy holds what the store keeps of the step, and says where a part was cut.
+    #[test]
+    fn live_copy_takes_whole_step() {
+        let mut state = watching(2);
+        let output = (1..=30).map(|n| format!("line {n} \u{1b}[31mred"));
+        let output = output.collect::<Vec<_>>().join("\n");
+        let record = serde_json::json!({"type": "tool", "id": "a", "kind": "edit", "title": "x.rs",
+            "state": "failed", "output": output, "cut": {"at": 1, "lines": 9, "chars": 90},
+            "files": [{"path": "x.rs", "change": "update", "patch": "@@ -1 +1 @@\n-a\n+b"}]});
+        land_records(&mut state, &[record]);
+        let effects = press(&mut state, Key::Char('c'));
+        let rest = (2..=30)
+            .map(|n| format!("\nline {n} red"))
+            .collect::<String>();
+        let text = format!(
+            "x.rs\nupdate x.rs\n@@ -1 +1 @@\n-a\n+b\nline 1 red\n(middle cut, 9 lines){rest}"
+        );
+        assert_eq!(effects, [Effect::Copy { text }]);
+        press(&mut state, Key::Up);
+        let text = "step 2".to_string();
+        assert_eq!(press(&mut state, Key::Char('c')), [Effect::Copy { text }]);
+    }
+
+    #[test]
+    fn live_copy_on_empty_view_does_nothing() {
+        let mut state = watching(0);
+        for key in [Key::Char('c'), Key::Ctrl('f'), Key::Char('n')] {
+            assert_eq!(press(&mut state, key), [], "{key:?}");
+        }
+        assert_eq!(live(&state), &LiveView::default());
+    }
+
+    /// With the view closed the shown bot's run at work is read, whichever run the view showed. A
+    /// follow that is out when the run ends goes on to its last record, and a bot that rests, or
+    /// one that takes the page, ends it.
+    #[test]
+    fn reader_serves_the_chat_while_the_bot_works() {
+        let runs = [("r1", "done"), ("r2", "working")];
+        let mut state = page(&runs);
+        assert_eq!(state.steps.run_id.as_deref(), Some("r2"));
+        // The open view goes first, also when it shows an older run.
+        open(&mut state, Some("r1".to_string()));
+        let effects = update(&mut state, Msg::Branch { name: None });
+        assert_eq!(follows(&effects), [(2, "hello", Some("r1"), 0)]);
+        assert_eq!(follows(&land_page(&mut state, &runs)), []);
+        let effects = press(&mut state, Key::Esc);
+        assert_eq!(follows(&effects), [(3, "hello", Some("r2"), 0)]);
+        assert!(!effects.contains(&Effect::FollowStop));
+
+        // Its last records are still to come when the page already says the run ended.
+        land_steps(&mut state, 2);
+        assert_eq!(land_page(&mut state, &[("r2", "done")]), []);
+        assert_eq!(state.steps.reader, ReaderState::Reading);
+        land_steps(&mut state, 1);
+        assert_eq!(land_end(&mut state, FollowEnd::Ended), []);
+        assert_eq!(state.steps.steps.len(), 3);
+        let effects = land_page(&mut state, &[("r2", "done"), ("r3", "working")]);
+        assert_eq!(follows(&effects), [(4, "hello", Some("r3"), 0)]);
+        // A page read from before the run started takes nothing back.
+        assert_eq!(land_page(&mut state, &runs), []);
+        let effects = press(&mut state, Key::Alt('j'));
+        assert!(effects.contains(&Effect::FollowStop) && follows(&effects).is_empty());
+    }
+
+    /// A newer run that was refused while the bot works on another gives the read back with the
+    /// view that showed it.
+    #[test]
+    fn a_refused_run_does_not_keep_the_read() {
+        let runs = [("r1", "working"), ("r2", "refused")];
+        let mut state = page(&runs);
+        assert_eq!(state.steps.run_id.as_deref(), Some("r1"));
+        open(&mut state, Some("r2".to_string()));
+        let effects = update(&mut state, Msg::Branch { name: None });
+        assert_eq!(follows(&effects), [(2, "hello", Some("r2"), 0)]);
+        land_end(&mut state, FollowEnd::Ended);
+        let effects = press(&mut state, Key::Esc);
+        assert_eq!(follows(&effects), [(3, "hello", Some("r1"), 0)]);
+    }
+
+    /// Steps read in part by a view on a bot that rests are not kept for its page.
+    #[test]
+    fn close_drops_a_run_read_in_part() {
+        let mut state = page(&[("r1", "done")]);
+        press(&mut state, Key::Ctrl('t'));
+        land_steps(&mut state, 3);
+        assert_eq!(press(&mut state, Key::Esc), [Effect::FollowStop]);
+        assert_eq!(state.steps.bot, None);
+        press(&mut state, Key::Ctrl('t'));
+        land_steps(&mut state, 3);
+        land_end(&mut state, FollowEnd::Ended);
+        assert_eq!(press(&mut state, Key::Esc), []);
+        assert_eq!(state.steps.bot, state.chat_view.bot);
+        assert_eq!(state.steps.steps.len(), 3);
+    }
+
+    /// A selection goes when a step puts other text under it, and stays over text that did not move.
+    #[test]
+    fn steps_clear_a_selection_they_move() {
+        for (words, stays) in [("Schedule", true), ("step 9", false)] {
+            let mut state = page(&[("r1", "working")]);
+            state.chat.last_ok_at = Some(0);
+            land_steps(&mut state, 9);
+            let frame = crate::selection::frame(&state);
+            let region = crate::layout::frame::state_split(&state).main;
+            let mut lines = (region.y..region.bottom())
+                .filter_map(|row| crate::selection::line_at(&frame, region, row));
+            let line = lines.find(|line| line.text(&frame).contains(words));
+            assert!(line.is_some(), "no row says {words}");
+            state.selection = line;
+            land_steps(&mut state, 1);
+            assert_eq!(state.selection.is_some(), stays, "{words}");
+        }
     }
 }

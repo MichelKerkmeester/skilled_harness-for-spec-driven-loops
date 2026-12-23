@@ -1,7 +1,7 @@
 ---
 title: "BOT-125 -- The no-motion switch holds the working mark still"
 description: "This scenario proves that a chat send under --no-motion or BOTS_NO_MOTION=1 draws the working glyph still instead of stepping the spinner, and that without the switch the spinner steps."
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # BOT-125 -- The no-motion switch holds the working mark still
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-125`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot whose stand-in answers after eight seconds. The operator opens the screen with `--no-motion`, sends `slow one` and reads the working line twice half a second apart: both reads show `◐ pb-chat · working…`. The operator opens it again with `BOTS_NO_MOTION=1` and sees the same, then once more with neither and sees the spinner frame change between the two reads.
+The operator builds the release binary and a throwaway world with one chat bot whose stand-in answers after eight seconds. The operator opens the screen with `--no-motion`, sends `slow one` and reads the working line twice half a second apart: both reads show `<hh:mm>  ◐ working`. The operator opens it again with `BOTS_NO_MOTION=1` and sees the same, then once more with neither and sees the spinner frame change between the two reads.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
@@ -28,7 +28,7 @@ Over a slow link or under a screen reader each spinner step is a redraw of the r
 - Real user request: `Stop the working spinner from animating.`
 - Prompt: `Stop the working spinner from animating.`
 - Expected execution process: build the binary, make the world, open the screen with --no-motion, send a slow message, read the working line twice, leave, repeat under BOTS_NO_MOTION=1, then repeat with neither and compare.
-- Expected signals: under `--no-motion` both reads of the working line start `◐ pb-chat · working…`. Under `BOTS_NO_MOTION=1` the same. With neither the two reads show different spinner frames from `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`.
+- Expected signals: under `--no-motion` both reads of the working line start `<hh:mm>  ◐ working`. Under `BOTS_NO_MOTION=1` the same. With neither the two reads show different spinner frames before `working <n>s`, from `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`.
 - Desired user-visible outcome: the operator gets a still working mark when asked and the moving one by default.
 - Pass/fail: PASS if every expected signal holds. FAIL if a spinner frame draws under either switch, or the default draws the still mark.
 
@@ -83,8 +83,8 @@ if [ "$VARIANT" = external ]; then WENV="SKILLED_BOTS_STATE_ROOT=$W/state"; else
 printf '#!/bin/sh\nexec env %s "%s" "%s" "$@" --repo "%s"\n' "$WENV" "$NODE" "$BOTS_CLI" "$W/checkout" > "$W/pbots" && chmod +x "$W/pbots"
 printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" --skilled-tree "%s" "$@"\n' "$WENV" "$UI" "$W/checkout" "$REPO_ROOT" > "$W/pui" && chmod +x "$W/pui"
 "$W/pbots" enable pb-chat >/dev/null 2>&1; echo "exit=$?"
-# The stub variant answers through a stand-in that waits eight seconds.
-printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin"; exit 0; fi\ncat >/dev/null\nsleep 8\necho "done after a pause"\n' > "$W/bin/codex" && chmod +x "$W/bin/codex"
+# The stub variant answers through a stand-in that waits eight seconds and writes its answer to the file named after -o.
+printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin"; exit 0; fi\ncat >/dev/null\nsleep 8\nwhile [ $# -gt 0 ]; do if [ "$1" = "-o" ]; then echo "done after a pause" > "$2"; fi; shift; done\n' > "$W/bin/codex" && chmod +x "$W/bin/codex"
 # 2. Turn 1: open the screen still. Send the message, read, then press Ctrl+D twice.
 "$W/pui" --no-motion
 # 3. Turn 2: the environment switch.
@@ -101,22 +101,22 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the flag holds the mark still
 
 - Action: wait for the composer to read `Message pb-chat`, type `slow one`, wait one second, press `Enter`, read the working line, wait half a second, read it again, wait for the reply, then press `Ctrl+D` twice.
-- Expected: both reads start `◐ pb-chat · working…`.
+- Expected: both reads start `<hh:mm>  ◐ working`.
 
 ### Turn 2 -- the environment switch does the same
 
 - Action: the same steps under `BOTS_NO_MOTION=1`.
-- Expected: both reads start `◐ pb-chat · working…`.
+- Expected: both reads start `<hh:mm>  ◐ working`.
 
 ### Turn 3 -- motion is the default
 
 - Action: the same steps with neither switch.
-- Expected: the two reads start with spinner frames from `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`, and they differ.
+- Expected: the mark before `working <n>s` is a spinner frame from `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` on both reads, and the two frames differ. Read once more when both reads happen to fall on one frame.
 
 
 ### Expected
 
-- Under either switch the working line starts `◐` on both reads.
+- Under either switch the working line draws `◐` on both reads.
 - With neither the frame steps.
 
 ### Evidence

@@ -11,12 +11,15 @@
 use std::io::Write as _;
 use std::process::{Command, Stdio};
 
-use crate::ids::{BotId, Surface};
+use serde::Deserialize;
+use serde_json::value::RawValue;
+
+use crate::ids::{BotId, ItemId, Surface};
 use crate::model::{
-    ActivityPayload, BoardPayload, ConversationList, GrantsPayload, InboxPayload, RoutinesPayload,
+    ActivityPayload, BoardPayload, ConversationList, GrantsPayload, InboxItem, RoutinesPayload,
     RunShowPayload, StatusPayload, TimelinePayload, Transcript,
 };
-use crate::state::Payload;
+use crate::state::{Payload, PermissionRevoked, TakeBack};
 
 use super::argv::verb;
 
@@ -47,10 +50,8 @@ pub fn parse_payload(surface: Surface, stdout: &str) -> Result<Payload, String> 
             Ok(Payload::Activity(payload.groups))
         }
         Surface::Inbox => {
-            let payload: InboxPayload =
-                serde_json::from_str(stdout).map_err(|error| no_payload(verb, &error))?;
-            check_version(verb, payload.version)?;
-            Ok(Payload::Inbox(payload.items))
+            let (items, _) = parse_inbox(stdout)?;
+            Ok(Payload::Inbox(items))
         }
         Surface::Routines => {
             let payload: RoutinesPayload =
@@ -68,6 +69,57 @@ pub fn parse_payload(surface: Surface, stdout: &str) -> Result<Payload, String> 
             "bots-ui: chat --transcript --json is read for one bot, not as a surface".to_string(),
         ),
     }
+}
+
+/// The `inbox --json` payload with its rows not read yet. Their text stays as it was printed,
+/// because one string that breaks the format would fail the whole document.
+#[derive(Deserialize)]
+struct InboxRows<'a> {
+    #[serde(default = "crate::model::contract_one")]
+    version: u32,
+    #[serde(borrow)]
+    items: Vec<&'a RawValue>,
+}
+
+/// Parses the questions one by one, so a row this build cannot read hides none of the others.
+/// Gives the readable ones and how many were left out.
+///
+/// # Errors
+///
+/// Returns an error when the stdout is no list of questions or speaks a contract version newer
+/// than this build reads.
+fn parse_inbox(stdout: &str) -> Result<(Vec<InboxItem>, usize), String> {
+    let verb = verb(Surface::Inbox);
+    let rows: InboxRows = serde_json::from_str(stdout).map_err(|error| no_payload(verb, &error))?;
+    check_version(verb, rows.version)?;
+    let all = rows.items.len();
+    let items: Vec<InboxItem> = rows
+        .items
+        .into_iter()
+        .filter_map(|row| serde_json::from_str(row.get()).ok())
+        .collect();
+    let lost = all - items.len();
+    Ok((items, lost))
+}
+
+/// Parses one surface's payload with the line that says what of it could not be read.
+///
+/// # Errors
+///
+/// Returns an error on the same terms as [`parse_payload`].
+pub(super) fn parse_with_note(
+    surface: Surface,
+    stdout: &str,
+) -> Result<(Payload, Option<String>), String> {
+    if surface != Surface::Inbox {
+        return parse_payload(surface, stdout).map(|payload| (payload, None));
+    }
+    let (items, lost) = parse_inbox(stdout)?;
+    let note = (lost > 0).then(|| {
+        let plural = if lost == 1 { "" } else { "s" };
+        format!("{lost} question{plural} could not be read. See bots inbox.")
+    });
+    Ok((Payload::Inbox(items), note))
 }
 
 /// Parses the transcript payload and checks it is the chosen bot's conversation in a version this build reads.
@@ -152,6 +204,41 @@ pub fn parse_grants(stdout: &str) -> Result<Payload, String> {
         serde_json::from_str(stdout).map_err(|error| no_payload("grants list", &error))?;
     check_version("grants list", payload.version)?;
     Ok(Payload::Grants(payload.grants))
+}
+
+/// Parses the list of every permission, the ended ones included.
+///
+/// # Errors
+///
+/// Returns an error on the same terms as [`parse_grants`].
+pub fn parse_permissions(stdout: &str) -> Result<Payload, String> {
+    let payload: GrantsPayload =
+        serde_json::from_str(stdout).map_err(|error| no_payload("grants list --all", &error))?;
+    check_version("grants list --all", payload.version)?;
+    Ok(Payload::Permissions(payload.grants))
+}
+
+/// What a take back printed, none when it is no print this build reads. A word this build does
+/// not know is none too, because guessing could say a question is open when a run is at work.
+pub(super) fn parse_take_back(stdout: &str) -> Option<TakeBack> {
+    let printed: serde_json::Value = serde_json::from_str(stdout).ok()?;
+    match printed.get("result")?.as_str()? {
+        "reopened" => Some(TakeBack::Reopened),
+        "already-started" => Some(TakeBack::AlreadyStarted),
+        "expired" => Some(TakeBack::Expired),
+        _ => None,
+    }
+}
+
+/// What a revoke printed, none when it is no print this build reads.
+pub(super) fn parse_revoked(stdout: &str) -> Option<PermissionRevoked> {
+    let printed: serde_json::Value = serde_json::from_str(stdout).ok()?;
+    printed.get("grantId")?.as_str()?;
+    let reopened = printed
+        .get("reopenedItemId")
+        .and_then(serde_json::Value::as_str)
+        .map(|id| ItemId(id.to_string()));
+    Some(PermissionRevoked { reopened })
 }
 
 /// Parses one run's detail and checks it is the run asked for, in a version this build reads.

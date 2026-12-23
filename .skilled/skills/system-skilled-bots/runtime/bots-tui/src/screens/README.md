@@ -16,7 +16,7 @@ version: 1.0.3.0
 
 `screens/` decides what stands where on the frame and in which order the frame is drawn. It reads a `State` and the `Options`, splits the terminal area into three bands, splits the body beside the bots panel, draws each band and hands the main pane to the bot page. Nothing here holds state, opens a file or starts a process.
 
-`mod.rs` holds the band split, the bots panel, the draw order and the ASCII pass, and paints the page in the main pane. `bot_panel.rs` builds the bots panel and `bot_page.rs` builds the shown bot's page from the parts in `components/`, and each returns the lines it built rather than drawing them.
+`mod.rs` holds the band split, the bots panel, the draw order and the ASCII pass, and paints the page in the main pane. `bot_panel.rs` builds the bots panel and `bot_page.rs` builds the shown bot's page from the parts in `components/`, and each returns the lines it built rather than drawing them. `live_run.rs` draws the live view of a run's steps into the areas `layout::live` gives.
 
 ---
 
@@ -50,11 +50,13 @@ The body is `h - 2` rows tall. A pane of three rows or more keeps its first and 
 12  the transcript viewer, when one is open
 ```
 
+While the live view is open `draw_shell` draws no page. `draw_live` draws the status bar, the live view and the help panel when it is open, and from 100 columns also the header line and the bots panel. The run detail opens over the live view as the whole window.
+
 Below 60 columns steps 4 and 5 draw one view: the bots list or the page, whichever zone holds the keys. While an open question takes the whole body, `draw_shell` draws the header line, the status bar and the question and stops there.
 
 The two full-width rules frame the body. The top one draws before the panes so a pane's title can stand on it, and the bottom one is laid after every panel and only on a row that holds no words, so a docked panel's last line is never overdrawn and a panel's own style never recolours the rule.
 
-The pane draws before the command menu, so an open menu covers the body. The answer panel draws after the pane, so it covers the body too. The help panel draws over the command menu, so the keys it lists never sit under the menu. The help panel and the health page open only from the page's own keys, `?` and `Alt+S`, and neither binds the key that opens the other, so at most one of them is open at a time and their order among themselves never covers one with another. The fields panel draws after them, and the transcript viewer draws last of all. The answer panel, the command menu, the help panel, the health page and the fields panel all draw into the main pane, so a column of bots stays whole and a panel never opens across the gap between the panes. The viewer alone covers the whole body, the bots column included, and its keys take the status bar, because no other key acts while it is open.
+The pane draws before the command menu, so an open menu covers the body. The answer panel draws after the pane, so it covers the body too. The help panel draws over the command menu, so the keys it lists never sit under the menu. The help panel and the health page open from keys of their own, `?` and `Alt+S`, and neither binds the key that opens the other, so at most one of them is open at a time and their order among themselves never covers one with another. The fields panel draws after them, and the transcript viewer draws last of all. The answer panel, the command menu, the help panel, the health page and the fields panel all draw into the main pane, so a column of bots stays whole and a panel never opens across the gap between the panes. The viewer alone covers the whole body, the bots column included, and its keys take the status bar, because no other key acts while it is open.
 
 `draw` runs a fixed sequence before any band draws. It clears the whole area, which leaves a band that draws nothing as a blank row. It returns while `state.size` is still `Size::default()`, so the frame before the loop learns its size stays empty. It builds a `Theme` from the `Options`. It draws the too-small line alone below `MIN_COLS` of 24 or `MIN_ROWS` of 8, naming the size the terminal has and the floor it needs. Otherwise it calls `draw_shell`.
 
@@ -73,6 +75,7 @@ src/screens/
 ├── mod.rs       # the band split, the bots panel, the draw order, the size floor and the last two passes
 ├── bot_panel.rs # the bots panel: every bot once, grouped and folded
 ├── bot_page.rs  # the bot page: open-bot tabs, schedule line, timeline, card and composer
+├── live_run.rs  # the live view: title, other bots, steps, find line and status line
 └── README.md
 ```
 
@@ -88,8 +91,10 @@ src/screens/
 | `mod.rs` | `skip_covered_columns` | Marks the blank column a wide glyph covers as one the frame's diff skips, so an incremental write cannot shift the rest of the row. |
 | `bot_page.rs` | `chat_pane` | Builds the transcript window and the composer, and returns them as a `Body` and an optional `Composer`. |
 | `bot_page.rs` | `chat_line`, `STALE_NOTE` | Turns one `ChatLine` into a line through the scroll marker, the turn, the working line or the stale note. |
+| `live_run.rs` | `draw` | Draws the title, the line of other bots, the steps in the window, the status line and the find line that takes its place. |
+| `live_run.rs` | `newest_cells`, `word_cells` | Name the cells of `End Newest`, which take a click, and the cells of the steps' own words, which the marks of a find may cover. |
 
-A pane screen builds a `Body` and never draws it. `pane_frame::Body` carries the title and the lines, and `pane_frame::Composer` carries the draft rows and the caret. In a tall body with a bot open it also carries one plain rule above the draft rows, drawn while no open card holds the keys. That rule names the bot in capitals at its far end, after any stash flag and any arrow counting the draft lines the window hides. Nothing closes the composer below and no status line stands under it, because the keys live on the status bar.
+A pane screen builds a `Body` and never draws it. `pane_frame::Body` carries the title and the lines, and `pane_frame::Composer` carries the draft rows and the caret. In a tall body with a bot open it also carries one plain rule above the draft rows, drawn while no open card holds the keys. That rule carries any stash flag and any arrow counting the draft lines the window hides. Nothing closes the composer below and no status line stands under it, because the keys live on the status bar.
 
 ---
 
@@ -99,7 +104,7 @@ A pane screen builds a `Body` and never draws it. `pane_frame::Body` carries the
 |---|---|
 | Reads | `&State` and `&Options` at the root, a `&State` and a `&Look` in a pane screen, and a `&State` and a `&Theme` in `mod.rs`. Every read is shared, so no draw can change what the next draw sees. |
 | Writes | The ratatui `Frame` at the root, and the lines a pane screen returns. No screen writes a file, a socket or a child process. |
-| Sibling calls | A `crate::screens` path appears only in `mod.rs` and the two screens it calls. A pane screen calls the parts in `components/` and never another pane screen. |
+| Sibling calls | A `crate::screens` path appears only in `mod.rs` and names the three screens it calls. A pane screen calls the parts in `components/` and never another pane screen. |
 | Draw calls | Only `mod.rs` calls the shell parts, the six panels and the transcript viewer, and only `mod.rs` calls `pane_frame::paint_open`. A pane screen returns lines. |
 | Imports | The architecture test's row for `screens` allows `model`, `keys`, `state`, `layout`, `text`, `style`, `components`, `screens` and the crate root. The root item it names is `Options`. |
 | Look | The look comes from `Theme`, which the root builds from the `Options`. A pane screen receives the resolved `&Look` and never builds one. |

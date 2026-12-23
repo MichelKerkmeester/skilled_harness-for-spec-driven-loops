@@ -51,7 +51,7 @@ fn panel_heading_names_selection_only_while_the_panel_holds_the_keys() {
     assert_eq!(heading(&state), "BOTS  4");
     state.chat_view.mode = ChatMode::Main;
     state.zone = Zone::Panel;
-    assert_eq!(heading(&state), "BOTS  4   /   SELECT");
+    assert_eq!(heading(&state), "BOTS  4");
 }
 
 /// The ruled column takes three tenths of the width between 25 and 40 columns.
@@ -137,7 +137,7 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
         .iter()
         .rposition(|row| row.trim_start().starts_with('\u{25b8}'))
         .expect("a folded group draws");
-    assert!(folded[idle].contains("IDLE  1"), "{folded:#?}");
+    assert!(folded[idle].contains("IDLE  2"), "{folded:#?}");
 
     state.panel_folded.clear();
     let column = column_of(&state);

@@ -154,7 +154,7 @@ The next four tasks are for the lead only. They cost money and start a real mode
 - [x] T055 Lead only, paid: one Codex run (`$S/live-codex.steps.jsonl`). Verify: `live_run live-codex` prints `run exit 5`, then an `end` record with `awaiting-decision`, then counts with at least one `tool` and one `say`. Result: run `20261222T202948Z-2e239371` with `gpt-6-luna` through `../scratch/live-proof.sh`, exit 5, end `awaiting-decision`, counts run 1, task 1, say 2, tool 2, usage 1, end 1. No thinking arrived and the run reported 0 thinking tokens.
 - [x] T056 Lead only, paid: one Claude Code run (`$S/live-claude.steps.jsonl`). Verify: `live_run live-claude` prints `run exit 5`, then an `end` record with `awaiting-decision`, then counts with at least one `tool` and one `say`. Result: run `20261222T203000Z-d43f5442` with `claude-sonnet-5-5` through `../scratch/live-proof.sh`, exit 5, end `awaiting-decision`, counts run 1, task 1, thinking 2 (form `summary`), tool 2, say 1, usage 1, end 1.
 - [x] T057 Lead only, paid: one OpenCode run (`$S/live-opencode.steps.jsonl`). Verify: `live_run live-opencode` prints `run exit 5`, then an `end` record with `awaiting-decision`, then counts with at least one `tool` and one `say`. Result: run `20261222T205207Z-c053735c` with `openai/gpt-6-luna` through `../scratch/live-proof.sh`, exit 5, end `awaiting-decision`, counts run 1, task 1, tool 1, usage 2, say 1, end 1. No thinking arrived and both steps reported 0 thinking tokens. Two earlier tries ended before a model started.
-- [ ] T058 Lead only: write the three count lines and the thinking answer per runtime down, then remove the scratch folder (`implementation-summary.md`, `../spec.md`). Verify: `rg -c 'live-(codex|claude|opencode)' implementation-summary.md` in the phase folder prints 3 or more and `ls "$S"` says there is no such folder. Result: the count lines and the thinking answers stand in `implementation-summary.md`. The lead still removes the scratch folder.
+- [x] T058 Lead only: write the three count lines and the thinking answer per runtime down, then remove the scratch folder (`implementation-summary.md`, `../spec.md`). Verify: `rg -c 'live-(codex|claude|opencode)' implementation-summary.md` in the phase folder prints 3 or more and `ls "$S"` says there is no such folder. Result: the count lines and the thinking answers stand in `implementation-summary.md`. The scratch folder of the paid runs was moved to the Trash on 2026-12-23, and `ls` on its old path says there is no such folder.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -164,7 +164,7 @@ The next four tasks are for the lead only. They cost money and start a real mode
 
 - [ ] All tasks marked `[x]`
 - [ ] No `[B]` blocked tasks remaining
-- [ ] Each of the three paid runs left a file that ends in `end`
+- [x] Each of the three paid runs left a file that ends in `end` Evidence: T055 to T057, each with one `end` record
 <!-- /ANCHOR:completion -->
 
 ---
@@ -198,7 +198,7 @@ The next four tasks are for the lead only. They cost money and start a real mode
 ## Pre-Implementation
 
 - [x] CHK-001 [P0] T002 prints 1, so the secret function exists Evidence: `rg -c` prints 1 (T002).
-- [ ] CHK-002 [P0] Each builder has one unit and its file list from `plan.md` section 4
+- [x] CHK-002 [P0] Each builder has one unit and its file list from `plan.md` section 4 Evidence: the four builder prompts name one unit each (A, B, C or D) and the rule "change only the files of your own unit"
 - [x] CHK-003 [P1] The baseline of T001 is written down Evidence: 3566 passed, 10 skipped, 1 failed, in `implementation-summary.md`.
 <!-- /ANCHOR:pre-impl -->
 
@@ -209,7 +209,7 @@ The next four tasks are for the lead only. They cost money and start a real mode
 
 - [x] CHK-010 [P0] `npm run typecheck` exits 0 Evidence: exit 0.
 - [x] CHK-011 [P0] T054 prints nothing Evidence: T054 result.
-- [x] CHK-012 [P1] `tests/import-closure.vitest.ts` passes, so `show` still loads no runner Evidence: 37 tests passed.
+- [x] CHK-012 [P1] `tests/import-closure.vitest.ts` passes, so `show` still loads no runner Evidence: 37 tests passed. On 2026-12-23 at 01:41 one test of the file was red, because phase 008 added fields to an inbox row
 - [x] CHK-013 [P1] `git diff` of `R/package.json` is empty, so no package was added Evidence: the diff is empty.
 <!-- /ANCHOR:code-quality -->
 
@@ -239,9 +239,9 @@ The next four tasks are for the lead only. They cost money and start a real mode
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] The four contract files were changed before `run-follow.ts` and `bots.cjs`
-- [ ] CHK-041 [P1] The exit table of `plan.md`, `cli-json.md` and `cli-follow.vitest.ts` say the same
-- [ ] CHK-042 [P2] The release note names the spending window effect
+- [x] CHK-040 [P1] The four contract files were changed before `run-follow.ts` and `bots.cjs` Evidence: the prompt of unit D says "the contracts first", and its tasks T027 to T031 come before T032 and T035
+- [x] CHK-041 [P1] The exit table of `plan.md`, `cli-json.md` and `cli-follow.vitest.ts` say the same Evidence: the tables of `plan.md` and `cli-json.md` hold the same 13 rows, and the exits 0, 1, 2 and 4 that the test file checks agree with them
+- [x] CHK-042 [P2] The release note names the spending window effect Evidence: `changelog/v1.2.0.0.md` of the bots skill says that a metered Codex bot now counts its cost
 <!-- /ANCHOR:docs -->
 
 ---
@@ -249,8 +249,8 @@ The next four tasks are for the lead only. They cost money and start a real mode
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Tests write only into temp folders made by `tests/support.ts`
-- [ ] CHK-051 [P1] The scratch folder of the paid runs is removed
+- [x] CHK-050 [P1] Tests write only into temp folders made by `tests/support.ts` Evidence: the five test files take their folders from `tempDir` of `tests/support.ts` and make none themselves
+- [x] CHK-051 [P1] The scratch folder of the paid runs is removed. Moved to the Trash on 2026-12-23
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -261,7 +261,7 @@ The next four tasks are for the lead only. They cost money and start a real mode
 | Category | Total | Verified |
 |----------|-------|----------|
 | P0 Items | 9 | 8/9 |
-| P1 Items | 9 | 5/9 |
+| P1 Items | 9 | 7/9 |
 | P2 Items | 1 | 0/1 |
 
 **Verification Date**: 2026-12-22

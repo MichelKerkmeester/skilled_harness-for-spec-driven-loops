@@ -1,7 +1,7 @@
 ---
 title: "BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots"
 description: "This scenario proves that the bots column draws a bot with a waiting question above a bot whose name sorts first, that `Alt+J` and `Alt+K` step through the column in that order on the bot page, wrapping, and that a click on a bot line in the column switches the conversation to that bot."
-version: 1.0.7.1
+version: 1.0.8.0
 ---
 
 # BOT-101 -- The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-101`. It names the world, the k
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with two bots, `pb-alpha` that only chats and `pb-zed` that parks a question, so the alphabet and attention disagree. The screen opens at 140 columns by 40 rows, wide enough for the bots column. The column lists `pb-zed` first because it waits on an answer. No bot is chosen at start. `Alt+J` and `Alt+K` move the bot page between the two bots in the column order, and the question of `pb-zed` opens by itself when its page is shown. A click on the `pb-alpha` line switches the conversation back.
+The operator builds the release binary and a throwaway world with two bots, `pb-alpha` that only chats and `pb-zed` that parks a question, so the alphabet and attention disagree. The screen opens at 140 columns by 40 rows, wide enough for the bots column. The column lists `pb-zed` first because it waits on an answer. No bot was chatted with before, so the column holds the keys and shows `pb-zed`. `Alt+J` and `Alt+K` move the page between the two bots in the column order. While the column holds the keys the page is a preview, so the question of `pb-zed` rests on it and does not open. A click on the `pb-alpha` line switches the page back.
 
 The scenario runs twice, once per executor variant: the stub variant with the shipped stand-in executor, and the external variant with real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`.
 
@@ -27,7 +27,7 @@ A waiting bot used to sit wherever the alphabet put it, below the fold on a long
 - Objective: Prove that the bots column sorts by attention and that the click and the two keys switch the shown bot.
 - Real user request: `Show the bot that needs me at the top of the bots list, and let me switch bots from that list.`
 - Prompt: `Show the bot that needs me at the top of the bots list, and let me switch bots from that list.`
-- Expected execution process: build the binary, make the world, park one question from `pb-zed`, open the screen, read the column, press `Alt+J`, `Alt+J` and `Alt+K`, click the `pb-alpha` line, leave with `Ctrl+D` twice.
+- Expected execution process: build the binary, make the world, park one question from `pb-zed`, open the screen, read the column, press `Alt+J`, `Alt+J` and `Alt+K`, press `Alt+J` once more, click the `pb-alpha` line, leave with `Ctrl+D` twice.
 - Expected signals: the `pb-alpha` run prints `exit=0` and the park prints `exit=5`. The column's caption on its first row reads `BOTS  2` with the `pb-zed` line above the `pb-alpha` line. Each `Alt+J` or `Alt+K` changes the bot the caption on the chat pane's first row names, between `pb-zed` and `pb-alpha`. The click on the `pb-alpha` line makes that caption name `pb-alpha`.
 - Desired user-visible outcome: the operator sees the waiting bot first and switches bots from the bots column alone.
 - Pass/fail: PASS if the column order puts `pb-zed` first and every key and the click switch the caption on the chat pane's first row as listed. FAIL if `pb-alpha` stands first, a key leaves that caption unchanged or the click does nothing.
@@ -46,7 +46,7 @@ A waiting bot used to sit wherever the alphabet put it, below the fold on a long
 
 > **Two executor variants.** Set `VARIANT=stub` for the shipped stand-in executor, or `VARIANT=external` for real `cli-pi` bots on opencode-go `deepseek-v4.1-flash`. The external variant needs the `pi` CLI logged in to opencode-go and network access. A model that words its question or reply differently still passes when the behaviour under test holds, because the turns check what the screen does with it, not the words.
 
-> **Keys from tmux.** A runner driving the screen through tmux sends `Alt+N` as `send-keys M-n`, `Alt+J` as `M-j` and `Alt+K` as `M-k`. A click is sent as the terminal's own mouse bytes with `send-keys -H`, as the turn that needs one spells out.
+> **Keys from tmux.** A runner driving the screen through tmux sends `Ctrl+N` as `send-keys C-n`, `Alt+J` as `M-j` and `Alt+K` as `M-k`. A click is sent as the terminal's own mouse bytes with `send-keys -H`, as the turn that needs one spells out.
 
 ### Commands
 
@@ -100,17 +100,18 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the column lists the waiting bot first
 
 - Action: run the block and wait for the first reads to land.
-- Expected: the bots column at the left draws its caption on its first row as `BOTS  2`, then `NEEDS YOU  1` on the row under the rule, then the `pb-zed` line with the age of its question and the sentence it asks on the line under it, then a blank row, then `DONE  1` and the `pb-alpha` line. The caption draws `BOTS`, two spaces and the count, and it adds `   /   SELECT` while the bots panel holds the keys.
+- Expected: the bots column at the left draws its caption on its first row as `BOTS  2`, then `NEEDS YOU  1` on the row under the rule, then the `pb-zed` line with the age of its question and the sentence it asks on the line under it, then a blank row, then `DONE  1` and the `pb-alpha` line. The caption draws `BOTS`, two spaces and the count.
+- Expected: the column holds the keys, so the status bar starts `BOTS    Enter Open`, the `pb-zed` line carries the `❯` mark and the caption on the chat pane's first row reads `pb-zed`. The question rests on the page as `? pb-zed asks` with the deadline at the right end and its words under it. The header line reads `1 needs you` with `Ctrl+N Next question` at its right end.
 
 ### Turn 2 -- `Alt+J` and `Alt+K` step through the column
 
 - Action: press `Alt+J`, read the caption on the chat pane's first row, press `Alt+J` again, read it, press `Alt+K` and read it.
-- Expected: the first press shows `pb-zed` with its question open on the page. Each later press moves the caption to the other bot, in the column order, wrapping at the end, so the caption shows `pb-zed`, then `pb-alpha`, then `pb-zed` again with its question open, each tab drawing the bot's name and its close mark, the shown one in reverse video.
+- Expected: each press moves the caption and the `❯` mark to the other bot, in the column order and wrapping at the end, so the caption shows `pb-alpha`, then `pb-zed`, then `pb-alpha` again. The caption holds the bot's name alone and no tab opens, because the column keeps the keys and the page is its preview.
 
 ### Turn 3 -- a click on a bot line switches the conversation
 
-- Action: make sure the caption on the chat pane's first row names `pb-zed` (press `Alt+J` once if it does not), then click the `pb-alpha` name in the column. Rows 1 and 2 hold the header line and its rule, and rows 3 and 4 the caption and its rule, so `pb-alpha`'s name line sits on row 10, under `DONE  1` on row 9. A runner in tmux at 140 by 40 sends the click on that line, column 7 and row 10, as `send-keys -H 1b 5b 3c 30 3b 37 3b 31 30 4d 1b 5b 3c 30 3b 37 3b 31 30 6d`.
-- Expected: the question of `pb-zed` closes, the caption names `pb-alpha` and the column draws the `pb-alpha` line with the focus mark before it and its name in the picked weight.
+- Action: make sure the caption on the chat pane's first row names `pb-zed` (press `Alt+J` once, because turn 2 ends on `pb-alpha`), then click the `pb-alpha` name in the column. Rows 1 and 2 hold the header line and its rule, and rows 3 and 4 the caption and its rule, so `pb-alpha`'s name line sits on row 10, under `DONE  1` on row 9. A runner in tmux at 140 by 40 sends the click on that line, column 7 and row 10, as `send-keys -H 1b 5b 3c 30 3b 37 3b 31 30 4d 1b 5b 3c 30 3b 37 3b 31 30 6d`.
+- Expected: the caption names `pb-alpha`, the column draws the `pb-alpha` line with the `❯` mark before it and its name in the picked weight, and the column keeps the keys.
 
 ### Expected
 

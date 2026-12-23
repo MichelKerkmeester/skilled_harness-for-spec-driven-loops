@@ -13,9 +13,9 @@ version: 1.0.1.0
 
 ## 1. OVERVIEW
 
-`tests/common` holds the helpers every integration test in the crate reaches for. `fixture.rs` builds a throwaway folder and the `Program` that runs the fake bots CLI inside it. `frames.rs` reads one frame out of a design document and pads it to the width the frame declares.
+`tests/common` holds the helpers every integration test in the crate reaches for. `fixture.rs` builds a throwaway folder and the `Program` that runs the fake bots CLI inside it. `frames.rs` reads one frame out of a design document, pads it to the width the frame declares and writes drawn rows back when a run asks for it. `live.rs` builds the states of the steps view.
 
-A target uses the folder by declaring `mod common` at its own root. `answer_flow.rs`, `chat.rs`, `cli_client.rs`, `conversations.rs`, `end_to_end.rs`, `gallery.rs`, `golden.rs` and `panes.rs` each do that, then call `common::fixture::fixture` or `common::frames::load_frame`. The module roots that own a subfolder reach the same helpers through `super::common`, as `answer_flow/support.rs` and `chat/support.rs` do.
+A target uses the folder by declaring `mod common` at its own root. `answer_flow.rs`, `card_opens.rs`, `chat.rs`, `cli_client.rs`, `conversations.rs`, `end_to_end.rs`, `gallery.rs`, `golden.rs`, `live.rs` and `panes.rs` each do that. They then use what they need, such as `common::fixture::fixture`, `common::frames::load_frame` or a state of `common::live`. The module roots that own a subfolder reach the same helpers through `super::common`, as `answer_flow/support.rs` and `chat/support.rs` do.
 
 ---
 
@@ -23,9 +23,10 @@ A target uses the folder by declaring `mod common` at its own root. `answer_flow
 
 | File | Role | Public items |
 |---|---|---|
-| `mod.rs` | Declares the helper modules and allows the helpers a given target does not call. | `pub mod fixture`, `pub mod frames` and the crate-level `#![allow(dead_code)]` |
+| `mod.rs` | Declares the helper modules and allows the helpers a given target does not call. | `pub mod fixture`, `pub mod frames`, `pub mod live` and the crate-level `#![allow(dead_code)]` |
 | `fixture.rs` | Builds one test's fixture folder, its call log and the program that writes the log. | `FIXTURE`, `Fixture` with its `dir`, `log` and `program` fields, `fixture()` and `Fixture::logged()` |
-| `frames.rs` | Loads one frame out of a design document by heading and size, padded to the declared width. | `load_frame()` and `load_frame_in()` |
+| `frames.rs` | Loads one frame out of a design document by heading and size, padded to the declared width. | `load_frame()` and `load_frame_in()`, and `write_rows()`, which writes drawn rows back while `BOTS_FRAMES_WRITE` reads `1` |
+| `live.rs` | Builds the states of the steps view by the messages and keys that lead there. | `page()`, `page_of()`, `press()`, `land_page()`, `land_steps()`, `land_end()`, `land_question()`, `land_chat()`, `rows_of()`, `rows_with()`, the step records such as `thought()` and `edit()` and the states such as `working()`, `held()`, `finding()`, `asking()` and `done()` |
 
 `mod.rs` carries `#![allow(dead_code)]` because each test binary uses only some of the helpers, so a helper that no target calls in that binary must not fail the build.
 

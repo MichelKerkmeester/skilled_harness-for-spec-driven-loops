@@ -45,6 +45,9 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "lib/README.md",
+      "specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md",
+      ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
@@ -55,10 +58,7 @@
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/live.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/tests.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/live.rs",
-      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs",
-      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs",
-      ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/keys.txt",
-      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs"
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs"
     ],
     "entities": [
       {
@@ -98,6 +98,24 @@
         "source": "derived"
       },
       {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "lib/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "records.md",
+        "kind": "doc",
+        "path": "specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md",
+        "source": "derived"
+      },
+      {
+        "name": "terminal-screen.md",
+        "kind": "doc",
+        "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
+        "source": "derived"
+      },
+      {
         "name": "run-steps.ts",
         "kind": "code",
         "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
@@ -128,12 +146,6 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/README.md",
-        "source": "derived"
-      },
-      {
         "name": "run-steps-diff.vitest.ts",
         "kind": "test",
         "path": ".skilled/skills/system-skilled-bots/runtime/tests/run-steps-diff.vitest.ts",
@@ -149,24 +161,6 @@
         "name": "mod.rs",
         "kind": "file",
         "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs",
-        "source": "derived"
-      },
-      {
-        "name": "step_row.rs",
-        "kind": "file",
-        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs",
-        "source": "derived"
-      },
-      {
-        "name": "keys.txt",
-        "kind": "file",
-        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/golden/keys.txt",
-        "source": "derived"
-      },
-      {
-        "name": "footer_keys.rs",
-        "kind": "file",
-        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs",
         "source": "derived"
       },
       {
@@ -204,11 +198,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "A long run has many steps, so the operator cannot find one command, file or error without scrolling through all of them",
     "created_at": "2026-12-22T14:06:37Z",
-    "last_save_at": "2026-12-22T22:21:02.355Z",
+    "last_save_at": "2026-12-23T01:58:49.830Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,13 +219,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ddf17ce3db5cb685a09b77268850941569afd2aefa98b70b68c7c8d028143096",
+    "source_fingerprint": "sha256:7d1e31cb23c2780fdfd24992fbf46c74ae3eafa43f509ae7cd09c1e224107d59",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "88a0e0c73f63347c84be471201df411c483bbdb44d351fb724cf89d2972fab22",
       "plan.md": "f497d39290c9b84fe579c2e34dacec2f3a5ceab83c41d38f41b0930068cb5f34",
-      "tasks.md": "20ee9677ac295443a6cfa52dacca609f7adb0ad9e8e30caedcb21b679a438c2f",
-      "implementation-summary.md": "d41f52d392133b2f3e64c51d831cb173f6adadce7dad1c78e200c34edba12a8e"
+      "tasks.md": "64941433ce23d02e482ce350353c9d3df17a158ac9a00ea60e255b9564191430",
+      "implementation-summary.md": "86891623c3196df56b88d5bc059ebd3f4271baf666cb919fd47455dc0c7a8821"
     },
     "last_active_child_id": null,
     "last_active_at": null

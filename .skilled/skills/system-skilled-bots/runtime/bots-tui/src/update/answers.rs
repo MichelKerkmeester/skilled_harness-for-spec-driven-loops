@@ -9,17 +9,27 @@
 // ───────────────────────────────────────────────────────────────────
 
 use crate::ids::{BotId, ItemId};
+use crate::keys::Key;
+use crate::model::Answer;
 
-use super::overlay::overlay_on_answered;
+use super::overlay::{on_card_verb, overlay_on_answered};
 use super::reads::refresh;
 use crate::state::{
-    AnswerError, AnswerOk, AnsweredRow, Effect, Outcome, Receipt, Scope, Source, State, StatusLine,
-    Verb,
+    AnswerError, AnswerOk, AnsweredRow, Effect, LastSaid, Outcome, Receipt, Scope, Source, State,
+    StatusLine, TakeBack, Verb,
 };
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
+
+/// How long after `Ctrl+X` one more `Ctrl` key is dropped.
+const SECOND_HALF_MS: i64 = 1_000;
+
+/// The answers a key gives, which no operator typed.
+const PLAIN_ANSWERS: [&str; 7] = [
+    "approve", "deny", "yes", "no", "confirm", "reject", "dismiss",
+];
 
 /// Stores one write's reply and marks the answered row.
 pub fn on_answered(
@@ -56,14 +66,16 @@ pub fn on_answered(
                 outcome: word,
                 inbox_generation: state.inbox.generation,
             });
+            keep_said(state, &id, &text, scope, word);
         }
         Err(error) => {
-            // A typed answer the panel no longer holds goes back to its item's draft, so an answer
-            // pressed after Esc keeps its words. An approval and one of the item's own options are
-            // keys rather than typed text, so neither is kept.
-            let typed = scope == Scope::Once
-                && text != "approve"
-                && state.overlay.as_ref().is_none_or(|open| open.item_id != id)
+            // A typed answer the card no longer holds goes back to its item's draft, so an answer
+            // pressed after Esc keeps its words. A plain yes or no and one of the item's own
+            // replies are keys rather than typed text, so none of them is kept.
+            let left = state.overlay.as_ref().is_none_or(|open| open.item_id != id);
+            let typed = left
+                && !matches!(scope, Scope::Always(_) | Scope::Bypass(_))
+                && !PLAIN_ANSWERS.contains(&text.as_str())
                 && !state
                     .inbox
                     .rows
@@ -72,55 +84,92 @@ pub fn on_answered(
             if typed {
                 super::overlay::stash_answer_draft(state, id.clone(), text.clone());
             }
-            state.last_error = Some(StatusLine {
-                source: Source::Answer,
-                text: error.line.clone(),
-            });
+            // The open card says itself what went wrong.
+            if left {
+                state.last_error = Some(StatusLine {
+                    source: Source::Answer,
+                    text: error.line.clone(),
+                });
+            }
         }
     }
     if outcome.is_ok() {
         leave_receipt(state, &id, &text, scope);
+        state.note_given(&id);
+        if matches!(scope, Scope::Always(_)) {
+            // The talk says whether the permission stands, so the list of them is read at once.
+            state.grants_read_at = None;
+            state.next_poll_at = state.now;
+        }
     }
     overlay_on_answered(state, &id, &outcome);
 }
 
-/// Leaves the receipt line on the bot's page when the answer that landed was given on its card:
-/// the decision in words and the next question that waits on the operator.
+/// Keeps what this answer said for the bot that got it, in place of the one before.
+fn keep_said(state: &mut State, id: &ItemId, text: &str, scope: Scope, outcome: Outcome) {
+    let mut sent = state.overlay_view.sent.iter();
+    let Some(bot) = sent
+        .find(|sent| &sent.call.id == id)
+        .map(|sent| sent.bot.clone())
+    else {
+        return;
+    };
+    let scope = match scope {
+        Scope::Deny => "deny",
+        Scope::Always(_) | Scope::Bypass(_) => "always",
+        Scope::Once => "once",
+    };
+    state.last_said.retain(|said| said.bot != bot);
+    state.last_said.push(LastSaid {
+        id: id.clone(),
+        bot,
+        outcome,
+        answer: Answer {
+            text: text.to_string(),
+            scope: Some(scope.to_string()),
+            ..Answer::default()
+        },
+        at: state.now,
+        taken_back_at: None,
+    });
+}
+
+/// Leaves the receipt line on the shown bot's page when an answer to its question landed: the
+/// decision in words. The card may be left by then, or the answer came from the menu.
 ///
 /// The page keeps showing the bot that was answered, so the bots column's selection follows it to
 /// the group its new state puts it in rather than jumping to the next bot.
 fn leave_receipt(state: &mut State, id: &ItemId, text: &str, scope: Scope) {
-    let Some(open) = state.overlay.as_ref() else {
+    let on_card = state
+        .overlay
+        .as_ref()
+        .filter(|open| state.overlay_view.on_card && &open.item_id == id)
+        .map(|open| &open.item);
+    let shown = state.chat_view.bot.as_ref();
+    let listed = || {
+        let mut rows = state.inbox.rows.iter();
+        rows.find(|item| &item.id == id && shown.is_some_and(|bot| bot.0 == item.bot_id))
+    };
+    let Some(item) = on_card.or_else(listed) else {
         return;
     };
-    if !state.overlay_view.on_card || &open.item_id != id {
-        return;
-    }
     let words = match scope {
-        Scope::Deny => "Denied".to_string(),
-        Scope::Always(hours) => format!("Approved for {hours}h"),
-        Scope::Bypass(hours) => format!("Approved all for {hours}h"),
-        Scope::Once if text == "approve" => "Approved once".to_string(),
-        Scope::Once if open.options.iter().any(|option| option == text) => {
+        Scope::Deny => "You said no".to_string(),
+        Scope::Always(_) | Scope::Bypass(_) => "You said yes".to_string(),
+        Scope::Once if matches!(text, "approve" | "yes" | "confirm") => "You said yes".to_string(),
+        Scope::Once if matches!(text, "no" | "reject") => "You said no".to_string(),
+        Scope::Once if item.options.iter().any(|option| option == text) => {
             format!("Sent \"{text}\"")
         }
         Scope::Once => "Sent your answer".to_string(),
     };
-    let bot = open.item.bot_id.clone();
-    let next = crate::state::next_card(state, Some(id)).and_then(|next| {
-        state
-            .inbox
-            .rows
-            .iter()
-            .find(|item| item.id == next)
-            .map(|item| (item.bot_id.clone(), item.question.clone()))
-    });
+    let bot = item.bot_id.clone();
+    super::lists::rest_waiting(state, &bot);
     state.receipt = Some(Receipt {
         bot,
         item_id: id.clone(),
         words,
-        denied: scope == Scope::Deny,
-        next,
+        denied: scope == Scope::Deny || matches!(text, "no" | "reject"),
     });
 }
 
@@ -145,13 +194,15 @@ pub fn on_verb_sent(
     {
         state.pending_verbs.remove(index);
     }
+    // A notice that asked for the verb closes once the verb landed.
+    let mut effects = on_card_verb(state, verb, &bot, &outcome);
     match outcome {
         Err(error) => {
             state.last_error = Some(StatusLine {
                 source: Source::Verb,
                 text: error.line,
             });
-            Vec::new()
+            effects
         }
         Ok(ok) => {
             if matches!(&state.last_error, Some(line) if line.source == Source::Verb) {
@@ -162,6 +213,120 @@ pub fn on_verb_sent(
                     source: Source::Verb,
                     text: warning,
                 });
+            }
+            effects.extend(refresh(state));
+            effects
+        }
+    }
+}
+
+/// Stops the run a bot is at work on. One a message from here started is stopped where it was sent,
+/// so the message comes back when the bot kept nothing of it.
+pub(super) fn stop_run(state: &mut State, bot: BotId) -> Vec<Effect> {
+    let view = &mut state.chat_view;
+    if view
+        .sending
+        .as_ref()
+        .is_none_or(|sending| sending.bot != bot)
+    {
+        return send_verb(state, Verb::Stop, bot);
+    }
+    // One stop for each message: a second one would only signal the command again.
+    match std::mem::replace(&mut view.stopping, true) {
+        true => Vec::new(),
+        false => vec![Effect::ChatStop],
+    }
+}
+
+/// Takes the newest answer back, for the menu, which names it also while something is typed.
+pub(super) fn take_back_newest(state: &mut State) -> Vec<Effect> {
+    match state.take_back_offer() {
+        Some(offer) => take_back(state, offer.item),
+        None => Vec::new(),
+    }
+}
+
+/// Takes the newest answer back, for the key. While the message box or the line for words holds
+/// text the key does nothing, because it opens other keys in an editor's line.
+pub fn take_back_key(state: &mut State) -> Vec<Effect> {
+    state.overlay_view.took_back_at = Some(state.now);
+    let typing = state
+        .card
+        .as_ref()
+        .is_some_and(|card| card.words_open() && !card.words().is_empty());
+    if typing || !state.chat_view.draft.is_empty() {
+        return Vec::new();
+    }
+    take_back_newest(state)
+}
+
+/// Whether this key is the second half of a habit from an editor's line, where `Ctrl+X` opens the
+/// way to another key. It is dropped once, and only within a second.
+pub fn drops_after_take_back(state: &mut State, key: Key) -> bool {
+    let Some(at) = state.overlay_view.took_back_at else {
+        return false;
+    };
+    let late = state.now.saturating_sub(at) > SECOND_HALF_MS;
+    if key == Key::Ctrl('x') && !late {
+        return false;
+    }
+    state.overlay_view.took_back_at = None;
+    !late && matches!(key, Key::Ctrl(_))
+}
+
+/// Takes the answer of one item back, for the menu and a click. One press asks once.
+pub fn take_back(state: &mut State, id: ItemId) -> Vec<Effect> {
+    if let Some(given) = state
+        .overlay_view
+        .given
+        .as_mut()
+        .filter(|given| given.item == id)
+    {
+        if given.asked || given.fate.is_some() {
+            return Vec::new();
+        }
+        given.asked = true;
+    }
+    vec![Effect::TakeBack { id }]
+}
+
+/// Stores what a take back did. A question that is open again shows as any question that came by
+/// itself, once the read it asks for lists it.
+pub fn on_took_back(
+    state: &mut State,
+    id: ItemId,
+    outcome: Result<TakeBack, AnswerError>,
+) -> Vec<Effect> {
+    let given = state
+        .overlay_view
+        .given
+        .as_mut()
+        .filter(|given| given.item == id);
+    match outcome {
+        Err(error) => {
+            if let Some(given) = given {
+                given.asked = false;
+            }
+            state.last_error = Some(StatusLine {
+                source: Source::Answer,
+                text: error.line,
+            });
+            Vec::new()
+        }
+        Ok(fate) => {
+            if let Some(given) = given {
+                given.asked = false;
+                given.fate = Some(fate);
+            }
+            if let Some(said) = state.last_said.iter_mut().find(|said| said.id == id) {
+                said.taken_back_at = Some(state.now);
+            }
+            if fate == TakeBack::Reopened {
+                state.answered.retain(|mark| mark.id != id);
+                state.closed_questions.retain(|closed| closed != &id);
+                state.receipt = state.receipt.take().filter(|receipt| receipt.item_id != id);
+                // The permission given with it is gone too.
+                state.grants_read_at = None;
             }
             refresh(state)
         }

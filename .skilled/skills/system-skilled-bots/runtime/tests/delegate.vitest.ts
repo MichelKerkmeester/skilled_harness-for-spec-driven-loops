@@ -175,7 +175,8 @@ describe('delegated runs through the fake vendors', () => {
 
   it('timeout: a claude fake that never finishes ends timeout at the bot budget and the lease is free', async () => {
     const world = delegateWorld({ enabled: true, extraEnv: { FAKE_CLOUD_NO_REPLY: '1' } });
-    const outcome = await runBot(world.input('delegate-claude', { minuteMs: 100 }));
+    // The fake has to start and print its session id before the deadline, as the stuck codex one below.
+    const outcome = await runBot(world.input('delegate-claude', { minuteMs: 2_000 }));
     expect(outcome).toMatchObject({ kind: 'failed', reason: 'timeout' });
     const record = recordOf(world, outcome);
     expect(record.exit.reason).toBe('timeout');

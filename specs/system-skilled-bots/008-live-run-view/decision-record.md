@@ -1,10 +1,26 @@
 ---
 title: "Decision Record: live run view and small windows"
-description: "The operator's answers for this packet, word for word."
+description: "The operator's answers for this packet, word for word, and the decisions the lead took under the operator's standing order."
 trigger_phrases:
   - "live run view operator decisions"
 importance_tier: "important"
 contextType: "implementation"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/008-live-run-view"
+    last_updated_at: "2026-12-22T23:11:35Z"
+    last_updated_by: "claude-code"
+    recent_action: "Added three decisions of the lead"
+    next_safe_action: "Operator reviews the decisions of the lead"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "goal-authoring-2026-12-23"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
 ---
 # Decision Record: live run view and small windows
 
@@ -18,15 +34,34 @@ contextType: "implementation"
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
-| Q001 | Build the live view as planned: live agent text after known secrets are removed, thinking summaries requested, steps kept with each run up to 8 MB, 200 runs per bot. | Not stated. | The builder rule that progress never carries output text (`run-control.ts`) | 003 to 007 |
+| Q001 | Build the live view as planned: live agent text after known secrets are removed, thinking summaries requested, steps kept with each run up to 8 MB, 200 runs per bot. | Not stated. | The builder rule that progress never carries output text (`run-control.ts`) | 003 to 007 and D4 of goal.md |
 | Q002 | Build all five small-window changes. Below 60 columns the app shows the list or the page, and Tab switches. | Not stated. | D001, the list above the page | 002-small-window-fixes |
-| Q003 | One short paid test run each for Codex, Claude Code, OpenCode, Pi and Vibe. | Not stated. | None | 003 and 004 |
-| Q004 | The work happens in a git worktree. | Not stated. | None | The whole packet |
-| Q005 | The work gets the new packet `008-live-run-view`. | Not stated. | None | The whole packet |
+| Q003 | One short paid test run each for Codex, Claude Code, OpenCode, Pi and Vibe. | Not stated. | None | 003 and 004 and D5 of goal.md |
+| Q004 | The work happens in a git worktree. | Not stated. | None | The whole packet, see Branch in spec.md |
+| Q005 | The work gets the new packet `008-live-run-view`. | Not stated. | None | The whole packet, see spec.md |
 | Q006 | The check that refuses prompts, messages and remembered facts gets the same handling of secrets of several lines as the output cleaner. | Not stated. | None | REQ-015, AC-015 and T060 of 003-step-recorder-and-follow/spec.md |
 | Q007 | Homebrew's broken node on the operator's Mac was upgraded from 26.15.0 to 26.15.1_2. No file of this packet depends on it. | Not stated. | None | decision-record.md |
-| Q008 | The finished and green packet is committed, merged to `main` and pushed through sk-git. | Not stated. | None | The whole packet |
+| Q008 | The finished and green packet is committed, merged to `main` and pushed through sk-git. | Not stated. | None | The whole packet and D6 of goal.md |
+| Q009 | The design work is documented in the new phase `008-design-perfection`. | Not stated. | None | 008-design-perfection |
+| Q010 | The approve and reject card offers "don't ask again" next to yes, no and no with a reason. | Not stated. | None | 008-design-perfection |
+| Q011 | The design loop goes on for at most 8 rounds. A round is build, review by strict reviewers and refine. | Not stated. | None | 008-design-perfection |
 <!-- /ANCHOR:operator-decisions -->
+
+---
+
+<!-- ANCHOR:lead-decisions -->
+## Decisions of the Lead
+
+The operator did not answer these. The lead took the recommended option under the standing order for the night of 2026-12-22 to 2026-12-23 (D7 in `goal.md`). Each stays open for the operator to change.
+
+| ID | Decided | Why | Supersedes | Carried by |
+|----|---------|-----|------------|------------|
+| L001 | "Don't ask again" for a command covers this exact command for this bot and not a whole kind of action. | A whole kind would allow a command nobody saw. The contract keeps `covers: kind` for a wider choice and refuses it until the operator chooses it. | None. It narrows how Q010 is built | REQ-005 of 008-design-perfection/spec.md |
+| L002 | The permission store and the live view get their reviews in the review rounds of phase 008 and not in a round of their own before it. | Phase 008 changes the same files. | None | T030 and T031 of 008-design-perfection/tasks.md |
+| L003 | A chat can answer a question that needs words. The typed reply goes out as a plain answer and never as an approval. | Such a question asks for no action, so its answer approves nothing. An approval in a chat still takes only YES or NO. | None | REQ-008 and REQ-015 of 008-design-perfection/spec.md |
+| L004 | Measuring the change of a run may take 30 seconds and not 5. | This repository has 162,487 files. With 5 seconds the measurement ended as `failed` both times it was tried on a busy machine, and with 60 seconds it took 15 to 25. A person would have been asked without seeing the change. | The 5 seconds of contract 6.7 | NFR-P01 of 008-design-perfection/spec.md |
+| L005 | The finished design replaces four accepted behaviors of the earlier phases. Ctrl+T on a question card opens the steps, and Ctrl+N is the named key for the next question. Ctrl+C asks to stop a run that works. A failed command folds to its last line. The working line has no Esc to stop. | Phase 008 decided these with drawings after phases 005 and 006 were written. Keeping both would give one key two meanings. | AC-001, AC-006 and AC-009 of 005-live-view-screen and AC-006 of 006-chat-and-bots-list-steps, each replaced by a new row | The acceptance criteria of phases 005 and 006 |
+<!-- /ANCHOR:lead-decisions -->
 
 ---
 
@@ -192,6 +227,33 @@ Leave uncommitted
 Answer:
 ```text
 Commit, merge and push (Recommended)
+```
+
+### Q009
+
+The question asked where to document the design work. Its exact words and the other options were not handed on.
+
+Answer:
+```text
+C) specs/system-skilled-bots/008-live-run-view/008-design-perfection (Recommended)
+```
+
+### Q010
+
+The question asked which choices the approve and reject card offers, next to yes, no and no with a reason. Its exact words and the other options were not handed on.
+
+Answer:
+```text
+Also: don't ask again
+```
+
+### Q011
+
+The question asked how long the design loop may go on, where each round is build, review by strict reviewers and refine. Its exact words and the other options were not handed on.
+
+Answer:
+```text
+At most 8 rounds
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

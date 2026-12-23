@@ -98,11 +98,11 @@ import { resolveIdentity } from './identity.js';
 import { scanInboundText } from './injection-scan.js';
 import { checkoutBranch, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
-import { botMemoryFile, checkMemoryAppend, collapseText, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { answerByGrant, approvalKindOf, buildResumedPrompt, holdForBot, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
+import { botMemoryFile, checkMemoryAppend, collapseText, findHiddenCharacter, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
+import { ANSWER_TEXT_MAX, answerByGrant, approvalKindOf, buildResumedPrompt, earlierOf, holdForBot, isDeclined, itemAction, itemAsks, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { validatePosture } from './posture.js';
-import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
+import { CONFIG_CHANGED, CONFIG_CHANGED_NOTICE_SUFFIX, configBaseline, configKeyName, deliverPullRequest, readConfigBaseline, removeConfigBaseline, sharedConfigChanges, sweepConfigBaselines, writeConfigBaseline } from './pull-request.js';
 import { markProcessStopping, processStopping } from './process-stop.js';
 import { delegateEnabled, readRepoConfig } from './repo-config.js';
 import { enqueueRequest } from './request-queue.js';
@@ -122,12 +122,11 @@ import { SharedLeaseClient, startSharedLeaseRenewal } from './shared-lease.js';
 import { loadSkillReferences, loadSkills, renderSkillsPrompt, resolveSkillPins } from './skills.js';
 import { DEFAULT_WINDOW_HOURS, evaluateSpendWindow, nextSharedSpend, parseSharedSpend } from './spend-window.js';
 import { HELD_SLOT_REASON, misfireDetail, recordScheduledFire } from './slot-accounting.js';
-import { decideStanding, installGrantsFullAccess, reopenTakenBack, standingPlace, standingQuestionOf } from './standing-permission.js';
+import { answeringGrantStands, decideStanding, installGrantsFullAccess, reopenTakenBack, standingPlace, standingQuestionOf } from './standing-permission.js';
 import { createStuckJudge } from './stuck-judge.js';
 import {
   ensureIdentityState,
   generationStampFile,
-  grantFileExists,
   identityStatePaths,
   isSafeSegment,
   lastCursorLine,
@@ -155,7 +154,7 @@ import type { InjectionWarning } from './injection-scan.js';
 import type { RunChild } from './run-control.js';
 import type { BotWorktree } from './isolation.js';
 import type { MemoryType } from './memory.js';
-import type { NeedsYouItem } from './needs-you.js';
+import type { ChangedKey, NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { BotContext, RefusalCause } from './run-context.js';
 import type { RunCost } from './run-cost.js';
@@ -357,6 +356,9 @@ export interface RunBotInput {
   onApprovalOverDrift?: (files: string[]) => void;
 }
 
+/** The failure of a run whose question shows an action too long to hand to the run after the answer. */
+const ACTION_TOO_LONG = 'action-too-long';
+
 /**
  * Every reason a failed run can end on: the ones dispatch and this runner name, and the dispatch
  * failure reasons the audited executor runner writes, which dispatch passes on as they are. A
@@ -393,6 +395,7 @@ export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   'action-kind-invalid',
   'decision-marker-empty',
   'args-invalid',
+  ACTION_TOO_LONG,
   POSTCHECK_FAILED,
   ANSWER_UNREADABLE,
   'error',
@@ -1260,7 +1263,8 @@ function scanRunOutput(known: KnownSecrets, outcome: DispatchOutcome, folders: s
  *
  * A JSON event stream carries a value in an escaped form the scan forms may not
  * predict, so the decoded text is checked again with the same forms before
- * anything reads it.
+ * anything reads it. Half a surrogate pair becomes U+FFFD, because a strict JSON
+ * reader refuses every payload that carries one.
  *
  * @param known - The values every text is checked against.
  * @param answer - The decoded answer text.
@@ -1268,8 +1272,76 @@ function scanRunOutput(known: KnownSecrets, outcome: DispatchOutcome, folders: s
  */
 function scanAnswer(known: KnownSecrets, answer: string): { text: string; names: string[]; stretches: number } {
   const forms = scanForms(known);
-  if (forms.length === 0) return { text: answer, names: [], stretches: 0 };
-  return createSecretRedactor(forms)(answer);
+  const scanned = forms.length === 0 ? { text: answer, names: [], stretches: 0 } : createSecretRedactor(forms)(answer);
+  return { ...scanned, text: scanned.text.replace(/\p{Surrogate}/gu, '\ufffd') };
+}
+
+/** The longest action a card shows, in UTF-8 bytes. */
+const ACTION_BYTES_MAX = 16 * 1024;
+
+/**
+ * Why the run after the answer could not be told about the action, or null when it can. That run's prompt is built here
+ * once with a yes and once with the longest no, because a question that cannot be handed on must not be asked.
+ */
+function actionTooLong(item: NeedsYouItem): string | null {
+  const action = itemAction(item);
+  if (action === null) return null;
+  const bytes = Buffer.byteLength(action, 'utf8');
+  if (bytes > ACTION_BYTES_MAX) return `the action holds ${bytes} of ${ACTION_BYTES_MAX} bytes`;
+  const answers = [{ text: 'approve', scope: 'once' }, { text: 'x'.repeat(ANSWER_TEXT_MAX), scope: 'deny' }] as const;
+  for (const { text, scope } of answers) {
+    const grants = item.grants === undefined || item.grants === null ? null : { ...item.grants, scope };
+    const next = buildResumedPrompt({ ...item, answer: { text, scope, answeredAt: item.createdAt }, grants });
+    if (!next.ok) return next.reason;
+    const fitted = checkPromptBudget(next.value, 'the prompt after the answer', (item.conversationId ?? '') !== '');
+    if (!fitted.ok) return fitted.detail ?? fitted.reason;
+  }
+  return null;
+}
+
+/** The longest config value a notice shows. */
+const CONFIG_VALUE_MAX = 500;
+
+/** One entry of the repository's own config. `name` is what a notice shows, which leaves out a part a bot could choose. */
+interface CheckoutConfigValue {
+  name: string;
+  key: string;
+  value: string;
+}
+
+/** The repository's own config, or null when git cannot list it. Listing it runs nothing. */
+function checkoutConfigValues(checkoutRoot: string, env: NodeJS.ProcessEnv): CheckoutConfigValue[] | null {
+  const gitEnv: NodeJS.ProcessEnv = { ...env };
+  for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR']) delete gitEnv[key];
+  const listed = spawnSync('git', ['-C', checkoutRoot, 'config', '--local', '--includes', '--list', '-z'], { encoding: 'utf8', env: gitEnv, timeout: 30_000 });
+  if (listed.status !== 0) return null;
+  return listed.stdout.split('\0').filter((entry) => entry !== '').map((entry) => {
+    const cut = entry.indexOf('\n');
+    const key = cut === -1 ? entry : entry.slice(0, cut);
+    return { name: configKeyName(key), key, value: cut === -1 ? '' : entry.slice(cut + 1) };
+  });
+}
+
+/**
+ * The old and the new value of each changed key, cleaned of stored secrets and of the logins git config may hold. Two
+ * branches share one shown name, so only the entries that are not in both lists are named.
+ */
+function changedKeyValues(names: readonly string[], before: readonly CheckoutConfigValue[] | null, after: readonly CheckoutConfigValue[] | null, known: KnownSecrets): ChangedKey[] {
+  const clean = (value: string): string => {
+    const text = scanAnswer(known, value).text.replace(/:\/\/[^/@\s]+@/g, '://[redacted: login]@');
+    if (findSecretLiteral(text, known) !== null) return '[redacted: secret]';
+    // The cut can fall inside a surrogate pair, and half of one breaks the inbox for a strict JSON reader.
+    return text.length > CONFIG_VALUE_MAX ? `${text.slice(0, CONFIG_VALUE_MAX).replace(/\p{Surrogate}/gu, '\ufffd')}…` : text;
+  };
+  const only = (name: string, list: readonly CheckoutConfigValue[], other: readonly CheckoutConfigValue[]): string[] =>
+    list.filter((entry) => entry.name === name && !other.some(({ key, value }) => key === entry.key && value === entry.value)).map(({ value }) => (name.endsWith('.extraheader') ? '[redacted: header]' : clean(value)));
+  return names.map((name) => {
+    const old = before === null || after === null ? [] : only(name, before, after);
+    const now = only(name, after ?? [], before ?? []);
+    // Without the old list nobody can say which of several entries is the new one.
+    const shown = before === null && now.length > 1 ? `one of ${now.join(', ')}` : now.join(', ');
+    return { key: name, before: old.length === 0 ? null : old.join(', '), after: shown };
+  });
 }
 
 /**
@@ -2039,15 +2111,17 @@ async function runSeeded(
     if (cause !== null) {
       return refusalRecord(context.stateRoot, seed, 'item-withdrawn', cause, resumeItem.id, null);
     }
-    // An ended grant keeps its file, so a missing one was taken back while this answer still waited in the queue. The
-    // question goes to the operator again.
+    // The grant may have been taken back while this answer still waited in the queue, or given again since for something
+    // else. Either way it no longer approves this, so the question goes to the operator again.
     const answeringGrant = resumeItem.answer?.grantId;
-    if (answeringGrant !== undefined && !grantFileExists(context.stateRoot, context.identity, answeringGrant)) {
+    if (answeringGrant !== undefined && !answeringGrantStands(context.stateRoot, context.identity, resumeItem)) {
       const opened = reopenTakenBack(context.stateRoot, context.identity, resumeItem.id, answeringGrant);
       return refusalRecord(context.stateRoot, seed, 'permission-taken-back', opened.ok ? answeringGrant : `${answeringGrant}; the question was not opened again: ${opened.reason}`, resumeItem.id, null);
     }
-    // Every ungated approval is checked at use, bound or not; a gated question resumes without a binding.
-    if (isUngatedActionKind(approvalKindOf(resumeItem))) {
+    // Every ungated approval is checked at use, bound or not; a gated question resumes without a binding. A no and an
+    // answer approve nothing, so they spend nothing and the run goes on with the operator's words.
+    const isAnswer = itemAsks(resumeItem) === 'answer';
+    if (isUngatedActionKind(approvalKindOf(resumeItem)) && !isAnswer && !isDeclined(resumeItem)) {
       resumeUngated = true;
       if (resumeItem.argsDigest === undefined || resumeItem.argsDigest === null) {
         return await refusalRecord(context.stateRoot, seed, 'approval-unreadable', 'the item carries no usable approval binding', resumeItem.id, null);
@@ -2060,7 +2134,7 @@ async function runSeeded(
     }
     seed.answeredBy = resumeItem.answer?.by ?? null;
     // A grant can be read back from the run after its item is gone.
-    const granted = resumeItem.grants ?? null;
+    const granted = isAnswer ? null : resumeItem.grants ?? null;
     // A standing grant that answered the item is named too, so the run shows no person decided it.
     const grantId = resumeItem.answer?.grantId;
     seed.grant = granted !== null && granted.scope !== null && granted.grantedBy !== null
@@ -2436,7 +2510,8 @@ async function runSeeded(
     if (agents !== null) texts.push(['AGENTS.md', agents.text]);
     for (const { path, block } of memory) texts.push([`memory ${path}`, block]);
     if (resumeItem !== null) {
-      texts.push(['question', resumeItem.question], ['answer', resumeItem.answer?.text ?? '']);
+      texts.push(['question', resumeItem.question], ['answer', resumeItem.answer?.text ?? ''], ['action', itemAction(resumeItem) ?? '']);
+      for (const older of resumeItem.earlier ?? []) texts.push(['earlier question', older.question], ['earlier answer', older.answer]);
     }
     // One seam for every prompt a request brings, so a manual run's prompt joins the same
     // secret scan and the same child prompt a queued request's does.
@@ -2479,6 +2554,8 @@ async function runSeeded(
     // The checkout config as it stood before an opted-in bot ran, which the pull request step leaves
     // to the operator and the run is compared with. A bot that does not opt in takes none.
     let prBaseline: string[] | null = null;
+    // The values stay in this process, so a run that goes on after an answer no longer knows them.
+    let configBefore: CheckoutConfigValue[] | null = null;
     const wantsTree = posture.value.posture.isolation === 'worktree';
     const parkedTree = resumeItem !== null ? parkedTreeFor(context, resumeItem, wantsTree) : null;
     if (parkedTree !== null && !parkedTree.ok) {
@@ -2552,6 +2629,7 @@ async function runSeeded(
         // Taken before the child starts, held in this process, and kept in state for a resumed run.
         const taken = configBaseline(tree.path, env);
         prBaseline = taken.ok ? taken.value : null;
+        configBefore = checkoutConfigValues(context.checkoutRoot, env);
         try {
           if (prBaseline !== null) writeConfigBaseline(context.stateRoot, context.identity, tree, prBaseline);
         } catch (error: unknown) {
@@ -3097,6 +3175,9 @@ async function runSeeded(
             (entry): entry is string => entry !== null,
           ),
           prompt,
+          // The first prompt of the chain is kept once, so no later run is built from one that holds an older yes.
+          basePrompt: resumeItem === null ? prompt : resumeItem.basePrompt ?? resumeItem.prompt,
+          ...(resumeItem !== null ? { earlier: earlierOf(resumeItem) } : {}),
           specFolder,
           answer: null,
           resumeRequestId: null,
@@ -3112,7 +3193,9 @@ async function runSeeded(
           ...(replyTarget !== null ? { replyTarget } : {}),
           ...(askedMessageId !== null ? { askedMessageId } : {}),
         };
-        const prepared = prepareApprovalItem(item, signal.args);
+        const bound = prepareApprovalItem(item, signal.args);
+        const tooLong = bound.ok ? actionTooLong(bound.value) : null;
+        const prepared: Result<NeedsYouItem> = tooLong === null ? bound : { ok: false, reason: ACTION_TOO_LONG, detail: tooLong };
         if (!prepared.ok) {
           // Unbindable arguments or a refused binding fail the run rather than parking an unguarded item.
           exit = {
@@ -3140,7 +3223,9 @@ async function runSeeded(
               : passedOver.because === 'other-place' ? 'grant-target-not-covered' : passedOver.because;
             observe(seed, 'standing-grant', 'skipped', { reason, detail: passedOver.grantId });
           }
-          const boundItem: NeedsYouItem = passedOver === null ? prepared.value : { ...prepared.value, askedAgain: passedOver.because };
+          const boundItem: NeedsYouItem = passedOver === null
+            ? prepared.value
+            : { ...prepared.value, askedAgain: passedOver.because, ...(passedOver.endedAt !== undefined ? { askedAgainAt: passedOver.endedAt } : {}) };
           const written = writeNeedsYouItem(context.stateRoot, boundItem);
           if (written.ok) {
             writeGenerationStamp(context.stateRoot, context.identity);
@@ -3300,9 +3385,14 @@ async function runSeeded(
         postRunCauses.push({ cause: 'remember-fact-too-long', names: [], detail: String(fact.length) });
       } else {
         const match = findSecretLiteral(fact, known);
-        const blocked = match === null ? memoryProposalBlock(context.stateRoot, context.identity, input.botId, runId, remember.type as MemoryType, fact, seed.actor ?? null) : null;
+        const hidden = findHiddenCharacter(fact);
+        const blocked = match === null && hidden === null ? memoryProposalBlock(context.stateRoot, context.identity, input.botId, runId, remember.type as MemoryType, fact, seed.actor ?? null) : null;
         if (match !== null) {
           postRunCauses.push({ cause: 'memory-proposal-secret', names: [match.name], detail: null });
+        } else if (hidden !== null) {
+          // Nobody can judge a fact that holds a character they do not see, and confirm would refuse it.
+          skippedProposal = 'memory-hidden-character';
+          observe(seed, 'memory-proposal', 'refused', { reason: skippedProposal, detail: hidden.codePoint });
         } else if (blocked !== null) {
           // Confirm would refuse a fact memory has no room for, and a repeated fact is already known or
           // already waits, so no review item is raised and the reason is kept where status reads it.
@@ -3451,6 +3541,8 @@ async function runSeeded(
         runId,
         noticeId: `${runId}${CONFIG_CHANGED_NOTICE_SUFFIX}`,
         reason: CONFIG_CHANGED,
+        notice: 'config-changed',
+        changedKeys: changedKeyValues(changedKeys, configBefore, checkoutConfigValues(context.checkoutRoot, env), known),
         question: `This repository's git config changed during run ${runId} of bot ${input.botId}: ${shown}. Nothing was undone. Reply dismiss once you have looked.`,
         prompt,
         expiryDays: context.config.needsYou.expiryDays,

@@ -1,7 +1,7 @@
 ---
 title: "BOT-082 -- Several chat turns, the history walk and the clear that keeps its line"
 description: "This scenario proves that three sends stack six messages and push the oldest line under the earlier marker, that Up in the empty composer recalls `three` then `two` and Down returns to `three`, that an edited recall sends as the new turn `three again`, that Ctrl+U clears a typed draft and the history keeps it as its newest line for Up to bring back, that the first page up from the window at rest ends on the line that window opened on and the second reaches the top of the conversation, that a Ctrl+J draft of two lines sends as one turn with its line feeds kept, and that the read after exit counts ten messages with the two-line text stored whole."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-082 -- Several chat turns, the history walk and the clear that keeps its line
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-082`. It names the keys, the dr
 
 ## 1. OVERVIEW
 
-The operator builds the release binary, makes a throwaway world holding one chat bot, and opens the screen. It opens on the bot page with the bot already chosen and the composer in typing mode, so every key below lands with no key pressed first. The operator sends `one`, `two` and `three`, and the stub answers each with `stub done`, so six messages stack in the pane and the oldest line leaves the transcript window, counted by the earlier marker. The pane's title is the open-bot tab strip, so it names the open bots alone and no row of the page counts the conversation's messages or names its title. Both stand in the detail block that `d` opens. The operator then walks the history with the arrow keys: `Up` recalls `three`, `Up` again recalls `two`, `Down` returns to `three`, and none of the three sends anything. Typing ` again` onto the recalled line and pressing `Enter` sends it as the new turn `three again`. `Ctrl+U` on a typed draft empties the composer and leaves the line as the history's newest, which `Up` brings back. A draft built with `Ctrl+J` holds a line feed, draws as two composer rows, and `Enter` sends it as one turn whose stored text keeps the line feed. The operator leaves with `Ctrl+D` twice and counts the transcript read: ten messages, five human and five bot, in the order the turns drew.
+The operator builds the release binary, makes a throwaway world holding one chat bot, and opens the screen. It opens on the bot page with the bot already chosen and the composer in typing mode, so every key below lands with no key pressed first. The operator sends `one`, `two` and `three`, and the stub answers each with `stub done`, so six messages stack in the pane and the oldest line leaves the transcript window, counted by the earlier marker. The pane's title is the open-bot tab strip, so it names the open bots alone and no row of the page counts the conversation's messages or names its title. Both stand in the detail block that the menu's `fields` entry opens. The operator then walks the history with the arrow keys: `Up` recalls `three`, `Up` again recalls `two`, `Down` returns to `three`, and none of the three sends anything. Typing ` again` onto the recalled line and pressing `Enter` sends it as the new turn `three again`. `Ctrl+U` on a typed draft empties the composer and leaves the line as the history's newest, which `Up` brings back. A draft built with `Ctrl+J` holds a line feed, draws as two composer rows, and `Enter` sends it as one turn whose stored text keeps the line feed. The operator leaves with `Ctrl+D` twice and counts the transcript read: ten messages, five human and five bot, in the order the turns drew.
 
 ### Why This Matters
 
@@ -26,7 +26,7 @@ A conversation is more than one send, and a screen that only appends turns the s
 - Real user request: `Send my bot a few messages one after another, then use the arrow keys to pull an older one back, correct it, clear a draft without losing it, send a two-line message, and show me the conversation that was saved.`
 - Prompt: `Send my bot a few messages one after another, then use the arrow keys to pull an older one back, correct it, clear a draft without losing it, send a two-line message, and show me the conversation that was saved.`
 - Expected execution process: build the binary, make the world with one chat bot, open the screen on the bot page with the composer in typing mode, send `one`, `two` and `three` and watch six messages stack in the pane, walk the history with `Up`, `Up`, `Down`, edit the recalled line to `three again` and send it, clear a typed draft with `Ctrl+U` and bring it back with `Up`, build a two-line draft with `Ctrl+J` and send it, page the transcript up twice from rest, leave with `Ctrl+D` twice, then read the transcript as JSON and count its messages.
-- Expected signals: six messages stack in the pane over the three sends, and the third reply pushes the oldest line under the earlier marker `  ↑ 6 lines above · PgUp · one`. The pane's title is the open-bot tab strip, so it holds no message count and no conversation title at any point, and both stand in the detail block that `d` opens. The composer recalls `❯ three`, then `❯ two`, then `❯ three` again across `Up`, `Up`, `Down` with nothing sent. The edited send lands `❯ three again` under the head row `HH:MM  You`, and no sender row draws under a turn. `Ctrl+U` falls back to the empty typing row `❯   Message pb-chat` and `Up` brings `❯ spare line` back. The two-line draft draws `❯ first line` over `  second line` and lands as one turn with the marker `  ↑ 18 lines above · PgUp · three`. The first `PgUp` after it puts `  ↑ 8 lines above · PgUp · two` on the window's first row and `  ↓ 3 newer messages · Jump to bottom · End` on its last, and the second reaches the top of the conversation on the head row `HH:MM  You` over `❯ one`, under `  ↓ 6 newer messages · Jump to bottom · End`. `Second Ctrl+D quits`, then `exit=0` and `messages=10` with five `human` and five `bot` entries, the ninth carrying `"first line\nsecond line"`.
+- Expected signals: six messages stack in the pane over the three sends, and the third reply pushes the oldest line under the earlier marker `  ↑ 6 lines above · PgUp · one`. The pane's title is the open-bot tab strip, so it holds no message count and no conversation title at any point, and both stand in the detail block that the menu's `fields` entry opens. The composer recalls `❯ three`, then `❯ two`, then `❯ three` again across `Up`, `Up`, `Down` with nothing sent. The edited send lands `❯ three again` under the head row `HH:MM  You`, and no sender row draws under a turn. `Ctrl+U` falls back to the empty typing row `❯ Message pb-chat` and `Up` brings `❯ spare line` back. The two-line draft draws `❯ first line` over `  second line` and lands as one turn with the marker `  ↑ 18 lines above · PgUp · three`. The first `PgUp` after it puts `  ↑ 8 lines above · PgUp · two` on the window's first row and `  ↓ 3 newer messages · Jump to bottom · End` on its last, and the second reaches the top of the conversation on the head row `HH:MM  You` over `❯ one`, under `  ↓ 6 newer messages · Jump to bottom · End`. `Second Ctrl+D quits`, then `exit=0` and `messages=10` with five `human` and five `bot` entries, the ninth carrying `"first line\nsecond line"`.
 - Desired user-visible outcome: the operator reuses and corrects what they sent from the keyboard alone, parks a draft they changed their mind about where one key returns it, and finds the whole conversation, line feeds included, in the file once the screen is gone.
 - Pass/fail: PASS if the three sends stack six messages with the oldest line under the earlier marker, the walk recalls `three`, `two` and `three` in that order and sends nothing, the edited recall lands as the turn `three again`, the cleared draft returns from the history, the two-line draft lands as one turn with both lines drawn, each page up ends on the line the window drew before it, and the read after exit holds ten messages with the two-line text stored whole. FAIL if a turn is missing, the walk sends a line or recalls the wrong one, the clear loses its line, the two-line draft leaves as two turns or loses its line feed, a page up skips a line the window drew before it, or the read holds another count, order or text.
 
@@ -44,7 +44,7 @@ A conversation is more than one send, and a screen that only appends turns the s
 
 > **The size matters.** Open the screen at 80 columns by 24 rows. The transcript window this scenario reads holds 15 rows at that size, and a page of it is 10 lines, because a scrolled window gives four rows to its markers and a page keeps one line in view. The marker rows it draws depend on it too, so a taller terminal hides the walk of the oldest messages and a shorter one draws the composer as one bare row with no rules.
 
-> **A send is fast.** The stub answers in well under a second, so the working line `⠋ pb-chat · working… 0s · Esc to stop`, where the mark is one of `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` stepping every 250 ms, stands for a frame at most. The landed rows, the title and the read are the pass. The working line is read from the frame that catches it.
+> **A send is fast.** The stub answers in well under a second, so the working line `<hh:mm>  ⠋ working 0s`, where the mark is one of `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` stepping every 250 ms, stands for a frame at most. The landed rows, the title and the read are the pass. The working line is read from the frame that catches it.
 
 > **The notice row stays empty.** A send that exits 0 still writes the executor's audit line, `[executor-audit] child stdout N bytes, not echoed`, to its own stderr, but `bots-ui` drops every audit note before it picks a warning, and on a send that exits 0 a notice may carry only the first line the bots CLI wrote itself, marked `bots: `, so a send that appended its two messages draws no notice row and leaves the counts as they are.
 
@@ -88,7 +88,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - Action: in the shell where step 1 defined `pui`, run `pui`, and look at the bot page once the first reads have landed.
 - Expected: the screen opens on the bot page, and the pane's first row is the open-bot tab strip, which draws ` pb-chat × ` in reverse video: the chosen bot's id and the mark that closes its tab. The strip names the open bots alone, so no row of the page counts the conversation's messages and nothing on it names the conversation's title. The welcome block stands in the transcript's space while the conversation holds no turn, its heading `pb-chat · 1 bot ready` over the line `No run yet`. It draws no key line under them, because a chosen bot's block gives its last run in place of the keys, which the footer already lists.
-- Expected: the composer's row, between its two grey rules, reads `❯   Message pb-chat`, the words a composer draws while it holds the keys, so the composer is already in typing mode and every key of this scenario lands with no `Enter` pressed first.
+- Expected: the composer's row, between its two grey rules, reads `❯ Message pb-chat`, the words a composer draws while it holds the keys, so the composer is already in typing mode and every key of this scenario lands with no `Enter` pressed first.
 
 ```text
  pb-chat ×
@@ -96,7 +96,7 @@ rm -rf "$W" && unset -f penv pbots pui
 pb-chat · 1 bot ready
 No run yet
 
-❯   Message pb-chat
+❯ Message pb-chat
 ```
 
 The welcome block is centred in the transcript's space between the strip and the composer row, so the block above quotes the pane's first row, the block's own two lines and the composer row rather than rows that stand next to each other.
@@ -105,7 +105,7 @@ The welcome block is centred in the transcript's space between the strip and the
 
 - Action: type `one` and press `Enter`, wait for the reply, then type `two` and press `Enter` and wait, then type `three` and press `Enter` and wait.
 - Expected: each send puts the line out and draws the working line where the reply will land for the frames it is out; the stub answers fast, so the landed state is what an eye follows.
-- Expected: the pane's title is the open-bot tab strip, so it counts no message and names no conversation title. The conversation's title `one`, which its first human message gives it, stands in the detail block that `d` opens, along with the count of its messages. Each turn opens on its head row, the message's own clock time in the muted ink, two spaces and then the speaker in bold, `You` over the operator's line and `pb-chat` over the reply. The operator's line opens on the grey `❯` and the reply on `●`. No sender row and no facts row draws under a turn.
+- Expected: the pane's title is the open-bot tab strip, so it counts no message and names no conversation title. The conversation's title `one`, which its first human message gives it, stands in the detail block that the menu's `fields` entry opens, along with the count of its messages. Each turn opens on its head row, the message's own clock time in the muted ink, two spaces and then the speaker in bold, `You` over the operator's line and `pb-chat` over the reply. The operator's line opens on the grey `❯` and the reply on `●`. No sender row and no facts row draws under a turn.
 - Expected: after the third reply, the six messages and the blank rows between them take seventeen rows and no longer fit the window of 15 rows this size holds, so whole turns leave the window from the top and the earlier marker counts the lines they took. The rows the window draws, top first:
 
 ```text
@@ -156,7 +156,7 @@ HH:MM  pb-chat
 - Expected: with the draft typed, the composer reads `❯ spare line`. `Ctrl+U` empties the draft and keeps it as the history's newest line, so the composer falls back to the empty typing row:
 
 ```text
-❯   Message pb-chat
+❯ Message pb-chat
 ```
 
 - Expected: `Up` brings the cleared line back, `❯ spare line`, because the clear left it where the walk starts. The cleared line was never sent, so it appears in no transcript and draws in no turn; only the history inside the composer holds it.
@@ -192,7 +192,7 @@ HH:MM  pb-chat
 
 - Expected: the marker counts the eighteen lines the window gave up, the first three exchanges with their blank rows, and names the newest operator line among them, `three`, after `PgUp`, and the window at rest draws no message without its mark. The window is one row short of full here, so one empty row stands above the marker, between the pane's caption and the first row of the window.
 
-- Expected: `Esc` leaves typing and keeps the empty draft, so the composer's prompt row reads `❯ Enter to type`. `PgUp` pages the transcript only at rest, and a page is one window less one line, so it is 10 lines at this size and the top of the conversation stands two presses away. The first press lifts the window so it ends on the head row of `three again`, the line the at-rest window opened on, and no line of the conversation falls between the two frames. The scrolled window is cut by line rather than at the start of a turn, so its first line is the blank row between the turn for `two` and its reply, under the marker's own blank row:
+- Expected: `Esc` leaves typing and keeps the empty draft, so the composer's prompt row still reads `❯ Message pb-chat` and the status bar's chip reads `READ`. `PgUp` pages the transcript, and a page is one window less one line, so it is 10 lines at this size and the top of the conversation stands two presses away. The first press lifts the window so it ends on the head row of `three again`, the line the at-rest window opened on, and no line of the conversation falls between the two frames. The scrolled window is cut by line rather than at the start of a turn, so its first line is the blank row between the turn for `two` and its reply, under the marker's own blank row:
 
 ```text
   ↑ 8 lines above · PgUp · two
@@ -259,7 +259,7 @@ bot "stub done"
 - The six messages stacked across the three sends, with the oldest line under `  ↑ 6 lines above · PgUp · one` at six and no row of the page counting them or naming the conversation's title.
 - The walk `❯ three`, `❯ two`, `❯ three` from `Up`, `Up`, `Down`, sending nothing and moving no turn.
 - The edited recall sent as `❯ three again` under the head row `HH:MM  You`, with no sender row under a turn.
-- `Ctrl+U` falling back to `❯   Message pb-chat` with the draft kept as the history's newest line, and `Up` bringing `❯ spare line` back.
+- `Ctrl+U` falling back to `❯ Message pb-chat` with the draft kept as the history's newest line, and `Up` bringing `❯ spare line` back.
 - The two-row composer `❯ first line` over `  second line`, sent as one turn with the marker `  ↑ 18 lines above · PgUp · three`.
 - The page up from that window, on the marker `  ↑ 8 lines above · PgUp · two` and ending on the head row of `three again` over `  ↓ 3 newer messages · Jump to bottom · End`, and the second press at the top of the conversation, on the conversation's first line `HH:MM  You` over `❯ one`, under `  ↓ 6 newer messages · Jump to bottom · End`, with a third press drawing the same frame.
 - `Second Ctrl+D quits` on the first press, the shell prompt after the second, and `exit=0` with `messages=10`, five `human` and five `bot` entries, the ninth text carrying the line feed.
@@ -277,7 +277,7 @@ Copy the first landed frame with the pane's title and the composer row. Copy the
 ### Failure Triage
 
 1. `error: manifest path ... does not exist`: the crate is missing. Read the crate table in the 020 terminal UX build spec before running any turn.
-2. The screen opens on another tab, or the composer row reads `❯ Enter to type`: the first status read has not landed, or it lists no bot. Wait one poll, then read `chat_first_choice` for the mode the read sets.
+2. The screen opens on another tab, or the composer names no bot: the first status read has not landed, or it lists no bot. Wait one poll, then read `chat_first_choice` for the mode the read sets.
 3. The transcript holds another number of messages after the three sends: a send drew nothing or a read landed between a send and its reply, which can catch the human message alone. Count the transcript read against the six messages the turns drew. The next poll settles it.
 4. `Up` leaves the composer empty: the press went to the transcript scroll, which means the composer was not in typing mode. Press `Enter` once to take the keys, then walk again, because `Up` at rest scrolls and `Up` in typing walks the history.
 5. The walk recalls the wrong line or skips one: the history holds a line this scenario did not send, for example a line a paste left or an earlier run in the same world. Read `seed_history` and the pushes a send and a clear make; the world is throwaway, so rebuild it.
@@ -301,7 +301,7 @@ Copy the first landed frame with the pane's title and the composer row. Copy the
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The rows that bind `Enter send`, `Ctrl+J new line`, `↑↓ history` and `Ctrl+U clear` in chat typing |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The rows that bind `Enter Send`, `Ctrl+J New line`, `↑↓ History` and `Ctrl+U Clear` in chat typing |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/reads.rs` | The history a conversation's first read seeds |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The history every send and clear grows, with the recall, the clear and the send |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | The window and marker math the transcript lines take |

@@ -16,11 +16,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use crate::ids::{BotId, ItemId};
-use crate::state::{AnswerError, AnswerOk, ChatError, ChatOk, FailKind, Scope, Verb};
+use crate::state::{
+    AnswerCall, AnswerError, AnswerOk, ChatError, ChatOk, FailKind, PermissionRevoked, Scope,
+    TakeBack, Verb,
+};
 
 use super::argv::{rerun_command, Program};
 use super::child::{command, kill_tree, terminate, wait_for, Stop, CHAT_SEND_COUNT};
-use super::{exit_line, first_line, refusal_name};
+use super::{exit_line, first_line, parse_revoked, parse_take_back, refusal_name};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -42,15 +45,19 @@ use super::{exit_line, first_line, refusal_name};
 /// deadline, or one given no deadline that sees the quit flag set, fails with a line that says
 /// it may have landed, and the error carries the command that re-runs it.
 #[allow(clippy::zombie_processes)]
-fn write_call(
+fn write_run(
     program: &Program,
     argv: &[String],
     call: &str,
     deadline: Option<Duration>,
     cancel: &AtomicBool,
-) -> Result<AnswerOk, AnswerError> {
+    keep_stdout: bool,
+) -> Result<(AnswerOk, String), AnswerError> {
     let mut child = command(program, argv)
-        .stdout(Stdio::null())
+        .stdout(match keep_stdout {
+            true => Stdio::piped(),
+            false => Stdio::null(),
+        })
         .stderr(Stdio::piped())
         .process_group(0)
         .spawn()
@@ -62,6 +69,14 @@ fn write_call(
         })?;
 
     let stderr_pipe = child.stderr.take();
+    // Read while the child runs, so a long print never fills the pipe and stalls the write.
+    let stdout_reader = child.stdout.take().map(|mut pipe| {
+        std::thread::spawn(move || {
+            let mut buffer = Vec::new();
+            let _ = pipe.read_to_end(&mut buffer);
+            buffer
+        })
+    });
 
     // A plain thread rather than a scoped one, so this call can return while
     // the child still runs. Stdout is null because nothing reads it. Stderr
@@ -107,9 +122,15 @@ fn write_call(
                 .unwrap_or_default();
             let stderr = String::from_utf8_lossy(&stderr).into_owned();
             if code == 0 {
-                Ok(AnswerOk {
-                    warning: first_line(&stderr),
-                })
+                let stdout = stdout_reader
+                    .map(|reader| reader.join().unwrap_or_default())
+                    .unwrap_or_default();
+                Ok((
+                    AnswerOk {
+                        warning: first_line(&stderr),
+                    },
+                    String::from_utf8_lossy(&stdout).into_owned(),
+                ))
             } else {
                 Err(AnswerError {
                     kind: FailKind::Exit(code),
@@ -123,6 +144,17 @@ fn write_call(
             }
         }
     }
+}
+
+/// Runs one write whose print nobody reads, on the terms of [`write_run`].
+fn write_call(
+    program: &Program,
+    argv: &[String],
+    call: &str,
+    deadline: Option<Duration>,
+    cancel: &AtomicBool,
+) -> Result<AnswerOk, AnswerError> {
+    write_run(program, argv, call, deadline, cancel, false).map(|(ok, _)| ok)
 }
 
 /// Runs one write and reports whether it landed.
@@ -153,6 +185,113 @@ pub fn answer(
     )
 }
 
+/// Runs one answer with what it is bound to, on the terms of [`answer`].
+///
+/// # Errors
+///
+/// The same as [`answer`].
+pub fn send_answer(
+    program: &Program,
+    call: &AnswerCall,
+    cancel: &AtomicBool,
+) -> Result<AnswerOk, AnswerError> {
+    let argv = program.answer_call_argv(call);
+    write_call(
+        program,
+        &argv,
+        "answer",
+        Some(program.answer_timeout),
+        cancel,
+    )
+}
+
+/// The same answer in a child that is never waited for, so one given just before quit still lands.
+///
+/// # Errors
+///
+/// Returns an error when the child does not start.
+pub fn send_answer_detached(program: &Program, call: &AnswerCall) -> std::io::Result<()> {
+    start_detached(program, &program.answer_call_argv(call))
+}
+
+/// Takes the answer of one item back and says what became of it.
+///
+/// # Errors
+///
+/// Returns an error when the child does not start, exits non-zero or passes the write bound, and
+/// when it exits 0 without saying what it did.
+pub fn take_back(
+    program: &Program,
+    id: &ItemId,
+    cancel: &AtomicBool,
+) -> Result<TakeBack, AnswerError> {
+    let argv = program.take_back_argv(id);
+    let (_, stdout) = write_run(
+        program,
+        &argv,
+        "answer --take-back",
+        Some(program.answer_timeout),
+        cancel,
+        true,
+    )?;
+    parse_take_back(&stdout).ok_or_else(|| unreadable(program, &argv, "answer --take-back"))
+}
+
+/// The same take back in a child that is never waited for, so one pressed just before quit lands.
+///
+/// # Errors
+///
+/// Returns an error when the child does not start.
+pub fn take_back_detached(program: &Program, id: &ItemId) -> std::io::Result<()> {
+    start_detached(program, &program.take_back_argv(id))
+}
+
+/// Takes one permission back and says which question opened again.
+///
+/// # Errors
+///
+/// Returns an error when the child does not start, exits non-zero or passes the write bound, and
+/// when it exits 0 without saying what it did.
+pub fn take_permission(
+    program: &Program,
+    grant_id: &str,
+    cancel: &AtomicBool,
+) -> Result<PermissionRevoked, AnswerError> {
+    let argv = program.permission_revoke_argv(grant_id);
+    let (_, stdout) = write_run(
+        program,
+        &argv,
+        "grants revoke",
+        Some(program.answer_timeout),
+        cancel,
+        true,
+    )?;
+    parse_revoked(&stdout).ok_or_else(|| unreadable(program, &argv, "grants revoke"))
+}
+
+/// Starts one write that nothing waits for.
+#[allow(clippy::zombie_processes)]
+fn start_detached(program: &Program, argv: &[String]) -> std::io::Result<()> {
+    command(program, argv)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn()?;
+    Ok(())
+}
+
+/// A write that exited 0 and printed something this build cannot read. It may well have landed,
+/// so the failure says so and carries the command to run again.
+fn unreadable(program: &Program, argv: &[String], call: &str) -> AnswerError {
+    AnswerError {
+        kind: FailKind::Parse,
+        refusal: None,
+        rerun: Some(rerun_command(program, argv)),
+        line: format!("bots-ui: {call} did not say what it did, it may have landed"),
+    }
+}
+
 /// Runs one operator verb on one bot as a write, with the deadline, quit flag and stderr line an answer has.
 ///
 /// # Errors
@@ -176,27 +315,7 @@ pub fn send_verb(
     )
 }
 
-/// Revokes one standing grant, so its bot asks again before it acts.
-///
-/// # Errors
-///
-/// Returns an error when the child does not start, exits non-zero or passes the write bound.
-pub fn revoke_grant(
-    program: &Program,
-    grant_id: &str,
-    cancel: &AtomicBool,
-) -> Result<AnswerOk, AnswerError> {
-    let argv = program.grant_revoke_argv(grant_id);
-    write_call(
-        program,
-        &argv,
-        "grants revoke",
-        Some(program.answer_timeout),
-        cancel,
-    )
-}
-
-/// Revokes one standing grant in a child that is never waited for, so a revoke confirmed just
+/// Takes one permission back in a child that is never waited for, so one that was confirmed just
 /// before quit still lands.
 ///
 /// # Errors

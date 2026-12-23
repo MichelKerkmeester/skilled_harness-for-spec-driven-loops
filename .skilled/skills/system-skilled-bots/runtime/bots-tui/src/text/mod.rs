@@ -13,6 +13,8 @@ pub mod draft;
 pub mod highlight;
 /// The markdown subset a reply draws as structure.
 pub mod markdown;
+/// Text from a bot drawn by name, so nothing in it can hide or pass for something else.
+pub mod shown;
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -223,21 +225,6 @@ pub fn tail(text: &str, width: usize) -> String {
     kept.iter().rev().collect()
 }
 
-/// The head of a line that fits a display width, so the text after the caret stops at the edge.
-pub fn head_within(text: &str, width: usize) -> String {
-    let mut kept = String::new();
-    let mut used: usize = 0;
-    for c in text.chars() {
-        let step = UnicodeWidthChar::width(c).unwrap_or(0);
-        if used.saturating_add(step) > width {
-            break;
-        }
-        kept.push(c);
-        used += step;
-    }
-    kept
-}
-
 /// The tail of a line that fits a display width, so the end of a long line stays in view.
 pub fn tail_within(text: &str, width: usize) -> String {
     if UnicodeWidthStr::width(text) <= width {
@@ -265,6 +252,29 @@ pub fn wrap(text: &str, width: usize) -> Vec<String> {
         .into_iter()
         .map(|(line, _)| line)
         .collect()
+}
+
+/// The app's own words in rows of `width` cells, where a word may end right at the edge. `wrap`
+/// moves such a word to the next row, because it counts the blank behind it. A word wider than
+/// a row breaks as it does there.
+pub(crate) fn wrap_words(text: &str, width: usize) -> Vec<String> {
+    let mut rows = Vec::new();
+    let mut row = String::new();
+    for word in text.split(' ') {
+        if !row.is_empty() {
+            if UnicodeWidthStr::width(row.as_str()) + 1 + UnicodeWidthStr::width(word) <= width {
+                row.push(' ');
+                row.push_str(word);
+                continue;
+            }
+            rows.push(std::mem::take(&mut row));
+        }
+        let mut parts = wrap(word, width);
+        row = parts.pop().unwrap_or_default();
+        rows.extend(parts);
+    }
+    rows.push(row);
+    rows
 }
 
 /// The lines `wrap` gives, each with how it joins the line above it.
@@ -316,7 +326,28 @@ pub(crate) fn wrap_joined(text: &str, width: usize) -> Vec<(String, crate::text:
         }
     }
     lines.push((line, join));
+    count_blanks(text, &mut lines);
     lines
+}
+
+/// Sets each continued line's join to the blanks `text` holds before it, because a copy drops the
+/// blanks at both ends of a row.
+fn count_blanks(text: &str, lines: &mut [(String, crate::text::markdown::Join)]) {
+    use crate::text::markdown::Join;
+    let mut end = 0;
+    for (line, join) in lines {
+        let words = line.trim_matches(' ');
+        let gap = text[end..].find(words).unwrap_or(0);
+        if *join != Join::Line {
+            *join = match gap {
+                _ if words.is_empty() => Join::Cut,
+                0 => Join::Cut,
+                1 => Join::Space,
+                _ => Join::Blank(u16::try_from(gap).unwrap_or(u16::MAX)),
+            };
+        }
+        end += gap + words.len();
+    }
 }
 
 /// For each word wider than the line: the byte offsets it may break after, and where it ends.

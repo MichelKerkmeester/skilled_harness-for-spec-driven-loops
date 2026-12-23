@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/008-live-run-view/002-small-window-fixes"
-    last_updated_at: "2026-12-22T22:10:00Z"
+    last_updated_at: "2026-12-23T02:10:36Z"
     last_updated_by: "claude-code"
-    recent_action: "Wrote the evidence of the small window fixes"
-    next_safe_action: "Copy the design frames to the packet folders, then run the final gate"
+    recent_action: "Recorded in ADR-001 what the new card replaced"
+    next_safe_action: "Test the send at each size, then run the final gate"
     packet_purpose: "Purpose: The operator can read and answer every question, see who waits and read every value in full at any window size from 24 columns by 8 rows."
     blockers: []
     key_files:
@@ -113,7 +113,8 @@ The units were built in copies, merged into the worktree file by file and then r
 | `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` | Both exit 0 |
 | Searches of `plan.md` section 5 documents for the removed layout | Print nothing |
 | Real terminal, `phone-grid.md` at four sizes | Every frame matched, recorded in task T066 |
-| Release build and the comparison of the two design copies | Not run. The two packet copies still differ from the crate files |
+| Comparison of the two design copies, 2026-12-23 | Both `diff` commands print nothing |
+| Release build | Not run. Waits for the final gate |
 
 ### Baseline before the first change
 
@@ -162,6 +163,7 @@ Compared with the recorded frames of the base commit. Each name stands for its c
 2. **Some copies are not exact.** The review reported that a long value copied from run detail carries a line break, a wrapped code line can lose a space and a wrapped quote keeps its marks.
 3. **Very narrow windows cut text.** At 24 columns the unread line reads `Open question…`, and long names that differ only in the middle look the same. The command menu words are cut at 40 columns and absent at 24.
 4. **Very short windows hide answers.** The review reported that at 24x8 an open question with five answers shows two and does not say that more follow.
+5. **Phase 008 replaced the question card and the footer rule.** ADR-001 in `decision-record.md` replaces AC-003, AC-008 and AC-009 with AC-023 to AC-025. The operator has not reviewed that decision. The tests that sent an answer at each size went with the old card. `tests/answer_sizes.rs` took their place (AC-002).
 <!-- /ANCHOR:limitations -->
 
 ---

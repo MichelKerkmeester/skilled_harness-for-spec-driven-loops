@@ -26,7 +26,7 @@ fn one_view_has_every_row_under_60_columns() {
         assert!(
             drawn
                 .iter()
-                .any(|row| row.contains("\u{276f} Enter to type")),
+                .any(|row| row.contains("\u{276f} Answer hello")),
             "the page draws no composer at 59x{rows}: {drawn:#?}"
         );
 
@@ -148,4 +148,51 @@ fn a_wide_bot_name_is_cut_on_a_cell_boundary() {
         name.starts_with(shown.as_str()),
         "the panel split a character: {shown:?}"
     );
+}
+
+/// A run at work costs the shortest one-view page four rows at most, so the composer and at least
+/// five rows of the conversation stay on it.
+#[test]
+fn a_full_step_block_leaves_the_conversation_its_rows() {
+    use bots_tui::layout::chat::{chat_width, chat_window, chat_window_rows, ChatLine};
+    use bots_tui::model::{RunEntry, StepRecord, TimelineEntry, TimelinePayload};
+
+    let mut state = base(59, 20);
+    let bot = bots_tui::ids::BotId("hello".to_string());
+    state.chat_view.bot = Some(bot.clone());
+    land(&mut state, Payload::Chat(chat_fixture()));
+    let run = RunEntry {
+        at: NOW.to_string(),
+        run_id: Some("r9".to_string()),
+        state: "working".to_string(),
+        ..RunEntry::default()
+    };
+    let payload = TimelinePayload {
+        entries: vec![TimelineEntry::Run(run)],
+        ..TimelinePayload::default()
+    };
+    let shown = state.timelines.by_bot.entry(bot.0.clone()).or_default();
+    shown.payload = Some(payload);
+    state.steps.bot = Some(bot);
+    state.steps.run_id = Some("r9".to_string());
+    for seq in 1..=9 {
+        state.steps.add(StepRecord {
+            seq,
+            record: "say".to_string(),
+            text: Some(format!("Word {seq}")),
+            ..StepRecord::default()
+        });
+    }
+    let window = chat_window(&state, chat_width(&state), chat_window_rows(&state));
+    let of_run = |line: &&ChatLine| matches!(line, ChatLine::Event(..));
+    assert_eq!(window.iter().filter(of_run).count(), 4, "{window:#?}");
+    let turn = |line: &&ChatLine| !matches!(line, ChatLine::Event(..) | ChatLine::Blank);
+    assert!(window.iter().filter(turn).count() >= 5, "{window:#?}");
+    let drawn = draw_frame(&state, 59, 20, Options::default());
+    for words in ["Word 9", "\u{276f} Message hello"] {
+        assert!(
+            drawn.iter().any(|row| row.contains(words)),
+            "{words:?} is not drawn: {drawn:#?}"
+        );
+    }
 }

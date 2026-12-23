@@ -10,6 +10,7 @@
 
 use std::collections::HashMap;
 use std::sync::atomic::AtomicBool;
+use std::time::Duration;
 
 use serde::Deserialize;
 
@@ -20,7 +21,8 @@ use super::argv::{verb, Program};
 use super::child::{read_output, Stop};
 use super::{
     check_version_for, exit_line, first_line, no_payload_for, parse_conversations, parse_grants,
-    parse_payload, parse_run, parse_timeline, parse_transcript, parse_transcript_as,
+    parse_permissions, parse_run, parse_timeline, parse_transcript, parse_transcript_as,
+    parse_with_note,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -117,14 +119,23 @@ pub fn read(program: &Program, surface: Surface, cancel: &AtomicBool) -> Result<
         });
     }
     let verb = verb(surface);
-    read_call(
+    let mut unread = None;
+    let read = read_call(
         program,
         program.read_argv(surface),
         &format!("{verb} --json"),
         verb,
         cancel,
-        |stdout| parse_payload(surface, stdout),
-    )
+        |stdout| {
+            let (payload, note) = parse_with_note(surface, stdout)?;
+            unread = note;
+            Ok(payload)
+        },
+    )?;
+    Ok(Read {
+        warning: unread.or(read.warning),
+        ..read
+    })
 }
 
 /// Runs one refresh read: the inbox call that answers every surface it names.
@@ -256,10 +267,10 @@ fn missing_part(call: &str, surfaces: &[Surface], document: &RefreshDocument) ->
 fn part_read(surface: Surface, part: &RefreshPart) -> Result<Read, ReadError> {
     let verb = verb(surface);
     if part.code == 0 {
-        match parse_payload(surface, &part.stdout) {
-            Ok(payload) => Ok(Read {
+        match parse_with_note(surface, &part.stdout) {
+            Ok((payload, note)) => Ok(Read {
                 payload,
-                warning: first_line(&part.stderr),
+                warning: note.or_else(|| first_line(&part.stderr)),
             }),
             Err(line) => Err(ReadError {
                 kind: FailKind::Parse,
@@ -337,8 +348,8 @@ pub fn chat_list(program: &Program, bot: &BotId, cancel: &AtomicBool) -> Result<
     )
 }
 
-/// Reads one bot's timeline on the read worker, under the read deadline. Open questions and
-/// expired ones come with it; answered ones stay out, as the page draws only what still waits.
+/// Reads one bot's timeline on the read worker, under the read deadline. Answered questions come
+/// with the open and the expired ones, so the page can say what was decided.
 ///
 /// # Errors
 ///
@@ -348,7 +359,7 @@ pub fn chat_list(program: &Program, bot: &BotId, cancel: &AtomicBool) -> Result<
 pub fn show(program: &Program, bot: &BotId, cancel: &AtomicBool) -> Result<Read, ReadError> {
     read_call(
         program,
-        program.show_argv(bot, false),
+        program.show_argv(bot, true),
         "show --json",
         "show",
         cancel,
@@ -375,7 +386,27 @@ pub fn grants(program: &Program, cancel: &AtomicBool) -> Result<Read, ReadError>
     )
 }
 
-/// Reads one run's detail on the read worker, under the read deadline.
+/// Reads every permission of this checkout, the ended ones included, under the read deadline.
+///
+/// # Errors
+///
+/// The same as [`grants`].
+pub fn permissions(program: &Program, cancel: &AtomicBool) -> Result<Read, ReadError> {
+    read_call(
+        program,
+        program.permissions_list_argv(),
+        "grants list --all --json",
+        "grants list",
+        cancel,
+        parse_permissions,
+    )
+}
+
+/// How long a run's detail may take. It measures the changed files, which the runtime allows 30
+/// seconds, and the limit here has to sit above that with room to start.
+pub(crate) const RUN_SHOW_TIMEOUT: Duration = Duration::from_secs(45);
+
+/// Reads one run's detail, under a deadline longer than that of the other reads.
 ///
 /// # Errors
 ///
@@ -383,6 +414,10 @@ pub fn grants(program: &Program, cancel: &AtomicBool) -> Result<Read, ReadError>
 /// quit flag set fails, and so does a child that exits non-zero or prints a detail that does not
 /// parse or names another run.
 pub fn run_show(program: &Program, run_id: &str, cancel: &AtomicBool) -> Result<Read, ReadError> {
+    let program = &Program {
+        read_timeout: program.read_timeout.max(RUN_SHOW_TIMEOUT),
+        ..program.clone()
+    };
     read_call(
         program,
         program.run_show_argv(run_id),

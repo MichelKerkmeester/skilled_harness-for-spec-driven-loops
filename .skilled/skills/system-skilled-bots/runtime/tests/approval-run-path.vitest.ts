@@ -19,7 +19,7 @@ import { requestStop } from '../lib/run-control.js';
 import { readRunRecord, writeRunRecord } from '../lib/run-record.js';
 import { leaseFile, leaseKey, runBot } from '../lib/runner.js';
 import { identityStatePaths, needsYouFile, recordFile } from '../lib/state-root.js';
-import { approveBots, botWorld, IDENTITY, writeBot } from './runner-support.js';
+import { approveBots, botWorld, giveBypass, IDENTITY, runCli, writeBot } from './runner-support.js';
 import { cleanupTemp, tempDir } from './support.js';
 
 import type { CommandBuilder } from '../lib/dispatch.js';
@@ -105,6 +105,38 @@ describe('approval binding on the runner park path', () => {
   }, 30_000);
 });
 
+describe('characters a strict JSON reader refuses', () => {
+  const LONE = /\\ud[89a-f][0-9a-f]{2}/i;
+
+  it('prints an inbox and a timeline without half an emoji, also for an item stored with one', async () => {
+    const world = botWorld();
+    const question = `Email the notes ${'a'.repeat(103)}\u{1f4e6} to the team?`;
+    const item = await park(world, `[NEEDS-DECISION] ${question}\n`);
+    expect(item.grants?.action).toBe(`${question.slice(0, 119)}\ufffd`);
+
+    // An item written before the cut was repaired still holds the half.
+    const file = needsYouFile(world.stateRoot, IDENTITY, item.id);
+    const stored = JSON.parse(readFileSync(file, 'utf8')) as NeedsYouItem;
+    writeFileSync(file, JSON.stringify({ ...stored, grants: { ...stored.grants, action: question.slice(0, 120) } }));
+    expect(readFileSync(file, 'utf8')).toMatch(LONE);
+    for (const args of [['inbox', '--json'], ['show', 'manual-ok', '--json']]) {
+      const printed = runCli(world, args);
+      expect(printed.status, printed.stderr).toBe(0);
+      expect(printed.stdout).toContain(item.id);
+      expect(printed.stdout, args[0]).not.toMatch(LONE);
+    }
+  }, 60_000);
+
+  it('fails a run whose ARGS line holds half a surrogate pair and writes no item', async () => {
+    const world = botWorld();
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak('[NEEDS-DECISION] Delete the logs?\n[ARGS] {"command":"rm -r logs","note":"\\ud800"}\n') }));
+
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'args-invalid', class: 'author' });
+    const folder = identityStatePaths(world.stateRoot, IDENTITY).needsYou;
+    expect(existsSync(folder) ? readdirSync(folder) : []).toEqual([]);
+  }, 30_000);
+});
+
 describe('approval binding on the runner resume path', () => {
   it('spends the nonce before the child starts and carries the approved arguments in the resumed prompt', async () => {
     const world = botWorld();
@@ -123,7 +155,7 @@ describe('approval binding on the runner resume path', () => {
 
     expect(resumed.kind).toBe('completed');
     expect(typeof spentWhenBuilt).toBe('string');
-    expect(seenPrompt).toContain(`Approved arguments (use exactly these): ${SEND_ARGS}`);
+    expect(seenPrompt).toContain(`Approved action (use exactly this, ask again for anything else): ${SEND_ARGS}`);
     const after = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     if (!after.ok) throw new Error(after.reason);
     expect(after.value.nonceSpentAt).toBe(spentWhenBuilt);
@@ -511,9 +543,88 @@ describe('approval binding on the runner resume path', () => {
 
     expect(resumed.kind).toBe('completed');
     expect(prompts).toHaveLength(1);
-    expect(prompts[0]).not.toContain('Approved arguments');
+    expect(prompts[0]).not.toContain('Approved action');
     const after = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
     if (!after.ok) throw new Error(after.reason);
     expect(after.value.nonceSpentAt ?? null).toBeNull();
   }, 30_000);
+});
+
+/** Answer an item and run its resume. The child then prints `says`. */
+async function goOn(world: BotWorld, itemId: string, given: { text: string; scope: 'once' | 'deny' }, says: string, prompts: string[] = []) {
+  const answered = answerItem({ checkoutRoot: world.checkoutRoot, itemId, text: given.text, scope: given.scope, env: world.env, surface: 'terminal', actor: 'ada', resume: false });
+  if (!answered.ok) throw new Error(`${answered.reason} ${answered.detail ?? ''}`);
+  return runBot(world.input('manual-ok', { buildCommand: speak(says, prompts), request: { kind: 'resume', requestId: `rq-${itemId}`, itemId } }));
+}
+
+describe('what the next run is told', () => {
+  it.each([
+    ['send', 'Email the weekly notes to the team?', '{"to":"a@example.com"}'],
+    ['merge', 'Merge the fix branch?', '{"command":"git merge fix"}'],
+    ['deploy', 'Deploy the site?', '{"command":"npm run deploy"}'],
+    ['credentials', 'Use the api key for this call?', '{"name":"MAIL_KEY"}'],
+  ])('starts a run on a no with a reason for %s, and approves nothing', async (kind, question, args) => {
+    const world = botWorld();
+    const item = await park(world, `[NEEDS-DECISION] ${question}\n[ARGS] ${args}\n`);
+    expect(item).toMatchObject({ asks: 'approval', approvalKind: kind, masked: false });
+    const prompts: string[] = [];
+    expect((await goOn(world, item.id, { text: 'Move it to archive/ first', scope: 'deny' }, 'done\n', prompts)).kind).toBe('completed');
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]).toContain('Answer: Move it to archive/ first');
+    expect(prompts[0]).toContain(`Declined action: ${args}`);
+    expect(prompts[0]).not.toMatch(/approved/i);
+    const after = readNeedsYouItem(world.stateRoot, IDENTITY, item.id);
+    expect(after.ok && (after.value.nonceSpentAt ?? null)).toBeNull();
+  }, 60_000);
+
+  it('keeps an approved action out of the third run of a chain', async () => {
+    const world = botWorld();
+    const first = await park(world, `[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${SEND_ARGS}\n`);
+    const second: string[] = [];
+    const parked = await goOn(world, first.id, { text: 'yes', scope: 'once' }, '[NEEDS-DECISION] Which day comes next?\n', second);
+    if (parked.kind !== 'awaiting-decision') throw new Error(parked.kind);
+    expect(second[0]).toContain(`Approved action (use exactly this, ask again for anything else): ${SEND_ARGS}`);
+    const next = readNeedsYouItem(world.stateRoot, IDENTITY, parked.itemId);
+    if (!next.ok) throw new Error(next.reason);
+    expect(next.value).toMatchObject({ asks: 'answer', grants: null, basePrompt: first.basePrompt, earlier: [{ question: SEND_QUESTION, answer: 'yes' }] });
+    const third: string[] = [];
+    expect((await goOn(world, parked.itemId, { text: 'Friday', scope: 'once' }, 'done\n', third)).kind).toBe('completed');
+    expect(third[0]).toContain(`Earlier question: ${SEND_QUESTION} Answer: yes. This is over and approves nothing now.`);
+    expect(third[0]).toContain('This is an answer and not an approval.');
+    expect(third[0]).not.toContain('Approved action');
+    expect(third[0]).not.toContain(SEND_ARGS);
+  }, 60_000);
+
+  it.each([
+    ['the next prompt', 15_000, 'x', /characters$/],
+    ['the limit in bytes', 9_000, '\u00e9', /bytes$/],
+  ])('fails a run whose action does not fit %s and asks nothing', async (_name, length, letter, detail) => {
+    const world = botWorld();
+    // The first case leaves room for the action in the limit of bytes and none beside a long bot text.
+    if (letter === 'x') {
+      const path = `${world.checkoutRoot}/bots/manual-ok/BOT.md`;
+      writeFileSync(path, `${readFileSync(path, 'utf8')}${'Keep the notes short. '.repeat(700)}\n`);
+    }
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak(`[NEEDS-DECISION] ${SEND_QUESTION}\n[ARGS] ${JSON.stringify({ body: letter.repeat(length) })}\n`) }));
+    expect(outcome).toMatchObject({ kind: 'failed', reason: 'action-too-long', class: 'author' });
+    const read = readRunRecord(world.stateRoot, IDENTITY, outcome.runId as string);
+    expect(read.ok && read.value.record.exit.detail).toMatch(detail);
+    expect(readNeedsYouItem(world.stateRoot, IDENTITY, outcome.runId as string)).toMatchObject({ ok: false, reason: 'item-missing' });
+  }, 60_000);
+
+  it('raises no memory proposal for a fact with a character nobody can see', async () => {
+    const world = botWorld();
+    const outcome = await runBot(world.input('manual-ok', { buildCommand: speak('done\n[REMEMBER] general Releases go out on\u{E0041} Tuesday\n') }));
+    expect(outcome.kind).toBe('completed');
+    expect(readNeedsYouItem(world.stateRoot, IDENTITY, outcome.runId as string)).toMatchObject({ ok: false, reason: 'item-missing' });
+  }, 60_000);
+
+  it('lets the pass answer a question a yes settles and none that wants a name', async () => {
+    const world = botWorld();
+    giveBypass(world, { botId: 'manual-ok' });
+    expect((await park(world, '[NEEDS-DECISION] Which folder should I read?\n')).answer).toBeNull();
+    const other = botWorld();
+    giveBypass(other, { botId: 'manual-ok' });
+    expect((await park(other, '[NEEDS-DECISION] Should I also update the changelog?\n')).answer).toMatchObject({ text: 'yes', grantId: 'manual-ok.bypass' });
+  }, 60_000);
 });

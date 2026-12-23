@@ -107,7 +107,7 @@ The operator can follow every step of a working bot from any window size, read a
 | 5 | 005-live-view-screen/ | The full live view on Ctrl+T | Draft |
 | 6 | 006-chat-and-bots-list-steps/ | The step block in the chat and the current step in the bots list | Draft |
 | 7 | 007-step-search-and-depth/ | Search, copying a step and the run's file changes so far | Draft |
-| 8 | 008-design-perfection/ | [Phase 8 scope] | Pending |
+| 8 | 008-design-perfection/ | Visible thinking, the approve and reject card with permissions that end, a page to take them back and the four approved design points | Draft |
 
 ### Phase Transition Rules
 
@@ -127,7 +127,7 @@ The operator can follow every step of a working bot from any window size, read a
 | 004-pi-and-vibe-steps | 006-chat-and-bots-list-steps | All five runtimes write steps | `run-steps` tests pass for five runtimes |
 | 005-live-view-screen | 006-chat-and-bots-list-steps | One step row component draws a step at any width | The gallery test holds it |
 | 006-chat-and-bots-list-steps | 007-step-search-and-depth | The steps are visible in the chat, the list and the view | The crate gate passes |
-| 007-step-search-and-depth | 008-design-perfection | [Criteria TBD] | [Verification TBD] |
+| 007-step-search-and-depth | 008-design-perfection | The live view, the chat steps and the search stand in the worktree with their recorded frames. The runtime items of phase 008 may start before that | The crate gate passes |
 <!-- /ANCHOR:phase-map -->
 
 ---

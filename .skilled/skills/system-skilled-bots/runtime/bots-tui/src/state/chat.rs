@@ -8,7 +8,7 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use crate::ids::{BotId, EpochMs};
+use crate::ids::{BotId, EpochMs, ItemId};
 use crate::keys::Key;
 use crate::model::{ConversationSummary, Message, Role, Transcript};
 
@@ -89,6 +89,9 @@ pub struct ChatView {
     pub draft: String,
     /// The caret, a character index into the draft from 0 to its length.
     pub caret: usize,
+    /// The question that rested on the page when this draft was begun, which the draft answers.
+    /// Absent for words begun before a question came or while its card was open.
+    pub draft_answers: Option<ItemId>,
     /// The draft kept aside while a sent line is recalled, put back after the newest.
     pub saved_draft: String,
     /// The text the last word or line delete took from the draft, which the put back inserts.
@@ -485,15 +488,20 @@ pub fn chat_held_step_words(state: &State) -> Option<&'static str> {
     refusal_words(&reason, &detail).1
 }
 
-/// The label of a notice's key in the mode the chat is in: a typed line sends with `Enter` and
-/// reaches the refresh key only after `Esc`.
+/// Whether a letter pressed on the page starts a message, so it cannot be a command there.
+pub fn letters_are_text(state: &State) -> bool {
+    state.chat_view.bot.is_some() && chat_held(state).is_none()
+}
+
+/// The label of a notice's key in the mode the chat is in. Where a letter is text the menu holds
+/// the refresh, under its name.
 pub fn notice_key_label(state: &State, key: NoticeKey) -> &'static str {
     let typing = state.chat_view.mode == ChatMode::Typing;
     match (key, typing) {
         (NoticeKey::Resend, true) => "Enter sends it again",
-        (NoticeKey::Resend, false) => "Enter type",
-        (NoticeKey::Retry, true) => "Esc r retry",
-        (NoticeKey::Retry, false) => "r retry",
+        (NoticeKey::Resend, false) => "Enter Type",
+        (NoticeKey::Retry, _) if typing || letters_are_text(state) => "Ctrl+P refresh",
+        (NoticeKey::Retry, _) => "r retry",
     }
 }
 

@@ -97,6 +97,19 @@ pub fn age(now: EpochMs, text: &str) -> String {
     }
 }
 
+/// The age of a timestamp, or `yesterday` for one of the local day before that is at least a day
+/// old, where the count alone would leave the day open.
+pub fn day_age(now: EpochMs, text: &str, offset: fn(EpochMs) -> i64) -> String {
+    const DAY_MS: i64 = 86_400_000;
+    let day = |at| local_seconds(at, offset).div_euclid(86_400);
+    match parse_utc(text) {
+        Some(at) if now.saturating_sub(at) >= DAY_MS && day(now) - day(at) == 1 => {
+            "yesterday".to_string()
+        }
+        _ => age(now, text),
+    }
+}
+
 /// The UTC hour and minute of a timestamp or a question mark when it does not parse.
 pub fn clock(at: &str) -> String {
     match parse_utc(at) {

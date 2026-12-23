@@ -8,8 +8,9 @@
 //! The turns come from the transcript read, because the send, queue and failure paths already live
 //! there and a line the operator just sent must draw before any read returns. The `show` read adds
 //! what the transcript does not hold: the schedule, the runs and the questions. A reply and the run
-//! that wrote it share a run id, so that run folds into the reply rather than drawing twice, and a
-//! parked-question message folds into the question's card. The questions that can no longer be
+//! that wrote it share a run id, so an older run folds into its reply and only the newest one keeps
+//! its own row over it, and a parked-question message folds into the question's card. An answered
+//! question stands where its answer was given. The questions that can no longer be
 //! answered fold into one group that says how many there are, opened on demand.
 
 // ───────────────────────────────────────────────────────────────────
@@ -20,9 +21,13 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use crate::ids::EpochMs;
 use crate::model::TimelinePayload;
-use crate::model::{parse_utc, ItemEntry, ItemState, Role, RunEntry, ScheduleEntry, TimelineEntry};
+use crate::model::{
+    parse_utc, InboxItem, ItemEntry, ItemState, Message, Role, RunEntry, RunState, ScheduleEntry,
+    TimelineEntry,
+};
+use crate::text::printable;
 
-use super::State;
+use super::{newest_run, reason_headline, waiting, FollowEnd, State, TakeBack, HOLD_SECONDS};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -51,9 +56,16 @@ pub struct Timelines {
     /// The bots whose page shows its expired questions one by one, which otherwise fold into one
     /// group line.
     pub expired_open: BTreeSet<String>,
+    /// The bot whose run the operator is asked to stop. The question stands in the row of that run.
+    pub stop_asks: Option<String>,
+    /// The name an answer from this terminal carries. While it is not known, every answer that came
+    /// from a terminal counts as the operator's own.
+    pub operator: Option<String>,
 }
 
 /// One entry of the shown bot's page, in the order the page draws them.
+// A page holds few entries, so the room a small one wastes costs less than a pointer on each question.
+#[allow(clippy::large_enum_variant)]
 #[derive(Clone, Debug, PartialEq)]
 pub enum PageItem {
     /// The transcript message at this index.
@@ -65,6 +77,11 @@ pub enum PageItem {
     /// The page's questions that can no longer be answered, drawn as one group line with their
     /// count. While the group is open its questions follow it as cards.
     Expired(Vec<ItemEntry>),
+    /// One question somebody answered, and when. It carries no answer while no read names the one
+    /// given from this window.
+    Answer(Box<ItemEntry>, EpochMs),
+    /// What a take back did and when, for the newest answer given from this window.
+    TakenBack(TakeBack, EpochMs),
 }
 
 /// What the page says about a source that did not read.
@@ -78,6 +95,34 @@ pub enum Unread {
     Questions,
     /// Neither the runs nor the questions read.
     RunsAndQuestions,
+}
+
+/// How a run stands, in the one set of words every place uses.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RunStanding {
+    /// The state its mark draws.
+    pub state: RunState,
+    /// What it did and for how long, such as `done in 12m`.
+    pub words: String,
+    /// The length alone, for a place too narrow for the words. Absent where they name none.
+    pub took: Option<String>,
+    /// Why it ended there.
+    pub reason: Option<String>,
+    /// Whether it stopped to ask and the question waits no more, so its mark is quiet.
+    pub settled: bool,
+}
+
+impl Timelines {
+    /// The state word of the row for a run that stopped to ask, while its question waits.
+    pub(crate) const ASKS: &'static str = "needs_you";
+    /// The state word of that row once the question waits no more.
+    pub(crate) const ASKED: &'static str = "asked";
+
+    /// Whether the last record of this run was read, which says how it ended before the page does.
+    pub(crate) fn read_to_end(state: &State, run: &RunEntry) -> bool {
+        let steps = &state.steps;
+        steps.end.is_some() && steps.run_id.is_some() && steps.run_id == run.run_id
+    }
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -159,18 +204,36 @@ fn sort_key(at: &str) -> EpochMs {
 ///
 /// An entry at the same instant as a turn draws after it, and a run before a question at one
 /// instant, so equal times give one order whatever order the reads arrived in. A run that wrote a
-/// reply the transcript holds folds into that reply. A working run is left out while a send to the
-/// bot is out, because the working line under the operator's turn already stands for it. A message
-/// that parked a question the page draws as a card folds into that card.
+/// reply the transcript holds folds into that reply, except the newest one, whose row leads to its
+/// steps. A run that failed or was stopped keeps its row, and the message that says the same in the
+/// runtime's words goes. A working run is left out while a send to the bot is out, because the
+/// working line under the operator's turn already stands for it. A message that parked a question
+/// the page draws folds into that question.
 pub fn page_items(state: &State) -> Vec<PageItem> {
     let messages = &state.chat.rows.messages;
     // Before the bot's first `show` read the page is its turns, and the card the cursor is on.
     let entries = shown_payload(state).map_or(&[][..], |payload| payload.entries.as_slice());
+    let runs: Vec<&RunEntry> = entries
+        .iter()
+        .filter_map(|entry| match entry {
+            TimelineEntry::Run(run) => Some(run),
+            _ => None,
+        })
+        .collect();
+    let told: HashSet<&str> = messages
+        .iter()
+        .filter(|message| tells_the_same(message, &runs))
+        .filter_map(|message| message.run_id.as_deref())
+        .collect();
     let replied: HashSet<&str> = messages
         .iter()
         .filter(|message| message.role == Role::Bot)
         .filter_map(|message| message.run_id.as_deref())
+        .filter(|run| !told.contains(run))
         .collect();
+    let newest = newest_run(state)
+        .filter(|run| run.state != "working" || Timelines::read_to_end(state, run));
+    let newest = newest.and_then(|run| run.run_id.as_deref());
     let sending = state.chat_view.sending_to_chosen().is_some();
     let held = held_card(state);
     let mut extras: Vec<(EpochMs, u8, PageItem)> = Vec::new();
@@ -178,7 +241,8 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
     for entry in entries {
         match entry {
             TimelineEntry::Run(run) => {
-                if run.run_id.as_deref().is_some_and(|id| replied.contains(id)) {
+                let id = run.run_id.as_deref();
+                if id.is_some_and(|id| replied.contains(id)) && id != newest {
                     continue;
                 }
                 if sending && run.state == "working" {
@@ -186,8 +250,8 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
                 }
                 extras.push((sort_key(&run.at), 0, PageItem::Run(run.clone())));
             }
-            // An item answered from this screen leaves the page at once, since the receipt line
-            // already says what was decided, even before the next read drops it.
+            // An item answered from this screen stops waiting at once, even before the next read
+            // says who answered it.
             TimelineEntry::Item(item) if !state.answered.iter().any(|mark| mark.id == item.id) => {
                 // A question that takes no answer folds into the one group, unless the cursor is
                 // on its card, which keeps drawing where the operator is.
@@ -216,7 +280,8 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
             extras.push((sort_key(&card.at), 1, PageItem::Card(card)));
         }
     }
-    let folded: Vec<String> = expired.iter().map(|item| item.id.0.clone()).collect();
+    let answers = page_answers(state, entries);
+    let mut folded: Vec<String> = expired.iter().map(|item| item.id.0.clone()).collect();
     if let Some(newest) = expired.iter().map(|item| sort_key(&item.at)).max() {
         // The group stands where its newest question was asked, and an open group's cards follow
         // it in the order they were asked; the stable sort keeps them together under it.
@@ -233,6 +298,15 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
         for card in cards {
             extras.push((newest, 1, PageItem::Card(card)));
         }
+    }
+    folded.extend(answers.iter().map(|(item, _)| item.id.0.clone()));
+    if let Some(run) = asked_run(state, &runs, &extras, &answers) {
+        extras.push((sort_key(&run.at), 0, PageItem::Run(run)));
+    }
+    let answers = answers.into_iter();
+    extras.extend(answers.map(|(item, at)| (at, 2, PageItem::Answer(Box::new(item), at))));
+    if let Some((at, fate)) = taken_back(state) {
+        extras.push((at, 3, PageItem::TakenBack(fate, at)));
     }
     // A stable sort keeps the read's own order among entries of one instant and one kind.
     extras.sort_by_key(|(at, kind, _)| (*at, *kind));
@@ -251,7 +325,12 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
         while let Some((_, _, extra)) = pending.next_if(|(extra_at, _, _)| *extra_at < at) {
             items.push(extra.clone());
         }
-        if parked_item_id(&message.role, &message.text).is_some_and(|id| carded.contains(id)) {
+        if parked_item_id(&message.role, &message.text).is_some_and(|id| carded.contains(id))
+            || message
+                .run_id
+                .as_deref()
+                .is_some_and(|id| told.contains(id))
+        {
             continue;
         }
         items.push(PageItem::Message(index));
@@ -259,6 +338,113 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
     items.extend(pending.map(|(_, _, extra)| extra.clone()));
     pin_card(state, &mut items, held.as_ref());
     items
+}
+
+/// Whether a message says no more than the row of its run does: that the run failed or was stopped,
+/// in the runtime's own words.
+fn tells_the_same(message: &Message, runs: &[&RunEntry]) -> bool {
+    let Some(words) = message.text.trim().strip_prefix("failed: ") else {
+        return false;
+    };
+    let id = message.run_id.as_deref();
+    let run = runs.iter().find(|run| run.run_id.as_deref() == id);
+    message.role == Role::Bot
+        && id.is_some()
+        && run.is_some_and(|run| match run.state.as_str() {
+            "stopped" => true,
+            // A failure the row gives no reason for is told by the message alone, and so is what
+            // stands under its first line.
+            "failed" => {
+                run.reason
+                    .as_deref()
+                    .is_some_and(|why| !why.trim().is_empty())
+                    && words.lines().nth(1).is_none()
+            }
+            _ => false,
+        })
+}
+
+/// The row of the run that stopped to ask, which the `show` read leaves to its question. Only the
+/// newest question of the page has one, and only while no run began after it.
+fn asked_run(
+    state: &State,
+    runs: &[&RunEntry],
+    extras: &[(EpochMs, u8, PageItem)],
+    answers: &[(ItemEntry, EpochMs)],
+) -> Option<RunEntry> {
+    let cards = extras.iter().filter_map(|(_, _, item)| match item {
+        PageItem::Card(card) => Some((card, !item_takes_no_answer(state, card))),
+        _ => None,
+    });
+    let answered = answers.iter().map(|(item, _)| (item, false));
+    let (item, waits) = cards
+        .chain(answered)
+        // A proposal and a notice stop no run.
+        .filter(|(item, _)| is_decision(item) && item.facts.notice.is_none())
+        .max_by_key(|(item, _)| sort_key(&item.at))?;
+    let at = parse_utc(&item.at)?;
+    let later = runs.iter().any(|run| sort_key(&run.at) > at);
+    (!later).then(|| RunEntry {
+        at: item.at.clone(),
+        state: if waits {
+            Timelines::ASKS
+        } else {
+            Timelines::ASKED
+        }
+        .to_string(),
+        ..RunEntry::default()
+    })
+}
+
+/// Whether a run waits for this question. A proposal takes effect by itself.
+fn is_decision(item: &ItemEntry) -> bool {
+    matches!(item.item_kind.as_deref(), None | Some("decision"))
+}
+
+/// The answered questions of the shown bot's page, each with the time of its answer: every one a
+/// read names, and the one given from this window that no read names yet.
+fn page_answers(state: &State, entries: &[TimelineEntry]) -> Vec<(ItemEntry, EpochMs)> {
+    let Some(bot) = state.chat_view.bot.as_ref() else {
+        return Vec::new();
+    };
+    let given = state.overlay_view.given.as_ref();
+    // An answer that was taken back is none, whatever an older read still says.
+    let undone = given
+        .filter(|given| matches!(given.fate, Some(TakeBack::Reopened | TakeBack::Expired)))
+        .map(|given| &given.item);
+    let items = || {
+        entries.iter().filter_map(|entry| match entry {
+            TimelineEntry::Item(item) if Some(&item.id) != undone => Some(item),
+            _ => None,
+        })
+    };
+    let mut answers: Vec<(ItemEntry, EpochMs)> = items()
+        .filter(|item| item.state == ItemState::Answered)
+        .filter_map(|item| {
+            let answered = &item.answer.as_ref()?.answered_at;
+            Some((item.clone(), parse_utc(answered).unwrap_or(EpochMs::MAX)))
+        })
+        .collect();
+    let new = given.filter(|given| given.bot == bot.0 && Some(&given.item) != undone);
+    if let Some(new) = new.filter(|new| answers.iter().all(|(item, _)| item.id != new.item)) {
+        let held = items().find(|item| item.id == new.item).cloned();
+        let row = || state.inbox.rows.iter().find(|row| row.id == new.item);
+        if let Some(item) = held.or_else(|| row().map(entry_of)) {
+            let at = new.until.saturating_sub(i64::from(HOLD_SECONDS) * 1_000);
+            answers.push((item, at));
+        }
+    }
+    answers
+}
+
+/// What the take back of the newest answer did, on the page of the bot that got the answer, and
+/// where it stands in time.
+fn taken_back(state: &State) -> Option<(EpochMs, TakeBack)> {
+    let given = state.overlay_view.given.as_ref()?;
+    let shown = state.chat_view.bot.as_ref()?.0 == given.bot;
+    let said = state.last_said.iter().find(|said| said.id == given.item);
+    let at = said.and_then(|said| said.taken_back_at);
+    Some((at.unwrap_or(given.until), given.fate.filter(|_| shown)?))
 }
 
 /// Moves the bot's current question to the foot of the page, where it stands once as the card the
@@ -297,20 +483,9 @@ fn inbox_card(
         .rows
         .iter()
         .filter(|item| item.bot_id == bot.0 && item.state == ItemState::Open)
-        .filter(|item| super::waiting(state, item))
+        .filter(|item| waiting(state, item))
         .find(|item| !carried(&item.id))?;
-    let card = ItemEntry {
-        id: item.id.clone(),
-        at: item.at.clone(),
-        item_kind: item.kind.clone(),
-        question: item.question.clone(),
-        state: item.state.clone(),
-        options: item.options.clone(),
-        expires_at: item.expires_at.clone(),
-        answer: item.answer.clone(),
-        grants: item.grants.clone(),
-        withdrawn_cause: item.withdrawn_cause.clone(),
-    };
+    let card = entry_of(item);
     (!item_takes_no_answer(state, &card)).then_some(card)
 }
 
@@ -340,8 +515,12 @@ fn held_card(state: &State) -> Option<ItemEntry> {
     if !state.overlay_view.on_card || overlay.item.bot_id != bot.0 {
         return None;
     }
-    let item = &overlay.item;
-    Some(ItemEntry {
+    Some(entry_of(&overlay.item))
+}
+
+/// A question of the inbox as an entry of its bot's page.
+fn entry_of(item: &InboxItem) -> ItemEntry {
+    ItemEntry {
         id: item.id.clone(),
         at: item.at.clone(),
         item_kind: item.kind.clone(),
@@ -350,9 +529,9 @@ fn held_card(state: &State) -> Option<ItemEntry> {
         options: item.options.clone(),
         expires_at: item.expires_at.clone(),
         answer: item.answer.clone(),
-        grants: item.grants.clone(),
         withdrawn_cause: item.withdrawn_cause.clone(),
-    })
+        facts: item.facts.clone(),
+    }
 }
 
 /// Whether the shown page holds a run or a question beside its turns.
@@ -372,6 +551,9 @@ pub fn page_item_at(state: &State, item: &PageItem) -> Option<EpochMs> {
         PageItem::Expired(items) => {
             return items.iter().filter_map(|item| parse_utc(&item.at)).max();
         }
+        PageItem::Answer(_, at) => return Some(*at).filter(|at| *at != EpochMs::MAX),
+        // It follows the answer it is about, whose day stands already.
+        PageItem::TakenBack(..) => return None,
     };
     parse_utc(at)
 }
@@ -386,6 +568,93 @@ pub fn utc_day(at: EpochMs) -> i64 {
 pub fn local_day(state: &State, at: EpochMs) -> i64 {
     let offset = (state.local_offset)(at).saturating_mul(1_000);
     utc_day(at.saturating_add(offset))
+}
+
+/// A run's length in the coarsest unit that still reads true: seconds under a minute, minutes
+/// under an hour, then hours with any minutes left over.
+pub fn run_length(ms: u64) -> String {
+    let minutes = ms / 60_000;
+    match minutes {
+        0 => format!("{}s", ms / 1000),
+        1..=59 => format!("{minutes}m"),
+        _ if minutes.is_multiple_of(60) => format!("{}h", minutes / 60),
+        _ => format!("{}h {}m", minutes / 60, minutes % 60),
+    }
+}
+
+/// How a run stands. Every place that names a run asks here, so one run never has two sets of
+/// words. The run's own last record is read before the page says that it is over, so it goes first.
+pub fn run_standing(state: &State, run: &RunEntry) -> RunStanding {
+    let since = |from: &str, to: Option<EpochMs>| {
+        let ms = to?.saturating_sub(parse_utc(from)?);
+        Some(u64::try_from(ms).unwrap_or(0))
+    };
+    let mut reason = run.reason.as_deref();
+    // The page has no word of its own for a stop by the operator or for a run that asked.
+    let mut word = match (run.state.as_str(), reason) {
+        ("failed", Some("stopped-by-operator")) => "stopped",
+        ("failed" | "stopped", Some("awaiting-decision")) => Timelines::ASKED,
+        (word, _) => word,
+    };
+    let mut took = match word {
+        "working" => since(&run.at, Some(state.now)),
+        _ => run.duration_ms,
+    };
+    let steps = &state.steps;
+    let held = steps.run_id.is_some() && steps.run_id == run.run_id;
+    if let Some(end) = steps.end.as_ref().filter(|_| held) {
+        reason = end.reason.as_deref().or(reason);
+        word = match (end.outcome.as_deref(), reason) {
+            (Some("completed"), _) => "done",
+            (Some("awaiting-decision"), _) if state.live_question().is_some() => Timelines::ASKS,
+            (Some("awaiting-decision"), _) => Timelines::ASKED,
+            (Some("failed"), Some("stopped-by-operator")) => "stopped",
+            (Some("failed" | "refused"), _) => "failed",
+            // The end is known and how is not, so nothing says that it still works.
+            _ if word == "working" => "ended",
+            _ => word,
+        };
+        let began = steps
+            .run
+            .as_ref()
+            .map_or(run.at.as_str(), |run| run.at.as_str());
+        took = since(began, parse_utc(&end.at)).or(run.duration_ms);
+    } else if held && steps.outcome == Some(FollowEnd::NoEnd) && word == "working" {
+        // Its runner is gone and left no last record, so nobody knows when it stopped.
+        word = "ended";
+        took = None;
+    }
+    let took = took.map(run_length);
+    let timed = |word: &str, join: &str| match &took {
+        Some(took) => format!("{word}{join}{took}"),
+        None => word.to_string(),
+    };
+    let (shown, words) = match word {
+        "working" => (RunState::Working, timed("working", " ")),
+        "done" => (RunState::Done, timed("done", " in ")),
+        "failed" => (RunState::Failed, timed("failed", " after ")),
+        "stopped" => (RunState::Stopped, timed("stopped", " after ")),
+        "queued" => (RunState::Scheduled, "queued".to_string()),
+        Timelines::ASKS | Timelines::ASKED => {
+            (RunState::NeedsYou, "asked you a question".to_string())
+        }
+        other => (RunState::from_raw(other), printable(other)),
+    };
+    // The words already say that it finished, that it asked or that the operator stopped it.
+    let said = matches!(word, "done" | Timelines::ASKS | Timelines::ASKED)
+        || (word == "stopped" && reason == Some("stopped-by-operator"));
+    let reason = reason
+        .map(str::trim)
+        .filter(|reason| !said && !reason.is_empty())
+        .map(|reason| printable(&reason_headline(reason)));
+    let timed = matches!(word, "working" | "done" | "failed" | "stopped");
+    RunStanding {
+        state: shown,
+        words,
+        took: took.filter(|_| timed),
+        reason,
+        settled: word == Timelines::ASKED,
+    }
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -454,6 +723,131 @@ mod tests {
         state
     }
 
+    /// A length is told in its coarsest units.
+    #[test]
+    fn a_length_reads_in_its_coarsest_units() {
+        for (ms, words) in [
+            (59_999, "59s"),
+            (60_000, "1m"),
+            (3_600_000, "1h"),
+            (3_900_000, "1h 5m"),
+        ] {
+            assert_eq!(run_length(ms), words);
+        }
+    }
+
+    /// The page and the last record of a run use other words for one end, and both read the same
+    /// here. Orange is for a question that still waits.
+    #[test]
+    fn a_run_stands_in_one_set_of_words() {
+        let at = "2026-11-25T21:00:00.000Z";
+        let stands = |word: &str, reason: Option<&str>, end: Option<&str>, open: bool| {
+            let entry = RunEntry {
+                at: at.to_string(),
+                run_id: Some("r1".to_string()),
+                state: word.to_string(),
+                duration_ms: (word != "working").then_some(180_000),
+                reason: reason.map(str::to_string),
+                ..RunEntry::default()
+            };
+            let mut state = page(Vec::new(), vec![TimelineEntry::Run(entry.clone())]);
+            state.now = parse_utc("2026-11-25T21:03:00.000Z").expect("a fixed clock");
+            state.steps.run_id = end.map(|_| "r1".to_string());
+            match end {
+                Some("no end") => state.steps.outcome = Some(FollowEnd::NoEnd),
+                Some(outcome) => {
+                    state.steps.end = Some(crate::model::StepRecord {
+                        at: "2026-11-25T21:03:00.000Z".to_string(),
+                        outcome: Some(outcome.to_string()),
+                        reason: reason.map(str::to_string),
+                        ..crate::model::StepRecord::default()
+                    });
+                }
+                None => {}
+            }
+            if open {
+                state.inbox.rows = vec![InboxItem {
+                    id: ItemId("i1".to_string()),
+                    bot_id: "hello".to_string(),
+                    state: ItemState::Open,
+                    ..InboxItem::default()
+                }];
+            }
+            let standing = run_standing(&state, &entry);
+            let words = match standing.reason {
+                Some(reason) => format!("{}, {reason}", standing.words),
+                None => standing.words,
+            };
+            (words, standing.took, standing.settled)
+        };
+        let stopped = Some("stopped-by-operator");
+        let asks = Some("awaiting-decision");
+        for (word, reason, end, open, words, took, settled) in [
+            (
+                "failed",
+                stopped,
+                None,
+                false,
+                "stopped after 3m",
+                Some("3m"),
+                false,
+            ),
+            (
+                "stopped",
+                asks,
+                None,
+                false,
+                "asked you a question",
+                None,
+                true,
+            ),
+            (
+                "working",
+                asks,
+                asks,
+                true,
+                "asked you a question",
+                None,
+                false,
+            ),
+            (
+                "working",
+                asks,
+                asks,
+                false,
+                "asked you a question",
+                None,
+                true,
+            ),
+            ("working", None, Some("no end"), false, "ended", None, false),
+            (
+                "working",
+                stopped,
+                Some("failed"),
+                false,
+                "stopped after 3m",
+                Some("3m"),
+                false,
+            ),
+            (
+                "stopped",
+                Some("runner-killed"),
+                None,
+                false,
+                "stopped after 3m, Runner was stopped",
+                Some("3m"),
+                false,
+            ),
+        ] {
+            let took = took.map(str::to_string);
+            assert_eq!(
+                stands(word, reason, end, open),
+                (words.to_string(), took, settled),
+                "{word} {reason:?} {end:?} {open}"
+            );
+        }
+    }
+
     /// Runs and questions land among the turns by time, oldest first.
     #[test]
     fn timeline_orders_entries_among_the_turns() {
@@ -471,7 +865,8 @@ mod tests {
         assert!(matches!(items[0], PageItem::Message(0)));
         assert!(matches!(&items[1], PageItem::Run(run) if run.state == "failed"));
         assert!(matches!(items[2], PageItem::Message(1)));
-        assert!(matches!(&items[3], PageItem::Card(card) if card.id.0 == "i1"));
+        assert!(matches!(&items[3], PageItem::Run(run) if run.state == Timelines::ASKS));
+        assert!(matches!(&items[4], PageItem::Card(card) if card.id.0 == "i1"));
     }
 
     /// At one instant a turn draws first, then a run, then a question, whatever the read's order.
@@ -485,7 +880,7 @@ mod tests {
         let items = page_items(&state);
         assert!(matches!(items[0], PageItem::Message(0)));
         assert!(matches!(items[1], PageItem::Run(_)));
-        assert!(matches!(items[2], PageItem::Card(_)));
+        assert!(matches!(items.last(), Some(PageItem::Card(_))));
     }
 
     /// A reply and the run that wrote it share a run id, so the run draws once, as the reply.
@@ -512,7 +907,38 @@ mod tests {
         assert!(matches!(&items[2], PageItem::Run(run) if run.run_id.as_deref() == Some("r2")));
     }
 
-    /// A parked-question message folds into the question's card, so the question draws once.
+    /// The newest run keeps its row over its reply, since that row leads to its steps. A message
+    /// that only repeats that the run failed goes, and one that says more stays.
+    #[test]
+    fn timeline_keeps_the_newest_run_and_drops_what_repeats_it() {
+        let failed = |text: &str| {
+            let TimelineEntry::Run(mut run) = run("2026-11-25T21:00:30.000Z", "r1", "failed")
+            else {
+                unreachable!()
+            };
+            run.reason = Some("timeout".to_string());
+            let reply = message(
+                "m2",
+                Role::Bot,
+                "2026-11-25T21:01:00.000Z",
+                text,
+                Some("r1"),
+            );
+            page_items(&page(vec![reply], vec![TimelineEntry::Run(run)]))
+        };
+        let items = failed("failed: timeout");
+        assert!(matches!(items[..], [PageItem::Run(_)]), "{items:?}");
+        for words in ["All done.", "failed: timeout\nIt left two files."] {
+            let items = failed(words);
+            assert!(
+                matches!(items[..], [PageItem::Run(_), PageItem::Message(0)]),
+                "{items:?}"
+            );
+        }
+    }
+
+    /// A parked-question message folds into the question's card, so the question draws once under the
+    /// row of the run that asked it.
     #[test]
     fn timeline_draws_a_parked_question_once() {
         let state = page(
@@ -526,8 +952,9 @@ mod tests {
             vec![item("2026-11-25T21:00:00.000Z", "i1")],
         );
         let items = page_items(&state);
-        assert_eq!(items.len(), 1, "{items:?}");
-        assert!(matches!(items[0], PageItem::Card(_)));
+        assert_eq!(items.len(), 2, "{items:?}");
+        assert!(matches!(&items[0], PageItem::Run(run) if run.state == Timelines::ASKS));
+        assert!(matches!(items[1], PageItem::Card(_)));
     }
 
     /// With no `show` read the page is the transcript alone, and a failed first read says so.

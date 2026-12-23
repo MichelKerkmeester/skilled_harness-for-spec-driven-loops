@@ -137,6 +137,9 @@ if (decide !== null) {
   print(`working...\n[NEEDS-DECISION] ${decide}\n`);
   const options = prompt.split('\n').filter((line) => line.startsWith('STUB:option=')).map((line) => line.slice('STUB:option='.length));
   for (const option of options) print(`[OPTION] ${option}\n`);
+  // STUB:args=<json> shows the action the question is about, as a bot does before a yes.
+  const args = directive('args');
+  if (args !== null) print(`[ARGS] ${args}\n`);
 }
 
 // STUB:commit=<file> writes a file in its working folder and commits it on the branch checked out

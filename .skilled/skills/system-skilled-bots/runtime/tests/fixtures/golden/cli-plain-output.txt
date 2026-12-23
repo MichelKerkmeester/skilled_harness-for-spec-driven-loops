@@ -141,28 +141,41 @@ verbs:
   bridge run [--once]
                  long-poll the shared state service, claim one ready run at a time, run
                  it with this machine's executors and report its record back
-  answer <item-id> <text> [--as <name>] [--scope once|deny|always|bypass] [--expires <hours>] [--target <type>:<value>] [--json]
+  answer <item-id> <text> [--as <name>] [--scope once|deny|always|bypass] [--expires <hours>] [--target <type>:<value>] [--hold <seconds>] [--shown <digest>] [--json]
+  answer <item-id> --take-back [--as <name>] [--json]
                  answer a needs-you item and queue the run that continues it, or
                  confirm or reject a memory or skill proposal, or dismiss a failure
                  notice; --as records who answered
                  and needs a tty unless it is you; --scope records what the
-                 answer grants, once or deny, and a NO with no --scope records
-                 deny; --scope always approves the item once and lets its bot
-                 act on that kind of action without asking for --expires hours,
-                 1 to 24, which it needs; --target narrows that grant to one
+                 answer grants, once or deny, whatever the text says; with no
+                 --scope the word deny records deny, a bare no is refused as
+                 unclear and any other text records once; only approve or yes
+                 approves an action, and a question that asks for an answer takes
+                 any words, no among them, and approves nothing;
+                 --scope always approves the item once and lets its bot do
+                 exactly the action it showed without asking for --expires hours,
+                 1 to 24, which it needs; it is refused for pay, credentials,
+                 merge and deploy, which ask every time; --target names the one
+                 place it holds for instead, which send, share and post need:
                  recipient:<email or @handle>, channel:#<name> or domain:<host>;
                  --scope bypass approves the item once and lets its bot act
-                 without asking for --expires hours on every option-free
-                 question except send, merge, deploy and credentials, from the
-                 terminal only;
+                 without asking for --expires 1, one hour, or 20 answers on every
+                 option-free question except pay, send, merge, deploy and
+                 credentials;
+                 always and bypass come from the terminal only;
                  conversation is refused grant-scope-unsupported;
+                 --hold starts the next run 0 to <DUR> later, --shown is the
+                 digest of the skill draft or test you read, another is refused;
+                 --take-back takes the answer back, with a permission it gave,
+                 until its run has started, and always prints one document;
                  --json prints what the answer recorded as one document
-  grants list [--history] [--json]
+  grants list [--all | --history] [--json]
                  list each live standing grant with its bot, kind, expiry and target,
-                 a bypass under the kind bypass;
-                 --history prints every grant issue, replace and revoke instead
-  grants revoke <grant-id>
-                 end one standing grant now, so its bot asks again; both grant
+                 a bypass under the kind bypass; --all adds the ended ones and why;
+                 --history prints every grant issue, replace, use and revoke instead
+  grants revoke <grant-id> [--json]
+                 end one standing grant now, so its bot asks again, and open a
+                 question it answered whose run has not started; both grant
                  verbs are refused inside a bot run
   skill propose <run-id> [--name <skill-name>]
                  write a draft SKILL.md and a proposal.json from one finished run
@@ -610,9 +623,8 @@ bots: needs-decision run <RUN> is waiting on a decision: item <RUN>. See bots in
 
 $ bots inbox
 --- stdout
-open	<RUN>	needs-decision	merge	kind	-	created <TS>	expires <TS>
+open	<RUN>	needs-decision	-	-	-	created <TS>	expires <TS>
 	Merge the fix branch or open a PR?
-Arguments: {}
 	- merge
 	- open a PR
 --- stderr
@@ -621,9 +633,8 @@ bots: 'inbox' is now 'bots list'; the old name keeps working
 
 $ bots inbox --all
 --- stdout
-open	<RUN>	needs-decision	merge	kind	-	created <TS>	expires <TS>
+open	<RUN>	needs-decision	-	-	-	created <TS>	expires <TS>
 	Merge the fix branch or open a PR?
-Arguments: {}
 	- merge
 	- open a PR
 --- stderr
@@ -660,7 +671,6 @@ $ bots show manual-ok
 $ bots show needs-decision
 --- stdout
 <TS>	item open	<RUN>	Merge the fix branch or open a PR?
-Arguments: {}
 --- stderr
 --- exit 0
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-128 -- A reply taller than the transcript shows its end and counts the lines above"
 description: "This scenario proves that a chat reply taller than the transcript at 80x24 shows its last lines at rest, counts the lines above them on its first row and reads whole in the viewer."
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # BOT-128 -- A reply taller than the transcript shows its end and counts the lines above
@@ -84,7 +84,7 @@ printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" -
 "$W/pbots" enable pb-tall >/dev/null 2>&1; echo "exit=$?"
 # The stub variant answers through a stand-in: forty lines for tall one, one line otherwise.
 printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin"; exit 0; fi\nif cat | grep -q "short one"; then out="short answer"; else out="$(i=1; while [ $i -le 40 ]; do printf "tall line %%02d\\n" $i; i=$((i+1)); done)"; fi\nwhile [ $# -gt 0 ]; do if [ "$1" = "-o" ]; then printf "%%s\\n" "$out" > "$2"; fi; shift; done\nprintf "%%s\\n" "$out"\n' > "$W/bin/codex" && chmod +x "$W/bin/codex"
-# 2. Open the screen at 80x24. Send tall one, read, Ctrl+O, End, read, Esc, send short one, read, then press Ctrl+D twice.
+# 2. Open the screen at 80x24. Send tall one, read, Ctrl+O, Home, read, End, read, Esc, send short one, read, then press Ctrl+D twice.
 "$W/pui"
 ```
 
@@ -96,17 +96,17 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the cut reply is counted
 
 - Action: wait for the composer to read `Message pb-tall`, type `tall one`, press `Enter` and wait up to 60 seconds for the reply.
-- Expected: `tall line 40` stands above the composer, `tall line 01` is off screen and the transcript's first row reads `↑ <n> lines above · PgUp · tall one`.
+- Expected: `tall line 40` stands above the composer, `tall line 01` is off screen in the transcript and stands only as the second row of `pb-tall` in the bots panel, and the transcript's first row under the schedule line reads `↑ <n> lines above · PgUp · tall one`.
 
 ### Turn 2 -- the viewer reads it whole
 
 - Action: press `Ctrl+O`, then `Home`, then `End`.
-- Expected: after `Home` the viewer shows `tall line 01` and after `End` it shows `tall line 40`. `Esc` closes it.
+- Expected: the viewer takes the whole window under the header line and opens on the end. After `Home` it shows your line `tall one`, the run row and `tall line 01` and after `End` it shows `tall line 40`. Its last row names the keys that scroll, jump and close. `Esc` closes it.
 
 ### Turn 3 -- a reply that fits shows whole
 
 - Action: type `short one`, press `Enter` and wait for the reply.
-- Expected: `short answer` lands and no row reads `more lines`.
+- Expected: `short answer` lands whole above the composer and no row reads `more lines`. The first row still counts the lines above, because the long reply stands there now.
 
 ### Expected
 

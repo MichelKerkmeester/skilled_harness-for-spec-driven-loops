@@ -109,28 +109,31 @@ The status line stands between the lower rule and the footer. `LIVE_PANEL_FROM: 
 | `tool` running, ok, failed | working, done, failed | verb, title, fact at the right edge | see below |
 | `tool` denied | stopped | same, fact `denied` | the reason |
 | `tool` ended | unknown | same, fact from `why` | none |
-| `thinking` | `list_bullet`, in the `hint` role | `Thinking` or `Thinking, summary` | up to 6 rows |
-| `say` | `reply` | `Says` or `Final answer` | up to 6 rows. A final answer shows whole |
+| `thinking` | the thinking mark, in the `hint` role | `Thinking`. At the right `summary` and the time it took, or `not shared` | up to 10 rows, 6 below 60 columns or 24 rows and 2 below 12 rows |
+| `say` | `reply` | `Says` or `Final answer` | as many as a thought. A final answer shows whole |
 | `plan` | working or done | `Plan  2 of 4 done` | its items |
 | `task` | `nested` | `Task` and its first line | a count |
-| `note`, `gap` | by level | the words | none |
+| `note` | by level | the words | none |
+| `gap` | unknown | the words | none |
 
-The verbs are `Run`, `Read`, `Edit`, `Search`, `Web`, `Tool`, `Agent` and `Other`. A folded command shows its last line that is not blank and `N more lines`. A failed step shows its last 3 lines. An edit shows 4 changed lines, or 2 below 60 columns, with line numbers from its `@@` headers and the roles `code_added` and `code_removed`. A cut draws `N lines left out`, or `The CLI cut this output` for `byCli`.
+The verbs are `Run`, `Read`, `Edit`, `Search`, `Web`, `Tool`, `Agent` and `Other`. A folded command shows its last line that is not blank and `N more lines`. A failed step folds the same way. It showed its last 3 lines before ADR-001 in `decision-record.md`. A read and a search that worked show no row under the first one, which counts their lines. An edit shows 4 changed lines, or 2 below 60 columns, with line numbers from its `@@` headers and the roles `code_added` and `code_removed`. An opened step with a cut draws `(middle cut, 1,204 lines)`, or `(middle cut, 12 characters)` when no whole line went. A folded one adds the cut lines to its `N more lines`. A cut with `byCli` draws `The CLI cut this output` in both, since its size is not known.
 
 **9. `src/keys/live.rs` and `Context::Live`.** The context stands alone in the stack, after `Health` and before `Detail` in `stack_of` (`src/state/context.rs`).
 
 | Key | Action | Hint |
 |---|---|---|
-| `Up`, `Down` | Pick the step before or after | `Up/Down Pick` |
+| `Up`, `Down` | Pick the step before or after | `↑↓ Move` |
 | `Enter` | Open or fold the picked step | `Enter Open` |
+| `Ctrl+O` | Open every step or fold them again. Phase 008 added it | `Ctrl+O Open all` or `Ctrl+O Fold all` |
+| `Ctrl+C` | Ask if the run must stop while it works, else close the view. Changed, see ADR-001 in `decision-record.md` | `Ctrl+C Stop` while the run works |
 | `PgUp`, `PgDn` | Scroll one window less one row | help only |
-| `Home`, `End` | First step, or follow the newest | help only |
-| `Alt+N` | The next open question | help only. The status line names it while one waits |
-| `i` | The run detail | help only |
+| `Home`, `End` | First step, or follow the newest | help only. A held view names `End Newest` in its status line |
+| `Ctrl+N` | The next open question. `Alt+N` does the same and is named nowhere. Changed, see ADR-001 in `decision-record.md` | `Ctrl+N Answer` while the shown bot waits |
+| `i` | The run detail | `i Run detail` once the run is over |
 | `r`, `?`, `Ctrl+L`, `Ctrl+Z`, `Ctrl+D` | As on the page | help only |
-| `Esc`, `Ctrl+T`, `Ctrl+C` | Close | `Esc Back` |
+| `Esc`, `Ctrl+T` | Close | `Esc Back` |
 
-`Down`, `PgDn` or the wheel at the last row follows again. After paging, the pick is the first step in the window. The opening key gets one row in `Main`, one in `Composer` and one in `Health`, all labelled `Ctrl+T live view`. The Health row needs a new condition, `When::RunOpen`.
+`Down`, `PgDn` or the wheel at the last row follows again. After paging, the pick is the first step in the window. The opening key gets one row in `Main`, one in `Composer`, one in `Health` and since phase 008 one in `Card`, all labelled `Ctrl+T Steps`. `Alt+J` and `Alt+K` belong to phase 006. `Ctrl+F`, `n`, `N` and `c` belong to phase 007. The Health row needs a new condition, `When::RunOpen`.
 
 **10. `src/update/live.rs`.** `open`, `close`, `on_action`, `on_wheel`, `on_steps`, `on_ended`, `wanted` and `settle`.
 - `wanted(state)` answers which bot and run must be read now. In this phase that is the open view's bot. Phase 006 widens this one function.
@@ -142,23 +145,36 @@ The verbs are `Run`, `Read`, `Edit`, `Search`, `Web`, `Tool`, `Agent` and `Other
 
 ### Words the view uses
 
+These are the words the code prints, read on 2026-12-23 in `src/layout/live.rs`, `src/screens/live_run.rs`, `src/state/timeline.rs` and `src/components/footer_keys.rs`. Phase 008 changed many of them.
+
 | Case | Text |
 |---|---|
+| Title | `LIVE` and the bot while the run works, `STEPS` and the bot once it is over. From 80 columns also the runtime and the time, such as `Claude Code · 12m` |
 | Reader has started, no record yet | `Reading the steps.` |
-| `shares.thinking` is `none`, or thinking is only `withheld` | `This model does not share its thinking.` once at the top. It goes away when thinking text arrives |
-| `shares.toolStart` is false and no record for 30 seconds | `no step reported for 1m 12s` and `<runtime> reports a step only when it has finished.` |
-| Nothing kept | `No steps were kept for this run.` and `i Run detail` |
+| Run over, no thinking text, thinking tokens counted | `This model does not share its thinking. It used 1,204 thinking tokens.` once above the first step |
+| Run over, no thinking text, a thought came as `withheld` and no thinking tokens were counted | `This model does not share its thinking.` |
+| Run over, no thinking text, the count of thinking tokens is 0 | `The model reported no thinking in this run.` |
+| Run over, no thinking text and nothing known about it | `No thinking arrived in this run.` |
+| Run at work without thinking text, or older steps left out | No sentence, since a thought may still come or may be gone |
+| No record for 3 seconds, no tool runs and `shares.toolStart` is not true | A last row with the verb `Busy`, `no new step` and the time since the newest record, such as `1m 12s` |
+| The same with `shares.toolStart` true | A last row with the verb `Model`, `thinking or writing` and the time. After a warning note it reads `waiting for the provider`. A narrow row says `at work` or `waiting` |
+| Nothing kept | `No steps were kept for this run. Its answer and its outcome are in the run detail.` and `i Run detail` in the footer |
 | No `end` record | `The run ended without a last record. Open steps may be incomplete.` |
-| Older steps dropped | `N earlier steps are not shown.` |
-| `gap` | One plain sentence per `why`. An unknown `why` gives `Some steps are missing.` |
+| Bot without a run | `This bot has no run yet.` |
+| Older steps dropped | `N earlier steps are not shown.` or `1 earlier step is not shown.` |
+| `gap` | One plain sentence per `why`, with the count behind it in brackets when there is one. An unknown `why` gives `Some steps are missing.` |
+| Lines that are no record | `N lines could not be read.` or `1 line could not be read.` |
+| The reader failed | `The steps could not be read. The run is not affected.` in the view while it has no step, else in the status line. A narrow status line says `The steps could not be read.` |
 | CLI without the verb | `This bots runtime has no live view yet` |
 | Higher `v` | `These steps use a newer format. Rebuild bots ui to read them.` |
-| Status, following | `working 12m · 38 steps` and `following the newest`, or `newest` below 60 columns |
-| Status, held | `step 3 of 38` and `↓ 14 new steps   End Newest` |
-| Status, ended | the end's mark and word, the time, the steps, the failed steps and the tokens, then `end of run` |
-| Status, a question waits | `? waits for your answer` for the shown bot, and `Alt+N Answer` at the right in every case |
+| Status, following | `working 12m · 38 steps`, the tokens such as `9k tokens` when they are known and `following the newest`, or `newest` below 60 columns |
+| Status, held | `working 12m · step 3 of 38` and `↓ 14 new steps   End Newest`. Below 60 columns `↓ 14 new`. A newer run gives `a new run started` in place of the count |
+| Status, ended | The mark and `done in 17m`, `failed after 4m` or `stopped after 4m`, the steps, the cause of a failure, the failed steps and the tokens, then `end of run`, or `end` below 60 columns |
+| Status, the run asked | `? asked you a question`. The last row above it has the verb `Asks` and the question. The footer names `Ctrl+N Answer`. The key changed, see ADR-001 in `decision-record.md` |
+| Another bot waits | `1 needs you` or `2 need you` once: in the title with `Ctrl+N Next` where that fits, else in the status line. From 100 columns the top line says it |
+| `Ctrl+C` while the run works | `Stop <bot>? This ends its run.` in place of the status line, or `Stop <bot>?` where that does not fit. The footer names `Enter Stop`, `Esc Keep` and `Ctrl+C Leave` |
 
-A narrow status line drops parts from its middle. The mark, the time and the `Alt+N` hint go last.
+A narrow status line drops its facts from the last to the first. For a failed run the count goes before the cause. Then the word goes and the time after it, so the mark stays longest. A held view keeps its place longer than the word.
 
 ### What must not change
 - `CONTRACT = 2` in `src/lib.rs:70`

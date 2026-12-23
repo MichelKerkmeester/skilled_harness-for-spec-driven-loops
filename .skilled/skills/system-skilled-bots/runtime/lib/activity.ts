@@ -71,10 +71,15 @@ export interface ActivityRow {
 export interface RunStep {
   /** The kind of a tool call, or `thinking` or `say`. */
   kind: string;
-  /** One line: the tool's title, the word `Thinking` or the first line of what the bot said. */
+  /** One line: the tool's title or the first line of the thought or speech. `Thinking` for a thought with no words to show. */
   title: string;
   /** When the step began, ISO 8601. */
   since: string;
+  /**
+   * False once the step has ended, so a reader does not show a finished step as the current one. The
+   * read of a run always sets it. A step without it comes from elsewhere and says nothing either way.
+   */
+  running?: boolean;
 }
 
 /** How far a live run has got, read from the tail of its stdout log without printing any of its text. */
