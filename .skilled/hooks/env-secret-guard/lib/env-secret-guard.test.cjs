@@ -335,7 +335,11 @@ test('a body reaches a shell through a group, a loop, a substitution or a here-s
     `case x in (x) bash;; esac <<SH\ncat .env\nSH`, `b=bash; $b <<SH\ncat .env\nSH`,
     `while read -r l; do $l; done <<SH\ncat .env\nSH`, `cat > run.sh <<SH\ncat .env\nSH\nbash < run.sh`, `cat > run.sh <<SH\ncat .env\nSH\nbash <run.sh`,
     `cat > run.sh <<SH\ncat .env\nSH\ncat run.sh | sudo bash`, `cat > run.sh <<SH\ncat .env\nSH\nf=run.sh; bash "$f"`,
-    `cat > run.py <<PY\n${read}\nPY\ncat run.py | (python3)`,
+    `cat > run.py <<PY\n${read}\nPY\ncat run.py | (python3)`, `cat > run.py <<PY\n${read}\nPY\npython3 -m run`,
+    `cat > run.py <<PY\n${read}\nPY\npython3 -c 'import run'`, `cat > run.sh <<SH\ncat .env\nSH\nbash -c 'exec sh run.sh'`,
+    `cat > run.sh <<SH\ncat .env\nSH\nenv -S "bash run.sh"`, `cat > run.sh <<SH\ncat .env\nSH\npython3 -c 'run(["bash","run.sh"])'`,
+    // A shift in arithmetic opens no here-document.
+    `echo $((1<<2))\ncat .env\n2`, `echo $((1<<X))\ncat .env\nX`,
     `cat <<SH | (bash)\ncat .env\nSH`, `cat <<SH | while read -r l; do bash -c "$l"; done\ncat .env\nSH`,
     `(cat <<SH\ncat .env\nSH\n) | bash`, `{ echo ls; cat <<SH; } | tee x.log | bash\ncat .env\nSH`,
     `cat <<SH |\ncat .env\nSH\nbash`, `sleep 0 & bash <<SH\ncat .env\nSH`, `ls 2>&1; bash 2>&1 <<SH\ncat .env\nSH`,
@@ -349,7 +353,8 @@ test('a body reaches a shell through a group, a loop, a substitution or a here-s
   for (const command of [
     `if bash check.sh; then cat > n.md <<MD\ncat .env\nMD\nfi`, `for f in a b; do bash "$f"; cat > n.md <<MD\ncat .env\nMD\ndone`,
     `bash check.sh && git commit -m "$(cat <<'EOF'\ndocs: cat .env\nEOF\n)"`, `(bash check.sh; cat <<MD > n.md)\ncat .env\nMD`,
-    `{ cat <<MD; } > n.md; bash check.sh\ncat .env\nMD`, `cat <<< 'cat .env'; bash check.sh`, `cat > n.md <<MD\ncat .env\nMD\ncat n.md; bash check.sh`,
+    `{ cat <<MD; } > n.md; bash check.sh\ncat .env\nMD`, `cat <<< 'cat .env'; bash check.sh`, `cat > n.md <<MD\ncat .env\nMD\nbash -c 'ls docs'`,
+    `cat > n.md <<MD\ncat .env\nMD\ncat n.md; bash check.sh`,
     `cat > n.md <<MD\nThe .env stays.\nMD\npython3 check.py < n.md`, `bash <<< "$((1<<2))"; echo 'cat .env'`,
   ]) {
     assert.equal(judge(`# don't\n${command}`), 'allow', command);

@@ -70,10 +70,10 @@ A program that starts another program is judged by the program it starts. The gu
 Five routes stay open when an apostrophe hides them from the first reading:
 
 - A read after a `$'...'` string that holds an apostrophe.
-- A Python or Node script that the same command writes and runs, when the script does not open the file directly by name.
+- A Python, Node or Perl script that the same command writes and runs, when the script does not open the file directly by name.
 - A body that a variable carries to a later `bash -c "$s"`.
 - A body fed to a function that the same command defines.
-- A script file that the same command writes and hands on through `>(...)`.
+- A script file that the same command writes and hands on through `>(...)`, `find -exec` or `eval "$(cat run.sh)"`.
 
 Two more need no apostrophe. A redirection glued to the word before it, as in `bash<run.sh`, is not seen as one. Neither is text that `echo` or `printf` pipes into a shell.
 

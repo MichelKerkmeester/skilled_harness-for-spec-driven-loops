@@ -120,6 +120,8 @@ const UV_PYTHON_OPTIONS = new Set(['-m', '--module', '-s', '--script', '--gui-sc
 const SCRIPT_SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh', 'fish']);
 // Programs that hand their standard input or a script file to a shell.
 const SHELL_FED = new Set(['source', '.', 'ssh', 'eval']);
+// The name of a shell in inline code, as in `subprocess.run(['bash', 'run.sh'])`, but no `.sh` suffix.
+const SHELL_NAMED = /(?<![.\w-])(?:ba|z|da|k)?sh(?![\w-])/;
 // Interpreters whose inline code can open a file, with the options that carry that code.
 const INLINE_CODE = {
   node: new Set(['-e', '-p', '--eval', '--print']),
@@ -586,7 +588,9 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
       HERE_DOCUMENT.lastIndex = i;
       const [operator, tabs, word] = HERE_DOCUMENT.exec(command) ?? [];
       const end = word?.replace(/\\([\s\S])|['"]/g, '$1');
-      if (operator && lastLineStart(end, tabs) > i) {
+      // In `$((1<<2))` it shifts a number. Its `))` stands on the same line, unlike that of `$((cat <<END`.
+      const shifts = frame.arithmetic && /^[^\n]*\)\)/.test(command.slice(i, i + 200));
+      if (operator && !shifts && lastLineStart(end, tabs) > i) {
         taken = operator;
         pending.push({ end, tabs, expands: !/['"\\]/.test(word), index: bodies.length });
         feed(level, bodies.push('') - 1);
@@ -594,7 +598,7 @@ function commandLinesOnly(command, { powershell = false, carried = { bodies: [],
       } else {
         taken = '<<';
         // The shell feeds the rest of the text. The first rest holds every later one.
-        if (operator && !frame.arithmetic && command.includes('\n', i)) {
+        if (operator && !shifts && command.includes('\n', i)) {
           unfinished ??= bodies.push(command.slice(command.indexOf('\n', i) + 1)) - 1;
           feed(level, unfinished);
         }
@@ -720,6 +724,9 @@ function globRegex(glob) {
   return new RegExp(`^${source}$`);
 }
 
+// The dotenv names of each folder a glob named, listed once per judged command.
+const listedDotenvNames = new Map();
+
 /**
  * True when a glob can expand to a dotenv file. The shell matches a leading
  * dot only when the glob spells it, so only a glob that starts with `.` can.
@@ -738,12 +745,17 @@ function globMatchesDotenv(value, cwd) {
     return false;
   }
   if (pattern.test('.env')) return true;
-  const dir = value.slice(0, value.length - base.length) || '.';
-  try {
-    return fs.readdirSync(path.resolve(cwd, dir)).some((name) => isDotenvName(name) && pattern.test(name));
-  } catch {
-    return false;
+  const dir = path.resolve(cwd, value.slice(0, value.length - base.length) || '.');
+  if (!listedDotenvNames.has(dir)) {
+    let names = [];
+    try {
+      names = fs.readdirSync(dir).filter(isDotenvName);
+    } catch {
+      // A folder that cannot be listed gives the shell nothing to expand.
+    }
+    listedDotenvNames.set(dir, names);
   }
+  return listedDotenvNames.get(dir).some((name) => pattern.test(name));
 }
 
 /** True when a shell word, or the value after `=` in `--flag=` or `if=`, names a dotenv file or a dotenv glob. */
@@ -992,6 +1004,15 @@ function fedTarget(pipeline, { bodies, pipelines }, clean, judge) {
   return null;
 }
 
+/**
+ * The writers of every script that inline code names, as in `bash -c 'sh run.sh'`,
+ * `node -e "require('./run')"` or `python3 -m run`.
+ */
+function writersNamed(code, scripts) {
+  const words = new Set(code.split(/[^\w.-]+/).flatMap((word) => [word, word.replace(/^\.+|\.+$/g, '')]));
+  return [...scripts].flatMap(([name, writers]) => (words.has(name) || words.has(name.replace(/\.\w+$/, '')) ? [...writers] : []));
+}
+
 /** The writers of every file that a pipeline or one around it reads. */
 function writersRead(pipeline, pipelines) {
   const writers = [];
@@ -1024,6 +1045,7 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
   const text = Array.isArray(command) ? argvScript(command) : command;
   // No substring pre-filter: the shell joins `.e"nv"` into `.env` only after tokenizing.
   if (typeof text !== 'string' || !text || depth > MAX_SHELL_NESTING) return null;
+  if (depth === 0 && !carried) listedDotenvNames.clear();
   const escape = powershell ? '`' : '\\';
   for (const body of substitutionBodies(text, escape)) {
     const hit = shellDotenvTarget(body, cwd, depth + 1, { powershell, carried });
@@ -1081,13 +1103,15 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
       const takesScript = INLINE_CODE[verb] || SCRIPT_SHELLS.has(verb) || SHELL_FED.has(verb);
       const file = takesScript ? args.find((word) => !/^[-<>]/.test(word)) : words[program.index];
       const isShell = startsShell(verb, words);
+      const inline = split ?? (takesScript && args.some((word) => /^-[A-Za-z]*[cempr]$/.test(word)) ? args.join(' ') : null);
       const ran = [
+        ...(inline && scripts.size ? writersNamed(withoutMarks(inline), scripts) : []),
         ...(scripts.get(baseName(expandVariables(file ?? '', vars))) ?? []),
         ...(scripts.size && (takesScript || isShell) ? writersRead(pipeline, carried.pipelines) : []),
       ];
       for (const writer of ran) {
         const written = fedTarget(writer, carried, clean.opened, dotenvOpenedInCode)
-          ?? (INLINE_CODE[verb] ? null : fedTarget(writer, carried, clean.script, asScript));
+          ?? (INLINE_CODE[verb] && !(inline && SHELL_NAMED.test(inline)) ? null : fedTarget(writer, carried, clean.script, asScript));
         if (written) return written;
       }
     } else if (!program.viaRunner && (INLINE_CODE[verb] || SCRIPT_SHELLS.has(verb))) {
