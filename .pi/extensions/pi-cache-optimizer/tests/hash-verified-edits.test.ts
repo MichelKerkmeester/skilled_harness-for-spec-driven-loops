@@ -75,10 +75,10 @@ describe('read annotation', () => {
     assert.deepEqual(annotateContent(content).split('\n'), expected);
   });
 
-  test('annotateContent is idempotent on already-annotated content', () => {
-    const annotated = annotateContent(sample.join('\n'));
-    assert.equal(annotateContent(annotated), annotated);
-    assert.ok(isAnnotatedLine(annotated.split('\n')[0]!));
+  test('annotateContent numbers a saved annotated line like any other', () => {
+    const saved = annotateLine(7, 'kept');
+    assert.equal(annotateContent(saved), annotateLine(1, saved));
+    assert.ok(isAnnotatedLine(saved));
     assert.ok(!isAnnotatedLine('plain content'));
   });
 });
@@ -142,8 +142,6 @@ describe('read line count', () => {
         const lineNumber = Number(line.slice(0, 5));
         assert.equal(line, annotateLine(lineNumber, file.split('\n')[lineNumber - 1]!));
       }
-      const secondPass = annotateRead(annotated, file, startLine, shownLines);
-      assert.equal(secondPass, annotated, 'a second pass is a no-op');
     });
   }
 
@@ -176,8 +174,6 @@ describe('read line count', () => {
       const expected = text.split('\n')
         .map((line, i) => (i < shownLines ? annotateLine(i + 1, line) : line));
       assert.deepEqual(annotated.split('\n'), expected);
-      const secondPass = annotateRead(annotated, file, 1, shownLines);
-      assert.equal(secondPass, annotated, 'a second pass is a no-op');
     }
   });
 });
@@ -481,6 +477,84 @@ describe('read annotation hook', () => {
       (result as { content: { type: string; text?: string }[] }).content[0]?.text ?? '';
     assert.match(text, /^\s{4}1:[0-9a-f]{8}\u2192hello\n\s{4}2:[0-9a-f]{8}\u2192world$/);
     assert.equal(text.split('\n')[0]!.slice(6, 14), lineHash('hello'));
+  });
+
+  /** Run one read through the hook. `text` is what Pi 1.11.0 returns for `input`. */
+  async function hookText(
+    hook: (event: any, ctx: any) => unknown,
+    text: string,
+    options: { cwd?: string; input?: Record<string, unknown>; toolCallId?: string } = {},
+  ): Promise<string> {
+    const { cwd, input = { path: 'target.txt' }, toolCallId = 'call-1' } = options;
+    const event = {
+      toolName: 'read', toolCallId, isError: false, input, details: undefined,
+      content: [{ type: 'text', text }],
+    };
+    const result = await hook(event, { cwd }) as { content: { text?: string }[] } | undefined;
+    return result?.content[0]?.text ?? text;
+  }
+
+  test('a second copy of the hook leaves a finished read alone', async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), 'pi-hash-read-'));
+    try {
+      const target = join(tempDir, 'target.txt');
+      await writeFile(target, 'a\nb', 'utf8');
+      const first = (await captureHashVerifiedEditing()).annotationHook;
+      const second = (await captureHashVerifiedEditing()).annotationHook;
+      const once = await hookText(first, 'a\nb', { cwd: tempDir });
+      assert.ok(once.endsWith('line_count=2 for this file.]'));
+      assert.equal(await hookText(second, once, { cwd: tempDir }), once);
+      // The file moves on between the two copies.
+      await writeFile(target, 'new', 'utf8');
+      assert.equal(await hookText(second, once, { cwd: tempDir }), once);
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test('a file that is a saved annotated read is numbered when it just changed', async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), 'pi-hash-read-'));
+    try {
+      const { annotationHook } = await captureHashVerifiedEditing();
+      await writeFile(join(tempDir, 'target.txt'), 'a\nb', 'utf8');
+      const saved = await hookText(annotationHook, 'a\nb', { cwd: tempDir, toolCallId: 'call-2' });
+      const annotated = await hookText(annotationHook, saved, { cwd: tempDir, toolCallId: 'call-3' });
+      assert.equal(annotated, annotateContent(saved));
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test('a negative limit numbers the lines Pi takes from the end', async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), 'pi-hash-read-'));
+    try {
+      await writeFile(join(tempDir, 'target.txt'), 'a\nb\nc\nd', 'utf8');
+      const { annotationHook } = await captureHashVerifiedEditing();
+      const count = '\n\n[edit_lines: pass line_count=4 for this file.]';
+      const reads = [
+        // Lines 1 to 3 of 4, and Pi's notice counts from where the slice ended.
+        { input: { limit: -1 }, shown: 'a\nb\nc', notice: '[5 more lines in file. Use offset=0 to continue.]', start: 1 },
+        { input: { limit: -1.5 }, shown: 'a\nb\nc', notice: '[5.5 more lines in file. Use offset=-0.5 to continue.]', start: 1 },
+        { input: { offset: 2, limit: -2 }, shown: 'b\nc', notice: '[5 more lines in file. Use offset=0 to continue.]', start: 2 },
+      ];
+      for (const [index, { input, shown, notice, start }] of reads.entries()) {
+        const annotated = await hookText(annotationHook, `${shown}\n\n${notice}`, {
+          cwd: tempDir, input: { path: 'target.txt', ...input }, toolCallId: `negative-${index}`,
+        });
+        assert.equal(annotated, `${annotateContent(shown, start)}\n\n${notice}${count}`);
+      }
+      // These ranges hold no line, so there is nothing to number.
+      const empty = [
+        { input: { offset: 4, limit: -1 }, text: '\n\n[2 more lines in file. Use offset=3 to continue.]' },
+        { input: { offset: 2, limit: -1.5 }, text: '\n\n[4.5 more lines in file. Use offset=0.5 to continue.]' },
+      ];
+      for (const { input, text } of empty) {
+        const options = { cwd: tempDir, input: { path: 'target.txt', ...input } };
+        assert.equal(await hookText(annotationHook, text, options), text);
+      }
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   test('states the count of the file on disk', async () => {

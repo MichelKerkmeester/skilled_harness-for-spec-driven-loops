@@ -245,9 +245,9 @@ for (const shell of SHELLS) {
     }
   });
 
-  // OpenCode 2.5.1 takes any word its --help does not list as the directory to open a
+  // OpenCode 2.6.7 takes any word its --help does not list as the directory to open a
   // session in, so the v1 names it dropped must reach the wrapper.
-  test(`${shell.name}: opencode passes only its 2.5.1 subcommands through`, (t) => {
+  test(`${shell.name}: opencode passes only its 2.6.7 subcommands through`, (t) => {
     const box = sandbox(t);
     const subcommands = [
       'upgrade', 'update', 'uninstall', 'acp', 'api', 'debug', 'auth', 'mcp', 'plugin',

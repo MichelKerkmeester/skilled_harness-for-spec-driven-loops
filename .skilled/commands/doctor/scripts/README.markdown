@@ -207,7 +207,7 @@ The battery runs four legs:
 
 A family that is not installed is SKIP, never FAIL.
 
-On this repository all legs pass on OpenCode 2.5.1. The collectors read stdout from files rather than from a pipe.
+On this repository all legs pass on OpenCode 2.6.7. The collectors read stdout from files rather than from a pipe.
 
 ---
 

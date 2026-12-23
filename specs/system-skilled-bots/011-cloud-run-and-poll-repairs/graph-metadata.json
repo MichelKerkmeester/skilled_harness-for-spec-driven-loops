@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/011-cloud-run-and-poll-repairs",
+  "spec_folder": "system-skilled-bots/011-cloud-run-and-poll-repairs",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cloud run and poll repairs",
+      "cloud run and poll repairs plan",
+      "cloud run and poll repairs tasks",
+      "011-cloud-run-and-poll-repairs operator decisions",
+      "cloud run and poll repairs implementation summary"
+    ],
+    "key_topics": [
+      "cloud",
+      "run",
+      "poll",
+      "repairs",
+      "plan",
+      "tasks",
+      "011-cloud-run-and-poll-repairs",
+      "operator",
+      "decisions",
+      "implementation",
+      "summary",
+      "codex"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      ".github/workflows/bots-runtime.yml",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/event-intake.ts",
+      ".skilled/skills/sk-doc/sk-create-skill/scripts/ci-router-vocabulary-reach.cjs"
+    ],
+    "entities": [],
+    "causal_summary": "A Codex cloud task that ended finished was judged in the local checkout, which never holds its work",
+    "created_at": "2026-12-23T10:19:25Z",
+    "last_save_at": "2026-12-23T11:06:05.491Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2289a757cd18d56508c425a3e450fc9bf5a486f074e4edc6b2838d8c4e634fd6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5b8c2d3d3554861b41153f017de2a6c027321b7b73280e3e382fd52eeb0f37b4",
+      "plan.md": "86158f4192fd64806e59ab76cb983aaf697b03e13d175f3665fa68a1f3e69110",
+      "tasks.md": "4adf8fab7c7cf0adac96c5d0a0c2732191f41ebbe138e717131c11fd19c2c90a",
+      "decision-record.md": "c953836394bf164ce6e093909339a5c673240a441b1abd03eaa3deaaa3ebd058",
+      "implementation-summary.md": "f1394240c7dbac858f59f260348304d2e67e02483c1964a6412079868b10e6cf"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

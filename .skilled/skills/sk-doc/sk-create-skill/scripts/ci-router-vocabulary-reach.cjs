@@ -397,7 +397,8 @@ async function main() {
     process.stdout.write(errs + wrong + lost + stale ? 'RESULT: FAILED\n' : 'RESULT: PASSED\n');
   }
   const failed = report.some((r) => r.unreachable.some((u) => !NON_FAILING.has(u.kind)));
-  process.exit(failed ? 1 : 0);
+  // An exit here would drop whatever part of the report a slow reader has not taken from the pipe yet.
+  process.exitCode = failed ? 1 : 0;
 }
 
 if (require.main === module) main();

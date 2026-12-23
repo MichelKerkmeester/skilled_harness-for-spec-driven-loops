@@ -23,7 +23,9 @@ Current state:
 
 - A reader that receives a file path inside a runtime store proves the path sits inside that store, then reads the resolved path. The Vibe reader receives the session folder itself and reads its journal from there.
 - Files are read. SQLite stores are opened with read-only flags.
-- `readSession` returns `{ ok: true, source, items }` or `{ ok: false, code }`. It never throws across the boundary and never returns a partial list.
+- `readSession` returns `{ ok: true, source, items }` or `{ ok: false, code }`. It never throws across the boundary, and a broken pairing never returns a partial list.
+- A tool call without a result does not fail the read. The store never recorded a result for it, so the call stays in the list on its own.
+- The Claude Code reader joins every line of one message id into one turn, also when a tool result sits between two of them. Operator text ends the turn.
 - `loadSession` returns the raw neutral records. A runtime that carries injected context also returns it in `injected`.
 
 ---
@@ -146,7 +148,7 @@ Main flow:
 ╰────────────────────────────────────────────╯
 ```
 
-`readSession` turns a projection defect into `store_unreadable`, so a caller never receives a partial conversation. A failure is one of these codes.
+`readSession` turns a projection defect into `store_unreadable`. A defect is a repeated call id or a result that is repeated, belongs to no call or sits under the wrong call. A call without a result is not a defect. A failure is one of these codes.
 
 | Code | Meaning |
 |---|---|
@@ -178,7 +180,7 @@ The history package CLI at `../../session-handover/history/lib/cli.ts` is the on
 | `capabilities` | Constant | One row per supported runtime: `status`, `locatorKind` and `storeRoot`. |
 | Per-runtime loaders | Functions | `loadClaudeSession`, `loadCodexSession`, `loadPiSession`, `loadOpenCodeSession` and `loadVibeSession`. |
 | Store-root helpers | Functions | `claudeStoreRoot`, `codexStoreRoot`, `piStoreRoot` and `openCodeStoreRoot`. |
-| `projectEntries` | Function | Pair each tool result with its call and fail the whole read on a broken pairing. |
+| `projectEntries` | Function | Pair each tool result with its call and fail the whole read on a broken pairing. A call without a result is kept. |
 | `guardSessionPath` | Function | Prove the id shape and the path containment, then compare the recorded id. |
 | `resolveInside` | Function | Resolve both spellings and refuse a path that leaves the store. |
 | `lastAssistantText` | Function | Return the reply of the session's current turn from a Vibe session. |

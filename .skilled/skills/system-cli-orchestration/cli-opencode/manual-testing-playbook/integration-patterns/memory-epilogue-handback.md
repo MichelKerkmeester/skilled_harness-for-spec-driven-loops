@@ -1,12 +1,12 @@
 ---
 title: "CO-022 -- Memory Epilogue handback to generate-context.js"
 description: "This scenario validates the Memory Epilogue handback for `CO-022`. It focuses on confirming the dispatched OpenCode session emits a properly-delimited MEMORY_HANDBACK_START / END block with a structured JSON payload that the calling AI can extract and feed to generate-context.js."
-version: 1.4.12.0
+version: 1.4.13.0
 ---
 
 # CO-022 -- Memory Epilogue handback to generate-context.js
 
-**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first.
+**Version note.** These commands target OpenCode 2 (pinned at 2.6.7). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-022`.
 

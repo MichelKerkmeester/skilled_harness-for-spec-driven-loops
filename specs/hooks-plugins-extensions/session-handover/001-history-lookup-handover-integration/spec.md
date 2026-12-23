@@ -127,6 +127,7 @@ This is a phase-level file summary. Each child plan owns the detailed file list.
 | 10 | 010-history-secret-redaction/ | Redact secret-shaped values (API keys, tokens, private keys, auth headers, URL passwords) from every history lookup reply. The stored transcript stays untouched. | Complete |
 | 11 | 011-opencode-pi-handover-parity/ | Make Pi and OpenCode hops recover a detail the note left out: the sender may not write a detail off as lost, and the receiver runs the lookup before it asks the operator. | Complete |
 | 12 | 012-opencode-model-carry/ | Start the receiving session of an OpenCode 2 hop on the model the sender was using. | Complete |
+| 13 | 013-split-message-and-missing-results/ | Read a Claude session whose tool results land in the middle of a message, and keep a call that has no result. | Complete |
 
 ### Phase Transition Rules
 
@@ -150,6 +151,7 @@ This is a phase-level file summary. Each child plan owns the detailed file list.
 | 009-deep-review-p2-remediation | 010-history-secret-redaction | None: phase 10 is a new operator request and does not depend on phase 9's fixes. | Phase 10 started after phase 9 merged, by the operator's decision. |
 | 010-history-secret-redaction | 011-opencode-pi-handover-parity | None: phase 11 came from a failed Pi hop and does not depend on the redaction. | Three Pi and three OpenCode live hops in a row score 5/5. |
 | 011-opencode-pi-handover-parity | 012-opencode-model-carry | None: phase 12 is a separate OpenCode 2 defect. | Three live OpenCode 2 hops start the receiver on the sender's model. |
+| 012-opencode-model-carry | 013-split-message-and-missing-results | None: phase 13 fixes sessions the lookup refused. | The survey of stored Claude sessions refuses none for a missing result. |
 <!-- /ANCHOR:phase-map -->
 
 ---

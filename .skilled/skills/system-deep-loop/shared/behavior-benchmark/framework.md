@@ -721,7 +721,7 @@ is skipped when a spawn override replaces the leg.
 
 | Leg | Preflight |
 | --- | --- |
-| `opencode-go-flash` | `opencode` resolves on `PATH`, `opencode --version` reports an OpenCode v2 version (2.5.1 is the v2 baseline), and `opencode run --help` confirms `--standalone`, `-m`, `--auto` and `--format` |
+| `opencode-go-flash` | `opencode` resolves on `PATH`, `opencode --version` reports an OpenCode v2 version (2.6.7 is the v2 baseline), and `opencode run --help` confirms `--standalone`, `-m`, `--auto` and `--format` |
 | `vibe-flash` | `vibe` resolves on `PATH`, `vibe --version` reports `vibe 3.2.4` or a later 3.2 patch, and `vibe --help` confirms `--prompt-file`, `--output-dir`, `--trust`, `--add-dir`, `--model` and `--auto-approve` |
 | `pi-opencode-go-flash` | `pi` resolves on `PATH`, `pi --version` reports `1.11.0`, and `pi --help` confirms `-p`, `--offline`, `--model`, `--thinking` and `--mode` |
 

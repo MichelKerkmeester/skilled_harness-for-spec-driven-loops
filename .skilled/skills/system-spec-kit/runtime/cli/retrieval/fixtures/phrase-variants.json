@@ -1,5 +1,5 @@
 {
-  "manifestHash": "fe237a6520a2f581a9f47d1353069ee00b41f0a4f9c9bb4b0c107bc624b96751",
+  "manifestHash": "a7db8fce2fb5cda818bbdd66e0269ca27e34a13ea7a86f719948610302bcfa5a",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3175,6 +3175,9 @@
     ],
     "011 cli matrix adapter runners resource map": [
       "011-cli-matrix-adapter-runners resource map"
+    ],
+    "011 cloud run and poll repairs operator decisions": [
+      "011-cloud-run-and-poll-repairs operator decisions"
     ],
     "011 decisions rule delivery operator decisions": [
       "011-decisions-rule-delivery operator decisions"
@@ -26268,6 +26271,9 @@
     "cli opencode 2 0 1 0": [
       "cli-opencode 2.0.1.0"
     ],
+    "cli opencode 2 0 10 0": [
+      "cli-opencode 2.0.10.0"
+    ],
     "cli opencode 2 0 2 0": [
       "cli-opencode 2.0.2.0"
     ],
@@ -26564,6 +26570,9 @@
     ],
     "cli opencode v2 0 1 0": [
       "cli-opencode v2.0.1.0"
+    ],
+    "cli opencode v2 0 10 0": [
+      "cli-opencode v2.0.10.0"
     ],
     "cli opencode v2 0 2 0": [
       "cli-opencode v2.0.2.0"
@@ -27919,6 +27928,18 @@
     ],
     "cloud reranker footgun removal": [
       "cloud reranker footgun removal"
+    ],
+    "cloud run and poll repairs": [
+      "cloud run and poll repairs"
+    ],
+    "cloud run and poll repairs implementation summary": [
+      "cloud run and poll repairs implementation summary"
+    ],
+    "cloud run and poll repairs plan": [
+      "cloud run and poll repairs plan"
+    ],
+    "cloud run and poll repairs tasks": [
+      "cloud run and poll repairs tasks"
     ],
     "cluster a to e code graph": [
       "cluster a to e code graph"
@@ -42533,6 +42554,9 @@
     ],
     "delegated readme refresh": [
       "delegated readme refresh"
+    ],
+    "delegated run checks skipped": [
+      "delegated run checks skipped"
     ],
     "delegation eligibility gate": [
       "delegation eligibility gate"
@@ -82436,6 +82460,9 @@
     "opencode pinned at 2 5 1": [
       "opencode pinned at 2.5.1"
     ],
+    "opencode pinned at 2 6 7": [
+      "opencode pinned at 2.6.7"
+    ],
     "opencode plugin": [
       "opencode plugin"
     ],
@@ -98021,6 +98048,9 @@
     ],
     "reactive eof idle kill mitigation": [
       "reactive-EOF idle kill mitigation"
+    ],
+    "read a claude session whose tool results arrive": [
+      "read a claude session whose tool results arrive"
     ],
     "read a notion data source s schema": [
       "read a Notion data source's schema"
@@ -129392,6 +129422,21 @@
     "split fanout run tasks": [
       "split fanout run tasks"
     ],
+    "split message and missing results": [
+      "split message and missing results"
+    ],
+    "split message and missing results acceptance criteria": [
+      "split message and missing results acceptance criteria"
+    ],
+    "split message and missing results implementation summary": [
+      "split message and missing results implementation summary"
+    ],
+    "split message and missing results plan": [
+      "split message and missing results plan"
+    ],
+    "split message and missing results tasks": [
+      "split message and missing results tasks"
+    ],
     "split oversized sk code references": [
       "split oversized sk-code references"
     ],
@@ -130284,6 +130329,9 @@
     ],
     "started row rollback row tasks": [
       "started row rollback row tasks"
+    ],
+    "started unknown quarantine": [
+      "started-unknown quarantine"
     ],
     "starter guides setup": [
       "starter guides setup"
@@ -134321,6 +134369,9 @@
     "system skilled bots 1 2 1 0": [
       "system-skilled-bots 1.2.1.0"
     ],
+    "system skilled bots 1 2 2 0": [
+      "system-skilled-bots 1.2.2.0"
+    ],
     "system skilled bots architecture": [
       "system-skilled-bots architecture"
     ],
@@ -134386,6 +134437,9 @@
     ],
     "system skilled bots v1 2 1 0": [
       "system-skilled-bots v1.2.1.0"
+    ],
+    "system skilled bots v1 2 2 0": [
+      "system-skilled-bots v1.2.2.0"
     ],
     "system skilled doctor 1 0 0 0": [
       "system-skilled-doctor 1.0.0.0"

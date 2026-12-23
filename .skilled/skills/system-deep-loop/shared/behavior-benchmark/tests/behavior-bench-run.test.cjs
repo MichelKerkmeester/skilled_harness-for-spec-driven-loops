@@ -855,12 +855,12 @@ async function main() {
   });
 
   const opencodePreflight = bench.preflightLeg('opencode-go-flash', {
-    probes: passProbes('opencode v2.5.1'),
+    probes: passProbes('opencode v2.6.7'),
   });
   assert.equal(opencodePreflight.leg, 'opencode-go-flash');
   assert.equal(opencodePreflight.binary, 'opencode');
   assert.equal(opencodePreflight.binaryPath, '/fake/bin/opencode');
-  assert.equal(opencodePreflight.version, 'opencode v2.5.1', 'the probed version is recorded');
+  assert.equal(opencodePreflight.version, 'opencode v2.6.7', 'the probed version is recorded');
   assert.deepEqual(
     opencodePreflight.flags,
     ['--standalone', '-m', '--auto', '--format'],
@@ -890,7 +890,7 @@ async function main() {
 
   assert.throws(
     () => bench.preflightLeg('opencode-go-flash', {
-      probes: { ...passProbes('opencode v2.5.1'), resolveBinary: () => null },
+      probes: { ...passProbes('opencode v2.6.7'), resolveBinary: () => null },
     }),
     (error) => /opencode-go-flash/.test(error.message) && /opencode/.test(error.message),
     'leg binary preflight refuses a missing or drifted binary and names the leg and input',

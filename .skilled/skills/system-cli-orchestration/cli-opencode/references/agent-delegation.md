@@ -9,7 +9,7 @@ trigger_phrases:
   - "opencode multi-agent workflow"
 importance_tier: normal
 contextType: implementation
-version: 1.4.20.0
+version: 1.4.21.0
 ---
 
 # OpenCode CLI - Agent Delegation
@@ -46,7 +46,7 @@ The calling AI decides WHAT to delegate. The agent's frontmatter shapes HOW the 
 
 This separation of concerns is load-bearing for the cli-opencode skill: the calling AI owns the task graph and the integration step, while the dispatched OpenCode session owns the per-task execution under the agent's tool permissions and system prompt.
 
-**Version baseline.** This reference is pinned to OpenCode 2 at 2.5.1, the only supported version. Observations that name 2.0.32 or 2.3.2 were read on that release and have not been re-read on 2.5.1. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
+**Version baseline.** This reference is pinned to OpenCode 2 at 2.6.7, the only supported version. Observations that name 2.0.32, 2.3.2 or 2.5.1 were read on that release and have not been re-read on 2.6.7. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
 
 ---
 

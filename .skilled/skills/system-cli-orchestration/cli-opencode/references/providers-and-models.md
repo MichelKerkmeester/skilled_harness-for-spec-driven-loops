@@ -11,7 +11,7 @@ trigger_phrases:
   - "opencode-go deepseek route"
 importance_tier: normal
 contextType: implementation
-version: 1.4.34.0
+version: 1.4.35.0
 ---
 
 # cli-opencode Providers, Models & Invocation
@@ -44,7 +44,7 @@ This file enumerates the provider/model/effort facts and the dispatch envelope. 
 - Dispatch envelope + failure-mode matrix → [integration-patterns.md](./integration-patterns.md)
 - Live model ids on a given install → `opencode models --standalone` filtered for the `<provider>/` prefix
 
-**Version baseline.** This catalog is pinned to OpenCode 2 at 2.5.1, the only supported version. Provider observations that name 2.0.32 or 2.3.2 were read on that release and have not been re-read on 2.5.1. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
+**Version baseline.** This catalog is pinned to OpenCode 2 at 2.6.7, the only supported version. Provider observations that name 2.0.32, 2.3.2 or 2.5.1 were read on that release and have not been re-read on 2.6.7. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
 
 ---
 

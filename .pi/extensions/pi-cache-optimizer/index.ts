@@ -8070,8 +8070,30 @@ export async function atomicWriteFile(
   }
 }
 
-/** The notice that ends an annotated read and states the file's line count. */
-const LINE_COUNT_NOTICE_RE = /\n\n\[edit_lines: pass line_count=\d+ for this file\.\]$/;
+/** Pi's notice for a limit that stops before the end of the file. */
+const MORE_LINES_NOTICE_RE = /\n\n\[(-?\d+(?:\.\d+)?) more lines in file\. Use offset=\S+ to continue\.\]$/;
+
+/** How many finished reads are remembered, far more than one turn's parallel reads. */
+const ANNOTATED_READ_MEMORY = 200;
+
+/**
+ * Remembers the reads this hook finished, so a second copy of it leaves them alone.
+ *
+ * The text cannot tell: a file can itself be a saved annotated read. The list
+ * sits on globalThis because each loaded copy has its own module scope.
+ */
+const ANNOTATED_READS_SYMBOL = Symbol.for('pi.cache.optimizer.annotated-reads.v1');
+
+/** Name one read result by its call and its text. Some providers reuse call ids. */
+function annotatedReadKey(toolCallId: string, text: string): string {
+  return createHash('sha256').update(`${toolCallId}\0${text}`).digest('hex');
+}
+
+/** The keys of the reads any loaded copy of this hook finished, oldest first. */
+function annotatedReads(): Set<string> {
+  const globals = globalThis as Record<symbol, unknown>;
+  return (globals[ANNOTATED_READS_SYMBOL] ??= new Set<string>()) as Set<string>;
+}
 
 /**
  * Hash a line of content: SHA-256 truncated to 8 hex chars, computed on the
@@ -8098,33 +8120,47 @@ export function annotateLine(lineNumber: number, content: string): string {
  * Annotate raw file content with per-line numbers and hashes.
  *
  * Every line is numbered, also one that looks like a read notice: the caller
- * takes Pi's own notice off first. Already-annotated lines pass through
- * unchanged, so re-annotation is idempotent.
+ * takes Pi's own notice off first. A line that already looks annotated is
+ * numbered too, because a file can hold a saved read.
  *
  * @param content - Raw file content (newline-separated).
  * @param startLine - 1-based line number of the first line (offset reads).
  */
 export function annotateContent(content: string, startLine = 1): string {
   return content.split('\n')
-    .map((line, i) => (isAnnotatedLine(line) ? line : annotateLine(startLine + i, line)))
+    .map((line, i) => annotateLine(startLine + i, line))
     .join('\n');
 }
 
 /**
  * Return how many lines of the file a read shows, before any notice Pi adds.
  *
- * The number comes from Pi's result details and the call's own range, never
- * from the text: file content can look exactly like one of Pi's notices.
+ * The number comes from Pi's result details and the call's own range, not from
+ * the text: file content can look exactly like one of Pi's notices. A negative
+ * limit is the exception. Pi takes it from the end of the file and then always
+ * adds its notice, so the last line is Pi's own and gives the file's length.
  * Infinity means the read stopped nowhere, so all of its text is file content.
  */
-function countShownLines(input: Record<string, unknown> | undefined, details: unknown): number {
+function countShownLines(
+  input: Record<string, unknown> | undefined,
+  details: unknown,
+  text: string,
+): number {
   const truncation = (details as
     { truncation?: { truncated: boolean; outputLines: number } } | undefined)?.truncation;
   if (truncation?.truncated) return truncation.outputLines;
   if (typeof input?.limit !== 'number') return Infinity;
   // Pi slices with the raw numbers, so a fraction only drops out at the ends.
   const start = typeof input.offset === 'number' ? Math.max(0, input.offset - 1) : 0;
-  return Math.max(0, Math.floor(start + input.limit) - Math.floor(start));
+  const end = start + input.limit;
+  if (input.limit < 0) {
+    const remaining = MORE_LINES_NOTICE_RE.exec(text)?.[1];
+    // Pi drops the fraction, so an end above -1 is 0 and selects nothing.
+    if (remaining === undefined || end > -1) return 0;
+    const total = Math.round(Number(remaining) + end);
+    return Math.max(0, total + Math.trunc(end) - Math.floor(start));
+  }
+  return Math.max(0, Math.floor(end) - Math.floor(start));
 }
 
 /**
@@ -8156,15 +8192,12 @@ export function annotateRead(
   const isCurrent = rest !== undefined &&
     (notice !== '' || shown.length === rest.length) &&
     shown.every((line, i) => line === rest[i]);
+  const annotated = annotateContent(content, startLine) + notice;
   if (fileLines !== undefined && isCurrent) {
-    // Every shown line is file content, so all are numbered, also one that looks annotated.
-    const annotated = shown.map((line, i) => annotateLine(startLine + i, line));
-    return `${annotated.join('\n')}${notice}\n\n` +
+    return `${annotated}\n\n` +
       `[edit_lines: pass line_count=${fileLines.length} for this file.]`;
   }
-  // Two copies of this hook can see one read, so a finished result stays as it is.
-  if (isAnnotatedLine(text) && LINE_COUNT_NOTICE_RE.test(text)) return text;
-  return annotateContent(content, startLine) + notice;
+  return annotated;
 }
 
 /**
@@ -8393,6 +8426,7 @@ export function registerHashVerifiedEdits(pi: ExtensionAPI): HashVerifiedEditSta
       event: 'tool_result',
       handler: (
         event: {
+          toolCallId: string;
           toolName: string;
           isError: boolean;
           input?: Record<string, unknown>;
@@ -8432,6 +8466,9 @@ export function registerHashVerifiedEdits(pi: ExtensionAPI): HashVerifiedEditSta
       (c): c is { type: 'text'; text: string } => c.type === 'text' && typeof c.text === 'string',
     );
     if (!textContent) return;
+    // Two copies of this hook can see one read, so a finished result stays as it is.
+    const finished = annotatedReads();
+    if (finished.has(annotatedReadKey(event.toolCallId, textContent.text))) return;
     const offset = event.input?.offset;
     // Pi drops the fraction of an offset and reads from line 1 below that.
     const startLine = typeof offset === 'number' ? Math.max(1, Math.floor(offset)) : 1;
@@ -8448,9 +8485,14 @@ export function registerHashVerifiedEdits(pi: ExtensionAPI): HashVerifiedEditSta
       textContent.text,
       fileText,
       startLine,
-      countShownLines(event.input, event.details),
+      countShownLines(event.input, event.details, textContent.text),
     );
     if (annotated === textContent.text) return;
+    finished.add(annotatedReadKey(event.toolCallId, annotated));
+    for (const oldest of finished) {
+      if (finished.size <= ANNOTATED_READ_MEMORY) break;
+      finished.delete(oldest);
+    }
     stats.readsAnnotated++;
     return {
       content: event.content.map((c) =>

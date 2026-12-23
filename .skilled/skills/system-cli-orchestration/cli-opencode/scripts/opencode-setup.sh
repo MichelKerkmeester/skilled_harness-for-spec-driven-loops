@@ -25,7 +25,7 @@ fi
 
 readonly SCRIPT_NAME="${0##*/}"
 
-readonly V2_PKG="@opencode/cli@2.5.1"
+readonly V2_PKG="@opencode/cli@2.6.7"
 
 # Every path derives from HOME, so a throwaway HOME isolates the whole run
 readonly PREFIX="$HOME/.local"

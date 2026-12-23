@@ -1,12 +1,12 @@
 ---
 title: "CO-033 -- Deep-review command-owned audit loop"
 description: "This scenario validates the deep-review loop for `CO-033`. It focuses on confirming `/deep:review:auto` (never a raw `--agent deep-review` dispatch) drives a single audit iteration against a pre-bound spec packet and persists the real packet-local JSONL/findings-registry state."
-version: 1.4.7.0
+version: 1.4.8.0
 ---
 
 # CO-033 -- Deep-review command-owned audit loop
 
-**Version note.** This scenario targets OpenCode 2 (pinned at 2.5.1). `run` has no flag for a registered command, so a command runs through the server API (`POST /api/session/{id}/command`) instead.
+**Version note.** This scenario targets OpenCode 2 (pinned at 2.6.7). `run` has no flag for a registered command, so a command runs through the server API (`POST /api/session/{id}/command`) instead.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-033`.
 

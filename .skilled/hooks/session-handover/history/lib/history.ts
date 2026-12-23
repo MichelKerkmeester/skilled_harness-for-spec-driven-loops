@@ -119,6 +119,8 @@ export type HistoryMetadata = {
   tools: string[];
   files: string[];
   failed: boolean;
+  /** Ids of the calls the store holds no result for. Absent when every call has one. */
+  callsWithoutResult?: string[];
 };
 
 /** A paired tool result. */
@@ -159,8 +161,7 @@ export type HistoryProjectionErrorCode =
   | 'DUPLICATE_TOOL_CALL'
   | 'ORPHAN_TOOL_RESULT'
   | 'DUPLICATE_TOOL_RESULT'
-  | 'MISMATCHED_TOOL_RESULT'
-  | 'INCOMPLETE_TOOL_RESULTS';
+  | 'MISMATCHED_TOOL_RESULT';
 
 /** A pairing violation found while projecting an adapter entry list. */
 export class HistoryProjectionError extends Error {
@@ -174,7 +175,7 @@ export class HistoryProjectionError extends Error {
 }
 
 export type HistoryProjectionOptions = {
-  /** Restore paths may keep an exchange that a live refresh would reject. */
+  /** Restore paths may keep an unfinished last exchange that a live refresh leaves out. */
   recoverIncomplete?: boolean;
   /** Saved entry IDs already classified as interrupted during a restore. */
   interruptedEntryIds?: ReadonlySet<string>;
@@ -231,10 +232,13 @@ export function metadataFor(
   const seenFiles = new Set<string>();
   const calls = content.filter(isToolCallBlock);
   for (const call of calls) collectFiles(call.arguments, files, seenFiles);
+  const answered = new Set(results.map((result) => result.toolCallId));
+  const callsWithoutResult = calls.filter((call) => !answered.has(call.id)).map((call) => call.id);
   return {
     tools: calls.map((call) => call.name),
     files,
     failed: interruptedByRestore || results.some((result) => result.isError === true),
+    ...(callsWithoutResult.length === 0 ? {} : { callsWithoutResult }),
   };
 }
 
@@ -245,9 +249,10 @@ export function metadataFor(
 /**
  * Project a neutral entry list without mutation.
  *
- * Tool calls and results are validated as a pair before any item is emitted, so
- * a caller never receives a partially paired turn. A saved incomplete exchange
- * is kept only when a restore path explicitly asks for it.
+ * A result has to belong to a call of the turn before it, or the whole list is
+ * refused. A call the store holds no result for keeps its turn, and the turn's
+ * metadata names it. An unfinished exchange at the end is left out unless a
+ * restore path explicitly asks for it.
  */
 export function projectHistoryEntries(
   entries: readonly HistoryEntry[],
@@ -298,14 +303,12 @@ export function projectHistoryEntries(
       resultIndex++;
     }
 
-    const interruptedByRestore = seenIds.size !== expectedIds.size
+    const isIncomplete = seenIds.size !== expectedIds.size;
+    const interruptedByRestore = isIncomplete
       && (options.recoverIncomplete === true || options.interruptedEntryIds?.has(entry.id) === true);
-    if (seenIds.size !== expectedIds.size && !interruptedByRestore) {
-      // A branch can end mid-exchange; only an exchange followed by more
-      // entries proves an incomplete live projection rather than a live tail.
-      if (resultIndex === entries.length) break;
-      throw new HistoryProjectionError('INCOMPLETE_TOOL_RESULTS');
-    }
+    // A live branch can end mid-exchange, and that exchange is not history yet.
+    // One followed by more entries never gets its result, so it is kept as it is.
+    if (isIncomplete && !interruptedByRestore && resultIndex === entries.length) break;
 
     items.push({
       id: entry.id,

@@ -1,5 +1,5 @@
 {
-  "corpusHash": "ccba624dcf6cb3cac9a35ecf80211883f642e0b657b42dbe9c3de769c3433ad7",
+  "corpusHash": "78f085001ae5c13ee0805ea6f30663484aa57b2ebb768d8838c62505f1e93cf5",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31344,
+  "includedPathCount": 31356,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -6674,6 +6674,7 @@
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v1.5.9.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.0.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.1.0.md",
+    ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.10.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.2.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.3.0.md",
     ".skilled/skills/system-cli-orchestration/cli-opencode/changelog/v2.0.4.0.md",
@@ -8114,6 +8115,7 @@
     ".skilled/skills/system-skilled-bots/changelog/v1.1.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.0.0.md",
     ".skilled/skills/system-skilled-bots/changelog/v1.2.1.0.md",
+    ".skilled/skills/system-skilled-bots/changelog/v1.2.2.0.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/activity/activity-report.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/apps/per-bot-apps.md",
     ".skilled/skills/system-skilled-bots/feature-catalog/conversations/bot-conversations.md",
@@ -11025,6 +11027,11 @@
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry/plan.md",
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry/spec.md",
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry/tasks.md",
+    "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/acceptance-criteria.md",
+    "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/implementation-summary.md",
+    "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/plan.md",
+    "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/spec.md",
+    "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/tasks.md",
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/decision-record.md",
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/review-archive/20261115T173303Z/fanout-attribution.md",
     "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/review-archive/20261115T173303Z/review-report.md",
@@ -22297,6 +22304,11 @@
     "specs/system-skilled-bots/009-tsconfig-load-hole/plan.md",
     "specs/system-skilled-bots/009-tsconfig-load-hole/spec.md",
     "specs/system-skilled-bots/009-tsconfig-load-hole/tasks.md",
+    "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/decision-record.md",
+    "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/implementation-summary.md",
+    "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/plan.md",
+    "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/spec.md",
+    "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/tasks.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/decision-record.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/goal.md",
@@ -31368,7 +31380,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "fe237a6520a2f581a9f47d1353069ee00b41f0a4f9c9bb4b0c107bc624b96751",
+  "manifestHash": "a7db8fce2fb5cda818bbdd66e0269ca27e34a13ea7a86f719948610302bcfa5a",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -33580,6 +33592,10 @@
     },
     {
       "path": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/012-opencode-model-carry/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/hooks-plugins-extensions/session-handover/001-history-lookup-handover-integration/013-split-message-and-missing-results/scratch",
       "reason": "excluded directory"
     },
     {
@@ -41760,6 +41776,10 @@
     },
     {
       "path": "specs/system-skilled-bots/009-tsconfig-load-hole/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/scratch",
       "reason": "excluded directory"
     },
     {

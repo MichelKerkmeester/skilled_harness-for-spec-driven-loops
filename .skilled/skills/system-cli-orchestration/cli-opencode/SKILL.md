@@ -2,7 +2,7 @@
 name: cli-opencode
 description: "OpenCode CLI orchestrator: external dispatch, in-OpenCode parallel sessions, cross-AI handback with full runtime context."
 allowed-tools: [Bash, Read, Glob, Grep]
-version: 2.0.9.0
+version: 2.0.10.0
 ---
 
 # OpenCode CLI Orchestrator - Full-Runtime Cross-AI Dispatch
@@ -75,8 +75,8 @@ A single dispatch on an `opencode-go` model goes through the shared runtime's `.
 
 ### Prerequisites
 
-**Pinned version.** The repository pins OpenCode 2 at 2.5.1, and the setup helper installs that pin unless a newer 2.x release is already there.
-Flag and provider observations naming 2.0.32 or 2.3.2 were read on that release, not re-read on 2.5.1.
+**Pinned version.** The repository pins OpenCode 2 at 2.6.7, and the setup helper installs that pin unless a newer 2.x release is already there.
+Flag and provider observations naming 2.0.32, 2.3.2 or 2.5.1 were read on that release, not re-read on 2.6.7.
 Two subcommands moved in 2.3.0: credentials are under `opencode auth`, and agents are listed by `opencode debug agents`.
 A binary that reports any major other than 2 is `unknown`, and a deep-loop lineage refuses it.
 The install reference is [`references/install-and-versions.md`](./references/install-and-versions.md).
@@ -86,7 +86,7 @@ The resolver probes `opencode` on `PATH`. `OPENCODE_BIN` names a different binar
 ```bash
 # Binary pick and version check: references/install-and-versions.md §4-5.
 OC=${OPENCODE_BIN:-opencode}
-"$OC" --version   # any 2.x is OpenCode 2. The pin is 2.5.1. Another major is unknown, and a deep-loop lineage refuses it
+"$OC" --version   # any 2.x is OpenCode 2. The pin is 2.6.7. Another major is unknown, and a deep-loop lineage refuses it
 
 # Self-invocation guard. OPENCODE_API_KEY is a provider key an operator exports, not a session marker.
 # The awk lists variable names only, because the preflight refuses `env` and a name check needs no value.
@@ -185,7 +185,7 @@ Cross-repo dispatch starts in the target directory, and `--server <url>` points 
 
 ### ✅ ALWAYS
 
-1. Verify OpenCode CLI is installed before first invocation. Confirm the version baseline for OpenCode 2 (pinned at 2.5.1), with drift handling per `references/cli-reference.md` §9.
+1. Verify OpenCode CLI is installed before first invocation. Confirm the version baseline for OpenCode 2 (pinned at 2.6.7), with drift handling per `references/cli-reference.md` §9.
 2. **Run the self-invocation guard before dispatch** (ADR-001): Layer 1 env-var lookup for any `OPENCODE_*` other than `OPENCODE_API_KEY`, Layer 2 process-ancestry probe for `opencode` parent, Layer 3 `~/.opencode/state/<id>/lock` probe. Trip on ANY positive. Refuse unless the prompt has explicit parallel-session keywords.
 3. Pin model, effort, format and working directory explicitly.
    - Default: `-m opencode-go/deepseek-v4.1-flash#max --format json` with a start-in-directory `cd`.
@@ -267,7 +267,7 @@ Cross-repo dispatch starts in the target directory, and `--server <url>` points 
 
 1. OpenCode CLI is not installed and user has not acknowledged (provide `brew install opencode` or `curl -fsSL https://opencode.ai/v2/install | bash`).
 2. Operator asks for a share URL. `run` has no share flag, so say there is no URL to publish.
-3. Binary version differs from the OpenCode 2 (pinned at 2.5.1) baseline. Run `opencode --version` and `run --help`, then surface drift and require approval.
+3. Binary version differs from the OpenCode 2 (pinned at 2.6.7) baseline. Run `opencode --version` and `run --help`, then surface drift and require approval.
 4. Smart router cannot map the prompt to one of the three use cases. Surface the disambiguation checklist from UNKNOWN_FALLBACK.
 5. Self-invocation guard trips AND the prompt is ambiguous. Surface the refusal with three remediation options (sibling cli-* / fresh shell / parallel-session keywords).
 

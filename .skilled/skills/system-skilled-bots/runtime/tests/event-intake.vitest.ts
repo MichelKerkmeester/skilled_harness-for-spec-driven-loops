@@ -1043,14 +1043,14 @@ describe('WF-17 poll reconcile shares one key with the webhook', () => {
     return world;
   }
 
-  it('webhook first then poll yields one request and one duplicate', () => {
+  it('webhook first then poll yields one request and one duplicate', async () => {
     const w = reconcileWorld();
     const body = fixture('clickup-task-status.json');
 
     const hook = handleIntakeEvent(contextFor(w, 'clickup'), body, { 'x-signature': sign(body) });
     expect(hook.body.bots).toEqual([{ botId: 'reconcile-bot', outcome: 'enqueued', requestId: expect.any(String) }]);
 
-    const polled = reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY]);
+    const polled = await reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY]);
     expect(polled).toEqual({
       ok: true,
       value: [{ botId: 'reconcile-bot', eventId: 'status:1vj37mc:1642734631523', outcome: 'duplicate', requestId: expect.any(String) }],
@@ -1062,10 +1062,10 @@ describe('WF-17 poll reconcile shares one key with the webhook', () => {
     expect(stored.idempotencyKey).toBe('clickup:7fa3ec74-69a8-4530-a251-8a13730bd204:2800763136717140857');
   });
 
-  it('poll first then webhook yields one request and one duplicate', () => {
+  it('poll first then webhook yields one request and one duplicate', async () => {
     const w = reconcileWorld();
 
-    const polled = reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY]);
+    const polled = await reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY]);
     expect(polled).toEqual({
       ok: true,
       value: [{ botId: 'reconcile-bot', eventId: 'status:1vj37mc:1642734631523', outcome: 'enqueued', requestId: expect.any(String) }],
@@ -1109,7 +1109,7 @@ describe('WF-17 poll reconcile shares one key with the webhook', () => {
     expect(inbox(w)).toHaveLength(1);
   });
 
-  it('releases the status-entry marker when the enqueue returns a refusal', () => {
+  it('releases the status-entry marker when the enqueue returns a refusal', async () => {
     const w = reconcileWorld();
     const body = fixture('clickup-task-status.json');
     const inboxDir = queueFolders(w.stateRoot, IDENTITY).inbox;
@@ -1124,24 +1124,24 @@ describe('WF-17 poll reconcile shares one key with the webhook', () => {
     }
 
     expect(readdirSync(queueFolders(w.stateRoot, IDENTITY).seen)).toHaveLength(1);
-    expect(reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY])).toEqual({
+    expect(await reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY])).toEqual({
       ok: true,
       value: [{ botId: 'reconcile-bot', eventId: 'status:1vj37mc:1642734631523', outcome: 'enqueued', requestId: expect.any(String) }],
     });
     expect(inbox(w)).toHaveLength(1);
   });
 
-  it('reconciles only a bot that declares a cron start beside its event start', () => {
+  it('reconciles only a bot that declares a cron start beside its event start', async () => {
     const w = eventWorld();
 
-    expect(reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY])).toEqual({ ok: true, value: [] });
+    expect(await reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY])).toEqual({ ok: true, value: [] });
     expect(inbox(w)).toEqual([]);
   });
 
-  it('skips an entry that does not match or is out of shape', () => {
+  it('skips an entry that does not match or is out of shape', async () => {
     const w = reconcileWorld();
 
-    const polled = reconcileStatusEntries(contextFor(w, 'clickup'), [
+    const polled = await reconcileStatusEntries(contextFor(w, 'clickup'), [
       { ...ENTRY, status: 'to do' },
       { ...ENTRY, taskId: 'a/b' },
       { ...ENTRY, enteredAt: -1 },
@@ -1154,11 +1154,28 @@ describe('WF-17 poll reconcile shares one key with the webhook', () => {
     expect(statusEntryEventId('1vj37mc', 1642734631523)).toBe('status:1vj37mc:1642734631523');
   });
 
-  it('answers a paused bot without enqueueing', () => {
+  it('lets other work in between two entries, so a long backlog does not hold the listener', async () => {
+    const w = reconcileWorld();
+    const seen = new Set<number>();
+    let watching = true;
+    const watch = (): void => {
+      seen.add(inbox(w).length);
+      if (watching) setImmediate(watch);
+    };
+    setImmediate(watch);
+
+    const polled = await reconcileStatusEntries(contextFor(w, 'clickup'), [1, 2, 3, 4].map((n) => ({ ...ENTRY, taskId: `task${n}` })));
+    watching = false;
+
+    expect(polled.ok && polled.value.map((row) => row.outcome)).toEqual(['enqueued', 'enqueued', 'enqueued', 'enqueued']);
+    expect([...seen]).toEqual(expect.arrayContaining([1, 2, 3]));
+  });
+
+  it('answers a paused bot without enqueueing', async () => {
     const w = reconcileWorld();
     setSwitch(w.stateRoot, IDENTITY, 'reconcile-bot', 'paused');
 
-    const polled = reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY]);
+    const polled = await reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY]);
     expect(polled).toEqual({
       ok: true,
       value: [{ botId: 'reconcile-bot', eventId: 'status:1vj37mc:1642734631523', outcome: 'paused', requestId: null }],
@@ -1210,11 +1227,11 @@ describe('WF-17 poll reconcile shares one key with the webhook', () => {
     expect(readdirSync(queueFolders(w.stateRoot, IDENTITY).seen)).toHaveLength(1);
   });
 
-  it('answers a disabled bot without enqueueing', () => {
+  it('answers a disabled bot without enqueueing', async () => {
     const w = reconcileWorld();
     setSwitch(w.stateRoot, IDENTITY, 'reconcile-bot', 'disabled');
 
-    const polled = reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY]);
+    const polled = await reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY]);
     expect(polled).toEqual({
       ok: true,
       value: [{ botId: 'reconcile-bot', eventId: 'status:1vj37mc:1642734631523', outcome: 'disabled', requestId: null }],
@@ -1310,12 +1327,12 @@ describe('WF-17 poll reconcile shares one key with the webhook', () => {
     expect(pollStartExpressions(botWorld().checkoutRoot, 'clickup')).toEqual([]);
   });
 
-  it('leaves a bot whose poll start breaks the floor out of the poll', () => {
+  it('leaves a bot whose poll start breaks the floor out of the poll', async () => {
     const w = botWorld();
     writeBot(w, 'reconcile-bot', RECONCILE_BOT.replace('*/30 * * * *', '* * * * *'));
 
     expect(pollStartExpressions(w.checkoutRoot, 'clickup')).toEqual([]);
-    expect(reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY])).toEqual({ ok: true, value: [] });
+    expect(await reconcileStatusEntries(contextFor(w, 'clickup'), [ENTRY])).toEqual({ ok: true, value: [] });
     expect(inbox(w)).toEqual([]);
   });
 });

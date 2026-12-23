@@ -682,16 +682,17 @@ function reconcilingBots(checkoutRoot: string, provider: IntakeProvider, now: Da
  *
  * The poll leg runs inside the operator-side intake and never in a bot or a
  * precheck. Each entry is enqueued under the shared key, so its seen marker
- * is the status-entry marker the webhook leg claims.
+ * is the status-entry marker the webhook leg claims. The listener's process
+ * runs this pass too, so it answers webhooks between two entries.
  *
  * @param context - The provider's facts, the queue and the clock, without a signing secret.
  * @param entries - The status entries the poll found, in the order it found them.
  * @returns One result per bot the entries reached, or a refusal when a request could not be built or enqueued.
  */
-export function reconcileStatusEntries(
+export async function reconcileStatusEntries(
   context: Omit<IntakeContext, 'secret'>,
   entries: readonly StatusEntry[],
-): Result<ReconcileResult[]> {
+): Promise<Result<ReconcileResult[]>> {
   const provider = context.adapter.provider;
   if (provider !== 'clickup') return { ok: true, value: [] };
 
@@ -699,6 +700,8 @@ export function reconcileStatusEntries(
   const results: ReconcileResult[] = [];
 
   for (const entry of entries) {
+    // Each entry writes files synchronously, so a long backlog would hold every webhook until its end.
+    await new Promise<void>((resolve) => { setImmediate(resolve); });
     const eventId = statusEntryEventId(entry.taskId, entry.enteredAt);
     if (eventId === null) continue;
     if (typeof entry.status !== 'string') continue;

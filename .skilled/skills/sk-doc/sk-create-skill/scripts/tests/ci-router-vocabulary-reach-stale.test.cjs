@@ -46,7 +46,7 @@ function makeSkill(t, routerBlock, hubRouter) {
   return { dir, skill };
 }
 
-function run({ dir, skill }, staleCalls, waitMs, extra = []) {
+function reachEnv({ dir }, staleCalls, waitMs) {
   const env = {
     ...process.env,
     ROUTER_REACH_ADVISOR: path.join(dir, 'advisor.cjs'),
@@ -57,8 +57,12 @@ function run({ dir, skill }, staleCalls, waitMs, extra = []) {
     ROUTER_REACH_STALE_POLL_MS: '50',
   };
   delete env.CI;
-  return spawnSync(process.execPath, [CHECK, '--skill', skill, '--concurrency', '1', ...extra],
-    { encoding: 'utf8', env, timeout: 60000 });
+  return env;
+}
+
+function run(fixture, staleCalls, waitMs, extra = []) {
+  return spawnSync(process.execPath, [CHECK, '--skill', fixture.skill, '--concurrency', '1', ...extra],
+    { encoding: 'utf8', env: reachEnv(fixture, staleCalls, waitMs), timeout: 60000 });
 }
 
 const TWO_PHRASES = '\n    "ALPHA": {"weight": 4, "keywords": ["alpha phrase", "beta phrase"]},\n';
@@ -90,4 +94,16 @@ test('a stage-one-only hub is probed with the phrases of its hub-router.json', (
   const result = run(fixture, 0, 1000, ['--json']);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(JSON.parse(result.stdout)[0].declared, 1);
+});
+
+// The reader starts late, so the report outgrows the pipe and the check ends while a part of it still waits.
+test('a report longer than a pipe holds arrives whole at a slow reader', (t) => {
+  const phrases = Array.from({ length: 40 }, (_, i) => `"phrase ${i}"`).join(', ');
+  const fixture = makeSkill(t, `\n    "ALPHA": {"weight": 4, "keywords": [${phrases}]},\n`);
+  const status = path.join(fixture.dir, 'status');
+  const result = spawnSync('/bin/sh', ['-c', '{ "$1" "$2" --skill "$3" --concurrency 4 --json; echo $? > "$4"; } | { sleep 4; cat; }',
+    'sh', process.execPath, CHECK, fixture.skill, status],
+  { encoding: 'utf8', env: { ...reachEnv(fixture, 0, 0), REACH_TEST_SKILL: 'x'.repeat(5000) }, timeout: 60000 });
+  assert.equal(JSON.parse(result.stdout)[0].unreachable.length, 40);
+  assert.equal(fs.readFileSync(status, 'utf8').trim(), '1');
 });

@@ -66,10 +66,12 @@ A failed operation throws one of these classes. Map its code to the adapter's ow
 
 | Error class | Codes | Meaning |
 |---|---|---|
-| `HistoryProjectionError` | `DUPLICATE_TOOL_CALL`, `ORPHAN_TOOL_RESULT`, `DUPLICATE_TOOL_RESULT`, `MISMATCHED_TOOL_RESULT`, `INCOMPLETE_TOOL_RESULTS` | The adapter entry list is not a paired transcript |
+| `HistoryProjectionError` | `DUPLICATE_TOOL_CALL`, `ORPHAN_TOOL_RESULT`, `DUPLICATE_TOOL_RESULT`, `MISMATCHED_TOOL_RESULT` | The adapter entry list is not a paired transcript |
 | `HistoryNavigatorError` | `INVALID_HISTORY_NAVIGATOR_INPUT`, `UNKNOWN_HISTORY_ANCHOR`, `UNKNOWN_HISTORY_ID` | The request is out of bounds or names something not public |
 | `HistoryPageError` | `INVALID_PAGE_INPUT`, `UNKNOWN_HISTORY_ID`, `UNKNOWN_HISTORY_PART`, `PART_TOO_LARGE` | The part or the mode cannot answer the read |
 | `HistoryResponseError` | `HISTORY_REPLY_TOO_LARGE`, `HISTORY_REPLY_UNSERIALIZABLE` | The reply would exceed the cap or cannot be serialized |
+
+A tool call the store holds no result for raises no error. Its turn is kept, and `metadata.callsWithoutResult` lists the ids of such calls. The key is absent when every call has a result. An unfinished exchange at the end of the list is left out, because its result may still arrive.
 
 ### The four operations
 

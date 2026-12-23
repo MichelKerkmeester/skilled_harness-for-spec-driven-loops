@@ -556,7 +556,7 @@ const LEG_PREFLIGHT = {
   'opencode-go-flash': {
     binary: 'opencode',
     versionKind: 'opencode-v2',
-    baselineVersion: '2.5.1',
+    baselineVersion: '2.6.7',
     helpArgs: ['run', '--help'],
     flags: ['--standalone', '-m', '--auto', '--format'],
   },

@@ -1,12 +1,12 @@
 ---
 title: "CO-017 -- Ultra-think multi-strategy planning"
 description: "This scenario validates the ai-council scoped-write agent for `CO-017`. It focuses on confirming `--agent orchestrate` dispatching `@ai-council` (mode: subagent) produces multiple distinct strategies scored across a rubric and respects the scoped-write constraint (writes ONLY under the pre-bound packet's `ai-council/**` subtree, no writes elsewhere)."
-version: 1.4.15.0
+version: 1.4.16.0
 ---
 
 # CO-017 -- Ultra-think multi-strategy planning
 
-**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. On OpenCode 2.0.32, `--agent <slug>` runs the session as that agent, and an unknown slug exits 1. How the agent then routes subagents is untested there.
+**Version note.** These commands target OpenCode 2 (pinned at 2.6.7). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. On OpenCode 2.0.32, `--agent <slug>` runs the session as that agent, and an unknown slug exits 1. How the agent then routes subagents is untested there.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-017`.
 

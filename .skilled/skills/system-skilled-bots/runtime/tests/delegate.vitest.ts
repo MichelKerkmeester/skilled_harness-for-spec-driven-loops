@@ -18,6 +18,8 @@ import { deliveryMessage } from '../lib/delivery.js';
 import { mapDelegatedPullRequest } from '../lib/event-intake.js';
 import { pullRequestLine, readRunRecord, vendorFacts, writeRunRecord } from '../lib/run-record.js';
 import { readRepoConfig } from '../lib/repo-config.js';
+import { enqueueRequest } from '../lib/request-queue.js';
+import { buildRequest } from '../lib/request-record.js';
 import { runBot, specValidatorPath } from '../lib/runner.js';
 import { requestStop, STOPPED_BY_OPERATOR } from '../lib/run-control.js';
 import { identityStatePaths } from '../lib/state-root.js';
@@ -330,11 +332,44 @@ describe('what follows a hand-off', () => {
     expect(skips(world, outcome)).toEqual([['postcheck', 'handed-off'], ['spec-validate', 'handed-off']]);
   });
 
-  it('still runs the postcheck of a task the vendor reported finished', async () => {
-    const world = delegateWorld({ enabled: true });
-    const bot = DELEGATE_CODEX_BOT.replace('id: delegate-codex', 'id: finished-cloud').replace('isolation: shared', 'isolation: shared\npostcheck: exit 1');
-    writeBot(world, 'finished-cloud', bot);
-    expect(await runBot(world.input('finished-cloud'))).toMatchObject({ kind: 'failed', reason: 'postcheck-failed' });
+  it('starts one vendor task and judges nothing here when the vendor reports its task finished', async () => {
+    const binDir = tempDir('delegate-counting-codex-');
+    const log = join(binDir, 'starts');
+    const wrapper = join(binDir, 'codex');
+    writeFileSync(wrapper, `#!/bin/sh\ncase "$*" in *--cloud*) echo start >> ${JSON.stringify(log)} ;; esac\nexec ${JSON.stringify(join(FAKES, 'codex'))} "$@"\n`);
+    chmodSync(wrapper, 0o755);
+    const world = delegateWorld({ enabled: true, extraEnv: { PATH: fakesPath(binDir) } });
+    const judged = join(world.home, 'judged');
+    writeBot(world, 'finished-cloud', DELEGATE_CODEX_BOT
+      .replace('id: delegate-codex', 'id: finished-cloud')
+      .replace('trigger: {kind: manual}', ['routine:', '  what: the tidy notes', '  starts:', '    - {kind: manual}', '  does: act', '  until: the notes are tidy', `  until_check: touch ${judged}; exit 1`, '  continue: 3'].join('\n'))
+      .replace('isolation: shared', `isolation: shared\npostcheck: touch ${judged}; exit 1`));
+    const outcome = await runBot(world.input('finished-cloud'));
+    const drained = await drain(world);
+    if (!drained.ok) throw new Error(drained.reason);
+    expect(outcome).toMatchObject({ kind: 'completed', handedOff: true });
+    expect(recordOf(world, outcome).evidence.vendorState).toBe('finished');
+    expect(drained.value.lines).toEqual([]);
+    expect(readFileSync(log, 'utf8').trim().split('\n')).toEqual(['start']);
+    expect(existsSync(judged)).toBe(false);
+    expect(skips(world, outcome)).toEqual([['postcheck', 'handed-off'], ['until-check', 'handed-off']]);
+  });
+
+  it('sets a queued start with an unknown end aside instead of starting the vendor again', async () => {
+    const binDir = tempDir('delegate-unknown-');
+    const log = join(binDir, 'starts');
+    const wrapper = join(binDir, 'claude');
+    writeFileSync(wrapper, `#!/bin/sh\necho start >> ${JSON.stringify(log)}\n${JSON.stringify(join(FAKES, 'claude'))} "$@"\nexit 3\n`);
+    chmodSync(wrapper, 0o755);
+    const world = delegateWorld({ enabled: true, extraEnv: { PATH: fakesPath(binDir) } });
+    const queued = buildRequest({ workflowId: 'delegate-claude', source: 'test', key: 'unknown-end', origin: 'test', target: { identity: IDENTITY, path: world.checkoutRoot } });
+    if (!queued.ok) throw new Error(queued.reason);
+    expect(enqueueRequest(world.stateRoot, queued.value).ok).toBe(true);
+    const drained = await drain(world);
+    if (!drained.ok) throw new Error(drained.reason);
+    expect(drained.value.lines).toMatchObject([{ outcome: 'quarantined', reason: 'started-unknown' }]);
+    expect(entries(queueOf(world).inbox)).toEqual([]);
+    expect(readFileSync(log, 'utf8').trim().split('\n')).toEqual(['start']);
   });
 
   it('shows the hand-off, the pending pull request and the vendor page until the pull request opens', async () => {

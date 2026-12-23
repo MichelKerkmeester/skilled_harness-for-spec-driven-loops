@@ -1,12 +1,12 @@
 ---
 title: "CO-015 -- Review agent security audit"
 description: "This scenario validates the review agent for `CO-015`. It focuses on confirming `--agent review` produces a structured P0/P1/P2-tagged security review of a target file with file:line citations."
-version: 1.4.13.0
+version: 1.4.14.0
 ---
 
 # CO-015 -- Review agent security audit
 
-**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. On OpenCode 2.0.32, `--agent <slug>` runs the session as that agent, and an unknown slug exits 1.
+**Version note.** These commands target OpenCode 2 (pinned at 2.6.7). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. On OpenCode 2.0.32, `--agent <slug>` runs the session as that agent, and an unknown slug exits 1.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-015`.
 
