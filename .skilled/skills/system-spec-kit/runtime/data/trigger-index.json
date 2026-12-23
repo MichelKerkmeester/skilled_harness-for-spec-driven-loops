@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0e75b8ff3a796b70c03b4ded17a08f81e643fc32ad398459e3295a033835eed2",
+  "manifestHash": "ef8d92766b8c13db31b70ea85bfaab4cef08d7a2ca8f30cb065f9af5c0baaf61",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -3863,6 +3863,7 @@
     "2c75b93c17": ".skilled/skills/sk-git/changelog/v1.11.12.0.md",
     "2c7ac400e4": "specs/sk-doc/authoring-modes-and-playbooks/007-playbook-run-recording/003-hub-reports-destination/plan.md",
     "2c7ede1371": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/000-release-and-program-cleanup/changelog-005-002-stress-test-pattern-documentation.md",
+    "2c80147acd": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal/implementation-summary.md",
     "2c857dddb7": ".skilled/skills/system-skilled-advisor/changelog/v0.18.6.0.md",
     "2c861ea67d": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/039-hop-dialog-goal-title/015-wrapper-start-checksum/implementation-summary.md",
     "2c8c24a3d2": "specs/system-skilled-bots/005-bots-refinement-research/026-hapimatic-recs-build/003-chat-search-wrapped-rows/tasks.md",
@@ -7715,6 +7716,7 @@
     "58560dde9d": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/002-release-readiness-deep-review-audits/005-mcp-tool-schema-governance-audit/review-report.md",
     "5856f0d232": "specs/system-cli-orchestration/runtime-lifecycle/004-cli-mistral-vibe-creation/021-vibe-hook-docs-correction/plan.md",
     "585d1a0e8a": "specs/system-skilled-advisor/routing-and-scoring/008-command-surfacing-build/015-health-default-and-brief-refinements/implementation-summary.md",
+    "585fa4bf62": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal/spec.md",
     "586077c441": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/019-risky-followup-remediation/002-command-rollout-mode-resolution/tasks.md",
     "5861ebc281": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/003-spec-folder-tooling/016-research-recommendations/015-lane-rules-as-heal-modes/acceptance-criteria.md",
     "5864cb94db": "specs/sk-doc/authoring-modes-and-playbooks/005-skill-readability-refinement/005-mcp-tooling/009-mcp-refero/goal.md",
@@ -18724,6 +18726,7 @@
     "d517993748": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/001-on-write-quality/004-schema-warn-to-error/tasks.md",
     "d517de911a": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/006-generated-metadata-build/004-metadata-validator-status-enum/spec.md",
     "d5182a7c57": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/004-code-index-stack/010-daemon-resilience/implementation-summary.md",
+    "d51f1ea954": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal/tasks.md",
     "d51f6c882e": "specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/003-docs-pictures-and-merge/tasks.md",
     "d52198a560": "specs/sk-code/hub-architecture/005-private-surface-skills/007-shared-references-and-detection-order/tasks.md",
     "d522bbec1d": "specs/system-speckit/runtime-and-release/004-v4-release-line-research/025-root-readme-rewrite/plan.md",
@@ -22159,6 +22162,7 @@
     "fc6a4f8410": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/002-architecture-and-contracts/goal.md",
     "fc6bc2bef1": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/019-doctor-test-environment-research/tasks.md",
     "fc6e6aa216": "specs/sk-doc/authoring-modes-and-playbooks/007-playbook-run-recording/002-playbook-marker-backfill/goal.md",
+    "fc7119f78d": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal/plan.md",
     "fc751ae242": ".skilled/skills/system-deep-loop/changelog/v2.0.1.0.md",
     "fc75471f94": "specs/system-deep-loop/review-lineage/001-review-and-cli-lineage/002-review-state-init-and-dispatch/implementation-summary.md",
     "fc756796f7": "specs/sk-code/verification-guards/001-code-conformance-alignment/001-conformance-rulings-and-gate-repair/plan.md",
@@ -119967,6 +119971,9 @@
     "phase 8 playbook run in worktree": [
       "5f76bf20dd"
     ],
+    "phase 8 pool removal": [
+      "585fa4bf62"
+    ],
     "phase 8 project scoped state": [
       "91be3a0284"
     ],
@@ -123507,6 +123514,18 @@
     ],
     "ponytail sk code findings": [
       "266b1dceff"
+    ],
+    "pool removal": [
+      "585fa4bf62"
+    ],
+    "pool removal implementation summary": [
+      "2c80147acd"
+    ],
+    "pool removal plan": [
+      "fc7119f78d"
+    ],
+    "pool removal tasks": [
+      "d51f1ea954"
     ],
     "pooled sign test arm": [
       "69b31bd683"

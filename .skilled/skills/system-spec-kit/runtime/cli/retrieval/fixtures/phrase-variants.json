@@ -1,5 +1,5 @@
 {
-  "manifestHash": "0e75b8ff3a796b70c03b4ded17a08f81e643fc32ad398459e3295a033835eed2",
+  "manifestHash": "ef8d92766b8c13db31b70ea85bfaab4cef08d7a2ca8f30cb065f9af5c0baaf61",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -90961,6 +90961,9 @@
     "phase 8 playbook run in worktree": [
       "phase 8 playbook run in worktree"
     ],
+    "phase 8 pool removal": [
+      "phase 8 pool removal"
+    ],
     "phase 8 project scoped state": [
       "phase 8 project scoped state"
     ],
@@ -94283,6 +94286,18 @@
     ],
     "ponytail sk code findings": [
       "ponytail sk-code findings"
+    ],
+    "pool removal": [
+      "pool removal"
+    ],
+    "pool removal implementation summary": [
+      "pool removal implementation summary"
+    ],
+    "pool removal plan": [
+      "pool removal plan"
+    ],
+    "pool removal tasks": [
+      "pool removal tasks"
     ],
     "pooled sign test arm": [
       "pooled sign test arm"
