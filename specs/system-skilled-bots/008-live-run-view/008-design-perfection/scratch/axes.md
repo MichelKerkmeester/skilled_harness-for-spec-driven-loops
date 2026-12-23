@@ -8,7 +8,7 @@ contextType: "implementation"
 ---
 # Axes of the plan against the tests
 
-Read on 2026-12-23. The tests were read and not run. Their result is that of the last gate: @@GATE@@. Files stand in `runtime/tests/`, and those that end in `.rs` in `runtime/bots-tui/tests/`.
+Read on 2026-12-23. The tests were read and not run. Their result is that of the last gate: green on 2026-12-23 at commit 25c56fda56f: type check exit 0, 6,015 runtime tests passed, 10 skipped and 0 failed, and format, lints, tests and release build exit 0, 1,613 app tests passed, 2 ignored and 0 failed. Files stand in `runtime/tests/`, and those that end in `.rs` in `runtime/bots-tui/tests/`.
 
 ## 1. Each value
 

@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T01:05:00Z"
     last_updated_by: "evidence-collector"
     recent_action: "Recorded in ADR-001 what the finished design replaced"
-    next_safe_action: "Run the last gate and the speed check, then close the four open rows"
+    next_safe_action: "Operator tries Ctrl+T in the own terminals"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/follow.rs"
@@ -23,7 +23,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-005-live-view-screen"
       parent_session_id: null
-    completion_pct: 83
+    completion_pct: 100
     open_questions:
       - "Do the operator terminals pass Ctrl+T through"
     answered_questions: []
@@ -42,7 +42,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 005-live-view-screen |
-| **Completed** | Not closed, waits for the last gate |
+| **Completed** | 2026-12-23 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -117,7 +117,8 @@ The reader, the store and the drawing were built in copies of the crate and merg
 | `--test pty_smoke ctrl_t`, 00:30 | 1 passed |
 | Format and lints, 00:28 | Clean, before the design work reached the app |
 | `--test architecture`, 01:48 | 5 passed, 1 failed on two files of phase 008 |
-| Whole crate, `golden` and `gallery` in this state | Not run. Waits for the last gate |
+| Whole crate, `golden` and `gallery` in this state | Last gate of 2026-12-23: 1,613 passed, 0 failed, 2 ignored |
+| Speed check in a release build of commit d7ff66e5d88 | Median 0.58 ms, slowest 1.03 ms of 200 rounds, limit 100 ms |
 <!-- /ANCHOR:verification -->
 
 ---

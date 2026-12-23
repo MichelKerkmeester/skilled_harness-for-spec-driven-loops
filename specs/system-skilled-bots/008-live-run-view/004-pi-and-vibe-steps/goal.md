@@ -76,8 +76,8 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase work | Not closed | `acceptance-criteria.md` on 2026-12-22 reports every row Met |
-| Whole suite | Pending | The closure statement of `acceptance-criteria.md` reports it as not run |
+| Phase work | Done | `acceptance-criteria.md` on 2026-12-22 reports every row Met |
+| Whole suite | Done | 6,015 passed and 0 failed in the last gate of 2026-12-23 |
 
 ### Deviations and findings
 

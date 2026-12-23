@@ -38,7 +38,7 @@
       "directive"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -55,155 +55,10 @@
       "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/acceptance-criteria.md",
       "scratch/built-names.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "terminal-screen.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "tests/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "built-names.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/008-live-run-view/005-live-view-screen/scratch/built-names.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots-runtime.yml",
-        "kind": "config",
-        "path": ".github/workflows/bots-runtime.yml",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement While",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Worker",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow Key",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Enter Open",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "While a bot works, its page draws one row: `run working`",
     "created_at": "2026-12-22T14:06:35Z",
-    "last_save_at": "2026-12-23T04:35:11.444Z",
+    "last_save_at": "2026-12-23T07:58:46.458Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,14 +70,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cbc03f0922bdae2d05a3ad04a0bdf39ae55674d320d32437e50a5adcf9590984",
+    "source_fingerprint": "sha256:31e53330272e4f0ec09768351c84a7b28ba9c1230ee6edef21b1dbb99a93ba64",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f3d2bc0a05daf2ad8f9d2f9c18e60c8b4035f3eb5538ce3c8204206c544a9607",
+      "spec.md": "ada7231754aba4a90f023adcd48d1c246f6f2d03d5544e0df62694dfb8fb83ab",
       "plan.md": "2c7d29459a6bb0affe18b1ee50b23da9d2a7ac59a8d6e9f98c9f6b9513327bd3",
-      "tasks.md": "fce2fcfd0bcb49dc78e85ff46a5c817c11ea564cc8788cf3bc1e6ef758d29393",
-      "decision-record.md": "1f9fa6d67b80b07a269df638ca93d2b7ad40bd2f405d8fe354a73ced3dbc8e5e",
-      "implementation-summary.md": "4eac6e78fd53177eb29486ab0f869f80232189e18306955297e29bc72b8359f6"
+      "tasks.md": "8d1aa13dd3537527f65c36a6d422b640f6dde1b9e1496599b96ff30d8c1c3925",
+      "decision-record.md": "35a8947f04096aa3cca636a0cc30b7ab33bb82d6a070e813cc9bf00de39620d1",
+      "implementation-summary.md": "658a5388de6caa873145cbc1abf0cb0acdae3e7517620720f57c1977f96fe68d"
     },
     "last_active_child_id": null,
     "last_active_at": null

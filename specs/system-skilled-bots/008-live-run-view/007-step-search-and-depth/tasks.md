@@ -66,7 +66,7 @@ Run every command from the worktree root. Set `M=.skilled/skills/system-skilled-
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T020 Run the crate gate (`.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml`). Verify: `cargo fmt --check --manifest-path $M`, `cargo clippy --locked --manifest-path $M --all-targets -- -D warnings` and `cargo test --locked --manifest-path $M` all exit 0. Waits for the last gate.
+- [x] T020 Run the crate gate (`.skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml`). Verify: `cargo fmt --check --manifest-path $M`, `cargo clippy --locked --manifest-path $M --all-targets -- -D warnings` and `cargo test --locked --manifest-path $M` all exit 0. Result: The last gate of 2026-12-23, on the tree with main merged in, had `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` and the release build at exit 0, with 1,613 tests passed, 0 failed and 2 ignored.
 - [x] T021 Run the runtime gate and compare with the baseline (`.skilled/skills/system-skilled-bots/runtime/package.json`). Verify: `cd .skilled/skills/system-skilled-bots/runtime && npm run typecheck && npm test` shows no failure that the baseline did not have. Result: four shards of the suite gave 3672 passed, 0 failed and 10 skipped of 3682, and the typecheck exits 0.
 - [x] T022 Check the new comments for spec paths and ids (`.skilled/skills/system-skilled-bots/runtime/lib/run-steps-diff.ts`). Verify: `rg -n "REQ-|AC-|specs/|[Pp]hase [0-9]" .skilled/skills/system-skilled-bots/runtime/lib/run-steps-diff.ts .skilled/skills/system-skilled-bots/runtime/tests/run-steps-diff.vitest.ts` prints nothing. Result: rg prints nothing.
 <!-- /ANCHOR:phase-3 -->
@@ -76,9 +76,9 @@ Run every command from the worktree root. Set `M=.skilled/skills/system-skilled-
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line is left.
 - [x] No `[B]` blocked tasks remaining Evidence: no task line of this file starts with `[B]`
-- [ ] Both gates pass from the final state. Waits for the last gate
+- [x] Both gates pass from the final state. Evidence: 6,015 runtime tests and 1,613 app tests passed with 0 failed on 2026-12-23.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -119,10 +119,10 @@ Run every command from the worktree root. Set `M=.skilled/skills/system-skilled-
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `cargo clippy` with `-D warnings` and `npm run typecheck` exit 0 Waits for the last gate. The typecheck exited 0 on 2026-12-23 at 01:41
-- [ ] CHK-011 [P0] The crate tests print no panic Waits for the last gate.
+- [x] CHK-010 [P0] `cargo clippy` with `-D warnings` and `npm run typecheck` exit 0 Evidence: both exited 0 in the last gate of 2026-12-23.
+- [x] CHK-011 [P0] The crate tests print no panic Evidence: a search for `panicked` in the log of the last gate of 2026-12-23 finds nothing.
 - [x] CHK-012 [P1] A failed diff keeps the path and the run goes on Evidence: the secret test keeps the path of `../outside.txt` without a patch and the recorder goes on
-- [ ] CHK-013 [P1] `tests/architecture.rs` passes Waits for the last gate. On 2026-12-23 at 01:48 `components_hold_no_look` failed on two files of phase 008
+- [x] CHK-013 [P1] `tests/architecture.rs` passes Evidence: it passed in the last gate of 2026-12-23.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -159,7 +159,7 @@ Run every command from the worktree root. Set `M=.skilled/skills/system-skilled-
 ## File Organization
 
 - [x] CHK-050 [P1] Temp files only in a `mktemp -d` folder Evidence: `diffTexts` and `tempDir` of the tests use `mkdtempSync`
-- [ ] CHK-051 [P1] That folder is removed before completion The code removes its folder in a `finally` block and the tests remove theirs after each test. The look at the disk waits for the last gate
+- [x] CHK-051 [P1] That folder is removed before completion Evidence: the code removes its folder in a `finally` block, the tests remove theirs and none was left after the last gate.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -169,11 +169,11 @@ Run every command from the worktree root. Set `M=.skilled/skills/system-skilled-
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 5/7 |
-| P1 Items | 9 | 7/9 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 9 | 9/9 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-23, in part
+**Verification Date**: 2026-12-23
 <!-- /ANCHOR:summary -->
 
 ---

@@ -162,8 +162,8 @@ The next four tasks are for the lead only. They cost money and start a real mode
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] All tasks marked `[x]` Evidence: no open task line is left.
+- [x] No `[B]` blocked tasks remaining Evidence: no task line of this file starts with `[B]`.
 - [x] Each of the three paid runs left a file that ends in `end` Evidence: T055 to T057, each with one `end` record
 <!-- /ANCHOR:completion -->
 
@@ -260,9 +260,9 @@ The next four tasks are for the lead only. They cost money and start a real mode
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 9 | 8/9 |
-| P1 Items | 9 | 7/9 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 9 | 9/9 |
+| P1 Items | 9 | 9/9 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-22
+**Verification Date**: 2026-12-23
 <!-- /ANCHOR:summary -->

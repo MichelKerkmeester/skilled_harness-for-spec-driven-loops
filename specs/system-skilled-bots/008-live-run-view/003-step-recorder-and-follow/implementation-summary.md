@@ -11,14 +11,14 @@ _memory:
     last_updated_at: "2026-12-22T22:10:00Z"
     last_updated_by: "claude-code"
     recent_action: "Wrote the evidence of the step recorder and follow"
-    next_safe_action: "Run the final gate"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-step-recorder-and-follow"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 003-step-recorder-and-follow |
-| **Completed** | Built 2026-12-22, not closed: task T058 and the final gate are open |
+| **Completed** | 2026-12-23 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 

@@ -87,11 +87,11 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `validate.sh --recursive --strict` on this packet prints `RESULT: PASSED` with all 8 phases at status Complete.
-- [ ] `npm run typecheck` and `npm test` in `system-skilled-bots/runtime` exit 0 with 0 failed tests.
-- [ ] `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked` for `bots-tui` each exit 0.
-- [ ] Tests show `bots show <bot> --follow` printing live steps for all five runtimes and a question answered at 40 columns by 24 rows.
-- [ ] `008-design-perfection/scratch/rounds/` holds 1 to 8 round reports and the last names two reviewer verdicts or the no-progress exit.
+- [x] `validate.sh --recursive --strict` on this packet prints `RESULT: PASSED` with all 8 phases at status Complete.
+- [x] `npm run typecheck` and `npm test` in `system-skilled-bots/runtime` exit 0 with 0 failed tests.
+- [x] `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked` for `bots-tui` each exit 0.
+- [x] Tests show `bots show <bot> --follow` printing live steps for all five runtimes and a question answered at 40 columns by 24 rows.
+- [x] `008-design-perfection/scratch/rounds/` holds 1 to 8 round reports and the last names two reviewer verdicts or the no-progress exit.
 - [ ] After the push, `git merge-base --is-ancestor <packet commit> origin/main` exits 0.
 - [ ] In the main checkout `cargo build --release --locked` for `bots-tui` exits 0 after the merge.
 <!-- /ANCHOR:completion -->
@@ -110,8 +110,8 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Phase 001 | Done | `spec.md` phase map reads Complete |
-| Phases 002 to 007 | Not complete | `spec.md` phase map reads Draft for each |
-| Phase 008 | Pending | Its `spec.md` was still the unfilled scaffold on 2026-12-22 at 22:15 |
+| Phases 002 to 007 | Done | `spec.md` phase map reads Complete for each |
+| Phase 008 | Done | Of the 25 rows 24 are `Met` and AC-023 is waived by ADR-001, 9 review rounds |
 | Merge, push and rebuild | Pending | Approved in Q008 of `decision-record.md` and in the standing order of 2026-12-22 |
 
 ### Deviations and findings

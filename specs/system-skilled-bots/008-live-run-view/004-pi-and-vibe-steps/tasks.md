@@ -72,7 +72,7 @@ Paths start at `.skilled/skills/system-skilled-bots/`. A test named in a task fo
 - [x] T023 [P] Make the external `cli-pi` variant expect `max_output_mib-unsupported` with `max_output_mib: 8` (`manual-testing-playbook/run-control/stall-watchdog-and-progress.md`). Verify: `rg -n "stall_minutes-unsupported.*cli-pi|cli-pi.*stall_minutes-unsupported" manual-testing-playbook/run-control/stall-watchdog-and-progress.md` prints nothing. Result: `rg` prints nothing. The block passes `bash -n` and the parser gives only `max_output_mib-unsupported` for its `cli-pi` bot. The scenario itself was not run.
 - [x] T024 [P] Give the summary line of that scenario the same new expectation (`manual-testing-playbook/manual-testing-playbook.md`). Verify: `rg -c "bot refused .stall_minutes-unsupported" manual-testing-playbook/manual-testing-playbook.md` prints nothing. Result: `rg` prints nothing.
 - [x] T025 Name the step source of Pi and of Vibe where phase 003 described the steps file (`specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md`, path from the repository root). Verify: `rg -n "session file|output streaming" specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md` prints both. Result: `rg` prints one line that names both.
-- [ ] T026 Run the whole gate from the final state (`runtime/`). Verify: `npm test && npm run typecheck` exits 0, with no new failure against T002. Waits for the final gate. On 2026-12-23 at 01:41 the typecheck exited 0 and the suite had 27 red tests. One is in `isolation.vitest.ts`, for a Vibe resume that must be refused.
+- [x] T026 Run the whole gate from the final state (`runtime/`). Verify: `npm test && npm run typecheck` exits 0, with no new failure against T002. Result: The last gate of 2026-12-23, on the tree with main merged in, had the type check at exit 0 and the runtime suite at 6,015 passed, 10 skipped and 0 failed. The start was 3,636 passed and 3 failed.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -80,7 +80,7 @@ Paths start at `.skilled/skills/system-skilled-bots/`. A test named in a task fo
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line is left.
 - [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed
 - [x] The two paid runs are recorded in `implementation-summary.md`
@@ -126,7 +126,7 @@ Paths start at `.skilled/skills/system-skilled-bots/`. A test named in a task fo
 ## Code Quality
 
 - [x] CHK-010 [P0] `npm run typecheck` exits 0. Evidence: exit 0 after the last code change of this phase
-- [ ] CHK-011 [P0] No new warning on stderr in the suite. Waits for the final gate
+- [x] CHK-011 [P0] No new warning on stderr in the suite. Evidence: the logs of the last gate of 2026-12-23 were searched for warnings and hold none of this change.
 - [x] CHK-012 [P1] A reader or tail fault writes a `gap` and keeps the run outcome. Evidence: the `pi lookup` and `pi session` tests pass, a missing file gives a `gap` and `completed`
 - [x] CHK-013 [P1] No code comment holds a spec path, a phase number or a requirement id. Evidence: `rg` over the changed source and test files finds none
 <!-- /ANCHOR:code-quality -->
@@ -136,7 +136,7 @@ Paths start at `.skilled/skills/system-skilled-bots/`. A test named in a task fo
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met. Waits for the final gate
+- [x] CHK-020 [P0] All acceptance criteria met. Evidence: every row is Met.
 - [x] CHK-021 [P0] The two paid runs are done by the lead. Evidence: the runs of T014 and T015
 - [x] CHK-022 [P1] Late file, resumed file and missing file tested. Evidence: the three `pi session` tests pass
 - [x] CHK-023 [P1] Unreadable answer and unfinished export tested. Evidence: the `vibe answer` and `vibe export` tests pass
@@ -178,11 +178,11 @@ Paths start at `.skilled/skills/system-skilled-bots/`. A test named in a task fo
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 6/8 |
+| P0 Items | 8 | 8/8 |
 | P1 Items | 10 | 10/10 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-22
+**Verification Date**: 2026-12-23
 <!-- /ANCHOR:summary -->
 
 ---

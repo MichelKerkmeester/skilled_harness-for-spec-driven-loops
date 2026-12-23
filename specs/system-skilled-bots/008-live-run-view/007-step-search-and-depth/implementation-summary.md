@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T01:05:00Z"
     last_updated_by: "evidence-collector"
     recent_action: "Built find, copy and the Codex patches and filled the evidence"
-    next_safe_action: "Run the last gate"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-diff.ts"
@@ -23,7 +23,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-007-step-search-and-depth"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -41,7 +41,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 007-step-search-and-depth |
-| **Completed** | Not closed, waits for the last gate |
+| **Completed** | 2026-12-23 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -111,7 +111,7 @@ The change of a file was built first, because it touches files a bot controls. I
 | `--test live`, 01:14 | 36 passed, 0 failed, 1 ignored |
 | Whole runtime suite, 01:41, during phase 008 | 4,006 passed, 27 failed, 10 skipped of 4,043. No red test is in `run-steps-diff` |
 | `npm run typecheck`, 01:41 | Exit 0 |
-| Whole crate, format and lints in this state | Not run. Waits for the last gate |
+| Whole crate, format and lints in this state | Last gate of 2026-12-23: 1,613 passed, 0 failed, 2 ignored |
 <!-- /ANCHOR:verification -->
 
 ---

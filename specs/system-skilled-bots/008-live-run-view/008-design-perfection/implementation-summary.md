@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "system-skilled-bots/008-live-run-view/008-design-perfection"
     last_updated_at: "2026-12-23T04:55:00Z"
     last_updated_by: "claude-code"
-    recent_action: "Built, reviewed in 4 rounds and repaired"
-    next_safe_action: "Run the last gate, then close the seven open rows"
+    recent_action: "Built, reviewed in nine rounds, repaired and green"
+    next_safe_action: "Operator reviews the security of the permissions"
     blockers: []
     key_files:
       - ".skilled/skills/system-skilled-bots/runtime/lib/standing-permission.ts"
@@ -23,7 +23,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-008-design-perfection"
       parent_session_id: null
-    completion_pct: 83
+    completion_pct: 100
     open_questions:
       - "Do the operator terminals pass Ctrl+N and Ctrl+X through"
     answered_questions: []
@@ -42,7 +42,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 008-design-perfection |
-| **Completed** | Not closed. Built, reviewed and repaired, gate pending |
+| **Completed** | 2026-12-23 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -53,7 +53,7 @@ _memory:
 
 You see the whole action before you say yes. You can answer with a yes, a permission that ends or a no with the next instruction. The newest thought of a working bot stands in its chat.
 
-The code is built, reviewed in 4 rounds and repaired. The last gate is pending: @@GATE@@. 7 of the 25 acceptance rows stay open and name what is missing.
+The code is built, reviewed in nine rounds and repaired. The last gate was green on 2026-12-23 at commit 25c56fda56f: type check exit 0, 6,015 runtime tests passed, 10 skipped and 0 failed, and format, lints, tests and release build exit 0, 1,613 app tests passed, 2 ignored and 0 failed. Of the 25 acceptance rows 24 are met and AC-023 is waived by ADR-001.
 
 ### Phase 8: design-perfection
 
@@ -97,9 +97,9 @@ Paths start at `.skilled/skills/system-skilled-bots/runtime/` unless they start 
 
 The runtime was built first in nine items, then the app in items with one owner for each file. Each builder ran the tests of its own files. An agent that wrote none of the runtime code then tried 20 attacks and repaired four P1 faults.
 
-Four review rounds followed, each with two strict reviewers who wrote none of the code. The scores were 7 and 7, 8 and 8, 8 and 8, then 8 and 9 of 10. Round 4 found one P1 on each side. Both were repaired with a test and the lead ended the rounds there, 4 of at most 8. No reviewer has read these last repairs in a further round. The reports stand in `scratch/rounds/`.
+Nine review rounds followed, each with two strict reviewers who wrote none of the code. The scores were 7 and 7, 8 and 8, 8 and 8, 8 and 9, then 6 and 8 of 10. The fifth read only the last repairs and the places where the software factory was merged in. Rounds 6 to 8 gave 6 and 9, 6 and 4, then 9 and 6. The extra round 9 gave 9 and 5 and found two P1 and no P0. Both were repaired after it with a test, and no reviewer has read those repairs. The reports stand in `scratch/rounds/`.
 
-The work is committed as b9cde6788e4 and main is merged in with 974819a754f. No result below stands for that state until the last gate has run.
+The work is committed on its branch, and the last gate ran at 25c56fda56f with main merged in.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -129,12 +129,12 @@ All times are of 2026-12-23. The rows with a clock time are older than the revie
 
 | Check | Result |
 |-------|--------|
-| **Last gate, on the final state** | @@GATE@@ |
-| Runtime: `npm run typecheck` and `npm test` | @@GATE@@ |
-| App: `cargo fmt --check`, `cargo clippy` and `cargo test --locked` | @@GATE@@ |
+| **Last gate, on the final state** | green on 2026-12-23 at commit 25c56fda56f: type check exit 0, 6,015 runtime tests passed, 10 skipped and 0 failed, and format, lints, tests and release build exit 0, 1,613 app tests passed, 2 ignored and 0 failed |
+| Runtime: `npm run typecheck` and `npm test` | Type check exit 0, 6,015 runtime tests passed, 10 skipped and 0 failed |
+| App: `cargo fmt --check`, `cargo clippy` and `cargo test --locked` | Format, lints, tests and release build exit 0, 1,613 app tests passed, 2 ignored and 0 failed |
 | Comment check over 248 changed code files at 974819a754f | Exit 0, no finding |
 | One question answered in a real terminal at 80 by 24 and 46 by 24, 03:26 | Done against the fake command. It named twelve faults, which went to a repair |
-| Design rounds | 4 of at most 8. The last one had one P1 on each side, repaired after it |
+| Design rounds | 8 of at most 8 and one extra round the operator asked for. Rounds 6 to 8 gave 6 and 9, 6 and 4, then 9 and 6. The extra round 9 gave 9 and 5 and found two P1 and no P0. Both were repaired after it with a test, and no reviewer has read those repairs. |
 | Security tests of four runtime files, 01:33 | 310 passed, 0 failed |
 | Whole runtime suite, 01:41 to 01:52 | 4,006 passed, 27 failed, 10 skipped. The 27 stood in 12 files |
 | The files of these 27 after the repair | Reports of runs file by file: all green, with a longer deadline in `delegate`. The whole suite has not run again |
@@ -153,13 +153,15 @@ All times are of 2026-12-23. The rows with a clock time are older than the revie
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Health and the list can show another mark.** For a run you stopped, the list draws `⊘` and Health draws `×`. The names and their order agree and have a test.
-2. **Some frames were not held against their drawing.** AC-001, AC-010, AC-011 and AC-025 name them. The two `STOPPED` cards and the card with a cut command are among them.
-3. **Two documents say something false.** `USER-GUIDE.md` gives the pass 1 to 24 hours, and the runtime takes one hour alone. `design/chat-mockups.md` says that the box at rest reads `Enter to type`.
-4. **The last repairs had no further review round.** Each has a test.
+1. **The letter warning misses some places.** It reads the command and the fields that name a receiver. A look-alike letter in a field name, in a plan step or in the question itself gets no warning in a chat.
+2. **Three pages have a thin frame proof.** The first screen and the help are held against their drawing at 80 columns alone, and Settings has no whole frame of its own.
+3. **The corrected screen tests were not run on a screen.** They were held against the code by reading.
+4. **No person has reviewed the security of the permissions.** An agent that wrote none of the code did.
 5. **Open review findings, P2 or accepted.** O1: a bot whose sandbox also opens `/tmp` could write in a state folder there. Nobody gets one there without choosing it. O3 to O5 are accepted: nobody checks the text that goes to an allowed place, a pattern can match other files later and a yes from the app is not bound to the changed files on the card.
 6. **Nobody checks that the bot does what was approved.** Only its sandbox limits it. The card says so.
 7. **An ended permission can stay listed longer than a day.** No field says when it ended, so the page counts from its planned end.
 8. **No person has read the security of the permissions.** The reviewers were agents.
 9. **Nobody has tried `Ctrl+N` and `Ctrl+X` in the operator's own terminals.**
+10. **The pass asks more often than it must.** A description with an accent or a curly quote beside a command waits for a person. Two actions joined by a comma alone are not seen as two.
+11. **Two more callers can meet a closed connection.** The ClickUp part of the factory and the request for a GitHub token still reuse connections. Only the GitHub client opens a new one for each request.
 <!-- /ANCHOR:limitations -->

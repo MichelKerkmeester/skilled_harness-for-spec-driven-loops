@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T02:10:36Z"
     last_updated_by: "claude-code"
     recent_action: "Added Markdown and the words of a failed read"
-    next_safe_action: "Run the last gate"
+    next_safe_action: "Operator tries Ctrl+T in the own terminals"
     blockers: []
     key_files: []
     session_dedup:

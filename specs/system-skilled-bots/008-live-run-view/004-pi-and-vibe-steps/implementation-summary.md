@@ -11,14 +11,14 @@ _memory:
     last_updated_at: "2026-12-22T14:06:35Z"
     last_updated_by: "builder"
     recent_action: "Lifted the limits the two paid runs support"
-    next_safe_action: "Run the whole gate from the final state"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-pi-and-vibe-steps"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -36,7 +36,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-pi-and-vibe-steps |
-| **Completed** | Not closed, waits for the final gate |
+| **Completed** | 2026-12-23 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -78,7 +78,7 @@ Paths start at `.skilled/skills/system-skilled-bots/` unless they start with `sp
 
 The readers and stall rules were built and tested with stubs. The operator then started one paid run per CLI with `../scratch/live-proof.sh`. The limits changed only after both runs were read. The test for the allowed keys failed before that change and passes after it.
 
-Nothing is committed yet. The whole suite runs in the final gate.
+The whole suite ran in the last gate of 2026-12-23.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -106,7 +106,7 @@ Nothing is committed yet. The whole suite runs in the final gate.
 | `definition`, `run-logic-review` and `run-steps` suites, run again at the close | 118 passed, 0 failed |
 | `npm run typecheck` | Exit 0 after the last code change of this phase. At the close it exits 2 with one error, in `tests/standing-permission.vitest.ts`, a new test of another builder for a function that does not exist yet |
 | `rg 'write nothing until'` over the `.md` and `.txt` files of the skill | No hit |
-| Whole suite | Waits for the final gate |
+| Whole suite, last gate of 2026-12-23 | 6,015 passed, 10 skipped, 0 failed |
 
 ### Paid Runs
 

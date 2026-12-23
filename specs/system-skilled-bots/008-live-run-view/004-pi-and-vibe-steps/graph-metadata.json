@@ -39,7 +39,7 @@
       "packet"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -53,155 +53,10 @@
       "specs/system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps/implementation-summary.md",
       "runtime/tests/README.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/008-live-run-view/004-pi-and-vibe-steps/implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "manual-testing-playbook.md",
-        "kind": "doc",
-        "path": "manual-testing-playbook/manual-testing-playbook.md",
-        "source": "derived"
-      },
-      {
-        "name": "records.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md",
-        "source": "derived"
-      },
-      {
-        "name": "tsconfig.json",
-        "kind": "config",
-        "path": "runtime/tsconfig.json",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "runtime/tests/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement Pi",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Add Pi",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview Vibe",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Reader",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "Pi and Vibe print only their final answer and they print it at the end of a run",
     "created_at": "2026-12-22T14:06:34Z",
-    "last_save_at": "2026-12-23T01:04:51.621Z",
+    "last_save_at": "2026-12-23T07:58:46.350Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,13 +67,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ea997f623a7513640f9310cf6a081479c59f38b10fa7f89c8d4ed5360d4ce951",
+    "source_fingerprint": "sha256:ddc0922a0b7efbb5aedc077bba03a5a0b8503b36b58927d09c5700c3fb09a08e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5bbdcf2c32b97ceadb2848e53500b917139fa064d9ff2bc604edd8f00d4aef36",
+      "spec.md": "59ddcbc359aaba8f6c4fb4672b51ad0a7711146be2c17e98ff9046d172b38146",
       "plan.md": "b3761266a77203fee1275d7ff07f0c99dae08facf7cdc0c2d17ad6e69fa03ee8",
-      "tasks.md": "4e690f07d2d1cf7c379c036348fdfeebc33e18b944ab8d654df2852bea94fb35",
-      "implementation-summary.md": "c349fd28e8ccb59224d2b5fa65b10bffd549f18e1d8cab5b3cc81ef2134b76dd"
+      "tasks.md": "011f444262a6ee38c231c2d8573c958a29ad1a1d1ed195c3bf1e75fc8937b9f4",
+      "implementation-summary.md": "4593ce2b43d421d98d5f9f83b4290c518248a658d03a973167d5660471b49362"
     },
     "last_active_child_id": null,
     "last_active_at": null

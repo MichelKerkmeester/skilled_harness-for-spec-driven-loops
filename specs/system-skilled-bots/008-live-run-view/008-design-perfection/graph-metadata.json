@@ -46,6 +46,7 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".skilled/bin/bots.cjs",
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
@@ -59,13 +60,12 @@
       "scratch/baseline.md",
       "scratch/answer-callers.md",
       "scratch/rounds/security.md",
-      "scratch/axes.md",
-      "scratch/rounds/round-4.md"
+      "scratch/axes.md"
     ],
     "entities": [],
     "causal_summary": "The operator answers a bot's question without seeing what the bot will run and can only approve once or deny",
     "created_at": "2026-12-22T21:11:55Z",
-    "last_save_at": "2026-12-23T04:50:20.189Z",
+    "last_save_at": "2026-12-23T07:59:06.352Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,15 +74,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:780c5efbbf03a11900405bfbd4e13c33cf5d4c9d7d8cfdc66b49aac98b1d7842",
+    "source_fingerprint": "sha256:1c63d643410ca658ed820cb901c4c52f39fe17b7c4537fe3a0bff41e9737dd6a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "68db26674da7ef215edbb942da2b67cd3165b86322b2c41e175b257e0b9f8622",
+      "spec.md": "0e61c5eb31a743ed3754979d87b391a43b49f657d26db457da1f992109fd10d6",
       "plan.md": "dea996eb289d1d45634457661e6b888e6f21c37c2a182f1dc97a3102d5e575d3",
-      "tasks.md": "12bc0e9725aba430374f79f2d5531b43ae59bf8ae34e034429480887815a8491",
-      "implementation-summary.md": "5ef95fe47094a17de3bf652bcc050b001330683977874819b7ac01a0c4dabe8f"
+      "tasks.md": "fed084cbb41793c0a9ac706c65bd1cd1b08b89197919f6beed6fa6f174a457ce",
+      "decision-record.md": "1d6afe9f5d99d1d756743fd7675275ed7bb7c4b82be054500e6c822b8e0ef356",
+      "implementation-summary.md": "e96fc0766998eb60518c3ce0f10de0e714e82c3936dcd811ec4309ff62dc42b4"
     },
     "last_active_child_id": null,
     "last_active_at": null

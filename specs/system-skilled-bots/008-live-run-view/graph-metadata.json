@@ -66,7 +66,7 @@
     "entities": [],
     "causal_summary": "While a bot works, the operator sees only `run working`",
     "created_at": "2026-12-22T14:06:31Z",
-    "last_save_at": "2026-12-23T06:18:08.198Z",
+    "last_save_at": "2026-12-23T07:58:50.274Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -74,11 +74,11 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:b914c5bb2c7d8087db48d3a63f8190719e80ff33f2ae44e73ad234571b582243",
+    "source_fingerprint": "sha256:7bae8adfceba4f6ce141626b3ce801d1136b0819751d7cc4ea4402dec01fc0b0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7a61ff05c45438cc02b6eef2ed9c42536bcdc5f6e31b6e4fb7e1d6ecb7ff57a0",
-      "decision-record.md": "25c97b4ae1ffcd423c886afe41854c104722fb9925472b078b4ef59ee2674b4d"
+      "spec.md": "b403c39c0e2bf0b99b85727697ac90a20364312cd65fc4992a80396208149037",
+      "decision-record.md": "132fb3d8c50fd236fad2e3464cbf17855f246294266685db68e3371ef8eec8bb"
     },
     "last_active_child_id": "system-skilled-bots/008-live-run-view/002-small-window-fixes",
     "last_active_at": "2026-12-22T17:44:25.002Z"

@@ -11,14 +11,14 @@ _memory:
     last_updated_at: "2026-12-22T14:06:34Z"
     last_updated_by: "claude-code"
     recent_action: "Wrote the evidence of each criterion"
-    next_safe_action: "Run the final gate"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "32e74bc6-1de8-4ac8-ae97-5e6bc748c039"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -94,7 +94,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Every row is met on the uncommitted tree. The packet is not closed: the final gate is open.
+Every row is met. The last gate of 2026-12-23, on the tree with main merged in, had the type check at exit 0 and the runtime suite at 6,015 passed, 10 skipped and 0 failed.
 <!-- /ANCHOR:closure -->

@@ -45,6 +45,8 @@ _memory:
 | Q009 | The design work is documented in the new phase `008-design-perfection`. | Not stated. | None | 008-design-perfection |
 | Q010 | The approve and reject card offers "don't ask again" next to yes, no and no with a reason. | Not stated. | None | 008-design-perfection |
 | Q011 | The design loop goes on for at most 8 rounds. A round is build, review by strict reviewers and refine. | Not stated. | None | 008-design-perfection |
+| Q012 | Two reviewers read the repairs of round 8 in one extra round before the landing. | Not stated. | The cap of 8 rounds in Q011, for one round | 008-design-perfection |
+| Q013 | The packet lands on `main` once the final gate is green, without a review of the repairs made after round 9. | Not stated. | AC-023 of 008-design-perfection, which asks for a last round without a P1 | 008-design-perfection |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -254,6 +256,24 @@ The question asked how long the design loop may go on, where each round is build
 Answer:
 ```text
 At most 8 rounds
+```
+
+### Q012
+
+The question asked whether the live run view may land once the final gate is green, although no reviewer had read the last repair.
+
+Answer:
+```text
+One more review first
+```
+
+### Q013
+
+The question asked the same after round 9. It named the two faults that round found, a fault of the factory that the gate found and that no reviewer had read the three repairs. The other options were one more review and no landing yet.
+
+Answer:
+```text
+Land when green (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

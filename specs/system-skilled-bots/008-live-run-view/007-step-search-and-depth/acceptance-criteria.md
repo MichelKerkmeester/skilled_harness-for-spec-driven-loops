@@ -11,14 +11,14 @@ _memory:
     last_updated_at: "2026-12-23T01:05:00Z"
     last_updated_by: "evidence-collector"
     recent_action: "Filled the rows with the evidence that was seen"
-    next_safe_action: "Run the last gate"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-007-step-search-and-depth"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -84,7 +84,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Every row is met on the uncommitted tree. The phase is not closed: task T020 is open.
+Every row is met and task T020 passed in the last gate of 2026-12-23.
 <!-- /ANCHOR:closure -->

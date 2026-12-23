@@ -77,7 +77,7 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase work | Pending | Status in `spec.md` reads Draft |
+| Phase work | Done | No row of `acceptance-criteria.md` is open and the last gate of 2026-12-23 is green |
 
 ### Deviations and findings
 

@@ -77,7 +77,7 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase work | Not closed | `acceptance-criteria.md` on 2026-12-22 reports every row but AC-021 met. AC-021 waits for the final gate. |
+| Phase work | Done | `acceptance-criteria.md` on 2026-12-23: no row is open |
 
 ### Deviations and findings
 

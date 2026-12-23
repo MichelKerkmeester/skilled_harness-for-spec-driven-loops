@@ -38,7 +38,7 @@
       "completion"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -50,158 +50,12 @@
       "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md",
       "specs/system-skilled-bots/003-openbot-parity-build/010-conversations/001-chat-ux-and-pane-map/design/mockups.md",
       "feature-catalog/feature-catalog.md",
-      "manual-testing-playbook/manual-testing-playbook.md",
-      ".github/workflows/bots-runtime.yml"
+      "manual-testing-playbook/manual-testing-playbook.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "decision-record.md",
-        "kind": "doc",
-        "path": "decision-record.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "mockups.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md",
-        "source": "derived"
-      },
-      {
-        "name": "feature-catalog.md",
-        "kind": "doc",
-        "path": "feature-catalog/feature-catalog.md",
-        "source": "derived"
-      },
-      {
-        "name": "manual-testing-playbook.md",
-        "kind": "doc",
-        "path": "manual-testing-playbook/manual-testing-playbook.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots-runtime.yml",
-        "kind": "config",
-        "path": ".github/workflows/bots-runtime.yml",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement In",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern State",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Enter Read",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "In a small terminal window an operator cannot answer a long question",
     "created_at": "2026-12-22T14:06:33Z",
-    "last_save_at": "2026-12-23T04:35:11.415Z",
+    "last_save_at": "2026-12-23T07:58:46.448Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -213,14 +67,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9a0ce28f28d6824c057619eedbff944509caec3f9a0b1bcd1e18a7539d38332f",
+    "source_fingerprint": "sha256:e927243cfe77d158d797e3af391d50bdcc7fab76b79603d44eb2de972ecbf6dc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a8eaa4b8cae6b57e01a25c188a70e2b5d33a90b49a5a9c118094178f966e71cf",
+      "spec.md": "6035815909927d1318d5155caa501d040083000d37bd24d436ba02c79ac3c036",
       "plan.md": "b0dbf58090bf7820c56320ff70acf9d286c7d7c460efb0cfd50fd552af0e656f",
-      "tasks.md": "1697e1b25c91059fba1b03fd6a25b6fbb44ca9b300cef96b7512e5aee517b49d",
-      "decision-record.md": "7c03cfff42344065f46c483d7fcc14b49f517e2cf80ce357fc5ad0250cddf0d6",
-      "implementation-summary.md": "553661146240a53b7dbdfa45db5b51699a49c8088466010150bce17632c05183"
+      "tasks.md": "09cbefb915af682cc8896dfd92a4e6ac885910aa1c37176c34e823a9a3c3a26d",
+      "decision-record.md": "b72fa6d5d3f61b4e0340480ebf5e107fc4adb569956079bc3b367f776d6aa372",
+      "implementation-summary.md": "9094ba05b571bd41cd2743f65161fa0c9f57e06170d5a6f080640f5d9a92c44a"
     },
     "last_active_child_id": null,
     "last_active_at": null

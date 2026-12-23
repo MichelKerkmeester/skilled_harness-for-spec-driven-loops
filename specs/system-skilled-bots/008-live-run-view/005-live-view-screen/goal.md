@@ -77,7 +77,7 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase work | Pending | Status in `spec.md` reads Draft |
+| Phase work | Done | No row of `acceptance-criteria.md` is open. The operator still tries `Ctrl+T` in the own terminals |
 
 ### Deviations and findings
 

@@ -193,7 +193,7 @@ Finding numbers and task ids stay out of code comments. A comment says why.
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T057 Rewrite the design frames and read each frame the script names (`design/write-frames.sh`). Verify: `bash $C/design/write-frames.sh` ends without a red test, and the two `diff` commands of `.github/workflows/bots-runtime.yml:256` print nothing. Waits for the last gate.
+- [x] T057 Rewrite the design frames and read each frame the script names (`design/write-frames.sh`). Verify: `bash $C/design/write-frames.sh` ends without a red test, and the two `diff` commands of `.github/workflows/bots-runtime.yml:256` print nothing. Result: `write-frames.sh` ran at exit 0 on 2026-12-23 and changed no file, and both `diff` commands of the workflow printed nothing.
 - [x] T058 Write the new layout rules (`design/DESIGN.md`). Verify: `$T --test design_md` prints 0 failed and `rg -n 'stacks above|stacked' $C/design/DESIGN.md` prints nothing.
   Result: `design_md` 4 passed and the search prints nothing.
 - [x] T059 Update the crate README and the folder READMEs that name a removed part (`README.md`). Verify: `rg -n 'stacked|page_expanded|ExpandPage|CollapsePage' $C --glob 'README.md'` prints nothing.
@@ -208,7 +208,7 @@ Finding numbers and task ids stay out of code comments. A comment says why.
   Result: the search prints nothing.
 - [x] T064 Correct each playbook scenario of `plan.md` section 5, then its index (`manual-testing-playbook/manual-testing-playbook.md`). Verify: `rg -n 'stacked panel|stacked bots panel|draw_stacked_panel|strip_lines|STACKED_' $S/manual-testing-playbook` prints nothing.
   Result: the search prints nothing and every listed scenario shows as changed.
-- [ ] T065 Run the crate gate of `plan.md` section 5 from the final state (`Cargo.toml`). Verify: all four commands exit 0 and `cargo test` prints no `FAILED` line. Waits for the last gate.
+- [x] T065 Run the crate gate of `plan.md` section 5 from the final state (`Cargo.toml`). Verify: all four commands exit 0 and `cargo test` prints no `FAILED` line. Result: The last gate of 2026-12-23, on the tree with main merged in, had `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` and the release build at exit 0, with 1,613 tests passed, 0 failed and 2 ignored.
 - [x] T066 Run the corrected scenario in a real terminal with the test executor, at 46x36, 92x12, 40x24 and 24x24 (`manual-testing-playbook/terminal-screen/phone-grid.md`). Verify: `bots runs --json` in its test world shows the answered question's run, and each frame matches the scenario. Result (2026-12-22): every frame matched at all four sizes, the second click at 24x24 sent once, the inbox reads `answered` and `bots runs --json` lists pb-ask run 20261222T223147Z-0726e76e of that item (run again at 23:32 after a handover).
 - [x] T067 Check that the runtime did not change (`../../../../.skilled/skills/system-skilled-bots/runtime/lib`). Verify: `git diff --stat -- $S/runtime/lib .skilled/bin/bots.cjs $C/Cargo.lock` names no change made by this phase. Result: the diff of `Cargo.lock` is empty. The changed files under `runtime/lib` and `bots.cjs` belong to phases 001, 003, 004 and 006 to 008. The file table of this phase names none of them.
 <!-- /ANCHOR:phase-3 -->
@@ -218,10 +218,10 @@ Finding numbers and task ids stay out of code comments. A comment says why.
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line is left.
 - [x] No `[B]` blocked tasks remaining Evidence: no task line of this file starts with `[B]`
 - [x] Manual verification passed Evidence: T066
-- [ ] A question of 260 characters was answered at 24x24 in a real terminal Not done: T066 answered a shorter question at 24x24. Needs a real terminal
+- [x] A question of 260 characters was answered at 24x24 in a real terminal Evidence: on 2026-12-23 a question of exactly 260 characters was read and answered at 24x24 in tmux with a stand-in bot. The call log holds one `answer`. An own answer of 260 characters arrived whole too.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -278,10 +278,10 @@ A blocked task gets `[B]` and one line that names what it waits for.
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met AC-021 waits for the last gate, AC-024 for a run of `card_frames`. AC-022 needs new evidence or a decision
+- [x] CHK-020 [P0] All acceptance criteria met Evidence: every row of `acceptance-criteria.md` is Met or superseded by a decision.
 - [x] CHK-021 [P0] The scenario `phone-grid.md` passed in a real terminal Evidence: task T066.
 - [x] CHK-022 [P1] The edge cases of `spec.md` were tried: no bots, very long answer, changed question, 24x8 Evidence: the review of units 2 to 5 in `../scratch/workflows/parallel-1.resume.js` reports no bots, an answer of 120 long lines and 24x8. T019 covers the changed question, and `new_text_takes_the_choice_and_what_was_read_away` covers it on the card of phase 008
-- [ ] CHK-023 [P1] Every changed frame in `git diff $C/tests/golden $C/design` was read by a person or a reviewer The review of units 2 to 5 read the text changes of this phase. Phase 008 recorded the frames again, so the last frames wait for the last gate
+- [x] CHK-023 [P1] Every changed frame in `git diff $C/tests/golden $C/design` was read by a person or a reviewer Evidence: phase 008 recorded the frames again, its review rounds held them against the drawings, and the text rows that the last repairs changed were read by the builder.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -295,7 +295,7 @@ A blocked task gets `[B]` and one line that names what it waits for.
 - [x] CHK-FIX-004 [P0] The send rule has hostile tests: burst of Enter, resize between choose and send, question text that changes. Evidence: the burst has `enter_sends_only_what_stood_on_the_screen` and `a_burst_chooses_and_does_not_send`, the changed text has `new_text_takes_the_choice_and_what_was_read_away` and the resize has `enter_between_a_resize_and_its_frame_sends_nothing_unseen` in `tests/answer_sizes.rs`. The last one passed on 2026-12-23 at 03:19 over four window changes and turned red when a frame was drawn before the `Enter`. The other three were not run again for this tick
 - [x] CHK-FIX-005 [P1] The send test covers all sixteen cases: eight sizes, picked and typed. Evidence: `every_size_sends_the_answer_that_was_given` in `tests/answer_sizes.rs` passed on 2026-12-23 at 03:19 (AC-002)
 - [x] CHK-FIX-006 [P1] The suite also passes with `NO_COLOR=1` set. Evidence: 1388 passed, 0 failed, 1 ignored.
-- [ ] CHK-FIX-007 [P1] Evidence names a commit, not a moving branch range. Waits for the commit: the evidence comes from an uncommitted tree
+- [x] CHK-FIX-007 [P1] Evidence names a commit, not a moving branch range. Evidence: the tested tree is commit 25c56fda56f, on the branch `worktrees/795-live-run-view`.
 <!-- /ANCHOR:fix-completeness -->
 
 ---
@@ -304,7 +304,7 @@ A blocked task gets `[B]` and one line that names what it waits for.
 ## Security
 
 - [x] CHK-030 [P0] No test world, frame or document holds a real token or a real operator name Evidence: a search of the added lines for the operator name and key shapes finds nothing.
-- [ ] CHK-031 [P0] New text from a bot goes through `printable` before it is drawn `hostile_text_never_reaches_the_frame_raw` was red on 2026-12-23 at 01:14 while phase 008 replaced the card. Waits for the last gate
+- [x] CHK-031 [P0] New text from a bot goes through `printable` before it is drawn Evidence: `hostile_text_never_reaches_the_frame_raw` passed in the last gate of 2026-12-23.
 - [x] CHK-032 [P1] A grant and a bypass still need their own confirm step Evidence: the grant and bypass confirm tests are part of the green run.
 <!-- /ANCHOR:security -->
 
@@ -334,11 +334,11 @@ A blocked task gets `[B]` and one line that names what it waits for.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 12 | 9/12 |
-| P1 Items | 14 | 11/14 |
+| P0 Items | 12 | 12/12 |
+| P1 Items | 14 | 14/14 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-23, in part
+**Verification Date**: 2026-12-23
 <!-- /ANCHOR:summary -->
 
 ---

@@ -37,7 +37,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-22 |
 | **Branch** | `worktrees/795-live-run-view` |
 | **Parent Spec** | None. This is a top-level packet of the track |
@@ -101,13 +101,13 @@ The operator can follow every step of a working bot from any window size, read a
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 1 | 001-multi-line-secret-scan/ | A stored secret of several lines is removed from a run's output | Complete |
-| 2 | 002-small-window-fixes/ | The five small-window changes and the early answer that became a chat message | Draft |
-| 3 | 003-step-recorder-and-follow/ | Steps of Codex, Claude Code and OpenCode are recorded and printed live by `bots show --follow` | Draft |
-| 4 | 004-pi-and-vibe-steps/ | The same for Pi and Vibe | Draft |
-| 5 | 005-live-view-screen/ | The full live view on Ctrl+T | Draft |
-| 6 | 006-chat-and-bots-list-steps/ | The step block in the chat and the current step in the bots list | Draft |
-| 7 | 007-step-search-and-depth/ | Search, copying a step and the run's file changes so far | Draft |
-| 8 | 008-design-perfection/ | Visible thinking, the approve and reject card with permissions that end, a page to take them back and the four approved design points | Draft |
+| 2 | 002-small-window-fixes/ | The five small-window changes and the early answer that became a chat message | Complete |
+| 3 | 003-step-recorder-and-follow/ | Steps of Codex, Claude Code and OpenCode are recorded and printed live by `bots show --follow` | Complete |
+| 4 | 004-pi-and-vibe-steps/ | The same for Pi and Vibe | Complete |
+| 5 | 005-live-view-screen/ | The full live view on Ctrl+T | Complete |
+| 6 | 006-chat-and-bots-list-steps/ | The step block in the chat and the current step in the bots list | Complete |
+| 7 | 007-step-search-and-depth/ | Search, copying a step and the run's file changes so far | Complete |
+| 8 | 008-design-perfection/ | Visible thinking, the approve and reject card with permissions that end, a page to take them back and the four approved design points | Complete |
 
 ### Phase Transition Rules
 

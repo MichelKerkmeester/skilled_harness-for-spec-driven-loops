@@ -77,7 +77,7 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Code and tests | Not closed | `acceptance-criteria.md` on 2026-12-22 reports every row met. Task T058 and the final gate are open. |
+| Code and tests | Done | Every row is met. The last gate of 2026-12-23 passed 6,015 tests with 0 failed |
 | Three paid runs | Done | `acceptance-criteria.md` row AC-013 |
 
 ### Deviations and findings

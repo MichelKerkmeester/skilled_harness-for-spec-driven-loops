@@ -20,7 +20,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-22 |
 | **Branch** | `worktrees/795-live-run-view` |
 | **Parent Spec** | ../spec.md |

@@ -72,8 +72,8 @@ Commands run from the worktree root. Short paths start at `.skilled/skills/syste
 ## Phase 3: Verification
 
 - [x] T025 Run the whole runtime suite (`runtime/package.json`). Verify: `cd .skilled/skills/system-skilled-bots/runtime && npm test` exits 0 with no failed test. Compare the count with a run before T003. Result: four shards of the suite gave 3672 passed, 0 failed and 10 skipped of 3682, and the typecheck exits 0.
-- [ ] T026 Run the crate format and lint gate (`bots-tui/Cargo.toml`). Verify: `cargo fmt --check --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml && cargo clippy --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --all-targets -- -D warnings` exits 0. Waits for the last gate.
-- [ ] T027 Run the whole crate tests (`bots-tui/Cargo.toml`). Verify: `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` exits 0. Waits for the last gate.
+- [x] T026 Run the crate format and lint gate (`bots-tui/Cargo.toml`). Verify: `cargo fmt --check --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml && cargo clippy --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --all-targets -- -D warnings` exits 0. Result: both exited 0 in the last gate of 2026-12-23.
+- [x] T027 Run the whole crate tests (`bots-tui/Cargo.toml`). Verify: `cargo test --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml` exits 0. Result: The last gate of 2026-12-23, on the tree with main merged in, had `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` and the release build at exit 0, with 1,613 tests passed, 0 failed and 2 ignored.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -81,9 +81,9 @@ Commands run from the worktree root. Short paths start at `.skilled/skills/syste
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
+- [x] All tasks marked `[x]` Evidence: no open task line is left.
 - [x] No `[B]` blocked tasks remaining Evidence: no task line of this file starts with `[B]`
-- [ ] Both gates pass from the final state. Waits for the last gate
+- [x] Both gates pass from the final state. Evidence: 6,015 runtime tests and 1,613 app tests passed with 0 failed on 2026-12-23.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -126,7 +126,7 @@ A blocked task is marked `[B]` with the missing thing named on its line.
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `npm run typecheck`, `cargo fmt --check` and `cargo clippy` exit 0 Waits for the last gate. The typecheck exited 0 on 2026-12-23 at 01:41
+- [x] CHK-010 [P0] `npm run typecheck`, `cargo fmt --check` and `cargo clippy` exit 0 Evidence: all three exited 0 in the last gate of 2026-12-23.
 - [x] CHK-011 [P0] `git diff --stat` adds no line to `Cargo.toml`, `Cargo.lock`, `package.json` or `package-lock.json` Evidence: the diff against 88e52e0408b names none of the four files
 - [x] CHK-012 [P1] A broken steps file leaves the activity read working Evidence: `readRunStep` gives nothing for a link, a folder, a missing file and another version, in `tests/run-control.vitest.ts`
 - [x] CHK-013 [P1] No new code comment names a spec path, a phase or a task id Evidence: a search in the changed source files finds none
@@ -137,8 +137,8 @@ A blocked task is marked `[B]` with the missing thing named on its line.
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row in `acceptance-criteria.md` is Met or Superseded Waits for the last gate. No row is open: ten are Met and AC-006 is Superseded by ADR-001
-- [ ] CHK-021 [P0] The whole runtime suite and the whole crate tests pass Waits for the last gate. On 2026-12-23 at 01:41 the runtime suite had 27 red tests, in no file of this phase
+- [x] CHK-020 [P0] Every row in `acceptance-criteria.md` is Met or Superseded Evidence: ten rows are Met and AC-006 is Superseded by ADR-001.
+- [x] CHK-021 [P0] The whole runtime suite and the whole crate tests pass Evidence: 6,015 runtime tests and 1,613 app tests passed with 0 failed in the last gate of 2026-12-23.
 - [x] CHK-022 [P1] The 59 column cases pass Evidence: the 59 column tests of `timeline` and `budget` passed on 2026-12-23 at 01:52
 - [x] CHK-023 [P1] The exit 2 and broken file cases pass Evidence: `an_old_runtime_keeps_the_rows_and_is_asked_once` passed at 01:51 and `tests/run-control.vitest.ts` had no failure at 01:41
 <!-- /ANCHOR:testing -->
@@ -168,7 +168,7 @@ A blocked task is marked `[B]` with the missing thing named on its line.
 ## File Organization
 
 - [x] CHK-050 [P1] Temp files are in a `mktemp -d` folder or in `scratch/` Evidence: the runtime tests make theirs with `mkdtemp`, and `git status` names no temporary file
-- [ ] CHK-051 [P1] Both are cleaned before completion `scratch/` holds only `.gitkeep`. The temp folders of the test runs wait for the last gate
+- [x] CHK-051 [P1] Both are cleaned before completion Evidence: `scratch/` holds only `.gitkeep` and the tests remove their temp folders.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -178,11 +178,11 @@ A blocked task is marked `[B]` with the missing thing named on its line.
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 9 | 6/9 |
-| P1 Items | 9 | 8/9 |
+| P0 Items | 9 | 9/9 |
+| P1 Items | 9 | 9/9 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-23, in part
+**Verification Date**: 2026-12-23
 <!-- /ANCHOR:summary -->
 
 ---

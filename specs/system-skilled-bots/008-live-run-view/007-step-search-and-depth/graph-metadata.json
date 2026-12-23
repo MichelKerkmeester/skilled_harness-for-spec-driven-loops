@@ -37,7 +37,7 @@
       "directive"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -60,155 +60,10 @@
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/live.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "lib/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "records.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/003-openbot-parity-build/contracts/records.md",
-        "source": "derived"
-      },
-      {
-        "name": "terminal-screen.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/skilled-bot-status/references/terminal-screen.md",
-        "source": "derived"
-      },
-      {
-        "name": "run-steps.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
-        "source": "derived"
-      },
-      {
-        "name": "run-steps-recorder.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts",
-        "source": "derived"
-      },
-      {
-        "name": "live.rs",
-        "kind": "file",
-        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
-        "source": "derived"
-      },
-      {
-        "name": "run-steps-diff.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-diff.ts",
-        "source": "derived"
-      },
-      {
-        "name": "runner.ts",
-        "kind": "code",
-        "path": ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
-        "source": "derived"
-      },
-      {
-        "name": "run-steps-diff.vitest.ts",
-        "kind": "test",
-        "path": ".skilled/skills/system-skilled-bots/runtime/tests/run-steps-diff.vitest.ts",
-        "source": "derived"
-      },
-      {
-        "name": "tests.rs",
-        "kind": "file",
-        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/tests.rs",
-        "source": "derived"
-      },
-      {
-        "name": "mod.rs",
-        "kind": "file",
-        "path": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Problem Statement",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "A long run has many steps, so the operator cannot find one command, file or error without scrolling through all of them",
     "created_at": "2026-12-22T14:06:37Z",
-    "last_save_at": "2026-12-23T01:58:49.830Z",
+    "last_save_at": "2026-12-23T07:58:46.356Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,13 +74,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7d1e31cb23c2780fdfd24992fbf46c74ae3eafa43f509ae7cd09c1e224107d59",
+    "source_fingerprint": "sha256:a18f07ac31df7fd0f4b949067af18110dbd0c07b3f54df48d2da43df6d7a68b1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "88a0e0c73f63347c84be471201df411c483bbdb44d351fb724cf89d2972fab22",
+      "spec.md": "9f86d0dfdec0e53b4ac178464e67467c1dcd04df009932015c3ec61cce08dd12",
       "plan.md": "f497d39290c9b84fe579c2e34dacec2f3a5ceab83c41d38f41b0930068cb5f34",
-      "tasks.md": "64941433ce23d02e482ce350353c9d3df17a158ac9a00ea60e255b9564191430",
-      "implementation-summary.md": "86891623c3196df56b88d5bc059ebd3f4271baf666cb919fd47455dc0c7a8821"
+      "tasks.md": "57b2b437351574a3470310864949d5760e16268a4d6fd11738e304a27e6df31f",
+      "implementation-summary.md": "2e07a1d2fe3f92146d078bde1dc246ad48ec0501bb977c40e02ee6693b42f45f"
     },
     "last_active_child_id": null,
     "last_active_at": null

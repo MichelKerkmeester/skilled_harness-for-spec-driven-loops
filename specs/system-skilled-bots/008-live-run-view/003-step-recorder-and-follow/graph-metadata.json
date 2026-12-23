@@ -37,7 +37,7 @@
       "directive"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -51,155 +51,10 @@
       "specs/system-skilled-bots/004-continuous-improvement/003-open-items-closeout/005-logic-recommendations/spec.md",
       "specs/system-skilled-bots/004-continuous-improvement/004-chat-ux-redesign/002-chat-and-font-build/002-stop-and-progress/spec.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "package.json",
-        "kind": "config",
-        "path": "runtime/package.json",
-        "source": "derived"
-      },
-      {
-        "name": "vitest.config.ts",
-        "kind": "code",
-        "path": "runtime/vitest.config.ts",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Claude Code",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern Tail",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Data Flow",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Format",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Watch Set",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "While a bot works, no command shows what it does",
     "created_at": "2026-12-22T14:06:33Z",
-    "last_save_at": "2026-12-23T04:35:11.400Z",
+    "last_save_at": "2026-12-23T07:58:46.373Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d5e9c51ad6096ae33a03b2d4cd2c8289c0afcd870b88b0802055e806a543baa1",
+    "source_fingerprint": "sha256:9e8d2153297b00d042952ca0051db78a9dc7af4e402757b451d86d5c2bc30a69",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e996cf4357fd24654e26eb2e61c2a9b76dcb01acb96fe740d13f2071c17ff05e",
+      "spec.md": "05e33e63c33e5d106ff0f97600f9dca38365754396a7d0cd8b36a936cf3364e3",
       "plan.md": "d182a9366651edfd8685b73fe5e3e95ba188a4672ba44a030600bfa003496e5c",
-      "tasks.md": "90985f58d542acc62cd7a382e9fe389c2cbf5ca09db2019602a31967e8edf2e9",
-      "implementation-summary.md": "da361834678ee194844ab625271d7c780ff5edd8c69985d1525433c355febf6d"
+      "tasks.md": "09775b5b76f441de9a3f33eee6053f81560d7cb809616de6abe738c284c20992",
+      "implementation-summary.md": "fb50c0aac84c21c37b452e91ed7aeffaf0300ff10f955ff8563347c1eaa86c19"
     },
     "last_active_child_id": null,
     "last_active_at": null

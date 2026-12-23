@@ -11,14 +11,14 @@ _memory:
     last_updated_at: "2026-12-23T01:31:23Z"
     last_updated_by: "claude-code"
     recent_action: "Superseded AC-006 and added its new words"
-    next_safe_action: "Run the last gate"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-006-chat-and-bots-list-steps"
       parent_session_id: null
-    completion_pct: 93
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -88,7 +88,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The code is built. No criterion blocks closure any more. Tasks T026 and T027 still wait for the last gate. What phase 008 changed on purpose stands in ADR-001 of `decision-record.md`.
+The code is built. No criterion blocks closure any more. Tasks T026 and T027 passed in the last gate of 2026-12-23. What phase 008 changed on purpose stands in ADR-001 of `decision-record.md`.
 <!-- /ANCHOR:closure -->

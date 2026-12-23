@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "goal-authoring-2026-12-23"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -58,13 +58,13 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] In `bots-tui`, `cargo test --locked --test card_frames --test answer_flow --test card_opens --test permissions` exits 0 with 0 failed tests.
-- [ ] Tests show that a permission answers the same command only, stops at its end and after 20 answers and answers nothing once it is taken back.
-- [ ] Tests show that a no with a reason reaches the next run for a send, a merge, a deploy and a use of a secret and that its prompt does not call that action approved.
-- [ ] Recorded frames show the card, the permissions page, the steps with thinking and the chat at 120, 80, 60, 46 and 32 columns and `cargo test --locked --test golden` exits 0.
-- [ ] `scratch/rounds/security.md` holds a result for each of the 20 attacks and no open finding of weight P0 or P1.
-- [ ] `scratch/rounds/` holds 1 to 8 round reports and the last names two reviewer verdicts without P0 or P1 or the exit after a round that repaired none.
-- [ ] `npm run typecheck` and `npm test` in `system-skilled-bots/runtime` and `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked` for `bots-tui` each exit 0.
+- [x] In `bots-tui`, `cargo test --locked --test card_frames --test answer_flow --test card_opens --test permissions` exits 0 with 0 failed tests.
+- [x] Tests show that a permission answers the same command only, stops at its end and after 20 answers and answers nothing once it is taken back.
+- [x] Tests show that a no with a reason reaches the next run for a send, a merge, a deploy and a use of a secret and that its prompt does not call that action approved.
+- [x] Recorded frames show the card, the permissions page, the steps with thinking and the chat at 120, 80, 60, 46 and 32 columns and `cargo test --locked --test golden` exits 0.
+- [x] `scratch/rounds/security.md` holds a result for each of the 20 attacks and no open finding of weight P0 or P1.
+- [x] `scratch/rounds/` holds 1 to 8 round reports and the last names two reviewer verdicts without P0 or P1 or the exit after a round that repaired none.
+- [x] `npm run typecheck` and `npm test` in `system-skilled-bots/runtime` and `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked` for `bots-tui` each exit 0.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -80,7 +80,7 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase work | Built, reviewed in 4 rounds and repaired. The last gate is pending | `acceptance-criteria.md` names 18 of 25 rows `Met` once the gate is green |
+| Phase work | Done | Of the 25 rows 24 are `Met` and AC-023 is waived by ADR-001 and the last gate is green at 25c56fda56f |
 
 ### Deviations and findings
 

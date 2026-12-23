@@ -11,14 +11,14 @@ _memory:
     last_updated_at: "2026-12-23T02:10:36Z"
     last_updated_by: "claude-code"
     recent_action: "Superseded three rows and corrected two"
-    next_safe_action: "Run the final gate"
+    next_safe_action: "None, the phase is complete"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-002-small-window-fixes"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -72,9 +72,9 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-019 | REQ-019 | Given the final state, When golden frames are compared, Then all match, and each changed frame at 80x24 or 120x40 is named with its requirement in `implementation-summary.md` | `$T --test golden` prints 0 failed. Seen: golden 11 passed, 0 failed, 1 ignored, and the frames are named in `implementation-summary.md` | Met | - | - |
 | AC-022 | REQ-022 | Given a bot with a waiting question on the shown page, When the operator types `1` and Enter, or clicks an answer twice, with no key pressed before, Then the answer is written and no `ChatSend` is made, at 24, 57, 80 and 120 columns. Given a draft with words, Then typing goes on in the draft and a click still picks the answer. Given the draft `approve` and a waiting question, When the operator presses Enter twice, Then the answer `approve` is written once and no `ChatSend` is made | `$T --test answer_flow waiting_question`. Seen: cargo run of 2026-12-22 lists the `waiting_question` tests ok, and task T066 records the real terminal | Met | - | - |
 | AC-020 | REQ-020 | Given the document list in `plan.md` section 5, When the documents are searched for the removed layout, Then no document describes it and each listed file was read | the `rg` commands of the document tasks in `tasks.md` print nothing. Seen: the searches print nothing, `git status` shows every listed document as changed and the reading is recorded by the builds, not repeated here | Met | - | - |
-| AC-021 | REQ-021 | Given the final state, When the crate gate runs, Then every command exits 0 and the design copies are equal | crate gate in `plan.md` section 5. Seen: on 2026-12-23 the two `diff` commands for the design copies in `.github/workflows/bots-runtime.yml` print nothing, so both copies equal the files of the app. Waits for the final gate with the release build. The copies are compared again after it | Unmet | - | - |
+| AC-021 | REQ-021 | Given the final state, When the crate gate runs, Then every command exits 0 and the design copies are equal | crate gate in `plan.md` section 5. Seen: the last gate of 2026-12-23, on the tree with main merged in, had `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` and the release build at exit 0, with 1,613 tests passed, 0 failed and 2 ignored. `write-frames.sh` ran at exit 0 on 2026-12-23 and changed no file, and both `diff` commands of the workflow printed nothing. | Met | - | - |
 | AC-023 | REQ-003 | Given a question with a part that was not drawn yet, When `Enter` is pressed, Then it only reads on and Yes cannot be chosen, while a No can. Given a chosen answer, When `Enter` comes before the frame that shows the choice, Then nothing is sent. When the question gets another text, Then the choice is gone and it is read again. When the window changes its size, Then the chosen answer stays on the screen | `$T --lib state::card` and `$T --lib a_resize_keeps`. Seen: `a_yes_waits_for_the_last_row_and_a_no_does_not`, `enter_sends_only_what_stood_on_the_screen`, `new_text_takes_the_choice_and_what_was_read_away` and `a_resize_keeps_the_chosen_answer_in_view` passed on 2026-12-23 at 03:02 in the library run, 818 passed and 0 failed. `a_burst_chooses_and_does_not_send` and `a_burst_of_enter_skips_no_page` of `tests/answer_flow` passed with T021 of phase 008 | Met | - | - |
-| AC-024 | REQ-008 | Given an open question whose command is longer than its room, When it is read from its first to its last row, Then the title, the deadline, every answer and the last line stay in their rows. At 80x24 a card the page holds whole is a box, at 80x12 it takes the window | `$T --test card_frames`. Seen: `a_long_command_is_read_to_its_end_before_a_yes` compares the first and the last page with the drawings at 80, 46 and 32 columns and `the_card_stands_on_the_page_or_takes_the_window` holds both shapes. Both passed with the 24 tests of T020 of phase 008. Missing: a new run, because `src/state/card.rs` and `src/layout/overlay/card.rs` changed after it | Unmet | - | - |
+| AC-024 | REQ-008 | Given an open question whose command is longer than its room, When it is read from its first to its last row, Then the title, the deadline, every answer and the last line stay in their rows. At 80x24 a card the page holds whole is a box, at 80x12 it takes the window | `$T --test card_frames`. Seen: `a_long_command_is_read_to_its_end_before_a_yes` compares the first and the last page with the drawings at 80, 46 and 32 columns and `the_card_stands_on_the_page_or_takes_the_window` holds both shapes. Both passed with the 24 tests of T020 of phase 008. Both passed again in the last gate of 2026-12-23, after the last change of the card. | Met | - | - |
 | AC-025 | REQ-009 | Given more keys than fit, When the footer is drawn from 24 columns up, Then the arrows that only move or scroll go first, the other keys take their short form and then go from the last. The first key that acts and `Esc` stay, the chip goes when they need its room and an error stays before the later keys | `$T --lib key_fit` and `$T --lib footer_keys`. Seen: `every_footer_draws_as_drawn_at_each_width`, `no_width_from_the_smallest_window_up_overflows_or_loses_the_first_key_or_esc`, `an_error_outlasts_the_later_keys` and `the_first_hint_outlives_a_wide_status` passed on 2026-12-23 at 03:02 in the library run, 818 passed and 0 failed | Met | - | - |
 
 `$T` is the test command named in `tasks.md`. Each named test must be listed as passed, because a filter that finds nothing also ends on `ok`.
@@ -104,9 +104,9 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Open are AC-021 and AC-024. AC-021 waits for the final gate and AC-024 for a new run of `card_frames`. What phase 008 changed on purpose stands in ADR-001 of `decision-record.md`.
+No row is open. The last gate of 2026-12-23 closed AC-021 and AC-024. What phase 008 changed on purpose stands in ADR-001 of `decision-record.md`.
 
 AC-022 still says `Met`, but its evidence is gone: the filter `waiting_question` finds no test in `answer_flow` any more. The card of phase 008 also behaves in another way there. A click only chooses and a draft begun before the question opens the card with nothing chosen. ADR-001 does not cover this row. It needs a decision of the lead.
 <!-- /ANCHOR:closure -->

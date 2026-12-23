@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Every question can be answered and every value read in a small window. The final gate is still open."
+description: "Every question can be answered and every value read in a small window. The last gate is green."
 trigger_phrases:
   - "small window fixes implementation summary"
 importance_tier: "normal"
@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-23T02:10:36Z"
     last_updated_by: "claude-code"
     recent_action: "Recorded in ADR-001 what the new card replaced"
-    next_safe_action: "Test the send at each size, then run the final gate"
+    next_safe_action: "None, the phase is complete"
     packet_purpose: "Purpose: The operator can read and answer every question, see who waits and read every value in full at any window size from 24 columns by 8 rows."
     blockers: []
     key_files:
@@ -29,7 +29,7 @@ _memory:
       savedAt: "2026-12-22T17:44:24Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-small-window-fixes |
-| **Completed** | Built 2026-12-22, not closed: the final gate is open |
+| **Completed** | 2026-12-23 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -114,7 +114,7 @@ The units were built in copies, merged into the worktree file by file and then r
 | Searches of `plan.md` section 5 documents for the removed layout | Print nothing |
 | Real terminal, `phone-grid.md` at four sizes | Every frame matched, recorded in task T066 |
 | Comparison of the two design copies, 2026-12-23 | Both `diff` commands print nothing |
-| Release build | Not run. Waits for the final gate |
+| Release build | Exit 0 in the last gate of 2026-12-23. The whole crate passed 1,613 tests with 0 failed |
 
 ### Baseline before the first change
 
