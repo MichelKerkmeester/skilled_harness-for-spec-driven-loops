@@ -33,7 +33,7 @@
       "app"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -52,7 +52,7 @@
     "entities": [],
     "causal_summary": "The bots app shows a thought only when it is finished and draws its answers as plain rows of text",
     "created_at": "2026-12-23T09:18:13Z",
-    "last_save_at": "2026-12-23T13:57:41.423Z",
+    "last_save_at": "2026-12-23T16:44:03.766Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,13 +63,13 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:255531ad14b2fbb20a92be19d535d7262e9dffac8d979bcf406159ae1cf15a73",
+    "source_fingerprint": "sha256:94ffb81cd87af2e916d8885c9362c1b8b219b9e690ef86fe87cc1574f0231361",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "be0e7b8af4d56e825023b1a60e019aad006ea08d8cbe22fa561b302add7e5d53",
+      "spec.md": "e332f0cebd97da0f71fe9efbab2c18e0ad0ba11bdb00efc9800e827dd77d5375",
       "plan.md": "20ae8b73a9c35fdaf661a0a43e216b1afe325cb5124871151604c027a0b313b1",
-      "tasks.md": "e285081257675870db6253b65177b8c4a9da629f395ed0794f5c95748454d280",
-      "implementation-summary.md": "b28dbba2689a3c636b96f688cdbee88bb6d10a645782a9b4ea62041b73156b7c",
+      "tasks.md": "6e8e3bad814ad837ea72cdd491f84857a3fc8dcb3026897687a3f947bfe8720e",
+      "implementation-summary.md": "b22b39b0b12300654d381b1b501b870db5b7b58fcb5955a3c91f43aa949cd87c",
       "research/research.md": "792b618c2b5dea4edc9aebf2eaaa1cc8f496d6fc8f13f3da311c69e72b507c75"
     },
     "last_active_child_id": null,

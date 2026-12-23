@@ -10,15 +10,15 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/005-live-command-output"
     last_updated_at: "2026-12-23T11:51:15Z"
     last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    recent_action: "Met all 6 criteria on the final code"
+    next_safe_action: "Land the branch"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-005-live-command-output"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 005-live-command-output
 **Level:** 2
-**Status:** Planned
+**Status:** Complete
 **Date:** 2026-12-23
 <!-- /ANCHOR:metadata -->
 
@@ -51,12 +51,12 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |---|---|---|---|---|---|---|
-| AC-001 | REQ-001 | Given output with an invented secret broken over two pieces and over two lines, When it arrives, Then the shown text is a beginning of the finished text | The hold-back test with output | Unmet | - | - |
-| AC-002 | REQ-002 | Given lines with carriage returns and colour codes, When they arrive, Then only the last state of a finished line is shown | Test in `run-steps.vitest.ts` | Unmet | - | - |
-| AC-003 | REQ-003 | Given 50 MB of output, When the command runs, Then its live records hold 16 KB at most and the step says that more came | Test in `run-steps.vitest.ts` | Unmet | - | - |
-| AC-004 | REQ-004 | Given a running step with 30 lines, When it is drawn, Then five lines and `Elapsed` stand there | Test in `src/layout/live.rs` and a picture | Unmet | - | - |
-| AC-005 | REQ-005 | Given a running command of Claude Code, When it is drawn, Then no empty output rows stand there | Test in `tests/live.rs` | Unmet | - | - |
-| AC-006 | REQ-006 | Given live lines and a result, When the result arrives, Then the step holds the result once | Test in `src/state/live.rs` | Unmet | - | - |
+| AC-001 | REQ-001 | Given output with an invented secret broken over two pieces and over two lines, When it arrives, Then the shown text is a beginning of the finished text | `shows only finished lines of the output of a command that holds %s` in `hold-back.vitest.ts` passes for 14 kinds with 40 rounds each. `holds back a secret broken over two lines` in `run-steps-live.vitest.ts` passes | Met | - | 5b58ef7d4c3 |
+| AC-002 | REQ-002 | Given lines with carriage returns and colour codes, When they arrive, Then only the last state of a finished line is shown | `shows the last state of a line that is written over, and no colour code` in `run-steps-live.vitest.ts` passes. The row first named `run-steps.vitest.ts` | Met | - | 5b58ef7d4c3 |
+| AC-003 | REQ-003 | Given 50 MB of output, When the command runs, Then its live records hold 16 KB at most and the step says that more came | `stops at 16 KB of a very long output, at the end of a line, and says that more came` in `run-steps-live.vitest.ts` passes. The row first named `run-steps.vitest.ts` | Met | - | 5b58ef7d4c3 |
+| AC-004 | REQ-004 | Given a running step with 30 lines, When it is drawn, Then five lines and `Elapsed` stand there | `a_running_box_ends_on_the_last_lines_and_the_clock` in `src/layout/live.rs` passes, and `pictures/c120-3-output-longer.png` shows it | Met | - | 5b58ef7d4c3 |
+| AC-005 | REQ-005 | Given a running command of Claude Code, When it is drawn, Then no empty output rows stand there | `step_lines_count_the_clock_of_a_running_box` in `src/components/step_row.rs` passes, and `pictures/c120-4-silent-command.png` shows it. The row first named `tests/live.rs` | Met | - | 5b58ef7d4c3 |
+| AC-006 | REQ-006 | Given live lines and a result, When the result arrives, Then the step holds the result once | `a_command_at_work_grows_until_its_result` in `src/state/live.rs` passes | Met | - | 5b58ef7d4c3 |
 
 `Verified-At` stays last because `check-completion.sh` reads Status and Waiver by position. When a row turns `Met`, write the commit its evidence was observed at, plus `:<digest12>` when the rule hands one out, so EVIDENCE_STATE_FINGERPRINT can warn once a watched path moves past it.
 
@@ -83,7 +83,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The phase is planned and not built, so no criterion has evidence yet.
+All 6 criteria are `Met` with evidence from the final code. None is waived or superseded.
 <!-- /ANCHOR:closure -->

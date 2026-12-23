@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "8a63323f-fb08-4c37-a1b0-5d12b07879f1"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -50,9 +50,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md` marks each recommendation as checked, corrected or refused.
-- [ ] `specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/pictures` holds five or more PNG files made by the running app.
-- [ ] `synthesis-closeout.cjs` exits 0 for the research folder, or its refusal is recorded as a limit in `implementation-summary.md`.
+- [x] `specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md` marks each recommendation as checked, corrected or refused.
+- [x] `specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/pictures` holds five or more PNG files made by the running app.
+- [x] `synthesis-closeout.cjs` exits 0 for the research folder, or its refusal is recorded as a limit in `implementation-summary.md`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -68,7 +68,7 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| T008 research close | Blocked | `synthesis-closeout.cjs` exits 2 with `count_only_state_findings_not_reconstructed` |
+| T008 research close | Done with a limit | `synthesis-closeout.cjs` exits 2 with `count_only_state_findings_not_reconstructed`, tried again on 2026-12-23. The refusal is limit 1 of `implementation-summary.md` |
 
 ### Deviations and findings
 

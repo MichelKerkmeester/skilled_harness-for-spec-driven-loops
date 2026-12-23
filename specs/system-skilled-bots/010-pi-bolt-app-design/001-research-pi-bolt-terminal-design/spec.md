@@ -20,13 +20,13 @@ contextType: "general"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/809-pi-bolt-app-design` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 1 of 1 |
+| **Phase** | 1 of 5 |
 | **Predecessor** | None |
-| **Successor** | None |
+| **Successor** | 002-buttons-and-mouse |
 | **Handoff Criteria** | `research/research.md` names what to copy, with file and line, and lists the build phases |
 <!-- /ANCHOR:metadata -->
 
@@ -149,8 +149,7 @@ Result of ten completed rounds, abridged from `research/research.md`:
 ## 7. OPEN QUESTIONS
 
 - Pi-Bolt terminal design for the bots app: how Pi and Pi-Bolt draw thinking, tool calls, streaming, scrolling and clickable controls in the terminal, how the question tool of Claude Code takes mouse and keys, and what of that the Rust app bots-tui of system-skilled-bots should copy as code or as design, including what its step recorder drops today, how raw live thinking can stay free of secrets and what a click on an approve or reject button may do?
-- For the operator: may a live thought reach the screen before the whole text was searched for secrets? Options and advice stand in `research/research.md` section 10.
-- For the operator: does one click send an answer, or two? Options and advice stand in the same section.
+- None is open. `research/research.md` answers the question above. The operator chose live thoughts with secrets hidden and two clicks for every answer, word for word in `../decision-record.md`.
 <!-- /ANCHOR:questions -->
 
 ---

@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "8a63323f-fb08-4c37-a1b0-5d12b07879f1"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -50,10 +50,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The hold-back test covers output and passes.
-- [ ] 50 MB of output leaves at most 16 KB in its live records.
-- [ ] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/acceptance-criteria.md` prints nothing.
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output --strict` prints `RESULT: PASSED`.
+- [x] The hold-back test covers output and passes.
+- [x] 50 MB of output leaves at most 16 KB in its live records.
+- [x] `rg -c '\| Unmet \|' specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/acceptance-criteria.md` prints nothing.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -69,11 +69,13 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Goal authored | Done | Nothing of this phase is built yet |
+| Goal authored | Done | Before the build |
+| Build and review | Done | Commit `5b58ef7d4c3`. Two code reviews by `mistral-5-flash` workers approved it with no finding |
+| Suites | Done | vitest: 6,103 passed against 6,082 before this phase, 0 failed, 10 skipped in both. App: 1,662 passed against 1,659, 0 failed |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| None | None |
+| Three rows of `acceptance-criteria.md` named another test file | The rows now name the test that proves them, and say so |
 <!-- /ANCHOR:log -->

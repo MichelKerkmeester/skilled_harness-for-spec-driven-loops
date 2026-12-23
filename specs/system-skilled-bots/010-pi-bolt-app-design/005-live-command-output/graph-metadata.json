@@ -34,7 +34,7 @@
       "running"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,13 +44,17 @@
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs",
-      ".skilled/skills/system-skilled-bots/runtime/tests/hold-back.vitest.ts"
+      ".skilled/skills/system-skilled-bots/runtime/tests/hold-back.vitest.ts",
+      "pictures/c120-3-output-longer.png",
+      "pictures/c120-4-silent-command.png"
     ],
     "entities": [],
     "causal_summary": "A running command shows its name and its seconds, so a long build looks the same as a stuck one",
     "created_at": "2026-12-23T11:51:13Z",
-    "last_save_at": "2026-12-23T16:22:11.729Z",
+    "last_save_at": "2026-12-23T16:44:05.944Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,13 +65,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3ea84e7d28e18a4fb495b529f5d4a9377de7ee130a7a8bf4d8cfece9ea067b4d",
+    "source_fingerprint": "sha256:43afff24f0c826ecd1bf63bd99c0395a256302669477c339450a0452aaab1116",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c35370df932e91bf8e63a8fb1d3cf3cab5335c6ee9841ada91801a8127aaafb6",
+      "spec.md": "6f19d7dd3e379e313aeea9338a28b893a60816cbefde73084e6bd4c43e8cbdb5",
       "plan.md": "e80da2beaa2ca312c7eff943d608a71e5a3e7e46cce46a77fdb4121d29631b45",
-      "tasks.md": "1b6518d28a0e9a504c91c9f4f58641097de24bf6498c1fcaa46595158f80927d",
-      "implementation-summary.md": "ddcf6fd117e5090ddfbf8ea22a2a8a368b4949fe837ec9e087aa490ba6b8b1cb"
+      "tasks.md": "3cdcdee57fe30c02224edbe83362fb7d62781dbfa25425f0cf95f22263cf1d8c",
+      "implementation-summary.md": "72b4c149ce73f9ff51e1a40a0fd6e9203c48cbab287de8a709ee644e84c28985"
     },
     "last_active_child_id": null,
     "last_active_at": null

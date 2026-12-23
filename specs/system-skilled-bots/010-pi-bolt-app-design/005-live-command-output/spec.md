@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | Complete |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/809-pi-bolt-app-design` |
 | **Parent Spec** | ../spec.md |
@@ -90,6 +90,8 @@ $ rg -n "case 'command_execution'|state: 'running' " .skilled/skills/system-skil
 |---|---|---|
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts` | Modify | Output pieces as `add` on a tool record |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs` | Modify | Add output to a running step, keep its end |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs` | Modify | The clock under the output of a running command |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs` | Modify | The mark that more output came |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs` | Modify | Five lines and the clock while it runs |
 | `../../008-live-run-view/shared-contract.md` | Modify | `add` on a tool record |
 | `.skilled/skills/system-skilled-bots/runtime/tests/` | Modify | Reader and secret tests |
@@ -157,5 +159,5 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Whether Codex, OpenCode and Vibe send output pieces is UNKNOWN until the real runs of phase 4.
+- None for this phase. Codex and Vibe send no output pieces, as the runs of phase 4 show, so they show the clock alone. What OpenCode sends is UNKNOWN until a run of it is agreed.
 <!-- /ANCHOR:questions -->
