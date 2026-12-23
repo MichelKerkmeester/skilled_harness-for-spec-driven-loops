@@ -20,7 +20,7 @@ contextType: "general"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Complete |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/821-agents-md-restructure` |
 | **Parent Spec** | ../spec.md |
@@ -175,7 +175,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Which model runs the comparison? Recommended: `deepseek-oc`, the entry the runner already has, because it needs only a small repair, which this phase makes. Vibe with `mistral-5-flash` would first need a transcript parser. Luna runs through Codex, whose tools time out on this machine
+- None. The operator chose `deepseek-v4.1-flash` at max effort through OpenCode on 2026-12-23
 <!-- /ANCHOR:questions -->
 
 ---

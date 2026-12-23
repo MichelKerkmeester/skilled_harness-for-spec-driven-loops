@@ -35,14 +35,14 @@ One arm holds the old text and one the new. Six scenarios probe the rules that c
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phase 002 is complete on the branch
-- [ ] The operator named the model
-- [ ] The pass line in `spec.md` is accepted
+- [x] Phase 002 is complete on the branch
+- [x] The operator named the model
+- [x] The pass line in `spec.md` is accepted
 
 ### Definition of Done
-- [ ] Every acceptance row is `Met`
-- [ ] `results.md` holds all counts and the decision
-- [ ] Any revised section passed the checks of phase 002 again
+- [x] Every acceptance row is `Met`
+- [x] `results.md` holds all counts and the decision
+- [x] Any revised section passed the checks of phase 002 again
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -94,9 +94,9 @@ Follow the ordered tasks in `tasks.md`. It owns the task state.
 
 | Dependency | Type | Status | Impact if Blocked |
 |---|---|---|---|
-| Phase 002 | Internal | Yellow | There is no new text to compare |
-| Model choice by the operator | External | Red | The runs cannot start |
-| `opencode` with a working account | External | Yellow | Choose another executor |
+| Phase 002 | Internal | Green | There is no new text to compare |
+| Model choice by the operator | External | Green | The runs cannot start |
+| `opencode` with a working account | External | Green | Choose another executor |
 <!-- /ANCHOR:dependencies -->
 
 ---

@@ -34,7 +34,7 @@
       "removes"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -42,6 +42,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
+      "scratch/runs.jsonl",
       ".skilled/skills/sk-doc/sk-create-repo-rule/scripts/rule-experiment.py",
       ".skilled/skills/sk-doc/scripts/tests/test_rule_experiment.py",
       "scratch/prompts.json",
@@ -51,7 +52,7 @@
     "entities": [],
     "causal_summary": "The restructure removes about 8,000 bytes of rules and nobody knows whether agents miss them",
     "created_at": "2026-12-23T21:11:05Z",
-    "last_save_at": "2026-12-23T22:26:43.844Z",
+    "last_save_at": "2026-12-23T22:45:24.526Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,13 +63,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:273a7ecb6d1ffad1e06723611ed01808f515c2d5778f302eb507a1e4a300e529",
+    "source_fingerprint": "sha256:78138ec644c5f251b1d29216cc2fd1708bb4b1b45280ed5ac82f4fb1930f37fb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fb51c805e5b2240afc6414427e2de633d04b60e12b0192eebc5226713ae4fa0d",
-      "plan.md": "5524e76cc5e8acecc6e863dd02525e6f7da98f7bf9aee2fb5d29fdddc3482356",
-      "tasks.md": "99ab5bcaad463255c63886b610241dca8a0deddca9e53d3c78c828cdeec8a4c7",
-      "implementation-summary.md": "ff7ac6cff056724b65156cec32bf9069b9fbbbf5b7cd743db261ae476c1ee568"
+      "spec.md": "78801a07e6fd53c7800fde52dc5dc5e5f508f70272cfd276213477d4dce061fc",
+      "plan.md": "a1009fa42464cc9e53c3dee8b7d1794be47f820b98b12cd661ee97fcbd90a207",
+      "tasks.md": "1e140a27eb2fa214f21ac7b171af7c8fcc9bdda32e74bf6b51233d90ff3146fc",
+      "implementation-summary.md": "438b2e9a44e4a0ffbfdf6a0cda4aede9a507348162ea0b762ceefd8dcafa239b"
     },
     "last_active_child_id": null,
     "last_active_at": null

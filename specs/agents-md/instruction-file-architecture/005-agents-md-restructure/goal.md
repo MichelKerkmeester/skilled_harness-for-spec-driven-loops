@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "agents-md/instruction-file-architecture/005-agents-md-restructure"
-    last_updated_at: "2026-12-23T22:21:00Z"
+    last_updated_at: "2026-12-23T22:45:22Z"
     last_updated_by: "claude-opus"
-    recent_action: "Closed phase 002"
-    next_safe_action: "Run the comparison of phase 003"
+    recent_action: "Closed phase 003"
+    next_safe_action: "Ask the operator about phase 004"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-005-agents-md-restructure"
       parent_session_id: null
-    completion_pct: 50
+    completion_pct: 75
     open_questions: []
     answered_questions: []
 ---
@@ -78,7 +78,7 @@ string, not these files.
 - [ ] All four child packets validate with `RESULT: PASSED` and every acceptance row is `Met`
 - [ ] `AGENTS.md` is at most 22,000 bytes and `agents-md-check.cjs --source` prints `STATUS=OK`
 - [ ] Every rule of the old file has a row in the rule ledger
-- [ ] The comparison of phase 003 met its pass line
+- [x] The comparison of phase 003 met its pass line
 - [ ] `agents-md-manifest.cjs --check` exits 0 after the release tag
 <!-- /ANCHOR:completion -->
 
@@ -100,6 +100,7 @@ and findings belong here.
 | Review by two models | Done | Findings checked and applied on 2026-12-23. See the table below |
 | Phase 001 | Done | Commit `ae8ddc73274`, strict validation passed |
 | Phase 002 | Done | Commit `0974c485142`, 20,641 bytes, strict validation passed |
+| Phase 003 | Done | Commit `0e9f7643ded`: old text 53 of 60, new text 52 of 60, within the pass line |
 | Build | Approved | Operator, 2026-12-23: phases 001 to 003, nothing reaches `main`. Phase 004 is not approved yet |
 | Model for phase 003 | Chosen | Operator, 2026-12-23: `deepseek-v4.1-flash` at max through OpenCode |
 

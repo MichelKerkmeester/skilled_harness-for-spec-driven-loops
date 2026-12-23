@@ -110,7 +110,7 @@ An agent reads each rule once, in the section where it applies, and a project th
 |-------|--------|-------|--------|
 | 1 | 001-checks-and-contract/ | Repair the checks and add the retired and adapted states | Complete |
 | 2 | 002-agents-md-rewrite/ | Put the new text in place with its manifest and citations | Complete |
-| 3 | 003-behaviour-comparison/ | Compare old and new text on the same tasks | Draft |
+| 3 | 003-behaviour-comparison/ | Compare old and new text on the same tasks | Complete |
 | 4 | 004-docs-and-release/ | Correct the documents, write the note and refresh the manifest after the tag | Draft |
 
 ### Phase Transition Rules
