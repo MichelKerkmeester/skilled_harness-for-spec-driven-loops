@@ -1,0 +1,142 @@
+---
+title: "Feature Specification: Pi-Bolt design for the bots terminal app"
+description: "Bring the thinking view, the tool calls and the clickable buttons of the bots terminal app as close as possible to Pi and Pi-Bolt."
+trigger_phrases:
+  - "pi bolt app design"
+  - "bots terminal app like pi"
+importance_tier: "important"
+contextType: "implementation"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/010-pi-bolt-app-design"
+    last_updated_at: "2026-12-23T09:25:00Z"
+    last_updated_by: "claude-code"
+    recent_action: "Phase parent created, child phases own continuity"
+    next_safe_action: "Plan or resume a child phase folder"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "template-session"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: phase-parent-spec | v2.3 -->
+
+<!-- SPECKIT_LEVEL: 2 -->
+<!-- CONTENT DISCIPLINE: PHASE PARENT
+  FORBIDDEN content (do NOT author at phase-parent level):
+    - merge/migration/consolidation narratives (consolidate*, merged from, renamed from, collapsed, X→Y, reorganization history)
+    - migrated from, ported from, originally in
+    - heavy docs: plan.md, tasks.md, decision-record.md, implementation-summary.md — these belong in child phase folders only
+  REQUIRED content (MUST author at phase-parent level):
+    - Root purpose: what problem does this entire phased decomposition solve?
+    - Sub-phase list: which child phase folders exist and what each one does
+    - What needs done: the high-level outcome the phases work toward
+-->
+
+# Feature Specification: Pi-Bolt design for the bots terminal app
+
+<!-- ANCHOR:metadata -->
+## 1. METADATA
+
+| Field | Value |
+|-------|-------|
+| **Level** | 2 |
+| **Priority** | P1 |
+| **Status** | In Progress |
+| **Created** | 2026-12-23 |
+| **Branch** | `worktrees/809-pi-bolt-app-design` |
+| **Parent Spec** | None, the track holds no spec |
+| **Parent Packet** | system-skilled-bots/010-pi-bolt-app-design |
+| **Predecessor** | `../008-live-run-view/` |
+| **Successor** | None |
+| **Handoff Criteria** | Every phase meets its criteria and the packet passes the recursive strict validation |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:problem -->
+## 2. PROBLEM & PURPOSE
+
+### Problem Statement
+The operator reads what a bot does in the bots terminal app. Thinking appears there only in finished pieces, tool calls look unlike those of Pi, and the answers on an approve card are rows of text instead of buttons. The operator asked for a view as close as possible to Pi and Pi-Bolt, with full mouse support, and allowed reuse of their MIT licensed code.
+
+### Purpose
+The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt show their own work, without a secret on the screen and without a yes that was not meant.
+
+> **Phase-parent note:** This spec.md is the ONLY authored document at the parent level. All detailed planning, task breakdowns, checklists, and decisions live in the child phase folders listed in the Phase Documentation Map below. This keeps the parent from drifting stale as phases execute and pivot.
+<!-- /ANCHOR:problem -->
+
+---
+
+<!-- ANCHOR:scope -->
+## 3. SCOPE
+
+### In Scope
+- Research on Pi, Pi-Bolt and the question tool of Claude Code
+- Buttons with full mouse support, the look of Pi, live thoughts and live command output, in the order the operator approved
+
+### Out of Scope
+- Running or shipping Pi or Pi-Bolt itself
+
+### Files to Change
+
+| File Path | Change Type | Phase | Description |
+|-----------|-------------|-------|-------------|
+| `001-research-pi-bolt-terminal-design/research/` | Create | 1 | Research, pictures and proposal |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/` | Modify | 2, 3, 4, 5 | Pointer, buttons, step drawing, growing steps |
+| `.skilled/skills/system-skilled-bots/runtime/lib/` | Modify | 4, 5 | Hold-back rule, piece readers, run arguments |
+| `.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md` | Modify | 3 | MIT texts of Pi and Pi-Bolt |
+| `specs/system-skilled-bots/008-live-run-view/shared-contract.md` | Modify | 4, 5 | Live field and hold-back rule |
+<!-- /ANCHOR:scope -->
+
+---
+
+<!-- ANCHOR:phase-map -->
+## PHASE DOCUMENTATION MAP
+
+> This spec uses phased decomposition. Each phase is an independently executable child spec folder. All implementation details (plan, tasks, checklist, decisions, continuity) live inside the phase children.
+
+| Phase | Folder | Focus | Status |
+|-------|--------|-------|--------|
+| 1 | 001-research-pi-bolt-terminal-design/ | Research, pictures of our view beside Pi and a build proposal | In Progress |
+| 2 | 002-buttons-and-mouse/ | Answers, Send and Take back as real buttons, two clicks to send | Pending |
+| 3 | 003-pi-look/ | Whole thoughts, coloured tool boxes, five output lines, marked words | Pending |
+| 4 | 004-live-thoughts-and-text/ | Thoughts and answers that grow, with stored secrets held back | Pending |
+| 5 | 005-live-command-output/ | The last output lines of a running command | Pending |
+
+### Phase Transition Rules
+
+- Each phase MUST pass `validate.sh` independently before the next phase begins
+- Parent spec tracks aggregate progress via this map
+- Use `/speckit:resume [parent-folder]/[NNN-phase]/` to resume a specific phase
+- Run `validate.sh --recursive` on parent to validate all phases as integrated unit
+
+### Phase Handoff Criteria
+
+| From | To | Criteria | Verification |
+|------|-----|----------|--------------|
+| 001-research-pi-bolt-terminal-design | 002-buttons-and-mouse | The operator chose the parts and answered the open choices | `decision-record.md` holds the three answers |
+| 002-buttons-and-mouse | 003-pi-look | The suite passes and two clicks send in the running app | `002-buttons-and-mouse/acceptance-criteria.md` |
+| 003-pi-look | 004-live-thoughts-and-text | The pictures passed the independent review | `003-pi-look/acceptance-criteria.md` |
+| 004-live-thoughts-and-text | 005-live-command-output | The hold-back test passes in the suite | `004-live-thoughts-and-text/acceptance-criteria.md` |
+<!-- /ANCHOR:phase-map -->
+
+---
+
+<!-- ANCHOR:questions -->
+## 4. OPEN QUESTIONS
+
+- None. The operator answered the three choices on 2026-12-23. They stand word for word in the operator decisions of this packet.
+<!-- /ANCHOR:questions -->
+
+---
+
+## RELATED DOCUMENTS
+
+- **Phase children**: See sub-folders `[0-9][0-9][0-9]-*/` for per-phase spec.md, plan.md, tasks.md
+- **Parent Spec**: See `../spec.md`
+- **Graph Metadata**: See `graph-metadata.json` for `derived.last_active_child_id` pointer

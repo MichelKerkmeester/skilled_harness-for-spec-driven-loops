@@ -1,0 +1,20 @@
+{
+  "state_summary": "STATE SUMMARY (auto-generated):\nSegment: 1 | Iteration: 1 of 10\nQuestions: 0/5 answered | Last focus: none yet\nLast 2 ratios: N/A -> N/A | Stuck count: 0\nResource map: resource-map.md not present; skipping coverage gate.\nLineage context refresh: none loaded yet.\nNext focus: Iteration 1 of the order in Known Context: thinking in Pi and Pi-Bolt (assistant-message.ts, thinking theme tokens, the hide-thinking switch, markdown.ts) and every difference between the two.",
+  "research_topic": "Pi-Bolt terminal design for the bots app: how Pi and Pi-Bolt draw thinking, tool calls, streaming, scrolling and clickable controls in the terminal, how the question tool of Claude Code takes mouse and keys, and what of that the Rust app bots-tui of system-skilled-bots should copy as code or as design, including what its step recorder drops today, how raw live thinking can stay free of secrets and what a click on an approve or reject button may do",
+  "current_iteration": "1",
+  "max_iterations": "10",
+  "max_tool_calls_per_iteration": "24",
+  "next_focus": "Iteration 1 of the order in Known Context: thinking in Pi and Pi-Bolt (assistant-message.ts, thinking theme tokens, the hide-thinking switch, markdown.ts) and every difference between the two.",
+  "remaining_questions_list": "How do Pi and Pi-Bolt draw thinking in the terminal: streaming, raw text or Markdown, colour, folding, hidden label, position and spacing? | How do Pi and Pi-Bolt draw each tool call: read, edit with diff, write, bash with live output, grep, find, nested calls, errors, truncation and the expand key? | How do Pi and Pi-Bolt stream partial output with calm scrolling, and how do mouse regions, buttons, selectors, hover and click work in their terminal library? | How does the question tool of Claude Code take mouse and keys, and what may one click on an approve or reject button of bots-tui do when today a click only chooses and Yes stays locked until the whole action was shown? | What does the step recorder of system-skilled-bots drop today, can raw live thinking stay free of secrets, and which Pi or Pi-Bolt code is worth porting to Rust with its size and license duty?",
+  "carried_forward_open_questions": "[Self-owned open questions from iteration write-back -- populated after iteration 1 completes]",
+  "last_3_summaries": "none yet",
+  "pivot_lineage": "none yet",
+  "saturated_directions": "none yet",
+  "frontier_block": "",
+  "state_paths_config": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/deep-research-config.json",
+  "state_paths_state_log": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/deep-research-state.jsonl",
+  "state_paths_strategy": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/deep-research-strategy.md",
+  "state_paths_registry": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/findings-registry.json",
+  "state_paths_iteration_pattern": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/iterations/iteration-001.md",
+  "state_paths_delta_pattern": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/deltas/iter-001.jsonl"
+}

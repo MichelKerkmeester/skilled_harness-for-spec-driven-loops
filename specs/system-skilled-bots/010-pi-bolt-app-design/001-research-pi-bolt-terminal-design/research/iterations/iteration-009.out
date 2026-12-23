@@ -1,0 +1,23 @@
+## Iteration 9 Complete
+
+**Result first**: the recorder's transport is already live (250 ms tail of each runtime's log, Pi tailed on its own session file), but every runtime's partial events are dropped in the readers — so no partial thinking or partial command output reaches `events.jsonl` for any of the five runtimes today. Pi is the clearest case: its session file carries `thinking_delta` and `tool_execution_update` with `partialResult`, and the fix is in `createPiReader` (run-steps.ts:675-726), not the transport.
+
+**Focus**: What our recorder drops per runtime (Claude Code, Codex, OpenCode, Pi, Vibe) vs what the views of iterations 1-4 need (Known Context item 7, as dispatched).
+**Findings**: 10 findings (9 new, 1 partially new, 0 redundant), each with code citations at verified line numbers.
+**newInfoRatio**: 0.95
+**Questions answered**: none fully — the "what does the recorder drop" clause of key question 5 is answered; its secrets and porting clauses remain open, so `answeredQuestions` is empty.
+**Questions remaining**: 2 strategy questions, the iteration-4 carry-forwards, plus 3 new UNKNOWNs (OpenCode part-delta printing, Vibe `--output streaming` schema, official Codex JSONL schema — only third-party sources opened, marked UNKNOWN rather than overclaimed).
+**Edge cases**: ambiguous input (narrowed "events exist" to the tailed stream, documented), missing dependency (official Codex/Vibe docs).
+**Recommended next focus**: Known Context item 8 (Conflict A, the secret hold-back window), named word for word in the iteration file.
+
+**Files written** (all inside the packet root):
+- `research/iterations/iteration-009.md` (new, 20,224 bytes)
+- `research/deltas/iter-009.jsonl` (new, 29 lines, all parse: iteration record + 8 node/edge mirrors + 10 findings + 2 ruled_out)
+- `research/iter-009.gateway-event.json` → recorded through `append-mode-event.cjs --mode research`
+- `research/research.md` updated (progressiveSynthesis is true)
+
+**Verification**: iteration file exists newly created [yes]; gateway exit 0 with receipt (ledger sequence 26, `projectionRefreshed: true`) and exactly 1 new iteration record for iteration 9 in the refreshed projection (9 total) [1/1]; citations complete [yes]; packet boundary respected [yes]; reducer-owned files (strategy, registry, dashboard, state projection) untouched [yes]; no sub-agent dispatched [yes].
+
+**Status**: complete
+
+**Handback**: nothing is yours to do right now — the workflow reducer owns the strategy/registry/dashboard sync and the iteration-10 dispatch. If you review one thing, read `iteration-009.md` finding 9: it lists, per runtime, whether thoughts can be shown raw or live, whether command output can be shown live, and the exact file and function that would have to change.

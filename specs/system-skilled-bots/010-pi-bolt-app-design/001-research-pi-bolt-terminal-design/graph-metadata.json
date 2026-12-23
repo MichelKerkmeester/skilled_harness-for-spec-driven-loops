@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "research pi bolt terminal design",
+      "phase 1 research pi bolt terminal design",
+      "research pi bolt terminal design plan",
+      "research pi bolt terminal design tasks",
+      "research pi bolt terminal design implementation summary"
+    ],
+    "key_topics": [
+      "research",
+      "bolt",
+      "terminal",
+      "design",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "bots",
+      "app",
+      "shows"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/hold-back-test/hold-back.test.ts",
+      "research/deep-research-state.jsonl",
+      "research/deep-research-config.json",
+      "research/deep-research-strategy.md",
+      ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
+      "specs/system-skilled-bots/008-live-run-view/shared-contract.md"
+    ],
+    "entities": [],
+    "causal_summary": "The bots app shows a thought only when it is finished and draws its answers as plain rows of text",
+    "created_at": "2026-12-23T09:18:13Z",
+    "last_save_at": "2026-12-23T11:49:40.953Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:d8a7f3dcc0393b52ccd7527268117466c6d37f00b18685b362c19f076cd1cc24",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "be0e7b8af4d56e825023b1a60e019aad006ea08d8cbe22fa561b302add7e5d53",
+      "plan.md": "20ae8b73a9c35fdaf661a0a43e216b1afe325cb5124871151604c027a0b313b1",
+      "tasks.md": "e285081257675870db6253b65177b8c4a9da629f395ed0794f5c95748454d280",
+      "implementation-summary.md": "b28dbba2689a3c636b96f688cdbee88bb6d10a645782a9b4ea62041b73156b7c",
+      "research/research.md": "792b618c2b5dea4edc9aebf2eaaa1cc8f496d6fc8f13f3da311c69e72b507c75"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

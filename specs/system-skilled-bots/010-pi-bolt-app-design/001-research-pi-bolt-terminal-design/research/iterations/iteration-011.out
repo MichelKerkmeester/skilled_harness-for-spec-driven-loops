@@ -1,0 +1,25 @@
+## Iteration 11 Complete
+
+**Focus**: Conflict B (Known Context order item 9). What one click on an approve or reject button of bots-tui may do when today a click only chooses and Yes stays locked until the whole action was shown. Studied Claude Code's question tool (fullscreen docs "Use the mouse", changelog v2.1.187 and v2.1.195, GitHub issues 71547, 72614, 73832, 75599, 76528, each opened and quoted) against the bots-tui code (event.rs, card.rs, overlay.rs, mod.rs, key_fit.rs, terminal.rs, Take back).
+
+**Findings**: 15 findings (13 new, 2 partially new, 0 redundant)
+**newInfoRatio**: 0.93
+**Questions answered**: "How does the question tool of Claude Code take mouse and keys, and what may one click on an approve or reject button of bots-tui do when today a click only chooses and Yes stays locked until the whole action was shown?"
+**Questions remaining**: 1 (the recorder, secrets and porting question)
+**Edge cases**: contradictory evidence. The docs say a click chooses and a multi-select confirms via a submit button, while issues 71547, 75599 and 76528 report one click selects and submits at once since v2.1.181. Both sides preserved with citations, not resolved.
+**Recommended next focus**: Known Context order item 10. A port table with source file, lines, size, code versus design, the Rust file it would touch and the MIT notice duty, then try to disprove the five most important findings of iterations 1 to 9 by reopening their sources.
+
+Key results: bots-tui maps button-down straight to `Msg::Click` with no press-and-release pairing (event.rs:359-367), a click on an answer chooses and never sends (card.rs:1401-1405), Yes is gated by `takes_yes` (card.rs:1407-1410), and the one path where one click sends today is a click on the footer hint "Enter Send Yes" because a footer hint runs its key (mod.rs:764-765). bots-tui does ask for focus reports (mode 1004) with mouse capture (terminal.rs:315, 479) but uses them for unseen marking, not for swallowing the first click after focus gain. The verdict on what one click may do is marked inference in finding 15.
+
+**Files written**:
+- `research/iterations/iteration-011.md` (24634 bytes, new)
+- `research/deltas/iter-011.jsonl` (19988 bytes, new, 19 records: 1 iteration, 15 findings, 3 ruled_out, all parse under jq)
+- `research/research.md` run-11 addendum appended (progressiveSynthesis is true)
+- Canonical record recorded through the append gateway: exit 0, receipt `ok:true`, ledger sequence 34, event_id `event-235afeb9-b336-4205-b4f0-a79612006f07`, projection refreshed
+- `iter-011.gateway-event.json` temp event file at packet root, per the run's precedent (tension recorded under `## SCOPE VIOLATIONS` in the iteration file)
+
+**Verification**: iteration file exists yes; gateway receipt exit 0 with exactly one new projection record (count 11, was 10) yes; citations complete yes; packet boundary respected yes; reducer-owned files untouched yes; delta file valid JSON on every line yes. Tool calls 24 of 24, budget exhausted. Three narrow gaps recorded as ruled_out: the v2.1.187 changelog bullet stays unquoted, the 10-second Take-back constant stays UNKNOWN, and the footer-hint gating conditions were not read.
+
+**Status**: complete
+
+Nothing is the operator's to do. The workflow reducer owns the strategy, registry and dashboard sync from these artifacts, and the dispatcher dispatches iteration 12 on Known Context order item 10.

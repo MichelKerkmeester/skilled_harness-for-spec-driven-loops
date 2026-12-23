@@ -1,0 +1,25 @@
+## Iteration 12 Complete
+
+**Focus**: Known Context order item 10 — the port table (source file, lines, size, code vs design, Rust file touched, MIT notice duty) for eleven Pi/Pi-Bolt parts, re-verification of five prior findings by reopening their sources, and judgement of finding (4) against the stricter `full.ts` rule. Final round of 12.
+
+**Findings**: 17 findings (13 new, 2 partially new, 2 redundant)
+**newInfoRatio**: 0.82
+**Questions answered**: "What does the step recorder of system-skilled-bots drop today, can raw live thinking stay free of secrets, and which Pi or Pi-Bolt code is worth porting to Rust with its size and license duty?" — all three clauses now carry cited answers (iterations 9, 10, 12), with limits named below.
+**Questions remaining**: 0 strategy questions; 9 named unknowns recorded in the iteration file (Codex partial-output shape, OpenCode/Vibe live arrival, Claude Code partial tool output, the three full.ts uncovered cases, PB `message_update` L4453, the renderLiveLines/renderSharedLines role, the unquoted v2.1.187 bullet, key_fit.rs hint conditions, PB wheel-scroll.ts content).
+**Edge cases**: contradictory evidence (finding 3: "only Pi" vs Codex third-party partial-output reports, both sides cited, claim weakened not collapsed); ambiguous input resolved (finding 5's "held for 10 seconds" is the Ctrl+X take-back window after an immediate send, per `state/overlay.rs:490-497`, not a hold on the click).
+**Recommended next focus**: none — last round; the unknowns list stands in `iteration-012.md`.
+
+Key results: of the eleven parts, only themes-as-data ports as code-as-data and the word-diff marking as an algorithm; everything that draws ports as design only, because a line-by-line translation would carry Pi's component tree, which has no ratatui 0.30 equivalent. Neither clone is in `THIRD-PARTY-NOTICES.md` yet; PI is MIT "Copyright (c) 2026 Earendil Inc.", PB is MIT with Zechner 2025 + Earendil 2026 + OpenSec (Pi-Bolt) 2026, so any ported code or lifted expression adds a notice section. Verdicts: (1) stands, (2) stands, (3) stands with a limit, (4) falls for proto.ts and stands with three named limits for full.ts (sub-8-char values filtered at L9, only the cli-claude-code reader exercised at L16, +3-char tolerance at L64; the 320/320 figure is the lead's run, not re-executed), (5) stands with the take-back-window correction, resolving the figure iteration 11 left UNKNOWN.
+
+**Files written**:
+- `research/iterations/iteration-012.md` (32958 bytes, new)
+- `research/deltas/iter-012.jsonl` (27474 bytes, new, 31 records: 1 iteration, 17 findings, 8 nodes, 5 edges; every line parses under jq)
+- `research/research.md` run-12 addendum appended (progressiveSynthesis is true)
+- Canonical record through the append gateway: exit 0, receipt `ok:true`, ledger sequence 36, event_id `event-0d9fe1ae-47b7-454c-8012-1d12a151450f`, projection refreshed
+- `iter-012.gateway-event.json` temp event file at packet root, per the run's precedent; the tension with the allowed-write list is recorded under `## SCOPE VIOLATIONS` in the iteration file
+
+**Verification**: iteration file exists yes (new, not overwritten); gateway receipt exit 0 with exactly one new projection record (12 iteration records total, was 11; exactly one with iteration 12) yes; delta all-valid-JSON yes; citations complete yes (every finding carries `[SOURCE: ...]` with lines opened this iteration; the two web sources behind finding 3 are marked as carried from iteration 9, not re-fetched); packet boundary respected yes; reducer-owned files untouched yes. One honest note: the refreshed projection row drops `runId`/`sessionId`/`lineageId`/`graphEvents` — identical to iteration 11's projected row, so this is the projection writer's standard behavior for this run; the full record with stable identity is durable in the ledger per the receipt. Tool calls 23 of 24.
+
+**Status**: complete
+
+Nothing is the operator's to do. The workflow reducer owns the strategy, registry and dashboard sync from these artifacts, and the run is at its 12-of-12 limit with the remaining key question answered and its residual unknowns recorded.

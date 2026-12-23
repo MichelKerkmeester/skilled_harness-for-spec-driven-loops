@@ -1,0 +1,195 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 7,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "53ef88ebfde22fbf1422ab28f09c9c9f823d031d1044b6d551195f705a7b42d4",
+      "qualified_digest": "sha256:53ef88ebfde22fbf1422ab28f09c9c9f823d031d1044b6d551195f705a7b42d4",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "e20fb06e3d2b6f56fbb646c733c86f1a7eda604c22bb1b3bd666a6094e594362"
+    },
+    "files": {
+      "narrative": "0520fd37a6b6cec135c87ebb809da2c964eedb1b31814510a8cf582560f6215a",
+      "delta": "fd4964598c6edd6e1afe20f577d7318e36485bccec8e7b6af9588b0c228f1ea5"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "0520fd37a6b6cec135c87ebb809da2c964eedb1b31814510a8cf582560f6215a",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "fd4964598c6edd6e1afe20f577d7318e36485bccec8e7b6af9588b0c228f1ea5",
+      "evidenceDigests": [
+        "0520fd37a6b6cec135c87ebb809da2c964eedb1b31814510a8cf582560f6215a",
+        "fd4964598c6edd6e1afe20f577d7318e36485bccec8e7b6af9588b0c228f1ea5"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter007-001",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/tui.ts#L36-L58",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-002",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/tui.ts#L61-L130",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-003",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/tui.ts#L1277-L1297",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-004",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/tui-alt-screen.ts#L1315-L1333",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-005",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/tui-alt-screen.ts#L1403-L1412",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-006",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/tui-alt-screen.ts#L70-L72",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-007",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/components/select-list.ts#L113-L146",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-007",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/components/select-list.ts#L136-L144",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-008",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/components/mouse-region.ts#L46-L49",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-009",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/modes/interactive/components/extension-selector.ts#L6-L10",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-010",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/modes/interactive/interactive-mode.ts#L4453-L4480",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter007-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:31-33",
+      "excerptSha256": "41a5604dac3d19befe62d11b977914277c1166c042a6dff13de192f87d289067",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter007-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:214-217",
+      "excerptSha256": "865982a0140543a0b7bba4d22c1a7c7ec199eb2d2339c2e731479a1fda398403",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter007-012",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:343-368",
+      "excerptSha256": "c93371f3bd2e1aa5bc7dae49124666239a97b979410253885750188533f3e629",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter007-012",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:359-362",
+      "excerptSha256": "37fe4672737d3b09f645c4bb49a5b7f842619c76ac233e9e59565a8b74402e71",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter007-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-006",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-007",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-008",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-009",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-010",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-011",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-012",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter007-013",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

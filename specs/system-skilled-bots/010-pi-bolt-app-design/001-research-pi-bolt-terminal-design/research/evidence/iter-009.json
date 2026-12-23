@@ -1,0 +1,255 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 9,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "57675f3954b111d88717bf0f31099580a2086fc2e9b686eedb3cadb8c56e487a",
+      "qualified_digest": "sha256:57675f3954b111d88717bf0f31099580a2086fc2e9b686eedb3cadb8c56e487a",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "d30031afd5a79b7df89b9464948dae6ea958e70e1fd344d7e8f848864ffbb6fe"
+    },
+    "files": {
+      "narrative": "1d783de8cf0b18e2e077294ee25f7e516f43de61db5d9e4a5ca497682486cc49",
+      "delta": "5dde5d9c72fe9694ce1f7ad37899169a9746100867d5a6d9f5f0c00a066f95b8"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "1d783de8cf0b18e2e077294ee25f7e516f43de61db5d9e4a5ca497682486cc49",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "5dde5d9c72fe9694ce1f7ad37899169a9746100867d5a6d9f5f0c00a066f95b8",
+      "evidenceDigests": [
+        "1d783de8cf0b18e2e077294ee25f7e516f43de61db5d9e4a5ca497682486cc49",
+        "5dde5d9c72fe9694ce1f7ad37899169a9746100867d5a6d9f5f0c00a066f95b8"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter009-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts:95-96",
+      "excerptSha256": "3c8282e362a765c6397aea6d3c7efb08e65e50c4a8040c85abb3384f06729e45",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts:126",
+      "excerptSha256": "98590684b0d942179d87e12e9e277ec0cbf482ce4ca4e016ec5e601a32440724",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts:467-468",
+      "excerptSha256": "a0c1dce53ee559437c3481762f67d712dae684ad27cdd851ea8a927634d1c232",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:391-392",
+      "excerptSha256": "eed8d06c5bd65dd690f912165677bab3335978e1a58ab76037f402610c34d8f7",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:397",
+      "excerptSha256": "75a4331284559207b0aa1f5d0a7faf74e6e6cd00956adf73e086a03e072d43d6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:776",
+      "excerptSha256": "4e7408c73c48629fc92c8cdaab6542eb25477f15dabddec07446bf6e62c78ea5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:425",
+      "excerptSha256": "6ed9150c797a0fdc9ca981c4ea4c27d04f572b9e24b1112a82d9bb02800762c8",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:480",
+      "excerptSha256": "d471e6076e51f77a912619cff6bcbda0276af9fdbc2aa1b46311c2d657dc66bb",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:450-451",
+      "excerptSha256": "504e5daf2b925bd8f2b6d5c22334bc7a0896b34c3d7f1f66101cb8855fcfc27c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:780",
+      "excerptSha256": "4a090f8c7578cf061767eebb04f1891976dab9fe1f302a93c37069e68411dcd0",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:551",
+      "excerptSha256": "fec9342436e30b91c1246447e960be62cc2a5806161f89a5edf67783a453af03",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:534",
+      "excerptSha256": "66ea089513634cc78f213ea49004a31b2982436e8b5209e0206f506c21a7ee14",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:782",
+      "excerptSha256": "6118a380cec8767a40eb4dae87890d82bda5c85615b38e579fbeaa78197a131c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:651",
+      "excerptSha256": "a5444cc73030c006a1b5edb76b276cc4c5e2d8439df53ee9b37632133d8b4203",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:658",
+      "excerptSha256": "835b05fb0dbe02f0306567546e87018fedbc25c9f7b58dd47327f3dde41d95c0",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:784",
+      "excerptSha256": "54839cb8686100559d04e58034efbf6e0d4c5c8e8dc87ba608d1c130493f0420",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-006",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:720",
+      "excerptSha256": "926a789e8a92fa22f31d00eb4b185b0dcfa8e0a459e915a425bb33e97ea4777c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-006",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:680",
+      "excerptSha256": "c578a435a2436d09231935afcc3479784a4f9f6bdc3e971959d2f0c0edfc7db5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-006",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:665",
+      "excerptSha256": "d0b288d710092c3e5333bf1f733917480ae875de3dfae310869cbbb18952e4f1",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-006",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/coding-agent/docs/json.md#L83",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter009-006",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/coding-agent/docs/json.md#L106",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter009-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:41-45",
+      "excerptSha256": "0d92a64feb3862db4d325664be05d36ade291e2eb6a0a133af912ed689a2686b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:1015",
+      "excerptSha256": "7bd70375162044113c9acd1862fc9148d436981c1cd539b65868287fcfff2dcf",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:972-974",
+      "excerptSha256": "aefa440372a2dd7af1fb5f8dc0c3cc20638f4b314bfadd846ad1404afa49d2e4",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:904",
+      "excerptSha256": "a2184868f1fe7be1686f41a1f5c6aa26a4db48ca213152fcea3389c25df379c3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter009-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts:992",
+      "excerptSha256": "b721e60afa51913e46f8e9843bdf2a34230f0474fb8100e6e066f7bcae08c9ce",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter009-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-006",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-007",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-008",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-009",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter009-010",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

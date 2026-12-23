@@ -1,0 +1,32 @@
+All checks pass. The run ends at iteration 10 of 10 with the tool budget spent (24 of 24).
+
+**Verdict first**: hold-back is sound only under an all-views rule. The prototype's `safe()` checks 3 of the roughly 8 views the cleaning pipeline reads, so a CSI-split multi-word known value and wrapped base64 of a stored value leak under it while today's whole-text cleaning catches both. The exact builder rule: hold raw text at stream level per step id, take the maximum hold-back tail over ALL cleaning views with offset mapping, release only at whitespace, re-clean the released prefix from scratch each frame, and flush the held tail through full whole-text cleaning at end or cut.
+
+## Iteration 10 Complete
+
+**Focus**: Conflict A (Known Context order item 8). Whether a hold-back window can make raw live thinking secret-free, what it delays and cannot catch, the part-record travel path through `events.jsonl` and `add_step` in bots-tui `live.rs`, the 8 MB cap under repeated rewrites, and a verdict with the exact builder rule.
+
+**Findings**: 12 findings (8 new, 4 partially new, 0 redundant). Key results: the order of work on whole text is the safety rule (`run-steps.ts` L896-904), matching is whole-form only via Aho-Corasick (`secret-matcher.ts` L86-197), two length floors bound protection (8 chars, 12 encoded bytes), two paper breaks contradict the dispatch's 60-of-60 claim, `addSecret` cannot retract shown text, `add_step` merges by id and kind with replace-not-concatenate semantics (`live.rs` L343-353, L609-637), and the 8 MB cap is consumed multiplicatively by rewrites, not by unique content.
+
+**newInfoRatio**: 0.93
+
+**Questions answered**: none of the two unchecked strategy key questions in full. The secrets sub-question is answered with conditions. Both stay unticked because the compound question also carries the porting-table sub-question (Known Context item 10), which has no iteration left in this run.
+
+**Questions remaining**: 2 key questions plus Known Context items 9 and 10.
+
+**Edge cases**: contradictory evidence (dispatch-reported 60 of 60 rounds versus paper breaks in cases the prototype code never implements) and missing dependency (prototype run outputs not saved, so the lead's timing numbers rest on dispatch prose).
+
+**Recommended next focus**: Known Context order item 9, verbatim: "Conflict B: today a click only chooses an answer and never sends, and Yes stays locked until the whole action was shown. Study the question tool of Claude Code (documentation at code.claude.com, and what is known of its mouse and keys, marked as inference where no source says it). Say what one click on a button may do for Yes, for No and for a plain reply, and how a wrong click is caught."
+
+**Files written**:
+- `research/iterations/iteration-010.md` (24385 bytes, all required headings verified present)
+- `research/deltas/iter-010.jsonl` (24 lines, 0 JSON parse failures: 1 iteration record, 12 findings, 5 nodes, 4 edges, 2 ruled_out)
+- `research/iter-010.gateway-event.json`, recorded through the append gateway (exit 0, ledger sequence 29, projection refreshed with exactly one new iteration-10 record out of 29 total lines)
+- `research/research.md` (progressiveSynthesis true, iteration 10 synthesis appended)
+- workflow reducer refreshes strategy, findings registry, and dashboard
+
+**Verification**: iteration file exists yes, gateway receipt exit 0 with exactly 1 new projection record yes, delta parses 24 of 24 yes, citations complete yes, packet boundary respected yes (git status shows changes only inside the research packet), reducer-owned files untouched yes, no sub-agent dispatched yes.
+
+**Status**: complete
+
+What is now yours to do: extend the run with `--extend` or dispatch a follow-up for Known Context items 9 and 10, which cover the two unticked key questions. Run the named execution check, the proto.ts harness with a CSI-split multi-word value and GNU-wrapped base64 of a stored value, to confirm or kill findings 6 and 7, which are inference and unexecuted. Let the workflow reducer perform its refresh of strategy, registry, and dashboard from the recorded iteration. Residual risk: the two paper breaks rest on code reading alone, and the lead's cost numbers are unverified dispatch prose.

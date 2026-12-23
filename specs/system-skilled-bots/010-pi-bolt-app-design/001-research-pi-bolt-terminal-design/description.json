@@ -1,0 +1,22 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design",
+  "description": "Phase 1: research-pi-bolt-terminal-design",
+  "keywords": [
+    "phase",
+    "research-pi-bolt-terminal-design"
+  ],
+  "lastUpdated": "2026-12-23T11:49:40.953Z",
+  "specId": "001",
+  "folderSlug": "research-pi-bolt-terminal-design",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "23-12-26_11-48__deep-research-reached-its-cap-of-ten-runs-with.md",
+    "23-12-26_12-12__ten-research-rounds-completed-and-the-lead.md",
+    "23-12-26_12-49__ten-research-rounds-are-complete-the-synthesis.md"
+  ]
+}

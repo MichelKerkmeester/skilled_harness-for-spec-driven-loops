@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/005-live-command-output",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/005-live-command-output",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "live command output",
+      "phase 5 live command output",
+      "live command output plan",
+      "live command output tasks",
+      "live command output acceptance criteria",
+      "live command output implementation summary"
+    ],
+    "key_topics": [
+      "live",
+      "command",
+      "output",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "running",
+      "shows"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs"
+    ],
+    "entities": [],
+    "causal_summary": "A running command shows its name and its seconds, so a long build looks the same as a stuck one",
+    "created_at": "2026-12-23T11:51:13Z",
+    "last_save_at": "2026-12-23T11:55:47.598Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a8b0b5ce7474a659b25a8ddcb2d34404819d89ac6b53ad2f8143307e98413f31",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c35370df932e91bf8e63a8fb1d3cf3cab5335c6ee9841ada91801a8127aaafb6",
+      "plan.md": "e80da2beaa2ca312c7eff943d608a71e5a3e7e46cce46a77fdb4121d29631b45",
+      "tasks.md": "1b6518d28a0e9a504c91c9f4f58641097de24bf6498c1fcaa46595158f80927d",
+      "implementation-summary.md": "240e23517e0d12b64b3ca42f36b7442c695cc9c203b262cfe025ec3073b563cb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

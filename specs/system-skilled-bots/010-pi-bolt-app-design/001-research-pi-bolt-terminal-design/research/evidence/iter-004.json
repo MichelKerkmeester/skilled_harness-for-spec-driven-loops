@@ -1,0 +1,181 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 4,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "2ff53da7305fe2fe1bf5ba6b9c2fac6670e85a8c7a647767c89345babb35577b",
+      "qualified_digest": "sha256:2ff53da7305fe2fe1bf5ba6b9c2fac6670e85a8c7a647767c89345babb35577b",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "6fe20c07c20b52fc65064399ac55a58ffec3631973cadb5cf53c5fd9dc6f927d"
+    },
+    "files": {
+      "narrative": "9eff36f0dffe30d5505709687598d4fe173fa6bf117ef55674057f713e70e532",
+      "delta": "b52f3730124ee8c3cbaa786f185d38952d403db7389549a6ac96a978af1c9b0c"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "9eff36f0dffe30d5505709687598d4fe173fa6bf117ef55674057f713e70e532",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "b52f3730124ee8c3cbaa786f185d38952d403db7389549a6ac96a978af1c9b0c",
+      "evidenceDigests": [
+        "9eff36f0dffe30d5505709687598d4fe173fa6bf117ef55674057f713e70e532",
+        "b52f3730124ee8c3cbaa786f185d38952d403db7389549a6ac96a978af1c9b0c"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter004-001",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/coding-agent/src/modes/interactive/chat-viewport.ts#L23-L30",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/tui/src/components/scroll-view.ts#L218-L219",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/tui/src/components/scroll-view.ts#L145",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-003",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/tui/src/components/scroll-view.ts#L233",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-004",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/tui/src/components/scroll-view.ts#L241-L243",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-005",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/tui/src/wheel-scroll.ts#L11",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-006",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/tui/src/tui.ts#L861",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-006",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/tui/src/tui.ts#L1449",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-007",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/coding-agent/src/modes/interactive/interactive-mode.ts#L3793",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-008",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/terminal-writer.ts#L1",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-009",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/modes/interactive/components/transcript-container.ts#L32",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-010",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/components/scroll-view.ts#L61-L64",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-011",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/tui/src/rendered-markdown.ts#L12-L14",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter004-012",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/modes/interactive/interactive-mode.ts#L4328",
+      "status": "unverifiable"
+    }
+  ],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter004-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-006",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-007",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-008",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-009",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-010",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-011",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter004-012",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

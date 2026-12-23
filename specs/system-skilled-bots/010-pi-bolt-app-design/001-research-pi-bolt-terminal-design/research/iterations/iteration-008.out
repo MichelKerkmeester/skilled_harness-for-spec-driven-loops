@@ -1,0 +1,23 @@
+## Iteration 8 Complete
+
+**Focus**: Known Context item 6 (Pi-Bolt vs Pi on screen: status indicator, footer, subagents, themes, `docs/PLUGINS.md`, `plugins/`, `docs/tui.md`), the identical question examples in both clones, and the dispatched correction to iteration 7 finding 11.
+**Findings**: 11 findings (10 new, 1 partially new, 0 redundant)
+**newInfoRatio**: 0.95
+**Questions answered**: none ticked (Q4's Claude Code half is item 9; Q5's recorder/secrets halves are items 7-8). The iteration completed its dispatched focus.
+**Questions remaining**: 2 key questions, plus the unconfirmed interactive subagent renderer (finding 11)
+**Edge cases**: contradictory evidence (terminal.rs comment vs lib.rs code, resolved in favor of the code and cited on both sides)
+**Recommended next focus**: Known Context item 7, word for word: what our recorder drops per runtime, compared with what the views of iterations 1-4 need.
+
+Key result: bots-tui mouse capture is **on by default** (`lib.rs:307`, `--no-mouse` is the off switch at `lib.rs:329`, tests at `lib.rs:676-702`); the `terminal.rs:31-33` comment iteration 7 relied on is stale, and f-iter007-011 is superseded openly.
+
+**Files written**:
+- `research/iterations/iteration-008.md` (new)
+- `research/deltas/iter-008.jsonl` (new; 1 iteration + 11 finding + 9 node + 5 edge + 2 ruled_out rows, JSON valid, line 1 hash-matches the gateway event)
+- `research/iter-008.gateway-event.json` (new; single-record gateway input)
+- `research/research.md` appended (progressiveSynthesis true, 49 to 56 lines)
+
+**Verification**: iteration file exists yes; gateway receipt exit 0 (`event-59856bcc`, sequence 24, projectionRefreshed true) with exactly 1 new projection record (8 total, last = iteration 8, complete, 11 findings, 0.95); citations complete yes; packet boundary respected yes; reducer-owned files untouched yes; no sub-agent dispatched; 24 of 24 tool calls used.
+
+**Status**: complete
+
+Handback: nothing is the operator's to do. The workflow reducer owns the strategy/registry/dashboard sync and the iteration 9 dispatch; the one open verification (PB interactive subagent renderer, via `core/sdk.ts` and the rpc-mode drawing path) is recorded in the iteration file for that dispatch.

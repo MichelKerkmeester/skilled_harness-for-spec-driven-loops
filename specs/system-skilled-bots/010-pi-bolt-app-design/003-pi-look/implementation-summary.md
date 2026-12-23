@@ -1,0 +1,95 @@
+---
+title: "Implementation Summary"
+description: "Open with a hook: what changed and why it matters. One paragraph, impact first."
+trigger_phrases:
+  - "pi look implementation summary"
+importance_tier: "normal"
+contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/003-pi-look"
+    last_updated_at: "2026-12-23T11:51:10Z"
+    last_updated_by: "template-author"
+    recent_action: "Initialized Level 2 template"
+    next_safe_action: "Replace continuity placeholders"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "scaffold-003-pi-look"
+      parent_session_id: null
+    completion_pct: 0
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
+# Implementation Summary
+
+<!-- SPECKIT_LEVEL: 2 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Spec Folder** | 003-pi-look |
+| **Completed** | Not yet, planned on 2026-12-23 |
+| **Level** | 2 |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:what-built -->
+## What Was Built
+
+Nothing of this phase is built yet. The plan stands in `plan.md` and the ordered work in `tasks.md`.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| None yet | None | The files to change are listed in `spec.md`, section 3 |
+<!-- /ANCHOR:what-built -->
+
+---
+
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+Not delivered yet.
+<!-- /ANCHOR:how-delivered -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Why |
+|----------|-----|
+| The phase follows the order the operator chose | The answer stands word for word in `../decision-record.md` |
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:verification -->
+## Verification
+
+| Check | Result |
+|-------|--------|
+| App suite on the unchanged code, 2026-12-23 | 1,613 passed, 0 failed, 2 ignored. This is the baseline |
+<!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+1. **Not built.** No criterion of `acceptance-criteria.md` has evidence yet.
+<!-- /ANCHOR:limitations -->
+
+---
+
+

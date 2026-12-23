@@ -1,0 +1,188 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 12,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "0e55576522ecf0797a6580105d2a735e29e798275eb86718a581584feb0c18c2",
+      "qualified_digest": "sha256:0e55576522ecf0797a6580105d2a735e29e798275eb86718a581584feb0c18c2",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "ff800e9a0f42e9aa28a7a18870e03deb93b13c0445a3b7bfbdfbb46b131ebbab"
+    },
+    "files": {
+      "narrative": "0f1cb4b742f04bd121e481ff2af6946c2e316667bab5820bdcd71d83f638dd19",
+      "delta": "32c4603f2aceab4094f028451f3f92dc4eb0e6c75ba0f02e7f4e329170b0f067"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "0f1cb4b742f04bd121e481ff2af6946c2e316667bab5820bdcd71d83f638dd19",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "32c4603f2aceab4094f028451f3f92dc4eb0e6c75ba0f02e7f4e329170b0f067",
+      "evidenceDigests": [
+        "0f1cb4b742f04bd121e481ff2af6946c2e316667bab5820bdcd71d83f638dd19",
+        "32c4603f2aceab4094f028451f3f92dc4eb0e6c75ba0f02e7f4e329170b0f067"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter012-001",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/coding-agent/src/modes/interactive/components/assistant-message.ts#L212-L213",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter012-001",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/coding-agent/src/modes/interactive/components/assistant-message.ts#L229",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter012-003",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/coding-agent/src/core/tools/renderers/bash.ts#L18",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter012-012",
+      "ref": ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md:3-5",
+      "excerptSha256": "d317a5d0d1dcf941261009371231becd1207498780814309df7eba7090b45e66",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter012-012",
+      "ref": "/private/tmp/claude-501/s/403599346878/scratchpad/src/pi-bolt/LICENSE:3-5",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter012-013",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/coding-agent/src/modes/interactive/components/assistant-message.ts#L229",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter012-015",
+      "ref": "https://github.com/earendil-works/pi/blob/4f4f7d5/packages/coding-agent/docs/json.md#L105-L109",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter012-016",
+      "ref": "/private/tmp/claude-501/s/837029824296/scratchpad/proto/full.ts:9",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter012-016",
+      "ref": "/private/tmp/claude-501/s/837029824296/scratchpad/proto/full.ts:44",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter012-017",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/overlay.rs:490-491",
+      "excerptSha256": "d42f47843c32f44dc303a19be5c7f39d7913ac48577485485af67df5474d0c71",
+      "status": "quote_not_found"
+    }
+  ],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter012-001",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-002",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-003",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-004",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-005",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-006",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-007",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-008",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-009",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-010",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-011",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-012",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-013",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-014",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-015",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-016",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter012-017",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

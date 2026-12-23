@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/003-pi-look",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/003-pi-look",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "pi look",
+      "phase 3 pi look",
+      "pi look plan",
+      "pi look tasks",
+      "pi look acceptance criteria",
+      "pi look implementation summary"
+    ],
+    "key_topics": [
+      "look",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "chat",
+      "shows",
+      "only",
+      "last"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs",
+      ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs"
+    ],
+    "entities": [],
+    "causal_summary": "The chat shows only the last sentence of a thought and one thin line per step",
+    "created_at": "2026-12-23T11:51:09Z",
+    "last_save_at": "2026-12-23T11:55:44.766Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f4b3a4373d6d0a16912e9e7cd8e8adb159b7acf25b996f7e7d33995f083baa34",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2b0db7df81431502adb9b1befcd98ef242ea91e201e804446121e8afd32b6830",
+      "plan.md": "b89bfe865f8fca2d396645c05c6ffe2cdd375d23fdfaacd704a3552ae415cfe3",
+      "tasks.md": "2693701cfda6b6345774877ef3541d037fe4b2f3b36ac82ce5e907279aa32774",
+      "implementation-summary.md": "445e08cfae2d116bf438cf131877f6df3116509ef6bb62aba4fe370d15c79935"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design",
+  "parent_id": null,
+  "children_ids": [
+    "system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design",
+    "system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse",
+    "system-skilled-bots/010-pi-bolt-app-design/003-pi-look",
+    "system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text",
+    "system-skilled-bots/010-pi-bolt-app-design/005-live-command-output"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "pi bolt app design",
+      "bots terminal app like pi",
+      "010-pi-bolt-app-design operator decisions"
+    ],
+    "key_topics": [
+      "bolt",
+      "app",
+      "design",
+      "bots",
+      "terminal",
+      "like",
+      "010-pi-bolt-app-design",
+      "operator",
+      "decisions",
+      "reads",
+      "bot",
+      "feature"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "decision-record.md",
+      ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
+      "specs/system-skilled-bots/008-live-run-view/shared-contract.md",
+      "002-buttons-and-mouse/acceptance-criteria.md",
+      "003-pi-look/acceptance-criteria.md",
+      "004-live-thoughts-and-text/acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "The operator reads what a bot does in the bots terminal app",
+    "created_at": "2026-12-23T09:18:12Z",
+    "last_save_at": "2026-12-23T11:56:26.548Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:09e589dccfdbac7f69440babf6d4a7af85461d86eba333bb5ddf2d4ddcc0c18e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "946f736e75df701887f9e53b51de31130c18081bb2e3c65b9b6821d671e6aae7",
+      "decision-record.md": "408cae495a10e0bff1bb5063510de06f8c9da4997b03b80434c1386c56bf367e"
+    },
+    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse",
+    "last_active_at": "2026-12-23T11:56:26.548Z"
+  }
+}

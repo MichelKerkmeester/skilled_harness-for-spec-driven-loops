@@ -1,0 +1,24 @@
+## Iteration 1 Complete
+
+**Focus**: Thinking rendering in Pi vs Pi-Bolt (`assistant-message.ts`, thinking theme tokens, the hide-thinking switch, `markdown.ts`) and every difference between the two.
+
+**Result in one line**: both clones draw thinking identically on screen (italic Markdown in the `thinkingText` colour, a hidden label line defaulting to `Thinking...`, per-run left-click fold, lazy spacers), but Pi-Bolt keeps up with streaming through a `ContentPart` plan with `planKey` caching, a `thinking_delta` fast path and incremental markdown lexing, where PI reuses one `Markdown` per kind and redraws per chunk. Pi-Bolt also sanitizes provider error text with `sanitizeTerminalText` where PI draws it raw, a terminal-injection surface bots-tui should not copy.
+
+**Findings**: 9 findings (9 new, 0 partially new, 0 redundant)
+**newInfoRatio**: 1.0
+**Questions answered**: How do Pi and Pi-Bolt draw thinking in the terminal: streaming, raw text or Markdown, colour, folding, hidden label, position and spacing?
+**Questions remaining**: 4 key questions plus 3 sub-open items (modifier of the `toggleThinking` key `n`, any length-based thinking truncation, Pi-Bolt's OSC 133 render code)
+**Edge cases**: none. One oversized tool output was truncated by the harness and recovered with a narrower query.
+**Recommended next focus**: Tool calls that read or change files: `packages/coding-agent/src/core/tools/renderers/{read,edit,write,grep,find,ls}.ts`, `components/diff.ts`, `components/tool-execution.ts` (box, background colour per state, padding, title), Pi-Bolt extras `text-preview.ts` and `highlighting.ts`.
+
+**Files written**:
+- `research/iterations/iteration-001.md` (new, 18733 bytes)
+- `research/deltas/iter-001.jsonl` (new, 20291 bytes, canonical record on line 1 plus 9 finding rows with sources and verbatim citations, 1 observation, 1 ruled_out, 10 node and 9 edge rows)
+- `research/research.md` (new, progressiveSynthesis is true)
+- `research/.gateway-event-iter-001.json` (the gateway's single-record temp input; deletion is not permitted in this run, noted in the iteration file)
+
+**Verification**: iteration file exists and was newly created, yes. Gateway receipt exit 0 with ledger sequence 5, event `event-dce2785f-9777-40c2-be03-f0c835714933`, `projectionRefreshed: true`, and exactly 1 new iteration record in the refreshed projection, yes. Citations complete on every finding, yes. Packet boundary respected, yes. Reducer-owned files (strategy, registry, dashboard, state projection) untouched, yes. LEAF compliance, yes, no sub-agents dispatched. Tool budget: 24 of 24 calls used.
+
+**Status**: complete
+
+Nothing is left on my side. The dispatcher's next steps are the reducer sync of strategy, registry and dashboard from the recorded event and delta, then dispatching iteration 2 with the focus named above. Residual risk, both scoped in the iteration file: the keybinding modifier and length-based truncation claims rest on the paths read this iteration only.

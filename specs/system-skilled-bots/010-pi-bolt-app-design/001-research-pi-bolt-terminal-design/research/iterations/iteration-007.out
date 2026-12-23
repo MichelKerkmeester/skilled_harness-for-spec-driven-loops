@@ -1,0 +1,32 @@
+Gateway exit 0 with receipt, projection refreshed from 6 to 7 iteration records with the newest being iteration 7, and all three artifacts on disk. That was call 24 of 24, so the run is complete.
+
+## Iteration 7 Complete
+
+**Focus**: Mouse and controls in the Pi/Pi-Bolt TUI library (`mouse-region.ts`, `select-list.ts`, `settings-list.ts`, `tui.ts`, `tui-alt-screen.ts`, `extension-selector.ts`) and how bots-tui handles the mouse today, plus the carried gaps (alt-screen render-loop role in the mouse path, PB `interactive-mode.ts` L4453 body). Iterations 5 and 6 had crashed on this same focus, so this was its first real research pass.
+
+**Findings**: 13 findings (13 new, 0 partially new, 0 redundant). The load-bearing ones:
+- One shared normalized mouse model in both clones: cell-based `TuiMouseEvent`, handler result of handled/capture/focus/render, target-transform retention with `retargetMouseEvent` routing drag/release back to the press target (PB `tui.ts` L36-L130).
+- Hit testing on last-drawn geometry: containers at drawn heights, alt screen via `getLayoutBoxesAt`, overlay first.
+- The app synthesizes `click` on release at the press cell with a 1-2-3 click count; SelectList/SettingsList separate press (choose + focus) from click (confirm via `onSelect`), and hover must not change selection.
+- Mouse mode is escape-sequence based (`?1000h ?1002h ?1004h ?1006h`, plus `?1003h` for all-motion) on alt-screen entry, all off on exit.
+- bots-tui today: capture only under `--mouse`, and `event.rs` L343-L368 maps button-down straight to `Msg::Click` with `Msg::Release` used only for text selection. Inference: the press-chooses/click-confirms split does not exist in bots-tui yet, which is the raw material for the approve/reject click question (Known Context item 9).
+- Carried gap resolved: PB `message_update` (L4453) updates tool-call args in place through a `pendingTools` map.
+
+**newInfoRatio**: 1.0 (13 of 13 fully new; zero prior coverage on this focus)
+**Questions answered**: the mouse half of "How do Pi and Pi-Bolt stream partial output with calm scrolling, and how do mouse regions, buttons, selectors, hover and click work in their terminal library?" (streaming half was iteration 4 at 0.96; the split is stated in the narrative and the record's novelty justification)
+**Questions remaining**: 2 (the Claude Code question-tool / approve-reject click question, and the recorder/secrets/porting question)
+**Edge cases**: none blocking. One tooling observation recorded in the delta: an `rg` output of the escape-sequence constants arrived digit-stripped by the output sanitizer; `grep` on the same lines returned the true bytes and all citations use the grep-verified text. One ambiguity recorded: Known Context item 6 is unworked because iterations 5-6 crashed; the recommended next focus names item 7 and leaves the slotting decision to the reducer.
+
+**Recommended next focus**: Known Context item 7, word for word — what the step recorder drops per runtime, compared against what the views of iterations 1-4 need.
+
+**Files written**:
+- `research/iterations/iteration-007.md` (new, 18,133 bytes)
+- `research/deltas/iter-007.jsonl` (new, 29 lines: canonical record + 13 findings + observation + 3 ruled-out + graph nodes/edges)
+- Canonical record recorded through the append gateway: exit 0, receipt `event-8ce013b3-d39b-481c-95f2-7a11c6ebd705` (ledger sequence 21), `projectionRefreshed: true`
+- `research/research.md` appended (progressiveSynthesis is true in config)
+
+**Verification**: iteration file exists newly created [yes]; gateway receipt exit 0 + new projection records [exactly 1, count 6 to 7, newest record `"iteration":7`]; citations complete [yes, every finding carries `[SOURCE: ...]` or `[INFERENCE: ...]` with verbatim quotes]; packet boundary respected [yes, all writes inside the research packet plus one /tmp temp file as gateway input]; reducer-owned files untouched [yes]; no sub-agent dispatched [yes]; tool budget 24 of 24 [yes].
+
+**Status**: complete
+
+Handback to the workflow: the reducer can now sync strategy, registry, and dashboard from the gateway record and delta, tick the conjunctive key question if it accepts the iteration-4-plus-7 split, and dispatch iteration 8 on the recommended focus. Nothing is left running and no operator decision is needed from me.

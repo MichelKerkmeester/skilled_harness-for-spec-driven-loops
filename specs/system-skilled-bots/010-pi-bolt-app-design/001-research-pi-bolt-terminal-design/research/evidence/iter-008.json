@@ -1,0 +1,245 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 8,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "e0f259fc965c6dfc3bed43257fe6e250532227bd2697189586fbd36d4110e637",
+      "qualified_digest": "sha256:e0f259fc965c6dfc3bed43257fe6e250532227bd2697189586fbd36d4110e637",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "2c0ed18b6d8b432609d3dc1a888cc3610517d7a8371d650681ea9a5db24076bc"
+    },
+    "files": {
+      "narrative": "8647aedeba7c7d0a7e530768d562c0d3fdd4112372c78bebd76ed3a1f2413335",
+      "delta": "4553c4979b6867640341c003504e13d6e4f4e6d45490783b52ec04c35ab16b7c"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "8647aedeba7c7d0a7e530768d562c0d3fdd4112372c78bebd76ed3a1f2413335",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "4553c4979b6867640341c003504e13d6e4f4e6d45490783b52ec04c35ab16b7c",
+      "evidenceDigests": [
+        "8647aedeba7c7d0a7e530768d562c0d3fdd4112372c78bebd76ed3a1f2413335",
+        "4553c4979b6867640341c003504e13d6e4f4e6d45490783b52ec04c35ab16b7c"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter008-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs:326-329",
+      "excerptSha256": "aeabff061bc5f2626a298b55d414904f6a66c3bccca5340d27d1f0836b9cda77",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter008-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs:326-329",
+      "excerptSha256": "aeabff061bc5f2626a298b55d414904f6a66c3bccca5340d27d1f0836b9cda77",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter008-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs:306-308",
+      "excerptSha256": "14dc5e1c0378e23f9e321c1e249c01894bd34b7c18f08e3255adadf6397c8e83",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter008-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs:417-421",
+      "excerptSha256": "b2ff6b8c5175b6c6d1fa39ce14a06b130584d4d4f4d5f05fd135a990189a7999",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter008-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:305-307",
+      "excerptSha256": "8677f99e0b7b5fca4021557cb0884da28dc571f4cb51fe91ae6ad150291007eb",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter008-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:31-33",
+      "excerptSha256": "41a5604dac3d19befe62d11b977914277c1166c042a6dff13de192f87d289067",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter008-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs:676-688",
+      "excerptSha256": "1cafe4defb5ff99302180ee2fc0153b7246f62e80e51cc874e0454442b2155e9",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter008-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs:179-188",
+      "excerptSha256": "89b1050e6f5e279d37c04ca5828475e6967112c9063755c1d03414cc79149770",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter008-003",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/examples/extensions/question.ts#L107-L146",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-003",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/examples/extensions/question.ts#L200-L202",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-003",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/examples/extensions/question.ts#L220-L228",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-003",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/examples/extensions/question.ts#L1-L10",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-004",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/examples/extensions/questionnaire.ts#L106-L110",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-004",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/examples/extensions/questionnaire.ts#L207-L221",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-004",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/examples/extensions/questionnaire.ts#L223-L231",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-004",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/examples/extensions/questionnaire.ts#L87-L91",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-005",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/modes/interactive/components/status-indicator.ts#L19-L24",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-006",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/modes/interactive/components/footer.ts#L48-L260",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-006",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/modes/interactive/components/footer.ts#L48-L260",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-006",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/modes/interactive/components/footer.ts#L48-L260",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs:335-339",
+      "excerptSha256": "048ff7f3160e996c08cd3b0f41acddeae556eb80812cb5a3507ef994861dad8a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter008-008",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/docs/PLUGINS.md#L1-L17",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-010",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/modes/interactive/components/fresh-copy.ts#L1-L29",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-010",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/modes/interactive/components/fresh-copy.ts#L1-L29",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-011",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/core/subagent-stream.ts#L22-L26",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter008-011",
+      "ref": "https://github.com/opensec-git/Pi-Bolt/blob/d574416/packages/coding-agent/src/core/subagent-stream.ts#L53-L57",
+      "status": "unverifiable"
+    }
+  ],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter008-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-002",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-006",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-007",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-008",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-009",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-010",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter008-011",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

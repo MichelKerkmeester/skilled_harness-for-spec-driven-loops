@@ -1,0 +1,23 @@
+## Iteration 4 Complete
+
+**Focus**: Streaming and calm scrolling (Known Context order item 4): `chat-viewport.ts`, `interactive-mode.ts` message_update handling, `scroll-view.ts`, `wheel-scroll.ts`, `tui-main-screen.ts`, render throttling, Pi-Bolt `transcript-container.ts`, `rendered-markdown.ts`, `terminal-writer.ts`.
+
+**Findings**: 12 findings (11 new, 1 partially new, 0 redundant). The core results: calm scrolling is follow-end with explicit suppression in `ScrollView` (scroll up breaks follow, the exact end restores it, resizes re-anchor to the top-row text and never auto-resume follow); render throttling is adaptive (16 ms minimum, 2x median of the last 5 frame costs, 100 ms maximum, scroll changes always 16 ms, keyboard bypasses the timer); Pi streams `message_update` in place via `updateContent(message, true)` and mounts tool-call components mid-stream; Pi-Bolt virtualizes the transcript with `TranscriptContainer` and caches Markdown renders per generation.
+
+**newInfoRatio**: 0.96
+**Questions answered**: none in full. The streaming/calm-scrolling half of key question 3 is answered with cited evidence; the mouse half is iteration 5 by the Known Context order, so `answeredQuestions` is `[]` (the reducer ticks only on an exact full-question match).
+**Questions remaining**: 3 open key questions (mouse and controls; the Claude Code question tool and bots-tui click semantics; recorder drops, secrets and porting).
+**Edge cases**: partial success. Every executed action succeeded, but two named sources were not opened within the 24-call budget: the PI/PB `tui-alt-screen.ts` bodies and PB `interactive-mode.ts` `case "message_update":` at L4453 (located only). Both are deferred to iteration 5 and named in the narrative's gap list.
+**Recommended next focus**: Mouse and controls (Known Context item 5, named word for word in the narrative's Recommended Next Focus).
+
+**Files written**:
+- `research/iterations/iteration-004.md` (new, 12 headings, every finding carries `[SOURCE: ...]` markers with commit-pinned URLs and verbatim quotes)
+- `research/deltas/iter-004.jsonl` (new, 14 lines, all validated as JSON: canonical record on line 1, 12 finding rows with `sources`/`citations`/`oracleKind`, 1 ruled_out row)
+- `research/iter-004.gateway-event.json` (single-record gateway input, matching the iter-002/003 packet pattern)
+- `research/research.md` (appended synthesis section; `progressiveSynthesis` is true)
+
+**Verification**: iteration file exists yes; gateway receipt exit 0 (ledger sequence 12, `projectionRefreshed: true`) with exactly one new projection record (iteration count 3 to 4); record carries type `iteration`, run 4, status, focus, findingsCount 12, keyQuestions, answeredQuestions, noveltyJustification, ruledOut, toolsUsed, sourcesQueried, edgeCase, focusTrack; stable identity (runId/sessionId/lineageId = `2026-12-23T09:18:53Z`) present in the submitted event — the projection omits those fields for all four iterations, which is normal projection behavior, not a defect; citations complete yes; packet boundary respected yes (no write outside the research packet); reducer-owned files untouched yes; no sub-agent dispatched (LEAF compliance); 24 budgeted tool calls (bash/write_file), at the maximum.
+
+**Status**: complete (with the partial-success edge case documented above; the uncovered sources are named for iteration 5).
+
+**Operator's to do**: run the workflow reducer to sync strategy, findings registry and dashboard from the new state record and delta, then dispatch iteration 5 with the mouse-and-controls focus. Nothing is waiting on me; no residual risk known beyond the two unopened sources already handed to iteration 5.

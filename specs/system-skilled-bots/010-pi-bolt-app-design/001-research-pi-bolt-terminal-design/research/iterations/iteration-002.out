@@ -1,0 +1,23 @@
+Gateway exit 0 with receipt, projection refreshed with exactly one new iteration record, delta parses cleanly, both artifacts on disk. The 24-call budget is now exhausted, so I am stopping tool calls here and reporting.
+
+## Iteration 2 Complete
+
+**Focus**: Tool calls that read or change files in Pi and Pi-Bolt — `renderers/{read,edit,write,grep,find,ls}.ts`, `components/diff.ts`, `components/tool-execution.ts`, plus Pi-Bolt `text-preview.ts` and `highlighting.ts`
+**Findings**: 9 findings (8 new, 1 partially new, 0 redundant)
+**newInfoRatio**: 0.94
+**Questions answered**: none ticked. The tool-call key question is covered for read, edit-with-diff, grep, find, ls, errors, truncation and the expand key, but not for PI `write.ts`, bash live output beyond the timer, or nested calls, so it stays unticked honestly
+**Questions remaining**: 4 strategy questions plus named sub-gaps (PI `write.ts`, PB `diff.ts`, PI grep/find/ls collapsed caps, bash live-output path in `render-utils.ts`, nested calls)
+**Edge cases**: none. Coverage was bounded by budget, not by failures, and the gaps are documented in the narrative
+**Recommended next focus**: finish the tool-call question (PI `write.ts`, PB `diff.ts`, bash live-output path, nested calls), then streaming and mouse regions per the Known Context order
+
+**Files written**:
+- `research/iterations/iteration-002.md` (new, 19,401 bytes, all required headings)
+- `research/deltas/iter-002.jsonl` (new, 10 lines, all parse as JSON: canonical record plus 9 finding rows with sources and verbatim citations)
+- `research/iter-002.gateway-event.json` (single-record gateway input, left in place because deletion is banned)
+- Canonical record recorded through the append gateway: exit 0, receipt `event-57037d8b-3d7c-444c-85b5-2bfe9d690cd9`, ledger sequence 7, `projectionRefreshed: true`
+
+**Verification**: iteration file exists and is newly created; gateway receipt exit 0 with exactly 1 new iteration record in the refreshed projection (now 2 total); every finding carries `[SOURCE: ...]` citations and delta rows carry `sources` arrays; packet boundary respected, all writes inside the research packet; reducer-owned files and the state projection untouched by me; no sub-agent dispatched (LEAF compliance).
+
+**Status**: complete for the three contract artifacts, with one caveat: `progressiveSynthesis` is true but `research/research.md` was not updated because the 24-tool-call cap was reached after the contract artifacts were finished and verified.
+
+What is now yours: the reducer should sync strategy, registry and dashboard from the new record, fold iteration 2 into `research/research.md` (the progressive-synthesis step that did not run), and dispatch iteration 3 against the Recommended Next Focus in the narrative. Nothing else is outstanding on my side.

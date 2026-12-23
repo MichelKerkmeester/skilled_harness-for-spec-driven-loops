@@ -1,0 +1,25 @@
+All checks passed. The gateway accepted the record (exit 0, ledger sequence 9, `projectionRefreshed: true`), the projection now holds exactly three iteration records with exactly one for iteration 3, all 20 delta lines and the event file parse as JSON, and the citation quotes match the read source lines verbatim.
+
+## Iteration 3 Complete
+
+**Focus**: Finished the tool-call question: PI `renderers/write.ts`, PB `components/diff.ts` against PI's, grep/find/ls collapsed caps in both clones, the bash live-output path (`getTextOutput`, `startToolTimer`, `toolTimerText`, the bash-execution truncation layers), generic header arg collapsing and clickable path links, and how nested tool calls are drawn.
+
+**Findings**: 6 findings (4 new, 2 partially new, 0 redundant). In short: collapsed caps are identical in both clones (grep 15, find 20, ls 20, write 10 lines, each with a `<ctrl+o>` expand hint and warning-coloured truncation texts); PI `write.ts` uses an incremental highlight cache like PB's but in 192 lines vs 660; PB `diff.ts` adds terminal sanitizing, a hand-rolled single-pass diff-line parser and a 4096-char intra-line cap over PI; bash rows redraw every second via `setInterval(() => context.invalidate(), 1000)` with "Elapsed Xs" then "Took Xs", and PB adds `stopToolTimer` plus `unref`; generic headers cut collapsed args at 100 chars and PB sanitizes titles that can come from an MCP server; nested tool calls never appear in the transcript in either clone, only as a bounded `nestedCalls` record on the parent result (256 calls, 8 KiB each, 32 KiB total), consumed by compaction and the HTML export but by no TUI component.
+
+**newInfoRatio**: 0.83
+**Questions answered**: "How do Pi and Pi-Bolt draw each tool call: read, edit with diff, write, bash with live output, grep, find, nested calls, errors, truncation and the expand key?"
+**Questions remaining**: 3 of 4 key questions open, plus recorded sub-questions (`PREVIEW_LINES`/`DEFAULT_MAX_BYTES` values, truncate internals, `outputPad` computation, subagent-under-the-prompt deferred to iteration 6)
+**Edge cases**: ambiguous input (I read "nested calls" as the `parentToolCallId`/`nestedCalls` record; the subagent-under-the-prompt reading is deferred)
+**Recommended next focus**: Streaming and calm scrolling, Known Context item 4: `chat-viewport.ts`, `interactive-mode.ts` message_update handling, `scroll-view.ts`, `wheel-scroll.ts`, `tui-alt-screen.ts`, `tui-main-screen.ts`, render throttling, PB `transcript-container.ts`, `rendered-markdown.ts`, `terminal-writer.ts`.
+
+**Files written**:
+- `research/iterations/iteration-003.md` (26962 bytes, new)
+- `research/deltas/iter-003.jsonl` (21635 bytes, 20 lines: iteration record + 6 findings + 7 nodes + 6 edges)
+- `research/iter-003.gateway-event.json` (5506 bytes, the single record handed to the gateway)
+- `research/research.md` appended with the iteration 3 synthesis (`progressiveSynthesis` is true)
+
+**Verification**: iteration file exists and is new [yes]; gateway exit 0 with receipt `event-716f291a-fc45-498b-8682-67852971d5b1`, ledger sequence 9 [yes]; refreshed projection shows exactly one new iteration record (3 total, 1 for iteration 3) [yes]; citations complete and quotes verbatim [yes]; packet boundary respected, reducer-owned files and the state projection untouched except by the gateway [yes]; no sub-agent dispatched [yes]. Tool calls used: 24 of 24, budget exhausted exactly.
+
+**Status**: complete
+
+What is yours to do now: run the workflow reducer so it syncs the strategy, findings registry and dashboard from this record, then dispatch iteration 4 with the streaming and calm-scrolling focus above. Nothing is still running on my side, and no residual risk is known beyond the open sub-questions recorded in the iteration file.

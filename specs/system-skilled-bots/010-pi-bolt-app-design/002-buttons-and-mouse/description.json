@@ -1,0 +1,20 @@
+{
+  "level": "2",
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse",
+  "description": "Phase 2: buttons-and-mouse",
+  "keywords": [
+    "phase",
+    "buttons-and-mouse"
+  ],
+  "lastUpdated": "2026-12-23T11:56:26.490Z",
+  "specId": "002",
+  "folderSlug": "buttons-and-mouse",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "23-12-26_12-56__the-four-build-phases-002-to-005-are-planned-from.md"
+  ]
+}

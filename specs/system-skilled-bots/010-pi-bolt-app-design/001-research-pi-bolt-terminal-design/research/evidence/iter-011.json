@@ -1,0 +1,197 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 11,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "567b326c85a2e98806d99dc41106e8b2fc359db455a35bc64d803a17fc2f001f",
+      "qualified_digest": "sha256:567b326c85a2e98806d99dc41106e8b2fc359db455a35bc64d803a17fc2f001f",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "9dae9fb86b5fb0dfffd51505bd27548ae1732a2a66743ca8f7c96251cb2624f1"
+    },
+    "files": {
+      "narrative": "805d1526b7afd5a46c21601c7fbabcbfbd3664aea3d2bf46a03ebc5889e6c6d0",
+      "delta": "23ff90ec47a4a92ac50923730ddc1c808346e581620d0fd500931883abb3e3f9"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "805d1526b7afd5a46c21601c7fbabcbfbd3664aea3d2bf46a03ebc5889e6c6d0",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "23ff90ec47a4a92ac50923730ddc1c808346e581620d0fd500931883abb3e3f9",
+      "evidenceDigests": [
+        "805d1526b7afd5a46c21601c7fbabcbfbd3664aea3d2bf46a03ebc5889e6c6d0",
+        "23ff90ec47a4a92ac50923730ddc1c808346e581620d0fd500931883abb3e3f9"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter011-001",
+      "ref": "https://code.claude.com/docs/en/fullscreen.md#L100-L101",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter011-002",
+      "ref": "https://code.claude.com/docs/en/changelog.md#L11037",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter011-003",
+      "ref": "https://github.com/anthropics/claude-code/issues/71547",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter011-004",
+      "ref": "https://github.com/anthropics/claude-code/issues/72614",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter011-005",
+      "ref": "https://github.com/anthropics/claude-code/issues/73832",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter011-006",
+      "ref": "https://github.com/anthropics/claude-code/issues/75599",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter011-007",
+      "ref": "https://github.com/anthropics/claude-code/issues/76528",
+      "status": "unverifiable"
+    },
+    {
+      "findingId": "f-iter011-009",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:359-362",
+      "excerptSha256": "37fe4672737d3b09f645c4bb49a5b7f842619c76ac233e9e59565a8b74402e71",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter011-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:1404",
+      "excerptSha256": "b52ec5ddcdf7f4e02e2830444ff25e02024757d85ad599e0ee882afcf3b372b6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter011-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:1409",
+      "excerptSha256": "a36f1e4fcc97b441d95b957300f08f154bdb8cfc3e48d0726a6119081e9c4a5c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter011-012",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs:764-765",
+      "excerptSha256": "5d1a7186cd40317ce0b88c427276f24f51f0b76a377a138c844e410fa06386f5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter011-013",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs:768-771",
+      "excerptSha256": "623b9c9b70f890f4120d683a17bb778baf82cb2d2deda6fc65d64e810e1e48fb",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter011-014",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:69-71",
+      "excerptSha256": "c0fe7c6e947d96183fe5927234e51b956d3573e5b106f8b9e76b422751ca94f4",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "unsupported",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter011-001",
+      "oracleKind": "external",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-002",
+      "oracleKind": "external",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-003",
+      "oracleKind": "external",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-004",
+      "oracleKind": "external",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-005",
+      "oracleKind": "external",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-006",
+      "oracleKind": "external",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-007",
+      "oracleKind": "external",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-008",
+      "oracleKind": "external",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-009",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-010",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-011",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-012",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-013",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-014",
+      "oracleKind": "static_analysis",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter011-015",
+      "oracleKind": "model_judgment",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

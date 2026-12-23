@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "live thoughts and text",
+      "phase 4 live thoughts and text",
+      "live thoughts and text plan",
+      "live thoughts and text tasks",
+      "live thoughts and text acceptance criteria",
+      "live thoughts and text implementation summary"
+    ],
+    "key_topics": [
+      "live",
+      "thoughts",
+      "text",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "thought",
+      "appears"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs"
+    ],
+    "entities": [],
+    "causal_summary": "A thought appears only when it is complete, so the first seconds of a run show `Model thinking or writing` and nothing else",
+    "created_at": "2026-12-23T11:51:11Z",
+    "last_save_at": "2026-12-23T11:55:46.195Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:968ac069732301778e1b47f9f493fdbaccddd07b0289bc094f1667136ce06968",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "ce5f3ed31c4a6019790d883d53293e81a8f0845a0e7ef1f21c8cd4853fd774a7",
+      "plan.md": "68ce8ac2bd8373dfdc168c618e8f82bfdc6150ebaa7bb0057eca12bc3b04396d",
+      "tasks.md": "3829df18c5ea7d4f810142dc7420637054d24c89506f2375f84eb606af748084",
+      "implementation-summary.md": "5b0da91272ef03daaa5c95d33eedb6438eef37afdcefb47fd634f58463a0e638"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
