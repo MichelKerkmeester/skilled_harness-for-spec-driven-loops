@@ -7,7 +7,7 @@ trigger_phrases:
   - "vibe print mode"
   - "delegate to vibe"
   - "cli-mistral-vibe"
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Mistral Vibe Dispatch Mode (vibe)
@@ -28,7 +28,7 @@ The hub selects the mode on Vibe vocabulary only: `mistral vibe`, `ask vibe to`,
 
 ### The Dispatch Shape
 
-A dispatch starts from a fresh scratch directory outside the checkout, points `VIBE_HOME` at a directory inside it and copies the repository's `.vibe/config.toml` into that home. It copies no token file and leaves `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset, with no `MISTRAL_API_KEY`: the run reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc`, which concurrent runs in separate temp homes share safely. It probes `command -v vibe` and `vibe --version` for `vibe 3.2.4` or a later 3.2 patch, renders the repository hooks into the home, then runs `AI_SESSION_CHILD=1 vibe -p TEXT --model <alias> --output-dir DIR </dev/null`, with `VIBE_SPEC_FOLDER` naming the packet when the task has one. A missing keychain entry fails closed with a message ending `sign in with vibe --setup`. A run counts as complete only when `DIR/export.json` records `exit_code` 0 and `outcome` `finished`. A clean stdout proves nothing: `--output` carries no exit code, and a denied tool call returns to the model as a tool error while the turn continues. A usage limit ends the run with a clear message and rotates no account.
+A dispatch starts from a fresh scratch directory outside the checkout, points `VIBE_HOME` at a directory inside it and copies the repository's `.vibe/config.toml` into that home. It copies no token file and leaves `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset, with no `MISTRAL_API_KEY`: the run reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc`, which concurrent runs in separate temp homes share safely. It probes `command -v vibe` and `vibe --version` for `vibe 3.2.4` or a later 3.2 patch, renders the repository hooks into the home, then runs `AI_SESSION_CHILD=1 vibe -p TEXT --model <alias> --output-dir DIR </dev/null`, with `VIBE_SPEC_FOLDER` naming the packet when the task has one. A missing keychain entry fails closed with a message ending `sign in with vibe --setup`. A run counts as complete only when `DIR/export.json` records `exit_code` 0 and `outcome` `finished`. A clean stdout proves nothing: `--output` carries no exit code, and a denied tool call returns to the model as a tool error while the turn continues. A usage limit ends the run with a clear message.
 
 ### Enforcement
 

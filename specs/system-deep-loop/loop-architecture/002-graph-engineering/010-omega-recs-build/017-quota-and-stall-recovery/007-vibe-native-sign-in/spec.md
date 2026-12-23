@@ -26,9 +26,9 @@ contextType: "general"
 | **Created** | 2026-12-19 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
-| **Phase** | 7 of 7 |
+| **Phase** | 7 of 8 |
 | **Predecessor** | 006-vibe-account-pools |
-| **Successor** | None |
+| **Successor** | 008-pool-removal |
 | **Handoff Criteria** | The Vibe shared keychain sign-in suites pass, the hard rule refuses private token stores and the docs describe no file-token seed or Vibe pool |
 <!-- /ANCHOR:metadata -->
 

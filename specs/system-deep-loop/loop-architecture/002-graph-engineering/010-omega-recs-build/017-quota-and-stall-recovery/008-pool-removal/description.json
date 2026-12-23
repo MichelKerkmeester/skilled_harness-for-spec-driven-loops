@@ -1,0 +1,21 @@
+{
+  "specFolder": "system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/017-quota-and-stall-recovery/008-pool-removal",
+  "description": "Phase 8: pool-removal",
+  "keywords": [
+    "phase",
+    "pool-removal"
+  ],
+  "lastUpdated": "2026-12-23T17:45:59.408Z",
+  "specId": "008",
+  "folderSlug": "pool-removal",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture",
+    "002-graph-engineering",
+    "010-omega-recs-build",
+    "017-quota-and-stall-recovery"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

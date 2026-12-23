@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe mistral-5-flash alias"
 importance_tier: important
 contextType: implementation
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Mistral Vibe - Providers and Models
@@ -158,7 +158,7 @@ The operator signs in once with `vibe --setup`, which stores the OIDC grant in t
 
 ## 8. SHARED KEYCHAIN SIGN-IN
 
-Vibe runs on the operator's one sign-in, stored by Vibe's default macOS Keychain store under service `ai.mistral.vibe.oidc`. There is no pool configuration, no second account and no rotation. A person signs in once on the machine with the browser step below. An AI checks only the keychain entry's presence and never prints a token value.
+Vibe runs on the operator's one sign-in, stored by Vibe's default macOS Keychain store under service `ai.mistral.vibe.oidc`. A person signs in once on the machine with the browser step below. An AI checks only the keychain entry's presence and never prints a token value.
 
 ### Signing In
 
@@ -174,11 +174,11 @@ Every Vibe dispatch still runs in its own fresh disposable `VIBE_HOME` with the 
 
 In Vibe 3.2.4 a refresh takes a cross-process lock keyed to the OS user and keychain slot, not to `VIBE_HOME`, and re-reads the stored token after taking the lock. Runs in different temp homes therefore share one sign-in safely, so 20 or more concurrent runs from 10 or more parent sessions need no machine-wide lock. The dispatch hard rule `shared-keychain-sign-in` refuses a command that sets `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1`, because a private token copy forks the shared sign-in and revokes it for every other run.
 
-The fan-out runner, `dispatch-iteration.cjs` and `quota-failover-run.cjs vibe` all read this shared sign-in. A missing keychain entry stops the run with an error that ends with `sign in with vibe --setup`. A usage limit ends the run with a clear message instead of switching account.
+The fan-out runner, `dispatch-iteration.cjs` and `quota-failover-run.cjs vibe` all read this shared sign-in. A missing keychain entry stops the run with an error that ends with `sign in with vibe --setup`. A usage limit ends the run with a clear message.
 
 ### Known Limits
 
-- One account. A usage limit ends the run and waits for the plan to reset, and there is no second account to rotate to.
+- A usage limit ends the run. Vibe works again once the plan resets.
 - A manual dispatch outside the deep-loop runners must also leave the token-store switches unset and copy no token file. The dispatch hard rule refuses a command that sets `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1`.
 
 ---

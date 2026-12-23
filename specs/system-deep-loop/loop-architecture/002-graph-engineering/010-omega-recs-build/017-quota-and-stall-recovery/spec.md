@@ -121,6 +121,7 @@ Audit trail only. Each child's `plan.md` holds the detail.
 | 5 | 005-account-failover-dispatch/ | Shared exhausted-account marks and a single-dispatch failover helper, so opencode, pi and fan-out calls move to the next OpenCode Go account with quota left | Complete |
 | 6 | 006-vibe-account-pools/ | Vibe accounts in the quota pools: each pool home holds one file-mode sign-in, seeded into a run's own home per attempt, so fan-out and single Vibe calls move to the next signed-in account on a usage limit | Superseded by 007 |
 | 7 | 007-vibe-native-sign-in/ | Replace Vibe account pools with the native file-mode sign-in: seed every Vibe run home from `~/.vibe`, copy a newer token back under the writer lock, end a usage limit with no rotation and remove Vibe from the quota pools | Complete |
+| 8 | 008-pool-removal/ | Remove the last Vibe pool, second account and rotation wording from the cli-mistral-vibe docs and one stale registry comment | Complete |
 
 ### Phase Transition Rules
 
@@ -140,6 +141,7 @@ Audit trail only. Each child's `plan.md` holds the detail.
 | 004-stall-watchdog-evidence-check | 005-account-failover-dispatch | None. Phase 005 builds on 003's registry, not on 004 | Not applicable |
 | 005-account-failover-dispatch | 006-vibe-account-pools | The shared marks and `quota-failover-run.cjs` take a third executor | The 005 quota suites still pass beside the new Vibe cases |
 | 006-vibe-account-pools | 007-vibe-native-sign-in | The Vibe pool source is removed and every Vibe run seeds from the one native sign-in in `~/.vibe` | The Vibe native sign-in suites pass and a usage limit ends the run with no rotation |
+| 007-vibe-native-sign-in | 008-pool-removal | Phase 007 removed the Vibe pool source, so only wording is left | The search in 008 prints nothing |
 <!-- /ANCHOR:phase-map -->
 
 ---

@@ -192,8 +192,7 @@ function normalizePool(raw, index, options) {
  *
  * @param {Array<Object>|undefined|null} rawPools - The config's `quotaPools` value.
  * @param {{checkDataHome?:boolean,accountState?:Object}} [options] - `checkDataHome`
- *   (default true) refuses a data home that holds no OpenCode login and a Vibe home that
- *   holds no sign-in. `accountState` is a
+ *   (default true) refuses a data home that holds no OpenCode login. `accountState` is a
  *   `createQuotaAccountState()` store; without one, exhaustion is remembered in memory.
  *   `piSourceDir` names the operator's pi agent folder that account folders link to.
  * @returns {Object} The registry plus the lookups the runner needs.
