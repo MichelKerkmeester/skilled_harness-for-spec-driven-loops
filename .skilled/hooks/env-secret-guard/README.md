@@ -7,7 +7,7 @@ trigger_phrases:
   - "block env file reads"
   - "dotenv fingerprint"
   - "ENV_SECRET_GUARD_PEPPER"
-version: 1.2.0.0
+version: 1.3.0.0
 ---
 
 # Env Secret Guard: Dotenv Protection on Every Runtime
@@ -60,6 +60,22 @@ The core judges a call by its text. A route the text does not show gets through,
 The shell rule covers the common reading programs and redirections. It is not a shell parser, so several routes get past the text check. A program outside its list is one. So is `source .env` followed by printing a variable, a script that hard-codes the path and a path only a real program prints, such as `cat $(ls | grep env)`.
 
 A substitution that only echoes text, such as `$(printf .env)`, is judged by what it prints. An interpreter or a shell handed a dotenv file as an argument is refused, inline code or script file alike.
+
+A command that holds a here-document or a comment is read twice. The second reading leaves out the comments and the here-document bodies, because an apostrophe in either one would hide every command after it. The second reading can only add a refusal.
+
+A body is still judged when a shell or an interpreter in the same pipeline runs it. A group, a loop or a substitution around either one changes nothing. A here-string counts as a body, and so does a script file the same command writes and runs. A body next to a program that is not fed it is text.
+
+A program that starts another program is judged by the program it starts. The guard knows `uv run`, `uv tool run`, `uvx`, `poetry run`, `pipenv run`, `npx`, `npm exec`, `bunx`, `pnpm exec`, `pnpm dlx`, `pnpx`, `yarn exec`, `yarn dlx`, `timeout` and `nice`, besides wrappers such as `sudo` and `env`. Any other runner gets past the text check.
+
+Five routes stay open when an apostrophe hides them from the first reading:
+
+- A read after a `$'...'` string that holds an apostrophe.
+- A Python, Node or Perl script that the same command writes and runs, when the script does not open the file directly by name.
+- A body that a variable carries to a later `bash -c "$s"`.
+- A body fed to a function that the same command defines.
+- A script file that the same command writes and hands on through `>(...)`, `find -exec` or `eval "$(cat run.sh)"`.
+
+Two more need no apostrophe. A redirection glued to the word before it, as in `bash<run.sh`, is not seen as one. Neither is text that `echo` or `printf` pipes into a shell.
 
 The after-call check catches those routes, and it has limits of its own. A write is undone only for a shell call. It covers only dotenv files within three folders of the project root. It runs only when the record taken before the call is under an hour old. A process left running in the background can write after the check has run.
 

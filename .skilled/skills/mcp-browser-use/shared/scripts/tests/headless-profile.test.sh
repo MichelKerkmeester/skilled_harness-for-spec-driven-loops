@@ -214,7 +214,7 @@ PORT="$(free_port)"
 run_script -- start --browser chrome --binary "$FAKE" --port "$PORT" --json
 check "chrome start reports running with the agent profile model" '[[ "$RC" -eq 0 && "$(json_field state)" == running && "$(json_field profileModel)" == agent ]]'
 check "start reports the loopback browserUrl" '[[ "$(json_field browserUrl)" == "http://127.0.0.1:$PORT" ]]'
-check "the state root is private to the user" '[[ "$(stat -f %Lp "$STATE" 2>/dev/null || stat -c %a "$STATE")" == 700 ]]'
+check "the state root is private to the user" '[[ "$(stat -c %a "$STATE" 2>/dev/null || stat -f %Lp "$STATE")" == 700 ]]'
 # check() reads CHROME_PID inside its eval'd conditions.
 # shellcheck disable=SC2034
 CHROME_PID="$(recorded_pid chrome)"

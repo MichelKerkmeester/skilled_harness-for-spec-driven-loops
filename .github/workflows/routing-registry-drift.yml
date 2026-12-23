@@ -288,6 +288,11 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.x'
+      - name: Dual-threshold tests of the Python scorer
+        run: |
+          set -euo pipefail
+          python3 -m pip install pytest==8.4.2
+          python3 -m pytest -q .skilled/skills/system-spec-kit/runtime/cli/tests/test_dual_threshold.py
       - name: Local-vs-native divergence ratchet - no unledgered scorer drift
         # Compares the local Python scorer with the in-process native scorer, top-1
         # per prompt, and fails on any divergence missing from the approved ledger

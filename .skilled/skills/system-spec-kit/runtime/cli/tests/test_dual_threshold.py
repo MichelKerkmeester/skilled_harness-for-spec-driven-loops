@@ -29,7 +29,7 @@ import pytest
 # in a shared scripts directory at the skills root; it now lives inside its own skill,
 # so resolve through that skill rather than assuming the flat layout.
 SCRIPT_DIR = Path(__file__).resolve().parent
-SKILLS_ROOT = SCRIPT_DIR.parent.parent.parent
+SKILLS_ROOT = SCRIPT_DIR.parent.parent.parent.parent
 ADVISOR_PATH = SKILLS_ROOT / 'system-skilled-advisor' / 'runtime' / 'scripts' / 'skill_advisor.py'
 
 if not ADVISOR_PATH.exists():
