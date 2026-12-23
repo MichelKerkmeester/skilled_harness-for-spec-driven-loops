@@ -15,6 +15,7 @@ import {
   handleClaudeUserPromptSubmit,
   parseClaudeUserPromptSubmitInput,
   type ClaudeUserPromptSubmitInput,
+  type UserPromptSubmitDependencies,
 } from '../../../hooks/claude/user-prompt-submit.js';
 import * as userPromptSubmitHook from '../../../hooks/claude/user-prompt-submit.js';
 import { DIRECTIVE_LIFECYCLE_DEDUP_ENV, InMemoryDirectiveLifecycleStore } from '../../../hooks/lib/directive-lifecycle.js';
@@ -1328,6 +1329,113 @@ describe('Claude UserPromptSubmit advisor hook', () => {
         lifecycle_event: 'compact',
       });
       expect(compacted).toContain('use sk-code');
+    });
+  });
+
+  // The host hands a finished background task and its own reminders to this hook as
+  // a user turn. Nobody typed that text, so it earns no advice and moves no state.
+  describe('machine-written report blocks', () => {
+    const SESSION = 'report-session';
+    const TYPED_TASK = 'Update the advisor README to document the new corpus file layout';
+    const NOTICE = '<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>Refactor the session store module next with sk-code</result>\n</task-notification>';
+    const REMINDER = '<system-reminder>\nImplement the hook with sk-code before you answer.\n</system-reminder>';
+
+    function routed(skill: string, floored = false): AdvisorHookResult {
+      return {
+        ...fixture('livePassingSkill.json'),
+        recommendations: [{
+          skill,
+          confidence: floored ? 0.82 : 0.93,
+          uncertainty: 0.2,
+          passes_threshold: true,
+          ...(floored ? { confidenceFloored: true as const } : {}),
+        }],
+      };
+    }
+
+    // The stub scores the text it is given, as the real scorer does, so a notice
+    // that reaches it routes to sk-code and a follow-up routes on the floor.
+    function session() {
+      const lifecycle = new InMemoryDirectiveLifecycleStore();
+      const receipts = new InMemoryRouteReceiptStore();
+      const records: string[] = [];
+      const buildCliBrief = vi.fn(async (prompt: string) => {
+        if (prompt.includes('sk-code')) return routed('sk-code');
+        return prompt.includes('README') ? routed('sk-doc') : routed('sk-doc', true);
+      });
+      const turn = async (prompt: string, dependencies: UserPromptSubmitDependencies = {}) => {
+        const output = await handleClaudeUserPromptSubmit({
+          session_id: SESSION,
+          hook_event_name: 'UserPromptSubmit',
+          cwd: '/workspace/project',
+          prompt,
+        }, {
+          buildCliBrief,
+          renderBrief: renderAdvisorBrief,
+          writeDiagnostic: (line) => records.push(line),
+          directiveLifecycleStore: lifecycle,
+          routeReceiptStore: receipts,
+          ...dependencies,
+        });
+        return 'hookSpecificOutput' in output ? output.hookSpecificOutput.additionalContext : undefined;
+      };
+      return { lifecycle, receipts, records, buildCliBrief, turn };
+    }
+
+    it('answers a follow-up after a notice with the advice for the typed request', async () => {
+      const { turn, receipts } = session();
+      expect(await turn(TYPED_TASK)).toContain('use sk-doc');
+      expect(await turn(NOTICE)).toBeUndefined();
+      expect(receipts.read(SESSION)?.skill).toBe('sk-doc');
+      expect(await turn('fix the remaining ones')).toContain('use sk-doc');
+    });
+
+    it.each([
+      ['a notice', NOTICE],
+      ['a reminder', REMINDER],
+      ['a notice followed by a reminder', `${NOTICE}\n${REMINDER}`],
+      ['two notices', `${NOTICE}\n\n${NOTICE}\n`],
+      ['an unclosed notice', '<task-notification>\n<result>Refactor the store with sk-code'],
+    ])('gives nothing and moves no state for %s alone', async (_label, prompt) => {
+      const { turn, lifecycle, receipts, records, buildCliBrief } = session();
+      const delivery = vi.spyOn(lifecycle, 'clock');
+
+      expect(await turn(prompt)).toBeUndefined();
+
+      expect(buildCliBrief).not.toHaveBeenCalled();
+      expect(delivery).not.toHaveBeenCalled();
+      expect(receipts.read(SESSION)).toBeNull();
+      expect(records.map(parseDiagnostic)).toEqual([expect.objectContaining({ status: 'skipped' })]);
+      // The session's first typed turn still gets the full text, so the silent turn
+      // was not recorded as a delivery of the directives.
+      expect(await turn(TYPED_TASK)).toContain('Directives:');
+    });
+
+    it.each([
+      ['before', `${TYPED_TASK}\n${NOTICE}`],
+      ['after', `${NOTICE}\n${TYPED_TASK}`],
+      ['between', `${NOTICE}\n${TYPED_TASK}\n${REMINDER}`],
+    ])('scores and remembers only the text typed %s a block', async (_label, prompt) => {
+      const { turn, receipts, buildCliBrief } = session();
+
+      expect(await turn(prompt)).toContain('use sk-doc');
+
+      expect(buildCliBrief.mock.calls.map(([scored]) => scored)).toEqual([TYPED_TASK]);
+      expect(receipts.read(SESSION)?.skill).toBe('sk-doc');
+    });
+
+    it('scores a prompt that only mentions a tag as it was typed', async () => {
+      const prompt = 'Document how `<task-notification>` and <system-reminder> blocks reach the README';
+      const { turn, buildCliBrief } = session();
+
+      await turn(prompt);
+
+      expect(buildCliBrief.mock.calls.map(([scored]) => scored)).toEqual([prompt]);
+    });
+
+    it('stays silent on a notice when the hook crashes', async () => {
+      const { turn } = session();
+      expect(await turn(NOTICE, { now: throwingClock })).toBeUndefined();
     });
   });
 

@@ -6,7 +6,7 @@ trigger_phrases:
   - "claude user-prompt-submit"
   - "hookSpecificOutput claude"
   - "claude advisor hook"
-version: 0.11.9.0
+version: 0.11.10.0
 ---
 
 # Claude Code user-prompt-submit Hook
@@ -31,7 +31,7 @@ When no brief is available the hook emits a fallback that opens with one status 
 
 Directive-lifecycle dedup treats that fallback like a brief. In a known, confirmed session the first no-route turn gets the whole text and later turns get the status line alone. Unknown sessions, the dedup kill switch and thrown errors still get the whole text.
 
-On an unhandled crash, the hook emits the timeout fallback, or the skipped fallback for an already skipped prompt, unless the prompt string is missing or fallback delivery fails, in which case it returns `{}`.
+On an unhandled crash, the hook emits the timeout fallback, or the skipped fallback for an already skipped prompt, unless the prompt string is missing, the prompt holds nothing but host-written blocks or fallback delivery fails, in which case it returns `{}`.
 
 ### Timeouts
 

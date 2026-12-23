@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3cd31120e0ce7419f822d4784abce00b7da91f99112e36f110a4a617fa99a34d",
+  "manifestHash": "0b5219b42b5276fe67c6e69af5ab0699063a7a1ea80a1bcd216b89a48b0ba793",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -10182,6 +10182,7 @@
     "743663fb33": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/001-release-readiness/004-fix-remaining-priority-findings/decision-record.md",
     "7438a8d47a": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/002-spec-memory-stack/008-byte-aware-health-telemetry/tasks.md",
     "743930cee6": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/057-continuity-reader-vocabulary-and-flow-lists/tasks.md",
+    "743b9e8f36": ".skilled/skills/system-skilled-advisor/changelog/v2.1.12.0.md",
     "743e2a4d1b": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/021-visual-upgrade-research/tasks.md",
     "743fa2d5af": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/005-embedding-status-integrity/tasks.md",
     "7440e751a1": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/005-blocker-closeout/changelog-001-completion-evidence-reconcile.md",
@@ -97918,6 +97919,9 @@
     "machine routing moves": [
       "a6697c1ace"
     ],
+    "machine text filter": [
+      "743b9e8f36"
+    ],
     "macos daemon ipc sock einval": [
       "0b93eb236a"
     ],
@@ -165001,6 +165005,9 @@
     "system skilled advisor 2 1 11 0": [
       "c62910cec9"
     ],
+    "system skilled advisor 2 1 12 0": [
+      "743b9e8f36"
+    ],
     "system skilled advisor 2 1 2 0": [
       "eb96fb762c"
     ],
@@ -165069,6 +165076,9 @@
     ],
     "system skilled advisor v2 1 11 0": [
       "c62910cec9"
+    ],
+    "system skilled advisor v2 1 12 0": [
+      "743b9e8f36"
     ],
     "system skilled advisor v2 1 2 0": [
       "eb96fb762c"
@@ -166937,6 +166947,9 @@
     "task marker stripping": [
       "5ed6b9cb72",
       "77c98edd60"
+    ],
+    "task notice advisor line": [
+      "743b9e8f36"
     ],
     "task notification spec gate": [
       "76b229f173"
