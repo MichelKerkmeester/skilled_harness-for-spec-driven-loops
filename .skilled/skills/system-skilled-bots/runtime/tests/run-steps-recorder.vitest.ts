@@ -7,7 +7,7 @@
 // a slow text and a swapped file each leave one named gap or nothing at all.
 // Each test writes the log itself, so no executor and no bot is started.
 
-import { appendFileSync, mkdirSync, openSync, readFileSync, renameSync, statSync, symlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { appendFileSync, mkdirSync, openSync, readFileSync, statSync, symlinkSync, writeFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
@@ -95,30 +95,24 @@ describe('step recorder', () => {
     expect(new Set(shape(runFolder).slice(2, -1))).toEqual(new Set(['say']));
   });
 
-  it('stops reading a Pi session that shrinks or is replaced, with one gap', async () => {
-    const said = (text: string): string => `${JSON.stringify({ type: 'message', id: text, message: { role: 'assistant', content: [{ type: 'text', text }] } })}\n`;
-    for (const change of ['shrunk', 'replaced']) {
-      const runFolder = tempDir();
-      const home = tempDir();
-      const cwd = tempDir();
-      const folder = join(home, '.pi', 'agent', 'sessions', `--${cwd.slice(1).replaceAll('/', '-')}--`);
-      const file = join(folder, '2026_the-session.jsonl');
-      mkdirSync(folder, { recursive: true });
-      writeFileSync(file, said('from the run before'));
-      const piSession = { home, cwd, sessionId: 'the-session', startOffset: statSync(file).size };
-      const recorder = started(runFolder, { kind: 'cli-pi', piSession });
-      appendFileSync(file, said('new'));
-      await waitFor(() => steps(runFolder).some((step) => step.text === 'new'));
-      if (change === 'shrunk') writeFileSync(file, '');
-      else {
-        writeFileSync(`${file}.new`, said('of another file').repeat(20));
-        renameSync(`${file}.new`, file);
-      }
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      appendFileSync(file, said('after').repeat(20));
-      await recorder.stop(10_000);
-      expect(shape(runFolder), change).toEqual(['run', 'task', 'say', 'usage', 'gap:unread']);
-    }
+  it('writes a thought while it grows, before the message that holds it is finished', async () => {
+    const runFolder = tempDir();
+    const log = join(runFolder, 'stdout.log');
+    const event = (fields: Record<string, unknown>): string => `${JSON.stringify(fields)}\n`;
+    const piece = (delta: string): string => event({ type: 'message_update', assistantMessageEvent: { type: 'thinking_delta', contentIndex: 0, delta } });
+    const recorder = started(runFolder, { kind: 'cli-pi' });
+    writeFileSync(log, event({ type: 'message_start', message: { role: 'assistant', content: [] } }) + piece('Look at '));
+    await waitFor(() => steps(runFolder).length > 2);
+    appendFileSync(log, piece('the notes ') + piece('first'));
+    await waitFor(() => steps(runFolder).length > 3);
+    expect(steps(runFolder).slice(2)).toMatchObject([
+      { type: 'thinking', id: 'm1:0', add: 'Look at' },
+      { type: 'thinking', id: 'm1:0', add: ' the notes' },
+    ]);
+    appendFileSync(log, event({ type: 'message_end', message: { role: 'assistant', content: [{ type: 'thinking', thinking: 'Look at the notes first' }], stopReason: 'stop' } }));
+    await recorder.stop(10_000);
+    expect(shape(runFolder)).toEqual(['run', 'task', 'thinking', 'thinking', 'thinking', 'usage']);
+    expect(steps(runFolder)[4]).toMatchObject({ id: 'm1:0', text: 'Look at the notes first' });
   });
 
   it('makes a private file and refuses one that is there already', async () => {

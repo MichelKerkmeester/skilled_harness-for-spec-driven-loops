@@ -1,7 +1,7 @@
 ---
 title: "BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress"
 description: "This scenario validates run control and recovery for `BOT-147`. It focuses on `stall_minutes` ending a run whose child wrote nothing, the `progress` field on live activity rows and `max_output_mib` being refused for a kind whose log stays empty until it ends."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-147 -- A run that writes nothing for its stall bound is ended as stalled, and a live run shows its progress
@@ -14,7 +14,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 A bot may declare `stall_minutes: <n>`. While its run works, the runner watches the size of the run's stdout log once a second and counts every chunk the child writes to stderr as work too. When neither has moved for that many minutes, the runner ends the child's process group and records exit `stalled`, class `environment`, with `no output for <n> s` as detail. Every working row in `bots activity --json` carries `progress`: the bytes written, when the log last grew and the type word of the last JSON event, never the output text, and the text form prints it as `last event <word> <n>s ago, <bytes> bytes` or `no output yet`. A stall stays out of the failure streak. `native` writes nothing until it ends, so the key is refused `stall_minutes-unsupported` for it.
 
-A `cli-pi` run is judged by the growth of its session file too and a `cli-mistral-vibe` run only while it records its steps. The stdout log of a `cli-pi` run stays empty until the run ends, so `max_output_mib` is refused `max_output_mib-unsupported` there. The external variant, a `cli-pi` bot with both keys, checks that refusal.
+A `cli-pi` run is judged by the events it prints, or with `live_steps: false` by the growth of its session file. A `cli-mistral-vibe` run is judged only while it records its steps. With `live_steps: false` the stdout log of a `cli-pi` run stays empty until the run ends, so `max_output_mib` is refused `max_output_mib-unsupported` there. The external variant, a `cli-pi` bot with both keys, checks that refusal.
 
 ### Why This Matters
 

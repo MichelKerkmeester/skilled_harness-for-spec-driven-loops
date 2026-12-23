@@ -1032,6 +1032,9 @@ pub struct StepRecord {
     pub shares: Option<StepShares>,
     /// The words of a `task`, `thinking`, `say` or `note` record.
     pub text: Option<String>,
+    /// The new letters of a `thinking` or `say` record that still grows. The finished one brings
+    /// the whole `text` instead.
+    pub add: Option<String>,
     /// What a `thinking` record holds: `text`, `summary` or `withheld`.
     pub form: Option<String>,
     /// Whether a `say` record is the run's final answer.

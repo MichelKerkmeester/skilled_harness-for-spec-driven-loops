@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 
-import { buildExecutorDispatchEnv, runAuditedExecutorCommandAsync } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
+import { buildExecutorDispatchEnv, classifyExecutorUnavailable, extractProviderResetAt, runAuditedExecutorCommandAsync } from '../../../system-deep-loop/runtime/lib/deep-loop/executor-audit.js';
 import {
   EXECUTOR_ADAPTER_CAPABILITIES,
   EXECUTOR_KINDS,
@@ -36,7 +36,7 @@ import { prepareGatewayRun } from './gateway.js';
 import { ANSWER_SOURCE } from './request-record.js';
 import { VIBE_EXPORT_FILE } from './run-cost.js';
 import { COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, PROVIDER_UNAVAILABLE } from './run-record.js';
-import { withLiveStepArgs } from './run-steps.js';
+import { PI_ANSWER_FAILED, readPiFinal, withLiveStepArgs } from './run-steps.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
 import { readRepoConfig } from './repo-config.js';
 import { runSandboxedDispatch } from './sandbox.js';
@@ -1100,12 +1100,13 @@ function readAnswerFile(path: string): string | null {
 /**
  * The final answer of a run, whatever format its output is in. A Codex run that printed events has
  * its answer in the file Codex wrote, and in its last message when that file cannot be used. A Vibe
- * run that printed its history has it in the last message it kept.
+ * run that printed its history has it in the last message it kept, and a Pi run in its last message.
  *
  * @returns The answer text, or null when no such place holds one, so the caller never takes a lost answer for a finished run.
  */
 export function runAnswerText(kind: ExecutorKind, outputFormat: RunOutputFormat | undefined, output: string, finalAnswerPath: string): string | null {
   if (outputFormat === 'vibe-stream') return readVibeStreamFinalText(output);
+  if (outputFormat === 'pi-json') return readPiFinal(output).answer;
   if (outputFormat !== 'codex-json') return finalAnswerText(kind, output);
   return readAnswerFile(finalAnswerPath) ?? readCodexFinalText(output);
 }
@@ -1567,6 +1568,7 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   let stdout = '';
   let stderr = '';
   let spawned = false;
+  let piFailure: string | null = null;
   const runnerExit = await runAuditedExecutorCommandAsync({
     command: built.command,
     args: built.args,
@@ -1592,6 +1594,15 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
     onStderr: (text) => {
       stderr = text;
     },
+    ...(outputFormat === 'pi-json'
+      ? {
+          completionCheck: (_exitCode: number, output: string) => {
+            piFailure = readPiFinal(output).failure;
+            // Pi's own words stay out of the ledger, which nothing cleans.
+            return piFailure === null ? null : PI_ANSWER_FAILED;
+          },
+        }
+      : {}),
     timeoutGraceMs: DISPATCH_KILL_GRACE_MS,
     ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
     ...(input.onActivity !== undefined ? { onStderrActivity: input.onActivity } : {}),
@@ -1631,12 +1642,16 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   }
   // A provider outage, a rate limit or an empty quota is the provider's fault, not the bot's, so it
   // keeps its own reason and the marker the runner matched. A timeout keeps its own class first.
-  if (last.reason !== 'timeout' && last.matchedMarker !== null) {
+  // Pi names it in an event of its answer, where the runner does not look.
+  const failure = piFailure as string | null;
+  const marker = last.matchedMarker ?? (failure === null ? null : classifyExecutorUnavailable('', failure));
+  if (last.reason !== 'timeout' && marker !== null) {
+    const resetAt = last.resetAt ?? (failure === null ? null : extractProviderResetAt('', failure, Date.now()));
     return {
       clean: false,
       reason: PROVIDER_UNAVAILABLE,
-      detail: last.matchedMarker,
-      ...(last.resetAt !== null ? { resetAt: last.resetAt } : {}),
+      detail: marker,
+      ...(resetAt !== null ? { resetAt } : {}),
       class: 'environment',
       ...ran,
     };

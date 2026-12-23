@@ -13,8 +13,9 @@
 //
 // Changes from the source: this header and the numbered section dividers
 // were added and comment sentences that held a semicolon were reworded.
-// The matcher code is unchanged. Sections 5 and 6, encoded forms and
-// redaction, are this runtime's own additions and not part of the lifted code.
+// The one-pass matcher also got the method `tail`. The rest of the matcher
+// code is unchanged. Sections 5 and 6, encoded forms and redaction, are this
+// runtime's own additions and not part of the lifted code.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -31,6 +32,11 @@ export type SecretMatcher = {
   ranges(text: string): Array<[number, number]>;
   /** Whether any value occurs in `text`. */
   test(text: string): boolean;
+  /**
+   * The length of the longest end of `text` that a value begins with, so what a later letter could
+   * still turn into a value. Only the one-pass matcher knows it.
+   */
+  tail?(text: string): number;
 };
 
 const ROOT = 0;
@@ -135,8 +141,8 @@ export function createIndexedMatcher(
   }
   const empty = depth.length === 1;
 
-  /** Calls `found(end, length)` with the longest value ending at each offset that ends one. */
-  const scan = (text: string, found: (end: number, length: number) => boolean | undefined) => {
+  /** Calls `found(end, length)` with the longest value ending at each offset that ends one. Returns the last state. */
+  const scan = (text: string, found: (end: number, length: number) => boolean | undefined): number => {
     let state = ROOT;
     for (let index = 0; index < text.length; index += 1) {
       const code = text.charCodeAt(index);
@@ -147,8 +153,9 @@ export function createIndexedMatcher(
       }
       state = child ?? ROOT;
       const length = longest[state]!;
-      if (length > 0 && found(index + 1, length)) return;
+      if (length > 0 && found(index + 1, length)) return state;
     }
+    return state;
   };
 
   return {
@@ -186,6 +193,7 @@ export function createIndexedMatcher(
       });
       return found;
     },
+    tail: (text) => depth[scan(text, () => undefined)]!,
   };
 }
 
@@ -406,8 +414,8 @@ export function severalLineForms(value: string): string[] {
   return [...plain, ...plain.map((shape) => JSON.stringify(shape).slice(1, -1))];
 }
 
-/** Redacts one text. `ranges` gives the stretches it would replace, in order, as [start, end). */
-export type SecretRedactor = ((text: string) => Redaction) & { ranges(text: string): Array<[number, number]> };
+/** Redacts one text. `ranges` gives the stretches it would replace, in order, as [start, end), and `values` every text it looks for. */
+export type SecretRedactor = ((text: string) => Redaction) & { ranges(text: string): Array<[number, number]>; readonly values: readonly string[] };
 
 /**
  * Build the one function that replaces every stretch a known value covers with
@@ -432,7 +440,8 @@ export function createSecretRedactor(forms: readonly SecretForm[]): SecretRedact
     seen.add(value);
     return true;
   });
-  const matcher = createSecretMatcher(known.map((form) => form.value));
+  const values = known.map((form) => form.value);
+  const matcher = createSecretMatcher(values);
 
   // The longest value starting where the stretch starts names it, so a value that
   // begins the stretch wins over one buried inside it.
@@ -479,5 +488,5 @@ export function createSecretRedactor(forms: readonly SecretForm[]): SecretRedact
     }
     return { text: out + text.slice(at), names: merged.map((range) => range.name), stretches: merged.length };
   };
-  return Object.assign(redact, { ranges: (text: string) => stretchesOf(text).map(({ start, end }): [number, number] => [start, end]) });
+  return Object.assign(redact, { ranges: (text: string) => stretchesOf(text).map(({ start, end }): [number, number] => [start, end]), values });
 }

@@ -28,7 +28,7 @@ import { defaultRepoConfig, readRepoConfig } from './repo-config.js';
 import { createDaytonaProvider } from './sandbox-daytona.js';
 import { createE2BProvider } from './sandbox-e2b.js';
 import { createFakeSandboxProvider, SANDBOX_VIRTUAL_ROOT } from './sandbox-fake.js';
-import { FINAL_ANSWER_FILE, withLiveStepArgs } from './run-steps.js';
+import { FINAL_ANSWER_FILE, PI_ANSWER_FAILED, readPiFinal, withLiveStepArgs } from './run-steps.js';
 import { userStateRoot } from './state-root.js';
 import { COST_CAPPED, GATEWAY_UNAVAILABLE, STOPPED_BY_OPERATOR } from './run-record.js';
 
@@ -896,6 +896,10 @@ export async function runSandboxedDispatch(input: SandboxDispatchInput): Promise
                 stderr: ran.stderr,
                 ...(model !== null ? { model } : {}),
               });
+            }
+            // Pi exits with 0 also when its last answer failed.
+            if (outputFormat === 'pi-json' && readPiFinal(ran.stdout).failure !== null) {
+              return makeFailure('crash', PI_ANSWER_FAILED, 'environment', true, { stdout: ran.stdout, stderr: ran.stderr, ...(model !== null ? { model } : {}) });
             }
 
             if (stopped) return stoppedOutcome(true, { stdout: ran.stdout, stderr: ran.stderr });

@@ -236,20 +236,22 @@ export function readRunStep(runFolder: string | null): RunStep | null {
     const key = `${record.type} ${record.id}`;
     const known = steps.get(key);
     steps.delete(key);
+    // A text that still grows brings its new letters alone, and the finished one brings the whole again.
+    const { add, ...changed } = record;
+    const grown = typeof add === 'string' ? { text: `${typeof known?.text === 'string' ? known.text : ''}${add}`, isGrowing: true } : { isGrowing: false };
     // A later record carries only what changed, and the step began with its first one.
-    steps.set(key, { ...known, ...record, since: known === undefined ? record.at : known.since });
+    steps.set(key, { ...known, ...changed, ...grown, since: known === undefined ? record.at : known.since });
   }
   const newest = [...steps.values()].reverse();
-  const running = newest.filter((step) => step.type === 'tool' && step.state === 'running');
+  const isGoing = (step: Record<string, unknown>): boolean => (step.type === 'tool' ? step.state === 'running' : step.isGrowing === true);
+  const running = newest.filter((step) => step.type === 'tool' && isGoing(step));
   for (const step of [...running, ...newest]) {
     const kind = step.type === 'tool' ? step.kind : step.type;
     const title = stepTitle(step);
     // A run can reach its own folder, so no field is passed on unchecked.
     const since = new Date(typeof step.since === 'string' ? step.since : NaN);
     if (typeof kind !== 'string' || !EVENT_WORD.test(kind) || title === '' || Number.isNaN(since.getTime())) continue;
-    // A thought and a speech are recorded once they are whole, so only a tool call can still be going.
-    const isRunning = step.type === 'tool' && step.state === 'running';
-    return { kind, title, since: since.toISOString(), running: isRunning };
+    return { kind, title, since: since.toISOString(), running: isGoing(step) };
   }
   return null;
 }

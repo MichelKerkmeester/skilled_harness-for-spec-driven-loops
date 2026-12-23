@@ -121,6 +121,24 @@ describe('run follow', () => {
     ]);
   });
 
+  it('shows a growing thought and answer once, whole, when they are finished', async () => {
+    const lines = [
+      RUN,
+      step(2, 'thinking', { id: 't1', form: 'full', add: 'count ' }),
+      step(3, 'thinking', { id: 't1', form: 'full', add: 'the ' }),
+      step(4, 'thinking', { id: 't1', form: 'full', text: 'count the lines' }),
+      step(5, 'say', { id: 's1', add: 'three ' }),
+      step(6, 'say', { id: 's1', text: 'three lines' }),
+      step(7, 'end', { outcome: 'completed' }),
+    ];
+    const ended = await follow([], { jsonl: false }, seeded(lines.join('')));
+    expect(ended.out.split('\n').slice(1, -1)).toEqual([
+      `${clock(AT)}  thinking count the lines`,
+      `${clock(AT)}  says     three lines`,
+      `${clock(AT)}  end      completed`,
+    ]);
+  });
+
   it('waits for the rest of a half line', async () => {
     const folder = seeded(RUN + END.slice(0, 10));
     let atWait = '';

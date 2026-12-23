@@ -17,8 +17,8 @@ One JSON object per line, appended only, in `<run folder>/events.jsonl`, mode 06
 |---|---|---|
 | `task` | `text` | what the bot was told for this run, written by the runner, folded. Without it a scheduled run opens with no context |
 | `run` | `runId`, `runtime`, `source`, `model?`, `shares` {`thinking`: `text`, `summary`, `none` or `unknown`, `toolStart`: bool, `diff`: `patch`, `text`, `paths` or `none`, `cost`: `step`, `end` or `none`} | always first. Tells the view what this runtime cannot show. `source` is a word for people, no reader decides on it |
-| `thinking` | `id`, `form`: `text`, `summary` or `withheld`, `text?`, `parent?` | `withheld` never carries text |
-| `say` | `id`, `text`, `final?`, `parent?` | the bot's own words |
+| `thinking` | `id`, `form`: `text`, `summary` or `withheld`, `text?`, `add?`, `parent?` | `withheld` never carries text |
+| `say` | `id`, `text?`, `add?`, `final?`, `parent?` | the bot's own words. A record carries `text` or `add`, never both |
 | `tool` | `id`, `kind`: `command`, `read`, `edit`, `search`, `web`, `mcp`, `agent` or `other`, `name`, `title`, `state`: `running`, `ok`, `failed`, `denied` or `ended`, `why?`, `exit?`, `ms?`, `output?`, `files?` [{`path`, `change`, `patch?`, `cut?`}], `parent?` | `title` is one line: the command, path or query. `ended` means finished with a result we cannot show, `why` says why. `change` is `add`, `update` or `delete` |
 | `plan` | `id`, `items` [{`text`, `state`: `open`, `now` or `done`}] | replaces the whole list |
 | `usage` | `id`, `in?`, `out?`, `thinkingTokens?`, `costUsd?`, `scope`: `step` or `run` | sums only over `step` records with different ids. Claude gives a `run` record at the end only |
@@ -31,14 +31,15 @@ One JSON object per line, appended only, in `<run folder>/events.jsonl`, mode 06
 - File size: from 4 MB bodies are cut to 500 characters, at 8 MB one `gap`, then only small closing records for open steps and `end`.
 - No step stays `running` for ever: an oversized result closes its step as `ended`, and the runner closes every open step before `end`.
 - Order is order of arrival. Parallel calls pair by `id`.
-- Whole steps only, no word-by-word text: a secret split over two pieces would slip through.
+- Live text: a `thinking` or `say` that still grows comes as records with `add`, the letters to put at its end. The finished record with the same `id` carries the whole `text` and replaces them. A reader that does not know `add` shows the finished step alone.
+- Every letter in `add` passed the hold-back rule (section 3, rule 1). So a text without blanks shows at its next line break or at its end. There are no live records for a text past 16 KB or once the file has 2 MB, and none for a text that no longer begins with what was shown, such as a line that a carriage return writes over. The finished record still comes.
 - Readers ignore unknown fields and types. A removed or renamed field raises `v`, and a reader that meets a higher `v` says so.
 - Old app: ignores the file and the new `progress.step`. Old run: "No steps were kept for this run." Old CLI with a new app: the verb exits 2, the app says "This bots runtime has no live view yet" and keeps today's row. The screen contract number stays 2, since a bump forces a rebuild (CLI:5204-5211).
 
 ## 2. Reading it live
 `bots show <bot> --follow [--run <run-id>] [--after <seq>] [--jsonl]`. Without `--jsonl` it prints readable text. It is one node process that stays open, looks at the file size every 250 ms, prints whole new lines and stops at `end` or when the runner is gone. It loads no secret store, since the file is already clean. Without `--run` it takes the run in flight, else the newest one. It opens the file again when the file behind the name changes. After `end` it exits, and the app starts a new read when the poll shows a new run. The app holds at most one, for the shown bot, on its own thread (precedent: APP/src/cli/write.rs:441-593). Other bots get `progress.step` {`kind`, `title`, `since`} in the normal poll. No new process per refresh.
 
-`progress.step` is the newest running tool. If none runs, it is the newest `tool`, `thinking` or `say` record. `kind` is the tool's kind, `thinking` or `say`. `title` is the tool's title, the word `Thinking` or the first line of the say text cut to 200 characters. `since` is the `at` of the first record with that id. After `end` there is no step.
+`progress.step` is the newest running tool. If none runs, it is the newest `tool`, `thinking` or `say` record. `kind` is the tool's kind, `thinking` or `say`. `title` is the tool's title, or the first line of the thought or the say text cut to 200 characters. A thought without text has the word `Thinking`. `since` is the `at` of the first record with that id. After `end` there is no step.
 
 With `--jsonl` stdout holds only the file's own lines. The exit code and the first stderr line tell the reader how it ended. The full table and its words stand in `003-step-recorder-and-follow/plan.md` section 3.
 
@@ -59,7 +60,7 @@ A `--json` verb prints one object by contract (contracts/cli-json.md section 1),
 
 ## 3. Rules every phase keeps
 
-1. Nothing raw is ever shown. The recorder removes known secrets, then escape codes and invisible characters, then secrets again, then cuts. It does this on every string of every record, ids, names and paths included. When it fails it writes a `gap`, never the raw text.
+1. Nothing raw is ever shown. The recorder removes known secrets, then escape codes and invisible characters, then secrets again, then cuts. It does this on every string of every record, ids, names and paths included. When it fails it writes a `gap`, never the raw text. Live text passes the hold-back rule before that: it is shown only as far as no later letter can turn its end into a secret, so what stands there is a beginning of the finished text. One case differs: a secret of several lines, or one broken up by a letter that draws nothing, comes later in the text. The finished cleaning then also drops the line numbers of its first line, or the accents of the whole text. The live text still shows no more of the secret, it stops growing there and the finished record replaces it. When the rule fails nothing live is written.
 2. The recorder never harms a run. It runs in a worker thread, reads at most 256 KB per tick, skips a line over 1 MB and never touches the child, its pipes or the lease.
 3. Steps never leave the machine. No channel message, notice or prompt carries them.
 4. Inside a bot run, `--follow` is refused and `progress.step` is left out.
@@ -206,7 +207,7 @@ Limits: 200 names, 64 KB for one patch, 1 MB for all patches and 30 seconds. Git
 |---|---|---|
 | a bot in `bots status --json` | `resumePending`: bool | New. An answer waits for its run, in the inbox or claimed |
 | `checkout.waitingElsewhere[]` in `bots status --json` | `checkout`: path or null | New. The folder to open. Absolute |
-| `progress.step` (section 2) | `running`: bool | New. False means the step has ended. For a thought `title` is the first line of its text in place of the word `Thinking` |
+| `progress.step` (section 2) | `running`: bool | New. False means the step has ended. For a thought `title` is the first line of its text. When the start of a long growing thought is no longer in the part of the file that is read, the title starts in the middle |
 | `thinking` in `events.jsonl` (section 1) | `ms`: number or absent | New. How long it took, from Claude Code and OpenCode only |
 
 ### 6.9 Rules of phase 008

@@ -373,7 +373,7 @@ impl StepStore {
         }
     }
 
-    fn add_step(&mut self, record: StepRecord) {
+    fn add_step(&mut self, mut record: StepRecord) {
         // The step a record updates is nearly always one of the newest, so the search starts there.
         let known = self.steps.iter_mut().rev().find(|step| {
             step.record.id.is_some()
@@ -388,6 +388,9 @@ impl StepStore {
         let call_left = |id: &String| self.dropped_running.contains(id);
         if record.record == "tool" && record.id.as_ref().is_some_and(call_left) {
             return;
+        }
+        if let Some(letters) = record.add.take() {
+            record.text.get_or_insert_default().push_str(&letters);
         }
         self.steps.push_back(RunStep {
             number: self.next_number,
@@ -660,6 +663,7 @@ fn merge(step: &mut StepRecord, later: StepRecord) {
         model,
         shares,
         text,
+        add,
         form,
         is_final,
         kind,
@@ -696,6 +700,10 @@ fn merge(step: &mut StepRecord, later: StepRecord) {
     carry(&mut step.model, model);
     carry(&mut step.shares, shares);
     carry(&mut step.text, text);
+    // The finished text already took the place of these letters, so only new ones come here.
+    if let Some(letters) = add {
+        step.text.get_or_insert_default().push_str(&letters);
+    }
     carry(&mut step.form, form);
     carry(&mut step.is_final, is_final);
     carry(&mut step.kind, kind);
@@ -755,7 +763,8 @@ fn cleaned(mut record: StepRecord) -> StepRecord {
             *word = one_line(word);
         }
     }
-    for body in [&mut record.text, &mut record.output].into_iter().flatten() {
+    let bodies = [&mut record.text, &mut record.add, &mut record.output];
+    for body in bodies.into_iter().flatten() {
         *body = plain_output(body);
     }
     for file in record.files.iter_mut().flatten() {
@@ -848,6 +857,44 @@ mod tests {
         // Two notes carry no id, so each one is a step of its own.
         assert_eq!(store.steps.len(), 5);
         assert_eq!(store.last_seq, 7);
+    }
+
+    /// The new letters of a growing thought join its step, and the finished text takes their place.
+    /// So the thought stands there once, whether the run ends before it is finished or not.
+    #[test]
+    fn a_growing_thought_is_one_step() {
+        let pieces = concat!(
+            r#"{"seq":3,"at":"2026-11-25T21:12:04.000Z","type":"thinking","id":"m1:0","form":"summary","add":"Look at"}"#,
+            "\n",
+            r#"{"seq":4,"type":"say","id":"m1:0","add":"Hi"}"#,
+            "\n",
+            r#"{"seq":5,"at":"2026-11-25T21:12:06.000Z","type":"thinking","id":"m1:0","form":"summary","add":" the \u001b[31mnotes"}"#,
+        );
+        let grown = store(pieces);
+        let texts = |store: &StepStore| -> Vec<Option<String>> {
+            let steps = store.steps.iter();
+            steps.map(|step| step.record.text.clone()).collect()
+        };
+        let some = |text: &str| Some(text.to_string());
+        assert_eq!(texts(&grown), [some("Look at the notes"), some("Hi")]);
+        assert_eq!(grown.steps[0].since, Some(1_795_641_124_000));
+        // The number of the newest record tells a drawing that the step has more rows now.
+        assert_eq!(grown.steps[0].record.seq, 5);
+        assert_eq!(step_count(&grown), 2);
+
+        let finished = r#"{"seq":6,"type":"thinking","id":"m1:0","form":"summary","text":"Look at the notes first."}"#;
+        let whole = store(&format!("{pieces}\n{finished}"));
+        assert_eq!(
+            texts(&whole),
+            [some("Look at the notes first."), some("Hi")]
+        );
+
+        let ended = store(&format!(
+            "{pieces}\n{}",
+            r#"{"seq":6,"type":"end","outcome":"failed"}"#
+        ));
+        assert_eq!(texts(&ended), texts(&grown));
+        assert!(ended.end.is_some());
     }
 
     /// A new body without a cut is whole, so the cut of the body before it goes.

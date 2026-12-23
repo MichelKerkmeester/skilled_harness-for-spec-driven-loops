@@ -1376,7 +1376,13 @@ describe('live steps', () => {
     // A second --settings would replace the first, and with it the output limit the first one carries.
     const settled = ['-p', 'Work.', '--settings', '{"maxOutput":1}'];
     expect(argsOf('cli-claude-code', 'claude', settled).built.args).toEqual(settled);
-    for (const kind of ['cli-pi', 'cli-mistral-vibe']) expect(argsOf(kind, 'x', ['-p', '-']), kind).toEqual({ built: { command: 'x', args: ['-p', '-'] } });
+    // Claude Code refuses to print pieces in any other format.
+    const streamed = ['-p', 'Work.', '--output-format', 'stream-json', '--verbose'];
+    expect(argsOf('cli-claude-code', 'claude', streamed).built.args).toEqual([...streamed, '--settings', '{"showThinkingSummaries":true}', '--include-partial-messages']);
+    expect(argsOf('cli-pi', 'pi', ['-p', '--model', 'm', 'Work.'])).toEqual({ built: { command: 'pi', args: ['-p', '--model', 'm', '--mode', 'json', 'Work.'] }, outputFormat: 'pi-json' });
+    for (const [kind, args] of [['cli-pi', ['-p', '--mode', 'text', 'Work.']], ['cli-mistral-vibe', ['-p', '-']]] as const) {
+      expect(argsOf(kind, 'x', [...args]), kind).toEqual({ built: { command: 'x', args } });
+    }
   });
 
   it('leaves a command line it does not know unchanged, and every line when no steps are asked for', async () => {

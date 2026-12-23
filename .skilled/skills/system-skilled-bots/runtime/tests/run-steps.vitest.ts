@@ -81,9 +81,9 @@ function done(output: unknown, isSuccess = true): Record<string, unknown> {
   return { status: 'completed', output, outputText: '', durationMs: 0, display: { success: isSuccess, message: 'demo' } };
 }
 
-/** One message entry of a Pi session file. */
-function piMessage(id: string, message: Record<string, unknown>): string {
-  return JSON.stringify({ type: 'message', id, parentId: null, timestamp: AT, message });
+/** One finished message as `pi --mode json` prints it. */
+function piMessage(message: Record<string, unknown>): string {
+  return JSON.stringify({ type: 'message_end', message });
 }
 
 function vibeBot(body: string, extra = ''): string {
@@ -307,10 +307,10 @@ describe('run steps', () => {
     const usage = { input: 900, output: 60, cacheRead: 0, cacheWrite: 0, reasoning: 20, totalTokens: 960, cost: { total: 0.0021 } };
     const records = [
       JSON.stringify({ type: 'session', version: 3, id: 'uuid', cwd: '/demo' }),
-      JSON.stringify({ type: 'model_change', id: 'm1', provider: 'demo', modelId: 'demo' }),
-      piMessage('p1', { role: 'system', content: '', sections: { preamble: 'You are an agent' } }),
-      piMessage('p2', { role: 'user', content: 'Rename the greeting.' }),
-      piMessage('p3', {
+      JSON.stringify({ type: 'agent_start' }),
+      piMessage({ role: 'system', content: '', sections: { preamble: 'You are an agent' } }),
+      piMessage({ role: 'user', content: 'Rename the greeting.' }),
+      piMessage({
         role: 'assistant',
         content: [
           { type: 'thinking', thinking: 'Look first.' },
@@ -324,34 +324,34 @@ describe('run steps', () => {
         usage,
         stopReason: 'toolUse',
       }),
-      piMessage('p4', { role: 'toolResult', toolCallId: 'call_1', toolName: 'bash', content: [{ type: 'text', text: 'no such file\n\nCommand exited with code 1' }], details: { truncation: { truncated: true } }, isError: true }),
-      piMessage('p5', { role: 'toolResult', toolCallId: 'call_2', toolName: 'edit', content: [{ type: 'text', text: 'Replaced 1 block' }], details: { diff: 'x', patch: '@@ -1 +1 @@\n-hello\n+hi\n' }, isError: false }),
-      piMessage('p6', { role: 'toolResult', toolCallId: 'call_3', toolName: 'find', content: [{ type: 'text', text: 'img/a.png ' }, { type: 'image', data: 'QUJD', mimeType: 'image/png' }], isError: false }),
-      piMessage('p7', { role: 'assistant', content: [{ type: 'text', text: 'Renamed.' }], usage: { ...usage, cost: { total: 0 } }, stopReason: 'stop' }),
-      JSON.stringify({ type: 'compaction', id: 'c1', summary: 'Short' }),
-      piMessage('p8', { role: 'bashExecution', command: 'ls', output: '' }),
+      piMessage({ role: 'toolResult', toolCallId: 'call_1', toolName: 'bash', content: [{ type: 'text', text: 'no such file\n\nCommand exited with code 1' }], details: { truncation: { truncated: true } }, isError: true }),
+      piMessage({ role: 'toolResult', toolCallId: 'call_2', toolName: 'edit', content: [{ type: 'text', text: 'Replaced 1 block' }], details: { diff: 'x', patch: '@@ -1 +1 @@\n-hello\n+hi\n' }, isError: false }),
+      piMessage({ role: 'toolResult', toolCallId: 'call_3', toolName: 'find', content: [{ type: 'text', text: 'img/a.png ' }, { type: 'image', data: 'QUJD', mimeType: 'image/png' }], isError: false }),
+      piMessage({ role: 'assistant', content: [{ type: 'text', text: 'Renamed.' }], usage: { ...usage, cost: { total: 0 } }, stopReason: 'stop' }),
+      JSON.stringify({ type: 'compaction_end', reason: 'threshold' }),
+      piMessage({ role: 'bashExecution', command: 'ls', output: '' }),
     ].flatMap((line) => steps.line(line));
 
     expect(records).toMatchObject([
-      { type: 'thinking', id: 'p3:0', form: 'text', text: 'Look first.' },
-      { type: 'thinking', id: 'p3:1', form: 'withheld' },
-      { type: 'say', id: 'p3:2', text: 'I will look.' },
+      { type: 'thinking', id: 'm1:0', form: 'text', text: 'Look first.' },
+      { type: 'thinking', id: 'm1:1', form: 'withheld' },
+      { type: 'say', id: 'm1:2', text: 'I will look.' },
       { type: 'tool', id: 'call_1', kind: 'command', name: 'bash', title: 'cat greet.js', state: 'running' },
       { type: 'tool', id: 'call_2', kind: 'edit', title: 'greet.js', state: 'running' },
       { type: 'tool', id: 'call_3', kind: 'search', title: '*.png', state: 'running' },
-      { type: 'usage', id: 'p3', scope: 'step', in: 900, out: 60, thinkingTokens: 20, costUsd: 0.0021 },
+      { type: 'usage', id: 'm1', scope: 'step', in: 900, out: 60, thinkingTokens: 20, costUsd: 0.0021 },
       { type: 'tool', id: 'call_1', state: 'failed', output: 'no such file\n\nCommand exited with code 1', cut: { byCli: true } },
       { type: 'tool', id: 'call_2', state: 'ok', files: [{ path: 'greet.js', change: 'update', patch: '@@ -1 +1 @@\n-hello\n+hi\n' }] },
       { type: 'tool', id: 'call_3', state: 'ok', output: 'img/a.png (image, not shown)' },
-      { type: 'say', id: 'p7:0', text: 'Renamed.' },
-      { type: 'usage', id: 'p7', scope: 'step' },
+      { type: 'say', id: 'm2:0', text: 'Renamed.' },
+      { type: 'usage', id: 'm2', scope: 'step' },
     ]);
     expect(records[1]).not.toHaveProperty('text');
     expect(records[7]).not.toHaveProperty('exit');
     // Pi counts a model without a price as free, and beside used tokens that is not a cost.
     expect(records[11]).not.toHaveProperty('costUsd');
     expect(steps.unread()).toBe(0);
-    expect(steps.line(piMessage('p9', { role: 'brand-new' }))).toEqual([]);
+    expect(steps.line(piMessage({ role: 'brand-new' }))).toEqual([]);
     expect(steps.unread()).toBe(1);
   });
 
@@ -359,10 +359,10 @@ describe('run steps', () => {
     const steps = stream('cli-pi');
     const call = (id: string): Record<string, unknown> => ({ type: 'toolCall', id, name: 'read', arguments: { path: `${id}.txt` } });
     const records = [
-      piMessage('p1', { role: 'assistant', content: [call('cut')], stopReason: 'error', errorMessage: 'the provider is overloaded' }),
-      piMessage('p2', { role: 'assistant', content: [], stopReason: 'aborted' }),
-      piMessage('p3', { role: 'assistant', content: [], stopReason: 'length' }),
-      piMessage('p4', { role: 'assistant', content: [call('open')], stopReason: 'toolUse' }),
+      piMessage({ role: 'assistant', content: [call('cut')], stopReason: 'error', errorMessage: 'the provider is overloaded' }),
+      piMessage({ role: 'assistant', content: [], stopReason: 'aborted' }),
+      piMessage({ role: 'assistant', content: [], stopReason: 'length' }),
+      piMessage({ role: 'assistant', content: [call('open')], stopReason: 'toolUse' }),
     ].flatMap((line) => steps.line(line)).filter((record) => record.type !== 'usage');
     expect(records).toMatchObject([
       // Pi never makes the calls of an answer that broke off, so no result will close them.
@@ -782,27 +782,42 @@ describe('a Vibe run that shows its steps', () => {
   });
 });
 
-const PI_HEADER = JSON.stringify({ type: 'session', version: 3, id: 'any', timestamp: AT, cwd: '/' });
-
 /** The folder Pi keeps the sessions of one working folder in. */
 function piFolder(home: string, cwd: string): string {
   return join(home, '.pi', 'agent', 'sessions', `--${cwd.replace(/^\//, '').replaceAll('/', '-')}--`);
 }
 
-/** A child that takes Pi's place. It appends to a session file as Pi does and prints only its answer. */
-function piChild(script: string): CommandBuilder {
+/**
+ * A child that takes Pi's place. It keeps a session file as Pi does, and it prints events when it is asked for them and
+ * its last answer when it is not. It is started as a program of its own, because node would read `-p` as its own flag.
+ */
+function piScript(script: string): string {
   const file = join(tempDir(), 'child.cjs');
-  writeFileSync(file, `
+  writeFileSync(file, `#!${process.execPath}
     const fs = require('node:fs');
+    const isJson = process.argv.includes('--mode');
     const id = process.argv[process.argv.indexOf('--session-id') + 1];
     const folder = process.env.HOME + '/.pi/agent/sessions/--' + process.cwd().slice(1).replaceAll('/', '-') + '--';
     const session = folder + '/2026-12-22T10-00-00-000Z_' + id + '.jsonl';
     const append = (entry) => { fs.mkdirSync(folder, { recursive: true }); fs.appendFileSync(session, JSON.stringify(entry) + '\\n'); };
-    const say = (text) => append({ type: 'message', id: text, message: { role: 'assistant', content: [{ type: 'text', text }], stopReason: 'stop' } });
+    const print = (event) => { if (isJson) process.stdout.write(JSON.stringify(event) + '\\n'); };
+    let last = '';
+    const say = (text, fields) => {
+      const message = { role: 'assistant', content: [{ type: 'text', text }], stopReason: 'stop', ...fields };
+      last = text;
+      append({ type: 'message', id: text, message });
+      print({ type: 'message_end', message });
+    };
     const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-    (async () => { ${script} })();
-  `);
-  return () => ({ command: process.execPath, args: [file, 'PROMPT'] });
+    print({ type: 'session', version: 3, id, cwd: process.cwd() });
+    (async () => { ${script} })().then(() => { if (!isJson) process.stdout.write(last); });
+  `, { mode: 0o755 });
+  return file;
+}
+
+function piChild(script: string): CommandBuilder {
+  const command = piScript(script);
+  return () => ({ command, args: ['-p', 'PROMPT'] });
 }
 
 function piBot(extra = ''): string {
@@ -852,31 +867,34 @@ describe('a Pi run that shows its steps', () => {
     expect(findPiSessionFile(home, join(cwd, 'gone'), id)).toBeNull();
   });
 
-  it('pi session that appears late is read, and the answer stays the printed one', async () => {
+  it('pi steps come from what it prints, and its last message is the answer', async () => {
     const world = botWorld();
     writeBot(world, 'piper', piBot());
-    const outcome = await runBot(world.input('piper', { buildCommand: piChild(`await sleep(700); append(${PI_HEADER}); say('Looking.'); process.stdout.write('Printed.');`) }));
-    expect(outcome).toMatchObject({ kind: 'completed', answer: 'Printed.' });
+    const outcome = await runBot(world.input('piper', { buildCommand: piChild("say('Looking.'); await sleep(300); say('Done.');") }));
+    expect(outcome).toMatchObject({ kind: 'completed', answer: 'Done.' });
+    expect(recordOf(world, outcome).outputFormat).toBe('pi-json');
     const steps = stepsOf(world, outcome);
-    expect(steps.map((step) => step.type)).toEqual(['run', 'task', 'say', 'usage', 'end']);
-    expect(steps[2]?.text).toBe('Looking.');
+    expect(steps.map((step) => step.type)).toEqual(['run', 'task', 'say', 'usage', 'say', 'usage', 'end']);
+    expect(steps.filter((step) => step.type === 'say').map((step) => step.text)).toEqual(['Looking.', 'Done.']);
   });
 
   it('pi session that is reopened gives only what this run added', async () => {
     const world = botWorld();
     writeBot(world, 'piper', piBot());
-    const request = await parkedPi(world, piChild(`append(${PI_HEADER}); say('Old words.'); process.stdout.write('[NEEDS-DECISION] Delete them?\\n');`));
-    const resumed = await runBot(world.input('piper', { request, buildCommand: piChild("say('New words.'); process.stdout.write('Kept.');") }));
-    expect(resumed.kind).toBe('completed');
+    const request = await parkedPi(world, piChild("say('Old words.'); say('[NEEDS-DECISION] Delete them?');"));
+    const resumed = await runBot(world.input('piper', { request, buildCommand: piChild("say('New words.');") }));
+    expect(resumed).toMatchObject({ kind: 'completed', answer: 'New words.' });
     expect(stepsOf(world, resumed).filter((step) => step.type === 'say').map((step) => step.text)).toEqual(['New words.']);
   });
 
-  it('pi session that never appears leaves a gap and a finished run', async () => {
+  it('pi answer that failed fails the run although Pi exits with 0', async () => {
     const world = botWorld();
     writeBot(world, 'piper', piBot());
-    const outcome = await runBot(world.input('piper', { buildCommand: piChild("process.stdout.write('Printed.');") }));
-    expect(outcome).toMatchObject({ kind: 'completed', answer: 'Printed.' });
-    expect(stepsOf(world, outcome).map((step) => [step.type, step.why, step.outcome].filter(Boolean).join(':'))).toEqual(['run', 'task', 'gap:unread', 'end:completed']);
+    const crashed = await runBot(world.input('piper', { buildCommand: piChild("say('Looking.'); say('', { stopReason: 'error', errorMessage: 'the model returned nonsense' });") }));
+    expect(crashed).toMatchObject({ kind: 'failed' });
+    expect(crashed).not.toMatchObject({ reason: 'provider-unavailable' });
+    const refused = await runBot(world.input('piper', { buildCommand: piChild("say('', { stopReason: 'error', errorMessage: '429 Too Many Requests: rate limit reached' });") }));
+    expect(refused).toMatchObject({ kind: 'failed', reason: 'provider-unavailable' });
   });
 });
 
@@ -885,27 +903,42 @@ describe('the stall bound of Pi and Vibe', () => {
   const limits = { minuteMs: 3000, controlPollMs: 50 };
   const STALL = 'budget: {maxDurationMinutes: 20}\nstall_minutes: 1\n';
 
-  it('stall: a Pi run lives while its session file grows and ends once that stops', async () => {
+  it.each([
+    ['prints its steps', ''],
+    ['keeps its steps in its session file', 'live_steps: false\n'],
+  ])('stall: a Pi run that %s lives while they grow and ends once they stop', async (_name, off) => {
     const world = botWorld();
-    writeBot(world, 'piper', piBot(STALL));
-    const growing = await runBot(world.input('piper', { ...limits, buildCommand: piChild("for (let n = 0; n < 24; n += 1) { say('step ' + n); await sleep(300); } process.stdout.write('Printed.');") }));
-    expect(growing, JSON.stringify(growing)).toMatchObject({ kind: 'completed', answer: 'Printed.' });
+    writeBot(world, 'piper', piBot(STALL + off));
+    const growing = await runBot(world.input('piper', { ...limits, buildCommand: piChild("for (let n = 0; n < 24; n += 1) { say('step ' + n); await sleep(300); }") }));
+    expect(growing, JSON.stringify(growing)).toMatchObject({ kind: 'completed', answer: 'step 23' });
     const silent = await runBot(world.input('piper', { ...limits, buildCommand: piChild("say('one'); await sleep(60000);") }));
     expect(silent).toMatchObject({ kind: 'failed', reason: STALLED });
   });
 
-  it('stall: a Pi run without a session file of its own is never ended', async () => {
+  it('stall: a Pi run that shows no steps and has no session file of its own is never ended', async () => {
     const world = botWorld();
-    writeBot(world, 'piper', piBot(STALL));
-    const missing = await runBot(world.input('piper', { ...limits, buildCommand: piChild("await sleep(7000); process.stdout.write('Printed.');") }));
+    writeBot(world, 'piper', piBot(`${STALL}live_steps: false\n`));
+    const missing = await runBot(world.input('piper', { ...limits, buildCommand: piChild("await sleep(7000); last = 'Printed.';") }));
     expect(missing, JSON.stringify(missing)).toMatchObject({ kind: 'completed', answer: 'Printed.' });
     // The file of the earlier run is there, but nothing says that this child writes to it.
-    const request = await parkedPi(world, piChild("say('old'); process.stdout.write('[NEEDS-DECISION] Delete them?\\n');"));
-    const untouched = await runBot(world.input('piper', { ...limits, request, buildCommand: piChild("await sleep(7000); process.stdout.write('Printed.');") }));
+    const request = await parkedPi(world, piChild("say('[NEEDS-DECISION] Delete them?');"));
+    const untouched = await runBot(world.input('piper', { ...limits, request, buildCommand: piChild("await sleep(7000); last = 'Printed.';") }));
     expect(untouched, JSON.stringify(untouched)).toMatchObject({ kind: 'completed', answer: 'Printed.' });
     // A file taken away again says nothing about the child either.
-    const removed = await runBot(world.input('piper', { ...limits, buildCommand: piChild("say('one'); await sleep(500); fs.rmSync(session); await sleep(7000); process.stdout.write('Printed.');") }));
+    const removed = await runBot(world.input('piper', { ...limits, buildCommand: piChild("say('one'); await sleep(500); fs.rmSync(session); await sleep(7000); last = 'Printed.';") }));
     expect(removed, JSON.stringify(removed)).toMatchObject({ kind: 'completed', answer: 'Printed.' });
+  });
+
+  it('pi answer that failed fails a sandboxed run too', async () => {
+    const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('sandbox-wt-base-'), SKILLED_BOTS_FAKE_SANDBOX_ROOT: tempDir('sandbox-fake-root-') });
+    const bin = tempDir();
+    const printed = piMessage({ role: 'assistant', content: [], stopReason: 'error', errorMessage: 'the model returned nonsense' });
+    writeFileSync(join(bin, 'pi'), `#!/bin/sh\necho '${printed}'\n`, { mode: 0o755 });
+    world.env.PATH = `${bin}:${world.env.PATH}`;
+    writeConfig(world.checkoutRoot, { identity: IDENTITY, sandbox: { provider: 'fake' } });
+    writeBot(world, 'piper', piBot().replace('isolation: shared', 'isolation: worktree'));
+    commitAll(world.checkoutRoot);
+    expect(await runBot(world.input('piper'))).toMatchObject({ kind: 'failed', reason: 'crash' });
   });
 
   it('stall: a Vibe run is judged only while it streams', async () => {
@@ -917,18 +950,19 @@ describe('the stall bound of Pi and Vibe', () => {
     expect(await runBot(world.input('viber', { ...limits, buildCommand: quiet }))).not.toMatchObject({ reason: STALLED });
   });
 
-  it('stall: a Pi run in a sandbox is not judged and leaves a gap for its steps', async () => {
+  it('stall: a Pi run in a sandbox is not judged and shows its steps at its end', async () => {
     const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('sandbox-wt-base-'), SKILLED_BOTS_FAKE_SANDBOX_ROOT: tempDir('sandbox-fake-root-') });
     const bin = tempDir();
-    writeFileSync(join(bin, 'pi'), '#!/bin/sh\nsleep 7\necho Printed.\n', { mode: 0o755 });
+    const printed = piMessage({ role: 'assistant', content: [{ type: 'text', text: 'Printed.' }], stopReason: 'stop' });
+    writeFileSync(join(bin, 'pi'), `#!/bin/sh\nsleep 7\necho '${printed}'\n`, { mode: 0o755 });
     world.env.PATH = `${bin}:${world.env.PATH}`;
     writeConfig(world.checkoutRoot, { identity: IDENTITY, sandbox: { provider: 'fake' } });
     writeBot(world, 'piper', piBot(STALL).replace('isolation: shared', 'isolation: worktree'));
     commitAll(world.checkoutRoot);
-    // An old file of the same name on this computer is not the one the sandboxed child writes.
     const outcome = await runBot(world.input('piper', limits));
-    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'completed' });
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'completed', answer: 'Printed.' });
     expect(existsSync(join(world.home, '.pi'))).toBe(false);
-    expect(stepsOf(world, outcome).map((step) => step.type)).toEqual(['run', 'task', 'gap', 'end']);
+    expect(recordOf(world, outcome).outputFormat).toBe('pi-json');
+    expect(stepsOf(world, outcome).map((step) => step.type)).toEqual(['run', 'task', 'say', 'usage', 'end']);
   });
 });

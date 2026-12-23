@@ -233,10 +233,10 @@ export const DEFAULT_BUDGET: Readonly<Budget> = Object.freeze({
 });
 
 /** The runtime block a definition gets when it declares none. */
-/** Executor kinds that show nothing until they end, so `stall_minutes` cannot judge them. Pi and Vibe are judged by the steps they write. */
+/** Executor kinds that show nothing until they end, so `stall_minutes` cannot judge them. Pi and Vibe are judged by the steps they show, or by Pi's session file. */
 export const STALL_UNJUDGED_KINDS: ReadonlySet<string> = new Set(['native']);
 
-/** Kinds whose stdout log stays empty until they end, so `max_output_mib` would come too late. Pi writes its steps to its session file. */
+/** Kinds whose stdout log stays empty until they end, so `max_output_mib` would come too late. Pi prints its steps only while they are shown, and a repository can switch that off. */
 const OUTPUT_UNCAPPED_KINDS: ReadonlySet<string> = new Set(['native', 'cli-pi']);
 
 /** Kinds whose failed tools the stuck judge cannot read on stdout: two print none there, and Vibe reports them in a form it does not take for an error. */

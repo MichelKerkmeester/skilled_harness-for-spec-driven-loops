@@ -308,6 +308,15 @@ describe('the current step of a live run', () => {
     expect(readRunStep(stepsFolder([...opening, build, done, { type: 'say', id: 's1', text: long }]))).toEqual({ kind: 'say', title: `${'a'.repeat(199)}\u{1f642}`, since: at(4), running: false });
   });
 
+  it('is a thought or a speech that still grows, with the letters that came so far', () => {
+    const grown = [{ type: 'thinking', id: 'k1', form: 'text', add: 'The install page' }, { type: 'thinking', id: 'k1', form: 'text', add: ' names the old flag.' }];
+    expect(readRunStep(stepsFolder([...opening, ...grown]))).toEqual({ kind: 'thinking', title: 'The install page names the old flag.', since: at(2), running: true });
+    const finished = { type: 'thinking', id: 'k1', form: 'text', text: 'The install page names the old flag. Fix it.' };
+    expect(readRunStep(stepsFolder([...opening, ...grown, finished]))).toEqual({ kind: 'thinking', title: 'The install page names the old flag. Fix it.', since: at(2), running: false });
+    // A tool that works beside it is what the run waits for.
+    expect(readRunStep(stepsFolder([...opening, build, ...grown]))).toMatchObject({ kind: 'command', running: true });
+  });
+
   it('skips a half written last line and gives nothing once the run has ended', () => {
     const runFolder = stepsFolder([...opening, build]);
     appendFileSync(join(runFolder, 'events.jsonl'), '{"v":1,"seq":4,"type":"tool","id":"t2","kind":"read","title":"half');

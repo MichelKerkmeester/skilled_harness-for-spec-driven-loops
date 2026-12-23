@@ -4,9 +4,8 @@
 //
 // Writes the steps of a working bot to a file in its run folder, for
 // `bots show --follow` to read. A worker thread reads the log the child
-// writes, or for Pi the session file it keeps, and appends clean records,
-// because cleaning a slow text in the runner's own loop would hold up a stop
-// request.
+// writes and appends clean records, because cleaning a slow text in the
+// runner's own loop would hold up a stop request.
 //
 // The recorder is a watcher and never a part of the run. It touches neither
 // the child nor its pipes nor the lease, no failure here reaches the caller,
@@ -15,7 +14,7 @@
 // This file is also the worker's entry. That part starts only for a thread
 // whose data carries this module's own mark.
 
-import { appendFileSync, closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, readFileSync, readSync, realpathSync, rmSync } from 'node:fs';
+import { appendFileSync, closeSync, constants, fstatSync, openSync, readdirSync, readFileSync, readSync, realpathSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
@@ -42,16 +41,6 @@ export interface StepRecorder {
   stop(maxMs: number): Promise<void>;
 }
 
-/** Where Pi keeps the steps of a run, since it prints none. */
-export interface PiSession {
-  /** The home folder and the working folder of the child, which name the place of the file. */
-  home: string;
-  cwd: string;
-  sessionId: string;
-  /** The size a reopened file had before the child started. What stands before it is of another run. */
-  startOffset: number;
-}
-
 interface RecorderInput {
   runId: string;
   runFolder: string;
@@ -61,8 +50,6 @@ interface RecorderInput {
   task: string;
   /** The values the runner knows, by the name each is filed under. */
   known: ReadonlyMap<string, string>;
-  /** Set for a Pi run whose session file is on this computer. */
-  piSession?: PiSession;
   /** The run's own tree, the commit it started from and the main checkout. Without one no change can be compared. */
   tree?: { path: string; baseCommit: string; checkoutRoot: string };
 }
@@ -91,8 +78,9 @@ const WORKER_START = [
   `import(${JSON.stringify(new URL('./run-steps-recorder.ts', import.meta.url).href)});`,
 ].join('\n');
 
-/** How often the worker looks at the log, and how much it reads each time. */
+/** How often the worker looks at the log, also while a text grows on the screen, and how much it reads each time. */
 const TICK_MS = 250;
+const GROWING_TICK_MS = 100;
 const TICK_BYTES = 262_144;
 
 /** How much of each end of an over-long line is kept, which is where a runtime names the call. */
@@ -330,37 +318,23 @@ export async function endSteps(input: { runId: string; runFolder: string; outcom
 // 4. THE WORKER
 // ───────────────────────────────────────────────────────────────────
 
-interface LogSource {
-  /** Gives the path, or null while the file is not there yet. */
-  find(): string | null;
-  /** Where to start reading. */
-  startOffset: number;
-  /** The file is not the runner's own. One that shrinks or loses its name is read no further, because nobody knows what in it is new. */
-  isForeign: boolean;
-}
-
 interface LogTail {
   /** Read the next piece. Returns how many bytes there were. */
   read(): number;
   /** Hand on a last line that has no line feed. */
   end(): void;
-  /** Whether everything in the file could be read so far. */
-  isWhole(): boolean;
 }
 
 /**
  * Follow a growing file line by line. No more than one line is held, and of a
  * line past the limit only both ends.
  */
-function tailLog(source: LogSource, onLine: (line: string) => void, onLongLine: (head: string, tail: string) => void): LogTail {
-  const { find, startOffset, isForeign } = source;
+function tailLog(path: string, onLine: (line: string) => void, onLongLine: (head: string, tail: string) => void): LogTail {
   // A character of several bytes may be split over two reads.
   const decoder = new StringDecoder('utf8');
   const buffer = Buffer.alloc(TICK_BYTES);
-  let path: string | null = null;
   let fd: number | null = null;
-  let position = startOffset;
-  let isBroken = false;
+  let position = 0;
   let rest = '';
   let longHead: string | null = null;
 
@@ -375,8 +349,6 @@ function tailLog(source: LogSource, onLine: (line: string) => void, onLongLine: 
   };
 
   const open = (): number | null => {
-    path = find();
-    if (path === null) return null;
     try {
       return openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     } catch (error: unknown) {
@@ -386,27 +358,10 @@ function tailLog(source: LogSource, onLine: (line: string) => void, onLongLine: 
     }
   };
 
-  const isSameFile = (): boolean => {
-    if (fd === null || path === null) return false;
-    const opened = fstatSync(fd);
-    if (opened.size < position) return false;
-    try {
-      const standing = lstatSync(path);
-      return standing.ino === opened.ino && standing.dev === opened.dev;
-    } catch {
-      return false;
-    }
-  };
-
   return {
     read() {
-      if (isBroken) return 0;
       fd ??= open();
       if (fd === null) return 0;
-      if (isForeign && !isSameFile()) {
-        isBroken = true;
-        return 0;
-      }
       const bytes = readSync(fd, buffer, 0, buffer.length, position);
       position += bytes;
       const lines = (rest + decoder.write(buffer.subarray(0, bytes))).split('\n');
@@ -420,7 +375,6 @@ function tailLog(source: LogSource, onLine: (line: string) => void, onLongLine: 
       rest += decoder.end();
       if (rest !== '' || longHead !== null) closeLine(rest);
     },
-    isWhole: () => fd !== null && !isBroken,
   };
 }
 
@@ -447,7 +401,6 @@ function addPatches(input: WorkerInput, step: LooseStep, hideSecrets: (text: str
 }
 
 function recordSteps(input: WorkerInput, port: NonNullable<typeof parentPort>): void {
-  const { piSession } = input;
   const stream = createStepStream({ ...input, complete: (step, hideSecrets) => addPatches(input, step, hideSecrets) });
   // These two stand in the file already. Making them again brings this stream's count level with it.
   stream.first(input, input.task);
@@ -462,13 +415,8 @@ function recordSteps(input: WorkerInput, port: NonNullable<typeof parentPort>): 
       else stream.addSecret(message.name, message.value);
     }
   };
-  const findLog = (): string | null => {
-    // Pi prints only its answer, so what stands in its log is no step.
-    if (input.kind !== 'cli-pi') return input.stdoutLog;
-    return piSession === undefined ? null : findPiSessionFile(piSession.home, piSession.cwd, piSession.sessionId);
-  };
   const log = tailLog(
-    { find: findLog, startOffset: piSession?.startOffset ?? 0, isForeign: piSession !== undefined },
+    input.stdoutLog,
     (line) => {
       // A token is sent before the child that prints it starts. Looking once the line is read
       // finds it even when both happened between two looks of a slow thread.
@@ -482,13 +430,14 @@ function recordSteps(input: WorkerInput, port: NonNullable<typeof parentPort>): 
     const seen = Atomics.load(input.wake, 0);
     takeMessages();
     const bytes = log.read();
-    if (!isStopping) Atomics.wait(input.wake, 0, seen, TICK_MS);
+    // Once per look and not per piece, so a fast answer makes few records. A worker with more to read catches up first.
+    if (bytes < TICK_BYTES) write(stream.flush());
+    if (!isStopping) Atomics.wait(input.wake, 0, seen, stream.isGrowing() ? GROWING_TICK_MS : TICK_MS);
     else if (bytes === 0) break;
   }
   log.end();
   const unread = stream.unread();
-  // A log that was never made is a child that never printed, but a Pi run without its file has steps nobody saw.
-  if (unread > 0 || (input.kind === 'cli-pi' && !log.isWhole())) write(stream.gap('unread', unread > 0 ? unread : undefined));
+  if (unread > 0) write(stream.gap('unread', unread));
 }
 
 const started = workerData as WorkerInput | null | undefined;

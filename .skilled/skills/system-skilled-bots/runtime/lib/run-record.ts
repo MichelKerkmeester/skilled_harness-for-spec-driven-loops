@@ -65,8 +65,8 @@ export const POSTCHECK_FAILED = 'postcheck-failed';
 export const ANSWER_UNREADABLE = 'answer-unreadable';
 
 /** The format of a stdout log whose child printed its steps instead of its kind's own output. */
-export type RunOutputFormat = 'codex-json' | 'vibe-stream';
-const OUTPUT_FORMATS: ReadonlySet<unknown> = new Set<RunOutputFormat>(['codex-json', 'vibe-stream']);
+export type RunOutputFormat = 'codex-json' | 'vibe-stream' | 'pi-json';
+const OUTPUT_FORMATS: ReadonlySet<unknown> = new Set<RunOutputFormat>(['codex-json', 'vibe-stream', 'pi-json']);
 
 /** The exit of a run an operator ended with `bots stop`. */
 export const STOPPED_BY_OPERATOR = 'stopped-by-operator';

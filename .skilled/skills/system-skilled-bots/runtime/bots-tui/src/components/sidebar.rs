@@ -26,6 +26,7 @@ use crate::state::{
 };
 use crate::style::look::{Look, Surface};
 use crate::text::age::{age, compact_age, span};
+use crate::text::markdown::{self, MdLine};
 use crate::text::{clip, printable};
 
 // ───────────────────────────────────────────────────────────────────
@@ -537,8 +538,8 @@ fn current_step(state: &State, row: &StatusRow) -> Option<String> {
     let text = match step.kind.as_str() {
         // An older runtime names a thought by the bare word, which needs no verb before it.
         "thinking" if step.title == "Thinking" => step.title.clone(),
-        "thinking" => format!("Think {}", step.title),
-        "say" => format!("{} {}", words.title, step.title),
+        "thinking" => format!("Think {}", without_marks(&step.title)),
+        "say" => format!("{} {}", words.title, without_marks(&step.title)),
         _ => format!("{} {}", words.verb, words.title),
     };
     // A step that has ended must not read as the one the bot is on.
@@ -547,6 +548,14 @@ fn current_step(state: &State, row: &StatusRow) -> Option<String> {
         _ => "",
     };
     Some(printable(&format!("{lead}{text}")))
+}
+
+/// The first line of a thought or a speech as a reader sees it, without its markdown marks. A title
+/// that still grows has no closing mark yet, so an opening one that stands alone goes too.
+fn without_marks(title: &str) -> String {
+    let lines = markdown::render(title, usize::MAX);
+    let text = lines.first().map(MdLine::text).unwrap_or_default();
+    text.trim_start_matches("**").to_string()
 }
 
 /// What opens a bot's second line: the age of its news, or the mark of a live bypass in the age's
@@ -1651,6 +1660,9 @@ mod tests {
             ("thinking", "Thinking", "Thinking"),
             ("thinking", "The install page", "Think The install page"),
             ("say", "I found the cause.", "Says I found the cause."),
+            ("thinking", "**The install page**", "Think The install page"),
+            ("thinking", "**The install", "Think The install"),
+            ("say", "Read `ms` in *.ts", "Says Read ms in *.ts"),
             ("command", "ls\u{1b}[2J\u{202e}x", "Run ls"),
         ] {
             let drawn = line(kind, title, wrote);

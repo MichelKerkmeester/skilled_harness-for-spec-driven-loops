@@ -16,10 +16,18 @@
 // line number, is looked for in a view of the text without it.
 // The readers therefore hand on raw values, and one place cleans them all.
 //
+// A thought or an answer that still grows comes in pieces, and a secret may be
+// split over two of them. So the raw text of an open block is kept here, and
+// only the part no later letter can turn into a secret is cleaned and shown.
+//
 // Tool output can be built to be slow to clean. Every expression here costs
 // in line with the length of the text.
 
+import { createHoldBack } from './hold-back.js';
+import { isLiveLine } from './live-lines.js';
 import { createSecretRedactor, encodedSecretForms } from './secret-matcher.js';
+import { bareText, cleanText, CODE_START, ESCAPE_SEQUENCE, OUTER_STARTS, withoutLineStarts } from './step-text.js';
+import type { HoldBack } from './hold-back.js';
 import type { RunOutputFormat } from './run-record.js';
 import type { SecretForm } from './secret-matcher.js';
 
@@ -30,13 +38,16 @@ import type { SecretForm } from './secret-matcher.js';
 /** One clean line of the steps file. */
 export type StepRecord = { v: 1; seq: number; at: string; type: string } & Record<string, unknown>;
 
-/** What a reader makes of an event: raw values, not yet cleaned, cut or numbered. */
+/**
+ * What a reader makes of an event: raw values, not yet cleaned, cut or numbered. A `thinking` or `say` with
+ * `piece` is only the next letters of a text that still grows, and its finished step comes later under the same id.
+ */
 export type LooseStep = { type: string } & Record<string, unknown>;
 
 /** One raw event in, loose steps out. null means the event is not known. Made fresh per run, so it may keep state. */
 export type StepReader = (event: unknown) => LooseStep[] | null;
 
-/** Size limits. `title`, `text`, `output`, `patch` and `line` count characters, `smallFrom` and `file` bytes of the steps file. */
+/** Size limits. `title`, `text`, `output`, `patch` and `line` count characters, `smallFrom`, `file` and `liveUntil` bytes of the steps file. */
 export const STEP_CAPS = {
   title: 200,
   text: 16384,
@@ -47,6 +58,8 @@ export const STEP_CAPS = {
   smallBody: 500,
   smallFrom: 4194304,
   file: 8388608,
+  /** From this many bytes on no growing text is written, so the finished steps keep their room. */
+  liveUntil: 2097152,
 } as const;
 
 /** The shortest stored value that is looked for. A shorter one is ordinary text too often. */
@@ -70,76 +83,6 @@ const FIXED_FIELDS = new Set(['runtime', 'source', 'kind', 'form', 'state', 'lev
 // ───────────────────────────────────────────────────────────────────
 // 2. CLEANING
 // ───────────────────────────────────────────────────────────────────
-
-/** Whole escape sequences. One without an end stops at the line break, so it hides one line and not the rest. */
-const ESCAPE_SEQUENCE =
-  /(?:\u001b\]|\u009d|\u001b[P^_X]|[\u0090\u0098\u009e\u009f])[^\n\u0007\u001b\u009c]*(?:\u0007|\u001b\\|\u009c)?|(?:\u001b\[|\u009b)[0-?]*[ -/]*[@-~]?|\u001b[ -/]*[0-~]?/g;
-
-/** The start of a colour code without the letter that ends it. */
-const CODE_START = /(?:\u001b\[|\u009b)[0-?]*[ -/]*/g;
-
-/** Every control character but the line feed, and every character that draws nothing. */
-const INVISIBLE = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f]|\p{Cf}|\p{Default_Ignorable_Code_Point}|[\u2028\u2029]/gu;
-
-/** Spaces of another width. */
-const ODD_SPACE = /[\u00a0\u2000-\u200a\u202f\u205f\u3000]/g;
-
-/** What a terminal would show of a line that rewrites itself: the text after the last carriage return. */
-function lastOverwrite(line: string): string {
-  let end = line.length;
-  while (end > 0 && line[end - 1] === '\r') end -= 1;
-  return end === 0 ? '' : line.slice(line.lastIndexOf('\r', end - 1) + 1, end);
-}
-
-/**
- * Make a text plain: no escape code, no control character but the line feed
- * and no character that draws nothing.
- *
- * @param text - Text a child printed.
- * @returns The text a terminal would show, a tab as four spaces and half a surrogate pair as U+FFFD.
- */
-export function cleanText(text: string): string {
-  return text
-    .replace(ESCAPE_SEQUENCE, '')
-    .split('\n')
-    .map((line) => lastOverwrite(line).replace(/\t/g, '    '))
-    .join('\n')
-    .replace(INVISIBLE, '')
-    .replace(ODD_SPACE, ' ')
-    // A strict JSON reader refuses the whole line over half a surrogate pair.
-    .replace(/\p{Surrogate}/gu, '\ufffd');
-}
-
-/** Marks drawn onto the character before them, such as an accent. */
-const COMBINING_MARK = /\p{M}/gu;
-
-/**
- * A text without anything that can stand inside a value and break it up. This
- * is only a view to search: it also drops what a reader should see, such as an
- * accent or the text before a carriage return.
- */
-function bareText(text: string): string {
-  return text.replace(/\t/g, '    ').replace(INVISIBLE, '').replace(COMBINING_MARK, '');
-}
-
-/** What a listing or a patch puts before each line: spaces, a line number, a plus or a minus. */
-const LINE_START = /^ *(?:\d+[ :|→-]+|[+-])? */gm;
-
-function withoutLineStarts(text: string): string {
-  return text.replace(LINE_START, '');
-}
-
-/**
- * What a search or a mail puts before all that: the file with a line number,
- * as `path:12:` or for a line beside a match `path-12-`, the file alone, or
- * quote marks. Each is looked for apart, since a line such as `port: 1` starts
- * like a file name. A file's ending tells its line number from a number in its name.
- */
-const OUTER_STARTS: readonly RegExp[] = [
-  /^(?:[^:\n]*:\d+:(?:\d+:)?|[^:\n]*?\.\w+-\d+-|[^:\n]*?-\d+-)/gm,
-  /^[^:\n]+:/gm,
-  /^ *(?:> ?)+/gm,
-];
 
 /** Key prefixes, found anywhere in a text. The literal check in dispatch.ts knows the same ones, but loading it pulls in half the runtime. */
 const KEY_SHAPES: readonly RegExp[] = [
@@ -222,7 +165,8 @@ function addressPasswords(value: string): string[] {
   });
 }
 
-function secretForms(key: string, value: string): SecretForm[] {
+/** Every text one stored value is looked for as, under the name a reader sees. */
+export function secretForms(key: string, value: string): SecretForm[] {
   const name = key.startsWith(VAULT_KEY_PREFIX) ? key.slice(VAULT_KEY_PREFIX.length) : key;
   return [value, ...addressPasswords(value)]
     .filter((secret) => secret.length >= SECRET_MIN_LENGTH)
@@ -422,7 +366,7 @@ function readCodex(event: unknown): LooseStep[] | null {
 }
 
 /** Claude Code events that say nothing a step could show. */
-const CLAUDE_QUIET = new Set(['stream_event', 'rate_limit_event', 'tool_progress', 'tool_use_summary', 'auth_status']);
+const CLAUDE_QUIET = new Set(['rate_limit_event', 'tool_progress', 'tool_use_summary', 'auth_status']);
 
 /** The files one Claude Code result changed, or undefined when it changed none. */
 function claudeFiles(detail: Raw): Raw[] | undefined {
@@ -445,6 +389,36 @@ function createClaudeReader(): StepReader {
   // The results of a to-do call say nothing the plan does not, and a refused call's own result reads as a plain failure.
   const todoCalls = new Set<unknown>();
   const denied = new Set<unknown>();
+  // A growing block and its finished one carry different ids, so the pieces get one here that the finished block takes over.
+  const growing = new Map<unknown, { message: unknown; blocks: Array<{ type: unknown; index: unknown; id: string }> }>();
+
+  /** One event of a message that is still being written. Each subagent writes its own. */
+  const readPiece = (event: Raw, parent: unknown): LooseStep[] => {
+    if (event.type === 'message_start') {
+      growing.set(parent, { message: asObject(event.message).id, blocks: [] });
+      return [];
+    }
+    const open = growing.get(parent);
+    if (open === undefined) return [];
+    if (event.type === 'content_block_start') {
+      const { type } = asObject(event.content_block);
+      if (type === 'thinking' || type === 'text') open.blocks.push({ type, index: event.index, id: `${open.message}:${event.index}` });
+      return [];
+    }
+    const block = event.type === 'content_block_delta' ? open.blocks.find(({ index }) => index === event.index) : undefined;
+    if (block === undefined) return [];
+    const delta = asObject(event.delta);
+    if (delta.type === 'thinking_delta') return [{ type: 'thinking', id: block.id, form: 'summary', piece: delta.thinking, parent }];
+    return delta.type === 'text_delta' ? [{ type: 'say', id: block.id, piece: delta.text, parent }] : [];
+  };
+
+  /** The id the pieces of a finished block were shown under. The blocks finish in the order they were begun. */
+  const takeGrown = (message: unknown, type: unknown, parent: unknown): string | undefined => {
+    const open = growing.get(parent);
+    if (open === undefined || open.message !== message) return undefined;
+    const at = open.blocks.findIndex((block) => block.type === type);
+    return at === -1 ? undefined : open.blocks.splice(at, 1)[0]?.id;
+  };
 
   const readBlock = (block: Raw, id: string, parent: unknown, ms: unknown): LooseStep[] => {
     if (block.type === 'thinking') return [thinking(id, 'summary', block.thinking, parent, ms)];
@@ -478,6 +452,7 @@ function createClaudeReader(): StepReader {
   return (event) => {
     const { type, subtype, message: rawMessage, ...rest } = asObject(event);
     if (typeof type === 'string' && CLAUDE_QUIET.has(type)) return [];
+    if (type === 'stream_event') return readPiece(asObject(rest.event), rest.parent_tool_use_id ?? undefined);
     if (type === 'system') {
       if (subtype === 'api_retry') return [{ type: 'note', level: 'warn', text: 'The provider did not answer, trying again' }];
       if (subtype !== 'permission_denied') return [];
@@ -500,7 +475,12 @@ function createClaudeReader(): StepReader {
     const message = asObject(rawMessage);
     const parent = rest.parent_tool_use_id ?? undefined;
     const blocks = asObjects(message.content);
-    if (type === 'assistant') return blocks.flatMap((block, index) => readBlock(block, `${message.id}:${rest.uuid}:${index}`, parent, rest.thinking_duration_ms));
+    if (type === 'assistant') {
+      return blocks.flatMap((block, index) => {
+        const id = takeGrown(message.id, block.type, parent) ?? `${message.id}:${rest.uuid}:${index}`;
+        return readBlock(block, id, parent, rest.thinking_duration_ms);
+      });
+    }
     if (type !== 'user') return null;
     const results = blocks.filter((block) => block.type === 'tool_result' && !todoCalls.has(block.tool_use_id));
     // The detail belongs to the one result of the line. With several it is not known to which.
@@ -671,10 +651,15 @@ const PI_CUT_SHORT: ReadonlyMap<unknown, { level: string; text: string }> = new 
   ['length', { level: 'warn', text: 'The answer reached its length limit' }],
 ]);
 
-/** The session file of Pi, one entry per line. A tool starts in the assistant's message and ends with its result. */
+/**
+ * `pi --mode json`. A tool starts in the assistant's message and ends with its result. The messages carry no id, so the
+ * assistant's are counted. What the other events say comes again in a message.
+ */
 function createPiReader(): StepReader {
   // A result names its call and not the file the call was about.
   const paths = new Map<unknown, unknown>();
+  let answers = 0;
+  let isAnswering = false;
 
   const readBlock = (block: Raw, id: string, stopReason: unknown): LooseStep[] => {
     if (block.type === 'thinking') return [thinking(id, 'text', block.redacted === true ? undefined : block.thinking)];
@@ -715,11 +700,24 @@ function createPiReader(): StepReader {
     return { ...step, output: contentText(message.content), byCli: asObject(details.truncation).truncated === true };
   };
 
+  const readPiece = (event: Raw): LooseStep[] => {
+    const id = `m${answers}:${event.contentIndex}`;
+    if (event.type === 'thinking_delta') return [{ type: 'thinking', id, form: 'text', piece: event.delta }];
+    return event.type === 'text_delta' ? [{ type: 'say', id, piece: event.delta }] : [];
+  };
+
   return (event) => {
-    const { type, id, message: rawMessage } = asObject(event);
-    if (type !== 'message') return typeof type === 'string' ? [] : null;
+    const { type, message: rawMessage, assistantMessageEvent } = asObject(event);
+    if (typeof type !== 'string') return null;
+    if (type === 'message_update') return readPiece(asObject(assistantMessageEvent));
+    if (type !== 'message_start' && type !== 'message_end') return [];
     const message = asObject(rawMessage);
-    if (message.role === 'assistant') return readAnswer(id, message);
+    if (message.role === 'assistant') {
+      if (!isAnswering) answers += 1;
+      isAnswering = type === 'message_start';
+      return isAnswering ? [] : readAnswer(`m${answers}`, message);
+    }
+    if (type === 'message_start') return [];
     if (message.role === 'toolResult') return [readResult(message)];
     return PI_QUIET_ROLES.has(message.role) ? [] : null;
   };
@@ -748,11 +746,14 @@ export const STEP_KINDS: Readonly<Record<string, { source: string; shares: objec
     reader: () => readVibe,
   },
   'cli-pi': {
-    source: 'pi session file',
+    source: 'pi --mode json',
     shares: { thinking: 'unknown', toolStart: true, diff: 'patch', cost: 'step' },
     reader: createPiReader,
   },
 };
+
+/** Makes Claude Code print each message while it is written. */
+const CLAUDE_PIECES = '--include-partial-messages';
 
 /** The file in a run folder that Codex writes its final answer to when the run shows its steps. */
 export const FINAL_ANSWER_FILE = 'final-answer.txt';
@@ -760,8 +761,8 @@ export const FINAL_ANSWER_FILE = 'final-answer.txt';
 /**
  * A built command with the arguments that make its kind print its steps. Codex then prints events
  * instead of its answer, so it is also told to write the answer to a file. Vibe prints its answer
- * as one of its history entries. Pi keeps its steps in a file by itself. A command line that is
- * not the builder's known shape is returned unchanged, because an argument put in the wrong place
+ * as one of its history entries. Claude Code and Pi also print a thought while it grows. A command
+ * line that is not the builder's known shape is returned unchanged, because an argument put in the wrong place
  * could change what the child does.
  *
  * @param kind - The executor kind the command starts.
@@ -775,9 +776,15 @@ export function withLiveStepArgs<T extends { args: string[] }>(kind: string, bui
   if (kind === 'cli-codex' && last === '-') {
     return { built: beforeLast('--json', '-o', finalAnswerPath, '-c', 'model_reasoning_summary=auto'), outputFormat: 'codex-json' };
   }
-  // Claude Code takes one settings value, so a line that already carries one keeps it.
-  if (kind === 'cli-claude-code' && !built.args.includes('--settings')) {
-    return { built: { ...built, args: [...built.args, '--settings', '{"showThinkingSummaries":true}'] } };
+  if (kind === 'cli-claude-code') {
+    // Claude Code takes one settings value, so a line that already carries one keeps it.
+    const settings = built.args.includes('--settings') ? [] : ['--settings', '{"showThinkingSummaries":true}'];
+    // It refuses to start when it is asked for pieces in any other output format.
+    const pieces = built.args.includes('stream-json') && !built.args.includes(CLAUDE_PIECES) ? [CLAUDE_PIECES] : [];
+    return { built: { ...built, args: [...built.args, ...settings, ...pieces] } };
+  }
+  if (kind === 'cli-pi' && built.args[0] === '-p' && built.args.length > 1 && !built.args.includes('--mode')) {
+    return { built: beforeLast('--mode', 'json'), outputFormat: 'pi-json' };
   }
   if (kind === 'cli-opencode' && built.args[0] === 'run' && built.args.length > 1) return { built: beforeLast('--thinking') };
   if (kind === 'cli-mistral-vibe' && built.args.includes('--prompt-file') && !built.args.includes('--output')) {
@@ -786,15 +793,83 @@ export function withLiveStepArgs<T extends { args: string[] }>(kind: string, bui
   return { built };
 }
 
+/** What a run is filed under when Pi's last answer failed. Fixed words, because Pi's own can hold a secret. */
+export const PI_ANSWER_FAILED = 'the last answer of Pi failed';
+
+/** The event that holds a whole answer, and as much of an event's type as stands in a line that broke off. */
+const PI_ANSWER_EVENT = 'message_end';
+const PI_EVENT_TYPE = /^\{"type":"([a-z_]*)/;
+
+/** How a `pi --mode json` run ended. */
+export interface PiFinal {
+  /** The last answer, or null when it failed or cannot be known. */
+  answer: string | null;
+  /** Why the last answer failed, in Pi's own words, which nothing has cleaned yet. */
+  failure: string | null;
+}
+
+/**
+ * Read how a `pi --mode json` run ended. The answer is the text Pi prints without that mode. There Pi
+ * also exits with an error when its last answer failed, and in this mode it always exits with 0.
+ *
+ * @param output - The child's stdout, one event per line.
+ * @returns The answer and the failure. A later event that cannot be read may have been a newer answer, so then neither is known.
+ */
+export function readPiFinal(output: string): PiFinal {
+  let final: PiFinal = { answer: null, failure: null };
+  for (const line of output.split('\n')) {
+    // The pieces of an answer can take many times the room of the answer, so they are not parsed.
+    if (!line.startsWith('{') || isLiveLine('cli-pi', line)) continue;
+    let event: Raw;
+    try {
+      event = asObject(JSON.parse(line));
+    } catch {
+      const type = PI_EVENT_TYPE.exec(line)?.[1];
+      if (type === undefined || PI_ANSWER_EVENT.startsWith(type)) final = { answer: null, failure: null };
+      continue;
+    }
+    const message = asObject(event.message);
+    if (event.type !== PI_ANSWER_EVENT || message.role !== 'assistant') continue;
+    const { stopReason, errorMessage } = message;
+    if (stopReason === 'error' || stopReason === 'aborted') {
+      final = { answer: null, failure: typeof errorMessage === 'string' && errorMessage !== '' ? `${stopReason}: ${errorMessage}` : stopReason };
+      continue;
+    }
+    // Words that go with a call are no answer, as the result of the call comes after them.
+    const texts = stopReason === 'toolUse' ? [] : asObjects(message.content).flatMap((block) => (block.type === 'text' && typeof block.text === 'string' ? [block.text] : []));
+    final = { answer: texts.join('\n'), failure: null };
+  }
+  return final;
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 6. THE STREAM
 // ───────────────────────────────────────────────────────────────────
+
+/** A thought or an answer that still grows. */
+interface GrowingText {
+  /** What its records carry beside the letters. */
+  step: LooseStep;
+  raw: string;
+  /** The cleaned letters written so far. */
+  shown: string;
+  hasNews: boolean;
+  /** No more of it is written. The finished step brings the whole. */
+  isGivenUp: boolean;
+}
+
+/** The raw letters kept of one growing text, for each letter that may be shown. Colour codes and the like take the rest. */
+const GROWING_RAW_FACTOR = 4;
 
 /** The steps of one run, in the order their lines arrive. */
 export interface StepStream {
   /** The two records every file starts with. */
   first(run: { runId: string; model: string | null }, task: string): StepRecord[];
   line(raw: string): StepRecord[];
+  /** Whether a text is open that may still show more letters. */
+  isGrowing(): boolean;
+  /** The new letters of every text that grew, as far as they may be shown. */
+  flush(): StepRecord[];
   /** A line too long to read, of which only both ends were kept. */
   tooLong(head: string, tail: string): StepRecord[];
   gap(why: string, count?: number): StepRecord[];
@@ -824,6 +899,9 @@ export function createStepStream(input: {
   const read = runtime.reader();
   const forms = [...known].flatMap(([name, value]) => secretForms(name, value));
   let redact = createSecretRedactor(forms);
+  /** The hold-back rule, made with the first piece. null when these secrets allow none. */
+  let holdBack: HoldBack | null | undefined;
+  const growing = new Map<string, GrowingText>();
   /** The calls still working, by the id they were written under, with the id the runtime uses. */
   const open = new Map<unknown, string>();
   let seq = 0;
@@ -981,6 +1059,43 @@ export function createStepStream(input: {
     return written;
   };
 
+  const growingKey = ({ type, id }: LooseStep): string => `${type} ${String(id)}`;
+
+  const grow = ({ piece, ...step }: LooseStep): void => {
+    if (typeof piece !== 'string' || piece === '') return;
+    const key = growingKey(step);
+    const text = growing.get(key) ?? { step, raw: '', shown: '', hasNews: false, isGivenUp: false };
+    growing.set(key, text);
+    if (text.isGivenUp) return;
+    text.raw += piece;
+    text.hasNews = true;
+  };
+
+  const giveUp = (text: GrowingText): StepRecord[] => {
+    text.isGivenUp = true;
+    text.raw = '';
+    return [];
+  };
+
+  const flushText = (text: GrowingText): StepRecord[] => {
+    text.hasNews = false;
+    if (bytes >= STEP_CAPS.liveUntil || text.raw.length > STEP_CAPS.text * GROWING_RAW_FACTOR) return giveUp(text);
+    try {
+      if (holdBack === undefined) holdBack = createHoldBack(redact.values);
+      if (holdBack === null) return giveUp(text);
+      const next = hide(text.raw.slice(0, holdBack(text.raw))).trimEnd();
+      // Fewer letters than before are no news. Other letters, as after a carriage return, cannot be put at the end.
+      if (text.shown.startsWith(next)) return [];
+      if (!next.startsWith(text.shown) || next.length > STEP_CAPS.text) return giveUp(text);
+      const record = { ...build(text.step), add: next.slice(text.shown.length) };
+      text.shown = next;
+      return [commit(record, text.step, sizeOf(record))];
+    } catch {
+      // Nothing that was not judged is ever written. The finished step is cleaned as a whole and still comes.
+      return giveUp(text);
+    }
+  };
+
   const emitAll = (steps: LooseStep[]): StepRecord[] =>
     steps.flatMap((step) => {
       // Without its id a step could never be paired or updated. An object is no id, and turning it into text can throw.
@@ -988,6 +1103,11 @@ export function createStepStream(input: {
         unread += 1;
         return [];
       }
+      if ('piece' in step) {
+        grow(step);
+        return [];
+      }
+      growing.delete(growingKey(step));
       try {
         return emit(isFull ? step : complete(step, hideSecrets));
       } catch {
@@ -1023,11 +1143,14 @@ export function createStepStream(input: {
       unread += 1;
       return [];
     },
+    isGrowing: () => [...growing.values()].some((text) => !text.isGivenUp),
+    flush: () => [...growing.values()].filter((text) => text.hasNews).flatMap(flushText),
     tooLong,
     gap: (why, count) => emit({ type: 'gap', why, count }),
     addSecret(name, value) {
       forms.push(...secretForms(name, value));
       redact = createSecretRedactor(forms);
+      holdBack = undefined;
     },
     unread: () => unread,
   };

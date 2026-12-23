@@ -281,6 +281,59 @@ describe('recording the steps of a run', () => {
     expect(await runBot(world.input('warned', { buildCommand: child, controlPollMs: 50 }))).toMatchObject({ kind: 'completed', answer: 'done' });
   });
 
+  it('counts no piece of an answer against the output ceiling and keeps none in the saved log', async () => {
+    const world = botWorld();
+    const bot = (extra: string): string => codexBot('pieces', `sandbox: read-only\nmax_output_mib: 1\n${extra}`).replace('cli-codex', 'cli-claude-code');
+    // The child works on after its pieces, so the runner looks at the log while it could still end the run.
+    const child = codexChild(`
+      const block = { type: 'text', text: 'The notes are tidy.' };
+      say({ type: 'stream_event', event: { type: 'message_start', message: { id: 'msg_1' } } });
+      say({ type: 'stream_event', event: { type: 'content_block_start', index: 0, content_block: { type: 'text' } } });
+      say({ type: 'stream_event', event: { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'The notes ' } } });
+      for (let count = 0; count < 300; count += 1) say({ type: 'stream_event', event: { type: 'ping', filler: 'x'.repeat(5000) } });
+      setTimeout(() => {
+        say({ type: 'assistant', session_id: 's1', uuid: 'u1', message: { id: 'msg_1', content: [block] } });
+        say({ type: 'result', session_id: 's1', subtype: 'success', is_error: false, result: 'The notes are tidy.' });
+      }, 1500);`);
+    writeBot(world, 'pieces', bot(''));
+    const outcome = await runBot(world.input('pieces', { buildCommand: child, controlPollMs: 50 }));
+    expect(outcome, JSON.stringify(outcome)).toMatchObject({ kind: 'completed', answer: 'The notes are tidy.' });
+    const record = recordOf(world, outcome);
+    const log = readFileSync(join(record.evidence.runFolder, 'stdout.log'), 'utf8');
+    expect(log).not.toContain('stream_event');
+    expect(log.trimEnd().split('\n')).toHaveLength(2);
+    expect(readRunAnswer(world.stateRoot, record, world.env)).toBe('The notes are tidy.');
+    expect(stepsOf(world, outcome).filter((step) => step.type === 'say')).toMatchObject([{ id: 'msg_1:0', add: 'The notes' }, { id: 'msg_1:0', text: 'The notes are tidy.' }]);
+
+    // Nobody asked for pieces here, so whatever the child prints counts.
+    writeBot(world, 'pieces', bot('live_steps: false\n'));
+    expect(await runBot(world.input('pieces', { buildCommand: child, controlPollMs: 50 }))).toMatchObject({ kind: 'failed', reason: 'output-capped' });
+  });
+
+  it.each([
+    ['cli-claude-code', 'claude', ['-p', '--output-format', 'stream-json', '--verbose'], ['--settings', '{"showThinkingSummaries":true}', '--include-partial-messages']],
+    ['cli-pi', 'pi', ['-p', 'PROMPT'], ['--mode', 'json']],
+    ['cli-mistral-vibe', 'vibe', ['--prompt-file', 'prompt.md'], ['--output', 'streaming']],
+    ['cli-opencode', 'opencode', ['run', '--format', 'json', 'PROMPT'], ['--thinking']],
+  ])('starts %s with its own arguments alone when the steps are off', async (kind, name, own, more) => {
+    const world = botWorld();
+    const seen = join(tempDir(), 'args.json');
+    const command = join(tempDir(), name);
+    writeFileSync(command, `#!${process.execPath}\nrequire('node:fs').writeFileSync(${JSON.stringify(seen)}, JSON.stringify(process.argv.slice(2)));\n`, { mode: 0o755 });
+    /** The arguments the child got, without the session its kind may be given. */
+    const argsWith = async (extra: string): Promise<string[]> => {
+      writeBot(world, 'plain', codexBot('plain', `sandbox: read-only\n${extra}`).replace('cli-codex', `${kind}${kind === 'cli-mistral-vibe' ? ', model: deepseek-flash' : ''}`));
+      await runBot(world.input('plain', { buildCommand: () => ({ command, args: [...own] }) }));
+      const args = JSON.parse(readFileSync(seen, 'utf8')) as string[];
+      const session = args.indexOf('--session-id');
+      return session === -1 ? args : args.filter((_, index) => index !== session && index !== session + 1);
+    };
+    expect(await argsWith('live_steps: false\n')).toEqual(own);
+    const shown = await argsWith('');
+    expect(shown.filter((arg) => more.includes(arg))).toEqual(more);
+    expect(shown.filter((arg) => !more.includes(arg))).toEqual(own);
+  });
+
   it('sends no step to a channel and puts none in the next prompt', async () => {
     const world = botWorld();
     const mark = 'ONLY-IN-A-TOOL-RESULT-7f3a';

@@ -34,7 +34,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
@@ -111,7 +111,8 @@ import { openResultLedger, resultEventKey, sendResultEvent } from './result-ledg
 import { checkShellIdentity, EXIT_CODES, REFUSAL_CAUSES as BASE_REFUSAL_CAUSES, resolveBotContext } from './run-context.js';
 import { disabledCause, evaluateFatigue, failureStreak, raiseFailureNotice, readRoutineState, recordLastRun, recordUntilOutcome, streakWasTold } from './routine-state.js';
 import { cronExpressions } from './routine.js';
-import { costSourceBasis, readRunCost } from './run-cost.js';
+import { createLiveCounter, removeLiveLines } from './live-lines.js';
+import { costSourceBasis, readRunCost, STDOUT_READ_BYTES } from './run-cost.js';
 import { ANSWER_UNREADABLE, AWAITING_DECISION, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, PROVIDER_UNAVAILABLE, readRunRecord, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, STALLED, STARTED_UNKNOWN, STOPPED_BY_OPERATOR, streakExempt, STUCK_REPEATING_ERROR, writeRunRecord } from './run-record.js';
 import { childGroupAlive, endChildGroup, readStopRequest, settleRunChild, stopFile } from './run-control.js';
 import { endSteps, findPiSessionFile, startStepRecorder } from './run-steps-recorder.js';
@@ -512,6 +513,21 @@ interface SlotFields {
 // The path is named beside the parser, so the queue can read a definition without importing the runner, and it
 // stays exported here for the callers that already read it from the runner.
 export { definitionPath };
+
+/** The whole lines at the end of a log, as much of them as the dispatch hands back of a child's output. */
+function readOutputEnd(path: string): string {
+  const fd = openSync(path, 'r');
+  try {
+    const { size } = fstatSync(fd);
+    const buffer = Buffer.alloc(Math.min(size, STDOUT_READ_BYTES));
+    let bytes = 0;
+    for (let read = -1; read !== 0 && bytes < buffer.length; bytes += read) read = readSync(fd, buffer, bytes, buffer.length - bytes, size - buffer.length + bytes);
+    const start = buffer.length === size ? 0 : buffer.indexOf(0x0a) + 1;
+    return buffer.toString('utf8', start, bytes);
+  } finally {
+    closeSync(fd);
+  }
+}
 
 /** The size of a file, or null while there is none to ask. */
 function fileSize(path: string | null): number | null {
@@ -2821,13 +2837,6 @@ async function runSeeded(
     const outputCeilingBytes = delegatedRun || definition.maxOutputMib === null ? null : definition.maxOutputMib * 1024 * 1024;
     const stdoutLog = join(runFolderPath, 'stdout.log');
     const finalAnswerPath = join(runFolderPath, FINAL_ANSWER_FILE);
-    // Pi prints nothing until it ends and keeps its steps in its session file. The file of a reopened session holds
-    // an earlier run too, so its size is read here, before the child can add to it. In a sandbox the file is out of reach.
-    const isSandboxed = context.config.sandbox !== undefined && context.config.sandbox.provider !== 'off';
-    const piHome = credentialEnv.value.HOME?.trim() || homedir();
-    const piSession = kind !== 'cli-pi' || session === undefined || isSandboxed ? null : { home: piHome, cwd: workDir, sessionId: session.id, startOffset: 0 };
-    const findPiFile = (): string | null => (piSession === null ? null : findPiSessionFile(piSession.home, piSession.cwd, piSession.sessionId));
-    if (piSession !== null && session?.phase === 'resume') piSession.startOffset = fileSize(findPiFile()) ?? 0;
     // The recorder only watches: it is null when the run shows no steps, and whatever happens to it the run goes on.
     // A delegated run has no log here to read.
     const recorder = delegatedRun || !definition.liveSteps || context.config.liveSteps === false ? null : startStepRecorder({
@@ -2839,16 +2848,24 @@ async function runSeeded(
       // What this run was asked, without the standing text every prompt of the runner opens with.
       task: resumeItem !== null ? `${resumeItem.question}\nAnswer: ${resumeItem.answer?.text ?? ''}` : requestPrompt ?? definition.body.trim(),
       known,
-      ...(piSession !== null ? { piSession } : {}),
       ...(tree !== null ? { tree: { path: tree.path, baseCommit: tree.baseCommit, checkoutRoot: context.checkoutRoot } } : {}),
     });
-    // A child that shows nothing until it ends cannot be told from a stalled one: Vibe when it does not print its
-    // steps, and Pi and Vibe in a sandbox, which hands their output over at the end.
-    const isUnjudged = (kind === 'cli-mistral-vibe' && (recorder === null || isSandboxed)) || (kind === 'cli-pi' && piSession === null);
+    // Pi without its steps prints nothing until it ends, but it keeps a session file. The file of a reopened session holds
+    // an earlier run too, so its size is read here, before the child can add to it. In a sandbox the file is out of reach.
+    const isSandboxed = context.config.sandbox !== undefined && context.config.sandbox.provider !== 'off';
+    const piHome = credentialEnv.value.HOME?.trim() || homedir();
+    const piSession = kind !== 'cli-pi' || recorder !== null || session === undefined || isSandboxed ? null : { home: piHome, cwd: workDir, sessionId: session.id, startOffset: 0 };
+    const findPiFile = (): string | null => (piSession === null ? null : findPiSessionFile(piSession.home, piSession.cwd, piSession.sessionId));
+    if (piSession !== null && session?.phase === 'resume') piSession.startOffset = fileSize(findPiFile()) ?? 0;
+    // A child that shows nothing until it ends cannot be told from a stalled one: Pi and Vibe when they do not print
+    // their steps, except a Pi with a session file, and both in a sandbox, which hands their output over at the end.
+    const isUnjudged = (kind === 'cli-mistral-vibe' || kind === 'cli-pi') && (isSandboxed || (recorder === null && piSession === null));
     const stallMs = delegatedRun || isUnjudged || definition.stallMinutes === null ? null : definition.stallMinutes * minuteMs;
     // A bot that sets stuck_repeats has its child's output read for the same tool error repeating.
     // A delegated run writes no stdout.log, so those stdout-based judges do not apply to it.
     const stuckJudge = delegatedRun || definition.stuckRepeats === null ? null : createStuckJudge(definition.stuckRepeats, { skipWarnings: kind === 'cli-codex' && recorder !== null });
+    // The pieces a child prints of its answer are there only because its steps are shown, so they cost it no ceiling.
+    const livePieces = recorder === null ? null : createLiveCounter(kind, stdoutLog);
     let stuckByExecutor = false;
     let lastSize = -1;
     let piFile: string | null = null;
@@ -2884,8 +2901,10 @@ async function runSeeded(
         // A log not yet written is an empty one, so it can never reach a ceiling before its child writes.
         size = 0;
       }
-      if (outputCeilingBytes !== null && size >= outputCeilingBytes) {
-        ended = { reason: OUTPUT_CAPPED, class: 'budget', detail: `${size} bytes written of a ${outputCeilingBytes} byte ceiling` };
+      // The pieces are counted only once the whole log is over the ceiling, which most never are.
+      const written = outputCeilingBytes !== null && size >= outputCeilingBytes ? size - (livePieces?.upTo(size) ?? 0) : 0;
+      if (outputCeilingBytes !== null && written >= outputCeilingBytes) {
+        ended = { reason: OUTPUT_CAPPED, class: 'budget', detail: `${written} bytes written of a ${outputCeilingBytes} byte ceiling` };
         control.abort();
         return;
       }
@@ -3125,6 +3144,14 @@ async function runSeeded(
     watch.ending.removeEventListener('abort', hurryRecorder);
     // Without its recorder this run would be closed by now, so a signal that came during the wait takes no outcome from it.
     const isSignalledInWait = !wasSignalled && watch.caught() !== null;
+    if (recorder !== null) {
+      try {
+        if (removeLiveLines(kind, stdoutLog)) outcome = { ...outcome, stdout: readOutputEnd(stdoutLog) };
+      } catch (error: unknown) {
+        // The log then keeps the pieces, which the scan below cleans like every other line.
+        process.stderr.write(`bots: the pieces of the answer stay in the log of run ${runId}: ${(error as NodeJS.ErrnoException).code ?? 'unknown error'}\n`);
+      }
+    }
     // The scan runs before anything reads the child's output, so the answer text, the decision
     // marker and the delivery message all come from the redacted copy.
     const scanned = scanRunOutput(known, outcome, [runFolderPath, evidence.receiptDir as string], runFolderPath);
