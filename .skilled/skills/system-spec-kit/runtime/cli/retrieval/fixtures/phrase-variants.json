@@ -1,5 +1,5 @@
 {
-  "manifestHash": "14b774c0378b0ae16c494fb172503c228579fa0a1a547fa2db14c11d64f64e35",
+  "manifestHash": "05cf3a147bce1ae31a76dd0580a521c06611c0879616ec046b897e5233c7be1c",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -18461,6 +18461,18 @@
     ],
     "bots terminal review redesign": [
       "bots terminal review redesign"
+    ],
+    "bots timing tests": [
+      "bots timing tests"
+    ],
+    "bots timing tests implementation summary": [
+      "bots timing tests implementation summary"
+    ],
+    "bots timing tests plan": [
+      "bots timing tests plan"
+    ],
+    "bots timing tests tasks": [
+      "bots timing tests tasks"
     ],
     "bots tui answer flow tests": [
       "bots-tui answer flow tests"
@@ -103417,6 +103429,9 @@
     ],
     "repair the five checks that fail on main": [
       "repair the five checks that fail on main"
+    ],
+    "repair the time bound bots tests": [
+      "repair the time bound bots tests"
     ],
     "repair walk skips symlinks": [
       "repair walk skips symlinks"

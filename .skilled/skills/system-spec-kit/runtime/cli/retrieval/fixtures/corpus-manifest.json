@@ -1,5 +1,5 @@
 {
-  "corpusHash": "e1ac0e6bc476c5633ec9c7ca1b149e27d47d77157537c69207635a5f677d1301",
+  "corpusHash": "f3c50436de0ef76eebeb355416f2da26ec0d6af39142bc5123ed86937796df9f",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31412,
+  "includedPathCount": 31416,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22365,6 +22365,10 @@
     "specs/system-skilled-bots/012-vibe-bot-sign-in/plan.md",
     "specs/system-skilled-bots/012-vibe-bot-sign-in/spec.md",
     "specs/system-skilled-bots/012-vibe-bot-sign-in/tasks.md",
+    "specs/system-skilled-bots/013-bots-timing-tests/implementation-summary.md",
+    "specs/system-skilled-bots/013-bots-timing-tests/plan.md",
+    "specs/system-skilled-bots/013-bots-timing-tests/spec.md",
+    "specs/system-skilled-bots/013-bots-timing-tests/tasks.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/acceptance-criteria.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/decision-record.md",
     "specs/system-skilled-doctor/001-skill-and-overlay-build/001-skill-and-tag-move/goal.md",
@@ -31436,7 +31440,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "14b774c0378b0ae16c494fb172503c228579fa0a1a547fa2db14c11d64f64e35",
+  "manifestHash": "05cf3a147bce1ae31a76dd0580a521c06611c0879616ec046b897e5233c7be1c",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41908,6 +41912,10 @@
     },
     {
       "path": "specs/system-skilled-bots/012-vibe-bot-sign-in/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/013-bots-timing-tests/scratch",
       "reason": "excluded directory"
     },
     {
