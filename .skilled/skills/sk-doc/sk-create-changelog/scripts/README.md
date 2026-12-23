@@ -1,7 +1,7 @@
 ---
 title: "Create Changelog Scripts: shape gate and release notes builder"
 description: "A Python gate that fails a global changelog entry whose shape breaks the template's ceilings, and a builder that turns an entry into its GitHub release body."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # Create Changelog Scripts
@@ -21,6 +21,19 @@ An entry is expanded when it carries an H4 item or an `## Upgrade Notes` section
 | `checked-section` | The entry has no `## How It Was Checked` section | Expanded |
 | `sentence-max` | A prose sentence runs past 22 words | Both |
 | `sentence-mean` | The prose sentences average more than 10 words | Both |
+| `title` | There is not one `# v{VERSION}, {Editorial Title}` line, or it names another version than the file | Both |
+| `frontmatter` | One of the five keys is missing | Both |
+| `sections` | A fixed section is missing, doubled or out of order, or a compact entry has an extra one | Both |
+| `separator` | An H2 has no `&nbsp;` line before it, one stands elsewhere or the body has a `---` rule | Both |
+| `heading`, `bold`, `one-line`, `folded` | An H3, bold text outside a summary header, a wrapped paragraph or a folded block without its blank lines | Both |
+| `opening` | No summary, or an expanded opening outside two to six lead sentences with bullets | Both |
+| `tier` | A compact entry holds ten changes or a breaking-change box | Compact |
+| `glance-table` | The glance is not the Change, What It Means and Section table with a link in each row | Expanded |
+| `anchor` | An H4 has no unique anchor or a link names no item | Expanded |
+| `item` | An item has no bullets, has two paragraphs or opens in another way than the other items | Expanded |
+| `breaking` | A warning box has no important box, a listed break has no link or the count is wrong | Expanded |
+
+The layout rules come from the published v4.2.0.0 and v4.2.1.0 releases, which pass every rule. With `--staged` or `--since`, an entry that existed before fails only on what the change adds. The commit hook uses the first and CI the second.
 
 The sentence rules read prose only. Headings, tables, blockquotes, HTML tag lines such as `<details>` and fenced blocks are skipped, and a code span counts as one word. Lines wrapped inside one paragraph or list item are joined first, a list number is not a word and a colon does not end a sentence.
 
@@ -34,7 +47,7 @@ The spec-position rule accepts a spec-folder line folded inside a closing `<deta
 
 | File | Purpose |
 |------|---------|
-| `check_changelog_shape.py` | Gate for the glance order, the spec-folder line and its place at the end of the entry, the How It Was Checked section and the sentence length. |
+| `check_changelog_shape.py` | Gate for the glance order, the spec-folder line and its place at the end of the entry, the How It Was Checked section, the sentence length and the shared layout. |
 | `build_release_notes.py` | Builds a GitHub release body from an entry. It drops the frontmatter and the title H1 and appends the `Full changelog` pointer. The publish step uses it, and so does the step that keeps a published release in step with its entry. |
 
 ---
@@ -43,7 +56,7 @@ The spec-position rule accepts a spec-folder line folded inside a closing `<deta
 
 | Entrypoint | Flags | Exit codes |
 |---|---|---|
-| `check_changelog_shape.py <entry.md> [...]` | None | 0 every entry passes, 1 an entry breaks a rule, 2 no path given or a file cannot be read |
+| `check_changelog_shape.py <entry.md> [...]` | `--staged` or `--since <git-ref>` in place of the paths | 0 every entry passes, 1 an entry breaks a rule, 2 no path given or a file cannot be read |
 | `build_release_notes.py <entry.md>` | `--out <file>`, else stdout | 0 notes written, 2 a usage error or an entry that cannot be read |
 
 ---
@@ -53,10 +66,10 @@ The spec-position rule accepts a spec-folder line folded inside a closing `<deta
 Run from the repository root.
 
 ```bash
-python3 .skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py .skilled/changelog/skilled/v4.1.0.0.md
+python3 .skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py .skilled/changelog/skilled/v4.2.1.0.md
 ```
 
-Expected result: `PASS` and `SUMMARY files=1 pass=1 fail=0`, exit 0. Entries published before v4.1.0.0 predate the sentence rules and fail them.
+Expected result: `PASS` and `SUMMARY files=1 pass=1 fail=0`, exit 0. Older entries predate these rules and many fail them.
 
 The sk-doc suite covers each rule at its ceiling and one past it in `test_check_changelog_shape.py`, and the release body in `test_build_release_notes.py`:
 

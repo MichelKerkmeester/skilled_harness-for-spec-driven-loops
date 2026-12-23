@@ -1,5 +1,5 @@
 {
-  "manifestHash": "435fa2e69d98f82f3cdbc08a0fc29e8352026f923f9a5be38a5bd7f3c623d3f3",
+  "manifestHash": "5411efe4a9a3cf62bfe5c81cea1035ab76b4b8f4907811299697bb18830cdff4",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -13979,6 +13979,7 @@
     "a0110ae51d": "specs/sk-doc/document-standards/003-changelog-system/003-skilled-release-changelog/002-changelog-findability/implementation-summary.md",
     "a01153f9be": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/002-memory-index-causal-lifecycle/002-causal-edge-tombstones/tasks.md",
     "a015e17249": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/006-operator-tooling/changelog-004-claude-hook-findings-remediation.md",
+    "a0165ddd2f": ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.7.0.0.md",
     "a016f75dbd": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/003-mode-contracts-migration-and-cutover/003-staged-state-migration-and-authority-cutover/changelog-004-census-path-and-config-drift-repair.md",
     "a01bb51a19": ".skilled/skills/system-cli-orchestration/changelog/v2.1.2.0.md",
     "a01ec687d2": "specs/system-skilled-bots/005-bots-refinement-research/020-bots-logic-build/013-spec-kit-and-git-integration/goal.md",
@@ -44505,6 +44506,9 @@
     ],
     "changelog judgment lanes": [
       "7fb471092f"
+    ],
+    "changelog layout gate": [
+      "a0165ddd2f"
     ],
     "changelog layout retrofit goal": [
       "dc841e5b01"
@@ -149398,6 +149402,9 @@
     "sk create changelog 1 6 0 0": [
       "b3e07e3ce7"
     ],
+    "sk create changelog 1 7 0 0": [
+      "a0165ddd2f"
+    ],
     "sk create changelog concise default": [
       "484d566394"
     ],
@@ -149520,6 +149527,9 @@
     ],
     "sk create changelog v1 6 0 0": [
       "b3e07e3ce7"
+    ],
+    "sk create changelog v1 7 0 0": [
+      "a0165ddd2f"
     ],
     "sk create changelog v4 style changelog": [
       "c4b24cf90d"

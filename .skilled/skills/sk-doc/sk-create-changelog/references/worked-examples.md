@@ -9,7 +9,7 @@ trigger_phrases:
   - "annotated changelog sample"
 importance_tier: normal
 contextType: implementation
-version: 1.3.0.0
+version: 1.3.1.0
 ---
 
 # Changelog Worked Examples
@@ -22,7 +22,7 @@ These examples use real release facts.
 
 ### Purpose
 
-These examples apply the [changelog template](../assets/changelog-template.md) to real release content. Use `.skilled/changelog/skilled/v4.1.0.0.md` as the layout model. The workflow in [../SKILL.md](../SKILL.md) remains authoritative.
+These examples apply the [changelog template](../assets/changelog-template.md) to real release content. Use `.skilled/changelog/skilled/v4.2.1.0.md` as the layout model. The workflow in [../SKILL.md](../SKILL.md) remains authoritative.
 
 ### When to Use
 
@@ -100,8 +100,7 @@ Retrieval now has a clear lookup path and smaller templates.
 - Ripgrep recipes cover free-text searches.
 
 > [!WARNING]
-> The SQLite database, embedder and daemon are removed.
-> Use the trigger index and free-text recipes instead.
+> The SQLite database, embedder and daemon are removed. Use the trigger index and free-text recipes instead.
 
 #### Templates Keep Their Output <a id="c-templates-keep-their-output"></a>
 
@@ -163,6 +162,6 @@ Existing files such as `changelog-<packet>-root.md` stay as history and still va
 - [version-bump-rules.md](version-bump-rules.md) - choosing and calculating the global four-part version
 - [topology-edge-cases.md](topology-edge-cases.md) - placement, back-dating, source conflicts and release edge cases
 - [../SKILL.md](../SKILL.md) - authoritative packet workflow
-- `.skilled/changelog/skilled/v4.1.0.0.md` - the layout model
-- `.skilled/changelog/skilled/v4.0.1.0.md` - the model for selection in a release with many changes
-- `.skilled/changelog/skilled/v4.0.0.0.md` - the model for voice and how a major release opens
+- `.skilled/changelog/skilled/v4.2.1.0.md` - the model for the layout, sentence length and plain words
+- `.skilled/changelog/skilled/v4.2.0.0.md` - the model for a release with breaking changes
+- `.skilled/changelog/skilled/v4.2.2.0.md` - the model for items that open with one sentence

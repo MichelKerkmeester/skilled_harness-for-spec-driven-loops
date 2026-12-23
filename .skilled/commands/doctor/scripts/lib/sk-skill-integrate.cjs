@@ -622,7 +622,7 @@ function integrateI5RuntimeMirrors() {
 function changelogEntryText(skillName, version) {
   return [
     '---',
-    `title: "${skillName} v${version}"`,
+    `title: "${skillName} v${version}, A Standalone Skilled Root"`,
     `description: "The first changelog entry for ${skillName}, recording its conversion to a standalone Skilled root."`,
     'trigger_phrases:',
     `  - "${skillName} v${version}"`,
@@ -632,12 +632,21 @@ function changelogEntryText(skillName, version) {
     `version: ${version}`,
     '---',
     '',
-    `The conversion made ${skillName} a standalone Skilled root: its SKILL.md points at a sibling ROUTER.md,`,
-    `and its graph metadata, regression cases and changelog live in its own folder from here on.`,
+    `# v${version}, A Standalone Skilled Root`,
+    '',
+    `The conversion made ${skillName} a standalone Skilled root. Its SKILL.md now points at a sibling ROUTER.md.`,
+    '',
+    '&nbsp;',
     '',
     "## What's New at a Glance",
     '',
-    `- **${skillName} is a standalone root.** It owns its router, its graph metadata and this changelog.`,
+    `- ${skillName} owns its router, its graph metadata, its regression cases and this changelog.`,
+    '',
+    '&nbsp;',
+    '',
+    '## Upgrade',
+    '',
+    'No migration required.',
     '',
   ].join('\n');
 }

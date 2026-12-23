@@ -162,7 +162,7 @@ The [GitHub releases page](https://github.com/MichelKerkmeester/skilled-agent-ha
 
 Each release has one entry, `.skilled/changelog/skilled/vX.X.X.X.md`. The 4.x entries sit at the top of that folder. Older entries are grouped by generation in `v1+/`, `v2+/` and `v3+/`. The folder does not hold one for every old tag.
 
-Entries follow the [changelog template](.skilled/skills/sk-doc/sk-create-changelog/assets/changelog-template.md), the same one every component changelog uses. [v4.0.0.0](.skilled/changelog/skilled/v4.0.0.0.md) is the house-style example.
+Entries follow the [changelog template](.skilled/skills/sk-doc/sk-create-changelog/assets/changelog-template.md), the same one every component changelog uses. [v4.2.1.0](.skilled/changelog/skilled/v4.2.1.0.md) is the house-style example. The commit hook and CI refuse a new entry that breaks the layout.
 
 An entry opens with why the release matters, in plain words. It groups the changes into sections named for what they change and closes with its spec-folder line after the upgrade notes. A release with fewer than ten changes and no breaking change uses the compact format. Ten or more changes, a major version or a breaking change calls for the expanded format, which adds a section on how the release was checked. The template holds the voice rules, the section order and the checklist. A shape check runs on the draft before the workflow writes it.
 

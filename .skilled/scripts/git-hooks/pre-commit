@@ -352,6 +352,36 @@ if [[ "${#STAGED_AGENTS[@]}" -gt 0 ]]; then
   fi
 fi
 
+# --- Changelog layout gate (blocking) ---
+# A changelog entry reads like every other one only while something checks it, so an entry
+# that breaks the shared layout stops here. A new entry meets every rule. An entry that was
+# there before is held only to what the commit adds, so an old layout never blocks a typo fix.
+# Bypass: SPECKIT_SKIP_CHANGELOG_LAYOUT=1 git commit ...
+CHANGELOG_CHECKER="$SOURCE_ROOT/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py"
+if [[ "${SPECKIT_SKIP_CHANGELOG_LAYOUT:-0}" != "1" ]] && _in_toolchain_repo \
+   && git rev-parse --verify -q HEAD >/dev/null 2>&1 \
+   && [[ -n "$(git_bounded diff --cached --name-only --diff-filter=ACMR -- \
+        ':(glob)**/changelog/**/v*.md' ':(exclude)specs' 2>/dev/null)" ]]; then
+  if [[ ! -f "$CHANGELOG_CHECKER" ]]; then
+    echo "" >&2
+    echo "BLOCKED [gate:changelog-layout]: the changelog check is missing: $CHANGELOG_CHECKER" >&2
+    echo "Next: $(_from_root) git restore --source=HEAD --staged --worktree -- $(_git_word "$CHANGELOG_CHECKER")" >&2
+    echo "$RESTORE_NOTE" >&2
+    echo "Bypass: SPECKIT_SKIP_CHANGELOG_LAYOUT=1 git commit ..." >&2
+    exit 1
+  elif ! command -v python3 >/dev/null 2>&1; then
+    echo "WARNING [gate:changelog-layout]: python3 is not on PATH, so CI checks the changelog layout instead" >&2
+  elif ! CHANGELOG_OUT="$(PYTHONDONTWRITEBYTECODE=1 python3 "$CHANGELOG_CHECKER" --staged 2>&1)"; then
+    echo "" >&2
+    echo "BLOCKED [gate:changelog-layout]: a staged changelog entry breaks the shared layout:" >&2
+    printf '%s\n' "$CHANGELOG_OUT" | grep -v '^PASS ' | sed 's/^/  /' >&2
+    echo "Fix the lines above, git add the entry and commit again. The layout is in" >&2
+    echo ".skilled/skills/sk-doc/sk-create-changelog/assets/changelog-template.md" >&2
+    echo "Bypass: SPECKIT_SKIP_CHANGELOG_LAYOUT=1 git commit ..." >&2
+    exit 1
+  fi
+fi
+
 # --- Doc version bump (blocking only when it cannot raise) ---
 # Every skill doc carries its own 4-part edition, and a change to its body has to raise
 # it. Same shape as the two re-mint gates below: the new version follows from the staged
