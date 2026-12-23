@@ -60,9 +60,10 @@ use bots_tui::style::sheet::SHEET;
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 126 states.
-const STATES: [(&str, usize); 34] = [
+/// number of gallery entries it holds. The counts add up to the library's 131 states.
+const STATES: [(&str, usize); 35] = [
     ("activity_row", 0),
+    ("button_look", 5),
     ("composer", 7),
     ("detail_block", 2),
     ("elsewhere_page", 1),
@@ -283,7 +284,7 @@ fn pick_reaches<T: Copy + Debug + PartialEq, S: Copy>(lines: &[Line<T, S>], shee
 }
 
 /// Every ink line of the sheet, destructured so an ink the sheet gains fails to compile here.
-fn every_ink() -> [Line<Colour, Inks>; 22] {
+fn every_ink() -> [Line<Colour, Inks>; 24] {
     let Inks {
         text,
         dim,
@@ -314,8 +315,10 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
         // them. The change that paints with one adds its line to the array below.
         card_surface: _,
         error_surface: _,
+        button,
+        button_lit,
     } = SHEET.colors;
-    let lines: [Line<Colour, Inks>; 22] = [
+    let lines: [Line<Colour, Inks>; 24] = [
         ("text", text, |inks| &mut inks.text),
         ("dim", dim, |inks| &mut inks.dim),
         ("accent", accent, |inks| &mut inks.accent),
@@ -340,6 +343,8 @@ fn every_ink() -> [Line<Colour, Inks>; 22] {
         ("faint", faint, |inks| &mut inks.faint),
         ("failed_dot", failed_dot, |inks| &mut inks.failed_dot),
         ("hover", hover, |inks| &mut inks.hover),
+        ("button", button, |inks| &mut inks.button),
+        ("button_lit", button_lit, |inks| &mut inks.button_lit),
     ];
     pick_reaches(&lines, SHEET.colors);
     lines

@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.147.0
+version: 1.2.148.0
 ---
 
 # Skilled Bots User Guide
@@ -1419,7 +1419,7 @@ Every key below is bound in one context, and a key outside its context does noth
 | `?` and `/` on an empty draft | Open the key help panel or the command menu. With text typed they are letters |
 | `Esc` | Leave typing and keep the draft. A send that is out goes on |
 
-**The question card**: nothing is chosen when it opens. `1` `2` `3` or `Up` and `Down` choose an answer and `Enter` sends it. A click chooses and never sends. A letter or a paste opens the line for your words. `Esc` steps back one thing at a time, `Ctrl+O` opens or folds the evidence, `Ctrl+T` shows the steps of the run, `Ctrl+N` goes to the next waiting question and `Tab` gives the keys to the bots. On the row that skips the next question `Left` and `Right` set when the permission ends, through 1, 4, 8 and 24 hours.
+**The question card**: nothing is chosen when it opens. `1` `2` `3` or `Up` and `Down` choose an answer and `Enter` sends it. A click on an answer chooses it and a click on `Send` sends it, so an answer by mouse takes two clicks. `Change` lets go of the choice. A button acts when you let go of the mouse on it, so moving off it first does nothing. A letter or a paste opens the line for your words. `Esc` steps back one thing at a time, `Ctrl+O` opens or folds the evidence, `Ctrl+T` shows the steps of the run, `Ctrl+N` goes to the next waiting question and `Tab` gives the keys to the bots. On the row that skips the next question `Left` and `Right` set when the permission ends, through 1, 4, 8 and 24 hours.
 
 **The command menu**: `Up` and `Down` select an entry, any printable character filters it, `Backspace` deletes the last filter character, `Enter` runs a read command or key entry at once and opens a confirm line for a verb. A second `Enter` says yes while that line is shown whole, `Esc` closes the menu or steps back from a confirm line, and `Ctrl+C` closes it. `y` does nothing there.
 

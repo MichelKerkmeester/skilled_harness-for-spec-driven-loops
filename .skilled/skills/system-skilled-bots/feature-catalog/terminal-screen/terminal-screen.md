@@ -6,7 +6,7 @@ trigger_phrases:
   - "bots ui"
   - "bots ui open-bot tabs"
   - "answer a bot from the terminal screen"
-version: 1.1.7.0
+version: 1.1.8.0
 ---
 
 # Terminal screen
@@ -59,7 +59,7 @@ A bot reads by its alias wherever the screen names it, taken from `alias` on its
 
 `Ctrl+N` opens the next waiting question as a card on its bot's page, and `Alt+N` does the same without being named on screen. A question also opens by itself while the page holds the keys, the message box is empty and nothing else is open. Such a card is a guest: it takes no number in its first second without a key, its arrows choose nothing and a letter or a paste goes to the message box, so a sentence and `Enter` never send an answer. A card opened with `Ctrl+N`, a click or `Enter` takes keys at once. Below 80 columns, or where the conversation is too short for the card, the open question takes the whole body. No yes can be chosen before every part of the question and of its evidence was drawn: until then `Enter` reads on.
 
-Nothing is chosen when a card opens. A number, an arrow or a click chooses and `Enter` sends, and `Enter` sends only what the frame before it showed. A `PERMISSION` card holds `Yes`, a permission row and `No, and tell <bot> what to do instead`. A `QUESTION` card holds its replies and `Something else`. Typed words are never a yes: on a `PERMISSION` card they leave as a No with a reason. While the shown bot waits, a line sent from the message box opens the card with those words on it and still needs `Enter`. `Esc` steps back one thing at a time. A sent answer closes the card and leaves an answered row in the talk with `Ctrl+X Take back`, which works while the run still waits. `Ctrl+N` pressed before the first questions read says `Reading the questions` and opens the question when the read lands, or says `Questions not read` when it fails.
+Nothing is chosen when a card opens. A number, an arrow or a click chooses. `Enter` or a click on `Send` sends, and only what the frame before it showed. The answers, `Send` and `Change` are buttons that light up under the pointer and act when the mouse button comes up on them, and no single click sends. A `PERMISSION` card holds `Yes`, a permission row and `No, and tell <bot> what to do instead`. A `QUESTION` card holds its replies and `Something else`. Typed words are never a yes: on a `PERMISSION` card they leave as a No with a reason. While the shown bot waits, a line sent from the message box opens the card with those words on it and still needs `Enter`. `Esc` steps back one thing at a time. A sent answer closes the card and leaves an answered row in the talk with `Ctrl+X Take back`, which works while the run still waits. `Ctrl+N` pressed before the first questions read says `Reading the questions` and opens the question when the read lands, or says `Questions not read` when it fails.
 
 A refused answer keeps the card open with `Not sent.` and the reason in plain words, and the typed words are kept. A call with no reply says `No reply yet. Checking what arrived.` and reads the question again before it offers a second send. The permission row names what it covers and when it ends, `←→` changes the end between 1, 4, 8 and 24 hours, and no confirm line follows. Where no permission can stand the row says why and cannot be chosen. The menu entry `permissions` opens the page of the permissions that stand, where `x` takes one back. The call is `<program> answer --scope <once|deny> --repo <repo> -- <item-id> <text>`, with `--scope always --expires <hours>` for a permission.
 

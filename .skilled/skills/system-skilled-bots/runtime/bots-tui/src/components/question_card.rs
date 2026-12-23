@@ -14,9 +14,10 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Clear, Paragraph};
 use ratatui::Frame;
 
+use crate::components::button_look::{button_cells, Shows};
 use crate::components::clip_spans;
 use crate::layout::chat::question_rect;
-use crate::layout::overlay::card::{card_view, CardView, Tone};
+use crate::layout::overlay::card::{card_view, CardButton, CardView, Tone};
 use crate::state::State;
 use crate::style::look::{on_top, Ink, Look};
 use crate::style::sheet::WORDS_MARK;
@@ -52,6 +53,16 @@ pub fn open_line(look: &Look, open: &CardView, row: usize, width: usize) -> Line
         spans.push(Span::styled(text, ground.patch(ink(look, run.tone))));
     }
     let mut line = clip_spans(spans, open.width, look.glyph(|glyphs| glyphs.ellipsis));
+    let here = |button: &&CardButton| button.live && (button.rows.0..button.rows.1).contains(&row);
+    for button in open.buttons.iter().filter(here) {
+        let shows = Shows {
+            stands_out: true,
+            chosen: button.chosen,
+            over: button.over,
+            pressed: button.pressed,
+        };
+        line = button_cells(look, line, button.cells.0..button.cells.1, shows);
+    }
     if width > open.width {
         line.spans.push(Span::styled(
             " ".repeat(width - open.width),

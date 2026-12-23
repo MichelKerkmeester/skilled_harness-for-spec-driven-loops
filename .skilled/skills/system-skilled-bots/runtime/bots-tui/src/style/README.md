@@ -16,7 +16,7 @@ version: 1.0.1.0
 
 `style/` decides how bots-ui looks. `sheet.rs` holds every value the screen draws with, one line per entry, and `look.rs` holds the types behind those entries and the resolver that turns a role into a ratatui `Style`. A component takes a `Look` and names a role or a key, so the value is decided here and nowhere else.
 
-The sheet has seven parts: 25 inks, 63 roles, 29 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
+The sheet has seven parts: 27 inks, 63 roles, 29 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
 
 There is one sheet. `SHEET` is the sheet as written, chosen for a dark page, and its palette follows Claude Code's dark theme: secondary grey (145, `#acacac`) for a quiet ink and a hint, faint grey (245, `#8f8f8f`) for times, meta and the footer words, link blue (33, `#4493f8`) for the accent and for what points somewhere, Claude orange (173, `#d77757`) for what waits on you, glyph and words alike, yellow (220, `#facc15`) for a run at work and its verb, red (203, `#ff6568`) for a failure and amber (178, `#eab308`) for a stale reading and for a danger or a hidden part on a card. It draws a ruled frame whose one box is the open question on a wide page: grey `#888888` rules, bold white pane titles and no chip behind the shown open-bot tab, which draws in reverse video. Its two fills are the band behind the picked row, `#2a2726`, and the `#373737` band behind the operator's own chat line. [`../../design/DESIGN.md`](../../design/DESIGN.md) writes the sheet down as a style reference, and the `design_md` test fails when an ink here and its row there disagree. `DARK` is `SHEET` unchanged. The system and dark themes draw `SHEET`, and Mono draws it with every colour dropped.
 
@@ -39,7 +39,7 @@ See the result in every component:
 cargo test -q --locked --manifest-path .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml --test gallery -- --nocapture
 ```
 
-The run prints every component in all 126 states with colour, and writes the same frames under the target folder so two runs can be compared.
+The run prints every component in all 131 states with colour, and writes the same frames under the target folder so two runs can be compared.
 
 ### 2.2 A weight
 
@@ -112,7 +112,7 @@ A value is a terminal word such as `CYAN`, `DEFAULT` for the reader's own foregr
 
 `word` and `idx` set all three tiers to the same value, and `hex` sets all three to a 24-bit value, so a tier that cannot take truecolor receives that value and the terminal decides what to draw. `tiers(c16, c256, rgb)` is the builder for a colour that must differ per tier.
 
-There are 25 inks. Twelve carry a meaning: `text`, `dim`, `accent`, `stale`, `error`, the six run states and `unknown`. Four colour a fenced code block: `code`, `keyword`, `literal` and `added`. Three carry the ruled frame: `rule` for the screen's rules, the pane rules and the column between two panes, `dash` for the dashed rules inside a prompt and `band` for the fill behind the operator's own chat line. The 16-colour tier holds no grey fill, so the band draws only at 256 colours and at truecolor. Three more are `faint`, `failed_dot` and `hover`. The last three are fills: `question_band` behind the question chip and the ANSWER mode's mark in the footer, `card_surface` on a decision card and `error_surface` on an error outcome block.
+There are 27 inks. Twelve carry a meaning: `text`, `dim`, `accent`, `stale`, `error`, the six run states and `unknown`. Four colour a fenced code block: `code`, `keyword`, `literal` and `added`. Three carry the ruled frame: `rule` for the screen's rules, the pane rules and the column between two panes, `dash` for the dashed rules inside a prompt and `band` for the fill behind the operator's own chat line. The 16-colour tier holds no grey fill, so the band draws only at 256 colours and at truecolor. Three more are `faint`, `failed_dot` and `hover`. The last five are fills: `question_band` behind the question chip and the ANSWER mode's mark in the footer, `card_surface` on a decision card, `error_surface` on an error outcome block, `button` behind a button at rest and `button_lit` behind the chosen one and the one under the pointer.
 
 ### 3.2 Roles
 

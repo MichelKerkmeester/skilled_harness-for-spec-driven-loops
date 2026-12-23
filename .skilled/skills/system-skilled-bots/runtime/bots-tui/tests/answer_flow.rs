@@ -7,6 +7,8 @@
 
 #[path = "answer_flow/card.rs"]
 mod card;
+#[path = "answer_flow/click.rs"]
+mod click;
 mod common;
 #[path = "answer_flow/lock.rs"]
 mod lock;

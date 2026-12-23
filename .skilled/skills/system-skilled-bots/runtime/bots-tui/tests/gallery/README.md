@@ -40,9 +40,9 @@ tests/gallery.rs
 | `chat.rs` | `welcome`, `turn`, `markdown`, `highlight`, `scroll_marker`, `working_line`, `composer` | 32 |
 | `states.rs` | `empty_state`, `first_run`, `step_row`, `tab_strip` | 17 |
 | `panels.rs` | `panel`, `palette_panel`, `palette_confirm`, `help_panel`, `health_page`, `permissions_page`, `elsewhere_page` | 17 |
-| `timeline.rs` | `question_card`, `schedule_line`, `timeline_event` | 10 |
+| `timeline.rs` | `button_look`, `question_card`, `schedule_line`, `timeline_event` | 15 |
 
-The six counts add up to the 126 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 34 component files under `src/components`. `activity_row` and `key_fit` stand there with no state of their own, and every component named in this folder's entries has a row there.
+The six counts add up to the 131 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 35 component files under `src/components`. `activity_row` and `key_fit` stand there with no state of their own, and every component named in this folder's entries has a row there.
 
 ---
 

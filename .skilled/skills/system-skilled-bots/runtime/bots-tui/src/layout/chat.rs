@@ -1765,7 +1765,7 @@ mod tests {
                     },
                 );
                 assert_eq!(
-                    update(&mut state, Msg::Release),
+                    update(&mut state, Msg::Release { column: 0, row: 0 }),
                     vec![Effect::Copy {
                         text: text.to_string()
                     }],

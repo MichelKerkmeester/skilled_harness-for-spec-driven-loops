@@ -26,6 +26,7 @@ These files are modules of one integration target, `answer_flow`. The target roo
 | `../answer_flow.rs` | The tests in the crate root: a timed-out write that names the command to re-run, a read cancelled at quit, a payload without its envelope key and the first poll that draws no foreign rows. |
 | `support.rs` | No test. It holds the page, the questions, the keys, the frames and the fake CLI for the others. |
 | `card.rs` | Nothing is chosen when a card opens, a yes takes two presses, a burst chooses and does not send, a permission carries its end and its place, and `Esc`, `Tab` and `Ctrl+N` leave the card with the words kept. |
+| `click.rs` | Two clicks send one answer, a press let go elsewhere and a release alone do nothing, `Change` lets go of the choice and a card without the mouse has no buttons. |
 | `lock.rs` | No yes before the whole command and each changed file name stood on the screen, no page is skipped, a hidden part takes the yes for good and no key answers while an answer is out. |
 | `no_write.rs` | What never answers: `↑ Enter`, a sentence and a number on a card that opened by itself, a paste, `Ctrl+C`, stray letters and a question that ran out. |
 | `typing.rs` | Words on a permission are a No, a typed `yes` only chooses, digits turn into text, the line is edited like a shell line and too many words are not sent. |

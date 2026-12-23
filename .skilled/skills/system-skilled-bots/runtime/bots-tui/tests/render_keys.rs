@@ -4256,8 +4256,8 @@ fn sends_an_answer(effects: &[Effect]) -> bool {
         .any(|effect| matches!(effect, Effect::Answer { .. } | Effect::SendAnswer(_)))
 }
 
-/// Under `--mouse` a click on an answer chooses it and never sends, not at the second click either,
-/// and `Enter` sends it. A click on the question chooses nothing, and without the flag none acts.
+/// Under `--mouse` a click on an answer chooses it, a second click on that answer sends nothing
+/// either, and `Enter` sends it. A click on the question chooses nothing, and without the flag none acts.
 #[test]
 fn a_click_on_a_card_answer_chooses_it_and_never_sends() {
     let chosen = |state: &State| state.card.as_ref().and_then(|card| card.chosen_number());
@@ -4266,11 +4266,11 @@ fn a_click_on_a_card_answer_chooses_it_and_never_sends() {
         state.size = Size { cols, rows };
         state.chat_view.bot = Some(BotId("digest".to_string()));
         press(&mut state, Key::Alt('n'));
-        let frame = draw(&state, cols, rows);
-        let (column, row) = cell_of(&frame, 0, "No, and tell digest");
 
+        // The card holds a row of buttons under the mouse only, so each frame is read on its own.
         let mut still = state.clone();
         still.mouse = false;
+        let (column, row) = cell_of(&draw(&still, cols, rows), 0, "No, and tell digest");
         assert!(update(&mut still, Msg::Click { column, row }).is_empty());
         assert_eq!(
             chosen(&still),
@@ -4278,6 +4278,9 @@ fn a_click_on_a_card_answer_chooses_it_and_never_sends() {
             "{cols}x{rows}: it acted without the flag"
         );
 
+        state.mouse = true;
+        let frame = draw(&state, cols, rows);
+        let (column, row) = cell_of(&frame, 0, "No, and tell digest");
         let (q_column, q_row) = cell_of(&frame, 0, "Ship the release?");
         let mut question = state.clone();
         assert!(!sends_an_answer(&click(&mut question, q_column, q_row)));

@@ -875,7 +875,7 @@ fn id_a_changed_chat_closes_the_rename_and_renames_nothing() {
     let mut state = helper_state(80, 24);
     open_rename(&mut state);
     state.chat_view.conversation = Some("standup".to_string());
-    update(&mut state, Msg::Release);
+    update(&mut state, Msg::Release { column: 0, row: 0 });
     assert!(
         state.rename.is_none(),
         "a prompt for another conversation stayed open"

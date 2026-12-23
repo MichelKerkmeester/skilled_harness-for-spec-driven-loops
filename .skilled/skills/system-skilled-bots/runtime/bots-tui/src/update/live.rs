@@ -1628,7 +1628,7 @@ mod tests {
                 update(&mut state, Msg::Click { column, row });
                 update(&mut state, Msg::Drag { column: 40, row: 9 });
                 assert_eq!((state.press, state.selection), (None, None));
-                update(&mut state, Msg::Release);
+                update(&mut state, Msg::Release { column: 0, row: 0 });
             }
         }
         assert_eq!(state.chat_view, before);

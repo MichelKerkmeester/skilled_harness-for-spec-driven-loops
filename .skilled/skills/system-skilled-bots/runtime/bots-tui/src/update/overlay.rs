@@ -543,7 +543,7 @@ pub(super) fn click_answer(state: &mut State, id: ItemId, number: usize) -> Vec<
         effects = super::lists::open_card(state, id);
     }
     expire(state);
-    let repeats = state.click_repeats;
+    let repeats = state.press_held;
     if let Some(card) = state.card.as_mut() {
         let before = card.chosen();
         card.click(number, repeats);

@@ -131,6 +131,10 @@ pub enum Ink {
     CardSurface,
     /// The surface an error outcome block draws on.
     ErrorSurface,
+    /// The fill behind a button at rest.
+    Button,
+    /// The fill behind the chosen button and the one under the pointer.
+    ButtonLit,
 }
 
 /// One colour per ink, so a role names a meaning and the palette decides the value.
@@ -189,6 +193,11 @@ pub struct Inks {
     pub card_surface: Colour,
     /// The surface an error outcome block draws on, none at the 16-colour tier.
     pub error_surface: Colour,
+    /// The fill behind a button at rest, none at the 16-colour tier, where brackets hold it.
+    pub button: Colour,
+    /// The fill behind the chosen button and the one under the pointer, none at the 16-colour
+    /// tier.
+    pub button_lit: Colour,
 }
 
 /// A plane a part draws on, from the frame's chrome to a raised panel.
@@ -698,6 +707,20 @@ pub const fn on_top() -> Role {
     }
 }
 
+/// What a button lays over its words: a fill where the look has one, a line under the words where
+/// it has none and the pointer is on them, and reverse video while the mouse button is down.
+pub const fn button(fill: Option<Ink>, underlined: bool, pressed: bool) -> Role {
+    let mut role = on_top();
+    role.on = fill;
+    if underlined {
+        role = role.underlined();
+    }
+    if pressed {
+        role = role.reversed();
+    }
+    role
+}
+
 /// A glyph and the ASCII stand-in that draws where a terminal cannot take the glyph.
 pub const fn glyph(glyph: &'static str, stand_in: &'static str) -> Glyph {
     Glyph {
@@ -746,6 +769,8 @@ impl Inks {
             Ink::QuestionBand => self.question_band,
             Ink::CardSurface => self.card_surface,
             Ink::ErrorSurface => self.error_surface,
+            Ink::Button => self.button,
+            Ink::ButtonLit => self.button_lit,
         }
     }
 }

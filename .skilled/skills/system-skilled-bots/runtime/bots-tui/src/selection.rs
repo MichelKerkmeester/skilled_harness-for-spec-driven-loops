@@ -473,7 +473,7 @@ mod tests {
                 row: to.1,
             },
         );
-        match &update(state, Msg::Release)[..] {
+        match &update(state, Msg::Release { column: 0, row: 0 })[..] {
             [Effect::Copy { text }] => text.clone(),
             other => panic!("no copy: {other:?}"),
         }

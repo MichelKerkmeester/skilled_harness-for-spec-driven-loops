@@ -12,6 +12,7 @@
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 
+use crate::components::button_look::{button_cells, Shows};
 use crate::components::clip_spans;
 use crate::components::composer::{chat_composer_block, draft_start};
 use crate::components::empty_state::note_line;
@@ -43,7 +44,8 @@ use crate::model::ItemEntry;
 use crate::state::{
     bot_name, chat_held, chat_held_step_words, chat_queued_line, file_list_matches,
     notice_key_label, page_has_events, page_items, page_schedule, page_stale, page_unread,
-    refusal_of, refusal_words, shown_timeline, working_row, NoticeKey, PageItem, PaneState, State,
+    refusal_of, refusal_words, shown_timeline, working_row, Button, NoticeKey, PageItem, PaneState,
+    State,
 };
 use crate::style::look::Look;
 use crate::text::age::local_clock;
@@ -213,9 +215,38 @@ fn transcript_lines(
             (ChatLine::Card(at, row), Some(open)) if is_open_card(state, items.get(*at)) => {
                 open_line(look, open, *row, width)
             }
-            _ => chat_line(state, look, &items, line, bot, width, false),
+            _ => {
+                let drawn = chat_line(state, look, &items, line, bot, width, false);
+                lit_take_back(state, look, &items, line, drawn, width)
+            }
         })
         .collect()
+}
+
+/// A line of an answer with its way back lit while the pointer stands on it.
+fn lit_take_back(
+    state: &State,
+    look: &Look,
+    items: &[PageItem],
+    line: &ChatLine,
+    drawn: Line<'static>,
+    width: usize,
+) -> Line<'static> {
+    let Some(over @ Button::TakeBack(under)) = state.hover.as_ref() else {
+        return drawn;
+    };
+    match take_back_cells(state, items, line, width) {
+        Some((id, from, to)) if id == *under => {
+            let armed = state.armed.as_ref().and_then(|armed| armed.button.as_ref());
+            let shows = Shows {
+                over: true,
+                pressed: armed == Some(over),
+                ..Shows::default()
+            };
+            button_cells(look, drawn, from..to, shows)
+        }
+        _ => drawn,
+    }
 }
 
 /// Whether an item of the page is the question whose card is open.
@@ -227,19 +258,31 @@ fn is_open_card(state: &State, item: Option<&PageItem>) -> bool {
 /// A card that takes the window places its caret itself.
 pub fn card_caret(state: &State, look: &Look, area: Rect) -> Option<(u16, u16)> {
     let (row, column) = card_view(state).filter(|open| open.boxed)?.caret?;
-    let width = geometry(area, look.titles_rows()).width;
+    let (_, x, y) = open_card_rows(state, area)
+        .into_iter()
+        .find(|(of, ..)| *of == row)?;
+    let x = x.checked_add(u16::try_from(column).ok()?)?;
+    (x < list_rect(area, look.titles_rows()).right()).then_some((x, y))
+}
+
+/// The rows of the open card's box that the page shows: the row of the card, then its first cell.
+pub fn open_card_rows(state: &State, area: Rect) -> Vec<(usize, u16, u16)> {
+    let list = list_rect(area, state.title_row());
+    let width = geometry(area, state.title_row()).width;
     let items = page_items(state);
-    let at = chat_window(state, width, chat_window_rows(state))
+    let top = chat_top_rows(state);
+    chat_window(state, width, chat_window_rows(state))
         .iter()
-        .position(|line| {
-            matches!(line, ChatLine::Card(at, of) if *of == row && is_open_card(state, items.get(*at)))
-        })?;
-    let list = list_rect(area, look.titles_rows());
-    let x = list.x.checked_add(u16::try_from(column).ok()?)?;
-    let y = list
-        .y
-        .checked_add(u16::try_from(chat_top_rows(state) + at).ok()?)?;
-    (x < list.right() && y < list.bottom()).then_some((x, y))
+        .enumerate()
+        .filter_map(|(at, line)| {
+            let ChatLine::Card(item, row) = line else {
+                return None;
+            };
+            let y = list.y.checked_add(u16::try_from(top + at).ok()?)?;
+            let open = y < list.bottom() && is_open_card(state, items.get(*item));
+            open.then_some((*row, list.x, y))
+        })
+        .collect()
 }
 
 /// Which end of the transcript a click on one cell jumps to: `Some(true)` on the earlier marker,
@@ -376,15 +419,40 @@ pub fn talk_hit_at(
 /// Whether a click on a row of an answer lands on its way back or on the answer itself.
 fn answer_hit(answer: &PageAnswer, row: &TalkRow, cell: usize, width: usize) -> TalkHit {
     let id = answer.item.id.clone();
-    let words = row.back.map_or(0, |back| back_words(back).chars().count());
-    let on_words = match row.kind {
-        TalkKind::Back => (row.column..row.column + words).contains(&cell),
-        _ => words > 0 && (width - words.min(width)..width).contains(&cell),
-    };
-    match on_words {
+    match back_cells(row, width).contains(&cell) {
         true => TalkHit::TakeBack(id),
         false => TalkHit::Answer(id),
     }
+}
+
+/// The cells of the way back on a row of an answer, none where the row carries none.
+fn back_cells(row: &TalkRow, width: usize) -> std::ops::Range<usize> {
+    let words = row.back.map_or(0, |back| back_words(back).chars().count());
+    match row.kind {
+        TalkKind::Back => row.column..row.column + words,
+        _ => width - words.min(width)..width,
+    }
+}
+
+/// The way back a line of the talk carries: whose answer it takes back, its first cell and one past
+/// its last.
+pub fn take_back_cells(
+    state: &State,
+    items: &[PageItem],
+    line: &ChatLine,
+    width: usize,
+) -> Option<(ItemId, usize, usize)> {
+    let ChatLine::Answer(at, row) = line else {
+        return None;
+    };
+    let item = items.get(*at)?;
+    let PageItem::Answer(asked, given) = item else {
+        return None;
+    };
+    let answer = page_answer(state, asked, *given);
+    let rows = talk_rows(state, item, width, false);
+    let cells = back_cells(rows.get(*row)?, width);
+    (!cells.is_empty()).then(|| (answer.item.id.clone(), cells.start, cells.end))
 }
 
 /// What `of` reads on the row of a question's card under one cell of the page, handed the card and

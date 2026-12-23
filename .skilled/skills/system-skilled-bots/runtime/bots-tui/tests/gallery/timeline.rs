@@ -2,7 +2,8 @@
 // MODULE: Timeline Gallery Entries
 // ───────────────────────────────────────────────────────────────────
 
-//! The bot page's timeline parts: `schedule_line`, `timeline_event` and `question_card`.
+//! The bot page's timeline parts: `schedule_line`, `timeline_event`, `question_card` and the looks
+//! of a button, `button_look`.
 //! Every entry draws against the fixture clock, so an age reads the same on every run.
 
 // ───────────────────────────────────────────────────────────────────
@@ -12,6 +13,7 @@
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
+use bots_tui::components::button_look::{button_cells, Shows};
 use bots_tui::components::question_card::open_line;
 use bots_tui::components::schedule_line::{schedule_line, unread_line};
 use bots_tui::components::timeline_event::{day_line, event_line};
@@ -105,6 +107,13 @@ fn card_entry() -> Entry {
     })
 }
 
+/// The words of an answer drawn as a button in one of its looks.
+fn button_entry(name: &'static str, shows: Shows) -> Entry {
+    entry("button_look", name, 1, move |_, look, _| {
+        vec![button_cells(look, Line::from("  1  Yes  "), 1..10, shows)]
+    })
+}
+
 /// One run's head row in the given state.
 fn event_entry(name: &'static str, word: &'static str, reason: Option<&'static str>) -> Entry {
     entry("timeline_event", name, 1, move |state, look, width| {
@@ -118,7 +127,32 @@ fn event_entry(name: &'static str, word: &'static str, reason: Option<&'static s
 
 /// Every state of the timeline parts this file owns, one entry per state of each component.
 pub fn entries() -> Vec<Entry> {
+    let rest = Shows {
+        stands_out: true,
+        ..Shows::default()
+    };
+    let over = Shows { over: true, ..rest };
+    let chosen = Shows {
+        chosen: true,
+        ..rest
+    };
+    let pressed = Shows {
+        pressed: true,
+        ..over
+    };
     vec![
+        button_entry("rest", rest),
+        button_entry("under the pointer", over),
+        button_entry("chosen", chosen),
+        button_entry("pressed", pressed),
+        // A word of the footer shows no button until the pointer stands on it.
+        button_entry(
+            "a word under the pointer",
+            Shows {
+                over: true,
+                ..Shows::default()
+            },
+        ),
         entry("schedule_line", "scheduled", 1, |state, look, width| {
             let schedule = ScheduleEntry {
                 summary: Some("every day at 09:00".to_string()),

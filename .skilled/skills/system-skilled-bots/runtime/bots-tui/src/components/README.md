@@ -20,7 +20,7 @@ The parts fall into kinds by what they build. A row part builds one line of a li
 
 On a terminal whose look draws surfaces, the parts also give the frame its depth. A part that draws on a plane names it through `Look::on`, one of the raised, selection or ask surfaces, so the roles it asks for resolve against that plane's pair, a pair of six colours: the fill and the five inks chosen against it. The sheet still names a chrome surface and the ask draws through its pair, but no part paints the chrome fill. The header line and the status bar draw on the page with no fill. The ruled sheet lifts no plane but the selection band behind a picked row, and its other fill is the band behind the operator's chat line. The surfaces draw only at 256 colours and truecolor, so a 16-colour, mono or `--ascii` frame keeps the page and every part draws as it did. No part names a fill value of its own.
 
-`mod.rs` declares the 34 part files and holds `clip_spans`, the styled cut that the row parts share.
+`mod.rs` declares the 35 part files and holds `clip_spans`, the styled cut that the row parts share.
 
 ---
 
@@ -63,6 +63,7 @@ The folder is flat. Every Rust file below holds one part, and `mod.rs` is the ro
 src/components/
 ├── mod.rs              # the library root and clip_spans, the styled cut the row parts share
 ├── activity_row.rs     # one activity row: the focus mark, the state marker and three columns
+├── button_look.rs      # how the cells of a button draw at rest, under the pointer, chosen and pressed
 ├── composer.rs         # the chat composer: draft rows, caret, the plain rule above them that counts hidden rows, and the bare row a short body draws
 ├── detail_block.rs     # the shown conversation's fields, docked under the transcript
 ├── elsewhere_page.rs  # the page of a question that waits in another repository, with the commands that open it
@@ -131,7 +132,8 @@ src/components/
 | `status_mark.rs` | `marker`, `state_color` | The one place a `RunState` becomes a character and the one place it becomes a style, so a state reads the same in every list. |
 | `empty_state.rs` | `note_line`, `chat_empty_lines`, `CHAT_NO_BOTS`, `CHAT_NO_BOT`, `CHAT_EMPTY_NOTE` | The fixed words the page draws when it holds nothing, so one state reads the same wherever it shows. |
 | `first_run.rs` | `first_run_body` | The page drawn while the repository holds no bot, naming the setup command and the one gap the reader can close. |
-| `footer_keys.rs` | `labels`, `bar_line`, `draw` | The chip and the keys of the place the screen is in, the most needed key first. `key_fit.rs` decides what a narrow bar shortens and drops. The status line stands at its right end. |
+| `button_look.rs` | `button_cells`, `Shows` | Draws some cells of a line as a button. A look with fills puts one behind the words, and one without them turns the blank at each end into a bracket. |
+| `footer_keys.rs` | `labels`, `bar_line`, `draw`, `footer_buttons`, `key_at` | The chip and the keys of the place the screen is in, the most needed key first. `key_fit.rs` decides what a narrow bar shortens and drops. The status line stands at its right end. |
 
 ---
 
@@ -166,7 +168,7 @@ Expected result: the run prints each component name, each state name and the dra
 
 The gallery holds five checks:
 
-- `every_component_has_every_state` compares the `STATES` table with the files on disk, so a file without a row, a row without a file, a wrong count and a state drawn twice all fail. The table names 130 states across 34 component files.
+- `every_component_has_every_state` compares the `STATES` table with the files on disk, so a file without a row, a row without a file, a wrong count and a state drawn twice all fail. The table names 131 states across 35 component files.
 - `every_state_draws` draws each entry into a test terminal a margin larger than its area, so a blank state and a draw that lands outside its area both fail.
 - `every_key_reaches_a_cell` moves one line of the style sheet at a time and fails when no drawn state changes, so a key that no part reads is named.
 - `gallery_shows_every_component` prints and writes the frames.

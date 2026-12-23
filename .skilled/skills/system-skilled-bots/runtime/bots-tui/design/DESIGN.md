@@ -57,6 +57,8 @@ Each row is one ink of the dark sheet. **Ink** is the field name in `Inks`. **He
 | Question Band | `question_band` | `#3a2a24` | 236 | DEFAULT | The band behind the ANSWER mode chip |
 | Card Surface | `card_surface` | `#211e1d` | 234 | DEFAULT | The surface a decision card draws on |
 | Error Surface | `error_surface` | `#221a1a` | 234 | DEFAULT | The surface an error outcome block draws on |
+| Button | `button` | `#332f2d` | 236 | DEFAULT | The fill behind a button at rest |
+| Button Lit | `button_lit` | `#4a4441` | 239 | DEFAULT | The fill behind the chosen button and the one under the pointer |
 
 The selection band is a surface, not an ink: the picked row stands on `#2a2726` (256 index 235) across the pane. The 16-colour tier draws in the reader's own palette, so it holds no orange and no band: what waits on you falls back to RED and tells itself from a failure by its `?` glyph and its weight, and the picked row draws in reverse video.
 

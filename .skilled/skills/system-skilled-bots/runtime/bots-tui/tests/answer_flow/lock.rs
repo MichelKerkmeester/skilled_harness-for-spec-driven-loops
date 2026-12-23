@@ -6,11 +6,13 @@
 
 use serde_json::json;
 
+use super::click::{answer, cell, click, footer_send, open_with_mouse, slide};
 use super::support::*;
 use bots_tui::keys::Key;
 use bots_tui::model::{ChangedFile, RunChange, RunDetail};
+use bots_tui::screens::buttons::buttons;
 use bots_tui::state::card::Answer;
-use bots_tui::state::Phase;
+use bots_tui::state::{Button, Phase, State};
 
 /// A long command is read page by page. No key takes a yes before, the last page chooses nothing and
 /// the key that reads never sends.
@@ -42,6 +44,33 @@ fn a_yes_waits_for_the_last_row() {
     );
     press(&mut state, Key::Char('1'));
     assert!(sent(&press(&mut state, Key::Enter)).is_some());
+}
+
+/// A click takes no yes before the last row either: the answer is no button until then, and the
+/// card keeps saying what is left. A No is one from the start.
+#[test]
+fn a_click_on_a_locked_yes_does_nothing() {
+    let mut state = open_with_mouse(long_permission());
+    let live = |state: &State, is: &dyn Fn(&Button) -> bool| {
+        buttons(state).iter().any(|(button, _)| is(button))
+    };
+    assert!(!live(&state, &answer(1)) && !live(&state, &answer(2)));
+    let (no_column, no_row) = cell(&state, answer(3));
+    let left = card(&state).unread();
+    assert!(left.is_some());
+    for up in 1..=2 {
+        let at = (no_column, no_row - up);
+        assert!(slide(&mut state, at, at).is_empty());
+        assert_eq!(card(&state).chosen(), None);
+        assert_eq!(card(&state).unread(), left);
+    }
+    assert!(text(&state).contains("more"), "{}", text(&state));
+    while card(&state).unread().is_some() {
+        press(&mut state, Key::Enter);
+    }
+    click(&mut state, answer(1));
+    assert_eq!(card(&state).chosen(), Some(Answer::Yes));
+    assert!(sent(&click(&mut state, footer_send)).is_some());
 }
 
 /// A No needs no reading, because it approves nothing.

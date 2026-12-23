@@ -16,14 +16,16 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
+use crate::components::button_look::{button_cells, Shows};
 use crate::components::clip_spans;
 use crate::components::key_fit::fit_keys;
 use crate::components::status_line::without_speaker;
 use crate::keys::{Action, Context, FooterLine, Key, KeyMatch, Row};
 use crate::layout::chat::card_once_seen;
 use crate::state::card::{Answer, Arrows, Card, Change, Clock, Enter, Esc, Sort};
-use crate::state::State;
+use crate::state::{Button, State};
 use crate::style::look::{Look, Tier};
+use crate::style::metrics::LIVE_PANEL_FROM;
 use crate::style::sheet::{ARROWS_CHOOSE, ARROWS_MOVE, ARROWS_SCROLL, ARROWS_UNTIL, SHEET};
 
 // ───────────────────────────────────────────────────────────────────
@@ -624,16 +626,7 @@ fn card_place(state: &State, card: &Card) -> Place {
         }
         Enter::Send(_) => {
             let chosen = card.chosen();
-            let mut words = match chosen {
-                Some(Answer::Yes) => "Enter Send Yes".to_string(),
-                Some(Answer::Standing) => format!("Enter Send Yes for {} h", card.hours()),
-                Some(Answer::No) => "Enter Send No".to_string(),
-                Some(Answer::Other | Answer::Own) => "Enter Send your words".to_string(),
-                _ => format!("Enter Send {}", card.chosen_number().unwrap_or(1)),
-            };
-            if card.sends_again() {
-                words.push_str(" again");
-            }
+            let words = format!("Enter {}", card.send_words());
             let until = (chosen == Some(Answer::Standing)).then(|| silent(ARROWS_UNTIL));
             answers(vec![
                 enter(words),
@@ -786,7 +779,7 @@ fn fit(state: &State, width: usize, status: &[(String, Style)]) -> (Bar, StatusA
 }
 
 /// Click targets use the displayed text, including the bot name or armed answer.
-fn hint_spans(area: Rect, bar: &Bar) -> Vec<(u16, u16, Option<Key>)> {
+fn hint_spans(area: Rect, bar: &Bar) -> Vec<(u16, u16, &Hint)> {
     let mut at = usize::from(area.x) + 1 + bar.chip.as_ref().map_or(0, |chip| chip.width());
     let mut spans = Vec::new();
     for (index, hint) in bar.hints.iter().enumerate() {
@@ -798,28 +791,62 @@ fn hint_spans(area: Rect, bar: &Bar) -> Vec<(u16, u16, Option<Key>)> {
         spans.push((
             u16::try_from(start).unwrap_or(u16::MAX),
             u16::try_from(at).unwrap_or(u16::MAX),
-            hint.key,
+            hint,
         ));
     }
     spans
 }
 
-/// The key a click on the status bar names, when the cell holds a key whose words act the same
-/// way in every row that draws them.
-pub fn key_at(state: &State, column: u16, row: u16) -> Option<crate::keys::Key> {
+/// The row of the status bar and the bar it draws now, absent where the frame has no such row.
+fn drawn_bar(state: &State) -> Option<(Rect, Bar)> {
     let band =
         crate::layout::frame::bands(Rect::new(0, 0, state.size.cols, state.size.rows)).footer;
-    if row != band.y || band.height == 0 {
+    if band.height == 0 {
         return None;
     }
     let look = plain_look();
-    let status =
-        crate::components::status_line::bar_parts(state, &look, usize::from(band.width), None);
-    let (bar, _) = fit(state, usize::from(band.width), &status);
+    // The hints make room for a warning the header line hands over, as they do when they draw.
+    let warning = handed_over(state, &look);
+    let status = crate::components::status_line::bar_parts(
+        state,
+        &look,
+        usize::from(band.width),
+        warning.as_deref(),
+    );
+    Some((band, fit(state, usize::from(band.width), &status).0))
+}
+
+/// The warning a drawn header line has no room for. A view without that line hands none over.
+fn handed_over(state: &State, look: &Look) -> Option<String> {
+    let cols = state.size.cols;
+    if state.run_sheet() || (state.live.is_some() && cols < LIVE_PANEL_FROM) {
+        return None;
+    }
+    crate::components::header::top_bar(state, cols, look).overflow
+}
+
+/// The hints a click can press, with their cells.
+pub fn footer_buttons(state: &State) -> Vec<(Button, Rect)> {
+    let Some((band, bar)) = drawn_bar(state) else {
+        return Vec::new();
+    };
+    hint_spans(band, &bar)
+        .into_iter()
+        .filter_map(|(start, end, hint)| {
+            let cells = Rect::new(start, band.y, end.saturating_sub(start), 1);
+            Some((Button::Footer(hint.key?, hint.label.clone()), cells))
+        })
+        .collect()
+}
+
+/// The key a click on the status bar names, when the cell holds a key whose words act the same
+/// way in every row that draws them.
+pub fn key_at(state: &State, column: u16, row: u16) -> Option<crate::keys::Key> {
+    let (band, bar) = drawn_bar(state).filter(|(band, _)| row == band.y)?;
     hint_spans(band, &bar)
         .into_iter()
         .find(|(start, end, _)| column >= *start && column < *end)
-        .and_then(|(_, _, key)| key)
+        .and_then(|(_, _, hint)| hint.key)
 }
 
 /// Draws the status bar: the mode chip, then the mode's keys, then the status line at the right
@@ -866,14 +893,28 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &State, look: &Look, status: &
         let split = hint.label.find(' ').unwrap_or(hint.label.len());
         let (key, words) = hint.label.split_at(split);
         let key_style = if index == 0 { primary } else { plain };
-        spans.push(Span::styled(key, key_style));
-        spans.push(Span::styled(words, secondary));
+        spans.push(Span::styled(key.to_string(), key_style));
+        spans.push(Span::styled(words.to_string(), secondary));
     }
     let mut line = Line::from(spans);
     if let Some((at, parts)) = status {
         line.push_span(Span::raw(" ".repeat(at.saturating_sub(line.width()))));
         for (text, style) in parts {
             line.push_span(Span::styled(text, style));
+        }
+    }
+    if let Some(over @ Button::Footer(key, words)) = state.hover.as_ref() {
+        let armed = state.armed.as_ref().and_then(|armed| armed.button.as_ref());
+        let shows = Shows {
+            over: true,
+            pressed: armed == Some(over),
+            ..Shows::default()
+        };
+        for (start, end, hint) in hint_spans(area, &bar) {
+            if hint.key == Some(*key) && hint.label == *words {
+                let cells = usize::from(start - area.x)..usize::from(end - area.x);
+                line = button_cells(look, line, cells, shows);
+            }
         }
     }
     frame.render_widget(Paragraph::new(line), area);

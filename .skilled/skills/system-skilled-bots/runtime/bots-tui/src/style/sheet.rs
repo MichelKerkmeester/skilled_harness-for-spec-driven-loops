@@ -86,6 +86,10 @@ pub const SHEET: Sheet = Sheet {
         // The surface an error outcome block draws on, a shade under the page so the block reads
         // raised and its reason reads as the page's own trouble.
         error_surface: tiers(DEFAULT, idx(234), hex("#221a1a")),
+        // A button lies one step over the card it stands on, and a second step up once the pointer
+        // or the choice is on it.
+        button: tiers(DEFAULT, idx(236), hex("#332f2d")),
+        button_lit: tiers(DEFAULT, idx(239), hex("#4a4441")),
     },
 
     // Roles: the ink a part is drawn in, then its weights.
@@ -661,6 +665,8 @@ mod tests {
             ("question_band", inks.question_band, 236, (0x3a, 0x2a, 0x24)),
             ("card_surface", inks.card_surface, 234, (0x21, 0x1e, 0x1d)),
             ("error_surface", inks.error_surface, 234, (0x22, 0x1a, 0x1a)),
+            ("button", inks.button, 236, (0x33, 0x2f, 0x2d)),
+            ("button_lit", inks.button_lit, 239, (0x4a, 0x44, 0x41)),
         ] {
             assert_eq!(ink.c256, Color::Indexed(c256), "{name} at 256 colours");
             assert_eq!(
@@ -725,6 +731,8 @@ mod tests {
             inks.question_band,
             inks.card_surface,
             inks.error_surface,
+            inks.button,
+            inks.button_lit,
         ] {
             for word in [
                 Color::Cyan,

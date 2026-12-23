@@ -29,7 +29,22 @@ pub enum Msg {
         /// The wheel turned up, away from the operator.
         up: bool,
     },
-    /// A left click under `--mouse`, at a cell of the frame.
+    /// The left button went down under `--mouse`, at a cell of the frame.
+    Press {
+        /// The cell's column.
+        column: u16,
+        /// The cell's row.
+        row: u16,
+    },
+    /// The pointer moved with no button held under `--mouse`, to a cell of the frame.
+    Point {
+        /// The cell's column.
+        column: u16,
+        /// The cell's row.
+        row: u16,
+    },
+    /// A left click under `--mouse`, at a cell of the frame: the act itself, whatever the press
+    /// before it armed.
     Click {
         /// The cell's column.
         column: u16,
@@ -43,8 +58,13 @@ pub enum Msg {
         /// The cell's row.
         row: u16,
     },
-    /// The left button came up under `--mouse`.
-    Release,
+    /// The left button came up under `--mouse`, at a cell of the frame.
+    Release {
+        /// The cell's column.
+        column: u16,
+        /// The cell's row.
+        row: u16,
+    },
     /// The files the at-sign list asked for, relative to the start folder.
     FilesListed {
         /// The open the listing answers.

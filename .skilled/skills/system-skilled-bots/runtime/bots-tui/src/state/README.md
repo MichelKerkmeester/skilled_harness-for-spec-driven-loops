@@ -39,6 +39,7 @@ state/
 ├── overlay.rs  # the answer panel's data, rows and grant expiry
 ├── palette.rs  # the command menu and its entries
 ├── permissions.rs # the page of standing permissions and the page of another repository
+├── pointer.rs  # the buttons by name and what the left button went down on
 ├── status.rs   # the status line, outcome marks, toasts and counts
 ├── tabs.rs     # the ordered open-bot tabs, active id and per-bot page snapshots
 ├── timeline.rs # the bot page timeline view and its rows
@@ -64,9 +65,10 @@ state/
 | `overlay.rs` | `Overlay`, `OverlayView`, `Phase`, `Sent`, `Given`, `TakeBackOffer`, `State::take_back_offer`, `State::permission_kept`, `State::card_facts`, `State::note_read`, `State::was_read`, `State::card_answer`, `bypass_expiry` |
 | `palette.rs` | `Palette`, `Palette::confirming`, `Command`, `MenuEntry`, `Command::name`, `menu_bot`, `palette_listed`, `palette_armed`, `expired_count`, `initials_at`, `pass_offer`, `PASS_HOURS` |
 | `permissions.rs` | `PermissionsPage`, `TakenBack`, `Listed`, `ElsewherePage`, `Folder`, `is_active`, `is_pass`, `at_work_on`, `waiting_there`, `commands` |
+| `pointer.rs` | `Button`, `Armed` |
 | `status.rs` | `FINISHED_MS`, `Finished`, `Announced`, `Toast`, `TOAST_MS`, `StatusLine`, `Source`, `Outcome`, `AnsweredRow`, `LastSaid`, `is_notice`, `read_failure_text`, `open_count`, `bot_count`, `working_count`, `finished_run`, `spinner_moving`, `first_run` |
 
-`mod.rs` declares the fifteen modules and re-exports what the rest of the crate names. `card`, `permissions` and `status` are public modules, so the reducer names `state::status::Toast`, and the other twelve are private and reached through their re-exports. The helpers another folder calls stay `pub(crate)`: `utc`, `history_preview`, `detail_open`, `newest_run`, `working_run` and `palette_keys`. The helpers only this folder calls are `pub(super)`, among them `stack_of`, `stack_with`, `help_stack`, `cond_with`, `help_labels`, `palette_needle`, `entry_at_word_start` and `entry_inside_word`, and `mod.rs` re-exports `stack_of`, `help_stack` and `cond_with` privately.
+`mod.rs` declares the sixteen modules and re-exports what the rest of the crate names. `card`, `permissions` and `status` are public modules, so the reducer names `state::status::Toast`, and the other thirteen are private and reached through their re-exports. The helpers another folder calls stay `pub(crate)`: `utc`, `history_preview`, `detail_open`, `newest_run`, `working_run` and `palette_keys`. The helpers only this folder calls are `pub(super)`, among them `stack_of`, `stack_with`, `help_stack`, `cond_with`, `help_labels`, `palette_needle`, `entry_at_word_start` and `entry_inside_word`, and `mod.rs` re-exports `stack_of`, `help_stack` and `cond_with` privately.
 
 ### The state, the remote payload and the pane view
 

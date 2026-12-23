@@ -47,9 +47,11 @@ use crate::ids::{EpochMs, Surface};
 use crate::keys::{self, Action, Context, Key};
 use crate::layout::chat::{chat_max_scroll, viewer_max};
 use crate::screens::bot_panel::Hit;
+use crate::screens::buttons::button_at;
 use crate::state::{
-    cond, context_stack, detail_open, history_preview, ChatMode, Effect, ExitHint, HistorySearch,
-    Msg, NoticeKey, Size, State, Toast, TranscriptSearch, Zone, EXIT_HINT_MS, TOAST_MS,
+    cond, context_stack, detail_open, history_preview, Armed, Button, ChatMode, Effect, ExitHint,
+    HistorySearch, Msg, NoticeKey, Size, State, Toast, TranscriptSearch, Zone, EXIT_HINT_MS,
+    TOAST_MS,
 };
 use crate::text::draft::{byte_at, draft_byte, line_end};
 
@@ -111,7 +113,9 @@ pub fn update(state: &mut State, msg: Msg) -> Vec<Effect> {
             | Msg::Click { .. }
             | Msg::MultiClick { .. }
             | Msg::Drag { .. }
-            | Msg::Release
+            | Msg::Press { .. }
+            | Msg::Point { .. }
+            | Msg::Release { .. }
     );
     let selected = state
         .selection
@@ -319,10 +323,10 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             on_click(state, column, row)
         }
         Msg::Drag { column, row } => {
+            state.pointer = Some((column, row));
             on_drag(state, column, row);
             Vec::new()
         }
-        // A release ends the drag and copies what it selected, as Claude Code copies on release.
         Msg::FilesListed { id, files } => {
             if let Some(list) = state.file_list.as_mut().filter(|list| list.id == id) {
                 list.files = Some(files);
@@ -330,14 +334,17 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             }
             Vec::new()
         }
-        Msg::Release => {
-            let dragged = state.press.take().is_some();
-            if dragged {
-                copy_selection(state)
-            } else {
-                Vec::new()
-            }
+        Msg::Press { column, row } => {
+            on_press(state, column, row);
+            Vec::new()
         }
+        Msg::Point { column, row } => {
+            state.pointer = Some((column, row));
+            Vec::new()
+        }
+        // A release ends the drag and copies what it selected, as Claude Code copies on release.
+        // Without a drag it is the click the press began.
+        Msg::Release { column, row } => on_release(state, column, row),
         Msg::OpenAt { column, row } => {
             mark_touched(state);
             open_at(state, column, row)
@@ -428,6 +435,11 @@ fn reduce(state: &mut State, msg: Msg) -> Vec<Effect> {
             } else {
                 crate::state::Focus::Unfocused
             };
+            // The pointer may be anywhere by the time the window is used again.
+            if !focused {
+                state.pointer = None;
+                state.armed = None;
+            }
             Vec::new()
         }
         Msg::Tick { now } => on_tick(state, now),
@@ -730,6 +742,66 @@ fn on_wheel(state: &mut State, up: bool) -> Vec<Effect> {
     Vec::new()
 }
 
+/// The left button went down. It arms the button under it, or marks where a drag begins, and does
+/// nothing else until the button comes up.
+fn on_press(state: &mut State, column: u16, row: u16) {
+    mark_touched(state);
+    state.selection = None;
+    state.pointer = Some((column, row));
+    let button = button_at(state, column, row);
+    // A drag that began on a button is a hand taking its press back and selects nothing.
+    state.press = match button {
+        None => press_cell(state, column, row),
+        Some(_) => None,
+    };
+    // A press that came too soon was never meant for the button, so it arms none.
+    let held = button.is_some() && state.press_held;
+    state.armed = (!held).then_some(Armed {
+        cell: (column, row),
+        button,
+    });
+}
+
+/// The left button came up. It copies what a drag selected, or else acts where it went down: on the
+/// same button, or on the same cell, tab or line of the bots panel.
+fn on_release(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
+    let armed = state.armed.take();
+    let dragged = state.press.take().is_some();
+    if dragged && state.selection.is_some() {
+        return copy_selection(state);
+    }
+    let Some(armed) = armed else {
+        return Vec::new();
+    };
+    let button = button_at(state, column, row);
+    if button != armed.button {
+        return Vec::new();
+    }
+    let (from, to) = (armed.cell, (column, row));
+    if button.is_none() && from != to && !same_target(state, from, to) {
+        return Vec::new();
+    }
+    mark_touched(state);
+    state.selection = None;
+    on_click(state, column, row)
+}
+
+/// Whether two cells belong to the same line of the bots panel or to the same tab, so a hand that
+/// shakes between the press and the release still clicks.
+fn same_target(state: &State, from: (u16, u16), to: (u16, u16)) -> bool {
+    let line = |cell: (u16, u16)| panel_hit_at(state, cell.0, cell.1);
+    if let Some(hit) = line(from) {
+        return line(to) == Some(hit);
+    }
+    let look = plain_look().titled(state.title_row());
+    let area = crate::layout::frame::body_rect(state);
+    let tab = |cell: (u16, u16)| {
+        crate::screens::bot_page::strip_at(state, &look, area, cell.0, cell.1)
+            .filter(|_| !state.list_shown())
+    };
+    tab(from).is_some_and(|hit| tab(to) == Some(hit))
+}
+
 /// A left click: on a footer key hint it runs that key, on the bots panel it shows a bot or folds a
 /// quiet group, and on the page's own rows it acts as the page's keys would.
 ///
@@ -744,6 +816,7 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     let one_view = state.one_view();
     let page_drawn = !state.list_shown();
     // The card is read before the keys move, because the rows it stands in follow the zone.
+    let pressed = button_at(state, column, row).filter(|_| !state.press_held);
     let look = plain_look().titled(state.title_row());
     let area = crate::layout::frame::body_rect(state);
     let answer = crate::screens::bot_page::card_answer_at(state, &look, area, column, row)
@@ -766,7 +839,7 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     if !state.too_small() {
         if let Some(key) = crate::components::footer_keys::key_at(state, column, row) {
             // The first click can put another hint under the pointer, which nobody chose to press.
-            if state.click_repeats {
+            if state.press_held {
                 return Vec::new();
             }
             return update(state, Msg::Key(key));
@@ -812,8 +885,13 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
             };
         }
     }
-    // A click on an answer chooses it and never sends, and one on a question at rest opens it with
-    // nothing chosen.
+    // A click on an answer chooses it, and only one on `Send` sends it. One on a question at rest
+    // opens it with nothing chosen.
+    match pressed {
+        Some(Button::Send(_)) => return on_overlay_action(state, Action::CardEnter),
+        Some(Button::Change(_)) => return on_overlay_action(state, Action::CardEsc),
+        _ => {}
+    }
     if let Some((id, number)) = answer {
         return self::overlay::click_answer(state, id, number);
     }
@@ -1657,7 +1735,7 @@ mod tests {
         let drag = |state: &mut State| {
             update(state, Msg::Click { column: 1, row: 4 });
             update(state, Msg::Drag { column: 40, row: 8 });
-            update(state, Msg::Release)
+            update(state, Msg::Release { column: 0, row: 0 })
         };
         assert!(state.list_shown());
         assert!(drag(&mut state).is_empty());
@@ -1697,7 +1775,7 @@ mod tests {
                     row: 21,
                 },
             );
-            update(&mut state, Msg::Release)
+            update(&mut state, Msg::Release { column: 0, row: 0 })
         };
         let bare = copy(false);
         assert!(matches!(&bare[..], [Effect::Copy { .. }]), "{bare:?}");

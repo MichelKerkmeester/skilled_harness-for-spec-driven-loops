@@ -14,7 +14,9 @@ use serde_json::json;
 use bots_tui::ids::{BotId, ItemId};
 use bots_tui::keys::Key;
 use bots_tui::layout::chat::card_drawn;
-use bots_tui::model::{ActivityGroup, ActivityRow, CheckoutScope, InboxItem, RunDetail, RunState};
+use bots_tui::model::{
+    ActivityGroup, ActivityRow, CheckoutScope, InboxItem, ListenerRow, RunDetail, RunState,
+};
 use bots_tui::state::card::Answer;
 use bots_tui::state::{
     AnswerOk, ChatMode, Effect, FailKind, Msg, Payload, Read, ReadError, Scope, State, Verb, Zone,
@@ -720,13 +722,53 @@ fn a_double_click_on_the_footer_sends_nothing() {
     frame(&mut state);
     assert_eq!(chosen(&state), Some(Answer::Yes));
     assert_eq!(key_at(&state, column, row), Some(Key::Enter));
-    state.click_repeats = true;
+    state.press_held = true;
     let effects = update(&mut state, Msg::Click { column, row });
     assert!(!writes(&effects), "{effects:?}");
     assert_eq!(chosen(&state), Some(Answer::Yes));
-    state.click_repeats = false;
+    state.press_held = false;
     let effects = update(&mut state, Msg::Click { column, row });
     assert_eq!(sent(&effects).len(), 1, "a click of its own sends");
+}
+
+/// The words under the pointer are the words that act, also where a header line too narrow for its
+/// warning hands that warning to the footer and the hints make room for it.
+#[test]
+fn a_footer_hint_is_pressed_on_the_cells_it_draws() {
+    use bots_tui::components::footer_keys::footer_buttons;
+    use bots_tui::components::header::top_bar;
+    use bots_tui::state::Button;
+    use bots_tui::style::look::{Look, Tier};
+    use bots_tui::style::sheet::SHEET;
+    let look = Look::new(&SHEET, Tier::C16, false, false);
+    let mut handed_over = 0;
+    for cols in 24..=120 {
+        let mut state = page(vec![item(ASKED, "hello", permission())]);
+        state.mouse = true;
+        state.size.cols = cols;
+        state.status.rows.listeners = ["slack", "telegram", "discord", "email", "webhook"]
+            .map(|channel| ListenerRow {
+                channel: channel.to_string(),
+                state: "down".to_string(),
+                ..ListenerRow::default()
+            })
+            .to_vec();
+        handed_over += usize::from(top_bar(&state, cols, &look).overflow.is_some());
+        let screen = drawn(&state);
+        let last: Vec<char> = screen.lines().last().expect("a footer").chars().collect();
+        for (button, cells) in footer_buttons(&state) {
+            let Button::Footer(_, words) = &button else {
+                panic!("{button:?} is not a hint");
+            };
+            let shown: String = last
+                .iter()
+                .skip(usize::from(cells.x))
+                .take(usize::from(cells.width))
+                .collect();
+            assert_eq!(&shown, words, "{cols} columns: {last:?}");
+        }
+    }
+    assert!(handed_over > 0, "no width handed the warning over");
 }
 
 /// A refusal given elsewhere is a no, whatever word stands in it.

@@ -258,7 +258,8 @@ The title of the run detail, 80 and 32 columns:
 **The shape of a card is picked once**, when it opens and again when the window changes its size. It is picked for the tallest state the card can take. A choice, typed words or a new last line never change the shape and never move the evidence or an answer. One exception: a yes chosen while no row of the command is on the screen brings the command back, since the last line says that exactly this is run. It comes back at the moment the yes is chosen, and again when the window changes its size. After that the text scrolls as before, so the person may scroll the command away and still send. The fields beside a command do not count as the command.
 - Under the answers stand rows that are always there: four in the box at 80 columns, else as many as the longest last line needs and two for words. They hold a blank row and the last line, or your words, a blank row and the last line. What is not used stays blank.
 - In the box the line for words shows two rows and then scrolls inside itself. In the window it also takes the rows that are free, up to six.
-- A second click within the double click time (500 ms) chooses nothing new.
+- A second click within the double click time (500 ms) chooses nothing new and sends nothing.
+- With the mouse the answers are buttons and a row with `Send` and `Change` stands under them. Where that row has no room the hint in the footer sends.
 - A window of 80 by 24 has 18 rows for the page. A card drawn below with more than 18 rows stands as a box only in a taller window. At 80 by 24 the same rows take the window, as drawn in section 2.8.
 
 **Fewer rows than a card needs.** From 80 columns the question then takes the window, as below 80. If that is not enough, this goes, in this order:
@@ -409,7 +410,9 @@ A short value that wraps under its field name in `Details` needs no number. It g
 | `←→` | nothing | on row 2 the end of the permission | move the caret |
 | `Ctrl+O` | opens or folds the evidence | the same | the same |
 | `Ctrl+T` | the steps of this run | the same | the same, the words are kept |
-| a click on an answer | chooses it and never sends | the same | the same |
+| a click on an answer | chooses it and sends nothing | the same | the same |
+| a click on `Send` | nothing, it is grey | sends | sends |
+| a click on `Change` | not drawn | lets go of the choice | lets go of the choice |
 
 - **The lock is only for a yes.** While a part of the question or of the evidence was not drawn yet, Yes and row 2 stand in `faint` and cannot be chosen by key, arrow or click. So nothing is chosen when the last page appears and the key that reads cannot send. No, `Something else` and `Esc` work at any time.
 - A row counts as read once it was drawn. No key jumps over rows here.

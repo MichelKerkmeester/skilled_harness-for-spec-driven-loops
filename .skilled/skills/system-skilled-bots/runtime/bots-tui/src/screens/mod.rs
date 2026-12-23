@@ -10,6 +10,8 @@
 pub mod bot_page;
 /// The bots panel: every bot once under the heading of its group, the quiet groups folded.
 pub mod bot_panel;
+/// The buttons on the screen and their cells.
+pub mod buttons;
 /// The live view: every step of the shown bot's run, over the page or over the whole screen.
 pub mod live_run;
 

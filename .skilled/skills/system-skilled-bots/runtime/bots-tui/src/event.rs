@@ -356,7 +356,7 @@ pub fn map_event(event: Event) -> Option<Msg> {
                     row: mouse.row,
                 })
             }
-            MouseEventKind::Down(MouseButton::Left) => Some(Msg::Click {
+            MouseEventKind::Down(MouseButton::Left) => Some(Msg::Press {
                 column: mouse.column,
                 row: mouse.row,
             }),
@@ -364,7 +364,14 @@ pub fn map_event(event: Event) -> Option<Msg> {
                 column: mouse.column,
                 row: mouse.row,
             }),
-            MouseEventKind::Up(MouseButton::Left) => Some(Msg::Release),
+            MouseEventKind::Up(MouseButton::Left) => Some(Msg::Release {
+                column: mouse.column,
+                row: mouse.row,
+            }),
+            MouseEventKind::Moved => Some(Msg::Point {
+                column: mouse.column,
+                row: mouse.row,
+            }),
             _ => None,
         },
     }
@@ -627,9 +634,16 @@ mod tests {
         );
         assert_eq!(
             map_event(at(MouseEventKind::Down(MouseButton::Left))),
-            Some(Msg::Click { column: 7, row: 0 })
+            Some(Msg::Press { column: 7, row: 0 })
         );
-        assert_eq!(map_event(at(MouseEventKind::Moved)), None);
+        assert_eq!(
+            map_event(at(MouseEventKind::Up(MouseButton::Left))),
+            Some(Msg::Release { column: 7, row: 0 })
+        );
+        assert_eq!(
+            map_event(at(MouseEventKind::Moved)),
+            Some(Msg::Point { column: 7, row: 0 })
+        );
         assert_eq!(
             map_event(at(MouseEventKind::Down(MouseButton::Right))),
             None

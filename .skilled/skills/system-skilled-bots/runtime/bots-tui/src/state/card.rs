@@ -1398,10 +1398,10 @@ impl Card {
         true
     }
 
-    /// A click on an answer chooses it and never sends. The second click of a double click, which
-    /// `repeats` marks, chooses nothing new.
-    pub fn click(&mut self, number: usize, repeats: bool) -> bool {
-        !repeats && self.choose(number)
+    /// A click on an answer chooses it and never sends. A press that came too soon to be meant for
+    /// it, which `held` marks, chooses nothing.
+    pub fn click(&mut self, number: usize, held: bool) -> bool {
+        !held && self.choose(number)
     }
 
     /// Whether a yes can be given now, so everything it needs was on the screen.
@@ -1602,6 +1602,25 @@ impl Card {
             }
         }
         enter
+    }
+
+    /// What is sent, in the words of the button and of the footer. A card with nothing to send yet
+    /// names no answer.
+    pub fn send_words(&self) -> String {
+        if !matches!(self.enter(), Enter::Send(_)) {
+            return "Send".to_string();
+        }
+        let mut words = match self.chosen() {
+            Some(Answer::Yes) => "Send Yes".to_string(),
+            Some(Answer::Standing) => format!("Send Yes for {} h", self.hours()),
+            Some(Answer::No) => "Send No".to_string(),
+            Some(Answer::Other | Answer::Own) => "Send your words".to_string(),
+            _ => format!("Send {}", self.chosen_number().unwrap_or(1)),
+        };
+        if self.sends_again() {
+            words.push_str(" again");
+        }
+        words
     }
 
     /// What `Esc` would do, for the footer.
@@ -2547,6 +2566,8 @@ pub struct Room {
     /// The rows and the cells for text of a box on the page, absent where the page is too narrow
     /// for one.
     pub page: Option<(usize, usize)>,
+    /// Whether the mouse can press the card, so its answers and what sends them are buttons.
+    pub buttons: bool,
 }
 
 /// The rows of the parts above the answers, measured by the code that draws them.
@@ -2580,6 +2601,8 @@ pub struct Shape {
     foot: usize,
     /// The fewest rows the evidence gets.
     least: usize,
+    /// Whether the row with the buttons that send the answer or let go of it stands at the foot.
+    buttons: bool,
 }
 
 /// What a card without room leaves out. Each level holds those before it, except that `NoLine`
@@ -2645,6 +2668,8 @@ pub struct Plan {
     /// Whether the last line has its rule. Without one it may be cut, since it only has the rows
     /// that could be spared.
     pub line_rule: bool,
+    /// Whether the row with the buttons stands under the last line.
+    pub buttons: bool,
     /// Whether the rule over the footer stands.
     pub footer_rule: bool,
     /// Whether the answer with a permission could stand whole when chosen. Hand it to
@@ -2654,7 +2679,25 @@ pub struct Plan {
 
 impl Card {
     /// Picks the shape of the card.
+    ///
+    /// The row with the buttons takes only a row that is free in that shape. A card without one
+    /// is sent from the footer, whose words work as a button too.
     pub fn shape(&self, body: Body, room: Room) -> Shape {
+        let shape = self.shape_without_buttons(body, room);
+        let with = Shape {
+            buttons: true,
+            ..shape
+        };
+        let card = self.unchosen();
+        let wanted = room.buttons && !self.is_over() && !self.opened;
+        let steady = shape.level <= Level::NoHeader;
+        if wanted && steady && card.height(body, &with, with.level, with.least, None) <= with.rows {
+            return with;
+        }
+        shape
+    }
+
+    fn shape_without_buttons(&self, body: Body, room: Room) -> Shape {
         // A choice would ask for rows of its own and so change the shape.
         let card = self.unchosen();
         let folded = body.evidence.min(FOLDED_ROWS);
@@ -2669,6 +2712,7 @@ impl Card {
                 level,
                 foot: card.box_foot(text),
                 least,
+                buttons: false,
             };
             (card.height(body, &shape, shape.level, least, None) <= rows).then_some(shape)
         };
@@ -2681,6 +2725,7 @@ impl Card {
                     level: *level,
                     foot: card.tallest_foot(room.window_text),
                     least,
+                    buttons: false,
                 };
                 (card.height(body, &shape, *level, least, None) <= shape.rows).then_some(shape)
             })
@@ -2713,6 +2758,7 @@ impl Card {
                 level: Level::CutAnswers,
                 foot: 0,
                 least: body.evidence.min(1),
+                buttons: false,
             })
     }
 
@@ -2867,6 +2913,7 @@ impl Card {
             gap: foot - line - words,
             line,
             line_rule: true,
+            buttons: shape.buttons,
             footer_rule: !shape.boxed,
             standing_fits: true,
         }
@@ -2932,6 +2979,7 @@ impl Card {
                 gap: spare - if line > 0 { line + 1 } else { 0 },
                 line,
                 line_rule: line > 0,
+                buttons: false,
                 footer_rule: level < Level::FewRules,
                 standing_fits,
             };
@@ -3085,7 +3133,8 @@ impl Card {
             + usize::from(rule)
             + body.under
             + usize::from(blank)
-            + answers;
+            + answers
+            + usize::from(shape.buttons);
         if shape.boxed {
             return content + 2 + shape.foot;
         }
@@ -4302,6 +4351,7 @@ mod tests {
             window_rows: rows,
             window_text: cols - 2,
             page: (cols >= 80).then(|| (rows.saturating_sub(6), cols - 32)),
+            buttons: false,
         }
     }
 
@@ -4335,6 +4385,7 @@ mod tests {
             + plan.gap
             + plan.line
             + line_rule
+            + usize::from(plan.buttons)
             + usize::from(plan.footer_rule)
     }
 

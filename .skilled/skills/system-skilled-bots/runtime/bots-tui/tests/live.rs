@@ -1433,7 +1433,7 @@ fn mouse_moves_only_the_steps() {
             update(&mut state, Msg::Click { column, row });
             update(&mut state, Msg::Drag { column: 60, row: 9 });
             assert_eq!((state.press, state.selection), (None, None));
-            update(&mut state, Msg::Release);
+            update(&mut state, Msg::Release { column: 0, row: 0 });
         }
     }
     assert_eq!(steps(&state), drawn);

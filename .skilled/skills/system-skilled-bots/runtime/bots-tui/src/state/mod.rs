@@ -41,6 +41,9 @@ pub mod status;
 /// The page of standing permissions and the page of another repository.
 pub mod permissions;
 
+/// The buttons on the screen and what the mouse does with them.
+mod pointer;
+
 /// The bots open as tabs above the page and the pages the inactive ones left behind.
 mod tabs;
 
@@ -112,6 +115,8 @@ pub use messages::{
 };
 
 pub use overlay::{bypass_expiry, Overlay, OverlayView, Phase, Receipt};
+
+pub use pointer::{Armed, Button};
 
 pub use palette::{
     ask_line, initials_at, menu_bot, palette_armed, palette_listed, pass_offer, pause_verb,
@@ -270,9 +275,11 @@ pub struct State {
     /// The questions the operator closed to write a message. Each one waits closed until the
     /// operator opens it again, so no read takes the keys back from what they write.
     pub closed_questions: Vec<ItemId>,
-    /// Whether the click being handled came right after another one on the same cell, measured on
-    /// the time of the presses. The clock of this state stands still between two ticks.
-    pub click_repeats: bool,
+    /// Whether the press being handled came too soon to be meant for the button under it: right
+    /// after another press, with the window just brought to the front, or on a button that only
+    /// just came to stand there. It is measured on the time of the presses, because the clock of
+    /// this state stands still between two ticks.
+    pub press_held: bool,
     /// The questions the operator put off with `Esc`, the one put off first at the front. The key to
     /// the next question shows each other one before it comes back to these.
     pub later_questions: Vec<ItemId>,
@@ -383,6 +390,12 @@ pub struct State {
     pub transcript_search: Option<TranscriptSearch>,
     /// The body cell the left button went down on, which a drag selects from.
     pub press: Option<(u16, u16)>,
+    /// The cell the pointer stands on, absent until it moved and while the window has no focus.
+    pub pointer: Option<(u16, u16)>,
+    /// The button under the pointer, as the last frame drew it.
+    pub hover: Option<Button>,
+    /// What the left button went down on, absent while it is up.
+    pub armed: Option<Armed>,
     /// The short line a copy leaves on the status row, until its time runs out.
     pub toast: Option<Toast>,
     /// Whether the menu's `print` ran, so a clean exit writes the shown conversation to the shell.
@@ -428,7 +441,7 @@ impl Default for State {
             timelines: Default::default(),
             question_owed: false,
             closed_questions: Default::default(),
-            click_repeats: false,
+            press_held: false,
             later_questions: Vec::new(),
             overlay: Default::default(),
             overlay_view: Default::default(),
@@ -477,6 +490,9 @@ impl Default for State {
             history_search: None,
             transcript_search: None,
             press: None,
+            pointer: None,
+            hover: None,
+            armed: None,
             toast: None,
             print_on_exit: false,
         }

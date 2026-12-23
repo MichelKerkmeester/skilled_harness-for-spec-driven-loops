@@ -2818,7 +2818,7 @@ fn tx_26_a_drag_selects_transcript_text_and_a_key_clears_it() {
                 row: y,
             },
         );
-        update(&mut state, Msg::Release);
+        update(&mut state, Msg::Release { column: 0, row: 0 });
         let selection = state.selection.expect("the drag selects");
         let frame = bots_tui::selection::frame(&state);
         assert_eq!(selection.text(&frame), "Three merges", "{cols}x{rows}");
@@ -2970,7 +2970,7 @@ fn tx_26_a_release_and_ctrl_shift_c_copy_the_selection() {
             row: y,
         },
     );
-    let effects = update(&mut state, Msg::Release);
+    let effects = update(&mut state, Msg::Release { column: 0, row: 0 });
     assert_eq!(
         effects,
         vec![Effect::Copy {
@@ -2984,7 +2984,7 @@ fn tx_26_a_release_and_ctrl_shift_c_copy_the_selection() {
         }]
     );
     // A release with no drag behind it copies nothing.
-    assert!(update(&mut state, Msg::Release).is_empty());
+    assert!(update(&mut state, Msg::Release { column: 0, row: 0 }).is_empty());
     // The tools' answer becomes a toast on the status row for its few seconds.
     update(
         &mut state,
@@ -3139,7 +3139,7 @@ fn tx_26_a_modified_click_opens_a_web_link_and_a_plain_click_selects_nothing() {
     }
     assert_eq!(
         press(KeyModifiers::NONE),
-        Some(Msg::Click { column: 3, row: 4 })
+        Some(Msg::Press { column: 3, row: 4 })
     );
     let mut transcript = fresh_transcript();
     transcript.messages.push(message(
@@ -3188,7 +3188,7 @@ fn tx_26_a_modified_click_opens_a_web_link_and_a_plain_click_selects_nothing() {
             row: y,
         },
     );
-    assert!(update(&mut state, Msg::Release).is_empty());
+    assert!(update(&mut state, Msg::Release { column: 0, row: 0 }).is_empty());
     assert_eq!(
         state.selection, None,
         "a plain click on a link selects nothing"
@@ -3268,7 +3268,7 @@ fn tx_26_a_drag_over_wrapped_turns_copies_the_message_text() {
         },
     );
     assert_eq!(
-        update(&mut state, Msg::Release),
+        update(&mut state, Msg::Release { column: 0, row: 0 }),
         vec![Effect::Copy {
             text: format!(
                 "Three merges: the lint fix, the changelog and the CI cache bump.\n\nSee {url} now."
@@ -3306,7 +3306,7 @@ fn tx_26_a_read_that_moves_the_text_under_a_selection_clears_it() {
     }
     land(&mut state, Surface::Chat, Payload::Chat(longer));
     assert_eq!(state.selection, None);
-    assert!(update(&mut state, Msg::Release).is_empty());
+    assert!(update(&mut state, Msg::Release { column: 0, row: 0 }).is_empty());
 }
 
 /// A transcript of `n` turns, each one line, numbered so a frame names which ones it draws.
@@ -4304,7 +4304,7 @@ fn tx_06_a_click_on_the_queued_line_focuses_the_composer_and_the_notice_keeps_it
     );
     assert_eq!(state.chat_view.mode, ChatMode::Typing, "the click focuses");
     assert_eq!(queued_text(&state).as_deref(), Some("waiting"));
-    update(&mut state, Msg::Release);
+    update(&mut state, Msg::Release { column: 0, row: 0 });
 
     update(&mut state, Msg::Key(Key::Esc));
     state.last_error = Some(StatusLine {
@@ -4374,7 +4374,7 @@ fn tx_18_a_drag_in_the_viewer_copies_its_line_beside_the_sidebar_too() {
                 row,
             },
         );
-        let effects = update(&mut state, Msg::Release);
+        let effects = update(&mut state, Msg::Release { column: 0, row: 0 });
         assert!(
             effects.iter().any(
                 |effect| matches!(effect, Effect::Copy { text } if text.contains("reply number 38"))
@@ -4399,7 +4399,7 @@ fn tx_18_clicks_in_the_viewer_leave_the_chat_window_and_esc_clears_its_selection
         for row in 2..rows - 3 {
             for column in [2, cols / 2] {
                 update(&mut state, Msg::Click { column, row });
-                update(&mut state, Msg::Release);
+                update(&mut state, Msg::Release { column: 0, row: 0 });
             }
         }
         assert!(
@@ -5146,7 +5146,7 @@ fn tx_28_a_click_or_a_failed_send_closes_the_list_and_a_stale_index_inserts_noth
             row: row as u16,
         },
     );
-    update(&mut state, Msg::Release);
+    update(&mut state, Msg::Release { column: 0, row: 0 });
     assert!(
         state.file_list.is_none(),
         "a composer click closes the list"

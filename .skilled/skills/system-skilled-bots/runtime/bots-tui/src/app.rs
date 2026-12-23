@@ -15,6 +15,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use ratatui::backend::{Backend, ClearType};
+use ratatui::layout::{Position, Rect};
 use ratatui::Terminal;
 
 use crate::cli::Program;
@@ -24,7 +25,8 @@ use crate::ids::ItemId;
 use crate::keys::Key;
 use crate::notify_osc::OscBackend;
 use crate::paste_burst::{CharDecision, FlushResult, PasteBurst};
-use crate::state::{Effect, Msg, Source, State, StatusLine};
+use crate::screens::buttons::{button_at, buttons};
+use crate::state::{Button, Effect, Focus, Msg, Source, State, StatusLine};
 use crate::Options;
 
 // ───────────────────────────────────────────────────────────────────
@@ -68,6 +70,10 @@ pub struct App<'t, B: Backend> {
     clipboard: crate::clipboard::Clipboard,
     /// The program that opens a web link, with any arguments before the link.
     opener: Vec<String>,
+    /// When the window last came to the front, absent until it did.
+    focused_at: Option<Instant>,
+    /// The buttons of the last whole frame, and since when each stands in its place.
+    stood: Vec<(Button, Rect, Instant)>,
     /// The last press: when, on which cell, and how many quick presses on that cell it ends.
     last_click: Option<(Instant, u16, u16, u8)>,
     /// The synchronized-output bracket each frame is drawn inside, absent on a test terminal.
@@ -93,6 +99,10 @@ impl From<bool> for Bell {
         }
     }
 }
+
+/// How long a button stands in its place, and a window at the front, before a press counts as meant
+/// for the button. A hand that was already on its way lands within it.
+const SETTLE: Duration = Duration::from_millis(300);
 
 /// How soon a second press on the same cell counts as a double-click, and a third as a triple.
 pub const MULTI_CLICK: Duration = Duration::from_millis(500);
@@ -167,6 +177,8 @@ impl<'t, B: Backend> App<'t, B> {
             working: Arc::new(AtomicBool::new(false)),
             burst: PasteBurst::default(),
             last_click: None,
+            focused_at: None,
+            stood: Vec::new(),
             clipboard: crate::clipboard::Clipboard::from_env(),
             opener: vec![if cfg!(target_os = "macos") {
                 "open".to_string()
@@ -419,11 +431,17 @@ impl<'t, B: Backend> App<'t, B> {
         // A quick second or third press on one cell is a double- or triple-click, reduced after
         // the press itself, so the press keeps every meaning a single click has.
         let multi = match msg {
-            Msg::Click { column, row } => {
-                let again = self.presses_footer_again(row, now);
+            Msg::Press { column, row } => {
+                let button = button_at(&self.state, column, row);
+                let too_soon = self.presses_too_soon(button.as_ref(), (column, row), now);
                 let multi = self.count_click(column, row, now);
-                self.state.click_repeats = again || multi.is_some();
-                multi
+                self.state.press_held = too_soon || multi.is_some();
+                // The words of a button are nothing to select.
+                multi.filter(|_| button.is_none())
+            }
+            Msg::Focus { focused: true } => {
+                self.focused_at = Some(now);
+                None
             }
             _ => None,
         };
@@ -431,6 +449,31 @@ impl<'t, B: Backend> App<'t, B> {
             return Some(code);
         }
         multi.and_then(|msg| self.handle(msg))
+    }
+
+    /// Whether a press came too soon to be meant for the button under it.
+    fn presses_too_soon(&self, button: Option<&Button>, cell: (u16, u16), now: Instant) -> bool {
+        let (column, row) = cell;
+        let Some(button) = button else {
+            return self.presses_footer_again(row, now);
+        };
+        let within = |at: Instant, time| now.saturating_duration_since(at) < time;
+        // The click that brings the window to the front is meant for the window. A terminal can
+        // send it before or after it says that it has focus.
+        let arrives = self.state.focus == Focus::Unfocused
+            || self.focused_at.is_some_and(|at| within(at, SETTLE));
+        // What sends can come to stand near the answer that was just chosen, so no press right
+        // after another one sends.
+        let after = matches!(button, Button::Send(_) | Button::Footer(Key::Enter, _))
+            && self
+                .last_click
+                .is_some_and(|(at, ..)| within(at, MULTI_CLICK));
+        // Messages that wait together are read before the next frame, so a button can have moved
+        // here while the screen still shows it, or another one, in the old place.
+        let stands = self.stood.iter().any(|(shown, cells, since)| {
+            shown == button && cells.contains(Position::new(column, row)) && !within(*since, SETTLE)
+        });
+        arrives || after || !stands || self.presses_footer_again(row, now)
     }
 
     /// Whether a press on the footer follows another one there too fast to be meant for a new hint.
@@ -780,6 +823,13 @@ impl<'t, B: Backend> App<'t, B> {
 
     /// Draws one frame and reports a terminal that refused it.
     fn try_draw(&mut self) -> std::io::Result<()> {
+        self.try_draw_at(Instant::now())
+    }
+
+    /// Draws one frame at `now`, which the buttons on it count their time from.
+    fn try_draw_at(&mut self, now: Instant) -> std::io::Result<()> {
+        let shown = buttons(&self.state);
+        self.state.hover = self.hovered(&shown);
         let state = &self.state;
         let opts = &self.opts;
         if let Some(bracket) = &self.bracket {
@@ -806,7 +856,41 @@ impl<'t, B: Backend> App<'t, B> {
         } else if let Some(card) = self.state.card.as_mut() {
             card.scrolled();
         }
+        // A button that moved or that says something else now starts its time anew.
+        let before = std::mem::take(&mut self.stood);
+        if whole {
+            self.stood = shown
+                .into_iter()
+                .map(|(button, cells)| {
+                    let since = before
+                        .iter()
+                        .find(|(was, at, _)| *was == button && *at == cells)
+                        .map_or(now, |(.., since)| *since);
+                    (button, cells, since)
+                })
+                .collect();
+        }
         Ok(())
+    }
+
+    /// The button under the pointer among the ones `shown`.
+    fn hovered(&self, shown: &[(Button, Rect)]) -> Option<Button> {
+        let (column, row) = self.state.pointer?;
+        shown
+            .iter()
+            .find(|(_, cells)| cells.contains(Position::new(column, row)))
+            .map(|(button, _)| button.clone())
+    }
+
+    /// Whether the pointer moved without leaving the button, or the empty place, it stands on, so
+    /// a new frame would draw the same cells.
+    fn hover_stays(&self) -> bool {
+        let shown: Vec<(Button, Rect)> = self
+            .stood
+            .iter()
+            .map(|(button, cells, _)| (button.clone(), *cells))
+            .collect();
+        self.hovered(&shown) == self.state.hover
     }
 }
 
@@ -980,6 +1064,8 @@ fn drive<B: Backend>(
                 return 1;
             }
         };
+        // A pointer sends a message for each cell it crosses, and most of them change nothing.
+        let mut only_points = matches!(msg, Some(Msg::Point { .. }));
         if let Some(msg) = msg {
             if let Some(code) = app.feed(msg, Instant::now()) {
                 return code;
@@ -987,12 +1073,16 @@ fn drive<B: Backend>(
         }
         // A burst of replies costs one draw, so every waiting message is taken before it.
         while let Ok(msg) = app.rx.try_recv() {
+            only_points &= matches!(msg, Msg::Point { .. });
             if let Some(code) = app.feed(msg, Instant::now()) {
                 return code;
             }
         }
         if let Some(code) = app.flush_burst(Instant::now()) {
             return code;
+        }
+        if only_points && burst_wait.is_none() && app.hover_stays() {
+            continue;
         }
         // A message handled just before a hang-up draws on the dead terminal, so a pending signal
         // or the hang-up itself names the exit before the failed draw does.
@@ -1055,13 +1145,162 @@ mod tests {
             app.last_click = None;
             for ((column, row), at) in [(first, 0), (second, wait)] {
                 app.feed(
-                    Msg::Click { column, row },
+                    Msg::Press { column, row },
                     start + Duration::from_millis(at),
                 );
             }
             let case = format!("{first:?} {second:?} {wait}");
-            assert_eq!(app.state.click_repeats, repeats, "{case}");
+            assert_eq!(app.state.press_held, repeats, "{case}");
         }
+    }
+
+    /// One open question under the mouse, whose frame was drawn a second before the time it gives.
+    fn asked<'t>(
+        terminal: &'t mut Terminal<TestBackend>,
+        program: Program,
+    ) -> (App<'t, TestBackend>, Instant) {
+        let mut app = App::new(terminal, program, Options::default());
+        app.set_out(Box::new(std::io::sink()));
+        app.handle(Msg::Resize { cols: 80, rows: 24 });
+        app.handle(Msg::Tick {
+            now: 1_795_641_244_000,
+        });
+        assert!(app.settle(Duration::from_secs(10)));
+        app.state.mouse = true;
+        app.handle(Msg::Key(Key::Ctrl('n')));
+        assert!(app.state.card.is_some(), "a question opens");
+        let start = Instant::now();
+        app.try_draw_at(start).expect("the frame draws");
+        (app, start + Duration::from_secs(1))
+    }
+
+    /// Clicks the first cell of a button at one time and draws the frame after it.
+    fn click_at(app: &mut App<'_, TestBackend>, is: fn(&Button) -> bool, now: Instant) {
+        let all = buttons(&app.state);
+        let found = all.iter().find(|(button, _)| is(button));
+        let (_, cells) = found.unwrap_or_else(|| panic!("no such button in {all:?}"));
+        let (column, row) = (cells.x, cells.y);
+        app.feed(Msg::Press { column, row }, now);
+        app.feed(Msg::Release { column, row }, now);
+        app.try_draw_at(now).expect("the frame draws");
+    }
+
+    fn an_answer(button: &Button) -> bool {
+        matches!(button, Button::Answer(..))
+    }
+
+    fn sends(button: &Button) -> bool {
+        matches!(button, Button::Send(_))
+    }
+
+    fn enters(button: &Button) -> bool {
+        matches!(button, Button::Footer(Key::Enter, _))
+    }
+
+    fn chosen(app: &App<'_, TestBackend>) -> Option<usize> {
+        app.state
+            .card
+            .as_ref()
+            .and_then(|card| card.chosen_number())
+    }
+
+    /// The second press of a double click never sends, wherever it lands, and one that comes after
+    /// the time of a double click does.
+    #[test]
+    fn no_press_right_after_another_one_sends() {
+        let dir = test_dir("no-press-right-after-another-one-sends");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "ok");
+        let mut terminal = test_terminal();
+        let (mut app, start) = asked(&mut terminal, program);
+        let answered = || logged(&log).lines().any(|line| line.starts_with("answer"));
+        let after = |ms| start + Duration::from_millis(ms);
+
+        click_at(&mut app, an_answer, start);
+        let first = chosen(&app);
+        assert!(first.is_some());
+        click_at(&mut app, an_answer, after(200));
+        assert_eq!(chosen(&app), first, "the second press changed the choice");
+
+        // `Send` stands long enough by now, and the press before this one is too close.
+        click_at(&mut app, sends, after(600));
+        assert!(app.settle(Duration::from_secs(10)));
+        assert!(!answered(), "a press 400 ms after another one sent");
+
+        // The footer sends the same answer, from a cell no press was on yet.
+        click_at(&mut app, enters, after(1_050));
+        assert!(app.settle(Duration::from_secs(10)));
+        assert!(!answered(), "the footer sent 450 ms after another press");
+
+        click_at(&mut app, sends, after(1_551));
+        assert!(app.settle(Duration::from_secs(10)));
+        assert!(answered(), "a click of its own sends");
+    }
+
+    /// The click that brings the window to the front presses no button, whether the terminal sends
+    /// it before or after it says so.
+    #[test]
+    fn the_click_that_brings_the_window_to_the_front_presses_nothing() {
+        let dir = test_dir("the-click-that-brings-the-window");
+        let program = test_program(&dir.join("argv.log"), "ok");
+        let mut terminal = test_terminal();
+        let (mut app, start) = asked(&mut terminal, program);
+        let after = |ms| start + Duration::from_millis(ms);
+
+        app.feed(Msg::Focus { focused: false }, start);
+        click_at(&mut app, an_answer, after(10));
+        assert_eq!(chosen(&app), None, "a press without focus chose");
+
+        app.feed(Msg::Focus { focused: true }, after(1_000));
+        click_at(&mut app, an_answer, after(1_299));
+        assert_eq!(chosen(&app), None, "a press right after the focus chose");
+
+        click_at(&mut app, an_answer, after(1_900));
+        assert!(chosen(&app).is_some(), "a later click chooses");
+    }
+
+    /// A button that only just came to stand under the pointer is not pressed, on a card that opened
+    /// and on one that moved.
+    #[test]
+    fn a_button_that_just_came_under_the_pointer_is_not_pressed() {
+        let dir = test_dir("a-button-that-just-came");
+        let program = test_program(&dir.join("argv.log"), "ok");
+        let mut terminal = test_terminal();
+        let (mut app, start) = asked(&mut terminal, program);
+        let after = |ms| start + Duration::from_millis(ms);
+
+        // The frame that opened the card was drawn one second before.
+        let opened = start - Duration::from_secs(1);
+        click_at(&mut app, an_answer, opened + Duration::from_millis(299));
+        assert_eq!(chosen(&app), None, "a card that just opened took a press");
+
+        app.terminal.backend_mut().resize(80, 20);
+        app.handle(Msg::Resize { cols: 80, rows: 20 });
+        app.try_draw_at(after(0)).expect("the frame draws");
+        click_at(&mut app, an_answer, after(299));
+        assert_eq!(chosen(&app), None, "a card that just moved took a press");
+
+        click_at(&mut app, an_answer, after(900));
+        assert!(chosen(&app).is_some(), "a button that stands is pressed");
+
+        // The card moves, and the press comes before any frame showed it there.
+        let first = chosen(&app);
+        app.handle(Msg::Key(Key::Esc));
+        app.try_draw_at(after(2_000)).expect("the frame draws");
+        assert_eq!(chosen(&app), None, "nothing is chosen any more");
+        app.terminal.backend_mut().resize(120, 36);
+        app.handle(Msg::Resize {
+            cols: 120,
+            rows: 36,
+        });
+        click_at(&mut app, an_answer, after(3_000));
+        assert_eq!(
+            chosen(&app),
+            None,
+            "a press met a button no frame showed there"
+        );
+        click_at(&mut app, an_answer, after(4_000));
+        assert_eq!(chosen(&app), first, "once it stands there it is pressed");
     }
 
     #[test]

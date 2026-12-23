@@ -206,7 +206,10 @@ The screen is one view: the grouped bots panel and the open bot's page, with one
 | Question card | `1` to `9`, `Up` and `Down` | Choose an answer. Choosing never sends. Without a choice the arrows scroll a text that is longer than its room |
 | Question card | `Enter` | Send the chosen answer, or show the next part of a text you did not read to its end. With nothing chosen and nothing left to read it does nothing |
 | Question card | Any letter | Open the line for your words with that letter. Your words are never a yes. On a `PERMISSION` card they go back as a No with a reason |
-| Question card | A click on an answer | Choose it, while the screen holds the mouse. A click never sends |
+| Question card | A click on an answer | Choose it, while the screen holds the mouse. It sends nothing |
+| Question card | A click on `Send` | Send the chosen answer, so an answer by mouse takes two clicks. `Send` is grey until an answer is chosen. A card without room for its row sends from the `Enter Send` hint in the footer |
+| Question card | A click on `Change` | Let go of the chosen answer, as `Esc` does |
+| Any button or footer hint | Press and release | It lights up under the pointer and acts when the mouse button comes up on it. Moving off it before letting go does nothing. A press within 300 ms after the window came to the front, or on a button that only just came to stand there, does nothing either |
 | Question card | `Left` and `Right` | Change how long the chosen permission stands |
 | Question card | `Ctrl+O` | Open the folded text, or fold it again |
 | Question card | `PgUp` and `PgDn` | Move the text one page |
@@ -382,7 +385,7 @@ The `ui` verb returns 4 when the crate folder is missing, the binary is missing 
 | `src/text/` | The pure string functions: the sanitizers, the cut, the pad, the count and the age forms |
 | `src/style/` | The styling: `sheet.rs` holds the inks, roles, glyphs, border, column widths and the surface pairs, `look.rs` the types, the resolver and `Look::on`, which scopes a part to one surface, `mod.rs` the theme, `metrics.rs` the sizes and `ascii.rs` the fallback table |
 | `src/layout/` | The three bands, a pane's geometry, the question card's answer rows and the palette's fit |
-| `src/components/` | The 34 visual parts of the screen, one part per file |
+| `src/components/` | The 35 visual parts of the screen, one part per file |
 | `src/screens/` | The band split, the draw order, the ASCII pass, the bots panel, the bot page and the live view |
 
 ---

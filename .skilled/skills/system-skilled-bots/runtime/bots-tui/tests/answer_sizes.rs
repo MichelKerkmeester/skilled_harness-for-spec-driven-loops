@@ -18,8 +18,10 @@ use bots_tui::ids::Surface;
 use bots_tui::keys::Key;
 use bots_tui::layout::chat::card_drawn;
 use bots_tui::model::{parse_utc, InboxItem};
+use bots_tui::screens::buttons::buttons;
 use bots_tui::state::card::{Answer, Card};
-use bots_tui::state::{AnswerCall, Effect, Msg, Payload, Read, Scope, State};
+use bots_tui::state::{AnswerCall, Button, Effect, Msg, Payload, Read, Scope, State};
+use bots_tui::update::update;
 use bots_tui::Options;
 
 use common::fixture::{fixture, Fixture};
@@ -300,6 +302,45 @@ fn every_size_sends_the_answer_that_was_given() {
             "{at}: yes"
         );
     }
+}
+
+/// Where the card has no row for a `Send` of its own, the words of the footer send as a button, so
+/// two clicks answer in every window. Half a screen has the row and a low strip has not.
+#[test]
+fn every_size_sends_with_two_clicks() {
+    let mut rows_of_their_own = 0;
+    for size in SIZES.into_iter().chain([(46, 24), (46, 12), (46, 60)]) {
+        let at = format!("{}x{}", size.0, size.1);
+        let mut state = open_state(&format!("sizes-click-{at}"), size, question());
+        state.mouse = true;
+        show(&mut state);
+        let mut click = |is: &dyn Fn(&Button) -> bool| {
+            let all = buttons(&state);
+            let (_, cells) = all.iter().find(|(button, _)| is(button))?;
+            let (column, row) = (cells.x, cells.y);
+            let mut effects = update(&mut state, Msg::Press { column, row });
+            effects.extend(update(&mut state, Msg::Release { column, row }));
+            show(&mut state);
+            Some(effects)
+        };
+        let first = click(&|button| matches!(button, Button::Answer(_, 2)));
+        let first = first.unwrap_or_else(|| panic!("{at}: no button for the answer"));
+        assert_eq!(sent(&first), None, "{at}: one click sent");
+        let second = match click(&|button| matches!(button, Button::Send(_))) {
+            Some(effects) => {
+                rows_of_their_own += 1;
+                effects
+            }
+            None => click(&|button| matches!(button, Button::Footer(Key::Enter, _)))
+                .unwrap_or_else(|| panic!("{at}: nothing sends")),
+        };
+        let text = sent(&second).map(|call| call.text.as_str());
+        assert_eq!(text, Some(OPTIONS[1]), "{at}");
+    }
+    assert!(
+        (1..11).contains(&rows_of_their_own),
+        "both ways to send are seen: {rows_of_their_own}"
+    );
 }
 
 /// The footer names `Enter` as the key that reads on, so that key alone has to reach the end, also

@@ -502,9 +502,10 @@ fn import_breaches(path: &str, source: &str) -> Vec<String> {
         .find(|(name, _)| *name == module)
         .map(|(_, allowed)| *allowed);
     let is_mod = file_name(path) == "mod.rs";
-    // The screens root and the body pick which pane screen draws, so they alone may call one.
-    let other_screen =
-        path.starts_with("screens/") && path != "screens/mod.rs" && path != "screens/body.rs";
+    // The screens root and the body pick which pane screen draws, and the list of the buttons asks
+    // a screen where it drew them, so they alone may call one.
+    let other_screen = path.starts_with("screens/")
+        && !["screens/mod.rs", "screens/body.rs", "screens/buttons.rs"].contains(&path);
     let mut breaches = Vec::new();
     for line in code_lines(source) {
         if line.contains("use crate::{") {

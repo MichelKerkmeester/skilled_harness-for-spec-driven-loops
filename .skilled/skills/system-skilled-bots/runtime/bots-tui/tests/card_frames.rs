@@ -6,7 +6,7 @@
 //! and the box and the window on a whole screen.
 
 use ratatui::backend::TestBackend;
-use ratatui::buffer::Buffer;
+use ratatui::buffer::{Buffer, Cell};
 use ratatui::style::Modifier;
 use ratatui::Terminal;
 use serde_json::{json, Value};
@@ -20,9 +20,10 @@ use bots_tui::layout::overlay::card::{
 };
 use bots_tui::model::{InboxItem, RunChange, RunDetail};
 use bots_tui::screens::bot_page::{card_answer_at, card_caret};
+use bots_tui::screens::buttons::buttons;
 use bots_tui::state::card::{Card, Clock, Ended, Enter, Facts, Opening, Part, Room, Sort};
 use bots_tui::state::Help;
-use bots_tui::state::{Overlay, Phase, RunRead, Size, State};
+use bots_tui::state::{Armed, Button, Overlay, Phase, RunRead, Size, State};
 use bots_tui::style::look::{Look, Tier};
 use bots_tui::style::sheet::SHEET;
 use bots_tui::Options;
@@ -48,11 +49,13 @@ impl Shape {
                 window_rows: 60,
                 window_text: 78,
                 page: Some((60, 48)),
+                buttons: false,
             },
             Shape::Window(cols, rows) => Room {
                 window_rows: rows,
                 window_text: cols - 2,
                 page: None,
+                buttons: false,
             },
         }
     }
@@ -3467,3 +3470,92 @@ const SPEND_PAUSED: (Shape, &str) = (
 └──────────────────────────────────────────────────┘
 "#,
 );
+
+/// The answers under the mouse draw their five states apart in every look: at rest, under the
+/// pointer, pressed, chosen and locked. No state moves a word.
+#[test]
+fn the_states_of_an_answer_draw_apart() {
+    let long: Vec<String> = (1..=60).map(|n| format!("rm part-{n:02}")).collect();
+    for options in [
+        Options::default(),
+        Options {
+            tier: Tier::Rgb,
+            ..Options::default()
+        },
+        Options {
+            tier: Tier::C256,
+            ..Options::default()
+        },
+        Options {
+            tier: Tier::Rgb,
+            mono: true,
+            ..Options::default()
+        },
+        Options {
+            tier: Tier::Rgb,
+            ascii: true,
+            ..Options::default()
+        },
+    ] {
+        let mut state = screen(80, 30, delete());
+        state.mouse = true;
+        card_drawn(&mut state);
+        let yes = |state: &State| {
+            let all = buttons(state);
+            all.into_iter()
+                .find(|(button, _)| matches!(button, Button::Answer(_, 1)))
+        };
+        let (button, cells) = yes(&state).expect("a yes to press");
+        // The mark of the chosen answer stands in the cell before the button.
+        let drawn = |state: &State| -> Vec<Cell> {
+            let mut terminal = Terminal::new(TestBackend::new(80, 30)).expect("a terminal");
+            terminal
+                .draw(|frame| bots_tui::screens::draw(frame, state, &options))
+                .expect("the frame draws");
+            let buffer = terminal.backend().buffer();
+            (cells.x - 1..cells.right() - 1)
+                .map(|x| buffer[(x, cells.y)].clone())
+                .collect()
+        };
+        let rest = drawn(&state);
+        state.hover = Some(button.clone());
+        let pointed = drawn(&state);
+        state.armed = Some(Armed {
+            cell: (cells.x, cells.y),
+            button: Some(button),
+        });
+        let pressed = drawn(&state);
+        (state.hover, state.armed) = (None, None);
+        assert!(state.card.as_mut().expect("a card").choose(1));
+        let chosen = drawn(&state);
+
+        let mut locked = screen(
+            80,
+            30,
+            over(delete(), json!({ "args": { "command": long.join("\n") } })),
+        );
+        locked.mouse = true;
+        card_drawn(&mut locked);
+        assert!(yes(&locked).is_none(), "an unread yes is no button");
+        let row = frame(&locked)
+            .0
+            .iter()
+            .position(|row| row.contains("1  Yes"));
+        let row = row.expect("the locked yes is drawn") as u16;
+        let mut terminal = Terminal::new(TestBackend::new(80, 30)).expect("a terminal");
+        terminal
+            .draw(|frame| bots_tui::screens::draw(frame, &locked, &options))
+            .expect("the frame draws");
+        let buffer = terminal.backend().buffer();
+        let locked: Vec<Cell> = (cells.x - 1..cells.right() - 1)
+            .map(|x| buffer[(x, row)].clone())
+            .collect();
+
+        let states = [rest, pointed, pressed, chosen, locked];
+        for (at, one) in states.iter().enumerate() {
+            for other in &states[..at] {
+                assert_ne!(one, other, "{options:?}");
+            }
+        }
+    }
+}

@@ -6,6 +6,8 @@
 
 /// One activity row: the focus mark, the state marker and the three columns.
 pub mod activity_row;
+/// How the cells of a button draw at rest, under the pointer, chosen and pressed.
+pub mod button_look;
 /// The sentence counting the items waiting on an answer.
 /// The status line under the chat input: the branch, the message count, the keys and what waits.
 /// The draft box under the transcript: its frame, prompt, hint and caret.

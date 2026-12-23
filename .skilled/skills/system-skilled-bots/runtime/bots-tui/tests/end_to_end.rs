@@ -914,7 +914,7 @@ fn tx_26_quick_presses_on_one_cell_count_as_a_double_and_a_triple_click() {
         })
         .expect("a drawn word in the body");
     let start = std::time::Instant::now();
-    let click = Msg::Click { column, row };
+    let click = Msg::Press { column, row };
     app.feed(click.clone(), start);
     assert_eq!(app.state.selection, None, "one press selects nothing");
     app.feed(click.clone(), start + Duration::from_millis(120));
@@ -962,7 +962,7 @@ fn drag_a_word(app: &mut App<'_, TestBackend>) -> String {
         })
         .expect("a drawn word in the body");
     let start = std::time::Instant::now();
-    app.feed(Msg::Click { column, row }, start);
+    app.feed(Msg::Press { column, row }, start);
     app.feed(
         Msg::Drag {
             column: column + 3,
@@ -970,7 +970,7 @@ fn drag_a_word(app: &mut App<'_, TestBackend>) -> String {
         },
         start,
     );
-    app.feed(Msg::Release, start);
+    app.feed(Msg::Release { column: 0, row: 0 }, start);
     let selection = app.state.selection.expect("the drag selects");
     selection.text(&frame)
 }

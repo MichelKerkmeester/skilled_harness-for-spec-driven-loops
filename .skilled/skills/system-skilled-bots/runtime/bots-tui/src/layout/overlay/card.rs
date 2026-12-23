@@ -24,10 +24,10 @@ use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 use crate::layout::chat::{chat_width, chat_window_rows, page_holds_card};
 use crate::model::{ChangedFile, ChangedFolder, ChangedKey, Expected, RunChange};
 use crate::state::card::{
-    folded_names, view, Answer, Body, Card, Clock, Drawn, Frame, Gate, LastLine, Part, Plan, Room,
-    Sort, View,
+    folded_names, view, Answer, Body, Card, Clock, Drawn, Enter, Esc, Frame, Gate, LastLine, Part,
+    Plan, Room, Sort, View,
 };
-use crate::state::State;
+use crate::state::{Button, State};
 use crate::style::metrics::QUESTION_PAGE_BELOW;
 use crate::text::draft::{draft_caret, wrap_draft};
 use crate::text::shown::{self, Args, Block, Leaf, Piece, Role};
@@ -247,6 +247,36 @@ impl Default for Scroll {
     }
 }
 
+/// What a click on a button of the card does.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CardAct {
+    /// Chooses the answer with this number.
+    Answer(usize),
+    /// Sends the chosen answer.
+    Send,
+    /// Lets go of the chosen answer.
+    Change,
+}
+
+/// One button of the card, with the look it has in this frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CardButton {
+    /// What a click on it does.
+    pub act: CardAct,
+    /// Its rows in the card, the first and one past the last.
+    pub rows: (usize, usize),
+    /// Its cells in each row, the first and one past the last.
+    pub cells: (usize, usize),
+    /// Whether it does anything now.
+    pub live: bool,
+    /// Whether it is the chosen answer.
+    pub chosen: bool,
+    /// Whether the pointer stands on it.
+    pub over: bool,
+    /// Whether the mouse button is down on it.
+    pub pressed: bool,
+}
+
 /// One drawn card.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CardView {
@@ -262,6 +292,8 @@ pub struct CardView {
     pub text: usize,
     /// The rows of each answer: its number, its first row and one past its last.
     pub answers: Vec<(usize, usize, usize)>,
+    /// Its buttons, none while no mouse can press them.
+    pub buttons: Vec<CardButton>,
     /// What scrolls.
     pub scroll: Scroll,
     /// The row of the text that brings the command back, while no row of the command is on the
@@ -1283,13 +1315,28 @@ pub fn card_view(state: &State) -> Option<CardView> {
         return None;
     }
     let content = card_content(state)?;
-    Some(draw_card(
+    let mut open = draw_card(
         card,
         &content,
         room_of(state),
         state.overlay_view.top,
         clock_of(state),
-    ))
+    );
+    let id = &state.overlay.as_ref()?.item_id;
+    for button in open.buttons.iter_mut().filter(|button| button.live) {
+        let is = |other: Option<&Button>| match (button.act, other) {
+            (CardAct::Answer(number), Some(Button::Answer(of, at))) => of == id && *at == number,
+            (CardAct::Send, Some(Button::Send(of))) => of == id,
+            (CardAct::Change, Some(Button::Change(of))) => of == id,
+            _ => false,
+        };
+        let over = is(state.hover.as_ref());
+        let armed = state.armed.as_ref().and_then(|armed| armed.button.as_ref());
+        // Off the button the press does nothing any more, so it stops looking pressed there.
+        let pressed = over && is(armed);
+        (button.over, button.pressed) = (over, pressed);
+    }
+    Some(open)
 }
 
 /// The clock the card's times are read on.
@@ -1308,6 +1355,7 @@ fn room_of(state: &State) -> Room {
         window_rows: usize::from(state.size.rows),
         window_text: usize::from(state.size.cols).saturating_sub(2),
         page: boxed.then(|| (chat_window_rows(state), outer - 4)),
+        buttons: state.mouse,
     }
 }
 
@@ -1437,6 +1485,7 @@ fn one_frame(card: &Card, content: &Content, room: Room, top: usize, clock: Cloc
         clock,
         boxed: shape.boxed,
         rows: shape.rows,
+        buttons: room.buttons,
     }
     .paint()
 }
@@ -1470,6 +1519,7 @@ struct Painter<'a> {
     clock: Clock,
     boxed: bool,
     rows: usize,
+    buttons: bool,
 }
 
 impl Painter<'_> {
@@ -1803,6 +1853,11 @@ impl Painter<'_> {
         let gap = plan.gap + (plan.words - words);
         let rule = || Line::one("─".repeat(outer), Tone::Border);
         let mut rows = vec![self.title(outer)];
+        let (foot, mut buttons) = match plan.buttons {
+            true => self.foot_buttons(),
+            false => (None, Vec::new()),
+        };
+        let foot_at;
         for place in &mut answers {
             place.1 += 1;
             place.2 += 1;
@@ -1815,7 +1870,9 @@ impl Painter<'_> {
             lines.extend(last);
             let below = if over { 0 } else { gap - above };
             lines.extend(std::iter::repeat_n(Line::default(), below));
+            lines.extend(foot);
             rows.extend(lines.into_iter().map(framed));
+            foot_at = rows.len() - 1;
             let edge = format!("└{}┘", "─".repeat(outer - 2));
             rows.push(Line::one(edge, Tone::Border));
         } else {
@@ -1827,6 +1884,8 @@ impl Painter<'_> {
                 }
                 rows.extend(last.into_iter().map(framed));
             }
+            rows.extend(foot.into_iter().map(framed));
+            foot_at = rows.len() - 1;
             if plan.footer_rule {
                 rows.push(rule());
             }
@@ -1838,6 +1897,13 @@ impl Painter<'_> {
         };
         let fits = rows.len() <= most;
         rows.truncate(most);
+        for button in &mut buttons {
+            button.rows = (foot_at, foot_at + 1);
+        }
+        let drawn_rows = rows.len();
+        let mut all = self.answer_buttons(&answers);
+        all.append(&mut buttons);
+        all.retain(|button| button.rows.1 <= drawn_rows);
         CardView {
             boxed: self.boxed,
             header: self.boxed || plan.header,
@@ -1845,6 +1911,7 @@ impl Painter<'_> {
             width: outer,
             text: self.width,
             answers,
+            buttons: all,
             scroll,
             command_at: None,
             names_at: None,
@@ -1858,6 +1925,66 @@ impl Painter<'_> {
             },
             standing_fits: plan.standing_fits,
         }
+    }
+
+    /// The cell of a row the words of the card start on.
+    fn edge(&self) -> usize {
+        1 + usize::from(self.boxed)
+    }
+
+    /// The answers as buttons. The mark of the chosen one stands in front of its button, and the
+    /// blank after the words belongs to it.
+    fn answer_buttons(&self, answers: &[(usize, usize, usize)]) -> Vec<CardButton> {
+        if !self.buttons {
+            return Vec::new();
+        }
+        let numbers = self.card.numbers();
+        let chosen = self.card.chosen_number();
+        answers
+            .iter()
+            .map(|(number, start, end)| CardButton {
+                act: CardAct::Answer(*number),
+                rows: (*start, *end),
+                cells: (self.edge() + 1, self.edge() + self.width + 1),
+                live: numbers.contains(number),
+                chosen: chosen == Some(*number),
+                over: false,
+                pressed: false,
+            })
+            .collect()
+    }
+
+    /// The row that sends the chosen answer or lets go of it, and its buttons without their row.
+    fn foot_buttons(&self) -> (Option<Line>, Vec<CardButton>) {
+        let live = matches!(self.card.enter(), Enter::Send(_));
+        let mut send = self.card.send_words();
+        // The blank in front and two at each side of the words.
+        if 1 + 4 + send.width() > self.width {
+            send = "Send".to_string();
+        }
+        let tone = |live| if live { Tone::Text } else { Tone::Faint };
+        let mut line = Line::one(" ", Tone::Text);
+        let mut buttons = Vec::new();
+        let mut put = |line: &mut Line, words: &str, act, live| {
+            let from = self.edge() + line.width();
+            line.push(format!("  {words}  "), tone(live));
+            buttons.push(CardButton {
+                act,
+                rows: (0, 0),
+                cells: (from, self.edge() + line.width()),
+                live,
+                chosen: false,
+                over: false,
+                pressed: false,
+            });
+        };
+        put(&mut line, &send, CardAct::Send, live);
+        let change = "Change";
+        if self.card.esc() == Esc::Change && line.width() + 2 + 4 + change.len() <= self.width {
+            line.push("  ", Tone::Text);
+            put(&mut line, change, CardAct::Change, true);
+        }
+        (Some(line), buttons)
     }
 
     fn last_line(&self, line: LastLine) -> Vec<Line> {
