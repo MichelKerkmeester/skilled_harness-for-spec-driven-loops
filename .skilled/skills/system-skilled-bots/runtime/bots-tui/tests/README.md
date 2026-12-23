@@ -48,7 +48,7 @@ tests/
 ├── fixtures/           # The fake bots CLI and the payloads it prints
 ├── gallery/            # The six entry modules `gallery.rs` loads: chat, frame, lists, panels, states, timeline
 ├── golden/             # The recorded blocks `golden.rs` compares: lists.txt, chat.txt, panels.txt, tiers.txt, withdrawn.txt, mockups.txt, keys.txt
-└── panes/              # The 14 modules `panes.rs` loads: budget, chat, column, dl_04, dl_11, dl_15, dl_17, first_run, panel, snapshot, support, tabs, timeline, wide, and `end_to_end.rs`, `gallery.rs` and `golden.rs` load its support module
+└── panes/              # The 15 modules `panes.rs` loads: budget, chat, column, dl_04, dl_11, dl_15, dl_17, drawn, first_run, panel, snapshot, support, tabs, timeline, wide, and `end_to_end.rs`, `gallery.rs` and `golden.rs` load its support module
 ```
 
 ---

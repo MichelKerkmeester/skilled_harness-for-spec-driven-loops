@@ -34,10 +34,10 @@ PLAN
 3. Follow system-spec-kit. Create the packet with bash .skilled/skills/system-spec-kit/runtime/cli/spec/create.sh --path <packet path> --level <level> "<one sentence>", then write spec.md, plan.md and tasks.md. Take the level its recommend-level.sh prints, or 1 when it prints 0. recommend-level.sh needs --loc and --files. At level 2 or 3 also fill acceptance-criteria.md.
 4. The run that builds remembers nothing. Put in the packet the files to change, the tests to add, what you learned and what you are unsure of. For a bug, name the test that fails before the fix.
 5. Run validate.sh on the packet with --strict until it prints RESULT: PASSED, and leave no YOUR_VALUE_HERE in spec.md, plan.md, tasks.md or acceptance-criteria.md. After three failed tries, end with gave-up.
-6. Change nothing outside the packet except the index files create.sh writes. Then ask. The last four lines of your answer each start at the left edge and read "[NEEDS-DECISION] Plan <packet number> is ready. Do you approve it?", "[OPTION] approve", "[OPTION] change" and "[OPTION] reject". Fill in the number, leave out the quotes and add no word of the ticket, because some words change how the question is handled.
+6. Change nothing outside the packet except the index files create.sh writes. Then ask. The last four lines of your answer each start at the left edge and read "[NEEDS-DECISION] Plan <packet number> is ready. Do you approve it?", "[OPTION] approve", "[OPTION] change" and "[OPTION] reject". Fill in the number, leave out the quotes and add no word of the ticket, because some words change how the question is handled. Print the [OPTION] lines and no [ARGS] line.
 
 REVISE
-If an earlier Answer line below the request block also starts with change, end with gave-up, because one revision is the limit. Otherwise change the packet as the person asked, validate it again and ask the same question with only the options approve and reject.
+If a line below the request block starts with "Earlier question:" and holds "Answer: change", end with gave-up, because one revision is the limit. Otherwise change the packet as the person asked, validate it again and ask the same question with only the options approve and reject.
 
 BUILD
 1. Read the whole packet from disk. If a document is missing or unfinished, end with blocked.

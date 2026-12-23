@@ -30,7 +30,7 @@ The frame is three bands: the header line, the body and the status bar, with the
 | Schedule line | 2 | 2 | `Schedule   <summary>`, with `Next <time>` once a next fire is known. A scheduled bot ends the row with `e Edit  p Pause`, or `p Resume` while it is paused. A bot that runs only when asked reads `On demand`. The row draws once the timeline read lets it draw |
 | Transcript window | 3 to 17 | 3 to 33 | The newest turns that fit, bottom aligned, with the working line and the notice row under them when they draw |
 | Composer's top edge | 18 | 34 | A plain grey rule filled to the column width, carrying the `stash` word while the draft holds one, the hidden-row counts of a long draft and the shown bot's name in capitals at its far end, each field dropped from the left as the width runs out |
-| Composer | 19 | 35 | `❯ ` and the draft, or `❯ Enter to type` at rest, over the rows the draft wraps to, with its side cells blank |
+| Composer | 19 | 35 | `❯ ` and the draft, or `❯ Message <bot>` at rest, `❯ Answer <bot>` while a question of the bot waits, over the rows the draft wraps to, with its side cells blank |
 | Composer's bottom edge | 20 | 36 | `────`, a plain grey rule filled to the column width, drawn only in a tall body |
 
 Each draft row past the first takes one row from the transcript window, up to six draft rows (`COMPOSER_MAX_ROWS`), and only while the window keeps three rows. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:352-365] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs:102] A body under nine rows (`COMPOSER_FRAMED_ROWS`) keeps the bare `❯` row, with no frame and no bot name. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs:123-125]
@@ -86,7 +86,7 @@ The composer wraps the draft and draws the rows around the caret, so the charact
 | C9 | Chat, redacted reply | `main` | The token drawn as stored on an ordinary reply |
 | C10 | Chat, unanswered message | `main` | A human message with no reply and no send in flight, read back after a crash or from another process, drawn as any other operator turn because the head carries no reply state |
 | C11 | Chat, stale with the rows kept | `main` | A failed read that keeps the last messages, `stale 2m` in the caption, the note under the messages and the stderr line with `r retry` on the notice row above the composer |
-| C12 | Chat, load error with no rows | `main` | A failed first read: the body says the last read failed, the stderr line stands on the notice row and the composer is at rest under it. A refusal no typed line can fix draws the composer held, with the reason in place of `Enter to type` (Q125) |
+| C12 | Chat, load error with no rows | `main` | A failed first read: the body says the last read failed, the stderr line stands on the notice row and the composer is at rest under it. A refusal no typed line can fix draws the composer held, with the reason in place of `Message <bot>` (Q125) |
 
 Every frame uses one data set, the screen's: clock `2026-11-25T21:14:04Z`, operator `ada`, bots `archive`, `digest`, `hello` and `nightly-report`, and the open item `20261125T211204Z-7c1e9a40` that the screen's inbox frame already lists for `hello`. [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md:159-175] The conversation is `hello`, whose default bot is `hello`.
 

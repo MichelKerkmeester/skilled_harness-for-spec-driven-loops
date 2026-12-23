@@ -21,8 +21,8 @@ use crate::model::{
     calm_state_word, parse_utc, InboxItem, ItemState, RunState, StatusRow, StepRecord,
 };
 use crate::state::{
-    bot_name, bots_by_attention, group_of, preview, quiet_for, reason_headline, run_failed, unseen,
-    waiting_items, working_row, Group, State,
+    self, bot_name, bots_by_attention, group_of, last_run_standing, preview, quiet_for,
+    reason_headline, run_failed, unseen, waiting_items, working_row, BotMark, Group, State,
 };
 use crate::style::look::{Look, Surface};
 use crate::text::age::{age, compact_age, span};
@@ -414,6 +414,17 @@ pub(crate) fn group_mark(look: &Look, group: Group) -> (&'static str, ratatui::s
     }
 }
 
+/// The glyph of a bot's mark with the style it draws in.
+pub(crate) fn mark_sign(look: &Look, mark: BotMark) -> (&'static str, ratatui::style::Style) {
+    match mark {
+        BotMark::Group(group) => group_mark(look, group),
+        BotMark::Stopped => (
+            marker(&RunState::Stopped, look),
+            state_color(look, &RunState::Stopped),
+        ),
+    }
+}
+
 /// The question and age must refer to the same waiting item.
 fn panel_question<'a>(state: &'a State, row: &StatusRow) -> Option<&'a InboxItem> {
     waiting_items(state)
@@ -433,44 +444,31 @@ fn panel_age(state: &State, row: &StatusRow, group: Group) -> Option<String> {
     Some(compact_age(state.now, at))
 }
 
-/// Prefer the last run's own words to a generic exit code.
+/// How the last run stands, in the words every place uses. The mark in front of the bot says how
+/// it ended, so only the last part stands here: why, else what a finished run did, else the words
+/// themselves where they name a length or the operator's stop.
 fn panel_result(state: &State, row: &StatusRow, group: Group) -> Option<String> {
-    let run = row.last_run.as_ref()?;
-    let meaningful = |text: &str| {
-        !text.is_empty()
-            && !text.eq_ignore_ascii_case(group.title())
-            && !text.eq_ignore_ascii_case("completed")
-    };
-    if group == Group::Done {
-        if let Some(step) = preview(state, &row.bot_id)
+    let standing = last_run_standing(state, row)?;
+    if group == Group::Done && standing.state == RunState::Done {
+        let ended = row.last_run.as_ref()?.exit_reason.as_deref();
+        let ended = ended.map(reason_headline);
+        let did = preview(state, &row.bot_id)
             .steps
             .into_iter()
             .rev()
-            .find(|step| step.ok && meaningful(step.words.trim()))
-        {
-            return Some(step.words);
-        }
+            .filter(|step| step.ok)
+            .map(|step| step.words)
+            .find(|words| {
+                let words = words.trim();
+                // The entry of the run itself only repeats that it ended.
+                !words.is_empty()
+                    && !words.eq_ignore_ascii_case(group.title())
+                    && ended.as_deref() != Some(words)
+            });
+        return did.or_else(|| standing.took.map(|_| standing.words));
     }
-    let board = state
-        .board
-        .rows
-        .iter()
-        .find(|bot| bot.id == row.bot_id)
-        .and_then(|bot| bot.last_run.as_ref())
-        .filter(|last| match (&last.run_id, &run.run_id) {
-            (Some(id), Some(expected)) => id == expected,
-            _ => Some(&last.at) == run.dispatched_at.as_ref(),
-        });
-    [
-        board.and_then(|last| last.reason.as_deref()),
-        run.exit_reason.as_deref(),
-        run.exit_class.as_deref(),
-    ]
-    .into_iter()
-    .flatten()
-    .map(str::trim)
-    .find(|text| meaningful(text))
-    .map(|text| printable(&reason_headline(text)))
+    let said = standing.took.is_some() || standing.state == RunState::Stopped;
+    standing.reason.or_else(|| said.then_some(standing.words))
 }
 
 /// The welcome screen's description of the bot's status.
@@ -628,16 +626,7 @@ pub fn bot_mark(
     row: &StatusRow,
     group: Group,
 ) -> (&'static str, ratatui::style::Style) {
-    let last = row.last_run.as_ref();
-    let stopped = last.and_then(|run| run.exit_reason.as_deref()) == Some("stopped-by-operator");
-    match group {
-        // It stands among the failed ones, but its run did not fail by itself.
-        Group::Failed if stopped => (
-            marker(&RunState::Stopped, look),
-            state_color(look, &RunState::Stopped),
-        ),
-        _ => group_mark(look, group),
-    }
+    mark_sign(look, state::bot_mark(row, group))
 }
 
 /// One bot's first line in the bots panel: the glyph of its group in the group's ink and its name,

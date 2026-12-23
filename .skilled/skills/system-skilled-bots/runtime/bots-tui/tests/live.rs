@@ -11,15 +11,16 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use ratatui::backend::TestBackend;
+use ratatui::style::Modifier;
 use ratatui::Terminal;
 use serde_json::json;
 
 use bots_tui::app::App;
 use bots_tui::cli::Program;
-use bots_tui::ids::BotId;
+use bots_tui::ids::{BotId, ItemId};
 use bots_tui::keys::Key;
 use bots_tui::layout::live::areas;
-use bots_tui::model::{RunEntry, TimelineEntry, TimelinePayload};
+use bots_tui::model::{RunDetail, RunEntry, StatusLastRun, TimelineEntry, TimelinePayload};
 use bots_tui::state::{
     ChatMode, Effect, FollowEnd, Health, Msg, Payload, Read, ReaderState, RunRead, State, Zone,
     STEPS_KEPT,
@@ -29,10 +30,25 @@ use bots_tui::Options;
 
 use common::fixture::{fixture, FIXTURE};
 use common::live::{
-    asking, at, between, build, edit, held, land_end, land_page, land_question, land_steps, lint,
-    long_thought, nothing_kept, page, page_of, press, quiet, reads, rows_of, rows_with, run_record,
-    subagent, task, tests, thought, unread, unshared, watching, working, BOT, NOW, RUN, SHOTS,
+    asking, at, between, between_among, build, edit, held, land_chat, land_end, land_page,
+    land_question, land_steps, lint, long_thought, nothing_kept, page, page_of, press, quiet,
+    reads, rows_of, rows_with, run_record, subagent, task, tests, thought, thought_over, unread,
+    unshared, watching, working, BOT, NOW, RUN, SHOTS,
 };
+
+/// The bots of the drawings with the list beside the steps.
+const LISTED: [&str; 5] = [BOT, "docs-sweep", "digest", "nightly-report", "archive"];
+
+/// The bots of the drawings with the tabs over them.
+const TABBED: [&str; 7] = [
+    BOT,
+    "docs-sweep",
+    "digest",
+    "release-notes",
+    "archive",
+    "changelog",
+    "triage",
+];
 
 /// How long a test waits for the fake CLI before it calls the read lost.
 const PATIENCE: Duration = Duration::from_secs(20);
@@ -350,6 +366,58 @@ fn the_steps_read_as_drawn() {
     assert_eq!(drawn[23], " ◐ Model at work            41s");
 }
 
+/// The whole screen at the widths the drawings show it, with the list beside the steps or the tabs
+/// over them.
+#[test]
+fn the_whole_steps_view_reads_as_drawn() {
+    for (cols, drawing, bots) in [
+        (120, STEPS_120, &LISTED[..]),
+        (100, STEPS_100, &LISTED[..]),
+        (60, STEPS_60, &TABBED[..]),
+    ] {
+        let wanted: Vec<&str> = drawing.trim_matches('\n').lines().collect();
+        let rows = u16::try_from(wanted.len()).expect("a short drawing");
+        let drawn = rows_of(&between_among(cols, rows, bots));
+        let drawn: Vec<&str> = drawn.iter().map(|row| row.trim_end()).collect();
+        assert_eq!(drawn, wanted, "{cols}:\n{}", drawn.join("\n"));
+    }
+}
+
+/// A thought keeps its mark, its bar and its italic words when its run is over, and no sign of its
+/// text shows.
+#[test]
+fn a_thought_looks_alike_at_work_and_after_the_run() {
+    for cols in [120, 80, 60, 46, 32] {
+        for state in [between(cols, 40), thought_over(cols, 40)] {
+            let over = state.steps.end.is_some();
+            let mut terminal =
+                Terminal::new(TestBackend::new(cols, 40)).expect("the test terminal opens");
+            terminal
+                .draw(|frame| bots_tui::screens::draw(frame, &state, &Options::default()))
+                .expect("the frame draws");
+            let buffer = terminal.backend().buffer();
+            let rows = rows_of(&state);
+            assert!(!rows.concat().contains("**"), "{cols} {over}: {rows:#?}");
+            let head = rows.iter().position(|row| row.contains("✻ Thinking"));
+            let head = head.unwrap_or_else(|| panic!("{cols} {over}: {rows:#?}"));
+            // The bar stands right in front of the words, behind the list where that is drawn.
+            let row = &rows[head + 1];
+            let words = "Looking at the address";
+            let at = row.find(words).unwrap_or_else(|| panic!("{cols}: {row}"));
+            assert!(row[..at].ends_with("│ "), "{cols} {over}: {row}");
+            let column = row[..at].chars().count();
+            let y = u16::try_from(head + 1).expect("a short frame");
+            for x in column..column + words.len() {
+                let cell = &buffer[(u16::try_from(x).expect("a narrow frame"), y)];
+                assert!(
+                    cell.modifier.contains(Modifier::ITALIC),
+                    "{cols} {over}: {row}"
+                );
+            }
+        }
+    }
+}
+
 /// A long thought folds to the rows its window has room for, and one key opens every step and
 /// folds them all again.
 #[test]
@@ -394,6 +462,114 @@ fn a_question_is_the_last_row_as_drawn() {
     assert!(frame(&state).contains(" ? Asks  Widen the scope or sp…"));
     assert_eq!(status(&state).trim_end(), " ? asked you a question");
     assert_eq!(footer(&state).trim_end(), " STEPS  Ctrl+N Answer  Esc Back");
+}
+
+/// One run stands in one set of words wherever it is named. The list says only the last part of
+/// them, since its mark says the rest, and a question that waits stands there itself.
+#[test]
+fn one_run_has_one_set_of_words_on_every_surface() {
+    for (word, reason, class, outcome, mark, words, last) in [
+        (
+            "done",
+            "completed",
+            None,
+            "completed",
+            "✓",
+            "done in 9m",
+            "done in 9m",
+        ),
+        (
+            "failed",
+            "postcheck-failed",
+            Some("author"),
+            "failed",
+            "×",
+            "failed after 9m",
+            "Postcheck failed",
+        ),
+        (
+            "failed",
+            "stopped-by-operator",
+            Some("operator"),
+            "failed",
+            "⊘",
+            "stopped after 9m",
+            "stopped after 9m",
+        ),
+        (
+            "stopped",
+            "awaiting-decision",
+            Some("operator"),
+            "awaiting-decision",
+            "?",
+            "asked you a question",
+            "Widen the scope or split it?",
+        ),
+    ] {
+        let mut state = page_of(160, 36, BOT, word);
+        let bot = &mut state.status.rows.rows[0];
+        bot.last_run = Some(StatusLastRun {
+            run_id: Some(RUN.to_string()),
+            dispatched_at: Some(at("12:33:20")),
+            exit_reason: Some(reason.to_string()),
+            exit_class: class.map(str::to_string),
+        });
+        let page = state.timelines.by_bot.get_mut(BOT).expect("a page");
+        let entries = &mut page.payload.as_mut().expect("a read").entries;
+        let Some(TimelineEntry::Run(run)) = entries.first_mut() else {
+            panic!("the page names its run");
+        };
+        run.reason = Some(reason.to_string());
+        let asks = outcome == "awaiting-decision";
+        if asks {
+            state.closed_questions.push(ItemId("q1".to_string()));
+            land_question(&mut state, BOT);
+        }
+        land_chat(&mut state);
+        // The words with their mark in front, and the reason of a failure behind them.
+        let whole = match outcome {
+            "failed" if mark == "×" => format!("{mark} {words} · {last}"),
+            _ => format!("{mark} {words}"),
+        };
+        let rows = rows_of(&state);
+        let sides: Vec<(&str, &str)> = (rows.iter())
+            .filter_map(|row| row.split_once('│'))
+            .collect();
+        let name = format!("{mark} {BOT}");
+        let list = sides.iter().position(|(list, _)| list.contains(&name));
+        let list = list.unwrap_or_else(|| panic!("{name}: {rows:#?}"));
+        assert!(sides[list + 1].0.contains(last), "list: {rows:#?}");
+        assert!(
+            sides.iter().any(|(_, talk)| talk.contains(&whole)),
+            "talk, {whole}: {rows:#?}"
+        );
+
+        press(&mut state, Key::Ctrl('t'));
+        let mut end = json!({"at": at("12:42:20"), "type": "end", "outcome": outcome});
+        end["reason"] = reason.into();
+        let run = run_record("cli-claude-code", "summary", true);
+        land_steps(&mut state, vec![run, task(), end]);
+        land_end(&mut state, FollowEnd::Ended);
+        let steps = status(&state);
+        assert!(steps.contains(&format!("{mark} {words}")), "steps: {steps}");
+
+        press(&mut state, Key::Esc);
+        let detail: RunDetail = serde_json::from_value(json!({
+            "runId": RUN, "botId": BOT, "dispatchedAt": at("12:33:20"), "durationMinutes": 9,
+            "exit": {"reason": reason, "class": class},
+        }))
+        .expect("a run detail");
+        state.health = Some(Health {
+            run: Some(RunRead {
+                run_id: RUN.to_string(),
+                detail: Some(detail),
+                error: None,
+            }),
+            ..Health::default()
+        });
+        let detail = frame(&state);
+        assert!(detail.contains(&format!("{mark} {words}")), "{detail}");
+    }
 }
 
 /// A subagent's steps stand under its own row, and a narrow row gives their mark to that.
@@ -1380,3 +1556,105 @@ fn speed_check() {
     println!("speed_check: median {median:?}, slowest {slowest:?} of {ROUNDS} rounds");
     assert!(slowest <= LIMIT, "{slowest:?} is over {LIMIT:?}");
 }
+
+// ───────────────────────────────────────────────────────────────────
+// 12. THE DRAWINGS
+// ───────────────────────────────────────────────────────────────────
+
+/// The steps of a run at work at 120 columns.
+const STEPS_120: &str = r#"
+ BOTS    1 needs you  1 failed                                                                     Ctrl+N Next question
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  5                            │ LIVE    checkout-builder    Claude Code · 12m
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ NEEDS YOU  1                       │ 12:41  ✻ Thinking                                                   summary · 12s
+  ? digest                          │          │ Looking at the address form
+     9m  Which channel?             │          │ The address form has no error state yet. I will check how the lookup
+                                    │          │ client reports a timeout before I change the form.
+ FAILED  1                          │
+  × nightly-report                  │ 12:41  ✓ Read   src/checkout/address-form.tsx                           212 lines
+     4m  error                      │ 12:42  ✓ Run    npm test -- address-form                            exit 0 · 8.2s
+                                    │          31 tests passed
+ WORKING  2                         │          ▸ 46 more lines
+❯ ◐ checkout-builder                │
+     12m  Last: Run npm run lint    │ 12:43  ✓ Edit   src/checkout/address-form.tsx                               +3 -1
+  ◐ docs-sweep                      │            42 - if (!result) return null;
+     3m  Think The install page st… │            42 + if (result.timedOut) {
+                                    │            43 +   return <AddressRetry />;
+ IDLE  1                            │            44 + }
+  ○ archive                         │
+     disabled                       │ 12:44  × Run    npm run lint                                        exit 1 · 4.0s
+                                    │          1 error, 1 warning
+                                    │          ▸ 25 more lines
+                                    │
+                                    │ 12:45  ◐ Model  thinking or writing                                           41s
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ◐ working 12m · 38 steps                                                                          following the newest
+ LIVE    Enter Open    ↑↓ Move    Esc Back    Ctrl+C Stop    Ctrl+O Open all
+"#;
+
+/// The steps of a run at work at 100 columns.
+const STEPS_100: &str = r#"
+ BOTS    1 needs you  1 failed                                                 Ctrl+N Next question
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  5                      │ LIVE    checkout-builder    Claude Code · 12m
+──────────────────────────────┼─────────────────────────────────────────────────────────────────────
+ NEEDS YOU  1                 │ 12:41  ✻ Thinking                                     summary · 12s
+  ? digest                    │          │ Looking at the address form
+     9m  Which channel?       │          │ The address form has no error state yet. I will check
+                              │          │ how the lookup client reports a timeout before I change
+ FAILED  1                    │          │ the form.
+  × nightly-report            │
+     4m  error                │ 12:41  ✓ Read   src/checkout/address-form.tsx             212 lines
+                              │ 12:42  ✓ Run    npm test -- address-form              exit 0 · 8.2s
+ WORKING  2                   │          31 tests passed
+❯ ◐ checkout-builder          │          ▸ 46 more lines
+     12m  Last: Run npm run … │
+  ◐ docs-sweep                │ 12:43  ✓ Edit   src/checkout/address-form.tsx                 +3 -1
+     3m  Think The install p… │            42 - if (!result) return null;
+                              │            42 + if (result.timedOut) {
+ IDLE  1                      │            43 +   return <AddressRetry />;
+  ○ archive                   │            44 + }
+     disabled                 │
+                              │ 12:44  × Run    npm run lint                          exit 1 · 4.0s
+                              │          1 error, 1 warning
+                              │          ▸ 25 more lines
+                              │
+                              │ 12:45  ◐ Model  thinking or writing                             41s
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ◐ working 12m · 38 steps                                                      following the newest
+ LIVE    Enter Open    ↑↓ Move    Esc Back    Ctrl+C Stop    Ctrl+O Open all
+"#;
+
+/// The steps of a run at work at 60 columns.
+const STEPS_60: &str = r#"
+ LIVE    checkout-builder         1 needs you   Ctrl+N Next
+────────────────────────────────────────────────────────────
+  ◐ checkout-builder    ? digest   ◐ docs-sweep   +4
+
+ 12:41  ✻ Thinking                            summary · 12s
+          │ Looking at the address form
+          │ The address form has no error state yet. I will
+          │ check how the lookup client reports a timeout
+          │ before I change the form.
+
+ 12:41  ✓ Read   src/checkout/address-form.tsx    212 lines
+ 12:42  ✓ Run    npm test -- address-form     exit 0 · 8.2s
+          31 tests passed
+          ▸ 46 more lines
+
+ 12:43  ✓ Edit   src/checkout/address-form.tsx        +3 -1
+            42 - if (!result) return null;
+            42 + if (result.timedOut) {
+            43 +   return <AddressRetry />;
+            44 + }
+
+ 12:44  × Run    npm run lint                 exit 1 · 4.0s
+          1 error, 1 warning
+          ▸ 25 more lines
+
+ 12:45  ◐ Model  thinking or writing                    41s
+────────────────────────────────────────────────────────────
+ ◐ working 12m · 38 steps              following the newest
+ LIVE    Enter Open    Esc Back    Ctrl+C Stop    Ctrl+O
+"#;

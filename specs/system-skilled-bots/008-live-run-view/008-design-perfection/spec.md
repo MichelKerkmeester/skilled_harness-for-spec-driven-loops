@@ -22,7 +22,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-22 |
 | **Branch** | `worktrees/795-live-run-view` |
 | **Parent Spec** | ../spec.md |
@@ -120,6 +120,8 @@ exit=1
 | `lib/question-kind.ts` | Create | Approval or answer. Today the app would have to guess it from the text |
 | `lib/needs-you.ts`, `lib/dispatch.ts`, `lib/runner.ts`, `lib/routine-state.ts` | Modify | What the question stores and what the next run is told |
 | `lib/answer.ts`, `lib/request-queue.ts`, `lib/skill-proposal.ts`, `lib/memory.ts`, `lib/fixture-candidate.ts` | Modify | Answering, taking back and proposals |
+| `lib/question-facts.ts` | Create | What a card draws beside the words of a question. Without it the command would work this out in `bots.cjs` |
+| `lib/spend-window.ts` | Modify | A spend stop names itself, so its own card opens |
 | `lib/approval-text.ts` | Create | The text of an approval in a chat, one for all channels |
 | `lib/delivery.ts`, `lib/conversation.ts`, `lib/request-drain.ts`, `lib/channel-approval.ts`, `lib/channel.ts`, `lib/channel-telegram.ts`, `lib/channel-terminal.ts` | Modify | Every chat uses that text and can offer NO alone. A pass waits for a held answer |
 | `lib/run-changes.ts` | Create | The measured change. Today's one line runs git inside the bot's tree and leaves new files out |

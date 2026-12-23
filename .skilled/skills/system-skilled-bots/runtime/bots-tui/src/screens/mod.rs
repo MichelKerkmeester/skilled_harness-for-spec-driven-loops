@@ -192,13 +192,7 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     let list_shown = state.list_shown();
     // The frame lays the rule under the header line across the whole width before the panes,
     // which set their titles on it, wherever the main pane keeps a row for its own rule.
-    // The health sheet covers the whole pane and draws its own rule, so the frame's rule is
-    // judged by the pane under it; otherwise the column beside the sheet would lose its rule.
-    let under = split.main;
-    let kept = match state.health.is_some() {
-        true => under,
-        false => crate::layout::palette::pane(state, under),
-    };
+    let kept = crate::layout::palette::pane(state, split.main);
     if look.titles_rows() {
         // A titled frame keeps the rule under the header line on a row of its own, above every
         // pane's title row.
@@ -214,7 +208,7 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         // The page draws its own title rule only while it still stands at the top of the main
         // pane, not under a sheet or a menu that covers it.
         let panels = crate::layout::palette::panels_main(state, split.main);
-        let mut top = under.bottom();
+        let mut top = split.main.bottom();
         if state.palette.is_some() {
             top = top.min(crate::layout::palette::menu(state, panels).panel.y);
         }
@@ -222,7 +216,7 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
             top = top.min(crate::layout::palette::help(state, panels).panel.y);
         }
         // The page's title row and the rule under it both stand above any panel.
-        let across = state.health.is_none() && top > split.main.y.saturating_add(1);
+        let across = top > split.main.y.saturating_add(1);
         draw_sidebar(frame, split.sidebar, b.body, across, state, &look);
     }
     // Every pane and every panel draws into the main rectangle, so a column of bots stays whole
@@ -281,7 +275,13 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
         crate::components::help_panel::draw_help(frame, panels, state, &look);
     }
     if state.health.is_some() {
-        crate::components::health_page::draw_health(frame, panels, state, &look);
+        crate::components::health_page::draw_health(frame, split.main, state, &look);
+    }
+    // On a short frame the tabs of a page that stands alone take the rule under the header line. A
+    // sheet in the place of that page has no tabs, so it gets the rule back.
+    let sheet = state.health.is_some() || state.permissions.is_some() || state.elsewhere.is_some();
+    if sheet && !look.titles_rows() && state.column_width() == 0 {
+        frame_rules(frame, b.body, &look);
     }
     if let Some(lines) = fields {
         draw_chat_fields(frame, fields_main, lines, &look);

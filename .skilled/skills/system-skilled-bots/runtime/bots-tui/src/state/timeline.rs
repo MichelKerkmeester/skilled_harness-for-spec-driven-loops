@@ -23,11 +23,13 @@ use crate::ids::EpochMs;
 use crate::model::TimelinePayload;
 use crate::model::{
     parse_utc, InboxItem, ItemEntry, ItemState, Message, Role, RunEntry, RunState, ScheduleEntry,
-    TimelineEntry,
+    StatusRow, TimelineEntry,
 };
 use crate::text::printable;
 
-use super::{newest_run, reason_headline, waiting, FollowEnd, State, TakeBack, HOLD_SECONDS};
+use super::{
+    newest_run, reason_headline, run_failed, waiting, FollowEnd, State, TakeBack, HOLD_SECONDS,
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -655,6 +657,62 @@ pub fn run_standing(state: &State, run: &RunEntry) -> RunStanding {
         reason,
         settled: word == Timelines::ASKED,
     }
+}
+
+/// How the last run of a bot stands by the status read, which names no length. The page of the bot
+/// gives it where it was read.
+pub fn last_run_standing(state: &State, row: &StatusRow) -> Option<RunStanding> {
+    let run = row.last_run.as_ref()?;
+    let entries = state
+        .timelines
+        .of(&row.bot_id)
+        .and_then(|shown| shown.payload.as_ref())
+        .map_or(&[][..], |payload| &payload.entries);
+    let duration_ms = entries.iter().find_map(|entry| match entry {
+        TimelineEntry::Run(entry) if entry.run_id.is_some() && entry.run_id == run.run_id => {
+            entry.duration_ms
+        }
+        _ => None,
+    });
+    let board = state
+        .board
+        .rows
+        .iter()
+        .find(|bot| bot.id == row.bot_id)
+        .and_then(|bot| bot.last_run.as_ref())
+        .filter(|last| match (&last.run_id, &run.run_id) {
+            (Some(id), Some(expected)) => id == expected,
+            _ => Some(&last.at) == run.dispatched_at.as_ref(),
+        });
+    // The board words a reason its own way, and a stop by the operator is known by its code.
+    let stop = run
+        .exit_reason
+        .as_deref()
+        .filter(|reason| *reason == "stopped-by-operator");
+    let reason = [
+        stop,
+        board.and_then(|last| last.reason.as_deref()),
+        run.exit_reason.as_deref(),
+        run.exit_class.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+    .map(str::trim)
+    .find(|reason| !reason.is_empty());
+    let word = match reason {
+        _ if run_failed(run) => "failed",
+        None | Some("completed" | "converged" | "done") => "done",
+        Some(_) => board.map_or("stopped", |last| last.state.as_str()),
+    };
+    let entry = RunEntry {
+        at: run.dispatched_at.clone().unwrap_or_default(),
+        run_id: run.run_id.clone(),
+        state: word.to_string(),
+        duration_ms,
+        reason: reason.map(str::to_string),
+        ..RunEntry::default()
+    };
+    Some(run_standing(state, &entry))
 }
 
 // ───────────────────────────────────────────────────────────────────

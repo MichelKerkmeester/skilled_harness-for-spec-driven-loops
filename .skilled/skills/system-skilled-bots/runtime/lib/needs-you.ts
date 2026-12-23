@@ -1003,6 +1003,17 @@ const DECLINED_WITH_WORDS_INSTRUCTION = "The operator declined this action. Do n
 /** What an answer tells it, because a run that reads `yes` could take it for the go-ahead of an action. */
 const ANSWER_INSTRUCTION = 'This is an answer and not an approval. Ask again before an action that needs one.';
 
+/** What one of the offered options tells it. Told to ask again, a run would ask a person the same question twice. */
+const OPTION_INSTRUCTION = 'This settles the question above and nothing else. Ask again before any action the question does not name.';
+
+/** Whether an answer is one of the options a question offered, alone or with words after it, such as `change: keep the name`. */
+function isOfferedAnswer(options: readonly string[] | null, text: string): boolean {
+  const said = text.trim();
+  return (options ?? []).map((option) => option.trim()).some((option) =>
+    // The option has to end there, or `approved? no` would count as `approve`.
+    option !== '' && said.startsWith(option) && /^(?:[\s:,.!]|$)/.test(said.slice(option.length)));
+}
+
 /**
  * Whether an answered approval says no. The scope given stands. Only an answer stored before a scope was written
  * beside it is read by its words, so an old no never approves.
@@ -1032,7 +1043,8 @@ export function earlierOf(item: NeedsYouItem): EarlierQuestion[] {
  *
  * Only the newest answer writes an action line. A yes names the approved
  * action, a no names the declined one, and an answer to a question that asked
- * for no approval names none and says that it approves nothing.
+ * for no approval names none. It says that it settles only that question when
+ * it is an offered option, and that it approves nothing when it is free text.
  *
  * @returns The prompt, or `item-not-answered` for an item with no answer.
  */
@@ -1049,7 +1061,7 @@ export function buildResumedPrompt(item: NeedsYouItem): Result<string> {
   if (!isApproval && item.options !== null && item.options.length > 0) lines.push(`Options offered: ${item.options.join(' | ')}`);
   lines.push(`Answer: ${item.answer.text}`);
   if (!isApproval) {
-    lines.push(ANSWER_INSTRUCTION, 'Continue the work from where that run stopped, following the answer.');
+    lines.push(isOfferedAnswer(item.options, item.answer.text) ? OPTION_INSTRUCTION : ANSWER_INSTRUCTION, 'Continue the work from where that run stopped, following the answer.');
     return { ok: true, value: lines.join('\n') };
   }
   const action = itemAction(item);

@@ -306,7 +306,7 @@ From top to bottom, always in this order:
 - So these are a `QUESTION`, although `classifyAction` reads a kind in each: `Should I upgrade React?` (pay), `Which channel should I post to?` (post), `What should the commit message say?` (send) and `In which order should I build these?` (pay).
 - `Yes` and `No` stand on a `QUESTION` only when it has no replies, no question word and no `or`. Nobody can say yes to `Widen the scope or split it?`.
 - A changed tree alone never makes a `PERMISSION`. It adds the block `Change` to the question.
-- An answer to a `QUESTION` goes out as a plain answer and never approves an action. The new run is told so: `This is an answer and not an approval. Ask again before an action that needs one.`
+- An answer to a `QUESTION` goes out as a plain answer and never approves an action. The new run is told so: `This is an answer and not an approval. Ask again before an action that needs one.` An answer that is one of the offered replies reads `This settles the question above and nothing else. Ask again before any action the question does not name.`
 
 **Who wants what:** `hello wants to delete`, `to send`, `to share`, `to post`, `to merge`, `to deploy`, `to pay`, `to use a secret`. The kind stands there only when the question names it and the shown command names it too. Details name a place and no deed, so there the question alone gives the kind. A plan: `builder has a plan`. Everything else: `builder asks`, also when nothing was shown. The word is `wants` and never `will`, since a yes starts a new run that is told it may.
 
@@ -347,6 +347,31 @@ From top to bottom, always in this order:
 │                                                  │
 │                                                  │
 └──────────────────────────────────────────────────┘
+```
+
+46 columns:
+```text w46
+── PERMISSION ────────────────────────────────
+ hello wants to delete          Expires in 4h
+ Delete the old build folder?
+ ╌ Details ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ command.0  rm
+ command.1  -r
+ command.2  a b
+ env.CI     true
+ note       ""
+ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+   1  Yes
+   2  Asks every time: the details change
+   3  No, and tell hello what to do instead
+
+
+
+
+──────────────────────────────────────────────
+ hello starts nothing until you answer.
+──────────────────────────────────────────────
 ```
 
 - A command and a change can stand together. Then the change is folded to one row under its own label. It locks a yes until every file name was drawn, so a command cannot hide a changed file. The row names the files of the top group of section 2.6. `Enter Read on` opens the names in place, `Ctrl+O` opens it all. Drawn at the end of section 2.6.
@@ -1171,6 +1196,25 @@ The bot named a kind and showed nothing:
 │                                                  │
 │                                                  │
 └──────────────────────────────────────────────────┘
+```
+
+46 columns:
+```text w46
+── PERMISSION ────────────────────────────────
+ hello asks                     Expires in 4h
+ Delete last year's build folders?
+ hello did not show what it will run.
+
+   1  Yes
+   2  Asks every time: nothing was shown
+   3  No, and tell hello what to do instead
+
+
+
+
+──────────────────────────────────────────────
+ hello starts nothing until you answer.
+──────────────────────────────────────────────
 ```
 
 ```text w32
@@ -2156,12 +2200,13 @@ Only a part arrived. This can only be an item an older runtime wrote, since the 
 ┌─ PERMISSION ─────────────────────────────────────┐
 │ hello wants to send                Expires in 4h │
 │ Send the report to the status page?              │
-│ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ ╌ Command  3 lines ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │  1  cat <<'END' | mail anna@example.com          │
 │  2  Good morning Anna,                           │
 │  3  the report of today follows.                 │
-│ Only the first 2 KB of 9 KB is shown.            │
+│ Only the first part of it is shown.              │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ in  ~/code/shop, your checkout, branch main      │
 │                                                  │
 │   1  Yes is not possible: part of the command is │
 │      missing                                     │
@@ -3383,7 +3428,7 @@ A permission answers a later question when the digest of its shown action equals
 | `asks: approval`, a yes | `Approved action (use exactly this, ask again for anything else): <action>` |
 | `asks: approval`, a no | `Declined action: <action>` and the text of section 2.4. The word approved does not occur |
 | each older question of the same chain | `Earlier question: <question> Answer: <answer>. This is over and approves nothing now.` No action line |
-| `asks: answer` | no action line and no `Granted scope`. Only the answer and `This is an answer and not an approval. Ask again before an action that needs one.` |
+| `asks: answer` | no action line and no `Granted scope`. Only the answer and `This is an answer and not an approval. Ask again before an action that needs one.` An answer that is one of the offered replies reads `This settles the question above and nothing else. Ask again before any action the question does not name.` |
 
 **An older yes must not live on.** Today `runner.ts` stores the whole prompt of the asking run on the new item and `buildResumedPrompt` starts with it. So the third run of a chain would read the approved action of the first question again, beside the new answer. An approved mail reads as approved twice. New: the prompt of the first run is kept once as `basePrompt`. Each resume is built from it, then the short history in `earlier`, then the newest question and answer. Only the newest answer may write `Approved action` or `Declined action`.
 
@@ -3823,9 +3868,9 @@ The newest thought always stands in the block, plus the last steps: four entries
 ──────────────────────────────┼─────────────────────────────────────────────────────────────────────
  NEEDS YOU  1                 │ 12:41  ✻ Thinking                                     summary · 12s
   ? digest                    │          │ Looking at the address form
-     9m  Which channel?       │          │ The address form has no error state yet. I will check how
-                              │          │ the lookup client reports a timeout before I change the
- FAILED  1                    │          │ form.
+     9m  Which channel?       │          │ The address form has no error state yet. I will check
+                              │          │ how the lookup client reports a timeout before I change
+ FAILED  1                    │          │ the form.
   × nightly-report            │
      4m  error                │ 12:41  ✓ Read   src/checkout/address-form.tsx             212 lines
                               │ 12:42  ✓ Run    npm test -- address-form              exit 0 · 8.2s
@@ -3852,7 +3897,7 @@ The newest thought always stands in the block, plus the last steps: four entries
 ```text w80
  LIVE    checkout-builder    Claude Code · 12m        1 needs you   Ctrl+N Next
 ────────────────────────────────────────────────────────────────────────────────
-  ◐ checkout-builder    ◐ docs-sweep   ? digest   ✓ release-notes   +3
+  ◐ checkout-builder    ? digest   ◐ docs-sweep   ✓ release-notes   +3
 
  12:41  ✻ Thinking                                                summary · 12s
           │ Looking at the address form
@@ -3888,7 +3933,7 @@ The newest thought always stands in the block, plus the last steps: four entries
 ```text w60
  LIVE    checkout-builder         1 needs you   Ctrl+N Next
 ────────────────────────────────────────────────────────────
-  ◐ checkout-builder    ◐ docs-sweep   ? digest   +4
+  ◐ checkout-builder    ? digest   ◐ docs-sweep   +4
 
  12:41  ✻ Thinking                            summary · 12s
           │ Looking at the address form
@@ -4118,7 +4163,7 @@ The steps, 80 columns:
 ```text w80
  STEPS    checkout-builder    Claude Code · 17m       1 needs you   Ctrl+N Next
 ────────────────────────────────────────────────────────────────────────────────
-  ✓ checkout-builder    ◐ docs-sweep   ? digest   ✓ release-notes   +3
+  ✓ checkout-builder    ? digest   ◐ docs-sweep   ✓ release-notes   +3
 
  12:44  × Run    npm run lint                                     exit 1 · 4.0s
           1 error, 1 warning
@@ -4216,7 +4261,7 @@ The steps, 80 columns:
 ```text w80
  STEPS    checkout-builder                            1 needs you   Ctrl+N Next
 ────────────────────────────────────────────────────────────────────────────────
-  ? checkout-builder    ◐ docs-sweep   ? digest   ✓ release-notes   +3
+  ? checkout-builder    ? digest   ◐ docs-sweep   ✓ release-notes   +3
 
         The steps could not be read. The run is not affected.
 
@@ -4245,7 +4290,7 @@ The steps, 80 columns:
 ```text w80
  STEPS    checkout-builder    Claude Code · 19m                      2 need you
 ────────────────────────────────────────────────────────────────────────────────
-  ? checkout-builder    ◐ docs-sweep   ? digest   ✓ release-notes   +3
+  ? checkout-builder    ? digest   ◐ docs-sweep   ✓ release-notes   +3
 
  12:44  × Run    npm run lint                                     exit 1 · 4.0s
           1 error, 1 warning
@@ -4468,7 +4513,7 @@ After, 80 columns:
                          │ ? hello
  FAILED  1               │   Waits for your answer, 2m
   × nightly-report       │
-     4m  error           │ × nightly-report
+     4m  Postcheck fail… │ × nightly-report
                          │   Failed 4m ago: the postcheck failed
  WORKING  1              │   Next run tomorrow 02:00
   ◐ builder              │
@@ -4495,7 +4540,7 @@ After, 80 columns:
                          │ ? hello
  FAILED  1               │   Waits for your answer, 2m
   × nightly-report       │
-     4m  error           │ × nightly-report
+     4m  Postcheck fail… │ × nightly-report
                          │   Failed 4m ago: the postcheck
  WORKING  1              │   failed
   ◐ builder              │   Next run tomorrow 02:00
@@ -4758,12 +4803,12 @@ After. No bot was remembered, so the list has the keys and the one that needs yo
  NEEDS YOU  2            │ digest
 ❯ ? digest               │ Schedule   every day at 07:00
      9m  Which channel?  │
-  ? hello                │ ? digest asks                        Expires in 23h
-     2m  Delete last ye… │   Which channel?
-                         │
+  ? hello                │ Today
+     2m  Delete last ye… │
+                         │ 21:05  ? asked you a question           Ctrl+T Steps
  FAILED  1               │
-  × nightly-report       │
-     4m  error           │
+  × nightly-report       │ ? digest asks                         Expires in 23h
+     4m  Postcheck fail… │   Which channel?
                          │
  WORKING  1              │
   ◐ builder              │
@@ -4793,8 +4838,8 @@ Before, the first rows:
                          the bot
    ↓ 131 more lines · PgDn
 ```
-After:
-```text w80
+After, on the page of 80 columns by 26 rows:
+```text w54
  Help
  ↑↓  Enter    Pick a bot and open it
  Enter        Send your message
@@ -4802,12 +4847,17 @@ After:
  Ctrl+T       Read each step of this bot
  Tab          Go between the bots and the page
  Ctrl+C       Stop this bot. Enter says yes
- Ctrl+D       Twice: leave the app, every run goes on
+ Ctrl+D       Twice: leave the app, every run goes
+              on
  /            Everything else, by name
  Esc          Go back one step
 
  All keys here
-   ↓ 131 more lines
+ Tab Bots                Give the keys to the bots
+                         panel
+ ↑↓ Scroll               Scroll the text one row up
+                         or down
+   ↓ 173 more lines
 
  HELP    ↑↓ Scroll    Esc Back
 ```

@@ -391,6 +391,104 @@ pub fn between(cols: u16, rows: u16) -> State {
     watching(cols, rows, records)
 }
 
+/// The same run among these bots: `digest` asks, `nightly-report` failed, `docs-sweep` thinks and
+/// `archive` is switched off.
+pub fn between_among(cols: u16, rows: u16, bots: &[&str]) -> State {
+    let mut state = between(cols, rows);
+    let row = |id: &&str| {
+        let (began, reason, class) = match *id {
+            "digest" => ("12:36:41", "awaiting-decision", Some("operator")),
+            "nightly-report" => ("12:41:41", "error", Some("author")),
+            "archive" => ("11:45:41", "disabled", None),
+            _ => ("11:45:41", "completed", None),
+        };
+        StatusRow {
+            kind: "bot".to_string(),
+            bot_id: (*id).to_string(),
+            last_run: Some(StatusLastRun {
+                run_id: Some("20261124T090000Z-00000000".to_string()),
+                dispatched_at: Some(at(began)),
+                exit_reason: Some(reason.to_string()),
+                exit_class: class.map(str::to_string),
+            }),
+            ..StatusRow::default()
+        }
+    };
+    let status = StatusPayload {
+        rows: bots.iter().map(row).collect(),
+        ..StatusPayload::default()
+    };
+    let generation = state.status.generation;
+    land(
+        &mut state,
+        Surface::Status,
+        generation,
+        Payload::Status(status),
+    );
+    let working = |id: &str, began: &str, kind: &str, title: &str, running: Option<bool>| {
+        let step = RunStep {
+            kind: kind.to_string(),
+            title: title.to_string(),
+            since: at("12:45:00"),
+            running,
+        };
+        ActivityRow {
+            bot_id: id.to_string(),
+            state: RunState::Working,
+            at: at(began),
+            progress: Some(RunProgress {
+                step: Some(step),
+                ..RunProgress::default()
+            }),
+            ..ActivityRow::default()
+        }
+    };
+    let thought = "The install page still names the old command";
+    let activity = vec![ActivityGroup {
+        id: "working".to_string(),
+        title: "Working".to_string(),
+        rows: vec![
+            working(BOT, "12:33:20", "command", "npm run lint", Some(false)),
+            working("docs-sweep", "12:42:41", "thinking", thought, Some(true)),
+        ],
+    }];
+    let generation = state.activity.generation;
+    land(
+        &mut state,
+        Surface::Activity,
+        generation,
+        Payload::Activity(activity),
+    );
+    let asked = InboxItem {
+        id: ItemId("q1".to_string()),
+        bot_id: "digest".to_string(),
+        question: "Which channel?".to_string(),
+        state: ItemState::Open,
+        at: at("12:36:41"),
+        expires_at: "2026-11-26T12:44:00.000Z".to_string(),
+        ..InboxItem::default()
+    };
+    let generation = state.inbox.generation;
+    land(
+        &mut state,
+        Surface::Inbox,
+        generation,
+        Payload::Inbox(vec![asked]),
+    );
+    state
+}
+
+/// A finished run with its thought in view.
+pub fn thought_over(cols: u16, rows: u16) -> State {
+    let mut state = page_of(cols, rows, BOT, "done");
+    press(&mut state, Key::Ctrl('t'));
+    let run = run_record("cli-claude-code", "summary", true);
+    let end = json!({"at": at("12:50:30"), "type": "end", "outcome": "completed"});
+    land_steps(&mut state, vec![run, task(), thought(), read(), end]);
+    land_end(&mut state, FollowEnd::Ended);
+    state
+}
+
 /// A thought of eleven rows, folded.
 pub fn long_thought(cols: u16, rows: u16) -> State {
     let mut long = thought();

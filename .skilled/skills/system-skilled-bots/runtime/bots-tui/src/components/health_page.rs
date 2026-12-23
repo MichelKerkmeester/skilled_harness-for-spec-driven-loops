@@ -20,12 +20,12 @@ use unicode_width::UnicodeWidthStr;
 use crate::components::clip_spans;
 use crate::components::panel;
 use crate::components::schedule_line::right_aligned;
-use crate::components::sidebar::group_mark;
+use crate::components::sidebar::mark_sign;
 use crate::components::status_mark::standing_mark;
 use crate::layout::overlay::rule_rows;
 use crate::layout::palette::{health, HealthPage};
 use crate::model::{parse_utc, RunState};
-use crate::state::{bot_name, waiting_items, FieldInk, Health, HealthRow, State};
+use crate::state::{bot_name, waiting_items, FieldInk, HealthRow, State};
 use crate::style::look::{
     Look, Role, DIAGNOSIS_CONSEQUENCE, DIAGNOSIS_DONE, DIAGNOSIS_FAILED, DIAGNOSIS_REASON,
 };
@@ -71,9 +71,9 @@ pub fn row_line(row: &HealthRow, look: &Look, width: usize, under: Style) -> Lin
         }
         HealthRow::Bot {
             name,
-            mark: Some(group),
+            mark: Some(mark),
         } => {
-            let (glyph, ink) = group_mark(look, *group);
+            let (glyph, ink) = mark_sign(look, *mark);
             clip_spans(
                 vec![
                     Span::styled(format!("{glyph} "), ink),
@@ -321,12 +321,13 @@ fn shown(state: &State, placed: &HealthPage) -> (usize, usize, bool) {
 pub fn wrapped_rows(main: Rect, state: &State) -> Vec<(u16, u16, Join)> {
     let placed = health(state, main);
     let (start, end, _) = shown(state, &placed);
-    // The rows of every sheet start under its rule and its title.
-    let first = placed
-        .panel
-        .y
-        .saturating_add(rule_rows(main))
-        .saturating_add(1);
+    // The rows start under the title, which the run detail draws a rule under.
+    let rule = if state.run_sheet() {
+        rule_rows(main)
+    } else {
+        0
+    };
+    let first = placed.panel.y.saturating_add(rule).saturating_add(1);
     placed
         .joins
         .iter()
@@ -346,8 +347,8 @@ pub fn wrapped_rows(main: Rect, state: &State) -> Vec<(u16, u16, Join)> {
         .collect()
 }
 
-/// Draws the health sheet over the whole of the main pane: its rule on the first row, its title
-/// under that and its rows under the title, the rows left over blank on the raised surface.
+/// Draws the sheet in the place of the page: its title on the first row and its rows under it, the
+/// rows left over blank on the raised surface. The run detail draws a rule under its title.
 pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     let placed = health(state, body);
     let rect = placed.panel;
@@ -426,18 +427,10 @@ pub fn draw_health(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
         }
         return;
     }
-    // The page reads as a sheet raised over the page under it, its rule the edge it lifts from.
-    let (rows, raised) = panel::raise(frame, rect, rule, look);
-    if rule > 0 {
-        let edge = Rect::new(rect.x, rect.y, rect.width, 1);
-        frame.render_widget(Paragraph::new(panel::rule_line(look, rect.width)), edge);
-    }
+    let (rows, raised) = panel::raise(frame, rect, 0, look);
     let width = usize::from(rows.width);
     let mut lines: Vec<Line<'static>> = Vec::with_capacity(end - start + 1);
     let title = match state.health.as_ref() {
-        Some(Health {
-            run: Some(read), ..
-        }) => run_title(state, &raised, read, width),
         Some(open) if open.settings => Line::styled(
             SETTINGS_TITLE.to_string(),
             raised.role(|roles| roles.pane_title),
@@ -518,27 +511,20 @@ mod tests {
             .collect()
     }
 
-    /// The page docks under one rule with its title on the row under it, a bot's heading names it
-    /// and its state word, and its fix command stands on a row of its own, deeper than the detail
-    /// that introduces it.
+    /// The page opens on its title, a bot's heading names it with its mark, and its fix command
+    /// stands on a row of its own, deeper than the detail that introduces it.
     #[test]
-    fn health_page_docks_under_its_rule_with_its_title_and_blocks() {
+    fn health_page_opens_on_its_title_with_its_blocks_under_it() {
         let state = state_at(80, 24, 1, 0);
         let rows = drawn(&state, 80, 24);
-        let placed = health(&state, Rect::new(0, 0, 80, 24));
-        let at = usize::from(placed.panel.y);
-        assert_eq!(rows[at].trim_end(), format!(" {}", "\u{2500}".repeat(78)));
-        assert!(rows[at + 1].trim().starts_with(TITLE));
-        assert!(
-            rows[at + 1].trim_end().ends_with("1 bot to look at"),
-            "{:?}",
-            rows[at + 1]
-        );
-        assert_eq!(rows[at + 2].trim(), "");
-        assert_eq!(rows[at + 3].trim_end(), " \u{25cb} bot0");
-        assert_eq!(rows[at + 4].trim_end(), "   Its schedule needs a reinstall");
-        assert_eq!(rows[at + 5].trim_end(), "   to fix it, run:");
-        assert_eq!(rows[at + 6].trim_end(), "     bots schedule install bot0");
+        let at = usize::from(health(&state, Rect::new(0, 0, 80, 24)).panel.y);
+        assert!(rows[at].starts_with(TITLE));
+        assert!(rows[at].ends_with("1 bot to look at"), "{:?}", rows[at]);
+        assert_eq!(rows[at + 1].trim(), "");
+        assert_eq!(rows[at + 2].trim_end(), "\u{25cb} bot0");
+        assert_eq!(rows[at + 3].trim_end(), "  Its schedule needs a reinstall");
+        assert_eq!(rows[at + 4].trim_end(), "  to fix it, run:");
+        assert_eq!(rows[at + 5].trim_end(), "    bots schedule install bot0");
     }
 
     /// A page the pane cannot hold keeps its title and pages its rows through the state's own
@@ -550,10 +536,10 @@ mod tests {
         assert!(placed.room < placed.rows.len(), "{placed:?}");
         let at = usize::from(placed.panel.y);
         let top = drawn(&first, 80, 8);
-        assert_eq!(top[at + 3].trim(), "\u{25cb} bot0");
+        assert_eq!(top[at + 2].trim(), "\u{25cb} bot0");
         let scrolled = drawn(&state_at(80, 8, 4, 1), 80, 8);
-        assert!(scrolled[at + 1].trim().starts_with(TITLE));
-        assert_ne!(scrolled[at + 2], top[at + 2]);
+        assert!(scrolled[at].starts_with(TITLE));
+        assert_ne!(scrolled[at + 1], top[at + 1]);
         let last = placed.rows.len() - placed.room;
         assert_eq!(
             drawn(&state_at(80, 8, 4, last + 5), 80, 8),
@@ -570,7 +556,8 @@ mod tests {
         let placed = health(&first, Rect::new(0, 0, 80, 8));
         let left = placed.rows.len() - (placed.room - 1);
         let rows = drawn(&first, 80, 8);
-        assert_eq!(rows[7].trim(), format!("\u{2193} {left} more lines"));
+        let foot = usize::from(placed.panel.bottom()) - 1;
+        assert_eq!(rows[foot].trim(), format!("\u{2193} {left} more lines"));
         let last = placed.rows.len() - placed.room;
         let rows = drawn(&state_at(80, 8, 4, last), 80, 8);
         assert!(!rows.concat().contains("more line"), "{rows:?}");

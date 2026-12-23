@@ -192,6 +192,29 @@ pub fn run_failed(run: &StatusLastRun) -> bool {
     }
 }
 
+/// What the mark of one bot says. The list, the tabs, the steps view and Health all ask
+/// [`bot_mark`] for it, so one bot never has two marks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BotMark {
+    /// The state its group stands for.
+    Group(Group),
+    /// The operator stopped its last run. It stands among the failed ones, but the run did not
+    /// fail by itself.
+    Stopped,
+}
+
+/// The mark of a bot that stands in this group.
+pub fn bot_mark(row: &StatusRow, group: Group) -> BotMark {
+    let reason = row
+        .last_run
+        .as_ref()
+        .and_then(|run| run.exit_reason.as_deref());
+    match (group, reason) {
+        (Group::Failed, Some("stopped-by-operator")) => BotMark::Stopped,
+        _ => BotMark::Group(group),
+    }
+}
+
 /// The bot rows of the status payload.
 fn bot_rows(state: &State) -> impl Iterator<Item = &StatusRow> {
     state

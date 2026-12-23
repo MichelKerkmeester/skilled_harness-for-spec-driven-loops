@@ -4,8 +4,8 @@
 
 //! Where the command menu, the help panel and the health page sit in the main pane: the rows each
 //! of them draws, the entry and key windows they page through and the rows the pane above them
-//! keeps. The menu and the help panel dock to the bottom under their rule; the health sheet covers
-//! the whole pane.
+//! keeps. The menu and the help panel dock to the bottom under their rule; the health sheet stands
+//! in the place of the page.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -17,6 +17,7 @@ use unicode_width::UnicodeWidthStr;
 use crate::ids::BotId;
 use crate::layout::frame::body_rect;
 use crate::layout::overlay::{dock, rule_rows};
+use crate::layout::pane::{inset, RULED_FROM_ROWS};
 use crate::state::{Command, FieldInk, HealthRow, RunStanding, State, Verb, PASS_HOURS};
 use crate::style::metrics::{PANEL_MARGIN, RULED_SIDEBAR_FROM};
 use crate::text::markdown::Join;
@@ -200,24 +201,38 @@ pub fn help(state: &State, main: Rect) -> Help {
     Help { panel, rows, room }
 }
 
+/// The rectangle a sheet in the place of the page takes at one main pane: the pane under its tabs,
+/// or all of it where the list and the page do not fit side by side.
+pub fn sheet_rect(state: &State, main: Rect) -> Rect {
+    let titled = state.title_row();
+    if titled && state.column_width() == 0 {
+        // No tabs stand over the page here, so it starts right under the frame's rule.
+        return Rect {
+            height: main.height.saturating_sub(1),
+            ..main
+        };
+    }
+    inset(main, titled && main.height > RULED_FROM_ROWS)
+}
+
 /// The health page at one main pane.
 ///
-/// The sheet covers the whole of the main pane, so nothing of the page under it shows below a
-/// short sheet: its rule on the first row, its title under that and its rows under the title,
-/// the rows left over blank on the raised surface. A sheet with more rows than fit pages through
-/// the state's own health scroll, its title kept.
+/// Health and the settings stand in the place of the page under its tabs: the title on the first
+/// row and the rows under it, those left over blank on the raised surface. The run detail covers
+/// the whole pane. A sheet with more rows than fit pages through the state's own health scroll,
+/// its title kept.
 pub fn health(state: &State, main: Rect) -> HealthPage {
-    let (rows, joins) = page_layout(state, usize::from(main.width.saturating_sub(PANEL_MARGIN)));
-    // A panel asking for the pane's own rows keeps none above it, so the sheet stands one column
-    // in from each side and covers the pane from its first row to its last.
-    let (_, panel) = dock(main, main.height);
-    let room = if state.run_sheet() {
-        // The run detail sheet holds its title above a rule and leaves its foot for the bottom rule.
+    let (panel, room) = if state.run_sheet() {
+        // The run detail sheet holds its title above a rule and leaves its foot for the bottom
+        // rule. It stands one column in from each side.
         let edges = 1usize + 2 * usize::from(rule_rows(main));
-        usize::from(main.height).saturating_sub(edges)
+        let room = usize::from(main.height).saturating_sub(edges);
+        (dock(main, main.height).1, room)
     } else {
-        under_rule(main).saturating_sub(1)
+        let sheet = sheet_rect(state, main);
+        (sheet, usize::from(sheet.height).saturating_sub(1))
     };
+    let (rows, joins) = page_layout(state, usize::from(panel.width));
     HealthPage {
         panel,
         rows,
@@ -475,8 +490,7 @@ pub fn chat_input_drawn(state: &State) -> bool {
 ///
 /// On the page a body too short to keep the input under the menu or the help panel gives them the
 /// rows above the input instead, so they take only the rows left, page their content there and
-/// never cover the input. The health sheet covers the whole of this rectangle, the input's rows
-/// included, so it never gives the input its rows back. Elsewhere, and on a body that keeps the
+/// never cover the input. The health sheet covers the input's rows too, so it never gives them back. Elsewhere, and on a body that keeps the
 /// input, they dock to the whole pane.
 pub fn panels_main(state: &State, main: Rect) -> Rect {
     // Help over the live view docks to the bottom of the view's own region, over its steps, and
@@ -565,9 +579,7 @@ pub fn pane(state: &State, main: Rect) -> Rect {
     if state.help.is_some() {
         kept = kept.min(help(state, main).panel.y.saturating_sub(main.y));
     }
-    if state.health.is_some() {
-        kept = kept.min(health(state, main).panel.y.saturating_sub(main.y));
-    }
+    // Health and the settings cover the page and leave its tabs, so the page keeps its rows.
     Rect::new(main.x, main.y, main.width, kept)
 }
 

@@ -17,8 +17,8 @@ use crate::text::age::{compact_age, short_date};
 use crate::text::printable;
 
 use super::{
-    bot_name, bots_by_attention, group_of, run_standing, step_count, waiting_items, Group,
-    PaneState, RunStanding, State, Timelines,
+    bot_mark, bot_name, bots_by_attention, group_of, run_standing, step_count, waiting_items,
+    BotMark, Group, PaneState, RunStanding, State, Timelines,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -130,8 +130,8 @@ pub enum HealthRow {
     Bot {
         /// The bot's shown name, or the rest of a name too long for one row.
         name: String,
-        /// The group whose mark leads the row, absent on a row that carries a long name on.
-        mark: Option<Group>,
+        /// What the mark that leads the row says, absent on a row that carries a long name on.
+        mark: Option<BotMark>,
     },
     /// One thing a bot needs, under its heading.
     Detail(String),
@@ -224,7 +224,7 @@ fn health_rows_with(state: &State, ids: bool) -> Vec<HealthRow> {
         rows.push(HealthRow::Gap);
         rows.push(HealthRow::Bot {
             name: printable(&bot_name(state, &row.bot_id)),
-            mark: Some(group),
+            mark: Some(bot_mark(row, group)),
         });
         rows.extend(cause(state, row, group));
         rows.extend(next_run(state, row, group));
@@ -276,7 +276,8 @@ fn cause(state: &State, row: &StatusRow, group: Group) -> Option<HealthRow> {
         }
         Group::Failed => {
             let run = row.last_run.as_ref()?;
-            let mut words = "Failed".to_string();
+            let stopped = bot_mark(row, group) == BotMark::Stopped;
+            let mut words = if stopped { "Stopped" } else { "Failed" }.to_string();
             if let Some(at) = run
                 .dispatched_at
                 .as_deref()
@@ -287,7 +288,9 @@ fn cause(state: &State, row: &StatusRow, group: Group) -> Option<HealthRow> {
                     age => words.push_str(&format!(" {age} ago")),
                 }
             }
-            if let Some(reason) = run.exit_reason.as_deref().filter(|word| !word.is_empty()) {
+            // The mark is the operator's own stop, so its reason would only say that again.
+            let reason = run.exit_reason.as_deref().filter(|_| !stopped);
+            if let Some(reason) = reason.filter(|word| !word.is_empty()) {
                 words.push_str(&format!(": {}", reason_in_a_sentence(reason)));
             }
             words
@@ -1026,7 +1029,7 @@ mod tests {
         assert_eq!(rows.first(), Some(&HealthRow::Note(STALE_LINE.to_string())));
         assert!(rows.contains(&HealthRow::Bot {
             name: "stuck".to_string(),
-            mark: Some(Group::Idle),
+            mark: Some(BotMark::Group(Group::Idle)),
         }));
     }
 
@@ -1054,7 +1057,7 @@ mod tests {
                 HealthRow::Gap,
                 HealthRow::Bot {
                     name: "b".to_string(),
-                    mark: Some(Group::Idle),
+                    mark: Some(BotMark::Group(Group::Idle)),
                 },
                 HealthRow::Detail("Its schedule job failed".to_string()),
             ]

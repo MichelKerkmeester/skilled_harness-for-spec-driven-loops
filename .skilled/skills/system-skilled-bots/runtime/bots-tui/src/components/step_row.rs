@@ -649,8 +649,8 @@ mod tests {
             drawn(plan.clone(), true, 30),
             [
                 "◐ Plan  1 of 3 done",
-                "  ✓ Read the lookup client",
-                "    and its tests",
+                "  ✓ Read the lookup client and",
+                "    its tests",
                 "  ◐ Add a retry state",
                 "  ◌ Test it",
                 "",

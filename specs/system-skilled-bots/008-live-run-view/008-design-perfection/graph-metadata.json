@@ -39,7 +39,7 @@
       "acceptance"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -57,157 +57,15 @@
       "specs/system-skilled-bots/008-live-run-view/008-design-perfection/scratch/rounds/security.md",
       "specs/system-skilled-bots/008-live-run-view/008-design-perfection/acceptance-criteria.md",
       "scratch/baseline.md",
-      "scratch/rounds/security.md"
+      "scratch/answer-callers.md",
+      "scratch/rounds/security.md",
+      "scratch/axes.md",
+      "scratch/rounds/round-4.md"
     ],
-    "entities": [
-      {
-        "name": "spec.md",
-        "kind": "doc",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "plan.md",
-        "kind": "doc",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "tasks.md",
-        "kind": "doc",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "acceptance-criteria.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/008-live-run-view/008-design-perfection/acceptance-criteria.md",
-        "source": "derived"
-      },
-      {
-        "name": "goal.md",
-        "kind": "doc",
-        "path": "goal.md",
-        "source": "derived"
-      },
-      {
-        "name": "implementation-summary.md",
-        "kind": "doc",
-        "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "bots.cjs",
-        "kind": "file",
-        "path": ".skilled/bin/bots.cjs",
-        "source": "derived"
-      },
-      {
-        "name": "USER-GUIDE.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
-        "source": "derived"
-      },
-      {
-        "name": "ARCHITECTURE.md",
-        "kind": "doc",
-        "path": ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
-        "source": "derived"
-      },
-      {
-        "name": "drawings.md",
-        "kind": "doc",
-        "path": "design/drawings.md",
-        "source": "derived"
-      },
-      {
-        "name": "build-graph.md",
-        "kind": "doc",
-        "path": "scratch/build-graph.md",
-        "source": "derived"
-      },
-      {
-        "name": "shared-contract.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/008-live-run-view/shared-contract.md",
-        "source": "derived"
-      },
-      {
-        "name": "baseline.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/008-live-run-view/008-design-perfection/scratch/baseline.md",
-        "source": "derived"
-      },
-      {
-        "name": "security.md",
-        "kind": "doc",
-        "path": "specs/system-skilled-bots/008-live-run-view/008-design-perfection/scratch/rounds/security.md",
-        "source": "derived"
-      },
-      {
-        "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Claude Code",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Parent Spec",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Handoff Criteria",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Phase Context This",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Scope Boundary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Pattern One",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      }
-    ],
+    "entities": [],
     "causal_summary": "The operator answers a bot's question without seeing what the bot will run and can only approve once or deny",
     "created_at": "2026-12-22T21:11:55Z",
-    "last_save_at": "2026-12-23T04:35:11.400Z",
+    "last_save_at": "2026-12-23T04:50:20.189Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,13 +76,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1e40aa00aeaef55d432712e36ec3a40b0514fa2a0d75b3db9052158d7a4fbdd0",
+    "source_fingerprint": "sha256:780c5efbbf03a11900405bfbd4e13c33cf5d4c9d7d8cfdc66b49aac98b1d7842",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "66fa26a376a274ec77678267dd7f52a62db6462175a611b311051883e2adf2d4",
-      "plan.md": "98b8660ad80d1372ddfb68de439a8c5077efb893b8f809f583e9c6460bf78ac8",
-      "tasks.md": "63111f7d2693174ae40e8752ecb6d4d905b5b375eebb14f314e21bf21a8a4d26",
-      "implementation-summary.md": "70266f6aceb43c9f38d1dcdf44d00921954a958b473acfcf04e31387e4fab7f0"
+      "spec.md": "68db26674da7ef215edbb942da2b67cd3165b86322b2c41e175b257e0b9f8622",
+      "plan.md": "dea996eb289d1d45634457661e6b888e6f21c37c2a182f1dc97a3102d5e575d3",
+      "tasks.md": "12bc0e9725aba430374f79f2d5531b43ae59bf8ae34e034429480887815a8491",
+      "implementation-summary.md": "5ef95fe47094a17de3bf652bcc050b001330683977874819b7ac01a0c4dabe8f"
     },
     "last_active_child_id": null,
     "last_active_at": null

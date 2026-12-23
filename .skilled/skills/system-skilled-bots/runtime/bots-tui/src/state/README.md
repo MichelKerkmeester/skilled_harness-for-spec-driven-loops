@@ -52,7 +52,7 @@ state/
 | File | Key items |
 |---|---|
 | `mod.rs` | `PaneState`, `Remote`, `Size`, `State`, `Focus`, `Selection`, `RowCount`, `utc`, `start_state`, `Remote::pane_state`, `State::identity_pending`, `State::too_small`, `State::body_rows`, `State::one_view`, `State::list_shown`, `State::has_bots`, `State::title_row`, `State::sidebar`, `State::column_width` |
-| `attention.rs` | `waiting_items`, `next_needs_you`, `bot_working`, `working_row`, `quiet_for`, `QUIET_MS`, `run_failed`, `unseen`, `unseen_count`, `shown_bot`, `baseline_seen`, `note_seen`, `bots_by_attention`, `step_bot`, `step_order`, `failed_runs`, `failed_draft` |
+| `attention.rs` | `waiting_items`, `next_needs_you`, `bot_working`, `working_row`, `quiet_for`, `QUIET_MS`, `run_failed`, `BotMark`, `bot_mark`, `unseen`, `unseen_count`, `shown_bot`, `baseline_seen`, `note_seen`, `bots_by_attention`, `step_bot`, `step_order`, `failed_runs`, `failed_draft` |
 | `card.rs` | `Card`, `Facts`, `Ask`, `Sort`, `Answer`, `Gate`, `Title`, `Deadline`, `LastLine`, `Opening`, `Enter`, `Esc`, `Arrows`, `Reply`, `Scope`, `After`, `Found`, `Ended`, `Room` |
 | `chat.rs` | `ChatSending`, `ChatQueued`, `FileList`, `ChatView`, `ChatMode`, `HistorySearch`, `TranscriptSearch`, `HELD_REASONS`, `FILE_LIST_MAX`, `NoticeKey`, `print_text`, `chat_bots`, `history_matches`, `chat_queued_line`, `file_list_filter`, `file_list_matches`, `file_list_passes`, `refusal_of`, `refusal_words`, `chat_held`, `chat_held_step_words`, `notice_key_label`, `chat_unanswered`, `letters_are_text`, `ChatView::sending_to_chosen` |
 | `context.rs` | `ExitHint`, `EXIT_HINT_MS`, `exit_hint_text`, `context_stack`, `cond`, `chat_fields_open` |

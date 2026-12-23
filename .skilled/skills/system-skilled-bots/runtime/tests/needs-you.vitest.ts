@@ -315,6 +315,21 @@ describe('needs-you item', () => {
     ].join('\n') });
   });
 
+  it.each([
+    ['approve', true], [' approve ', true], ['change: keep the old name', true], ['approve, and add a test', true],
+    ['approved', false], ['Approve', false], ['#general', false], ['I approve', false],
+  ])('says for the answer %j whether it settles the question by an offered option: %s', (text, isSettled) => {
+    const answered: NeedsYouItem = { ...item(), question: 'Plan 001 is ready. Do you approve it?', options: ['approve', 'change', 'reject'], asks: 'answer', answer: { text, answeredAt: '2026-11-25T21:13:10.000Z' } };
+    const free = 'This is an answer and not an approval. Ask again before an action that needs one.';
+    const settled = 'This settles the question above and nothing else. Ask again before any action the question does not name.';
+    for (const [options, line, other] of [[answered.options, isSettled ? settled : free, isSettled ? free : settled], [null, free, settled]] as const) {
+      const built = buildResumedPrompt({ ...answered, options });
+      if (!built.ok) throw new Error(built.reason);
+      expect(built.value.split('\n')).toContain(line);
+      expect(built.value).not.toContain(other);
+    }
+  });
+
   it('stores what a question asks and shows, and refuses a field that does not fit it', () => {
     const open = { ...item(), createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 60_000).toISOString(), options: null };
     const shown = needsYou.prepareApprovalItem({ ...open, question: 'Delete the old build?' }, { command: 'rm -r [redacted: TOKEN]' });

@@ -4524,8 +4524,8 @@ style 13:9-13 fg=Reset bg=Reset mod=BOLD
 === live: nothing kept 72x14 color
  STEPS    archive    25 Nov 12:33
 ────────────────────────────────────────────────────────────────────────
-        No steps were kept for this run. Its answer and its outcome
-        are in the run detail.
+        No steps were kept for this run. Its answer and its outcome are
+        in the run detail.
 
 
 
@@ -5307,8 +5307,8 @@ style 23:6-8 fg=Reset bg=Reset mod=BOLD
  ──────────────────────────────────────
 
  × failed after 4m · Postcheck failed
-   The remote branch changed while
-   this run was working.
+   The remote branch changed while this
+   run was working.
 
    Local changes kept
       2 files changed, 14 insertions
@@ -5583,10 +5583,10 @@ style 23:9-13 fg=Reset bg=Reset mod=BOLD
 ────────────────────────
   ? hello ×
  ──────────────────────
-   ↑ 9 lines above
+   ↑ 8 lines above
 
-   main since
-   yesterday?
+   what changed on main
+   since yesterday?
 
  21:03  hello
    Three merges: the
@@ -9686,7 +9686,7 @@ style 23:9-13 fg=Reset bg=Reset mod=BOLD
                          │  All keys here
                          │  Tab Bots                Give the keys to the bots
                          │                          panel
-                         │    ↓ 144 more lines
+                         │    ↓ 141 more lines
                          │
                          │ ────────────────────────────────────────────────────
                          │ ❯ Message hello
@@ -9750,7 +9750,7 @@ style 23:9-10 fg=Reset bg=Reset mod=BOLD
                          │  All keys here
                          │  Tab Bots                Give the keys to the bots
                          │                          panel
-                         │    ↓ 144 more lines
+                         │    ↓ 141 more lines
                          │
                          │ ────────────────────────────────────────────────────
                          │ ❯ Message hello
@@ -9809,7 +9809,7 @@ style 23:9-10 fg=Reset bg=Reset mod=BOLD
                          |  All keys here
                          |  Tab Bots                Give the keys to the bots
                          |                          panel
-                         |    v 144 more lines
+                         |    v 141 more lines
                          |
                          | ----------------------------------------------------
                          | > Message hello
@@ -9873,11 +9873,11 @@ style 23:9-10 fg=Reset bg=Reset mod=BOLD
                          │  All keys here
                          │  Tab Bots                Give the keys to the bots
                          │                          panel
-                         │  ↑↓ Scroll               Scroll the text one row
-                         │                          up or down
+                         │  ↑↓ Scroll               Scroll the text one row up
+                         │                          or down
                          │  Enter Type              Start typing a message to
                          │                          the bot
-                              ↓ 136 more lines
+                              ↓ 133 more lines
  HELP    ↑↓ Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -9933,11 +9933,11 @@ style 23:9-10 fg=Reset bg=Reset mod=BOLD
                          │  All keys here
                          │  Tab Bots                Give the keys to the bots
                          │                          panel
-                         │  ↑↓ Scroll               Scroll the text one row
-                         │                          up or down
+                         │  ↑↓ Scroll               Scroll the text one row up
+                         │                          or down
                          │  Enter Type              Start typing a message to
                          │                          the bot
-                              ↓ 136 more lines
+                              ↓ 133 more lines
  HELP    ↑↓ Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
@@ -9988,11 +9988,11 @@ style 23:9-10 fg=Reset bg=Reset mod=BOLD
                          |  All keys here
                          |  Tab Bots                Give the keys to the bots
                          |                          panel
-                         |  ^v Scroll               Scroll the text one row
-                         |                          up or down
+                         |  ^v Scroll               Scroll the text one row up
+                         |                          or down
                          |  Enter Type              Start typing a message to
                          |                          the bot
-                              v 136 more lines
+                              v 133 more lines
  HELP    ^v Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -10364,7 +10364,7 @@ style 11:9-10 fg=Reset bg=Reset mod=BOLD
   ○                      │  ↑↓  Enter    Pick a bot and open it
   ○                      │  Enter        Send your message
   ○                      │  Ctrl+N       Go to the next question
-  ○                      │    ↓ 155 more lines
+  ○                      │    ↓ 152 more lines
                          │ ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
  HELP    ↑↓ Scroll    Esc Back
@@ -10402,7 +10402,7 @@ style 9:9-10 fg=Reset bg=Reset mod=BOLD
                          │  Tab          Go between the bots and the page
                          │  Ctrl+C       Stop this bot. Enter says yes
                          │  Ctrl+D       Twice: leave the app, every run goes
-                              ↓ 147 more lines
+                              ↓ 144 more lines
  HELP    ↑↓ Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-0 fg=DarkGray bg=Reset mod=DIM
@@ -10446,11 +10446,11 @@ style 11:9-10 fg=Reset bg=Reset mod=BOLD
                          │  All keys here
                          │  Tab Bots                Give the keys to the bots
                          │                          panel
-                         │  ↑↓ Scroll               Scroll the text one row
-                         │                          up or down
+                         │  ↑↓ Scroll               Scroll the text one row up
+                         │                          or down
                          │  Enter Type              Start typing a message to
                          │                          the bot
-                              ↓ 136 more lines
+                              ↓ 133 more lines
  HELP    ↑↓ Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=Reset bg=Reset mod=DIM
@@ -10501,11 +10501,11 @@ style 23:9-10 fg=Reset bg=Reset mod=BOLD
                          |  All keys here
                          |  Tab Bots                Give the keys to the bots
                          |                          panel
-                         |  ^v Scroll               Scroll the text one row
-                         |                          up or down
+                         |  ^v Scroll               Scroll the text one row up
+                         |                          or down
                          |  Enter Type              Start typing a message to
                          |                          the bot
-                              v 136 more lines
+                              v 133 more lines
  HELP    ^v Scroll    Esc Back
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 1:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -11202,8 +11202,8 @@ style 23:9-13 fg=Reset bg=Reset mod=BOLD
                          │
                          │    pause    hold its schedule
                          │
-                         │  Pause digest?  Its schedule stops until you
-                         │  resume it
+                         │  Pause digest?  Its schedule stops until you resume
+                         │  it
                          │    bots pause -- digest
 ────────────────────────────────────────────────────────────────────────────────
  MENU    Enter Yes    Esc Back
@@ -11269,8 +11269,8 @@ style 23:9-13 fg=Reset bg=Reset mod=BOLD
                          │
                          │    pause    hold its schedule
                          │
-                         │  Pause digest?  Its schedule stops until you
-                         │  resume it
+                         │  Pause digest?  Its schedule stops until you resume
+                         │  it
                          │    bots pause -- digest
 ────────────────────────────────────────────────────────────────────────────────
  MENU    Enter Yes    Esc Back
@@ -11329,8 +11329,8 @@ style 23:9-13 fg=Reset bg=Reset mod=BOLD
                          |
                          |    pause    hold its schedule
                          |
-                         |  Pause digest?  Its schedule stops until you
-                         |  resume it
+                         |  Pause digest?  Its schedule stops until you resume
+                         |  it
                          |    bots pause -- digest
 --------------------------------------------------------------------------------
  MENU    Enter Yes    Esc Back
@@ -11413,8 +11413,8 @@ style 7:7-9 fg=Reset bg=Reset mod=BOLD
                          │
                          │    pause    hold its schedule
                          │
-                         │  Pause digest?  Its schedule stops until you
-                         │  resume it
+                         │  Pause digest?  Its schedule stops until you resume
+                         │  it
                          │    bots pause -- digest
 ────────────────────────────────────────────────────────────────────────────────
  MENU    Enter Yes    Esc Back
@@ -11473,8 +11473,8 @@ style 23:9-13 fg=Reset bg=Reset mod=BOLD
                          |
                          |    pause    hold its schedule
                          |
-                         |  Pause digest?  Its schedule stops until you
-                         |  resume it
+                         |  Pause digest?  Its schedule stops until you resume
+                         |  it
                          |    bots pause -- digest
 --------------------------------------------------------------------------------
  MENU    Enter Yes    Esc Back
@@ -11868,9 +11868,8 @@ style 23:9-13 fg=Reset bg=Reset mod=BOLD
 
    Answer
       Drafted the
-      release notes
-      and committed
-      them.
+      release notes and
+      committed them.
       The push was
       rejected because
       main moved; the
@@ -11878,7 +11877,8 @@ style 23:9-13 fg=Reset bg=Reset mod=BOLD
       a retry.
    Local changes kept
       2 files changed,
-   ↓ 53 more lines
+      14 insertions(+),
+   ↓ 51 more lines
  ──────────────────────
  RUN  Esc Back  Ctrl+T
 style 0:1-10 fg=Reset bg=Reset mod=BOLD
@@ -11896,8 +11896,8 @@ style 14:1-5 fg=DarkGray bg=Reset mod=NONE
 style 15:1-5 fg=DarkGray bg=Reset mod=NONE
 style 16:1-5 fg=DarkGray bg=Reset mod=NONE
 style 17:1-5 fg=DarkGray bg=Reset mod=NONE
-style 18:1-5 fg=DarkGray bg=Reset mod=NONE
-style 19:1-20 fg=DarkGray bg=Reset mod=NONE
+style 18:1-20 fg=DarkGray bg=Reset mod=NONE
+style 19:1-5 fg=DarkGray bg=Reset mod=NONE
 style 20:1-5 fg=DarkGray bg=Reset mod=NONE
 style 22:1-22 fg=DarkGray bg=Reset mod=BOLD
 style 23:0-4 fg=Reset bg=Reset mod=BOLD | REVERSED
@@ -11908,8 +11908,8 @@ style 23:6-8 fg=Reset bg=Reset mod=BOLD
  ──────────────────────────────────────
 
  × failed after 4m · Postcheck failed
-   The remote branch changed while
-   this run was working.
+   The remote branch changed while this
+   run was working.
 
    Answer
       Drafted the release notes and
@@ -12027,7 +12027,7 @@ style 23:8-10 fg=Reset bg=Reset mod=BOLD
   Tab
     Go between the
     bots and the page
-    ↓ 284 more lines
+    ↓ 279 more lines
 
  ──────────────────────
  ❯ Message hello
@@ -12099,7 +12099,7 @@ style 23:9-10 fg=Reset bg=Reset mod=BOLD
                          │  All keys here
                          │  Tab Bots                Give the keys to the bots
                          │                          panel
-                         │    ↓ 144 more lines
+                         │    ↓ 141 more lines
                          │
                          │ ────────────────────────────────────────────────────
                          │ ❯ Message hello

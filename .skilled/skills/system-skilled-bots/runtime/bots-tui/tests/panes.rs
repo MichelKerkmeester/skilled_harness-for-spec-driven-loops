@@ -20,6 +20,8 @@ mod dl_11;
 mod dl_15;
 #[path = "panes/dl_17.rs"]
 mod dl_17;
+#[path = "panes/drawn.rs"]
+mod drawn;
 #[path = "panes/first_run.rs"]
 mod first_run;
 #[path = "panes/panel.rs"]

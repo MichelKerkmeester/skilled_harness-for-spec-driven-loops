@@ -90,7 +90,7 @@ The runtime line (001, 003 and 004) and the app line (002 and 005) run beside ea
 
 ## 6. Questions, answers and permissions (phase 008)
 
-Planned shapes. Code that reads or writes one of them follows this section, and a change of a shape starts here. The drawings with the reasons stand in `008-design-perfection/design/drawings.md`, sections 2.1, 2.5, 2.13 and 3. "New" means that no code has it yet. `SA` is `B/standing-permission.ts`. A reader ignores fields it does not know, with one exception: `validateNeedsYouItem` in `B/needs-you.ts` refuses a question with a key outside `ITEM_KEYS`. So each new field of 6.1 joins that list and an older runtime cannot read a new question. A missing field means an older runtime and never opens a yes or a permission by itself.
+The shapes as they are built. Code that reads or writes one of them follows this section, and a change of a shape starts here. The drawings with the reasons stand in `008-design-perfection/design/drawings.md`, sections 2.1, 2.5, 2.13 and 3. "New" means that phase 008 added it. `SA` is `B/standing-permission.ts`. A reader ignores fields it does not know, with one exception: `validateNeedsYouItem` in `B/needs-you.ts` refuses a question with a key outside `ITEM_KEYS`. So each new field of 6.1 joins that list and an older runtime cannot read a new question. A missing field means an older runtime and never opens a yes or a permission by itself.
 
 ### 6.1 The question on disk: `needs-you/<item id>.json`
 
@@ -119,10 +119,11 @@ The fields of today stay. `question` keeps the text with its `Arguments:` line f
 | `args` | JSON or null | In the tree (`itemPermissionFacts`). The parsed action |
 | `masked`, `commandKinds`, `notice`, `changedKeys`, `askedAgain`, `askedAgainAt` | as on disk | |
 | `kindShown` | kind or null | New. The kind for `hello wants to ...`. Null means `hello asks` |
+| `yesNo` | bool | New. An `answer` question that a plain yes or no settles, so its card has the rows `Yes` and `No` |
 | `clash` | {`row`: `other`, `also`, `unsaid` or `not-shown`, `command`: kind or null, `question`: kind or null} or null | New. The row under the command. The app has the words, the runtime has the check |
 | `where` | {`kind`: `checkout` or `copy`, `path`, `branch`: text or null} or null | New. `path` has `~` for the home folder. Never taken from the bot's words |
 | `standing` | see 6.4 | |
-| `proposal` | {`bot`, `type`?, `fact`?, `name`?, `path`?, `body`?, `placeholder`?, `draftPath`?, `draftDigest`?} or null | New. For `MEMORY`, `SKILL` and `TEST`. `draftDigest` is SHA-256 of the bytes of the draft file and `body` is these bytes as text |
+| `proposal` | {`bot`, `type`?, `fact`?, `name`?, `path`?, `body`?, `placeholder`?, `draftPath`?, `draftDigest`?} or null | New. For `MEMORY`, `SKILL` and `TEST`. A test also has `expected`, what its answer must hold. `draftDigest` is SHA-256 of the bytes of the draft file and `body` is these bytes as text |
 
 `bots show <bot> --answered --json` gets `args`, `asked` and `surface` on each answered item. `surface` is `terminal` or `channel:<name>`, as the answer stores it today. An answer from the app is `terminal`.
 
@@ -134,7 +135,7 @@ One store. The files, the lock and the history stay with `B/state-root.ts`, and 
 |---|---|---|
 | `schemaVersion` | 2 | |
 | `grantId` | text | New form: `<bot>.<kind>.<first 12 characters of the digest>`. The digest is `actionDigest` for an action and SHA-256 of `<type>:<value>` for a place. So a second command does not replace the first. The pass keeps its id of today |
-| `botId`, `kind`, `grantedBy`, `grantedAt`, `expiresAt` | as in the tree | It ends 1 to 24 whole hours after it was given |
+| `botId`, `kind`, `grantedBy`, `grantedAt`, `expiresAt` | as in the tree | It ends 1 to 24 whole hours after it was given, the pass after 1 hour |
 | `covers` | `action` or `place` | New. Always there, but not on the pass. `kind` is reserved and refused until the operator chooses it |
 | `actionDigest` | 64 hex characters | New, with `covers` `action` |
 | `action` | text | New, with `covers` `action`. The action, for the page of permissions. It holds no stored secret, because a masked action gets no permission |
@@ -178,6 +179,11 @@ Each row of `PermissionRow` gets `covers` and `action` (null with `place` and on
 | `approval-not-shown` | a yes from a chat on an action its message did not hold whole. The runtime asks `B/approval-text.ts` again with the limit of that channel and `B/run-changes.ts` for a changed tree. A decision with `asks` missing is refused too, since its message was sent by an older runtime. So is `confirm` on a skill or a test, whose text no chat shows |
 | `proposal-changed` | the draft is not the one that was shown |
 | `answer-too-long` | more than 2,000 characters |
+| `shown-unsupported` | `--shown` on something that is no skill and no test |
+| `hold-invalid` | `--hold` is no whole number from 0 to 60 |
+| `answer-unwritten` | the answer could not be stored |
+| `take-back-terminal-only` | `--take-back` from a chat |
+| `take-back-unsupported` | the answer is of a kind that cannot be taken back |
 
 A run that asks with an action whose next prompt would not fit ends as failed with `action-too-long`, and no item is written.
 

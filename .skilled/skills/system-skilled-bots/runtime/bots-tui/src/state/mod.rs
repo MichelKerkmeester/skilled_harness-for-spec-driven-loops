@@ -62,11 +62,11 @@ use crate::style::metrics::{
 };
 
 pub use attention::{
-    answered_items, baseline_seen, bot_working, bots_at_work, bots_by_attention, failed_draft,
-    failed_runs, group_counts, group_of, next_card, next_needs_you, note_seen, panel_bots,
-    passes_filter, preview, questions_unread, quiet_for, run_failed, shown_bot, shown_last_run_id,
-    step_bot, step_order, unseen, unseen_count, waiting_items, waiting_walk, working_row, Group,
-    Outcome as PreviewOutcome, PanelFilter, Preview, Step, QUIET_MS,
+    answered_items, baseline_seen, bot_mark, bot_working, bots_at_work, bots_by_attention,
+    failed_draft, failed_runs, group_counts, group_of, next_card, next_needs_you, note_seen,
+    panel_bots, passes_filter, preview, questions_unread, quiet_for, run_failed, shown_bot,
+    shown_last_run_id, step_bot, step_order, unseen, unseen_count, waiting_items, waiting_walk,
+    working_row, BotMark, Group, Outcome as PreviewOutcome, PanelFilter, Preview, Step, QUIET_MS,
 };
 pub use chat::{
     chat_bots, chat_held, chat_held_step_words, chat_queued_line, chat_unanswered,
@@ -126,9 +126,9 @@ pub use tabs::{
 };
 
 pub use timeline::{
-    folded_counts, local_day, page_has_events, page_item_at, page_items, page_schedule, page_stale,
-    page_unread, parked_item_id, run_length, run_standing, shown_timeline, utc_day, PageItem,
-    RunStanding, Shown, Timelines, Unread,
+    folded_counts, last_run_standing, local_day, page_has_events, page_item_at, page_items,
+    page_schedule, page_stale, page_unread, parked_item_id, run_length, run_standing,
+    shown_timeline, utc_day, PageItem, RunStanding, Shown, Timelines, Unread,
 };
 
 pub use status::{

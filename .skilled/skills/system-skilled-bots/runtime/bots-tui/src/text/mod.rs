@@ -289,8 +289,10 @@ pub(crate) fn wrap_joined(text: &str, width: usize) -> Vec<(String, crate::text:
     let mut mark = None;
     for (at, c) in text.char_indices() {
         let step = UnicodeWidthChar::width(c).unwrap_or(0);
-        // A wide word that ends at the edge takes its space with it, so no line opens on a blank.
-        if c == ' ' && used + step > width && !line.is_empty() && ends.binary_search(&at).is_ok() {
+        // A word that ends at the edge fills its line, and a single space after it is the break.
+        let single = !line.ends_with(' ') && !text[at + c.len_utf8()..].starts_with(' ');
+        let whole = single || ends.binary_search(&at).is_ok();
+        if c == ' ' && used + step > width && !line.is_empty() && whole {
             lines.push((std::mem::take(&mut line), join));
             join = Join::Space;
             used = 0;

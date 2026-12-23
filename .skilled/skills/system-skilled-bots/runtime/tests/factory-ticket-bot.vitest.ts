@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ticketRule } from '../factory/rules/ticket.js';
 import { buildBotPrompt, checkPromptBudget, PROMPT_BUDGET_CHARS } from '../lib/dispatch.js';
-import { buildResumedPrompt } from '../lib/needs-you.js';
+import { buildResumedPrompt, earlierOf } from '../lib/needs-you.js';
 
 import type { FactoryProfile } from '../factory/profile.js';
 import type { WorkItem } from '../factory/records.js';
@@ -65,12 +65,16 @@ function recipeBody(): string {
   return body.replaceAll('{{job_file}}', `/${'folder/'.repeat(28)}job/current.json`);
 }
 
-/** The prompt of the run that goes on after a person answered the plan question of `prompt`. */
-function resumed(prompt: string): string {
-  const item = {
-    prompt, question: 'Plan 001 is ready. Do you approve it?', options: ['approve', 'change', 'reject'],
-    answer: { text: ANSWER, at: AT, by: 'person' },
+/** The plan question of the first run with a person's answer, and the one of the run after it when `before` is given. */
+function answeredPlan(basePrompt: string, before?: NeedsYouItem): NeedsYouItem {
+  return {
+    prompt: basePrompt, basePrompt, question: 'Plan 001 is ready. Do you approve it?', options: ['approve', 'change', 'reject'], asks: 'answer',
+    answer: { text: ANSWER, answeredAt: AT, by: 'person' }, ...(before === undefined ? {} : { earlier: earlierOf(before) }),
   } as unknown as NeedsYouItem;
+}
+
+/** The prompt of the run that goes on after an answer. */
+function resumed(item: NeedsYouItem): string {
   const built = buildResumedPrompt(item);
   if (!built.ok) throw new Error(built.reason);
   return built.value;
@@ -115,11 +119,22 @@ describe('ticket bot prompt', () => {
     const first = buildBotPrompt({ body, specFolder: 'specs/factory/001-tickets', requestPrompt: start.prompt });
     if (!first.ok) throw new Error(first.reason);
 
-    const last = resumed(resumed(first.value));
+    const asked = answeredPlan(first.value);
+    const last = resumed(answeredPlan(first.value, asked));
 
-    expect(last.split(`Answer: ${ANSWER}`)).toHaveLength(3);
+    const below = (prompt: string): string[] => prompt.slice(first.value.length).split('\n');
+    // The recipe tells a second change from a first one by these line starts.
+    expect(below(resumed(asked)).filter((line) => line.startsWith('Earlier question:'))).toEqual([]);
+    expect(below(last).filter((line) => line.startsWith('Answer:'))).toEqual([`Answer: ${ANSWER}`]);
+    expect(below(last).filter((line) => line.startsWith('Earlier question:'))).toEqual([expect.stringContaining(` Answer: ${ANSWER}`)]);
+    expect(body.split('\n').find((line) => line.includes('one revision is the limit'))).toMatch(/starts with "Earlier question:" and holds "Answer: change"/);
     expect(checkPromptBudget(last)).toEqual({ ok: true, value: last });
     // The runner adds its own lines about the working place, the end time and the pinned skills.
     expect(PROMPT_BUDGET_CHARS - last.length).toBeGreaterThan(2_000);
+  });
+
+  it.each(['factory-ticket', 'factory-fix'])('%s asks with options and says that no arguments go with them', (name) => {
+    const recipe = readFileSync(resolve(RECIPE, '..', '..', name, 'bot.txt'), 'utf8');
+    expect(recipe.split('\n').find((line) => line.includes('[OPTION] approve'))).toContain('Print the [OPTION] lines and no [ARGS] line.');
   });
 });

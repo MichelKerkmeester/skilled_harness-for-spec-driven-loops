@@ -3584,11 +3584,11 @@ style 39:36-40 fg=Rgb(172, 172, 172) bg=Reset mod=NONE
                          │  All keys here
                          │  Tab Bots                Give the keys to the bots
                          │                          panel
-                         │  ↑↓ Scroll               Scroll the text one row
-                         │                          up or down
+                         │  ↑↓ Scroll               Scroll the text one row up
+                         │                          or down
                          │  Enter Type              Start typing a message to
                          │                          the bot
-                              ↓ 136 more lines
+                              ↓ 133 more lines
  HELP    ↑↓ Scroll    Esc Back
 style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
 style 1:0-79 fg=Indexed(238) bg=Reset mod=NONE
@@ -3632,9 +3632,9 @@ style 16:28-76 fg=Indexed(255) bg=Reset mod=NONE
 style 17:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 17:28-56 fg=Indexed(255) bg=Reset mod=NONE
 style 18:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 18:28-74 fg=Indexed(255) bg=Reset mod=NONE
+style 18:28-77 fg=Indexed(255) bg=Reset mod=NONE
 style 19:25-25 fg=Indexed(238) bg=Reset mod=NONE
-style 19:28-61 fg=Indexed(255) bg=Reset mod=NONE
+style 19:28-58 fg=Indexed(255) bg=Reset mod=NONE
 style 20:25-25 fg=Indexed(238) bg=Reset mod=NONE
 style 20:28-76 fg=Indexed(255) bg=Reset mod=NONE
 style 21:25-25 fg=Indexed(238) bg=Reset mod=NONE
@@ -3794,11 +3794,11 @@ style 39:25-29 fg=Indexed(145) bg=Reset mod=NONE
                          │  All keys here
                          │  Tab Bots                Give the keys to the bots
                          │                          panel
-                         │  ↑↓ Scroll               Scroll the text one row
-                         │                          up or down
+                         │  ↑↓ Scroll               Scroll the text one row up
+                         │                          or down
                          │  Enter Type              Start typing a message to
                          │                          the bot
-                              ↓ 136 more lines
+                              ↓ 133 more lines
  HELP    ↑↓ Scroll    Esc Back
 style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
 style 1:0-79 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
@@ -3842,9 +3842,9 @@ style 16:28-76 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 17:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 17:28-56 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 18:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 18:28-74 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 18:28-77 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 19:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
-style 19:28-61 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 19:28-58 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 20:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE
 style 20:28-76 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 21:25-25 fg=Rgb(63, 63, 70) bg=Reset mod=NONE

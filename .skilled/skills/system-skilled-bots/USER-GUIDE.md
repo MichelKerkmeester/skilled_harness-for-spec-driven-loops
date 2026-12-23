@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.141.0
+version: 1.2.142.0
 ---
 
 # Skilled Bots User Guide
@@ -774,7 +774,7 @@ bots: item <item-id> answered; resume request <request-id> enqueued
 The answer is recorded on the item and one resume request is queued. A repeat answer names the request already queued, so the last word reads `duplicate: already queued`. Your words are your answer, and the scope given always stands. A question either asks for approval of an action or for an answer:
 
 - **An approval** is taken with `approve` or `yes` only. Other words are refused `bots: approval-needs-yes`. To say no, pass `--scope deny` and write what the bot should do instead. The word `deny` alone also says no. A bare `no`, `n` or `reject` is refused `bots: answer-scope-required`, because it may be either. The new run starts for a no as well and is told which action was declined.
-- **A question that asks for an answer** takes any words, `no` among them, and approves nothing. The new run is told that this is an answer and that it must ask again before an action that needs one.
+- **A question that asks for an answer** takes any words, `no` among them, and approves nothing. The new run is told that this is an answer and that it must ask again before an action that needs one. When your answer is one of the options the question offered, alone or with words after it, the run is told that it settles that question and nothing else.
 
 A yes is given to the action the bot showed, and the new run is told to use exactly that action. A yes is refused `bots: approval-masked` when part of the action is a hidden secret. An answer over 2,000 characters is refused `bots: answer-too-long`. A bot whose action is too long for the next prompt ends its run as failed with `action-too-long`, and no question is asked.
 
@@ -847,10 +847,10 @@ Each refusal below prints one line and exits 4:
 
 Four kinds have no gate after the approval: `send`, `merge`, `deploy` and `credentials`. A question of one of these shows the arguments the action will run with, the first 2 KB when they are longer, and the approval holds for exactly those arguments and one use, bound by a one-time nonce. A second use is refused `approval-reused`, and a use with different arguments is refused `approval-args-mismatch` and spends nothing. A permission comes only from your terminal or the app. The bot declares the arguments of any action with one `[ARGS] <json>` line. The binding covers the arguments the approval shows, not what the child later does with them.
 
-`--scope bypass` approves the item once and lets the whole bot act without asking for a few hours, on every question a plain yes can settle. It needs `--expires <hours>`, a whole number from 1 to 24, and it comes only from the terminal:
+`--scope bypass` approves the item once and lets the whole bot act without asking for one hour, on every question a plain yes can settle. It needs `--expires 1`, since one hour is the most it can last, and it comes only from the terminal:
 
 ```bash
-bots answer <item-id> yes --scope bypass --expires 4
+bots answer <item-id> yes --scope bypass --expires 1
 ```
 
 ```text
@@ -1348,7 +1348,7 @@ The panel lists every bot of this repository once under the heading of its most 
 
 **The status bar** holds the keys of the focused zone in the quiet grey and one line at its right: the exit hint, a toast, the first line of a failure with its re-run command, the warning the header could not hold, or a run that just finished (`✓ hello done` or `× hello failed` for five seconds, several runs counted as `+1`).
 
-**The panels** dock under a rule at the bottom of the page: the command menu, help, the health page, the settings sheet, the run-detail sheet and the conversation fields. A sheet wraps a long value instead of cutting it and, below 60 columns, puts the label above its value. It says `↓ N more lines` while more is below, and so does the help panel. `Alt+S` or the menu's health entry opens the health page. It holds a block for each bot that waits for you or whose last run failed, and for any other bot with a setup fault, in the order of the list. A block says the cause first, such as `Waits for your answer, 9m`, then the next run, then the faults and the command that fixes them, which the screen never runs. A listener that is down has a line of its own, and with nothing to look at the page reads `Every bot is fine.` `i` shows the item that holds a bot and the launchd jobs it lost, or hides them again. `Up`, `Down`, `PgUp` and `PgDn` scroll the page, and `Esc` or `Alt+S` closes it. `Ctrl+P` or `/` opens the command menu, which filters on any printable character and runs an entry on `Enter`. Its six verbs (`run`, `stop`, `pause`, `resume`, `enable`, `disable`) say in words what they do, such as `hold its schedule`, and wait on a confirm line until `Enter`. The line asks and says what follows, as `Pause digest?  Its schedule stops until you resume it`, with the real command under it. The menu also holds what has a letter in the bots panel, under a name: `edit`, `refresh` and `ask why`. `rename` and `fields` stand there too.
+**The panels** dock under a rule at the bottom of the page: the command menu, help, the run-detail sheet and the conversation fields. The health page and the settings sheet take the place of the page under its tabs. A sheet wraps a long value instead of cutting it and, below 60 columns, puts the label above its value. It says `↓ N more lines` while more is below, and so does the help panel. `Alt+S` or the menu's health entry opens the health page. It holds a block for each bot that waits for you or whose last run failed, and for any other bot with a setup fault, in the order of the list. A block says the cause first, such as `Waits for your answer, 9m`, then the next run, then the faults and the command that fixes them, which the screen never runs. A listener that is down has a line of its own, and with nothing to look at the page reads `Every bot is fine.` `i` shows the item that holds a bot and the launchd jobs it lost, or hides them again. `Up`, `Down`, `PgUp` and `PgDn` scroll the page, and `Esc` or `Alt+S` closes it. `Ctrl+P` or `/` opens the command menu, which filters on any printable character and runs an entry on `Enter`. Its six verbs (`run`, `stop`, `pause`, `resume`, `enable`, `disable`) say in words what they do, such as `hold its schedule`, and wait on a confirm line until `Enter`. The line asks and says what follows, as `Pause digest?  Its schedule stops until you resume it`, with the real command under it. The menu also holds what has a letter in the bots panel, under a name: `edit`, `refresh` and `ask why`. `rename` and `fields` stand there too.
 
 The menu also carries grants, runs, old questions and the shown bot's named conversations:
 

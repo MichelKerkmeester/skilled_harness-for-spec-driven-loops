@@ -22,7 +22,7 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | TypeScript on Node for the runtime, Rust 1.92 for the app |
-| **Framework** | `ratatui` 0.30 and `crossterm` 0.29. No new dependency |
+| **Framework** | `ratatui` 0.30 and `crossterm` 0.29. No new dependency. `serde_json` has the feature `raw_value` on |
 | **Storage** | The JSON files of the state folder: `needs-you/`, `grants/`, `grants-history.jsonl` and the inbox of requests |
 | **Testing** | `vitest` for the runtime, `cargo test` with a fake command and recorded frames for the app |
 
@@ -62,6 +62,7 @@ One decider, thin screen. The runtime sends `asks`, `standing`, `clash` and `whe
 - **`lib/standing-permission.ts`**: `standingReach` is the only check. The card, the answer and the run all ask it
 - **`lib/state-root.ts`**: the files of the permissions, their lock and their history
 - **`lib/needs-you.ts`**: the stored question and the prompt of the next run
+- **`lib/question-facts.ts`**: what a card draws beside the words of a question
 - **`lib/approval-text.ts`**: the text of an approval in a chat and whether one message holds it whole
 - **`lib/run-changes.ts`**: the measured change of a run
 - **`src/state/card.rs`**: the card as data: what is read, chosen, typed and sent. It draws nothing, so each rule has a test without a screen
@@ -151,10 +152,10 @@ A builder writes the test of its rule first and runs only its own files, once. T
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Phases 005 to 007 in the worktree | Internal | Yellow | The app items wait. The runtime goes on |
-| Review of the permission store | Internal | Yellow | No item waits. T030 and T031 carry it (L002 in `../decision-record.md`) |
-| The work on `lib/run-steps.ts` | Internal | Yellow | R8 waits |
-| Other phases that edit `USER-GUIDE.md` and `ARCHITECTURE.md` | Internal | Yellow | R10 reads them again before its edit |
+| Phases 005 to 007 in the worktree | Internal | Green | None any more. They stand in the worktree |
+| Review of the permission store | Internal | Green | None any more. T030 and T031 carried it (L002 in `../decision-record.md`) |
+| The work on `lib/run-steps.ts` | Internal | Green | None any more. R8 is built |
+| Other phases that edit `USER-GUIDE.md` and `ARCHITECTURE.md` | Internal | Green | None any more. R10 is done |
 <!-- /ANCHOR:dependencies -->
 
 ---

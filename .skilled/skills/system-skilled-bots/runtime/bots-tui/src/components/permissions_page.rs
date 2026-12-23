@@ -21,7 +21,7 @@ use crate::ids::EpochMs;
 use crate::keys::Action;
 use crate::layout::frame::split_body;
 use crate::layout::frame::state_bands;
-use crate::layout::pane::{inset, RULED_FROM_ROWS};
+use crate::layout::palette::sheet_rect;
 use crate::model::{parse_utc, StandingGrant};
 use crate::state::permissions::{
     commands, is_active, is_pass, waiting_there, PermissionsPage, TakenBack,
@@ -116,16 +116,10 @@ pub fn page_keys(state: &State) -> Option<PageKeys> {
 /// The rectangle both pages draw into: the pane beside the bots list, or the window between the
 /// header and the footer where the list and the page do not fit side by side.
 pub fn page_rect(state: &State) -> Rect {
-    let main = split_body(state_bands(state).body, state.column_width()).main;
-    let titled = state.title_row();
-    if titled && state.column_width() == 0 {
-        // No tabs stand over the page here, so it starts right under the frame's rule.
-        return Rect {
-            height: main.height.saturating_sub(1),
-            ..main
-        };
-    }
-    inset(main, titled && main.height > RULED_FROM_ROWS)
+    sheet_rect(
+        state,
+        split_body(state_bands(state).body, state.column_width()).main,
+    )
 }
 
 /// The permission drawn at one screen cell, by its id.

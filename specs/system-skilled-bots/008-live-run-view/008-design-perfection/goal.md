@@ -80,7 +80,7 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Phase work | Pending | Status in `spec.md` reads Draft |
+| Phase work | Built, reviewed in 4 rounds and repaired. The last gate is pending | `acceptance-criteria.md` names 18 of 25 rows `Met` once the gate is green |
 
 ### Deviations and findings
 

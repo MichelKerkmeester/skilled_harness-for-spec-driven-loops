@@ -16,7 +16,7 @@ version: 1.0.2.0
 
 `components/` holds every visible part of the bots-ui screen. Each file owns one part, and each part is a plain function that takes a `Look` and either returns the lines it built or draws them into a ratatui `Frame`. The folder reads the state it is handed. It opens no file, starts no process and never reads the clock.
 
-The parts fall into kinds by what they build. A row part builds one line of a list from one payload row. A page part builds lines a screen wraps in `pane_frame::Body`. A shell part draws one band of the frame, such as the header line or the status bar. A panel part docks to the bottom of the main pane under one bold rule, such as the command menu, the help panel or the health page. The question card is a timeline part: the page draws it inline, and while the cursor is on it the card carries the answer flow's lines. The bots panel builds the lines its column is drawn from instead of drawing them.
+The parts fall into kinds by what they build. A row part builds one line of a list from one payload row. A page part builds lines a screen wraps in `pane_frame::Body`. A shell part draws one band of the frame, such as the header line or the status bar. A panel part docks to the bottom of the main pane under one bold rule, such as the command menu or the help panel. The health page stands in the place of the page instead. The question card is a timeline part: the page draws it inline, and while the cursor is on it the card carries the answer flow's lines. The bots panel builds the lines its column is drawn from instead of drawing them.
 
 On a terminal whose look draws surfaces, the parts also give the frame its depth. A part that draws on a plane names it through `Look::on`, one of the raised, selection or ask surfaces, so the roles it asks for resolve against that plane's pair, a pair of six colours: the fill and the five inks chosen against it. The sheet still names a chrome surface and the ask draws through its pair, but no part paints the chrome fill. The header line and the status bar draw on the page with no fill. The ruled sheet lifts no plane but the selection band behind a picked row, and its other fill is the band behind the operator's chat line. The surfaces draw only at 256 colours and truecolor, so a 16-colour, mono or `--ascii` frame keeps the page and every part draws as it did. No part names a fill value of its own.
 
@@ -72,7 +72,7 @@ src/components/
 ├── group_heading.rs    # the heading line over a group of activity rows
 ├── header.rs           # the header line: the brand, what needs you, a warning and one thing at its right edge, such as the next question, the way to take an answer back or the read age
 ├── highlight.rs        # the role each kind of code draws in, and a one-line block helper the gallery draws with
-├── health_page.rs      # the health page: the rule it docks under, its title and a block per bot that needs a look, paged
+├── health_page.rs      # the health page in the place of the page: its title and a block per bot that needs a look, paged
 ├── help_panel.rs       # the help panel: the bold rule it docks under and the sections of keys it pages
 ├── key_fit.rs          # the one rule that fits a footer's keys into the width
 ├── markdown.rs         # one rendered line of a reply, each run in the role its meaning names

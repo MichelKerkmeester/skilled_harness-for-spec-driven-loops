@@ -13,8 +13,8 @@
 use crate::ids::{BotId, ItemId};
 use crate::keys::{FooterLine, Key};
 use crate::model::{
-    ActivityRow, InboxItem, ItemState, RunDetail, RunExit, RunState, StatusLastRun, StatusPayload,
-    StatusRow,
+    parse_utc, ActivityRow, InboxItem, ItemState, RunDetail, RunExit, RunState, StatusLastRun,
+    StatusPayload, StatusRow,
 };
 use crate::state::{
     AnswerError, AnswerOk, ChatMode, Command, FailKind, Health, Msg, Phase, Remote, RunRead, Scope,
@@ -88,10 +88,15 @@ fn desk() -> State {
 
 /// The rows of one whole frame of the screen.
 fn bots_frame(state: &State) -> Vec<String> {
+    bots_frame_with(state, &crate::Options::default())
+}
+
+/// The same frame, drawn with these options.
+fn bots_frame_with(state: &State, options: &crate::Options) -> Vec<String> {
     let backend = ratatui::backend::TestBackend::new(state.size.cols, state.size.rows);
     let mut terminal = ratatui::Terminal::new(backend).expect("the test terminal opens");
     terminal
-        .draw(|frame| crate::screens::draw(frame, state, &crate::Options::default()))
+        .draw(|frame| crate::screens::draw(frame, state, options))
         .expect("the frame draws");
     let buffer = terminal.backend().buffer();
     (0..state.size.rows)
@@ -1398,4 +1403,87 @@ fn health_and_the_list_name_the_same_bots_in_the_same_order() {
     let (same, other) = named.split_at(listed.len().min(named.len()));
     assert_eq!(same, listed);
     assert_eq!(other, ["zeta"]);
+}
+
+/// One bot has one mark: the list and Health draw it alike for a bot that asks, one that failed,
+/// one the operator stopped, one at work and a calm one, in both sets of signs.
+#[test]
+fn health_and_the_list_draw_the_same_mark_for_a_bot() {
+    use crate::model::ActivityGroup;
+
+    let mut state = desk();
+    state.inbox.rows.truncate(1);
+    state.now = parse_utc("2026-12-01T00:05:00.000Z").expect("a fixed clock");
+    let ended = |id: &str, reason: &str, class: &str| {
+        let mut row = bot(id, "r1");
+        if let Some(run) = row.last_run.as_mut() {
+            run.exit_reason = Some(reason.to_string());
+            run.exit_class = Some(class.to_string());
+        }
+        row
+    };
+    let faulty = |id: &str| StatusRow {
+        state: "unloaded".to_string(),
+        ..bot(id, "r1")
+    };
+    let mut idle = faulty("idle");
+    idle.last_run = None;
+    state.status.rows.rows = vec![
+        bot("gamma", "r1"),
+        ended("broken", "timeout", "budget"),
+        ended("halted", "stopped-by-operator", "operator"),
+        faulty("busy"),
+        idle,
+    ];
+    state.activity = Remote {
+        rows: vec![ActivityGroup {
+            id: "working".to_string(),
+            title: "Working".to_string(),
+            rows: vec![ActivityRow {
+                bot_id: "busy".to_string(),
+                state: RunState::Working,
+                at: "2026-12-01T00:01:00.000Z".to_string(),
+                ..ActivityRow::default()
+            }],
+        }],
+        last_ok_at: Some(state.now),
+        ..Remote::default()
+    };
+    state.status.last_ok_at = Some(state.now);
+    state.inbox.last_ok_at = Some(state.now);
+    state.chat_view.bot = Some(BotId("gamma".to_string()));
+    state.health = Some(Health::default());
+    for (ascii, divider, marks) in [
+        (false, '│', ["?", "×", "⊘", "◐", "○"]),
+        (true, '|', ["!", "x", "-", "*", "."]),
+    ] {
+        let options = crate::Options {
+            ascii,
+            ..crate::Options::default()
+        };
+        let frame = bots_frame_with(&state, &options);
+        let sides: Vec<(&str, &str)> = frame
+            .iter()
+            .filter_map(|row| row.split_once(divider))
+            .collect();
+        let mark = |side: &dyn Fn(&(&'_ str, &'_ str)) -> String, name: &str| {
+            sides.iter().find_map(|row| {
+                let text = side(row);
+                let words: Vec<&str> = text.split_whitespace().collect();
+                let at = words.iter().position(|word| *word == name)?;
+                Some(words.get(at.checked_sub(1)?)?.to_string())
+            })
+        };
+        for (name, wanted) in ["gamma", "broken", "halted", "busy", "idle"]
+            .into_iter()
+            .zip(marks)
+        {
+            let list = mark(&|row| row.0.to_string(), name);
+            let health = mark(&|row| row.1.to_string(), name);
+            assert_eq!(list.as_deref(), Some(wanted), "list, {name}: {frame:#?}");
+            assert_eq!(health, list, "Health, {name}: {frame:#?}");
+        }
+        let words = frame.join("\n");
+        assert!(words.contains("Stopped 5m ago"), "{words}");
+    }
 }

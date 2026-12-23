@@ -114,7 +114,7 @@ Every verb but `check` and `status` refuses with `inside-bot-run` when `SKILLED_
 
 `run` ends by itself only on `inside-bot-run`, `inside-ai-session`, `claim-stuck` or a profile that does not load at its start. Any other word is printed and tried again. `claim-stuck` needs a new process, so run `run` under something that starts it again. `pollSeconds` is read once at the start. Ctrl-C ends the running bot, records its run and ends the feeder.
 
-While the app is open, leave starts to the feeder and start no factory bot from it. A run started by hand holds every cycle with `run-outside-feeder`, its edits lie in the factory clone and the next reset removes them from there. Answering a question in the app is fine.
+While the app is open, leave starts to the feeder and start no factory bot from it. A run started by hand holds every cycle with `run-outside-feeder`, its edits lie in the factory clone and the next reset removes them from there. Answering a question in the app is fine. The next cycle leaves the answer alone for the 10 seconds in which you can take it back. An answer taken back later, before its run started, puts the item back to `waiting`.
 
 ### Exit codes
 

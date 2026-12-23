@@ -623,6 +623,7 @@ fn details_show_each_leaf_and_a_place_can_be_named() {
         "where": its_copy("412-hello"),
         "standing": never("details-change"),
     });
+    same(DETAILS_46, &Open::new(DETAILS_46.0, fields.clone()));
     let open = Open::new(DETAILS.0, fields);
     // The row that says where stands under a command alone, so the drawing's own row is left out.
     let wanted = DETAILS
@@ -646,7 +647,7 @@ fn what_cannot_be_allowed_for_good_says_why() {
         "standing": over(never("kind-always-asks"), json!({ "kind": "deploy" })),
     });
     same(DEPLOY, &Open::new(DEPLOY.0, deploy));
-    for drawing in [NOTHING_SHOWN, NOTHING_SHOWN_32] {
+    for drawing in [NOTHING_SHOWN, NOTHING_SHOWN_46, NOTHING_SHOWN_32] {
         let fields = json!({
             "asks": "approval",
             "asked": "Delete last year's build folders?",
@@ -934,6 +935,41 @@ fn notices_say_what_happened() {
         };
     });
     same(WARNING, &open);
+    for (drawing, notice, question) in [
+        (
+            SWITCHED_OFF,
+            "fatigue",
+            "It failed 10 runs in a row, most often because the postcheck failed.",
+        ),
+        (
+            SPEND_PAUSED,
+            "spend",
+            "It spent $5.00 of $5.00 in 24 hours.",
+        ),
+    ] {
+        let fields = json!({ "notice": notice, "expiresAt": "", "question": question });
+        same(drawing, &Open::new(drawing.0, fields));
+    }
+}
+
+/// A command of which only a part arrived says so and gets no yes.
+#[test]
+fn a_command_that_came_in_part_gets_no_yes() {
+    let command = "cat <<'END' | mail anna@example.com\nGood morning Anna,\n\
+                   the report of today follows.";
+    let fields = json!({
+        "asks": "approval",
+        "asked": "Send the report to the status page?",
+        "args": { "command": command },
+        "commandKinds": ["send"],
+        "kindShown": "send",
+        "where": checkout(),
+        "standing": never("cut"),
+    });
+    let mut open = Open::new(CUT.0, fields);
+    same(CUT, &open);
+    open.show();
+    assert!(!open.card().choose(1) && open.card().choose(3));
 }
 
 #[test]
@@ -3322,6 +3358,112 @@ const EXPIRED_80: (Shape, &str) = (
 │                                                  │
 │ Nobody answered by 01:14. No new run was         │
 │ started.                                         │
+└──────────────────────────────────────────────────┘
+"#,
+);
+
+const NOTHING_SHOWN_46: (Shape, &str) = (
+    Shape::Window(46, 17),
+    r#"
+── PERMISSION ────────────────────────────────
+ hello asks                     Expires in 4h
+ Delete last year's build folders?
+ hello did not show what it will run.
+
+   1  Yes
+   2  Asks every time: nothing was shown
+   3  No, and tell hello what to do instead
+
+
+
+
+──────────────────────────────────────────────
+ hello starts nothing until you answer.
+──────────────────────────────────────────────
+"#,
+);
+
+const DETAILS_46: (Shape, &str) = (
+    Shape::Window(46, 23),
+    r#"
+── PERMISSION ────────────────────────────────
+ hello wants to delete          Expires in 4h
+ Delete the old build folder?
+ ╌ Details ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ command.0  rm
+ command.1  -r
+ command.2  a b
+ env.CI     true
+ note       ""
+ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+   1  Yes
+   2  Asks every time: the details change
+   3  No, and tell hello what to do instead
+
+
+
+
+──────────────────────────────────────────────
+ hello starts nothing until you answer.
+──────────────────────────────────────────────
+"#,
+);
+
+const CUT: (Shape, &str) = (
+    Shape::Box,
+    r#"
+┌─ PERMISSION ─────────────────────────────────────┐
+│ hello wants to send                Expires in 4h │
+│ Send the report to the status page?              │
+│ ╌ Command  3 lines ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│  1  cat <<'END' | mail anna@example.com          │
+│  2  Good morning Anna,                           │
+│  3  the report of today follows.                 │
+│ Only the first part of it is shown.              │
+│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ in  ~/code/shop, your checkout, branch main      │
+│                                                  │
+│   1  Yes is not possible: part of the command is │
+│      missing                                     │
+│   2  Asks every time: part of the command is     │
+│      missing                                     │
+│   3  No, and tell hello what to do instead       │
+│                                                  │
+│ Say no and ask hello to show less.               │
+│                                                  │
+│                                                  │
+└──────────────────────────────────────────────────┘
+"#,
+);
+
+const SWITCHED_OFF: (Shape, &str) = (
+    Shape::Box,
+    r#"
+┌─ STOPPED ────────────────────────────────────────┐
+│ hello is off                                     │
+│ It failed 10 runs in a row, most often because   │
+│ the postcheck failed.                            │
+│                                                  │
+│   1  Switch it on again                          │
+│   2  Leave it off                                │
+│                                                  │
+│ hello starts nothing while it is off.            │
+└──────────────────────────────────────────────────┘
+"#,
+);
+
+const SPEND_PAUSED: (Shape, &str) = (
+    Shape::Box,
+    r#"
+┌─ STOPPED ────────────────────────────────────────┐
+│ hello is paused                                  │
+│ It spent $5.00 of $5.00 in 24 hours.             │
+│                                                  │
+│   1  Go on                                       │
+│   2  Leave it paused                             │
+│                                                  │
+│ Go on lets hello spend again.                    │
 └──────────────────────────────────────────────────┘
 "#,
 );

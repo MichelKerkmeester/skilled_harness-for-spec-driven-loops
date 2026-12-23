@@ -1655,7 +1655,7 @@ mod tests {
         state.mouse = true;
         state.status.last_ok_at = Some(0);
         let drag = |state: &mut State| {
-            update(state, Msg::Click { column: 2, row: 4 });
+            update(state, Msg::Click { column: 1, row: 4 });
             update(state, Msg::Drag { column: 40, row: 8 });
             update(state, Msg::Release)
         };
