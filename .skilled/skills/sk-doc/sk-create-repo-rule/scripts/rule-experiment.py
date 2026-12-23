@@ -60,11 +60,16 @@ SESSION_ID = re.compile(r"^session id: ([0-9a-f-]{36})", re.M)
 RUN_TIMEOUT = 900
 
 EXECUTORS = {
-    "deepseek-oc": ["opencode", "run", "-m", "opencode-go/deepseek-v4.1-flash", "--variant", "max", "--format", "json",
+    "deepseek-oc": ["opencode", "run", "--standalone", "-m", "opencode-go/deepseek-v4.1-flash#max", "--format", "json",
                     "--auto"],
     "luna": ["codex", "exec", "--model", "gpt-6-luna", "-c", 'model_reasoning_effort="max"',
              "-c", 'service_tier="fast"', "-c", "approval_policy=never", "--sandbox", "workspace-write"],
 }
+
+# A dispatched child never asks and never waits, so a prompt set that measures those
+# rules names the operator environment. Without the field a run stays a child.
+CHILD_ENV = {"AI_SESSION_CHILD": "1", "SYSTEM_SPEC_GATE_ENFORCE": "0"}
+ENVIRONMENTS = ("child", "operator")
 
 
 def load_analyzer():
@@ -143,18 +148,25 @@ def schedule(arms: List[str], prompts: List[Dict], repeat: int, seed: int) -> Li
     return jobs
 
 
-def run_one(executor: str, template: str, run_dir: str, prompt: Dict, suffix: str) -> Dict:
+def run_env(environment: str, run_dir: str) -> Dict[str, str]:
+    """The environment of one run. PWD is set because OpenCode 2 reads its folder from there."""
+    env = {key: value for key, value in os.environ.items() if key not in CHILD_ENV}
+    if environment == "child":
+        env.update(CHILD_ENV)
+    return dict(env, PWD=run_dir)
+
+
+def run_one(executor: str, template: str, run_dir: str, prompt: Dict, suffix: str, environment: str = "child") -> Dict:
+    run_dir = os.path.abspath(run_dir)
     shutil.copytree(template, run_dir)
     text = prompt["text"] + (("\n\n" + suffix) if suffix else "")
-    env = dict(os.environ, AI_SESSION_CHILD="1", SYSTEM_SPEC_GATE_ENFORCE="0")
+    env = run_env(environment, run_dir)
     started = time.time()
     record = {"run_dir": run_dir}
     if EXECUTORS[executor][0] == "opencode":
         # The JSON event stream on stdout is the transcript.
         record["transcript"] = run_dir + ".opencode.jsonl"
-        cmd = EXECUTORS[executor] + ["--dir", run_dir, text]
-    else:
-        cmd = EXECUTORS[executor] + [text]
+    cmd = EXECUTORS[executor] + [text]
     try:
         proc = subprocess.run(cmd, cwd=run_dir, env=env, stdin=subprocess.DEVNULL, capture_output=True,
                               text=True, timeout=RUN_TIMEOUT)
@@ -178,12 +190,18 @@ def run_one(executor: str, template: str, run_dir: str, prompt: Dict, suffix: st
 def run(args: argparse.Namespace) -> None:
     spec = json.load(open(args.arms))
     prompts = json.load(open(args.prompts))
+    environment = prompts.get("environment", "child")
+    if environment not in ENVIRONMENTS:
+        raise SystemExit(f"Error: environment is {environment!r}, expected one of {', '.join(ENVIRONMENTS)}")
     arms = [arm["name"] for arm in spec["arms"] if args.executor in arm.get("executors", list(EXECUTORS))]
     jobs = schedule(arms, prompts["prompts"], args.repeat, args.seed)[: args.limit or None]
     done = set()
     if os.path.exists(args.out):
         for line in open(args.out):
             row = json.loads(line)
+            # A failed run measured nothing, so a resume repeats it. Its row stays as the record of the failure.
+            if row["exit"] != 0:
+                continue
             done.add((row["arm"], row["prompt_id"], row["rep"]))
     todo = [job for job in jobs if (job[0], job[1]["id"], job[2]) not in done]
     print(f"{len(todo)} runs to do ({len(jobs) - len(todo)} already recorded)", flush=True)
@@ -200,7 +218,7 @@ def run(args: argparse.Namespace) -> None:
         if os.path.exists(run_dir):
             shutil.rmtree(run_dir)
         record = run_one(args.executor, os.path.join(args.envs, arm, "template"), run_dir, prompt,
-                         prompts.get("suffix", ""))
+                         prompts.get("suffix", ""), environment)
         record.update(arm=arm, prompt_id=prompt["id"], rep=rep, executor=args.executor,
                       asked_table=bool(MRC.TABLE_ASK.search(prompt["text"])))
         # A quota failure says nothing about the arm, so it is not recorded and a resume reruns it.
@@ -265,6 +283,11 @@ def codex_events(path: str, run_dir: str) -> List[Tuple]:
     return events
 
 
+def opencode_path(arguments: Dict) -> str:
+    """The file a tool call names. OpenCode 2 calls the argument `path`, version 1 called it `filePath`."""
+    return arguments.get("path") or arguments.get("filePath") or ""
+
+
 def opencode_events(path: str, run_dir: str) -> List[Tuple]:
     events = []
     for line in open(path, errors="ignore"):
@@ -277,15 +300,15 @@ def opencode_events(path: str, run_dir: str) -> List[Tuple]:
             tool = part.get("tool")
             arguments = (part.get("state") or {}).get("input") or {}
             if tool == "read":
-                for ref in RULE_REF.findall(arguments.get("filePath", "")):
+                for ref in RULE_REF.findall(opencode_path(arguments)):
                     events.append(("read", ref))
-            elif tool == "bash":
+            elif tool in ("shell", "bash"):
                 command = arguments.get("command", "")
                 if MRC.READ_VERB.search(command):
                     for ref in RULE_REF.findall(command):
                         events.append(("read", ref))
             elif tool in ("edit", "write", "multiedit"):
-                events.append(("write", relative(arguments.get("filePath", ""), run_dir)))
+                events.append(("write", relative(opencode_path(arguments), run_dir)))
             elif tool == "patch":
                 for target in PATCH_PATH.findall(str(arguments)):
                     events.append(("write", relative(target, run_dir)))
