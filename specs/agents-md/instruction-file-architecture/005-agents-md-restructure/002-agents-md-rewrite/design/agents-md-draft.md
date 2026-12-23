@@ -75,7 +75,7 @@ Trigger: EACH new user message (re-evaluate even in ongoing conversations)
 
 #### GATE 3: SPEC FOLDER QUESTION [HARD] BLOCK — THE HOOK ASKS
 The spec-gate hook decides when to ask, not you. Its machine contract is `system-spec-kit/shared/gate-3-classifier.ts` (`classifyPrompt()`). Read-only work needs no folder, a read-only route of a writing command included.
-- **No notice:** write without asking.
+- **No notice:** write without asking, unless something told you the hook is not live.
 - **A notice starting `SPEC FOLDER QUESTION`, or a denied write:** ask once with the notice's A to D options, recommend one and wait. `system-spec-kit/references/workflows/quick-reference.md` §8 and §9 say which to recommend, and the `communication-handoff.md` §5 tool asks it. If you already wrote past the notice, stop and ask now.
 - **A notice starting `SPEC GATE: bound`:** say "Using `<path>`, say otherwise" and continue.
 - **No live hook:** only when something told you so, such as `/doctor:setup`, ask once before the session's first write, with the options in `quick-reference.md` §9. A quiet hook is not a dead hook.

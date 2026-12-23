@@ -1,7 +1,7 @@
 ---
 title: "CR-024 -- Rule-invariant canary"
 description: "This scenario validates the rule-invariant canary for `CR-024`. It focuses on check-rule-copies.js passing when the verdict triplet and cross-doc Iron Law wording agree and failing closed when any copy drifts, and that both documented example outputs end on a Not checked line then the exact status line."
-version: 1.6.1.0
+version: 1.6.2.0
 ---
 
 # CR-024 -- Rule-invariant canary
@@ -88,7 +88,7 @@ git status --short -- AGENTS.md
 Step 1 prints the invariant census and exits 0:
 
 ```text
-OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 20 required clause(s) + 6 extension floor(s) + 2 example output(s)).
+OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 18 required clause(s) + 6 extension floor(s) + 2 example output(s)).
 ```
 
 Step 2 ends on `All rule-canary test cases passed` and exits 0.
@@ -96,13 +96,13 @@ Step 2 ends on `All rule-canary test cases passed` and exits 0.
 Step 3 prints three exit codes and one named drift. The reword replaces `stack-appropriate verification` with `stack-appropriate checks`, which drops the `verification` concept from the Iron Law line:
 
 ```text
-OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 20 required clause(s) + 6 extension floor(s) + 2 example output(s)).
+OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 18 required clause(s) + 6 extension floor(s) + 2 example output(s)).
 SEEDED_EXIT=0
 MISSING: AGENTS.md: no "Iron Law" line carries all required concepts (completion claim, verification)
 
 1 rule invariant(s) drifted. Restore the load-bearing wording in the file(s) above so every copy agrees.
 REWORDED_EXIT=1
-OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 20 required clause(s) + 6 extension floor(s) + 2 example output(s)).
+OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 18 required clause(s) + 6 extension floor(s) + 2 example output(s)).
 RESTORED_EXIT=0
 ```
 

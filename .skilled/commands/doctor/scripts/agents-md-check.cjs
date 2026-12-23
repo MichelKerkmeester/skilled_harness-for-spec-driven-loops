@@ -320,8 +320,8 @@ function firstLineOffset(text, needle) {
 }
 
 // The shipped numbering, read from the pin that names it. Hundreds of files cite these
-// numbers, and the document carries its fourth section before its third, so the citation
-// order is not the reading order and only the pin carries the expected one.
+// numbers, so a section that moves or is renumbered redirects them without an error, and only
+// the pin carries the expected order.
 function numberingReport(context, manifest) {
   if (!context.exists) return { state: INFO, detail: 'no root document to number', lines: [] };
 

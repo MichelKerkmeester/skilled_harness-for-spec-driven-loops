@@ -327,8 +327,8 @@ test('A9 names a body that differs only in whitespace, by line', (t) => {
   const fixture = buildFixture(t, 'pure');
   const shipped = manifest.derived.sections['gate-3'].body;
   const lines = shipped.split('\n');
-  const indented = lines.findIndex((row) => row.startsWith('  '));
-  assert.notEqual(indented, -1, 'the shipped body carries an indented line');
+  const indented = lines.findIndex((row) => row.startsWith('- '));
+  assert.notEqual(indented, -1, 'the shipped body carries a list line to indent');
   lines[indented] = ` ${lines[indented]}`;
   assert.notEqual(lines[indented], shipped.split('\n')[indented]);
   rewriteDocument(fixture, fixture.document.replace(shipped, lines.join('\n')));
@@ -456,7 +456,7 @@ test('adapted: a missing pin still fails', (t) => {
 
 test('adapted: a file over the ceiling still fails', (t) => {
   const fixture = buildFixture(t, 'pure');
-  rewriteDocument(fixture, `${adapt(fixture.document)}\n${'filler '.repeat(1200)}\n`);
+  rewriteDocument(fixture, `${adapt(fixture.document)}\n${'filler '.repeat(Math.ceil(manifest.budget.max_bytes / 'filler '.length))}\n`);
   const run = runJson(['--root', fixture.dir]);
 
   assert.equal(run.report.state, 'adapted');

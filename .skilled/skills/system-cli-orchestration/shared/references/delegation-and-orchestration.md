@@ -12,7 +12,7 @@ trigger_phrases:
   - "two delegates disagree"
 importance_tier: important
 contextType: implementation
-version: 1.1.1.1
+version: 1.1.2.0
 ---
 
 # Delegation and orchestration
@@ -61,7 +61,7 @@ It has no memory of this session, and no access to what you already ruled out.
 
 Five things, in order. None is optional.
 
-1. **Read the executor's own contract**, per `AGENTS.md` §10 Operational Mandates, the CLI dispatch bullet.
+1. **Read the executor's own contract**, per `AGENTS.md` §9, the CLI dispatch bullet.
 2. **Bind the write authority.** Say where the delegate may write before it starts.
 
    **The freeze runs both ways.** While a fan-out lineage runs, the orchestrator

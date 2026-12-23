@@ -309,7 +309,7 @@ test('preservationCheck reports each part of the invariant', () => {
   assert.deepEqual(partOne.dropped.map((entry) => entry.part), [1, 1]);
 
   // Part two: a line typed inside a shipped section, which no shipped body carries.
-  const sectionId = 's6-spec-folder';
+  const sectionId = 's9-agent-routing';
   const edited = manifest.derived.sections[sectionId].body.replace('\n---\n', '\nA local tightening.\n\n---\n');
   const oldTwo = shipped.replace(manifest.derived.sections[sectionId].body, edited);
   const partTwo = embed.preservationCheck(oldTwo, compose(''), manifest);
@@ -389,9 +389,9 @@ test('a released body is replaced with no carry', (t) => {
   assert.equal(applied.code, 0, `${applied.err}${applied.out}`);
 
   const composed = readInside(dir, manifest.root_file);
-  const current = manifest.derived.sections['operational-mandates'].body;
+  const current = manifest.derived.sections['s9-agent-routing'].body;
   assert.ok(composed.includes(current), 'the current body replaced the released one');
-  assert.ok(!composed.includes('### Carried from operational-mandates'), 'nothing is carried from a released body');
+  assert.ok(!composed.includes('### Carried from s9-agent-routing'), 'nothing is carried from a released body');
 });
 
 // A block is the repository's block wherever it sits. Left above the point a rewrite cuts, its
@@ -414,7 +414,7 @@ test('a block placed between shipped sections is carried into the block at the e
   const block = blockIn(composed);
   assert.equal(occurrences(block, carried), 1, 'the block content moved into the one block at the end');
   assert.equal(occurrences(composed, carried), 1, 'it is not also left where it was');
-  for (const id of ['four-laws', 's2-mandatory-gates', 'operational-mandates']) {
+  for (const id of ['four-laws', 's2-mandatory-gates', 's9-agent-routing']) {
     assert.equal(occurrences(composed, manifest.derived.sections[id].body), 1, `the shipped body ${id} appears once, below the block`);
   }
 

@@ -8,7 +8,7 @@ trigger_phrases:
   - "pull request"
   - "security review"
   - "code-review"
-version: 1.7.19.0
+version: 1.7.20.0
 ---
 
 # sk-code-review mode
@@ -115,7 +115,7 @@ Downstream automation reads the last line by exact string match and blocks or pa
 node .skilled/skills/sk-code/sk-code-review/scripts/check-rule-copies.js
 ```
 
-It prints `OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 20 required clause(s) + 6 extension floor(s) + 2 example output(s)).` and exits 0. The run checks the three status values and the Iron Law wording across the skill docs. It pins the resolver step, the four review floor ids, the extension floors and both documented examples. In a repository that installed the skill without this repository's `AGENTS.md`, add `--mode-only`. It then checks only the skill's own pins and prints a `SKIPPED:` line.
+It prints `OK: all rule invariants present (8 exact-string file(s) + 2 Iron Law file(s) + 18 required clause(s) + 6 extension floor(s) + 2 example output(s)).` and exits 0. The run checks the three status values and the Iron Law wording across the skill docs. It pins the resolver step, the four review floor ids, the extension floors and both documented examples. In a repository that installed the skill without this repository's `AGENTS.md`, add `--mode-only`. It then checks only the skill's own pins and prints a `SKIPPED:` line.
 
 ---
 

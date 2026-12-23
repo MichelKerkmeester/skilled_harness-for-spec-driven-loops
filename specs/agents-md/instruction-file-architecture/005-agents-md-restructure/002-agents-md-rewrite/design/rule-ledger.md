@@ -66,9 +66,11 @@ These are the rows a reviewer and the patch note must judge. Everything else kee
 | Gate 2: advisor brief, direct call, user direction, 0.8 bar | §2 Gate 2 | Same |
 | Gate 2: a command in the brief, `run`, `start` and `ask` | §2 Gate 2 | Same |
 | Gate 2: artifact trigger for code and for Markdown | §2 Gate 2 | Shorter. The skip for ignored runtime state and small edits is stated in one place |
+| Gate 2: the output line for the routing result and the artifact | §2 Gate 2 | Same |
+| Gate 2: skip for trivial queries | §2 Gate 2 | Same. Its second sentence, about the artifact trigger, stands in that row's bullet |
 | "A resolved contract wrong for this case is followed and amended" | §1 plan lock, step 4 | Merged. It was a pointer to that step |
 | Gate 3: every write lives in a spec folder or a recorded skip | §2 Gate 3 | Changed, B4 |
-| Gate 3: the hook decides, never run the gate yourself | §2 Gate 3 | Same meaning, "No notice: write without asking" |
+| Gate 3: the hook decides, never run the gate yourself | §2 Gate 3 | Same meaning. "No notice" says to write without asking, and it excludes a hook that is known not to be live |
 | Gate 3: the machine contract | §2 Gate 3 | Same |
 | Gate 3: read-only turns never open it, and router commands per route | §2 Gate 3 | Merged in one sentence |
 | Gate 3: command-only mode | §2 Gate 3 | Shorter. The list of twelve commands is Gone: each of them asks in its own setup, so the agent does not need the list |
@@ -138,7 +140,7 @@ These are the rows a reviewer and the patch note must judge. Everything else kee
 | Trigger index row of the tool table | §2 Gate 1 | Merged |
 | Ripgrep recipes over spec and skill documents | §5 opening line | Shorter |
 | "A miss is a clean no-hit" and the pointer to the scope and losses in `system-spec-kit` SKILL.md §3 | §2 Gate 1 | The no-hit is Merged. The pointer is Gone, because `retrieval-conventions.md` is named and that skill routes to it |
-| Git row of the tool table | §5 git section | Merged |
+| Git row of the tool table | - | Gone. It listed what `sk-git` is for, and skill routing finds that skill |
 | Workspace choice, push question, owners | §5 | Same |
 | Code search tree | §5 | Shorter. The steps are common practice, "widen the pattern" stays |
 | Terminal discipline | §5 | Same |

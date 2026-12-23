@@ -61,7 +61,7 @@ action that does not happen.
 
 ## 1. THE HANDBACK IS A SEPARATE THING FROM THE STATUS
 
-Every substantive turn ends with an honest status, a read-only turn included. `AGENTS.md` §10
+Every substantive turn ends with an honest status, a read-only turn included. `AGENTS.md` §8
 requires it and this section lists what it holds. Say each part briefly:
 
 1. **What ran or was read, and what it returned**, with the receipts from
