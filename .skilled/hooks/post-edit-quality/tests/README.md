@@ -1,6 +1,6 @@
 ---
 title: "Post-Edit Quality Tests: Router and Adapter Suites"
-description: "node --test suites for the shared router and the Codex PostToolUse adapter."
+description: "node --test suites for the shared router, the Codex PostToolUse adapter and the Pi tool_result adapter."
 trigger_phrases:
   - "post edit quality tests"
   - "checker dispatch tests"
@@ -14,9 +14,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/post-edit-quality/tests/` holds the `node --test` suites for the post-edit quality concern. Most cases build a temporary project tree, so checker dispatch and project-root lookup run against a fixture. The router suite loads the code in the same process. The Codex suite spawns its adapter as a child process.
+`.skilled/hooks/post-edit-quality/tests/` holds the `node --test` suites for the post-edit quality concern. Most cases build a temporary project tree, so checker dispatch and project-root lookup run against a fixture. The router and Pi suites load the code in the same process. The Codex suite spawns its adapter as a child process.
 
-The router suite covers checker resolution, the extension table, the missing-checker notice and router silence. The Codex suite covers `edit`, checks that a read raises no finding and checks the finding the adapter prints for an edit.
+The router suite covers checker resolution, the extension table, the missing-checker notice and router silence. The Codex suite covers `edit`, checks that a read raises no finding and checks the finding the adapter prints for an edit. The Pi suite covers `edit`, `write` and `edit_lines`, a refused `edit_lines` call and a read.
 
 ---
 
@@ -31,7 +31,7 @@ node --test .skilled/hooks/post-edit-quality/tests/
          ▼                     ▼
 ┌──────────────────┐  ┌──────────────────┐
 │ in process       │  │ child process    │
-│ router           │  │ Codex            │
+│ router, Pi       │  │ Codex            │
 └────────┬─────────┘  └────────┬─────────┘
          │                     │
          └──────────┬──────────┘
@@ -53,6 +53,7 @@ The folder is flat. Each file is one `node --test` suite.
 |---|---|
 | `post-edit-router.test.cjs` | The shared router: checker resolution, the extension table, the missing-checker notice and router silence. |
 | `codex-post-edit-quality.test.cjs` | The Codex adapter, spawned as a child process against a fixture project. |
+| `pi-post-edit-quality.test.cjs` | The Pi adapter, loaded in process and called with a `tool_result` event against a fixture project. |
 
 ---
 
@@ -76,6 +77,8 @@ The Codex suite spawns its adapter with `process.execPath`, so each case sees th
 
 Each fixture carries a comment with an ADR reference, which the checker flags. The Codex suite asserts the advisory as plain text on stdout and a clean edit prints nothing. A read event is the negative control, and the fixture sends a non-string `file_path` beside a valid `filePath` to prove the path is not lost.
 
+The Pi suite removes the same disable names and points `HOOK_FLAGS_CONFIG` at a missing file in its own process, before it loads the adapter. It registers the adapter on a stub and calls the handler with one event per case.
+
 ---
 
 ## 5. VALIDATION
@@ -86,7 +89,7 @@ Run the whole folder from the repository root.
 node --test .skilled/hooks/post-edit-quality/tests/
 ```
 
-Expected result: `pass 15` and `fail 0`, with exit status 0.
+Expected result: `pass 14` and `fail 0`, with exit status 0.
 
 Run one suite while you work on it.
 
@@ -94,7 +97,7 @@ Run one suite while you work on it.
 node --test .skilled/hooks/post-edit-quality/tests/codex-post-edit-quality.test.cjs
 ```
 
-Expected result: `pass 2` and `fail 0`, with exit status 0.
+Expected result: `pass 3` and `fail 0`, with exit status 0.
 
 ---
 
@@ -103,3 +106,4 @@ Expected result: `pass 2` and `fail 0`, with exit status 0.
 - [the concern README](../README.md): the runtime coverage table and the switch table.
 - [the shared router](../lib/post-edit-router.cjs): the module the router suite exercises and each adapter calls.
 - [the Codex adapter](../codex/post-edit-quality.cjs): the file the Codex suite spawns.
+- [the Pi adapter](../pi/post-edit-quality.ts): the file the Pi suite loads.

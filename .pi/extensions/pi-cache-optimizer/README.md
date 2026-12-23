@@ -129,7 +129,8 @@ Exact-string editing fails silently when a file changes between the model's read
 
 - `read` output is annotated with per-line content hashes (`     N:HHHHHHHH→content`).
 - The `edit_lines` tool replaces an inclusive 1-based line range (`from..to`) with `new_text`, but only when the endpoint hashes it is given still match the file as it is now.
-- When the file ends with a newline, `line_count` includes its final empty numbered line, matching Pi's "of N" read notices.
+- Each annotated read ends with `[edit_lines: pass line_count=N for this file.]`. The model copies that number into `line_count`, which is required, and never counts lines itself. The number covers the whole file, also when the read shows only part of it, and includes the final empty line of a file that ends with a newline. The hook counts the lines in the file itself, never from Pi's read notices, because file text can look like one.
+- A read carries no such notice when it shows no lines of the file, as with an image or a first line over Pi's byte limit. The same holds when the lines it shows changed after the read, and when `edit_lines` could not open the path as written, such as `~/file`.
 - On drift, the edit is **refused** with an error naming the drifted line, the claimed vs. actual hash, and the current line content, so the next attempt can be built from a fresh `read`.
 
 **Refusal is the failure mode.** A stale hash never falls back to a fuzzy or best-effort match; a looser match is exactly the silent corruption this path exists to prevent. The existing exact-string `edit` tool is untouched, and the unguarded path remains available for edits built from current content.

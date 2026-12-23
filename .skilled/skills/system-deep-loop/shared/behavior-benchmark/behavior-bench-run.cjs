@@ -576,7 +576,7 @@ const LEG_PREFLIGHT = {
   [PI_LEG]: {
     binary: 'pi',
     versionKind: 'exact',
-    version: '1.10.0',
+    version: '1.11.0',
     helpArgs: ['--help'],
     flags: ['-p', '--offline', '--model', '--thinking', '--mode'],
   },

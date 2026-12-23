@@ -74,6 +74,16 @@ A user-level link `~/.pi/agent/extensions/pi-cache-optimizer` makes the extensio
 - Added `tests/copy-claim.test.ts`, which covers a copy standing down and two copies at one real path both registering.
 - This is the same claim pattern `pi-fast-mode-w-subagent-support` uses for its `--fast` flag.
 
+### Line Count Stated by the Read (2026-12-23)
+
+`edit_lines` refuses a call whose `line_count` differs from the file. The model had to work that number out itself, and in December 357 of 426 refusals on this machine were line-count errors, each costing a new read.
+
+- Each annotated read now ends with `[edit_lines: pass line_count=N for this file.]`. The new `annotateRead()` counts the lines in the file itself, at the cost of one extra local file read per read. How many lines a read shows comes from Pi's result details and the call's `limit`, never from the wording of Pi's read notices, because file text can look exactly like one. A file line that does is now numbered like any other line, where `annotateContent()` used to leave it out and shift the numbers below it.
+- The count is stated only while the file still holds the lines the read shows. A newer count beside older hashes would hide that a line moved. An image, a first line over the byte limit and a path `edit_lines` cannot open carry no notice.
+- Two rare reads stay without numbers. A negative `limit`, which Pi takes as a slice from the end, passes through as Pi wrote it. So does a file that is itself a saved copy of an annotated read when it changes right after the read, because it looks the same as a second pass of this hook.
+- The tool text says to copy `line_count` and no longer tells the model to count the final empty line. Both example calls now include the field.
+- `validateEdits()` is unchanged, so a wrong or missing count is still refused.
+
 ### Rationale
 
 `pi-cache-optimizer` previously ran unconditionally for DeepSeek's direct API, then ceded `deepseek/deepseek-v4-flash` and `deepseek/deepseek-v4-pro` to the sibling `deep-pi` extension through the carve-out above. That split ended on 2026-09-08, so this fork again runs for every model Pi can reach, including the two DeepSeek-direct models and DeepSeek-family IDs on other providers such as `opencode/deepseek-v4-flash-free`.
@@ -90,6 +100,7 @@ A user-level link `~/.pi/agent/extensions/pi-cache-optimizer` makes the extensio
 - Current state (after the 2026-08-13 DeepSeek long-retention advice consistency fix): `npm test` passes 53 tests across 14 suites; `tsc --noEmit` remains clean. A standalone functional check confirmed the warning for a DeepSeek-on-proxy channel now lists only `sendSessionAffinityHeaders` as missing, keeps `supportsLongCacheRetention` out of the copyable snippet, and reports it as verify-first optional.
 - Current state (after the 2026-09-08 ownership revert): `npm run check` passes 40 tests across 12 suites with `tsc --noEmit` clean and a clean `npm pack --dry-run`. The suite is smaller than before because the tests that policed the ownership split were deleted with the split itself.
 - Current state (after the 2026-10-28 copy claim): `npm test` passes 120 tests and `tsc --noEmit` is clean. A Pi run from a worktree with a user-level link to a second guarded copy loads without an extension conflict, and the same run with the old code reproduces `Tool "edit_lines" conflicts with ...`.
+- Current state (after the 2026-12-23 line-count notice): `npm test` passes 136 tests and `tsc --noEmit` is clean. Reads made by Pi 1.11.0's own read tool, passed through the hook and into `edit_lines`, stated the exact count and the edits applied.
 - Live Pi sessions confirmed that the guard fires only for the two exact DeepSeek-direct model IDs.
 - A non-DeepSeek session incremented statistics normally.
 - An `opencode/deepseek-v4-flash-free` session created a new statistics entry.

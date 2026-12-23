@@ -15,10 +15,13 @@ import { createJiti } from 'jiti';
 
 import {
   annotateContent,
+  annotateLine,
+  annotateRead,
   applyEditsToLines,
   buildEditSummary,
   detectConfusedEditArgs,
   isAnnotatedLine,
+  editLinesSchema,
   lineHash,
   validateEdits,
 } from '#extension';
@@ -66,14 +69,10 @@ describe('read annotation', () => {
     assert.ok(lines[1]!.startsWith('   42:'));
   });
 
-  test('annotateContent skips read notice lines and their preceding blank', () => {
-    const annotated = annotateContent('a\n\n[Showing lines 1-50 of 200]\nb');
-    const lines = annotated.split('\n');
-    assert.equal(lines[0]!.slice(0, 5), '    1');
-    assert.equal(lines[1], '');
-    assert.equal(lines[2], '[Showing lines 1-50 of 200]');
-    // The blank + notice do not consume line numbers: b stays line 2.
-    assert.equal(lines[3]!.slice(0, 5), '    2');
+  test('annotateContent numbers lines that look like read notices', () => {
+    const content = 'a\n\n[Showing lines 1-50 of 200]\nb';
+    const expected = content.split('\n').map((line, i) => annotateLine(i + 1, line));
+    assert.deepEqual(annotateContent(content).split('\n'), expected);
   });
 
   test('annotateContent is idempotent on already-annotated content', () => {
@@ -81,6 +80,105 @@ describe('read annotation', () => {
     assert.equal(annotateContent(annotated), annotated);
     assert.ok(isAnnotatedLine(annotated.split('\n')[0]!));
     assert.ok(!isAnnotatedLine('plain content'));
+  });
+});
+
+describe('read line count', () => {
+  const rows = Array.from({ length: 200 }, (_, i) => `row ${i + 1}`);
+  const longFile = rows.join('\n');
+  const ownNotice = '[edit_lines: pass line_count=99 for this file.]';
+  const piNotice = '[Showing lines 1-2 of 200. Use offset=3 to continue.]';
+
+  // `text` is what Pi 1.11.0's read tool returns for `file`. Without it the
+  // read returned the whole file.
+  const cases: {
+    name: string;
+    file: string;
+    text?: string;
+    startLine?: number;
+    shownLines?: number;
+  }[] = [
+    { name: 'full read without a final newline', file: 'a\nb' },
+    { name: 'full read with a final newline', file: 'a\nb\n' },
+    { name: 'empty file', file: '' },
+    { name: 'offset read to the end', file: 'a\nb\nc\nd\n', text: 'c\nd\n', startLine: 3 },
+    {
+      name: 'read cut at the line cap',
+      file: longFile,
+      text: `${rows.slice(0, 50).join('\n')}\n\n` +
+        '[Showing lines 1-50 of 200. Use offset=51 to continue.]',
+      shownLines: 50,
+    },
+    {
+      name: 'read cut at the byte cap',
+      file: longFile,
+      text: `${rows.slice(40, 90).join('\n')}\n\n` +
+        '[Showing lines 41-90 of 200 (50.0KB limit). Use offset=91 to continue.]',
+      startLine: 41,
+      shownLines: 50,
+    },
+    {
+      name: 'limit read that stops early',
+      file: longFile,
+      text: `${rows.slice(9, 20).join('\n')}\n\n` +
+        '[180 more lines in file. Use offset=21 to continue.]',
+      startLine: 10,
+      shownLines: 11,
+    },
+    { name: 'file ending in text like a Pi notice', file: `a\nb\n\n${piNotice}` },
+    { name: 'file ending in text like the count notice', file: `a\nb\n\n${ownNotice}` },
+    { name: 'file with the count notice inside', file: `a\n${ownNotice}\nb` },
+  ];
+
+  for (const { name, file, text = file, startLine, shownLines } of cases) {
+    test(`${name} states the file's count`, () => {
+      const total = file.split('\n').length;
+      const annotated = annotateRead(text, file, startLine, shownLines);
+      assert.ok(annotated.endsWith(`\n\n[edit_lines: pass line_count=${total} for this file.]`));
+      // Each numbered line has to be that line of the file.
+      const numbered = annotated.split('\n').filter((line) => isAnnotatedLine(line));
+      assert.ok(numbered.length > 0);
+      for (const line of numbered) {
+        const lineNumber = Number(line.slice(0, 5));
+        assert.equal(line, annotateLine(lineNumber, file.split('\n')[lineNumber - 1]!));
+      }
+      const secondPass = annotateRead(annotated, file, startLine, shownLines);
+      assert.equal(secondPass, annotated, 'a second pass is a no-op');
+    });
+  }
+
+  test('file lines that look like notices are numbered as content', () => {
+    const file = `a\n\n${piNotice}\n${ownNotice}\nb`;
+    const lines = annotateRead(file, file).split('\n').slice(0, 5);
+    assert.deepEqual(lines, file.split('\n').map((line, i) => annotateLine(i + 1, line)));
+  });
+
+  test('a read that does not show the file as it is now states no count', () => {
+    const more = '[1 more lines in file. Use offset=3 to continue.]';
+    const tooLong = "[Line 1 is 61.0KB, exceeds 50.0KB limit. Use bash: sed -n '1p' big.txt]";
+    const reads: { text: string; file: string | undefined; shownLines?: number }[] = [
+      { text: 'a\nb', file: undefined },
+      // A line inserted after the read: the new count would hide the shift.
+      { text: 'a\nb', file: 'new\na\nb' },
+      { text: 'a\nb', file: 'a\nb\nnew' },
+      { text: `a\nb\n\n${more}`, file: 'new\na\nb\nc', shownLines: 2 },
+      // The changed line is file text in brackets, not a notice Pi added.
+      { text: 'a\nb\n\n[footer]', file: 'a\nb\n\n[changed]' },
+      { text: 'a\nb\n\n[footer]', file: 'a\nb\n\nnew\n[footer]' },
+      { text: `a\nb\n\n${piNotice}`, file: 'a\nb\n\n[changed]' },
+      { text: `a\n${piNotice}\nc`, file: 'x\ny\nz' },
+      { text: 'Read image file shot.png [image/png]', file: '\u0089PNG' },
+      { text: tooLong, file: 'x'.repeat(61_000), shownLines: 0 },
+    ];
+    for (const { text, file, shownLines = Infinity } of reads) {
+      const annotated = annotateRead(text, file, 1, shownLines);
+      // The shown lines keep their own numbers and Pi's notice stays as it was.
+      const expected = text.split('\n')
+        .map((line, i) => (i < shownLines ? annotateLine(i + 1, line) : line));
+      assert.deepEqual(annotated.split('\n'), expected);
+      const secondPass = annotateRead(annotated, file, 1, shownLines);
+      assert.equal(secondPass, annotated, 'a second pass is a no-op');
+    }
   });
 });
 
@@ -331,6 +429,8 @@ async function captureHashVerifiedEditing() {
   const hooksByName = new Map<string, Hook[]>();
   let registeredTool: {
     name: string;
+    description: string;
+    promptGuidelines?: string[];
     execute: (
       toolCallId: string,
       params: Record<string, unknown>,
@@ -383,6 +483,74 @@ describe('read annotation hook', () => {
     assert.equal(text.split('\n')[0]!.slice(6, 14), lineHash('hello'));
   });
 
+  test('states the count of the file on disk', async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), 'pi-hash-read-'));
+    try {
+      await writeFile(join(tempDir, 'target.txt'), 'one\ntwo\nthree\n', 'utf8');
+      const { annotationHook } = await captureHashVerifiedEditing();
+      // Pi reads from line 2 for an offset of 2.5.
+      const result = await annotationHook(
+        {
+          toolName: 'read',
+          isError: false,
+          input: { path: 'target.txt', offset: 2.5 },
+          content: [{ type: 'text', text: 'two\nthree\n' }],
+          details: undefined,
+        },
+        { cwd: tempDir },
+      );
+      const text =
+        (result as { content: { type: string; text?: string }[] }).content[0]?.text ?? '';
+      assert.ok(text.startsWith('    2:'));
+      assert.ok(text.endsWith('\n\n[edit_lines: pass line_count=4 for this file.]'));
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test('takes the shown lines from the range and the details, not from the text', async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), 'pi-hash-range-'));
+    try {
+      const { annotationHook } = await captureHashVerifiedEditing();
+      const more = '[2 more lines in file. Use offset=3 to continue.]';
+      const cut = '[Showing lines 1-2 of 4. Use offset=3 to continue.]';
+      const truncation = { truncated: true, outputLines: 2 };
+      const reads = [
+        { file: 'a\nb\nc\nd', text: `a\nb\n\n${more}`, input: { limit: 2 }, shown: 2 },
+        // Pi shows lines 1 to 3 for this fractional range.
+        {
+          file: 'a\nb\nc\nd\ne',
+          text: `a\nb\nc\n\n${more}`,
+          input: { offset: 1.5, limit: 2.5 },
+          shown: 3,
+        },
+        { file: 'a\nb\nc\nd', text: `a\nb\n\n${cut}`, input: {}, details: { truncation }, shown: 2 },
+        // The same text as file content: the read stopped nowhere, so all four lines are shown.
+        { file: `a\nb\n\n${more}`, text: `a\nb\n\n${more}`, input: { limit: 9 }, shown: 4 },
+        { file: 'a\nb\nc\nd', text: '\n\n[4 more lines in file. Use offset=1 to continue.]', input: { limit: 0 }, shown: 0 },
+      ];
+      for (const { file, text, input, details, shown } of reads) {
+        await writeFile(join(tempDir, 'target.txt'), file, 'utf8');
+        const result = await annotationHook(
+          {
+            toolName: 'read',
+            isError: false,
+            input: { path: 'target.txt', ...input },
+            content: [{ type: 'text', text }],
+            details,
+          },
+          { cwd: tempDir },
+        ) as { content: { text?: string }[] } | undefined;
+        const annotated = result?.content[0]?.text ?? text;
+        assert.equal(annotated.split('\n').filter((line) => isAnnotatedLine(line)).length, shown);
+        const count = `[edit_lines: pass line_count=${file.split('\n').length} for this file.]`;
+        assert.equal(annotated.endsWith(count), shown > 0);
+      }
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   test('passes through error results and non-read tools', async () => {
     const { annotationHook } = await captureHashVerifiedEditing();
     const errorResult = await annotationHook(
@@ -399,6 +567,47 @@ describe('read annotation hook', () => {
 });
 
 describe('edit_lines tool end to end', () => {
+  test('tool text says to copy line_count and never to count', async () => {
+    const { editLinesTool } = await captureHashVerifiedEditing();
+    const schemaText = editLinesSchema.properties.line_count.description;
+    const guidelines = (editLinesTool.promptGuidelines ?? []).join('\n');
+    const confused = detectConfusedEditArgs({ path: 'a', oldText: 'x', newText: 'y' }) ?? '';
+    for (const text of [schemaText, guidelines]) {
+      assert.match(text, /required/i);
+      assert.match(text, /copy/i);
+      assert.doesNotMatch(text, /count it/i);
+    }
+    // The examples are what a model imitates, so each must carry the field.
+    for (const text of [editLinesTool.description, confused]) {
+      assert.match(text, /"path": "lib\/foo\.ex", "line_count": \d+, "edits"/);
+    }
+  });
+
+  test('refuses a call that leaves line_count out', async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), 'pi-hash-edit-nocount-'));
+    try {
+      const file = join(tempDir, 'target.txt');
+      await writeFile(file, 'one\ntwo', 'utf8');
+      const { editLinesTool } = await captureHashVerifiedEditing();
+      const hash = lineHash('two');
+      const result = await editLinesTool.execute(
+        'c1',
+        {
+          path: file,
+          edits: [{ from: 2, from_hash: hash, to: 2, to_hash: hash, new_text: 'TWO' }],
+        },
+        undefined,
+        undefined,
+        { cwd: tempDir },
+      );
+      assert.equal(result.isError, true);
+      assert.match(result.content[0]?.text ?? '', /line_count is required/);
+      assert.equal(await readFile(file, 'utf8'), 'one\ntwo');
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
+
   test('applies an edit against an unchanged target', async () => {
     const tempDir = await mkdtemp(join(tmpdir(), 'pi-hash-edit-ok-'));
     try {

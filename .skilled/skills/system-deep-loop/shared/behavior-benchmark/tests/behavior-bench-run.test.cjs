@@ -878,9 +878,9 @@ async function main() {
   );
 
   const piPreflight = bench.preflightLeg('pi-opencode-go-flash', {
-    probes: passProbes('1.10.0'),
+    probes: passProbes('1.11.0'),
   });
-  assert.equal(piPreflight.version, '1.10.0', 'the Pi preflight records its exact version');
+  assert.equal(piPreflight.version, '1.11.0', 'the Pi preflight records its exact version');
   assert.equal('wrapperPath' in piPreflight, false, 'the Pi preflight probes no wrapper');
   assert.equal(
     bench.preflightLeg('smoke', { probes: passProbes('x') }),
@@ -908,8 +908,15 @@ async function main() {
     'a non-v2 OpenCode version is refused as drift',
   );
   assert.throws(
+    () => bench.preflightLeg('pi-opencode-go-flash', { probes: passProbes('1.10.0') }),
+    (error) => /pi-opencode-go-flash/.test(error.message)
+      && /1\.10\.0/.test(error.message)
+      && /1\.11\.0/.test(error.message),
+    'a drifted Pi version refuses before spawn and names the leg, version and pin',
+  );
+  assert.throws(
     () => bench.preflightLeg('pi-opencode-go-flash', {
-      probes: passProbes('1.10.0', ['--mode']),
+      probes: passProbes('1.11.0', ['--mode']),
     }),
     (error) => /pi-opencode-go-flash/.test(error.message) && /--mode/.test(error.message),
     'an unconfirmable pinned flag refuses before spawn and names the leg and flag',
@@ -1173,7 +1180,7 @@ async function main() {
   const flagPi = path.join(flagBinDir, 'pi');
   fs.writeFileSync(flagPi, [
     '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then echo "1.10.0"; exit 0; fi',
+    'if [ "$1" = "--version" ]; then echo "1.11.0"; exit 0; fi',
     'if [ "$1" = "--help" ]; then echo "Usage: pi --offline --model"; exit 0; fi',
     'exit 0',
   ].join('\n'));
@@ -1205,7 +1212,7 @@ async function main() {
   const child75Pi = path.join(child75BinDir, 'pi');
   fs.writeFileSync(child75Pi, [
     '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then echo "1.10.0"; exit 0; fi',
+    'if [ "$1" = "--version" ]; then echo "1.11.0"; exit 0; fi',
     'if [ "$1" = "--help" ]; then echo "  --print, -p  --offline  --model <p>  --thinking <l>  --mode <m>"; exit 0; fi',
     'exit 75',
   ].join('\n'));

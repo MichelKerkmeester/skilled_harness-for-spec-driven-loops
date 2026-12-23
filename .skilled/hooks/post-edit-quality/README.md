@@ -41,7 +41,7 @@ The shared core is `lib/post-edit-router.cjs`. Every runtime uses it through an 
 | Claude | `PostToolUse` (`Write|Edit`) | `claude/post-edit-quality.cjs` | `.skilled/hooks/post-edit-quality/claude/post-edit-quality.cjs` | Findings as `hookSpecificOutput.additionalContext` JSON on stdout. Errors are swallowed and exit 0. |
 | Codex | `PostToolUse` (`apply_patch|edit`) | `codex/post-edit-quality.cjs` | `.skilled/hooks/post-edit-quality/codex/post-edit-quality.cjs` | Finding text on stdout. Errors are swallowed and exit 0. |
 | OpenCode | Tool execution and system transform | `opencode/sk-code-post-edit-quality.js` | `.opencode/plugins/sk-code-post-edit-quality.js` | Buffers findings for the next system transform and writes a log. Hook errors are swallowed. |
-| Pi | `tool_result` (`edit|write`) | `pi/post-edit-quality.ts` | `.skilled/hooks/post-edit-quality/pi/post-edit-quality.ts` | Appends finding text to the tool result. Errors leave the result unchanged. |
+| Pi | `tool_result` (`edit|write|edit_lines`) | `pi/post-edit-quality.ts` | `.skilled/hooks/post-edit-quality/pi/post-edit-quality.ts` | Appends finding text to the tool result. Errors leave the result unchanged. |
 | Vibe | `post_tool` (`write_file|edit`) | `vibe/post-edit-quality.mjs` | `.vibe/plugins/repo-guards/post-edit-quality.mjs` | Adds findings as `hook_specific_output.additional_context`. Errors go to stderr and exit 0. |
 
 OpenCode stashes the edited path on `tool.execute.before` and checks it on `tool.execute.after`. It drains findings through `experimental.chat.system.transform`.
@@ -64,7 +64,7 @@ post-edit-quality/
 +-- tests/
 |   +-- post-edit-router.test.cjs
 |   +-- codex-post-edit-quality.test.cjs
-|   `-- codex-post-edit-quality.test.cjs
+|   `-- pi-post-edit-quality.test.cjs
 `-- vibe/post-edit-quality.mjs (symlink to .vibe/plugins/repo-guards/post-edit-quality.mjs)
 ```
 
@@ -108,10 +108,7 @@ Run these commands from the repository root.
 node --test .skilled/hooks/post-edit-quality/tests/*.test.cjs
 ```
 
-Expected output includes `pass 13` and `fail 0`. The command exits 0.
-
-```bash
-Expected output includes `pass 2` and `fail 0`. The command exits 0.
+Expected output includes `pass 14` and `fail 0`. The command exits 0.
 
 ```bash
 node --test .opencode/plugins/tests/sk-code-post-edit-quality.test.cjs

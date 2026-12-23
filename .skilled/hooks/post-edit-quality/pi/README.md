@@ -1,6 +1,6 @@
 ---
 title: "Pi Post-Edit Quality: tool_result Adapter"
-description: "Pi extension that runs the shared checker router after an edit or write and appends findings and the staleness banner to the tool result."
+description: "Pi extension that runs the shared checker router after an edit, write or edit_lines call and appends findings and the staleness banner to the tool result."
 trigger_phrases:
   - "pi post edit quality"
   - "pi tool result findings"
@@ -14,11 +14,11 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-`.skilled/hooks/post-edit-quality/pi/` holds the Pi adapter for the post-edit quality concern. It runs at `tool_result` and appends checker findings and the staleness banner to an `edit` or `write` result. The result carries that text as one more part in its content.
+`.skilled/hooks/post-edit-quality/pi/` holds the Pi adapter for the post-edit quality concern. It runs at `tool_result` and appends checker findings and the staleness banner to an `edit`, `write` or `edit_lines` result. The result carries that text as one more part in its content.
 
 Pi has no JSON hook registration. It scans `.pi/extensions/` for entry files. The entry for this adapter is `.pi/extensions/post-edit-quality.ts`. That file is rendered from one template and imports the adapter from this folder, with no event name of its own. The event is registered in the adapter, which calls `pi.on('tool_result', ...)` when Pi loads it.
 
-The handler reads `event.toolName` first and returns at once unless the value is `edit` or `write`. It then reads `event.input.path` and returns unless that is a non-empty string. It resolves the path against `ctx.cwd` and returns when the file is not on disk.
+The handler reads `event.toolName` first and returns at once unless the value is `edit`, `write` or `edit_lines`. It also returns for an `edit_lines` result marked `isError`, because a refused call changed nothing. It then reads `event.input.path` and returns unless that is a non-empty string. It resolves the path against `ctx.cwd` and returns when the file is not on disk.
 
 On a match it imports `../lib/post-edit-router.cjs`. `resolveDispatch()` picks the checker entries. `runChecks()` runs them under `CLAUDE_HOOK_BUDGET_MS`. That call caps each checker at `CLAUDE_CHECKER_TIMEOUT_MS` and stops once less than `CLAUDE_MIN_CHECKER_MS` is left. `runDistStalenessCheck()` runs afterward with the same checker timeout.
 
@@ -42,7 +42,13 @@ The folder is flat. `post-edit-quality.ts` is the only entry beside this README.
 
 ## 3. VALIDATION
 
-Run the command from the repository root.
+Run both commands from the repository root.
+
+```bash
+node --test .skilled/hooks/post-edit-quality/tests/pi-post-edit-quality.test.cjs
+```
+
+Expected result: `pass 5` and `fail 0`, with exit status 0.
 
 ```bash
 (cd .skilled/skills/system-spec-kit && npx vitest run --project root runtime/tests/hook-adapter-path-parity.vitest.ts)

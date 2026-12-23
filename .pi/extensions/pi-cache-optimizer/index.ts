@@ -7952,10 +7952,10 @@ export const editLinesSchema = {
     },
     line_count: {
       type: 'integer',
-      description: 'Total number of lines the file had when it was read. An edit is refused ' +
-        'if the file no longer has this many lines, because inserted or removed lines shift ' +
-        'every line number below them. A file ending in a newline has a final empty numbered ' +
-        'line; count it, as Pi does in its "of N" read notices.',
+      description: 'Required. Total number of lines the file had when it was read: copy it from ' +
+        'the "[edit_lines: pass line_count=N for this file.]" notice that ends the read. An edit ' +
+        'is refused if the file no longer has this many lines, because inserted or removed lines ' +
+        'shift every line number below them.',
     },
     edits: {
       type: 'array',
@@ -8070,13 +8070,8 @@ export async function atomicWriteFile(
   }
 }
 
-/** Read-tool continuation markers: display metadata, not file content. */
-function isReadNoticeLine(line: string): boolean {
-  return (
-    line.startsWith('[Showing') ||
-    (line.startsWith('[') && line.includes('to continue.]'))
-  );
-}
+/** The notice that ends an annotated read and states the file's line count. */
+const LINE_COUNT_NOTICE_RE = /\n\n\[edit_lines: pass line_count=\d+ for this file\.\]$/;
 
 /**
  * Hash a line of content: SHA-256 truncated to 8 hex chars, computed on the
@@ -8102,37 +8097,74 @@ export function annotateLine(lineNumber: number, content: string): string {
 /**
  * Annotate raw file content with per-line numbers and hashes.
  *
- * Read-tool notice lines (for example `[Showing lines 1-50 of 200...]`) and
- * the blank separator line directly before one pass through unannotated, so
- * the model can tell display metadata from file content. Already-annotated
- * lines pass through unchanged, so re-annotation is idempotent.
+ * Every line is numbered, also one that looks like a read notice: the caller
+ * takes Pi's own notice off first. Already-annotated lines pass through
+ * unchanged, so re-annotation is idempotent.
  *
  * @param content - Raw file content (newline-separated).
  * @param startLine - 1-based line number of the first line (offset reads).
  */
 export function annotateContent(content: string, startLine = 1): string {
-  const lines = content.split('\n');
-  const result: string[] = [];
-  let lineNum = startLine;
-  for (let i = 0; i < lines.length; i++) {
-    // The loop bounds guarantee that the split array contains this line.
-    const line = lines[i]!;
-    if (isReadNoticeLine(line)) {
-      result.push(line);
-      continue;
-    }
-    if (line === '' && i + 1 < lines.length && isReadNoticeLine(lines[i + 1]!)) {
-      result.push(line);
-      continue;
-    }
-    if (isAnnotatedLine(line)) {
-      result.push(line);
-    } else {
-      result.push(annotateLine(lineNum, line));
-    }
-    lineNum++;
+  return content.split('\n')
+    .map((line, i) => (isAnnotatedLine(line) ? line : annotateLine(startLine + i, line)))
+    .join('\n');
+}
+
+/**
+ * Return how many lines of the file a read shows, before any notice Pi adds.
+ *
+ * The number comes from Pi's result details and the call's own range, never
+ * from the text: file content can look exactly like one of Pi's notices.
+ * Infinity means the read stopped nowhere, so all of its text is file content.
+ */
+function countShownLines(input: Record<string, unknown> | undefined, details: unknown): number {
+  const truncation = (details as
+    { truncation?: { truncated: boolean; outputLines: number } } | undefined)?.truncation;
+  if (truncation?.truncated) return truncation.outputLines;
+  if (typeof input?.limit !== 'number') return Infinity;
+  // Pi slices with the raw numbers, so a fraction only drops out at the ends.
+  const start = typeof input.offset === 'number' ? Math.max(0, input.offset - 1) : 0;
+  return Math.max(0, Math.floor(start + input.limit) - Math.floor(start));
+}
+
+/**
+ * Annotate one read result and state the `line_count` to pass to `edit_lines`.
+ *
+ * Models that had to work the count out themselves often got it wrong, and
+ * each wrong count costs a refused call and a new read. The count comes from
+ * the file and is stated only while the file still holds the lines the read
+ * shows: a count newer than the hashes would hide that a line moved.
+ *
+ * @param text - Raw text the read tool returned.
+ * @param fileText - The file's text now, or undefined when it cannot be read.
+ * @param startLine - 1-based line number of the first line (offset reads).
+ * @param shownLines - How many lines of `text` are file content.
+ */
+export function annotateRead(
+  text: string,
+  fileText: string | undefined,
+  startLine = 1,
+  shownLines = Infinity,
+): string {
+  const shown = text.split('\n').slice(0, shownLines);
+  if (shown.length === 0) return text;
+  const content = shown.join('\n');
+  const notice = text.slice(content.length);
+  const fileLines = fileText?.split('\n');
+  const rest = fileLines?.slice(startLine - 1);
+  // Without a notice the read ran to the end of the file, so it has to end there now too.
+  const isCurrent = rest !== undefined &&
+    (notice !== '' || shown.length === rest.length) &&
+    shown.every((line, i) => line === rest[i]);
+  if (fileLines !== undefined && isCurrent) {
+    // Every shown line is file content, so all are numbered, also one that looks annotated.
+    const annotated = shown.map((line, i) => annotateLine(startLine + i, line));
+    return `${annotated.join('\n')}${notice}\n\n` +
+      `[edit_lines: pass line_count=${fileLines.length} for this file.]`;
   }
-  return result.join('\n');
+  // Two copies of this hook can see one read, so a finished result stays as it is.
+  if (isAnnotatedLine(text) && LINE_COUNT_NOTICE_RE.test(text)) return text;
+  return annotateContent(content, startLine) + notice;
 }
 
 /**
@@ -8328,7 +8360,7 @@ export function detectConfusedEditArgs(params: unknown): string | null {
     '#<hash> annotations shown at each line.',
     '',
     'Example edit_lines call:',
-    '  { "path": "lib/foo.ex", "edits": [',
+    '  { "path": "lib/foo.ex", "line_count": 120, "edits": [',
     '    { "from": 42, "from_hash": "a1b2c3d4", "to": 48, "to_hash": "8b4c1d9e", ' +
     '"new_text": "    new body" }',
     '  ] }',
@@ -8367,7 +8399,7 @@ export function registerHashVerifiedEdits(pi: ExtensionAPI): HashVerifiedEditSta
           content: { type: string; text?: string }[];
           details?: unknown;
         },
-        ctx: ExtensionContext,
+        ctx: { cwd?: string },
       ) => unknown,
     ): void;
     registerTool(tool: {
@@ -8393,18 +8425,31 @@ export function registerHashVerifiedEdits(pi: ExtensionAPI): HashVerifiedEditSta
   };
 
   // ── Hook: annotate read tool results with line hashes ────────────
-  host.on('tool_result', async (event) => {
+  host.on('tool_result', async (event, ctx) => {
     if (event.toolName !== 'read') return;
     if (event.isError) return;
     const textContent = event.content.find(
       (c): c is { type: 'text'; text: string } => c.type === 'text' && typeof c.text === 'string',
     );
     if (!textContent) return;
-    // The SDK supplies tool input as an open object; only the optional read
-    // offset is used here.
-    const input = event.input as { offset?: number } | Record<string, unknown> | undefined;
-    const offset = typeof input?.offset === 'number' && input.offset > 0 ? input.offset : 1;
-    const annotated = annotateContent(textContent.text, offset);
+    const offset = event.input?.offset;
+    // Pi drops the fraction of an offset and reads from line 1 below that.
+    const startLine = typeof offset === 'number' ? Math.max(1, Math.floor(offset)) : 1;
+    const path = event.input?.path;
+    const isImage = event.content.some((c) => c.type === 'image');
+    let fileText: string | undefined;
+    if (typeof path === 'string' && !isImage) {
+      // Resolved as edit_lines resolves it, so a path that tool cannot open gets
+      // no count. An unreadable file only costs the notice, never the read.
+      fileText = await readFile(resolve(ctx.cwd ?? process.cwd(), path), 'utf8')
+        .catch(() => undefined);
+    }
+    const annotated = annotateRead(
+      textContent.text,
+      fileText,
+      startLine,
+      countShownLines(event.input, event.details),
+    );
     if (annotated === textContent.text) return;
     stats.readsAnnotated++;
     return {
@@ -8436,7 +8481,7 @@ export function registerHashVerifiedEdits(pi: ExtensionAPI): HashVerifiedEditSta
       '- Do NOT mix the two tools: edit_lines takes `edits` of {from, from_hash, to, to_hash, ' +
       'new_text} — never top-level oldText/newText.\n\n' +
       'Example call:\n' +
-      '  { "path": "lib/foo.ex", "edits": [\n' +
+      '  { "path": "lib/foo.ex", "line_count": 120, "edits": [\n' +
       '    { "from": 42, "from_hash": "a1b2c3d4", "to": 48, "to_hash": "8b4c1d9e", ' +
       '"new_text": "    new body" }\n' +
       '  ] }\n\n' +
@@ -8448,8 +8493,8 @@ export function registerHashVerifiedEdits(pi: ExtensionAPI): HashVerifiedEditSta
       "Prefer edit_lines for edits to files you've recently read with 'read'. The read output " +
       'includes per-line hashes (format: N:HHHHHHHH→content). Use these hashes with edit_lines ' +
       'to avoid character-perfect old_string reproduction.',
-      'A file ending in a newline has a final empty numbered line; count it, as Pi does in its ' +
-      '"of N" read notices.',
+      'edit_lines: line_count is required. Copy it from the "[edit_lines: pass line_count=N for ' +
+      'this file.]" notice that ends your latest read of the file.',
       "Use 'edit' only when you don't have a fresh read with hash annotations, or when you need " +
       'to match a specific string without line numbers.',
       'edit_lines and edit are different tools with different parameter shapes. edit_lines takes ' +
