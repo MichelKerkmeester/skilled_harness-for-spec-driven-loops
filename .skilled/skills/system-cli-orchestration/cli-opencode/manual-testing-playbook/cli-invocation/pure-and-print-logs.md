@@ -1,12 +1,12 @@
 ---
 title: "CO-005 -- Verbose logs (--print-logs / --log-level) and the removed plugin-disable flag"
 description: "This scenario validates `--print-logs` and `--log-level` for `CO-005`, and confirms the plugin-disable flag is not a `run` flag. It focuses on confirming verbose logs surface to stderr without contaminating the JSON event stream on stdout."
-version: 1.4.10.0
+version: 1.4.11.0
 ---
 
 # CO-005 -- Verbose logs (--print-logs / --log-level) and the removed plugin-disable flag
 
-**Version note.** These commands target OpenCode 2 (2.3.2). `run` has no plugin-disable flag, so that leg of this scenario is a check that the flag is absent rather than a dispatch.
+**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). `run` has no plugin-disable flag, so that leg of this scenario is a check that the flag is absent rather than a dispatch.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-005`.
 

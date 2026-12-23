@@ -6,7 +6,7 @@ trigger_phrases:
   - "vibe print mode"
   - "delegate to vibe"
   - "vibe cli"
-version: 1.0.17.0
+version: 1.0.18.0
 ---
 
 # cli-mistral-vibe
@@ -22,8 +22,8 @@ version: 1.0.17.0
 | Aspect | What you get |
 |---|---|
 | **Use it for** | One bounded print-mode task: a read-only review, a single scoped implementation or an independent second opinion |
-| **Invoke with** | "mistral vibe in print mode", "vibe -p", "vibe print mode" or "delegate to vibe" |
-| **Works on** | A machine with the pinned `vibe 3.2.4` binary on PATH, a scratch working directory and a disposable `VIBE_HOME` |
+| **Invoke with** | "ask vibe to", "use vibe to", "mistral vibe", "vibe -p" or "delegate to vibe" |
+| **Works on** | A machine with `vibe 3.2.4` or a later 3.2 patch on PATH, a scratch working directory and a disposable `VIBE_HOME` |
 | **Produces** | An `export.json` outcome record in the run's output folder, the answer text on stdout and any workspace changes |
 
 ### What It Does
@@ -56,7 +56,7 @@ command -v vibe
 vibe --version </dev/null
 ```
 
-Expected output: the first line prints the path of the `vibe` executable on PATH, and the second prints `vibe 3.2.4`. Stop when either line differs, because the packet is pinned on that release.
+Expected output: the first line prints the path of the `vibe` executable on PATH, and the second prints `vibe 3.2.4` or a later 3.2 patch. Stop when there is no path or the version is outside that range, because the packet is pinned on 3.2 from 3.2.4.
 
 **Step 3: Dispatch print mode from the scratch directory.** Do not copy a token file into `$VIBE_HOME` and leave `VIBE_TOKEN_STORE`, `VIBE_TEST_DISABLE_KEYRING` and `VIBE_CLI_OIDC_ENABLED` unset: Vibe reads the shared macOS Keychain sign-in `ai.mistral.vibe.oidc`, which 20 or more concurrent runs in separate temp homes share safely. Sign in once with `vibe --setup` when the entry is missing, and unset `MISTRAL_API_KEY` in the child's environment. The run repeats the render on its own line, because the dispatch preflight checks one command at a time.
 
@@ -165,7 +165,7 @@ Stay out when the work needs an interactive session, because an unattended run h
 | What you see | Why | Fix |
 |---|---|---|
 | `vibe` is not found | The binary is not on PATH | Install the pinned uv tool package `mistral-vibe`, then rerun the probe |
-| `vibe --version` prints another release | A different release is installed | Re-pin from a fresh capture before any dispatch uses it |
+| `vibe --version` prints a release outside 3.2 from 3.2.4 | An older patch, a pre-release or another minor or major release is installed | Install a 3.2 release from 3.2.4 on, or re-pin from a fresh capture before any dispatch uses the other one |
 | Exit 1 with `usage_error` and an `Available:` list with no roster alias | The `VIBE_HOME` carried no `config.toml`, so the roster rows were absent | Copy `$REPO/.vibe/config.toml` into the home before the run |
 | Exit 1 with `Missing MISTRAL_API_KEY` | The shared keychain sign-in entry is missing, so Vibe found no keychain grant and no `MISTRAL_API_KEY` | Run `vibe --setup` to sign in, then confirm `security find-generic-password -s ai.mistral.vibe.oidc` exits 0 without printing the secret. Do not copy a token file or set `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1` |
 | Exit 1 with `Error: Interactive mode needs a terminal` | A bare `vibe` ran, or a pipe arrived with no `-p` | Use `-p TEXT`, `--prompt-file PATH` or a pipe into a bare `vibe -p` |
@@ -201,7 +201,7 @@ Yes, through the shared runtime's `cli-mistral-vibe` executor kind, as a fan-out
 |---|---|
 | README structure | The validator command below reports `Total issues: 0` and exits 0 |
 | Dispatch rules | The rule check below prints `8` and the eight rule ids |
-| Availability | `command -v vibe` prints a path and `vibe --version` prints `vibe 3.2.4` |
+| Availability | `command -v vibe` prints a path and `vibe --version` prints `vibe 3.2.4` or a later 3.2 patch |
 | Shared keychain sign-in | `security find-generic-password -s ai.mistral.vibe.oidc` exits 0 after `vibe --setup`, and never prints the secret |
 | Completion | `export.json` records `exit_code` 0 and `outcome` `finished` |
 | Operator scenarios | `manual-testing-playbook/` holds 41 scenarios across nine folders and 14 adapter stress cells |

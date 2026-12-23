@@ -8,7 +8,7 @@ trigger_phrases:
   - "cli dispatch resource map"
 importance_tier: important
 contextType: general
-version: 1.7.27.0
+version: 1.7.28.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -68,7 +68,7 @@ per-mode references, it is not part of the first slice.
   multi-provider passthrough + `--thinking` lever) and the integration-pattern
   guide a request to dispatch a Pi passthrough session loads.
 - **cli-mistral-vibe leaves** — the Mistral Vibe CLI command reference (the
-  `vibe 3.2.4` pin, the three prompt sources, the print-mode flag set and the four
+  `vibe` 3.2 pin from 3.2.4, the three prompt sources, the print-mode flag set and the four
   budgets) and the packet's prompt-quality card a request to dispatch a one-task
   `vibe -p` run loads. The packet carries no integration-pattern guide, and it
   loads this card on every run, so the card takes that slot. The mode remains
@@ -78,10 +78,31 @@ per-mode references, it is not part of the first slice.
 A DeepSeek model named on another runtime is a request for that runtime. "Use
 cli-opencode with deepseek-v4.1-flash" routes to `cli-opencode`.
 
+A request that asks DeepSeek and names no runtime ("ask deepseek to review this
+plan") selects no mode here, because OpenCode, Vibe and Pi all run that model. The
+hub asks which CLI runs it. The advisor knows no such phrase, so a short request like
+"ask deepseek to find the bug in this loop" can go without a suggestion of this hub.
+Name the CLI to be sure.
+
+The Vibe and Pi phrases that open with `ask` or `use` carry hyphens in the block
+below, as in `ask-vibe-to`. The hub reads a hyphen as a space, so they match the
+plain request. With spaces they would also become advisor phrases and hand it the
+bare words "ask" and "use", and "use a sandbox" would then reach this hub.
+
 A bare `vibe` is design language ("a calmer vibe"), not an executor name, so it
-selects no mode. The Vibe intent fires only on Vibe vocabulary (`mistral vibe in
-print mode`, `vibe -p`, `delegate to vibe`, `vibe print mode`), and no keyword in
-it is the bare word.
+selects no mode. The Vibe intent fires only on Vibe vocabulary (`mistral vibe`,
+`ask vibe` with `to`, `for`, `what` or `whether` behind it, `use vibe to`, `vibe -p`,
+`delegate to vibe`, `vibe print mode`), and no keyword in it is the bare word.
+`use vibe` and `ask vibe` alone are left out too, because they would match "use vibe
+colors for the hero" and "ask vibe questions during the user interview". Up to two
+words may stand between the words of a phrase, so "use vibe colors to brighten the
+hero" still selects Vibe. Pi needs `ask pi to` or `use pi to`, because the bare `pi`
+is also a number.
+
+Two costs are known. `ask` or `use` followed by the name of a model or its CLI also
+matches prose, so "let the quiz ask vibe what song fits" selects Vibe. The last word
+of a phrase also matches the start of a longer word, so "use vibe tokens in the css"
+selects Vibe through `use vibe to`.
 
 A bare CLI-dispatch phrase that names no executor (e.g. "dispatch this to a CLI
 executor") names no mode, so it fires no intent and falls back to the hub default
@@ -108,8 +129,8 @@ INTENT_SIGNALS = {
     "OPENCODE":    {"weight": 4, "keywords": ["opencode", "opencode cli", "opencode run", "delegate to opencode", "cli-opencode", "parallel detached session", "full plugin runtime", "full plugin and memory stack", "ablation suite", "worker farm opencode", "parallel opencode session", "detached opencode session", "full plugin runtime dispatch", "cross-ai handback opencode", "ablation suite opencode", "in-opencode parallel session"]},
     "CLAUDE_CODE": {"weight": 4, "keywords": ["claude code", "claude cli", "cli-claude-code", "anthropic cli", "anthropic cli second opinion", "delegate to claude", "extended thinking", "deep reasoning handoff", "deeply-reasoned opinion", "structured claude code output", "claude code review", "claude-code", "claude-cli"]},
     "CODEX":       {"weight": 4, "keywords": ["codex", "codex cli", "codex exec", "cli-codex", "openai cli second opinion", "delegate to codex", "openai coding agent", "codex web search", "codex diff review", "codex sandbox", "gpt codex dispatch", "cli codex"]},
-    "PI":          {"weight": 4, "keywords": ["pi cli", "cli-pi", "pi dispatch", "pi headless", "delegate to pi", "pi thinking", "pi passthrough", "pi print mode", "pi multi-provider", "pi agent", "pi.dev cli", "pi coding agent", "cli pi", "pi json event stream", "pi rpc integration", "pi community package", "pi headless dispatch"]},
-    "MISTRAL_VIBE": {"weight": 4, "keywords": ["mistral vibe in print mode", "vibe -p", "delegate to vibe", "vibe print mode", "cli-mistral-vibe", "mistral vibe print mode", "vibe one-task run", "vibe export.json", "vibe roster", "vibe headless", "vibe cli", "mistral vibe cli", "vibe second opinion", "vibe run finished", "delegating to vibe", "dispatch vibe", "vibe_home", "vibe is installed", "send this task to mistral vibe", "mistral 5 flash"]},
+    "PI":          {"weight": 4, "keywords": ["pi cli", "cli-pi", "pi dispatch", "pi headless", "delegate to pi", "pi thinking", "pi passthrough", "pi print mode", "pi multi-provider", "pi agent", "pi.dev cli", "pi coding agent", "cli pi", "pi json event stream", "pi rpc integration", "pi community package", "pi headless dispatch", "ask-pi-to", "use-pi-to"]},
+    "MISTRAL_VIBE": {"weight": 4, "keywords": ["mistral vibe in print mode", "vibe -p", "delegate to vibe", "vibe print mode", "cli-mistral-vibe", "mistral vibe print mode", "vibe one-task run", "vibe export.json", "vibe roster", "vibe headless", "vibe cli", "mistral vibe cli", "vibe second opinion", "vibe run finished", "delegating to vibe", "dispatch vibe", "vibe_home", "vibe is installed", "send this task to mistral vibe", "mistral 5 flash", "mistral vibe", "ask-vibe-to", "ask-vibe-for", "ask-vibe-what", "ask-vibe-whether", "use-vibe-to"]},
 }
 
 RESOURCE_MAP = {

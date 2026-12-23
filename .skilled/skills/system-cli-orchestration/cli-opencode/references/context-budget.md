@@ -8,7 +8,7 @@ trigger_phrases:
   - "opencode truncation marker"
 importance_tier: normal
 contextType: general
-version: 1.4.11.0
+version: 1.4.12.0
 ---
 
 # cli-opencode Context Budget Mirror
@@ -31,7 +31,7 @@ Consult this reference when composing a bounded cli-opencode prompt and you need
 
 Keep prompts within the selected model window. Apply the truncation marker and eviction discipline below so callers compose bounded prompts without a drift-prone ruleset.
 
-**Version baseline.** This reference is pinned to OpenCode 2 at 2.3.2, the only supported version. Observations that name 2.0.32 were read on that release and have not been re-read on 2.3.2. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
+**Version baseline.** This reference is pinned to OpenCode 2 at 2.5.1, the only supported version. Observations that name 2.0.32 or 2.3.2 were read on that release and have not been re-read on 2.5.1. Later versions are unsupported until re-verified. The install and upgrade path is in [`install-and-versions.md`](./install-and-versions.md).
 
 ---
 

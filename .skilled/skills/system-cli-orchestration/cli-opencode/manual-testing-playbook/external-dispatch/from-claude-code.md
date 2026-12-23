@@ -1,12 +1,12 @@
 ---
 title: "CO-006 -- External dispatch from Claude Code into OpenCode"
 description: "This scenario validates use case 1 (external runtime to OpenCode) for `CO-006`. It focuses on confirming Claude Code can dispatch into a fresh OpenCode session via cli-opencode and load the project's full plugin / skill / MCP runtime."
-version: 1.4.13.0
+version: 1.4.14.0
 ---
 
 # CO-006 -- External dispatch from Claude Code into OpenCode
 
-**Version note.** These commands target OpenCode 2 (2.3.2). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first.
+**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-006`.
 

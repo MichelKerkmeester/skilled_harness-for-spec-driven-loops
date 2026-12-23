@@ -1,12 +1,12 @@
 ---
 title: "CO-001 -- Base non-interactive invocation"
 description: "This scenario validates the canonical opencode run dispatch for `CO-001`. It focuses on confirming the default skill shape (model + effort + format) returns a coherent JSON event stream and exits cleanly."
-version: 1.4.18.0
+version: 1.4.19.0
 ---
 
 # CO-001 -- Base non-interactive invocation
 
-**Version note.** These commands target OpenCode 2 (2.3.2). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. `opencode-go/deepseek-v4.1-flash` is the default, and the `opencode-go/` route needs its own login first (`opencode auth login opencode-go`) on a fresh machine.
+**Version note.** These commands target OpenCode 2 (pinned at 2.5.1). Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. `opencode-go/deepseek-v4.1-flash` is the default, and the `opencode-go/` route needs its own login first (`opencode auth login opencode-go`) on a fresh machine.
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-001`.
 

@@ -8,7 +8,7 @@ trigger_phrases:
   - "parallel detached"
   - "cross-ai handback"
   - "share url"
-version: 1.4.38.0
+version: 1.4.39.0
 ---
 
 # cli-opencode
@@ -48,7 +48,7 @@ A sibling CLI dispatch sends a prompt to one provider's binary behind a thin wra
 | **Provider and model catalog** | every reachable provider and model id, with the effort level for each |
 | **Agent delegation** | the project agents under `.skilled/agents/`, with the primary and subagent rules in `references/agent-delegation.md` |
 
-**Pinned version.** OpenCode 2 is the only supported major. The repository pins OpenCode 2 at 2.3.2, and the setup helper installs exactly that pin. Flag observations that name 2.0.32 were read on that release. A binary that reports any other major is `unknown`: a deep-loop lineage refuses it, and the dispatch guard checks it against every rule. The install reference is [`references/install-and-versions.md`](./references/install-and-versions.md).
+**Pinned version.** OpenCode 2 is the only supported major. The repository pins OpenCode 2 at 2.5.1, and the setup helper installs that pin unless a newer 2.x release is already there. Flag observations that name 2.0.32 or 2.3.2 were read on that release. A binary that reports any other major is `unknown`: a deep-loop lineage refuses it, and the dispatch guard checks it against every rule. The install reference is [`references/install-and-versions.md`](./references/install-and-versions.md).
 
 ---
 
@@ -68,7 +68,7 @@ Expect one resolved path. Expect no output when the name does not resolve. `OPEN
 opencode --version
 ```
 
-Expect `opencode v2.3.2`. Anything else is `unknown`: a deep-loop lineage refuses it, and the dispatch guard checks it against every rule. [`references/install-and-versions.md`](./references/install-and-versions.md) explains the detection and the install.
+Expect `opencode v2.5.1`, the pinned release, or another 2.x. Any other major is `unknown`: a deep-loop lineage refuses it, and the dispatch guard checks it against every rule. [`references/install-and-versions.md`](./references/install-and-versions.md) explains the detection and the install.
 
 **Step 3: Confirm provider auth.**
 

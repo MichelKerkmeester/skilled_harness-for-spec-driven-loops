@@ -6,7 +6,7 @@ trigger_phrases:
   - "cli-mistral-vibe routing"
 importance_tier: normal
 contextType: general
-version: 1.0.7.0
+version: 1.0.8.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -20,8 +20,8 @@ link that points here; this file holds the declaration a reader parses to decide
 
 ## 1. OVERVIEW
 
-Requests reach this skill when they use Vibe vocabulary: "mistral vibe in print mode", "`vibe -p`", "vibe print
-mode" or "delegate to vibe". The hub selects this mode through its `cli-mistral-vibe` rows in
+Requests reach this skill when they use Vibe vocabulary: "mistral vibe", "ask vibe to", "use vibe to", "`vibe -p`",
+"vibe print mode" or "delegate to vibe". The hub selects this mode through its `cli-mistral-vibe` rows in
 `mode-registry.json` and `hub-router.json`, and naming this packet's path also reaches it. After that, the router matches requests about the dispatch
 shape, the closed roster, the runtime folder, hooks, prompt composition and the hard rules to their
 packet resources.
@@ -74,7 +74,7 @@ vibe --version </dev/null
 security find-generic-password -s ai.mistral.vibe.oidc >/dev/null 2>&1 || echo "No shared Vibe keychain sign-in. Sign in with: vibe --setup"
 ~~~
 
-The version must equal the pin recorded in [cli-reference.md](./references/cli-reference.md) section 1, and a fresh home must carry the roster row before `--model` can resolve.
+The version must meet the pin recorded in [cli-reference.md](./references/cli-reference.md) section 1, which accepts `vibe 3.2.4` and any later 3.2 patch, and a fresh home must carry the roster row before `--model` can resolve.
 
 ### Resource Loading Levels
 

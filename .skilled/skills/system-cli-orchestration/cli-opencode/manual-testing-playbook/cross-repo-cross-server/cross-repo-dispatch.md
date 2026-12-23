@@ -1,12 +1,12 @@
 ---
 title: "CO-029 -- Cross-repo dispatch from the spawn directory"
 description: "This scenario validates cross-repo dispatch for `CO-029`. It focuses on confirming a dispatch started in another repo's directory targets that repo's plugin / skill / MCP runtime without leaving the calling session."
-version: 1.4.14.0
+version: 1.4.15.0
 ---
 
 # CO-029 -- Cross-repo dispatch from the spawn directory
 
-**Version note.** The commands in this scenario target OpenCode 2 (2.3.2). `run` has no directory flag, so the spawn directory carries the working directory: `cd <other-repo-path> && opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --format json "<prompt>"`. Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first; `opencode-go/deepseek-v4.1-flash` is the default only inside this repository, because its provider is declared in this repository's `opencode.json` and nowhere else, so a run started in another directory names the built-in catalog route `opencode-go/deepseek-v4.1-flash`, while `opencode-go/` stays selectable and needs its own login (`opencode auth login opencode-go`).
+**Version note.** The commands in this scenario target OpenCode 2 (pinned at 2.5.1). `run` has no directory flag, so the spawn directory carries the working directory: `cd <other-repo-path> && opencode run --standalone -m opencode-go/deepseek-v4.1-flash#max --format json "<prompt>"`. Check that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first; `opencode-go/deepseek-v4.1-flash` is the default only inside this repository, because its provider is declared in this repository's `opencode.json` and nowhere else, so a run started in another directory names the built-in catalog route `opencode-go/deepseek-v4.1-flash`, while `opencode-go/` stays selectable and needs its own login (`opencode auth login opencode-go`).
 
 This document captures the realistic user-testing contract, current behavior, execution flow, source anchors and metadata for `CO-029`.
 

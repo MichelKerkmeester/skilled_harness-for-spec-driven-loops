@@ -53,7 +53,7 @@ const PLUGIN_DIR_PARTS = ['.opencode', 'plugins'];
 
 // v2 registers these commands without a command folder entry, so a listing that
 // carries them is never a stray.
-const V2_BUILTIN_COMMANDS = ['init', 'review', 'goal'];
+const V2_BUILTIN_COMMANDS = ['init', 'review', 'goal', 'automation'];
 
 const PROBE_TIMEOUT_MS = 5000;
 const API_TIMEOUT_MS = 20000;
