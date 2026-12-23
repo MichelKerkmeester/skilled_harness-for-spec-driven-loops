@@ -1,5 +1,5 @@
 {
-  "manifestHash": "856c6fabf3a43c14658a01c1172f61bf953dce18387e2c02fd41e157792f207c",
+  "manifestHash": "0e75b8ff3a796b70c03b4ded17a08f81e643fc32ad398459e3295a033835eed2",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -3046,6 +3046,9 @@
     ],
     "010 p0 p1 p2 aggregate": [
       "010 P0 P1 P2 aggregate"
+    ],
+    "010 pi bolt app design operator decisions": [
+      "010-pi-bolt-app-design operator decisions"
     ],
     "010 plan": [
       "010 plan"
@@ -18444,6 +18447,9 @@
     "bots terminal app drawings": [
       "bots terminal app drawings"
     ],
+    "bots terminal app like pi": [
+      "bots terminal app like pi"
+    ],
     "bots terminal app ux research": [
       "bots terminal app ux research"
     ],
@@ -19378,6 +19384,24 @@
     ],
     "busy bot wait criteria": [
       "busy bot wait criteria"
+    ],
+    "buttons and mouse": [
+      "buttons and mouse"
+    ],
+    "buttons and mouse acceptance criteria": [
+      "buttons and mouse acceptance criteria"
+    ],
+    "buttons and mouse goal": [
+      "buttons and mouse goal"
+    ],
+    "buttons and mouse implementation summary": [
+      "buttons and mouse implementation summary"
+    ],
+    "buttons and mouse plan": [
+      "buttons and mouse plan"
+    ],
+    "buttons and mouse tasks": [
+      "buttons and mouse tasks"
     ],
     "by angle research": [
       "by angle research"
@@ -69157,6 +69181,27 @@
     "live branch reconcile": [
       "live branch reconcile"
     ],
+    "live command output": [
+      "live command output"
+    ],
+    "live command output acceptance criteria": [
+      "live command output acceptance criteria"
+    ],
+    "live command output goal": [
+      "live command output goal"
+    ],
+    "live command output implementation summary": [
+      "live command output implementation summary"
+    ],
+    "live command output plan": [
+      "live command output plan"
+    ],
+    "live command output review": [
+      "live command output review"
+    ],
+    "live command output tasks": [
+      "live command output tasks"
+    ],
     "live comment hygiene hooks": [
       "live comment hygiene hooks"
     ],
@@ -69351,6 +69396,27 @@
     ],
     "live sync rebase abort": [
       "live-sync rebase abort"
+    ],
+    "live thoughts and text": [
+      "live thoughts and text"
+    ],
+    "live thoughts and text acceptance criteria": [
+      "live thoughts and text acceptance criteria"
+    ],
+    "live thoughts and text goal": [
+      "live thoughts and text goal"
+    ],
+    "live thoughts and text implementation summary": [
+      "live thoughts and text implementation summary"
+    ],
+    "live thoughts and text plan": [
+      "live thoughts and text plan"
+    ],
+    "live thoughts and text review": [
+      "live thoughts and text review"
+    ],
+    "live thoughts and text tasks": [
+      "live thoughts and text tasks"
     ],
     "live trials implementation summary": [
       "live trials implementation summary"
@@ -87178,6 +87244,9 @@
     "phase 1 research": [
       "phase 1 research"
     ],
+    "phase 1 research pi bolt terminal design": [
+      "phase 1 research pi bolt terminal design"
+    ],
     "phase 1 research software factory loop bots": [
       "phase 1 research software factory loop bots"
     ],
@@ -88309,6 +88378,9 @@
     "phase 2 builtin runner": [
       "phase 2 builtin runner"
     ],
+    "phase 2 buttons and mouse": [
+      "phase 2 buttons and mouse"
+    ],
     "phase 2 capture guard and validators": [
       "phase 2 capture guard and validators"
     ],
@@ -89212,6 +89284,9 @@
     "phase 3 peekaboo code mode": [
       "phase 3 peekaboo code mode"
     ],
+    "phase 3 pi look": [
+      "phase 3 pi look"
+    ],
     "phase 3 plain chat command reach": [
       "phase 3 plain chat command reach"
     ],
@@ -89626,6 +89701,9 @@
     "phase 4 linux host move": [
       "phase 4 linux host move"
     ],
+    "phase 4 live thoughts and text": [
+      "phase 4 live thoughts and text"
+    ],
     "phase 4 manual claim goal binding": [
       "phase 4 manual claim goal binding"
     ],
@@ -89964,6 +90042,9 @@
     ],
     "phase 5 listener health and retention": [
       "phase 5 listener health and retention"
+    ],
+    "phase 5 live command output": [
+      "phase 5 live command output"
     ],
     "phase 5 live view screen": [
       "phase 5 live view screen"
@@ -91896,6 +91977,15 @@
     "pi blackhole passive pass through": [
       "pi blackhole passive pass-through"
     ],
+    "pi bolt app design": [
+      "pi bolt app design"
+    ],
+    "pi bolt app design goal": [
+      "pi bolt app design goal"
+    ],
+    "pi bolt research goal": [
+      "pi bolt research goal"
+    ],
     "pi brief restoration chronology": [
       "pi brief restoration chronology"
     ],
@@ -92472,6 +92562,27 @@
     ],
     "pi local directive suppression plan": [
       "pi local directive suppression plan"
+    ],
+    "pi look": [
+      "pi look"
+    ],
+    "pi look acceptance criteria": [
+      "pi look acceptance criteria"
+    ],
+    "pi look goal": [
+      "pi look goal"
+    ],
+    "pi look implementation summary": [
+      "pi look implementation summary"
+    ],
+    "pi look picture review": [
+      "pi look picture review"
+    ],
+    "pi look plan": [
+      "pi look plan"
+    ],
+    "pi look tasks": [
+      "pi look tasks"
     ],
     "pi mcp": [
       "pi mcp"
@@ -104833,6 +104944,18 @@
     ],
     "research pause sentinel": [
       "research pause sentinel"
+    ],
+    "research pi bolt terminal design": [
+      "research pi bolt terminal design"
+    ],
+    "research pi bolt terminal design implementation summary": [
+      "research pi bolt terminal design implementation summary"
+    ],
+    "research pi bolt terminal design plan": [
+      "research pi bolt terminal design plan"
+    ],
+    "research pi bolt terminal design tasks": [
+      "research pi bolt terminal design tasks"
     ],
     "research pivot council": [
       "research pivot council"

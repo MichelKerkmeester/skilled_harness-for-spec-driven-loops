@@ -1,5 +1,5 @@
 {
-  "corpusHash": "ee66c6b0ba6a1d44beb999e9d6a4944c11622cf25a2441ccb3b4874e65ff36a2",
+  "corpusHash": "0daa3e76867bd3287f7c08ce74d884eec43d3df1bb7385fcd0e08b32795793ef",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31361,
+  "includedPathCount": 31397,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -22309,6 +22309,42 @@
     "specs/system-skilled-bots/009-tsconfig-load-hole/plan.md",
     "specs/system-skilled-bots/009-tsconfig-load-hole/spec.md",
     "specs/system-skilled-bots/009-tsconfig-load-hole/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/003-pi-look/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/003-pi-look/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/003-pi-look/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/003-pi-look/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/003-pi-look/review.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/003-pi-look/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/003-pi-look/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/review.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/acceptance-criteria.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/implementation-summary.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/plan.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/review.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/spec.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/tasks.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/decision-record.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/goal.md",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/spec.md",
     "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/decision-record.md",
     "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/implementation-summary.md",
     "specs/system-skilled-bots/011-cloud-run-and-poll-repairs/plan.md",
@@ -31385,7 +31421,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "856c6fabf3a43c14658a01c1172f61bf953dce18387e2c02fd41e157792f207c",
+  "manifestHash": "0e75b8ff3a796b70c03b4ded17a08f81e643fc32ad398459e3295a033835eed2",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -41781,6 +41817,66 @@
     },
     {
       "path": "specs/system-skilled-bots/009-tsconfig-load-hole/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/deltas",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/dispatch-receipts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/evidence",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/hold-back-test",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/iterations",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/pictures",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/prompts",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/003-pi-look/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/004-live-thoughts-and-text/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/scratch",
       "reason": "excluded directory"
     },
     {
