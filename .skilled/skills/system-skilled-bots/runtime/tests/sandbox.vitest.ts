@@ -323,10 +323,10 @@ describe('the sandboxed dispatch path through the runner', () => {
     const cases: Array<{ name: string; config: Parameters<typeof parseExecutorConfig>[0]; extraEnv?: NodeJS.ProcessEnv }> = [
       { name: 'codex', config: { kind: 'cli-codex', sandboxMode: 'read-only', timeoutSeconds: 60 } },
       { name: 'claude', config: { kind: 'cli-claude-code', sandboxMode: 'workspace-write', timeoutSeconds: 60 } },
-      { name: 'opencode', config: { kind: 'cli-opencode', sandboxMode: 'read-only', timeoutSeconds: 60 } },
+      { name: 'opencode', config: { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash', sandboxMode: 'read-only', timeoutSeconds: 60 } },
       {
         name: 'pi',
-        config: { kind: 'cli-pi', sandboxMode: 'read-only', timeoutSeconds: 60 },
+        config: { kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', sandboxMode: 'read-only', timeoutSeconds: 60 },
         extraEnv: { PATH: [piDir, STUB_DIR, dirname(process.execPath), '/usr/bin', '/bin'].join(':') },
       },
       { name: 'vibe', config: { kind: 'cli-mistral-vibe', model: 'deepseek-flash', sandboxMode: 'read-only', timeoutSeconds: 60 } },

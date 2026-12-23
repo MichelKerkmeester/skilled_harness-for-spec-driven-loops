@@ -637,7 +637,7 @@ describe('needs-you decisions', () => {
 
   it('parks a read-only OpenCode run whose json text event carries the marker, with the read-only allowlist in its child', async () => {
     const world = botWorld();
-    writeBot(world, 'oc-decision', '---\nid: oc-decision\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode}\nisolation: shared\nsandbox: read-only\n---\nReview the notes and ask before deleting any.\nSTUB:decide=Delete the stale notes?\nSTUB:option=delete\nSTUB:option=keep\n');
+    writeBot(world, 'oc-decision', '---\nid: oc-decision\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode, model: opencode-go/deepseek-v4.1-flash}\nisolation: shared\nsandbox: read-only\n---\nReview the notes and ask before deleting any.\nSTUB:decide=Delete the stale notes?\nSTUB:option=delete\nSTUB:option=keep\n');
     const outcome = await runBot(world.input('oc-decision'));
     expect(stubRunCount(world)).toBe(1);
     const seen = stubReceipt(world, outcome.runId as string) as { argv?: string[]; env: Record<string, string> } | null;
@@ -660,7 +660,7 @@ describe('needs-you decisions', () => {
 
   it('refuses a read-only OpenCode run before dispatch when its resolved agent leaves a write action open', async () => {
     const world = botWorld();
-    writeBot(world, 'oc-open', '---\nid: oc-open\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode}\nisolation: shared\nsandbox: read-only\n---\nReview the notes.\n');
+    writeBot(world, 'oc-open', '---\nid: oc-open\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode, model: opencode-go/deepseek-v4.1-flash}\nisolation: shared\nsandbox: read-only\n---\nReview the notes.\n');
     // What OpenCode would resolve when a config source it orders after the inline rules re-allows the shell.
     writeFileSync(join(world.checkoutRoot, '.stub-opencode-agents.json'), JSON.stringify([
       { id: 'build', permissions: [{ action: '*', resource: '*', effect: 'deny' }, { action: 'read', resource: '*', effect: 'allow' }, { action: 'shell', resource: '*', effect: 'allow' }] },
@@ -719,7 +719,7 @@ describe('needs-you decisions', () => {
 
   it('still refuses OpenCode and Mistral Vibe for a write-capable posture, before dispatch', async () => {
     const world = botWorld();
-    writeBot(world, 'oc-write', '---\nid: oc-write\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode}\nisolation: shared\nsandbox: workspace-write\n---\nTidy the notes.\n');
+    writeBot(world, 'oc-write', '---\nid: oc-write\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode, model: opencode-go/deepseek-v4.1-flash}\nisolation: shared\nsandbox: workspace-write\n---\nTidy the notes.\n');
     writeBot(world, 'vibe-write', '---\nid: vibe-write\ntrigger: {kind: manual}\nruntime: {kind: cli-mistral-vibe, model: deepseek-flash}\nisolation: shared\nsandbox: danger-full-access\n---\nTidy the notes.\n');
     for (const bot of ['oc-write', 'vibe-write']) {
       const outcome = await runBot(world.input(bot));
@@ -2390,7 +2390,7 @@ describe('a command the builder refuses', () => {
     const world = botWorld();
     // The parser quotes the text around its error, and an inline config may hold a provider key there.
     world.env['OPENCODE_CONFIG_CONTENT'] = '{"provider":{"options":{"apiKey":sk-frag-0123456789abcdef}}}';
-    writeBot(world, 'broken-config', '---\nid: broken-config\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode}\nisolation: shared\nsandbox: read-only\n---\nReview the notes.\n');
+    writeBot(world, 'broken-config', '---\nid: broken-config\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode, model: opencode-go/deepseek-v4.1-flash}\nisolation: shared\nsandbox: read-only\n---\nReview the notes.\n');
     const outcome = await runBot(world.input('broken-config'));
     expect(outcome).toMatchObject({ kind: 'failed', reason: 'executor-command-invalid' });
     expect(record(world, outcome).exit.detail).toBe('cli-opencode read-only cannot merge into OPENCODE_CONFIG_CONTENT: not valid JSON');

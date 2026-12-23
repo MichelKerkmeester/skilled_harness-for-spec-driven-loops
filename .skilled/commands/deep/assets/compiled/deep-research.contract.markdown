@@ -12,7 +12,7 @@
     },
     {
       "path": ".skilled/commands/deep/assets/deep-research-presentation.txt",
-      "sha256": "b6867e4b7655948a72c6b8b1dd67bb63ae3112bf68f7cc33f9ae459fb025aa43",
+      "sha256": "3b40a15ca4842d234b6ea0ea556c3bfa464ea68cbbb8ddcf6866348261812172",
       "section": "full"
     },
     {
@@ -42,7 +42,7 @@
     },
     {
       "path": ".skilled/skills/system-deep-loop/deep-research/references/protocol/loop-protocol.md",
-      "sha256": "93978e9e0d985db01e6494cb81151623f4d63a9f2d49abee923fc0da4b07a558",
+      "sha256": "221fb9d845d7e12b506aeeb4a93470f49fa6b86174e34e3177e7edcaf8838f9c",
       "section": "full"
     },
     {
@@ -86,7 +86,7 @@
       "section": "full"
     }
   ],
-  "compiledBodyDigest": "b5cbbd16c6da2d7f4cafcd246efb7bd3ae2c71df78284105af8876092338497d"
+  "compiledBodyDigest": "e616bace72da799e35dc69503e6ee68927ade73a9780d8adc5f4eb8c1de4d1c9"
 }
 GENERATED_COMMAND_CONTRACT_HEADER_END -->
 # Compiled Command Contract: /deep:research
@@ -194,7 +194,7 @@ PRE-BOUND SETUP ANSWERS:
   frontier_max_nodes: ""  # optional positive integer N from --frontier-max-nodes=N, expansive depth only: expansiveDepth.maxFrontierNodes, default half the iteration budget
   lineage_timeout_hours: ""  # optional per-lineage wall-clock ceiling in hours for fan-out runs, at most 4; default unset keeps the 4 hour ceiling
   executor: native  # native | cli-codex | cli-claude-code | cli-opencode | cli-pi | cli-mistral-vibe (`EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts`)
-  executor_model: ""  # optional executor-specific model id (cli-opencode e.g. opencode-go/deepseek-v4.1-flash or minimax/MiniMax-M3)
+  executor_model: ""  # executor-specific model id, required for cli-opencode and cli-pi (e.g. opencode-go/deepseek-v4.1-flash or minimax/MiniMax-M3)
   executor_config_dir: ""  # optional, cli-claude-code only; maps to CLAUDE_CONFIG_DIR
   executor_reasoning: ""  # optional reasoning effort
   executor_service_tier: ""  # optional service tier
@@ -278,7 +278,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
    |-- --frontier-max-nodes=N -> frontier_max_nodes = N -> expansiveDepth.maxFrontierNodes (positive integer only; valid only with --depth-mode=expansive; refused with fan-out)
    |-- --lineage-timeout-hours=N -> lineage_timeout_hours = N (at most 4 hours; narrows the per-lineage wall-clock ceiling below the 4-hour hard maximum)
    |-- --executor=<type> -> config.executor.kind (`native` | `cli-codex` | `cli-claude-code` | `cli-opencode` | `cli-pi` | `cli-mistral-vibe`. Every kind runs in `:auto` and `:confirm`; `cli-mistral-vibe` supports a single lineage or a fan-out. `EXECUTOR_KINDS` in `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` is authoritative)
-   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`)
+   |-- --model=<id> -> config.executor.model (for example `gpt-5.4`), required for cli-opencode and cli-pi
    |-- --config-dir=<path> -> config.executor.configDir (cli-claude-code only; must resolve under ~/.claude* or a repository .claude* folder; fan-out sets CLAUDE_CONFIG_DIR)
    |-- --sandbox-mode=<mode> -> config.executor.sandboxMode (`read-only` / `workspace-write` / `danger-full-access`; default `workspace-write`; cli-opencode also defaults to `workspace-write`, which denies its file tools outside the working directory but not Bash; `read-only` runs the `build` agent with only the read tools allowed, recorded as `compensating`)
    |-- --reasoning-effort=<level> -> config.executor.reasoningEffort (`none` | `minimal` | `low` | `medium` | `high` | `xhigh` | `max` | `ultra`)
@@ -316,7 +316,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
 
    Validation hook:
    - `parseExecutorConfig` from `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` runs at config-write time
-   - Invalid combinations fail fast with clear errors: an unknown executor kind (schema enum), a field the kind does not support (`EXECUTOR_KIND_FLAG_SUPPORT`, e.g. `--service-tier` on `cli-pi`), an off-allowlist model on `cli-pi`, and a missing executor binary
+   - Invalid combinations fail fast with clear errors: an unknown executor kind (schema enum), a field the kind does not support (`EXECUTOR_KIND_FLAG_SUPPORT`, e.g. `--service-tier` on `cli-pi`), an off-allowlist model on `cli-pi`, a missing model on `cli-opencode` or `cli-pi`, and a missing executor binary
 
 4. Search for related spec folders across alias roots:
    $ find specs .opencode/specs -mindepth 2 -maxdepth 2 -type d 2>/dev/null | sort | tail -10
@@ -351,7 +351,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
 
    Q-Exec. Executor (optional):
      A) Native (Recommended, default) — dispatch via @deep-research agent with Opus.
-     B) cli-opencode — runs `opencode run`, with the model given as `provider/model`.
+     B) cli-opencode — runs `opencode run`, with the required model given as `provider/model`.
      C) cli-claude-code — runs `claude -p`, with the model and an optional config dir.
      D) cli-codex — runs `codex`, with optional reasoning effort and service tier.
      Name cli-pi or cli-mistral-vibe, with its model, through the free-text option.
@@ -360,7 +360,7 @@ EXECUTE THIS SINGLE CONSOLIDATED PROMPT:
      - cli-opencode: `opencode run --standalone -m X[#Y] --format json --auto "PROMPT"`, started in `{repo_root}`, with `reasoningEffort` Y on the model id. `--auto` is always passed; under `workspace-write` (the default) an inline `OPENCODE_CONFIG_CONTENT` denies `external_directory` to the file tools, and Bash is not confined. `read-only` passes `--agent build` with an inline `OPENCODE_CONFIG_CONTENT` that denies every action with `*`, allows only `read`, `grep`, `glob` and `list`, and denies `external_directory`. Before dispatch, `opencode debug agents --standalone` must show no non-read action left open, or the lineage is refused. That tool gate is recorded as `compensating`, not as an OS sandbox. DeepSeek V4 and V4.1 Flash are pinned to `max`. Under the other sandbox modes no `--agent` is passed, so the default agent runs. No service-tier.
      - cli-claude-code: `claude -p "PROMPT" --model X --permission-mode X`, where the permission mode is `acceptEdits` at the default `workspace-write` and `bypassPermissions` with `--sandbox-mode=danger-full-access`; the default cannot run Bash in `-p` mode, so a lineage that must record state needs the flag. Optional --effort and optional `--config-dir=PATH` for CLAUDE_CONFIG_DIR. No service-tier. It logs `--output-format stream-json --verbose`.
      - cli-codex: requires the `codex` binary on PATH. Supports `--reasoning-effort` and `--service-tier`.
-     - cli-pi: requires `pi`, run as `pi -p --offline --model SELECTOR` (`provider/model`). Model must be on the enforced allowlist. `reasoningEffort` maps to `--thinking`. No `--service-tier`. Pi has no OS sandbox: `--sandbox-mode=read-only` narrows its tools to `read,grep,find,ls` and passes `--no-extensions --no-skills --no-prompt-templates` (a compensating control), and the other modes pass no restriction.
+     - cli-pi: requires `pi`, run as `pi -p --offline --model SELECTOR` (`provider/model`). A model is required and must be on the enforced allowlist. `reasoningEffort` maps to `--thinking`. No `--service-tier`. Pi has no OS sandbox: `--sandbox-mode=read-only` narrows its tools to `read,grep,find,ls` and passes `--no-extensions --no-skills --no-prompt-templates` (a compensating control), and the other modes pass no restriction.
      Every CLI executor builds its command through the shared fan-out command builder (`LINEAGE_COMMAND_ADAPTERS` in `.skilled/skills/system-deep-loop/runtime/scripts/fanout-run.cjs`). Per-kind flag support (`EXECUTOR_KIND_FLAG_SUPPORT`) and the cli-pi model allowlist (`PI_SUPPORTED_MODELS`) are owned by `executor-config.ts`; this contract does not restate them. Off-allowlist model or missing binary fails closed — a requested CLI executor never degrades to native.
 
    Reply format examples, for the printed-text fallback only:

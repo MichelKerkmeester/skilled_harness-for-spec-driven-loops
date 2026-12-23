@@ -1,7 +1,7 @@
 ---
 title: "cli-pi: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, evidence rules, orchestration guidance, and per-scenario validation files for the cli-pi skill."
-version: 1.5.4.0
+version: 1.5.5.0
 ---
 
 # cli-pi: Manual Testing Playbook
@@ -246,7 +246,7 @@ This category validates project-local extension auto-discovery, registration aga
 
 ## 13. MODEL DISPATCH (`PI-017..PI-018`)
 
-This category checks the model allowlist and the settings/provider interaction without inventing an `auto` default or claiming a provider-backed turn without credentials.
+This category checks the model allowlist and the settings/provider interaction without inventing a default model or claiming a provider-backed turn without credentials.
 
 - `PI-017`: [Supported-model allowlist smoke](model-dispatch/supported-model-allowlist-smoke.md)
 - `PI-018`: [Provider and settings merge](model-dispatch/provider-settings-merge.md)
@@ -296,7 +296,7 @@ The `cli-pi` skill is an orchestrator wrapper around the Pi binary and community
 | `.skilled/skills/system-spec-kit/runtime/cli/pi/sync-prompts-pi.cjs` | Flat prompt generation and drift checking | `PI-007`, `PI-008` |
 | `.skilled/skills/system-spec-kit/runtime/cli/pi/sync-agents-pi.cjs` | Project agent translation and sync checking | `PI-010` |
 | `.pi/extensions/*.ts` and the installed Pi extension declarations | Extension factories, event registration, guard-core, session-lifecycle bridge behavior, and paired advisory delivery | `PI-014`, `PI-015`, `PI-016`, `PI-020`, `PI-022` |
-| `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` | Pi model allowlist and default | `PI-017` |
+| `.skilled/skills/system-deep-loop/runtime/lib/deep-loop/executor-config.ts` | Pi model allowlist and the refusal of a missing model | `PI-017` |
 | `.skilled/hooks/goal/pi/goal-pi.test.mjs` | Native command, A/B lifecycle, resume/new-id, turn-end isolation, and missing-identity contracts | `PI-021` |
 | `.skilled/hooks/goal/lib/goal-core.test.cjs` | Session-scoped state, legacy quarantine, rendering, and hardening | `PI-021` |
 | `.skilled/skills/sk-doc/shared/scripts/validate_document.py` | Root markdown structure validation | This root playbook |

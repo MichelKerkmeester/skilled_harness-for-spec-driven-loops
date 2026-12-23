@@ -135,8 +135,9 @@ describe('fanout-run.cjs — effective_config reports what each command enforces
       return mismatch && `${mismatch.reason}: ${mismatch.values}`;
     };
     const kind = 'cli-pi';
-    const write = buildLineageCommand({ kind }, 'prompt text', 'workspace-write', 'acceptEdits', opts);
-    const full = buildLineageCommand({ kind }, 'prompt text', 'danger-full-access', 'acceptEdits', opts);
+    const model = 'opencode-go/deepseek-v4.1-flash';
+    const write = buildLineageCommand({ kind, model }, 'prompt text', 'workspace-write', 'acceptEdits', opts);
+    const full = buildLineageCommand({ kind, model }, 'prompt text', 'danger-full-access', 'acceptEdits', opts);
     expect(write.invocationFingerprint, kind).not.toBe(full.invocationFingerprint);
 
     const { sandboxWidenedFrom: _widened, ...oldLabel } = write.effectiveConfig;
@@ -212,6 +213,7 @@ describe('fanout-run.cjs — effective_config reports what each command enforces
     const base = { env, executableVersion: 'stub 1.0.0', directoryRoot: process.cwd() };
     const models: Record<string, string> = {
       'cli-opencode': 'opencode-go/deepseek-v4.1-flash',
+      'cli-pi': 'opencode-go/deepseek-v4.1-flash',
       'cli-mistral-vibe': 'deepseek-flash',
     };
     // The read-only OpenCode branch resolves a live agent roster, which a stub cannot answer.

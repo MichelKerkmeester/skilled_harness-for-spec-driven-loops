@@ -465,7 +465,7 @@ export function defineAdapterStressSuite(kind: AdapterKind): void {
     it(testName(13), async () => {
       const fixture = useShim('success');
       buildCommand(fixture, directSandbox(kind));
-      const executor = parseExecutorConfig({ kind });
+      const executor = parseExecutorConfig({ kind, model: MODEL_BY_KIND[kind] });
       expect(validateExecutorDispatchAllowed(executor, {
         env: { [CLI_DISPATCH_STACK_ENV]: `cli-codex:${kind}` },
         ancestryCmdlines: [],

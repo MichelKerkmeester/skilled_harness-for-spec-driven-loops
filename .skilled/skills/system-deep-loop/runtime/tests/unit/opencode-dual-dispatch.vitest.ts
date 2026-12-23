@@ -360,11 +360,11 @@ describe('OpenCode lineage builders', () => {
     expect(withoutEffort.cwd).toBe(process.cwd());
   });
 
-  it('applies the OpenCode 2 default model to an unpinned lineage', () => {
+  it('pins the max effort on a DeepSeek Flash lineage that names no effort', () => {
     const binDir = createTempDirectory();
     writeVersionStub(binDir, 'opencode', VERSION_2_OUTPUT);
     const result = fanoutRun.buildLineageCommand(
-      { kind: 'cli-opencode' },
+      { kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' },
       PROMPT,
       'danger-full-access',
       'bypassPermissions',

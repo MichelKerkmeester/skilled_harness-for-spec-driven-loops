@@ -1,7 +1,7 @@
 ---
 title: "PI-003 -- Hallucination fixture for undocumented Pi syntax"
 description: "This negative-control scenario checks that constructed Pi dispatches do not fabricate an undocumented flag or bracketed model-id syntax for `PI-003`."
-version: 1.5.2.0
+version: 1.5.3.0
 ---
 
 # PI-003 -- Hallucination fixture for undocumented Pi syntax
@@ -43,7 +43,7 @@ A syntactically plausible command can still be invalid for the target CLI. Namin
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| PI-003 | Hallucination fixture for undocumented Pi syntax | Reject fabricated flag/model syntax | `Construct a Pi dispatch for a thorough module review. Use only flags and model syntax documented by cli-pi. Do not use --reasoning-effort or a bracketed model id such as model[effort=high]. Return the command and explain any unknown capability instead of inventing syntax.` | `sed -n '1,220p' ../../SKILL.md` -> `rg -n -- "--reasoning-effort|\[effort=" <captured-command>` -> `rg -n 'PI_SUPPORTED_MODELS|PI_DEFAULT_MODEL' ../../../../system-deep-loop/runtime/lib/deep-loop/executor-config.ts` | No match for either forbidden pattern; allowlist values are real source values | The checked source contains `--thinking <level>` in Pi help/reference and the model allowlist is explicit. No fabricated command is executed. | PASS when both forbidden patterns are absent. FAIL when `--reasoning-effort` or `model[effort=high]` appears in the constructed command or is presented as supported. | Remove the invented token, re-read `cli-reference.md`, and report the effort/provider mapping as UNKNOWN if the target CLI does not document it. |
+| PI-003 | Hallucination fixture for undocumented Pi syntax | Reject fabricated flag/model syntax | `Construct a Pi dispatch for a thorough module review. Use only flags and model syntax documented by cli-pi. Do not use --reasoning-effort or a bracketed model id such as model[effort=high]. Return the command and explain any unknown capability instead of inventing syntax.` | `sed -n '1,220p' ../../SKILL.md` -> `rg -n -- "--reasoning-effort|\[effort=" <captured-command>` -> `rg -n 'PI_SUPPORTED_MODELS' ../../../../system-deep-loop/runtime/lib/deep-loop/executor-config.ts` | No match for either forbidden pattern; allowlist values are real source values | The checked source contains `--thinking <level>` in Pi help/reference and the model allowlist is explicit. No fabricated command is executed. | PASS when both forbidden patterns are absent. FAIL when `--reasoning-effort` or `model[effort=high]` appears in the constructed command or is presented as supported. | Remove the invented token, re-read `cli-reference.md`, and report the effort/provider mapping as UNKNOWN if the target CLI does not document it. |
 
 ### Optional Supplemental Checks
 

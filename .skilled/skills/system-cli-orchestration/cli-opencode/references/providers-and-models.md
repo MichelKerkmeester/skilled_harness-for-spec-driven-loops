@@ -11,7 +11,7 @@ trigger_phrases:
   - "opencode-go deepseek route"
 importance_tier: normal
 contextType: implementation
-version: 1.4.35.0
+version: 1.4.36.0
 ---
 
 # cli-opencode Providers, Models & Invocation
@@ -78,7 +78,7 @@ opencode-go gateway (subsidized "2x usage" rate). It hosts this mode's **default
 
 | Model id | Default? | Notes |
 |----------|----------|-------|
-| `opencode-go/deepseek-v4.1-flash` | ✓ | **The mode default**, and the deep-loop fan-out default for unpinned cli-opencode lineages. DeepSeek V4.1 Flash, the 1214 release, reasoning **and images**, so a dispatch that needs a screenshot or diagram does not have to leave this route. Dispatch it as `-m opencode-go/deepseek-v4.1-flash#max`. Context 1M, output 384K, catalog cost $0.15 in and $0.60 out per million tokens, cached reads $0.003. On 2026-11-19 `opencode models --standalone` on OpenCode 2.3.2 listed this id, and a live `opencode run` turn returned its token on 2026-09-11 |
+| `opencode-go/deepseek-v4.1-flash` | ✓ | **The mode default** for a direct dispatch. A deep-loop lineage has no default and must name its model. DeepSeek V4.1 Flash, the 1214 release, reasoning **and images**, so a dispatch that needs a screenshot or diagram does not have to leave this route. Dispatch it as `-m opencode-go/deepseek-v4.1-flash#max`. Context 1M, output 384K, catalog cost $0.15 in and $0.60 out per million tokens, cached reads $0.003. On 2026-11-19 `opencode models --standalone` on OpenCode 2.3.2 listed this id, and a live `opencode run` turn returned its token on 2026-09-11 |
 | `opencode-go/muse-ember-1.1` | no | Meta's Muse Ember 1.1, reasoning and images. Context 1M, output 270K. It takes all six effort levels, `#minimal`, `#low`, `#medium`, `#high`, `#xhigh` and `#max`, and refuses `#ultra` with `Variant unavailable for opencode-go/muse-ember-1.1: ultra`. On 2026-12-17 `opencode models` on OpenCode 2.5.1 listed the id, and one `opencode run` turn at each of the six levels replied `OK`. Meta's list price is $0.07 in and $0.35 out per million tokens, cached reads $0.002 |
 
 ### mistral
@@ -114,7 +114,7 @@ cd "$REPO_ROOT" && opencode run --standalone \
   "<prompt>" </dev/null
 ```
 
-`opencode-go/deepseek-v4.1-flash` is the single default for a direct dispatch and for unpinned deep-loop fan-out lineages. Confirm that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. A leading `cd` carries the working directory, and the model id carries the effort as its `#<level>` suffix. The install and upgrade path is in [install-and-versions.md](./install-and-versions.md).
+`opencode-go/deepseek-v4.1-flash` is the single default for a direct dispatch. Confirm that `opencode models --standalone` lists the `<provider>/` prefix of the model you pass to `-m` first. A leading `cd` carries the working directory, and the model id carries the effort as its `#<level>` suffix. The install and upgrade path is in [install-and-versions.md](./install-and-versions.md).
 
 If the default provider is not configured, the mode ASKS the operator before substituting. It never silently swaps a model. See the auth pre-flight decision tree in [cli-reference.md](./cli-reference.md) §4.
 

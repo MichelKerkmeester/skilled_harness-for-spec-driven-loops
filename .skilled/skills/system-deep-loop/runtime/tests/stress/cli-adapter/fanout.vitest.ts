@@ -713,7 +713,7 @@ describe.sequential('fan-out scheduler contracts', () => {
 
   it(FANOUT_TEST_NAMES[13], async () => {
     const fixture = useShim('success');
-    const executor = parseExecutorConfig({ kind: 'cli-opencode' });
+    const executor = parseExecutorConfig({ kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' });
     expect(validateExecutorDispatchAllowed(executor, {
       env: { [CLI_DISPATCH_STACK_ENV]: 'cli-codex:cli-opencode' },
       ancestryCmdlines: [],

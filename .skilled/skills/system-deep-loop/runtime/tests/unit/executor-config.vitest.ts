@@ -23,7 +23,6 @@ import {
   expandLineages,
   preflightFanoutCapabilities,
   PI_SUPPORTED_MODELS,
-  PI_DEFAULT_MODEL,
   isPiModelAllowed,
   VIBE_SUPPORTED_MODELS,
   isVibeSupportedModel,
@@ -58,7 +57,7 @@ describe('executor-config', () => {
       timeoutSeconds: 120,
       liveTools: { webSearch: 'inherit' },
     })).toMatchObject({ kind: 'cli-pi', model: 'candidate-model', reasoningEffort: 'xhigh', timeoutSeconds: 120 });
-    expect(parseExecutorConfig({ kind: 'cli-pi', sandboxMode: 'read-only' }).sandboxMode).toBe('read-only');
+    expect(parseExecutorConfig({ kind: 'cli-pi', model: 'candidate-model', sandboxMode: 'read-only' }).sandboxMode).toBe('read-only');
     expect(() => parseExecutorConfig({ kind: 'cli-pi', serviceTier: 'priority' })).toThrow(/not supported by executor kind 'cli-pi'/);
   });
 
@@ -135,6 +134,7 @@ describe('executor-config', () => {
     for (const kind of ['native', 'cli-codex', 'cli-claude-code', 'cli-opencode', 'cli-pi', 'cli-mistral-vibe'] as const) {
       const parsed = parseExecutorConfig({
         kind,
+        ...(kind === 'native' ? {} : { model: 'deepseek-flash' }),
         contextBudget: { compactAtTokens: 100000, toolOutputBytes: 8000, skipProjectContext: true },
       });
       expect(parsed.contextBudget).toEqual({ compactAtTokens: 100000, toolOutputBytes: 8000, skipProjectContext: true });
@@ -149,7 +149,7 @@ describe('executor-config', () => {
   });
 
   it('accepts a partial contextBudget, defaulting the controls it omits', () => {
-    expect(parseExecutorConfig({ kind: 'cli-pi', contextBudget: { skipProjectContext: true } }).contextBudget)
+    expect(parseExecutorConfig({ kind: 'cli-pi', model: 'candidate-model', contextBudget: { skipProjectContext: true } }).contextBudget)
       .toEqual({ compactAtTokens: null, toolOutputBytes: null, skipProjectContext: true });
   });
 
@@ -179,13 +179,6 @@ describe('executor-config', () => {
     expect(() => parseExecutorConfig({ type: 'native', kind: 'cli-opencode', model: 'opencode-go/deepseek-v4.1-flash' })).toThrow(
       ExecutorConfigError,
     );
-  });
-
-  it('accepts cli-opencode without a model because the CLI can use its default', () => {
-    expect(parseExecutorConfig({ kind: 'cli-opencode', model: null })).toMatchObject({
-      kind: 'cli-opencode',
-      model: null,
-    });
   });
 
   it('accepts cli-codex with its supported execution flags', () => {
@@ -373,10 +366,10 @@ describe('executor-config', () => {
     ).toThrowError(/serviceTier.*not supported by executor kind 'cli-opencode'/);
   });
 
-  it('accepts cli-opencode without a model (no whitelist enforcement)', () => {
-    expect(parseExecutorConfig({ kind: 'cli-opencode' })).toMatchObject({
+  it('accepts any model id for cli-opencode (no whitelist enforcement)', () => {
+    expect(parseExecutorConfig({ kind: 'cli-opencode', model: 'some-provider/unlisted-model' })).toMatchObject({
       kind: 'cli-opencode',
-      model: null,
+      model: 'some-provider/unlisted-model',
     });
   });
 
@@ -416,7 +409,7 @@ describe('executor MCP server list', () => {
 
   it('refuses a non-empty list for every executor kind', () => {
     for (const kind of EXECUTOR_KINDS) {
-      const config = parseExecutorConfig({ kind, liveTools: { mcpServers: ['code_mode'] } });
+      const config = parseExecutorConfig({ kind, ...(kind === 'native' ? {} : { model: 'deepseek-flash' }), liveTools: { mcpServers: ['code_mode'] } });
       expect(() => assertExecutorMcpServerCapability(config, ['lineages', 0]))
         .toThrow(/liveTools.mcpServers is not supported by executor kind/);
     }
@@ -1082,35 +1075,36 @@ describe('PI_SUPPORTED_MODELS / isPiModelAllowed', () => {
     ]);
   });
 
-  it('defaults to opencode-go/deepseek-v4.1-flash, which is itself an allowed model', () => {
-    expect(PI_DEFAULT_MODEL).toBe('opencode-go/deepseek-v4.1-flash');
-    expect(isPiModelAllowed(PI_DEFAULT_MODEL)).toBe(true);
+  it.each(['cli-opencode', 'cli-pi'])('refuses a %s executor that names no model, alone and in a fan-out', (kind) => {
+    const refusal = `${kind} needs a model`;
+    expect(() => parseExecutorConfig({ kind })).toThrow(refusal);
+    expect(() => parseExecutorConfig({ kind, model: null })).toThrow(refusal);
+    expect(() => parseFanoutConfig({ executors: [{ kind, label: 'one' }] })).toThrow(`executors.0.model: ${refusal}`);
+    expect(parseExecutorConfig({ kind, model: 'gpt-6-luna' }).model).toBe('gpt-6-luna');
   });
 
   it('rejects the undated deepseek-v4.1-flash, which pi no longer registers', () => {
     expect(isPiModelAllowed('deepseek-v4.1-flash')).toBe(false);
   });
 
-  it('routes its default model through a provider the Pi config still declares', () => {
+  it('routes its opencode-go models through a provider the Pi config still declares', () => {
     const config = JSON.parse(readFileSync(resolve(REPO_ROOT, '.pi', 'models.json'), 'utf8')) as {
       providers?: Record<string, unknown>;
     };
-    const provider = PI_DEFAULT_MODEL.split('/')[0];
-    expect(Object.keys(config.providers ?? {})).toContain(provider);
+    expect(PI_SUPPORTED_MODELS.some((model) => model.startsWith('opencode-go/'))).toBe(true);
+    expect(Object.keys(config.providers ?? {})).toContain('opencode-go');
   });
 
   // The shipped Pi settings name no private provider, so a vendoring project runs Pi on its
-  // own provider without an overlay. Every dispatch names its model, so the order of the
-  // enabled list is the operator's to choose; the dispatch default only has to be enabled.
-  it('ships no default provider and keeps its dispatch default among the enabled models', () => {
+  // own provider without an overlay. Every dispatch names its model, so the enabled list and
+  // its order are the operator's to choose.
+  it('ships no default provider and no default model', () => {
     const settings = JSON.parse(readFileSync(resolve(REPO_ROOT, '.pi', 'settings.json'), 'utf8')) as {
       defaultProvider?: string;
       defaultModel?: string;
-      enabledModels?: string[];
     };
     expect(settings.defaultProvider).toBeUndefined();
     expect(settings.defaultModel).toBeUndefined();
-    expect(settings.enabledModels).toContain(PI_DEFAULT_MODEL);
   });
 
   it('lets the pi-blackhole workers fall back to the session model', () => {

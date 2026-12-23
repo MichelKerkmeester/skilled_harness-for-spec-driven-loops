@@ -821,7 +821,7 @@ function piChild(script: string): CommandBuilder {
 }
 
 function piBot(extra = ''): string {
-  return `---\nid: piper\ntrigger: {kind: manual}\nruntime: {kind: cli-pi}\nisolation: shared\nsandbox: read-only\n${extra}---\nTidy the notes.\n`;
+  return `---\nid: piper\ntrigger: {kind: manual}\nruntime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}\nisolation: shared\nsandbox: read-only\n${extra}---\nTidy the notes.\n`;
 }
 
 function stepsOf(world: BotWorld, outcome: RunOutcome): StepRecord[] {

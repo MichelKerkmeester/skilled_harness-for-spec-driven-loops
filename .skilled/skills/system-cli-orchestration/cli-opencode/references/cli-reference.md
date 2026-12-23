@@ -10,7 +10,7 @@ trigger_phrases:
   - "opencode version drift"
 importance_tier: important
 contextType: implementation
-version: 1.4.42.0
+version: 1.4.43.0
 ---
 
 # OpenCode CLI - Complete Command Reference
@@ -201,7 +201,7 @@ echo "default=$DEFAULT_OK opencode_go=$OPENCODE_GO_OK minimax_token=$MINIMAX_TOK
 **Login / setup command shapes** (the AI surfaces these to the user, who runs them in their own terminal):
 
 ```bash
-# Default: OpenCode Go, the direct and deep-loop fan-out default.
+# Default: OpenCode Go, the direct-dispatch default.
 opencode auth login opencode-go
 
 # MiniMax Token Plan: DEFAULT MiniMax path (subscription). Interactive: pick "MiniMax Token Plan (minimax.io)".

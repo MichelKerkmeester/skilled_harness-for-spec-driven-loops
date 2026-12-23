@@ -110,7 +110,7 @@ The one-shot pre-flight bash, the decision trees and the error-recovery contract
 The dispatch starts in the repo root, adds `--standalone` and puts effort on the model id: `-m opencode-go/deepseek-v4.1-flash#max`.
 Full argv and the provider check: [`references/cli-reference.md`](./references/cli-reference.md) §4.
 
-> **Fan-out fallback:** a deep-loop lineage that pins no model runs **DeepSeek V4.1 Flash**. The family is named here without a version or an effort tier on purpose, so this line does not go stale when the family ships a point release. The runner resolves the current id, and a drift test keeps the two in the same family.
+> **No fan-out fallback:** a deep-loop lineage or bot on `cli-opencode` that names no model is refused before anything starts. OpenCode fronts many providers, so a default would choose the account that pays.
 
 > **The `--agent` flag (read this):** Do NOT pass `--agent` on a top-level `opencode run`.
 > The default agent is correct for almost every dispatch; it applies when you omit `--agent`.
@@ -139,7 +139,7 @@ Core flags on OpenCode 2:
 
 Run `opencode models --standalone` filtered for the `<provider>/` prefix; `models` takes no provider argument. Defaults live in §3 Default Invocation, and the roster is [references/providers-and-models.md](references/providers-and-models.md).
 
-**Four providers are reachable** (`opencode-go`, `openai`, `minimax`, `mistral`), with `opencode-go/deepseek-v4.1-flash` the single default for a direct dispatch and for unpinned fan-out lineages, and the full roster and per-provider caveats in [references/providers-and-models.md](references/providers-and-models.md).
+**Four providers are reachable** (`opencode-go`, `openai`, `minimax`, `mistral`), with `opencode-go/deepseek-v4.1-flash` the single default for a direct dispatch, and the full roster and per-provider caveats in [references/providers-and-models.md](references/providers-and-models.md).
 One cross-provider footgun is worth carrying here: **id shape differs per provider**, and copying a form between providers returns a 400 (see [references/providers-and-models.md](references/providers-and-models.md) §2).
 
 **Closed roster: only models catalogued in that reference may be dispatched. Any model outside it is FORBIDDEN for cli-opencode** (a hard discipline rule, since cli-opencode has no code-enforced allowlist).

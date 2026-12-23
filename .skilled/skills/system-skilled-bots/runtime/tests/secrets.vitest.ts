@@ -1064,7 +1064,7 @@ describe('post-run scan', () => {
       const world = vaultWorld();
       const quoted = 'pa"ss\\word-1234-xyz';
       valueOf(setSecret({ stateRoot: world.stateRoot, identity: IDENTITY, name: 'demo-quoted', value: quoted, store: 'file', setBy: 'ada' }));
-      writeBot(world, 'pb-json', '---\nid: pb-json\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode}\nisolation: shared\nsandbox: read-only\nsecrets: demo-quoted\n---\nPrint the key.\n');
+      writeBot(world, 'pb-json', '---\nid: pb-json\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode, model: opencode-go/deepseek-v4.1-flash}\nisolation: shared\nsandbox: read-only\nsecrets: demo-quoted\n---\nPrint the key.\n');
       const script = "const v = process.env.SKILLED_BOT_SECRET_DEMO_QUOTED; process.stdout.write(JSON.stringify({ type: 'text', part: { id: 'p1', messageID: 'm1', sessionID: 's1', type: 'text', text: 'the key is ' + v } }) + '\\n');";
       const outcome = await runBot(world.input('pb-json', { buildCommand: child(script) }));
       expect(outcome.kind).toBe('completed');
@@ -1087,7 +1087,7 @@ describe('post-run scan', () => {
     'redacts a unicode-escaped value in the decoded answer',
     async () => {
       const world = vaultWorld();
-      writeBot(world, 'pb-unicode', '---\nid: pb-unicode\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode}\nisolation: shared\nsandbox: read-only\nsecrets: demo\n---\nPrint the key.\n');
+      writeBot(world, 'pb-unicode', '---\nid: pb-unicode\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode, model: opencode-go/deepseek-v4.1-flash}\nisolation: shared\nsandbox: read-only\nsecrets: demo\n---\nPrint the key.\n');
       const script = String.raw`const v = process.env.SKILLED_BOT_SECRET_DEMO; const esc = [...v].map((c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')).join(''); process.stdout.write('{"type":"text","part":{"id":"p1","messageID":"m1","sessionID":"s1","type":"text","text":"the key is ' + esc + '"}}\n');`;
       const outcome = await runBot(world.input('pb-unicode', { buildCommand: child(script) }));
       expect(outcome.kind).toBe('completed');

@@ -1018,7 +1018,7 @@ describe('seatbelt confinement', () => {
       cwd,
       receiptDir: join(root, 'receipts'),
       input: {
-        executor: parseExecutorConfig({ kind: 'cli-pi', sandboxMode: 'workspace-write', timeoutSeconds: 30 }),
+        executor: parseExecutorConfig({ kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', sandboxMode: 'workspace-write', timeoutSeconds: 30 }),
         prompt: 'Write one file.',
         cwd,
         runId: RUN_ID,

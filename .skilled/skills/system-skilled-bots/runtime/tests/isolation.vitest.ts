@@ -743,7 +743,7 @@ describe('worktree runs through the runner', () => {
 
   it('finishes its fresh tree when a read-only OpenCode run is refused before any child starts', async () => {
     const world = botWorld({ SPECKIT_WORKTREE_BASE: tempDir('bots-wt-base-') });
-    writeBot(world, 'oc-tree', '---\nid: oc-tree\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode}\nisolation: worktree\nsandbox: read-only\n---\nReview the notes.\n');
+    writeBot(world, 'oc-tree', '---\nid: oc-tree\ntrigger: {kind: manual}\nruntime: {kind: cli-opencode, model: opencode-go/deepseek-v4.1-flash}\nisolation: worktree\nsandbox: read-only\n---\nReview the notes.\n');
     // The resolver stub reads this from the child's working folder, so it is committed into the tree.
     writeFileSync(join(world.checkoutRoot, '.stub-opencode-agents.json'), JSON.stringify([
       { id: 'build', permissions: [{ action: '*', resource: '*', effect: 'deny' }, { action: 'read', resource: '*', effect: 'allow' }, { action: 'shell', resource: '*', effect: 'allow' }] },

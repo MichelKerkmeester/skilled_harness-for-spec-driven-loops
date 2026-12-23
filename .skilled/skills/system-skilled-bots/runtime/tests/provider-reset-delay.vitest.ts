@@ -77,7 +77,7 @@ function dispatchWorld(initialLog = '', buildCommand: () => { command: string; a
   return {
     root,
     input: {
-      executor: parseExecutorConfig({ kind: 'cli-pi', sandboxMode: 'workspace-write', timeoutSeconds: 30 }),
+      executor: parseExecutorConfig({ kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', sandboxMode: 'workspace-write', timeoutSeconds: 30 }),
       prompt: 'Do the work.',
       cwd,
       runId: 'reset-dispatch-run',

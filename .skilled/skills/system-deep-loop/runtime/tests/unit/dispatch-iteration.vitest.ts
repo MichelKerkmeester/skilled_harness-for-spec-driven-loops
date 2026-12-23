@@ -47,11 +47,14 @@ const dispatcher = requireCjs(SCRIPT) as {
 const {
   CLAUDE_DEFAULT_MODEL,
   CODEX_DEFAULT_MODEL,
-  OPENCODE_DEFAULT_MODEL,
-  PI_DEFAULT_MODEL,
 } = requireCjs(
   resolve(here, '..', '..', 'scripts', 'fanout-run.cjs'),
 ) as Record<string, string>;
+// These kinds have no default model, so a dispatch of one has to name it.
+const NAMED_MODELS: Record<string, string> = {
+  'cli-opencode': 'opencode-go/deepseek-v4.1-flash',
+  'cli-pi': 'opencode-go/deepseek-v4.1-flash',
+};
 
 const EXECUTOR_KINDS = [
   'native',
@@ -501,7 +504,7 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
       '--iteration', '1',
       '--generation', '1',
       '--session-id', 's',
-      '--model', 'null',
+      ...(extraFlags.includes('--model') ? [] : ['--model', NAMED_MODELS[executor] ?? 'null']),
       '--reasoning-effort', 'null',
       '--service-tier', 'null',
       '--sandbox-mode', sandboxMode,
@@ -713,7 +716,7 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
         '--iteration', '1',
         '--generation', '1',
         '--session-id', 's',
-        '--model', 'null',
+        '--model', NAMED_MODELS['cli-opencode'],
         '--reasoning-effort', 'null',
         '--service-tier', 'null',
         '--sandbox-mode', 'null',
@@ -749,23 +752,23 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
       command: string;
       version: string;
       flags?: string[];
-      defaultModel: string;
+      expectedModel: string;
       argvModel: (argv: string[]) => string | null;
     }> = {
-      'cli-codex': { command: 'codex', version: 'codex 0.0.0', defaultModel: CODEX_DEFAULT_MODEL, argvModel: flagModel('--model') },
-      'cli-claude-code': { command: 'claude', version: '0.0.0', defaultModel: CLAUDE_DEFAULT_MODEL, argvModel: flagModel('--model') },
+      'cli-codex': { command: 'codex', version: 'codex 0.0.0', expectedModel: CODEX_DEFAULT_MODEL, argvModel: flagModel('--model') },
+      'cli-claude-code': { command: 'claude', version: '0.0.0', expectedModel: CLAUDE_DEFAULT_MODEL, argvModel: flagModel('--model') },
       'cli-opencode': {
         command: 'opencode',
         version: '2.3.2',
-        defaultModel: OPENCODE_DEFAULT_MODEL,
+        expectedModel: NAMED_MODELS['cli-opencode'],
         // -m carries the model with the effort the route pins after a '#'.
         argvModel: (argv) => flagModel('-m')(argv)?.split('#')[0] ?? null,
       },
       'cli-pi': {
         command: 'pi',
         version: '0.0.0',
-        defaultModel: PI_DEFAULT_MODEL,
-        // The default is a provider-qualified literal that is also its own --model selector.
+        expectedModel: NAMED_MODELS['cli-pi'],
+        // The id is a provider-qualified literal that is also its own --model selector.
         argvModel: flagModel('--model'),
       },
     };
@@ -788,7 +791,7 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
       });
       expect(run.argv, run.stderr).not.toBeNull();
       const argvModel = spec.argvModel(run.argv as string[]);
-      expect(argvModel).toBe(spec.defaultModel);
+      expect(argvModel).toBe(spec.expectedModel);
       expect(recordedExecutor(run).model).toBe(argvModel);
       const receiptDir = join(run.fixture.repo, 'packet', 'dispatch-receipts');
       const receiptModels = readdirSync(receiptDir)
@@ -807,6 +810,19 @@ describe('dispatch-iteration sandbox mode per executor kind', () => {
         .map((line) => JSON.parse(line) as { executor?: { model: unknown } })
         .filter((row) => row.executor);
       for (const row of rows) expect(row.executor?.model).toBe(argvModel);
+    });
+
+    it.each([
+      ['cli-opencode', 'opencode', '2.3.2'],
+      ['cli-pi', 'pi', '0.0.0'],
+    ])('refuses a %s dispatch that names no model before the child runs', (kind, command, version) => {
+      const run = dispatchArgv(kind, command, version, 'null', ['--model', 'null'], undefined, {
+        [HOST_SESSION_EXECUTOR_ENV]: '1',
+      });
+      expect(run.status).toBe(64);
+      expect(run.stderr).toContain(`${kind} needs a model`);
+      expect(run.stderr).not.toMatch(/^\s+at /m);
+      expect(run.argv).toBeNull();
     });
   });
 
@@ -1289,7 +1305,7 @@ describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration retry ceilings
       '--iteration', String(iteration),
       '--generation', '1',
       '--session-id', 's',
-      '--model', 'null',
+      '--model', NAMED_MODELS['cli-pi'],
       '--reasoning-effort', 'null',
       '--service-tier', 'null',
       '--sandbox-mode', 'null',
@@ -1508,7 +1524,7 @@ describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration sandbox wideni
       '--iteration', '1',
       '--generation', '1',
       '--session-id', 's',
-      '--model', 'null',
+      '--model', NAMED_MODELS['cli-pi'],
       '--reasoning-effort', 'null',
       '--service-tier', 'null',
       '--sandbox-mode', sandboxMode,
@@ -1651,7 +1667,7 @@ describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration narrative reda
       '--iteration', '1',
       '--generation', '1',
       '--session-id', 's',
-      '--model', 'null',
+      '--model', NAMED_MODELS['cli-pi'],
       '--reasoning-effort', 'null',
       '--service-tier', 'null',
       '--sandbox-mode', 'null',
@@ -1720,7 +1736,7 @@ describe.skipIf(detectFromAncestry('cli-pi'))('dispatch-iteration narrative reda
       '--iteration', '1',
       '--generation', '1',
       '--session-id', 's',
-      '--model', 'null',
+      '--model', NAMED_MODELS['cli-pi'],
       '--reasoning-effort', 'null',
       '--service-tier', 'null',
       '--sandbox-mode', 'null',
@@ -1946,7 +1962,7 @@ describe('dispatch-iteration context budget golden argv', () => {
       '--iteration', '1',
       '--generation', '1',
       '--session-id', 's',
-      '--model', 'null',
+      '--model', NAMED_MODELS[executor] ?? 'null',
       '--reasoning-effort', 'null',
       '--service-tier', 'null',
       '--sandbox-mode', 'null',
@@ -2011,7 +2027,7 @@ describe('dispatch-iteration context budget golden argv', () => {
       expect(run.status, run.stderr).toBe(0);
       expect(run.argv).not.toBeNull();
       const argv = run.argv as string[];
-      expect(argv.slice(0, 4)).toEqual(['-p', '--offline', '--model', PI_DEFAULT_MODEL]);
+      expect(argv.slice(0, 4)).toEqual(['-p', '--offline', '--model', NAMED_MODELS['cli-pi']]);
       // The prompt is the last argument, and the budget flag lands immediately before it.
       expect(argv[argv.length - 2]).toBe('--no-context-files');
       expect(argv[argv.length - 1]).toContain('fixture prompt');

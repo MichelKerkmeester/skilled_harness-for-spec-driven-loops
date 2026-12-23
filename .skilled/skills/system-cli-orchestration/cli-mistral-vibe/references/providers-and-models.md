@@ -10,7 +10,7 @@ trigger_phrases:
   - "vibe mistral-5-flash alias"
 importance_tier: important
 contextType: implementation
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # Mistral Vibe - Providers and Models
@@ -142,7 +142,7 @@ The roster rows are the repository's own rows (`deepseek-flash` and `mistral-5-f
 
 ## 6. DEFAULTS
 
-Vibe is never a default route. The `opencode-go/deepseek-v4.1-flash` route is the direct-dispatch default on cli-opencode and cli-pi and the deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages, and a Mistral route is named per dispatch.
+Vibe is never a default route. The `opencode-go/deepseek-v4.1-flash` route is the direct-dispatch default on cli-opencode and cli-pi, and a Mistral route is named per dispatch. A deep-loop lineage of either kind that names no model is refused.
 
 Nothing in this packet changes a default. The deep-loop executor kind is phase 009's, and this reference only fixes which aliases a named Vibe dispatch may carry.
 

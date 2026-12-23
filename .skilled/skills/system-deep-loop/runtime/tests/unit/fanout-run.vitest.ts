@@ -38,7 +38,6 @@ import {
 import { detectSameKindFromStack } from '../../lib/deep-loop/executor-audit.js';
 import { gatewayAppendShell } from '../helpers/gateway-backed-lineage';
 import {
-  PI_DEFAULT_MODEL as TS_PI_DEFAULT_MODEL,
   PI_SUPPORTED_MODELS,
   VIBE_SUPPORTED_MODELS,
   parseFanoutConfig,
@@ -1603,23 +1602,18 @@ describe('fanout-run.cjs — locked starts', () => {
 describe('fanout-run.cjs — executor model mirror parity with the TS source', () => {
   const {
     PI_ALLOWED_MODELS,
-    PI_DEFAULT_MODEL,
   } = requireCjs(fanoutRunScript) as {
     PI_ALLOWED_MODELS: Set<string>;
-    PI_DEFAULT_MODEL: string;
   };
 
   it('keeps the Pi CJS allowlist aligned with the TS source', () => {
     expect([...PI_ALLOWED_MODELS].sort()).toEqual([...PI_SUPPORTED_MODELS].sort());
   });
-
-  it('keeps the Pi CJS default aligned with the TS source', () => {
-    expect(PI_DEFAULT_MODEL).toBe(TS_PI_DEFAULT_MODEL);
-  });
 });
 
-// Every current builder uses a named fallback, and each executor packet names its model family
-// so the contract catches a change of family while allowing a point release.
+// Each builder with a fallback uses a named one, and its executor packet names the model family
+// so the contract catches a change of family while allowing a point release. The kinds with no
+// fallback say so in their packets.
 describe('fanout-run.cjs — unpinned lineage fallbacks match their packets', () => {
   const runner = requireCjs(fanoutRunScript) as Record<string, string>;
   const packetDir = resolve(
@@ -1628,8 +1622,6 @@ describe('fanout-run.cjs — unpinned lineage fallbacks match their packets', ()
   const cases: Array<[string, string, string, RegExp]> = [
     ['CODEX_DEFAULT_MODEL', 'cli-codex', 'GPT Luna', /gpt-[\d.]+-luna/],
     ['CLAUDE_DEFAULT_MODEL', 'cli-claude-code', 'Opus', /claude-opus-/],
-    ['OPENCODE_DEFAULT_MODEL', 'cli-opencode', 'DeepSeek V4.1 Flash', /deepseek-v4\.1-flash/],
-    ['PI_DEFAULT_MODEL', 'cli-pi', 'DeepSeek V4.1 Flash', /deepseek-v4\.1-flash/],
   ];
 
   it('every builder fallback is a named constant, not an inline literal', () => {
@@ -2169,19 +2161,12 @@ describe('fanout-run.cjs — cli-pi adapter', () => {
     }
   });
 
-  it('defaults an omitted model to opencode-go/deepseek-v4.1-flash, max-pinned under its own selector', () => {
-    const binDir = makeTempDir('fanout-run-pi-default-model-');
-    writeStubBinary(binDir, 'pi');
+  it.each([['cli-pi', 'pi'], ['cli-opencode', 'opencode']])('refuses a %s lineage that names no model', (kind, binary) => {
+    const binDir = makeTempDir('fanout-run-no-model-');
+    writeStubBinary(binDir, binary);
     const opts = { env: { ...process.env, PATH: `${binDir}:${process.env.PATH ?? ''}` } };
-    const command = buildLineageCommand(
-      { kind: 'cli-pi' },
-      'bounded prompt',
-      'workspace-write',
-      'default',
-      opts,
-    ) as { args: string[]; effectiveConfig: { model: string } };
-    expect(command.args).toEqual(['-p', '--offline', '--model', 'opencode-go/deepseek-v4.1-flash', '--thinking', 'max', 'bounded prompt']);
-    expect(command.effectiveConfig.model).toBe('opencode-go/deepseek-v4.1-flash');
+    expect(() => buildLineageCommand({ kind }, 'bounded prompt', 'workspace-write', 'default', opts))
+      .toThrow(`${kind} needs a model`);
   });
 
   it('rejects a cli-pi lineage pinned to the undated deepseek-v4.1-flash', () => {
@@ -6348,7 +6333,7 @@ describe('fanout-run.cjs — run index rows', () => {
     const indexFile = runIndexFile('sandbox-widening');
     const { result } = await spawnIndexedRun('sandbox-widening', {
       config: JSON.stringify({
-        executors: [{ label: 'pi-write', kind: 'cli-pi', count: 1 }],
+        executors: [{ label: 'pi-write', kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', count: 1 }],
         concurrency: 1,
       }),
       indexFile,
@@ -7223,7 +7208,7 @@ describe('fanout-run.cjs — sandbox widening policy', () => {
         'research',
         '--fanout-config-json',
         JSON.stringify({
-          executors: [{ label: 'pi-write', kind: 'cli-pi', count: 1, ...lineage }],
+          executors: [{ label: 'pi-write', kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', count: 1, ...lineage }],
           concurrency: 1,
         }),
         '--base-artifact-dir',
@@ -7337,7 +7322,7 @@ describe('fanout-run.cjs — sandbox widening policy', () => {
         '--fanout-config-json',
         JSON.stringify({
           executors: [
-            { label: 'pi-read', kind: 'cli-pi', count: 1, sandboxMode: 'read-only' },
+            { label: 'pi-read', kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', count: 1, sandboxMode: 'read-only' },
             { label: 'codex-read', kind: 'cli-codex', count: 1, sandboxMode: 'read-only' },
           ],
           concurrency: 1,
@@ -7377,7 +7362,7 @@ describe('fanout-run.cjs — sandbox widening policy', () => {
         JSON.stringify({
           executors: [
             { label: 'vibe-read', kind: 'cli-mistral-vibe', model: 'deepseek-flash', count: 1, sandboxMode: 'read-only' },
-            { label: 'pi-write', kind: 'cli-pi', count: 1 },
+            { label: 'pi-write', kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', count: 1 },
           ],
           concurrency: 1,
         }),

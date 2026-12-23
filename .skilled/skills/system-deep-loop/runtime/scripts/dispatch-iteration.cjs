@@ -102,6 +102,7 @@ const {
 const { redactSecrets } = require('../lib/deep-loop/secret-redaction.cjs');
 const {
   ExecutorUnavailableError,
+  ModelRequiredError,
   buildLineageCommand,
   rotateLineageLog,
   sandboxWideningRefusal,
@@ -1320,13 +1321,15 @@ function main(argv) {
     throw error;
   }
 
-  // A missing executor binary, an artifact dir outside the git worktree and a focus file that
-  // cannot be read are all refused before any child spawns, and all are fixed by the operator's
-  // setup, so they exit as usage errors. Every other throw stays a crash with its stack.
+  // A missing executor binary, a missing model, an artifact dir outside the git worktree and
+  // a focus file that cannot be read are all refused before any child spawns, and all are
+  // fixed by the operator's setup, so they exit as usage errors. Every other throw stays a
+  // crash with its stack.
   try {
     return runDispatch(values);
   } catch (error) {
     if (error instanceof ExecutorUnavailableError
+      || error instanceof ModelRequiredError
       || error instanceof UsageError
       || error?.code === 'ARTIFACT_OUTSIDE_WORKTREE') {
       return usageExit(error.message);

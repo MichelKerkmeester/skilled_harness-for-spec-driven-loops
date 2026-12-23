@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.33.0
+version: 1.0.34.0
 ---
 
 # Skilled Bots
@@ -40,7 +40,7 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 ### What's Inside
 
 - **One file per bot.** Frontmatter sets the trigger, the executor, the budget, the isolation and the delivery. The body is the standing instruction for every run.
-- **Five executors.** `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. Only `cli-codex` can write. The others need `sandbox: read-only`.
+- **Five executors.** `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. Only `cli-codex` can write. The others need `sandbox: read-only`. `cli-opencode`, `cli-pi` and `cli-mistral-vibe` have no default model, so they need `runtime.model`.
 - **One guided setup.** `bots setup` takes a repository from nothing to a first bot and the drain job, then offers the terminal screen and each channel, every change after a typed yes.
 - **A live terminal screen.** `bots ui` draws every bot on one page and answers a needs-you item in place.
 - **Questions where you already are.** Telegram, Slack, Signal, WhatsApp, ntfy, Discord, Teams, webpush, SMS, email and Matrix can each carry a needs-you item and your answer.

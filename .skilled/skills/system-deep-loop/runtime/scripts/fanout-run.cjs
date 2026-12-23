@@ -255,6 +255,16 @@ class ExecutorUnavailableError extends Error {
   }
 }
 
+// A lineage of a kind without a default model that names none. The operator fixes it in the
+// setup, so the dispatcher reports it as a usage error too.
+class ModelRequiredError extends Error {
+  constructor(kind) {
+    super(`${kind} needs a model: it has no default, so name one with --model=<id> or the config's model field`);
+    this.name = 'ModelRequiredError';
+    this.code = 'INPUT_VALIDATION';
+  }
+}
+
 function agentPersonaBlock(agentName, repoRoot) {
   const personaPath = path.join(repoRoot, '.skilled', 'agents', `${agentName}.md`);
   let persona;
@@ -5163,7 +5173,7 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
     throw new ExecutorUnavailableError(`cli-opencode executor unavailable: ${error.message}`);
   }
 
-  const model = lineage.model || OPENCODE_DEFAULT_MODEL;
+  const model = requireLineageModel('cli-opencode', lineage);
   const opencodeEffort = pinReasoningEffortForModel(model, lineage.reasoningEffort);
   // Every headless mode runs with --auto, which approves any permission not explicitly
   // denied, MCP tools included. workspace-write adds an explicit external_directory deny,
@@ -5270,18 +5280,22 @@ function buildOpencodeLineageCommand(lineage, prompt, resolvedSandbox, resolvedP
 // asserts each one matches the fallback its packet documents, so the two cannot drift
 // apart again in silence.
 //
-// Both OpenCode majors share one fallback, so an unpinned lineage never depends on which
-// binary PATH happened to resolve. opencode-go serves DeepSeek V4.1 Flash under its bare id.
+// cli-opencode and cli-pi have none: they front many providers, so a default would pick the
+// account that pays. A lineage of either kind that names no model is refused.
 const CODEX_DEFAULT_MODEL = 'gpt-6-luna';
 const CLAUDE_DEFAULT_MODEL = 'claude-opus-4-8';
-const OPENCODE_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
+
+function requireLineageModel(kind, lineage) {
+  if (lineage.model) return lineage.model;
+  throw new ModelRequiredError(kind);
+}
 
 // Mirrors PI_SUPPORTED_MODELS in executor-config.ts. Pi is a provider
 // pass-through with no house model, so this synchronous duplicate keeps
 // command construction fail-closed without importing the TypeScript module.
 const PI_ALLOWED_MODELS = new Set([
-  // DeepSeek V4.1 Flash through opencode-go, the default pi model. The literal names its
-  // provider, so it maps to exactly one route.
+  // DeepSeek V4.1 Flash through opencode-go. The literal names its provider, so it maps to
+  // exactly one route.
   'opencode-go/deepseek-v4.1-flash',
   // Muse Ember 1.1 through opencode-go, declared in .pi/models.json because Pi's shipped
   // catalog lists only a deprecated free id for it.
@@ -5296,10 +5310,6 @@ const PI_ALLOWED_MODELS = new Set([
   // `${provider}/${model}` composes the full openrouter/<upstream>/<model> selector.
   'deepseek/deepseek-v4-flash-vision-exp',
 ]);
-// The fan-out default goes through opencode-go: Pi configures it and it has no machine-wide
-// request cap, so a wide fan-out never queues on its provider.
-const PI_DEFAULT_MODEL = 'opencode-go/deepseek-v4.1-flash';
-
 
 // Provider that fronts each allowlisted Pi model, captured from `pi --list-models`
 // (openai fronts the GPT-6 tunes; minimax fronts its own family; opencode-go fronts
@@ -5346,7 +5356,7 @@ function buildPiLineageCommand(lineage, prompt, resolvedSandbox, resolvedPermiss
   if (!isPiBinaryAvailable(options.env || process.env)) {
     throw new ExecutorUnavailableError('cli-pi executor unavailable: command -v pi failed');
   }
-  const model = lineage.model || PI_DEFAULT_MODEL;
+  const model = requireLineageModel('cli-pi', lineage);
   if (!PI_ALLOWED_MODELS.has(model)) {
     throw inputError(
       `cli-pi model '${model}' is not in the enforced allowlist: ${[...PI_ALLOWED_MODELS].join(', ')}`,
@@ -7524,10 +7534,9 @@ module.exports = {
   iterationNumbersOnDisk,
   CODEX_DEFAULT_MODEL,
   CLAUDE_DEFAULT_MODEL,
-  OPENCODE_DEFAULT_MODEL,
   PI_ALLOWED_MODELS,
-  PI_DEFAULT_MODEL,
   ExecutorUnavailableError,
+  ModelRequiredError,
   buildLineageCommand,
   sandboxWideningRefusal,
   buildInvocationFingerprintPayload,

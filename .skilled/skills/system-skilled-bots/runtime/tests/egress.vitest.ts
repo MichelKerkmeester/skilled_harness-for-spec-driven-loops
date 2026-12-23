@@ -847,7 +847,7 @@ function dispatchWorld(extraParent: NodeJS.ProcessEnv = {}) {
     root,
     marker: join(root, 'started.txt'),
     input: {
-      executor: parseExecutorConfig({ kind: 'cli-pi', sandboxMode: 'workspace-write', timeoutSeconds: 30 }),
+      executor: parseExecutorConfig({ kind: 'cli-pi', model: 'opencode-go/deepseek-v4.1-flash', sandboxMode: 'workspace-write', timeoutSeconds: 30 }),
       prompt: 'Print the proxy environment.',
       cwd,
       runId: 'egress-dispatch-run',

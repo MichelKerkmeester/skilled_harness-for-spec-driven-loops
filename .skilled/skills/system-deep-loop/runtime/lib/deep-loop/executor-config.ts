@@ -375,9 +375,6 @@ export const PI_SUPPORTED_MODELS = [
 ] as const;
 export type PiSupportedModel = typeof PI_SUPPORTED_MODELS[number];
 
-/** Stable rotation default: DeepSeek V4.1 Flash through opencode-go, which Pi configures and which carries no machine-wide request cap, so a wide fan-out never queues on its provider. */
-export const PI_DEFAULT_MODEL: PiSupportedModel = 'opencode-go/deepseek-v4.1-flash';
-
 /** True when `model` is in the enforced cli-pi allowlist. */
 export function isPiModelAllowed(model: string): model is PiSupportedModel {
   return (PI_SUPPORTED_MODELS as readonly string[]).includes(model);
@@ -595,6 +592,16 @@ export function parseExecutorConfig(raw: unknown): ExecutorConfig {
       issues: [{
         path: ['model'],
         message: `cli-mistral-vibe model '${config.model}' is not in the enforced allowlist: ${VIBE_SUPPORTED_MODELS.join(', ')}`,
+      }],
+    });
+  }
+
+  // These two front many providers, so a default would pick the account that pays.
+  if ((config.kind === 'cli-opencode' || config.kind === 'cli-pi') && config.model === null) {
+    throw new ExecutorConfigError({
+      issues: [{
+        path: ['model'],
+        message: `${config.kind} needs a model: it has no default, so name one with --model=<id> or the config's model field`,
       }],
     });
   }

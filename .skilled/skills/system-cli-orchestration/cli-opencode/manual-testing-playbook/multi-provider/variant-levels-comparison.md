@@ -1,7 +1,7 @@
 ---
 title: "CO-012 -- Effort levels (minimal/low/medium/high)"
 description: "This scenario validates the `#<level>` effort suffix for `CO-012`. It focuses on confirming the `opencode-go/deepseek-v4.1-flash` effort range (minimal through the skill-verified `high` default) maps to reasoning effort and produces materially different response depth between extremes."
-version: 1.4.18.0
+version: 1.4.19.0
 ---
 
 # CO-012 -- Effort levels (minimal/low/medium/high)
@@ -56,7 +56,7 @@ For full-spectrum validation, run the low/medium/high/xhigh sweep against `opena
 
 | Model | Effort range to sweep |
 |---|---|
-| `opencode-go/deepseek-v4.1-flash` | Reasoning model pinned to `#max` (its top thinking tier) by policy, and the deep-loop fan-out default. Treat any other value as unverified until smoke-tested. The reader confirms that `opencode models --standalone` lists the `opencode-go/` prefix of the model you pass to `-m` first. The `opencode-go/` route is the default route and needs its own login first (`opencode auth login opencode-go`) when the model listing is absent |
+| `opencode-go/deepseek-v4.1-flash` | Reasoning model pinned to `#max` (its top thinking tier) by policy. Treat any other value as unverified until smoke-tested. The reader confirms that `opencode models --standalone` lists the `opencode-go/` prefix of the model you pass to `-m` first. The `opencode-go/` route is the default route and needs its own login first (`opencode auth login opencode-go`) when the model listing is absent |
 | `openai/gpt-6-sol` | The level rides on the model id (`-m openai/gpt-6-sol#<level>`), mapping to OpenAI reasoning effort. Which levels it accepts is unverified on 2.3.2 |
 
 

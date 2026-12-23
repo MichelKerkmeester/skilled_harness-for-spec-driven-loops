@@ -137,7 +137,7 @@ The eight fail-closed rules live in [hard-rules.json](./hard-rules.json): `print
 7. Never put a key, dotenv content or a credential value in a prompt or a file in the checkout.
 8. Never set `VIBE_TOKEN_STORE=file` or `VIBE_TEST_DISABLE_KEYRING=1` on a Vibe dispatch. A private token copy forks the shared keychain sign-in and revokes it for every other run.
 9. Never dispatch Vibe from inside a Vibe run, and never rely on `vibe` as the process name a guard matches.
-10. Never make Vibe a default route. The `opencode-go/deepseek-v4.1-flash` route is the direct-dispatch default on cli-opencode and cli-pi and the deep-loop fan-out default for unpinned cli-opencode and cli-pi lineages.
+10. Never make Vibe a default route. The `opencode-go/deepseek-v4.1-flash` route is the direct-dispatch default on cli-opencode and cli-pi. A deep-loop lineage of either kind that names no model is refused.
 11. Never build a second Vibe adapter, a packet-local wrapper or a hub row inside this packet.
 
 ### ⚠️ ESCALATE IF

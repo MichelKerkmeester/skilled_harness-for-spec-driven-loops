@@ -6,7 +6,7 @@ trigger_phrases:
   - "cli-pi routing"
 importance_tier: normal
 contextType: general
-version: 1.0.3.0
+version: 1.0.4.0
 router_state: active
 skill_pointer: SKILL.md
 ---
@@ -53,9 +53,9 @@ loads before an intent selects it.
 The one machine-readable projection of the intent model above, written as `## MACHINE ROUTER` so every
 reader finds it. This section is the last in the file, and it holds the only pseudocode.
 
-The packet's deterministic routing detail: the fan-out fallback, the prerequisite probe, the loading levels, the provider-specific intent dictionaries and the call sequence that reads them.
+The packet's deterministic routing detail: the fan-out model rule, the prerequisite probe, the loading levels, the provider-specific intent dictionaries and the call sequence that reads them.
 
-> **Fan-out fallback:** a deep-loop lineage that pins no model runs **DeepSeek V4.1 Flash**. The family is named here on purpose, without a version or an effort tier, so this line does not go stale when the family ships a point release; the runner resolves the current id. A drift test keeps the two in the same family.
+> **No fan-out fallback:** a deep-loop lineage or bot on `cli-pi` that names no model is refused before anything starts. Pi fronts many providers, so a default would choose the account that pays.
 
 ### Prerequisite Detection
 

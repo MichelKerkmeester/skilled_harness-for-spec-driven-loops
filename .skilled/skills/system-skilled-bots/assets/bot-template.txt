@@ -25,6 +25,7 @@ trigger: {kind: manual}
 #     - {kind: event, source: clickup, events: [taskStatusUpdated], field: {path: history_items.0.after.status, equals: "code review"}}
 # Executor block. Pick a cli-* kind: native is refused, since its child inherits your full environment.
 # Only cli-codex can write. The others need sandbox: read-only.
+# cli-opencode, cli-pi and cli-mistral-vibe have no default model, so they need model as well.
 # Past kind, only model, reasoningEffort and serviceTier reach the executor; any other key is refused unknown-key.
 runtime: {kind: cli-codex}
 # Limits. Defaults: maxIterations 10, maxDurationMinutes 120, timeoutSeconds 900.

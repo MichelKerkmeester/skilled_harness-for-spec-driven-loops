@@ -433,7 +433,7 @@ describe('per-owner executor credentials', () => {
     writeBot(
       world,
       'opencode-ok',
-      ['---', 'id: opencode-ok', 'trigger: {kind: manual}', 'runtime: {kind: cli-opencode}', 'isolation: shared', 'sandbox: read-only', '---', 'Review the notes.', ''].join('\n'),
+      ['---', 'id: opencode-ok', 'trigger: {kind: manual}', 'runtime: {kind: cli-opencode, model: opencode-go/deepseek-v4.1-flash}', 'isolation: shared', 'sandbox: read-only', '---', 'Review the notes.', ''].join('\n'),
     );
     writeRoster(world, {
       schemaVersion: 2,

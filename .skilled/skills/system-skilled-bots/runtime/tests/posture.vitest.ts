@@ -17,7 +17,8 @@ import type { BotDefinition } from '../lib/definition.js';
 function definition(kind: string, sandbox: string | null, isolation: 'shared' | 'worktree' | null = 'shared') {
   return {
     posture: { isolation, sandbox, secrets: null, apps: null },
-    runtime: { kind },
+    // These two kinds have no default model, so a bot of either has to name one.
+    runtime: { kind, ...(kind === 'cli-opencode' || kind === 'cli-pi' ? { model: 'opencode-go/deepseek-v4.1-flash' } : {}) },
     budget: { ...DEFAULT_BUDGET },
   } satisfies Pick<BotDefinition, 'posture' | 'runtime' | 'budget'>;
 }
@@ -58,6 +59,14 @@ describe('posture matrix', () => {
       expect(verdict(kind, 'danger-full-access')).toBe('posture-unhonorable');
       // An undeclared sandbox resolves to workspace-write, which neither kind can honor.
       expect(verdict(kind, null)).toBe('posture-unhonorable');
+    }
+  });
+
+  it('refuses an OpenCode or Pi bot that names no model', () => {
+    for (const kind of ['cli-opencode', 'cli-pi']) {
+      const refused = validatePosture({ ...definition(kind, 'read-only'), runtime: { kind } }, defaultRepoConfig());
+      expect(refused).toMatchObject({ ok: false, reason: 'executor-config-invalid' });
+      if (!refused.ok) expect(refused.detail).toContain(`${kind} needs a model`);
     }
   });
 
