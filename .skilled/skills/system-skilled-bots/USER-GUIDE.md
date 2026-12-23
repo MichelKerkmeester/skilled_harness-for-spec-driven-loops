@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.151.0
+version: 1.2.152.0
 ---
 
 # Skilled Bots User Guide
@@ -3007,7 +3007,7 @@ Every row below is a line the CLI prints or an exit code it returns. Find your l
 | `bots: <id> refused before dispatch (skill-changed)` | a body differs from the digest the install or the last approved run pinned | `bots run <id>` by hand, or `bots enable <id>` |
 | `bots: <id> refused before dispatch (prompt-over-budget)` | the composed prompt is over its character bound, and the detail names the block and the count | shorten the body, drop a skill or shorten the request prompt |
 | `bots: <id> refused before dispatch (read-only-unconfined)` | a read-only OpenCode child would run a write action the repository's config does not deny | change the repository's OpenCode config |
-| `bots: <id> refused before dispatch (vibe-metered-key)` | off macOS a `cli-mistral-vibe` run would use a plain `MISTRAL_API_KEY`, which bills the Mistral API budget | set `metered: true` in the bot's `BOT.md` to choose that, or remove the key |
+| `bots: <id> refused before dispatch (vibe-metered-key)` | off macOS a `cli-mistral-vibe` run would use a plain `MISTRAL_API_KEY`, which bills the Mistral API budget. On macOS the run starts without that key and uses the Vibe sign-in instead | set `metered: true` in the bot's `BOT.md` to choose that, or remove the key |
 | `bots: <id> refused before dispatch (metered-key-in-run)` | the run's child would start with a metered provider key its executor reads, such as `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, and the detail names the key, never its value | remove the key from the job's environment, or set `metered: true` in the bot's `BOT.md` to choose metered billing |
 | `bots: <id> refused before dispatch (result-ledger-unbound)` | the result ledger could not be opened, and the detail names the reason | check the state root's authority folder |
 | `bots: <id> refused before dispatch (worktree-refused)` | the worktree could not be made and nothing was kept, and the detail names the reason. A queued request may name a `workCommit`, the commit its tree starts at. The detail is then `work-commit-unsupported` for a bot that is `shared`, has `deliver: pull-request` or delegates to a cloud. It names the commit or a path for a tree that was refused as `work-commit-missing`, `work-commit-unrelated` or `work-commit-instructions` | check the worktree base in `bots/config.json`. For a work commit fetch it, use `isolation: worktree` and queue a commit that shares history with the checkout and leaves its instruction files alone |

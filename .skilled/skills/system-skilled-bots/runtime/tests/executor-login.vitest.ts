@@ -273,7 +273,7 @@ describe('a login is proved by one round trip with HOME an empty folder', () => 
 // THE VIBE GUARD
 // ───────────────────────────────────────────────────────────────────
 
-describe('a Vibe run off macOS never bills a plain Mistral key unless the bot chose it', () => {
+describe('a Vibe run never uses a plain Mistral key unless the bot chose it', () => {
   const vibe = parseExecutorConfig({ kind: 'cli-mistral-vibe', model: 'deepseek-flash', sandboxMode: 'read-only', timeoutSeconds: 60 });
 
   function dispatchInput(platform: NodeJS.Platform, metered: boolean) {
@@ -305,6 +305,23 @@ describe('a Vibe run off macOS never bills a plain Mistral key unless the bot ch
     const outcome = await dispatchHeadless(dispatchInput('linux', true));
     expect(outcome.reason, JSON.stringify(outcome)).not.toBe(VIBE_METERED_KEY);
     expect(outcome.dispatched, JSON.stringify(outcome)).toBe(true);
+  }, 60_000);
+
+  it('starts the macOS child without the key, so the sign-in answers, and keeps it once the bot opts in', async () => {
+    const seen = join(tempDir('bots-vibe-seen-'), 'key');
+    const stub = JSON.stringify(join(STUB_VIBE, 'vibe-stub.cjs'));
+    const bin = fakeBin('vibe', `require('node:fs').writeFileSync(${JSON.stringify(seen)}, process.env.MISTRAL_API_KEY ? 'set' : 'absent');\nrequire(${stub});`);
+    const keySeen = async (metered: boolean) => {
+      const input = dispatchInput('darwin', metered);
+      input.parentEnv.PATH = `${bin}:${input.parentEnv.PATH}`;
+      const outcome = await dispatchHeadless(input);
+      expect(outcome.dispatched, JSON.stringify(outcome)).toBe(true);
+      // The caller's own environment is never changed.
+      expect(input.parentEnv.MISTRAL_API_KEY).toBe(MARKER);
+      return readFileSync(seen, 'utf8');
+    };
+    expect(await keySeen(false)).toBe('absent');
+    expect(await keySeen(true)).toBe('set');
   }, 60_000);
 
   it("refuses each metered key only where the kind's child would see it, and never once the bot opts in", () => {

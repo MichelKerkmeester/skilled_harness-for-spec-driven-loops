@@ -82,8 +82,9 @@ precheck: null
 # the run it recovers the interrupted one so it checks what already happened before it acts.
 # recovery: true
 # Default: false. true chooses metered billing for this bot: its run may then start with a metered provider key its
-# executor reads, such as ANTHROPIC_API_KEY or OPENAI_API_KEY, or off macOS a plain MISTRAL_API_KEY for
-# cli-mistral-vibe. Without it such a run is refused vibe-metered-key for Vibe and metered-key-in-run otherwise.
+# executor reads, such as ANTHROPIC_API_KEY or OPENAI_API_KEY, or a plain MISTRAL_API_KEY for cli-mistral-vibe.
+# Without it such a run is refused vibe-metered-key for Vibe and metered-key-in-run otherwise, except that a Vibe
+# run on macOS starts without the key and uses the Vibe sign-in.
 # metered: true
 # Default: true. A cli-codex run and a read-only cli-claude-code run start without your own CLI config, servers and
 # web search, and that Claude run has the tools Read, Grep and Glob alone. false gives those back to a bot that needs
