@@ -358,7 +358,8 @@ function main() {
     process.stdout.write(total ? 'RESULT: FAILED\n' : 'RESULT: PASSED\n');
   }
 
-  process.exit(total ? 1 : 0);
+  // process.exit() drops output that a slow reader has not taken yet, the verdict line included.
+  process.exitCode = total ? 1 : 0;
 }
 
 module.exports = {
