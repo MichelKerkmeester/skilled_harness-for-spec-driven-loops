@@ -1,0 +1,25 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/012-vibe-bot-sign-in",
+  "description": "Vibe bots sign in on macOS without an exported Mistral key",
+  "keywords": [
+    "vibe",
+    "bots",
+    "sign",
+    "macos",
+    "without",
+    "exported",
+    "mistral",
+    "key"
+  ],
+  "lastUpdated": "2026-12-23T17:50:53.896Z",
+  "specId": "012",
+  "folderSlug": "vibe-bot-sign-in",
+  "parentChain": [
+    "system-skilled-bots"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "23-12-26_18-50__a-vibe-bot-on-macos-starts-without-an-exported.md"
+  ]
+}

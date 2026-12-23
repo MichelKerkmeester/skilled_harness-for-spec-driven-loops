@@ -1469,6 +1469,10 @@ async function dispatchInLineage(input: DispatchInput, lineageDir: string | null
   const guardEnv = buildGuardEnv(input.parentEnv, input.runId);
   // With egress off, no child inherits an operator proxy variable it was never switched onto.
   for (const key of PROXY_ENV_KEYS) delete guardEnv[key];
+  // An exported key wins over Vibe's keychain sign-in, so a stale key in the shell would fail a run the sign-in can answer.
+  if (input.executor.kind === 'cli-mistral-vibe' && (input.platform ?? process.platform) === 'darwin' && input.metered !== true) {
+    delete guardEnv.MISTRAL_API_KEY;
+  }
   const started = Date.now();
   let built: BuiltCommand;
   try {
@@ -1715,8 +1719,8 @@ const LOGIN_FAILURE_PATTERN = /not logged in|not authenticated|please run \/logi
  * The metered provider keys that would reach a child of one kind from an environment.
  *
  * Only a key the deep-loop allowlist admits for the kind counts, so a key no child of that kind
- * can read bills nothing. On macOS Vibe's own sign-in key replaces a plain `MISTRAL_API_KEY`, so
- * that key counts only off macOS.
+ * can read bills nothing. On macOS the dispatch drops a plain `MISTRAL_API_KEY` from a Vibe child
+ * unless the bot chose metered billing, so that key counts only off macOS.
  *
  * @returns The key names, in list order, empty when none would reach the child.
  */
