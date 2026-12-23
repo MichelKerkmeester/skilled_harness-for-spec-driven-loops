@@ -137,13 +137,15 @@ function isLocalCommandOutput(entry) {
 }
 
 // The store writes one line per content block, so a message that thinks and then
-// makes two tool calls is three assistant lines under one message id, with both
-// results after the last. Read as three turns, the first call would look
-// unanswered and the whole session would be refused, so consecutive lines of
-// one message are joined back into the single turn the model produced.
+// makes two tool calls is three assistant lines under one message id. A tool can
+// also finish while the message is still streaming, and its result then sits
+// between two of those lines. Read as separate turns, a call would look
+// unanswered and a later result would belong to no turn, so every line of one
+// message is joined back into the single turn the model produced, with the
+// results after it. Operator text ends the turn.
 function recordsFromEntries(entries) {
   const records = [];
-  let openMessageId = null;
+  let open = null;
   entries.forEach((entry, index) => {
     if (!entry || typeof entry !== 'object') return;
     if (entry.isSidechain === true || entry.isMeta === true || entry.isCompactSummary === true) return;
@@ -154,20 +156,20 @@ function recordsFromEntries(entries) {
       const content = assistantBlocks(entry?.message?.content);
       if (content.length === 0) return;
       const messageId = typeof entry?.message?.id === 'string' && entry.message.id ? entry.message.id : null;
-      const previous = records[records.length - 1];
-      if (messageId !== null && messageId === openMessageId && previous?.role === 'assistant') {
-        previous.content.push(...content);
+      if (messageId !== null && messageId === open?.messageId) {
+        open.record.content.push(...content);
         return;
       }
-      records.push({ id, role: 'assistant', timestamp, content });
-      openMessageId = messageId;
+      const record = { id, role: 'assistant', timestamp, content };
+      records.push(record);
+      open = { messageId, record };
       return;
     }
 
     if (entry.type === 'user') {
       if (isLocalCommandOutput(entry)) return;
       const added = userRecords(entry, index, timestamp);
-      if (added.length > 0) openMessageId = null;
+      if (added.some((record) => record.role !== 'toolResult')) open = null;
       records.push(...added);
     }
   });

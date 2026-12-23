@@ -4,8 +4,10 @@
 // Readers hand over neutral entries in the store's own order. This module
 // owns the one entry-list contract those entries become: stable ids, a
 // zero-based sequence, an ISO timestamp, role-discriminated content blocks,
-// and the tool-call/result pairing rule. A pairing defect fails the whole
-// read so a caller never receives a partial conversation.
+// and the tool-call/result pairing rule. A result that is duplicated, orphaned
+// or filed under the wrong call fails the whole read, because the order can no
+// longer be trusted. A call without a result does not: the store never recorded
+// one, and everything else in the session is still whole.
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. CONSTANTS
@@ -18,7 +20,6 @@ export const PROJECTION_ERRORS = Object.freeze({
   ORPHAN_TOOL_RESULT: 'ORPHAN_TOOL_RESULT',
   DUPLICATE_TOOL_RESULT: 'DUPLICATE_TOOL_RESULT',
   MISMATCHED_TOOL_RESULT: 'MISMATCHED_TOOL_RESULT',
-  INCOMPLETE_TOOL_RESULTS: 'INCOMPLETE_TOOL_RESULTS',
 });
 
 const ROLES = new Set(['user', 'assistant', 'toolResult']);
@@ -147,8 +148,8 @@ function checkedRecord(record) {
 // The order is the store's order. An assistant entry owns the tool results that
 // immediately follow it; a result that arrives without that owner, twice, or
 // under a call id the owner never made is a broken projection, not a skippable
-// line. A turn still streaming at the end of the file is the one incomplete
-// case that is accepted, because its result may not be written yet.
+// line. A call without a result is accepted anywhere: at the end of the file the
+// result may not be written yet, and earlier the run was cut off before it was.
 export function projectEntries(records) {
   if (!Array.isArray(records)) return fail(PROJECTION_ERRORS.INVALID_ENTRY);
 
@@ -219,9 +220,6 @@ export function projectEntries(records) {
       cursor += 1;
     }
 
-    if (seenResults.size !== expected.size && cursor < records.length) {
-      return fail(PROJECTION_ERRORS.INCOMPLETE_TOOL_RESULTS);
-    }
     index = cursor - 1;
   }
 

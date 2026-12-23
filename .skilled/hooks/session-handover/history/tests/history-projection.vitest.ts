@@ -99,26 +99,26 @@ describe('tool pairing', () => {
     expect(code).toBe('MISMATCHED_TOOL_RESULT');
   });
 
-  it('rejects incomplete results in the middle of a live branch', () => {
-    const code = errorCode(() =>
-      projectHistoryEntries([
-        entry({
-          id: 'incomplete',
-          role: 'assistant',
-          sequence: 0,
-          content: [
-            { type: 'toolCall', id: 'call-1', name: 'read_file', arguments: {} },
-            { type: 'toolCall', id: 'call-2', name: 'read_file', arguments: {} },
-          ],
-        }),
-        entry({ id: 'result-1', role: 'toolResult', sequence: 1, toolCallId: 'call-1' }),
-        entry({ id: 'after', role: 'user', sequence: 2 }),
-      ]),
-    );
-    expect(code).toBe('INCOMPLETE_TOOL_RESULTS');
+  it('keeps a turn in the middle of a live branch and names the call without a result', () => {
+    const items = projectHistoryEntries([
+      entry({
+        id: 'incomplete',
+        role: 'assistant',
+        sequence: 0,
+        content: [
+          { type: 'toolCall', id: 'call-1', name: 'read_file', arguments: {} },
+          { type: 'toolCall', id: 'call-2', name: 'read_file', arguments: {} },
+        ],
+      }),
+      entry({ id: 'result-1', role: 'toolResult', sequence: 1, toolCallId: 'call-1' }),
+      entry({ id: 'after', role: 'user', sequence: 2 }),
+    ]);
+    expect(items.map((item) => item.id)).toEqual(['incomplete', 'after']);
+    expect(items[0]).toMatchObject({ metadata: { failed: false, callsWithoutResult: ['call-2'] } });
+    expect(items[0]).not.toHaveProperty('interruptedByRestore');
   });
 
-  it('keeps a saved incomplete exchange only under the restore option', () => {
+  it('keeps an unfinished last exchange only under the restore option', () => {
     const entries = [
       entry({
         id: 'restored',
@@ -126,12 +126,11 @@ describe('tool pairing', () => {
         sequence: 0,
         content: [{ type: 'toolCall', id: 'call-1', name: 'read_file', arguments: {} }],
       }),
-      entry({ id: 'after', role: 'user', sequence: 1 }),
     ];
 
-    expect(() => projectHistoryEntries(entries)).toThrow(HistoryProjectionError);
+    expect(projectHistoryEntries(entries)).toHaveLength(0);
     const restored = projectHistoryEntries(entries, { recoverIncomplete: true });
-    expect(restored).toHaveLength(2);
+    expect(restored).toHaveLength(1);
     expect(restored[0]).toMatchObject({ id: 'restored', kind: 'modelTurn', interruptedByRestore: true });
   });
 });

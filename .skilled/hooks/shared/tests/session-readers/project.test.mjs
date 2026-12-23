@@ -98,12 +98,23 @@ test('a duplicate tool call is rejected', () => {
   assert.deepEqual(result, { ok: false, reason: PROJECTION_ERRORS.DUPLICATE_TOOL_CALL });
 });
 
-test('an incomplete tool turn in the middle of a list is rejected', () => {
+test('a call without a result in the middle of a list keeps the whole session', () => {
+  const result = projectEntries([
+    record('a1', 'assistant', ['call-1', 'call-2'].map((id) => toolCallBlock({ id, name: 'read', arguments: {} }))),
+    record('r1', 'toolResult', [textBlock('once')], { toolCallId: 'call-1' }),
+    record('u1', 'user', [textBlock('Interrupting.')]),
+  ]);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.items.map((item) => item.id), ['a1', 'r1', 'u1']);
+});
+
+test('a result that arrives after the next turn started is still rejected', () => {
   const result = projectEntries([
     record('a1', 'assistant', [toolCallBlock({ id: 'call-1', name: 'read', arguments: {} })]),
     record('u1', 'user', [textBlock('Interrupting.')]),
+    record('r1', 'toolResult', [textBlock('late')], { toolCallId: 'call-1' }),
   ]);
-  assert.deepEqual(result, { ok: false, reason: PROJECTION_ERRORS.INCOMPLETE_TOOL_RESULTS });
+  assert.deepEqual(result, { ok: false, reason: PROJECTION_ERRORS.ORPHAN_TOOL_RESULT });
 });
 
 test('a tool turn still streaming at the end of the file is accepted', () => {
