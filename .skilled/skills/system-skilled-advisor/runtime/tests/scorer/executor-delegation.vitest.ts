@@ -36,6 +36,7 @@ interface DelegationFixture {
   readonly version: number;
   readonly cases: readonly DelegationCase[];
   readonly promptImprovementCases?: readonly DelegationCase[];
+  readonly plainNameCases?: readonly DelegationCase[];
 }
 
 interface PythonRow {
@@ -141,6 +142,15 @@ describe('executor-delegation resolver (pure detector)', () => {
     expect(decision).not.toBeNull();
     expect(decision?.action).toBe('route');
     expect(decision?.executorSkillId).toBe('cli-mistral-vibe');
+  });
+
+  it('routes a request that asks or uses vibe by name, and leaves the design word alone', () => {
+    for (const prompt of ['ask vibe to write the tests', 'use vibe to review this']) {
+      expect(resolveExecutorDelegation(prompt, table)?.executorSkillId, prompt).toBe('cli-mistral-vibe');
+    }
+    for (const prompt of ['use vibe colors for the hero', 'ask vibe questions during the user interview']) {
+      expect(resolveExecutorDelegation(prompt, table), prompt).toBeNull();
+    }
   });
 
   it('keeps a named cli-opencode executor when the prompt also names a mistral model', () => {
@@ -326,7 +336,11 @@ describe('executor-delegation shared fixture (TS native + Python parity)', () =>
     ).toEqual([]);
   }, 60_000);
 
-  it('routes every prompt-improvement fixture case to its expected top-1 on both scorers', (context) => {
+  // These sets stay out of `cases`, because the scorer baseline counts that set.
+  it.each([
+    ['prompt-improvement', fixture.promptImprovementCases ?? [], 7],
+    ['plain-name', fixture.plainNameCases ?? [], 17],
+  ] as const)('routes every %s fixture case to its expected top-1 on both scorers', (label, cases, floor, context) => {
     if (!pythonReachable()) {
       if (REQUIRE_PYTHON) {
         throw new Error(
@@ -337,8 +351,7 @@ describe('executor-delegation shared fixture (TS native + Python parity)', () =>
       context.skip();
       return;
     }
-    const cases = fixture.promptImprovementCases ?? [];
-    expect(cases.length).toBeGreaterThanOrEqual(7);
+    expect(cases.length).toBeGreaterThanOrEqual(floor);
     const python = runPython(cases.map((entry) => entry.prompt));
     const pythonByPrompt = new Map(python.map((row) => [row.prompt, row.top ?? NONE]));
     const mismatches: string[] = [];
@@ -349,7 +362,7 @@ describe('executor-delegation shared fixture (TS native + Python parity)', () =>
         mismatches.push(`${entry.id}: expected=${entry.expectedTop} ts=${tsTop} python=${pyTop}`);
       }
     }
-    expect(mismatches, `Prompt-improvement parity mismatches:\n  ${mismatches.join('\n  ')}`).toEqual([]);
+    expect(mismatches, `${label} parity mismatches:\n  ${mismatches.join('\n  ')}`).toEqual([]);
   }, 60_000);
 });
 

@@ -181,7 +181,9 @@
     "bots list",
     "list my bots",
     "bots show",
-    "bot timeline"
+    "bot timeline",
+    "stop the bot",
+    "stop my bot"
   ],
   "derived": {
     "trigger_phrases": [

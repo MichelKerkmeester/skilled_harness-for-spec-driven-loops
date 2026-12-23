@@ -27,9 +27,14 @@ const HUB = '../../../../bin/lib/compiled-routing/009-parent-hub-rollout/011-sys
 const { loadSnapshot } = require(`${HUB}/harness/build-artifacts.cjs`);
 const { evaluateRoute } = require(`${HUB}/lib/router.cjs`);
 
-function packetFor(prompt: string): string | undefined {
+function packetsFor(prompt: string): string[] {
   const decision = evaluateRoute(loadSnapshot().snapshot, { prompt }).decision;
-  return decision.route?.targets?.[0]?.destinationId?.packetId;
+  const targets: Array<{ destinationId: { packetId: string } }> = decision.route?.targets ?? [];
+  return targets.map((target) => target.destinationId.packetId);
+}
+
+function packetFor(prompt: string): string | undefined {
+  return packetsFor(prompt)[0];
 }
 
 describe('bots hub routing', () => {
@@ -39,6 +44,34 @@ describe('bots hub routing', () => {
 
   it('sends bots run with a bot name to the run mode', () => {
     expect(packetFor('bots run my-bot')).toBe('skilled-bot-execution');
+  });
+
+  it.each([
+    ['stop the bot', 'skilled-bot-execution'],
+    ['stop my bot', 'skilled-bot-execution'],
+    ['stop the nightly-digest bot', 'skilled-bot-execution'],
+    ['set up a bot', 'skilled-bot-creation'],
+    ['set up a nightly digest bot that posts to telegram', 'skilled-bot-creation'],
+    ['why did my bot fail last night', 'skilled-bot-status'],
+    ['my bot failed', 'skilled-bot-status'],
+    ['the triage bot did not run', 'skilled-bot-status'],
+  ])('sends the plain request "%s" to %s alone', (prompt, packet) => {
+    expect(packetsFor(prompt)).toEqual([packet]);
+  });
+
+  // The new words share a verb or an outcome with these requests, so each one must keep the
+  // mode it had, and a request that names no bot must keep none.
+  it.each([
+    ['pause the bot', ['skilled-bot-scheduling']],
+    ['run the bot that failed', ['skilled-bot-execution']],
+    ['stop the bot run', ['skilled-bot-execution']],
+    ['stop the bot schedule', ['skilled-bot-scheduling']],
+    ['stop the robot vacuum script', []],
+    ['the robot did not run its cleaning cycle', []],
+    ['the chatbot did not run on mobile', []],
+    ['the request failed', []],
+  ])('keeps the route of "%s"', (prompt, packets) => {
+    expect(packetsFor(prompt)).toEqual(packets);
   });
 });
 

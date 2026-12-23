@@ -44,3 +44,8 @@
 {"id":"golden-design-screen-mockup","prompt":"Make a screen mockup of the onboarding flow","tier":"top1","expectedSkillAny":["sk-code"],"priority":"P1","notes":"screen design belongs to sk-code frontend, not the sk-design hub"}
 {"id":"golden-design-flowchart","prompt":"design a flowchart of the refund process","tier":"top1","expectedSkillAny":["sk-design"],"priority":"P1","notes":"the bare design keyword left sk-design, so diagram requests rest on their own phrases"}
 {"id":"golden-design-bar-chart","prompt":"design a bar chart of weekly signups","tier":"top1","expectedSkillAny":["sk-design"],"priority":"P1","notes":"chart requests stay on sk-design"}
+{"id":"golden-cli-ask-vibe","prompt":"ask vibe to write the tests","tier":"top1","expectedSkillAny":["system-cli-orchestration"],"expectedMode":"cli-mistral-vibe","priority":"P1","notes":"Vibe is asked by its plain name. The bare word vibe stays design language."}
+{"id":"golden-cli-use-pi","prompt":"use pi to review this","tier":"top1","expectedSkillAny":["system-cli-orchestration"],"expectedMode":"cli-pi","priority":"P1","notes":"Pi is asked by its plain name."}
+{"id":"golden-design-deepseek-colors","prompt":"use deepseek colors in the chart","tier":"top1","expectedSkillAny":["sk-design"],"priority":"P1","notes":"The name without a task behind it is no request for a CLI."}
+{"id":"golden-bots-stop","prompt":"stop my bot before it posts again","tier":"top1","expectedSkillAny":["system-skilled-bots"],"expectedMode":"skilled-bot-execution","priority":"P1"}
+{"id":"golden-bots-did-not-run","prompt":"the triage bot did not run","tier":"top1","expectedSkillAny":["system-skilled-bots"],"expectedMode":"skilled-bot-status","priority":"P1"}
