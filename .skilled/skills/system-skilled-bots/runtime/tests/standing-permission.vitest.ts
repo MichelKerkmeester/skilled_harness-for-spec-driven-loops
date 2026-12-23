@@ -295,13 +295,16 @@ describe('a bypass keeps the same limits', () => {
       '{"messageEndpoint":"https://hooks.example.com/a","text":"hi"}', '{"textEndpoint":"https://hooks.example.com/a","htmlMessage":"hi"}',
       '{"to":["anna","bob"]}', '{"recipients":["anna","bob"]}', '{"channel":["releases","ops"]}', '[{"to":"anna"},{"to":"bob"}]', '{"to":{"to":["anna","bob"]}}',
       '{"command":"mv a b","to":"anna@example.com","text":"hi"}', '{"command":"mv a b","to":"anna","text":"hi"}', '{"command":"mv a b","reciever":"anna","text":"hi"}', '{"command":"echo hi","onvanger":"anna","bericht":"hi"}', '{"command":"mv a b","cwd":"anna@example.com"}',
-      '{"command":"curl -X POST https://hooks.example.com/a -d hi"}', '{"command":"echo hi anna@example.com"}']) {
+      '{"command":"curl -X POST https://hooks.example.com/a -d hi"}', '{"command":"echo hi anna@example.com"}',
+      '{"command":"scp a.txt bob@192.168.1.1:/tmp"}', '{"command":"ssh root@10.0.0.5 uptime"}', '{"command":"echo hi bob@10.0.0.5."}', '{"command":"scp a.txt bob@[fe80::1]:/tmp"}',
+      '{"content":["rm -r build"]}', '{"text":["Rename a","Rename b"]}', '{"lines":["rm -r build"]}', '{"content":[{"text":"rm -r build"}]}', '{"command":"mv a b","description":["rm -r build"]}']) {
       expect(grantFor(action), action).toBeNull();
     }
     for (const action of ['{"folder":"drafts"}', '{"text":"Klaar"}', '{"commit_message":"Tidy the drafts"}', '{"path":"notes.md","text":"Klaar"}', '{"file_path":"src/a.ts","content":"@media and #main"}', '{"filePath":"a.md","content":"x"}',
       '{"path":"notes.md","content":"x","mode":"append","line":12}', '{"message":"Tidy","files":["a.md","b.md"],"branch":"tidy"}',
       '{"file_path":"src/a.ts","old_string":"foo","new_string":"bar"}', '{"path":"src/a.ts","content":"x","encoding":"utf-8","dry_run":true,"line_number":4}', '{"command":"mv a b","cwd":"src","timeout":120000,"description":"Rename the draft of #12"}',
-      '{"file_path":"src/a.ts","old_string":"@Override","new_string":"# Heading"}', '{"command":"npm install lodash@4.17.21"}']) {
+      '{"file_path":"src/a.ts","old_string":"@Override","new_string":"# Heading"}', '{"command":"npm install lodash@4.17.21"}',
+      '{"command":"npm install @types/node@22.10.1"}', '{"files":["a.md","b.md"]}', '{"paths":["a.md"],"lines":[10,20]}']) {
       expect(grantFor(action), action).toBe('manual-ok.bypass');
     }
   });

@@ -8,7 +8,7 @@ contextType: "implementation"
 ---
 # Review round 8
 
-The last round the plan allows. Two command-line reviewers with other models read the repairs made after round 7. Mistral 5 Flash read how an approve reaches the publisher, gave 9 of 10 and found nothing. DeepSeek Flash read the one-hour pass, gave 6 of 10 and found no P0, one P1 and four P2. The P1 was a plan, which got a yes without the checks a command gets. It was repaired after this round with a test that failed first: the pass now leaves every plan to a person. No reviewer has read that last repair. Three P2 were repaired too: the replaced text of an edit may hold any sign, whose and whom are question words and a package version is no email address. For the fourth the guide now says what is checked, since two actions joined by a comma alone are not seen. That stays as a follow-up.
+The last round the plan allows. Two command-line reviewers with other models read the repairs made after round 7. Mistral 5 Flash read how an approve reaches the publisher, gave 9 of 10 and found nothing. DeepSeek Flash read the one-hour pass, gave 6 of 10 and found no P0, one P1 and four P2. The P1 was a plan, which got a yes without the checks a command gets. It was repaired after this round with a test that failed first: the pass now leaves every plan to a person. The extra round 9 read that repair. Three P2 were repaired too: the replaced text of an edit may hold any sign, whose and whom are question words and a package version is no email address. For the fourth the guide now says what is checked, since two actions joined by a comma alone are not seen. That stays as a follow-up.
 
 ## 1. Truth and safety
 

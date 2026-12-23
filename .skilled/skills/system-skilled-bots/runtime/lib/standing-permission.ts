@@ -151,6 +151,8 @@ interface ShownAction {
 interface LeafValue {
   text: string;
   field: string | null;
+  /** Whether it is a text that stands in a list, at any depth. */
+  isListedText: boolean;
 }
 
 /**
@@ -161,18 +163,18 @@ function readLeaves(value: unknown): { texts: string[]; names: string[]; values:
   const texts: string[] = [];
   const names: string[] = [];
   const values: LeafValue[] = [];
-  const open: { value: unknown; field: string | null }[] = [{ value, field: null }];
+  const open: { value: unknown; field: string | null; isListed: boolean }[] = [{ value, field: null, isListed: false }];
   while (open.length > 0) {
-    const next = open.pop() as { value: unknown; field: string | null };
+    const next = open.pop() as { value: unknown; field: string | null; isListed: boolean };
     if (typeof next.value !== 'object' || next.value === null) {
       const text = String(next.value);
-      values.push({ text, field: next.field });
+      values.push({ text, field: next.field, isListedText: next.isListed && typeof next.value === 'string' });
       texts.push(text);
       continue;
     }
     const isList = Array.isArray(next.value);
     for (const [name, inner] of Object.entries(next.value).reverse()) {
-      open.push({ value: inner, field: isList ? next.field : name });
+      open.push({ value: inner, field: isList ? next.field : name, isListed: next.isListed || isList });
       if (isList) continue;
       names.push(name);
       texts.push(name);
@@ -192,6 +194,9 @@ const SENT_TEXT_FIELD = /^(?:messages?|commit message|text|body|subject|content|
 /** The whole names of fields that say how or where a file is written. */
 const EDIT_FIELD = /^(?:files?|file ?names?|(?:file ?)?paths?|folder|directory|mode|lines?|line ?numbers?|branch|encoding|dry ?run|(?:old|new) ?string)$/i;
 
+/** The whole names of fields that may hold a list of texts, since a list of files is no list of steps. */
+const FILE_LIST_FIELD = /^(?:files?|file ?names?|(?:file ?)?paths?)$/i;
+
 /** The whole names of fields that say how a command beside them runs. */
 const COMMAND_FIELD = /^(?:cwd|timeout|description)$/i;
 
@@ -201,7 +206,8 @@ const FREE_TEXT_FIELD = /^(?:(?:old|new) ?string|description)$/i;
 /**
  * Whether details may do what the bypass never answers, which the question may leave out. Every field must have a name
  * of the two lists. A receiver can be misspelt, foreign or called anything, so a list of receivers would miss one. A
- * place outside the text itself and a value that names a payment or a kind with no later gate ask as well. The letters
+ * place outside the text itself and a value that names a payment or a kind with no later gate ask as well. So does a
+ * list of texts other than files, because it reads as the steps of a plan under another name. The letters
  * are not judged, since a text for people may be in any language.
  *
  * @param isBesideCommand - Whether the fields stand beside a command, which may have fields of its own.
@@ -211,14 +217,15 @@ function namesAlwaysAsked(details: unknown, isBesideCommand = false): boolean {
   const isText = (name: string): boolean => SENT_TEXT_FIELD.test(fieldWords(name));
   const isKnown = (name: string): boolean => isText(name) || EDIT_FIELD.test(fieldWords(name)) || (isBesideCommand && COMMAND_FIELD.test(name));
   if (!names.every(isKnown)) return true;
-  return values.some(({ text, field }) => {
+  return values.some(({ text, field, isListedText }) => {
+    if (isListedText && field !== null && !FILE_LIST_FIELD.test(fieldWords(field))) return true;
     if (field === null || (!isText(field) && !FREE_TEXT_FIELD.test(fieldWords(field)) && namesPlace(text))) return true;
     return mentionedKinds(text.replaceAll('[', ' ')).some((each) => each === 'pay' || isUngatedActionKind(each));
   });
 }
 
-/** An address of the web or of a mailbox in a command. Other marks of a place, such as `@{u}` or `lodash@4.17.21`, are common in one. */
-const COMMAND_PLACE = /:\/\/|[^\s@]@(?:[a-z0-9-]+\.)+[a-z]/i;
+/** An address of the web, of a mailbox or of a person at an IP number in a command. Other marks of a place, such as `@{u}` or `lodash@4.17.21`, are common in one. */
+const COMMAND_PLACE = /:\/\/|[^\s@]@(?:(?:[a-z0-9-]+\.)+[a-z]|\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-f]*:)/i;
 
 /** Read the stored text of an action. Only a text that is whole JSON shows what the bot wrote. */
 function readShownAction(action: string | null): ShownAction {

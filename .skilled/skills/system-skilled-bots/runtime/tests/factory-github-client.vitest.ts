@@ -521,6 +521,22 @@ describe('a failed read', () => {
 // ───────────────────────────────────────────────────────────────────
 
 describe('odd answers', () => {
+  it('takes a new connection for every request, so none meets one the server closed during a long run', async () => {
+    const sockets = new Set<unknown>();
+    let asked = 0;
+    const api = await oddApi((response) => {
+      asked += 1;
+      sockets.add(response.req.socket);
+      json(response, 200, []);
+    });
+    const github = client(api);
+
+    for (let read = 0; read < 3; read += 1) await github.latestComments(1);
+
+    expect(asked).toBeGreaterThanOrEqual(3);
+    expect(sockets.size).toBe(asked);
+  });
+
   it('reads a cut-off answer as github-unavailable, on the mint too', async () => {
     const api = await oddApi((response) => cutOff(response, 201));
     expect(await client(api).createPull({ head: 'x', base: 'main', title: 'A', body: 'B' })).toMatchObject({ ok: false, reason: 'github-unavailable' });
