@@ -7,7 +7,7 @@ trigger_phrases:
   - "bots inbox"
   - "/bots:status"
   - "which bots are installed"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Status and inbox report (bots status, bots inbox)
@@ -38,7 +38,7 @@ After the listener lines and before the notes, `bots status` prints one tab-sepa
 
 ### launchctl print
 
-For each installed label, status reads `launchctl print` through the installer's seam. Its man page says the output is not API, so the reader takes only the state, the run count and the last exit code, skips every line it does not know and answers `unknown` for a field it cannot read. It never guesses a healthy or failed job from output it does not understand. An installed intake whose last exit code is non-zero adds `note: intake:<provider> is loaded and its last run exited with code <n>` after the listener rows. A successful intake run adds no note.
+For each installed label, status reads `launchctl print` through the installer's seam. Its man page says the output is not API, so the reader takes only the state, the run count and the last exit code, skips every line it does not know and answers `unknown` for a field it cannot read. It never guesses a healthy or failed job from output it does not understand. An installed intake whose last exit code is non-zero adds `note: intake:<provider> is loaded and its last run exited with code <n>` after the listener rows. A successful intake run adds no note. An installed ClickUp intake whose last poll was refused adds `note: intake:clickup last poll refused <reason> at <time>` until a poll succeeds.
 
 ### Checkout Paths
 

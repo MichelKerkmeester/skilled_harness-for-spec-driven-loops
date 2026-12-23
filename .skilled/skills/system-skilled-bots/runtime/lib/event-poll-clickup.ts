@@ -8,7 +8,7 @@
 // passes in, the token travels only in the Authorization header, and a
 // failed pass queues nothing and leaves the cursor where it was.
 
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { writeStateAtomic } from '../../../system-deep-loop/runtime/lib/deep-loop/atomic-state.js';
@@ -29,8 +29,14 @@ import type { SecretStoreOptions } from './secrets.js';
 /** The ClickUp REST base every request is built on. */
 export const CLICKUP_API_BASE = 'https://api.clickup.com/api/v2';
 
-/** The pages of the task list one pass reads at most. */
-export const POLL_PAGE_LIMIT = 5;
+/**
+ * The pages one listing reads at most. A list of more than one page is read
+ * twice, so the largest pass takes about 150 requests and can wait for a 429.
+ */
+export const POLL_PAGE_LIMIT = 50;
+
+/** The listings one pass takes at most before a list that keeps changing fails the pass. */
+export const POLL_LISTING_LIMIT = 10;
 
 /** The tasks ClickUp returns on a full page. */
 export const POLL_PAGE_SIZE = 100;
@@ -49,6 +55,9 @@ export const POLL_RETRY_AFTER_MAX_SECONDS = 60;
 
 /** A ClickUp team id: 1 to 20 digits. */
 export const CLICKUP_TEAM_ID_PATTERN = /^[0-9]{1,20}$/;
+
+/** The failure word of a pass that read its last allowed page and found it full. */
+const PAGE_LIMIT_WORD = 'page-limit';
 
 /** The part of a response the fetcher reads. */
 export interface PollResponse {
@@ -173,6 +182,64 @@ function writePollCursor(path: string, cursor: number): void {
   writeStateAtomic(path, { schemaVersion: 1, cursor });
 }
 
+/** The last pass that was refused, as the status read shows it. */
+export interface PollRefusal {
+  /** The refusal's reason code. */
+  reason: string;
+  /** When the pass was refused, as an ISO instant. */
+  at: string;
+}
+
+/**
+ * The file the last refused poll pass is kept in until a pass succeeds.
+ *
+ * It names no team, so a pass for a newly installed team clears the refusal
+ * of the one it replaced.
+ *
+ * @param stateRoot - The user-level state root.
+ * @param identity - The repository identity the poll belongs to.
+ * @returns The refusal file path.
+ */
+export function pollRefusalFile(stateRoot: string, identity: string): string {
+  return join(identityStatePaths(stateRoot, identity).base, 'intake-poll', 'clickup-refusal.json');
+}
+
+/**
+ * The refusal of the last poll pass, which the status read prints.
+ *
+ * @param stateRoot - The user-level state root.
+ * @param identity - The repository identity the poll belongs to.
+ * @returns The refusal, or null when the last pass succeeded, none ran or the file does not read.
+ */
+export function readPollRefusal(stateRoot: string, identity: string): PollRefusal | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(pollRefusalFile(stateRoot, identity), 'utf8'));
+  } catch {
+    return null;
+  }
+  if (!isPlainObject(parsed) || parsed.schemaVersion !== 1) return null;
+  const { reason, at } = parsed;
+  // Both values are printed, so only the shapes a pass writes are taken from the file.
+  if (typeof reason !== 'string' || !/^[a-z0-9-]{1,64}$/.test(reason)) return null;
+  if (typeof at !== 'string' || !/^[0-9TZ:.-]{1,32}$/.test(at)) return null;
+  return { reason, at };
+}
+
+/** Keep a refused pass for the status read, or clear it after a good one. A failure here never changes what the pass answers. */
+function recordPollRefusal(path: string, refusal: PollRefusal | null): void {
+  try {
+    if (refusal === null) {
+      rmSync(path, { force: true });
+      return;
+    }
+    mkdirSync(dirname(path), { recursive: true, mode: STATE_DIR_MODE });
+    writeStateAtomic(path, { schemaVersion: 1, ...refusal });
+  } catch {
+    // The listener's log still carries the reason, so the pass keeps its own answer.
+  }
+}
+
 /**
  * A provider time as UNIX milliseconds.
  *
@@ -263,7 +330,7 @@ async function getJson(
  *
  * @param input - The token, the team, the cursor, the caller's fetch, its sleep and its clock.
  * @returns The entries entered after the cursor, in the order the task list gave them, and the cursor the pass reached.
- * @throws PollFailure for a status, a body, a page limit or a time-in-status shape it does not take.
+ * @throws PollFailure for a status, a body, a page limit, a list that never settles or a time-in-status shape it does not take.
  */
 export async function fetchStatusEntries(input: {
   token: string;
@@ -273,13 +340,14 @@ export async function fetchStatusEntries(input: {
   sleep: (ms: number) => Promise<void>;
   now: () => Date;
 }): Promise<{ entries: StatusEntry[]; cursor: number }> {
-  const collected: { id: string; updated: number }[] = [];
-  let done = false;
+  const ids = new Set<string>();
+  let cursor = input.since;
 
-  for (let page = 0; page < POLL_PAGE_LIMIT; page += 1) {
+  const readPage = async (page: number, after: number, before: number | null): Promise<boolean> => {
     const url =
       `${CLICKUP_API_BASE}/team/${encodeURIComponent(input.teamId)}/task` +
-      `?page=${page}&order_by=updated&reverse=true&subtasks=true&include_closed=true&date_updated_gt=${input.since}`;
+      `?page=${page}&order_by=updated&reverse=true&subtasks=true&include_closed=true&date_updated_gt=${after}` +
+      (before === null ? '' : `&date_updated_lt=${before}`);
     const body = await getJson(url, input.token, input.fetch, input.sleep, input.now);
     if (!isPlainObject(body) || !Array.isArray(body.tasks)) throw new PollFailure('body');
 
@@ -288,30 +356,33 @@ export async function fetchStatusEntries(input: {
       const id = task.id;
       const updated = msField(task.date_updated);
       if (typeof id !== 'string' || !STATUS_TASK_ID_PATTERN.test(id) || updated === null) throw new PollFailure('body');
-      collected.push({ id, updated });
+      ids.add(id);
+      if (updated > cursor) cursor = updated;
     }
+    return typeof body.last_page === 'boolean' ? body.last_page : body.tasks.length < POLL_PAGE_SIZE;
+  };
 
-    if (body.last_page === true) {
-      done = true;
-      break;
+  // An edit or a deletion between two requests moves unread tasks to pages already read. A second
+  // read bounded at the newest change seen can only lose tasks, and a loss moves the rest to lower
+  // pages, so reading those pages from the last to the first meets every task that stayed. A task
+  // edited meanwhile lies past the bound, where the next listing starts. A listing of one page is
+  // one answer, so nothing can move within it and the pass ends there.
+  for (let listing = 0; ; listing += 1) {
+    if (listing === POLL_LISTING_LIMIT) throw new PollFailure('unsettled');
+    const after = cursor;
+    let last = 0;
+    while (!(await readPage(last, after, null))) {
+      last += 1;
+      if (last === POLL_PAGE_LIMIT) throw new PollFailure(PAGE_LIMIT_WORD);
     }
-    if (typeof body.last_page !== 'boolean' && body.tasks.length < POLL_PAGE_SIZE) {
-      done = true;
-      break;
-    }
+    if (last === 0) break;
+    const before = cursor + 1;
+    for (let page = last; page >= 0; page -= 1) await readPage(page, after, before);
   }
-  if (!done) throw new PollFailure('page-limit');
-
-  let cursor = input.since;
-  for (const task of collected) if (task.updated > cursor) cursor = task.updated;
-  if (collected.length === 0) return { entries: [], cursor };
-
-  const ids: string[] = [];
-  for (const task of collected) if (!ids.includes(task.id)) ids.push(task.id);
 
   const entries: StatusEntry[] = [];
-  for (let start = 0; start < ids.length; start += POLL_BULK_LIMIT) {
-    const chunk = ids.slice(start, start + POLL_BULK_LIMIT);
+  for (let start = 0; start < ids.size; start += POLL_BULK_LIMIT) {
+    const chunk = [...ids].slice(start, start + POLL_BULK_LIMIT);
     const url =
       `${CLICKUP_API_BASE}/task/bulk_time_in_status/task_ids?` +
       chunk.map((id) => `task_ids=${encodeURIComponent(id)}`).join('&');
@@ -353,7 +424,7 @@ export async function fetchStatusEntries(input: {
  * first poll never replays the workspace's history.
  *
  * @param options - The checkout, the team, the token name, the caller's fetch and the overrides.
- * @returns The results per bot and the cursor the pass reached, or a refusal for a bad team id, a bad config, an unknown identity, an unreadable cursor file, an unreadable or empty token or a failed poll.
+ * @returns The results per bot and the cursor the pass reached, or a refusal for a bad team id, a bad config, an unknown identity, an unreadable or unwritable cursor file, an unreadable or empty token, more changed tasks than one pass reads or a failed poll.
  */
 export async function pollClickUp(options: ClickUpPollOptions): Promise<Result<ClickUpPollPass>> {
   if (!CLICKUP_TEAM_ID_PATTERN.test(options.teamId)) return { ok: false, reason: 'intake-poll-team-invalid' };
@@ -371,11 +442,18 @@ export async function pollClickUp(options: ClickUpPollOptions): Promise<Result<C
   if (!queue.ok) return queue;
   const { identity, stateRoot } = queue.value;
 
+  const refusalPath = pollRefusalFile(stateRoot, identity);
+  const refuse = (refusal: { ok: false; reason: string; detail?: string }): Result<ClickUpPollPass> => {
+    recordPollRefusal(refusalPath, { reason: refusal.reason, at: now().toISOString() });
+    return refusal;
+  };
+
   const path = pollCursorFile(stateRoot, identity, options.teamId);
   const stored = readPollCursor(path);
-  if (!stored.ok) return stored;
+  if (!stored.ok) return refuse(stored);
   const previous = stored.value;
   let next = previous ?? now().getTime();
+  let pastPageLimit = false;
 
   const fetchEntries = async (token: string): Promise<StatusEntry[]> => {
     if (previous === null) return [];
@@ -386,6 +464,9 @@ export async function pollClickUp(options: ClickUpPollOptions): Promise<Result<C
       fetch: options.fetch,
       sleep,
       now,
+    }).catch((error: unknown) => {
+      pastPageLimit = error instanceof PollFailure && error.message === PAGE_LIMIT_WORD;
+      throw error;
     });
     next = got.cursor;
     return got.entries;
@@ -400,9 +481,18 @@ export async function pollClickUp(options: ClickUpPollOptions): Promise<Result<C
     now,
     fetchEntries,
   });
-  if (!result.ok) return result;
+  // Every later pass meets the same backlog, so it is told apart from a failure the next slot can heal.
+  if (!result.ok) return refuse(pastPageLimit ? { ok: false, reason: 'intake-poll-backlog' } : result);
 
-  if (previous === null || next !== previous) writePollCursor(path, next);
+  if (previous === null || next !== previous) {
+    try {
+      writePollCursor(path, next);
+    } catch {
+      // The requests are queued already, and the next pass finds their markers and queues none twice.
+      return refuse({ ok: false, reason: 'intake-poll-cursor-unwritable' });
+    }
+  }
+  recordPollRefusal(refusalPath, null);
   return { ok: true, value: { results: result.value, cursor: next } };
 }
 

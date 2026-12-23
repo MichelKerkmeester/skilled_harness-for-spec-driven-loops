@@ -32,6 +32,7 @@ import { CONFIGURED_CHANNELS, readChannelConfig, readListenerState } from './cha
 import { translateCronStarts } from './cron-translator.js';
 import { botAliases, listBots, readLastChat } from './conversation.js';
 import { readDefinition } from './definition.js';
+import { readPollRefusal } from './event-poll-clickup.js';
 import { identityGuard, identityKey } from './identity.js';
 import { checkInstalls, checkInstallsFor, defaultSeams, intakeProvider, isBotId, jobCheckout, jobEnv, readInstallRecord } from './installer.js';
 import { printLabel, UNKNOWN } from './launchctl-print.js';
@@ -736,6 +737,9 @@ export function statusReport(input: StatusInput): Result<StatusReport> {
         if (!failed) continue;
         notes.push(`${check.botId} is loaded and its last run exited with code ${printed.lastExitCode}`);
       }
+      // The poll runs inside the kept-alive listener, so a refused pass leaves no exit code to read.
+      const refusal = intakeProvider(check.botId) === 'clickup' ? readPollRefusal(input.stateRoot, identity) : null;
+      if (refusal !== null) notes.push(`${check.botId} last poll refused ${refusal.reason} at ${refusal.at}`);
     }
     rows.push(...itemRows(snapshot, key, identity, now, withdrawn));
 

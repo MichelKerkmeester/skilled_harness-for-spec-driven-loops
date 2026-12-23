@@ -21,6 +21,7 @@ import { approvalKeyOf, approveDefinition } from '../lib/approval.js';
 import { createListenerHealthWriter, LISTENER_DEGRADED_FAILURES, listenHealthFile, listenLeaseFile, writeChannelConfig } from '../lib/channel.js';
 import { recordLastChat } from '../lib/conversation.js';
 import { previewCronStarts } from '../lib/cron-translator.js';
+import { pollRefusalFile } from '../lib/event-poll-clickup.js';
 import { identityKey } from '../lib/identity.js';
 import { detectSkilledTree } from '../lib/installer.js';
 import { buildDaemonLabel, buildIntakeLabel, buildListenLabel, buildTunnelLabel } from '../lib/label.js';
@@ -1224,6 +1225,36 @@ describe('a dead intake job is noted', () => {
     const clean = writeIntakeRecord(world, 'acme/tool', 'clickup', checkout);
     writeIntakeRecord(world, 'acme/tool', 'linear', checkout);
     world.prints.set(clean, { status: 0, stdout: printOutput(clean, { runs: '3', lastExit: '0' }), stderr: '' });
+    expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([]);
+  });
+});
+
+describe('a refused ClickUp poll is noted', () => {
+  /** Leave the refusal file a failed pass writes. */
+  function writeRefusal(world: StatusWorld, body: unknown): void {
+    const path = pollRefusalFile(world.stateRoot, 'acme/tool');
+    mkdirSync(dirname(path), { recursive: true });
+    writeStateAtomic(path, body);
+  }
+
+  it('names the reason of the last refused pass and its time', () => {
+    const world = statusWorld();
+    writeIntakeRecord(world, 'acme/tool', 'clickup', statusCheckout(world, 'acme/tool'));
+    writeRefusal(world, { schemaVersion: 1, reason: 'intake-poll-backlog', at: '2026-12-01T12:00:00.000Z' });
+    expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([
+      'note: intake:clickup last poll refused intake-poll-backlog at 2026-12-01T12:00:00.000Z',
+    ]);
+  });
+
+  it('prints no note without an installed clickup intake and none for a file it cannot read', () => {
+    const world = statusWorld();
+    const checkout = statusCheckout(world, 'acme/tool');
+    writeIntakeRecord(world, 'acme/tool', 'linear', checkout);
+    writeRefusal(world, { schemaVersion: 1, reason: 'intake-poll-backlog', at: '2026-12-01T12:00:00.000Z' });
+    expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([]);
+
+    writeIntakeRecord(world, 'acme/tool', 'clickup', checkout);
+    writeRefusal(world, { schemaVersion: 1, reason: 'free text\nfrom elsewhere', at: '2026-12-01T12:00:00.000Z' });
     expect(formatStatus(report(world)).filter((line) => line.startsWith('note: intake:'))).toEqual([]);
   });
 });
