@@ -489,7 +489,7 @@ function setupTimeoutOverride() {
   assert.match(
     run.stderr,
     /refused \(SETUP_TIMEOUT\): setup command exceeded 1500 ms: sleep 30/,
-    'the override bounds the setup command and names the bound it used',
+    `the override bounds the setup command and names the bound it used: ${run.stderr}`,
   );
 
   const previous = process.env.CONVERSATION_SETUP_TIMEOUT_MS;

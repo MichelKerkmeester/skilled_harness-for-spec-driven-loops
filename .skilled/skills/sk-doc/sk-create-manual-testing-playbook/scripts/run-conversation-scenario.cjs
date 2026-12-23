@@ -1917,11 +1917,17 @@ function runBoundedCommand(options) {
       output += `${error.message}\n`;
       finish(1);
     });
-    child.on('close', (code) => finish(code == null ? 1 : code));
-    const timer = setTimeout(() => {
+    child.on('close', (code) => {
+      if (hasTimedOut) finish(TIMEOUT_EXIT_CODE);
+      else finish(code == null ? 1 : code);
+    });
+    let timer = setTimeout(() => {
       hasTimedOut = true;
       killTree(child.pid);
-      finish(TIMEOUT_EXIT_CODE);
+      // A killed child stays in the process table until the event loop collects it, and the
+      // cleanup that follows blocks that loop. Resolving at once would make the dead child look
+      // like a survivor. The limit covers a descendant that left the group and holds the pipes.
+      timer = setTimeout(() => finish(TIMEOUT_EXIT_CODE), KILL_GRACE_MS);
     }, timeoutMs);
   });
 }

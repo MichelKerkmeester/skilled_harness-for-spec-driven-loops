@@ -48,6 +48,9 @@ function createFixtureHost(range, directories = {}, options = {}) {
       return directories[directoryPath] ?? [];
     },
     homeDirectory: FIXTURE_HOME,
+    // Without this the resolver falls back to the real environment, where a set NVM_DIR
+    // moves the nvm root away from the fixture home.
+    environment: options.environment ?? {},
     pathEntries: options.pathEntries ?? [],
     runningInterpreter: options.runningInterpreter ?? {
       path: '/fixture/runtime/v25.6.1/bin/node',
