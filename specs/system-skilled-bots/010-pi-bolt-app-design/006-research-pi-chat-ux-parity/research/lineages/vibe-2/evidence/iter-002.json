@@ -1,0 +1,442 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 2,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "5cf5ea45d867b3b47db3f6373fb78576a068d1da06c3889c333da8c0c06c9aa6",
+      "qualified_digest": "sha256:5cf5ea45d867b3b47db3f6373fb78576a068d1da06c3889c333da8c0c06c9aa6",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "cc611208c74f0c8b698901ee83dce69b1b81911e80323c4641d47a4df76f6c61"
+    },
+    "files": {
+      "narrative": "bec08f47b3ace0f9cb5e6bb9448ad486a6da2083af1e4ab8141b7988f7914284",
+      "delta": "ca96d2a7e36047436edc4f8ec3a8e34d38d7fc0923a8b716b02db649cc05dbbb"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "bec08f47b3ace0f9cb5e6bb9448ad486a6da2083af1e4ab8141b7988f7914284",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "ca96d2a7e36047436edc4f8ec3a8e34d38d7fc0923a8b716b02db649cc05dbbb",
+      "evidenceDigests": [
+        "bec08f47b3ace0f9cb5e6bb9448ad486a6da2083af1e4ab8141b7988f7914284",
+        "ca96d2a7e36047436edc4f8ec3a8e34d38d7fc0923a8b716b02db649cc05dbbb"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter002-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs:634",
+      "excerptSha256": "844de329c65c5a2af4069f9e195c9bbb11bc52d600d736c0d2d4ea00e3e60ae7",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs:636",
+      "excerptSha256": "8a2b65f94e4b1869cd6162aeb7f40dfa04f6e7e74abe83134b5eb8943cddfd4c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/permissions.rs:117-119",
+      "excerptSha256": "77f8707a56768fa64213dcb04058b7ad9afb8cda8e2e35b327e411011b7b828a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:100",
+      "excerptSha256": "c172d7e84eba3486f3972316a0e8aeac1c827620f0c893bce8440d7e663d70b9",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:102",
+      "excerptSha256": "78430b5c213368539ab362697e26491944317f6e00dde879653c3982057b0c6d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:130",
+      "excerptSha256": "1d6249cad66916bffedf75ff3fc7cf72d8b5d88315010ec5a2d440dc1d7c61a0",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:184-185",
+      "excerptSha256": "9a4a3e16e5c706365ded9d08f5f81e28f9fa598faa0af18b7f3c6f4384d6dea9",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:186-187",
+      "excerptSha256": "0bf2a932250d309adb86e30732454410d70241c476b36bd0cc87861777a9960f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/tool/types.ts:110-112",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:755-756",
+      "excerptSha256": "257d5d09d006dd8cde0377a6c8c2f29db3e2f99a5583b3dd8825d65264387bd9",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:757-758",
+      "excerptSha256": "459edbd8be7a8c1d564a726edfaa6eeeea997bd1ceca4d3c914175630568e869",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/overlay.rs:320",
+      "excerptSha256": "33ceeee72290b19b79814955b267708ffa1df728d033224e15d4cdee66f01269",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:11",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:1609",
+      "excerptSha256": "63d92bb9d6312d1f3448bcbc8f7f9d666f77cb8c0d1b43505c83a19ae37222ec",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:1614",
+      "excerptSha256": "40b2903e1db8c324dd43998caecbb3bb44f92d251b7a89e3de53f279b43dbd0b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/submit-picker.ts:6-11",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:159-160",
+      "excerptSha256": "10b765e587b91e8f83ee66f602c76f598a71a6abe62365bfad1a7909def132a4",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:539-540",
+      "excerptSha256": "ccd726595853a4d66849fbe16ad1303fab411ce0c8cd6b11939e6b0cb258aaf3",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:1321",
+      "excerptSha256": "4a641d43daa2c0e3488536fd94b9c2191d6dcee0ad5c4ca03b0c197d276ebd3c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:1729",
+      "excerptSha256": "e052ff65ccdef7f32dfb0a3583fdf103c0b11efbea75d8616ac4e94fa4951ba5",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:153",
+      "excerptSha256": "cee40db7e91d85de1811c552e4b875630da45429059a2622e3139f0cb8e2258a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs:41-44",
+      "excerptSha256": "b94ecb6c86959cf8c675d9f1acd3a6b47286dc7175a85f595fd36be1e174c88d",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay/card.rs:253",
+      "excerptSha256": "e5da16625cb6175db6885cee49a04e56180f729c21041bca9928b3fa1f8cc8d9",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/multi-select-view.ts:10-11",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:29-32",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:518",
+      "excerptSha256": "84dff4beb1a3ae808e90ccdee178f63bb2a5325704dae02fb3f352d61832b69a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:1218",
+      "excerptSha256": "c2977a2819a0a798d59eff2166a8a4a765938daced0ac9131f0a4027868c8bd6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:501-502",
+      "excerptSha256": "1ce95bf8d39c8afb005d6bb355669ba19685fea7a2dc721cae8ae086de527f21",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:66-67",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:75-77",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/external_editor.rs:29",
+      "excerptSha256": "35a805a428c84889c8d3ec30b369cbcdf082d6176c1cd104098d94df4a6fa95a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs:291",
+      "excerptSha256": "3e86f677048cf8f614d28532573978b02d80de69b6d36bde2dd2bfafa4da6672",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs:302",
+      "excerptSha256": "da7819119487dad689a60f528646a29c3fb97c961c1b77c87634ba5a6fdc4594",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/state/external-editor.ts:41",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:178",
+      "excerptSha256": "ffa67bb617603bfe092c1dc9863fd432f3a6f838159f0f5cfae62abda05921de",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:192",
+      "excerptSha256": "f596823cf58dcc3622c3608677f65aed9f1af8d2d1d695dc4505cf9e33a8cc0a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:196-197",
+      "excerptSha256": "8ba06c13c80fb49712e5cb4a2dde3dea6764e14eeb8b8c2ff9e33b0ac4588e79",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:201-202",
+      "excerptSha256": "7f2f9763df837691f9df3d9dcbb0a21daf582508d181ac4fffc7749a7e4c0bc6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:206-207",
+      "excerptSha256": "f0baa0cbbb2ddf5a3f8d093b9bcf4a755dd16b74f9ae9335eb06588070e5ad51",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/preview/preview-layout-decider.ts:7",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/preview/preview-layout-decider.ts:37",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:501-502",
+      "excerptSha256": "1ce95bf8d39c8afb005d6bb355669ba19685fea7a2dc721cae8ae086de527f21",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:507",
+      "excerptSha256": "30120480adfa85d1e1501c29a5e96894d42d439f553d3515b042f9faf27f89fe",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:513",
+      "excerptSha256": "9035815d2e6f23c20fc9c21958549b49fa7c2606ea6827b357643418d75ca581",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:316",
+      "excerptSha256": "fe4a74c8d2956bb0c7b1f275d39761a7d691b94ae251f06efebaed498c1b4aab",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:318",
+      "excerptSha256": "8ec6792595fb399f25f18a1eead81843ac38a0c2691df5af271e9308c9986422",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:322",
+      "excerptSha256": "c899ab84df77373a9599c073b428562deef704d98e12932e00e88df658a9a285",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:325",
+      "excerptSha256": "6926b4345df2136facbad683f7a4bd7050bdd62b8bc910b476f5c5d9e599909b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:333",
+      "excerptSha256": "f669c84ef7a3ba42fd5ce7fa37e386c021b4b39f0fd1217d3d043b82713ad917",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:335",
+      "excerptSha256": "2b4eec9a700e3a15295cf28a744c9eef4aa92d10087d6a186631aed55a45c6ba",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:337",
+      "excerptSha256": "04869dff565370d0380bf11f1334b0d8568371f83f9969cf75008c5ac931b054",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:35",
+      "excerptSha256": "ed3366db1e625f8097dc0bc1ca3fe926dab5f76246185d86e32ee84e472a8f3c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:32",
+      "excerptSha256": "e4389f21acd20665c5adadf4e8fd786f5224e8ef23d8b529fd296b274abb53ab",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs:274",
+      "excerptSha256": "5f59a546961187f23def22f125c628ae53daf1379a64c3cfe02b5d0154e20123",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-012",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/package.json:15",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-012",
+      "ref": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:165",
+      "excerptSha256": "b5305428fd81d4fa703a13b1ffc82bda50860aa7c6944f89a682a9b950a2b0c6",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-012",
+      "ref": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:178",
+      "excerptSha256": "ffa67bb617603bfe092c1dc9863fd432f3a6f838159f0f5cfae62abda05921de",
+      "status": "bound"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter002-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-012",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

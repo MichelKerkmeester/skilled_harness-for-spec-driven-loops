@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7375,
-    "ok": 22416,
+    "missing-frontmatter": 7377,
+    "ok": 22421,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31416,
+  "documentsScanned": 31423,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "05cf3a147bce1ae31a76dd0580a521c06611c0879616ec046b897e5233c7be1c",
+  "manifestHash": "825a9f21763faf60c48a09e15709991c2c5e1425c3b60a8483708e53b7839807",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48720,
+      "ok": 48726,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -44392,6 +44392,18 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/pictures/index.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/research.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
       "path": "specs/system-skilled-doctor/001-skill-and-overlay-build/005-barter-parity/research/research.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -66124,6 +66136,26 @@
     },
     {
       "path": "specs/system-skilled-bots/010-pi-bolt-app-design/005-live-command-output/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/deep-research-audit-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/deep-research-ledger",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/locks-and-fencing-v1",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/scratch",
       "reason": "excluded directory"
     },
     {

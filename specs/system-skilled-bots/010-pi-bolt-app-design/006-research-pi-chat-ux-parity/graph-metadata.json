@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity",
+  "spec_folder": "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity",
+  "parent_id": "system-skilled-bots/010-pi-bolt-app-design",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "research pi chat ux parity",
+      "phase 6 research pi chat ux parity",
+      "research pi chat ux parity plan",
+      "research pi chat ux parity tasks",
+      "pi chat parity research goal",
+      "research pi chat ux parity implementation summary"
+    ],
+    "key_topics": [
+      "research",
+      "chat",
+      "parity",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "implementation",
+      "summary",
+      "operator",
+      "says",
+      "bots-ui"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/astra-analysis.md",
+      "scratch/astra-prompts/3-improvement-not-run.txt",
+      "research/deep-research-config.json",
+      "pictures/index.md"
+    ],
+    "entities": [],
+    "causal_summary": "The operator says the chat of `bots-ui` must look like Pi and work exactly like it",
+    "created_at": "2026-12-23T21:07:25Z",
+    "last_save_at": "2026-12-23T21:48:12.588Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:4934dadb79a55a2baa1d9b109536e7af0e857dd769a16d07cdc9e0db20f67b30",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "853db45760605619082682bc7fd9f0ad866c8f49ef39498d59dcd3a278d06b8c",
+      "plan.md": "c9aa4a3ca2007b77d9d5aef74bcdc25f72aa3cecb2a8151acee603ff9c3aa505",
+      "tasks.md": "d4c88c6d4a4613d036f3a942a502178de9df375eac6c5ecac8815875ccf19b42",
+      "implementation-summary.md": "7ce6bdd7d24999f554c5894c0fdc50b14ec4692cdb7a727b7437f1e0df78ee8f",
+      "research/research.md": "305dfb757b7fbde9a735dfb54def4af81ca35ab3fb12a8ba319cb7d0c7fcdef7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

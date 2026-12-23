@@ -1,0 +1,41 @@
+ BOTS
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  3                            │ ✓ price-watch ×    ◐ shop-helper ×
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ WORKING  1                         │ Schedule   On demand
+❯ ◐ shop-helper                     │
+     now  Thinking                  │ Today
+                                    │
+ DONE  2                            │ 22:11  You
+  ✓ release-notes                   │        The cart total is wrong when a code is entered twice. Find out why and fix
+     1h                             │        it.
+  ✓ price-watch                     │
+     2h                             │ 22:13  shop-helper
+                                    │        A code now counts once, even when it is entered twice.
+                                    │
+                                    │        ◦ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+                                    │        ◦ Checked: all 66 tests pass.
+                                    │
+                                    │        The checkout still calculates the total two times. That is slow, not
+                                    │        wrong, so I left it alone.
+                                    │
+                                    │ 22:25  You
+                                    │        Look at the receipt mail.
+                                    │
+                                    │ 22:25  ◐ working 28s · 1 step                                        Ctrl+T Steps
+                                    │        ✻ The receipt prints the discount after the tax line. For a gross price
+                                    │          that is the wrong way round, because the tax is part of the price the
+                                    │          customer sees. I need to know which of the two the shop shows before I
+                                    │          move the line. The settings file names the price type, so
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │ ❯ Message shop-helper
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send    Esc Read    Ctrl+C Stop    Tab Bots    / Commands
+cursor 40 37 1

@@ -1,0 +1,25 @@
+ BOTS
+────────────────────────────────────────────────────────────────────────────────
+ BOTS  3                 │ ✓ price-watch ×    ◐ shop-helper ×
+─────────────────────────┼──────────────────────────────────────────────────────
+ WORKING  1              │ Schedule   On demand
+❯ ◐ shop-helper          │   ↑ 4 lines above · PgUp
+     now  Run ./scripts… │
+                         │        The cart total is wrong when a code is
+ DONE  2                 │        entered twice. Find out why and fix it.
+  ✓ release-notes        │
+     1h                  │ 22:25  ◐ working 28s · 8 steps          Ctrl+T Steps
+  ✓ price-watch          │        ▸ 4 steps not shown
+     2h                  │        ✻ applyDiscounts walks the whole list and
+                         │          never asks whether a code was already used.
+                         │
+                         │        ● The loop applies every entry in the list, …
+                         │
+                         │        ✓ Edit  discount.ts                     +3 -1
+                         │
+                         │        ◐ Run   ./scripts/test.sh                  3s
+                         │ ────────────────────────────────────────────────────
+                         │ ❯ Message shop-helper
+────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send    Esc Read    Ctrl+C Stop    Tab Bots    / Commands
+cursor 29 21 1

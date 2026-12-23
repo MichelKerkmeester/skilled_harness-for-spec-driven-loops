@@ -107,6 +107,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 3 | 003-pi-look/ | Whole thoughts, coloured tool boxes, five output lines, marked words | Complete |
 | 4 | 004-live-thoughts-and-text/ | Thoughts and answers that grow, with stored secrets held back | Complete |
 | 5 | 005-live-command-output/ | The last output lines of a running command | Complete |
+| 6 | 006-research-pi-chat-ux-parity/ | Research on the Pi chat and its question plugin, with mockups beside today and Pi | In Progress |
 
 ### Phase Transition Rules
 
@@ -123,6 +124,7 @@ The operator follows and answers a bot in the terminal the way Pi and Pi-Bolt sh
 | 002-buttons-and-mouse | 003-pi-look | The suite passes and two clicks send in the running app | `002-buttons-and-mouse/acceptance-criteria.md` |
 | 003-pi-look | 004-live-thoughts-and-text | The pictures passed the independent review | `003-pi-look/acceptance-criteria.md` |
 | 004-live-thoughts-and-text | 005-live-command-output | The hold-back test passes in the suite | `004-live-thoughts-and-text/acceptance-criteria.md` |
+| 005-live-command-output | 006-research-pi-chat-ux-parity | The last output lines of a running command show in the app | `005-live-command-output/acceptance-criteria.md` |
 <!-- /ANCHOR:phase-map -->
 
 ---

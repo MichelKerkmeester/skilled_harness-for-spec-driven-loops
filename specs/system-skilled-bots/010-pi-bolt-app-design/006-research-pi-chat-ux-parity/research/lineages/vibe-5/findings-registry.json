@@ -1,0 +1,852 @@
+{
+  "sessionId": "fanout-vibe-5-1798060095932-6ve8hx",
+  "parentSessionId": null,
+  "lineageMode": "new",
+  "generation": 1,
+  "continuedFromRun": null,
+  "terminalStop": {
+    "stopReason": "maxIterationsReached",
+    "totalIterations": 2,
+    "answeredCount": 1,
+    "totalQuestions": 1,
+    "timestamp": "2026-12-23T21:22:29.113Z"
+  },
+  "keyQuestions": [
+    {
+      "id": "question-1-feasibility-in-ratatui-0-30-and-crossterm-0-29-which-parts-of-the-pi-chat-and-bo",
+      "inboxId": "F-1-005",
+      "text": "Feasibility in ratatui 0.30 and crossterm 0.29: which parts of the Pi chat and both plugins can our Rust app match exactly, which not and why, what does each cost and which existing rules of our app does it touch?",
+      "origin": "frontier",
+      "source": "frontier",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "frontierStatus": "answered",
+      "resolved": true
+    }
+  ],
+  "openQuestions": [],
+  "resolvedQuestions": [
+    {
+      "id": "question-1-feasibility-in-ratatui-0-30-and-crossterm-0-29-which-parts-of-the-pi-chat-and-bo",
+      "inboxId": "F-1-005",
+      "text": "Feasibility in ratatui 0.30 and crossterm 0.29: which parts of the Pi chat and both plugins can our Rust app match exactly, which not and why, what does each cost and which existing rules of our app does it touch?",
+      "origin": "frontier",
+      "source": "frontier",
+      "injectedAtIteration": 0,
+      "promotedQuestionId": null,
+      "addedAtIteration": 0,
+      "resolvedAtIteration": 2,
+      "frontierStatus": "answered"
+    }
+  ],
+  "carriedForwardOpenQuestions": [],
+  "uncoveredQuestions": [],
+  "keyFindings": [
+    {
+      "id": "finding-1-3-crossterm-0-29-0-defines-keyboard-enhancement-flags-disambiguate-escape-codes-0b",
+      "text": "crossterm 0.29.0 defines keyboard enhancement flags DISAMBIGUATE_ESCAPE_CODES (0b1), REPORT_EVENT_TYPES (0b10), REPORT_ALTERNATE_KEYS (0b100) and REPORT_ALL_KEYS_AS_ESCAPE_CODES (0b1000), and leaves REPORT_ASSOCIATED_TEXT commented out with the note that it is not yet supported by crossterm. [SOURCE: /Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:295-309] Our app pushes only DISAMBIGUATE_ESCAPE_CODES. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:155-156] Pi parses Kitty CSI-u sequences including the WezTerm quirk where an Escape press and release arrive concatenated as \\x1b\\x1b[27;...u. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:197-202] Key repeat and release reporting are feasible by pushing more crossterm flags; associated text is not available through crossterm 0.29. [INFERENCE: based on the flag definitions and the commented-out REPORT_ASSOCIATED_TEXT]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193 and 974-975",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:118-190",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-336",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12-18",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:195-205",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888 and 911-915",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471-494",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10",
+        ".skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs:219-226",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11"
+      ]
+    },
+    {
+      "id": "finding-1-4-images-are-the-largest-gap-pi-detects-image-support-as-kitty-iterm2-or-null-alon",
+      "text": "Images are the largest gap. Pi detects image support as \"kitty\", \"iterm2\" or null, alongside trueColor and hyperlinks capabilities. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7] ratatui 0.30.2 is a cell-buffer widget library and ships no image widget, so image parity needs raw kitty or iterm2 escape writes outside the widget tree. [INFERENCE: based on the ratatui 0.30.2 crate layout and Pi's capability type] Cost: high.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193 and 974-975",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:118-190",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-336",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12-18",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:195-205",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888 and 911-915",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471-494",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10",
+        ".skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs:219-226",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11"
+      ]
+    },
+    {
+      "id": "finding-1-6-in-the-question-plugin-every-question-carries-an-automatically-appended-type-som",
+      "text": "In the question plugin, every question carries an automatically appended \"Type something.\" row for a custom answer, and Esc abandons the questionnaire. [SOURCE: /Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471] When any option carries a preview, the UI switches to a side-by-side layout with a vertical option list on the left and a markdown preview on the right, and previews are single-select only. [SOURCE: /Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:494] The option list and custom answer row map onto a ratatui List plus our existing input handling; the markdown preview pane is the gap because ratatui 0.30.2 ships no markdown renderer. [INFERENCE: based on the plugin layout description and our app's input module] This touches the fixed two-step send rule and is named as an operator choice, not settled here.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193 and 974-975",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:118-190",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-336",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12-18",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:195-205",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888 and 911-915",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471-494",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10",
+        ".skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs:219-226",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11"
+      ]
+    },
+    {
+      "id": "finding-1-2-mouse-capture-cannot-match-pi-exactly-through-crossterm-s-enablemousecapture-com",
+      "text": "Mouse capture cannot match Pi exactly through crossterm's EnableMouseCapture command, because that command always writes ?1000h, ?1002h, ?1003h, ?1015h and ?1006h together. [SOURCE: /Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:325-333] Pi writes ?1000h ?1002h ?1004h ?1006h for button-motion tracking and adds ?1003h for all-motion tracking, and never enables ?1015h. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:16-18] Exact parity therefore needs raw escape writes in the MouseCapture arm of Modes::set, the same raw-write pattern the title stack arm already uses for \\x1b[22;0t and \\x1b[23;0t. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:171-179] [INFERENCE: based on the crossterm command source next to the Pi mode constants]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193 and 974-975",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:118-190",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-336",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12-18",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:195-205",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888 and 911-915",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471-494",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10",
+        ".skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs:219-226",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11"
+      ]
+    },
+    {
+      "id": "finding-1-1-our-app-pins-ratatui-0-30-lockfile-resolves-0-30-2-and-crossterm-0-29-lockfile-r",
+      "text": "Our app pins ratatui 0.30 (lockfile resolves 0.30.2) and crossterm 0.29 (lockfile resolves 0.29.0), and already enables raw mode, the alternate screen, bracketed paste, kitty DISAMBIGUATE_ESCAPE_CODES, mouse capture, focus change events, and synchronized updates. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:974-975] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:133] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:142] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:148] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:155-156] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:181] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:187] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:121] Pi uses the ?1049 alternate screen and ?2026 synchronized output, so the terminal mode baseline is already aligned and parity work concentrates on behavior, not mode setup. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193 and 974-975",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:118-190",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-336",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12-18",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:195-205",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888 and 911-915",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471-494",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10",
+        ".skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs:219-226",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11"
+      ]
+    },
+    {
+      "id": "finding-1-8-the-dispatch-fixes-two-rules-for-our-app-stored-secrets-never-appear-on-screen-a",
+      "text": "The dispatch fixes two rules for our app: stored secrets never appear on screen, and sending an answer takes two deliberate steps. Any parity feature that would display raw stored values or collapse sending to one step conflicts with those rules; this iteration names the conflict and leaves the choice to the operator, per the dispatch instruction not to settle it. [INFERENCE: based on the dispatch prompt's FIXED DECISIONS section and the plugin behaviors in findings 6 and 7]",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193 and 974-975",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:118-190",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-336",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12-18",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:195-205",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888 and 911-915",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471-494",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10",
+        ".skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs:219-226",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11"
+      ]
+    },
+    {
+      "id": "finding-1-5-the-ui-plugin-builds-its-palette-from-the-terminal-s-own-osc-4-10-11-color-repor",
+      "text": "The UI plugin builds its palette from the terminal's own OSC 4/10/11 color reports, rebuilds it when the terminal announces a light/dark switch via DEC mode 2031, and re-queries the color scheme with DSR 996 whenever the terminal regains focus. [SOURCE: /Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10] pi-tui enables those notifications by writing \\x1b[?2031h. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:887] [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:913] crossterm 0.29 has no OSC color query or DEC 2031 command, so parity needs raw writes plus a read-with-timeout response parser. [INFERENCE: based on the crossterm 0.29 command inventory] Cost: medium.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193 and 974-975",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:118-190",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-336",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12-18",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:195-205",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888 and 911-915",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471-494",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10",
+        ".skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs:219-226",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11"
+      ]
+    },
+    {
+      "id": "finding-1-7-the-ui-plugin-provides-one-line-tool-groups-syntax-highlighted-diffs-an-activity",
+      "text": "The UI plugin provides one-line tool groups, syntax-highlighted diffs, an activity spinner, and colors from the terminal theme. [SOURCE: /Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json (description field)] Spinner and one-line groups are feasible with ratatui widgets; syntax-highlighted diffs need an external highlighting engine because ratatui 0.30.2 ships none. [INFERENCE: based on the plugin description and the ratatui widget inventory] Cost: medium to high.",
+      "addedAtIteration": 1,
+      "sources": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193 and 974-975",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:118-190",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-336",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12-18",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:195-205",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888 and 911-915",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471-494",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10",
+        ".skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs:219-226",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11"
+      ]
+    },
+    {
+      "id": "finding-2-3-autowrap-parity-is-exact-and-cheap-which-corrects-the-iteration-1-plan-assumptio",
+      "text": "Autowrap parity is exact and cheap, which corrects the iteration 1 plan assumption that it needed raw writes: crossterm 0.29.0 has DisableLineWrap, which writes csi!(\"?7l\"), and EnableLineWrap, which writes csi!(\"?7h\"). [SOURCE: /Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:159-163] [SOURCE: /Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:178-182] These are byte-identical to Pi's DISABLE_AUTOWRAP \"\\x1b[?7l\" and ENABLE_AUTOWRAP \"\\x1b[?7h\" constants. [SOURCE: /Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15] Our app currently calls neither, since a grep for LineWrap in src/ returns nothing. [INFERENCE: based on the empty grep result over bots-tui src] Cost: low, one command per mode arm.",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:667-691",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:155-185",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:385-388 and 293-312",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471 (reused from iteration 1)",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5 (reused from iteration 1)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:130-132, 285-291, 355-370",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:189-196",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:376-388",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28-55",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:1-25",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:1-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:1-35",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:17-109",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11 (reducer state after iteration 1)"
+      ]
+    },
+    {
+      "id": "finding-2-2-correction-to-iteration-1-findings-6-and-7-our-app-already-renders-markdown-and-",
+      "text": "Correction to iteration 1 findings 6 and 7: our app already renders markdown and syntax highlighting with its own code, so the cost of the question plugin's preview pane and the UI plugin's highlighted diffs is feature-parity work inside existing modules, not new dependencies. The app's markdown renderer lives in src/text/markdown.rs (1481 lines) with the component at src/components/markdown.rs, whose module doc reads \"One rendered line of a reply's markdown, each run in the role its meaning names\" and which imports crate::text::markdown::{Mark, MdLine}. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:5] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:16] The highlighting lives in src/text/highlight.rs (609 lines) with the component at src/components/highlight.rs importing crate::text::highlight::{lang, tokens, Token}. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:15] A question card component already exists and draws with ratatui's Clear and Paragraph. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:14] The dependency list contains only ratatui, crossterm, serde, serde_json, unicode-width, and libc, and the lockfile contains no markdown or highlighting crate. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24] Iteration 1 treated a renderer as missing because ratatui ships none; that was true of the crate and misleading about the app.",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:667-691",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:155-185",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:385-388 and 293-312",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471 (reused from iteration 1)",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5 (reused from iteration 1)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:130-132, 285-291, 355-370",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:189-196",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:376-388",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28-55",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:1-25",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:1-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:1-35",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:17-109",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11 (reducer state after iteration 1)"
+      ]
+    },
+    {
+      "id": "finding-2-5-keyboard-repeat-parity-has-a-concrete-app-side-gap-beyond-the-flag-change-our-ma",
+      "text": "Keyboard repeat parity has a concrete app-side gap beyond the flag change: our map_key drops KeyEventKind::Release with the comment that a release arrives only on a terminal that reports event types, and no handling of KeyEventKind::Repeat exists anywhere in src/. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:287-290] [INFERENCE: based on the grep result for Repeat over bots-tui src] Enabling crossterm's REPORT_EVENT_TYPES flag would deliver Repeat events that map_key does not filter, so repeat parity needs a deliberate Repeat arm in map_key, not only a flag change at src/terminal.rs:153-158. Cost: low, but it changes autorepeat behavior and needs a decision.",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:667-691",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:155-185",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:385-388 and 293-312",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471 (reused from iteration 1)",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5 (reused from iteration 1)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:130-132, 285-291, 355-370",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:189-196",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:376-388",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28-55",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:1-25",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:1-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:1-35",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:17-109",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11 (reducer state after iteration 1)"
+      ]
+    },
+    {
+      "id": "finding-2-6-mouse-click-semantics-are-an-app-layer-gap-not-only-a-mode-layer-one-the-earlier",
+      "text": "Mouse click semantics are an app-layer gap, not only a mode-layer one. The earlier research records that a Pi click exists only when press and release hit the same cell and the pointer did not move, and that in a Pi list press marks a row while click confirms it. [SOURCE: specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:31] [SOURCE: specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:32] Our app acts when the button goes down, not when it comes up, and pointer movement already reaches the app and is thrown away. [SOURCE: specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:48] [SOURCE: specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:49] Our event mapping already delivers Down, Drag, and Up as distinct messages, so Pi's click rule can be implemented in the reducer from messages the app already receives. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:359-367] On modes, crossterm's EnableFocusChange writes csi!(\"?1004h\"), the same mode Pi includes in its mouse constants, and our app enables focus change separately, so the remaining mode delta against Pi is crossterm's always-on ?1003h and ?1015h. [SOURCE: /Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:387] Whether ?1015h harms mouse coordinates on wide terminals was not verified. Cost: low-medium, app-layer only, with the raw-write path from iteration 1 still available for byte-exact modes.",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:667-691",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:155-185",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:385-388 and 293-312",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471 (reused from iteration 1)",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5 (reused from iteration 1)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:130-132, 285-291, 355-370",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:189-196",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:376-388",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28-55",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:1-25",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:1-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:1-35",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:17-109",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11 (reducer state after iteration 1)"
+      ]
+    },
+    {
+      "id": "finding-2-8-our-style-sheet-already-fixes-exact-glyphs-and-tiered-colors-with-hex-fallbacks-",
+      "text": "Our style sheet already fixes exact glyphs and tiered colors with hex fallbacks, which gives concrete parity targets and a trade-off. THOUGHT_BULLET is glyph(\"•\", \"-\") and WORDS_MARK is glyph(\">\", \":\"). [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:31] The sheet defines text #f0f0f0, dim #acacac, accent #4493f8, error #ff6568, and working #facc15 as hex fallbacks behind terminal-index tiers. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:45] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:49] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:51] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:55] Pi instead builds every color from the terminal's OSC 4/10/11 reported palette. [SOURCE: /Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5] Exact color parity therefore means either querying the terminal palette at the cost of finding 4, or shipping fixed hex values that will not follow the user's terminal theme. [INFERENCE: based on the two cited color models]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:667-691",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:155-185",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:385-388 and 293-312",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471 (reused from iteration 1)",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5 (reused from iteration 1)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:130-132, 285-291, 355-370",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:189-196",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:376-388",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28-55",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:1-25",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:1-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:1-35",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:17-109",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11 (reducer state after iteration 1)"
+      ]
+    },
+    {
+      "id": "finding-2-1-ratatui-0-30-2-s-widget-inventory-is-confirmed-by-direct-read-barchart-block-bor",
+      "text": "ratatui 0.30.2's widget inventory is confirmed by direct read: BarChart, Block, Borders, calendar, canvas, Chart, Clear, Fill, Gauge and LineGauge, List, ListItem and ListState, Logo, Mascot, Paragraph and Wrap, Scrollbar, Sparkline, Table, and Tabs. [SOURCE: /Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:667-691] A grep of the crate source for markdown and for image returns no matches, so ratatui 0.30.2 ships neither a markdown widget nor an image widget; both must come from app code or raw terminal writes. [INFERENCE: based on the empty grep result over the crate source]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:667-691",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:155-185",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:385-388 and 293-312",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471 (reused from iteration 1)",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5 (reused from iteration 1)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:130-132, 285-291, 355-370",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:189-196",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:376-388",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28-55",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:1-25",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:1-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:1-35",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:17-109",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11 (reducer state after iteration 1)"
+      ]
+    },
+    {
+      "id": "finding-2-7-the-two-step-send-rule-is-already-implemented-as-a-confirm-line-and-the-question",
+      "text": "The two-step send rule is already implemented as a confirm line, and the question plugin's custom answer row conflicts with it. Our code waits on a confirm line so one stray Enter never acts on a bot. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:191] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:378-379] The earlier research records that two clicks already send today and that an answer starts its run 10 seconds later with Ctrl+X to take it back. [SOURCE: specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:51] [SOURCE: specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:52] The question plugin appends a \"Type something.\" row where a typed answer submits with Enter. [SOURCE: /Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471] Parity with that single-Enter submit conflicts with the fixed two-step rule; this is named as a choice for the operator and not settled here. [INFERENCE: based on the dispatch FIXED DECISIONS section next to the cited code]",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:667-691",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:155-185",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:385-388 and 293-312",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471 (reused from iteration 1)",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5 (reused from iteration 1)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:130-132, 285-291, 355-370",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:189-196",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:376-388",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28-55",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:1-25",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:1-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:1-35",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:17-109",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11 (reducer state after iteration 1)"
+      ]
+    },
+    {
+      "id": "finding-2-4-theme-color-parity-still-needs-raw-writes-plus-response-parsing-and-costs-more-t",
+      "text": "Theme-color parity still needs raw writes plus response parsing, and costs more than iteration 1 estimated. The only OSC command in crossterm 0.29.0 is the OSC 52 clipboard copy. [SOURCE: /Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156] A grep of the crate found no OSC 4/10/11 color query, no DEC 2031, and no DSR 996. [INFERENCE: based on the grep result over crossterm-0.29.0 src] Our app already writes OSC sequences for desktop notifications in src/notify_osc.rs and for the clipboard in src/clipboard.rs, so an OSC write pattern exists in the app. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:2] The new work is reading the terminal's answer, while our input loop reads through crossterm::event::poll and crossterm::event::read. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:132] How crossterm 0.29's stdin parser treats an OSC 4 response was not verified this iteration; that check is the named next verification step. Cost: medium-high.",
+      "addedAtIteration": 2,
+      "sources": [
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:667-691",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:155-185",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156",
+        "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:385-388 and 293-312",
+        "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471 (reused from iteration 1)",
+        "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5 (reused from iteration 1)",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:130-132, 285-291, 355-370",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:189-196",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:376-388",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28-55",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:1-25",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:1-20",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:1-30",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:1-35",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:17-109",
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11 (reducer state after iteration 1)"
+      ]
+    }
+  ],
+  "ruledOutDirections": [
+    {
+      "id": "ruled-out-c3cec7cac893",
+      "text": "Matching Pi's mouse tracking modes through crossterm's EnableMouseCapture command: the command always enables ?1003h and ?1015h, which Pi never writes, and omits ?1004h, which Pi always writes. Exact parity requires raw writes in the Modes::set MouseCapture arm.",
+      "contentHash": "c3cec7cac893",
+      "addedAtIteration": 1
+    },
+    {
+      "id": "ruled-out-b97f996642e5",
+      "text": "None definitively eliminated this iteration. The raw-write path for mouse modes remains open and is scheduled for cost estimation in iteration 2.",
+      "contentHash": "b97f996642e5",
+      "addedAtIteration": 1
+    }
+  ],
+  "sourceReadIndex": [
+    {
+      "source": ".skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193 and 974-975",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:385-388 and 293-312",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888 and 911-915",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471 (reused from iteration 1)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts",
+      "iterations": [
+        1,
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5 (reused from iteration 1)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json",
+      "iterations": [
+        1
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 3, 9, 11 (reducer state after iteration 1)",
+      "iterations": [
+        2
+      ]
+    },
+    {
+      "source": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11",
+      "iterations": [
+        1
+      ]
+    }
+  ],
+  "confirmedClaims": [
+    {
+      "findingId": "f-iter001-008",
+      "iteration": 1,
+      "refs": [
+        "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/vibe-prompt.txt:420"
+      ],
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "iteration": 2,
+      "refs": [
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:15",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:16",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:5",
+        ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:14"
+      ],
+      "trustTier": "weak"
+    }
+  ],
+  "rejectedPatterns": [],
+  "rejectedPatternIndex": {
+    "maxEntries": 100,
+    "fuzzyThreshold": 0.85,
+    "entries": []
+  },
+  "rejectedPatternWarnings": [],
+  "suppressedCandidates": [],
+  "minIdeaObservations": 2,
+  "observedIdeas": [],
+  "promotedIdeas": [],
+  "suppressedIdeas": [],
+  "blockedStopHistory": [],
+  "graphConvergenceScore": 0,
+  "graphDecision": null,
+  "graphBlockers": [],
+  "divergence": {
+    "started": [],
+    "completed": [],
+    "failed": [],
+    "overrides": [],
+    "saturatedDirections": [],
+    "remainingFrontier": [],
+    "currentFocus": "",
+    "activePivotId": null,
+    "activeSourceIteration": null
+  },
+  "evidenceIntegrity": {
+    "citations": [],
+    "findings": [
+      {
+        "findingId": "f-iter001-001",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-002",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-003",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-004",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-005",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-006",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-007",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter001-008",
+        "iteration": 1,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-001",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-002",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-003",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-004",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-005",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-006",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-007",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      },
+      {
+        "findingId": "f-iter002-008",
+        "iteration": 2,
+        "oracleKind": "unspecified",
+        "trustTier": "weak"
+      }
+    ],
+    "contaminatedIterations": []
+  },
+  "metrics": {
+    "iterationsCompleted": 2,
+    "openQuestions": 0,
+    "resolvedQuestions": 1,
+    "carriedForwardOpenQuestions": 0,
+    "keyFindings": 16,
+    "sourceFindings": 16,
+    "rejectedPatterns": 0,
+    "suppressedCandidates": 0,
+    "observedIdeas": 0,
+    "promotedIdeas": 0,
+    "suppressedIdeas": 0,
+    "convergenceScore": 0.81,
+    "coverageBySources": {
+      "code": 40,
+      "other": 4
+    },
+    "completedPivots": 0,
+    "failedPivots": 0,
+    "pivotOverrides": 0
+  },
+  "frontier": {
+    "nodes": [
+      {
+        "nodeId": "F-1-005",
+        "parentId": "root",
+        "depth": 1,
+        "scope": "bots-tui app loop, terminal, event and style code against Pi terminal features",
+        "question": "Feasibility in ratatui 0.30 and crossterm 0.29: which parts of the Pi chat and both plugins can our Rust app match exactly, which not and why, what does each cost and which existing rules of our app does it touch?",
+        "status": "answered",
+        "reason": null,
+        "iteration": 2
+      }
+    ],
+    "stats": {
+      "total": 1,
+      "open": 0,
+      "active": 0,
+      "answered": 1,
+      "blocked": 0,
+      "exhausted": 0,
+      "abstained": 0,
+      "pruned": 0
+    },
+    "activeNodeId": null,
+    "budget": {
+      "depth1": {
+        "allotted": 1,
+        "spent": 2
+      },
+      "depth2": {
+        "allotted": 0.7,
+        "spent": 0
+      },
+      "depth3": {
+        "allotted": 1,
+        "spent": 0
+      }
+    }
+  },
+  "corruptionWarnings": [],
+  "inboxPath": "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/inbox.jsonl",
+  "inboxWarnings": [],
+  "status": "COMPLETE",
+  "advisoryEvents": [],
+  "strategyWarnings": []
+}

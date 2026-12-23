@@ -1,0 +1,41 @@
+ ... (8 earlier lines, ctrl+o to expand)
+  ✓ tests/receipt.test.ts (6 tests) 12ms
+
+  Test Files  6 passed (6)
+       Tests  66 passed (66)
+    Duration  1.92s
+
+ Took 0.1s
+
+
+ A code now counts once, even when it is entered twice.
+
+ - Changed: src/cart/discount.ts keeps a set of the codes it has used.
+ - Checked: all 66 tests pass.
+
+ The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.
+
+
+ Run the whole suite again.
+
+
+ The change touches every price, so the whole suite has to run.
+
+
+ $ ./scripts/test.sh 3
+
+ > storefront@2.4.0 test
+ > vitest run
+
+  ✓ tests/cart.test.ts (12 tests) 38ms
+  ✓ tests/discount.test.ts (9 tests) 21ms
+
+ Elapsed 8.0s
+
+
+── ⠙ Working ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/storefront (main)
+↑92k ↓238 9.2%/200k (auto)                                                                                   demo • high
+cursor 0 36 0

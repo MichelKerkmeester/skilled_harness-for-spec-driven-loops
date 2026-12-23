@@ -1,0 +1,41 @@
+ ∴ Thinking: The total is wrong only when the same code is entered twice. I should look at how the discounts are applied
+   before I touch the checkout.
+
+ ● Read 2 files, ran 1 shell command (ctrl+o to toggle)
+
+ ∴ Thinking: applyDiscounts walks the whole list and never asks whether a code was already used.
+
+ ● The loop applies every entry in the list, so the same code counts twice. I will count each code once.
+
+ ● Edit src/cart/discount.ts
+   ├ +3 -1 at line 6
+   │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   │ ▌ 6+ │   const seen = new Set<string>();
+   │   7  │   for (const discount of discounts) {
+   │ ▌ 7- │     if (discount.active) {
+   │ ▌ 8+ │     if (discount.active && !seen.has(discount.code)) {
+   │ ▌ 9+ │       seen.add(discount.code);
+   │  10  │       total = total - total * discount.rate;
+   │  11  │     }
+   │  12  │   }
+   │ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   └ +3 -1 • 1 hunk at line 6
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bots
+
+ Needs you
+ ❯ ? release-notes
+
+ Working
+   ✻ price-watch
+
+ Done
+   ✓ shop-helper · here
+
+ ↑↓ choose · Enter open
+ Esc back · Ctrl+G bots
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper                                                      ? release-notes needs you · Alt+N
+↑74k ↓214 9.2%/200k (auto)                                                                                   demo • high
+cursor 120 39 0

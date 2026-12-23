@@ -1,0 +1,1 @@
+Frontier node F-1-003 (depth 1, scope /Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui): The plugin pi-claude-code-ui 1.0.118: how exactly does it draw one-line tool groups, highlighted diffs, the activity spinner and theme colours, and which other UI ideas in it are worth taking?

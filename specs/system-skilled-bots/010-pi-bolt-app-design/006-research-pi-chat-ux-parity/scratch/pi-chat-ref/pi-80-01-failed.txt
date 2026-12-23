@@ -1,0 +1,25 @@
+ ❯ Read the price file.
+
+ ● Ran 1 shell command, read 1 file · 2 failed (ctrl+o to toggle)
+
+ ● There is no price file yet.
+
+ ✻ Turn took 0s (Total time 0s · 1 turn)
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main)
+↑37k ↓12 9.2%/200k (auto)                                            demo • high
+cursor 3 20 0

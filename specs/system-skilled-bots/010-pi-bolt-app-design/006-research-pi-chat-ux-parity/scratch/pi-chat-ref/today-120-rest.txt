@@ -1,0 +1,41 @@
+ BOTS
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  3                            │ ✓ price-watch ×    ✓ shop-helper ×
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ DONE  3                            │ Schedule   On demand
+❯ ✓ shop-helper                     │
+     now  A code now counts once, … │ Today
+  ✓ release-notes                   │
+     1h                             │ 22:24  You
+  ✓ price-watch                     │        The cart total is wrong when a code is entered twice. Find out why and fix
+     2h                             │        it.
+                                    │
+                                    │ 22:24  ✓ done in 21s                                                 Ctrl+T Steps
+                                    │
+                                    │ 22:25  shop-helper
+                                    │        A code now counts once, even when it is entered twice.
+                                    │
+                                    │        ◦ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+                                    │        ◦ Checked: all 66 tests pass.
+                                    │
+                                    │        The checkout still calculates the total two times. That is slow, not
+                                    │        wrong, so I left it alone.
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │ ❯ Message shop-helper
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send    Esc Read    Tab Bots    / Commands
+cursor 40 37 1

@@ -1,0 +1,271 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 2,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "93ba64cd280ac0c34d497637c1ab34919eb38092a7acef3b3bd2e66224a80dea",
+      "qualified_digest": "sha256:93ba64cd280ac0c34d497637c1ab34919eb38092a7acef3b3bd2e66224a80dea",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "42cc047ba7f50713de110bf1d95871e9828a9a30c27048264da511954a4f920e"
+    },
+    "files": {
+      "narrative": "fb7f7dad047b958b99f68be9d88f18f5e15ac6ce53e8c9153ea89fda9961bf67",
+      "delta": "75ba0b6be1bd651d1a82f79a03d203033dd6c1af5c38817e1c36a5f086bbb653"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "fb7f7dad047b958b99f68be9d88f18f5e15ac6ce53e8c9153ea89fda9961bf67",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "75ba0b6be1bd651d1a82f79a03d203033dd6c1af5c38817e1c36a5f086bbb653",
+      "evidenceDigests": [
+        "fb7f7dad047b958b99f68be9d88f18f5e15ac6ce53e8c9153ea89fda9961bf67",
+        "75ba0b6be1bd651d1a82f79a03d203033dd6c1af5c38817e1c36a5f086bbb653"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter002-001",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:680",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:683",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ratatui-0.30.2/src/lib.rs:689",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:5",
+      "excerptSha256": "812f7957984a7f9209b13e9eca6e2d19b18a1afd265316920233d6918349f674",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/markdown.rs:16",
+      "excerptSha256": "c5387c37e643d9979b16be75d9fa9e7f278f3242e8ae28877b291b45c53f72bf",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/highlight.rs:15",
+      "excerptSha256": "413b3d89937456497c12afebe733f425c8b0fc34be1e6a25b6643a0e5b21f3dd",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs:14",
+      "excerptSha256": "df04f0eeef32e05d427b8f5470e02660fee19335fadeec090896180e54a5700c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:18-24",
+      "excerptSha256": "94aad48e6714a47fef6f1e7704fdb6c88bfe2198eb4dc5eab361c5b263f3eb1f",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:159-163",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/terminal.rs:178-182",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:14-15",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/clipboard.rs:156",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/notify_osc.rs:2",
+      "excerptSha256": "98c964db654ec8bf207f8d489a94a290828141563bd562a36d50eb0d59833510",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:132",
+      "excerptSha256": "3d5c177af2dea39f5c134a4219d477b74040598d26a7bdc78870858a3f6e5dbf",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:287-290",
+      "excerptSha256": "baaa69db79c7f1332ccde9a71234875afd546f2c62071271b5cab6e97319d53b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:298",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:31",
+      "excerptSha256": "85adf713665f0d0c0856699a7fc3f40a8b9ef3ac8c62429858cc7bd34cfd16e2",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:48",
+      "excerptSha256": "b150fc670326bcbe7ebbbd212146979d856b7aaa49e026593563fdc6bbcf8edc",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs:359-367",
+      "excerptSha256": "f92313e79e15c3fc0fbe1f755d43080cb482c7890b9d700a3156ed3c4365922c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:387",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/shell.rs:191",
+      "excerptSha256": "cf2bf993a0305ab39c6f22b3b2d0fcb4a541b1a9a56409e7d6d7050a6f62f085",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/lists.rs:378-379",
+      "excerptSha256": "fc1f921abc8673a1cbc337d8d17395903720efe62ee6d6290bcabadffb30d50a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md:51",
+      "excerptSha256": "fc7707e5ff0afc16c20f0fca27f17ec963892370b18c835a1f9749beca71040a",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:28",
+      "excerptSha256": "a167dc744719d77fcee82e0f6c6ebe2fdf4fb4385e5f28b6a573caf215fdb92b",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:31",
+      "excerptSha256": "2026836ab2bd4913f16969743dc98b42df6cb0d52cda941158da853223ae9d60",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:45",
+      "excerptSha256": "23a85a820e6c4feb4e8af5bd6c352aec81f7d57bc9f7f68ba62d07509af587c0",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:49",
+      "excerptSha256": "b0d88e685c53b5f899f58630edc25542a4c39380f3d5f0bd4b9927b7ba55b31c",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:51",
+      "excerptSha256": "7062f1bf5c08fa9d93b1f7c1d4f84ca3e9c33283bb83ede4bb7acef4b2b15bd0",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs:55",
+      "excerptSha256": "3acff21e7653e2637776abffa94e0aeb66a9bb4e46625868116039fe97647543",
+      "status": "bound"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:3-5",
+      "status": "unresolved"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter002-001",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

@@ -1,0 +1,41 @@
+   3 /** Applies every active discount to the cart total. */
+   4 export function applyDiscounts(cart: Cart, discounts: Discount[]): number {
+   5   let total = cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+ + 6   const seen = new Set<string>();
+   6   for (const discount of discounts) {
+ - 7     if (discount.active) {
+ + 8     if (discount.active && !seen.has(discount.code)) {
+ + 9       seen.add(discount.code);
+   8       total = total - total * discount.rate;
+   9     }
+  10   }
+  11   return Math.round(total);
+     ...
+
+
+
+ $ ./scripts/test.sh
+
+ ... (8 earlier lines, ctrl+o to expand)
+  ✓ tests/receipt.test.ts (6 tests) 12ms
+
+  Test Files  6 passed (6)
+       Tests  66 passed (66)
+    Duration  1.92s
+
+ Took 0.1s
+
+
+ A code now counts once, even when it is entered twice.
+
+ - Changed: src/cart/discount.ts keeps a set of the codes it has used.
+ - Checked: all 66 tests pass.
+
+ The checkout still calculates the total two times. That is slow, not wrong, so I left it alone.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/storefront (main)
+↑74k ↓214 9.2%/200k (auto)                                                                                   demo • high
+cursor 0 36 0

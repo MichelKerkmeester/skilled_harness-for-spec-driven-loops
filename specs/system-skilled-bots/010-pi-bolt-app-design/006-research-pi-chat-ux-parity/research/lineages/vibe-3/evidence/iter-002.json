@@ -1,0 +1,181 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 2,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "f3bb27bbdc5afeaa08dd8374d0ce6eb2663dd9e3cef805356b6f635699ecfa51",
+      "qualified_digest": "sha256:f3bb27bbdc5afeaa08dd8374d0ce6eb2663dd9e3cef805356b6f635699ecfa51",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "1e0b452ed046adcf608ec00be6c6d665375dcf37814fd85a1498c8371ce5ac2d"
+    },
+    "files": {
+      "narrative": "455020c0e8de8168f81847557f43cd51c02887ce184e39dd387fb6bf10fc1bc0",
+      "delta": "b6e8111ca50ce2174d7a16b0fb9895ee50b9762d91de74b5b3b6de8686244950"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "455020c0e8de8168f81847557f43cd51c02887ce184e39dd387fb6bf10fc1bc0",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "b6e8111ca50ce2174d7a16b0fb9895ee50b9762d91de74b5b3b6de8686244950",
+      "evidenceDigests": [
+        "455020c0e8de8168f81847557f43cd51c02887ce184e39dd387fb6bf10fc1bc0",
+        "b6e8111ca50ce2174d7a16b0fb9895ee50b9762d91de74b5b3b6de8686244950"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter002-001",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/index.ts:5492-5503",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/index.ts:5503",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/index.ts:6363-6387",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/index.ts:6546-6572",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/index.ts:6697",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/index.ts:6699",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/index.ts:5860-5863",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/index.ts:5158-5161",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/index.ts:5186",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/index.ts:6330-6343",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/CHANGELOG.md:108",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/CHANGELOG.md:110",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/CHANGELOG.md:101",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/CHANGELOG.md:117",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/CHANGELOG.md:138",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/CHANGELOG.md:189",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/CHANGELOG.md:363",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/CHANGELOG.md:393",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/CHANGELOG.md:144",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/CHANGELOG.md:321",
+      "status": "unresolved"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter002-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

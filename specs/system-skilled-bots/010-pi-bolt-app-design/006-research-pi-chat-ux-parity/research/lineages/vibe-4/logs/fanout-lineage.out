@@ -1,0 +1,10 @@
+All artifacts are on disk. The lineage is complete.
+
+**Summary of what was done:**
+
+- **Phase init**: config, strategy, registry written; run-open event appended via gateway (sequence 1)
+- **Iteration 1** (F-1-004, honest critique): 10 findings identifying concrete gaps between bots-tui chat and Pi. Root cause: design matched to Orca, not Pi (DESIGN.md:3,179). Gateway append sequence 2, reducer clean.
+- **Iteration 2** (F-1-004, broadened angle): 8 findings quantifying gap weights. Chrome takes 21% of rows and sidebar 31% of columns at 80x24, leaving ~47% for conversation. Composer modeled on Claude Code (composer.rs:5). Buttons invisible to golden tests (state.mouse defaults false). Gateway append sequence 3, reducer clean.
+- **Phase synthesis**: research.md consolidates 18 findings with Supported Claims and Non-Claims sections. Synthesis closeout appended with stopReason=maxIterationsReached (sequence 4). Final reducer: iterationsCompleted=2, corruptionCount=0.
+
+FANOUT_LINEAGE_COMPLETE:vibe-4

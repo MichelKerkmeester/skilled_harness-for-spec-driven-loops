@@ -1,5 +1,5 @@
 {
-  "manifestHash": "05cf3a147bce1ae31a76dd0580a521c06611c0879616ec046b897e5233c7be1c",
+  "manifestHash": "825a9f21763faf60c48a09e15709991c2c5e1425c3b60a8483708e53b7839807",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -4297,6 +4297,7 @@
     "312ca72501": "specs/system-deep-loop/loop-architecture/002-graph-engineering/007-expansive-depth-mode/010-research-frontier-mode/goal.md",
     "31332ecfff": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/007-mcp-daemon-reliability/025-repo-wide-comment-hygiene-scrub/plan.md",
     "31372c98a9": ".skilled/skills/sk-code/sk-code-skilled/references/rust/style-guide/formatting-and-imports.md",
+    "3138cb4d83": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/tasks.md",
     "3139944104": "specs/hooks-plugins-extensions/directive-lifecycle/001-injection-bloat-reduction/018-fix-code-review-p0-p3-findings-for-directive-lifecycle-delivery/review/deep-review-strategy.md",
     "313e4d93e4": "specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/005-trigger-coverage-check/tasks.md",
     "313ece4830": ".skilled/skills/mcp-browser-use/mcp-aside-devtools/references/aside-2-0-research-2026-12-06.md",
@@ -6910,6 +6911,7 @@
     "4eb4a78f7c": "specs/system-speckit/runtime-and-release/001-system-speckit-v4/067-root-docs-and-git-hook-disclosure/plan.md",
     "4eb9e8106b": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/003-memory-and-causal-runtime/changelog-009-013-owner-lease-heartbeat-staleness-detection.md",
     "4eba884636": "specs/system-skilled-bots/003-openbot-parity-build/013-manual-testing-scenarios/design/sequences.md",
+    "4ebb84887a": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/implementation-summary.md",
     "4ebce421e7": "specs/hooks-plugins-extensions/git-hooks/002-routing-manifest-auto-remint/tasks.md",
     "4ebdb9691b": ".skilled/skills/system-deep-loop/benchmark/experiments/TEMPLATE.md",
     "4ec0c1e6f5": "specs/commands/002-doctor-audit-and-fixes/002-doctor-audit-followups/010-doctor-router-gates/implementation-summary.md",
@@ -10437,6 +10439,7 @@
     "76d668ce5e": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/001-routing-completeness/001-transport-and-baseline/tasks.md",
     "76d6ffb2fe": ".skilled/skills/sk-code/changelog/v2.2.1.0.md",
     "76d7810124": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/015-gateway-contract-remediation/implementation-summary.md",
+    "76da4d87a3": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/plan.md",
     "76e53d0750": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/003-semantic-trigger-fallback/001-schema-backfill/tasks.md",
     "76e89a9150": "specs/sk-code/hub-architecture/001-sk-code-parent/024-sk-code-advisor-routing-and-discovery/plan.md",
     "76ec30a811": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/001-local-embeddings-foundation/010-cocoindex-code-only-patterns/tasks.md",
@@ -13068,6 +13071,7 @@
     "94e6392c54": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/004-shared-infrastructure/001-mcp-to-cli-tool-transition/001-spec-memory-cli/003-runtime-integration/plan.md",
     "94ee85de72": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/007-mcp-daemon-reliability/023-daemon-reliability-doc-alignment/plan.md",
     "94ef443f1b": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/002-deep-review/changelog-002-reducers-and-projections.md",
+    "94f3155860": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/spec.md",
     "94fc24aca5": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/005-cross-cutting-quality/003-skill-docs-alignment/spec.md",
     "94fe31707f": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/000-release-and-program-cleanup/012-comprehensive-deep-review-audit/007-interconnected-mcps/tasks.md",
     "94fe9b7924": "specs/system-skilled-doctor/009-flat-consumer-layout/006-fresh-review-fixes/implementation-summary.md",
@@ -20662,6 +20666,7 @@
     "eb7fe18436": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/013-memory-index-scan-implementation/context-index.md",
     "eb80b5e0d8": "specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/tasks.md",
     "eb818a7a1e": ".skilled/skills/system-deep-loop/deep-loop/feature-catalog/safety-guards/noisy-verify-trials.md",
+    "eb839fc04b": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/goal.md",
     "eb8958c0e8": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/changelog/002-spec-kit-internals/changelog-005-skill-references-assets-alignment.md",
     "eb8b15377e": "specs/sk-doc/authoring-modes-and-playbooks/001-playbook-coverage-and-sync/001-sk-doc-playbook-coverage/002-artifact-producers/tasks.md",
     "eb96fb762c": ".skilled/skills/system-skilled-advisor/changelog/v2.1.2.0.md",
@@ -119525,6 +119530,9 @@
     "phase 6 research lineage reducer path": [
       "9ceeff10bc"
     ],
+    "phase 6 research pi chat ux parity": [
+      "94f3155860"
+    ],
     "phase 6 research synthesis honesty": [
       "94814ec5e5"
     ],
@@ -121203,6 +121211,9 @@
     ],
     "pi caching synthesis": [
       "e93aa33a66"
+    ],
+    "pi chat parity research goal": [
+      "eb839fc04b"
     ],
     "pi child compaction loop": [
       "21efb8f190"
@@ -134737,6 +134748,18 @@
     ],
     "research pi bolt terminal design tasks": [
       "69d3015427"
+    ],
+    "research pi chat ux parity": [
+      "94f3155860"
+    ],
+    "research pi chat ux parity implementation summary": [
+      "4ebb84887a"
+    ],
+    "research pi chat ux parity plan": [
+      "76da4d87a3"
+    ],
+    "research pi chat ux parity tasks": [
+      "3138cb4d83"
     ],
     "research pivot council": [
       "79e308b510"

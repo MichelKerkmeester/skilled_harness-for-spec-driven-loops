@@ -1,0 +1,49 @@
+{
+  "type": "iteration",
+  "iteration": 1,
+  "run": 1,
+  "runId": "fanout-vibe-5-1798060095932-6ve8hx",
+  "sessionId": "fanout-vibe-5-1798060095932-6ve8hx",
+  "lineageId": "fanout-vibe-5-1798060095932-6ve8hx",
+  "mode": "research",
+  "target_agent": "deep-research",
+  "agent_definition_loaded": true,
+  "resolved_route": "Resolved route: mode=research target_agent=deep-research",
+  "status": "complete",
+  "focus": "Frontier node F-1-005 (depth 1, scope bots-tui app loop, terminal, event and style code against Pi terminal features): Feasibility in ratatui 0.30 and crossterm 0.29: which parts of the Pi chat and both plugins can our Rust app match exactly, which not and why, what does each cost and which existing rules of our app does it touch?",
+  "findingsCount": 8,
+  "newInfoRatio": 0.94,
+  "noveltyJustification": "7 of 8 findings were new, 1 partially new (finding 6 reuses existing knowledge of our input module)",
+  "keyQuestions": [
+    "Feasibility in ratatui 0.30 and crossterm 0.29: which parts of the Pi chat and both plugins can our Rust app match exactly, which not and why, what does each cost and which existing rules of our app does it touch?"
+  ],
+  "answeredQuestions": [],
+  "ruledOut": [
+    "Matching Pi's mouse tracking modes through crossterm's EnableMouseCapture command: the command always enables ?1003h and ?1015h, which Pi never writes, and omits ?1004h, which Pi always writes; exact parity requires raw writes in the Modes::set MouseCapture arm."
+  ],
+  "toolsUsed": [
+    "bash",
+    "read_file",
+    "write_file"
+  ],
+  "sourcesQueried": [
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.toml:19-20",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:192-193",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/Cargo.lock:974-975",
+    ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/terminal.rs:118-190",
+    "/Users/michelkerkmeester/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossterm-0.29.0/src/event.rs:293-336",
+    "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:12-18",
+    "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-main-screen.js:322",
+    "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/stdin-buffer.js:195-205",
+    "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:885-888",
+    "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:911-915",
+    "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/terminal-image.d.ts:2-7",
+    "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:471-494",
+    "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/package.json",
+    "/Users/michelkerkmeester/.pi/agent/npm/node_modules/pi-claude-code-ui/extensions/terminal-theme.ts:1-10",
+    ".skilled/skills/system-deep-loop/runtime/scripts/record-iteration-evidence.cjs:219-226",
+    "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/vibe-5/deep-research-strategy.md sections 9, 10B and 11"
+  ],
+  "focusTrack": "feasibility",
+  "edgeCase": "none"
+}

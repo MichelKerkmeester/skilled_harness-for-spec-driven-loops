@@ -1,0 +1,89 @@
+{
+  "run_id": "1798060095932-6ve8hx",
+  "loop_type": "research",
+  "spec_folder": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity",
+  "base_artifact_dir": "specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research",
+  "total_cli_lineages": 5,
+  "frontier_partition": {
+    "vibe-1": [
+      "F-1-001"
+    ],
+    "vibe-2": [
+      "F-1-002"
+    ],
+    "vibe-3": [
+      "F-1-003"
+    ],
+    "vibe-4": [
+      "F-1-004"
+    ],
+    "vibe-5": [
+      "F-1-005"
+    ]
+  },
+  "orphaned_lineages": [],
+  "total": 5,
+  "succeeded": 5,
+  "failed": 0,
+  "all_failed": false,
+  "completed_with_containment_advisory": 0,
+  "concurrency": {
+    "configured": 5,
+    "observed_peak": 5,
+    "mean_in_flight": 4
+  },
+  "preempted": 0,
+  "gauges": {
+    "lag": 0,
+    "pending": 0,
+    "failed": 0
+  },
+  "failure_classes": {
+    "timeout": 0,
+    "exit": 0,
+    "salvage_miss": 0,
+    "artifact_miss": 0,
+    "projection_refusal": 0,
+    "unattributed_state_log": 0,
+    "needs_input": 0,
+    "quota": 0,
+    "rate_limit": 0
+  },
+  "lineages": [
+    {
+      "label": "vibe-1",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "vibe-2",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "vibe-3",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "vibe-4",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    },
+    {
+      "label": "vibe-5",
+      "status": "succeeded",
+      "failure_class": null,
+      "exit_code": 0,
+      "rerun_command": null
+    }
+  ]
+}

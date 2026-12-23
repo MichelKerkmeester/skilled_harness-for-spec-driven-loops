@@ -1,0 +1,60 @@
+REPOSITORY ROOT: /private/tmp/claude-501/s/289729554013/scratchpad/mock/bots-tui
+Every read, write and command uses this root. Your environment block may name a different "Workspace root folder": ignore it, it is another checkout of the same repository.
+
+GATE 3 IS PRE-RESOLVED. DO NOT ASK THE DOCUMENTATION-SCOPE QUESTION.
+
+You are a non-interactive dispatched worker. AI_SESSION_CHILD=1 and SYSTEM_SPEC_GATE_ENFORCE=0 are set in your environment, which this repository's AGENTS.md defines as the autonomous child-dispatch exemption: the spec-folder question is pre-resolved and MUST NOT be asked. No answer can reach you, because nobody is at a prompt.
+
+Spec folder: /Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity (pre-approved, skip Gate 3)
+Write authority: /private/tmp/claude-501/s/289729554013/scratchpad/mock/bots-tui only (the throwaway crate) and the cargo target folder /private/tmp/claude-501/s/289729554013/scratchpad/mock-target
+
+Proceed directly to the work. Do not print A/B/C/D options. Do not stop to confirm anything. Do not start another codex or any other AI program.
+Never kill a process by name or pattern (no pkill, no killall). Stop only a process you started yourself, by its stored process id.
+Never read auth.json, tokens, session files or environment values. No em dashes in anything you write.
+
+TOOL MAPPING: the persona below names tools this runtime does not have. Use your shell for them: Read = `cat` or `sed -n`, Grep = `rg`, Glob = `find` or `ls`. Write files with apply_patch or the shell. You may run cargo in this folder. Start no other program.
+
+PERSONA: You are a senior product designer and Rust engineer for terminal apps. You are the lead voice on this design. Your choice in matters of taste stands.
+
+FIRST read these code rules and follow them: /Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/.skilled/skills/sk-code/sk-code-skilled/references/rust/quality-standards/docs-errors-and-async.md and /Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity/.skilled/skills/sk-code/sk-code-skilled/assets/checklists/rust-checklist/p1-required.md. Comments explain why, and never name a task, a phase or a ticket.
+
+THIS FOLDER is a throwaway copy of our app's crate. Nothing here ships. It is not the app. Write only here.
+
+DESIGN_DISPATCH_MANIFEST v1
+- styleReferenceExtracted: yes, measured from the running reference program
+- source: ref/pi-*.txt and ref/pi-*.ans (real Pi 1.11.0 screens with exact cells and colour codes), the attached pictures
+- measured tokens: ref/measured-colours.txt lists every (text colour, background) pair with what it is used for. Accent and paths #a798d7, spinner words #a08ed5, editor rules #9776e5, user band and active tab #213b49, thought and duration #7d7d7e, quiet text #7e888e, second text #9da5a9, bold and code text #dee0e1, branch lines #3f3f40, success #68b78d, failure #ea7f81, added row #15251c with gutter #0c1611, removed row #281616 with gutter #170d0d, keyword #69add0, function #cd9a22. Body text is the terminal's own white. Use these. They replace the estimated colours of your design direction, because they were measured.
+- loadedFiles: ref/design-direction.md (your own design direction from the analysis), ref/today-*.txt (our app today)
+- proofDemandBack: list each scene, the cells you checked against ref, and what you left different on purpose
+
+THE OPERATOR'S GOAL (own words): "it needs to look like pi and work exactly Like that ux wise of chat. But check the ask question plugin we have for pi, we should fork it to our terminal app, we also have a pi claude code ui plugin also reverse engineer thst to improve Our terminal app ui ux." The pictures must show him what we can do.
+
+TASK: draw the initial mockups as a real terminal program. Write `examples/pi_chat.rs` (split into `examples/pi_chat/*.rs` modules if it grows past about 600 lines, with `examples/pi_chat/main.rs` as the entry, cargo finds that by itself). It uses ratatui 0.30 and crossterm 0.29 only. No new dependency, there is no network. You may use public modules of the bots_tui library. It draws with invented data and reacts to keys. It must really render at the size of the terminal it runs in, by a layout, never as a fixed drawing.
+
+COMMAND LINE: `pi_chat <scene> [--variant a|b] [--still]`. `--still` freezes the clocks, so a capture is the same each time. Ctrl+Q quits. Scenes, all with the story of ref/pi-*.txt and bot `shop-helper` in `~/storefront`:
+1. `empty`: a new chat.
+2. `rest`: the finished turn, everything kept. Compare ref/pi-120-03-done.txt.
+3. `work`: thought and a running tool group with its active child and the spinner. Compare ref/pi-120-02-grouped.txt.
+4. `edit`: the highlighted diff with the test command running after it.
+5. `command`: a command with live output. Show the output opened with Ctrl+O, and closed when the key is pressed again. Compare ref/pi-120-05-command-running.txt.
+6. `steer`: a follow-up waiting while the bot works. Label it honestly.
+7. `ask`: the forked question screen, three questions: Discount rule (single choice), Where (multiple choice), Wording (single choice with previews). It must fully work with keys: arrows, digits, Space, Enter, Tab, Shift+Tab, n for a note, type an own answer, Ctrl+] to fold away, review, submit, and after submit the answers in the transcript. Compare ref/pi-120-20 to 29.
+8. `ask-one`: one question alone with the two deliberate steps. Variant a and b as in your design direction.
+9. `approve`: permission for `rm -r dist/2025-*`, "Delete the old build folders?", same family, clearly weighty, two deliberate steps.
+10. `slash`: typing `/` opens the list under the input, filters while typing, arrows, Tab, Enter, Esc.
+11. `bots`: how you reach the other bots. Variant a: full page chat with the switcher open. Variant b: the reversible side panel.
+12. `other-asks`: you chat with shop-helper while release-notes needs you.
+13. `failed`: a tool group with a failed command.
+Opening and closing with Ctrl+O and Ctrl+T, scrolling with PageUp and PageDown and typing in the input work in every chat scene. A mock that is only a picture is not enough.
+
+FACTS you must respect:
+- Ctrl+B is cursor left in Pi's own editor (pi-tui/dist/keybindings.js:14), so your Ctrl+B for the bots list collides with Pi typing. Choose another way in and say which. Alt+N for the next question already exists in our app.
+- Sending an answer takes two deliberate steps, always. Stored secrets never appear.
+- Token counts and cost are only known when the runtime reports them. Showing them in the footer is fine as invented data.
+- The app knows nothing the bot did not send. Label a queued line as queued.
+- 80 by 24 must hold for every scene. Nothing may be cut in the middle of a control.
+- No real names, paths or secrets. No em dashes.
+
+BUILD CHECK: `cargo build --locked --offline --example pi_chat` (CARGO_TARGET_DIR is set). It must finish without a warning from your file. You cannot open a real terminal here. I run the program, take the pictures and send them back to you. To check your own cells, render into ratatui's TestBackend in a `--dump WxH` option that prints the plain rows, and compare with ref/*.txt yourself.
+
+Your task is complete only when the files exist on disk and the build has passed. FINAL MESSAGE: files written, each scene with the keys that matter, the variants and which you recommend, the proof you were asked for, what is different from Pi on purpose and why.

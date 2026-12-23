@@ -1,0 +1,25 @@
+   choice.
+
+   Ask User Question Discount rule · Where · Wording
+
+ · Waiting for your answer… (↓ 36 tokens · 1s)
+
+────────────────────────────────────────────────────────────────────────────────
+ ←  □ Discount rule   □ Where   □ Wording   ✓ Submit  →
+
+
+ Which line should the customer read?
+
+❯ 1. Short
+     One line, no code.
+
+┌──────────────────────────────────────────┐
+│ Total          90.00 EUR                 │
+└───────── ✂ ── 1 lines hidden ── ─────────┘
+
+────────────────────────────────────────────────────────────────────────────────
+
+ Enter to select · ↑/↓ to navigate · n to add notes · Tab to switch questions ·…
+~/storefront (main)
+↑129k ↓262 9.2%/200k (auto)                                          demo • high
+cursor 79 4 0

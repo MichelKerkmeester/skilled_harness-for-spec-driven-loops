@@ -1,0 +1,20 @@
+{
+  "level": "1",
+  "specFolder": "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity",
+  "description": "Phase 6: research-pi-chat-ux-parity",
+  "keywords": [
+    "phase",
+    "research-pi-chat-ux-parity"
+  ],
+  "lastUpdated": "2026-12-23T21:48:12.588Z",
+  "specId": "006",
+  "folderSlug": "research-pi-chat-ux-parity",
+  "parentChain": [
+    "system-skilled-bots",
+    "010-pi-bolt-app-design"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "23-12-26_22-48__ten-research-iterations-astra-analysis-and-a.md"
+  ]
+}

@@ -1,0 +1,40 @@
+[48;2;33;59;73m [38;2;125;125;126m❯[39m [38;2;222;224;225mLook at the receipt mail.[39m                                                                                            
+
+[49m [38;2;125;125;126m∴[39m [38;2;125;125;126mThinking: The receipt prints the discount after the tax line. For a gross price that is the wrong way round, because 
+[39m   [38;2;125;125;126mthe tax is part of the price the customer sees. I need to know which of the two the shop shows before I move the     
+[39m   [38;2;125;125;126mline. The settings file names the price type, so I can read it there instead of asking.                              
+
+[39m[48;2;33;59;73m [38;2;125;125;126m❯[39m [38;2;222;224;225mAsk me how two codes should combine.[39m                                                                                 
+
+[49m ● Two codes on one cart can be handled in more than one way, so I need your choice.                                    
+
+   [1m[38;2;222;224;225mAsk User Question[0m [38;2;167;152;215mDiscount rule · Where · Wording[39m        
+
+
+
+
+ [38;2;167;152;215m✶[39m [38;2;160;142;213mWaiting for your answer…[38;2;157;165;169m (↓ 36 tokens · 4s)[39m              
+
+[38;2;167;152;215m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+[39m ← [38;2;222;224;225m[48;2;33;59;73m □ Discount rule [39m[49m [38;2;157;165;169m □ Where [39m [38;2;157;165;169m □ Wording [39m [38;2;126;136;142m ✓ Submit [39m →     
+
+
+ [1mHow should two codes on one cart combine?[0m                  
+
+  1. Best code wins           
+     [38;2;157;165;169mOnly the code that saves the customer most is applied.[39m 
+[1m[38;2;167;152;215m❯ 2. Add them up[0m              
+     [38;2;157;165;169mEvery code counts once, on the full price.[39m             
+  3. Refuse the second        
+     [38;2;157;165;169mThe cart keeps the first code and says why.[39m            
+  4. Type something.          
+
+ [38;2;126;136;142mNote for this answer: Also for gift cards.[39m                 
+[38;2;167;152;215m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[39m [38;2;126;136;142mEnter to select · ↑/↓ to navigate · n to add notes · Tab to switch questions · Esc to cancel · Ctrl+] to collapse[39m      
+
+
+
+[38;2;126;136;142m~/storefront (main)[39m           
+[38;2;126;136;142m↑37k ↓160 9.2%/200k (auto)                                                                                   demo • high

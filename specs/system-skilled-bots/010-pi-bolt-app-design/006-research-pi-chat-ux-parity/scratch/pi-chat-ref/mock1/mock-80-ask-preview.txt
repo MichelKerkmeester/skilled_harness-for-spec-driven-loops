@@ -1,0 +1,25 @@
+
+ ● Two codes on one cart can be handled in more than one way, so I need your
+   choice.
+
+   Ask User Question Discount rule · Where · Wording
+
+ ✻ Waiting for your answer… (↓ 36 tokens · 2s)
+
+────────────────────────────────────────────────────────────────────────────────
+ ←  ■ Discount rule   ■ Where   □ Wording   ✓ Submit  →
+ Which line should the customer read?
+  1. Short
+❯ 2. With the code
+     Names the code that was used.
+  3. Type something.
+┌──────────────────────────────────────────┐
+│ Total          90.00 EUR                 │
+│ SPRING10      -10.00 EUR                 │
+│ You save 10% today                       │
+└──────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────
+ Enter select · ↑↓ move · n note · Tab switch · Esc later · Ctrl+] fold
+~/storefront (main) · shop-helper
+↑37k ↓160 9.2%/200k (auto)                                           demo • high
+cursor 18 17 0

@@ -1,0 +1,406 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 2,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "e9aa4312ed3bcae1b9f26aed93092dd89c94f7c04f51d268878d4baf55db3a8a",
+      "qualified_digest": "sha256:e9aa4312ed3bcae1b9f26aed93092dd89c94f7c04f51d268878d4baf55db3a8a",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "dffa9737fcff762f05c02ae57ed3d1e380d8d6282554db5fd2b5f74a0b1512fc"
+    },
+    "files": {
+      "narrative": "2d0f5e759b50200dae481a2c55fc33439b69ba713c436d0b1fffd53c4c4024b6",
+      "delta": "331e9b5627d9e690b841b52c6892a8423fa33536c7019b80526dc6bb08076568"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "2d0f5e759b50200dae481a2c55fc33439b69ba713c436d0b1fffd53c4c4024b6",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "331e9b5627d9e690b841b52c6892a8423fa33536c7019b80526dc6bb08076568",
+      "evidenceDigests": [
+        "2d0f5e759b50200dae481a2c55fc33439b69ba713c436d0b1fffd53c4c4024b6",
+        "331e9b5627d9e690b841b52c6892a8423fa33536c7019b80526dc6bb08076568"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter002-001",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:3035",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:3045",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-001",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:3083",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:467",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:467-471",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:967-1060",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:1044",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:41",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:48",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:119",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:198",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:245",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js:56",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:2650",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:4161",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:4204",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:143",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:153",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:174",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:177",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:197",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:249",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js:3",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/slash-commands.js:26",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:632",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/autocomplete.js:312",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js:75",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js:76",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js:114",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js:14",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js:16",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/core/keybindings.js:38",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js:6",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js:116",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keybindings.js:186",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:638",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:720",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui-alt-screen.js:528",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/wheel-scroll.js:24",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/keys.js:446",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:1120",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:2351",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:813",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/tui.js:1347",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:418",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js:12",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js:30",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js:48",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/status-indicator.js:63",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:2115",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-012",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/custom-editor.js:46",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-012",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/editor.js:408-470",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-012",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/footer.js:197",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-012",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/components/bash-execution.js:124",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-012",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-tui/dist/components/scroll-view.js:245",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-013",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:843-872",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-013",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:843-872",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter002-013",
+      "ref": "/Users/michelkerkmeester/.pi/agent/install/releases/1.11.0/node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/interactive-mode.js:860",
+      "status": "unresolved"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter002-001",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-002",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-003",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-004",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-005",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-006",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-007",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-008",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-009",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-010",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-011",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-012",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter002-013",
+      "oracleKind": "unspecified",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

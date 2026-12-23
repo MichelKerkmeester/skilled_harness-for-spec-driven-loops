@@ -1,0 +1,25 @@
+
+   ◉ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+   ◉ Checked: all 66 tests pass.
+
+   The checkout still calculates the total two times. That is slow, not wrong,
+   so I left it alone.
+
+ ✻ Turn took 1s (Total time 1s · 1 turn)
+
+ Tool output: collapsed
+
+ ❯ Run the whole suite again.
+
+ ∴ Thinking: The change touches every price, so the whole suite has to run.
+
+ ● Bash ./scripts/test.sh 3                                        5 lines · 9s
+
+ ✽ Running ./scripts/test.sh 3… (↓ 24 tokens · 9s)
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+↑92k ↓238 9.2%/200k (auto)                                           demo • high
+cursor 80 23 0

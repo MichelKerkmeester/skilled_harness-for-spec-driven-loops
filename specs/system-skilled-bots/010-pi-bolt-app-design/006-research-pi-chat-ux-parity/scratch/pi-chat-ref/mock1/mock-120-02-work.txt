@@ -1,0 +1,41 @@
+ ❯ The cart total is wrong when a code is entered twice. Find out why and fix it.
+
+ ∴ Thinking: The total is wrong only when the same code is entered twice. I should look at how the discounts are applied
+   before I touch the checkout.
+
+ ● Read 2 files (ctrl+o to toggle)
+   └ Bash rg applyDiscounts src/cart
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ✳ Ionizing… (thought for 1s · ↓ 24 tokens · 0s)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~/storefront (main) · shop-helper
+1.3%/200k (auto)                                                                                             demo • high
+cursor 120 39 0

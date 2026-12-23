@@ -1,0 +1,84 @@
+---
+title: "Tasks: Phase 6: research-pi-chat-ux-parity"
+description: "Task Format: T### [P?] Description (file path). Verify: <command> prints <expected output>"
+trigger_phrases:
+  - "research pi chat ux parity tasks"
+importance_tier: "normal"
+contextType: "general"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Phase 6: research-pi-chat-ux-parity
+
+<!-- SPECKIT_LEVEL: 1 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+Paths are relative to this folder, except `.skilled`.
+
+| Prefix | Meaning |
+|--------|---------|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`. When `spec.md` declares a Watch Set, a `[x]` task appends `[VERIFIED_AT:<sha>]` naming the commit its Verify ran at, plus `:<digest12>` copied from the `expected_digest` detail EVIDENCE_STATE_FINGERPRINT prints with `--digests`.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Setup
+
+- [x] T001 Prepare the research loop (`research/deep-research-config.json`). Verify: `ls research/frontier-nodes.jsonl` lists it.
+- [x] T002 Capture the real Pi on invented data (`pictures/pi`). Verify: `ls pictures/pi | wc -l` prints 24.
+- [x] T003 Capture our app today (`pictures/today`). Verify: `ls pictures/today | wc -l` prints 11.
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Implementation
+
+- [x] T004 Run ten iterations (`research/lineages`). Verify: `ls research/lineages/*/iterations/*.md | wc -l` prints 10.
+- [x] T005 Let Astra review the research (`research/astra-analysis.md`). Verify: `rg -c 'FILES READ' research/astra-analysis.md` prints 1.
+- [x] T006 Write the synthesis (`research/research.md`). Verify: `rg -n '## 8. Design direction' research/research.md` prints one line.
+- [x] T007 Let Astra draw the mock (`scratch/pi-chat-mock`). Verify: `ls scratch/pi-chat-mock` lists five files.
+- [B] T008 Let Astra improve the mock from the pictures (`scratch/astra-prompts/3-improvement-not-run.txt`). Blocked by the usage limit of the Codex account until 2026-12-24 02:14. Verify: the six open points in section 8 of `research/research.md` are gone.
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification
+
+- [x] T009 Put today, Pi and mock side by side (`pictures/compare`). Verify: `ls pictures/compare | wc -l` prints 13.
+- [x] T010 Confirm that the app is unchanged (`.skilled`). Verify: `git status --short .skilled` prints nothing.
+- [B] T011 Let a fresh Astra run review the final pictures (`research/`). Blocked by the same limit. Verify: a review file names no open P0 or P1.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [ ] All tasks marked `[x]`
+- [ ] No `[B]` blocked tasks remaining
+- [x] Manual verification passed: every mock picture was looked at
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: See `spec.md`
+- **Plan**: See `plan.md`
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+
+

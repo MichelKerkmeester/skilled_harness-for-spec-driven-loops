@@ -1,0 +1,112 @@
+---
+title: "Implementation Summary"
+description: "Research on the Pi chat, a first mock of our app in that design and pictures side by side."
+trigger_phrases:
+  - "research pi chat ux parity implementation summary"
+importance_tier: "normal"
+contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
+    last_updated_at: "2026-12-23T21:48:12Z"
+    last_updated_by: "generate-context"
+    recent_action: "Research, Astra analysis and first mock done"
+    next_safe_action: "Run scratch/astra-prompts/3-improvement-not-run.txt, then a fresh review"
+    packet_purpose: "Purpose: The operator can see what a Pi-like chat would look like in our app and decide what to build."
+    blockers:
+      - "Codex usage limit until 2026-12-24 02:14"
+    key_files:
+      - "research/research.md"
+      - "pictures/index.md"
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "scaffold-006-research-pi-chat-ux-parity"
+      parent_session_id: null
+    completion_pct: 80
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
+# Implementation Summary
+
+<!-- SPECKIT_LEVEL: 1 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Spec Folder** | 006-research-pi-chat-ux-parity |
+| **Completed** | Not complete. Two Astra rounds are open |
+| **Level** | 1 |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:what-built -->
+## What Was Built
+
+You can now see your app beside Pi with the same content, and a mock of our chat that follows Pi cell by cell. The research says why the app still looked wrong. It is a dashboard with a chat inside, and the earlier phases copied the stock look that your own Pi does not show.
+
+### Files Changed
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `research/research.md` | Created | Gaps, design, build phases and open choices |
+| `research/astra-analysis.md` | Created | Astra's review in full |
+| `pictures/` | Created | Today, Pi, mock and 13 sheets side by side |
+| `scratch/pi-chat-mock/` | Created | The mock that reacts to keys. It is not part of the app |
+<!-- /ANCHOR:what-built -->
+
+---
+
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+Five Mistral workers completed ten iterations. Astra reviewed them against the sources and drew the first round of the mock. All programs ran in a private tmux server with invented data. The Pi pictures come from the real Pi with a scripted stand-in, so no model was called.
+<!-- /ANCHOR:how-delivered -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+| Decision | Why |
+|----------|-----|
+| Astra's analysis is the backbone of the synthesis | The operator asked for it, and each of its corrections held in the source |
+| Measured colours replace Astra's estimates | The captures carry the exact colour codes |
+| No follow-up phases were created in the parent | The build order depends on choices the operator has not made |
+| The open points of the mock were left as they are | Design is Astra's part, and no other model may take its place |
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:verification -->
+## Verification
+
+| Check | Result |
+|-------|--------|
+| Iterations | 10 of 10 complete, five lineages, exit 0 |
+| Mock build and tests | Build passed, `9 passed; 0 failed` |
+| Pictures looked at | All mock pictures, on contact sheets |
+| `git status --short .skilled` | Prints nothing |
+| Astra improvement round | Not run: "You've hit your usage limit", next try at 02:14 on 2026-12-24 |
+| Fresh Astra review | Not run, same reason |
+<!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+1. **The mock is a first round.** Section 8 of `research/research.md` lists six open points, among them an approval without its expiry and with `Allow once` in focus.
+2. **The mock shows look and keys, not real runs.** It proves nothing about the wiring to the bot runtime.
+3. **Parity was measured in one terminal font and one theme.** Another setup can differ.
+<!-- /ANCHOR:limitations -->
+
+---
+
+

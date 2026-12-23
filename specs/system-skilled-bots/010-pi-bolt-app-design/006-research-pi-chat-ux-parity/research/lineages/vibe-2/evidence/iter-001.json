@@ -1,0 +1,301 @@
+{
+  "sidecarVersion": 1,
+  "iteration": 1,
+  "loopType": "research",
+  "seal": {
+    "binding": {
+      "reference_version": 1,
+      "artifact_kind": "deep-research-branch-observation",
+      "digest_algorithm": "sha256",
+      "content_digest": "207e3b5616ed0a3b8ea3954571c007b563382ea444fa7b491b65267d04f20162",
+      "qualified_digest": "sha256:207e3b5616ed0a3b8ea3954571c007b563382ea444fa7b491b65267d04f20162",
+      "descriptor_version": 1,
+      "canonicalization_version": "deep-research-binding@1",
+      "descriptor_digest": "76d326a5c2f94fc0c146885d3ea85b74bcc5fa00917736a83d9ed60dce0876fb"
+    },
+    "files": {
+      "narrative": "8fe7329122da47e1ba2f221c7a2eacf8e2c10ed77fa823da9e38f61dc6673834",
+      "delta": "c5361c04bf6c9104b8136d2a0ce440133496d3aa8ce850fe286ea6bea9013ad4"
+    },
+    "material": {
+      "observationId": "evidence-seal",
+      "observationDigest": "8fe7329122da47e1ba2f221c7a2eacf8e2c10ed77fa823da9e38f61dc6673834",
+      "observationRef": "artifact:evidence-seal",
+      "sourceArtifactDigest": "c5361c04bf6c9104b8136d2a0ce440133496d3aa8ce850fe286ea6bea9013ad4",
+      "evidenceDigests": [
+        "8fe7329122da47e1ba2f221c7a2eacf8e2c10ed77fa823da9e38f61dc6673834",
+        "c5361c04bf6c9104b8136d2a0ce440133496d3aa8ce850fe286ea6bea9013ad4"
+      ],
+      "status": "observed",
+      "locator": {
+        "scheme": "file",
+        "locatorDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "selector": "evidence/seal",
+        "revision": null
+      },
+      "analysisVersion": "analysis@1"
+    }
+  },
+  "citations": [
+    {
+      "findingId": "f-iter001-001",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/tool/types.ts:4-8",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/tool/types.ts:37",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:42-43",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/tool/types.ts:110-112",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/tool/types.ts:125-127",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/tool-schema.md:68",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:10-11",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:18-20",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:29-32",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-007",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/multi-select-view.ts:10-11",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-007",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/wrapping-select.ts:48",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-008",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/submit-picker.ts:6-11",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-008",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/tool-schema.md:100-104",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-009",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:66-67",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-009",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:75-77",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-010",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/state/external-editor.ts:41",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-010",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/state/external-editor.ts:45-46",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-010",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/state/external-editor.ts:50",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-011",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/preview/preview-layout-decider.ts:7",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-011",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/preview/preview-layout-decider.ts:16",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-011",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/preview/preview-layout-decider.ts:20",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-011",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/view/components/preview/preview-layout-decider.ts:37",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-012",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:86-87",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-012",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:143-144",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-013",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/hosts.md:40-41",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-013",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/hosts.md:43-44",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-013",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/hosts.md:49",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-013",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/rpc-fallback.ts:36",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-013",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:83",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-013",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/ask-user-question.ts:368",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-014",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/state/state.ts:9-14",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-014",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/state/state.ts:30-31",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-015",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/config.ts:20",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-015",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/config.ts:26",
+      "status": "unresolved"
+    },
+    {
+      "findingId": "f-iter001-015",
+      "ref": "/Users/michelkerkmeester/.pi/agent/npm/node_modules/@juicesharp/rpiv-ask-user-question/docs/keyboard.md:130",
+      "status": "unresolved"
+    }
+  ],
+  "readCoverage": {
+    "status": "deferred",
+    "logFormat": "text"
+  },
+  "findings": [
+    {
+      "findingId": "f-iter001-001",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-002",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-003",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-004",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-005",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-006",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-007",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-008",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-009",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-010",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-011",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-012",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-013",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-014",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    },
+    {
+      "findingId": "f-iter001-015",
+      "oracleKind": "citation",
+      "trustTier": "weak"
+    }
+  ],
+  "evidenceUse": {
+    "benchmarkGold": false,
+    "privateData": false
+  }
+}

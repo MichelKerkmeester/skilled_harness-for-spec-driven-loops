@@ -1,0 +1,41 @@
+ ❯ Look at the receipt mail.
+
+ ∴ Thinking: The receipt prints the discount after the tax line. For a gross price that is the wrong way round, because
+   the tax is part of the price the customer sees. I need to know which of the two the shop shows before I move the
+   line. The settings file names the price type, so I can read it there instead of asking.
+
+ ❯ Ask me how two codes should combine.
+
+ ● Two codes on one cart can be handled in more than one way, so I need your choice.
+
+   Ask User Question Discount rule
+
+
+
+
+
+
+
+
+
+
+
+ ✻ Waiting for your answer… (↓ 36 tokens · 2s)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ Review your answers
+
+  ● Discount rule
+    → Best code wins
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ Ready to submit your answers?
+❯ 1. Submit answers
+  2. Return to questions
+ Enter to select · ↑/↓ to navigate · n to add a note · Esc to change
+
+~/storefront (main) · shop-helper
+↑37k ↓160 9.2%/200k (auto)                                                                                   demo • high
+cursor 68 36 0

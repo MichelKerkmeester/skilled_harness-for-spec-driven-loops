@@ -1,0 +1,41 @@
+ BOTS
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ BOTS  3                            │ ✓ price-watch ×    ◐ shop-helper ×
+────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
+ WORKING  1                         │ Schedule   On demand
+❯ ◐ shop-helper                     │
+     now  Run ./scripts/test.sh 3   │ Today
+                                    │
+ DONE  2                            │ 22:10  You
+  ✓ release-notes                   │        The cart total is wrong when a code is entered twice. Find out why and fix
+     1h                             │        it.
+  ✓ price-watch                     │
+     2h                             │ 22:12  shop-helper
+                                    │        A code now counts once, even when it is entered twice.
+                                    │
+                                    │        ◦ Changed: src/cart/discount.ts keeps a set of the codes it has used.
+                                    │        ◦ Checked: all 66 tests pass.
+                                    │
+                                    │        The checkout still calculates the total two times. That is slow, not
+                                    │        wrong, so I left it alone.
+                                    │
+                                    │ 22:25  You
+                                    │        Run the whole suite again.
+                                    │
+                                    │ 22:25  ◐ working 28s · 2 steps                                       Ctrl+T Steps
+                                    │        ✻ The change touches every price, so the whole suite has to run.
+                                    │
+                                    │
+                                    │        ◐ Run    ./scripts/test.sh 3
+                                    │          > storefront@2.4.0 test
+                                    │          > vitest run
+                                    │
+                                    │           ✓ tests/cart.test.ts (12 tests) 38ms
+                                    │           ✓ tests/discount.test.ts (9 tests) 21ms
+                                    │          Elapsed 10s
+                                    │
+                                    │ ─────────────────────────────────────────────────────────────────────────────────
+                                    │ ❯ Message shop-helper
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ WRITE    Enter Send    Esc Read    Ctrl+C Stop    Tab Bots    / Commands
+cursor 40 37 1

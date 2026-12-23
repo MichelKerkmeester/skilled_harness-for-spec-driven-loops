@@ -1,0 +1,40 @@
+[48;2;33;59;73m [38;2;125;125;126m❯[39m [38;2;222;224;225mLook at the receipt mail.[39m                                                                                            
+
+[49m [38;2;125;125;126m∴[39m [38;2;125;125;126mThinking: The receipt prints the discount after the tax line. For a gross price that is the wrong way round, because 
+[39m   [38;2;125;125;126mthe tax is part of the price the customer sees. I need to know which of the two the shop shows before I move the     
+[39m   [38;2;125;125;126mline. The settings file names the price type, so I can read it there instead of asking.                              
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[38;2;151;118;229m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+[39m [38;2;125;125;126m❯[39m /mod[7m [0m                      
+[38;2;151;118;229m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+[39m   [38;2;167;152;215m→ model          <provider/model> — Select model (opens selector UI)[39m                                                 
+     scoped-models[38;2;157;165;169m  Enable/disable models for Ctrl+P cycling
+[38;2;126;136;142m~/storefront (main)[39m           
+[38;2;126;136;142m↑18k ↓124 9.3%/200k (auto)                                                                                   demo • high

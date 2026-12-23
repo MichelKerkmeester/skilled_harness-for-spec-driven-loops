@@ -1,0 +1,25 @@
+ BOTS    1 needs you
+────────────────────────────────────────────────────────────────────────────────
+ BOTS  3                 │ ✓ price-watch ×    ? shop-helper ×
+─────────────────────────┼──────────────────────────────────────────────────────
+ NEEDS YOU  1            │   ↑ 23 lines above · PgUp · Ask me how two codes sh…
+❯ ? shop-helper          │
+     now  How should tw… │ 22:26  ? asked you a question           Ctrl+T Steps
+                         │
+ DONE  2                 │ ┌─ QUESTION ───────────────────────────────────────┐
+  ✓ release-notes        │ │ shop-helper asks                  Expires in 23h │
+     1h                  │ │ How should two codes on one cart combine?        │
+  ✓ price-watch          │ │                                                  │
+     2h                  │ │   1  Best code wins                              │
+                         │ │   2  Add them up                                 │
+                         │ │   3  Refuse the second                           │
+                         │ │   4  Something else                              │
+                         │ │                                                  │
+                         │ │ shop-helper starts nothing until you answer.     │
+                         │ │                                                  │
+                         │ │                                                  │
+                         │ │    Send                                          │
+                         │ └──────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────
+ ANSWER    ↑↓ Choose    Esc Later    Ctrl+T Steps    Tab Bots
+cursor 77 10 0
