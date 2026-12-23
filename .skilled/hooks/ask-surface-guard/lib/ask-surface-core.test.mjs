@@ -15,6 +15,14 @@ const core = require('./ask-surface-core.cjs');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixtureDir = path.join(here, '..', 'fixtures');
+const questionRule = path.join(here, '../../../repo-rules/communication-handoff.md');
+const RUNTIME_LABELS = {
+  claude: 'Claude Code',
+  codex: 'Codex',
+  opencode: 'OpenCode',
+  pi: 'Pi',
+  vibe: 'Mistral Vibe',
+};
 
 for (const file of readdirSync(fixtureDir).filter((name) => name.endsWith('.json'))) {
   test(`fixture ${file} returns its expected verdict`, () => {
@@ -47,6 +55,20 @@ test('repromptFor names the runtime tool, and both Pi tools', () => {
   assert.match(core.repromptFor('claude'), /`AskUserQuestion`/);
   assert.match(core.repromptFor('pi'), /`ask_user_question` or `question`/);
   assert.match(core.repromptFor('unknown'), /your question tool/);
+});
+
+// The guard sends a typed menu back wherever it knows a question tool, so a
+// runtime missing from the rule's table is told to type the menu it then loses.
+test('the question rule table names every tool the guard knows', () => {
+  const rows = readFileSync(questionRule, 'utf8').split('\n').filter((line) => line.startsWith('| '));
+  for (const [runtime, tools] of Object.entries(core.QUESTION_TOOLS)) {
+    const label = RUNTIME_LABELS[runtime];
+    assert.ok(label, `no table label for ${runtime}`);
+    const row = rows.find((line) => line.startsWith(`| ${label} |`));
+    assert.ok(row, `no question tool row for ${label}`);
+    const surface = row.split('|')[2];
+    for (const tool of tools) assert.ok(surface.includes(`\`${tool}\``), `${label} row does not name ${tool}`);
+  }
 });
 
 test('recordFire appends one line per fire and never throws', (t) => {

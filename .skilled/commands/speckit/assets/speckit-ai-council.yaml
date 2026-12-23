@@ -74,6 +74,8 @@ workflow:
       Convene the AI Council on this question:
       [QUESTION]
 
+      The operator invoked the council directly, with the /speckit:ai-council command, so run its seats as separate agents where this runtime can nest them.
+
       Target packet (already resolved, do not ask for it): [SPEC_FOLDER]
       Write your artifacts under [SPEC_FOLDER]/ai-council/ and nowhere else.
       Context: [CONTEXT]
