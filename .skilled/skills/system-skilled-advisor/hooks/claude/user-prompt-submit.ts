@@ -16,7 +16,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isAdvisorRuntime, type AdvisorRuntime } from '../../runtime/lib/advisor-runtime-values.js';
 import { findAdvisorWorkspaceRoot } from '../../runtime/lib/utils/workspace-root.js';
-import { shouldFireAdvisor, stripLeadingPastedReply } from '../../runtime/lib/prompt-policy.js';
+import { shouldFireAdvisor, stripLeadingPastedReply, stripReportBlocks } from '../../runtime/lib/prompt-policy.js';
 import {
   buildSkillAdvisorBrief,
   skippedAdvisorResultFor,
@@ -190,9 +190,9 @@ function normalizePrompt(raw: unknown): string | null {
   if (typeof raw !== 'string') {
     return null;
   }
-  // Drop a pasted earlier reply before the cut, so a long paste cannot push the
-  // task line past it.
-  const value = stripLeadingPastedReply(raw);
+  // Drop report blocks and a pasted earlier reply before the cut, so neither can
+  // push the task line past it.
+  const value = stripLeadingPastedReply(stripReportBlocks(raw));
   if (Buffer.byteLength(value, 'utf8') <= MAX_PROMPT_BYTES) {
     return value;
   }
@@ -532,6 +532,9 @@ export async function handleClaudeUserPromptSubmit(
   // Read before the try, so a crash in a hook the operator switched off stays as
   // silent as the hook itself.
   let hookDisabled = false;
+  // A turn that holds nothing but report blocks. Nobody typed it, so it gets no
+  // output, not even a crash fallback, and leaves the session's state alone.
+  let isReportOnly = false;
 
   try {
     // A dispatched child carries AI_SESSION_CHILD=1; its fixed task prompt needs no route hint.
@@ -564,9 +567,23 @@ export async function handleClaudeUserPromptSubmit(
       return {};
     }
 
+    isReportOnly = typeof input.prompt === 'string' && input.prompt !== ''
+      && stripReportBlocks(input.prompt) === '';
     startedAt = dependencies.now?.() ?? performance.now();
     prompt = normalizePrompt(input.prompt);
     workspaceRoot = workspaceRootFor(input);
+    if (isReportOnly) {
+      emitDiagnostic({
+        runtime,
+        workspaceRoot,
+        status: 'skipped',
+        freshness: 'unavailable',
+        durationMs: elapsed(),
+        cacheHit: false,
+        errorDetails: 'report_only_prompt',
+      }, writeDiagnostic);
+      return {};
+    }
     if (prompt === null) {
       emitDiagnostic({
         runtime,
@@ -651,7 +668,7 @@ export async function handleClaudeUserPromptSubmit(
     }
     // A payload with no prompt string is silent on the normal path, so a crash
     // while rejecting it must not turn it into an outage line.
-    if (hookDisabled || !input || typeof input.prompt !== 'string') return {};
+    if (hookDisabled || isReportOnly || !input || typeof input.prompt !== 'string') return {};
     // A crash shows the model what a timeout would show for this turn, deduplicated the
     // same way. If any of that throws as well, there is nothing safe left to show.
     try {

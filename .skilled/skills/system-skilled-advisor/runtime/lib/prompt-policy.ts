@@ -272,3 +272,21 @@ export function stripLeadingPastedReply(prompt: string): string {
     current = next;
   }
 }
+
+// The host opens each block on a line of its own and closes it with a tag that stands
+// alone on its line. Prose can name a tag and a report can quote the closing one, so
+// only those line positions count, and a block with no closing line runs to the end.
+const REPORT_TAG = /<(?:task-notification|system-reminder)>/;
+const REPORT_BLOCK = /(^|\n)<(task-notification|system-reminder)>[\s\S]*?(?:\n<\/\2>[ \t]*(?=\n|$)|$)/g;
+
+/**
+ * Drop the blocks the host writes into a user turn, the report of a background task and
+ * its own reminders, keeping what the operator typed around them. A prompt that names no
+ * such tag comes back unchanged. The spec gate reads a block by the same rule, but its
+ * hook names only the task notification, so a reminder still reaches the gate. This
+ * package imports nothing from the spec kit, so a test holds the two rules equal.
+ */
+export function stripReportBlocks(prompt: string): string {
+  if (!REPORT_TAG.test(prompt)) return prompt;
+  return prompt.replace(REPORT_BLOCK, '$1').trim();
+}

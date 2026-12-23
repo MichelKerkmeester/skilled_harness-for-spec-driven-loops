@@ -17,6 +17,7 @@ const { pathToFileURL } = require('node:url');
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..', '..', '..');
 const PLUGIN_PATH = path.join(WORKSPACE_ROOT, '.opencode', 'plugins', 'system-skilled-advisor.js');
+const BRIDGE_PATH = path.join(WORKSPACE_ROOT, '.opencode', 'plugins', 'lib', 'v2-bridge.js');
 const MESSAGE_IDENTITY_PATH = path.join(
   WORKSPACE_ROOT,
   '.opencode',
@@ -677,6 +678,56 @@ test('missing prompts render the skipped head while disabled mode stays silent',
   const disabledHooks = await makePlugin({ enabled: false, spawnOverride: spawnSequence([child]) });
   const disabled = await runPrompt(disabledHooks);
   assert.deepEqual(disabled.system, []);
+});
+
+// OpenCode 2 stores a finished background job as a message of its own type, never as a
+// user message, so the walk back to the operator's last words passes over it.
+test('a background report after the typed request is never scored', async () => {
+  const sessionID = 'session-background-report';
+  const typed = 'update the README for the new corpus layout';
+  const report = '<background-result kind="subagent">\nRefactor the store with sk-code\n</background-result>';
+  const children = [fakeChild({ stdout: cliEnvelope({ freshness: 'live' }) })];
+  const { default: advisorPlugin } = await loadPlugin();
+  const { definePlugin } = await import(pathToFileURL(BRIDGE_PATH).href);
+  const bridged = definePlugin('advisor-under-test', (input) => advisorPlugin.factory(input, {
+    sourceSignatureProvider: () => 'stable-test-signature',
+    spawnOverride: spawnSequence(children),
+  }));
+  const contextHooks = [];
+  const messages = [{ id: 'msg_1', type: 'user', text: typed }];
+  const registration = { dispose: async () => {} };
+  const cleanup = await bridged.setup({
+    location: { directory: WORKSPACE_ROOT },
+    event: { subscribe: async function* subscribe() {} },
+    tool: { hook: async () => registration, transform: async () => registration },
+    session: {
+      context: async () => messages,
+      hook: async (name, handler) => {
+        if (name === 'context') contextHooks.push(handler);
+        return registration;
+      },
+    },
+  });
+  const request = async () => {
+    const event = { sessionID, system: [] };
+    for (const hook of contextHooks) await hook(event);
+    return event.system.map((entry) => entry.text).join('\n');
+  };
+
+  try {
+    const first = await request();
+    messages.push(
+      { id: 'msg_2', type: 'assistant', content: [{ type: 'text', text: 'Working on it.' }] },
+      { id: 'msg_3', type: 'synthetic', text: report },
+    );
+    const second = await request();
+
+    assert.equal(JSON.parse(children[0].stdinPayload).prompt, typed);
+    assert.match(first, /use sk-code/);
+    assert.equal(first.split('\n')[0], second.split('\n')[0]);
+  } finally {
+    await cleanup();
+  }
 });
 
 test('CLI output is bounded and overflow terminates immediately', async () => {

@@ -24,7 +24,7 @@ trigger_phrases:
   - "vibe advisor adapter"
 importance_tier: normal
 contextType: reference
-version: 3.6.30.0
+version: 3.6.32.0
 ---
 
 # Skill Advisor: Prompt Routing Context
@@ -45,9 +45,13 @@ The concern key is `skill-advisor`. Its switch is `SYSTEM_SKILL_ADVISOR_DISABLED
 
 The exported `handleClaudeUserPromptSubmit` accepts a prompt payload. It checks `skippedAdvisorResultFor` before calling `buildSkillAdvisorBriefFromCli`. `renderAdvisorBrief` formats a recommendation. `renderAdvisorFallbackDirective` supplies context when no brief is available.
 
+`stripReportBlocks` first removes whole `<task-notification>` and `<system-reminder>` blocks, which the host writes and nobody types. The opening tag must start a line. Without a closing tag that stands alone on a later line, the block runs to the end of the prompt. Two block forms count as unclosed for that reason: one closed on its opening line and one with CRLF line breaks. Text typed behind either is dropped with it. The spec gate reads a block by the same rule, but on Claude it removes only `<task-notification>` blocks and leaves a system reminder in. When nothing else is left, the handler returns `{}` with a `skipped` diagnostic. It does not call the scorer, and the stored route and the directive state stay as they were. Text typed before or after a block is scored on its own.
+
+The OpenCode plugin needs no such filter. OpenCode stores a background result as a `synthetic` message, and the plugin reads only `user` messages.
+
 `stripLeadingPastedReply` removes a leading pasted advisor reply before the CLI fallback and lexical scoring use the prompt. The handler stores each session's last delivered confident route in `$TMPDIR/speckit-advisor/route-receipts` by default and can return the skipped result for a later weak follow-up whose top route only meets the confidence floor and differs from that receipt.
 
-`decideDirectiveLifecycleDelivery` reduces repeated context for a known session. It keeps the brief head and drops the repeated `Directives:` block. The handler returns `hookSpecificOutput.additionalContext`. It returns `{}` when its switch is off. It also returns `{}` when input is invalid. When its own code throws, it returns the outage fallback, or the skipped fallback for a skipped prompt. It returns `{}` only when the payload carries no prompt string or that fallback cannot be rendered.
+`decideDirectiveLifecycleDelivery` reduces repeated context for a known session. It keeps the brief head and drops the repeated `Directives:` block. The handler returns `hookSpecificOutput.additionalContext`. It returns `{}` when its switch is off. It also returns `{}` when input is invalid. When its own code throws, it returns the outage fallback, or the skipped fallback for a skipped prompt. It returns `{}` only when the payload carries no prompt string, the prompt holds nothing but host-written blocks or that fallback cannot be rendered.
 
 Pi calls the shared handler from its input extension. Vibe's turn-start composer calls `buildAdvisorPart`. The OpenCode plugin handles its own `experimental.chat.system.transform` event. A dispatched child session (`AI_SESSION_CHILD=1`) is skipped like a disabled hook: the handler returns `{}` with a `skipped` diagnostic and the OpenCode plugin injects nothing, because a child's prompt is a fixed task rather than a user request to route.
 
