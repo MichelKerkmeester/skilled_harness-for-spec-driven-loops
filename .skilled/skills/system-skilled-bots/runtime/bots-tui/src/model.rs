@@ -1032,8 +1032,8 @@ pub struct StepRecord {
     pub shares: Option<StepShares>,
     /// The words of a `task`, `thinking`, `say` or `note` record.
     pub text: Option<String>,
-    /// The new letters of a `thinking` or `say` record that still grows. The finished one brings
-    /// the whole `text` instead.
+    /// The new letters of a `thinking` or `say` record that still grows, or the new output lines of
+    /// a `tool` at work. The finished one brings the whole `text` or `output` instead.
     pub add: Option<String>,
     /// What a `thinking` record holds: `text`, `summary` or `withheld`.
     pub form: Option<String>,
@@ -1127,6 +1127,8 @@ pub struct StepCut {
     pub chars: usize,
     /// Whether the runtime had already cut the output, so how much is gone is not known.
     pub by_cli: bool,
+    /// Whether a command at work printed more than its live lines show, so how much is not known.
+    pub more: bool,
 }
 
 /// One item of a run's plan.

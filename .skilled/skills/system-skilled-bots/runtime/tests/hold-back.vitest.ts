@@ -132,6 +132,29 @@ describe('how much of a growing text may be shown', () => {
     }
   }, 60_000);
 
+  it.each(Object.entries(CASES))('shows only finished lines of the output of a command that holds %s', (_name, make) => {
+    let shownRounds = 0;
+    for (let round = 0; round < 40; round += 1) {
+      const text = `${say(5)}\n${say(3)} ${make()[1]} ${say(8)}\n${say(4)}\n`;
+      const whole = cleaned(text);
+      const steps = createStepStream({ kind: 'cli-pi', known: KNOWN });
+      steps.line(JSON.stringify({ type: 'message_end', message: { role: 'assistant', stopReason: 'toolUse', content: [{ type: 'toolCall', id: 'c1', name: 'bash', arguments: { command: 'x' } }] } }));
+      let shown = '';
+      // Only a finished line can change what is shown, so the places around each line break matter most.
+      const cuts = Array.from(text, (letter, at) => (letter === '\n' || at % 7 === 0 ? [at, at + 1] : [])).flat();
+      for (const cut of cuts) {
+        const update = { type: 'tool_execution_update', toolCallId: 'c1', toolName: 'bash', partialResult: { content: [{ type: 'text', text: text.slice(0, cut) }], details: {} } };
+        steps.line(JSON.stringify(update));
+        for (const record of steps.flush()) shown += String(record.add ?? '');
+        // A line that ends inside a hidden value goes on behind it.
+        const isWholeLine = shown === '' || whole[shown.length] === '\n' || shown.endsWith(']');
+        expect(whole.startsWith(shown) && isWholeLine, JSON.stringify([text, cut, shown])).toBe(true);
+      }
+      if (shown !== '') shownRounds += 1;
+    }
+    expect(shownRounds).toBe(40);
+  }, 60_000);
+
   // The finished text drops the line numbers above such a value, or the accents of the whole text, once it holds one.
   // The growing text cannot know that yet. So here it only has to show no more of the secret.
   it.each([

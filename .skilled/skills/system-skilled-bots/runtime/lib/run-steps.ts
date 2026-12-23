@@ -19,6 +19,7 @@
 // A thought or an answer that still grows comes in pieces, and a secret may be
 // split over two of them. So the raw text of an open block is kept here, and
 // only the part no later letter can turn into a secret is cleaned and shown.
+// The output of a command at work goes the same way, but only as finished lines.
 //
 // Tool output can be built to be slow to clean. Every expression here costs
 // in line with the length of the text.
@@ -41,6 +42,7 @@ export type StepRecord = { v: 1; seq: number; at: string; type: string } & Recor
 /**
  * What a reader makes of an event: raw values, not yet cleaned, cut or numbered. A `thinking` or `say` with
  * `piece` is only the next letters of a text that still grows, and its finished step comes later under the same id.
+ * A `tool` with `soFar` is a command at work with all it printed yet, or only the end of that when `isEnd` is set.
  */
 export type LooseStep = { type: string } & Record<string, unknown>;
 
@@ -186,6 +188,8 @@ interface Cut {
   chars: number;
   /** The CLI had already cut this output itself. How much it took is not known. */
   byCli?: true;
+  /** The command printed more than its live lines show. How much is not known while it works. */
+  more?: true;
 }
 
 /** The first `length` characters, without half of a surrogate pair at the end. */
@@ -706,9 +710,17 @@ function createPiReader(): StepReader {
     return event.type === 'text_delta' ? [{ type: 'say', id, piece: event.delta }] : [];
   };
 
+  /** What a command at work printed. Each update brings all of it again, or only its end once it is long. */
+  const readOutput = ({ toolCallId, toolName, partialResult }: Raw): LooseStep[] => {
+    if (toolKind(toolName) !== 'command') return [];
+    const { content, details } = asObject(partialResult);
+    return [{ type: 'tool', id: toolCallId, state: 'running', soFar: contentText(content), isEnd: asObject(asObject(details).truncation).truncated === true }];
+  };
+
   return (event) => {
     const { type, message: rawMessage, assistantMessageEvent } = asObject(event);
     if (typeof type !== 'string') return null;
+    if (type === 'tool_execution_update') return readOutput(asObject(event));
     if (type === 'message_update') return readPiece(asObject(assistantMessageEvent));
     if (type !== 'message_start' && type !== 'message_end') return [];
     const message = asObject(rawMessage);
@@ -846,7 +858,7 @@ export function readPiFinal(output: string): PiFinal {
 // 6. THE STREAM
 // ───────────────────────────────────────────────────────────────────
 
-/** A thought or an answer that still grows. */
+/** A thought, an answer or the output of a command that still grows. */
 interface GrowingText {
   /** What its records carry beside the letters. */
   step: LooseStep;
@@ -856,10 +868,17 @@ interface GrowingText {
   hasNews: boolean;
   /** No more of it is written. The finished step brings the whole. */
   isGivenUp: boolean;
+  /** Set for the output of a command, of which only finished lines are shown. */
+  isOutput: boolean;
+  /** `raw` is only the end of what was printed, so it does not go on from what is shown. */
+  isEnd: boolean;
 }
 
 /** The raw letters kept of one growing text, for each letter that may be shown. Colour codes and the like take the rest. */
 const GROWING_RAW_FACTOR = 4;
+
+/** How often the finished lines of an output are asked about again. Output that needs more waits for its next line. */
+const LINE_ROUNDS = 8;
 
 /** The steps of one run, in the order their lines arrive. */
 export interface StepStream {
@@ -1061,13 +1080,18 @@ export function createStepStream(input: {
 
   const growingKey = ({ type, id }: LooseStep): string => `${type} ${String(id)}`;
 
-  const grow = ({ piece, ...step }: LooseStep): void => {
-    if (typeof piece !== 'string' || piece === '') return;
+  const grow = ({ piece, soFar, isEnd, ...step }: LooseStep): void => {
+    const isOutput = soFar !== undefined;
+    const letters = isOutput ? soFar : piece;
+    if (typeof letters !== 'string' || letters === '') return;
+    // An update that comes after the result would show the command at work again.
+    if (isOutput && ![...open.values()].includes(String(step.id))) return;
     const key = growingKey(step);
-    const text = growing.get(key) ?? { step, raw: '', shown: '', hasNews: false, isGivenUp: false };
+    const text = growing.get(key) ?? { step, raw: '', shown: '', hasNews: false, isGivenUp: false, isOutput, isEnd: false };
     growing.set(key, text);
     if (text.isGivenUp) return;
-    text.raw += piece;
+    text.raw = isOutput ? letters : text.raw + letters;
+    text.isEnd = isEnd === true;
     text.hasNews = true;
   };
 
@@ -1077,8 +1101,51 @@ export function createStepStream(input: {
     return [];
   };
 
+  /** The raw length of the finished lines that may be shown. A line can end inside a secret, so the shorter text is judged anew. */
+  const safeLines = (rule: HoldBack, raw: string): number => {
+    let end = raw.lastIndexOf('\n') + 1;
+    for (let round = 0; round < LINE_ROUNDS && end > 0; round += 1) {
+      const safe = rule(raw.slice(0, end));
+      if (safe >= end) return end;
+      if (safe === 0) return 0;
+      end = raw.lastIndexOf('\n', safe - 1) + 1;
+    }
+    return 0;
+  };
+
+  /** New output lines, and the mark that more was printed once no further line can follow the shown ones. */
+  const flushOutput = (text: GrowingText, rule: HoldBack): StepRecord[] => {
+    let isMore = text.isEnd || text.raw.length > STEP_CAPS.output * GROWING_RAW_FACTOR;
+    let next = isMore ? text.shown : hide(text.raw.slice(0, safeLines(rule, text.raw))).trimEnd();
+    if (!isMore && text.shown.startsWith(next)) return [];
+    if (!next.startsWith(text.shown)) {
+      next = text.shown;
+      isMore = true;
+    } else if (next.length > STEP_CAPS.output) {
+      next = next.slice(0, Math.max(text.shown.length, next.lastIndexOf('\n', STEP_CAPS.output))).trimEnd();
+      isMore = true;
+    }
+    const record = build(text.step);
+    if (next !== text.shown) record.add = next.slice(text.shown.length);
+    if (isMore) {
+      record.cut = { at: next === '' ? 0 : next.split('\n').length, lines: 0, chars: 0, more: true } satisfies Cut;
+      giveUp(text);
+    }
+    text.shown = next;
+    return [commit(record, text.step, sizeOf(record))];
+  };
+
   const flushText = (text: GrowingText): StepRecord[] => {
     text.hasNews = false;
+    if (text.isOutput && bytes < STEP_CAPS.liveUntil) {
+      try {
+        if (holdBack === undefined) holdBack = createHoldBack(redact.values);
+        return holdBack === null ? giveUp(text) : flushOutput(text, holdBack);
+      } catch {
+        // Output that was not judged is never written. The result is cleaned as a whole and still comes.
+        return giveUp(text);
+      }
+    }
     if (bytes >= STEP_CAPS.liveUntil || text.raw.length > STEP_CAPS.text * GROWING_RAW_FACTOR) return giveUp(text);
     try {
       if (holdBack === undefined) holdBack = createHoldBack(redact.values);
@@ -1103,7 +1170,7 @@ export function createStepStream(input: {
         unread += 1;
         return [];
       }
-      if ('piece' in step) {
+      if ('piece' in step || 'soFar' in step) {
         grow(step);
         return [];
       }
@@ -1122,7 +1189,11 @@ export function createStepStream(input: {
     const ends = `${head}\n${tail}`.replace(/"parent_tool_use_id":\s*"[^"]*"/g, '');
     const closed = [...open.values()].filter((id) => ends.includes(JSON.stringify(id)));
     if (closed.length === 0) return emit({ type: 'gap', why: 'line-too-long' });
-    return closed.flatMap((id) => emit({ type: 'tool', id, state: 'ended', why: 'result too large to show' }));
+    return closed.flatMap((id) => {
+      const step = { type: 'tool', id, state: 'ended', why: 'result too large to show' };
+      growing.delete(growingKey(step));
+      return emit(step);
+    });
   };
 
   return {

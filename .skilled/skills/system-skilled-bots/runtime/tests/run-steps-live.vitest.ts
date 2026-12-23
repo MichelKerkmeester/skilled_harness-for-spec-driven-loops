@@ -58,6 +58,12 @@ const piStart = JSON.stringify({ type: 'message_start', message: { role: 'assist
 const piPiece = (type: string, contentIndex: number, delta: string): string => JSON.stringify({ type: 'message_update', assistantMessageEvent: { type, contentIndex, delta } });
 const piEnd = (fields: Record<string, unknown>): string => JSON.stringify({ type: 'message_end', message: { role: 'assistant', stopReason: 'stop', ...fields } });
 
+const piCall = (id: string, name = 'bash'): string => piEnd({ stopReason: 'toolUse', content: [{ type: 'toolCall', id, name, arguments: { command: 'npm test' } }] });
+const piOutput = (id: string, text: string, isEnd = false, toolName = 'bash'): string =>
+  JSON.stringify({ type: 'tool_execution_update', toolCallId: id, toolName, args: {}, partialResult: { content: text === '' ? [] : [{ type: 'text', text }], details: isEnd ? { truncation: { truncated: true } } : {} } });
+const piResult = (id: string, text: string): string =>
+  JSON.stringify({ type: 'message_end', message: { role: 'toolResult', toolCallId: id, toolName: 'bash', content: [{ type: 'text', text }], isError: false } });
+
 const feed = (steps: StepStream, lines: string[]): StepRecord[] => lines.flatMap((line) => [...steps.line(line), ...steps.flush()]);
 const added = (records: StepRecord[]): string => records.map((record) => String(record.add ?? '')).join('');
 
@@ -153,6 +159,90 @@ describe('a text that grows', () => {
     }
     expect(feed(steps, [piStart, piPiece('text_delta', 0, 'some words here ')])).toEqual([]);
     expect(steps.line(piEnd({ content: [{ type: 'text', text: 'some words here' }] }))[0]).toMatchObject({ type: 'say', text: 'some words here' });
+  });
+});
+
+describe('the output of a command at work', () => {
+  it('comes line by line, with new lines alone, and the result closes it', () => {
+    const steps = stream('cli-pi');
+    steps.line(piCall('c1'));
+    const live = feed(steps, [piOutput('c1', ''), piOutput('c1', 'one\ntw'), piOutput('c1', 'one\ntwo\n'), piOutput('c1', 'one\ntwo\nthr')]);
+    expect(live.map(({ seq, at, v, ...record }) => record)).toEqual([
+      { type: 'tool', id: 'c1', state: 'running', add: 'one' },
+      { type: 'tool', id: 'c1', state: 'running', add: '\ntwo' },
+    ]);
+    const result = steps.line(piResult('c1', 'one\ntwo\nthree'));
+    expect(result).toMatchObject([{ id: 'c1', state: 'ok', output: 'one\ntwo\nthree' }]);
+    expect(steps.isGrowing()).toBe(false);
+    // An update that comes late never opens the call again.
+    expect(feed(steps, [piOutput('c1', 'one\ntwo\nthree\nfour\n')])).toEqual([]);
+  });
+
+  it('shows the last state of a line that is written over, and no colour code', () => {
+    const steps = stream('cli-pi');
+    steps.line(piCall('c1'));
+    expect(feed(steps, [piOutput('c1', '10%\r20%'), piOutput('c1', '10%\r20%\r\u001b[32m100%\u001b[0m')])).toEqual([]);
+    expect(added(feed(steps, [piOutput('c1', '10%\r20%\r\u001b[32m100%\u001b[0m\r\ndone\n')]))).toBe('100%\ndone');
+  });
+
+  it('holds back a secret broken over two lines', () => {
+    const steps = stream('cli-pi', new Map([['TOKEN', 'zq7a81b2c93d4e5f607182934e5f607182aabbcc']]));
+    steps.line(piCall('c1'));
+    expect(added(feed(steps, [piOutput('c1', 'start\nzq7a81b2c93d4e5f6071\n')]))).toBe('start');
+    expect(added(feed(steps, [piOutput('c1', 'start\nzq7a81b2c93d4e5f6071\n82934e5f607182aabbcc\nend\n')]))).toBe('\n[redacted: TOKEN]\nend');
+  });
+
+  it('stops at 16 KB of a very long output, at the end of a line, and says that more came', () => {
+    const steps = stream('cli-pi');
+    steps.line(piCall('c1'));
+    // Pi prints only the last 50 KB of what stands behind these updates.
+    const line = 'a line of the build that says very little\n';
+    const live: StepRecord[] = [];
+    for (let printed = 8 * 1024; printed < 50 * 1024 * 1024; printed += 256 * 1024) {
+      const isEnd = printed > 50 * 1024;
+      live.push(...feed(steps, [piOutput('c1', line.repeat(Math.ceil((isEnd ? 50 * 1024 : printed) / line.length)), isEnd)]));
+    }
+    expect(added(live)).not.toBe('');
+    expect(added(live).length).toBeLessThanOrEqual(STEP_CAPS.output);
+    expect(live.filter((record) => 'cut' in record)).toHaveLength(1);
+
+    const other = stream('cli-pi');
+    other.line(piCall('c2'));
+    const grown = feed(other, [100, 300, 380, 420, 900].map((lines) => piOutput('c2', line.repeat(lines))));
+    const text = added(grown);
+    expect(text.length).toBeGreaterThan(STEP_CAPS.output - line.length * 2);
+    expect(text.length).toBeLessThanOrEqual(STEP_CAPS.output);
+    expect(line.repeat(900).startsWith(`${text}\n`)).toBe(true);
+    expect(grown.at(-1)).toMatchObject({ cut: { at: text.split('\n').length, lines: 0, chars: 0, more: true } });
+    expect(other.line(piResult('c2', 'whole'))).toMatchObject([{ id: 'c2', state: 'ok', output: 'whole' }]);
+  });
+
+  it('says that more came when only the end of it is left, or when what was shown is gone', () => {
+    const steps = stream('cli-pi');
+    steps.line(piCall('c1'));
+    steps.line(piCall('c2'));
+    expect(feed(steps, [piOutput('c1', 'one\ntwo\n'), piOutput('c1', 'eight\nnine\n', true), piOutput('c1', 'ten\n', true)])).toMatchObject([{ add: 'one\ntwo' }, { cut: { at: 2, more: true } }]);
+    expect(feed(steps, [piOutput('c2', 'one\n'), piOutput('c2', 'other\nlines\n')])).toMatchObject([{ add: 'one' }, { cut: { at: 1, more: true } }]);
+    expect(steps.isGrowing()).toBe(false);
+  });
+
+  it('shows nothing of another tool, of a call nobody made or when the rule fails', () => {
+    const steps = stream('cli-pi');
+    steps.line(piCall('c1', 'read'));
+    expect(feed(steps, [piOutput('c1', 'one\n', false, 'read'), piOutput('c9', 'one\n')])).toEqual([]);
+    control.breaksRule = true;
+    const broken = stream('cli-pi');
+    broken.line(piCall('c1'));
+    expect(feed(broken, [piOutput('c1', 'one\n'), piOutput('c1', 'one\ntwo\n')])).toEqual([]);
+    expect(broken.line(piResult('c1', 'one\ntwo'))).toMatchObject([{ state: 'ok', output: 'one\ntwo' }]);
+  });
+
+  it('is not shown again once its result was too long to read', () => {
+    const steps = stream('cli-pi');
+    steps.line(piCall('c1'));
+    steps.line(piOutput('c1', 'one\n'));
+    expect(steps.tooLong(piResult('c1', 'x').slice(0, 200), '')).toMatchObject([{ id: 'c1', state: 'ended' }]);
+    expect(steps.flush()).toEqual([]);
   });
 });
 

@@ -18,8 +18,8 @@ use crate::components::markdown::{md_spans, thought_spans};
 use crate::components::status_mark::{marker, state_color};
 use crate::ids::EpochMs;
 use crate::layout::live::{
-    body_column, cut_to, drawn_head, has_bar, has_clock, head_room, is_boxed, is_final,
-    text_column, verb_column, words_column,
+    body_column, cut_to, drawn_head, has_bar, has_clock, has_took_row, head_room, is_boxed,
+    is_final, text_column, verb_column, words_column,
 };
 use crate::model::{PlanItem, RunState, StepRecord};
 use crate::state::{Fold, RunStep, StepLine, StepLineKind, StepRows};
@@ -97,6 +97,16 @@ pub fn step_lines(
                 true => thought_spans(look, md),
                 false => md_spans(look, md, !rows.plain_code),
             });
+            return Line::from(spans);
+        }
+        if row.kind == StepLineKind::Took && row.text.is_empty() {
+            // The rows are kept while the clock goes on, so the time is worked out here.
+            let time = step
+                .since
+                .map(|since| elapsed_label(now.saturating_sub(since)));
+            let words = time.map_or("Running".to_string(), |time| format!("Elapsed {time}"));
+            let ink = look.role(|roles| roles.box_text);
+            spans.push(Span::styled(cut_to(&words, room, ellipsis), ink));
             return Line::from(spans);
         }
         let mut left = room;
@@ -310,6 +320,8 @@ fn head_row(
     words.facts = facts.map_or_else(Vec::new, |width| drawn_head(record, width, form.fold).facts);
     let state = record.state.as_deref().filter(|_| record.record == "tool");
     let (fact, fact_ink) = match state {
+        // The row under its output gives the time of a command at work.
+        Some("running") if has_took_row(record, form.fold) => (String::new(), meta),
         Some("running") => (
             running_label(step.since, now, facts.is_some_and(has_clock)),
             look.role(|roles| roles.mark_working),
@@ -878,6 +890,42 @@ mod tests {
         };
         let lines = step_lines(&step, &rows, false, 0, |_| 0, width, look);
         (lines, box_ground(&step.record, fold, look))
+    }
+
+    /// A command at work that printed says its clock under its output and not on its first row. One
+    /// that printed nothing has no row under its first one, which then says the clock.
+    #[test]
+    fn step_lines_count_the_clock_of_a_running_box() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let drawn = |output: Option<&str>, now: EpochMs| -> Vec<String> {
+            let mut record = tool("command", "npm test", "running");
+            record["at"] = "1970-01-01T00:00:00.000Z".into();
+            record.as_object_mut().expect("an object").remove("ms");
+            if let Some(output) = output {
+                record["output"] = output.into();
+            }
+            let mut store = StepStore::default();
+            store.add(serde_json::from_value(record).expect("a record"));
+            let step = store.steps.pop_front().expect("a step");
+            let fold = fold_of(Size { cols: 80, rows: 24 });
+            let rows = StepRows {
+                width: 78,
+                fold,
+                lines: step_rows_within(&step, false, 78, fold, false),
+                ..StepRows::default()
+            };
+            let lines = step_lines(&step, &rows, false, now, |_| 0, 78, &look);
+            let lines = lines.iter().map(|line| line.to_string().trim().to_string());
+            lines.filter(|line| !line.is_empty()).collect()
+        };
+        let printed = drawn(Some("one\ntwo"), 4_000);
+        assert_eq!(printed[1..], ["one", "two", "Elapsed 4s"]);
+        assert!(!printed[0].contains("running"), "{printed:?}");
+        // The rows stay the same while the clock goes on.
+        assert_eq!(drawn(Some("one\ntwo"), 65_000)[3], "Elapsed 1m 05s");
+        let silent = drawn(None, 4_000);
+        assert_eq!(silent.len(), 1, "{silent:?}");
+        assert!(silent[0].ends_with("running 4s"), "{silent:?}");
     }
 
     /// A tool that runs, one that worked and one that failed stand on three grounds, and each ground

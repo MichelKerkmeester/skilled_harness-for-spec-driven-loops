@@ -16,7 +16,9 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::layout::frame::state_split;
 use crate::model::{parse_utc, StepCut, StepFile, StepRecord};
-use crate::state::{Fold, FollowEnd, ReaderState, RunStep, Size, State, StepLine, StepLineKind};
+use crate::state::{
+    Fold, FollowEnd, ReaderState, RunStep, Size, State, StepLine, StepLineKind, MORE_CAME,
+};
 use crate::style::metrics::{
     BODY_MARGIN, LIVE_PANEL_FROM, RULED_SIDEBAR_FROM, TITLE_ROW_FROM_ROWS,
 };
@@ -576,16 +578,23 @@ pub fn is_boxed(record: &StepRecord, fold: Fold) -> bool {
     fold.boxed && record.record == "tool"
 }
 
-/// How long a tool took, as the last row of its box. A tool that printed nothing says it on its
-/// first row, and so does one whose first row counts what it gave.
+/// How long a tool took, as the last row of its box, without words while it runs. A tool that
+/// printed nothing says it on its first row, and so does one whose first row counts what it gave.
 fn took_row(record: &StepRecord, fold: Fold) -> Option<StepLine> {
     let counted = matches!(record.kind.as_deref(), Some("read" | "search" | "edit"));
-    let running = record.state.as_deref() == Some("running");
-    if !is_boxed(record, fold) || counted || running || !has_output(record) {
+    if !is_boxed(record, fold) || counted || !has_output(record) {
         return None;
+    }
+    if record.state.as_deref() == Some("running") {
+        return Some(StepLine::new(StepLineKind::Took, ""));
     }
     let took = record.ms.map(took_label)?;
     Some(StepLine::new(StepLineKind::Took, format!("Took {took}")))
+}
+
+/// Whether a row under the output gives the time of a tool, so its first row does not.
+pub fn has_took_row(record: &StepRecord, fold: Fold) -> bool {
+    took_row(record, fold).is_some()
 }
 
 fn has_output(record: &StepRecord) -> bool {
@@ -595,7 +604,7 @@ fn has_output(record: &StepRecord) -> bool {
 /// The words of a first row, without the time where the box says it on a row of its own.
 pub fn drawn_head(record: &StepRecord, width: u16, fold: Fold) -> HeadWords {
     let mut head = head_words(record, width);
-    if took_row(record, fold).is_some() {
+    if has_took_row(record, fold) {
         let took = record.ms.map(took_label);
         head.facts.retain(|fact| Some(fact) != took.as_ref());
     }
@@ -1068,15 +1077,16 @@ fn body_lines(text: Option<&str>) -> (Vec<&str>, usize) {
 
 /// Whether a part of a text went before it was read.
 fn is_cut(cut: Option<&StepCut>) -> bool {
-    cut.is_some_and(|cut| cut.by_cli || cut.lines > 0 || cut.chars > 0)
+    cut.is_some_and(|cut| cut.by_cli || cut.more || cut.lines > 0 || cut.chars > 0)
 }
 
 /// The row that counts what a folded step does not show.
 fn more_row(hidden: usize, cut: Option<&StepCut>) -> Option<StepLine> {
     let cut = cut.cloned().unwrap_or_default();
     let text = match hidden.saturating_add(cut.lines) {
-        // How much the CLI took is not known, so a count would claim too much.
-        _ if cut.by_cli => return cut_row(&cut),
+        // How much the CLI took or a command still prints is not known, so a count would claim too
+        // much.
+        _ if cut.by_cli || cut.more => return cut_row(&cut),
         // A single line is worth no count, and one that was cut cannot be shown.
         0 | 1 => return cut_row(&cut),
         lines => format!("{} more lines", grouped(lines)),
@@ -1088,6 +1098,7 @@ fn more_row(hidden: usize, cut: Option<&StepCut>) -> Option<StepLine> {
 fn cut_row(cut: &StepCut) -> Option<StepLine> {
     let text = match (cut.lines, cut.chars) {
         _ if cut.by_cli => "The CLI cut this output".to_string(),
+        _ if cut.more => MORE_CAME.to_string(),
         (0, 0) => return None,
         (0, 1) => "(middle cut, 1 character)".to_string(),
         (0, chars) => format!("(middle cut, {} characters)", grouped(chars)),
@@ -2141,6 +2152,36 @@ mod tests {
         let rows = boxed(end, 24);
         assert_eq!(rows[1..4], ["line 1", "line 2", "line 3"]);
         assert!(rows[4].contains("40 lines"), "{rows:?}");
+    }
+
+    /// A command at work ends on its last five lines and the row of its clock, under the count of
+    /// the lines before them and over the mark that more came. One without output has neither.
+    #[test]
+    fn a_running_box_ends_on_the_last_lines_and_the_clock() {
+        let mut running = printed(30);
+        running["state"] = "running".into();
+        for gone in ["exit", "ms"] {
+            running.as_object_mut().expect("an object").remove(gone);
+        }
+        let last = (26..=30).map(|line| format!("line {line}"));
+        let mut wanted = vec![
+            "Run npm test".to_string(),
+            "More| 25 earlier lines".to_string(),
+        ];
+        wanted.extend(last);
+        wanted.extend(["Took| ".to_string(), String::new()]);
+        assert_eq!(boxed(running.clone(), 24), wanted);
+
+        running["cut"] = serde_json::json!({"at": 30, "lines": 0, "chars": 0, "more": true});
+        wanted.insert(7, "More| (more output came)".to_string());
+        assert_eq!(boxed(running.clone(), 24), wanted);
+        let open = rows(running.clone(), true, 78);
+        assert!(open.iter().any(|row| row.contains("(more output came)")));
+
+        let record = running.as_object_mut().expect("an object");
+        record.remove("cut");
+        record.remove("output");
+        assert_eq!(boxed(running, 24), ["Run npm test", ""]);
     }
 
     /// A box without output is its first row, which then says the time itself, and a blank line that

@@ -26,6 +26,9 @@ use super::{bot_working, shown_bot, shown_timeline, waiting_items, State};
 /// The most steps the store keeps. An older one leaves when a new one comes.
 pub const STEPS_KEPT: usize = 2_000;
 
+/// What stands under the live lines of a command that printed more than they show.
+pub(crate) const MORE_CAME: &str = "(more output came)";
+
 /// The steps of one bot's run, read by the follow worker.
 ///
 /// It stands apart from the view, because the steps are also read while the view is closed.
@@ -259,7 +262,8 @@ pub enum StepLineKind {
     More,
     /// A blank row inside a step, which never sets it apart from the next one.
     Air,
-    /// How long a tool took, under what it printed.
+    /// How long a tool took, under what it printed. Its words are empty while the tool runs, since
+    /// the one who draws the row knows the time.
     Took,
     /// A sentence of the view about the run, over the first step or under the last one. A row that
     /// opens on a space goes on with the sentence above it.
@@ -390,7 +394,7 @@ impl StepStore {
             return;
         }
         if let Some(letters) = record.add.take() {
-            record.text.get_or_insert_default().push_str(&letters);
+            grow(&mut record, &letters);
         }
         self.steps.push_back(RunStep {
             number: self.next_number,
@@ -604,6 +608,7 @@ pub fn step_text(step: &RunStep) -> String {
 fn with_cut_note(text: &str, cut: Option<&StepCut>) -> String {
     let note = match cut {
         Some(cut) if cut.by_cli => "(The CLI cut this output)".to_string(),
+        Some(cut) if cut.more => MORE_CAME.to_string(),
         Some(cut) if cut.lines > 0 => {
             format!("(middle cut, {})", count(cut.lines, "line", "lines"))
         }
@@ -639,6 +644,15 @@ fn sum<T: Copy>(total: &mut Option<T>, part: Option<T>, add: fn(T, T) -> T) {
     if let Some(part) = part {
         *total = Some(total.map_or(part, |total| add(total, part)));
     }
+}
+
+/// Puts new letters at the end of what a step says, or of what a tool printed so far.
+fn grow(step: &mut StepRecord, letters: &str) {
+    let body = match step.record.as_str() {
+        "tool" => &mut step.output,
+        _ => &mut step.text,
+    };
+    body.get_or_insert_default().push_str(letters);
 }
 
 /// Puts a later record over the one before it: only the fields the later one carries change.
@@ -702,7 +716,7 @@ fn merge(step: &mut StepRecord, later: StepRecord) {
     carry(&mut step.text, text);
     // The finished text already took the place of these letters, so only new ones come here.
     if let Some(letters) = add {
-        step.text.get_or_insert_default().push_str(&letters);
+        grow(step, &letters);
     }
     carry(&mut step.form, form);
     carry(&mut step.is_final, is_final);
@@ -895,6 +909,36 @@ mod tests {
         ));
         assert_eq!(texts(&ended), texts(&grown));
         assert!(ended.end.is_some());
+    }
+
+    /// The new lines of a command at work join its output, and its result takes the place of all of
+    /// them and of the mark that more came. A run that dies leaves the lines that were shown.
+    #[test]
+    fn a_command_at_work_grows_until_its_result() {
+        let pieces = concat!(
+            r#"{"seq":3,"at":"2026-11-25T21:12:04.000Z","type":"tool","id":"c1","kind":"command","title":"npm test","state":"running"}"#,
+            "\n",
+            r#"{"seq":4,"at":"2026-11-25T21:12:05.000Z","type":"tool","id":"c1","state":"running","add":"one"}"#,
+            "\n",
+            r#"{"seq":5,"type":"tool","id":"c1","state":"running","add":"\ntwo","cut":{"at":2,"lines":0,"chars":0,"more":true}}"#,
+        );
+        let grown = store(pieces);
+        assert_eq!(grown.steps.len(), 1);
+        let step = &grown.steps[0];
+        assert_eq!(step.record.output.as_deref(), Some("one\ntwo"));
+        assert_eq!(step.record.text, None);
+        assert_eq!(step.since, Some(1_795_641_124_000));
+        assert_eq!(step_text(step), "npm test\none\ntwo\n(more output came)");
+
+        let result = r#"{"seq":6,"type":"tool","id":"c1","state":"ok","output":"one\ntwo\nthree"}"#;
+        let whole = store(&format!("{pieces}\n{result}"));
+        assert_eq!(whole.steps.len(), 1);
+        assert_eq!(step_text(&whole.steps[0]), "npm test\none\ntwo\nthree");
+
+        let ended =
+            r#"{"seq":6,"type":"tool","id":"c1","state":"ended","why":"the run ended first"}"#;
+        let ended = store(&format!("{pieces}\n{ended}"));
+        assert_eq!(ended.steps[0].record.output.as_deref(), Some("one\ntwo"));
     }
 
     /// A new body without a cut is whole, so the cut of the body before it goes.
