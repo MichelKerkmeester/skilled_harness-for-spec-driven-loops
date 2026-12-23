@@ -59,6 +59,21 @@ Pure layout functions from a step to rows, as today
 - **Changed words** in `text/changed_words.rs`: a word comparison of two lines, translated from Pi
 - **Thought in the chat**: the rows of the steps view, used by the chat instead of one sentence
 
+### Colours of Pi
+Read from `theme/dark.json` at commit 4f4f7d5 and converted from OKHSL with the package `culori`. The 256-colour column is the nearest entry of the palette by RGB distance.
+
+| Use | Pi | Hex | 256 |
+|---|---|---|---|
+| Thought | `okhsl(226 7% 65%)` | `#96a0a4` | 247 |
+| Box, running | `okhsl(229 5% 24%)` | `#34383a` | 237 |
+| Box, done | `okhsl(158 46% 25%)` | `#254131` | 236, a grey, so a green such as 22 must be chosen by hand |
+| Box, failed | `okhsl(19 54% 25%)` | `#5b282a` | 237, the same as running, so a red such as 52 must be chosen by hand |
+
+A marked word is drawn in reverse video, as Pi does. At 16 colours and in mono no ground is drawn and the marks of a step carry its state.
+
+### Word marking of Pi
+From `diff.ts` lines 28 to 76 and 117 to 129: words are compared only when exactly one removed line stands before exactly one added line. The shared indent is set apart first. The leading blanks of the first changed part are not marked. Pi-Bolt marks nothing above 4,096 letters together.
+
 ### Data Flow
 Step record, folded or open rows, ground by state, one draw path for the chat and the steps view.
 <!-- /ANCHOR:architecture -->

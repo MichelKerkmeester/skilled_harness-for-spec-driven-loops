@@ -16,6 +16,7 @@
       "buttons and mouse plan",
       "buttons and mouse tasks",
       "buttons and mouse acceptance criteria",
+      "buttons and mouse goal",
       "buttons and mouse implementation summary"
     ],
     "key_topics": [
@@ -26,11 +27,11 @@
       "tasks",
       "acceptance",
       "criteria",
+      "goal",
       "implementation",
       "summary",
       "answers",
-      "card",
-      "lines"
+      "card"
     ],
     "importance_tier": "normal",
     "status": "complete",
@@ -39,6 +40,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md",
       "scratch/mouse-run.txt",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs",
@@ -53,13 +55,12 @@
       ".skilled/skills/system-skilled-bots/USER-GUIDE.md",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
       ".skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/mouse-click-targets.md",
-      "scratch/baseline-tests.txt",
-      "pictures/long-locked.png"
+      "scratch/baseline-tests.txt"
     ],
     "entities": [],
     "causal_summary": "The answers on a card are lines of text that nobody can tell from buttons, and the button that sends hides in the footer",
     "created_at": "2026-12-23T11:51:07Z",
-    "last_save_at": "2026-12-23T12:55:42.796Z",
+    "last_save_at": "2026-12-23T13:57:43.225Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,9 +68,10 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5cd874bdfc90c6ad6eb0dd7f6043a186bf3aa99f57d69f86ac8ad9dd5d566108",
+    "source_fingerprint": "sha256:efee2ff1da37507a3379f1c85ef5832fd87134ec7e1f02ebb5e3e3da373afda1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "48a4dd29210e11d3b81f8daf06fd544098290863b08938f15331e326c75ee943",

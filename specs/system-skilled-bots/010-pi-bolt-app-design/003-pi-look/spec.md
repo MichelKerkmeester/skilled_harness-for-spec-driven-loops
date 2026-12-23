@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | Complete |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/809-pi-bolt-app-design` |
 | **Parent Spec** | ../spec.md |

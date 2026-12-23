@@ -15,6 +15,7 @@
       "phase 1 research pi bolt terminal design",
       "research pi bolt terminal design plan",
       "research pi bolt terminal design tasks",
+      "pi bolt research goal",
       "research pi bolt terminal design implementation summary"
     ],
     "key_topics": [
@@ -25,11 +26,11 @@
       "phase",
       "plan",
       "tasks",
+      "goal",
       "implementation",
       "summary",
       "bots",
-      "app",
-      "shows"
+      "app"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -37,29 +38,32 @@
       "spec.md",
       "plan.md",
       "tasks.md",
+      "goal.md",
       "implementation-summary.md",
       "research/research.md",
       "research/hold-back-test/hold-back.test.ts",
       "research/deep-research-state.jsonl",
       "research/deep-research-config.json",
       "research/deep-research-strategy.md",
+      "specs/system-skilled-bots/010-pi-bolt-app-design/001-research-pi-bolt-terminal-design/research/research.md",
       ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
       "specs/system-skilled-bots/008-live-run-view/shared-contract.md"
     ],
     "entities": [],
     "causal_summary": "The bots app shows a thought only when it is finished and draws its answers as plain rows of text",
     "created_at": "2026-12-23T09:18:13Z",
-    "last_save_at": "2026-12-23T11:49:40.953Z",
+    "last_save_at": "2026-12-23T13:57:41.423Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "goal.md",
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:d8a7f3dcc0393b52ccd7527268117466c6d37f00b18685b362c19f076cd1cc24",
+    "source_fingerprint": "sha256:255531ad14b2fbb20a92be19d535d7262e9dffac8d979bcf406159ae1cf15a73",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "be0e7b8af4d56e825023b1a60e019aad006ea08d8cbe22fa561b302add7e5d53",

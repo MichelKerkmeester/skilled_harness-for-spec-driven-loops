@@ -37,6 +37,9 @@ _memory:
 | Q001 | Thoughts appear live through the hold-back rule, with stored secrets hidden as today. | Not stated. | None | 001-research-pi-bolt-terminal-design/research/research.md |
 | Q002 | Every answer takes two clicks on real buttons: one chooses and a second one on Send sends. | Not stated. | None | 001-research-pi-bolt-terminal-design/research/research.md |
 | Q003 | All four proposed parts are planned and built in the proposed order. | Not stated. | None | 001-research-pi-bolt-terminal-design/research/research.md |
+| Q004 | The fix of the second code review of phase 003 is reviewed by two `mistral-5-flash` workers through cli-vibe. | The operator's worker rule of the same day. | None | 003-pi-look/review.md |
+| Q005 | One short real run each of Claude Code, Codex, Pi and Vibe may start once the rest of phase 004 is built. | Not stated. | None | 004-live-thoughts-and-text/spec.md |
+| Q006 | The OpenCode Go fallback of the shared deep-loop code is changed in its own packet after this work. | Not stated. | None | None |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -104,6 +107,66 @@ Plan only
 Answer:
 ```text
 All four, in that order (Recommended)
+```
+
+### Q004
+<!-- source: claude:8a63323f-fb08-4c37-a1b0-5d12b07879f1:AskUserQuestion:0 -->
+
+Question:
+```text
+The second code review of the new Pi look found 1 serious bug: a plan item without text shifts the marks after it, so an unfinished item can look done. The command allows only two reviews and stops here. How should I check the fix before I close this part?
+```
+
+Options:
+```text
+Mistral reviewers (Recommended)
+One more Claude review
+Tests only
+```
+
+Answer:
+```text
+Mistral reviewers (Recommended)
+```
+
+### Q005
+<!-- source: claude:8a63323f-fb08-4c37-a1b0-5d12b07879f1:AskUserQuestion:1 -->
+
+Question:
+```text
+Live thoughts are the next part. The last proof needs one short real run each of Claude Code, Codex, Pi and Vibe, to see whether they send thoughts piece by piece. These use your accounts. May I start them once the rest is built?
+```
+
+Options:
+```text
+Yes, one short run each (Recommended)
+Only Vibe
+No real runs yet
+```
+
+Answer:
+```text
+Yes, one short run each (Recommended)
+```
+
+### Q006
+<!-- source: claude:8a63323f-fb08-4c37-a1b0-5d12b07879f1:AskUserQuestion:2 -->
+
+Question:
+```text
+The shared deep-loop code still falls back to an OpenCode Go model when an OpenCode or Pi run names no model. Should I change that too?
+```
+
+Options:
+```text
+Separate task (Recommended)
+Leave it
+Change it now
+```
+
+Answer:
+```text
+Separate task (Recommended)
 ```
 
 <!-- /ANCHOR:operator-answers-verbatim -->

@@ -16,6 +16,7 @@
       "pi look plan",
       "pi look tasks",
       "pi look acceptance criteria",
+      "pi look goal",
       "pi look implementation summary"
     ],
     "key_topics": [
@@ -25,50 +26,58 @@
       "tasks",
       "acceptance",
       "criteria",
+      "goal",
       "implementation",
       "summary",
       "chat",
       "shows",
-      "only",
-      "last"
+      "only"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/talk.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/changed_words.rs",
       ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/README.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
-      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs"
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs",
+      "pictures/c120-1-thought.png",
+      "pictures/mmono-4-failed.png",
+      "pictures/mascii-4-failed.png",
+      "pictures/c120-7-folded.png",
+      "specs/system-skilled-bots/010-pi-bolt-app-design/003-pi-look/review.md"
     ],
     "entities": [],
     "causal_summary": "The chat shows only the last sentence of a thought and one thin line per step",
     "created_at": "2026-12-23T11:51:09Z",
-    "last_save_at": "2026-12-23T11:55:44.766Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-23T15:32:03.827Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f4b3a4373d6d0a16912e9e7cd8e8adb159b7acf25b996f7e7d33995f083baa34",
+    "source_fingerprint": "sha256:a07b253255326f53fe87f1f87cfb1fe8dbdff8d874145dd2bcddb039e5f5c356",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2b0db7df81431502adb9b1befcd98ef242ea91e201e804446121e8afd32b6830",
-      "plan.md": "b89bfe865f8fca2d396645c05c6ffe2cdd375d23fdfaacd704a3552ae415cfe3",
-      "tasks.md": "2693701cfda6b6345774877ef3541d037fe4b2f3b36ac82ce5e907279aa32774",
-      "implementation-summary.md": "445e08cfae2d116bf438cf131877f6df3116509ef6bb62aba4fe370d15c79935"
+      "spec.md": "f27cb3feef98c946d6a30b0ff43da2435c414f800bfe7f1e1590e60b588684b2",
+      "plan.md": "94620374908912e93d6c73906d7c707951ee669380fdc3082c13e09d3a7d01eb",
+      "tasks.md": "12ac9ab34d42650c51829fd28bbb11c451d227938ae3a36d002f767b0f0a5461",
+      "implementation-summary.md": "27737c6ac46e9f4a31cf8d43dbdec7a4633764e5ce489d7be41a789c349dd535"
     },
     "last_active_child_id": null,
     "last_active_at": null

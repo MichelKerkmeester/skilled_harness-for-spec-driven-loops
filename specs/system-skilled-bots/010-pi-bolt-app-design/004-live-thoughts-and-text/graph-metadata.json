@@ -16,6 +16,7 @@
       "live thoughts and text plan",
       "live thoughts and text tasks",
       "live thoughts and text acceptance criteria",
+      "live thoughts and text goal",
       "live thoughts and text implementation summary"
     ],
     "key_topics": [
@@ -27,46 +28,51 @@
       "tasks",
       "acceptance",
       "criteria",
+      "goal",
       "implementation",
       "summary",
-      "thought",
-      "appears"
+      "thought"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md",
+      ".skilled/skills/system-skilled-bots/runtime/lib/hold-back.ts",
+      ".skilled/skills/system-skilled-bots/runtime/lib/step-text.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/runner.ts",
       ".skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
-      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs"
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/model.rs",
+      ".skilled/skills/system-skilled-bots/runtime/tests/hold-back.vitest.ts"
     ],
     "entities": [],
     "causal_summary": "A thought appears only when it is complete, so the first seconds of a run show `Model thinking or writing` and nothing else",
     "created_at": "2026-12-23T11:51:11Z",
-    "last_save_at": "2026-12-23T11:55:46.195Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-23T15:32:33.684Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:968ac069732301778e1b47f9f493fdbaccddd07b0289bc094f1667136ce06968",
+    "source_fingerprint": "sha256:45416c48b43a614b66287b00a9e35cebc0dd753f745b6ea75bf8fea17760d7a2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ce5f3ed31c4a6019790d883d53293e81a8f0845a0e7ef1f21c8cd4853fd774a7",
+      "spec.md": "55fedabdc0cce98f8e5c789e0fde944b19634e6111725cdee93871cfa865061b",
       "plan.md": "68ce8ac2bd8373dfdc168c618e8f82bfdc6150ebaa7bb0057eca12bc3b04396d",
-      "tasks.md": "3829df18c5ea7d4f810142dc7420637054d24c89506f2375f84eb606af748084",
-      "implementation-summary.md": "5b0da91272ef03daaa5c95d33eedb6438eef37afdcefb47fd634f58463a0e638"
+      "tasks.md": "7e6ac6351be476a3ce054cd030ef4caac2721120fabf767e51267d2d690ebf65",
+      "implementation-summary.md": "c4b8c396622fd2216898072127baad9e11094de4b0ada79d312feb241d564821"
     },
     "last_active_child_id": null,
     "last_active_at": null

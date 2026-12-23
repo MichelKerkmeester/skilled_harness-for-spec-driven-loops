@@ -19,6 +19,7 @@
     "trigger_phrases": [
       "pi bolt app design",
       "bots terminal app like pi",
+      "pi bolt app design goal",
       "010-pi-bolt-app-design operator decisions"
     ],
     "key_topics": [
@@ -28,41 +29,48 @@
       "bots",
       "terminal",
       "like",
+      "goal",
       "010-pi-bolt-app-design",
       "operator",
       "decisions",
       "reads",
-      "bot",
-      "feature"
+      "bot"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
     "key_files": [
       "spec.md",
+      "goal.md",
       "decision-record.md",
       ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
       "specs/system-skilled-bots/008-live-run-view/shared-contract.md",
       "002-buttons-and-mouse/acceptance-criteria.md",
       "003-pi-look/acceptance-criteria.md",
-      "004-live-thoughts-and-text/acceptance-criteria.md"
+      "004-live-thoughts-and-text/acceptance-criteria.md",
+      "001-research-pi-bolt-terminal-design/goal.md",
+      "002-buttons-and-mouse/goal.md",
+      "003-pi-look/goal.md",
+      "004-live-thoughts-and-text/goal.md",
+      "005-live-command-output/goal.md"
     ],
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-23T12:55:49.529Z",
+    "last_save_at": "2026-12-23T15:32:05.539Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
+      "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:857b48b007afe36b6dd35dd08782c6fb57f53c83e7eb5776563624af536dae2b",
+    "source_fingerprint": "sha256:0de8b3681c174996be5f67ed25b600061546de31a90578109b514aa884ba0962",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6d7caf49296cd1dc8c6b07259fde78c61c26ef40b2ec265df6dad283ced32f02",
-      "decision-record.md": "408cae495a10e0bff1bb5063510de06f8c9da4997b03b80434c1386c56bf367e"
+      "spec.md": "8c4b12c1c0ec50c19f7fa1f8c6bf7559cb392223ee73b30dab642ca80e5a8161",
+      "decision-record.md": "6a6b224c393db030c6f7c3e02404a003024a570bf1352edefc9ecb3c6ebe271a"
     },
-    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/002-buttons-and-mouse",
-    "last_active_at": "2026-12-23T12:55:23.218Z"
+    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/003-pi-look",
+    "last_active_at": "2026-12-23T15:27:09.512Z"
   }
 }

@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Read the colours and the word marking of Pi at its pinned commit (`theme/dark.json`, `diff.ts`). Verify: each value used is written in `plan.md` or in the notices.
+- [x] T001 Read the colours and the word marking of Pi at its pinned commit (`theme/dark.json`, `diff.ts`). Verify: each value used is written in `plan.md` or in the notices.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,12 +39,12 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Add the inks of thought, box and marked word (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs`). Verify: `tests/design_md.rs` passes with the new rows in `DESIGN.md`.
-- [ ] T003 Give a tool step its ground (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs`). Verify: three states give three grounds in the test.
-- [ ] T004 Fold a command to five lines with its time (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs`). Verify: 25 lines give five and `20 earlier lines`.
-- [ ] T005 Mark the changed words (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/changed_words.rs`). Verify: its table test passes.
-- [ ] T006 Show whole thoughts in the chat and fold them by a click (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs`). Verify: the test finds every paragraph.
-- [ ] T007 Add the notices (`.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md`). Verify: `tests/notices.rs` passes.
+- [x] T002 Add the inks of thought, box and marked word (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs`). Verify: `tests/design_md.rs` passes with the new rows in `DESIGN.md`.
+- [x] T003 Give a tool step its ground (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs`). Verify: three states give three grounds in the test.
+- [x] T004 Fold a command to five lines with its time (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs`). Verify: 25 lines give five and `20 earlier lines`.
+- [x] T005 Mark the changed words (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/changed_words.rs`). Verify: its table test passes.
+- [x] T006 Show whole thoughts in the chat and fold them by a click (`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs`). Verify: the test finds every paragraph.
+- [x] T007 Add the notices (`.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md`). Verify: `tests/notices.rs` passes.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -52,9 +52,9 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Run the whole suite, clippy and the format check (`.skilled/skills/system-skilled-bots/runtime/bots-tui`). Verify: all exit 0.
-- [ ] T009 Make pictures of the run used for the pictures of phase 1 (`pictures/`). Verify: thought, running, done and failed box are on them.
-- [ ] T010 Let an Opus high reviewer compare them with Pi (`review.md`). Verify: the file holds no open P0 or P1.
+- [x] T008 Run the whole suite, clippy and the format check (`.skilled/skills/system-skilled-bots/runtime/bots-tui`). Verify: all exit 0.
+- [x] T009 Make pictures of the run used for the pictures of phase 1 (`pictures/`). Verify: thought, running, done and failed box are on them.
+- [x] T010 Let an Opus high reviewer compare them with Pi (`review.md`). Verify: the file holds no open P0 or P1. Evidence: round 3 of `review.md` has P0 0, P1 0 and four P2 findings kept as limits.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -62,9 +62,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] The pictures passed the independent review
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] The pictures passed the independent review
 <!-- /ANCHOR:completion -->
 
 ---
@@ -107,8 +107,8 @@ contextType: "implementation"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0
-- [ ] CHK-011 [P0] No comment names a packet, a phase, a task or a finding
+- [x] CHK-010 [P0] `cargo clippy --all-targets -- -D warnings` and `cargo fmt --check` exit 0. Evidence: both exit 0 on the final code
+- [x] CHK-011 [P0] No comment names a packet, a phase, a task or a finding. Evidence: a search of the added comment lines finds none
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -116,8 +116,8 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence
-- [ ] CHK-021 [P0] The whole suite ran again from the final state and its delta against the baseline is written down
+- [x] CHK-020 [P0] Every row of acceptance-criteria.md is `Met` with observed evidence. Evidence: 10 of 10 `Met`
+- [x] CHK-021 [P0] The whole suite ran again from the final state and its delta against the baseline is written down. Evidence: 1,658 passed against 1,613, no failure in either
 <!-- /ANCHOR:testing -->
 
 ---
@@ -125,8 +125,8 @@ contextType: "implementation"
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No secret and no personal data stands in a test, a fixture or a picture
-- [ ] CHK-031 [P0] Hostile output stays plain text
+- [x] CHK-030 [P0] No secret and no personal data stands in a test, a fixture or a picture. Evidence: the pictures come from a stand-in with invented bots
+- [x] CHK-031 [P0] Hostile output stays plain text. Evidence: `step_lines_hold_hostile_text_in_a_box` and `the_steps_of_a_run_hold_hostile_text` pass
 <!-- /ANCHOR:security -->
 
 ---
@@ -134,7 +134,7 @@ contextType: "implementation"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] README and DESIGN.md describe the new steps
+- [x] CHK-040 [P1] README and DESIGN.md describe the new steps. Evidence: the README files, the user guide and `DESIGN.md` were changed together with the code
 <!-- /ANCHOR:docs -->
 
 ---
@@ -142,7 +142,7 @@ contextType: "implementation"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Temporary files stand in the session scratch folder only
+- [x] CHK-050 [P1] Temporary files stand in the session scratch folder only. Evidence: builds, logs and the picture driver stood outside the repository, and `scratch/` is empty
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -152,8 +152,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |---|---|---|
-| P0 Items | 8 | 2/8 |
-| P1 Items | 3 | 1/3 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 3 | 3/3 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: 2026-12-23

@@ -16,6 +16,7 @@
       "live command output plan",
       "live command output tasks",
       "live command output acceptance criteria",
+      "live command output goal",
       "live command output implementation summary"
     ],
     "key_topics": [
@@ -27,10 +28,10 @@
       "tasks",
       "acceptance",
       "criteria",
+      "goal",
       "implementation",
       "summary",
-      "running",
-      "shows"
+      "running"
     ],
     "importance_tier": "normal",
     "status": "planned",
@@ -39,6 +40,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/live.rs",
@@ -47,7 +49,7 @@
     "entities": [],
     "causal_summary": "A running command shows its name and its seconds, so a long build looks the same as a stuck one",
     "created_at": "2026-12-23T11:51:13Z",
-    "last_save_at": "2026-12-23T11:55:47.598Z",
+    "last_save_at": "2026-12-23T13:57:48.182Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -55,9 +57,10 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a8b0b5ce7474a659b25a8ddcb2d34404819d89ac6b53ad2f8143307e98413f31",
+    "source_fingerprint": "sha256:cdc5f4631041b021d40166510b3ecf653f1f14f755c9693921ad3b7e3ed39aef",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c35370df932e91bf8e63a8fb1d3cf3cab5335c6ee9841ada91801a8127aaafb6",

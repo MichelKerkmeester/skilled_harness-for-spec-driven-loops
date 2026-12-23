@@ -20,7 +20,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | In Progress |
 | **Created** | 2026-12-23 |
 | **Branch** | `worktrees/809-pi-bolt-app-design` |
 | **Parent Spec** | ../spec.md |
@@ -99,6 +99,8 @@ $ rg -n 'Whole steps only|Nothing raw is ever shown' specs/system-skilled-bots/0
 | File Path | Change Type | Description |
 |---|---|---|
 | `.skilled/skills/system-skilled-bots/runtime/lib/hold-back.ts` | Create | How much of a growing text may be shown. Today no code can answer that |
+| `.skilled/skills/system-skilled-bots/runtime/lib/step-text.ts` | Create | The cleaning and cutting of one string, used by the finished step and by the live text |
+| `.skilled/skills/system-skilled-bots/runtime/lib/live-lines.ts` | Create | Which output lines are live events, for the log limit and for the saved log |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts` | Modify | Readers for pieces, the live record, the run arguments |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-steps-recorder.ts` | Modify | A shorter wait while text arrives |
 | `.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`, `.skilled/skills/system-skilled-bots/runtime/lib/dispatch.ts` | Modify | Live events outside the log limit, Pi in JSON mode |

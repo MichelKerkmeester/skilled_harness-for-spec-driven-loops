@@ -31,7 +31,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Change the contract first (`shared-contract.md`). Verify: `rg -n hold-back` finds the rule and the field.
+- [x] T001 Change the contract first (`shared-contract.md`). Verify: `rg -n hold-back` finds the rule and the field.
 - [ ] T002 Move the acceptance test into the suite (`.skilled/skills/system-skilled-bots/runtime/tests/hold-back.vitest.ts`). Verify: it fails while the rule is missing.
 <!-- /ANCHOR:phase-1 -->
 
@@ -40,7 +40,7 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Build the hold-back rule (`.skilled/skills/system-skilled-bots/runtime/lib/hold-back.ts`). Verify: 480 of 480 rounds pass.
+- [x] T003 Build the hold-back rule (`.skilled/skills/system-skilled-bots/runtime/lib/hold-back.ts`). Verify: 480 of 480 rounds pass.
 - [ ] T004 Write live records with only new letters (`.skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts`). Verify: the size test passes.
 - [ ] T005 Read the pieces of Claude Code and Pi (`.skilled/skills/system-skilled-bots/runtime/lib/run-steps.ts`). Verify: one step per block in the reader tests.
 - [ ] T006 Set the arguments and keep live events out of the log limit (`.skilled/skills/system-skilled-bots/runtime/lib/runner.ts`). Verify: switch off gives the line of today.
