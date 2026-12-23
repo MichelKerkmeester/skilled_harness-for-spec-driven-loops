@@ -12,7 +12,7 @@ This map separates the canonical contracts, the private gold, and the curated ou
 | Scenario corpus | sk-code-review/manual-testing-playbook/finding-accuracy/ (CR-025, CR-026, CR-027) |
 | Scoring method | `live-finding-accuracy` |
 | Topology digest | `not recorded` |
-| Machine record | [`skill-benchmark-report.json`](./skill-benchmark-report.json) |
+| Machine record | [`skill-benchmark-report.md`](./skill-benchmark-report.md), rendered from `skill-benchmark-report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 
 ## Boundary

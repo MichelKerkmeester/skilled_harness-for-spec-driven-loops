@@ -6,7 +6,7 @@ name: sk-doc Script Tests (Filtered)
 # .skilled, and the consumer matrix test reads one manifest under specs. A change
 # to those paths alone does not start this workflow, which is an accepted gap. The two repository-walking tests,
 # the durable-directory manifest and the README verdict baseline, stay on every
-# push in sk-doc Script Tests, and the rename harness runs in its own workflow.
+# push in sk-doc Script Tests.
 on:
   pull_request:
     branches: [main, 'skilled/**']
@@ -65,9 +65,9 @@ jobs:
           npm --prefix .opencode/skills/sk-doc ci
           npm --prefix .opencode/skills/system-deep-loop ci
 
-      # The rename harness and the two repository-walking tests are left out
-      # because each runs in its own job, the walking pair on every push.
+      # The two repository-walking tests are left out because they run on every
+      # push in their own workflow.
       - name: Run the sk-doc script tests
         env:
-          SKIP_TESTS: test_rename_tooling_fixture_harness.py test_readme_manifest.py test_readme_verdict_parity.py
+          SKIP_TESTS: test_readme_manifest.py test_readme_verdict_parity.py
         run: bash .opencode/skills/sk-doc/scripts/tests/run-script-tests.sh

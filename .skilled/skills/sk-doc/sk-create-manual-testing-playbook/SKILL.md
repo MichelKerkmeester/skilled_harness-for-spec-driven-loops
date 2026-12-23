@@ -195,7 +195,7 @@ nothing behind, and the next person has no way to know the playbook was ever exe
         |-- README.md                 # the run index, one row per folder
         `-- 2026-07-29--manual-testing-playbook--goal-hook/
             |-- README.md
-            |-- skill-benchmark-report.json
+            |-- skill-benchmark-report.json   # raw record, ignored by git
             |-- skill-benchmark-report.md
             |-- results.csv
             |-- failed-runs.md

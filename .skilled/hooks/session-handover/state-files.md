@@ -28,6 +28,10 @@ The relaunch record uses `XDG_RUNTIME_DIR/skilled-relaunch` when `XDG_RUNTIME_DI
 
 The directory must be a real directory owned by the current user. A symlink, a plain file or a foreign owner fails with `relaunch state directory must be a real directory owned by the current user: <dir>`. A directory that passes is set to mode 0700. Its filename is `relaunch-<loop-id>.json`.
 
+A Claude record holds the boolean `ultracode` when the session log, or a command typed during the last turn, names that state. An older record has no such field and still relaunches.
+
+One file lives outside this directory. When a hop has to set ultracode on top of a settings file the operator passed with `--settings`, the wrapper writes a copy beside that file at mode 0600, named `.<file name>.ultracode-on.json` or `-off.json`. It holds that file's content plus the one key, and later hops refresh it. An ignore rule for the original does not cover the copy. This repository's `.gitignore` holds `.*.ultracode-*.json`, and another repository needs that rule of its own. When Git ignores the original but not the copy, the wrapper prints one `warning:` line per copy that names both. No code removes it, because a printed claim command may still name it. It is safe to delete once no session or printed command uses it.
+
 ### Relaunch Status
 
 | Status | Meaning |

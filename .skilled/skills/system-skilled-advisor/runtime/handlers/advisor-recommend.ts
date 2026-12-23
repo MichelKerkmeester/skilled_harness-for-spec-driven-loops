@@ -27,7 +27,6 @@ import {
 } from '../lib/scorer/aliases.js';
 import { DEFAULT_SHADOW_SCORER_LANE_WEIGHTS } from '../lib/scorer/lane-registry.js';
 import { sanitizeSkillLabel } from '../lib/render.js';
-import { recordShadowDelta, shadowDeltaSinkEnabled } from '../lib/shadow/shadow-sink.js';
 import {
   AdvisorRecommendInputSchema,
   AdvisorRecommendOutputSchema,
@@ -620,19 +619,6 @@ async function computeRecommendationOutput(input: AdvisorRecommendInput): Promis
     ...(abstainReasons.length > 0 ? { abstainReasons } : {}),
   };
   const parsed = AdvisorRecommendOutputSchema.parse(output);
-  if (shadowDeltaSinkEnabled()) {
-    for (const shadow of parsed._shadow?.recommendations ?? []) {
-      recordShadowDelta({
-        prompt: `hmac:${key}`,
-        recommendation: shadow.skillId,
-        liveScore: shadow.liveScore,
-        shadowScore: shadow.shadowScore,
-        delta: shadow.delta,
-        dominantLane: shadow.dominantShadowLane,
-        timestamp: parsed.generatedAt,
-      });
-    }
-  }
   advisorPromptCache.set({
     key,
     sourceSignature,

@@ -50,11 +50,14 @@ export const USAGE = [
   '',
   'Usage:',
   '  match-decision-table --session <id> --record <path> [--project-root <dir>] [--apply]',
-  '  match-decision-table --scan-orphans [--recent <days>] [--project-root <dir>]',
+  '  match-decision-table --scan-orphans [--session <id>] [--project-root <dir>]',
+  '  match-decision-table --scan-orphans --list [--recent <days>] [--project-root <dir>]',
   '  match-decision-table --release <key> [--project-root <dir>]',
   '',
   'Without --apply nothing is written: one line per queued answer, then a summary.',
   '--apply also records the matched row ids as consumed. The record is never written.',
+  '--scan-orphans prints how many sessions hold unsaved answers, after the line of the',
+  '--session it names. --list prints one line per session instead.',
 ].join('\n');
 
 // ───────────────────────────────────────────────────────────────────
@@ -72,6 +75,8 @@ interface MatchRun {
 interface ScanRun {
   readonly mode: 'scan';
   readonly projectRoot: string;
+  readonly sessionId: string;
+  readonly list: boolean;
   readonly recentDays: number | null;
 }
 
@@ -292,8 +297,13 @@ function runMatch(run: MatchRun): number {
   return 0;
 }
 
-function runScan(projectRoot: string, recentDays: number | null): number {
-  const directory = stateDirPath(projectRoot);
+/**
+ * Report the sessions that still hold unsaved answers. The plain scan prints one
+ * total, because a save repeats it every time and a long list goes unread. The
+ * session the caller names keeps its own line, since that work is the caller's.
+ */
+function runScan(run: ScanRun): number {
+  const directory = stateDirPath(run.projectRoot);
   let entries: string[];
   try {
     entries = fs.readdirSync(directory);
@@ -301,9 +311,9 @@ function runScan(projectRoot: string, recentDays: number | null): number {
     entries = [];
   }
 
-  const consumedKeys = new Set(readConsumedRows(projectRoot).map((line) => line.key));
-  const cutoffMs = recentDays === null ? null : Date.now() - recentDays * 24 * 60 * 60 * 1000;
-  let listed = 0;
+  const consumedKeys = new Set(readConsumedRows(run.projectRoot).map((line) => line.key));
+  const cutoffMs = run.recentDays === null ? null : Date.now() - run.recentDays * 24 * 60 * 60 * 1000;
+  let sessions = 0;
   let olderSessions = 0;
   let olderPending = 0;
 
@@ -317,21 +327,26 @@ function runScan(projectRoot: string, recentDays: number | null): number {
     if (pending.length === 0) {
       continue;
     }
+    sessions += 1;
     if (cutoffMs !== null && fs.statSync(filePath).mtimeMs < cutoffMs) {
       olderSessions += 1;
       olderPending += pending.length;
       continue;
     }
-    writeLine(`${pending.length} ${decodeSessionId(token)}`);
-    listed += 1;
+    const sessionId = decodeSessionId(token);
+    if (run.list || sessionId === run.sessionId) {
+      writeLine(`${pending.length} ${sessionId}`);
+    }
   }
 
-  if (listed === 0 && olderSessions === 0) {
+  if (sessions === 0) {
     writeLine('no session queues with pending records');
+  } else if (!run.list) {
+    writeLine(`sessions with unsaved answers: ${sessions} (add --list to show them)`);
   }
   if (olderSessions > 0) {
     writeLine(
-      `${olderSessions} older sessions hold ${olderPending} pending answers; run --scan-orphans without --recent to list them`,
+      `${olderSessions} older sessions hold ${olderPending} pending answers; run --scan-orphans --list without --recent to list them`,
     );
   }
   return 0;
@@ -385,6 +400,7 @@ function parseArgs(argv: readonly string[]): CliOptions {
   let releaseKey = '';
   let apply = false;
   let scanOrphans = false;
+  let list = false;
   let recentDays: number | null = null;
   let help = false;
 
@@ -410,6 +426,10 @@ function parseArgs(argv: readonly string[]): CliOptions {
     }
     if (arg === '--scan-orphans') {
       scanOrphans = true;
+      continue;
+    }
+    if (arg === '--list') {
+      list = true;
       continue;
     }
     if (arg === '--recent') {
@@ -450,19 +470,25 @@ function parseArgs(argv: readonly string[]): CliOptions {
     throw new UsageError(`--project-root is not a directory: ${projectRoot}`);
   }
 
-  if (recentDays !== null && !scanOrphans) {
-    throw new UsageError('--recent requires --scan-orphans');
+  if (list && !scanOrphans) {
+    throw new UsageError('--list requires --scan-orphans');
+  }
+  if (recentDays !== null && !list) {
+    throw new UsageError('--recent requires --scan-orphans --list');
   }
 
   if (scanOrphans || releaseKey !== '') {
     if (scanOrphans && releaseKey !== '') {
       throw new UsageError('--scan-orphans and --release cannot be combined');
     }
-    if (sessionId !== '' || recordPath !== '' || apply) {
-      throw new UsageError('--scan-orphans and --release take no session, record or --apply');
+    if (recordPath !== '' || apply) {
+      throw new UsageError('--scan-orphans and --release take no record or --apply');
+    }
+    if (sessionId !== '' && (list || releaseKey !== '')) {
+      throw new UsageError('--list and --release take no session');
     }
     return scanOrphans
-      ? { mode: 'scan', projectRoot, recentDays }
+      ? { mode: 'scan', projectRoot, sessionId, list, recentDays }
       : { mode: 'release', projectRoot, key: releaseKey };
   }
 
@@ -507,7 +533,7 @@ export function main(argv: readonly string[]): number {
         writeLine(USAGE);
         return 0;
       case 'scan':
-        return runScan(options.projectRoot, options.recentDays);
+        return runScan(options);
       case 'release':
         return runRelease(options.projectRoot, options.key);
       case 'match':

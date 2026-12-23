@@ -7,7 +7,7 @@ trigger_phrases:
   - "reap only proven inactive worktrees"
   - "stale worktree socket cleanup"
 importance_tier: "important"
-version: 1.1.2.0
+version: 1.1.3.0
 ---
 
 # Worktree reaper (worktree-reaper.sh)
@@ -16,7 +16,7 @@ version: 1.1.2.0
 
 The reaper is the cleanup companion to launch-wrapper session isolation: it keeps `.worktrees/` bounded over time without ever removing a worktree it cannot prove is both finished and inactive.
 
-It reads git's worktree registry, so it finds worktrees under any base the launcher chose, not only `<repo>/.worktrees/`. It never touches the main checkout, and it signals no process other than the fsmonitor daemon of a worktree it removes, which it ends through `fsmonitor-daemon-reaper.sh` before the removal. The wrapper lane is the default and `--dry-run` previews it. The numbered lane is opt-in through `--numbered`, with `--idle-hours <n>` setting its idle threshold.
+It reads git's worktree registry, so it finds worktrees under any base the launcher chose, not only `<repo>/.worktrees/`. It never touches the main checkout, and it signals no process other than the fsmonitor daemon of a worktree it removes, which it ends through `fsmonitor-daemon-reaper.sh` before the removal. The wrapper lane is the default and `--dry-run` previews it. The numbered lane is opt-in through `--numbered`, with `--idle-hours <n>` setting its idle threshold. `--branches` is a second opt-in pass, over merged branches that no longer have a worktree.
 
 ---
 
@@ -45,6 +45,12 @@ A branch that is not an ancestor of the live branch but whose changes are alread
 
 Removal ends the worktree's fsmonitor daemon first, then runs plain `git worktree remove` and `git branch -d`, never with force. If git refuses either one, the reaper logs keep and moves on to the next worktree. Folders under the base that match `NNN-*` but are not registered are reported as orphans and never touched. Each numbered worktree prints one stdout row, `numbered verdict=<would-reap|reaped|keep> worktree=... branch=... reason=...`, and each orphan prints `orphan path=...`; `/doctor:git` counts those rows from a dry run.
 
+### Branch Pass (`--branches`)
+
+A branch usually leaves with its worktree, but one whose folder was removed by hand stays behind. This pass deletes a local `worktrees/NNN-slug` branch when no worktree has it checked out, it is an ancestor of the primary checkout's `HEAD`, no stash entry names it and its last reflog entry is older than `--idle-hours`. A branch without a reflog is judged by its last commit. The time inside the reflog entry counts, not the time of the file, because git maintenance rewrites the reflog files of all branches at once.
+
+It runs `git branch -d`, never `-D`, and leaves remote branches alone. Each merged branch prints `branch verdict=<would-delete|deleted|keep> branch=... reason=...`. No hook passes the flag, so run it with `--dry-run` first.
+
 ### Bounded Calls
 
 Every git call the reaper makes goes through the shared bounded-git helper: a wall-clock bound (`SPECKIT_GIT_TIMEOUT`, default 20 seconds) with `core.fsmonitor=false`, so a wedged fsmonitor daemon or a stuck index lock costs one timeout. The process listing is bounded too (`FSMON_PROBE_TIMEOUT`, default 15 seconds). A refused `worktree remove` or `branch -d` is logged and the loop continues. A worktree registry that cannot be read, because `git worktree list` failed or timed out, is not treated as an empty one: the reaper logs it, judges no worktree and prints no orphan report.
@@ -69,7 +75,7 @@ Before it removes a qualifying wrapper worktree, the reaper runs `fsmonitor-daem
 
 | File | Layer | Role |
 |---|---|---|
-| `.skilled/bin/worktree-reaper.sh` | Script | Worktree pruning gates for both lanes, orphan report, socket/marker cleanup |
+| `.skilled/bin/worktree-reaper.sh` | Script | Worktree pruning gates for both lanes, branch pass, orphan report, socket/marker cleanup |
 | `.skilled/bin/worktree-guard.sh` | Hook script | Starts the throttled numbered sweep at session start |
 | `.skilled/skills/sk-git/scripts/worktree-provision-paths.txt` | Config list | Names the build outputs and, through `# regenerable:` comments, the ignored files the reaper may discard |
 | `.skilled/scripts/git-hooks/lib/bounded-git.sh` | Shell library | The wall-clock bound and fsmonitor opt-out every reaper git call runs under |
@@ -79,7 +85,7 @@ Before it removes a qualifying wrapper worktree, the reaper runs `fsmonitor-daem
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/bin/tests/worktree-reaper.test.sh` | Automated test | Exercises the wrapper gate, every numbered-lane keep rule, the regenerable list, the squash-merge check, the empty process listing, the wedged git status and the orphan report |
+| `.skilled/bin/tests/worktree-reaper.test.sh` | Automated test | Exercises the wrapper gate, every numbered-lane keep rule, the regenerable list, the squash-merge check, the empty process listing, the wedged git status, the orphan report and every rule of the branch pass |
 | `.skilled/bin/tests/worktree-guard.test.sh` | Automated test | Proves the hook returns at once and spawns at most one sweep per window |
 
 ---

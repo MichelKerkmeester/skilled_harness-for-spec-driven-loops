@@ -59,10 +59,9 @@ export interface SkillProjection {
   readonly derivedDemotion?: number;
   // Per-skill derived-content freshness: graph-metadata.json derived.generated_at
   // (canonical), with legacy last_updated_at/created_at fallback. This is
-  // AUTHOR-TIME — when the derived block was last generated/synced from source —
+  // AUTHOR-TIME — when an author last wrote or reviewed the derived block —
   // NOT a runtime value: advisor_rebuild/skill_graph_scan re-index the existing
-  // block without re-stamping it (only a derived-content change through sync
-  // re-stamps it). The age haircut decays by THIS, not by when the projection
+  // block without re-stamping it. The age haircut decays by THIS, not by when the projection
   // itself was built (a projection is rebuilt constantly, so its own timestamp
   // would exempt every skill from the haircut).
   readonly derivedGeneratedAt?: string | null;
@@ -167,7 +166,6 @@ export interface AdvisorScoringOptions {
   readonly confidenceThreshold?: number;
   readonly uncertaintyThreshold?: number;
   readonly includeAllCandidates?: boolean;
-  readonly disabledLanes?: readonly ScorerLane[];
   readonly runtimeLaneHealth?: Partial<Record<ScorerLane, LaneRuntimeHealthSignal>>;
   /**
    * Optional scorer lane weights for one scoring call. Overrides are merged over

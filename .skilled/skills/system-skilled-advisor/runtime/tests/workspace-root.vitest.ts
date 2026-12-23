@@ -45,7 +45,7 @@ afterAll(() => {
 describe('findAdvisorWorkspaceRoot — sentinel walk-up', () => {
   it('returns the directory that holds the sentinel (happy path)', () => {
     const repo = makeTmpRoot();
-    const seat = mkdirp(join(repo, '.skilled', 'skills', 'sk-doc', 'create-diff'));
+    const seat = mkdirp(join(repo, '.skilled', 'skills', 'sk-doc', 'create-goal'));
     mkdirp(join(repo, '.skilled', 'skills', 'system-spec-kit'));
     writeFileSync(join(repo, SENTINEL), '# sentinel\n');
     expect(findAdvisorWorkspaceRoot(seat)).toBe(resolve(repo));
@@ -55,7 +55,7 @@ describe('findAdvisorWorkspaceRoot — sentinel walk-up', () => {
 describe('findAdvisorWorkspaceRoot — fallback never lands inside an .opencode tree', () => {
   const nested = [
     ['skills', join('.opencode', 'skills', 'system-spec-kit')],
-    ['skills, deep', join('.opencode', 'skills', 'sk-doc', 'create-diff', 'scripts')],
+    ['skills, deep', join('.opencode', 'skills', 'sk-doc', 'create-goal', 'scripts')],
     ['runtime', join('.opencode', 'skills', 'system-skilled-advisor', 'runtime')],
     ['specs', join('.opencode', 'specs', 'system-speckit', '028-x')],
     ['commands', join('.opencode', 'commands', 'deep', 'assets')],
@@ -112,7 +112,7 @@ describe('findAdvisorWorkspaceRoot — either source-root name', () => {
     for (const entry of entries) {
       it(`${layout} through ${entry}: default, explicit and capped walks all name the root`, () => {
         const repo = makeLayoutRepo(layout);
-        const seat = mkdirp(join(repo, entry, 'skills', 'sk-doc', 'create-diff'));
+        const seat = mkdirp(join(repo, entry, 'skills', 'sk-doc', 'create-goal'));
         expect(findAdvisorWorkspaceRoot(seat)).toBe(resolve(repo));
         expect(findAdvisorWorkspaceRoot(seat, { sentinel: SENTINEL })).toBe(resolve(repo));
         expect(findAdvisorWorkspaceRoot(seat, { maxDepth: 2 })).toBe(resolve(repo));

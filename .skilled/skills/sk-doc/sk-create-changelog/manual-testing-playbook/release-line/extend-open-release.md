@@ -1,7 +1,7 @@
 ---
 title: "CHG-013 -- Extend the open release instead of numbering a new one"
 description: "This scenario validates the open-release rule for CHG-013. When the latest skilled entry has no release tag on origin, the run folds the new work into that entry and keeps its version."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # CHG-013 -- Extend the open release instead of numbering a new one
@@ -84,7 +84,7 @@ Capture the prompt, the rule text, the reader output, the tag check output and e
 | File | Role |
 |---|---|
 | [`SKILL.md`](../../SKILL.md) | The open-release rule in section 7 step 3 |
-| [`create-changelog-auto.yaml`](../../../../../commands/create/assets/create-changelog-auto.yaml) | Step 3 tag check and the step 4 extend branch |
+| [`create-changelog.yaml`](../../../../../commands/create/assets/create-changelog.yaml) | Step 3 tag check and the step 4 extend branch |
 
 ---
 

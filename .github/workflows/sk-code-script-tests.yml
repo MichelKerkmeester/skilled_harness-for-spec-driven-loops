@@ -26,6 +26,10 @@ on:
       - '.opencode/skills/system-spec-kit/package-lock.json'
       # The review mode's rule-canary suite reads AGENTS.md as one of its targets.
       - 'AGENTS.md'
+      # The router-sync guard loads this contract and compares the live hub with this gold.
+      - '.skilled/skills/sk-doc/sk-create-skill/scripts/lib/leaf-resource-contract.cjs'
+      - '.opencode/skills/sk-doc/sk-create-skill/scripts/lib/leaf-resource-contract.cjs'
+      - 'specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/009-parent-hub-rollout/001-sk-code/compiled/route-gold.typed.json'
       - '.github/workflows/sk-code-script-tests.yml'
   push:
     branches: [main, 'skilled/**']
@@ -48,6 +52,10 @@ on:
       - '.opencode/skills/system-spec-kit/package-lock.json'
       # The review mode's rule-canary suite reads AGENTS.md as one of its targets.
       - 'AGENTS.md'
+      # The router-sync guard loads this contract and compares the live hub with this gold.
+      - '.skilled/skills/sk-doc/sk-create-skill/scripts/lib/leaf-resource-contract.cjs'
+      - '.opencode/skills/sk-doc/sk-create-skill/scripts/lib/leaf-resource-contract.cjs'
+      - 'specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/009-parent-hub-rollout/001-sk-code/compiled/route-gold.typed.json'
       - '.github/workflows/sk-code-script-tests.yml'
 
 permissions:
@@ -104,6 +112,18 @@ jobs:
       # suite sat beside the script with no job running it, so a regression went unseen.
       - name: Run the sk-code-skilled alignment drift tests
         run: python3 .skilled/skills/sk-code/sk-code-skilled/assets/scripts/test_verify_alignment_drift.py
+
+      # The suites above drive these guards on throwaway trees. This step runs them on
+      # the live hub, so a dead route, a missing language folder or a stale doc claim
+      # fails here instead of waiting for someone to run them by hand.
+      - name: Run the stack-folder, router-sync and doc-claims guards
+        run: |
+          set -euo pipefail
+          status=0
+          python3 .skilled/skills/sk-code/sk-code-skilled/assets/scripts/verify_stack_folders.py || status=1
+          node .skilled/skills/sk-code/sk-code-skilled/assets/scripts/verify-router-sync.cjs --checks 1a,1b,2,3,4 || status=1
+          node .skilled/skills/sk-code/sk-code-skilled/assets/scripts/verify-doc-claims.cjs || status=1
+          exit "$status"
 
       # The runner's dist check loads the spec-kit freshness library, which resolves
       # the shared workspace package through node_modules. Install scripts are skipped

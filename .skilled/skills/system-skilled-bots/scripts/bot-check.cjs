@@ -136,7 +136,8 @@ const SKILL_INVARIANTS = Object.freeze({
 async function loadRuntime() {
   const runtimeRequire = createRequire(join(RUNTIME_DIR, 'package.json'));
   const { register } = runtimeRequire('tsx/esm/api');
-  const loader = register({ namespace: 'bot-check' });
+  // Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
+  const loader = register({ namespace: 'bot-check', tsconfig: join(RUNTIME_DIR, 'tsconfig.json') });
   const lib = (name) => loader.import(join(RUNTIME_DIR, 'lib', `${name}.ts`), __filename);
   try {
     const [definition, repoConfig, identity, translator, label, isolation, delivery, posture, routine, slotAccounting, apps, skills, workflow, chain, stateRoot, dispatch, acceptance] = await Promise.all([

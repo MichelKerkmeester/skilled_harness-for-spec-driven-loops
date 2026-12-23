@@ -2,13 +2,13 @@
 // ───────────────────────────────────────────────────────────────────
 // MODULE: Claude PreToolUse Task Dispatch Guard
 // ───────────────────────────────────────────────────────────────────
-// STATUS: wired live via .claude/settings.json PreToolUse Task matcher;
+// STATUS: wired live via .claude/settings.json PreToolUse Task|Agent matcher;
 // rejects a deep-loop mode mismatch before the dispatch runs.
 //
-// PreToolUse(Task) deep-loop dispatch guard for Claude Code.
+// PreToolUse(Task|Agent) deep-loop dispatch guard for Claude Code.
 //
 // Claude's counterpart to the system-deep-loop-guard OpenCode plugin: it intercepts a
-// Task tool call BEFORE it dispatches and evaluates the same runtime-neutral policy
+// sub-agent call BEFORE it dispatches and evaluates the same runtime-neutral policy
 // (Deep Route mode mismatch + loop-like repeated hand-offs to command-owned loop
 // executors) through the shared dispatch-guard core. A policy denial emits Claude's
 // PreToolUse deny form; a warning appends to the SAME bounded state-dir log both
@@ -55,8 +55,9 @@ async function main() {
   const payload = parseJsonFailOpen(await readStdin());
   if (payload === null) return approve(); // no/invalid payload -> fail open
 
-  // Normalize tool-name case: Claude emits 'Task', OpenCode 'task'.
-  if (String(payload?.tool_name || '').toLowerCase() !== 'task') return approve();
+  // Claude names the sub-agent tool 'Agent' and older releases named it 'Task'. A name
+  // missing here switches the guard off without an error, so both stay accepted.
+  if (!['agent', 'task'].includes(String(payload?.tool_name || '').toLowerCase())) return approve();
 
   const toolInput = payload?.tool_input || {};
   const projectDir = payload?.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();

@@ -56,21 +56,6 @@
     },
     {
       "leaves": [
-        "assets/fixtures/README.md",
-        "assets/fixtures/onboarding-after.md",
-        "assets/fixtures/onboarding-before.md",
-        "references/README.md",
-        "references/accessibility-contract.md",
-        "references/capabilities-and-fidelity.md",
-        "references/cli-reference.md",
-        "references/worked-example.md",
-        "references/workflow.md"
-      ],
-      "packet": "sk-create-diff",
-      "workflowMode": "sk-create-diff"
-    },
-    {
-      "leaves": [
         "assets/feature-catalog-snippet-template.md",
         "assets/feature-catalog-template.md",
         "references/README.md",

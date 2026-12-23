@@ -28,7 +28,6 @@ export const MODE_COMMANDS: Readonly<Record<string, Readonly<Record<string, stri
     'sk-create-benchmark': '/create:benchmark',
     'sk-create-changelog': '/create:changelog',
     'sk-create-command': '/create:command',
-    'sk-create-diff': '/create:diff',
     'sk-create-feature-catalog': '/create:feature-catalog',
     'sk-create-goal': '/create:goal',
     'sk-create-manual-testing-playbook': '/create:manual-testing-playbook',
@@ -145,7 +144,6 @@ export const TRACKED_COMMANDS: Readonly<Record<string, TrackedCommand>> = {
   '/create:benchmark': { policy: 'start', ownerSkillId: 'sk-doc', scorerRow: false },
   '/create:changelog': { policy: 'ask', ownerSkillId: 'sk-doc', scorerRow: false },
   '/create:command': { policy: 'start', ownerSkillId: 'sk-doc', scorerRow: false },
-  '/create:diff': { policy: 'start', ownerSkillId: 'sk-doc', scorerRow: false },
   '/create:feature-catalog': { policy: 'start', ownerSkillId: 'sk-doc', scorerRow: false },
   '/create:goal': { policy: 'start', ownerSkillId: 'sk-doc', scorerRow: false },
   '/create:manual-testing-playbook': { policy: 'start', ownerSkillId: 'sk-doc', scorerRow: true },
@@ -1495,7 +1493,7 @@ const COMMAND_DECLINED_BY_PRONOUN = new RegExp(`(?:^|[,.;!?\\n]|\\b(?:but|and|so
 // A command named as a document is read about, not run: "read the /create:readme
 // document", "open the /deep:review command file". The name needs a determiner
 // before it, because a typed request puts its argument there instead, as in
-// "/create:diff file a.md b.md". A naming followed by "then" goes on to ask for
+// "/create:with-human-voice file a.md". A naming followed by "then" goes on to ask for
 // work, as in "read the /deep:review docs, then do a thorough review", so it is
 // not only a read.
 export const COMMAND_AS_DOCUMENT = /^(?: command)?(?:'s)? (?:doc|docs|document|documentation|file|page|source|definition|markdown)\b/;

@@ -68,7 +68,7 @@ workflow:
     activities:
       - "Check that .skilled/commands/doctor/scripts/overlay-engine.cjs exists. If it is missing, report the missing path and stop with STATUS=FAIL."
       - "Read the engine's interface before driving it: node .skilled/commands/doctor/scripts/overlay-engine.cjs --help prints its usage block and exits 0. status is read-only. apply applies every overlay under the engine's lock. apply --capture <path> moves one live edit into its overlay source. apply --adopt <path> copies one unowned vendored path into the overlay folder, appends its manifest entry and then applies. apply --relayout moves each overlay source kept off its layout path onto that path, rewrites the manifest fields and layout links that name it, points each live link that named a moved copy at the new one and leaves the apply that follows to write the destinations from the moved sources. The engine has no plan, digest or dry-run mode, so this workflow passes no such flag."
-      - "Read .skilled/commands/doctor/assets/doctor-overlay-presentation.txt for the plan, question, refusal and result wording. Every visible line comes from there."
+      - "Read the sections of .skilled/commands/doctor/assets/doctor-overlay-presentation.txt that section 4 of .skilled/commands/doctor/overlay.md lists for this target, for the plan, question, refusal and result wording. Every visible line comes from there."
 
   phase_2_plan:
     purpose: "Run the read-only status report and decide whether there is anything to ask"

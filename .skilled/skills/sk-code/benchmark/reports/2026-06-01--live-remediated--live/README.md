@@ -32,7 +32,7 @@ This is a curated report. Raw execution evidence stays in the packet that produc
 
 | File | Contents |
 |---|---|
-| [`skill-benchmark-report.json`](./skill-benchmark-report.json) | The machine record every other file here derives from |
+| `skill-benchmark-report.json` | The machine record every other file here derives from. Git ignores it, so a committed folder does not hold it |
 | [`skill-benchmark-report.md`](./skill-benchmark-report.md) | Rendered scoring report, regenerated from the JSON and never hand-edited |
 | [`results.csv`](./results.csv) | One row per scenario, for spreadsheet and diff use |
 | [`failed-runs.md`](./failed-runs.md) | Per-scenario failure detail, or a statement that none was captured |

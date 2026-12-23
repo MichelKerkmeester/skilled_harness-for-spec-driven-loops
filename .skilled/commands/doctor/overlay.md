@@ -13,7 +13,7 @@ This command is a thin router. It binds the read-only `status` target or one of 
 
 Do not dispatch agents from this Markdown file. Do not edit workflow YAML while executing this command. Do not copy an overlay byte or touch the overlay lock by hand. The overlay engine owns every classification and every write.
 
-Load the presentation contract before showing anything the operator reads. That contract owns every visible line, from the menu to the closing status.
+Load the presentation contract before showing anything the operator reads. That contract owns every visible line, from the menu to the closing status. It is long, so load only the sections the run needs, as the section table in section 4 lists.
 
 ---
 
@@ -75,7 +75,18 @@ Load the presentation contract before showing anything the operator reads. That 
 
 The engine also has two entry points that hooks run outside this router: the `overlay-guard` hook runs `--guard <path>` before an agent's write, and a project's git commit hook runs `pre-commit`, both described in section 4 of `.skilled/skills/system-skilled-doctor/references/overlays.md`.
 
-1. Read `.skilled/commands/doctor/assets/doctor-overlay-presentation.txt`.
+1. Read the sections of `.skilled/commands/doctor/assets/doctor-overlay-presentation.txt` the run needs, and no others. List them with `grep -n '^## '` on that file, then read the line range of each one.
+
+   | When | Sections |
+   |------|----------|
+   | An argument failure | 1 |
+   | A menu word | 2 |
+   | `status` | 3 and 11 |
+   | `apply` | 3, 4, 9 and 11, plus 5 with `--capture`, 6 with `--adopt` or 7 with `--relayout` |
+   | `repin`, with or without `--rollback` | 3, 8, 9 and 11 |
+   | A question about `strictWrites`, `generated` or `repin.rootFiles`, or a write the guard refused | 6 |
+   | The engine prints an error, a refusal, a `BLOCKED`, `MISS`, `STALE`, `REGEN`, `LAYOUT`, `NOTE`, `AUDIT` or `DOCS` line, a line that is not in sync, or a line the loaded sections do not explain | 10, only the rows that match the printed line |
+
 2. Read `.skilled/commands/doctor/_routes.yaml` and keep the `/doctor:overlay` routes.
 3. If the bound target is unknown, render the presentation contract's unknown-target failure and stop.
 4. Resolve the route's fields from `_routes.yaml`. Reject a flag outside its `allowed_flags`, including a flag another target owns.

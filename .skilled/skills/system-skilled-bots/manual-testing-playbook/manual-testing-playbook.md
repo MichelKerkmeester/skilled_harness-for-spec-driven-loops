@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout and drive the terminal screen on throwaway bots."
-version: 1.3.57.0
+version: 1.3.58.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -1455,7 +1455,7 @@ Verify the seven main screens captured by hand from a real terminal window.
 #### Scenario Contract
 Prompt: `Take the seven window shots the build skipped, by hand, and show me the seven screens they are pictures of.`
 
-Expected signals: `exit=0` from the build with the world path printed. `run exit=5` with the line that says the run waits on a decision, and `chat exit=0`. A count of 1 or more and `exit=0` from each of the seven greps. `140` and `40` from the two `tput` lines. Seven files named `window-<nn>-<name>.png` under `$SHOTS`, and `7` from the count line. Each picture's rows equal to its text file's rows, and the same seven files in `terminal-screen/desktop/` after the copy.
+Expected signals: `exit=0` from the build with the world path printed. `run exit=5` with the line that says the run waits on a decision, and `chat exit=0`. A count of 1 or more and `exit=0` from each of the seven greps. `140` and `40` from the two `tput` lines. Seven files named `window-<nn>-<name>.png` under `$SHOTS`, and `7` from the count line. Each picture's rows equal to its text file's rows, and the same seven files in `$KEEP` after the copy.
 
 #### Test Execution
 > **Feature File:** [BOT-095](terminal-screen/real-window-captures.md)

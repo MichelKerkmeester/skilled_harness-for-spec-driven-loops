@@ -202,7 +202,6 @@ Read `sk-doc` first, then the mode packet entry file in the matching row, then t
 | `/create:changelog` | Versioned changelog markdown | `.skilled/skills/sk-doc/sk-create-changelog/SKILL.md` and the changelog template it names |
 | `/create:command` | New or updated slash command set plus workflow assets | `.skilled/skills/sk-doc/sk-create-command/SKILL.md` and the command template it names |
 | `/create:benchmark` | MCP benchmark folder plus report markdown | `.skilled/skills/sk-doc/sk-create-benchmark/SKILL.md` and the benchmark report template it names |
-| `/create:diff` | Self-contained before/after document diff report | `.skilled/skills/sk-doc/sk-create-diff/SKILL.md` and the comparison script it names (the comparison engine renders the report; no markdown template) |
 | `/create:repo-rule` | Repo rule in the rules directory (`.skilled/repo-rules/`) | `.skilled/skills/sk-doc/sk-create-repo-rule/SKILL.md` and the repo-rule template it names |
 | `/create:with-human-voice` | Human Voice Rules pass over existing prose, or a voice score report | `.skilled/skills/sk-doc/sk-create-with-human-voice/SKILL.md` and the voice report template it names (score mode; apply mode edits the document in place) |
 | `/create:goal` | Spec packet `goal.md` for a top-level packet, a phase parent or a phase child | `.skilled/skills/sk-doc/sk-create-goal/SKILL.md` and the goal template it names for the goal's kind: top-level, phase parent or phase child |

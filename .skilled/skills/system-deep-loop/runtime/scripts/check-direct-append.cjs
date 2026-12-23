@@ -10,7 +10,7 @@
 // 1. TSX BOOTSTRAP
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TSX_LOADER = require.resolve('tsx');
+const TSX_LOADER = require.resolve('./tsx-loader.mjs');
 const isTsxLoaded = process.env.DEEP_LOOP_TSX_LOADED === '1';
 
 function runTsxBootstrap() {

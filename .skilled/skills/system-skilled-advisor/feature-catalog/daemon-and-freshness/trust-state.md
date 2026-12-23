@@ -6,7 +6,7 @@ trigger_phrases:
   - "live stale absent unavailable"
   - "freshness vocabulary"
   - "fail open trust"
-version: 0.8.1.0
+version: 0.8.2.0
 ---
 
 # Live / Stale / Absent / Unavailable Trust State
@@ -24,9 +24,11 @@ Give every consumer (the CLI, hooks, the OpenCode plugin, the Python shim) a sin
 | State | Meaning |
 | --- | --- |
 | `live` | Daemon writer is active and generation is fresh. |
-| `stale` | No live writer but a previous snapshot is readable. |
+| `stale` | A snapshot is readable but source files changed after it was built. |
 | `absent` | No snapshot exists for the workspace. |
-| `unavailable` | Underlying storage is unreadable (corruption, permissions). |
+| `unavailable` | The daemon is down or the state cannot be read. |
+
+A corrupt database is not a trust state of its own. `advisor_status` then reports `freshness: "stale"` with an error that names `advisor_rebuild`.
 
 All consumers fail open: a `stale`, `absent` or `unavailable` state never crashes. The caller gets an explicit state and can decide whether to proceed.
 

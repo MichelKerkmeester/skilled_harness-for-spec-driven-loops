@@ -1,13 +1,9 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Skill Markdown Frontmatter Parser
 // ───────────────────────────────────────────────────────────────
-// Single source of truth for parsing SKILL.md frontmatter + body
-// + keyword-block. Both `lib/derived/extract.ts` and
-// `lib/scorer/projection.ts` need the same parsing semantics
-// (YAML-style key: value lines, surrounding-quote stripping,
-// `<!-- Keywords: a, b, c -->` extraction). The two callers diverge
-// in which fields they pluck from the result — they must NOT diverge
-// in the parsing itself.
+// Parses SKILL.md frontmatter, body and keyword block for
+// `lib/scorer/projection.ts` (YAML-style key: value lines,
+// surrounding-quote stripping, `<!-- Keywords: a, b, c -->` extraction).
 
 import { parseFrontmatter as parseFrontmatterBlock } from '@spec-kit/shared/frontmatter/parse-frontmatter.js';
 

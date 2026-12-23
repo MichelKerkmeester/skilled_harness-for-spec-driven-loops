@@ -63,6 +63,30 @@ On a hop, a live `plan` mode keeps the launch mode and prints `note: the sender 
 
 On a hop, any other live mode the wrapper cannot replay keeps the launch mode with a `warning:` line on stderr. Codex, Pi and OpenCode record no permission mode, so a live permission mode never reaches their sessions.
 
+A receiver starts with ultracode on only when the sender had it on. The Stop payload does not name ultracode, so the state comes from the session log, where Claude writes an `ultra_effort_enter` or `ultra_effort_exit` attachment with the prompt that follows a switch. The last one wins, so a later off beats an earlier on. A `/effort ultracode` switch confirmed after the last prompt counts from its command output, and so does the `/effort` slider, whose output names ultracode after the level. The `ultracode` keyword covers one prompt, has an entry of its own and is never read as the session state.
+
+Only entries on the active branch count: the reader starts at the last main-session entry and follows `parentUuid`, so a branch a rewind dropped says nothing. A compaction starts a new chain and often does not repeat the state. There the reader goes on with the last message the compaction kept, so a session that had ultracode on keeps it.
+
+A `/effort ultracode` command typed while a turn runs applies at once, but the log names it only with the next prompt, which a hop never sees. Claude writes the typed command to `history.jsonl` in its config folder right away. The reader takes this session's last `/effort ultracode [on|off]` from the final 1 MiB of that file, and it wins when it is newer than the last prompt in the log. The notice of a finished background task and a state repeated by a compaction do not count as that prompt, because neither shows a switch made meanwhile. Nothing else from that file is kept, and a missing or unreadable file changes nothing.
+
+Two switches during a running turn stay out of reach, both checked on Claude Code 2.1.355:
+
+- A choice in the `/effort` slider leaves no trace. The history holds the bare `/effort`, so the hop carries the state from before. Type `/effort ultracode off` instead.
+- `/effort ultracode` on a model that has no ultracode is refused on screen only, so the hop carries it as on. The receiver on that same model does not turn it on.
+
+`prepare` records the state as the boolean `ultracode`, and the Stop adapter reads the log again when it arms. `consume` prints it. The hop and the manual claim command carry it as `--settings '{"ultracode":true}'`, or `false` when the sender had turned it off, so a user settings file cannot turn it back on. Model and effort stay as they are, because `--effort ultracode` would force `xhigh` and is not used.
+
+| Record | Receiver |
+|---|---|
+| `ultracode: true` | On. |
+| `ultracode: false` | Off, also when the launch line or a settings file says on. |
+| No boolean, and this loop carried no state yet | Launch line replayed as it was. |
+| No boolean, and an earlier hop of this loop carried a state | Off, since nothing proves it is still on. |
+
+An operator's own `--settings` keeps its place and its other keys. JSON text is merged and stays JSON text. A settings file is left alone. Its merged copy goes to an owner-only `.<file name>.ultracode-on.json`, or `-off.json`, in the real folder of that file, so its content never reaches the command line. The folder matters: Claude resolves a rule such as `Read(/secret/**)` against the folder of the settings file, so a copy elsewhere would drop a deny rule silently. When Git ignores the original but not the copy, the wrapper prints a `warning:` line with the ignore rule to add. An empty value or file counts as `{}`, and a leading byte order mark is skipped, as Claude does. A value that already holds the state is replayed as it was. On a hop, a value that cannot be read as settings, or whose folder takes no copy, is replayed unchanged with a `warning:` line on stderr, and ultracode is then not carried.
+
+A command printed inside the session, at the hop cap for one, holds the state the loop carried into that session, as it does for model and effort. Codex, Pi, OpenCode and Vibe take no ultracode state.
+
 Claude and Pi carry the session name across a hop. On Claude, `prepare` records the last `custom-title` entry's `customTitle` from the session log as `name` ahead of `SKILLED_LOOP_NAME`, so a `/rename` reaches the receiver. A session with no rename and no launch name records the last `ai-title` entry's `aiTitle`, the title Claude generated. The receiver keeps that title with a number and is not given a new one.
 
 Pi carries the name from its launch line. On both runtimes the wrapper strips every trailing ` (<digits>)` from the sender's name, exports the stem and relaunches with `--name` set to the stem plus the next number. So the first receiver is `<stem> (2)` and every later receiver counts up with one number. A launch name such as `ENGINE LIMITS (2)` gives `ENGINE LIMITS (2)`, then `(3)`, never `(2) (2)`. Text in brackets that is not all digits, such as `Fix (auth)`, stays part of the stem.

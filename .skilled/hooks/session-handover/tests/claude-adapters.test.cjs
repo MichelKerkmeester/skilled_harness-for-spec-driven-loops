@@ -703,6 +703,31 @@ test('stop-arm stamps the payload permission mode on the armed record', async (t
   assert.equal(record.permissionMode, 'acceptEdits');
 });
 
+test('stop-arm stamps the ultracode state the transcript holds at Stop', async (t) => {
+  for (const [types, expected] of [
+    [['ultra_effort_enter'], true],
+    [['ultra_effort_enter', 'ultra_effort_exit'], false],
+  ]) {
+    const transcriptPath = path.join(
+      fs.mkdtempSync(path.join(os.tmpdir(), 'session-handover-ultracode-')), 'transcript.jsonl',
+    );
+    t.after(() => fs.rmSync(path.dirname(transcriptPath), { recursive: true, force: true }));
+    fs.writeFileSync(transcriptPath, types
+      .map((type, index) => `${JSON.stringify({
+        type: 'attachment',
+        uuid: `entry-${index}`,
+        parentUuid: index === 0 ? null : `entry-${index - 1}`,
+        attachment: { type },
+      })}\n`).join(''));
+    const { record } = await armStopPayload(t, { transcript_path: transcriptPath });
+
+    assert.equal(record.status, 'armed');
+    assert.equal(record.ultracode, expected);
+  }
+  const { record } = await armStopPayload(t);
+  assert.equal(Object.hasOwn(record, 'ultracode'), false, 'an unnamed state writes no field');
+});
+
 test('stop-arm arms without a permission mode when the payload has none', async (t) => {
   const { record } = await armStopPayload(t);
 

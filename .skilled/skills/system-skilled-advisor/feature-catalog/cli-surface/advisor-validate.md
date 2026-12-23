@@ -6,7 +6,7 @@ trigger_phrases:
   - "mcp validate tool"
   - "release gate slices"
   - "corpus holdout parity"
-version: 0.8.2.0
+version: 0.8.3.0
 ---
 
 # advisor_validate Command
@@ -92,4 +92,3 @@ Default-off feedback calibration is available only when `SPECKIT_ADVISOR_FEEDBAC
 Related references:
 
 - [01-advisor-recommend.md](../../feature-catalog/cli-surface/advisor-recommend.md).
-- [`scorer-fusion/ablation.md`](../scorer-fusion/ablation.md).

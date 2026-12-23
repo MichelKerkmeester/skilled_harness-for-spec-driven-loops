@@ -17,7 +17,7 @@
 //
 // A Claude session has no status call. Its completion stands in as the reply
 // file a Stop hook writes at `<reply dir>/<session_id>.txt`, or the file the
-// cloud-spike fake writes there. A Codex cloud task is synchronous on the
+// tests' fake CLI writes there. A Codex cloud task is synchronous on the
 // current CLI: `codex exec --cloud` stays with the task and reports its final
 // state as it ends. A status error is retried with backoff up to five times
 // and ends failed with the last error.
@@ -106,7 +106,6 @@ export interface DelegateResult {
   polls: number;
   completion: string | null;
   binary: string | null;
-  fake: boolean;
   raw?: string;
   reason?: string;
 }
@@ -185,10 +184,6 @@ export function findDelegateBinary(name: string, envPath: string | undefined): s
   return null;
 }
 
-function isFakeBinary(binary: string | null): boolean {
-  return binary !== null && binary.includes('cloud-spike-fakes');
-}
-
 /**
  * The vendor CLI's environment: only the allowlisted keys the CLI needs to
  * start, the vendor's own login token, and test fake keys, with the reply
@@ -262,7 +257,6 @@ function baseResult(kind: DelegateKind, binary: string | null): DelegateResult {
     polls: 0,
     completion: null,
     binary,
-    fake: isFakeBinary(binary),
   };
 }
 

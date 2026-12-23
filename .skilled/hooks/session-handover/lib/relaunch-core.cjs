@@ -1320,9 +1320,10 @@ function handoverLookupSection({ frontmatter, cwd = process.cwd(), now } = {}) {
  * @param {string} options.runtime - Runtime that owns the session.
  * @param {string} options.sessionId - The session's identifier.
  * @param {NodeJS.ProcessEnv} [options.env=process.env] - Environment carrying the log location.
- * @returns {{model: string, effort: string, name: string, generatedName: string}} The values
- * the log proves, `''` for the rest, the live session name when the log carries one, and the
- * title the runtime generated when the session has no other name.
+ * @returns {{model: string, effort: string, name: string, generatedName: string,
+ *   ultracode?: boolean}} The values the log proves, `''` for the rest, the live session name
+ * when the log carries one, and the title the runtime generated when the session has no other
+ * name. `ultracode` is present only when a Claude log names its state.
  */
 function resolveSessionSettings({ runtime, sessionId, env = process.env } = {}) {
   const none = { model: '', effort: '', name: '', generatedName: '' };
@@ -1330,21 +1331,25 @@ function resolveSessionSettings({ runtime, sessionId, env = process.env } = {}) 
     if (!nonEmptyString(sessionId)) return none;
     const usage = require('./context-usage.cjs');
     let found = null;
+    let ultracode = null;
     if (runtime === 'claude') {
       const logPath = claudeSessionLogPath(sessionId, env);
       found = logPath === null ? null : usage.readClaudeSettings(logPath);
+      ultracode = logPath === null ? null : usage.readClaudeUltracode(logPath);
     } else if (runtime === 'codex') {
       const rolloutPath = codexRolloutPath(sessionId, env);
       found = rolloutPath === null ? null : usage.readCodexSettings(rolloutPath);
     } else if (runtime === 'opencode') {
       found = usage.readOpenCodeSettings(openCodeDatabasePath(env), sessionId);
     }
-    if (found === null) return none;
+    const ultracodeState = ultracode === null ? {} : { ultracode };
+    if (found === null) return { ...none, ...ultracodeState };
     return {
       model: found.model ?? '',
       effort: found.effort ?? '',
       name: typeof found.name === 'string' ? found.name : '',
       generatedName: typeof found.generatedName === 'string' ? found.generatedName : '',
+      ...ultracodeState,
     };
   } catch {
     return none;
@@ -1726,6 +1731,8 @@ async function resolveOperatorInstruction({
  * @param {number} [options.hops=0] - Number of completed hops.
  * @param {string} [options.model=''] - Model the sending session is using, when proven.
  * @param {string} [options.effort=''] - Effort the sending session is using, when proven.
+ * @param {boolean} [options.ultracode] - Whether the sending session has ultracode on; omitted,
+ *   no field is written.
  * @param {boolean} [options.goalSwitch] - The goal switch at prepare; omitted, no field is written.
  * @param {string} [options.operatorInstruction=''] - The instruction the loop started on, when
  *   this prepare resolved one; omitted from the record when empty.
@@ -1743,6 +1750,7 @@ function preparePending({
   hops = 0,
   model = '',
   effort = '',
+  ultracode,
   goalSwitch,
   operatorInstruction = '',
   env = process.env,
@@ -1762,6 +1770,7 @@ function preparePending({
     preparedAt: toIsoTimestamp(now),
     ...(nonEmptyString(model) ? { model } : {}),
     ...(nonEmptyString(effort) ? { effort } : {}),
+    ...(typeof ultracode === 'boolean' ? { ultracode } : {}),
     // Consume reads the switch from here, since the note cannot tell a packet this prepare
     // wrote from one it left in place with the switch off.
     ...(typeof goalSwitch === 'boolean' ? { goalSwitch } : {}),
@@ -1783,9 +1792,10 @@ function preparePending({
  * @param {string} options.loopId - Wrapper process identifier.
  * @param {string} [options.cwd=process.cwd()] - Live working directory.
  * @param {{model?: string, provider?: string, effort?: string, permissionMode?: string,
- *   mode?: string}} [options.settings] - The session's current model, provider, effort,
- *   permission mode and mode, from an adapter whose host exposes them; each accepted value
- *   replaces what prepare recorded, and a mode counts only as `plan` or `build`.
+ *   ultracode?: boolean, mode?: string}} [options.settings] - The session's current model,
+ *   provider, effort, permission mode, ultracode state and mode, from an adapter whose host
+ *   exposes them; each accepted value replaces what prepare recorded, and a mode counts only
+ *   as `plan` or `build`.
  * @param {NodeJS.ProcessEnv} [options.env=process.env] - Runtime environment.
  * @param {Date|number|string} [options.now] - Clock value for deterministic records.
  * @returns {Object|null} The armed record, or null when absent, unreadable, or not armable.
@@ -1819,6 +1829,7 @@ function armLocked({ loopId, cwd, settings = {}, env, now }) {
   for (const key of ['model', 'provider', 'effort', 'permissionMode']) {
     if (nonEmptyString(settings?.[key])) liveSettings[key] = settings[key];
   }
+  if (typeof settings?.ultracode === 'boolean') liveSettings.ultracode = settings.ultracode;
   // Only a plan or build mode names a loop the wrapper can resume; an adapter's other modes
   // must not ride along into the record it replays.
   if (settings?.mode === 'plan' || settings?.mode === 'build') liveSettings.mode = settings.mode;
@@ -3066,6 +3077,7 @@ module.exports = {
   stateDir,
   inspectStateDir,
   ensureStateDir,
+  atomicWriteFile,
   relaunchFilePath,
   parseHandoff,
   validateHandoff,

@@ -39,5 +39,5 @@ The skill-benchmark runner this command called lived in the deep-improvement mod
 
 ## Files
 
-- `skill-benchmark-report.json`: full report incl. per-scenario `d4TaskOutcome` + `advisorySignals.D4_task_outcome` + the base-live D1/D2/D3 + `assetRecall`.
+- `skill-benchmark-report.json`: full report incl. per-scenario `d4TaskOutcome` + `advisorySignals.D4_task_outcome` + the base-live D1/D2/D3 + `assetRecall`. Git ignores it, so a committed folder does not hold it.
 - `skill-benchmark-report.md`: rendered from the JSON.

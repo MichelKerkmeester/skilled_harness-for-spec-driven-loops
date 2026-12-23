@@ -22,8 +22,7 @@ Route /create:sk-skill to its presentation contract and workflow YAML for creati
 | Purpose | Asset |
 |---------|-------|
 | Presentation contract | `.skilled/commands/create/assets/create-sk-skill-presentation.txt` |
-| Auto workflow | `.skilled/commands/create/assets/create-sk-skill-auto.yaml` |
-| Confirm workflow | `.skilled/commands/create/assets/create-sk-skill-confirm.yaml` |
+| Workflow (both execution modes) | `.skilled/commands/create/assets/create-sk-skill.yaml` |
 
 ---
 
@@ -36,7 +35,7 @@ Route /create:sk-skill to its presentation contract and workflow YAML for creati
 2. Run the presentation contract's Phase 0 verification and setup resolution.
 3. Resolve operation from setup: `full-create`, `full-update`, `reference-only`, or `asset-only`.
 4. Resolve execution mode from `$ARGUMENTS` or the setup answer: `:auto` or `:confirm`.
-5. Load the workflow YAML bound to the resolved mode from the EXECUTION TARGETS table below.
+5. Load the workflow YAML and bind `execution_mode` to the resolved mode, as the EXECUTION TARGETS table below states.
 6. Execute the selected YAML step by step and route to the resolved operation branch.
 7. Use the presentation contract, not this router, for user prompts, setup/status dashboards, and final result display.
 
@@ -46,8 +45,8 @@ Route /create:sk-skill to its presentation contract and workflow YAML for creati
 
 | Mode | Target |
 |------|--------|
-| `:auto` | `.skilled/commands/create/assets/create-sk-skill-auto.yaml` |
-| `:confirm` or omitted mode | `.skilled/commands/create/assets/create-sk-skill-confirm.yaml` |
+| `:auto` | `.skilled/commands/create/assets/create-sk-skill.yaml` with `execution_mode` auto: every `applies_to: confirm` block is skipped |
+| `:confirm` or omitted mode | `.skilled/commands/create/assets/create-sk-skill.yaml` with `execution_mode` confirm: every `applies_to: confirm` block runs, every `applies_to: auto` block is skipped and the `mode_overrides.confirm` values apply |
 
 ---
 
@@ -63,7 +62,7 @@ The router must not invent visible wording for those surfaces; it only resolves 
 
 ## 6. WORKFLOW SUMMARY
 
-The bound workflow YAML (`create-sk-skill-auto.yaml` for `:auto`, `create-sk-skill-confirm.yaml` for `:confirm` or an omitted mode) runs the unified skill workflow step by step after Phase 0 verification and setup resolution, then routes to the resolved `full-create`, `full-update`, `reference-only`, or `asset-only` operation branch to create or update OpenCode skills.
+The bound workflow YAML (`create-sk-skill.yaml`, with `execution_mode` auto for `:auto` and confirm for `:confirm` or an omitted mode) runs the unified skill workflow step by step after Phase 0 verification and setup resolution, then routes to the resolved `full-create`, `full-update`, `reference-only`, or `asset-only` operation branch to create or update OpenCode skills.
 `:auto` executes autonomously.
 `:confirm` runs the same steps as an interactive checkpointed workflow.
 All user-facing prompts, setup/status dashboards, and result display come from the presentation contract, not this router.

@@ -101,7 +101,6 @@ tests/
 +-- cli-exit-taxonomy.vitest.ts
 +-- command-attach-guards.vitest.ts
 +-- command-attach.vitest.ts
-+-- command-behaviour-guards.vitest.ts
 +-- command-binding-existence.vitest.ts
 +-- command-bridge-resolution-guard.vitest.ts
 +-- command-bridges-drift-guard.vitest.ts
@@ -112,7 +111,6 @@ tests/
 +-- command-offer.vitest.ts
 +-- command-policy-derivation.vitest.ts
 +-- command-routing-slice.vitest.ts
-+-- command-transcript-score.vitest.ts
 +-- compiled-routing-consumption.vitest.ts
 +-- cross-skill-edges.vitest.ts
 +-- daemon-freshness-foundation.vitest.ts
@@ -152,7 +150,6 @@ tests/
 +-- routing-golden-prompts.vitest.ts
 +-- routing-parity-deep-skills.vitest.ts
 +-- routing-registry-drift-guard.vitest.ts
-+-- shadow-sink.vitest.ts
 +-- shared-import-specifier-extension.vitest.ts
 +-- skill-advisor-cli-dual-client.vitest.ts
 +-- skill-advisor-cli-help-aliases-errors.vitest.ts
@@ -180,7 +177,6 @@ tests/
 +-- typo-flags.vitest.ts
 +-- vocabulary-agreement.vitest.ts
 +-- workspace-root.vitest.ts
-+-- worktree-restore.vitest.ts
 +-- cache/
 +-- compat/
 +-- doctor/
@@ -206,7 +202,6 @@ tests/
 | `lane-attribution.test.ts` | Verifies prompt-safe lane attribution behavior. |
 | `affordance-normalizer.test.ts` | Tests affordance normalization used by advisor routing. |
 | `routing-fixtures.affordance.test.ts` | Connects fixture prompts to affordance expectations. |
-| `shadow-sink.vitest.ts` | Covers shadow telemetry sink behavior. |
 | `skill-graph-db.vitest.ts` | Checks skill-graph database behavior used by advisor tests. |
 | `manual-testing-playbook.vitest.ts` | Checks the playbook inventory: the root playbook lists every scenario file in the category tree once, and its persistence note names the folder results are recorded in. |
 | `skill-advisor-cli-stale-daemon-retry.vitest.ts` | Verifies the stale-daemon retry in the CLI entrypoint. |

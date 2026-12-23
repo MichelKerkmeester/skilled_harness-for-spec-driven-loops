@@ -62,7 +62,7 @@ export async function handleSkillGraphStatus(): Promise<HandlerResponse> {
     // below read through getDbReadOnly() for the same reason — a status call
     // must never create, migrate, or recover the database.
     const integrity = skillGraphDb.probeStatusIntegrity();
-    if (integrity && !integrity.ok
+    if (!integrity.ok
       && integrity.reason !== 'SQLITE_ABSENT'
       && skillGraphDb.isGenuineCorruptionReason(integrity.reason)) {
       return okResponse({

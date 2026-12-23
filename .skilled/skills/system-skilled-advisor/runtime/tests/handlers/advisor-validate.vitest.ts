@@ -18,7 +18,11 @@ import { CorpusRowSchema, handleAdvisorValidate } from '../../handlers/advisor-v
 
 const REPO_ROOT = findAdvisorWorkspaceRoot(dirname(fileURLToPath(import.meta.url)));
 
-describe('advisor_validate handler', () => {
+// A run over the full corpus takes 17 to 32 seconds on a shared CI runner, so the
+// package default of 30 seconds fails on a slow one. This limit only catches a hang.
+const VALIDATE_TIMEOUT_MS = 120_000;
+
+describe('advisor_validate handler', { timeout: VALIDATE_TIMEOUT_MS }, () => {
   it('returns the required slice bundle schema for a skill subset', async () => {
     const response = await handleAdvisorValidate({ confirmHeavyRun: true, skillSlug: 'system-spec-kit' });
     const parsed = JSON.parse(response.content[0].text) as { status: string; data: unknown };

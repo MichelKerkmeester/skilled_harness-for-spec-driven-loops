@@ -470,6 +470,28 @@ describe('skill graph database indexing', () => {
     }
   });
 
+  it('moves a corrupt database aside on open and fills a fresh one from source', () => {
+    const root = mkdtempSync(join(tmpdir(), 'skill-graph-db-corrupt-'));
+    const dbDir = join(root, 'db');
+    const skillRoot = join(root, 'skills');
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    try {
+      mkdirSync(dbDir, { recursive: true });
+      writeFileSync(join(dbDir, 'skill-graph.sqlite'), 'not sqlite', 'utf8');
+      writeGraphMetadata(join(skillRoot, 'alpha'), 'alpha');
+
+      initDb(dbDir);
+      indexSkillMetadata(skillRoot);
+
+      expect(readdirSync(dbDir).filter((name) => name.endsWith('.corrupt'))).toHaveLength(1);
+      expect(getDb().prepare('SELECT id FROM skill_nodes').all()).toEqual([{ id: 'alpha' }]);
+    } finally {
+      closeDb();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('sanitizes skill metadata before writing indexed rows', () => {
     const root = mkdtempSync(join(tmpdir(), 'skill-graph-db-'));
     const dbDir = join(root, 'db');

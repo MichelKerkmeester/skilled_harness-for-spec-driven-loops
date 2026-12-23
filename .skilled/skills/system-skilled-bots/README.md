@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.27.0
+version: 1.0.28.0
 ---
 
 # Skilled Bots
@@ -52,36 +52,24 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 
 ### See every bot on one screen
 
-`bots ui` opens the terminal screen. The bots panel on the left lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. The open-bot tabs on the right hold each bot's page: its schedule line, its timeline of runs and messages, any pinned question and a composer to talk to it. `Alt+N` jumps to the next waiting question and `Tab` moves to the bots panel. The [screen captures](./assets/screenshots/terminal-screen/index.md) show every state of the screen as the app draws it today. The [component reference](./assets/screenshots/components/index.md) names each visual part with its file, states and style roles.
+`bots ui` opens the terminal screen. The bots panel on the left lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. The open-bot tabs on the right hold each bot's page: its schedule line, its timeline of runs and messages, any pinned question and a composer to talk to it. `Alt+N` jumps to the next waiting question and `Tab` moves to the bots panel. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [component reference](./assets/screenshots/components/index.md) names each visual part with its file, states and style roles.
 
 <p align="center">
-  <img src="assets/screenshots/terminal-screen/desktop/134-readme-bot-page.png" alt="The bots-ui screen with the bots panel grouping four bots under needs you, failed and done beside the open archive tab, which shows its weekday schedule, a finished scheduled run, one short question and reply and an empty composer" width="900" />
+  <img src="assets/screenshots/contact-sheet.png" alt="Contact sheet of the bots-ui terminal screen: a bot page, a pinned question, the bots panel, a run detail sheet, the command palette, the health page, the settings sheet and the first-run page on a desktop grid, then four of them on a phone grid" width="900" />
 </p>
-<p align="center"><sub>Every screenshot in this README is drawn from invented fixture data by the screen capture tool, never from real bots or real accounts.</sub></p>
+<p align="center"><sub>The sheet is drawn from invented fixture data by the screen capture tool, never from real bots or real accounts.</sub></p>
 
 ### Answer a question without leaving your seat
 
 When a run reaches a decision that is yours, it parks the question as a needs-you item and stops. The question card pins to the bot's page with its options and its expiry. A review line tells you what will be sent before anything is. `bots answer` does the same from the command line. The answer queues the run that continues the parked one.
 
-<p align="center">
-  <img src="assets/screenshots/terminal-screen/desktop/135-readme-pinned-question.png" alt="The hello bot's page with a pinned decision card asking Ship the release with its expiry, three answers and a review line that says nothing is sent yet" width="900" />
-</p>
-
 ### Spot what failed and why
 
 Select a bot in the panel and its preview shows the last run step by step, the schedule and the next run. It also says whether the delivery was confirmed. Press `a` to draft a question to that bot about what went wrong, with the run and the failure reason already filled in.
 
-<p align="center">
-  <img src="assets/screenshots/terminal-screen/desktop/132-mockup-3-bots-panel.png" alt="The bots panel with the nightly-report bot selected and its preview showing an upload timeout, its daily schedule, the steps of its last run and an unconfirmed delivery" width="900" />
-</p>
-
 ### Read one run end to end
 
 The run detail sheet tells the whole story of one run: what happened, where to look, the run record with its duration and cost and what was delivered. `bots runs` lists every run record newest first with its bot, exit, duration and cost. `bots runs show <run-id>` prints one. Both only read.
-
-<p align="center">
-  <img src="assets/screenshots/terminal-screen/desktop/133-mockup-4-run-detail.png" alt="The run detail sheet for a failed hello run with what happened, where to look, the delivery it sent and the run record with its duration and cost" width="900" />
-</p>
 
 ### Everything else a bot can do
 
@@ -251,7 +239,7 @@ The tie-break order is status, create, schedule, then run, so a request that nam
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) and [`assets/architecture-map.html`](./assets/architecture-map.html) | How every part of the bots connects, as built and as planned, in ASCII diagrams and one HTML system map | See where behavior lives and what a change touches |
 | [`scripts/bot-check.cjs`](./scripts/bot-check.cjs) | The read-only definition checker | Prove a `bots/` folder and its workflow files before anything installs it |
 | [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md) | The current-state feature inventory with source and test anchors | Find which module and test back a bot capability |
-| [`assets/screenshots/terminal-screen/index.md`](./assets/screenshots/terminal-screen/index.md) | Every capture of the terminal screen with how it was taken | See each screen state before you build it |
+| [`assets/screenshots/terminal-screen/index.md`](./assets/screenshots/terminal-screen/index.md) | The contact sheet of the main screens and how to take it again | See the screen before you build it |
 | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) | Every file in this skill that lifts code or rules from a third-party project, with its source path, its licence and what changed | Check what is lifted and under which licence before you reuse or redistribute it |
 
 ### Code standards

@@ -1,8 +1,9 @@
 // Foundation invariants for compiled skill-routing:
 //   - eligibility (advisor hub set) never diverges from the engine-dispatch map
 //   - the tri-state flag is parsed identically at both runtime read sites
-//   - the resolver's per-hub default-on cohort covers all nine promoted hubs; a
-//     stale manifest fails closed while every hub-set copy equals the registry
+//   - the resolver's per-hub default-on cohort covers every promoted hub; a
+//     stale manifest fails closed while every hub-set copy equals the registry, and
+//     the registry holds every hub that still has a compiled activation manifest
 //   - the status probe's causeCode separates drift from breakage
 //   - the promoted serving path reads nothing under .opencode/specs
 //   - a future spec-tree import is blocked by the durable guard
@@ -11,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
 import {
@@ -111,13 +112,24 @@ describe('flag tri-state truth-table (both read sites agree)', () => {
     });
   }
 
-  it('every hub-set copy equals the registry (9 hubs, registry order)', async () => {
+  it('every hub-set copy equals the registry, in registry order', async () => {
     const registry = JSON.parse(readFileSync(HUB_REGISTRY, 'utf8')) as {
       hubs: Array<{ id: string; rolloutChild: string; defaultOn: boolean }>;
     };
     const eligible = registry.hubs.map((h) => h.id);
     const defaultOn = registry.hubs.filter((h) => h.defaultOn).map((h) => h.id);
-    expect(eligible.length).toBe(9);
+    // Every reader below takes its list from the registry, so a dropped entry leaves them
+    // all agreeing. The activation manifests are a second record: the sync tool never
+    // deletes one, so a hub that vanished by accident still has its compiled manifest.
+    const activationRoot = layout.activationRootFor(RUNTIME);
+    const activatedHubs = readdirSync(activationRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .filter((hub) => (
+        JSON.parse(readFileSync(join(activationRoot, hub, 'manifest.json'), 'utf8')).servingAuthority === 'compiled'
+      ));
+    expect(activatedHubs.length).toBeGreaterThan(0);
+    expect(activatedHubs.filter((hub) => !eligible.includes(hub))).toEqual([]);
 
     const authoredResolver = requireCjs(AUTHORED_RESOLVER);
     const authoredEngine = requireCjs(join(dirname(AUTHORED_RESOLVER), 'compiled-route.cjs'));
@@ -258,8 +270,9 @@ describe('move-simulation: no runtime read under .opencode/specs', () => {
     try {
       sync.build({ runtimeRoot });
       const verification = sync.verifyRoot(runtimeRoot, { emit: false });
-      expect(verification.message).toContain('all 9 hubs resolve; 0 reads under .opencode/specs');
-      expect(Object.keys(verification.resolved)).toEqual([...resolver.DEFAULT_ON_HUBS]);
+      const hubs = [...resolver.DEFAULT_ON_HUBS];
+      expect(verification.message).toContain(`all ${hubs.length} hubs resolve; 0 reads under .opencode/specs`);
+      expect(Object.keys(verification.resolved)).toEqual(hubs);
     } finally {
       rmSync(sandbox, { recursive: true, force: true });
     }

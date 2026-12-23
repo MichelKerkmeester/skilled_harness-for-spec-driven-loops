@@ -88,7 +88,7 @@ const {
 // 2. TSX BOOTSTRAP
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TSX_LOADER = require.resolve('tsx');
+const TSX_LOADER = require.resolve('./tsx-loader.mjs');
 const isTsxLoaded = process.env.DEEP_LOOP_TSX_LOADED === '1';
 // A hangup is how a closed terminal or a dropped SSH session ends the run, so it is
 // forwarded beside the two signals an operator sends by hand.
@@ -1582,6 +1582,10 @@ function stoppingLineageAnswers(lineage, table) {
 // and finds every lineage it closed already closed, before that window ends.
 const RUNNER_STOP_GRACE_MS = 2_500;
 
+// How long a --stop leaves the lineages to a runner it signalled. Longer than the runner's own
+// grace, and short enough that a runner that never answers leaves half the confirm window.
+const RUNNER_FIRST_WAIT_MS = 5_000;
+
 /**
  * The lineages still answering once they stop or the runner's grace runs out.
  *
@@ -1601,6 +1605,24 @@ function lineagesStillAnsweringAfterGrace(lineages, graceMs = RUNNER_STOP_GRACE_
 }
 
 /**
+ * Prove a lineage again after a wait, with the group members it has now.
+ *
+ * A refusal alone does not say why: the lineage may have ended, only spared members may be
+ * left, or ps may have failed. Only the first two count as gone.
+ *
+ * @param {Object[]} records - The run's status ledger rows.
+ * @param {{label: string, pid: number}} lineage - A lineage proven before the wait.
+ * @returns {{current?: {label: string, pid: number, members?: number[]}, gone: boolean}} The lineage to signal, or whether it ended.
+ */
+function reproveLineageForStop(records, lineage) {
+  const { live, refused, spared } = classifyLineagesForStop(records, [{ label: lineage.label, pid: lineage.pid }]);
+  if (live.length > 0) return { current: live[0], gone: false };
+  // The kernel reuses a pid only once its old process and group are gone.
+  if (refused[0].reason === 'identity_mismatch' || spared.length > 0) return { gone: true };
+  return { gone: !stoppingLineageAnswers({ pid: lineage.pid }, liveProcessTable()) };
+}
+
+/**
  * Stop the lineages the ledger shows as live, from a process other than their runner.
  *
  * Live means what a re-run refuses on: a spawned row after the lineage's latest start, no
@@ -1609,8 +1631,10 @@ function lineagesStillAnsweringAfterGrace(lineages, graceMs = RUNNER_STOP_GRACE_
  * alone may now belong to an unrelated process group; the others are reported as refused.
  * When the leader has exited but its group still answers, each member started at or after the
  * recorded start is signalled on its own, and the others are listed under spared; with no such
- * member the lineage stays refused. The runner goes first: it stops its own lineages, and once it is gone it cannot retry
- * the ones stopped here. A lineage is recorded as stopped only once it no longer answers.
+ * member the lineage stays refused. The runner goes first and is waited for: it stops its own
+ * lineages, and once it is gone it cannot retry the ones stopped here. Ending a lineage while
+ * its runner still runs lets the runner see the closed output before it handles the signal, and
+ * record a failure in place of a stop. A lineage is recorded as stopped only once it no longer answers.
  *
  * @param {string} ledgerPath - The run's orchestration-status.log.
  * @param {string[]} argv - The run's own argv plus --stop, which the rerun command drops.
@@ -1627,24 +1651,48 @@ async function stopLiveFanoutRun(ledgerPath, argv = process.argv.slice(2)) {
     : fanoutRunnerPidOf(lineage.pid));
   const runnerPids = new Set(live.map(runnerOf).filter(Boolean));
   for (const runnerPid of runnerPids) signalIfPresent(runnerPid, 'SIGTERM');
-  for (const lineage of live) signalStoppingLineage(lineage, 'SIGTERM');
 
-  let survivors = live;
-  let runners = [...runnerPids];
   const deadline = Date.now() + STOP_CONFIRM_TIMEOUT_MS;
-  while ((survivors.length > 0 || runners.length > 0) && Date.now() < deadline) {
+  const runnerDeadline = Date.now() + RUNNER_FIRST_WAIT_MS;
+  let runners = [...runnerPids];
+  while (runners.length > 0 && Date.now() < runnerDeadline) {
     await new Promise((resolvePromise) => setTimeout(resolvePromise, 100));
+    runners = runners.filter((runnerPid) => isLineageAlive(runnerPid));
+  }
+
+  // With no runner to wait for, the proof above is still fresh. A wait makes it stale: a pid
+  // can be reused and a group can replace its members, so each lineage is proven again, and
+  // one that cannot be proven yet is retried until the window ends.
+  let unproven = runnerPids.size > 0 ? live : [];
+  let survivors = runnerPids.size > 0 ? [] : live;
+  for (const lineage of survivors) signalStoppingLineage(lineage, 'SIGTERM');
+  const signalProvenLineages = () => {
+    unproven = unproven.filter((lineage) => {
+      const { current, gone } = reproveLineageForStop(records, lineage);
+      if (!current) return !gone;
+      signalStoppingLineage(current, 'SIGTERM');
+      survivors.push(current);
+      return false;
+    });
+  };
+  signalProvenLineages();
+  while ((survivors.length > 0 || unproven.length > 0 || runners.length > 0) && Date.now() < deadline) {
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, 100));
+    signalProvenLineages();
     const table = liveProcessTable();
     survivors = survivors.filter((lineage) => stoppingLineageAnswers(lineage, table));
     runners = runners.filter((runnerPid) => isLineageAlive(runnerPid));
   }
+  // Never signalled, so it is refused rather than reported as a lineage that outlived a signal.
+  refused.push(...unproven.map(({ label, pid }) => ({ label, pid, reason: 'identity_unreadable' })));
 
   // A runner that took the signal has already closed its lineages, so only the ones still
   // open get a row here, and a lineage is never closed twice.
   const stillOpen = new Set(detectLiveLineages(readLedgerRecords(ledgerPath), { isAlive: () => true })
     .map((lineage) => lineage.label));
   const runArgv = argv.filter((token) => token !== '--stop');
-  const stopped = live.filter((lineage) => !survivors.includes(lineage));
+  const notStopped = new Set([...survivors, ...unproven].map((lineage) => lineage.pid));
+  const stopped = live.filter((lineage) => !notStopped.has(lineage.pid));
   // The ledger sits in the base artifact directory, beside the lineages directory.
   const lineagesDir = path.join(path.dirname(ledgerPath), 'lineages');
   for (const lineage of stopped) {
@@ -4836,7 +4884,7 @@ function opencodeReadOnlyGap(agents, agentId) {
 // different config than the child does. The executor-audit module is TypeScript, so the TS
 // loader is registered first for a caller that runs without it.
 function opencodeChildEnv(parentEnv, configContent) {
-  require('tsx/cjs');
+  require('./runtime-bootstrap.cjs').registerTsx();
   const { buildExecutorDispatchEnv } = require('../lib/deep-loop/executor-audit.ts');
   return { ...buildExecutorDispatchEnv({ kind: 'cli-opencode' }, parentEnv), OPENCODE_CONFIG_CONTENT: configContent };
 }

@@ -111,5 +111,5 @@ The before column is the first follow-up run.
 | File | Holds |
 |---|---|
 | [`results.csv`](./results.csv) | One row per scenario |
-| [`skill-benchmark-report.json`](./skill-benchmark-report.json) | The machine record |
+| `skill-benchmark-report.json` | The machine record. Git ignores it, so a committed folder does not hold it |
 | [`source.md`](./source.md) | How the run was made |

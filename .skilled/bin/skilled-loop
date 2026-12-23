@@ -57,7 +57,15 @@ consumed_live_provider=''
 consumed_live_effort=''
 consumed_live_permission_mode=''
 consumed_live_name=''
+consumed_live_ultracode=''
 pi_hop_mode=''
+# The ultracode state this loop last carried, `on` or `off`, and the --settings value that
+# holds it. Both stay empty until a record names a state, so such a loop relaunches with the
+# launch line's own settings.
+carried_ultracode=''
+carried_settings=''
+# The merged settings copy this loop already warned about, so each copy is named once.
+warned_settings_copy=''
 
 # Prints the manual claim command on stdout, as the CLI does: it is the result an
 # operator copies, and stderr stays for diagnostics. The core fills the template, so the
@@ -76,7 +84,11 @@ print_manual_command() {
   # a manual claim starts. Each rebuild runs in a subshell, because building a template
   # resets the launch arguments the next relaunch would use.
   read_consumed_live_settings
-  if live_template=$(apply_consumed_live_settings && build_manual_command_template); then
+  if live_template=$(
+    apply_consumed_live_settings || exit 1
+    warn_unignored_settings_copy
+    build_manual_command_template
+  ); then
     manual_template="$live_template"
     template_conflict=$(apply_consumed_live_settings; find_manual_template_conflict)
   fi
@@ -338,29 +350,146 @@ live_model_voids_launch_effort() {
   [[ -z "$live_effort" ]] || ! effort_is_valid "$runtime_name" "$live_effort"
 }
 
-# Reads the consumed record's live model, provider, effort, permission mode and name in one
-# process, so a print costs a single extra read however many of them the record holds.
+# Prints the --settings value that sets ultracode to the given state on top of the operator's
+# own launch value. Claude takes one --settings value, so the key is merged into it instead of
+# passed beside it. JSON text stays JSON text. A settings file can hold secrets, so its content
+# never reaches the command line: the merged copy goes to an owner-only file. Claude resolves a
+# rule such as Read(/secret/**) against the real folder of the settings file, so the copy has to
+# sit in that folder, or a deny rule would stop applying without a word. Its name depends on the
+# source and the state alone, so later hops refresh one file and a printed command keeps working.
+# A value that already holds the state is printed as it was. Returns 1 when the operator's value
+# cannot be read as settings or the copy cannot be written.
+# Arguments: state (on or off).
+ultracode_settings_value() {
+  local settings_arguments=()
+  if ((launch_settings_index >= 0)); then
+    settings_arguments=("$launch_settings_value")
+  fi
+  node -e '
+    const [corePath, state, startDirectory, launchValue] = process.argv.slice(1);
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const ultracode = state === "on";
+    // Claude skips a leading byte order mark and reads empty text as no settings.
+    const merge = (text) => {
+      const json = text.replace(/^\uFEFF/, "").trim();
+      const settings = json === "" ? {} : JSON.parse(json);
+      if (settings === null || typeof settings !== "object" || Array.isArray(settings)) {
+        throw new Error("settings must be an object");
+      }
+      if (settings.ultracode === ultracode) return null;
+      return JSON.stringify({ ...settings, ultracode });
+    };
+    try {
+      if (launchValue === undefined) {
+        process.stdout.write(JSON.stringify({ ultracode }));
+        process.exit(0);
+      }
+      const text = launchValue.trim();
+      if (launchValue === "" || (text.startsWith("{") && text.endsWith("}"))) {
+        process.stdout.write(merge(text) ?? launchValue);
+        process.exit(0);
+      }
+      const settingsPath = fs.realpathSync(path.resolve(startDirectory, launchValue));
+      // A pipe would block the read, and what it held is gone after the first launch.
+      if (!fs.statSync(settingsPath).isFile()) process.exit(1);
+      const merged = merge(fs.readFileSync(settingsPath, "utf8"));
+      if (merged === null) {
+        process.stdout.write(launchValue);
+        process.exit(0);
+      }
+      // A printed command can launch from such a copy, whose name must not grow with each loop.
+      const sourceName = path.basename(settingsPath)
+        .replace(/^\.(.+)\.ultracode-(?:on|off)\.json$/, "$1");
+      const mergedPath = path.join(
+        path.dirname(settingsPath), "." + sourceName + ".ultracode-" + state + ".json",
+      );
+      require(corePath).atomicWriteFile(mergedPath, merged + "\n");
+      process.stdout.write(mergedPath);
+    } catch {
+      process.exit(1);
+    }
+  ' -- "$relaunch_core" "$1" "$start_directory" \
+    ${settings_arguments[@]+"${settings_arguments[@]}"} 2>/dev/null
+}
+
+# Moves the loop onto the ultracode state the consumed record names. A record that names none
+# leaves a loop that never carried a state as it was, and turns a carried one off, since
+# nothing proves the sender still had it on. Returns 1 when nothing changed, and 2 when the
+# operator's --settings value cannot take the state, so that value stays as it was.
+carry_consumed_ultracode() {
+  local state="$consumed_live_ultracode"
+  [[ "$runtime" == 'claude' ]] || return 1
+  if [[ "$state" == 'unknown' && -n "$carried_ultracode" ]]; then
+    state='off'
+  fi
+  [[ "$state" == 'on' || "$state" == 'off' ]] || return 1
+  carried_ultracode="$state"
+  if ! carried_settings=$(ultracode_settings_value "$state"); then
+    carried_settings=''
+    return 2
+  fi
+}
+
+# Warns when Git ignores the operator's settings file but not the merged copy beside it. An
+# ignore rule names the file, so it misses the copy, and a later `git add -A` would stage
+# content the operator kept out. Git also answers no for a tracked file and fails outside a
+# repository, and neither case warns.
+warn_unignored_settings_copy() {
+  local copy_path="$carried_settings"
+  local copy_name="${copy_path##*/}"
+  local folder
+  local ignore_status=0
+  local source_name
+
+  [[ "$copy_path" != "$warned_settings_copy" ]] || return 0
+  case "$copy_name" in
+    .?*.ultracode-on.json|.?*.ultracode-off.json) ;;
+    *) return 0 ;;
+  esac
+  [[ "$copy_path" == /* ]] || copy_path="$start_directory/$copy_path"
+  folder="${copy_path%/*}"
+  source_name="${copy_name#.}"
+  source_name="${source_name%.ultracode-*}"
+  git -C "$folder/" check-ignore -q -- "./$source_name" 2>/dev/null || return 0
+  git -C "$folder/" check-ignore -q -- "./$copy_name" 2>/dev/null || ignore_status=$?
+  ((ignore_status == 1)) || return 0
+  warned_settings_copy="$carried_settings"
+  printf 'warning: Git ignores %s but not %s, which holds the same content; add .*.ultracode-*.json to your ignore rules\n' \
+    "$folder/$source_name" "$copy_name" >&2
+}
+
+# Reads the consumed record's live model, provider, effort, permission mode, name and
+# ultracode state in one process, so a print costs a single extra read however many of them
+# the record holds.
 read_consumed_live_settings() {
   consumed_live_model=''
   consumed_live_provider=''
   consumed_live_effort=''
   consumed_live_permission_mode=''
   consumed_live_name=''
+  consumed_live_ultracode=''
   [[ -n "$consumed_record_json" ]] || return 0
   {
     IFS= read -r -d '' consumed_live_model \
       && IFS= read -r -d '' consumed_live_provider \
       && IFS= read -r -d '' consumed_live_effort \
       && IFS= read -r -d '' consumed_live_permission_mode \
-      && IFS= read -r -d '' consumed_live_name
+      && IFS= read -r -d '' consumed_live_name \
+      && IFS= read -r -d '' consumed_live_ultracode
   } < <(
     node -e '
       const fs = require("node:fs");
       const record = JSON.parse(fs.readFileSync(0, "utf8"));
       const text = (key) => (typeof record[key] === "string" ? record[key] : "");
+      // Only a record that hands a note over can leave the state unproven; the answer for a
+      // missing record says nothing about the sender.
+      const unproven = text("handoff") === "" ? "" : "unknown";
+      const ultracode = { true: "on", false: "off" }[record.ultracode] ?? unproven;
       process.stdout.write(
         text("model") + "\0" + text("provider") + "\0" + text("effort") + "\0"
-          + text("permissionMode") + "\0" + text("name") + "\0",
+          + text("permissionMode") + "\0" + text("name") + "\0"
+          + ultracode + "\0",
       );
     ' <<< "$consumed_record_json" 2>/dev/null
   ) || {
@@ -369,6 +498,7 @@ read_consumed_live_settings() {
     consumed_live_effort=''
     consumed_live_permission_mode=''
     consumed_live_name=''
+    consumed_live_ultracode=''
   }
 }
 
@@ -409,6 +539,9 @@ apply_consumed_live_settings() {
   if [[ "$runtime" == 'claude' ]] \
     && permission_mode_is_replayable "$consumed_live_permission_mode"; then
     SKILLED_LOOP_PERMISSION_MODE="$consumed_live_permission_mode"
+    changed=0
+  fi
+  if carry_consumed_ultracode; then
     changed=0
   fi
   return "$changed"
@@ -782,6 +915,7 @@ build_relaunch_arguments() {
   local seed="$1"
   local mode="${2:-hop}"
   local argument
+  local extra_arguments=("${replayed_extra_arguments[@]+"${replayed_extra_arguments[@]}"}")
   launch_arguments=()
   case "$runtime" in
     claude)
@@ -791,6 +925,16 @@ build_relaunch_arguments() {
       append_effort_arguments
       if [[ -n "${SKILLED_LOOP_PERMISSION_MODE:-}" ]]; then
         launch_arguments+=(--permission-mode "$SKILLED_LOOP_PERMISSION_MODE")
+      fi
+      # The operator's own --settings keeps its place, with the merged value in it.
+      if [[ -n "$carried_settings" ]]; then
+        if ((launch_settings_index < 0)); then
+          launch_arguments+=(--settings "$carried_settings")
+        elif [[ "${extra_arguments[launch_settings_index]}" == --settings=* ]]; then
+          extra_arguments[launch_settings_index]="--settings=$carried_settings"
+        else
+          extra_arguments[launch_settings_index]="$carried_settings"
+        fi
       fi
       launch_arguments+=("$seed")
       relaunch_seed_index=$((${#launch_arguments[@]} - 1))
@@ -847,16 +991,16 @@ build_relaunch_arguments() {
   # A manual claim command replays the same launch flags as an automatic hop: it starts
   # the receiver the operator would otherwise get, so a flag such as Vibe's --trust must
   # survive into the printed command.
-  if [[ ${#replayed_extra_arguments[@]} -gt 0 ]]; then
+  if [[ ${#extra_arguments[@]} -gt 0 ]]; then
     if [[ "$runtime" == 'pi' ]] && [[ -n "$pi_hop_mode" ]]; then
-      for argument in "${replayed_extra_arguments[@]}"; do
+      for argument in "${extra_arguments[@]}"; do
         case "$argument" in
           --plan|--build) ;;
           *) launch_arguments+=("$argument") ;;
         esac
       done
     else
-      launch_arguments+=("${replayed_extra_arguments[@]}")
+      launch_arguments+=("${extra_arguments[@]}")
     fi
   fi
 }
@@ -935,6 +1079,9 @@ original_arguments=("$@")
 original_argument_count=$#
 launch_arguments=()
 replayed_extra_arguments=()
+# Where the operator's --settings value sits in the replayed arguments, and the value itself.
+launch_settings_index=-1
+launch_settings_value=''
 ambiguous_launch_options=0
 pi_extension_arguments=()
 pi_extension_arguments_set=0
@@ -1175,6 +1322,12 @@ while ((index < original_argument_count)); do
             replayed_extra_arguments+=("${original_arguments[$index]}")
           fi
         done
+      fi
+      # The last --settings is the one Claude reads.
+      if [[ "$runtime:$option_name" == 'claude:--settings' ]] \
+        && { [[ "$argument" == *=* ]] || ((value_count == 1)); }; then
+        launch_settings_index=$((${#replayed_extra_arguments[@]} - 1))
+        launch_settings_value="${replayed_extra_arguments[launch_settings_index]#--settings=}"
       fi
     elif skilled_loop_replay_takes_none "$runtime" "$option_name"; then
       if ! skilled_loop_replay_recorded "$runtime" "$option_name"; then
@@ -1558,6 +1711,16 @@ while true; do
           fi
         fi
       fi
+      # The sender's session had ultracode on or off, which no launch flag of its own says. It
+      # rides in --settings, because --effort ultracode would also move the effort level.
+      read_consumed_live_settings
+      ultracode_status=0
+      carry_consumed_ultracode || ultracode_status=$?
+      if ((ultracode_status == 2)); then
+        printf 'warning: could not set ultracode %s in the launch --settings value; relaunching with that value unchanged\n' \
+          "$carried_ultracode" >&2
+      fi
+      warn_unignored_settings_copy
       # The sender's Pi mode outranks the mode flag the launch line carried, and only the
       # two literals are launch arguments; any other value leaves the replay untouched.
       pi_hop_mode=''

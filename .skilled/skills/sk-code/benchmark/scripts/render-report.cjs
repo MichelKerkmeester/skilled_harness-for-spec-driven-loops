@@ -6,8 +6,9 @@
 
 // A report folder is a rendered artifact: one machine record plus the six files a reader
 // and a spreadsheet consume. Rendering it from the record instead of writing the prose by
-// hand keeps the two in step, and it lets a check prove that a committed folder still
-// matches the record it came from.
+// hand keeps the two in step, and it lets a check prove that a folder still matches the
+// record it came from. Git ignores the record, so only the folder a run wrote on this machine
+// can be checked.
 // Run: node render-report.cjs <report.json> <out-folder>
 //      node render-report.cjs --check <report-folder>
 
@@ -24,10 +25,11 @@ const path = require('node:path');
 // ─────────────────────────────────────────────────────────────────────────────
 
 const RECORD_FILE = 'skill-benchmark-report.json';
+const REPORT_FILE = 'skill-benchmark-report.md';
 // The order is the folder's reading order and the order a check reports differences in.
 const FILE_ORDER = [
   RECORD_FILE,
-  'skill-benchmark-report.md',
+  REPORT_FILE,
   'results.csv',
   'failed-runs.md',
   'findings-and-recommendations.md',
@@ -382,7 +384,7 @@ function renderSource(record) {
   lines.push(`| Scenario corpus | ${corpusCell(record)} |`);
   lines.push(`| Scoring method | \`${record.scoringMethod ?? NOT_RECORDED}\` |`);
   lines.push(`| Topology digest | \`${record.topologyDigest ?? NOT_RECORDED}\` |`);
-  lines.push(`| Machine record | [\`${RECORD_FILE}\`](./${RECORD_FILE}) |`);
+  lines.push(`| Machine record | [\`${REPORT_FILE}\`](./${REPORT_FILE}), rendered from \`${RECORD_FILE}\`, which git ignores |`);
   lines.push('| Curated result set | [`results.csv`](./results.csv) |');
   lines.push('');
   lines.push('## Boundary', '');
@@ -431,7 +433,7 @@ function renderReadme(record, folderName) {
   lines.push(`## ${sectionNumber}. FILES`, '');
   lines.push('| File | Contents |');
   lines.push('|---|---|');
-  lines.push(`| [\`${RECORD_FILE}\`](./${RECORD_FILE}) | The machine record every other file here derives from |`);
+  lines.push(`| \`${RECORD_FILE}\` | The machine record every other file here derives from. Git ignores it, so a committed folder does not hold it |`);
   lines.push('| [`skill-benchmark-report.md`](./skill-benchmark-report.md) | Rendered scoring report, regenerated from the JSON and never hand-edited |');
   lines.push('| [`results.csv`](./results.csv) | One row per scenario, for spreadsheet and diff use |');
   lines.push('| [`failed-runs.md`](./failed-runs.md) | Per-scenario failure detail, or a statement that none was captured |');
@@ -466,7 +468,7 @@ function readRecord(recordPath) {
 function renderFolder(record, rawRecord, folderName) {
   const rendered = new Map();
   rendered.set(RECORD_FILE, rawRecord);
-  rendered.set('skill-benchmark-report.md', Buffer.from(renderMarkdownReport(record), 'utf8'));
+  rendered.set(REPORT_FILE, Buffer.from(renderMarkdownReport(record), 'utf8'));
   rendered.set('results.csv', Buffer.from(renderResultsCsv(record), 'utf8'));
   rendered.set('failed-runs.md', Buffer.from(renderFailedRuns(record), 'utf8'));
   rendered.set('findings-and-recommendations.md', Buffer.from(renderFindings(record), 'utf8'));
@@ -495,7 +497,11 @@ function differs(left, right) {
 
 function checkFolder(folder) {
   const resolved = path.resolve(folder);
-  const { raw, parsed } = readRecord(path.join(resolved, RECORD_FILE));
+  const recordPath = path.join(resolved, RECORD_FILE);
+  if (!fs.existsSync(recordPath)) {
+    fail(`${resolved} holds no ${RECORD_FILE}, so there is nothing to check it against. Git ignores the record, so only the folder a run wrote on this machine has one`);
+  }
+  const { raw, parsed } = readRecord(recordPath);
   const folderName = path.basename(resolved);
   const rendered = renderFolder(parsed, raw, folderName);
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), TEMP_PREFIX));

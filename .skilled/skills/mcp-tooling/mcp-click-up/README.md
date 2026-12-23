@@ -7,7 +7,7 @@ trigger_phrases:
   - "task management"
   - "time tracking"
   - "click up"
-version: 1.1.10.0
+version: 1.1.11.0
 ---
 
 # mcp-click-up
@@ -286,6 +286,7 @@ The skill ships a manual testing playbook and two example scripts that double as
 | [`INSTALL-GUIDE.md`](./INSTALL-GUIDE.md) | Step-by-step install for the CLI and the hosted server |
 | [`references/cupt-commands.md`](./references/cupt-commands.md) | Every `cupt` command and flag, with agent patterns |
 | [`references/mcp-tools.md`](./references/mcp-tools.md) | The 67 MCP tools by area, with the markdown contract and invocation |
+| [`references/doc-pages.md`](./references/doc-pages.md) | How to write a document page: the browser-first writer, the divider gap pass and columns |
 | [`references/troubleshooting.md`](./references/troubleshooting.md) | Error reference, diagnostic sequence and recovery steps |
 | [`feature-catalog/FEATURE-CATALOG.md`](./feature-catalog/FEATURE-CATALOG.md) | Current-state inventory of every CLI feature and MCP tool |
 | [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md) | Manual scenarios that validate the catalog by feature area |

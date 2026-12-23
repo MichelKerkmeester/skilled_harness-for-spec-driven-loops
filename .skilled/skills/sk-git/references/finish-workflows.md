@@ -12,7 +12,7 @@ trigger_phrases:
   - "reconcile primary checkout after worktree push"
 importance_tier: normal
 contextType: implementation
-version: 1.7.6.0
+version: 1.7.7.0
 ---
 
 # Git Finish - Detailed Workflow Reference
@@ -366,7 +366,7 @@ echo "No worktree cleanup needed."
 #    if <branch> is not on the remote allowlist — see remote-branch-policy.md.
 git fetch origin <branch>
 git rebase origin/<branch>          # replays ONLY your local worktree commits
-git push origin HEAD:<branch>
+git push origin HEAD:<branch>       # Step 5c reports the CI result of this commit
 
 # 2. MANDATORY: check whether the PRIMARY checkout of <branch> now contains the push.
 #    The primary checkout is the tree the operator actually looks at (often the repo root).
@@ -394,6 +394,31 @@ git -C <primary-worktree> merge-base --is-ancestor <pushed-sha> HEAD \
 - **A concurrent session is actively converging** (its HEAD advances between two `rev-parse` reads, or origin already contains your push) → the sync often completes on its own; verify with a re-read and report that the work has landed, rather than intervening.
 
 **Validation**: `primary_checkout_reconciled`
+
+### Step 5c: Report the CI Result of the Push
+
+**Purpose**: A push to `main` is not finished until someone has read its CI result, because a red run on `main` sends no message to the session that caused it.
+
+**Applies to**: Any finish that pushed to `main` or another branch whose pushes start workflows, in a repository that ships `.skilled/bin/ci-report.cjs`. A pull request shows its own checks.
+
+**Actions**:
+
+```bash
+# Name the pushed commit, not the branch: a rebuild commit can land on top of it.
+node .skilled/bin/ci-report.cjs <pushed-sha>
+```
+
+It waits up to 20 minutes, so run it in the background and go on. `--wait <seconds>` sets another limit and `--wait 0` looks once. It prints one line per failed or unfinished run and a total.
+
+| Exit | Meaning | Report to the operator |
+|---|---|---|
+| 0 | Every run ended well | The total line |
+| 1 | At least one run failed | Each `FAILED` line. Read the log with `gh run view <run-id> --log-failed` |
+| 3 | No verdict: no `gh`, no network, no runs or runs still going | The message as printed. Never call this green |
+
+Do not add this wait to `git-sync.sh`. A commit hook runs that script, so every commit would wait.
+
+**Validation**: `ci_result_reported`
 
 ### Step 6: Create Release (Optional)
 
@@ -1112,6 +1137,7 @@ Which option? (1-3)
 - ✅ User informed of final state and next steps
 - ✅ No data loss or accidental deletions
 - ✅ Git repository in expected final state
+- ✅ If the finish pushed to `main`: the CI result of the pushed commit reported (Step 5c)
 - ✅ If release requested: annotated tag created AND `gh release create` executed (not just tag pushed)
 
 ---

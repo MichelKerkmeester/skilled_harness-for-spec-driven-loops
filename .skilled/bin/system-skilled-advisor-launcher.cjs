@@ -167,8 +167,6 @@ const CHILD_ENV_ALLOWLIST = new Set([
   'SPECKIT_SKILL_ADVISOR_FORCE_LOCAL',
   'SPECKIT_CODEX_HOOK_TIMEOUT_MS',
   'SPECKIT_ADVISOR_WORKSPACE_ALLOWLIST',
-  'SPECKIT_ADVISOR_SHADOW_DELTA_PATH',
-  'SPECKIT_ADVISOR_SHADOW_DELTA_ENABLED',
   // Documented lane-weight tuning overrides; without these allowlist entries
   // the scorer's env reader never sees them under normal daemon supervision
   // and the advertised tuning path is silently dead. Both the live and the
@@ -259,8 +257,8 @@ const SKILL_ADVISOR_REPLAYABLE_TOOL_NAMES = new Set([
 ]);
 const SKILL_ADVISOR_UNSAFE_TOOL_NAMES = new Set([
   // advisor_validate can persist outcome records when outcomeEvents is present, so it
-  // must not replay across reconnect. advisor_recommend stays replayable; one duplicate
-  // shadow delta is acceptable to keep routing available during backend recycle.
+  // must not replay across reconnect. advisor_recommend stays replayable, because a
+  // repeat only scores the prompt again and keeps routing available during backend recycle.
   'advisor_validate',
   'advisor_rebuild',
   'skill_graph_scan',

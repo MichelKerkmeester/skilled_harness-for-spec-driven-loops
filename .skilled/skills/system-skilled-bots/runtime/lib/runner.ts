@@ -209,8 +209,12 @@ const LEASE_HEARTBEAT_TTL_MS = 10 * 60_000;
 const LEASE_HEARTBEAT_INTERVAL_MS = 15_000;
 const MINUTE_MS = 60_000;
 const WORKFLOW = 'system-skilled-bots';
+/** The exit of a run whose command the builder refused before any child started. */
+const COMMAND_INVALID = 'executor-command-invalid';
 /** Failed exits whose record keeps the dispatch's detail, because the reason alone does not say what happened. */
-const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, COST_CAPPED, GATEWAY_UNAVAILABLE]);
+const DETAILED_EXITS: ReadonlySet<string> = new Set([PROVIDER_UNAVAILABLE, STOPPED_BY_OPERATOR, STALLED, RUNNER_KILLED, STUCK_REPEATING_ERROR, OUTPUT_CAPPED, COST_CAPPED, GATEWAY_UNAVAILABLE, COMMAND_INVALID]);
+/** The longest builder error a record keeps: room for a refused model and the list of allowed ones. */
+const COMMAND_INVALID_DETAIL_MAX = 1_000;
 /** How often a run's control timer reads its stop request and its output log. */
 const CONTROL_POLL_MS = 1_000;
 /** The shared state path of the per-bot spend list hosts append to in shared mode. */
@@ -358,7 +362,7 @@ export interface RunBotInput {
 export const FAILED_RUN_REASONS: readonly string[] = Object.freeze([
   PROVIDER_UNAVAILABLE,
   'executor-unavailable',
-  'executor-command-invalid',
+  COMMAND_INVALID,
   READ_ONLY_UNCONFINED,
   SEATBELT_NESTED,
   SEATBELT_UNAVAILABLE,
@@ -1278,6 +1282,23 @@ function scanAnswer(known: KnownSecrets, answer: string): { text: string; names:
   const forms = scanForms(known);
   if (forms.length === 0) return { text: answer, names: [], stretches: 0 };
   return redactText(answer, forms, createSecretMatcher(forms.map((form) => form.value)));
+}
+
+/**
+ * The builder's error text as a record may keep it: one bounded line with no known secret.
+ *
+ * The text quotes the bot's own definition and, for an inherited inline config that does not
+ * parse, the characters around the fault. Those can be part of a provider key the scan cannot
+ * know, so the parser's quote is dropped whole.
+ *
+ * @param known - The values the text is checked against.
+ * @param detail - The builder's error text.
+ * @returns The text to record.
+ */
+function commandInvalidDetail(known: KnownSecrets, detail: string): string {
+  const unquoted = detail.replace(/not valid JSON \(.*$/s, 'not valid JSON');
+  const line = scanAnswer(known, unquoted).text.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]+/g, ' ').trim();
+  return line.slice(0, COMMAND_INVALID_DETAIL_MAX);
 }
 
 /**
@@ -3219,9 +3240,8 @@ async function runSeeded(
       if (result.kind === 'completed' && answer !== null && parseNoUpdateMarker(answer)) seed.noUpdate = true;
     } else {
       const reason = outcome.reason ?? 'error';
-      const detail = DETAILED_EXITS.has(reason) && outcome.detail !== null
-        ? withReleaseFailure(outcome.detail, releaseFailure)
-        : releaseFailure;
+      const kept = DETAILED_EXITS.has(reason) ? outcome.detail : null;
+      const detail = withReleaseFailure(kept !== null && reason === COMMAND_INVALID ? commandInvalidDetail(known, kept) : kept, releaseFailure);
       exit = { reason, class: outcome.class, needsYouItemId: null, refusal: null, ...(detail !== null ? { detail } : {}) };
       result = {
         kind: 'failed',

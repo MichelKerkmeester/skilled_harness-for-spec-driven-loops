@@ -1003,7 +1003,8 @@ backfill_graph_metadata() {
     local folder_path
     for folder_path in "$@"; do
         [[ -n "$folder_path" ]] || continue
-        node --import "$tsx_loader" "$backfill_ts" "$folder_path" >/dev/null 2>&1 \
+        # Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
+        TSX_TSCONFIG_PATH="${SCRIPT_DIR}/../../../tsconfig.json" node --import "$tsx_loader" "$backfill_ts" "$folder_path" >/dev/null 2>&1 \
             || echo "  Warning: graph metadata derivation skipped for ${folder_path##*/}" >&2
     done
 }

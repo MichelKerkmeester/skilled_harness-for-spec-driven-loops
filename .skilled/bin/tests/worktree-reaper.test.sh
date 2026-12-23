@@ -14,7 +14,8 @@
 # return unnoticed. A second fixture repo covers the opt-in numbered lane: one
 # worktree per keep rule plus one that qualifies, and a stub lsof and a stub git
 # prove the process check and every git call fail toward keeping. The same fixture
-# covers the provisioning list's regenerable files and a squash-merged branch.
+# covers the provisioning list's regenerable files, a squash-merged branch and the
+# opt-in pass over merged branches that lost their worktree.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -495,13 +496,14 @@ NUM_OUT="$SHIM_DIR/num-real.out"
 run_num "$NUM_OUT" --numbered
 expect "numbered sweep exits 0 although git refused a branch delete" test "$NUM_RC" -eq 0
 expect "002-ok: folder removed" test ! -d "$NUM_REPO/.worktrees/002-ok"
-expect "002-ok: branch removed" test ! -e "$NUM_COMMON/refs/heads/worktrees/002-ok"
+# Git may pack a ref at any time, so these ask git for the branch and never look for its loose file.
+expect_not "002-ok: branch removed" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/worktrees/002-ok
 expect "002-ok: fsmonitor reaper ran first" grep -Fq "002-ok" "$NUM_FSMON_LOG"
 expect "001-lockref: folder removed" test ! -d "$NUM_REPO/.worktrees/001-lockref"
-expect "001-lockref: branch kept after git refused -d" test -e "$NUM_COMMON/refs/heads/worktrees/001-lockref"
+expect "001-lockref: branch kept after git refused -d" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/worktrees/001-lockref
 expect "001-lockref: refusal logged as keep" grep -F "git refused to delete" "$NUM_OUT"
 expect "014-regen: folder removed although it holds only listed regenerable files" test ! -d "$NUM_REPO/.worktrees/014-regen"
-expect "014-regen: branch removed" test ! -e "$NUM_COMMON/refs/heads/worktrees/014-regen"
+expect_not "014-regen: branch removed" git -C "$NUM_REPO" show-ref --verify --quiet refs/heads/worktrees/014-regen
 for n in 003-fresh 004-specs-log 005-untracked 006-unpushed 007-process 008-locked 009-stash 010-human 011-folder 012-detached 013-ignored 015-regen-mixed 016-squashed 017-conflict 018-sqlite-dist 019-state-cache; do
   expect "$n: folder kept" test -d "$NUM_REPO/.worktrees/$n"
 done
@@ -538,6 +540,48 @@ WORKTREE_REAPER_NOW="$(( $(date +%s) + 72 * 3600 ))" run_num "$NUM_LONG_OUT" --n
 expect "--idle-hours 200 keeps 003-fresh again" grep -Eq "^numbered verdict=keep worktree=.*/003-fresh .*reason=active within the last 200 hours" "$NUM_LONG_OUT"
 run_num "$SHIM_DIR/num-bad.out" --numbered --idle-hours soon
 expect "a non-numeric --idle-hours exits 2" test "$NUM_RC" -eq 2
+
+# ── the opt-in branch pass ──────────────────────────────────────
+# Branches without a worktree, one per rule. All point at the primary HEAD and are aged,
+# unless the case says otherwise, so the single rule under test decides.
+# The reflog entry is aged, not the file: git maintenance refreshes the file of an old branch.
+br_add() { # br_add <branch> [start]  -- an aged branch with no worktree
+  GIT_COMMITTER_DATE="2020-01-01T00:00:00Z" git -C "$NUM_REPO" branch "$1" "${2:-HEAD}"
+}
+br_has() { git -C "$NUM_REPO" show-ref --verify --quiet "refs/heads/$1"; }
+br_add worktrees/030-merged
+git -C "$NUM_REPO" branch worktrees/031-fresh HEAD
+br_add worktrees/032-unmerged worktrees/006-unpushed
+br_add worktrees/033-stash
+printf 'stashed\n' > "$NUM_REPO/README"
+git -C "$NUM_REPO" stash store -m "On worktrees/033-stash: keep me" "$(git -C "$NUM_REPO" stash create)"
+git -C "$NUM_REPO" checkout -q -- README
+br_add topic/034-merged
+br_add worktrees/035-lockref
+: > "$NUM_COMMON/refs/heads/worktrees/035-lockref.lock"
+
+BR_BEFORE="$(list_state)"
+BR_NUM_OUT="$SHIM_DIR/num-br-off.out"
+run_num "$BR_NUM_OUT" --numbered
+expect "branch pass off without its flag: state unchanged" test "$BR_BEFORE" = "$(list_state)"
+BR_DRY_OUT="$SHIM_DIR/num-br-dry.out"
+run_num "$BR_DRY_OUT" --branches --dry-run
+expect "branch pass dry run: state unchanged" test "$BR_BEFORE" = "$(list_state)"
+expect "branch pass dry run: names the merged branch" grep -Eq '^branch verdict=would-delete branch=worktrees/030-merged ' "$BR_DRY_OUT"
+BR_OUT="$SHIM_DIR/num-br.out"
+run_num "$BR_OUT" --branches
+expect "branch pass exits 0 although git refused one delete" test "$NUM_RC" -eq 0
+expect_not "030-merged: branch deleted" br_has worktrees/030-merged
+expect "031-fresh: branch kept for recent activity" br_has worktrees/031-fresh
+expect "031-fresh: reason printed" grep -Eq '^branch verdict=keep branch=worktrees/031-fresh reason=active within' "$BR_OUT"
+expect "032-unmerged: branch kept" br_has worktrees/032-unmerged
+expect_not "032-unmerged: never listed as merged" grep -Fq "032-unmerged" "$BR_OUT"
+expect "033-stash: branch kept" br_has worktrees/033-stash
+expect "033-stash: reason printed" grep -Eq '^branch verdict=keep branch=worktrees/033-stash reason=a stash entry' "$BR_OUT"
+expect "topic/034-merged: a branch of another pattern is kept" br_has topic/034-merged
+expect "a checked-out branch is kept" br_has worktrees/004-specs-log
+expect "a checked-out branch is reported" grep -Eq '^branch verdict=keep branch=worktrees/004-specs-log reason=checked out' "$BR_OUT"
+expect "035-lockref: a refused delete is reported as keep" grep -Eq '^branch verdict=keep branch=worktrees/035-lockref reason=git refused' "$BR_OUT"
 
 kill "$NUM_BUSY_PID" 2>/dev/null || true
 wait "$NUM_BUSY_PID" 2>/dev/null || true

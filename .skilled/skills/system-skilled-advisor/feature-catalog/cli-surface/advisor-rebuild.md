@@ -6,7 +6,7 @@ trigger_phrases:
   - "advisor rebuild"
   - "rebuild advisor index"
   - "skill graph rebuild"
-version: 0.8.1.0
+version: 0.8.2.0
 ---
 
 # advisor_rebuild Command
@@ -70,4 +70,3 @@ Related references:
 
 - [02-advisor-status.md](../../feature-catalog/cli-surface/advisor-status.md).
 - [`daemon-and-freshness/rebuild-from-source.md`](../../feature-catalog/daemon-and-freshness/rebuild-from-source.md).
-- [`auto-indexing/sync.md`](../auto-indexing/sync.md).

@@ -743,6 +743,30 @@ test('arm keeps a live permission mode and a later arm without one keeps it', (t
   assert.equal(readRelaunchFile(LOOP_ID, sandbox.env).permissionMode, 'acceptEdits');
 });
 
+test('arm replaces the prepared ultracode state and takes only a boolean', (t) => {
+  const sandbox = createSandbox(t);
+  writeRelaunchRecord(sandbox, {
+    version: 1,
+    status: 'pending',
+    loopId: LOOP_ID,
+    handoff: '/tmp/handoff.md',
+    sessionId: SESSION_ID,
+    runtime: 'claude',
+    name: null,
+    cwd: '/tmp/cwd',
+    hops: 0,
+    preparedAt: NOW.toISOString(),
+    ultracode: true,
+  });
+  const armWith = (settings) => arm({
+    loopId: LOOP_ID, cwd: '/tmp/cwd', settings, env: sandbox.env, now: NOW,
+  }).ultracode;
+
+  assert.equal(armWith({}), true);
+  assert.equal(armWith({ ultracode: false }), false);
+  assert.equal(armWith({ ultracode: 'true' }), false);
+});
+
 // Only plan and build name a loop the wrapper can resume, so any other mode an adapter
 // reports must not ride into the record it replays.
 test('arm keeps a plan or build mode and drops any other value', (t) => {

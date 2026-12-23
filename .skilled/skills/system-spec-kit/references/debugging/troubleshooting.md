@@ -9,7 +9,7 @@ trigger_phrases:
   - "spec folder diagnosis"
 importance_tier: normal
 contextType: general
-version: 1.6.2.0
+version: 1.6.3.0
 ---
 
 # Troubleshooting Reference - Issue Resolution Guide
@@ -131,7 +131,7 @@ rg --no-config --json --fixed-strings --ignore-case \
 | Issue | Symptom | Solution |
 |-------|---------|----------|
 | **Save rejected as thin** | `INSUFFICIENT_CONTEXT_ABORT` | Add a specific `sessionSummary`, real `recent_context` entries, and described `FILES` rows |
-| **Save rejected as mixed** | `CONTAMINATION_GATE_ABORT` | The payload carries content from another packet; split it |
+| **Save mixed two packets** | The save exits 0 and writes. It may print an alignment warning or `ALIGNMENT_HARD_BLOCK`, which does not stop it | No gate rejects content from another packet. Split the payload and save each packet's content in its own call |
 | **Explicit data file unreadable** | `EXPLICIT_DATA_FILE_LOAD_FAILED` | Surface the error and stop; do not fall back to a capture path |
 | **Save landed in the wrong packet** | Continuity written under another folder | Re-run with the exact spec-folder CLI target; the explicit target is authoritative |
 | **Script not found** | `File not found` for `generate-context.js` | Run `npm run build` in `system-spec-kit/` |

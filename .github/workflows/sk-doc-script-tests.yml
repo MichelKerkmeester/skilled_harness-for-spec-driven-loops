@@ -2,9 +2,8 @@ name: sk-doc Script Tests
 
 # Two of the sk-doc script tests walk the whole repository, the durable-directory
 # manifest and the README verdict baseline, so they run on every push rather than
-# only when sk-doc changes. The other 54 are in sk-doc Script Tests (Filtered),
-# which runs them when an sk-doc path changes. The rename harness takes ten
-# minutes and runs in its own workflow, scoped to the scripts it exercises.
+# only when sk-doc changes. The others are in sk-doc Script Tests (Filtered),
+# which runs them when an sk-doc path changes.
 on:
   pull_request:
     branches: [main, 'skilled/**']

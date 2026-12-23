@@ -5,7 +5,7 @@ trigger_phrases:
   - "sk-doc shared backbone"
   - "shared validators"
   - "cross-packet standards"
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # sk-doc/shared - cross-packet backbone
@@ -30,7 +30,7 @@ Nothing here is separately discoverable: `shared/` carries no `graph-metadata.js
 |-----------|----------|
 | [`references/`](references/) | Standards: core structural rules, validation and DQI scoring, the kebab-case filesystem canon, the evergreen packet-id rule, and the hub quick reference. The Human Voice Rules are not here: they have one consumer packet and live at [`../sk-create-with-human-voice/references/hvr-rules.md`](../sk-create-with-human-voice/references/hvr-rules.md). |
 | [`assets/`](assets/) | Templates and rule data: the llms.txt templates, plus `template-rules.json` and `skill-contract.json`, which are read by code rather than by a reader. |
-| [`scripts/`](scripts/README.md) | Validators, naming guards, the frontmatter versioning engine and the semantic rename toolchain. |
+| [`scripts/`](scripts/README.md) | Validators, naming guards and the frontmatter versioning engine. |
 
 ---
 

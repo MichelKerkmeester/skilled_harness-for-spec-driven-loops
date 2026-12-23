@@ -1,0 +1,387 @@
+{
+  "agent": {
+    "steps": [
+      "step_1_request_analysis",
+      "step_1b_agent_discovery",
+      "step_1c_spec_folder_setup",
+      "step_2_understanding",
+      "phase_gate_understanding_to_configuration",
+      "step_3_planning",
+      "step_4_generation",
+      "step_4b_registry_record",
+      "step_5_validation",
+      "step_5b_quality_validation",
+      "step_6_save_context"
+    ],
+    "confirmCheckpoints": [
+      "step_1_request_analysis",
+      "step_1b_agent_discovery",
+      "step_1c_spec_folder_setup",
+      "step_2_understanding",
+      "step_3_planning",
+      "step_4_generation",
+      "step_5_validation",
+      "step_5b_quality_validation",
+      "step_6_save_context"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_fields",
+      "H2_generation_contract"
+    ],
+    "autoPauseConditions": [],
+    "confirmNonNegotiable": []
+  },
+  "benchmark": {
+    "steps": [
+      "step_1_preflight",
+      "step_2_source_discovery",
+      "step_3_template_loading",
+      "step_4_package_generation",
+      "step_5_validation",
+      "step_6_completion"
+    ],
+    "confirmCheckpoints": [
+      "step_1_preflight",
+      "step_2_source_discovery",
+      "step_4_package_generation"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_fields",
+      "H1_family_branch",
+      "H2_existence_semantics",
+      "H3_contract_shape",
+      "H4_validation_gate"
+    ],
+    "autoPauseConditions": [],
+    "confirmNonNegotiable": []
+  },
+  "changelog": {
+    "steps": [
+      "step_1_context_analysis",
+      "step_2_component_resolution",
+      "step_3_version_determination",
+      "step_4_content_generation",
+      "step_5_quality_validation",
+      "step_6_write_file",
+      "step_7_publish_release",
+      "step_8_save_context"
+    ],
+    "confirmCheckpoints": [
+      "step_1_context_analysis",
+      "step_2_component_resolution",
+      "step_3_version_determination",
+      "step_4_content_generation",
+      "step_5_quality_validation",
+      "step_6_write_file",
+      "step_7_publish_release"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_fields",
+      "H2_component_resolution",
+      "H3_version_contract"
+    ],
+    "autoPauseConditions": [
+      "Confidence drops below 40%",
+      "Component resolution ambiguous (multiple equally likely)",
+      "Version calculation produces unexpected result",
+      "Generated content has empty required sections",
+      "--nested flag present (spec folders no longer get changelogs, so the workflow stops before writing)",
+      "publish_release=true but the derived release_tag already exists (would overwrite)",
+      "publish_release=true but `gh` CLI is unavailable or unauthenticated"
+    ],
+    "confirmNonNegotiable": []
+  },
+  "command": {
+    "steps": [
+      "step_1_request_analysis",
+      "step_1b_command_discovery",
+      "step_1c_spec_folder_setup",
+      "step_2_understanding",
+      "phase_gate_understanding_to_configuration",
+      "step_3_planning",
+      "step_4_generation",
+      "step_5_validation",
+      "step_5b_quality_validation",
+      "step_6_save_context"
+    ],
+    "confirmCheckpoints": [
+      "step_1_request_analysis",
+      "step_1b_command_discovery",
+      "step_1c_spec_folder_setup",
+      "step_2_understanding",
+      "step_3_planning",
+      "step_4_generation",
+      "step_5_validation",
+      "step_5b_quality_validation",
+      "step_6_save_context"
+    ],
+    "hardGates": [
+      "H0_create_command_verified",
+      "H1_required_fields",
+      "H2_generation_contract"
+    ],
+    "autoPauseConditions": [],
+    "confirmNonNegotiable": []
+  },
+  "feature-catalog": {
+    "steps": [
+      "step_1_preflight",
+      "step_1b_spec_folder_setup",
+      "step_2_source_discovery",
+      "step_3_template_loading",
+      "step_4_package_generation",
+      "step_5_validation",
+      "step_5b_save_context",
+      "step_6_completion"
+    ],
+    "confirmCheckpoints": [
+      "step_1_preflight",
+      "step_1b_spec_folder_setup",
+      "step_2_source_discovery",
+      "step_4_package_generation",
+      "step_5b_save_context"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_fields",
+      "H2_existence_semantics",
+      "H3_contract_shape",
+      "H4_validation_gate"
+    ],
+    "autoPauseConditions": [],
+    "confirmNonNegotiable": []
+  },
+  "goal": {
+    "steps": [
+      "step_1_route_and_read",
+      "step_2_plan_render",
+      "step_3_render_and_fill",
+      "step_4_bind",
+      "step_5_measure_and_check",
+      "step_6_handoff"
+    ],
+    "confirmCheckpoints": [
+      "step_1_route_and_read",
+      "step_2_plan_render",
+      "step_6_handoff"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_fields",
+      "H2_sources_agree",
+      "H3_render_contract",
+      "H4_binding_complete"
+    ],
+    "autoPauseConditions": [
+      "Confidence drops below 40%",
+      "The source documents disagree about a decision, criterion or phase structure",
+      "The parent phase map and the child directories do not agree",
+      "A parent cannot meet the durable budget without losing a criterion",
+      "The request needs session-goal state or a change to a system-spec-kit-owned contract"
+    ],
+    "confirmNonNegotiable": [
+      "A redirected session-objective request ends the run. It is reported, never offered for approval",
+      "The second checkpoint sits before any goal file is written; the template copy starts only after it is approved",
+      "The budget cut order never drops a criterion; a parent that cannot fit is escalated, not trimmed below its criteria"
+    ]
+  },
+  "manual-testing-playbook": {
+    "steps": [
+      "step_1_preflight",
+      "step_1b_spec_folder_setup",
+      "step_2_source_discovery",
+      "step_3_template_loading",
+      "step_4_package_generation",
+      "step_5_validation",
+      "step_5b_save_context",
+      "step_6_completion"
+    ],
+    "confirmCheckpoints": [
+      "step_1_preflight",
+      "step_1b_spec_folder_setup",
+      "step_2_source_discovery",
+      "step_4_package_generation",
+      "step_5b_save_context"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_fields",
+      "H2_existence_semantics",
+      "H3_contract_shape",
+      "H4_validation_gate"
+    ],
+    "autoPauseConditions": [],
+    "confirmNonNegotiable": []
+  },
+  "readme": {
+    "steps": [
+      "step_1_request_analysis",
+      "step_2_content_discovery",
+      "step_3_structure_selection",
+      "step_4_content_generation",
+      "step_5_validation",
+      "step_5b_quality_validation",
+      "step_6_save_context"
+    ],
+    "confirmCheckpoints": [
+      "step_1_request_analysis",
+      "step_2_content_discovery",
+      "step_3_structure_selection",
+      "step_4_content_generation",
+      "step_5_validation",
+      "step_5b_quality_validation",
+      "step_6_save_context"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_inputs",
+      "H2_validation_gate"
+    ],
+    "autoPauseConditions": [],
+    "confirmNonNegotiable": []
+  },
+  "repo-rule": {
+    "steps": [
+      "step_1_decision_gate",
+      "step_2_prepare_destination",
+      "step_3_author",
+      "step_4_wire",
+      "step_5_verify",
+      "step_6_report"
+    ],
+    "confirmCheckpoints": [
+      "step_1_decision_gate",
+      "step_2_prepare_destination",
+      "step_3_author",
+      "step_4_wire",
+      "step_5_verify",
+      "step_6_report"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_fields",
+      "H2_decision_tests",
+      "H3_gate_exists",
+      "H4_scope_admits"
+    ],
+    "autoPauseConditions": [
+      "Confidence drops below 40%",
+      "The operation resolved to retire without the operator naming it explicitly alongside :auto",
+      "A decision test outcome is genuinely ambiguous rather than a clear pass or fail",
+      "The scope statement neither clearly admits nor clearly excludes the subject",
+      "Two existing rules disagree and the new rule would have to pick a side",
+      "The request needs an AGENTS.md change beyond the rule's Gate 6 fallback name or a pointer"
+    ],
+    "confirmNonNegotiable": [
+      "A decision-test refusal ends the run. It is reported, never offered for approval",
+      "The scope check cannot be overridden at a checkpoint. Widening the scope statement is a separate operator decision",
+      "Retire always displays the affected file, card, Gate 6 name and pointers before removing anything"
+    ]
+  },
+  "sk-skill": {
+    "steps": [
+      "step_1_preflight",
+      "step_2_target_resolution",
+      "step_3_operation_execution",
+      "step_3b_human_voice_score",
+      "step_4_validation_and_quality",
+      "step_5_skill_integration",
+      "step_6_context_save_and_index",
+      "step_7_completion"
+    ],
+    "confirmCheckpoints": [
+      "step_1_preflight",
+      "step_2_target_resolution",
+      "step_3_operation_execution",
+      "step_4_validation_and_quality",
+      "step_5_skill_integration",
+      "step_6_context_save_and_index"
+    ],
+    "hardGates": [
+      "H0_write_or_chained",
+      "H1_required_fields",
+      "H2_operation_type_compatibility",
+      "H3_existence_semantics",
+      "H4_validation_gate",
+      "H4b_human_voice_gate"
+    ],
+    "autoPauseConditions": [],
+    "confirmNonNegotiable": []
+  },
+  "skill-parent": {
+    "steps": [
+      "step_1_preflight",
+      "step_1b_spec_folder_setup",
+      "step_2_mode_planning",
+      "step_3_template_loading",
+      "step_4_package_generation",
+      "step_4b_human_voice_score",
+      "step_5_validation",
+      "step_5b_save_context",
+      "step_6_completion",
+      "advisor_map_sync_note"
+    ],
+    "confirmCheckpoints": [
+      "step_1_preflight",
+      "step_1b_spec_folder_setup",
+      "step_2_mode_planning",
+      "step_4_package_generation",
+      "step_5b_save_context"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_fields",
+      "H2_existence_semantics",
+      "H3_contract_shape",
+      "H4_one_identity",
+      "H5_validation_gate",
+      "H6_human_voice_gate"
+    ],
+    "autoPauseConditions": [],
+    "confirmNonNegotiable": []
+  },
+  "with-human-voice": {
+    "steps": [
+      "step_1_scope_gate",
+      "step_2_mechanical_scan",
+      "step_3_judgment_pass",
+      "step_4_score",
+      "step_5_edit",
+      "step_6_rescan",
+      "step_7_report"
+    ],
+    "confirmCheckpoints": [
+      "step_1_scope_gate",
+      "step_2_mechanical_scan",
+      "step_3_judgment_pass",
+      "step_4_score",
+      "step_5_edit",
+      "step_6_rescan",
+      "step_7_report"
+    ],
+    "hardGates": [
+      "H0_write_verified",
+      "H1_required_fields",
+      "H2_scope_gated",
+      "H3_scanner_ran",
+      "H4_rescan_on_apply"
+    ],
+    "autoPauseConditions": [
+      "Confidence drops below 40%",
+      "The operation resolved to apply without the operator naming it explicitly alongside :auto",
+      "The scanner exited 2",
+      "The target is frozen, generated or byte-pinned and the operation is apply",
+      "The standard and accuracy conflict on a load-bearing claim",
+      "The target is a document about the standard"
+    ],
+    "confirmNonNegotiable": [
+      "A scope-gate refusal ends the run. It is reported, never offered for approval",
+      "An exempt span stays exempt. A checkpoint cannot widen the scope to include a quotation, a generated file or a byte-pinned fixture",
+      "Apply always displays the proposed edits span by span before the first write",
+      "The re-scan runs even when the operator approves the edits without reviewing them"
+    ]
+  }
+}

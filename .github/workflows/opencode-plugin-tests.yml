@@ -14,6 +14,9 @@ name: OpenCode Plugin Tests
 # files because they run on their own, and the dispatch guard runs only its
 # rule-check suite. They import the hook libraries and spawn the hook scripts, so
 # this job provisions once and runs them beside the plugin suites.
+#
+# The vitest suites in .skilled/bin ran in no workflow, so a wrong hub count stayed
+# red on main unseen. They need the same built packages, so they run here too.
 on:
   pull_request:
     branches: [main, 'skilled/**']
@@ -26,6 +29,7 @@ on:
       - '.codex/**'
       - '.env.example'
       - 'specs/system-deep-loop/z_archive/026-goal-opencode-plugin/**'
+      - 'specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/**'
       - 'esbuild.config.mjs'
       - 'manifest.json'
       - 'wrangler.toml'
@@ -43,6 +47,7 @@ on:
       - '.codex/**'
       - '.env.example'
       - 'specs/system-deep-loop/z_archive/026-goal-opencode-plugin/**'
+      - 'specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/**'
       - 'esbuild.config.mjs'
       - 'manifest.json'
       - 'wrangler.toml'
@@ -74,8 +79,9 @@ jobs:
     timeout-minutes: 10
     steps:
       # The checkout skips the research, review, scratch and archive folders under specs/:
-      # about two thirds of the tracked files. The one archived packet a plugin test reads
-      # is named again after the exclusions, so it is still checked out.
+      # about two thirds of the tracked files. The two archived packets that a plugin test
+      # and a routing test read are named again after the exclusions, so they are still
+      # checked out.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           filter: blob:none
@@ -86,6 +92,7 @@ jobs:
             !/specs/**/scratch/
             !/specs/**/z_archive/
             /specs/system-deep-loop/z_archive/026-goal-opencode-plugin/
+            /specs/sk-doc/z_archive/019-skill-routing-refactor/015-router-unification-program/
           sparse-checkout-cone-mode: false
 
       - name: Setup Node
@@ -133,3 +140,7 @@ jobs:
       # Node 22 takes a glob here, not a directory.
       - name: Run the plugin suites
         run: node --test '.opencode/plugins/tests/*.test.cjs'
+
+      - name: Run the .skilled/bin vitest suites
+        working-directory: .skilled
+        run: node_modules/.bin/vitest run --config vitest.config.bin.ts

@@ -57,7 +57,7 @@ describe('skill_graph_scan caller authority', () => {
   it('rejects untrusted callers before mutating the graph', async () => {
     const root = mkdtempSync(join(tmpdir(), 'skill-graph-scan-auth-'));
     const workspace = join(root, 'workspace');
-    const skillRoot = join(workspace, '.skilled', 'skill');
+    const skillRoot = join(workspace, '.skilled', 'skills');
 
     try {
       mkdirSync(skillRoot, { recursive: true });
@@ -83,11 +83,10 @@ describe('skill_graph_scan caller authority', () => {
     }
   });
 
-  // REASON: requires missing fixture, daemon, auth, or offline-unavailable toolchain
-  it.skip('allows trusted callers to scan and publish graph data', async () => {
+  it('allows trusted callers to scan and publish graph data', async () => {
     const root = mkdtempSync(join(tmpdir(), 'skill-graph-scan-auth-'));
     const workspace = join(root, 'workspace');
-    const skillRoot = join(workspace, '.skilled', 'skill');
+    const skillRoot = join(workspace, '.skilled', 'skills');
 
     try {
       mkdirSync(skillRoot, { recursive: true });

@@ -20,8 +20,8 @@ on:
       # Triggering on the spec-kit runtime alone let a mirror drift on a command
       # or agent commit, ship unseen, and fail here later on whoever next touched
       # the runtime. Every command and agent mirror source and output triggers it now.
-      # A Vibe-only or SKILL.md-only change runs the same Vibe checks in
-      # command-tree-parity.yml, which filters on those paths.
+      # The Vibe mirrors are checked in command-tree-parity.yml alone, which filters
+      # on every path their checks read.
       - '.opencode/commands/**'
       - '.skilled/commands/**'
       - '.opencode/agents/**'
@@ -65,8 +65,8 @@ on:
       # Triggering on the spec-kit runtime alone let a mirror drift on a command
       # or agent commit, ship unseen, and fail here later on whoever next touched
       # the runtime. Every command and agent mirror source and output triggers it now.
-      # A Vibe-only or SKILL.md-only change runs the same Vibe checks in
-      # command-tree-parity.yml, which filters on those paths.
+      # The Vibe mirrors are checked in command-tree-parity.yml alone, which filters
+      # on every path their checks read.
       - '.opencode/commands/**'
       - '.skilled/commands/**'
       - '.opencode/agents/**'
@@ -158,8 +158,8 @@ jobs:
         shard: [1, 2, 3]
     steps:
       # The checkout skips the research, review, scratch and archive folders under specs/:
-      # about two thirds of the tracked files. Three CLI suites read an archived packet or
-      # fixture, so those three folders are named again after the exclusions.
+      # about two thirds of the tracked files. Two CLI suites read an archived packet, so
+      # those two folders are named again after the exclusions.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           filter: blob:none
@@ -171,7 +171,6 @@ jobs:
             !/specs/**/z_archive/
             /specs/system-deep-loop/z_archive/025-deep-loop-gpt-reliability/006-reliability-fixes/002-gate3-precedence-and-validator/
             /specs/system-deep-loop/z_archive/021-multi-ai-council-write-protocol/002-multi-ai-council-persistence/
-            /specs/system-speckit/z_archive/001-fix-command-dispatch/z_archive/044-speckit-test-suite/scratch/001-test-agent-08/
           sparse-checkout-cone-mode: false
 
       - name: Setup Node
@@ -340,9 +339,6 @@ jobs:
           node .opencode/commands/doctor/scripts/agent-roster-mirror-check.cjs
           node .opencode/commands/doctor/scripts/command-catalog-mirror-check.cjs
           node .opencode/skills/system-spec-kit/runtime/cli/runtime-mirrors/sync-hook-registrations.cjs --check
-          node .opencode/skills/system-spec-kit/runtime/cli/vibe/sync-skills-vibe.cjs --check
-          node .opencode/skills/system-spec-kit/runtime/cli/vibe/sync-prompts-vibe.cjs --check
-          node .opencode/skills/system-spec-kit/runtime/cli/vibe/sync-agents-vibe.cjs --check
 
   doctor-scripts:
     name: Doctor script test suites

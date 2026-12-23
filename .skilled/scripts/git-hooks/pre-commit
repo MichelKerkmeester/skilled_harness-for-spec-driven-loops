@@ -1190,6 +1190,62 @@ if [[ "${SPECKIT_SKIP_SPEC_REMINT:-0}" != "1" ]] && command -v node >/dev/null 2
   fi
 fi
 
+# --- README folder manifest auto refresh (blocking only when it cannot fix it) ---
+# The README audit test compares the folders that need a README with a saved list, so a
+# commit that adds or drops such a folder fails CI until the list is written again. Only
+# an added or removed file can change that set. The writer walks the disk and keeps the
+# tracked files, so the tree has to hold what the index holds. This rewrites and stages
+# the list, and prints the folders that changed so the commit still gets a review of them.
+# Bypass: SPECKIT_SKIP_README_MANIFEST=1 git commit ...
+README_MANIFEST_TOOL="$SOURCE_ROOT/skills/sk-doc/scripts/tests/test_readme_manifest.py"
+if [[ "${SPECKIT_SKIP_README_MANIFEST:-0}" != "1" ]] && _in_toolchain_repo \
+   && [[ -n "$(git_bounded diff --cached --name-only --no-renames --diff-filter=AD -- . ':(exclude)specs' 2>/dev/null)" ]]; then
+  README_MANIFEST="$SOURCE_ROOT/skills/sk-doc/scripts/tests/code-folder/durable-directory-manifest.json"
+  if [[ ! -f "$README_MANIFEST_TOOL" ]]; then
+    echo "" >&2
+    echo "BLOCKED [gate:readme-manifest]: the manifest writer is missing: $README_MANIFEST_TOOL" >&2
+    echo "Next: $(_from_root) git restore --source=HEAD --staged --worktree -- $(_git_word "$README_MANIFEST_TOOL")" >&2
+    echo "$RESTORE_NOTE" >&2
+    echo "Bypass: SPECKIT_SKIP_README_MANIFEST=1 git commit ..." >&2
+    exit 1
+  elif ! command -v python3 >/dev/null 2>&1; then
+    echo "WARNING [gate:readme-manifest]: python3 is not on PATH, so the README folder manifest was not refreshed" >&2
+  elif [[ -n "$(git_bounded diff --name-only --diff-filter=D -- . ':(exclude)specs' 2>/dev/null)" ]]; then
+    # The walk reads the disk, so a file deleted but not staged would drop a folder
+    # this commit still carries.
+    echo "WARNING [gate:readme-manifest]: a deletion is not staged, so the README folder manifest was not refreshed" >&2
+    echo "Next: $(_from_root) python3 $(_shown_word "$README_MANIFEST_TOOL") --write once the tree is settled" >&2
+  elif ! README_MANIFEST_OUT="$(PYTHONDONTWRITEBYTECODE=1 python3 "$README_MANIFEST_TOOL" --write 2>&1)"; then
+    echo "" >&2
+    echo "BLOCKED [gate:readme-manifest]: writing the README folder manifest failed:" >&2
+    printf '%s\n' "$README_MANIFEST_OUT" | tail -6 | sed 's/^/  /' >&2
+    echo "Next: $(_from_root) python3 $(_shown_word "$README_MANIFEST_TOOL") --write" >&2
+    echo "Bypass: SPECKIT_SKIP_README_MANIFEST=1 git commit ..." >&2
+    exit 1
+  elif ! git_bounded diff --quiet -- "$README_MANIFEST" 2>/dev/null; then
+    README_MANIFEST_DIFF="$(git_bounded diff -U0 -- "$README_MANIFEST" 2>/dev/null | grep -E '^[+-] ' || true)"
+    # A commit narrowed to a pathspec runs on a throwaway index, so staging here would
+    # be lost and the next commit would revert the list.
+    if [[ "$(basename "${GIT_INDEX_FILE:-index}")" == next-index-* ]]; then
+      echo "" >&2
+      echo "BLOCKED [gate:readme-manifest]: the README folder manifest changed, and this commit narrows its" >&2
+      echo "pathspec, so anything staged now would be discarded with the temporary index:" >&2
+      printf '%s\n' "$README_MANIFEST_DIFF" | sed 's/^/  /' >&2
+      echo "Fix: the refreshed list is written, so name it in the commit too: $(_shown_path "$README_MANIFEST")" >&2
+      echo "Bypass: SPECKIT_SKIP_README_MANIFEST=1 git commit ..." >&2
+      exit 1
+    fi
+    if ! git_bounded add -- "$README_MANIFEST"; then
+      echo "BLOCKED [gate:readme-manifest]: the refreshed README folder manifest did not reach the index." >&2
+      echo "Next: $(_from_root) git add -- $(_git_word "$README_MANIFEST")" >&2
+      echo "Bypass: SPECKIT_SKIP_README_MANIFEST=1 git commit ..." >&2
+      exit 1
+    fi
+    echo "[gate:readme-manifest] refreshed the README folder manifest and staged it:" >&2
+    printf '%s\n' "$README_MANIFEST_DIFF" | sed 's/^/  /' >&2
+  fi
+fi
+
 # No tool ownership map gate runs here. The manual-testing-playbook operator contract
 # is checked in CI only (pull request, push to main, and a nightly cron), which covers
 # more than this hook could.

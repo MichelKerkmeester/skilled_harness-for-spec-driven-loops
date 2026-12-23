@@ -5,10 +5,9 @@ trigger_phrases:
   - "lane weight tuning"
   - "scorer weight change"
   - "advisor weight calibration"
-  - "lane ablation"
 importance_tier: "normal"
 contextType: "implementation"
-version: 0.8.7.0
+version: 0.8.8.0
 ---
 
 # Lane Weight Tuning Guide
@@ -48,7 +47,7 @@ Tune lane weights only when at least one of these triggers fires:
 - A baseline `advisor_validate` run crosses the dated bounded-delta gate in [`validation-baselines.md`](./validation-baselines.md); that reference owns the policy and the 2026-07-30 snapshot date.
 - The UNKNOWN count crosses the dated bounded-delta gate in [`validation-baselines.md`](./validation-baselines.md); do not restate an absolute floor here.
 - A new lane is added or an existing lane is decommissioned.
-- A measured ablation shows that the current weights misallocate confidence in a high-traffic intent class.
+- A run with one lane at weight 0 shows that the current weights misallocate confidence in a high-traffic intent class.
 - An ADR mandates a change as part of a scorer redesign.
 
 Do not tune weights for these reasons:
@@ -71,9 +70,9 @@ node .skilled/bin/skill-advisor.cjs advisor_validate --confirm-heavy-run true --
 
 Save the response. Key fields to retain: `overallAccuracy`, `slices.corpus.full_corpus_top1`, `slices.corpus.unknown_count`, `slices.holdout.holdout_top1`, `slices.parity`, `slices.safety`, `slices.latency.regression_suite_status`, `telemetry`, `perSkill[]`.
 
-**Step 2: Run the lane ablation.**
+**Step 2: Measure the weight of each lane.**
 
-Follow the ablation scenario in `manual-testing-playbook/scorer-fusion/ablation.md`. It calls `runLaneAblation` from `runtime/lib/scorer/ablation.ts`, which scores the corpus once per lane with that lane disabled and reports each lane's accuracy delta. Use those deltas as the input for any weight change proposal.
+Set one lane to 0 in `SPECKIT_ADVISOR_LANE_WEIGHTS_JSON`, for example `{"lexical":0}`. Restart the daemon and run the validate command of Step 1 again. Repeat this for each lane with a live weight, then unset the variable. The accuracy change per lane is the input for any weight change proposal. A lane at weight 0 still runs and its evidence still reaches the graph lane, so the change is smaller than the full contribution of the lane. Do not compare it with older ablation numbers, which came from runs without the lane.
 
 **Step 3: Make the change.**
 
@@ -151,7 +150,5 @@ Confirm the baseline numbers return. Document the rollback rationale in the orig
 
 - [`advisor-scorer.md`](./advisor-scorer.md), lane attribution model + fusion + 16 confidence calibration constants.
 - [`feature-catalog/scorer-fusion/weights-config.md`](../../feature-catalog/scorer-fusion/weights-config.md), canonical current weights.
-- [`manual-testing-playbook/scorer-fusion/ablation.md`](../../manual-testing-playbook/scorer-fusion/ablation.md), ablation scenario for measuring lane contributions.
-- `runtime/lib/scorer/ablation.ts`, lane ablation harness.
 - `runtime/lib/scorer/lane-registry.ts:8-18,43-45`, live + shadow weight source-of-truth.
 - `runtime/lib/scorer/scoring-constants.ts:141-170`, confidence calibration constants.

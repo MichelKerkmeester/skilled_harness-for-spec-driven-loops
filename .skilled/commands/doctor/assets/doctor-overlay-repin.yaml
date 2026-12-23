@@ -68,7 +68,7 @@ workflow:
     activities:
       - "Check that .skilled/commands/doctor/scripts/overlay-engine.cjs exists. If it is missing, report the missing path and stop with STATUS=FAIL."
       - "Read the engine's interface before driving it: node .skilled/commands/doctor/scripts/overlay-engine.cjs --help prints its usage block and exits 0. Its repin target runs live, its --stage <dir> form runs the same steps on a copy, and its --rollback <run-id> form restores one run's backup. A usage block without the repin target means this engine cannot re-pin: quote it and stop with STATUS=FAIL."
-      - "Read .skilled/commands/doctor/assets/doctor-overlay-presentation.txt for the plan, the two questions, the refusals and the result wording. Every visible line comes from there."
+      - "Read the sections of .skilled/commands/doctor/assets/doctor-overlay-presentation.txt that section 4 of .skilled/commands/doctor/overlay.md lists for this target, for the plan, the two questions, the refusals and the result wording. Every visible line comes from there."
 
   phase_2_plan:
     purpose: "Stage the re-pin on a copy and decide whether there is anything to ask, or read the run folder a rollback would restore"

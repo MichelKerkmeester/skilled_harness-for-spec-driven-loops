@@ -6,7 +6,7 @@ trigger_phrases:
   - "lane weights canonical"
   - "fusion scorer"
   - "advisor analytical fusion"
-version: 0.8.8.0
+version: 0.8.9.0
 ---
 
 # Analytical Lane Fusion
@@ -24,9 +24,9 @@ Combine evidence from four registered lanes into a single routing score with doc
 | Lane | Weight | Source |
 | --- | --- | --- |
 | `explicit_author` | 0.42 | Author-declared signals via `intent_signals`, trigger_phrases and explicit mentions. |
-| `lexical` | 0.28 | Token overlap weighted by IDF from the active corpus. |
+| `lexical` | 0.28 | Token overlap with the skill's name, description, domains, intent signals and keywords, plus fixed phrase hints. |
 | `graph_causal` | 0.13 | Graph-edge evidence projected through skill_nodes and skill_edges. |
-| `derived_generated` | 0.12 | Auto-extracted derived entries under trust-lane control. |
+| `derived_generated` | 0.12 | Trigger phrases, topics and file paths from each skill's `derived` block, lowered by age. |
 
 Weight configuration is exposed via `advisor_status.laneWeights`.
 

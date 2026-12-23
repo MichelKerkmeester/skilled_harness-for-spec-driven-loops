@@ -29,7 +29,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-require('tsx/cjs');
+require('./runtime-bootstrap.cjs').registerTsx();
 
 const {
   preparePivotTransaction,

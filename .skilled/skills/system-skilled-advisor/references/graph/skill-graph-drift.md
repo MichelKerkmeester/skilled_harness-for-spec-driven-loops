@@ -7,7 +7,7 @@ trigger_phrases:
   - "skill graph rebuild"
 importance_tier: "normal"
 contextType: "implementation"
-version: 0.8.7.0
+version: 0.8.9.0
 ---
 
 # Skill Graph Drift Reconciliation
@@ -61,12 +61,12 @@ node .skilled/bin/skill-advisor.cjs skill_graph_status --format json
 ```
 
 Inspect:
-- `staleness.detectedAt` (ISO timestamp of last hash drift)
-- `staleness.changedFiles[]` (array of source files that changed)
+- `staleness.changedSourceFiles` and `staleness.missingSourceFiles` (how many source files changed or went missing since the last index)
+- `staleness.staleSkillIds[]` (the skills those files belong to, at most 25)
 - `lastIndexedAt` (when SQLite was last rebuilt)
-- `dbStatus` (`live`, `stale`, `absent`, `unavailable`)
+- `dbStatus` (`ready`, `empty`, `absent`, `corrupt`)
 
-If `dbStatus` is `stale` or `staleness.changedFiles[]` is non-empty, drift is present.
+If `staleness.staleSkillIds[]` is non-empty, drift is present. An `absent` or `corrupt` database reports no `staleness` block. It names the repair in `requiredAction`.
 
 ### Via `skill_graph_validate`
 
@@ -137,7 +137,7 @@ After hard reset, verify with `advisor_status` plus `skill_graph_validate` befor
 |---|---|---|
 | Rebuild succeeds but trustState stays stale | Generation counter not bumping | Inspect `advisor_status.generation`. If frozen, stop the daemon and let the next CLI call cold-start it. File a bug if reproducible |
 | Source files unreadable (permission error) | `advisor_rebuild` errors with EACCES | Fix filesystem permissions on `.skilled/skills/*/graph-metadata.json`. The daemon needs read access |
-| SQLite corruption mid-rebuild | `dbStatus` flips to `absent` after rebuild | Run hard reset procedure (§4) |
+| SQLite corruption | `advisor_status` reports `freshness: "stale"` with a failed integrity check in `errors`. `skill_graph_status` reports `dbStatus: "corrupt"` | Run `advisor_rebuild --trusted`. It moves the bad file aside as `skill-graph.sqlite.<timestamp>.corrupt` and fills a new one from source, also while the daemon has the database open. Use the hard reset (§4) only when that fails |
 | Database built at an older schema version | The daemon logs `Discarded a schema version N database; the next scan rebuilds it`, and the graph holds no rows until a scan runs | Nothing is migrated: the outdated file and its sidecars are deleted on open. Run `advisor_rebuild --force` to rescan now, which rebuilds every row from `graph-metadata.json` |
 | Hash signature corruption | Daemon refuses to detect drift (signature unreadable) | Delete `.skill-graph.sig`. Daemon regenerates on next scan |
 | New skill added but never indexed | `skill_graph_query` returns empty for the new skill | Run `skill_graph_scan` manually. If still missing, verify the new graph-metadata.json passes JSON validation |

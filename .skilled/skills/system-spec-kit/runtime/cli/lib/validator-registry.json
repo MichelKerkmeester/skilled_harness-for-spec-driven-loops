@@ -353,16 +353,6 @@
     "description": "Validates description.json shape: required name/description/level keys present and well-typed."
   },
   {
-    "rule_id": "NORMALIZER_LINT",
-    "aliases": [
-      "NORMALIZER"
-    ],
-    "script_path": "rules/check-normalizer-lint.sh",
-    "severity": "error",
-    "category": "operational_runtime",
-    "description": "Strict-only lint for duplicated runtime normalizer helpers."
-  },
-  {
     "rule_id": "SPEC_DOC_INTEGRITY",
     "aliases": [
       "DOC_INTEGRITY"

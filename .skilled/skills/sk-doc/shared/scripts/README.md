@@ -1,7 +1,7 @@
 ---
 title: "Shared Scripts: cross-command sk-doc validators and naming guards"
-description: "Python and Node utilities shared across every /create:* command: the document template validator, naming guards, frontmatter versioning and the semantic rename/reference toolchain."
-version: 1.0.5.0
+description: "Python and Node utilities shared across every /create:* command: the document template validator, naming guards and frontmatter versioning."
+version: 1.0.6.0
 ---
 
 # Shared Scripts
@@ -20,13 +20,13 @@ Give every `/create:*` command and CI gate in `sk-doc` one shared set of validat
 
 - Before changing a validator or a naming guard that other packets call.
 - When a CI check fails and you need the script that owns the rule.
-- When a rename, citation or version report needs the tool that produces it.
+- When a citation or version report needs the tool that produces it.
 
 ### What Lives Here
 
 - **Folder role.** `shared/scripts/` holds the validators and helpers every `/create:*` command and CI gate in `sk-doc` builds on, rather than each command reimplementing its own copy.
 - **Template floor.** `validate_document.py` is the floor template validator invoked by every other package's README and document checks.
-- **Repo-wide guards.** The naming guards, the frontmatter versioning engine and the semantic rename toolchain are grouped here because they apply repo-wide, not to one command's output.
+- **Repo-wide guards.** The naming guards and the frontmatter versioning engine are grouped here because they apply repo-wide, not to one command's output.
 
 ---
 
@@ -53,17 +53,7 @@ Give every `/create:*` command and CI gate in `sk-doc` one shared set of validat
 | `resolve_skill_markdown_links.py` | Resolves exact-case relative Markdown links across skill docs, excluding anchor-only and external URLs, and fails closed on unreadable inputs. |
 | `skill_contract.py` / `skill-contract.cjs` | Python and Node loaders for the shared `create-skill` contract JSON, with cached, degrade-on-error accessors. |
 | `validation_switch.py` / `validation-switch.cjs` | Python and Node halves of `SKDOC_SKIP_VALIDATION`, the off switch every sk-doc validator checks at its command-line entry. The environment answers first and `.skilled/hooks/hook-flags.env` second. |
-| `reference_checker.py` | CLI that builds a read-only disposition ledger from an explicit semantic rename map. Never writes into the scanned repository. |
-| `reference_checker_core.py` | Read-only Git manifest scanning, semantic-map reconciliation and ledger assembly used by `reference_checker.py`. |
-| `reference_checker_extractors.py` | Read-only typed reference extraction across code, docs, config and shell file types. |
-| `reference_checker_models.py` | Typed records and semantic-map validation shared by the reference checker modules. |
-| `reference_rewrite_executor.py` | CLI that plans ledger-bounded reference rewrites. Mutates only an opted-in disposable fixture repository. |
-| `reference_rewrite_core.py` | Plans, applies and rolls back ledger-bounded static reference rewrites for a single accepted disposition batch. |
-| `semantic_rename_engine.py` | CLI that plans semantic Git renames from an explicit source/target map. Mutates only an opted-in disposable fixture. |
-| `rename_engine_core.py` | Plans, applies and rolls back semantic filesystem renames. Requires a reviewed plan and two independent disposable-fixture opt-ins to mutate. |
-| `rename_tooling_fixture_harness.py` | CLI that runs the semantic-rename fixture corpus against disposable Git repositories only. |
-| `rename_tooling_fixture_core.py` | Core harness that runs rename and reference-checker scenarios from declarative fixture data, never touching the real worktree. |
-| `git_env.py` | Strips git repository and config redirectors (`GIT_DIR`, `GIT_WORK_TREE`, `GIT_CONFIG*` and the rest) from a subprocess environment, so the rename tools that isolate a fixture repo write there rather than to the real worktree. |
+| `git_env.py` | Strips git repository and config redirectors (`GIT_DIR`, `GIT_WORK_TREE`, `GIT_CONFIG*` and the rest) from a subprocess environment, so a tool or test that isolates a fixture repo writes there rather than to the real worktree. |
 
 ---
 

@@ -13,7 +13,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`stress-test/skill-advisor/` contains pressure tests for the skill-advisor package. The suites cover recommendation handlers, scorer fusion, daemon lifecycle, derived metadata sync, generation cache invalidation, hooks parity, compatibility, Python runners and advisor diagnostics.
+`stress-test/skill-advisor/` contains pressure tests for the skill-advisor package. The suites cover recommendation handlers, scorer fusion, daemon lifecycle, generation cache invalidation, hooks parity, compatibility, Python runners and advisor diagnostics.
 
 Current state:
 
@@ -60,7 +60,6 @@ skill-advisor/
 +-- python-compat-stress.vitest.ts
 +-- scorer-fusion-stress.vitest.ts
 +-- single-writer-lease-stress.vitest.ts
-+-- skill-graph-rebuild-concurrency.vitest.ts
 +-- trust-state-stress.vitest.ts
 `-- README.md
 ```
@@ -79,10 +78,7 @@ stress suites -> script and compatibility paths under test
 
 ```text
 skill-advisor/
-+-- anti-stuffing-cardinality-stress.vitest.ts
-+-- auto-indexing-derived-sync-stress.vitest.ts
 +-- chokidar-narrow-scope-stress.vitest.ts
-+-- df-idf-corpus-stress.vitest.ts
 +-- lifecycle-routing-stress.vitest.ts
 +-- opencode-plugin-bridge-stress.vitest.ts
 +-- python-bench-runner-stress.vitest.ts

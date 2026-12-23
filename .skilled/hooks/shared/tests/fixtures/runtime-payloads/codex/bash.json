@@ -1,0 +1,14 @@
+{
+  "session_id": "00000000-0000-4000-8000-000000000000",
+  "turn_id": "00000000-0000-4000-8000-000000000000",
+  "transcript_path": "/home/dev/.codex/sessions/2026/12/22/rollout-2026-12-22T09-47-55-00000000-0000-4000-8000-000000000000.jsonl",
+  "cwd": "/tmp/scratchpad/cxproj",
+  "hook_event_name": "PreToolUse",
+  "model": "gpt-6-luna",
+  "permission_mode": "bypassPermissions",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "cat note.txt"
+  },
+  "tool_use_id": "exec-00000000-0000-4000-8000-000000000000"
+}

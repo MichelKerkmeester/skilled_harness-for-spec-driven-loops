@@ -94,7 +94,9 @@ export function rebuildAdvisorIndex(
     state: 'live',
     sourceSignature: (dependencies.sourceSignature ?? computeAdvisorSourceSignature)(workspaceRoot),
   });
-  const after = readStatus({ workspaceRoot });
+  // The same probe as before the rebuild, so a file that is still corrupt can
+  // never be reported as live.
+  const after = readStatus({ workspaceRoot, checkArtifactIntegrity: true });
 
   return AdvisorRebuildOutputSchema.parse({
     rebuilt: true,

@@ -1073,24 +1073,6 @@ export const GENERATED_COMMAND_BRIDGES: readonly CommandBridgeProjection[] = [
     lifecycleStatus: 'active',
   },
   {
-    inventoryId: 'command-create-diff',
-    ownerSkill: 'sk-doc',
-    routingEnabled: false,
-    id: 'command-create-diff',
-    kind: 'command',
-    family: 'system',
-    category: 'command',
-    name: 'command-create-diff',
-    description: '',
-    keywords: [],
-    domains: [],
-    intentSignals: [],
-    derivedTriggers: [],
-    derivedKeywords: [],
-    sourcePath: null,
-    lifecycleStatus: 'active',
-  },
-  {
     inventoryId: 'command-create-feature-catalog',
     ownerSkill: 'sk-doc',
     routingEnabled: false,
@@ -1439,12 +1421,12 @@ function projectionFromRow(row: SkillNodeRow): SkillProjection {
     derivedTriggers,
     derivedKeywords,
     derivedDemotion: boundedDemotion(derived.demotion),
-    // V2 derived sync stamps generated_at (the canonical author/sync time of
-    // the derived block); older shapes carried last_updated_at/created_at.
+    // generated_at is the canonical author time of the derived block; older
+    // shapes carried last_updated_at/created_at.
     // generated_at leads the chain so a V2 block's real freshness wins over a
     // stray legacy field. This value is AUTHOR-TIME, not runtime: rebuild
-    // re-indexes the existing block without re-stamping it; only a
-    // derived-content change through sync re-stamps generated_at.
+    // re-indexes the existing block without re-stamping it; an author who
+    // reviews the block updates generated_at by hand.
     derivedGeneratedAt: isoTimestampOrNull(derived.generated_at ?? derived.last_updated_at ?? derived.created_at),
     sourcePath: row.source_path,
     lifecycleStatus: lifecycle,
@@ -1601,7 +1583,7 @@ function loadFilesystemProjection(workspaceRoot: string): AdvisorProjection {
       derivedTriggers,
       derivedKeywords,
       derivedDemotion: boundedDemotion(derived.demotion),
-      // generated_at leads the chain (canonical V2 author/sync time); see the
+      // generated_at leads the chain (canonical author time); see the
       // SQLite branch above for why this is author-time, not runtime.
       derivedGeneratedAt: isoTimestampOrNull(derived.generated_at ?? derived.last_updated_at ?? derived.created_at),
       sourcePath: metadataPath,

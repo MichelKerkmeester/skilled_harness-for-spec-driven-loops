@@ -2,7 +2,7 @@
 name: sk-create-command
 description: Scaffold OpenCode slash commands with explicit argument hints, allowed tools, and router/presentation separation.
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # Create Command
@@ -142,10 +142,12 @@ For a split mode-based workflow command, create or update:
 
 Use `-auto.yaml` and `-confirm.yaml` only for workflow-backed families that route execution into workflow assets. Direct-router families dispatch directly to tools/scripts and do not need workflow YAML.
 
+The `create`, `deep` and `speckit` families keep one file for every mode, `<namespace>-<action>.yaml`. An `execution_mode` block says how each mode reads it, `applies_to` marks a block that runs in one mode only and `mode_overrides` holds the values one mode replaces. Give a new command in those families that shape.
+
 **Asset stems are hyphen-joined, never underscore-joined.** The stem carries the namespace, the action and the kind:
-- `create-readme-auto.yaml`
+- `bots-run-auto.yaml`
 - `speckit-plan-presentation.txt`
-- `create-command-confirm.yaml`
+- `bots-create-confirm.yaml`
 
 A family whose action names already read unambiguously on their own drops the namespace and names assets `<action>-<kind>`.
 For example, `memory` ships `save-presentation.txt` and `design` ships `extract-auto.yaml`.
@@ -301,8 +303,8 @@ Interactive mode pauses after each step for approval, presents options such as a
 If the mode-based command is large or has visible dashboards/prompts/results, use the router/presentation split.
 
 **Mode completeness.** Every mode a command advertises must be fully realized, not merely reachable.
-For each mode in the argument hint (`:auto`, `:confirm`), the command must have both its workflow asset (the `-auto.yaml` / `-confirm.yaml`) and an EXECUTION TARGETS row that resolves the mode to that asset.
-A hint that lists `:auto` with no `-auto.yaml` or no `:auto` execution row is incomplete, because a reader cannot route the advertised mode.
+For each mode in the argument hint (`:auto`, `:confirm`), the command must have both its workflow asset (the `-auto.yaml` / `-confirm.yaml`, or the one file that resolves both modes) and an EXECUTION TARGETS row that resolves the mode to that asset.
+A hint that lists `:auto` with no workflow asset for it or no `:auto` execution row is incomplete, because a reader cannot route the advertised mode.
 Declare only the modes you have wired end to end.
 
 ### Step 11: Author The Router As A First-Class Command Type
@@ -351,7 +353,7 @@ The split is behavior-preserving: move display content, do not change routing se
 
 **Variants (one type, differing only by hand-off, not by required sections). Each maps to the contract's `topology` field:**
 
-- Workflow-YAML-backed (`topology: mode-pair`): routes execution into `-auto.yaml` / `-confirm.yaml` workflow assets. EXECUTION TARGETS is the `| Mode | Target |` table.
+- Workflow-YAML-backed (`topology: mode-pair`): routes execution into `-auto.yaml` / `-confirm.yaml` workflow assets, or into one workflow asset that resolves both modes. EXECUTION TARGETS is the `| Mode | Target |` table.
 - Direct-dispatch-script (`topology: direct-dispatch`): dispatches directly to tools or scripts, no workflow YAML. The mode table is not required.
 - Subaction route-manifest (`topology: subaction-route-manifest`): a direct-dispatch router that resolves sub-actions through an owned `_routes.yaml` manifest.
 - Compiled-stub: a generated stub carrying the `render-command-contract` marker whose contract is rendered at invocation. It is exempt from authored section requirements (retained variant, no command currently uses it).

@@ -89,7 +89,7 @@ _memory:
 | Q053 | Fix both live-review P1s and every defect the live review found. | Not stated. | None | round 7 commits aca3e6858b3..c3c91457f9f, scratch/dogfood-review-gen3.md |
 | Q054 | Push the dry-run fix, the live review record and the decisions now, and land the new fixes in a later push. | Not stated. | None | push eae0c02ceaf..5a3de84e15b |
 | Q055 | Land round 7, then make --stop stop the surviving members of a group whose leader exited. | Not stated. | None | merge d980ac7da74, commit 4fc94bae0d3 |
-| Q056 | Fix the --stop double close before landing, so a stopped lineage ends with one terminal row. | Not stated. | None | commit 6ff8135076c, merge 2e913d56935 |
+| Q056 | Fix the --stop double close before landing, so a stopped lineage ends with one terminal row. | Not stated. | None | commit 6ff8135076c, merge 2e913d56935, follow-up commit 79965c08341 |
 | Q057 | Build the runtime defects, doc drift and packet bookkeeping, plus routing single-executor runs through the fan-out command builder. | Not stated. | None | round 8 commits 6ec426de2db..79fd6666d33, commit 0a9de51c040 |
 | Q058 | Write the goal for 015-reducer-test-focus-contract and its parent binding row in this session. | Not stated. | Q051 | commit 534ba42b6db, 015-reducer-test-focus-contract/goal.md, parent goal.md |
 | Q059 | Build no OS sandbox around opencode and keep the honest compensating sandbox label. | Not stated. | None | commits 4db1d9aaa43, 9af2f0efc7a, sandboxEnforcement compensating |

@@ -501,6 +501,8 @@ export function buildRealPipelineRepo(options = {}) {
   copyToolTree(path.join(SKILL_ROOT, 'shared'), tempShared);
   copyToolTree(path.join(SKILL_ROOT, 'templates'), path.join(tempSkill, 'templates'));
   fs.copyFileSync(path.join(SKILL_ROOT, 'SKILL.md'), path.join(tempSkill, 'SKILL.md'));
+  // The writers name this file for tsx, which refuses to start when it is missing.
+  fs.copyFileSync(path.join(SKILL_ROOT, 'tsconfig.json'), path.join(tempSkill, 'tsconfig.json'));
   copyToolTree(path.join(SKILLS_ROOT, 'sk-doc', 'shared'), path.join(root, '.skilled', 'skills', 'sk-doc', 'shared'));
   copyToolTree(path.join(REPO_ROOT, '.skilled', 'hooks', 'shared'), path.join(root, '.skilled', 'hooks', 'shared'));
   linkInstalledPackages(tempSkill, tempRuntime, tempShared);

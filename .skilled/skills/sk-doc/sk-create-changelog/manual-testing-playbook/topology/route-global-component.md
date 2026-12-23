@@ -1,7 +1,7 @@
 ---
 title: "CHG-001 -- Route a global component changelog"
 description: "This scenario validates global component routing for CHG-001. A component or git-history source maps to an existing component folder or a hub folder's link, with a unique four-part version."
-version: 1.3.1.0
+version: 1.3.2.0
 ---
 
 # CHG-001 -- Route a global component changelog
@@ -89,7 +89,7 @@ Capture the prompt, relevant workflow sections, the folder and link listings wit
 | [`SKILL.md`](../../SKILL.md) | Input, topology, hub resolution, version and write workflow |
 | [`README.md`](../../README.md) | Global routing and version overview |
 | [`assets/changelog-template.md`](../../assets/changelog-template.md) | Global changelog format |
-| [`create-changelog-auto.yaml`](../../../../../commands/create/assets/create-changelog-auto.yaml) | Step 2 hub resolution |
+| [`create-changelog.yaml`](../../../../../commands/create/assets/create-changelog.yaml) | Step 2 hub resolution |
 
 ---
 

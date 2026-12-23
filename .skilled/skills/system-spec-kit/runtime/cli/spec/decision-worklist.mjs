@@ -51,7 +51,7 @@ const VERDICT_RANK = { unlinked: 0, unresolved: 1, 'no-referent': 2 };
 
 const NOTE = 'NOTE\tAnswers given but not yet recorded in a decision record are not in this list: '
   + 'node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/match-decision-table.js '
-  + '--scan-orphans lists them.';
+  + '--scan-orphans --list lists them by session.';
 
 // ───────────────────────────────────────────────────────────────
 // 2. PATHS

@@ -17,17 +17,15 @@ const test = require('node:test');
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 const HANDOFF_DOC = path.join(REPO_ROOT, '.skilled', 'skills', 'sk-doc', 'sk-create-skill', 'references', 'shared', 'advisor-index-handoff.md');
 
-const STANDALONE_AUTO = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-sk-skill-auto.yaml');
-const STANDALONE_CONFIRM = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-sk-skill-confirm.yaml');
+const STANDALONE_WORKFLOW = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-sk-skill.yaml');
 const STANDALONE_PRESENTATION = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-sk-skill-presentation.txt');
 
-const PARENT_AUTO = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-skill-parent-auto.yaml');
-const PARENT_CONFIRM = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-skill-parent-confirm.yaml');
+const PARENT_WORKFLOW = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-skill-parent.yaml');
 const PARENT_PRESENTATION = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-skill-parent-presentation.txt');
 
 const DOCTOR_SKILL_ADVISOR = path.join(REPO_ROOT, '.skilled', 'commands', 'doctor', 'assets', 'doctor-skill-advisor-tune.yaml');
 
-const FULL_HANDOFF_SURFACES = [STANDALONE_AUTO, STANDALONE_CONFIRM, STANDALONE_PRESENTATION, PARENT_AUTO, PARENT_CONFIRM, PARENT_PRESENTATION];
+const FULL_HANDOFF_SURFACES = [STANDALONE_WORKFLOW, STANDALONE_PRESENTATION, PARENT_WORKFLOW, PARENT_PRESENTATION];
 
 // Fields that only apply to hub (class-H) roots — never legal in the
 // standalone (class-S) Advisor/Index Handoff rendering per the guardrail
@@ -103,7 +101,7 @@ test('every full-handoff create surface reports refresh status as NOT RUN, never
 // ─────────────────────────────────────────────────────────────────────────────
 
 test('standalone create surfaces never render H-only metadata fields in the handoff', () => {
-  for (const absolutePath of [STANDALONE_AUTO, STANDALONE_CONFIRM, STANDALONE_PRESENTATION]) {
+  for (const absolutePath of [STANDALONE_WORKFLOW, STANDALONE_PRESENTATION]) {
     const text = read(absolutePath);
     const { fullHandoff, narrowSignal } = extractStandaloneHandoffBlocks(text);
     assert.ok(fullHandoff, `${path.relative(REPO_ROOT, absolutePath)} must have a full Advisor/Index Handoff block`);
@@ -124,7 +122,7 @@ test('standalone create surfaces never render H-only metadata fields in the hand
 });
 
 test('parent create surfaces render the H-specific fields (description.json, leaf-manifest.json, command-metadata.json)', () => {
-  for (const absolutePath of [PARENT_AUTO, PARENT_CONFIRM, PARENT_PRESENTATION]) {
+  for (const absolutePath of [PARENT_WORKFLOW, PARENT_PRESENTATION]) {
     const text = read(absolutePath);
     for (const fieldName of ['description.json', 'leaf-manifest.json', 'command-metadata.json']) {
       assert.ok(
@@ -144,7 +142,7 @@ test('parent create workflows use the scoped generate-leaf-manifest.cjs --write,
   // legal explanatory prose (why the scoped generator was chosen); an actual
   // invocation line (node ... ci-skill-root-metadata.cjs ... --fix) is not.
   const FLEET_FIX_INVOCATION = /ci-skill-root-metadata\.cjs[^\n]*--fix/u;
-  for (const absolutePath of [PARENT_AUTO, PARENT_CONFIRM]) {
+  for (const absolutePath of [PARENT_WORKFLOW]) {
     const text = read(absolutePath);
     assert.ok(
       text.includes('generate-leaf-manifest.cjs --write'),

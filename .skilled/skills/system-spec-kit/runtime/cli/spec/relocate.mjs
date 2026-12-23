@@ -116,7 +116,13 @@ const POINTER_LINE = /^[ \t]*packet_pointer:[ \t]*["']?([^"'\r\n]*?)["']?[ \t]*\
 const FRONTMATTER_OPEN = /^﻿?(?:[ \t]*\r?\n|<!--[\s\S]*?-->[ \t]*\r?\n)*---[ \t]*\r?\n/;
 const FRONTMATTER_CLOSE = /^(?:---|\.\.\.)[ \t]*\r?$/m;
 
-const CHILD = { cwd: REPO, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 };
+// Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
+const CHILD = {
+  cwd: REPO,
+  encoding: 'utf8',
+  maxBuffer: 256 * 1024 * 1024,
+  env: { ...process.env, TSX_TSCONFIG_PATH: path.join(SKILL_ROOT, 'tsconfig.json') },
+};
 
 const USAGE = `Usage: relocate.mjs (--map <file.json> | --from <path> --to <path> | --renumber <folder> | --declare-subtrack <track>/<name>[/<name>]) [--apply]`;
 

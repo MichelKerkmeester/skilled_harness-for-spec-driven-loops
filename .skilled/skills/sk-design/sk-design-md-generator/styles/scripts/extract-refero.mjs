@@ -158,7 +158,6 @@ function parseCanonical(html, uuid, url) {
         capturedAt: new Date().toISOString(),
         meta: resultObj.meta ?? null,
         designSystem: ds ?? null,
-        raw: resultObj.raw ?? null,
         screenshot: resultObj.screenshot ?? null,
         agentPromptGuide: agentGuide || null,
       }
@@ -367,16 +366,21 @@ async function selfTest(cx, args) {
 }
 
 // Migrate already-captured folders to the current shape: write source.md from
-// the folder's canonical JSON, and remove the retired compact/ dir, README.md,
-// css-variables.css and tailwind-v4.css.
+// the folder's canonical JSON, drop that JSON's unread raw measurement dump, and
+// remove the retired compact/ dir, README.md, css-variables.css and tailwind-v4.css.
 async function normalizeExisting() {
   const entries = await readdir(STYLES_DIR, { withFileTypes: true });
   let n = 0;
   for (const e of entries) {
     if (!e.isDirectory() || e.name.startsWith('_') || e.name.startsWith('.')) continue;
     const dir = join(STYLES_DIR, e.name);
+    const canonicalPath = join(dir, `${e.name}-canonical.json`);
     let canonical;
-    try { canonical = JSON.parse(await readFile(join(dir, `${e.name}-canonical.json`), 'utf8')); } catch { continue; }
+    try { canonical = JSON.parse(await readFile(canonicalPath, 'utf8')); } catch { continue; }
+    if (Object.hasOwn(canonical, 'raw')) {
+      delete canonical.raw;
+      await writeFile(canonicalPath, JSON.stringify(canonical, null, 2) + '\n');
+    }
     const url = canonical.source || STYLE_URL(canonical.uuid || '');
     const uuid = canonical.uuid || (String(url).match(/\/style\/([0-9a-f-]+)/)?.[1] || '');
     // The canonical JSON can carry another time than the capture source.md recorded, so an existing date stays.
@@ -400,7 +404,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.normalize) {
     const n = await normalizeExisting();
-    console.log(`[refero] normalized ${n} folders (source.md written; compact/, README.md, css-variables.css, tailwind-v4.css removed)`);
+    console.log(`[refero] normalized ${n} folders (source.md written; raw key, compact/, README.md, css-variables.css, tailwind-v4.css removed)`);
     return;
   }
   console.log('[refero] enumerating sitemap…');

@@ -7,7 +7,7 @@ trigger_phrases:
   - "run validation rules"
   - "rule scripts"
   - "recursive phase validation"
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # Spec Validation Rule Engine
@@ -50,7 +50,7 @@ The engine therefore behaves as one validator with a thin front-end: a single pl
 
 ### Edge Cases & Caveats
 
-The implementation extended the strict path beyond the original shell-rule inventory. `validate.sh --strict` now runs the continuity-freshness check (`32a180bba`), the evidence-marker lint wrapper built on the new bracket-depth audit parser (`7d85861a0`, `e40dff0bb`), and the scope-normalizer duplication guard (`ded5ece07`). That means the rule engine now enforces stale continuity timestamps, malformed `[EVIDENCE:...]` markers, and new duplicate `normalizeScope*` helpers in the same operator-facing strict run instead of relying on ad hoc sweep scripts alone.
+Four registry rules run only under `--strict`: `CONTINUITY_FRESHNESS`, `EVIDENCE_STATE_FINGERPRINT`, `GENERATED_METADATA_INTEGRITY` and `GENERATED_METADATA_DRIFT`. Malformed `[EVIDENCE:...]` markers are not a registry rule. The standalone `evidence-marker-audit.ts` reports them. See [strict-validation-addons-continuity-freshness-and-evidence-markers.md](strict-validation-addons-continuity-freshness-and-evidence-markers.md).
 
 A linked `upgrade-baseline.json` is not applied: its findings are not read, and the validator reports `UPGRADE_BASELINE_LINK` as a warning.
 
@@ -65,7 +65,6 @@ A linked `upgrade-baseline.json` is not applied: its findings are not read, and 
 | `.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh` | Orchestrator | Parses flags and config, detects level, resolves rule order, sources rule scripts, aggregates results, and handles recursive phase validation, including archived packets under `--include-archive` |
 | `.skilled/skills/system-spec-kit/runtime/cli/validation/continuity-freshness.ts` | Validation helper | Warns when `_memory.continuity.last_updated_at` lags `graph-metadata.json.derived.last_save_at` |
 | `.skilled/skills/system-spec-kit/runtime/cli/validation/evidence-marker-audit.ts` | Validation helper | Bracket-depth evidence-marker parser used for audit and repair sweeps |
-| `.skilled/skills/system-spec-kit/runtime/cli/validation/evidence-marker-audit.ts` | Validation helper | Strict audit that fails malformed evidence-marker cases |
 
 ### Rule Inventory
 
@@ -81,7 +80,6 @@ A linked `upgrade-baseline.json` is not applied: its findings are not read, and 
 | `.skilled/skills/system-spec-kit/runtime/cli/rules/check-level-match.sh` | Validation rule | Rule script discovered and executed by the orchestrator for level matching checks |
 | `.skilled/skills/system-spec-kit/runtime/cli/rules/check-level.sh` | Validation rule | Rule script discovered and executed by the orchestrator for level declaration checks |
 | `.skilled/skills/system-spec-kit/runtime/cli/rules/check-links.sh` | Validation rule | Wikilink integrity scan over the skill's own markdown, registered as `LINKS_VALID`; also runs by hand over any skill tree |
-| `.skilled/skills/system-spec-kit/runtime/cli/rules/check-normalizer-lint.sh` | Validation rule | Rule script discovered and executed by the orchestrator for duplicate scope-normalizer detection |
 | `.skilled/skills/system-spec-kit/runtime/cli/rules/check-placeholders.sh` | Validation rule | Rule script discovered and executed by the orchestrator for placeholder detection |
 | `.skilled/skills/system-spec-kit/runtime/cli/rules/check-spec-doc-integrity.sh` | Validation rule | Rule script discovered and executed by the orchestrator for spec document integrity checks |
 | `.skilled/skills/system-spec-kit/runtime/cli/rules/check-template-source.sh` | Validation rule | Rule script discovered and executed by the orchestrator for template-source validation |

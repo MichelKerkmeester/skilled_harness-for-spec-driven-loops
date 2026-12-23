@@ -4,7 +4,7 @@ description: "Turns a repeatable workflow into a validated OpenCode slash comman
 trigger_phrases:
   - "create command"
   - "slash command"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # create-command
@@ -145,7 +145,7 @@ A hint in angle brackets is a promise that the command cannot run without that i
 
 A mode-based command earns the split when its display text outgrows the file. Startup prompts, dashboards, result templates and next-step wording move to `<namespace>-<action>-presentation.txt`. The router keeps the gate, the owned-assets table, mode resolution, argument routing and the execution targets.
 
-`/create:command` ships in exactly that shape. `.skilled/commands/create/command.md` is the thin router, and its presentation asset and its two workflow files sit in `.skilled/commands/create/assets/`.
+`/create:command` ships in exactly that shape. `.skilled/commands/create/command.md` is the thin router, and its presentation asset and its one workflow file for both modes sit in `.skilled/commands/create/assets/`.
 
 A router has to carry `OWNED ASSETS` and `PRESENTATION BOUNDARY`. The four remaining canonical sections are recommended, and the validator reports them as warnings when they are absent. The split moves text. It never changes routing, gates, modes or `allowed-tools`.
 

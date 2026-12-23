@@ -741,11 +741,13 @@ describe('trigger-index rebuild workflow', () => {
     readerControlLine = runReaderControl(clean.fixture);
   }, SUITE_TIMEOUT_MS);
 
+  // No time limit: the removal is synchronous, so a limit could never stop it, only
+  // fail a cleanup that already finished on a busy machine.
   afterAll(() => {
     for (const root of createdRoots) {
       fs.rmSync(root, { recursive: true, force: true });
     }
-  });
+  }, 0);
 
   describe('job and step structure', () => {
     it('keeps the rebuild job free of any secret and grants it read access only', () => {

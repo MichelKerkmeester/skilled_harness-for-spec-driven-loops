@@ -174,38 +174,6 @@ describe('stateless enrichment guardrails', () => {
     ]));
   });
 
-  // TODO: re-enable after the compact wrapper template fixtures land
-  it.skip('drops generic same-workspace infrastructure tool evidence when no target-spec anchor exists', () => {
-    const transformed = transformOpencodeCapture({
-      exchanges: [
-        {
-          userInput: 'Route to the media editor and convert images to webp.',
-          assistantResponse: 'Prepared the media editor conversion workflow.',
-          timestamp: '2026-03-15T12:10:00Z',
-        },
-      ],
-      toolCalls: [
-        {
-          tool: 'bash',
-          status: 'completed',
-          timestamp: '2026-03-15T12:10:10Z',
-          input: {
-            command: "node .skilled/skills/system-spec-kit/runtime/cli/dist/continuity/generate-context.js .opencode/specs/00--anobel.com/036-hero-contact-success",
-          },
-          output: 'Prepared unrelated image conversion follow-up.',
-        },
-      ],
-      metadata: {},
-      sessionTitle: 'Generic infrastructure session',
-      sessionId: 'generic-infra',
-      capturedAt: '2026-03-15T12:10:30Z',
-    }, 'system-spec-kit/022-hybrid-rag-fusion/009-perfect-session-capturing');
-
-    expect(transformed._toolCallCount).toBe(0);
-    expect(transformed.observations).toEqual([]);
-    expect(transformed.recentContext).toEqual([]);
-  });
-
   it('extracts trigger phrases from merged specs that embed a second frontmatter block', async () => {
     const specRoot = makeTempRoot('speckit-spec-folder-');
     fs.writeFileSync(path.join(specRoot, 'description.json'), JSON.stringify({
@@ -315,15 +283,15 @@ describe('stateless enrichment guardrails', () => {
     ]));
   });
 
-  // Followup-actual: vitest-recovery-followup runtime regression exceeds the 30 LOC single-file repair rule
-  it.fails.skip('keeps only project-confined file targets when spec docs list absolute paths', async () => {
+  it('keeps only project-confined file targets when spec docs list absolute paths', async () => {
     const specRoot = makeTempRoot('speckit-spec-folder-absolute-paths-');
     const projectAbsolutePath = path.join(
       CONFIG.PROJECT_ROOT,
       '.skilled',
-      'skill',
+      'skills',
       'system-spec-kit',
-      'scripts',
+      'runtime',
+      'cli',
       'core',
       'workflow.ts',
     );
@@ -371,11 +339,10 @@ describe('stateless enrichment guardrails', () => {
     ]));
   });
 
-  // Followup-actual: vitest-recovery-followup runtime regression exceeds the 30 LOC single-file repair rule
-  it.fails.skip('uses spec-declared file targets to scope git context beyond the spec folder path itself', async () => {
+  it('uses spec-declared file targets to scope git context beyond the spec folder path itself', async () => {
     const repoRoot = makeTempRoot('speckit-git-context-');
     const specFolderPath = path.join(repoRoot, '.opencode', 'specs', 'system-spec-kit', '022-hybrid-rag-fusion', '009-perfect-session-capturing');
-    const workflowPath = path.join(repoRoot, '.skilled', 'skill', 'system-spec-kit', 'scripts', 'core', 'workflow.ts');
+    const workflowPath = path.join(repoRoot, '.skilled', 'skills', 'system-spec-kit', 'runtime', 'cli', 'core', 'workflow.ts');
 
     fs.mkdirSync(specFolderPath, { recursive: true });
     fs.mkdirSync(path.dirname(workflowPath), { recursive: true });
@@ -390,7 +357,7 @@ describe('stateless enrichment guardrails', () => {
         '',
         '| File Path | Change Type | Description |',
         '|-----------|-------------|-------------|',
-        '| `scripts/core/workflow.ts` | Modify | Insert enrichment after alignment guards |',
+        '| `cli/core/workflow.ts` | Modify | Insert enrichment after alignment guards |',
       ].join('\n'),
       'utf-8'
     );

@@ -7,7 +7,7 @@ trigger_phrases:
   - "advisor_recommend"
   - "which skill should handle this"
   - "route this request"
-version: 0.12.32.0
+version: 0.12.33.0
 ---
 
 # system-skilled-advisor
@@ -42,7 +42,7 @@ Four lanes are registered for scoring. `runtime/lib/scorer/lane-registry.ts` hol
 | `explicit_author` | 0.42 | Hand-tuned token and phrase matches for high-confidence routing |
 | `lexical` | 0.28 | Token overlap with skill name, description, domains, keywords and intent signals |
 | `graph_causal` | 0.13 | Typed edges in the skill graph, such as `depends_on` and `enhances` |
-| `derived_generated` | 0.12 | Derived trigger metadata from prior extraction runs |
+| `derived_generated` | 0.12 | Trigger phrases, topics and file paths from each skill's `derived` metadata |
 
 Attribution names the lane that dominated each result, so a surprising score can be traced without printing the prompt.
 

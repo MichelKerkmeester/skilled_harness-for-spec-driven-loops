@@ -6,7 +6,7 @@ trigger_phrases:
   - "doc harvest smoke"
   - "matchedDocs validation"
   - "doc trigger flag"
-version: 0.8.3.0
+version: 0.8.4.0
 id: AI-006
 category: auto_indexing
 stage: routing
@@ -87,7 +87,6 @@ sqlite3 .skilled/skills/system-skilled-advisor/runtime/database/skill-graph.sqli
 ## 4. SOURCE FILES
 
 - Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
-- Scenario [AI-001](../../manual-testing-playbook/auto-indexing/derived-extraction.md), derived extraction baseline.
 - Feature [`auto-indexing/doc-frontmatter-harvest.md`](../../feature-catalog/auto-indexing/doc-frontmatter-harvest.md).
 - Source: `.skilled/skills/system-skilled-advisor/runtime/lib/skill-graph/doc-frontmatter.ts`.
 - Tests: `.skilled/skills/system-skilled-advisor/runtime/tests/skill-doc-harvest.vitest.ts`.

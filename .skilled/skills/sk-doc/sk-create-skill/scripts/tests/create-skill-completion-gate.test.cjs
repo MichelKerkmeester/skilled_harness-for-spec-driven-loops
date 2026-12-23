@@ -16,16 +16,17 @@ const test = require('node:test');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..', '..');
 
-const STANDALONE_AUTO = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-sk-skill-auto.yaml');
-const STANDALONE_CONFIRM = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-sk-skill-confirm.yaml');
+const STANDALONE_WORKFLOW = path.join(REPO_ROOT, '.skilled', 'commands', 'create', 'assets', 'create-sk-skill.yaml');
 
-const WORKFLOWS = [STANDALONE_AUTO, STANDALONE_CONFIRM];
+const WORKFLOWS = [STANDALONE_WORKFLOW];
 
 // A gate block is the `gate:` key plus every following line indented deeper
 // than it, which is where `command:` and `blocking:` live.
 const GATE_BLOCK = /^([ \t]*)gate:[ \t]*\r?\n((?:\1[ \t]+[^\n]*(?:\r?\n|$))*)/gmu;
 const COMMAND_LINE = /^[ \t]*command:[ \t]*(.+?)[ \t]*$/mu;
 const BLOCKING_TRUE = /^[ \t]*blocking:[ \t]*true[ \t]*$/mu;
+// A gate bound to one mode does not protect the other, so it never counts.
+const MODE_BOUND = /^[ \t]*applies_to:/mu;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. HELPERS
@@ -47,7 +48,7 @@ function blockingGateCommands(text) {
   const commands = [];
   for (const match of text.matchAll(GATE_BLOCK)) {
     const body = match[2];
-    if (!BLOCKING_TRUE.test(body)) continue;
+    if (!BLOCKING_TRUE.test(body) || MODE_BOUND.test(body)) continue;
     const command = COMMAND_LINE.exec(body);
     if (command) commands.push(unquote(command[1]));
   }

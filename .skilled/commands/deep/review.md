@@ -22,7 +22,12 @@ Thin router for the deep-review loop. This command verifies the orchestrating ag
 
 Do not dispatch agents from this Markdown file. Agent dispatch, workflow steps, and artifact-writing behavior are owned by the workflow YAML assets.
 
-Load the presentation contract before showing startup questions, dashboards, checkpoints, success output, failure output, examples, or next-step prompts.
+Load the presentation contract in parts, each before the text it owns is shown. List its sections with `grep -n '^## '` on the file, then read only the line range of the section you need:
+
+- **Section 1**, before setup: the advisor offer, setup resolution, the pre-bound answers, the defaults and the setup prompt.
+- **Section 2**, after setup and before the workflow YAML starts: dashboards, checkpoints, convergence semantics and context loading.
+- **Section 3**, when the run completes, stops or fails, and right after setup when `dry_run` is true: the dry-run halt, the result templates and error handling.
+- **Section 4**, after the result: examples and next steps. Read it earlier only when the operator asks for an example invocation.
 
 
 > **EXECUTION PROTOCOL -- READ FIRST**
@@ -65,7 +70,7 @@ Every new run writes into a child phase of a phase parent, so the review has a p
 You were invoked with the `:auto` suffix and a bound spec_folder and review target in your message. Setup is already resolved.
 
 - DO NOT emit the consolidated setup question (target/mode, review target, Spec Folder A/B/C/D, execution mode, max iterations, executor). The bound spec_folder is your write authority; do not ask which spec folder should own the writes.
-- DO NOT halt for the repo-wide `CLAUDE.md` Gate-3 documentation gate. Under AUTONOMOUS execution with a validated prebound spec folder, Gate 3 is already satisfied by that folder (the prebound spec folder is your write authority).
+- DO NOT halt for the repo-wide `AGENTS.md` Gate-3 documentation gate. Under AUTONOMOUS execution with a validated prebound spec folder, Gate 3 is already satisfied by that folder (the prebound spec folder is your write authority).
 - PROCEED immediately: load the workflow YAML with `execution_mode` bound to `auto` and execute it step by step.
 - THE WORKFLOW DISPATCHES: the workflow YAML owns setup, the dispatch of the `deep-review` agent for each iteration, reducer sync, convergence checks, synthesis and all loop-level artifact writes. You do not dispatch from this document, and you do not read, edit, patch or run the loop over the target yourself. The `deep-review` leaf owns only its own single-iteration artifacts.
 - ROUTE PROOF: dispatch through the workflow with `execution_mode` bound to `auto` and its prompt pack so `deep-review` writes each iteration state record with the route-proof fields present — `target_agent: "deep-review"`, `resolved_route`, `agent_definition_loaded: true`, and `mode: "review"`. A completed run whose iteration state records omit these fields is an incomplete delegation and does not pass.

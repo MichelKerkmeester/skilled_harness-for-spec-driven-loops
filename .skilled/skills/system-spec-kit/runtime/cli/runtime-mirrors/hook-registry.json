@@ -937,7 +937,7 @@
             "event": "PreToolUse",
             "group": 1,
             "slot": 0,
-            "matcher": "Task",
+            "matcher": "Task|Agent",
             "runner": "node",
             "script": ".skilled/hooks/subagent-dispatch-guard/claude/task-dispatch-guard.cjs",
             "timeout": 5,

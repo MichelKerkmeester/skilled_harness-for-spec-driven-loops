@@ -24,7 +24,6 @@ export interface IsolatedCliScope {
   readonly socketPath: string;
   readonly skillAdvisorDbDir: string;
   readonly codeGraphDbDir: string;
-  readonly shadowDeltaPath: string;
   readonly env: NodeJS.ProcessEnv;
 }
 
@@ -54,7 +53,6 @@ export function createIsolatedCliScope(label: string): IsolatedCliScope {
   const socketDir = join(rootDir, 'ipc');
   const skillAdvisorDbDir = join(rootDir, 'skill-advisor-db');
   const codeGraphDbDir = join(inWorktreeDir, 'code-graph-db');
-  const shadowDeltaPath = join(inWorktreeDir, 'shadow-deltas.jsonl');
 
   mkdirSync(socketDir, { recursive: true, mode: 0o700 });
   mkdirSync(skillAdvisorDbDir, { recursive: true, mode: 0o700 });
@@ -72,7 +70,6 @@ export function createIsolatedCliScope(label: string): IsolatedCliScope {
     SPECKIT_LEASE_PROBE_RETRY_TIMEOUT_MS: '200',
     SPECKIT_LEASE_PROBE_RETRY_BACKOFF_MS: '10',
     SYSTEM_SKILLED_ADVISOR_DB_DIR: skillAdvisorDbDir,
-    SPECKIT_ADVISOR_SHADOW_DELTA_PATH: shadowDeltaPath,
   };
   // A switch exported in the shell would make every isolated call abstain.
   for (const flag of ADVISOR_DISABLED_FLAGS) delete env[flag];
@@ -84,7 +81,6 @@ export function createIsolatedCliScope(label: string): IsolatedCliScope {
     socketPath: join(socketDir, 'daemon-ipc.sock'),
     skillAdvisorDbDir,
     codeGraphDbDir,
-    shadowDeltaPath,
     env,
   };
 }

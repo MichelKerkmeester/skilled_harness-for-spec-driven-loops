@@ -50,13 +50,13 @@ Claude's `fable-subagent-guard.mjs` reads the last main-loop model in the transc
 
 | Runtime | Event | Entry in this folder | Real file | What the runtime shows |
 |---|---|---|---|---|
-| Claude | `PreToolUse` on `Task` and `Task|Agent` | `claude/task-dispatch-guard.cjs` and `claude/fable-subagent-guard.mjs` | `.skilled/hooks/subagent-dispatch-guard/claude/task-dispatch-guard.cjs` and `.skilled/hooks/subagent-dispatch-guard/claude/fable-subagent-guard.mjs` | Denies policy rejects and adds shared-core warnings as context. Malformed input or an internal error approves silently. The model check denies calls without an allowed override. |
+| Claude | `PreToolUse` on `Task\|Agent` | `claude/task-dispatch-guard.cjs` and `claude/fable-subagent-guard.mjs` | `.skilled/hooks/subagent-dispatch-guard/claude/task-dispatch-guard.cjs` and `.skilled/hooks/subagent-dispatch-guard/claude/fable-subagent-guard.mjs` | Denies policy rejects and adds shared-core warnings as context. Malformed input or an internal error approves silently. The model check denies calls without an allowed override. |
 | Codex | None | None | None | No task-dispatch adapter runs. |
 | OpenCode | `tool.execute.before` on `task` and `session.created` for the state sweep | `opencode/system-deep-loop-guard.js` | `.opencode/plugins/system-deep-loop-guard.js` | Throws on a policy reject and swallows other plugin errors. Warnings go to the shared state log. |
 | Pi | `tool_call` on `subagent` | `pi/task-dispatch-guard.ts` | `.skilled/hooks/subagent-dispatch-guard/pi/task-dispatch-guard.ts` | Returns advisory text in `reason` and never blocks the call. An error returns no reason. |
 | Vibe | `pre_tool` on `agents_spawn` | `vibe/deep-loop-guard.mjs` | `.vibe/plugins/repo-guards/deep-loop-guard.mjs` | Denies policy rejects and writes warnings to stderr. An internal error writes a warning and exits 0. |
 
-Claude registers both guards in `.claude/settings.json` under `PreToolUse`. Its matchers are `Task` and `Task|Agent`, with a 5-second timeout for each. Codex has no task-dispatch entry in `.codex/hooks.json`.
+Claude registers both guards in `.claude/settings.json` under `PreToolUse`. Both use the matcher `Task|Agent`, because Claude Code renamed the tool from `Task` to `Agent`, with a 5-second timeout for each. Codex has no task-dispatch entry in `.codex/hooks.json`.
 
 OpenCode discovers JavaScript plugins through the flat glob over `.opencode/plugins/`. Pi's extension entry is `.pi/extensions/task-dispatch-guard.ts`. Vibe registers `deep-loop-guard` in `.vibe/hooks.toml`.
 

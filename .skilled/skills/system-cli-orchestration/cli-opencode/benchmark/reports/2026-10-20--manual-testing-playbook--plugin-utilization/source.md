@@ -11,7 +11,7 @@ This map separates the canonical contracts, the private gold, and the curated ou
 | Scoring method | `not-applicable-manual-outcome` |
 | Topology digest | `not recorded` |
 | Raw evidence | `specs/system-cli-orchestration/082-opencode-v1-v2-dual-compat/034-live-plugin-playbook/scratch/live-runs/` (one file per scenario and version, plus `results-matrix.md`) |
-| Machine record | [`skill-benchmark-report.json`](./skill-benchmark-report.json) |
+| Machine record | [`skill-benchmark-report.md`](./skill-benchmark-report.md), rendered from `skill-benchmark-report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 
 ## Boundary

@@ -1,7 +1,7 @@
 ---
 title: "CP-048 -- RESOURCE_MAP_TOGGLE no-resource-map fidelity **(SANDBOXED)**"
 description: "Validate that --no-resource-map is parsed by the command and honored by config, state, synthesis and artifact emission."
-version: 1.14.4.0
+version: 1.14.5.0
 ---
 
 # CP-048 -- RESOURCE_MAP_TOGGLE no-resource-map fidelity **(SANDBOXED)**
@@ -108,7 +108,7 @@ diff /tmp/cp-048-pre.txt /tmp/cp-048-post.txt > /tmp/cp-048-tripwire.diff; echo 
 | `.skilled/commands/deep/assets/deep-research.yaml:238-267` | config and state persist resource-map settings |
 | `.skilled/commands/deep/assets/deep-research.yaml:930-938` | reducer emits map unless disabled |
 | `.skilled/skills/system-deep-loop/deep-research/SKILL.md:262` | resource-map is expected unless disabled |
-| `.skilled/agents/deep-research.md:269-274` | progressive research output remains separate |
+| `.skilled/agents/deep-research.md:200-202` | progressive research output remains separate |
 
 ---
 

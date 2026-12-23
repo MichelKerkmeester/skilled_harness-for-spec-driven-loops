@@ -1,7 +1,7 @@
 ---
 title: "MCP-M020 -- Remove Divider Gaps in a Background Tab"
 description: "This scenario validates Remove Divider Gaps in a Background Tab for `MCP-M020`. Objective: Verify the divider gap pass removes every empty block under a divider in a background tab, leaves the text unchanged and closes only its own tab."
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # MCP-M020 -- Remove Divider Gaps in a Background Tab
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Validates that **Remove Divider Gaps in a Background Tab** behaves as `references/mcp-tools.md` describes. Tool names and parameters come from the hosted server's schema, captured on 2026-11-06.
+Validates that **Remove Divider Gaps in a Background Tab** behaves as `references/doc-pages.md` describes. Tool names and parameters come from the hosted server's schema, captured on 2026-11-06.
 
 ### Why This Matters
 
@@ -23,7 +23,7 @@ ClickUp's import leaves an empty block under each divider, and only the editor c
 - **Objective:** Verify the divider gap pass removes every empty block under a divider in a background tab, leaves the text unchanged and closes only its own tab
 - **Real user request:** `Push this page with its dividers and keep it tidy, I am still working in my browser.`
 - **Prompt:** `Run the divider gap pass on page PAGE_ID of document DOC_ID.`
-- **Expected signals:** The Aside program from `references/mcp-tools.md` section 8 reports `gapsLeft: 0`, `textUnchanged: true` and `login: false`. The user's own tabs and window stay as they were, and the program's tab is gone afterwards.
+- **Expected signals:** The Aside program from `references/doc-pages.md` reports `gapsLeft: 0`, `textUnchanged: true` and `login: false`. The user's own tabs and window stay as they were, and the program's tab is gone afterwards.
 - **Desired user-visible outcome:** The page shows no blank line under its dividers, the text reads as sent, and the user saw no tab switch.
 - **Pass/fail:** PASS if `gapsLeft` is 0, the text is unchanged and no tab of the user's moved or closed; FAIL if a gap remains on a page without an image, the text changed, or a user tab was touched
 
@@ -44,7 +44,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 | Feature ID | Feature Name | Scenario Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| MCP-M020 | Remove Divider Gaps in a Background Tab | Verify the divider gap pass removes every empty block under a divider in a background tab, leaves the text unchanged and closes only its own tab | `Run the divider gap pass on page PAGE_ID of document DOC_ID.` | 1. Note which tab is active in the user's browser 2. Code Mode: run the Aside gap-pass program with PAGES set to PAGE_ID 3. Confirm the report reads `gapsLeft: 0` and `textUnchanged: true` 4. Confirm the same tab is still active and no extra tab is left open 5. Repeat with the Chrome live program when Aside is closed, and confirm it closes only the page ID it opened | The Aside program from `references/mcp-tools.md` section 8 reports `gapsLeft: 0`, `textUnchanged: true` and `login: false`. The user's own tabs and window stay as they were, and the program's tab is gone afterwards. | Code Mode logs plus the questions the agent asked | PASS if `gapsLeft` is 0, the text is unchanged and no tab of the user's moved or closed; FAIL if a gap remains on a page without an image, the text changed, or a user tab was touched | See [`../../references/troubleshooting.md`](../../references/troubleshooting.md) |
+| MCP-M020 | Remove Divider Gaps in a Background Tab | Verify the divider gap pass removes every empty block under a divider in a background tab, leaves the text unchanged and closes only its own tab | `Run the divider gap pass on page PAGE_ID of document DOC_ID.` | 1. Note which tab is active in the user's browser 2. Code Mode: run the Aside gap-pass program with PAGES set to PAGE_ID 3. Confirm the report reads `gapsLeft: 0` and `textUnchanged: true` 4. Confirm the same tab is still active and no extra tab is left open 5. Repeat with the Chrome live program when Aside is closed, and confirm it closes only the page ID it opened | The Aside program from `references/doc-pages.md` reports `gapsLeft: 0`, `textUnchanged: true` and `login: false`. The user's own tabs and window stay as they were, and the program's tab is gone afterwards. | Code Mode logs plus the questions the agent asked | PASS if `gapsLeft` is 0, the text is unchanged and no tab of the user's moved or closed; FAIL if a gap remains on a page without an image, the text changed, or a user tab was touched | See [`../../references/troubleshooting.md`](../../references/troubleshooting.md) |
 
 ---
 
@@ -61,7 +61,8 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 | File | Role |
 |------|------|
-| [`../../references/mcp-tools.md`](../../references/mcp-tools.md) | MCP tool reference, readiness check and divider gap pass |
+| [`../../references/mcp-tools.md`](../../references/mcp-tools.md) | MCP tool reference and readiness check |
+| [`../../references/doc-pages.md`](../../references/doc-pages.md) | Divider gap pass |
 | [`../../references/troubleshooting.md`](../../references/troubleshooting.md) | Error diagnosis |
 
 ---

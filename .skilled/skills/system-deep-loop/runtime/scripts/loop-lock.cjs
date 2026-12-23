@@ -20,7 +20,7 @@ const { assertKnownFlags } = require('./lib/cli-guards.cjs');
 // 2. CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TSX_LOADER = require.resolve('tsx');
+const TSX_LOADER = require.resolve('./tsx-loader.mjs');
 
 // Options each subcommand reads. A misspelled flag must fail as an input error
 // instead of being silently ignored; an unknown subcommand keeps its own error.

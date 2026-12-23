@@ -120,6 +120,19 @@ test("bridging injected env and config objects never mutates the caller's object
   assert.deepEqual(Object.keys(config), ["MK_GOAL_PLUGIN_DISABLED"]);
 });
 
+test("a switch check reads no variable outside the switches it resolves", () => {
+  const env = { SYSTEM_SESSION_HANDOVER_ENABLED: "1", MK_GOAL_DISABLED: "1" };
+  Object.defineProperty(env, "UNRELATED_VARIABLE", {
+    enumerable: true,
+    get() {
+      throw new Error("an unrelated variable was read");
+    },
+  });
+  assert.equal(isHookEnabled("session-handover", env), true);
+  assert.equal(isHookEnabled("goal", env), false);
+  assert.equal(isFlagOn("SYSTEM_SESSION_HANDOVER_ENABLED", env), true);
+});
+
 test("the renamed skill's spellings still disable the skill-advisor concern", () => {
   // Daemons started from older checkouts keep exporting the pre-rename names,
   // so every spelling of the new name has to reach the same concern.

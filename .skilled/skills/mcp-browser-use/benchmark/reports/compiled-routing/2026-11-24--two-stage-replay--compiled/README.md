@@ -121,6 +121,6 @@ The before column shows the hub's advisor confidence and the front door's decisi
 
 | File | Contents |
 |---|---|
-| [`skill-benchmark-report.json`](./skill-benchmark-report.json) | The machine record every other file here derives from |
+| `skill-benchmark-report.json` | The machine record every other file here derives from. Git ignores it, so a committed folder does not hold it |
 | [`results.csv`](./results.csv) | One row per scenario with before and after columns, for spreadsheet and diff use |
 | [`source.md`](./source.md) | How the run was produced and what it does not cover |

@@ -1,19 +1,19 @@
 ---
-title: "Advisor Utilities: Retry, JSON And Path Helpers"
-description: "Small utility modules for busy retries, error formatting, JSON guards, skill markdown and workspace root resolution."
+title: "Advisor Utilities: JSON, Markdown And Path Helpers"
+description: "Small utility modules for error formatting, JSON guards, skill markdown and workspace root resolution."
 trigger_phrases:
   - "advisor utilities"
-  - "busy retry"
+  - "advisor json guard"
   - "workspace root helper"
 ---
 
-# Advisor Utilities: Retry, JSON And Path Helpers
+# Advisor Utilities: JSON, Markdown And Path Helpers
 
 ---
 
 ## 1. OVERVIEW
 
-`lib/utils/` contains small advisor utility modules. These helpers support retry behavior, error formatting, JSON validation, skill markdown handling and workspace root resolution without becoming a second runtime layer.
+`lib/utils/` contains small advisor utility modules. These helpers support error formatting, JSON validation, skill markdown handling and workspace root resolution without becoming a second runtime layer.
 
 Current state:
 
@@ -27,7 +27,6 @@ Current state:
 
 ```text
 utils/
-+-- busy-retry.ts       # Busy retry helper
 +-- error-format.ts     # Error formatting helper
 +-- json-guard.ts       # JSON shape guard helper
 +-- skill-markdown.ts   # Skill markdown helper
@@ -41,7 +40,6 @@ utils/
 
 | File | Responsibility |
 |---|---|
-| `busy-retry.ts` | Retries operations that may be temporarily busy. |
 | `error-format.ts` | Formats errors for advisor diagnostics. |
 | `json-guard.ts` | Guards parsed JSON values before use. |
 | `skill-markdown.ts` | Handles skill markdown text helpers. |
@@ -62,7 +60,7 @@ Main flow:
 ```text
 advisor library caller
   -> utility helper
-  -> normalized path, guarded value, formatted error or retry result
+  -> normalized path, guarded value or formatted error
   -> caller continues domain logic
 ```
 
@@ -72,7 +70,6 @@ advisor library caller
 
 | Entrypoint | Type | Purpose |
 |---|---|---|
-| `busy-retry.ts` | TypeScript module | Retry helper. |
 | `error-format.ts` | TypeScript module | Error formatting helper. |
 | `json-guard.ts` | TypeScript module | JSON guard helper. |
 | `skill-markdown.ts` | TypeScript module | Skill markdown helper. |

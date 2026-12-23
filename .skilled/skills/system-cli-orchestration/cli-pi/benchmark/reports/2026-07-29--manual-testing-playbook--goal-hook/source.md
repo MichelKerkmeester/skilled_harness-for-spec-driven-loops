@@ -13,7 +13,7 @@ This map separates the canonical contracts, the private evidence, and the curate
 | Scoring method | `not-recorded` |
 | Source packet | [`002-goal-hook-playbooks-and-validation`](../../../../../../../specs/hooks-plugins-extensions/goal/002-goal-hook-playbooks-and-validation/spec.md) |
 | Raw evidence | [`evidence/pi-injection-excerpt.txt`](../../../../../../../specs/hooks-plugins-extensions/goal/002-goal-hook-playbooks-and-validation/evidence/pi-injection-excerpt.txt) |
-| Machine record | [`skill-benchmark-report.json`](./skill-benchmark-report.json) |
+| Machine record | [`skill-benchmark-report.md`](./skill-benchmark-report.md), rendered from `skill-benchmark-report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 
 ## Boundary

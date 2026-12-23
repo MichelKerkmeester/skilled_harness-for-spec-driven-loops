@@ -8,7 +8,7 @@ trigger_phrases:
   - "what does spec kit do"
   - "spec kit capability inventory"
 last_updated: "2026-11-15"
-version: 2.1.52.1
+version: 2.1.54.0
 ---
 
 # Spec Kit: Feature Catalog
@@ -399,7 +399,7 @@ Lists every operator decision across a specs tree whose Carried by cell is unlin
 
 #### Current Reality
 
-`decision-worklist.mjs` lists the tracked and not-ignored decision records under a folder, `specs` by default, runs the `DECISION_CARRIED_BY` helper check in-process on each record that holds the `operator-decisions` anchor and prints one tab-separated `ROW` line per open decision with its packet. Per-verdict `COUNT` lines, a `CHECKED` line and a `NOTE` naming `match-decision-table.js --scan-orphans` follow. It exits 0 with or without rows.
+`decision-worklist.mjs` lists the tracked and not-ignored decision records under a folder, `specs` by default, runs the `DECISION_CARRIED_BY` helper check in-process on each record that holds the `operator-decisions` anchor and prints one tab-separated `ROW` line per open decision with its packet. Per-verdict `COUNT` lines, a `CHECKED` line and a `NOTE` naming `match-decision-table.js --scan-orphans --list` follow. It exits 0 with or without rows.
 
 #### Source Files
 
@@ -747,7 +747,7 @@ See [`tooling-and-scripts/spec-validation-rule-engine.md`](tooling-and-scripts/s
 
 #### Description
 
-Extends `validate.sh --strict` with continuity-freshness, evidence-marker lint, bracket-depth audit tooling and the normalizer lint guardrail.
+Extends `validate.sh --strict` with strict-only checks for continuity freshness, evidence state and generated metadata, next to a standalone evidence-marker audit.
 
 #### Current Reality
 

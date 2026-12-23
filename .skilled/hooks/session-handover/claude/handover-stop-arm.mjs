@@ -23,6 +23,7 @@ import {
   resolveKillerTarget,
 } from '../lib/relaunch-core.cjs';
 import nudge from '../lib/nudge.cjs';
+import { readClaudeUltracode } from '../lib/context-usage.cjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. CONSTANTS
@@ -248,12 +249,16 @@ async function armPendingRecord(payload, dependencies = {}) {
     // The CLI's help has no spelling for the default mode, so only a value the payload
     // actually named is stamped; an absent or empty one leaves the record untouched.
     const permissionMode = payload.permission_mode;
+    // The payload does not name ultracode, so the transcript is read again here: a parked
+    // record can wait long after prepare, and the operator may have switched it meanwhile.
+    const ultracode = readClaudeUltracode(payload.transcript_path);
     armed = arm({
       loopId,
       cwd: payload.cwd || process.cwd(),
-      settings: typeof permissionMode === 'string' && permissionMode !== ''
-        ? { permissionMode }
-        : {},
+      settings: {
+        ...(typeof permissionMode === 'string' && permissionMode !== '' ? { permissionMode } : {}),
+        ...(ultracode === null ? {} : { ultracode }),
+      },
       env,
     });
   } catch (error) {

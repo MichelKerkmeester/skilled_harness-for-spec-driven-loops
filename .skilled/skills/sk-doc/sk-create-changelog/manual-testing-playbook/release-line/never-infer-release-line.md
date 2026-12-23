@@ -1,7 +1,7 @@
 ---
 title: "CHG-009 -- Never infer the release line from a changed path"
 description: "This scenario validates path-segment matching for CHG-009. Changed files under a skill resolve to that skill's folder and never to the skilled release line, even though every path starts with .skilled/."
-version: 1.2.0.0
+version: 1.2.1.0
 ---
 
 # CHG-009 -- Never infer the release line from a changed path
@@ -84,7 +84,7 @@ Capture the prompt, the rule text, the folder listing and exit status, the segme
 | File | Role |
 |---|---|
 | [`SKILL.md`](../../SKILL.md) | Path-segment matching and the release-line rule |
-| [`create-changelog-auto.yaml`](../../../../../commands/create/assets/create-changelog-auto.yaml) | Component detection strategy |
+| [`create-changelog.yaml`](../../../../../commands/create/assets/create-changelog.yaml) | Component detection strategy |
 | [`references/topology-edge-cases.md`](../../references/topology-edge-cases.md) | Plain component folders and the release line |
 
 ---

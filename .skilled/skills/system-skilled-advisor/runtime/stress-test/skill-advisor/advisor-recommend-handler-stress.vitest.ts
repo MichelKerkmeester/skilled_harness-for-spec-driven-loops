@@ -38,14 +38,11 @@ interface HandlerResponsePayload {
 describe('sa-025 — advisor_recommend MCP tool', () => {
   let tmpDir: string;
   let workspaceRoot: string;
-  let shadowPath: string;
 
   beforeEach(() => {
     tmpDir = mkdtempSync(join(process.cwd(), 'stress-sa-025-'));
     workspaceRoot = join(tmpDir, 'workspace');
-    shadowPath = join(tmpDir, 'shadow-deltas.jsonl');
     mkdirSync(workspaceRoot, { recursive: true });
-    process.env.SPECKIT_ADVISOR_SHADOW_DELTA_PATH = shadowPath;
     advisorPromptCache.clear();
     mocks.readAdvisorStatus.mockReturnValue(status('live'));
   });
@@ -53,7 +50,6 @@ describe('sa-025 — advisor_recommend MCP tool', () => {
   afterEach(() => {
     advisorPromptCache.clear();
     vi.clearAllMocks();
-    delete process.env.SPECKIT_ADVISOR_SHADOW_DELTA_PATH;
     rmSync(tmpDir, { recursive: true, force: true });
   });
 

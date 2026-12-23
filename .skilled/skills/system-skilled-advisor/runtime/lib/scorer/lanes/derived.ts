@@ -86,7 +86,7 @@ export function scoreDerivedLane(
     score += scoreTokenOverlap(tokens, phrases) * 0.45;
     score += scoreTokenOverlap(tokens, affordancePhrases) * 0.25;
     // Decay by the skill's own derived-content age — derivedGeneratedAt is the
-    // author/sync time of the derived block (author-time, not refreshed by
+    // author time of the derived block (author-time, not refreshed by
     // rebuild; see SkillProjection.derivedGeneratedAt). The projection.generatedAt
     // fallback is a last-resort, timestamp-less value (near-now on every run, so
     // it exempts the skill from the haircut), used ONLY when a skill has no

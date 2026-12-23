@@ -7,7 +7,7 @@ trigger_phrases:
   - "operator decisions"
   - "capture askuserquestion answers"
   - "verbatim operator answers"
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # Operator decision capture
@@ -36,7 +36,7 @@ On Claude, a PostToolUse hook on `AskUserQuestion` hands each answered question 
 
 When the target packet already has a `decision-record.md`, the save first runs `match-decision-table.js`. It finds each pending answer that already sits as a row in a hand-written decision table, and with `--apply` records that row's id in `consumed.jsonl`, so the answer needs no entry. The match is gated on the answer and scored on options, topic, question and date; a tie, a score under the threshold or a row another key holds with a different answer leaves the answer pending.
 
-Every save also runs `match-decision-table.js --scan-orphans`, which lists each session whose answers are still pending, so the operator hears about answers from a session that ended without a save.
+Every save also runs `match-decision-table.js --scan-orphans --session <id>`. It prints the current session's own count when it still has pending answers, then one line with the total number of sessions with unsaved answers. The sessions are listed only when the operator asks, with `--scan-orphans --list`, and `--recent <days>` limits that list to queues changed in that many days.
 
 Each chat candidate also carries a deterministic `evidence` object: the question's type, whether the reply names an offered option, how many content words it shares with the question, whether it opens with a new task, and whether it shifts topic. No candidate is accepted or rejected by code: the session model still judges each one, reads the evidence first, and ends each chat entry's `why` with an `Evidence:` sentence so the judgment can be audited in the record. The session model writes one `operatorDecisions` entry per pending answer and per confirmed chat candidate, with the printed `key` as its `sourceKey`. A plan-only save lists the entries and writes nothing. A `--full-auto` save hands them to `decision-record-writer.ts`, which upserts a row in the `operator-decisions` anchor and adds the exact question, options and answer to the `operator-answers-verbatim` anchor. A known source key keeps its `Q` id. A row written by hand carries no key, so the writer matches it by its question and answer text, ignoring case and spacing. A repeated save changes no byte. A save whose answer changed for a known key rewrites that row and its appendix item.
 

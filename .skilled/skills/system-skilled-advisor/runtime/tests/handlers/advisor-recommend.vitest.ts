@@ -2,14 +2,13 @@
 // MODULE: Advisor Recommend Tests
 // ───────────────────────────────────────────────────────────────
 
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ADVISOR_DISABLED_FLAGS } from '../../lib/advisor-disabled.js';
 import { findAdvisorWorkspaceRoot } from '../../lib/utils/workspace-root.js';
-import { resolveShadowDeltaPath } from '../../lib/shadow/shadow-sink.js';
 
 const { mockScoreAdvisorPrompt, mockReadAdvisorStatus } = vi.hoisted(() => ({
   mockScoreAdvisorPrompt: vi.fn(),
@@ -107,9 +106,6 @@ function expectedWorkspaceRoot(start = process.cwd()): string {
 beforeEach(() => {
   for (const name of ADVISOR_DISABLED_FLAGS) delete process.env[name];
   delete process.env.HOOK_FLAGS_CONFIG;
-  const shadowDir = mkdtempSync(join(process.cwd(), '.vitest-shadow-'));
-  tempDirs.push(shadowDir);
-  process.env.SPECKIT_ADVISOR_SHADOW_DELTA_PATH = join(shadowDir, 'shadow-deltas.jsonl');
 });
 
 afterEach(() => {
@@ -117,7 +113,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   for (const name of ADVISOR_DISABLED_FLAGS) delete process.env[name];
   delete process.env.HOOK_FLAGS_CONFIG;
-  delete process.env.SPECKIT_ADVISOR_SHADOW_DELTA_PATH;
   mockReadAdvisorStatus.mockReset();
   mockScoreAdvisorPrompt.mockReset();
   while (tempDirs.length > 0) {
@@ -308,36 +303,6 @@ describe('advisor_recommend handler', () => {
         workflowMode: 'review',
       }),
     ]);
-  });
-
-  it('records shadow deltas without raw prompt text', async () => {
-    mockReadAdvisorStatus.mockReturnValue(status('live'));
-    mockScoreAdvisorPrompt.mockReturnValue(scoreResult());
-    const prompt = 'private customer prompt acct-12345';
-
-    await handleAdvisorRecommend({ prompt, options: { topK: 1 } });
-
-    const logPath = process.env.SPECKIT_ADVISOR_SHADOW_DELTA_PATH;
-    expect(logPath && existsSync(logPath)).toBe(true);
-    const record = JSON.parse(readFileSync(logPath!, 'utf8').trim()) as { prompt?: string };
-    expect(record.prompt).toMatch(/^hmac:[a-f0-9]{64}$/u);
-    expect(JSON.stringify(record)).not.toContain(prompt);
-  });
-
-  it('writes no shadow deltas when the sink is not opted into', async () => {
-    mockReadAdvisorStatus.mockReturnValue(status('live'));
-    mockScoreAdvisorPrompt.mockReturnValue(scoreResult());
-    delete process.env.SPECKIT_ADVISOR_SHADOW_DELTA_PATH;
-    delete process.env.SPECKIT_ADVISOR_SHADOW_DELTA_ENABLED;
-    const defaultSinkPath = resolveShadowDeltaPath({});
-    expect(defaultSinkPath.ok).toBe(true);
-    const sinkPath = (defaultSinkPath as { ok: true; path: string }).path;
-    const sizeBefore = existsSync(sinkPath) ? statSync(sinkPath).size : null;
-
-    await handleAdvisorRecommend({ prompt: 'route this prompt', options: { topK: 1 } });
-
-    const sizeAfter = existsSync(sinkPath) ? statSync(sinkPath).size : null;
-    expect(sizeAfter).toBe(sizeBefore);
   });
 
   it('drops instruction-shaped labels and redirect metadata from public output', async () => {

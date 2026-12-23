@@ -1,42 +1,42 @@
 {
   "schemaVersion": 1,
   "capturedAt": "2026-10-11",
-  "capturedAtSha": "0b650df1f82",
-  "corpusSha256": "sha256:114c5a8512e5dc121d011eb899a45aac4fe78c226e271caa7e4e64de810a5e1a",
+  "capturedAtSha": "2529e95758b",
+  "corpusSha256": "sha256:7b43a2d49ecd3273e6658a5cffa87fde04c132065edc5357889f4b302ef1e329",
   "bridgeCounts": {
-    "commandMetadata": 32,
+    "commandMetadata": 31,
     "doctorRoutes": 36,
-    "generated": 68,
+    "generated": 67,
     "typescriptActive": 51,
     "pythonActive": 57
   },
   "metrics": {
     "typed_recall_at_1": {
       "correct": 29,
-      "total": 50
+      "total": 49
     },
     "typed_reach_top3": {
       "correct": 33,
-      "total": 50
+      "total": 49
     },
     "plain_recall_at_1": {
       "tune": {
         "correct": 16,
-        "total": 53
+        "total": 52
       },
       "holdout": {
         "correct": 3,
-        "total": 50
+        "total": 49
       }
     },
     "plain_reach_top3": {
       "tune": {
         "correct": 20,
-        "total": 53
+        "total": 52
       },
       "holdout": {
         "correct": 4,
-        "total": 50
+        "total": 49
       }
     },
     "false_offer": {
@@ -58,7 +58,6 @@
     "/create:benchmark",
     "/create:changelog",
     "/create:command",
-    "/create:diff",
     "/create:feature-catalog",
     "/create:goal",
     "/create:readme",
@@ -208,25 +207,6 @@
       }
     },
     "/create:command": {
-      "typed": {
-        "rows": 1,
-        "top1": 0,
-        "top3": 0
-      },
-      "plain": {
-        "tune": {
-          "rows": 1,
-          "top1": 0,
-          "top3": 0
-        },
-        "holdout": {
-          "rows": 1,
-          "top1": 0,
-          "top3": 0
-        }
-      }
-    },
-    "/create:diff": {
       "typed": {
         "rows": 1,
         "top1": 0,
@@ -1147,20 +1127,6 @@
     },
     "cmd-create-command-plain-tune-01": {
       "expected_command": "/create:command",
-      "top": "sk-doc",
-      "top1": false,
-      "top3": false,
-      "offered": false
-    },
-    "cmd-create-diff-typed-01": {
-      "expected_command": "/create:diff",
-      "top": "sk-doc",
-      "top1": false,
-      "top3": false,
-      "offered": false
-    },
-    "cmd-create-diff-plain-tune-01": {
-      "expected_command": "/create:diff",
       "top": "sk-doc",
       "top1": false,
       "top3": false,
@@ -2207,35 +2173,35 @@
     "plain": {
       "tune": {
         "own": 16,
-        "attached": 17,
-        "combined": 33,
-        "total": 53
+        "attached": 16,
+        "combined": 32,
+        "total": 52
       },
       "holdout": {
         "own": 3,
         "attached": 2,
         "combined": 5,
-        "total": 50
+        "total": 49
       }
     },
     "plain_stages": {
       "tune": {
-        "total": 53,
+        "total": 52,
         "own": 16,
-        "ownerLed": 22,
-        "routed": 22,
-        "withCommand": 17,
-        "attached": 17,
+        "ownerLed": 21,
+        "routed": 21,
+        "withCommand": 16,
+        "attached": 16,
         "neither": 15
       },
       "holdout": {
-        "total": 50,
+        "total": 49,
         "own": 3,
         "ownerLed": 7,
         "routed": 4,
         "withCommand": 2,
         "attached": 2,
-        "neither": 40
+        "neither": 39
       }
     },
     "plain_by_family": {
@@ -2256,15 +2222,15 @@
       "create": {
         "tune": {
           "own": 1,
-          "attached": 9,
-          "combined": 10,
-          "total": 14
+          "attached": 8,
+          "combined": 9,
+          "total": 13
         },
         "holdout": {
           "own": 0,
           "attached": 0,
           "combined": 0,
-          "total": 13
+          "total": 12
         }
       },
       "deep": {
@@ -2372,9 +2338,9 @@
     },
     "typed": {
       "own": 29,
-      "attached": 20,
-      "combined": 49,
-      "total": 50
+      "attached": 19,
+      "combined": 48,
+      "total": 49
     },
     "typedRows": {
       "cmd-bots-create-typed-01": {
@@ -2431,13 +2397,6 @@
         "top": "sk-doc",
         "carried": "attached",
         "command": "/create:command",
-        "policy": "start"
-      },
-      "cmd-create-diff-typed-01": {
-        "expected_command": "/create:diff",
-        "top": "sk-doc",
-        "carried": "attached",
-        "command": "/create:diff",
         "policy": "start"
       },
       "cmd-create-feature-catalog-typed-01": {
@@ -2739,8 +2698,6 @@
       "cmd-create-changelog-plain-tune-01": "/create:changelog",
       "cmd-create-command-typed-01": "/create:command",
       "cmd-create-command-plain-tune-01": "/create:command",
-      "cmd-create-diff-typed-01": "/create:diff",
-      "cmd-create-diff-plain-tune-01": "/create:diff",
       "cmd-create-feature-catalog-typed-01": "/create:feature-catalog",
       "cmd-create-feature-catalog-plain-tune-01": "/create:feature-catalog",
       "cmd-create-goal-typed-01": "/create:goal",

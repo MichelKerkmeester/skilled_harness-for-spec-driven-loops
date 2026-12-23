@@ -314,6 +314,23 @@ expect_hook "...unless SPECKIT_SKIP_PREPUSH_TRACK_GATE=1 skips it" \
 expect_hook "a commit whose track lists its packets passes, whatever the working tree holds" \
   0 "refs/heads/main $TRACK_OK_SHA refs/heads/main $OPENCODE_SHA" "${TRACK_ENV[@]}"
 expect_quiet "...and the gate says nothing" "track-roots"
+# The drifted packet is already on the remote in these ranges, so a sweep would block:
+# a pass shows the skip and a block shows the sweep ran.
+printf 'outside specs\n' > "$TMP/notes.txt"
+git -C "$TMP" add notes.txt
+git -C "$TMP" commit -q -m 'a change outside specs'
+TRACK_ELSEWHERE_SHA="$(git -C "$TMP" rev-parse HEAD)"
+expect_hook "a range that leaves specs/ alone skips the sweep" \
+  0 "refs/heads/main $TRACK_ELSEWHERE_SHA refs/heads/main $TRACK_DRIFT_SHA" "${TRACK_ENV[@]}"
+expect_quiet "...and the gate says nothing about it" "track-roots"
+expect_hook_says "a new branch is swept, since it has no old tip to compare" \
+  1 "[gate:track-roots]" "refs/heads/main $TRACK_ELSEWHERE_SHA refs/heads/main $ZERO_SHA" "${TRACK_ENV[@]}"
+expect_hook_says "an old tip this clone does not hold is swept" \
+  1 "[gate:track-roots]" "refs/heads/main $TRACK_ELSEWHERE_SHA refs/heads/main $SHA_B" "${TRACK_ENV[@]}"
+expect_hook_says "one skipped ref does not skip the ref that changes specs/" \
+  1 "in commit ${TRACK_DRIFT_SHA:0:10}" "refs/heads/main $TRACK_ELSEWHERE_SHA refs/heads/main $TRACK_DRIFT_SHA
+refs/heads/skilled/v1 $TRACK_DRIFT_SHA refs/heads/skilled/v1 $TRACK_OK_SHA" "${TRACK_ENV[@]}"
+git -C "$TMP" reset -q --hard "$TRACK_DRIFT_SHA"
 rm -f "$TRACK_CLI/spec/sweep-track-roots.mjs"
 expect_hook_says "a missing sweep blocks with its path where the toolchain ships" \
   1 "sweep is missing: " "refs/heads/main $TRACK_OK_SHA refs/heads/main $OPENCODE_SHA" "${TRACK_ENV[@]}"

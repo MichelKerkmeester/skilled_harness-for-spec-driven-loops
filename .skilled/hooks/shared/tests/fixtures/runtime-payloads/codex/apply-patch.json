@@ -1,0 +1,15 @@
+{
+  "session_id": "00000000-0000-4000-8000-000000000000",
+  "turn_id": "00000000-0000-4000-8000-000000000000",
+  "transcript_path": "/home/dev/.codex/sessions/2026/12/22/rollout-2026-12-22T09-47-55-00000000-0000-4000-8000-000000000000.jsonl",
+  "cwd": "/tmp/scratchpad/cxproj",
+  "hook_event_name": "PreToolUse",
+  "model": "gpt-6-luna",
+  "permission_mode": "bypassPermissions",
+  "tool_name": "apply_patch",
+  "tool_input": {
+    "command": "*** Begin Patch\n*** Add File: /tmp/scratchpad/cxproj/made.txt\n+hi\n*** End Patch"
+  },
+  "tool_use_id": "exec-00000000-0000-4000-8000-000000000000",
+  "tool_target_is_remote": false
+}

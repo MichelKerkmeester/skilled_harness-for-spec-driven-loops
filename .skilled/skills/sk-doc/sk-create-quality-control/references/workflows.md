@@ -8,7 +8,7 @@ trigger_phrases:
   - "mode one document quality"
 importance_tier: normal
 contextType: implementation
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Document Quality Workflows - Execution Modes
@@ -45,7 +45,7 @@ Workflows define the execution patterns and operational modes for the markdown d
 - [manual testing playbooks](../../sk-create-manual-testing-playbook/references/README.md)
 - [feature catalogs](../../sk-create-feature-catalog/references/README.md)
 
-Benchmarks, changelogs, diffs, and the quality-control packet are likewise selected through `mode-registry.json`.
+Benchmarks, changelogs and the quality-control packet are likewise selected through `mode-registry.json`.
 
 The playbook workflow assumes a root directory playbook plus required per-feature files in category folders at the playbook root. Current validation remains root-doc focused and does not recurse into those category folders.
 

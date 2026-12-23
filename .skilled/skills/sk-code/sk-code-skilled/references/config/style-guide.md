@@ -8,7 +8,7 @@ trigger_phrases:
   - "json style conventions"
 importance_tier: normal
 contextType: implementation
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Config Style Guide
@@ -387,7 +387,7 @@ Use 2 spaces for indentation (consistent with JSON convention):
 | Skill-graph identity | `graph-metadata.json` | `.skilled/skills/sk-code/graph-metadata.json` |
 | Hub registry | `mode-registry.json` | `.skilled/skills/sk-code/mode-registry.json` |
 | Root OpenCode runtime config | `opencode.json` | `opencode.json` |
-| Command route assets | `*.yaml` | `.skilled/commands/create/assets/create-sk-skill-auto.yaml` |
+| Command route assets | `*.yaml` | `.skilled/commands/create/assets/create-sk-skill.yaml` |
 
 ### Location
 
@@ -397,7 +397,7 @@ opencode.json                         # Root OpenCode runtime config (strict JSO
 ├── commands/
 │   ├── doctor/_routes.yaml           # Command router table (YAML)
 │   └── [command]/assets/
-│       └── [route]_{auto,confirm}.yaml
+│       └── [group]-[route].yaml
 ├── plugins/
 │   └── *.js                          # OpenCode plugin entrypoints
 └── skills/

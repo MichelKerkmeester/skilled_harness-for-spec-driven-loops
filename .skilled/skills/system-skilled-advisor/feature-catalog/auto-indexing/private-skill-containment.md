@@ -6,7 +6,7 @@ trigger_phrases:
   - "local skill link"
   - "SPECKIT_PRIVATE_SKILL_ROOTS"
   - "trusted private skill roots"
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Private Skill Containment
@@ -53,5 +53,4 @@ The launcher forwards `SPECKIT_PRIVATE_SKILL_ROOTS` to the daemon child through 
 
 Related references:
 
-- [sync.md](../../feature-catalog/auto-indexing/sync.md).
 - [`daemon-and-freshness/watcher.md`](../../feature-catalog/daemon-and-freshness/watcher.md).

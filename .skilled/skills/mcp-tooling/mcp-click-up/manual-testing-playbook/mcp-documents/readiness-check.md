@@ -1,7 +1,7 @@
 ---
 title: "MCP-M019 -- First-Use Readiness Check"
 description: "This scenario validates First-Use Readiness Check for `MCP-M019`. Objective: Verify the readiness check finds a missing ClickUp approval or browser login, asks for it, rechecks and only then writes."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # MCP-M019 -- First-Use Readiness Check
@@ -61,7 +61,7 @@ Each Code Mode step runs inside an async function passed to `mcp__code_mode__cal
 
 | File | Role |
 |------|------|
-| [`../../references/mcp-tools.md`](../../references/mcp-tools.md) | MCP tool reference, readiness check and divider gap pass |
+| [`../../references/mcp-tools.md`](../../references/mcp-tools.md) | MCP tool reference and readiness check |
 | [`../../references/troubleshooting.md`](../../references/troubleshooting.md) | Error diagnosis |
 
 ---

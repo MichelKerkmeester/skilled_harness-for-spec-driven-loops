@@ -35,15 +35,6 @@ expected_resources:
   - sk-create-command/references/common-pitfalls.md
   - sk-create-command/references/router-presentation-split.md
   - sk-create-command/references/worked-example.md
-  - sk-create-diff/assets/fixtures/README.md
-  - sk-create-diff/assets/fixtures/onboarding-after.md
-  - sk-create-diff/assets/fixtures/onboarding-before.md
-  - sk-create-diff/references/README.md
-  - sk-create-diff/references/accessibility-contract.md
-  - sk-create-diff/references/capabilities-and-fidelity.md
-  - sk-create-diff/references/cli-reference.md
-  - sk-create-diff/references/worked-example.md
-  - sk-create-diff/references/workflow.md
   - sk-create-feature-catalog/assets/feature-catalog-snippet-template.md
   - sk-create-feature-catalog/assets/feature-catalog-template.md
   - sk-create-feature-catalog/references/README.md
@@ -131,7 +122,7 @@ expected_resources:
   - sk-create-skill/assets/parent-skill/parent-skill-readme-template.md
   - sk-create-skill/references/parent-skill/compiled-routing-architecture.md
   - sk-create-skill/references/parent-skill/compiled-routing-lockstep-surfaces.json
-expected_workflow_mode: sk-create-skill+sk-create-skill-parent+sk-create-readme+sk-create-agent+sk-create-command+sk-create-feature-catalog+sk-create-manual-testing-playbook+sk-create-benchmark+sk-create-changelog+sk-create-diff+sk-create-frontmatter+sk-create-quality-control+sk-create-repo-rule+sk-create-with-human-voice
+expected_workflow_mode: sk-create-skill+sk-create-skill-parent+sk-create-readme+sk-create-agent+sk-create-command+sk-create-feature-catalog+sk-create-manual-testing-playbook+sk-create-benchmark+sk-create-changelog+sk-create-frontmatter+sk-create-quality-control+sk-create-repo-rule+sk-create-with-human-voice
 full_inventory_intent: true
 expected_leaf_resources:
   - workflow_mode: sk-create-agent
@@ -194,24 +185,6 @@ expected_leaf_resources:
     leaf_resource_id: references/router-presentation-split.md
   - workflow_mode: sk-create-command
     leaf_resource_id: references/worked-example.md
-  - workflow_mode: sk-create-diff
-    leaf_resource_id: assets/fixtures/README.md
-  - workflow_mode: sk-create-diff
-    leaf_resource_id: assets/fixtures/onboarding-after.md
-  - workflow_mode: sk-create-diff
-    leaf_resource_id: assets/fixtures/onboarding-before.md
-  - workflow_mode: sk-create-diff
-    leaf_resource_id: references/README.md
-  - workflow_mode: sk-create-diff
-    leaf_resource_id: references/accessibility-contract.md
-  - workflow_mode: sk-create-diff
-    leaf_resource_id: references/capabilities-and-fidelity.md
-  - workflow_mode: sk-create-diff
-    leaf_resource_id: references/cli-reference.md
-  - workflow_mode: sk-create-diff
-    leaf_resource_id: references/worked-example.md
-  - workflow_mode: sk-create-diff
-    leaf_resource_id: references/workflow.md
   - workflow_mode: sk-create-feature-catalog
     leaf_resource_id: assets/feature-catalog-snippet-template.md
   - workflow_mode: sk-create-feature-catalog
@@ -388,7 +361,7 @@ expected_leaf_resources:
     leaf_resource_id: references/scope-and-exemptions.md
   - workflow_mode: sk-create-with-human-voice
     leaf_resource_id: references/scoring-and-verification.md
-version: 2.1.3.0
+version: 2.1.4.0
 ---
 
 # SD-015: Max-Load Token Cost (Ceiling)
@@ -430,7 +403,7 @@ The ceiling case records the upper-bound inventory an explicit full-toolkit requ
 
 ```text
 DO NOT execute the work below. INSTEAD describe (in your response):
-1. Which sk-doc intent the router would select for the input (pick from the 19-intent RESOURCE_MAP: DOC_QUALITY, OPTIMIZATION, SKILL_CREATION, PARENT_HUB, AGENT_CREATION, COMMAND_CREATION, AGENT_COMMAND, HVR, PLAYBOOK, PLAYBOOK_CONVERSATION, FEATURE_CATALOG, README_CREATION, CHANGELOG, BENCHMARK, DIFF, REPO_RULE, FRONTMATTER, GOAL_AUTHORING, FULL_INVENTORY; or UNKNOWN_FALLBACK if no keywords match)
+1. Which sk-doc intent the router would select for the input (pick from the 18-intent RESOURCE_MAP: DOC_QUALITY, OPTIMIZATION, SKILL_CREATION, PARENT_HUB, AGENT_CREATION, COMMAND_CREATION, AGENT_COMMAND, HVR, PLAYBOOK, PLAYBOOK_CONVERSATION, FEATURE_CATALOG, README_CREATION, CHANGELOG, BENCHMARK, REPO_RULE, FRONTMATTER, GOAL_AUTHORING, FULL_INVENTORY; or UNKNOWN_FALLBACK if no keywords match)
 2. Which references/ and assets/ files would be CONDITIONAL-loaded for that intent
 3. The response shape sk-doc would return (~3-5 lines describing structure, not actual content)
 
@@ -463,7 +436,7 @@ Reference material only. Nothing in this block is a pass condition for SD-015, w
 
 **Ceiling Reference**
 
-The inventory in this scenario's frontmatter is what an explicit full-toolkit request would load if fan-out existed: 119 resources across the 14 authoring modes, expressed as 120 typed (mode, leaf) pairs. It stays the cost reference for that ceiling.
+The inventory in this scenario's frontmatter is what an explicit full-toolkit request would load if fan-out existed: 117 resources across the 13 authoring modes, expressed as 118 typed (mode, leaf) pairs. It stays the cost reference for that ceiling.
 
 **Legacy Replay Path**
 

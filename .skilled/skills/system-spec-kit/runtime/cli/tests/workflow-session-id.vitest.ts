@@ -18,6 +18,7 @@ const workflowHarness = vi.hoisted(() => ({
 
 vi.mock('../spec-folder', () => ({
   detectSpecFolder: vi.fn(async () => workflowHarness.specFolderPath),
+  ensureSpecFolderExists: vi.fn(async () => workflowHarness.specFolderPath),
 }));
 
 vi.mock('@spec-kit/runtime/api/providers', () => ({
@@ -77,8 +78,7 @@ afterEach(() => {
   workflowHarness.contextDir = '';
 });
 
-// TODO: re-enable after the compact wrapper fixtures land. Pipeline exercise hits the contract validator which now enforces the compact wrapper shape.
-describe.skip('workflow explicit session id forwarding', () => {
+describe('workflow explicit session id forwarding', () => {
   it('passes options.sessionId as the third collectSessionDataFn argument', async () => {
     const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'speckit-workflow-session-id-'));
     const { CONFIG } = await import('../core');
@@ -89,7 +89,7 @@ describe.skip('workflow explicit session id forwarding', () => {
     });
 
     try {
-      const specFolderPath = path.join(tempRoot, '017-workflow-session-id');
+      const specFolderPath = path.join(tempRoot, '.opencode', 'specs', '017-workflow-session-id');
       const contextDir = path.join(specFolderPath, 'memory');
       fs.mkdirSync(contextDir, { recursive: true });
       fs.writeFileSync(

@@ -25,6 +25,12 @@ const LARGE_WINDOW_TOKENS = 1000000;
 // A percentage alone lands far later in absolute tokens on a million-token window, so
 // the budget is capped here unless the operator raises it.
 const DEFAULT_MAX_TOKENS = 500000;
+// The ultracode state is written only when it changes and now and then after that, so it can
+// sit anywhere in a log of many megabytes and is searched for in chunks of this size.
+const ULTRACODE_SCAN_CHUNK_BYTES = 4 * 1024 * 1024;
+// Every session appends its typed prompts to one history file. Only a command typed during the
+// running turn matters, so a tail that holds thousands of prompts is enough.
+const HISTORY_TAIL_BYTES = 1024 * 1024;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. HELPERS
@@ -286,6 +292,146 @@ function readClaudeSettings(transcriptPath, { tailBytes = DEFAULT_TAIL_BYTES } =
     return null;
   }
   return { ...settings, name, ...(generatedName === '' ? {} : { generatedName }) };
+}
+
+const TYPED_ULTRACODE_PATTERN = /^\s*\/effort\s+ultracode(?:\s+(on|off))?\s*$/i;
+
+// The lines of an open file from the last one to the first.
+function* linesFromEnd(fileDescriptor) {
+  const chunk = Buffer.alloc(ULTRACODE_SCAN_CHUNK_BYTES);
+  let position = fs.fstatSync(fileDescriptor).size;
+  let rest = [];
+  while (position > 0) {
+    const length = Math.min(chunk.length, position);
+    position -= length;
+    const bytes = chunk.subarray(0, fs.readSync(fileDescriptor, chunk, 0, length, position));
+    let end = bytes.length;
+    while (end > 0) {
+      const lineBreak = bytes.lastIndexOf(0x0a, end - 1);
+      if (lineBreak === -1) break;
+      const line = bytes.subarray(lineBreak + 1, end);
+      yield rest.length === 0 ? line : Buffer.concat([line, ...rest]);
+      rest = [];
+      end = lineBreak;
+    }
+    // The chunk is reused, so the start of an unfinished line is copied out of it.
+    if (end > 0) rest.unshift(Buffer.from(bytes.subarray(0, end)));
+  }
+  if (rest.length > 0) yield Buffer.concat(rest);
+}
+
+// The main-session entries from the last one back along its parents. A rewind leaves the
+// dropped branch in the file, and this walk passes it by.
+function* activeEntriesFromEnd(fileDescriptor) {
+  let wanted = null;
+  let marker = null;
+  for (const line of linesFromEnd(fileDescriptor)) {
+    // Most lines are filler next to the one wanted, so only a line naming its id is parsed.
+    if (marker !== null && !line.includes(marker)) continue;
+    const entry = parseTranscriptEntry(line.toString('utf8'));
+    if (typeof entry?.uuid !== 'string' || entry.isSidechain === true) continue;
+    if (wanted !== null && entry.uuid !== wanted) continue;
+    yield entry;
+    // A compaction starts a new chain and need not repeat the state, so the walk goes on with
+    // the last message it kept. Its logical parent can name a message that was never written.
+    wanted = entry.parentUuid
+      ?? entry.compactMetadata?.preservedSegment?.tailUuid
+      ?? entry.logicalParentUuid;
+    if (typeof wanted !== 'string') return;
+    marker = Buffer.from(wanted);
+  }
+}
+
+// A prompt starts a turn, and Claude logs a changed ultracode state with it. Tool results, the
+// texts Claude adds itself, local command records and the notice of a finished background task,
+// which carries no attachments, are user entries too, but settle no state.
+function startsTurn(entry, text) {
+  if (entry.type !== 'user' || entry.isMeta === true || entry.isCompactSummary === true) return false;
+  if (entry.queueSkipAttachments === true) return false;
+  const content = entry.message?.content;
+  if (Array.isArray(content) && content.some((part) => part?.type === 'tool_result')) return false;
+  return !/^<(?:command-name|local-command-[a-z]+)>/.test(text);
+}
+
+// The last ultracode state on the active branch of the log, and when the log last settled it:
+// the time of the last prompt or of a command output after it. A state entry gives no time,
+// because a compaction repeats the last logged one, and a prompt outdates older command output.
+function loggedUltracode(transcriptPath) {
+  let fileDescriptor = null;
+  let settledAt = NaN;
+  let confirmation = '';
+  let found = null;
+  try {
+    fileDescriptor = fs.openSync(transcriptPath, 'r');
+    for (const entry of activeEntriesFromEnd(fileDescriptor)) {
+      let state = null;
+      // Claude writes these entries itself for the session setting. The `ultracode` keyword,
+      // which covers one prompt, has an entry type of its own and never one of these.
+      if (entry.attachment?.type === 'ultra_effort_enter') state = true;
+      else if (entry.attachment?.type === 'ultra_effort_exit') state = false;
+      const text = entry.type === 'user' || entry.type === 'system'
+        ? (typeof entry.content === 'string' ? entry.content : entryText(entry)).trimStart()
+        : '';
+      if (text.startsWith('<local-command-stdout>')) {
+        const stdout = LOCAL_COMMAND_STDOUT_PATTERN.exec(text);
+        confirmation = (stdout?.[1] ?? '').replace(ANSI_PATTERN, '').trim();
+      } else if (text.startsWith('<command-name>/')) {
+        // The output follows its command in the log, so the walk has read it already.
+        const command = LOCAL_COMMAND_PATTERN.exec(text)?.[1];
+        // A model that cannot run ultracode ends it as well, and says so in the /model output.
+        if (Number.isNaN(settledAt) && command !== undefined && /\bultracode off\b/i.test(confirmation)) state = false;
+        // The /effort slider sets a level and ultracode at once and names ultracode last.
+        else if (Number.isNaN(settledAt) && command === 'effort' && /^ultracode on\b|· ultracode on$/i.test(confirmation)) state = true;
+        confirmation = '';
+      }
+      if (Number.isNaN(settledAt) && ((state !== null && !entry.attachment) || startsTurn(entry, text))) {
+        settledAt = Date.parse(entry.timestamp);
+      }
+      if (state !== null && found === null) found = state;
+      if (found !== null && !Number.isNaN(settledAt)) return { state: found, settledAt };
+    }
+    return { state: found, settledAt };
+  } catch {
+    return { state: null, settledAt: NaN };
+  } finally {
+    if (fileDescriptor !== null) fs.closeSync(fileDescriptor);
+  }
+}
+
+// The last `/effort ultracode` command this session's operator typed, from the history file in
+// the config folder that holds the log. Nothing else of that file leaves this function.
+function typedUltracode(transcriptPath) {
+  const sessionId = path.basename(transcriptPath, '.jsonl');
+  const historyPath = path.join(path.dirname(transcriptPath), '..', '..', 'history.jsonl');
+  try {
+    const lines = readTail(historyPath, HISTORY_TAIL_BYTES).text.split('\n');
+    for (const line of lines.reverse()) {
+      if (!line.includes(sessionId) || !/ultracode/i.test(line)) continue;
+      const entry = parseTranscriptEntry(line);
+      if (entry?.sessionId !== sessionId) continue;
+      const typed = TYPED_ULTRACODE_PATTERN.exec(entry.display);
+      if (typed !== null) return { state: typed[1]?.toLowerCase() !== 'off', typedAt: entry.timestamp };
+    }
+  } catch {
+    // Without a readable history the log alone decides.
+  }
+  return null;
+}
+
+/**
+ * Read whether the main Claude session has ultracode on now. The last state on the active
+ * branch of the log wins, so an exit after an enter reads as off. A `/effort ultracode` switch
+ * confirmed after the last prompt counts too, because its own entry follows only with the next
+ * prompt. A switch typed while a turn runs reaches the log only with that next prompt, so a
+ * command in the prompt history that is newer than both wins over the log.
+ *
+ * @param {string} transcriptPath - Claude JSONL transcript path.
+ * @returns {boolean|null} The state, or null when neither file names one or the log cannot be read.
+ */
+function readClaudeUltracode(transcriptPath) {
+  const logged = loggedUltracode(transcriptPath);
+  const typed = Number.isNaN(logged.settledAt) ? null : typedUltracode(transcriptPath);
+  return typed !== null && typed.typedAt > logged.settledAt ? typed.state : logged.state;
 }
 
 /**
@@ -588,6 +734,7 @@ function fillFromOpenCodeTokens(tokens) {
 module.exports = {
   readClaudeFill,
   readClaudeSettings,
+  readClaudeUltracode,
   readCodexSettings,
   readOpenCodeSettings,
   resolveWindow,

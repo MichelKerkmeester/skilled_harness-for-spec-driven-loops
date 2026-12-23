@@ -202,11 +202,21 @@ function _resetConfigCache() {
   cachedConfig = null;
 }
 
-// The environment to resolve against, bridged on a private copy so the caller's
-// object is never mutated. The live process.env is bridged here as well, because
-// a legacy name can be set after this module loaded.
+// A reader over the environment to resolve against. Only the legacy names are copied
+// and bridged, so the caller's object is never mutated and a variable no switch asks
+// for is never read. The live process.env is bridged here as well, because a legacy
+// name can be set after this module loaded.
 function bridgedEnv(env, hasEnv) {
-  return applyEnvAliases({ ...(hasEnv ? env : process.env) });
+  const live = hasEnv ? env : process.env;
+  const legacy = Object.create(null);
+  for (const key of Object.keys(live)) {
+    if (newNameFor(key)) legacy[key] = live[key];
+  }
+  applyEnvAliases(legacy);
+  return (key) => {
+    const value = live[key];
+    return value !== undefined ? value : legacy[key];
+  };
 }
 
 // A bridged private copy of the config source, so neither the caller's object
@@ -250,10 +260,10 @@ function isHookEnabled(concern, env, config, options) {
 // those of isHookEnabled.
 function hookFlagDecision(concern, env, config, options) {
   const hasEnv = env !== undefined && env !== null;
-  const source = bridgedEnv(env, hasEnv);
+  const readEnv = bridgedEnv(env, hasEnv);
   const cfg = bridgedConfig(config, hasEnv);
   const resolve = (key) => {
-    const fromEnv = source[key];
+    const fromEnv = readEnv(key);
     return fromEnv !== undefined ? fromEnv : cfg[key];
   };
   const holds = (value) => typeof value === "string" && value.trim() !== "";
@@ -315,13 +325,14 @@ function runtimeEnableFlag(concern, runtime) {
 function isFlagOn(name, env, config) {
   if (typeof name !== "string" || !name.trim()) return false;
   const hasEnv = env !== undefined && env !== null;
-  const source = bridgedEnv(env, hasEnv);
+  const readEnv = bridgedEnv(env, hasEnv);
   const cfg = bridgedConfig(config, hasEnv);
   const names = [name];
   const bridged = newNameFor(name);
   if (bridged && bridged !== name) names.push(bridged);
   for (const key of names) {
-    if (source[key] !== undefined) return isTruthy(source[key]);
+    const fromEnv = readEnv(key);
+    if (fromEnv !== undefined) return isTruthy(fromEnv);
   }
   for (const key of names) {
     if (cfg[key] !== undefined) return isTruthy(cfg[key]);

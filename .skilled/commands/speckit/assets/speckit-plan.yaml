@@ -444,8 +444,8 @@ workflow:
 
   step_2_pre_work_review:
     purpose: Review skills folder and project standards
-    activities: [Read/review AGENTS.md, Check .skilled/skills/ for coding standards, Extract coding standards summary, Identify architectural patterns, Document conventions]
-    required_documents: [AGENTS.md, "Skills folder (if available)"]
+    activities: ["Review AGENTS.md. Read the file only when its text is not already in context", Check .skilled/skills/ for coding standards, Extract coding standards summary, Identify architectural patterns, Document conventions]
+    required_documents: ["AGENTS.md (already in context counts as read)", "Skills folder (if available)"]
     verification: MUST_REVIEW
     validation: principles_established
     checkpoint:

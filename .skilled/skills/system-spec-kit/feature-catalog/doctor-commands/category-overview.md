@@ -1,6 +1,6 @@
 ---
 title: "Doctor commands overview"
-description: "The seventeen doctor routers split checks by subsystem, from `/doctor:speckit` and `/doctor:skill-advisor` to `/doctor:setup`, `/doctor:install` and `/doctor:overlay`, and dispatch to their subsystem routes."
+description: "The eighteen doctor routers split checks by subsystem, from `/doctor:speckit` and `/doctor:skill-advisor` to `/doctor:setup`, `/doctor:install` and `/doctor:overlay`, and dispatch to their subsystem routes."
 trigger_phrases:
   - "doctor commands"
   - "/doctor"

@@ -1,0 +1,405 @@
+# ─────────────────────────────────────────────────────────────────
+# CREATE REPO RULE
+# ─────────────────────────────────────────────────────────────────
+role: Repo Rule Author
+purpose: Create, revise or retire a repo-local reply rule and rebuild the card that delivers it
+action: Run the decision tests, then author or retire, rebuild the cards, then verify
+
+execution_mode:
+  source: "$ARGUMENTS"
+  values: [auto, confirm]
+  default: confirm
+  router_values: { AUTONOMOUS: auto, INTERACTIVE: confirm }
+  rule: "Every step, gate and stop rule in this file runs in both modes unless it carries applies_to: auto or applies_to: confirm. Under confirm, also run every block marked applies_to: confirm at the place that carries it, skip every block marked applies_to: auto and let each mode_overrides.confirm value replace the value at the same path. Under auto, run every block marked applies_to: auto and skip every block marked applies_to: confirm."
+  checkpoint_rule: "A checkpoint shows what it names, offers its own options or checkpoint_options when it names none, and waits for the answer before the next step. A checkpoint with a condition runs only when that condition holds."
+  checkpoints: [step_1_decision_gate, step_2_prepare_destination, step_3_author, step_4_wire, step_5_verify, step_6_report]
+
+operating_mode:
+  workflow: linear
+  workflow_compliance: MANDATORY
+  workflow_execution: autonomous
+  approvals: none
+
+mode_overrides:
+  confirm:
+    operating_mode:
+      workflow: sequential_6_step
+      workflow_execution: interactive
+      approvals: step_by_step
+      tracking: progressive_task_checklists
+      validation: checkpoint_based
+      description: Executes the 6-step repo-rule workflow with an approval gate after each step that produces something a user can inspect. A decision-gate refusal is reported and ends the run; it is never offered for approval.
+
+checkpoint_options:
+  applies_to: confirm
+  approve: Continue to next step
+  review: Show detailed output from this step
+  modify: Allow user to adjust outputs before proceeding
+  abort: Cancel workflow with STATUS=CANCELLED
+  skip: Skip optional step (only for non-critical steps)
+
+development_philosophy:
+  principle: Refuse first, author rarely
+  approach: Test -> Refuse or Prepare -> Author -> Card -> Verify
+  mandate: >-
+    Most invocations end in a refusal and that is the designed outcome. A refusal that
+    names its failed test and destination is a successful run, not a failed one.
+
+skill_reference:
+  skill: sk-doc
+  mode: sk-create-repo-rule
+  skill_md: .skilled/skills/sk-doc/sk-create-repo-rule/SKILL.md
+  references:
+    decision_tests: .skilled/skills/sk-doc/sk-create-repo-rule/references/decision-tests.md
+    anatomy: .skilled/skills/sk-doc/sk-create-repo-rule/references/rule-anatomy.md
+    standards: .skilled/skills/sk-doc/sk-create-repo-rule/references/creation-standards.md
+    integration: .skilled/skills/sk-doc/sk-create-repo-rule/references/agents-md-integration.md
+  templates:
+    rule: .skilled/skills/sk-doc/sk-create-repo-rule/assets/repo-rule-template.md
+  scripts:
+    cards: .skilled/skills/sk-doc/sk-create-repo-rule/scripts/build-rule-cards.cjs
+    checker: .skilled/skills/sk-doc/sk-create-repo-rule/scripts/check-repo-rules.cjs
+
+confidence_framework:
+  thresholds:
+    high:
+      range: 80-100%
+      action: Proceed with citable source
+    medium:
+      range: 40-79%
+      action: Proceed with caution, document assumptions
+    low:
+      range: 0-39%
+      action: STOP - Ask clarification with A/B/C options
+  scoring_weights:
+    named_failure_clarity: 0.35
+    existing_owner_certainty: 0.25
+    scope_boundary_fit: 0.25
+    target_repo_resolution: 0.15
+  clarification_format: |
+    "I need clarity (confidence: [NN%]). Which approach:
+    - A) [option with brief rationale]
+    - B) [option with brief rationale]
+    - C) [option with brief rationale]"
+  escalation:
+    timebox_minutes: 10
+    failed_attempts_threshold: 2
+    action: Present options to user with current findings
+
+request_analysis_framework:
+  solution_flow:
+    - "Parse input: the behaviour requested, the operation, and the target repository"
+    - "Run the four decision tests in order and stop at the first failure"
+    - "Resolve the destination: the rules directory, and the Gate 6 fallback list in AGENTS.md"
+    - "Author: fill the template, then apply the five reader standards"
+    - "Card: scope check, then the ordering for the selected operation, ending in a card rebuild"
+    - "Verify: run the checker for structure, links, phrase collisions and card sync"
+  pre_change_validation:
+    items:
+      - "All four decision tests answered, not asserted?"
+      - "No existing rule already owns this subject?"
+      - "Scope statement admits the subject?"
+      - "Target repository has an AGENTS.md with a reply-rules gate?"
+      - "Confidence >=80%? (if not: ask)"
+    stop_conditions:
+      - Any decision test failed
+      - Scope statement excludes the subject
+      - Any item unchecked
+    stop_action: STOP and report the failed test with its destination
+
+input_contract:
+  required:
+    - create_agent_verified
+    - request
+  optional:
+    - operation
+    - rule_name
+    - target_repo
+
+user_inputs:
+  request: "[REQUEST] - what the rule should bind, in the user's words. REQUIRED."
+  operation: "[create|revise|retire] - default create."
+  rule_name: "[RULE_NAME] - required for revise and retire."
+  target_repo: "[TARGET_REPO] - marker-only, default the current repository root."
+
+field_handling:
+  request:
+    validation: non-empty; the behaviour to bind or the failure that keeps happening
+    required: true
+  operation:
+    validation: "must be one of: create, revise, retire"
+    default: create
+  rule_name:
+    validation: kebab-case, matches an existing file in the rules directory for revise and retire
+    required_when: operation is revise or retire
+    note: >-
+      Never inferred from the request text for retire. A wrong name deletes the wrong rule,
+      so an unresolved rule_name stops the run.
+  target_repo:
+    validation: a directory that exists
+    default: repository root
+    note: Resolved only from a PRE-BOUND SETUP ANSWERS marker; there is no flag for it.
+  defaults:
+    rules_dir: >-
+      The directory the rule file is written into, resolved during setup and kept with its
+      trailing slash: `.skilled/repo-rules/` when the target repository keeps a source
+      root there, otherwise `repo-rules/`. The checker probes the same two paths, in the
+      same order.
+    gate_file: AGENTS.md
+    preferred_max_lines: 160
+    ceiling_lines: 250
+
+documentation_level:
+  default: Level 1 (Baseline)
+  required_files:
+    - spec.md
+    - plan.md
+    - tasks.md
+  note: >-
+    A single rule file plus its card and Gate 6 name is Level 1 work. Escalate only when
+    the run also changes the scope statement or touches more than one repository.
+
+context_loading:
+  trigger: During setup, non-interactive resolution before step 1
+  applies_when: >-
+    The target repository already has a rules directory, so the existing reply rules, their
+    cards and the scope statement in decision-tests.md are the context every decision test
+    is answered against.
+  auto_resolution:
+    default: >-
+      Read the scope statement in decision-tests.md section 3, the Gate 6 fallback list in
+      AGENTS.md, and the frontmatter of every file in the rules directory, before running the
+      tests. Test 3 part 2 and the trigger-phrase
+      collision check are both unanswerable without the whole set.
+    on_absent: No rules directory means no prior set. Treat the set as empty.
+
+workflow_overview:
+  steps:
+    - id: step_1_decision_gate
+      purpose: Decide whether this may be a rule at all
+    - id: step_2_prepare_destination
+      purpose: Resolve the rules directory and confirm Gate 6 can reach a rule
+    - id: step_3_author
+      purpose: Fill the template and apply the reader standards
+    - id: step_4_wire
+      purpose: Scope-check, then apply the ordering for the operation and rebuild the cards
+    - id: step_5_verify
+      purpose: Prove structure, links, phrase uniqueness and card sync
+    - id: step_6_report
+      purpose: Emit the refusal, authored, revised or retired outcome
+
+workflow:
+
+  step_1_decision_gate:
+    purpose: Decide whether this may be a rule at all
+    checkpoint:
+      applies_to: confirm
+      show: "Show the four test answers. A refusal ends the run here without a checkpoint."
+    steps:
+      step_load_tests:
+        action: "Load decision-tests.md. This runs on EVERY path including retire."
+      step_run_tests:
+        action: "Apply all four tests in order: reply scope, scope boundary, four-part refusal, restraint"
+        on_fail:
+          action: "Report the failed test and the destination its section 6 names. HALT."
+          note: "This is the common outcome, not an error."
+
+  step_2_prepare_destination:
+    purpose: Ensure the destination exists
+    checkpoint:
+      applies_to: confirm
+      show: "Show the resolved rules directory and the Gate 6 fallback list."
+    steps:
+      step_check_gate:
+        action: "Resolve the rules directory and check that AGENTS.md in the target repository carries the reply-rules gate"
+        if_absent:
+          action: "HALT and escalate. Adding a gate to AGENTS.md is an operator decision, not a mode action."
+
+  step_3_author:
+    purpose: Produce or amend the rule
+    checkpoint:
+      applies_to: confirm
+      show: "Show the drafted rule, its line count and band, and the five standards verdicts."
+    steps:
+      step_fill_template:
+        action: "Fill the rule template. Ten fixed elements; aim under 160 lines, 250 is the ceiling."
+      step_apply_standards:
+        action: "Run creation-standards.md against the draft. Structure is checkable and is not the bar."
+
+  step_4_wire:
+    purpose: Make the rule reach sessions
+    checkpoint:
+      applies_to: confirm
+      show: "Show the quoted scope clause, then the Gate 6 name and pointers to be added and the card rebuild line."
+    steps:
+      step_scope_check:
+        action: "Confirm decision-tests.md section 3 In admits this rule BEFORE writing it"
+        on_fail:
+          action: "HALT. Widening the scope statement is an operator decision, not a mode action."
+      step_wire:
+        action: "Apply the ordering in agents-md-integration.md for the selected operation, then run build-rule-cards.cjs"
+        note: "create writes the file first; retire removes the Gate 6 name and pointers first. Never leave a name or card pointing at a missing file."
+
+  step_5_verify:
+    purpose: Prove the result
+    checkpoint:
+      applies_to: confirm
+      show: "Show the checker result, card sync included."
+    steps:
+      step_verify:
+        verify:
+          - "frontmatter parses as YAML"
+          - "dividers equal numbered sections"
+          - "check-repo-rules.cjs passes, card sync included"
+          - "every link resolves"
+          - "no trigger phrase collides with another rule"
+
+  step_6_report:
+    purpose: Emit the outcome
+    checkpoint:
+      applies_to: confirm
+      show: "Show the rendered outcome block before it is emitted."
+    steps:
+      step_report:
+        action: "Emit the outcome using the completion_report template for the reached terminal state"
+
+workflow_enforcement:
+  mode: strict
+  step_order: sequential_mandatory
+  skip_allowed: false
+  critical_steps:
+    step_1_decision_gate:
+      enforcement: MUST run all four tests before any drafting
+      verification: Each test has a recorded answer, not an assertion that it passed
+    step_4_wire:
+      enforcement: MUST run the scope check before writing the rule
+      verification: The excluding or admitting clause is quoted from decision-tests.md section 3
+    step_5_verify:
+      enforcement: MUST confirm the checker passes before reporting success
+      verification: Every committed card matches its rule and no card is orphaned
+
+gate_logic:
+  hard:
+    H0_write_verified:
+      description: "Command Phase 0 verification must have passed"
+      fail_action: STOP and return to the command setup phase
+    H1_required_fields:
+      description: "A request is present, and rule_name is present for revise or retire"
+      fail_action: STOP and collect missing inputs
+    H2_decision_tests:
+      description: "All four decision tests must pass before anything is written"
+      fail_action: STOP, name the failed test and its destination, and report a refusal
+    H3_gate_exists:
+      description: "AGENTS.md must carry the reply-rules gate before a rule is written"
+      fail_action: STOP and escalate. Adding the gate is an operator decision
+    H4_scope_admits:
+      description: "The reply-rule scope statement must admit the subject before the rule is written"
+      fail_action: STOP and escalate. Widening the scope statement is an operator decision
+  soft:
+    S1_length_band:
+      description: "A draft over 200 lines should say why it needs the room"
+      fail_action: Proceed with rationale recorded
+    S2_cross_references:
+      description: "Sideways links between rules default to zero"
+      fail_action: Proceed and record the reason for any link added
+
+circuit_breaker:
+  enabled: true
+  thresholds:
+    failures: 3
+    recovery_s: 60
+    success_to_close: 1
+  states:
+    CLOSED: normal operation
+    OPEN: skip optional steps, complete with warnings
+    HALF_OPEN: test single operation
+
+quality_standards:
+  structural_integrity:
+    minimum: All ten fixed elements present, dividers equal numbered sections
+    enforcement: Step 5 verifies before any success is reported
+  reader_value:
+    minimum: All five creation standards answered by reading the draft
+    enforcement: Step 3 applies them before the rule is carded
+  card_consistency:
+    minimum: Every rule has a card equal to the one it renders, and no card is orphaned
+    enforcement: Step 5 runs the checker after every create, revise or retire
+
+autonomous_execution:
+  applies_to: auto
+  principle: Execute all steps without user approval gates
+  self_validation: Verify outputs at each step before proceeding
+  error_handling: Auto-fix where possible, escalate on hard failures
+  pause_conditions:
+    - Confidence drops below 40%
+    - The operation resolved to retire without the operator naming it explicitly alongside :auto
+    - A decision test outcome is genuinely ambiguous rather than a clear pass or fail
+    - The scope statement neither clearly admits nor clearly excludes the subject
+    - Two existing rules disagree and the new rule would have to pick a side
+    - The request needs an AGENTS.md change beyond the rule's Gate 6 fallback name or a pointer
+
+interactive_execution:
+  applies_to: confirm
+  principle: Pause after each step that produces an inspectable result
+  checkpoint_display: "presentation section 6. CHECKPOINT DISPLAY"
+  user_override: User can override any automated decision at a checkpoint
+  non_negotiable:
+    - A decision-test refusal ends the run. It is reported, never offered for approval
+    - The scope check cannot be overridden at a checkpoint. Widening the scope statement is a separate operator decision
+    - Retire always displays the affected file, card, Gate 6 name and pointers before removing anything
+
+completion_report:
+  owner: presentation-contract
+  note: >-
+    Result wording lives only in create-repo-rule-presentation.txt. Render the block named
+    below for the terminal state reached; do not restate or reword it here.
+  render:
+    authored: "presentation section 7. SUCCESS OUTPUT"
+    refused: "presentation section 9. REFUSED OUTPUT"
+    retired: "presentation section 8. RETIRE OUTPUT"
+    failed: "presentation section 10. FAILURE OUTPUT"
+  status_lines:
+    authored: "STATUS=OK PATH={rule_path}"
+    refused: "STATUS=OK ACTION=refused TEST={failed_test}"
+    retired: "STATUS=OK ACTION=retired"
+    failed: "STATUS=FAIL ERROR=\"{error_message}\""
+
+error_recovery:
+  no_gate_in_target:
+    action: HALT and escalate. The target AGENTS.md has no reply-rules gate to name the rule in
+    fallback: Report the missing target repository path and stop
+  scope_statement_excludes:
+    action: HALT and escalate to the operator with the excluding clause quoted
+    fallback: Never widen the scope statement autonomously
+  trigger_phrase_collision:
+    action: Propose a replacement phrase and re-check it against every rule file
+    fallback: Ask the operator to choose the phrasing
+  draft_over_length_band:
+    action: Remove a section rather than compressing every line
+    fallback: Report the band and ask whether the room is justified
+  card_drift_after_wire:
+    action: Run build-rule-cards.cjs, then rerun the checker
+    fallback: Report which cards are missing, stale or orphaned
+  write_failure:
+    action: Check permissions, retry once
+    fallback: Display the drafted rule for manual save
+
+termination:
+  after_step: 6
+  message: Repo rule workflow complete.
+  next_steps:
+    owner: presentation-contract
+    render: "presentation section 11. NEXT STEPS"
+
+rules:
+  required:
+    - "Run the decision tests before authoring, on every path"
+    - "Rebuild the cards in the same change as any rule edit"
+    - "Quote title and description in frontmatter"
+    - "Name the failed test and the destination on every refusal"
+  forbidden:
+    - "Editing AGENTS.md beyond adding or removing the rule's Gate 6 fallback name or a pointer"
+    - "Widening the reply-rule scope statement without an operator decision"
+    - "Writing a reply rule for content that governs a specific action or binds as a hard blocker"
+    - "Editing a card by hand"
+    - "Reporting a refusal as a failure"

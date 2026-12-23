@@ -2,7 +2,7 @@
 name: sk-design-md-generator
 description: "Extracts a live website's real CSS into a v3 Style Reference DESIGN.md via an embedded extract-write-validate pipeline."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 1.2.1.0
+version: 1.2.2.0
 ---
 
 # Design System Extractor (md-generator)

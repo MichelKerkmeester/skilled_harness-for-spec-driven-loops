@@ -10,7 +10,7 @@ This file says how the run in this folder was produced and where its limits are.
 | Requests | The three mode requests and three tie-break requests from the hub's routing plan, unchanged |
 | Stage one | `.skilled/skills/system-skill-advisor/runtime/scripts/skill_advisor.py`, default threshold |
 | Stage two | `.skilled/bin/compiled-route.cjs`, the hub's compiled front door, with no runtime flag set |
-| Machine record | [`skill-benchmark-report.json`](./skill-benchmark-report.json) |
+| Machine record | [`results.csv`](./results.csv), derived from `skill-benchmark-report.json`, which git ignores |
 | Curated result set | [`results.csv`](./results.csv) |
 
 ## Method

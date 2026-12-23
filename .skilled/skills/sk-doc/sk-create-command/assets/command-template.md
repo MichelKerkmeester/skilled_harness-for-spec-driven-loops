@@ -8,7 +8,7 @@ trigger_phrases:
   - "argument hint patterns"
 importance_tier: normal
 contextType: general
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Command Template - OpenCode Slash Commands
@@ -844,10 +844,11 @@ The memory, speckit, create, doctor, and deep command families split each comman
 - The router contains a **Presentation Boundary** section naming what lives only in the presentation asset. It must contain no inline startup-question wording, dashboard templates, or result templates. The split is behavior-preserving, so relocate display content and never change routing semantics.
 - In `allowed-tools`, MCP tools use the fully-qualified `mcp__<server>__<tool>` form (e.g. `mcp__code_mode__call_tool_chain`), matching the `opencode.json` MCP namespace. Bare tool IDs (e.g. `advisor_recommend`) belong in instruction prose, never in `allowed-tools`.
 
-**Workflow-backed families (speckit, create, deep)** additionally own `:auto` / `:confirm` workflow YAML that the router routes modes to:
+**Workflow-backed families (speckit, create, deep)** additionally own one workflow YAML that resolves `:auto` and `:confirm` through its `execution_mode` block. Other workflow-backed families own one file per mode:
 
 | Asset | Owns |
 |-------|------|
+| `assets/<ns>-<command>.yaml` | Both modes in the one-file families: shared steps, plus blocks marked `applies_to`. |
 | `assets/<ns>-<command>-auto.yaml` | Autonomous-mode workflow: steps, agent dispatch, artifact writes. |
 | `assets/<ns>-<command>-confirm.yaml` | Interactive-mode workflow. |
 
@@ -855,7 +856,7 @@ The **memory** and **doctor** families have NO workflow YAML. Their routers disp
 
 **Canonical router shape (first-class standard).** Every router uses one canonical, numbered section vocabulary of full integers, in this order: **`## 1. ROUTER CONTRACT`**, **`## 2. OWNED ASSETS`**, **`## 3. MODE ROUTING`**, **`## 4. EXECUTION TARGETS`**, **`## 5. PRESENTATION BOUNDARY`**, **`## 6. WORKFLOW SUMMARY`**. The blocking core is only `Owned Assets` plus `Presentation Boundary`, and the other four are recommended and surface as non-blocking warnings when absent. Variants differ by hand-off only, not by required sections:
 
-- **Workflow-YAML-backed** routers route modes into `-auto.yaml` / `-confirm.yaml`.
+- **Workflow-YAML-backed** routers route modes into `-auto.yaml` / `-confirm.yaml`, or into one file that resolves both modes.
 - **Direct-dispatch-script** routers dispatch straight to tools and scripts and may leave the recommended sections as warnings.
 - **Compiled-stub** commands carry a `render-command-contract` marker and are exempt from section requirements (retained variant, no command currently uses it).
 

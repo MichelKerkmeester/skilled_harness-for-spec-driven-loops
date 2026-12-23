@@ -1,7 +1,7 @@
 ---
 title: "BOT-095 -- The seven main screens captured by hand from a real terminal window"
-description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its published picture holds, and that the seven pictures land in the skill's capture set under the window- prefix the set's index gives a real-window shot."
-version: 1.0.11.0
+description: "This scenario proves that the seven main screens of the terminal screen can be shot by hand from a 140 by 40 macOS Terminal window, that each of the seven frames holds the rows its headless frame holds, and that the seven pictures are kept in a folder outside the repository under the window- prefix."
+version: 1.0.12.0
 ---
 
 # BOT-095 -- The seven main screens captured by hand from a real terminal window
@@ -12,15 +12,15 @@ This document is the execution contract for `BOT-095`. It names the seven screen
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and makes a throwaway world with two bots: a chat bot and an asking bot whose prompt carries the decision marker. The block parks one needs-you item with the asking bot and sends `hello` to the chat bot, so the screens it draws hold the rows the published pictures hold: one needs-you group on Activity, one open item on Inbox and a two message chat. The block then draws seven frames headless, each in a private tmux server at 140 columns by 40 rows, and greps each saved frame for the words that make it that screen. Six of the seven run against the world. The first-run frame runs against a second, empty checkout whose bots folder holds nothing, because that page is drawn only while the repository defines no bot.
+The operator builds the release binary and makes a throwaway world with two bots: a chat bot and an asking bot whose prompt carries the decision marker. The block parks one needs-you item with the asking bot and sends `hello` to the chat bot, so the screens it draws hold known rows: one needs-you group on Activity, one open item on Inbox and a two message chat. The block then draws seven frames headless, each in a private tmux server at 140 columns by 40 rows, and greps each saved frame for the words that make it that screen. Six of the seven run against the world. The first-run frame runs against a second, empty checkout whose bots folder holds nothing, because that page is drawn only while the repository defines no bot.
 
-The operator then takes the same seven screens by hand in a macOS Terminal window at the same size and shoots each window with `screencapture`. These are the pictures the build waived: an unattended run never opens or drives the operator's own terminal windows, so the only way they exist is an operator at the machine. The last turn copies the seven into the skill's capture set, and only if the operator wants them published.
+The operator then takes the same seven screens by hand in a macOS Terminal window at the same size and shoots each window with `screencapture`. These are the pictures the build waived: an unattended run never opens or drives the operator's own terminal windows, so the only way they exist is an operator at the machine. The last turn copies the seven to a folder of the operator's own, because the repository tracks one contact sheet and no single capture.
 
 Under the frames the block runs one binary against two worlds. `pui` draws the world's checkout with its own state root pinned inside the world, and `pui_empty` draws the empty checkout with a state root of its own, so the first-run page is never drawn beside a bot that exists.
 
 ### Why This Matters
 
-The build's capture set holds 129 desktop frames and 16 phone frames drawn from a fixed payload, and none of them is a real window. A real window is the only place the set's own font, its own line height and its own colour rendering are on show, so a set without one cannot say what the screen looks like on the machine the operator actually uses. The seven window shots were waived for one reason: a run that opens a Terminal window drives the operator's session, and a run that sizes and shoots a window reaches into a desktop no agent should touch. A waiver is not a substitute for the picture. It moves the picture to the one actor allowed to take it.
+The skill's contact sheet is drawn from a fixed payload, and none of its frames is a real window. A real window is the only place the machine's own font, line height and colour rendering are on show, so the sheet cannot say what the screen looks like on the machine the operator actually uses. The seven window shots were waived for one reason: a run that opens a Terminal window drives the operator's session, and a run that sizes and shoots a window reaches into a desktop no agent should touch. A waiver is not a substitute for the picture. It moves the picture to the one actor allowed to take it.
 
 Taking it by hand costs a second check, because a hand-taken picture can be of the wrong screen, the wrong size or a frame that never settled. So the block draws the same seven frames headless first and greps each for the words that make it that screen. The operator then holds the window picture against a frame whose rows are already known, and the picture stops being a matter of memory.
 
@@ -28,11 +28,11 @@ Taking it by hand costs a second check, because a hand-taken picture can be of t
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the seven main screens can be shot by hand at 140 by 40 from a real Terminal window, that each headless frame holds the rows its screen must draw, and that the seven window pictures land in the capture set under the `window-` prefix.
+- Objective: Prove the seven main screens can be shot by hand at 140 by 40 from a real Terminal window, that each headless frame holds the rows its screen must draw, and that the seven window pictures are kept outside the repository under the `window-` prefix.
 - Real user request: `Take the seven window shots the build skipped, by hand, and show me the seven screens they are pictures of.`
 - Prompt: `Take the seven window shots the build skipped, by hand, and show me the seven screens they are pictures of.`
-- Expected execution process: build the release binary, make the throwaway world with the chat bot and the asking bot, park one needs-you item and send `hello`, draw the seven frames headless in a private tmux server at 140 by 40 and grep each, then open a 140 by 40 Terminal window and shoot each of the seven by hand, count the seven pictures and hold each against its headless frame, then copy them into the skill's capture set if they are to be published.
-- Expected signals: `exit=0` from the build with the world path printed. `run exit=5` with the line that says the run waits on a decision, and `chat exit=0`. A count of 1 or more and `exit=0` from each of the seven greps. `140` and `40` from the two `tput` lines. Seven files named `window-<nn>-<name>.png` under `$SHOTS`, and `7` from the count line. Each picture's rows equal to its text file's rows, and the same seven files in `terminal-screen/desktop/` after the copy.
+- Expected execution process: build the release binary, make the throwaway world with the chat bot and the asking bot, park one needs-you item and send `hello`, draw the seven frames headless in a private tmux server at 140 by 40 and grep each, then open a 140 by 40 Terminal window and shoot each of the seven by hand, count the seven pictures and hold each against its headless frame, then copy them to a folder outside the repository.
+- Expected signals: `exit=0` from the build with the world path printed. `run exit=5` with the line that says the run waits on a decision, and `chat exit=0`. A count of 1 or more and `exit=0` from each of the seven greps. `140` and `40` from the two `tput` lines. Seven files named `window-<nn>-<name>.png` under `$SHOTS`, and `7` from the count line. Each picture's rows equal to its text file's rows, and the same seven files in `$KEEP` after the copy.
 - Desired user-visible outcome: the operator holds seven pictures of a real terminal window, one per main screen, each held against a frame whose rows are already known.
 - Pass/fail: PASS when each of the seven headless greps prints 1 or more and the operator's seven window pictures exist and show the same rows as their text files. FAIL when a grep prints 0, a frame was still loading at capture, a picture is of another screen or another size or a frame that never settled, or a picture is missing. A run with no window records the operator turns SKIP with the blocker `operator window only` and the headless part as its own result.
 
@@ -50,7 +50,7 @@ Taking it by hand costs a second check, because a hand-taken picture can be of t
 
 > **Executor stand-in.** `EXECUTOR=stub`, the default, puts the shipped test executor first on `PATH`, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model: the asking bot parks on its decision line and the chat bot answers `stub done`. `EXECUTOR=pi` gives the chat bot `runtime: {kind: cli-pi, model: opencode-go/deepseek-v4.1-flash}` with the budget line the live chat scenario carries, leaves `HOME` exactly as it is so the child authenticates from the operator's own Pi config, and prints the three `pi` preconditions before the park. The asking bot stays on the stub either way, so the parked item is one frame whatever the chat bot's route is. Under `pi` the world's `PATH` also carries the `pi` binary's own folder, because a send inherits that `PATH` and would not find the command otherwise.
 
-> **The size is exact.** Every headless frame and every window shot is 140 columns by 40 rows, which is the grid the published pictures were taken at. A window one column or one row away draws a neighbouring layout and is not the same picture.
+> **The size is exact.** Every headless frame and every window shot is 140 columns by 40 rows, which is the grid the headless frames are drawn at. A window one column or one row away draws a neighbouring layout and is not the same picture.
 
 > **Two shells.** Turn 2 runs the screen in the 140 by 40 window and the `screencapture` line in a second terminal, because the window is busy drawing the frame. The second shell sets `SHOTS` to the path step 3 prints, since it inherits nothing from the first.
 
@@ -195,7 +195,7 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 ### Turn 1 -- a 140 by 40 window reports its own size
 
 - Action: open a new macOS Terminal window, set its profile to 140 columns by 40 rows, and run `tput cols` and then `tput lines`.
-- Expected: the two lines read `140` and `40`, so the window draws at the grid the published pictures were taken at.
+- Expected: the two lines read `140` and `40`, so the window draws at the grid the headless frames were drawn at.
 - Expected: `echo "$TERM"` names a colour terminal such as `xterm-256color`, because a `dumb` terminal draws the mono frame and the picture would then not be the frame beside it.
 
 ### Turn 2 -- each of the seven screens is drawn in the window and shot
@@ -215,11 +215,11 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 - Expected: the status bar names the keys of the zone that holds them, taken from the key table rather than from a fixed list, so the page's labels lead on the frames shot on the page, the bots panel's `Enter open` leads on the frame shot after `Tab`, and `Ctrl+D exit` stands last on all seven.
 - Expected: a picture that holds `Loading …` or a frame that moved is the one failure this turn exists to catch, and its screen is taken again.
 
-### Turn 4 -- the seven are copied into the capture set only if they are to be published
+### Turn 4 -- the seven are kept outside the repository
 
-- Action: only if the operator wants them in the set, run `cp "$SHOTS"/window-*.png "$REPO_ROOT/.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/desktop/"`.
-- Expected: the copy exits `0` and that folder lists the seven beside the emulated frames, each name keeping the `window-` prefix the set's index gives a real-window shot.
-- Expected: nothing else in the set changes, and the operator decides whether the set's index is to name the seven, because the copy alone does not.
+- Action: run `KEEP="$HOME/Pictures/bots-window-captures"`, then `mkdir -p "$KEEP" && cp "$SHOTS"/window-*.png "$KEEP"/`.
+- Expected: the copy exits `0` and that folder lists the seven, each name keeping its `window-` prefix.
+- Expected: `git -C "$REPO_ROOT" status --short` names no new picture. The repository keeps one contact sheet, which is drawn again from a capture run and never from these shots.
 
 ### Expected
 
@@ -233,7 +233,7 @@ rm -rf "$W" && unset -f penv penv_empty pbots pui pui_empty
 - The `27-chat-rows` frame holds the open-bot tab row on the page's first row, over two turns, each with a head row that carries its time and its speaker, `You` above `hello` and the bot's own name above the reply. The reply draws no mark before its words, and is `stub done` under stub and a non-empty model reply under pi.
 - The `40-overlay-approval` frame holds the card's head naming the bot and the ask's kind, the question and its numbered replies, the first of them `1  Approve once`, each drawn as its number, two spaces and its label with no dot after the number. The `42-overlay-typing` frame holds the same card with the typed answer row added under the replies and the card's status line naming what the next `Enter` does.
 - Turn 1 prints `140` and `40`, turn 3 prints `7`, and each picture holds the rows of its text file.
-- The copy prints `exit=0` and the seven files stand in `terminal-screen/desktop/` with their `window-` prefix.
+- The copy exits `0` and the seven files stand in `$KEEP` with their `window-` prefix.
 
 ### Evidence
 
@@ -241,7 +241,7 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 
 ### Pass / Fail
 
-- **Pass**: each of the seven headless greps prints 1 or more, the window reports 140 by 40, the seven `window-` pictures exist and each holds the rows of its text file, and the copy lands them in the set when the operator publishes them.
+- **Pass**: each of the seven headless greps prints 1 or more, the window reports 140 by 40, the seven `window-` pictures exist and each holds the rows of its text file, and the copy lands them in `$KEEP`.
 - **Fail**: a grep prints 0, a frame was still loading at capture, a picture holds another screen or another size or a frame that never settled, a picture is missing, or a picture differs from the frame its grep proved.
 - **Skip**: a run with no window (an agent runner) records step 3 as its own result and marks turns 1 to 4 SKIP with the blocker `operator window only`, because a runner never drives the operator's windows.
 - **Skip**: only when `cargo` is missing, when the release binary fails to build, when `tmux` is not on `PATH`, or when the screen refuses to start, naming the missing piece as the blocker and the environment as the cause.
@@ -282,9 +282,9 @@ Copy the seven text files and the count and exit each grep printed. Copy the sev
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs` | `TITLE` at 27, `NO_BOT` at 30 and `first_run_body` at 113, the page the empty world draws |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | `card_line` at 64 draws the card's head, its question and its replies, and `kind_word` at 31 names the ask's kind |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay.rs` | `card_content` at 629 and `replies` at 360 build the card's numbered reply rows and its status line |
-| `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md` | The seven shot names, the 140x40 grid they were taken at and the `window-` prefix a real-window shot takes |
+| `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md` | The contact sheet, the captures it shows and how to take it again |
 
-The seven real-window shots these turns close are waived by [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/decision-record.md:133] under [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/decision-record.md:173], which leaves the pictures to the operator's own hands. The `window-` prefix and the folder a real-window shot sits in are [SOURCE: .skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md:21]. The 140x40 grid of the published set is [SOURCE: .skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md:37].
+The seven real-window shots these turns close are waived by [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/008-screen-captures/decision-record.md:133] under [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/decision-record.md:173], which leaves the pictures to the operator's own hands. The rule that one contact sheet is the only tracked picture is in `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`.
 
 ---
 

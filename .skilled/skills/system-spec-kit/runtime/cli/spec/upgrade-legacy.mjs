@@ -121,7 +121,8 @@ const VALIDATE_CHILD = {
   encoding: 'utf8',
   maxBuffer: 64 * 1024 * 1024,
   timeout: 5 * 60 * 1000,
-  env: { ...process.env, SPECKIT_DRAFT_AUTO_REPAIR: '0' },
+  // Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
+  env: { ...process.env, SPECKIT_DRAFT_AUTO_REPAIR: '0', TSX_TSCONFIG_PATH: path.join(SKILL_ROOT, 'tsconfig.json') },
 };
 
 // A repair step can walk a whole tree and take minutes doing it, so it gets an

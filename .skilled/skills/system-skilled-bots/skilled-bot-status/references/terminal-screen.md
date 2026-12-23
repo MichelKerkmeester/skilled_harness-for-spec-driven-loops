@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.0.4.0
+version: 2.0.5.0
 ---
 
 # Bots Terminal Screen
@@ -376,6 +376,6 @@ The phone picture set uses 46x36 portrait and 92x12 landscape grids; the 92x12 l
 
 - The crate README at `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md`: build, flags, keys, exit codes and the screen look.
 - The design reference at `.skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md`: tokens, roles, components and the ruled frame.
-- The screenshot index at `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`: every published capture and how it was taken.
+- The screenshot index at `.skilled/skills/system-skilled-bots/assets/screenshots/terminal-screen/index.md`: the contact sheet of the main screens and how to take it again.
 - The manual testing playbook at `.skilled/skills/system-skilled-bots/manual-testing-playbook/terminal-screen/`: one scenario per screen behavior.
 - The user guide section 6 at `.skilled/skills/system-skilled-bots/USER-GUIDE.md`: the operator's walkthrough of the terminal app.

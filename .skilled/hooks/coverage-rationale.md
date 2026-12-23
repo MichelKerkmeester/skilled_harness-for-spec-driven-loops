@@ -86,9 +86,9 @@ The advisory runs where the runtime has native MCP config to scan. Vibe has no n
 
 Codex's rollout holds the same answered `request_user_input` calls a `PostToolUse` hook would see, and `sweep-codex.mjs` copies them into the queue when a save runs. A live hook would add another mapping to keep in step with that sweep, and its only gain is a live pending-answer reminder. Without a save, neither path writes a record. The pending-answer reminder reaches the operator on Claude, OpenCode and Pi.
 
-### `git-preflight`: covered on all five runtimes
+### `git-preflight`: covered on all but Vibe
 
-Claude and Codex share the `shared/` adapter. OpenCode, Pi and Vibe carry runtime-native subfolders.
+Claude and Codex share the `shared/` adapter. OpenCode and Pi carry runtime-native subfolders. Vibe runs no preflight advisory, so its rules stay in the sk-git skill docs.
 
 ### `git-message-gate`: covered on all five runtimes
 

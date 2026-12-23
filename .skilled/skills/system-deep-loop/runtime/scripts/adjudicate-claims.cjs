@@ -11,7 +11,7 @@
 // as the mode event append CLI does, and the in-process loader below covers a test
 // process that calls the exported function directly.
 
-const TSX_LOADER = require.resolve('tsx');
+const TSX_LOADER = require.resolve('./tsx-loader.mjs');
 const isTsxLoaded = process.env.DEEP_LOOP_TSX_LOADED === '1';
 
 function runTsxBootstrap() {
@@ -93,7 +93,7 @@ const SEVERITIES = new Set(['p0', 'p1']);
 function ensureTypeScriptLoader() {
   if (isTsxLoaded) return;
   try {
-    require('tsx/esm/api').register();
+    require('tsx/esm/api').register({ tsconfig: require('./runtime-bootstrap.cjs').TSX_TSCONFIG });
   } catch {
     // The dynamic import below reports the actionable failure.
   }

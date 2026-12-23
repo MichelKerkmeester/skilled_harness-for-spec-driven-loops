@@ -62,6 +62,8 @@ make_temp_repo() {
   cp "$SOURCE_SCRIPT_TEMPLATES_DIR/inline-gate-renderer.ts" "$temp_repo/.skilled/skills/system-spec-kit/runtime/cli/templates/inline-gate-renderer.ts"
   cp "$SOURCE_LIB_DIR/esm-entry.ts" "$temp_repo/.skilled/skills/system-spec-kit/runtime/cli/lib/esm-entry.ts"
   ln -s "$SOURCE_SKILL_ROOT/node_modules" "$temp_repo/.skilled/skills/system-spec-kit/node_modules"
+  # The renderer names this file for tsx, which refuses to start when it is missing.
+  cp "$SOURCE_SKILL_ROOT/tsconfig.json" "$temp_repo/.skilled/skills/system-spec-kit/tsconfig.json"
   printf '{ "type": "module" }\n' > "$temp_repo/.skilled/skills/system-spec-kit/runtime/cli/package.json"
 
   cp -R "$SOURCE_TEMPLATES_DIR"/. "$temp_repo/.skilled/skills/system-spec-kit/templates/"

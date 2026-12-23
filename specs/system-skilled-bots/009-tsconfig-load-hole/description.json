@@ -1,0 +1,28 @@
+{
+  "specFolder": "system-skilled-bots/009-tsconfig-load-hole",
+  "description": "Load bots code without the settings of the target repository, and keep the reason of a refused start in the run record",
+  "keywords": [
+    "load",
+    "bots",
+    "code",
+    "without",
+    "settings",
+    "target",
+    "repository",
+    "keep",
+    "reason",
+    "refused",
+    "start",
+    "run",
+    "record"
+  ],
+  "lastUpdated": "2026-12-22T21:01:20.441Z",
+  "specId": "009",
+  "folderSlug": "tsconfig-load-hole",
+  "parentChain": [
+    "system-skilled-bots"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

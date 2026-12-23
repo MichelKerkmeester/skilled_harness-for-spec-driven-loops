@@ -7,7 +7,7 @@ trigger_phrases:
   - "laneBreakdown"
   - "attribution metadata"
   - "why_recommended"
-version: 0.8.5.0
+version: 0.8.6.0
 ---
 
 # Lane Contribution Attribution
@@ -55,5 +55,4 @@ The same opt-in response also includes `why_recommended`, a prompt-safe explanat
 Related references:
 
 - [01-lane-fusion.md](../../feature-catalog/scorer-fusion/lane-fusion.md).
-- [05-ablation.md](./ablation.md).
 - [`cli-surface/advisor-recommend.md`](../../feature-catalog/cli-surface/advisor-recommend.md).

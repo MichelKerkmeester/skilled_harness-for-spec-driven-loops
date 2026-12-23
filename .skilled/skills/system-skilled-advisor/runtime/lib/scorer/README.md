@@ -20,7 +20,7 @@ Current state:
 - Defines scorer types, constants and configurable weights.
 - Separates lane registration and lane implementations from fusion and projection.
 - Canonicalizes narrow command/skill alias groups before campaign scoring compares expected and actual routes.
-- Supports attribution and ablation helpers for advisor quality checks.
+- Supports attribution helpers for advisor quality checks.
 
 ---
 
@@ -28,7 +28,6 @@ Current state:
 
 ```text
 scorer/
-+-- ablation.ts              # Scorer ablation helpers
 +-- age-policy.ts            # Age-aware ranking policy
 +-- aliases.ts               # Narrow command/skill alias canonicalization
 +-- ambiguity.ts             # Ambiguity detection and handling
@@ -69,7 +68,7 @@ scorer/
 
 | Boundary | Rule |
 |---|---|
-| Imports | May import derived metadata, corpus weighting and schema types needed for scoring. |
+| Imports | May import derived metadata and schema types needed for scoring. |
 | Exports | Export scorer functions and types, not handler response formatting. |
 | Ownership | Put scoring and attribution here. Put prompt-safe rendering in `../render.ts` and handler orchestration in `../../handlers/`. |
 | Aliases | Keep command/skill aliases fixed and explicit. Do not use fuzzy or prefix matching. |

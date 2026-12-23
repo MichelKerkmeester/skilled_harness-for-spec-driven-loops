@@ -10,7 +10,7 @@ trigger_phrases:
   - "minimax dispatch scaffold"
 importance_tier: normal
 contextType: implementation
-version: 1.4.18.0
+version: 1.4.19.0
 ---
 
 # OpenCode CLI - Prompt Templates
@@ -476,7 +476,7 @@ The calling AI extracts this block via regex
 and feeds it to generate-context.js.
 ```
 
-Valid JSON can still be rejected after normalization. File-backed handbacks skip stateless alignment and `QUALITY_GATE_ABORT`, but thin payloads fail with `INSUFFICIENT_CONTEXT_ABORT` and cross-spec payloads fail with `CONTAMINATION_GATE_ABORT`.
+Valid JSON can still be rejected after normalization. Thin payloads fail with `INSUFFICIENT_CONTEXT_ABORT` and payloads with a very low quality score fail with `QUALITY_GATE_ABORT`. No gate rejects content from another packet, so check that the payload covers only the target packet before you save it.
 
 Minimum viable payload: a specific `sessionSummary`, at least one meaningful `recent_context` / `recentContext` entry or equivalent observation, and `FILES` entries with a descriptive `DESCRIPTION`. Add `ACTION`, `MODIFICATION_MAGNITUDE`, and `_provenance` when known.
 

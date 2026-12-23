@@ -40,6 +40,8 @@ const REPO = process.cwd();
 const VALIDATE = '.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh';
 const BACKFILL = '.skilled/skills/system-spec-kit/runtime/cli/graph/backfill-graph-metadata.ts';
 const TSX_LOADER = './.skilled/skills/system-spec-kit/node_modules/tsx/dist/loader.mjs';
+// Without a named tsconfig, tsx reads the one of the current folder, whose paths can map a package to that folder's code.
+const TSX_TSCONFIG = './.skilled/skills/system-spec-kit/tsconfig.json';
 
 // Each packet is validated by its own process and nothing is shared between
 // them, so the wall-clock cost is a scheduling problem rather than a real one.
@@ -597,7 +599,7 @@ function fixRecordedLocation(folder) {
 
 async function rederive(folder) {
   try {
-    await run('node', ['--import', TSX_LOADER, BACKFILL, folder], CHILD);
+    await run('node', ['--import', TSX_LOADER, BACKFILL, folder], { ...CHILD, env: { ...process.env, TSX_TSCONFIG_PATH: TSX_TSCONFIG } });
     return null;
   } catch (err) {
     return childFailure(err);

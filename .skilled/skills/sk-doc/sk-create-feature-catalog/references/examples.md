@@ -9,7 +9,7 @@ trigger_phrases:
   - "worked feature catalog"
 importance_tier: normal
 contextType: implementation
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Feature Catalog Examples - Live Catalog Walkthrough
@@ -44,7 +44,7 @@ feature-catalog/
 │   ├── advisor-status.md
 │   └── ...
 ├── daemon-and-freshness/     # watcher.md, lease.md, lifecycle.md, ...
-├── auto-indexing/            # sanitizer.md, derived-extraction.md, ...
+├── auto-indexing/            # sanitizer.md, doc-frontmatter-harvest.md, ...
 ├── scorer-fusion/
 ├── lifecycle-routing/
 ├── hooks-and-plugin/
