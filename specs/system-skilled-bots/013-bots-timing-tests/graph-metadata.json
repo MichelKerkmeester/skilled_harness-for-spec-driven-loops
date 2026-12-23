@@ -32,7 +32,7 @@
       "runtime"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "The workflow Bots Runtime Tests failed on three pushes to `main` in a row on 2026-12-23, each time on one test that passes on a quiet computer",
     "created_at": "2026-12-23T20:06:19Z",
-    "last_save_at": "2026-12-23T20:33:04.668Z",
+    "last_save_at": "2026-12-23T21:13:56.310Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -53,13 +53,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f27f542ac2be22fc20920dc3a99d429574284f69be19fd7f026b7a766ba08ebe",
+    "source_fingerprint": "sha256:7d671b479e3a6ae0a83626e6ef107a54229939465053b22a0c4e6bd956c2590a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0eb1075f491827d4adfd3731c22be8b57eddef3951a606706526af5501501387",
+      "spec.md": "843b6f4a471f088258664e07947b4c8d1efa776caafbaf16b73460fd965f5756",
       "plan.md": "c24ce0278ad6b7135539be97df936742c17b17fe4f30d4873565044d3fe03793",
       "tasks.md": "9729edc96a9d407872391d939ca2130e3c4e204622f408b1c9b9d540acca7ddc",
-      "implementation-summary.md": "a5cfd17fd71e6fbb8bc529814ac590b4c6794809e15e2b035a7d4bac842184b8"
+      "implementation-summary.md": "4a131423af5732ee0a835615d0c62ff81791f5063d5759f0c184a785b678cc2b"
     },
     "last_active_child_id": null,
     "last_active_at": null
