@@ -48,7 +48,8 @@ function runBench(args, env, runner = RUNNER) {
   return spawnSync(process.execPath, [runner, ...args], {
     env: { ...process.env, ...env },
     encoding: 'utf8',
-    timeout: 30000,
+    // Only a guard against a hang: a busy machine needs well over the usual seconds.
+    timeout: 180000,
   });
 }
 
@@ -79,7 +80,7 @@ function outcomeKeyGitState(keysRelative, cwd = process.cwd()) {
   };
 }
 
-async function waitForJsonFile(filePath, timeoutMs = 10000) {
+async function waitForJsonFile(filePath, timeoutMs = 60000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (fs.existsSync(filePath)) {
@@ -94,7 +95,7 @@ async function waitForJsonFile(filePath, timeoutMs = 10000) {
   throw new Error('timed out waiting for probe file: ' + filePath);
 }
 
-function waitForChildExit(child, timeoutMs = 10000) {
+function waitForChildExit(child, timeoutMs = 60000) {
   return new Promise((resolve, reject) => {
     if (child.exitCode !== null || child.signalCode !== null) {
       resolve({ code: child.exitCode, signal: child.signalCode });

@@ -348,33 +348,6 @@ function refusals() {
   );
   assert.match(fs.readFileSync(setupAfter, 'utf8'), /setup-created\.txt/);
 
-  // Setup and checks learn the sandbox mode, so a scenario can skip a browser that cannot start inside it.
-  const sandboxProbe = writeScenario(dir, 'sandbox-probe.md', {
-    runtimes: ['claude-code'],
-    setup: ['printf %s "$CONVERSATION_SANDBOX" > sandbox-at-setup'],
-    turns: [{
-      send: 'hello',
-      delay_ms: 0,
-      check: 'test "$(cat sandbox-at-setup)" = "$CONVERSATION_SANDBOX" && printf "sandbox=%s\\n" "$CONVERSATION_SANDBOX"',
-    }],
-  });
-  for (const [flags, expected] of [[['--no-sandbox'], 'off'], [[], null]]) {
-    const probeOut = path.join(dir, `sandbox-probe-out-${expected || 'default'}`);
-    const probe = runCli([
-      '--scenario', sandboxProbe,
-      '--runtime', 'fake',
-      '--out', probeOut,
-      '--repo-root', repo,
-      '--scratch', path.join(dir, `sandbox-probe-scratch-${expected || 'default'}`),
-      ...flags,
-    ]);
-    assert.strictEqual(probe.code, 0, probe.stderr);
-    const probeResult = readResult(probeOut, 'fake');
-    const observed = fs.readFileSync(path.join(probeOut, 'fake', 'checkpoints.tsv'), 'utf8');
-    assert.match(observed, new RegExp(`sandbox=${expected || probeResult.sandbox}`), 'setup and check see the recorded sandbox mode');
-    if (expected) assert.strictEqual(probeResult.sandbox, expected);
-  }
-
   const escapingSetup = writeScenario(dir, 'escaping-setup.md', {
     runtimes: ['claude-code'],
     setup: ['ln -s /tmp specs'],
@@ -407,6 +380,40 @@ function refusals() {
     '{"verdict":"PASS"}\n',
     'a refusal leaves the previous evidence alone',
   );
+}
+
+/**
+ * Setup and checks learn the sandbox mode, so a scenario can skip a browser that cannot start
+ * inside it. The conversation runs to its verdict, so this group needs tmux.
+ */
+function sandboxModeReachesSetup() {
+  const dir = tempDir('sandbox-probe');
+  const repo = makeRepo('sandbox-probe-repo');
+  const sandboxProbe = writeScenario(dir, 'sandbox-probe.md', {
+    runtimes: ['claude-code'],
+    setup: ['printf %s "$CONVERSATION_SANDBOX" > sandbox-at-setup'],
+    turns: [{
+      send: 'hello',
+      delay_ms: 0,
+      check: 'test "$(cat sandbox-at-setup)" = "$CONVERSATION_SANDBOX" && printf "sandbox=%s\\n" "$CONVERSATION_SANDBOX"',
+    }],
+  });
+  for (const [flags, expected] of [[['--no-sandbox'], 'off'], [[], null]]) {
+    const probeOut = path.join(dir, `sandbox-probe-out-${expected || 'default'}`);
+    const probe = runCli([
+      '--scenario', sandboxProbe,
+      '--runtime', 'fake',
+      '--out', probeOut,
+      '--repo-root', repo,
+      '--scratch', path.join(dir, `sandbox-probe-scratch-${expected || 'default'}`),
+      ...flags,
+    ]);
+    assert.strictEqual(probe.code, 0, probe.stderr);
+    const probeResult = readResult(probeOut, 'fake');
+    const observed = fs.readFileSync(path.join(probeOut, 'fake', 'checkpoints.tsv'), 'utf8');
+    assert.match(observed, new RegExp(`sandbox=${expected || probeResult.sandbox}`), 'setup and check see the recorded sandbox mode');
+    if (expected) assert.strictEqual(probeResult.sandbox, expected);
+  }
 }
 
 /** A setup skip records the blocker and evidence without starting the fake subject. */
@@ -2230,7 +2237,9 @@ async function sigintCleansUp() {
 
   await waitFor(() => subjectProcesses(path.basename(dir)).length > 0, 30000, 'the subject to start');
   const socket = `conv-${child.pid}-fake`;
-  assert.strictEqual(socketAlive(socket), true, 'the subject runs on its private socket');
+  // The tmux command that starts the subject already carries its name, so the process can show up
+  // a moment before the server answers.
+  await waitFor(() => socketAlive(socket), 30000, 'the subject to run on its private socket');
 
   child.kill('SIGINT');
   const code = await new Promise((resolve) => {
@@ -2380,6 +2389,7 @@ async function runSuite() {
   await group('multi-runtime guards before side effects', multiRuntimeGuardsBeforeSideEffects);
   await group('setup SIGINT cleans up', setupSigintCleansUp);
   if (hasTmux) {
+    await group('sandbox mode reaches setup', sandboxModeReachesSetup);
     await group('fake subject conversation', fakeSubjectRun);
     await group('launch setup runs once', launchSetupRunsOnce);
     await group('launch setup failure blocks', launchSetupFailureBlocks);

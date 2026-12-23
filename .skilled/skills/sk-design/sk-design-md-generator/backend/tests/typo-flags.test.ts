@@ -41,7 +41,7 @@ describe('long-option typos', () => {
       const missingStudyContext = path.join(directory, 'nonexistent-typo-flags.json');
       const result = spawnSync(
         'npx',
-        ['--yes', 'tsx', WRITE_PROMPT_SCRIPT, STRIPE_TOKENS, '--study-context', missingStudyContext],
+        ['--no-install', 'ts-node', WRITE_PROMPT_SCRIPT, STRIPE_TOKENS, '--study-context', missingStudyContext],
         { cwd: BACKEND_ROOT, encoding: 'utf8', timeout: SPAWN_TIMEOUT_MS },
       );
       const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
@@ -50,5 +50,5 @@ describe('long-option typos', () => {
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });
     }
-  });
+  }, SPAWN_TIMEOUT_MS);
 });

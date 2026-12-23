@@ -60,6 +60,8 @@ const TMUX_TIMEOUT_MS = 30000;
 const TMUX_MAX_BUFFER_BYTES = 64 * 1024 * 1024;
 // Check process-group exit at a bounded teardown interval.
 const KILL_POLL_MS = 100;
+// A tmux server exits within milliseconds, so check for it more often than for a group.
+const SERVER_EXIT_POLL_MS = 10;
 // Let forced termination settle before the final liveness check.
 const KILL_SETTLE_MS = 200;
 const LAUNCH_TIMEOUT_MS = 60000;
@@ -2484,12 +2486,26 @@ function appendAction(ctx, entry) {
 }
 
 /**
- * Stop the private server. Used by both the restart action and cleanup.
+ * Stop the private server and wait for its process to end. Used by both the restart action and
+ * cleanup. `kill-server` returns before the server has exited, and a client that connects in that
+ * gap fails with "server exited unexpectedly".
  *
  * @param {Object} ctx - Run context.
  */
 function stopServer(ctx) {
+  const query = runTmux(ctx.socket, ['display-message', '-p', '#{pid}']);
+  const serverPid = query.status === 0 ? Number.parseInt(query.stdout.trim(), 10) : 0;
   runTmux(ctx.socket, ['kill-server']);
+  if (!Number.isInteger(serverPid) || serverPid <= 0) return;
+  const deadline = Date.now() + KILL_GRACE_MS;
+  while (Date.now() < deadline) {
+    try {
+      process.kill(serverPid, 0);
+    } catch {
+      return;
+    }
+    sleepSync(SERVER_EXIT_POLL_MS);
+  }
 }
 
 /**

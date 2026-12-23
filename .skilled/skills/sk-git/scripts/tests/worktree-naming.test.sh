@@ -835,7 +835,9 @@ provision_list_gaps() { # provision_list_gaps <list> -- print stale entries, the
   done <<< "$known"
   git -C "$REPO_ROOT" ls-files -- .skilled .opencode .pi | grep -E '(^|/)package\.json$' |
     sed 's#/package\.json$##' | while read -r pkg; do
-      printf '%s\n' "$known" | grep -Fxq -- "$pkg" || echo "unlisted: $pkg"
+      # A here-string, because under pipefail a pipe reports a match as a miss when
+      # grep leaves before the writer is done.
+      grep -Fxq -- "$pkg" <<< "$known" || echo "unlisted: $pkg"
     done
 }
 expect_eq "every tracked package tree is listed or excluded" "" \

@@ -23,7 +23,7 @@ trigger_phrases:
 |---|---|
 | `install-git-hooks.sh` | Installs repository-managed Git hooks. |
 | `orphan-mcp-sweeper.sh` | Reviews or cleans stale MCP helpers, and parentless processes left running from temp or scratch folders for 6+ hours, with dry-run support. |
-| `run-node-tests.mjs` | Discovers and runs the repository's Node test files. |
+| `run-node-tests.mjs` | Discovers and runs the repository's Node test files on a developer's machine. CI selects its suites per workflow. |
 | `session-cleanup.sh` | Cleans session-scoped MCP helper descendants. |
 | `git-hooks/` | Contains hook entrypoints, shared helpers and harnesses. |
 | `launchagents/` | Contains the macOS LaunchAgent template for orphan-process checks. |

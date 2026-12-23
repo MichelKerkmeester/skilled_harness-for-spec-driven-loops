@@ -295,6 +295,14 @@ jobs:
           cd .opencode/skills/system-spec-kit/runtime
           npx vitest run --config ../vitest.config.ts --project root
 
+      - name: Runtime stress suite
+        # The stress suite has its own config, which no workflow named. It runs in seconds
+        # on the build above.
+        run: |
+          set -euo pipefail
+          cd .opencode/skills/system-spec-kit/runtime
+          npx vitest run --config vitest.stress.config.ts
+
       - name: History lookup engine build and suites
         # The engine lives in the session handover hook folder and reads the hook
         # state the runtime build above compiles, so it builds and tests here.

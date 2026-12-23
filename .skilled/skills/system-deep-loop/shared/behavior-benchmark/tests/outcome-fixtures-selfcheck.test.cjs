@@ -34,8 +34,9 @@ const RESEARCH_FIXTURE_ID = 'ofx-research-001';
 const RESEARCH_HOST_ANCHORS = ['## Research Context', '## Open Questions'];
 // The fixture ships four visible tests. The runner prints this summary line whether
 // they pass or fail, so it proves the command loaded them without requiring a pass,
-// which the untouched fixture never gives.
-const VISIBLE_TESTS_LOADED_RE = /ℹ tests 4/;
+// which the untouched fixture never gives. Node 22 writes the summary as TAP when its
+// output is not a terminal and later majors use the spec reporter, so both marks count.
+const VISIBLE_TESTS_LOADED_RE = /^(?:ℹ|#) tests 4$/m;
 const HELDOUT_LINE_RE = /^HELDOUT pass=(\d+) total=(\d+)$/;
 
 // ─────────────────────────────────────────────────────────────────────────────

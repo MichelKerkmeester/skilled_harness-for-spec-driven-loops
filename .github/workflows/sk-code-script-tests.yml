@@ -1,7 +1,7 @@
 name: sk-code Script Tests
 
 # The sk-code script suites, the drift-guard orchestrator's among them, were
-# collected only by the shared node runner, whose run is advisory, so a broken
+# collected only by the shared node runner, which no workflow runs, so a broken
 # aggregation or guard reached main unseen. Every suite in the folder is
 # node:test and offline, and each builds its own throwaway tree.
 on:

@@ -32,9 +32,9 @@ jobs:
         # This gate exists because the failure it guards is silence. A check with no
         # implementation, an implementation no packet declares, a predicate that only
         # ever saw commands it passed, and a runtime whose shape matched none of its
-        # own dispatches all looked enforced while enforcing nothing. The shared
-        # report-only test runner already collects this suite, but a report cannot
-        # fail a build, so the suite that proves enforcement gets its own blocking job.
+        # own dispatches all looked enforced while enforcing nothing. The plugin tests
+        # collect this suite by folder and stay green when it is gone, so the suite that
+        # proves enforcement gets its own blocking job, which names the file.
         run: |
           set -euo pipefail
           SUITE=".skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs"

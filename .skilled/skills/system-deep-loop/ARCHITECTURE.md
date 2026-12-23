@@ -7,7 +7,7 @@ trigger_phrases:
   - "mode append gateway flow"
   - "deep-loop package topology"
 importance_tier: "important"
-version: 1.0.8.0
+version: 1.0.9.0
 ---
 
 # Architecture: system-deep-loop
@@ -140,7 +140,7 @@ Its facts rules also hold the docs to the code: the wiring rule behind `--wiring
 
 **Code style.** `sk-code-skilled/assets/scripts/verify_alignment_drift.py --root runtime --check-sections --check-folders` checks MODULE headers, numbered section dividers, folder READMEs and double-underscore folder names.
 
-**Test surfaces.** `npm run typecheck` and `npm test` from `runtime/` run the TypeScript check and the Vitest suites under `runtime/tests/`. `node .skilled/scripts/run-node-tests.mjs` from the repository root runs the `*.test.cjs` suites, including `runtime/tests/unit/runtime-bootstrap.test.cjs`. `manual-testing-playbook/` holds the operator scenarios.
+**Test surfaces.** `npm run typecheck` and `npm test` from `runtime/` run the TypeScript check and the Vitest suites under `runtime/tests/`. The `*.test.cjs` suites, including `runtime/tests/unit/runtime-bootstrap.test.cjs`, run with `node --test` from the repository root. `deep-loop-runtime.yml` runs both sets in CI and leaves out one file, the visible test of the `ofx-loop-001` benchmark fixture, which is meant to fail. `manual-testing-playbook/` holds the operator scenarios.
 
 ---
 

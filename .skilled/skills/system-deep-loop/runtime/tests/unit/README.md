@@ -251,7 +251,7 @@ The FILES table lists every direct test file in this folder. Test names are the 
 | Surface | Entry |
 |---|---|
 | Unit command | `tests/unit` under the runtime Vitest configuration |
-| Node test | `runtime-bootstrap.test.cjs`, outside Vitest's `*.{vitest,test}.ts` include and run by `node` on [`../../../../../scripts/run-node-tests.mjs`](../../../../../scripts/run-node-tests.mjs) |
+| Node test | `runtime-bootstrap.test.cjs`, outside Vitest's `*.{vitest,test}.ts` include. Run it with `node --test` from the repository root, as `deep-loop-runtime.yml` does |
 | Test files | Every direct file listed in the FILES table |
 | Covered implementation | Runtime modules under [the runtime library](../../lib/README.md) |
 

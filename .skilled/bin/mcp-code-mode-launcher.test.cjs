@@ -74,8 +74,8 @@ function createClosingChild(exitCode, signal = null) {
   return child;
 }
 
-// The vendored server manifest and build output are untracked, so a checkout
-// that has not installed the server cannot exercise a real launch. Skipping
+// The server's build output is untracked, so a checkout that has not installed
+// and built the server cannot exercise a real launch. Skipping
 // with the reason keeps that state legible instead of failing the gate.
 const INSTALLED_SERVER_SKIP = fs.existsSync(SERVER_MANIFEST_PATH)
   && fs.existsSync(SERVER_ENTRYPOINT_PATH)

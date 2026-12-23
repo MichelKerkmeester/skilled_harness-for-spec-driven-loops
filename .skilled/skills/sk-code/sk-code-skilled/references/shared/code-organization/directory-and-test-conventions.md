@@ -9,7 +9,7 @@ trigger_phrases:
   - "test temp folder isolation"
 importance_tier: normal
 contextType: implementation
-version: 1.1.5.0
+version: 1.1.6.0
 ---
 
 # Directory & Test File Conventions
@@ -236,12 +236,12 @@ scripts/
 
 | Language   | Pattern       | Discovery contract | Live count at HEAD |
 |------------|---------------|--------------------|--------------------|
-| TypeScript | `*.vitest.ts` | Vitest configs include `**/*.{vitest,test}.ts` under each package root. | 1,229 |
-| TypeScript | `*.test.ts`   | Same Vitest include contract as `*.vitest.ts`. | 43 |
-| Node.js    | `*.test.cjs`  | `.skilled/scripts/run-node-tests.mjs` discovers files under its live roots and runs them with `node --test`. | 50 |
-| Node.js    | `*.test.mjs`  | `.skilled/scripts/run-node-tests.mjs` discovers files under its live roots and runs them with `node --test`, unless they import Vitest. | 39 |
-| Shell      | `*.test.sh`   | Run the executable shell test directly with `bash path/to/test.test.sh`. | 6 |
-| Python     | `test_*.py`   | Run the owning package's Python test command; the filename follows pytest discovery vocabulary. | 29 |
+| TypeScript | `*.vitest.ts` | Vitest configs include `**/*.{vitest,test}.ts` under each package root. | 942 |
+| TypeScript | `*.test.ts`   | Same Vitest include contract as `*.vitest.ts`. | 59 |
+| Node.js    | `*.test.cjs`  | Run with `node --test`. In CI the workflow that owns the folder selects them by pattern. Locally `.skilled/scripts/run-node-tests.mjs` discovers the ones under its live roots. | 243 |
+| Node.js    | `*.test.mjs`  | Same contract as `*.test.cjs`, unless the file imports Vitest. | 67 |
+| Shell      | `*.test.sh`   | Run the executable shell test directly with `bash path/to/test.test.sh`. | 40 |
+| Python     | `test_*.py`   | Run the owning package's Python test command; the filename follows pytest discovery vocabulary. | 62 |
 
 `*.test.js` is not a live convention at HEAD and is intentionally not listed.
 
