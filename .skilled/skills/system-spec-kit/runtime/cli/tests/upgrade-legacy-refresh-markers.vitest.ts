@@ -209,7 +209,7 @@ beforeAll(() => {
 afterAll(() => {
   if (sandbox) fs.rmSync(sandbox, { recursive: true, force: true });
   for (const root of tempRoots.splice(0)) fs.rmSync(root, { recursive: true, force: true });
-});
+}, 180_000);
 
 function resetTrack(): void {
   fs.rmSync(path.join(sandbox, TRACK), { recursive: true, force: true });

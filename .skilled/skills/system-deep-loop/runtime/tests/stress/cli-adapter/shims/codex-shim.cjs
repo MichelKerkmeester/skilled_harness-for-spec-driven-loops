@@ -55,6 +55,7 @@ if (args[0] === 'login' && args[1] === 'status') {
 }
 
 capture();
+if (capturePath) appendFileSync(`${capturePath}.calls`, '1\n', 'utf8');
 
 switch (mode) {
   case 'success':

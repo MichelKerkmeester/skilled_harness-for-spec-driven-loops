@@ -16,7 +16,7 @@ export type CliAdapterSubject = typeof CLI_ADAPTER_SUBJECTS[number];
 export const EDGE_CASE_ROWS = [
   { id: 'EC-001', slug: 'auth-failure', codexTest: 'passes through authentication stderr and exit status' },
   { id: 'EC-002', slug: 'model-or-balance', codexTest: 'passes through model-or-balance stderr and exit status' },
-  { id: 'EC-003', slug: 'rate-limit', codexTest: 'passes through rate-limit stderr and exit status within one second' },
+  { id: 'EC-003', slug: 'rate-limit', codexTest: 'passes through rate-limit stderr and exit status without a retry' },
   { id: 'EC-004', slug: 'timeout', codexTest: 'marks a stalled dispatch timed out and invokes captured-pid reaping' },
   { id: 'EC-005', slug: 'stdin-hang', codexTest: 'closes stdin so a headless codex process cannot wait for input' },
   { id: 'EC-006', slug: 'child-spec-gate', codexTest: 'passes the non-interactive child gate environment to codex' },

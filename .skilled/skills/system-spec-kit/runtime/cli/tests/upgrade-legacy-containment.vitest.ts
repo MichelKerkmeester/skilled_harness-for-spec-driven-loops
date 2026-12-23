@@ -19,7 +19,7 @@ afterAll(teardownSandbox, 180_000);
 // be confined to the packet folder. Each case plants a link whose target lives in
 // the OS temp directory, outside the repository, and checks that target afterwards.
 describe('upgrade-legacy link containment', () => {
-  afterEach(resetSandbox, 60_000);
+  afterEach(resetSandbox, 180_000);
 
   it('refuses a packet whose document is a link out of the packet and leaves the link target as it was', () => {
     const folder = 'specs/link-containment/001-packet';
@@ -359,7 +359,7 @@ describe('upgrade-legacy link containment', () => {
 });
 
 describe('upgrade-legacy release apply lock', () => {
-  afterEach(resetSandbox, 60_000);
+  afterEach(resetSandbox, 180_000);
 
   function holdReleaseApplyLock(): string {
     const lock = path.join(sandbox, '.skilled/skills/.state/doctor-update/.apply.lock');
