@@ -1010,14 +1010,14 @@ function fedTarget(pipeline, { bodies, pipelines }, clean, judge) {
  */
 function writersNamed(code, scripts) {
   const words = new Set(code.split(/[^\w.-]+/).flatMap((word) => [word, word.replace(/^\.+|\.+$/g, '')]));
-  return [...scripts].flatMap(([name, writers]) => (words.has(name) || words.has(name.replace(/\.\w+$/, '')) ? [...writers] : []));
+  return [...scripts].flatMap(([name, writers]) => (words.has(name) || words.has(name.replace(/\.\w+$/, '')) ? [writers] : []));
 }
 
 /** The writers of every file that a pipeline or one around it reads. */
 function writersRead(pipeline, pipelines) {
   const writers = [];
   for (let at = pipeline; pipelines[at]; at = pipelines[at].parent) {
-    for (const each of pipelines[at].reads ?? []) writers.push(...each);
+    writers.push(...(pipelines[at].reads ?? []));
   }
   return writers;
 }
@@ -1106,13 +1106,21 @@ function shellDotenvTarget(command, cwd = process.cwd(), depth = 0, { powershell
       const inline = split ?? (takesScript && args.some((word) => /^-[A-Za-z]*[cempr]$/.test(word)) ? args.join(' ') : null);
       const ran = [
         ...(inline && scripts.size ? writersNamed(withoutMarks(inline), scripts) : []),
-        ...(scripts.get(baseName(expandVariables(file ?? '', vars))) ?? []),
+        scripts.get(baseName(expandVariables(file ?? '', vars))) ?? [],
         ...(scripts.size && (takesScript || isShell) ? writersRead(pipeline, carried.pipelines) : []),
       ];
-      for (const writer of ran) {
-        const written = fedTarget(writer, carried, clean.opened, dotenvOpenedInCode)
-          ?? (INLINE_CODE[verb] && !(inline && SHELL_NAMED.test(inline)) ? null : fedTarget(writer, carried, clean.script, asScript));
-        if (written) return written;
+      const judges = [[clean.opened, dotenvOpenedInCode]];
+      if (!INLINE_CODE[verb] || (inline && SHELL_NAMED.test(inline))) judges.push([clean.script, asScript]);
+      for (const writers of ran) {
+        for (const [passed, judge] of judges) {
+          // All writers of a file are judged once, however often the file is run.
+          if (passed.has(writers)) continue;
+          for (const writer of writers) {
+            const written = fedTarget(writer, carried, passed, judge);
+            if (written) return written;
+          }
+          passed.add(writers);
+        }
       }
     } else if (!program.viaRunner && (INLINE_CODE[verb] || SCRIPT_SHELLS.has(verb))) {
       // A here-document feeds the interpreter its program on stdin, so the
