@@ -80,7 +80,8 @@ A user-level link `~/.pi/agent/extensions/pi-cache-optimizer` makes the extensio
 
 - Each annotated read now ends with `[edit_lines: pass line_count=N for this file.]`. The new `annotateRead()` counts the lines in the file itself, at the cost of one extra local file read per read. How many lines a read shows comes from Pi's result details and the call's `limit`, never from the wording of Pi's read notices, because file text can look exactly like one. A file line that does is now numbered like any other line, where `annotateContent()` used to leave it out and shift the numbers below it.
 - The count is stated only while the file still holds the lines the read shows. A newer count beside older hashes would hide that a line moved. An image, a first line over the byte limit and a path `edit_lines` cannot open carry no notice.
-- Two rare reads stay without numbers. A negative `limit`, which Pi takes as a slice from the end, passes through as Pi wrote it. So does a file that is itself a saved copy of an annotated read when it changes right after the read, because it looks the same as a second pass of this hook.
+- A read with a negative `limit`, which Pi takes as a slice from the end, is numbered too. Its line count comes from the notice Pi always adds to such a read.
+- A file that is itself a saved copy of an annotated read is numbered as well, also when it changes right after the read. A second pass of this hook is recognized by the tool call id and the text, in a list that every loaded copy shares on `globalThis`. The list keeps the last 200 reads.
 - The tool text says to copy `line_count` and no longer tells the model to count the final empty line. Both example calls now include the field.
 - `validateEdits()` is unchanged, so a wrong or missing count is still refused.
 
