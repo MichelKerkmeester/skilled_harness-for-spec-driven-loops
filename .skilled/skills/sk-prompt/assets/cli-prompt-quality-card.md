@@ -9,7 +9,7 @@ trigger_phrases:
   - "escalate to prompt improver"
 importance_tier: important
 contextType: general
-version: 0.8.12.0
+version: 0.8.13.0
 ---
 
 # CLI Prompt Quality Card
@@ -115,7 +115,7 @@ ESCALATION_NOTES: <open ambiguity or risk>
 
 Every external-CLI dispatch MUST compose `{resolved agent persona + task prompt}` — never a bare task. A persona-less dispatch runs the leaf model as a generic assistant: it silently loses the agent's tool-scope, verification gates, output contract, and safety framing, so results drift from what the orchestrator expects. This mirrors the native-dispatch precedent in `orchestrate.md` "Agent Loading Protocol (MANDATORY)" (READ the agent definition → INCLUDE it in the prompt → dispatch) and extends that discipline to the external-CLI path. Each cli-* mode `SKILL.md` carries a persona-injection ALWAYS rule that points here; this section is the canonical source.
 
-### 6.1 Resolve the persona (runtime-aware — AGENTS.md §7; never hardcode one runtime)
+### 6.1 Resolve the persona (runtime-aware — AGENTS.md §9; never hardcode one runtime)
 
 Resolve the agent `.md` from the ACTIVE runtime's agent directory:
 

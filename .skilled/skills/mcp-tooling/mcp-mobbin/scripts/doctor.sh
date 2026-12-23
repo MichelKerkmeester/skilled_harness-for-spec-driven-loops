@@ -68,7 +68,8 @@ log "-- Authentication (report only) --"
 info "Mobbin MCP auth is browser OAuth only (DCR, PKCE S256, openid); NO API key or auth env var exists"
 info "MCP access requires a paid plan (Pro, Team, or Enterprise); the Free plan has no MCP access"
 info "First use triggers browser OAuth (operator-only); auth state lives under ~/.mcp-auth and is never touched here"
-info "Unauthenticated requests return HTTP 401; end-to-end OAuth through the bridge is unverified (Inferred)"
+info "Unauthenticated requests return HTTP 401"
+info "An authenticated call through the bridge passed on 2026-12-16 (.skilled/skills/mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md); this script does not check whether an account is signed in now"
 info "Rate limit: 60 requests per 60 seconds per user; on 429 honor Retry-After, then backoff with jitter"
 
 # Optional live endpoint probe, gated behind an env flag
@@ -90,12 +91,11 @@ fi
 
 # Tool discovery pointer (tool_info runs inside Code Mode, not in a shell)
 log "-- Callable confirmation (run inside Code Mode) --"
-info "The mandatory tool_info confirmation cannot run from a shell. Once the ask step has registered the manual in the session, run:"
+info "The mandatory tool_info confirmation cannot run from a shell. Once the manual has loaded in the session, run:"
 info '  tool_info({ tool_name: "mobbin.mobbin_search_screens" })'
 info "Callables CONFIRMED by live discovery 2026-07-16 (references/discovery-fixture-2026-07-16.json):"
 info "  registry names mobbin.mobbin.{search_screens,search_flows,search_sections} (dotted)."
 info "Re-confirm per session; fail closed on drift from the fixture baseline."
-info "Discovery has not yet run against the registered manual; OAuth (operator-only) has not been completed."
 
 log ""
 log "Doctor is read-only. Authentication and any config change are operator-only steps (see INSTALL-GUIDE.md)."

@@ -3,7 +3,7 @@ name: mcp-mobbin
 description: "Mobbin MCP transport: read-only app/screen/flow research via Code Mode, paired with sk-design-md-generator for a Style Reference."
 compatibility: Requires a paid Mobbin plan for MCP (Pro, Team, or Enterprise; Free has no MCP access), the npx mcp-remote bridge, Node.js >=18, and a browser OAuth round-trip on first use.
 allowed-tools: [Read, Bash, Grep, Glob, mcp__code_mode__call_tool_chain]
-version: 1.1.9.0
+version: 1.1.10.0
 user-invocable: true
 ---
 
@@ -19,7 +19,7 @@ Deep operational detail lives in [`references/tool-surface.md`](references/tool-
 > `list_tools` returned **THREE** read tools. Registry names are `mobbin.mobbin.{search_screens,search_flows,search_sections}` (dot-separated).
 > The fixture's `Access as:` lines show TypeScript callables such as `mobbin.mobbin_search_screens(...)`. This supersedes the research's one-public-tool baseline.
 >
-> Operator browser OAuth is still pending for CALLS. Per-session `tool_info` re-confirmation is MANDATORY before relying on any name. Confirm, then call. Fail closed on drift.
+> An authenticated call through the bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). The account in use still needs its own browser sign-in before a call. Per-session `tool_info` re-confirmation is MANDATORY before relying on any name. Confirm, then call. Fail closed on drift.
 >
 > **Access trap.** Mobbin MCP access is documented for **Pro, Team, and Enterprise — not Free**. Authentication is **browser OAuth only** (DCR + PKCE S256, `openid` scope): **no static API key or auth env var exists for MCP** — that question is answered in the negative, not open. Unauthenticated calls return HTTP 401. The service is rate-limited to **60 requests per 60 seconds per user**.
 
@@ -81,7 +81,7 @@ Read [`ROUTER.md`](./ROUTER.md) before selecting skill-local resources; open onl
 
 The `mobbin` manual is registered in this repo's `.utcp_config.json`. An operator registered it on 2026-07-16, not this packet.
 `scripts/doctor.sh` reports the state without changing it. Manual presence is healthy. Absence is now an ERROR. Escalate a missing registration as broken or reverted; never repair it here.
-The entry carries `"disabled": true`, so Code Mode does not register it at startup and no Mobbin sign-in tab opens on its own. Register it only when the task needs Mobbin. When `list_tools()` shows no `mobbin.` tools, ask: "Mobbin needs a one-time approval. When you pick Ready, a Mobbin sign-in tab opens in your browser. Approve it within about a minute." Offer **Ready** and **Skip Mobbin for now**. On Ready, call Code Mode's `register_manual` with the `mobbin` entry from `.utcp_config.json`. The call waits for the approval and succeeds once it lists tools. On skip, say the Mobbin step was skipped.
+The entry carries `"disabled": false`, so Code Mode loads the manual when it starts and no approval is needed first. Ask only when `list_tools()` shows no `mobbin.` tools or a call fails because the sign-in is missing: "Mobbin needs a one-time approval. When you pick Ready, a Mobbin sign-in tab may open in your browser. Approve it within about a minute." Offer **Ready** and **Skip Mobbin for now**. On Ready, call Code Mode's `register_manual` with the `mobbin` entry from `.utcp_config.json`. When `mobbin.` tools are already listed, call `deregister_manual` with `mobbin` first, because Code Mode refuses a second manual with the same name. The call succeeds once it lists tools. On skip, say the Mobbin step was skipped.
 Discovery through Code Mode is mandatory before any call:
 
 ```typescript
@@ -114,7 +114,7 @@ Never invent `search_apps`, `search_elements` or any detail, image-download or m
 ### Calling through Code Mode
 
 > **Callable-name status.** Live discovery on 2026-07-16 confirmed the callable form (`references/discovery-fixture-2026-07-16.json`). The registry name is `mobbin.mobbin.search_screens`, and the TypeScript callable is `mobbin.mobbin_search_screens(args)`.
-> The call below uses the confirmed form. Live RESPONSE behavior remains unexercised because authenticated calls await operator OAuth. Re-confirm the name with `tool_info` in each session.
+> The call below uses the confirmed form. The recorded authenticated call was `mobbin.mobbin_list_collections` on 2026-12-16. This repository records no live search response yet. Re-confirm the name with `tool_info` in each session.
 
 Mandatory discovery-first sequence: `list_tools()` or `search_tools({ task_description: "Mobbin screen design research", limit: 10 })` -> filter to the `mobbin` manual -> `tool_info()` on the exact dotted name -> only then `call_tool_chain({ code })`. Cite every selected reference by its `mobbin_url`.
 
@@ -160,7 +160,7 @@ Context discipline: start `limit: 5`; ask before widening materially (do not exc
   - Client access is revocable from Mobbin Account Settings -> MCP.
   - Adapter auth state persists under `~/.mcp-auth` (or `MCP_REMOTE_CONFIG_DIR`) and is **operator-owned**. Never inspect, clear or repair it.
   - A live unauthenticated probe returned HTTP 401 with a `WWW-Authenticate` pointer to the protected-resource metadata. A pre-authorization 401 is the **expected** challenge, not a missing-key error.
-  - End-to-end OAuth through the local Code Mode + `mcp-remote` bridge is **Inferred**, not verified. No operator has completed the flow in this repo's record.
+  - An authenticated call through the local Code Mode + `mcp-remote` bridge passed on 2026-12-16 ([run report](../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Token refresh and reconnect have no recorded run.
 - **Plans**: MCP is available on **Pro, Team and Enterprise**; Free is excluded. State "MCP starts at Pro".
   - The exact Free denial status/payload/UX is UNVERIFIED. Do not guess failure semantics.
   - No reviewed source documents different MCP tool sets per paid tier. Do not invent per-tool tier gates.
@@ -189,7 +189,7 @@ Context discipline: start `limit: 5`; ask before widening materially (do not exc
 1. **NEVER use Write, Edit, or Task through this packet.** It is a TRANSPORT: it retrieves external evidence and changes nothing in this workspace. Hand file changes to the owning workflow skill.
 2. **NEVER edit, re-draft, or re-add the `mobbin` manual in `.utcp_config.json`.** The registered entry is operator-owned. The reference shape in [`assets/utcp-mobbin-manual.md`](assets/utcp-mobbin-manual.md) exists for verification and escalation, not for this packet to apply or repair.
 3. **NEVER invent an API key or auth env var.** No `MOBBIN_API_KEY` or any MCP auth env var exists — the manual's `env` stays empty, and the auth env-var question is answered in the negative, not open. Never accept credentials in prompts or tool arguments; never print Authorization headers, OAuth codes, token responses, adapter debug logs, or auth-cache contents.
-4. **NEVER claim OAuth works end-to-end.** It is **Inferred** pending an operator-completed authorization; report it as such. Never inspect, clear, or repair `~/.mcp-auth` / `MCP_REMOTE_CONFIG_DIR` — reauthorization is an explicit operator action.
+4. **NEVER claim that the current session is signed in before an authenticated call passes in it.** The passed call of 2026-12-16 proves the bridge worked that day, not that a sign-in is still valid. Never inspect, clear, or repair `~/.mcp-auth` / `MCP_REMOTE_CONFIG_DIR` — reauthorization is an explicit operator action.
 5. **NEVER invent tool schemas or tool families beyond the discovered inventory.** The live pre-auth listing on 2026-07-16 contains exactly `search_screens`, `search_flows` and `search_sections`.
    - No `search_apps`, `search_elements`, detail, image-download or mutation tools exist to call.
    - The `deep` question is resolved: `mode: "deep" | "standard" | "fast"` is a real client input on `search_screens`. Do not assume undeclared parameters on any tool.
@@ -199,7 +199,7 @@ Context discipline: start `limit: 5`; ask before widening materially (do not exc
 ### ⚠️ ESCALATE IF
 
 1. **ESCALATE IF authentication is required** (HTTP 401 beyond the expected pre-auth challenge, OAuth prompt, browser round-trip). Completing browser OAuth is **operator-only**; surface the step and wait. Headless sessions need an operator-visible escalation, never a workaround.
-2. **ESCALATE IF discovery shows catalog drift**: a different callable name than the inferred form, unexpected new tools, or any mutation-capable tool. Refuse mutation-capable tools outright; a provider-surface change requires a reviewed packet update.
+2. **ESCALATE IF discovery shows catalog drift**: a different callable name than the fixture form, unexpected new tools, or any mutation-capable tool. Refuse mutation-capable tools outright; a provider-surface change requires a reviewed packet update.
 3. **ESCALATE IF the account is Free-tier or rate-limited** (entitlement denial or 429 beyond the `Retry-After` + backoff protocol), reporting the provider's message verbatim without guessing denial semantics.
 4. **ESCALATE IF the manual is missing or malformed in `.utcp_config.json`.** The registered entry is operator-owned; a broken or reverted registration is reported with the reference shape in the asset, and any config change stops with the operator.
 5. **ESCALATE IF retrieved Mobbin evidence conflicts with a `sk-design-md-generator` Style Reference (its extracted design tokens)**, asking which source prevails before any conclusion is drawn.
@@ -216,7 +216,7 @@ Context discipline: start `limit: 5`; ask before widening materially (do not exc
 
 ### Templates and Assets
 
-- [utcp-mobbin-manual.md](assets/utcp-mobbin-manual.md) - The registered manual's reference shape exactly as researched (registered 2026-07-16, byte-identical to the live config), plus the post-registration checklist (doc-side items executed; live items pending).
+- [utcp-mobbin-manual.md](assets/utcp-mobbin-manual.md) - The registered manual's reference shape exactly as researched (registered 2026-07-16, matches the live entry in `transport`, `command`, `args` and `env`), plus the post-registration checklist (live smoke search open).
 
 ### Reference Loading Notes
 
@@ -245,7 +245,7 @@ Context discipline: start `limit: 5`; ask before widening materially (do not exc
 
 ### Tool Usage Guidelines
 
-- **Code Mode** (`mcp__code_mode__call_tool_chain`) owns every Mobbin call, including discovery (`list_tools`, `search_tools`, `tool_info`). The manual is disabled at startup, so its tools resolve only after the ask step above registers it with `register_manual`.
+- **Code Mode** (`mcp__code_mode__call_tool_chain`) owns every Mobbin call, including discovery (`list_tools`, `search_tools`, `tool_info`). The manual loads when Code Mode starts. The ask step above registers it with `register_manual` only when that start listed no `mobbin.` tools or the sign-in is missing.
 - **Read/Grep/Glob** load references and check the manual's registration state in `.utcp_config.json` read-only.
 - **Bash** runs only the read-only `scripts/doctor.sh` diagnostics; this transport has no other shell role (Code Mode owns the stdio process launch, so the packet never runs `npx` itself).
 
@@ -275,15 +275,15 @@ Context discipline: start `limit: 5`; ask before widening materially (do not exc
 | Item | Value |
 |---|---|
 | Endpoint | `https://api.mobbin.com/mcp` (hosted remote, Streamable HTTP; local bridge `npx -y mcp-remote`) |
-| Manual | `mobbin` — **REGISTERED** in `.utcp_config.json` (2026-07-16); discovery DONE 2026-07-16 pre-auth (`references/discovery-fixture-2026-07-16.json`); OAuth pends the operator for CALLS (reference shape in `assets/utcp-mobbin-manual.md`) |
+| Manual | `mobbin` — **REGISTERED** in `.utcp_config.json` (2026-07-16); discovery DONE 2026-07-16 pre-auth (`references/discovery-fixture-2026-07-16.json`); an authenticated call passed on 2026-12-16 (reference shape in `assets/utcp-mobbin-manual.md`) |
 | Callable form | `mobbin.mobbin_search_screens(...)` — **CONFIRMED 2026-07-16**; registry names dotted `mobbin.mobbin.<tool>`; re-confirm via `tool_info` per session |
 | Tool surface | THREE live tools: `search_screens` (`query`, `platform` `"ios"`\|`"web"`, `mode` `"deep"`\|`"standard"`\|`"fast"`, `limit`, `exclude_screen_ids`, `image_format`), `search_flows` (`query`, `platform`, `limit`, `page`), `search_sections` (`query`, `limit`, `page`) |
-| Result | Declared: `search_screens` `{query, screens[{id, app_name, mobbin_url, image_url, platform}]}`; `search_flows`/`search_sections` add `page`, `has_next_page`; live response shape untested pre-OAuth |
+| Result | Declared: `search_screens` `{query, screens[{id, app_name, mobbin_url, image_url, platform}]}`; `search_flows`/`search_sections` add `page`, `has_next_page`; no live search response is recorded |
 | Workflows | Apps / screens / elements = query intents over `search_screens`; flows = `search_flows`; website sections = `search_sections` |
 | Auth | Browser OAuth (DCR, PKCE S256, `openid`) — **no API key, no auth env var**; state in `~/.mcp-auth`, operator-owned |
 | Plans | Free: NO MCP · Pro/Team/Enterprise: MCP eligible; per-plan caps undocumented |
 | Rate limit | 60 requests / 60 seconds / user; on 429 honor `Retry-After`, then backoff with jitter |
-| Open items | Authenticated calls + live response shapes unexercised; OAuth end-to-end Inferred; inline-image fidelity through `call_tool_chain` UNKNOWN (naming + inventory + `deep` mode: resolved 2026-07-16) |
+| Open items | Live search response shapes, token refresh and reconnect have no recorded run. The 2026-12-16 inventory counted eight Mobbin tools and the fixture holds three, so a session meets that drift until the fixture is renewed. Inline-image fidelity through `call_tool_chain` UNKNOWN (naming + inventory + `deep` mode: resolved 2026-07-16) |
 | Measured reference | `sk-design-md-generator` for a Style Reference of extracted design tokens |
 
 ---
@@ -292,7 +292,7 @@ Context discipline: start `limit: 5`; ask before widening materially (do not exc
 
 The router ([`ROUTER.md`](./ROUTER.md)) discovers reference and asset docs dynamically. Start from `references/tool-surface.md` for the tool contract and workflows, `references/mcp-wiring.md` for the bridge and auth model, and `references/troubleshooting.md` for failures.
 
-Assets: `assets/utcp-mobbin-manual.md` (the registered manual's reference shape, byte-identical to the researched sol/luna drafts and to the live `.utcp_config.json` entry), loaded for wiring/auth intent.
+Assets: `assets/utcp-mobbin-manual.md` (the registered manual's reference shape, byte-identical to the researched sol/luna drafts, and equal to the live `.utcp_config.json` entry in `transport`, `command`, `args` and `env`), loaded for wiring/auth intent.
 
 Scripts: `scripts/doctor.sh` (read-only, non-interactive diagnostics; manual absence now reported as an ERROR — a broken or reverted registration; optional endpoint probe gated behind `MOBBIN_DOCTOR_LIVE=1`, expecting the documented HTTP 401) and `scripts/install.sh` (non-interactive verify-only posture check: Node 18+/npx, manual presence, and the operator-only OAuth pointer).
 

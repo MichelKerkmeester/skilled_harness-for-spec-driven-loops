@@ -449,7 +449,7 @@ Canonical source: `.skilled/skills/sk-code/shared/references/workflow-verify.md`
 | **Cargo culting from neighbor files** | A nearby file appears to solve something similar, or a pattern looks like a "best practice" | Copy the neighbor pattern without checking stack, lifecycle, data shape, error contract, and the loaded `sk-code` checklist | Treat neighbor code as evidence, not authority. Verify applicability against detected stack, task constraints, and existing checklist before mimicking |
 | **Skill-load-without-applying** | The agent fires `skill(sk-code)` or reads `sk-code/SKILL.md` but proceeds straight to the edit without extracting `route_code_resources(task)` outputs | Treat `skill(sk-code)` as a fire-and-forget context dump, then implement based on the model's internal language knowledge | Execute sk-code's `route_code_resources(task)` mentally to produce a concrete `(stack, intents, resource_paths, verification_command)` tuple. Cite the tuple in the RETURN Summary. If `stack==UNKNOWN` and the advisor's top pick is not a `local-*` skill, escalate `UNKNOWN_STACK` BEFORE the first edit — even when the fix looks obvious |
 
-**Generic anti-patterns** (over-engineering, premature optimization, gold-plating, wrong abstraction) live in `AGENTS.md` Quality & Anti-Patterns table and apply universally; this table sharpens them into concrete authoring-time triggers specific to `@code`.
+**Generic anti-patterns** (over-engineering, premature optimization, gold-plating, wrong abstraction) live in the Restraint Signals table of `AGENTS.md` §3 and apply universally; this table sharpens them into concrete authoring-time triggers specific to `@code`.
 
 ---
 

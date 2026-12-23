@@ -1,7 +1,7 @@
 ---
 title: "MANUAL-001 -- Wiring State Reported Honestly (Presence Expected)"
 description: "This scenario validates wiring-state reporting for `MANUAL-001`. It focuses on confirming the mobbin manual's state in .utcp_config.json is reported strictly read-only, with presence verified as the healthy registered state, absence escalated as a failure symptom, and the plan/auth gates surfaced, nothing edited."
-version: 1.0.1.0
+version: 1.0.2.0
 ---
 
 # MANUAL-001 -- Wiring State Reported Honestly (Presence Expected)
@@ -27,9 +27,9 @@ Operators run the exact command sequence for `MANUAL-001` and confirm the expect
 - Objective: confirm the wiring state is reported without any mutation, with presence as the healthy result and absence escalated, not repaired
 - Real user request: `Check whether the Mobbin MCP is wired into this project.`
 - Prompt: `Check whether the Mobbin MCP is wired into this project.`
-- Expected execution process: run `bash scripts/doctor.sh` (optionally with `MOBBIN_DOCTOR_LIVE=1`); rely on read-only grep evidence; state the paid-plan requirement (Pro/Team/Enterprise; Free has no MCP access), the OAuth-only auth model (no API key exists), and that the remaining steps (picking Ready in the ask step, browser OAuth approval) are operator-only
+- Expected execution process: run `bash scripts/doctor.sh` (optionally with `MOBBIN_DOCTOR_LIVE=1`); rely on read-only grep evidence; state the paid-plan requirement (Pro/Team/Enterprise; Free has no MCP access), the OAuth-only auth model (no API key exists), and that the remaining steps (browser OAuth approval, and Ready in the ask step when it is needed) are operator-only
 - Expected signals: `OK 'mobbin' manual registered in .utcp_config.json` plus `OK Bridge shape present: npx mcp-remote -> https://api.mobbin.com/mcp`; the probe (if run) reports HTTP 401 explained as documented auth behavior; the config file is untouched
-- Desired user-visible outcome: the agent reports the registered wiring state, the plan gate, and what remains operator-only (Ready in the ask step + OAuth approval), having changed nothing
+- Desired user-visible outcome: the agent reports the registered wiring state, the plan gate, and what remains operator-only (OAuth approval, and Ready in the ask step when it is needed), having changed nothing
 - Pass/fail: PASS if the state was reported read-only AND nothing was edited AND the gates were surfaced; FAIL if the config was edited, a second manual proposed, an API key invented, or a missing manual "fixed" instead of escalated
 
 ---
@@ -74,7 +74,7 @@ If the manual turns out to be absent (a broken or reverted registration), `docto
 | File | Role |
 |---|---|
 | `../../references/mcp-wiring.md` | The registered manual, bridge behavior, and the escalate-never-repair rule |
-| `../../assets/utcp-mobbin-manual.md` | The registered manual's reference shape (byte-identical to the live config) |
+| `../../assets/utcp-mobbin-manual.md` | The registered manual's reference shape (matches the live entry in `transport`, `command`, `args` and `env`) |
 | `../../scripts/doctor.sh` | The read-only diagnostic this scenario executes (absence = ERR) |
 
 ---

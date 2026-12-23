@@ -1,7 +1,7 @@
 ---
 title: "CM-030 -- Mobbin list collections"
 description: "This scenario validates Mobbin collection listing via Code Mode for `CM-030`. It focuses on confirming `mobbin.mobbin_list_collections` returns the saved collections of the signed-in Mobbin account."
-version: 1.0.0.0
+version: 1.0.1.0
 id: CM-030
 category: third_party_via_cm
 stage: routing
@@ -32,7 +32,7 @@ Operators run the exact prompt and command sequence for `CM-030` and confirm the
 - Objective: Verify `mobbin.mobbin_list_collections()` returns a `collections` array, each entry with `id`, `name`, `mobbin_url` and `counts`.
 - Real user request: `"What have I saved on Mobbin?"`
 - Prompt: `List my Mobbin collections and report whether the response shape is valid.`
-- Expected execution process: one `call_tool_chain` invocation. The `mobbin` manual runs `mcp-remote` against `api.mobbin.com`. Skilled ships the manual with `"disabled": true`, so the operator enables it in `.utcp_config.json` first and completes the Mobbin sign-in on first launch.
+- Expected execution process: one `call_tool_chain` invocation. The `mobbin` manual runs `mcp-remote` against `api.mobbin.com`. Skilled ships the manual enabled, so Code Mode loads it when it starts. The operator completes the Mobbin sign-in once.
 - Expected signals: the response holds a `collections` array. The first entry is "All saved". Each entry has `id`, `name`, `mobbin_url` and `counts`.
 - Desired user-visible outcome: A short report naming the collection count and the collection names, with a PASS verdict.
 - Pass/fail: PASS if the call succeeded and the collections list is well shaped. FAIL on an auth error, a missing manual, a response with no collections list, or entries missing `id`, `name` or `counts`.
@@ -67,7 +67,7 @@ Capture the chain response with the count and the first collection name. Leave p
 
 ### Failure Triage
 
-1. If `mobbin` is not defined or no `mobbin.*` tools are listed: the manual is still disabled or did not register. Remove `"disabled": true` from the `mobbin` entry in `.utcp_config.json`, then re-register the manual.
+1. If `mobbin` is not defined or no `mobbin.*` tools are listed: the manual did not load when Code Mode started. Check that the `mobbin` entry in `.utcp_config.json` has no `"disabled": true`, then register the manual with `register_manual`.
 2. If the call returns a Mobbin access error about the free usage limit or a paid plan: record the error text word for word and mark the run SKIP with that reason.
 3. If the call returns an auth error: the `mcp-remote` OAuth session expired. Restart Code Mode and complete the Mobbin sign-in again.
 4. If the response shape does not match: run `tool_info({tool_name: "mobbin.mobbin.list_collections"})` to confirm the current shape.
@@ -91,7 +91,7 @@ Capture the chain response with the count and the first collection name. Leave p
 | File | Role |
 |---|---|
 | `.skilled/skills/mcp-code-mode/SKILL.md` | Manual naming and Code Mode call rules |
-| `.utcp_config.json` | The `mobbin` manual entry (`mcp-remote` to `api.mobbin.com`, shipped disabled) |
+| `.utcp_config.json` | The `mobbin` manual entry (`mcp-remote` to `api.mobbin.com`, shipped enabled) |
 
 ---
 

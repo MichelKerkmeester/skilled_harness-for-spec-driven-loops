@@ -1,6 +1,6 @@
 ---
 title: "Mobbin MCP Wiring (via Code Mode)"
-description: "Wiring the Mobbin MCP through this project's Code Mode: the registered manual and three fixture-confirmed callables (discovered 2026-07-16), the mcp-remote stdio bridge to the hosted Streamable HTTP endpoint, browser OAuth with DCR and PKCE, observed registry/TypeScript naming, and the mandatory discovery-first contract; authenticated OAuth and calls remain inferred."
+description: "Wiring the Mobbin MCP through this project's Code Mode: the registered manual and three fixture-confirmed callables (discovered 2026-07-16), the mcp-remote stdio bridge to the hosted Streamable HTTP endpoint, browser OAuth with DCR and PKCE, observed registry/TypeScript naming, and the mandatory discovery-first contract; an authenticated call recorded on 2026-12-16."
 trigger_phrases:
   - "mobbin mcp wiring"
   - "mobbin utcp manual"
@@ -9,12 +9,12 @@ trigger_phrases:
   - "mobbin code mode"
 importance_tier: normal
 contextType: implementation
-version: 1.0.3.0
+version: 1.0.4.0
 ---
 
 # Mobbin MCP Wiring (via Code Mode)
 
-> **IMPORTANT:** The `mobbin` manual **IS REGISTERED** in `.utcp_config.json` (registered 2026-07-16 by an operator; this packet never edits the config itself), and the registered entry matches the reference shape in [`../assets/utcp-mobbin-manual.md`](../assets/utcp-mobbin-manual.md) byte-for-byte. Live pre-auth discovery **RAN on 2026-07-16** ([fixture](./discovery-fixture-2026-07-16.json)) and confirmed three registry callables — `mobbin.mobbin.search_screens`, `mobbin.mobbin.search_flows`, `mobbin.mobbin.search_sections` — with TypeScript callables `mobbin.mobbin_search_screens(...)`, `mobbin.mobbin_search_flows(...)`, and `mobbin.mobbin_search_sections(...)`. Continue to discover first (`list_tools` / `tool_info`) per session and fail closed on drift. Never claim OAuth or authenticated calls work end-to-end; both remain **[INFERRED]/operator-gated** pending an operator-completed authorization and authenticated call.
+> **IMPORTANT:** The `mobbin` manual **IS REGISTERED** in `.utcp_config.json` (registered 2026-07-16 by an operator; this packet never edits the config itself), and the registered entry matches the reference shape in [`../assets/utcp-mobbin-manual.md`](../assets/utcp-mobbin-manual.md) in `transport`, `command`, `args` and `env`. The live entry also carries `"disabled": false`, which the shape leaves out. Live pre-auth discovery **RAN on 2026-07-16** ([fixture](./discovery-fixture-2026-07-16.json)) and confirmed three registry callables — `mobbin.mobbin.search_screens`, `mobbin.mobbin.search_flows`, `mobbin.mobbin.search_sections` — with TypeScript callables `mobbin.mobbin_search_screens(...)`, `mobbin.mobbin_search_flows(...)`, and `mobbin.mobbin_search_sections(...)`. Continue to discover first (`list_tools` / `tool_info`) per session and fail closed on drift. An authenticated `mobbin.mobbin_list_collections` call passed on 2026-12-16 ([run report](../../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md)). Never claim that the current session is signed in before an authenticated call passes in it.
 
 ---
 
@@ -41,11 +41,11 @@ Claims below are tagged **[CONFIRMED]** (read from the cited primary docs, manif
 | Server URL | `https://api.mobbin.com/mcp` | Single remote endpoint **[CONFIRMED]** |
 | Provider transport | Streamable HTTP (`server.json` `remotes:[{type:"streamable-http",...}]`) | Never describe Mobbin itself as stdio or SSE **[CONFIRMED]** |
 | Provider install | None — hosted service; the repo is metadata-only | Do not clone, build, or install a Mobbin server **[CONFIRMED]** |
-| Local adapter | `mcp-remote` launched over stdio via `npx -y` | Bridges remote HTTP/OAuth into the current Code Mode stdio manual shape **[CONFIRMED shape and pre-auth discovery; authenticated OAuth/call round trip INFERRED]** |
+| Local adapter | `mcp-remote` launched over stdio via `npx -y` | Bridges remote HTTP/OAuth into the current Code Mode stdio manual shape **[CONFIRMED: shape, pre-auth discovery and one authenticated call, 2026-12-16]** |
 | Runtime | Node.js 18+ and working `npx` | `scripts/doctor.sh` checks both before any OAuth attempt |
 | Network | Outbound HTTPS plus a localhost OAuth callback | Headless sessions need operator-visible escalation |
 
-`mcp-remote` defaults to **HTTP-first with SSE fallback only on HTTP 404**; Mobbin requires Streamable HTTP, so no forced-SSE flag is needed. The adapter self-describes as experimental and is externally versioned — successful pre-auth discovery does not establish a completed local OAuth or authenticated-call round trip. **[CONFIRMED: mcp-remote docs and fixture discovery; authenticated round trip INFERRED]**
+`mcp-remote` defaults to **HTTP-first with SSE fallback only on HTTP 404**; Mobbin requires Streamable HTTP, so no forced-SSE flag is needed. The adapter self-describes as experimental and is externally versioned — one passed call does not establish that a later version works. **[CONFIRMED: mcp-remote docs, fixture discovery and the 2026-12-16 run report]**
 
 The local Code Mode config surface documents `stdio`/`sse` manual shapes only (no direct streamable-http shape today), which is why the registered manual bridges through `mcp-remote`. If Code Mode later validates direct Streamable HTTP, the direct URL becomes preferable — after validating its OAuth behavior. **[CONFIRMED: local Code Mode configuration contract]**
 
@@ -53,7 +53,7 @@ The local Code Mode config surface documents `stdio`/`sse` manual shapes only (n
 
 ## 3. THE REGISTERED `mobbin` MANUAL
 
-The registered entry, kept exactly as researched (two independent lineages produced byte-identical JSON; the operator applied it verbatim on 2026-07-16), is mirrored as the reference shape in [`../assets/utcp-mobbin-manual.md`](../assets/utcp-mobbin-manual.md):
+The registered entry, kept exactly as researched (two independent lineages produced byte-identical JSON; the operator applied it on 2026-07-16), is mirrored for `transport`, `command`, `args` and `env` as the reference shape in [`../assets/utcp-mobbin-manual.md`](../assets/utcp-mobbin-manual.md):
 
 ```json
 {
@@ -96,7 +96,7 @@ WWW-Authenticate: Bearer resource_metadata="https://api.mobbin.com/.well-known/o
 
 The protected-resource document names resource `https://api.mobbin.com/mcp`, the Supabase authorization server, and `openid`; the authorization-server metadata publishes authorization/token/registration endpoints plus PKCE S256 (it also advertises `plain` — use S256 regardless). **[CONFIRMED: live well-known probes]**
 
-**End-to-end OAuth completion, token refresh, and reconnect through the local Code Mode + `mcp-remote` bridge is [INFERRED]** until an operator completes it: no Mobbin login, OAuth exchange, or authenticated MCP call occurred in the research record.
+**An authenticated call through the local Code Mode + `mcp-remote` bridge is [CONFIRMED]** by the [run report of 2026-12-16](../../../mcp-code-mode/benchmark/reports/2026-12-16--manual-testing-playbook--manual-inventory-final/README.md): `mobbin.mobbin_list_collections` returned the collections of the signed-in account. **Token refresh and reconnect are [INFERRED]**, because no recorded run covers them.
 
 ### Security rules
 
@@ -128,7 +128,7 @@ Mandatory discovery-first sequence per session (authentication is needed for cal
 3. `tool_info()` on the exact dotted name.
 4. Only then `call_tool_chain({ code })`.
 
-Illustrative call (input schema confirmed by the 2026-07-16 fixture; the live response is unexercised pending operator OAuth):
+Illustrative call (input schema confirmed by the 2026-07-16 fixture; no live search response is recorded yet):
 
 ```typescript
 call_tool_chain({
@@ -145,7 +145,7 @@ call_tool_chain({
 
 Notes:
 
-- The `mobbin` manual ships with `"disabled": true`, so Code Mode skips it at startup. Its tools resolve only after the ask step calls `register_manual` with the manual's entry from `.utcp_config.json`.
+- The `mobbin` manual has `"disabled": false`, so Code Mode loads it when it starts. The ask step calls `register_manual` with the manual's entry from `.utcp_config.json` only when no `mobbin.` tool is listed or the sign-in is missing.
 - Allowlist exactly the verified read/search tools; if the live catalog contains a mutation-capable tool, refuse it and report the surface expansion — the read-only guarantee is an authorization boundary, not an observation.
 - Whether `call_tool_chain` faithfully passes the inline image content blocks is **[UNKNOWN]**; verify at install and plan a side-channel for visual inspection if needed.
 
@@ -167,6 +167,6 @@ Notes:
 
 - [tool-surface.md](tool-surface.md) - the live three-tool contract, query-intent workflows, plan gating, and authenticated-runtime open questions.
 - [troubleshooting.md](troubleshooting.md) - failure modes including the expected pre-auth 401 and tools-not-resolving.
-- [utcp-mobbin-manual.md](../assets/utcp-mobbin-manual.md) - the registered manual's reference shape and post-registration checklist (discovery complete; authenticated OAuth and calls pending).
+- [utcp-mobbin-manual.md](../assets/utcp-mobbin-manual.md) - the registered manual's reference shape and post-registration checklist (discovery complete, sign-in recorded, search smoke test open).
 - [SKILL.md](../SKILL.md) - the runtime contract these references support.
 - Code Mode mechanics (naming, discovery, manual shapes): [mcp-code-mode SKILL.md](../../../mcp-code-mode/SKILL.md).

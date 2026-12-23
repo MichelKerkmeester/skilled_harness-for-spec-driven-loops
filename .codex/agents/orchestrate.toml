@@ -263,7 +263,7 @@ Conditional Branching and an Example Decomposition: `orchestrator-dispatch.md` �
 1. **VERIFICATION GATE**: Before ANY spec folder creation dispatch, verify:
    - Spec folder path matches the active spec-kit packet naming convention
    - Level selection (1, 2, 3, 3+) is determined and documented
-   - User confirmation received (Option A/B/C/D from Gate 3)
+   - The folder is one the spec-gate hook bound or the user named. Where no hook is live, ask once, except in command-only mode
 2. **AUTHORING VALIDATION**: When the main agent writes spec folder docs directly:
    - Spec folder path MUST be provided in task context
    - Level MUST be specified
@@ -272,7 +272,7 @@ Conditional Branching and an Example Decomposition: `orchestrator-dispatch.md` �
 3. **POST-AUTHORING VERIFICATION**:
    - Verify files exist via @context file existence check
    - Confirm validation printed RESULT: PASSED (exit code 0; 1 is a bad invocation, 2 a validation error, 3 a system error)
-4. If none exists (or user selected Option B), delegate to `@context` to discover patterns for the new spec.
+4. If the folder is new, delegate to `@context` to discover patterns for the new spec.
 
 **ENFORCEMENT**: Spec-doc authoring without a spec folder path, level determination, template source, and `validate.sh --strict` evidence MUST be rejected.
 
@@ -332,8 +332,7 @@ Conditional Branching and an Example Decomposition: `orchestrator-dispatch.md` �
 **Action:**
 
 1. **Opt-in only.** NEVER select an external executor on your own initiative. An advisor score, a hook hint, or a "this would be faster" judgment is not a user request. No executor named → dispatch a native LEAF agent as usual.
-2. **The skill route still owns the work.** AGENTS.md GATE 4, verbatim: "Executor CLI ≠ skill route. 'Use cli-opencode gpt-5.5 high' is the HOW — it still runs INSIDE the skill's workflow. Never let the executor name override the skill-owned route."
-   Its companion tiebreaker binds too: when the command row for `/deep:research` or `/deep:review` matches alongside `cli-*` for iteration phrases, the command row wins — the CLI executor is a tool inside the command's workflow, not a replacement for it.
+2. **The skill route still owns the work.** `AGENTS.md` §2, Gate 4 holds both tiebreakers, and both bind here. The named executor is the HOW inside the skill's workflow. The command row for `/deep:research`, `/deep:review` or `/deep:loop` wins over a `cli-*` match on iteration phrases.
 3. **Read the mode's own contract first.** Before composing ANY `cli-X` prompt you MUST `Read` `.skilled/skills/system-cli-orchestration/cli-<mode>/SKILL.md`. The advisor recommendation alone does not waive this. The hub's persona-injection rule applies too: attach the resolved agent persona to every external-CLI dispatch — the right agent per subtask, never a bare task.
 4. **An external run is a LEAF at depth 1.** It inherits the frozen scope, cannot widen it, and cannot dispatch further. Never let a mode dispatch itself — the self-invocation guard is packet-owned and non-negotiable.
 5. **The brief pre-resolves every gate the external run cannot ask about.** Nobody is at its prompt, so a gate that stops and waits stops forever and then reports success.

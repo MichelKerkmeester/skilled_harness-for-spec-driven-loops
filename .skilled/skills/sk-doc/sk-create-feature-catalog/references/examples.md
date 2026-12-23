@@ -9,7 +9,7 @@ trigger_phrases:
   - "worked feature catalog"
 importance_tier: normal
 contextType: implementation
-version: 1.0.4.0
+version: 1.0.5.0
 ---
 
 # Feature Catalog Examples - Live Catalog Walkthrough
@@ -22,7 +22,7 @@ A section-by-section reading of a real, shipped feature catalog so a new catalog
 
 ### Purpose
 
-The packet `SKILL.md` states the contract. This reference shows a working instance of its content model. Everything below is drawn from the live catalog at `.skilled/skills/system-skilled-advisor/feature-catalog/`: 45 features across 7 group folders, every claim carrying a real source and test path.
+The packet `SKILL.md` states the contract. This reference shows a working instance of its content model. Everything below is drawn from the live catalog at `.skilled/skills/system-skilled-advisor/feature-catalog/`: one file per feature in its group folder, every claim carrying a real source and test path.
 
 ### When to Use
 
@@ -39,7 +39,7 @@ Canonical emitted shape, using content drawn from the live example:
 ```text
 feature-catalog/
 ├── feature-catalog.md        # root inventory + navigation
-├── cli-surface/              # 10 per-feature files
+├── cli-surface/              # per-feature files
 │   ├── advisor-recommend.md
 │   ├── advisor-status.md
 │   └── ...
