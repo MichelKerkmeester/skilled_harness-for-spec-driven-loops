@@ -49,7 +49,7 @@ Frozen choices. Changing one is an amendment.
 | D6 | Opus improves the mock first, then a fresh Opus run that did not draw it reviews it, in at most 3 rounds. A round whose P0 and P1 count does not fall stops with its findings kept. |
 | D7 | The operator sees one private page with only the screens the fresh review approved. What it did not approve is listed apart. |
 | D8 | The design choices, the start of a build and how a branch lands stay the operator's. |
-| D9 | Chosen by the operator on 2026-12-24: the bots list on demand, old thoughts stay open, and the output of a running command stays folded as in Pi. |
+| D9 | Chosen by the operator on 2026-12-24: the bots list on demand, one question ends with a short send line, old thoughts stay open, and the output of a running command stays folded as in Pi. |
 <!-- /ANCHOR:directive -->
 
 ---

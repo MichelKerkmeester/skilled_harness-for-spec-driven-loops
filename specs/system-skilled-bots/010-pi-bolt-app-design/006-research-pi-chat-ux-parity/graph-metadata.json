@@ -51,7 +51,7 @@
     "entities": [],
     "causal_summary": "The operator says the chat of `bots-ui` must look like Pi and work exactly like it",
     "created_at": "2026-12-23T21:07:25Z",
-    "last_save_at": "2026-12-24T06:00:36.703Z",
+    "last_save_at": "2026-12-24T06:15:27.493Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,7 +62,7 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:00ca4828e3ef6c45847e5b8de0a762a8ba290618fb80a931fc808ce28627184b",
+    "source_fingerprint": "sha256:587d950e02214fae92a8d6db76bca8ebcf41c1e9f23d402b1ca417d6c395d8b9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "e98aa6f62dd648fc2ca3e85aa09d9fbb6cfac9deea23bb42893269bbfcf2e698",
