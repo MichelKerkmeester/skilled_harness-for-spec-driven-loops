@@ -405,7 +405,12 @@ These hooks hold the agent to its proof.
 
 #### Spec Gate
 
-Gives every change a home for its record. Before the first file change, it asks once which spec folder the work belongs to and remembers your answer. By default it advises, and on Mistral Vibe it always enforces. You can turn it into a hard stop, or switch to a quieter mode where only the spec commands ask.
+Gives every change a home for its record. Before the first file change, it asks once which spec folder the work belongs to and remembers your answer. The question is on by default. It advises, and on Mistral Vibe it always enforces. You can turn it into a hard stop, or switch the question off:
+
+- **`SYSTEM_SPEC_GATE_COMMAND_ONLY=1`** stops the question in ordinary work. Only the spec commands still ask, in their own setup
+- **`SYSTEM_SPEC_GATE_DISABLED=1`** turns the whole spec gate off
+
+Put the line in `.skilled/hooks/hook-flags.env` or export it in your shell, then restart your runtime. On OpenCode use the file, because an exported value does not reach its background service.
 
 Read more in the [spec gate README](.skilled/hooks/spec-gate/README.md).
 
@@ -719,6 +724,7 @@ The easiest way to change a setting is to ask, for example "change session hando
 The AI hooks, the validators, the git hooks and the CI workflows all have off switches. Most people only ever set these:
 
 - **`SYSTEM_HOOKS_DISABLED=1`** turns off every AI hook except the git message gate
+- **`SYSTEM_SPEC_GATE_COMMAND_ONLY=1`** stops the spec folder question in ordinary work, so only the spec commands ask
 - **`SYSTEM_SESSION_HANDOVER_ENABLED=1`** turns session handover on for every runtime
 - **`SYSTEM_LIVE_SYNC_DISABLED=1`** turns off live sync
 - **`SPECKIT_SKIP_VALIDATION=1`** switches off spec folder validation. A skipped run says so, so it proves nothing about a document
