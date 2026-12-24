@@ -1080,8 +1080,9 @@ fn the_card_stands_on_the_page_or_takes_the_window() {
 /// question too long for the box keeps the window.
 #[test]
 fn a_change_that_arrives_leaves_the_card_in_its_place() {
-    let long =
-        "Delete the build folders of last year now that the release is out and nobody needs them?";
+    // A conversation's page room is the whole terminal now, so the question has to run well past
+    // the old length before the box cannot hold it and the card takes the window.
+    let long = "Delete the build folders of last year now that the release is out and nobody needs them? The dist folders hold every branch merged since January, the cache copies sit beside them where the CI wrote them, and the old tags still point at commits nobody checks out any more. Keep the one folder the release notes link to, and ask before anything outside dist is touched. The nightly job rebuilds them either way, so nothing here is the only copy of a result anyone still reads.";
     let read = json!({ "state": "read" });
     for (asked, boxed) in [("Delete last year's build folders?", true), (long, false)] {
         for change in [read.clone(), twelve_files()] {
@@ -3506,14 +3507,16 @@ fn the_states_of_an_answer_draw_apart() {
                 .find(|(button, _)| matches!(button, Button::Answer(_, 1)))
         };
         let (button, cells) = yes(&state).expect("a yes to press");
-        // The mark of the chosen answer stands in the cell before the button.
+        // The box stands on the page's first column now, so the button's rect starts there and the
+        // window is the rect itself: it holds the mark of the chosen answer one cell before the
+        // painted button, and the styling of every state.
         let drawn = |state: &State| -> Vec<Cell> {
             let mut terminal = Terminal::new(TestBackend::new(80, 30)).expect("a terminal");
             terminal
                 .draw(|frame| bots_tui::screens::draw(frame, state, &options))
                 .expect("the frame draws");
             let buffer = terminal.backend().buffer();
-            (cells.x - 1..cells.right() - 1)
+            (cells.x..cells.right())
                 .map(|x| buffer[(x, cells.y)].clone())
                 .collect()
         };
@@ -3547,7 +3550,7 @@ fn the_states_of_an_answer_draw_apart() {
             .draw(|frame| bots_tui::screens::draw(frame, &locked, &options))
             .expect("the frame draws");
         let buffer = terminal.backend().buffer();
-        let locked: Vec<Cell> = (cells.x - 1..cells.right() - 1)
+        let locked: Vec<Cell> = (cells.x..cells.right())
             .map(|x| buffer[(x, row)].clone())
             .collect();
 

@@ -1,6 +1,6 @@
 ---
 title: "bots-tui src/screens: what stands where and the order the frame draws in"
-description: "The screen layer of the bots-ui terminal: the band split, the draw order, the last two passes over the frame, the bots panel and the bot page."
+description: "The screen layer of the bots-ui terminal: the band split, the draw order, the last two passes over the frame, the bots list layer and the bot page."
 trigger_phrases:
   - "bots-tui screens"
   - "terminal frame draw order"
@@ -14,9 +14,9 @@ version: 1.0.3.0
 
 ## 1. OVERVIEW
 
-`screens/` decides what stands where on the frame and in which order the frame is drawn. It reads a `State` and the `Options`, splits the terminal area into three bands, splits the body beside the bots panel, draws each band and hands the main pane to the bot page. Nothing here holds state, opens a file or starts a process.
+`screens/` decides what stands where on the frame and in which order the frame is drawn. It reads a `State` and the `Options`, splits the terminal area into three bands on every screen but a conversation, draws each band and hands the body to the bot page. A conversation is the whole terminal: its page draws from the first row to the last, and the bots list opens as a layer over it. Nothing here holds state, opens a file or starts a process.
 
-`mod.rs` holds the band split, the bots panel, the draw order and the ASCII pass, and paints the page in the main pane. `bot_panel.rs` builds the bots panel and `bot_page.rs` builds the shown bot's page from the parts in `components/`, and each returns the lines it built rather than drawing them. `live_run.rs` draws the live view of a run's steps into the areas `layout::live` gives.
+`mod.rs` holds the band split, the draw order and the ASCII pass, and paints the page with the bots list as a layer over it. `bot_panel.rs` builds the bots list and `bot_page.rs` builds the shown bot's page from the parts in `components/`, and each returns the lines it built rather than drawing them. `live_run.rs` draws the live view of a run's steps into the areas `layout::live` gives.
 
 ---
 
@@ -26,9 +26,9 @@ The three bands are fixed. The body takes the rows the other two leave, so a fra
 
 ```text
 band      rows            what draws there
-top       row 0           the header line: the brand, what needs you and the read age or a flag
-body      rows 1 .. h-2   the grouped bots panel, the open-bot tabs and the shown bot's page, or one of the two below 60 columns (rows 2 .. h-2 under the full-width rule on a frame of 24 rows or more)
-footer    row h-1         the status bar: the keys at the left, and a toast, the exit hint, a failure or a finished run at the right
+top       row 0           the header line: the brand, what needs you and the read age or a flag; a conversation draws no header line
+body      rows 1 .. h-2   the shown bot's page, with the bots list as a layer over the whole area while it is open; a conversation's page is the whole terminal instead
+footer    row h-1         the status bar: the keys at the left, and a toast, the exit hint, a failure or a finished run at the right; a conversation draws its own foot at the foot of the terminal
 ```
 
 The body is `h - 2` rows tall. A pane of three rows or more keeps its first and last rows for its rule, or for its caption and a blank row where it stands open. A shorter pane, such as one a docked panel leaves, draws no rule and no caption and keeps every row for its text. So the floor of 24 columns by 8 rows still leaves four text rows.
@@ -39,24 +39,25 @@ The body is `h - 2` rows tall. A pane of three rows or more keeps its first and 
  1  the header line
  2  the status bar, its right end measured first so the keys take the room it leaves
  3  the rule under the header line
- 4  the bots panel
- 5  the body's pane
- 6  the answer panel, when one is open
- 7  the command menu, when one is open
- 8  the help panel, when one is open
- 9  the health page, when one is open
-10  the conversation's fields panel, when one is open
-11  the rule over the status bar, only where its row holds no words
-12  the transcript viewer, when one is open
+ 4  the page in the main region, or the bots list as a layer over the whole area while it is open
+ 5  the page a sheet stands in place of, such as the permissions page or the page of another repository
+ 6  the command menu, when one is open
+ 7  the help panel, when one is open
+ 8  the health page, when one is open
+ 9  the conversation's fields panel, when one is open
+10  the rule over the status bar, only where its row holds no words
+11  the transcript viewer, when one is open
 ```
 
-While the live view is open `draw_shell` draws no page. `draw_live` draws the status bar, the live view and the help panel when it is open, and from 100 columns also the header line and the bots panel. The run detail opens over the live view as the whole window.
+A conversation draws none of these bands: its page takes the whole terminal, then the bots list layer, the command menu and the transcript viewer draw over it in that order. While an open question takes the whole window, `draw_shell` draws the header line the card leaves room for, the answer keys on the footer row and the question, and stops there.
 
-Below 60 columns steps 4 and 5 draw one view: the bots list or the page, whichever zone holds the keys. While an open question takes the whole body, `draw_shell` draws the header line, the status bar and the question and stops there.
+While the live view is open `draw_shell` draws no page. `draw_live` draws the status bar, the live view and the help panel when it is open, and from `LIVE_PANEL_FROM` (100) columns also the header line and its rules. The run detail opens over the live view as the whole window.
+
+At every width the page has one layout: the bots list opens as a layer over the whole area while it holds the keys, and closing it gives the page back with its draft, caret, scroll and mode as they were left. While an open question takes the whole body, `draw_shell` draws the header line, the status bar and the question and stops there.
 
 The two full-width rules frame the body. The top one draws before the panes so a pane's title can stand on it, and the bottom one is laid after every panel and only on a row that holds no words, so a docked panel's last line is never overdrawn and a panel's own style never recolours the rule.
 
-The pane draws before the command menu, so an open menu covers the body. The answer panel draws after the pane, so it covers the body too. The help panel draws over the command menu, so the keys it lists never sit under the menu. The help panel and the health page open from keys of their own, `?` and `Alt+S`, and neither binds the key that opens the other, so at most one of them is open at a time and their order among themselves never covers one with another. The fields panel draws after them, and the transcript viewer draws last of all. The answer panel, the command menu, the help panel, the health page and the fields panel all draw into the main pane, so a column of bots stays whole and a panel never opens across the gap between the panes. The viewer alone covers the whole body, the bots column included, and its keys take the status bar, because no other key acts while it is open.
+The page draws before the command menu, so an open menu covers the body. The help panel draws over the command menu, so the keys it lists never sit under the menu. The help panel and the health page open from keys of their own, `?` and `Alt+E`, and neither binds the key that opens the other, so at most one of them is open at a time and their order among themselves never covers one with another. The fields panel draws after them, and the transcript viewer draws last of all. The command menu, the help panel, the health page and the fields panel all draw into the main region, and the bots list layer covers the whole area under them, so a sheet draws over the list. The viewer alone covers the whole body, and its keys take the status bar, because no other key acts while it is open.
 
 `draw` runs a fixed sequence before any band draws. It clears the whole area, which leaves a band that draws nothing as a blank row. It returns while `state.size` is still `Size::default()`, so the frame before the loop learns its size stays empty. It builds a `Theme` from the `Options`. It draws the too-small line alone below `MIN_COLS` of 24 or `MIN_ROWS` of 8, naming the size the terminal has and the floor it needs. Otherwise it calls `draw_shell`.
 
@@ -64,7 +65,7 @@ The pane draws before the command menu, so an open menu covers the body. The ans
 
 `skip_covered_columns` is the last step of every frame. It marks the blank column a wide glyph covers as one the frame's diff leaves alone, because a terminal has already carried its cursor past both of the glyph's columns by the time such a blank arrives: written as a cell of its own, the blank and the cell after it land one column to the right and take the character the row holds there. The mark changes no symbol, so no row redraws in full.
 
-The main pane is the body less the bots panel and the blank column after it, and the whole body less its margins below 60 columns. While the repository has a status read and no bot, `mod.rs` draws the first-run check page there in place of the bot page, so a repository with no bot still says how to set one up.
+The main region is the body less its one page column at each side, at every width. While the repository has a status read and no bot, `mod.rs` draws the first-run check page there in place of the bot page, so a repository with no bot still says how to set one up.
 
 ---
 
@@ -72,8 +73,8 @@ The main pane is the body less the bots panel and the blank column after it, and
 
 ```text
 src/screens/
-├── mod.rs       # the band split, the bots panel, the draw order, the size floor and the last two passes
-├── bot_panel.rs # the bots panel: every bot once, grouped and folded
+├── mod.rs       # the band split, the draw order, the size floor and the last two passes
+├── bot_panel.rs # the bots list layer: every bot once, grouped and folded
 ├── bot_page.rs  # the bot page: open-bot tabs, schedule line, timeline, card and composer
 ├── buttons.rs   # the words that work as buttons now and the cells of each
 ├── live_run.rs  # the live view: title, other bots, steps, find line and status line
@@ -87,7 +88,7 @@ src/screens/
 | File | Item | What it owns |
 |---|---|---|
 | `mod.rs` | `draw` | Clears the area, waits for the first size, builds the theme, draws the size floor or the shell, runs the ASCII pass and marks the covered columns last. |
-| `mod.rs` | `draw_shell` | Draws the three shell bands, the bots panel, the body, the six panels and the transcript viewer in the order above. |
+| `mod.rs` | `draw_shell` | Draws the page over the whole terminal on a conversation and the three shell bands on every other screen, the bots list layer, the panels and the transcript viewer in the order above. |
 | `mod.rs` | `ascii_pass` | Gives every non-ASCII cell its stand-in and blanks the cells a wide symbol covered. |
 | `mod.rs` | `skip_covered_columns` | Marks the blank column a wide glyph covers as one the frame's diff skips, so an incremental write cannot shift the rest of the row. |
 | `bot_page.rs` | `chat_pane` | Builds the transcript window and the composer, and returns them as a `Body` and an optional `Composer`. |

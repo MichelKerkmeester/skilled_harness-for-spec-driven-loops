@@ -8,17 +8,27 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat"
-    last_updated_at: "2026-12-24T07:03:17Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_at: "2026-12-24T15:42:27Z"
+    last_updated_by: "generate-context"
+    recent_action: "Recorded the frames, clippy green on the phase 008 snapshot"
+    next_safe_action: "Verify the snapshot suite and f8strip, then close phase 008"
+    packet_purpose: "Purpose: The conversation is the page, and other bots are one key away without taking the focus."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/full_page.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-008-full-page-chat"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "855ff3bc-281d-40d5-902d-166bcac7465a"
+      workspace: "/Volumes/ExternalSSD/worktrees/skilled/824-pi-chat-build"
+      savedAt: "2026-12-24T15:42:27Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---

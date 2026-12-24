@@ -31,7 +31,7 @@ pub const SHELL_ROWS: &[Row] = &[
         when: &[],
         action: Action::ToggleFocus,
         label: "Tab Bots",
-        description: "Give the keys to the bots panel",
+        description: "Open the bots list",
         line: FooterLine::One,
     },
     Row {
@@ -40,7 +40,7 @@ pub const SHELL_ROWS: &[Row] = &[
         when: &[],
         action: Action::PrevBot,
         label: "↑↓ Move",
-        description: "Show the bot above or below in the panel",
+        description: "Show the bot above or below in the list",
         line: FooterLine::One,
     },
     Row {
@@ -49,7 +49,7 @@ pub const SHELL_ROWS: &[Row] = &[
         when: &[],
         action: Action::NextBot,
         label: "↑↓ Move",
-        description: "Show the bot above or below in the panel",
+        description: "Show the bot above or below in the list",
         line: FooterLine::One,
     },
     Row {
@@ -427,7 +427,7 @@ pub const SHELL_ROWS: &[Row] = &[
         when: &[],
         action: Action::NextBot,
         label: "Alt+J/K Bots",
-        description: "Show the next or the previous bot in the column",
+        description: "Show the next or the previous bot",
         line: FooterLine::Help,
     },
     Row {
@@ -436,7 +436,7 @@ pub const SHELL_ROWS: &[Row] = &[
         when: &[],
         action: Action::PrevBot,
         label: "Alt+J/K Bots",
-        description: "Show the next or the previous bot in the column",
+        description: "Show the next or the previous bot",
         line: FooterLine::Help,
     },
     Row {
@@ -455,6 +455,15 @@ pub const SHELL_ROWS: &[Row] = &[
         action: Action::ToggleBotsList,
         label: "Alt+S Bots",
         description: "Open the bots list over the page, or close it when it is open",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Main,
+        key: KeyMatch::Exact(Key::Alt('p')),
+        when: &[],
+        action: Action::OpenPermissions,
+        label: "Alt+P Permissions",
+        description: "Open the permissions that stand and take one back",
         line: FooterLine::Help,
     },
     Row {
@@ -533,7 +542,7 @@ pub const STACK_BACK_ROWS: &[Row] = &[
         when: &[When::Filtered],
         action: Action::ClearFilter,
         label: "Esc Clear filter",
-        description: "List every bot in the panel again",
+        description: "List every bot in the list again",
         line: FooterLine::One,
     },
     Row {
@@ -542,7 +551,7 @@ pub const STACK_BACK_ROWS: &[Row] = &[
         when: &[When::Filtered],
         action: Action::ClearFilter,
         label: "Esc Clear filter",
-        description: "List every bot in the panel again",
+        description: "List every bot in the list again",
         line: FooterLine::One,
     },
     Row {
@@ -551,8 +560,20 @@ pub const STACK_BACK_ROWS: &[Row] = &[
         when: &[],
         action: Action::FocusPanel,
         label: "Esc Bots",
-        description: "Give the keys back to the bots panel",
+        description: "Go back to the bots list",
         // `Tab bots` already names the way to the panel on the bar, so this one waits in help.
+        line: FooterLine::Help,
+    },
+    // After the filter row above, so one Esc ladder walks back from the narrowest view: the
+    // filter comes off first, and the next Esc closes the list. `Tab Page` already names the way
+    // back on the bar, so this one waits in help, as the page's `Esc Bots` does.
+    Row {
+        context: Context::Panel,
+        key: KeyMatch::Exact(Key::Esc),
+        when: &[],
+        action: Action::ToggleBotsList,
+        label: "Esc Close",
+        description: "Close the bots list and give the keys back to the page",
         line: FooterLine::Help,
     },
 ];

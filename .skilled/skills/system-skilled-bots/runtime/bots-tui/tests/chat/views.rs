@@ -191,3 +191,62 @@ fn the_bots_list_leaves_a_half_written_draft_unchanged() {
         "closing the bots list after /bots changed the draft"
     );
 }
+
+/// Esc closes the bots list layer and keeps the conversation's draft, caret and scroll exactly as
+/// they were: the list is a layer over the page, not a change to it.
+#[test]
+fn esc_closes_the_list_and_keeps_draft_caret_and_scroll() {
+    let mut state = page_state();
+    update(&mut state, Msg::Key(Key::Enter));
+    for c in "half a thought".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    state.chat_view.caret = 4;
+    state.chat_view.scroll_from_bottom = 3;
+    let draft_before = state.chat_view.draft.clone();
+    let caret_before = state.chat_view.caret;
+    let scroll_before = state.chat_view.scroll_from_bottom;
+
+    // Open the list by its key, which gives the list the keys and keeps the draft.
+    update(&mut state, Msg::Key(Key::Alt('s')));
+    assert!(state.list_open, "Alt+S did not open the list layer");
+
+    // Esc closes it.
+    update(&mut state, Msg::Key(Key::Esc));
+    assert!(!state.list_open, "Esc did not close the list layer");
+    assert_eq!(state.chat_view.draft, draft_before, "Esc changed the draft");
+    assert_eq!(state.chat_view.caret, caret_before, "Esc changed the caret");
+    assert_eq!(
+        state.chat_view.scroll_from_bottom, scroll_before,
+        "Esc changed the scroll"
+    );
+}
+
+/// Enter on the picked bot of the list opens that bot's page: the list closes and the picked bot
+/// becomes the shown one.
+#[test]
+fn enter_opens_the_picked_bot() {
+    let mut state = page_state();
+    let before = bots_tui::state::shown_bot(&state).map(str::to_string);
+    // Open the list by its key, which gives the list the keys.
+    update(&mut state, Msg::Key(Key::Alt('s')));
+    assert!(state.list_open, "Alt+S did not open the list layer");
+
+    // Down moves the pick to another bot.
+    update(&mut state, Msg::Key(Key::Down));
+    let picked = bots_tui::state::shown_bot(&state).map(str::to_string);
+
+    // Once the list stands on the screen, Enter opens the picked bot and closes the list.
+    state.footer_unseen = false;
+    update(&mut state, Msg::Key(Key::Enter));
+    assert!(!state.list_open, "Enter did not close the list layer");
+    let after = bots_tui::state::shown_bot(&state).map(str::to_string);
+    assert_eq!(
+        after, picked,
+        "Enter did not open the picked bot: picked {picked:?}, shown {after:?}"
+    );
+    // Where the pick moved, the shown bot changed.
+    if picked != before {
+        assert_ne!(after, before, "the shown bot did not change");
+    }
+}

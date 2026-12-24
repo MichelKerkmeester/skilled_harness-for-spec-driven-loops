@@ -317,6 +317,49 @@ describe('the current step of a live run', () => {
     expect(readRunStep(stepsFolder([...opening, build, ...grown]))).toMatchObject({ kind: 'command', running: true });
   });
 
+  it('names the growing text when a tool ended beside it', () => {
+    // A call's end comes as a later record that carries only what changed, so the call keeps its first title.
+    const ended = { type: 'tool', id: 't1', state: 'ok', exit: 0, output: 'built' };
+    const growing = [
+      { type: 'say', id: 's1', add: 'The build' },
+      { type: 'say', id: 's1', add: ' passed.' },
+    ];
+    expect(readRunStep(stepsFolder([...opening, build, ended, ...growing]))).toEqual({
+      kind: 'say',
+      title: 'The build passed.',
+      since: at(4),
+      running: true,
+    });
+  });
+
+  it('names the call still at work when a newer call ended beside it', () => {
+    const newer = { type: 'tool', id: 't2', kind: 'read', name: 'Read', title: 'notes.md', state: 'running' };
+    const newerEnded = { type: 'tool', id: 't2', state: 'ok', output: 'file words' };
+    // The newer call ended, so what the run waits for is the older one still marked running.
+    expect(readRunStep(stepsFolder([...opening, build, newer, newerEnded]))).toEqual({
+      kind: 'command',
+      title: 'npm run build',
+      since: at(2),
+      running: true,
+    });
+  });
+
+  it('names an ended call only as ended when the tail cuts an older call out', () => {
+    // The older call began before the tail begins, so only its end record stands in the tail.
+    const olderStart = { type: 'tool', id: 't0', kind: 'command', name: 'Bash', title: 'npm run old', state: 'running' };
+    const filler = Array.from({ length: 20 }, (_, index) => ({ type: 'note', level: 'info', text: `${index} ${'x'.repeat(10_000)}` }));
+    const records = [
+      ...opening,
+      olderStart,
+      ...filler,
+      build,
+      { type: 'tool', id: 't1', state: 'ok', exit: 0 },
+      { type: 'tool', id: 't0', state: 'ok', exit: 0, output: 'old output' },
+    ];
+    // The call whose start fell out is passed over, and the ended call is named, but not as running.
+    expect(readRunStep(stepsFolder(records))).toEqual({ kind: 'command', title: 'npm run build', since: at(23), running: false });
+  });
+
   it('skips a half written last line and gives nothing once the run has ended', () => {
     const runFolder = stepsFolder([...opening, build]);
     appendFileSync(join(runFolder, 'events.jsonl'), '{"v":1,"seq":4,"type":"tool","id":"t2","kind":"read","title":"half');

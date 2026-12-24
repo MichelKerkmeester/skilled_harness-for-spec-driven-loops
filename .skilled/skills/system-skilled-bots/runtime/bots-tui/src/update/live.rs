@@ -284,7 +284,9 @@ pub(super) fn settle(state: &mut State) -> Vec<Effect> {
     if state.overlay.is_some() || menu_bot(state).is_none() {
         close(state);
     }
-    let effects = settle_follow(state);
+    let mut effects = settle_follow(state);
+    // Beside the one follow, the finished runs near the window are read.
+    effects.extend(super::kept::settle_kept(state));
     lay_out(state);
     look_up(state);
     effects
@@ -1320,20 +1322,23 @@ mod tests {
         assert!(state.overlay.is_some() && state.live.is_none());
     }
 
-    /// Where the frame has room for one view the live view takes the whole screen, also over the
-    /// list drawn alone, and gives that list back. A question opens by itself only over the page,
-    /// and from the list it waits for its key.
+    /// The live view takes the whole screen, over the list layer as over the page, and gives it
+    /// back on Esc. A question opens by itself only over the page, and from the list it waits for
+    /// its key. The list is a layer held by `list_open`, not a zone the size picks.
     #[test]
     fn question_and_list_under_a_view_that_fills_a_narrow_screen() {
         for (cols, rows) in [(24, 8), (40, 24), (59, 20)] {
-            for zone in [Zone::Panel, Zone::Pane] {
-                let at = format!("{cols}x{rows} {zone:?}");
+            for on_list in [true, false] {
+                let at = format!("{cols}x{rows} list={on_list}");
                 let mut state = page(&[("r1", "working")]);
                 state.chat_view.mode = ChatMode::Main;
                 state.chat_view.draft.clear();
-                state.zone = zone;
+                if on_list {
+                    crate::state::open_list(&mut state);
+                } else {
+                    crate::state::close_list(&mut state);
+                }
                 update(&mut state, Msg::Resize { cols, rows });
-                let on_list = zone == Zone::Panel;
                 assert_eq!(state.list_shown(), on_list, "{at}");
                 press(&mut state, Key::Ctrl('t'));
                 land_steps(&mut state, 3);
@@ -1347,7 +1352,7 @@ mod tests {
                         update(&mut state, Msg::Click { column, row });
                     }
                 }
-                assert!(state.live.is_some() && state.zone == zone, "{at}");
+                assert!(state.live.is_some() && state.list_open == on_list, "{at}");
                 assert_eq!(state.chat_view, before, "{at}");
                 press(&mut state, Key::Esc);
                 assert_eq!(state.list_shown(), on_list, "{at}");
@@ -1673,11 +1678,11 @@ mod tests {
         assert_eq!(state.steps.reader_id, 4);
     }
 
-    /// Nothing of the page under the view takes the mouse. The bots panel does where it is drawn.
+    /// Nothing of the page under the view takes the mouse. The bots list does where it is drawn:
+    /// as a layer over the page once the view is closed, never beside the view.
     #[test]
     fn mouse_reaches_only_what_is_drawn() {
         let mut state = watching(3);
-        state.zone = Zone::Panel;
         let before = state.chat_view.clone();
         for row in 0..23 {
             for column in (0..80).step_by(3) {
@@ -1688,24 +1693,35 @@ mod tests {
             }
         }
         assert_eq!(state.chat_view, before);
-        assert!(state.live.is_some() && state.zone == Zone::Panel);
+        assert!(state.live.is_some());
 
+        // The list is drawn as a layer over the page, not beside the live view, so it takes the
+        // mouse once the view is closed and the list is open.
+        press(&mut state, Key::Esc);
+        assert!(state.live.is_none());
+        press(&mut state, Key::Alt('s'));
+        assert!(state.list_open);
+        let frame = crate::selection::frame(&state);
+        let rows: Vec<String> = (0..state.size.rows)
+            .map(|y| {
+                (0..state.size.cols)
+                    .map(|x| frame[(x, y)].symbol())
+                    .collect()
+            })
+            .collect();
+        let digest_row = rows
+            .iter()
+            .position(|row| row.contains("digest"))
+            .expect("digest is drawn in the list") as u16;
+        let shown = |state: &State| state.chat_view.bot.clone().expect("a bot is shown").0;
         update(
             &mut state,
-            Msg::Resize {
-                cols: 120,
-                rows: 24,
+            Msg::Click {
+                column: 8,
+                row: digest_row,
             },
         );
-        let shown = |state: &State| state.chat_view.bot.clone().expect("a bot is shown").0;
-        for row in 0..23 {
-            update(&mut state, Msg::Click { column: 8, row });
-            if shown(&state) == "digest" {
-                break;
-            }
-        }
         assert_eq!(shown(&state), "digest");
-        assert!(state.live.is_some());
     }
 
     /// A follow that was asked for by name reads that run, so a record that calls the run something
@@ -2068,15 +2084,17 @@ mod tests {
         assert_eq!(state.steps.steps.len(), 3);
     }
 
-    /// A selection goes when a step puts other text under it, and stays over text that did not move.
+    /// A selection goes when a step puts other text under it, and stays over text that did not
+    /// move. On a conversation the composer sits at a fixed foot, so its draft stays; a step line
+    /// in the run's entry moves when another step lands.
     #[test]
     fn steps_clear_a_selection_they_move() {
-        for (words, stays) in [("Schedule", true), ("step 9", false)] {
+        for (words, stays) in [("half a line", true), ("step 9", false)] {
             let mut state = page(&[("r1", "working")]);
             state.chat.last_ok_at = Some(0);
             land_steps(&mut state, 9);
             let frame = crate::selection::frame(&state);
-            let region = crate::layout::frame::state_split(&state).main;
+            let region = crate::layout::frame::body_rect(&state);
             let mut lines = (region.y..region.bottom())
                 .filter_map(|row| crate::selection::line_at(&frame, region, row));
             let line = lines.find(|line| line.text(&frame).contains(words));

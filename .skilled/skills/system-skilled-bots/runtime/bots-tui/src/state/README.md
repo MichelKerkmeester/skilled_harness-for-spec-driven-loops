@@ -52,7 +52,7 @@ state/
 
 | File | Key items |
 |---|---|
-| `mod.rs` | `PaneState`, `Remote`, `Size`, `State`, `Focus`, `Selection`, `RowCount`, `utc`, `start_state`, `Remote::pane_state`, `State::identity_pending`, `State::too_small`, `State::body_rows`, `State::one_view`, `State::list_shown`, `State::has_bots`, `State::title_row`, `State::sidebar`, `State::column_width` |
+| `mod.rs` | `PaneState`, `Remote`, `Size`, `State`, `Focus`, `Selection`, `RowCount`, `utc`, `start_state`, `Remote::pane_state`, `State::identity_pending`, `State::too_small`, `State::body_rows`, `State::list_shown`, `State::has_bots`, `State::title_row` |
 | `attention.rs` | `waiting_items`, `next_needs_you`, `bot_working`, `working_row`, `quiet_for`, `QUIET_MS`, `run_failed`, `BotMark`, `bot_mark`, `unseen`, `unseen_count`, `shown_bot`, `baseline_seen`, `note_seen`, `bots_by_attention`, `step_bot`, `step_order`, `failed_runs`, `failed_draft` |
 | `card.rs` | `Card`, `Facts`, `Ask`, `Sort`, `Answer`, `Gate`, `Title`, `Deadline`, `LastLine`, `Opening`, `Enter`, `Esc`, `Arrows`, `Reply`, `Scope`, `After`, `Found`, `Ended`, `Room` |
 | `chat.rs` | `ChatSending`, `ChatQueued`, `FileList`, `ChatView`, `ChatMode`, `HistorySearch`, `TranscriptSearch`, `HELD_REASONS`, `FILE_LIST_MAX`, `NoticeKey`, `print_text`, `chat_bots`, `history_matches`, `chat_queued_line`, `file_list_filter`, `file_list_matches`, `file_list_passes`, `refusal_of`, `refusal_words`, `chat_held`, `chat_held_step_words`, `notice_key_label`, `chat_unanswered`, `letters_are_text`, `ChatView::sending_to_chosen` |
@@ -76,7 +76,7 @@ state/
 
 `Size` holds the terminal's columns and rows, and `Selection` holds the cell a drag began on, the cell it reached and the body it stays inside.
 
-`State::default` reads no clock, holds no payload and reads UTC, so a test starts from a known screen. `start_state(checkout)` opens on the page and sets `start_on_chat`, so the first status read chooses a bot and focuses the composer. The questions on `State` read the size and the payload: `identity_pending` reports a named checkout with no status read yet, `too_small` compares the size with `MIN_COLS` and `MIN_ROWS`, `body_rows` takes `CHROME_ROWS` and a titled frame's rule off the terminal, `one_view` asks whether the frame has room for the bots list or the page but not both, `list_shown` whether the list is the one drawn, `title_row` whether each pane takes a row under the header line, `sidebar` asks for `RULED_SIDEBAR_FROM` columns and a bot row, and `column_width` gives the column three tenths of the width between `RULED_SIDEBAR_MIN` and `RULED_SIDEBAR_MAX`, or 0 where no column is drawn.
+`State::default` reads no clock, holds no payload and reads UTC, so a test starts from a known screen. `start_state(checkout)` opens on the page and sets `start_on_chat`, so the first status read chooses a bot and focuses the composer. The questions on `State` read the size and the payload: `identity_pending` reports a named checkout with no status read yet, `too_small` compares the size with `MIN_COLS` and `MIN_ROWS`, `body_rows` takes `CHROME_ROWS` and a titled frame's rule off the terminal, `list_shown` reports whether the bots list layer is open over the page, `title_row` whether each pane takes a row under the header line, and `has_bots` whether a status read names a bot for the list to show.
 
 ### The chat view
 

@@ -336,7 +336,7 @@ fn every_row_has_a_label() {
             "shell row {key:?} sits in {context:?}"
         );
     }
-    assert_eq!(SHELL_ROWS.len(), 56);
+    assert_eq!(SHELL_ROWS.len(), 57);
 }
 
 /// No tab is left to switch, so Alt plus a digit and the brackets bind nothing in the panel or
@@ -391,7 +391,7 @@ fn tab_toggles_focus_from_every_zone() {
 }
 
 /// Esc undoes the nearest thing, never quitting: a card goes one step back, a panel filter comes
-/// off, a page at rest gives the keys to the panel, and the panel at rest binds no Esc at all.
+/// off, a page at rest opens the bots list, and the open list closes on the next Esc.
 #[test]
 fn esc_ladder() {
     // The card decides what one step back means, so one row binds it in every state of the card.
@@ -439,7 +439,8 @@ fn esc_ladder() {
             &Key::Esc,
             &Cond::default()
         ),
-        None
+        // The open list closes on Esc, giving the keys back to the page.
+        Some(Action::ToggleBotsList)
     );
     // The live view stands over the page, so its Esc closes the view before any rung of the page.
     assert_eq!(
@@ -700,7 +701,7 @@ fn shell_split_sits_before_the_main_quit_keys() {
 /// The chat rows add no palette entry, so the palette's frame is the same on the panel and the page.
 #[test]
 fn chat_rows_keep_their_count() {
-    assert_eq!(CHAT_ROWS.len(), 74);
+    assert_eq!(CHAT_ROWS.len(), 75);
     assert_eq!(
         CHAT_ROWS
             .iter()
@@ -713,7 +714,7 @@ fn chat_rows_keep_their_count() {
             .iter()
             .filter(|row| row.context == Context::Composer)
             .count(),
-        51
+        52
     );
     let listed: Vec<&'static str> = palette_entries().iter().map(|row| row.label).collect();
     let shell: Vec<&'static str> = SHELL_ROWS

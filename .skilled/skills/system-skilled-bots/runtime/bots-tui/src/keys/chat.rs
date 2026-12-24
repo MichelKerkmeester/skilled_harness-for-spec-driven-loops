@@ -563,6 +563,15 @@ pub const CHAT_ROWS: &[Row] = &[
     },
     Row {
         context: Context::Composer,
+        key: KeyMatch::Exact(Key::Alt('p')),
+        when: &[],
+        action: Action::OpenPermissions,
+        label: "Alt+P Permissions",
+        description: "Open the permissions that stand and take one back",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Composer,
         key: KeyMatch::Exact(Key::Alt('e')),
         when: &[],
         action: Action::OpenHealth,
@@ -594,7 +603,7 @@ pub const CHAT_ROWS: &[Row] = &[
         when: &[],
         action: Action::NextBot,
         label: "Alt+J/K Bots",
-        description: "Show the next or the previous bot in the column",
+        description: "Show the next or the previous bot",
         line: FooterLine::Help,
     },
     Row {
@@ -603,7 +612,7 @@ pub const CHAT_ROWS: &[Row] = &[
         when: &[],
         action: Action::PrevBot,
         label: "Alt+J/K Bots",
-        description: "Show the next or the previous bot in the column",
+        description: "Show the next or the previous bot",
         line: FooterLine::Help,
     },
     Row {
@@ -612,8 +621,7 @@ pub const CHAT_ROWS: &[Row] = &[
         when: &[],
         action: Action::ToggleFocus,
         label: "Tab Bots",
-        description:
-            "Leave the message box, keeping the draft, and give the keys to the bots panel",
+        description: "Open the bots list and keep the draft",
         line: FooterLine::One,
     },
     Row {

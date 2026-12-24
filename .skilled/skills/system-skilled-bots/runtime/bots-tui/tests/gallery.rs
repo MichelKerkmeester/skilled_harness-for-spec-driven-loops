@@ -61,7 +61,7 @@ use bots_tui::style::sheet::SHEET;
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
 /// number of gallery entries it holds. The counts add up to the library's 131 states.
-const STATES: [(&str, usize); 35] = [
+const STATES: [(&str, usize); 36] = [
     ("activity_row", 0),
     ("button_look", 5),
     ("composer", 7),
@@ -89,6 +89,8 @@ const STATES: [(&str, usize); 35] = [
     ("scroll_marker", 6),
     ("selection_mark", 1),
     ("sidebar", 4),
+    // The list draws nothing until the message box carries it, so it has no state to show yet.
+    ("slash_list", 0),
     ("status_line", 7),
     ("status_mark", 8),
     ("step_row", 13),
@@ -323,6 +325,13 @@ fn every_ink() -> [Line<Colour, Inks>; 30] {
         box_running,
         box_done,
         box_failed,
+        // The grounds of changed lines: no page draws them yet.
+        add_row: _,
+        add_gutter: _,
+        add_word: _,
+        del_row: _,
+        del_gutter: _,
+        del_word: _,
     } = SHEET.colors;
     let lines: [Line<Colour, Inks>; 30] = [
         ("text", text, |inks| &mut inks.text),
@@ -441,6 +450,13 @@ fn every_role() -> [Line<Role, Roles>; 67] {
         box_running,
         box_done,
         box_failed,
+        // The grounds of changed lines: no page draws them yet.
+        add_row: _,
+        add_gutter: _,
+        add_word: _,
+        del_row: _,
+        del_gutter: _,
+        del_word: _,
         word_changed,
     } = SHEET.roles;
     let lines: [Line<Role, Roles>; 67] = [
@@ -1241,10 +1257,10 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
             let frame_rows: Vec<String> = (0..rows)
                 .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
                 .collect();
-            // Nothing of the composer ever lands on the top bar.
+            // The input stands at the foot of the page, whatever opens over it.
             assert!(
-                frame_rows[0].starts_with(" BOTS") && !frame_rows[0].contains('\u{276f}'),
-                "the {panel} at {cols}x{rows} drew over the top bar:\n{}",
+                !frame_rows[0].contains('\u{276f}'),
+                "the {panel} at {cols}x{rows} pushed the input to the first row:\n{}",
                 frame_rows.join("\n")
             );
             // No panel covers the input: one that fits under it docks there, and one that would

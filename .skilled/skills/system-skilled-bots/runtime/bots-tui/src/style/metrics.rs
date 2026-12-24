@@ -27,28 +27,21 @@ pub const TITLE_ROW_FROM_ROWS: u16 = 24;
 /// first or last cell, read by the frame and by the key logic that measures the main region.
 pub const BODY_MARGIN: u16 = 1;
 
-/// The width from which the frame draws the bots column beside the pane, read by the key logic so a
-/// key measures the pane the column leaves rather than the whole terminal. From here the page
-/// beside the column still holds a tab strip and a conversation, and a narrower terminal draws one
-/// of the two at a time, the list or the page.
-pub const RULED_SIDEBAR_FROM: u16 = 60;
+/// The width below which the screen draws its narrow forms, read by the frame and the key logic so
+/// both measure the same step. Below it the header line drops the words a wide row holds, the page
+/// keeps the speaker's column and the schedule line for a wide window only, a health sheet stacks
+/// a value under its label, and the live view shortens its words and drops the clock column.
+pub const NARROW_BELOW: u16 = 60;
 
-/// The width from which the live view leaves the top line and the bots panel in place and takes the
-/// page's region alone, read by the frame and the key logic. A narrower terminal gives it the whole
-/// screen, since a step beside the panel would keep too few cells for its command.
+/// The width from which the live view draws the header line and its rules above its steps, read by
+/// the frame and the key logic. A narrower terminal draws no header line, and the steps start at
+/// the top of the screen.
 pub const LIVE_PANEL_FROM: u16 = 100;
 
 /// The width below which an open question takes the whole page and hides the list, because a card
 /// beside or under the list leaves its words too few cells there. Read by the frame and by the key
 /// logic, so both measure the same question.
 pub const QUESTION_PAGE_BELOW: u16 = 80;
-
-/// The fewest columns the bots column takes, its rule included.
-pub const RULED_SIDEBAR_MIN: u16 = 25;
-
-/// The most columns the bots column takes, its rule included, so a wide terminal
-/// gives its columns to the list and its detail rather than to the names.
-pub const RULED_SIDEBAR_MAX: u16 = 40;
 
 /// Whether a frame of `rows` rows gives each pane a title row of its own, under a rule of the
 /// frame's own beneath the header line. A shorter frame keeps the title on that rule, so a short

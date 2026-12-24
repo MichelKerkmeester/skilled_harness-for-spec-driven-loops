@@ -44,15 +44,21 @@
       "implementation-summary.md",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs",
-      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/groups.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/look.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/highlight.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/selection.rs",
-      ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md"
+      ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs"
     ],
     "entities": [],
     "causal_summary": "Three small steps take eleven rows, because each one is a coloured box",
     "created_at": "2026-12-24T07:03:19Z",
-    "last_save_at": "2026-12-24T07:08:57.663Z",
+    "last_save_at": "2026-12-24T16:08:47.701Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,10 +69,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7229b817f360d179bcf61465d22678643ecea4f99a96b34cbbf98b4766dad1ae",
+    "source_fingerprint": "sha256:9b1465a4bbe7d309b12b320978be2d39eadcaa093edff7105747217fe92d3905",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d5c20262d543dc961a62d0823c8ae918d843525ab64c5a79bda223b93f396efb",
+      "spec.md": "ee9ed339cd8e0b9442b13a4bf6696e6f03c592396318382b5104aa85e4aa2b56",
       "plan.md": "3d47b2dde476c36b83909a536405d3f7b80ef5fbd1b775c6a72550e7ddceaeee",
       "tasks.md": "98f904f8036e4b95a939ed2c7147a38067a71c87e311eb99f91b0c54c66c1bc0",
       "implementation-summary.md": "d815dc5641579dfaf85a3850c0164a9f233831add9f95c8352492c747b9617c3"

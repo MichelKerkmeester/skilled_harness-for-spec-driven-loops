@@ -6,7 +6,8 @@
 //! the page's expired questions folded into one group, each drawn whole at the sizes the layout
 //! must hold.
 
-use bots_tui::ids::{BotId, ItemId};
+use bots_tui::components::timeline_event::expired_line;
+use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::Key;
 use bots_tui::layout::chat::block::block_rows;
 use bots_tui::layout::chat::{card_drawn, chat_width, chat_window, chat_window_rows, ChatLine};
@@ -16,9 +17,11 @@ use bots_tui::model::{
     Transcript,
 };
 use bots_tui::state::{
-    AnswerOk, ChatOk, ChatSending, Effect, FileList, FollowEnd, Msg, OverlayView, Payload, Read,
-    Scope, State, TakeBack, TranscriptSearch,
+    AnswerOk, ChatOk, ChatQueued, ChatSending, Effect, FileList, FollowEnd, Msg, OverlayView,
+    Payload, Read, Scope, Source, State, StatusLine, TakeBack, TranscriptSearch,
 };
+use bots_tui::style::look::{Look, Tier};
+use bots_tui::style::sheet::SHEET;
 use bots_tui::update::update;
 use bots_tui::Options;
 
@@ -477,19 +480,20 @@ fn withdrawn_questions_fold_beside_expired_with_both_counts() {
                     frame.join("\n")
                 )
             });
-        // The page beside the column holds the whole hint line from 70 columns; one size
-        // narrower it gives the hint up.
-        if cols >= 70 {
-            assert!(
-                group.contains("Ctrl+P expired"),
-                "{cols}x{rows}: group hint missing: {group:?}"
-            );
-        } else {
-            assert!(
-                !group.contains("Ctrl+P expired"),
-                "{cols}x{rows}: group hint draws without room: {group:?}"
-            );
-        }
+        // The page gives the group line the whole terminal width now, so the hint it holds is
+        // read from the app's own line function at the width its own layout gives, never from a
+        // fixed column boundary.
+        let look = Look::new(&SHEET, Tier::C256, false, false);
+        let expected: String = expired_line(&look, 2, 1, false, chat_width(&state))
+            .spans
+            .iter()
+            .map(|span| span.content.as_ref())
+            .collect();
+        assert_eq!(
+            group.trim(),
+            expected,
+            "{cols}x{rows}: the group line draws other than the app fits at this width"
+        );
         assert!(
             !group.contains('…'),
             "{cols}x{rows}: the group line was clipped: {group:?}"
@@ -885,8 +889,9 @@ fn talk(questions: usize, reply: Option<&str>) -> Transcript {
 /// The page's own rows, without the blanks around them.
 fn page_rows(state: &State) -> Vec<String> {
     let (cols, rows) = (state.size.cols, state.size.rows);
-    let (body, _) = draw_body(state, cols, rows, Options::default());
-    body.iter()
+    let drawn = draw_frame(state, cols, rows, Options::default());
+    drawn
+        .iter()
         .map(|row| row.trim().to_string())
         .filter(|row| !row.is_empty())
         .collect()
@@ -916,14 +921,18 @@ fn follow_effects(effects: &[Effect]) -> (usize, usize) {
 fn a_run_at_work_draws_its_last_four_steps() {
     let state = watched(80, 20);
     let rows = rows_from(&state, "Ctrl+T Steps", 5);
+    let cells = |row: &str| row.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(rows[0].contains("◐ working 12m · 5 steps "), "{rows:#?}");
     assert!(rows[0].ends_with("Ctrl+T Steps"), "{rows:#?}");
+    // The verb column widens with the row, so the words are read past any padding.
     assert!(
-        rows[1].starts_with("✻ Think I will check how the"),
+        cells(&rows[1]).starts_with("✻ Think I will check how the"),
         "{rows:#?}"
     );
-    let cells = |row: &str| row.split_whitespace().collect::<Vec<_>>().join(" ");
-    assert_eq!(cells(&rows[2]), "✓ Edit address-form.tsx +3 -1");
+    assert_eq!(
+        cells(&rows[2]),
+        "✓ Edit src/checkout/address-form.tsx +3 -1"
+    );
     assert_eq!(cells(&rows[3]), "× Run npm run lint exit 1");
     assert_eq!(cells(&rows[4]), "◐ Run npm run build 41s");
     let page = page_rows(&state).join("\n");
@@ -1054,9 +1063,13 @@ fn a_send_draws_the_steps_under_its_working_line() {
         started_at: state.now - 13 * 60_000,
     });
     let rows = rows_from(&state, "working 12m · 5 steps", 5);
+    let cells = |row: &str| row.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(rows[0].ends_with("Ctrl+T Steps"), "{rows:#?}");
     assert!(!rows[0].contains('◐'), "{rows:#?}");
-    assert!(rows[1].starts_with("✻ Think I will check"), "{rows:#?}");
+    assert!(
+        cells(&rows[1]).starts_with("✻ Think I will check"),
+        "{rows:#?}"
+    );
     assert!(rows[4].starts_with("◐ Run"), "{rows:#?}");
     let page = page_rows(&state).join("\n");
     assert_eq!(page.matches("Ctrl+T Steps").count(), 1, "{page}");
@@ -1126,7 +1139,7 @@ fn the_reply_stands_under_the_row_of_its_run() {
         (
             "failed",
             "timeout",
-            "× failed after 12m · Ran out of time   Ctrl+T",
+            "× failed after 12m · 5 steps · Ran out of time",
         ),
         (
             "failed",
@@ -1139,8 +1152,10 @@ fn the_reply_stands_under_the_row_of_its_run() {
         end["reason"] = reason.into();
         state.steps.end = Some(serde_json::from_value(end.clone()).expect("an end"));
         let rows = rows_from(&state, "21:02  ", 9);
+        // The key hint stands right-aligned on the head row, so it is read by its words.
         assert!(
-            rows.iter().any(|row| row.contains(words)),
+            rows.iter()
+                .any(|row| row.contains(words) && row.contains("Ctrl+T")),
             "{words}: {rows:#?}"
         );
     }
@@ -1264,8 +1279,15 @@ fn a_window_inside_the_reply_holds_still() {
     let held = text(&state);
     press(&mut state, Key::Ctrl('t'));
     assert!(state.live.is_some() && state.steps.steps.is_empty());
+    // The live view draws no page under it, so the window is read on the page once the view
+    // closes: the lines the operator scrolled to are the ones the page gives back.
+    press(&mut state, Key::Ctrl('t'));
+    assert!(state.live.is_none());
     assert_eq!(text(&state), held);
+    press(&mut state, Key::Ctrl('t'));
     land_records(&mut state, &records);
+    press(&mut state, Key::Ctrl('t'));
+    assert!(state.live.is_none());
     assert_eq!(text(&state), held);
 }
 
@@ -1274,10 +1296,10 @@ fn a_window_inside_the_reply_holds_still() {
 // ───────────────────────────────────────────────────────────────────
 
 /// The page's rows from the first one with these words on, without the blanks at their ends. The
-/// pane's own margin is dropped, so a row starts where its clock time does.
+/// conversation draws from the terminal's first column, so a row starts where its clock time does.
 fn drawn_from(state: &State, words: &str, count: usize) -> Vec<String> {
     let (cols, rows) = (state.size.cols, state.size.rows);
-    let (body, _) = draw_body(state, cols, rows, Options::default());
+    let body = draw_frame(state, cols, rows, Options::default());
     let at = body.iter().position(|row| row.contains(words));
     let at = at.unwrap_or_else(|| panic!("no row says {words:?}: {body:#?}"));
     let margin = body[at].chars().take_while(|c| *c == ' ').count();
@@ -1326,48 +1348,49 @@ fn a_run_at_work_in_a_small_window_equals_the_drawing() {
             120,
             "working 12m",
             "
-        21:02  ◐ working 12m · 5 steps                                       Ctrl+T Steps
-               ✻ Think  I will check how the lookup client reports a timeout before I ch…
-               ✓ Edit   src/checkout/address-form.tsx                               +3 -1
-               × Run    npm run lint                                               exit 1
-               ◐ Run    npm run build                                                 41s",
+        21:02  ◐ working 12m · 5 steps                                                                              Ctrl+T Steps
+               ✻ Think  I will check how the lookup client reports a timeout before I change the form.
+               ✓ Edit   src/checkout/address-form.tsx                                                                      +3 -1
+               × Run    npm run lint                                                                                      exit 1
+               ◐ Run    npm run build                                                                                        41s",
         ),
         (
             80,
             "working 12m",
             "
-        21:02  ◐ working 12m · 5 steps          Ctrl+T Steps
-               ✻ Think I will check how the lookup client r…
-               ✓ Edit  address-form.tsx                +3 -1
-               × Run   npm run lint                   exit 1
-               ◐ Run   npm run build                     41s",
+        21:02  ◐ working 12m · 5 steps                                      Ctrl+T Steps
+               ✻ Think  I will check how the lookup client reports a timeout before I c…
+               ✓ Edit   src/checkout/address-form.tsx                              +3 -1
+               × Run    npm run lint                                              exit 1
+               ◐ Run    npm run build                                                41s",
         ),
         (
             60,
+            "working 12m",
+            "
+        21:02  ◐ working 12m · 5 steps                  Ctrl+T Steps
+               ✻ Think  I will check how the lookup client reports…
+               ✓ Edit   src/checkout/address-form.tsx          +3 -1
+               × Run    npm run lint                          exit 1
+               ◐ Run    npm run build                            41s",
+        ),
+        (
+            46,
+            "working 12m",
+            "
+        21:02  ◐ working 12m              Ctrl+T Steps
+          ✻ Think I will check how the lookup client…
+          × Run   npm run lint                  exit 1
+          ◐ Run   npm run build                    41s",
+        ),
+        (
+            32,
             "working 12m",
             "
         21:02  ◐ working 12m      Ctrl+T
           ✻ Think I will check how the…
           × Run   npm run lint    exit 1
           ◐ Run   npm run build      41s",
-        ),
-        (
-            46,
-            "working 12m",
-            "
-        21:02  ◐ working 12m            Ctrl+T Steps
-          ✻ Think I will check how the lookup clien…
-          × Run   npm run lint                exit 1
-          ◐ Run   npm run build                  41s",
-        ),
-        (
-            32,
-            "working 12m",
-            "
-        21:02  ◐ working 12m    Ctrl+T
-          ✻ Think I will check how th…
-          × Run   npm run lint  exit 1
-          ◐ Run   npm run build    41s",
         ),
     ] {
         let drawn = drawing(drawn);
@@ -1385,15 +1408,18 @@ fn a_run_at_work_equals_the_drawing() {
             120,
             40,
             "
-        21:02  ◐ working 12m · 5 steps                                       Ctrl+T Steps
-               ▸ 1 step not shown
+        21:02  ◐ working 12m · 5 steps                                                                              Ctrl+T Steps
+
+
+               ✓ Run    git status
+
+
                ✻ Reading the form
 
-                 The lookup can time out. I will check how the lookup client reports a
-                 timeout before I change the form.
+                 The lookup can time out. I will check how the lookup client reports a timeout before I change the form.
 
 
-               ✓ Edit   src/checkout/address-form.tsx                               +3 -1
+               ✓ Edit   src/checkout/address-form.tsx                                                                      +3 -1
                  - 1 a
                  + 1 b
                  + 2 c
@@ -1401,7 +1427,7 @@ fn a_run_at_work_equals_the_drawing() {
 
 
 
-               × Run    npm run lint                                               exit 1
+               × Run    npm run lint                                                                                      exit 1
                  ▸ 20 earlier lines
                  line 21
                  line 22
@@ -1412,41 +1438,20 @@ fn a_run_at_work_equals_the_drawing() {
 
 
 
-               ◐ Run    npm run build                                         running 41s",
+               ◐ Run    npm run build                                                                                running 41s",
         ),
         (
             80,
             24,
             "
-        21:02  ◐ working 12m · 5 steps          Ctrl+T Steps
-               ▸ 1 step not shown
+        21:02  ◐ working 12m · 5 steps                                      Ctrl+T Steps
+               ▸ 2 steps not shown
                ✻ Reading the form
 
-                 The lookup can time out. I will check how
-                 the lookup client reports a timeout before
-                 I change the form.
+                 The lookup can time out. I will check how the lookup client reports a
+                 timeout before I change the form.
 
-               ✓ Edit  address-form.tsx                +3 -1
-
-               × Run   npm run lint                   exit 1
-
-               ◐ Run   npm run build                     41s",
-        ),
-        (
-            80,
-            32,
-            "
-        21:02  ◐ working 12m · 5 steps          Ctrl+T Steps
-               ▸ 1 step not shown
-               ✻ Reading the form
-
-                 The lookup can time out. I will check how
-                 the lookup client reports a timeout before
-                 I change the form.
-
-               ✓ Edit  address-form.tsx                +3 -1
-
-               × Run   npm run lint                   exit 1
+               × Run    npm run lint                                              exit 1
                  ▸ 20 earlier lines
                  line 21
                  line 22
@@ -1455,23 +1460,58 @@ fn a_run_at_work_equals_the_drawing() {
                  line 25
                  Took 1.1s
 
-               ◐ Run   npm run build                     41s",
+               ◐ Run    npm run build                                        running 41s",
+        ),
+        (
+            80,
+            32,
+            "
+        21:02  ◐ working 12m · 5 steps                                      Ctrl+T Steps
+
+               ✓ Run    git status
+
+               ✻ Reading the form
+
+                 The lookup can time out. I will check how the lookup client reports a
+                 timeout before I change the form.
+
+               ✓ Edit   src/checkout/address-form.tsx                              +3 -1
+                 - 1 a
+                 + 1 b
+                 + 2 c
+                 + 3 d
+
+               × Run    npm run lint                                              exit 1
+                 ▸ 20 earlier lines
+                 line 21
+                 line 22
+                 line 23
+                 line 24
+                 line 25
+                 Took 1.1s
+
+               ◐ Run    npm run build                                        running 41s",
         ),
         (
             46,
             32,
             "
-        21:02  ◐ working 12m            Ctrl+T Steps
-          ▸ 1 step not shown
+        21:02  ◐ working 12m              Ctrl+T Steps
+          ✓ Run   git status
+
           ✻ Reading the form
 
-            The lookup can time out. I will check
-            how the lookup client reports a timeout
-            before I change the form.
+            The lookup can time out. I will check how
+            the lookup client reports a timeout before
+            I change the form.
 
-          ✓ Edit  address-form.tsx             +3 -1
+          ✓ Edit  address-form.tsx               +3 -1
+            - 1 a
+            + 1 b
+            + 2 c
+            + 3 d
 
-          × Run   npm run lint                exit 1
+          × Run   npm run lint                  exit 1
             ▸ 20 earlier lines
             line 21
             line 22
@@ -1480,13 +1520,13 @@ fn a_run_at_work_equals_the_drawing() {
             line 25
             Took 1.1s
 
-          ◐ Run   npm run build                  41s",
+          ◐ Run   npm run build                    41s",
         ),
         (
             32,
             32,
             "
-        21:02  ◐ working 12m    Ctrl+T
+        21:02  ◐ working 12m      Ctrl+T
           ▸ 1 step not shown
           ✻ Reading the form
 
@@ -1495,9 +1535,13 @@ fn a_run_at_work_equals_the_drawing() {
             client reports a timeout
             before I change the form.
 
-          ✓ Edit  address-form…  +3 -1
+          ✓ Edit  address-form.t…  +3 -1
+            - 1 a
+            + 1 b
+            + 2 c
+            + 3 d
 
-          × Run   npm run lint  exit 1
+          × Run   npm run lint    exit 1
             ▸ 20 earlier lines
             line 21
             line 22
@@ -1506,7 +1550,7 @@ fn a_run_at_work_equals_the_drawing() {
             line 25
             Took 1.1s
 
-          ◐ Run   npm run build    41s",
+          ◐ Run   npm run build      41s",
         ),
     ] {
         let drawn = drawing(drawn);
@@ -1617,7 +1661,9 @@ fn speech_without_room_keeps_its_first_line() {
 /// failed. A click on that row leads to the newest of them.
 #[test]
 fn steps_without_room_are_counted() {
-    let mut state = watched(80, 24);
+    // At 46 columns the thought wraps to two rows a paragraph, so the failed command is one of
+    // the steps the window leaves out; at 80 it fits and nothing is counted.
+    let mut state = watched(46, 24);
     state.mouse = true;
     let mut records = five_steps();
     let words = ["The lint rule is right, so I remove the name and build again."; 6].join("\n\n");
@@ -1634,7 +1680,7 @@ fn steps_without_room_are_counted() {
     let (column, row) = cell_of(&state, count);
     update(&mut state, Msg::Click { column, row });
     assert!(state.live.is_some(), "the steps view opens");
-    let picked = draw_frame(&state, 80, 24, Options::default());
+    let picked = draw_frame(&state, 46, 24, Options::default());
     assert!(
         picked.iter().any(|row| row.contains("npm run lint")),
         "{picked:#?}"
@@ -1646,7 +1692,9 @@ fn steps_without_room_are_counted() {
 #[test]
 fn a_finished_box_goes_before_an_older_thought() {
     let words: Vec<String> = (1..=14).map(|n| format!("thought {n}")).collect();
-    for (rows, running) in [(24, false), (28, true)] {
+    // At 28 rows with a running step after the box the whole thought fits and nothing folds, so
+    // the second window is 26 rows, where the box still keeps every row and a fold still stands.
+    for (rows, running) in [(24, false), (26, true)] {
         let mut state = thinking(80, rows, &words.join("\n\n"));
         state.steps = bots_tui::state::StepStore::default();
         land_run(&mut state, run_at_work("working"));
@@ -1680,48 +1728,20 @@ fn a_finished_box_that_fits_is_never_cut() {
     // The head, the count, five lines and the time.
     let whole = 8;
     let mut rooms = Vec::new();
-    for lines in 1..=6 {
-        let mut state = watched(80, 24);
-        state.steps = bots_tui::state::StepStore::default();
-        land_run(&mut state, run_at_work("working"));
-        let records = [five_steps().remove(0), thought.clone(), printed()];
-        land_records(&mut state, &records);
-        state.chat_view.draft = vec!["word"; lines].join("\n");
-        state.chat_view.caret = state.chat_view.draft.chars().count();
-        // The head of the run and the two rows of a cut window go off.
-        let room = chat_window_rows(&state) - 3;
-        if room < whole {
-            continue;
-        }
-        rooms.push(room);
-        let drawn = page_rows(&state);
-        let has = |words: &str| drawn.iter().any(|row| row.contains(words));
-        assert!(has("▸ 20 earlier lines"), "{room}: {drawn:#?}");
-        assert!(has("line 25") && has("Took 1.1s"), "{room}: {drawn:#?}");
-        let free = room - whole;
-        assert_eq!(has("thought 3"), free >= 3, "{room}: {drawn:#?}");
-        assert_eq!(has("1 step not shown"), (1..3).contains(&free), "{room}");
-    }
-    assert!(rooms.contains(&whole), "{rooms:?}");
-}
-
-/// The run at work never takes more rows than its window has, however few a long draft, an open
-/// file list and a search leave it.
-#[test]
-fn the_block_never_outgrows_its_window() {
-    let say = serde_json::json!({"type": "say", "id": "s", "text": "one\n\ntwo"});
-    let thought = serde_json::json!({"type": "thinking", "id": "b", "text": "why\n\nso"});
-    let mut rooms = std::collections::BTreeSet::new();
-    for last in [say, printed(), command("d", "npm run build", "running")] {
-        for (lines, listed) in (1..=6).flat_map(|lines| [(lines, false), (lines, true)]) {
+    for listed in [false, true] {
+        for lines in 1..=6 {
             let mut state = watched(80, 24);
             state.steps = bots_tui::state::StepStore::default();
             land_run(&mut state, run_at_work("working"));
-            let records = [five_steps().remove(0), thought.clone(), last.clone()];
+            let records = [five_steps().remove(0), thought.clone(), printed()];
             land_records(&mut state, &records);
             state.chat_view.draft = vec!["word"; lines].join("\n");
+            state.chat_view.caret = state.chat_view.draft.chars().count();
             if listed {
-                let files = (1..=5).map(|n| format!("file-{n}.ts")).collect();
+                // The composer gives way at six draft rows, so the draft alone no longer squeezes
+                // the window to the box's own rows; an open file list and a search take the rows
+                // above the composer that the draft cannot take any more.
+                let files = vec!["file-1.ts".to_string(), "file-2.ts".to_string()];
                 state.file_list = Some(FileList {
                     files: Some(files),
                     ..FileList::default()
@@ -1729,10 +1749,75 @@ fn the_block_never_outgrows_its_window() {
                 state.transcript_search = Some(TranscriptSearch::default());
             }
             // The head of the run and the two rows of a cut window go off.
-            let room = chat_window_rows(&state).saturating_sub(3).max(1);
-            let rows = block_rows(&state, chat_width(&state)).len();
-            assert!(rows <= room, "{lines} {listed}: {rows} of {room}");
-            rooms.insert(room);
+            let room = chat_window_rows(&state) - 3;
+            if room < whole {
+                continue;
+            }
+            rooms.push(room);
+            let drawn = page_rows(&state);
+            let has = |words: &str| drawn.iter().any(|row| row.contains(words));
+            assert!(has("▸ 20 earlier lines"), "{room}: {drawn:#?}");
+            assert!(has("line 25") && has("Took 1.1s"), "{room}: {drawn:#?}");
+            let free = room - whole;
+            assert_eq!(has("thought 3"), free >= 3, "{room}: {drawn:#?}");
+            assert_eq!(has("1 step not shown"), (1..3).contains(&free), "{room}");
+        }
+    }
+    assert!(rooms.contains(&whole), "{rooms:?}");
+}
+
+/// The run at work never takes more rows than its window has, however few a long draft, an open
+/// file list, a search, a notice, a held composer and a queued line leave it.
+#[test]
+fn the_block_never_outgrows_its_window() {
+    let say = serde_json::json!({"type": "say", "id": "s", "text": "one\n\ntwo"});
+    let thought = serde_json::json!({"type": "thinking", "id": "b", "text": "why\n\nso"});
+    let mut rooms = std::collections::BTreeSet::new();
+    for extras in [false, true] {
+        for last in [
+            say.clone(),
+            printed(),
+            command("d", "npm run build", "running"),
+        ] {
+            for (lines, listed) in (1..=6).flat_map(|lines| [(lines, false), (lines, true)]) {
+                let mut state = watched(80, 24);
+                state.steps = bots_tui::state::StepStore::default();
+                land_run(&mut state, run_at_work("working"));
+                let records = [five_steps().remove(0), thought.clone(), last.clone()];
+                land_records(&mut state, &records);
+                state.chat_view.draft = vec!["word"; lines].join("\n");
+                if listed {
+                    let files = (1..=5).map(|n| format!("file-{n}.ts")).collect();
+                    state.file_list = Some(FileList {
+                        files: Some(files),
+                        ..FileList::default()
+                    });
+                    state.transcript_search = Some(TranscriptSearch::default());
+                }
+                if extras {
+                    // A notice, a held composer and a queued line each dock a row above the
+                    // composer, so with them the window shrinks to its fewest rows.
+                    state.last_error = Some(StatusLine {
+                        source: Source::Read(Surface::Chat),
+                        text: "bots: chat --transcript exited 1: index locked".to_string(),
+                    });
+                    state.chat.error = Some(
+                        "bots: chat refused {\"reason\":\"bot-unknown\",\"detail\":\"hello\"}"
+                            .to_string(),
+                    );
+                    state.chat_view.queued = Some(ChatQueued {
+                        bot: BotId("hello".to_string()),
+                        conversation: None,
+                        text: "queued words".to_string(),
+                        removed: 0,
+                    });
+                }
+                // The head of the run and the two rows of a cut window go off.
+                let room = chat_window_rows(&state).saturating_sub(3).max(1);
+                let rows = block_rows(&state, chat_width(&state)).len();
+                assert!(rows <= room, "{extras} {lines} {listed}: {rows} of {room}");
+                rooms.insert(room);
+            }
         }
     }
     assert!(rooms.contains(&1) && rooms.len() > 6, "{rooms:?}");
@@ -1981,16 +2066,16 @@ fn a_finished_run_equals_the_drawing() {
         (
             80,
             "
-        21:02  ✓ done in 12m · 5 steps          Ctrl+T Steps
+        21:02  ✓ done in 12m · 5 steps                                      Ctrl+T Steps
 
         21:14  hello
-               The form now shows a retry state when the
-               lookup times out. 32 tests pass.",
+               The form now shows a retry state when the lookup times out. 32 tests
+               pass.",
         ),
         (
             46,
             "
-        21:02  ✓ done in 12m            Ctrl+T Steps
+        21:02  ✓ done in 12m              Ctrl+T Steps
 
         21:14  hello
           The form now shows a retry state when the
@@ -1999,7 +2084,7 @@ fn a_finished_run_equals_the_drawing() {
         (
             32,
             "
-        21:02  ✓ done in 12m    Ctrl+T
+        21:02  ✓ done in 12m      Ctrl+T
 
         21:14  hello
           The form now shows a retry
@@ -2139,7 +2224,7 @@ fn the_answers_equal_the_drawing() {
         (
             80,
             "
-        02:00  ✓ Yes by your permission of yesterday 21:14
+        02:00  ✓ Yes by your permission of yesterday 21:14 · runs next
                Delete last year's build folders?
                rm -r dist/2025-*
 
@@ -2147,13 +2232,12 @@ fn the_answers_equal_the_drawing() {
                Delete last year's build folders?
                rm -r dist/2025-*
 
-        21:12  ⊘ You said no · runs next           Take back
+        21:12  ⊘ You said no · runs next                                       Take back
                Delete last year's build folders?
                rm -r dist/2025-*
-               “Move them to archive/ first. Delete them
-               when the size matches.”
+               “Move them to archive/ first. Delete them when the size matches.”
 
-        21:14  ✓ You said yes           Ctrl+X Take back 10s
+        21:14  ✓ You said yes                                       Ctrl+X Take back 10s
                Delete last year's build folders?
                rm -r dist/2025-*",
         ),
@@ -2168,13 +2252,13 @@ fn the_answers_equal_the_drawing() {
           Delete last year's build folders?
           rm -r dist/2025-*
 
-        21:12  ⊘ You said no · runs next   Take back
+        21:12  ⊘ You said no · runs next     Take back
           Delete last year's build folders?
           rm -r dist/2025-*
           “Move them to archive/ first. Delete them
           when the size matches.”
 
-        21:14  ✓ You said yes   Ctrl+X Take back 10s
+        21:14  ✓ You said yes     Ctrl+X Take back 10s
           Delete last year's build folders?
           rm -r dist/2025-*",
         ),
@@ -2193,13 +2277,13 @@ fn the_answers_equal_the_drawing() {
           rm -r dist/2025-*
           By Telegram
 
-        21:12  ⊘ You said no
+        21:12  ⊘ You said no · runs next
           Delete last year's build
           folders?
           rm -r dist/2025-*
-          “Move them to archive/
-          first. Delete them when the
-          size matches.”
+          “Move them to archive/ first.
+          Delete them when the size
+          matches.”
           Take back
 
         21:14  ✓ You said yes
@@ -2230,7 +2314,10 @@ fn the_way_back_stands_only_while_it_acts() {
     state.chat_view.draft.clear();
     state.now += 11_000;
     let row = last(&state);
-    assert_eq!(row, "21:14  ✓ You said yes · runs next   Ctrl+X Take back");
+    assert_eq!(
+        row,
+        "21:14  ✓ You said yes · runs next                               Ctrl+X Take back"
+    );
     let shown = state.timelines.by_bot.get_mut("hello").expect("a read");
     let payload = shown.payload.as_mut().expect("a payload");
     payload.entries.push(TimelineEntry::Run(RunEntry {
@@ -2250,21 +2337,19 @@ fn a_permission_given_with_a_yes_says_until_when() {
     let given = state.overlay_view.given.as_mut().expect("the answer");
     given.permission_until = Some(state.now + 24 * 3_600_000);
     assert_eq!(
-        drawn_from(&state, "21:14  ✓", 5)[3..],
+        drawn_from(&state, "21:14  ✓", 4)[3..],
         drawing(
             "
-               Not asked again until tomorrow 21:14. End it
-               with / permissions."
+               Not asked again until tomorrow 21:14. End it with / permissions."
         )
     );
     state.grants.generation += 1;
     state.grants.in_flight = false;
     assert_eq!(
-        drawn_from(&state, "21:14  ✓", 5)[3..],
+        drawn_from(&state, "21:14  ✓", 4)[3..],
         drawing(
             "
-               The permission was not kept. hello asks again
-               next time."
+               The permission was not kept. hello asks again next time."
         )
     );
 }
@@ -2384,13 +2469,14 @@ fn a_question_at_rest_equals_the_drawing() {
     let state = page_with(80, 40, vec![entry]);
     let rows = drawn_from(&state, "? hello wants to delete", 4);
     assert!(rows[0].ends_with("Expires in 4h"), "{rows:#?}");
-    assert_eq!(rows[0].chars().count(), 52, "{rows:#?}");
+    // The head row fills the terminal's width, its key hint right-aligned at the last column.
+    assert_eq!(rows[0].chars().count(), 80, "{rows:#?}");
     assert_eq!(rows[1], "  Delete last year's build folders?");
     assert_eq!(rows[2], "  rm -r dist/2025-*");
     assert_eq!(rows[3], "");
     let asked = drawn_from(&state, "asked you a question", 1).remove(0);
     assert_eq!(
         asked,
-        "21:10  ? asked you a question           Ctrl+T Steps"
+        "21:10  ? asked you a question                                       Ctrl+T Steps"
     );
 }

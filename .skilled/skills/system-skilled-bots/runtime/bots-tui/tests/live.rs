@@ -193,8 +193,9 @@ fn find_marks_only_the_words_of_the_steps() {
     }
 }
 
-/// Each state fits every size, names the way out in its key line, and shows the bots panel only
-/// beside a wide view. ASCII mode draws ASCII alone, and mono draws the symbols of the color frame.
+/// Each state fits every size, names the way out in its key line, and draws its top bar only
+/// where a wide view has room for it. No side panel is built at any width. ASCII mode draws ASCII
+/// alone, and mono draws the symbols of the color frame.
 #[test]
 fn every_state_fits_every_size() {
     let sizes = [
@@ -222,8 +223,15 @@ fn every_state_fits_every_size() {
             let named = keys.starts_with(&format!(" {chip} "));
             assert!(named || cols < 28, "{at}: {keys}");
             assert!(keys.contains("Esc Back"), "{at}: {keys}");
-            let panel = drawn.iter().any(|row| row.contains(" BOTS  7"));
-            assert_eq!(panel, cols >= 100, "{at}");
+            // No side panel is built at any width; the wide frame names the bots in its top bar,
+            // which draws exactly where the view has room for it.
+            let bar = drawn[0].starts_with(" BOTS");
+            assert_eq!(
+                bar,
+                cols >= bots_tui::style::metrics::LIVE_PANEL_FROM,
+                "{at}: {}",
+                drawn[0]
+            );
             assert!(!drawn.join("\n").contains("Enter type"), "{at}");
             let mono = Options {
                 mono: true,
@@ -580,18 +588,24 @@ fn one_run_has_one_set_of_words_on_every_surface() {
             "failed" if mark == "×" => format!("{mark} {words} · {last}"),
             _ => format!("{mark} {words}"),
         };
+        // The page is the whole width now, so its rows are read without the panel's divider.
         let rows = rows_of(&state);
-        let sides: Vec<(&str, &str)> = (rows.iter())
-            .filter_map(|row| row.split_once('│'))
-            .collect();
-        let name = format!("{mark} {BOT}");
-        let list = sides.iter().position(|(list, _)| list.contains(&name));
-        let list = list.unwrap_or_else(|| panic!("{name}: {rows:#?}"));
-        assert!(sides[list + 1].0.contains(last), "list: {rows:#?}");
         assert!(
-            sides.iter().any(|(_, talk)| talk.contains(&whole)),
+            rows.iter().any(|row| row.contains(&whole)),
             "talk, {whole}: {rows:#?}"
         );
+        // The list draws as a layer over the page and names the bot with its mark and its news on
+        // one row. A waiting question keeps its words on the row under.
+        bots_tui::state::open_list(&mut state);
+        let layer = rows_of(&state);
+        let name = format!("{mark} {BOT}");
+        let listed = layer
+            .iter()
+            .position(|row| row.contains(&name))
+            .unwrap_or_else(|| panic!("{name}: {layer:#?}"));
+        let news = &layer[listed + usize::from(asks)];
+        assert!(news.contains(last), "list: {layer:#?}");
+        bots_tui::state::close_list(&mut state);
 
         press(&mut state, Key::Ctrl('t'));
         let mut end = json!({"at": at("12:42:20"), "type": "end", "outcome": outcome});
@@ -1103,7 +1117,10 @@ fn hold_keeps_every_row_when_the_silence_ends() {
 /// key goes back to the card.
 #[test]
 fn question_goes_before_the_view() {
-    let mut state = working(80, 24);
+    // One column below the width that boxes the card into the page: there the card takes the whole
+    // window and its footer row draws, which is where a guest's numbers and an operator's answer
+    // are named.
+    let mut state = working(bots_tui::style::metrics::QUESTION_PAGE_BELOW - 1, 24);
     land_question(&mut state, BOT);
     assert!(state.live.is_none() && state.overlay.is_some());
     assert!(!frame(&state).contains(" LIVE "));
@@ -1551,16 +1568,23 @@ fn mouse_moves_only_the_steps() {
     assert!(state.live.is_none());
 }
 
-/// Beside a wide view a click on a bot's line of the panel shows that bot, wherever the line stands.
+/// A click on a bot's line of the list shows that bot, wherever the line stands. The list draws
+/// as a layer over the page, not beside the live view, so the view closes before the list opens.
 #[test]
-fn mouse_finds_the_bot_the_panel_draws() {
+fn mouse_finds_the_bot_the_list_draws() {
     for rows in [20, 24, 36] {
         for bot in ["docs-sweep", "api-reviewer"] {
             let mut state = working(120, rows);
+            press(&mut state, Key::Esc);
+            press(&mut state, Key::Alt('s'));
+            assert!(
+                state.list_open,
+                "the list opens over the page at {rows} rows"
+            );
             let drawn = rows_of(&state);
             let row = drawn
                 .iter()
-                .position(|row| row.split('│').next().is_some_and(|row| row.contains(bot)))
+                .position(|row| row.contains(bot))
                 .unwrap_or_else(|| panic!("{bot} is drawn at {rows}"));
             let msg = Msg::Click {
                 column: 8,
@@ -1569,7 +1593,6 @@ fn mouse_finds_the_bot_the_panel_draws() {
             update(&mut state, msg);
             let shown = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
             assert_eq!(shown, Some(bot), "at {rows} rows");
-            assert!(state.live.is_some());
         }
     }
 }
@@ -1664,36 +1687,36 @@ fn speed_check() {
 const STEPS_120: &str = r#"
  BOTS    1 needs you  1 failed                                                                     Ctrl+N Next question
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  5                            │ LIVE    checkout-builder    Claude Code · 12m
-────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  1                       │          ▸ 42 earlier lines
-  ? digest                          │            ✓ a test
-     9m  Which channel?             │            ✓ a test
-                                    │            ✓ a test
- FAILED  1                          │            ✓ a test
-  × nightly-report                  │          31 tests passed
-     4m  error                      │          Took 8.2s
-                                    │
- WORKING  2                         │ 12:43  ✓ Edit   src/checkout/address-form.tsx                               +3 -1
-❯ ◐ checkout-builder                │           40   const result = await lookup(postcode);
-     12m  Last: Run npm run lint    │           41
-  ◐ docs-sweep                      │          -42   if (!result) return null;
-     3m  Think The install page st… │          +42   if (result.timedOut) {
-                                    │          +43     return <AddressRetry />;
- IDLE  1                            │          +44   }
-  ○ archive                         │           45   return <AddressFields value={result} />;
-     disabled                       │           46 }
-                                    │
-                                    │ 12:44  × Run    npm run lint                                               exit 1
-                                    │          ▸ 21 earlier lines
-                                    │          checked a file
-                                    │          src/checkout/address-form.tsx
-                                    │            18:9   error  'retries' is assigned but never used
-                                    │            61:3   warn   Unexpected console statement
-                                    │          1 error, 1 warning
-                                    │          Took 4.0s
-                                    │
-                                    │ 12:45  ◐ Model  thinking or writing                                           41s
+ LIVE    checkout-builder    Claude Code · 12m
+ ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+          ▸ 42 earlier lines
+            ✓ a test
+            ✓ a test
+            ✓ a test
+            ✓ a test
+          31 tests passed
+          Took 8.2s
+
+ 12:43  ✓ Edit   src/checkout/address-form.tsx                                                                    +3 -1
+           40   const result = await lookup(postcode);
+           41
+          -42   if (!result) return null;
+          +42   if (result.timedOut) {
+          +43     return <AddressRetry />;
+          +44   }
+           45   return <AddressFields value={result} />;
+           46 }
+
+ 12:44  × Run    npm run lint                                                                                    exit 1
+          ▸ 21 earlier lines
+          checked a file
+          src/checkout/address-form.tsx
+            18:9   error  'retries' is assigned but never used
+            61:3   warn   Unexpected console statement
+          1 error, 1 warning
+          Took 4.0s
+
+ 12:45  ◐ Model  thinking or writing                                                                                41s
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ◐ working 12m · 38 steps                                                                          following the newest
  LIVE    Enter Open    ↑↓ Move    Esc Back    Ctrl+C Stop    Ctrl+O Open all
@@ -1703,36 +1726,36 @@ const STEPS_120: &str = r#"
 const STEPS_100: &str = r#"
  BOTS    1 needs you  1 failed                                                 Ctrl+N Next question
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  5                      │ LIVE    checkout-builder    Claude Code · 12m
-──────────────────────────────┼─────────────────────────────────────────────────────────────────────
- NEEDS YOU  1                 │          ▸ 42 earlier lines
-  ? digest                    │            ✓ a test
-     9m  Which channel?       │            ✓ a test
-                              │            ✓ a test
- FAILED  1                    │            ✓ a test
-  × nightly-report            │          31 tests passed
-     4m  error                │          Took 8.2s
-                              │
- WORKING  2                   │ 12:43  ✓ Edit   src/checkout/address-form.tsx                 +3 -1
-❯ ◐ checkout-builder          │           40   const result = await lookup(postcode);
-     12m  Last: Run npm run … │           41
-  ◐ docs-sweep                │          -42   if (!result) return null;
-     3m  Think The install p… │          +42   if (result.timedOut) {
-                              │          +43     return <AddressRetry />;
- IDLE  1                      │          +44   }
-  ○ archive                   │           45   return <AddressFields value={result} />;
-     disabled                 │           46 }
-                              │
-                              │ 12:44  × Run    npm run lint                                 exit 1
-                              │          ▸ 21 earlier lines
-                              │          checked a file
-                              │          src/checkout/address-form.tsx
-                              │            18:9   error  'retries' is assigned but never used
-                              │            61:3   warn   Unexpected console statement
-                              │          1 error, 1 warning
-                              │          Took 4.0s
-                              │
-                              │ 12:45  ◐ Model  thinking or writing                             41s
+ LIVE    checkout-builder    Claude Code · 12m
+ ───────────────────────────────────────────────────────────────────────────────────────────────────
+          ▸ 42 earlier lines
+            ✓ a test
+            ✓ a test
+            ✓ a test
+            ✓ a test
+          31 tests passed
+          Took 8.2s
+
+ 12:43  ✓ Edit   src/checkout/address-form.tsx                                                +3 -1
+           40   const result = await lookup(postcode);
+           41
+          -42   if (!result) return null;
+          +42   if (result.timedOut) {
+          +43     return <AddressRetry />;
+          +44   }
+           45   return <AddressFields value={result} />;
+           46 }
+
+ 12:44  × Run    npm run lint                                                                exit 1
+          ▸ 21 earlier lines
+          checked a file
+          src/checkout/address-form.tsx
+            18:9   error  'retries' is assigned but never used
+            61:3   warn   Unexpected console statement
+          1 error, 1 warning
+          Took 4.0s
+
+ 12:45  ◐ Model  thinking or writing                                                            41s
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  ◐ working 12m · 38 steps                                                      following the newest
  LIVE    Enter Open    ↑↓ Move    Esc Back    Ctrl+C Stop    Ctrl+O Open all

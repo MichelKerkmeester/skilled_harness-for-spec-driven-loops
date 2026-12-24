@@ -13,8 +13,10 @@
 use ratatui::layout::{Position, Rect};
 
 use crate::components::footer_keys::footer_buttons;
-use crate::components::pane_frame::list_rect;
-use crate::layout::chat::{chat_top_rows, chat_window, chat_window_rows, question_rect};
+use crate::components::pane_frame::body_lines_rect;
+use crate::layout::chat::{
+    chat_composer_taken, chat_top_rows, chat_window, chat_window_rows, question_rect,
+};
 use crate::layout::overlay::card::{card_view, CardAct, CardView};
 use crate::layout::pane::geometry;
 use crate::screens::bot_page::{open_card_rows, take_back_cells};
@@ -28,6 +30,11 @@ use crate::state::{page_items, Button, State};
 /// nothing, such as a yes before the command was read, is not among them.
 pub fn buttons(state: &State) -> Vec<(Button, Rect)> {
     if !state.mouse || state.too_small() {
+        return Vec::new();
+    }
+    // The list layer covers the whole terminal while it is open, so no button of the page under
+    // it, footer hints included, is under the pointer.
+    if state.list_shown() {
         return Vec::new();
     }
     let mut found = footer_buttons(state);
@@ -115,7 +122,13 @@ fn take_back_buttons(state: &State) -> Vec<(Button, Rect)> {
         return Vec::new();
     }
     let area = crate::layout::frame::body_rect(state);
-    let list = list_rect(area, state.title_row());
+    let under = u16::try_from(chat_composer_taken(state, usize::from(area.height)));
+    let list = body_lines_rect(
+        area,
+        state.title_row(),
+        state.conversation(),
+        under.unwrap_or(u16::MAX),
+    );
     let width = geometry(area, state.title_row()).width;
     let items = page_items(state);
     let top = chat_top_rows(state);

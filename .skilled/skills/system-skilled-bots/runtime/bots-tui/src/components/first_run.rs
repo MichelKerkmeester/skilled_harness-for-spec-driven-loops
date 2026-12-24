@@ -34,14 +34,14 @@ const NO_BOT: &str = "No bot in this repository yet.";
 const SETUP: &str = "bots setup sets up this repository and its first bot.";
 
 /// The sentence over the four preview lines, which says what the one screen will hold.
-const PANEL_NOTE: &str = "The bots panel fills in once a bot is installed.";
+const PANEL_NOTE: &str = "The bots list fills in once a bot is installed.";
 
 /// The columns a part's name takes, so every part's words start in one column.
 const PART_LABEL: usize = 12;
 
 /// The four preview lines: a part of the screen, then what fills it.
 const PARTS: [(&str, &str); 4] = [
-    ("Bots", "Each bot and what it is doing, down the left."),
+    ("Bots", "Each bot and what it is doing, one key away."),
     ("Page", "The shown bot's story: its runs, asks and replies."),
     ("Card", "A question a bot waits on, answered in place."),
     ("Message", "Write to the shown bot under its page."),
@@ -301,10 +301,10 @@ mod tests {
             rows[9],
             "bots setup sets up this repository and its first bot."
         );
-        assert_eq!(rows[11], "The bots panel fills in once a bot is installed.");
+        assert_eq!(rows[11], "The bots list fills in once a bot is installed.");
         assert_eq!(
             rows[12],
-            "Bots        Each bot and what it is doing, down the left."
+            "Bots        Each bot and what it is doing, one key away."
         );
         assert_eq!(
             rows[13],
@@ -334,7 +334,7 @@ mod tests {
             "bots setup sets up this repository and its first bot."
         );
         assert_eq!(short_rows.len(), 10);
-        assert!(!short_rows.iter().any(|row| row.contains("panel fills in")));
+        assert!(!short_rows.iter().any(|row| row.contains("list fills in")));
     }
 
     /// A command the reader has to type is wrapped on a narrow frame, never cut, so every

@@ -15,14 +15,16 @@ use std::time::Duration;
 use serde::Deserialize;
 
 use crate::ids::{BotId, Surface};
-use crate::state::{FailKind, Payload, Read, ReadError};
+use crate::model::{StepRecord, STEPS_VERSION};
+use crate::state::{FailKind, FollowEnd, Payload, Read, ReadError};
 
 use super::argv::{verb, Program};
 use super::child::{read_output, Stop};
+use super::write::cli_line;
 use super::{
-    check_version_for, exit_line, first_line, no_payload_for, parse_conversations, parse_grants,
-    parse_permissions, parse_run, parse_timeline, parse_transcript, parse_transcript_as,
-    parse_with_note,
+    check_version_for, exit_line, first_line, follow_outcome, no_payload_for, parse_conversations,
+    parse_grants, parse_permissions, parse_run, parse_timeline, parse_transcript,
+    parse_transcript_as, parse_with_note,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -49,6 +51,13 @@ struct RefreshPart {
     /// The stderr that call would write.
     #[serde(default)]
     stderr: String,
+}
+
+/// The version of a steps line whose other fields may no longer fit this build.
+#[derive(Deserialize)]
+struct LineVersion {
+    /// The version of the steps format.
+    v: u32,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -426,4 +435,161 @@ pub fn run_show(program: &Program, run_id: &str, cancel: &AtomicBool) -> Result<
         cancel,
         |stdout| parse_run(run_id, stdout),
     )
+}
+
+/// The steps of one finished run, read once through the follow call, under the read deadline.
+///
+/// The child prints the file's own lines and exits at the run's last record, so this is one
+/// spawn and one wait, not a follow. The steps file itself is never opened here: the bots
+/// command reads it. What was read before a failure is kept and returned with the end the
+/// exit and its error line name, so a file without an end record still gives its steps.
+///
+/// # Errors
+///
+/// Returns an error when the child does not start, when the read passes its deadline or sees
+/// the quit flag set. A child that exits, whatever its code, is not an error: its records and
+/// the end its exit names are returned.
+pub fn run_steps(
+    program: &Program,
+    bot: &BotId,
+    run_id: &str,
+    cancel: &AtomicBool,
+) -> Result<(Vec<StepRecord>, usize, FollowEnd), ReadError> {
+    let output = read_output(
+        program,
+        &program.follow_argv(bot, Some(run_id), 0),
+        "show --follow",
+        cancel,
+    )?;
+    let (records, unread, saw_end, newer) = parse_step_lines(&output.stdout);
+    match output.stop {
+        Stop::Timeout => Err(ReadError {
+            kind: FailKind::Timeout,
+            line: format!(
+                "bots-ui: show --follow timed out after {}s",
+                program.read_timeout.as_secs()
+            ),
+        }),
+        Stop::Cancel => Err(ReadError {
+            kind: FailKind::Cancelled,
+            line: "bots-ui: show --follow stopped at quit".to_string(),
+        }),
+        Stop::Exited(code) => {
+            // The same error line the follow reads, through the one place that knows the codes.
+            let error_line = cli_line(&output.stderr).or_else(|| first_line(&output.stderr));
+            let end = if newer {
+                FollowEnd::NewerFormat
+            } else {
+                follow_outcome(code, error_line.as_deref(), saw_end)
+            };
+            Ok((records, unread, end))
+        }
+    }
+}
+
+/// Parses a whole steps output one line at a time, the way the follow's batch does: a line
+/// that is no record is counted, a record of a newer format ends the read, and a line the end
+/// cut off is no record even when what is left of it parses.
+fn parse_step_lines(stdout: &str) -> (Vec<StepRecord>, usize, bool, bool) {
+    let mut records = Vec::new();
+    let mut unread = 0;
+    let mut saw_end = false;
+    let mut newer = false;
+    for line in stdout.split_inclusive('\n') {
+        match serde_json::from_str::<StepRecord>(line) {
+            Ok(record) if record.v > STEPS_VERSION => newer = true,
+            // Every record names its type. A line cut off by the end of the output is no record
+            // even when what is left of it parses.
+            Ok(record) if !record.record.is_empty() && line.ends_with('\n') => {
+                saw_end = saw_end || record.record == "end";
+                records.push(record);
+            }
+            Ok(_) => unread += 1,
+            Err(_) => match serde_json::from_str::<LineVersion>(line) {
+                Ok(version) if version.v > STEPS_VERSION => newer = true,
+                _ => unread += 1,
+            },
+        }
+        if newer {
+            break;
+        }
+    }
+    (records, unread, saw_end, newer)
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. TESTS
+// ───────────────────────────────────────────────────────────────────
+
+#[cfg(test)]
+mod tests {
+    use super::super::{test_dir, test_program};
+    use super::*;
+
+    /// The hello bot, for the reads below.
+    fn hello() -> BotId {
+        BotId("hello".to_string())
+    }
+
+    /// How many records the sample run holds.
+    fn sample_len() -> u64 {
+        include_str!("../../tests/fixtures/payloads/steps.jsonl")
+            .lines()
+            .count() as u64
+    }
+
+    #[test]
+    fn run_steps_reads_a_finished_run_whole() {
+        let dir = test_dir("run-steps-reads-a-finished-run-whole");
+        let log = dir.join("calls.log");
+        let program = test_program(&log, "ok");
+        let cancel = AtomicBool::new(false);
+        let (records, unread, end) =
+            run_steps(&program, &hello(), "r1", &cancel).expect("the fixture answers");
+        assert_eq!(unread, 0);
+        assert_eq!(end, FollowEnd::Ended);
+        assert_eq!(
+            records
+                .iter()
+                .map(|record| record.seq)
+                .collect::<Vec<u64>>(),
+            (1..=sample_len()).collect::<Vec<u64>>()
+        );
+        // The call names the run and reads from the start, with no --after.
+        let calls = std::fs::read_to_string(&log).expect("the fixture logs its call");
+        assert!(calls.contains("show --follow --jsonl --run r1"), "{calls}");
+        assert!(!calls.contains("--after"), "{calls}");
+    }
+
+    #[test]
+    fn run_steps_maps_steps_not_kept_to_nothing_kept() {
+        let dir = test_dir("run-steps-maps-steps-not-kept-to-nothing-kept");
+        let program = test_program(&dir.join("calls.log"), "follow-none");
+        let cancel = AtomicBool::new(false);
+        // A refusal is an end the read returns, not an error of the read itself.
+        let (records, unread, end) =
+            run_steps(&program, &hello(), "r1", &cancel).expect("the refusal is returned");
+        assert!(records.is_empty());
+        assert_eq!(unread, 0);
+        assert_eq!(end, FollowEnd::NothingKept);
+    }
+
+    /// A file without an end record exits 1, and what was read before the failure is kept.
+    #[test]
+    fn a_read_without_an_end_record_keeps_its_steps() {
+        let dir = test_dir("a-read-without-an-end-record-keeps-its-steps");
+        let program = test_program(&dir.join("calls.log"), "follow-dead");
+        let cancel = AtomicBool::new(false);
+        let (records, unread, end) =
+            run_steps(&program, &hello(), "r1", &cancel).expect("the read returns what it read");
+        assert_eq!(unread, 0);
+        assert_eq!(end, FollowEnd::NoEnd);
+        assert_eq!(
+            records
+                .iter()
+                .map(|record| record.seq)
+                .collect::<Vec<u64>>(),
+            vec![1, 2, 3]
+        );
+    }
 }

@@ -19,9 +19,6 @@ use crate::text::{clip, printable, wrap};
 // 2. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
 
-/// The page columns between two panes, so two rules never touch.
-pub const PANE_GAP: u16 = 1;
-
 /// One row in this many of the list may say why a read failed, so the shortest list keeps its bots.
 const FAILURE_SHARE: u16 = 8;
 
@@ -40,14 +37,12 @@ pub struct Bands {
     pub footer: Rect,
 }
 
-/// The body split by the bots panel: the panel's pane and the region the main panes take.
+/// The body split into the region the main panes take. No column stands beside the page: the
+/// conversation is the whole terminal and the bots list opens as a layer over it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BodySplit {
-    /// The bots panel's pane, rule included, present while the panel is drawn: a column beside
-    /// the main region, or the whole of that region while a narrow terminal shows the list alone.
-    pub sidebar: Option<Rect>,
-    /// The region the main panes and every panel draw into, rules included, which is the body
-    /// less its margins and, beside the column, less the column and the gap after it.
+    /// The region the main panes and every panel draw into, rules included: the body less its one
+    /// page column at each side.
     pub main: Rect,
 }
 
@@ -82,51 +77,24 @@ pub fn bands_titled(area: Rect, titled: bool) -> Bands {
     }
 }
 
-/// The body split into the bots column's pane, `column` columns wide with its rule, and the region
-/// the main panes take. A `column` of 0 draws no column.
-///
-/// The body keeps one page column at each side, and beside the column one more between the two
-/// panes, so the rules stand apart as separate panes on the page.
-pub fn split_body(body: Rect, column: u16) -> BodySplit {
-    let inner = Rect::new(
-        body.x.saturating_add(MARGIN),
-        body.y,
-        body.width.saturating_sub(MARGIN * 2),
-        body.height,
-    );
-    if column == 0 {
-        return BodySplit {
-            sidebar: None,
-            main: inner,
-        };
-    }
-    let taken = column.saturating_add(PANE_GAP);
+/// The body less its one page column at each side, which is the region the main panes take at
+/// every width.
+pub fn split_body(body: Rect) -> BodySplit {
     BodySplit {
-        sidebar: Some(Rect::new(inner.x, inner.y, column, inner.height)),
         main: Rect::new(
-            inner.x.saturating_add(taken),
-            inner.y,
-            inner.width.saturating_sub(taken),
-            inner.height,
+            body.x.saturating_add(MARGIN),
+            body.y,
+            body.width.saturating_sub(MARGIN * 2),
+            body.height,
         ),
     }
 }
 
-/// The split of a body band: the column beside the main region from `RULED_SIDEBAR_FROM`, and under
-/// that the one view the keys are in. The draw, the click and the key logic all read this one
-/// split, so a click lands on the row the eye sees.
-///
-/// The main region is the whole page's also while the list covers it, so the page keeps its scroll
-/// places when the operator goes to the list and back.
-pub fn split_in(body: Rect, state: &State) -> BodySplit {
-    let split = split_body(body, state.column_width());
-    match state.list_shown() {
-        true => BodySplit {
-            sidebar: Some(split.main),
-            ..split
-        },
-        false => split,
-    }
+/// The split of a body band. The conversation is the whole terminal and the bots list opens as a
+/// layer over it, so the main region is the body less its margins at every width. The draw, the
+/// click and the key logic all read this one split, so a click lands on the row the eye sees.
+pub fn split_in(body: Rect, _state: &State) -> BodySplit {
+    split_body(body)
 }
 
 /// The split a frame of the state's size draws, through `split_in`.
@@ -142,17 +110,15 @@ pub fn state_bands(state: &State) -> Bands {
     )
 }
 
-/// The rows at the foot of the list that say why the first read of the questions failed, while a
-/// narrow terminal shows the list alone and is tall enough to spare them. The status bar has no
-/// room there for more than the start of the command that failed, and the header line has already
-/// said what was not read, so the rows hold the cause alone.
+/// The rows at the foot of the bots list layer that say why the first read of the questions
+/// failed, while the layer is open and tall enough to spare them. The status bar has no room there
+/// for more than the start of the command that failed, so the rows hold the cause alone.
 pub fn questions_failure(state: &State) -> Vec<String> {
     let covered = state.palette.is_some() || state.help.is_some() || state.health.is_some();
-    let pane = state_split(state).sidebar;
-    let Some(pane) = pane.filter(|_| state.list_shown() && !covered && questions_unread(state))
-    else {
+    if !state.list_open || covered || !questions_unread(state) {
         return Vec::new();
-    };
+    }
+    let pane = Rect::new(0, 0, state.size.cols, state.size.rows);
     let most = usize::from(pane.height / FAILURE_SHARE);
     if most == 0 {
         return Vec::new();
@@ -178,10 +144,15 @@ pub fn questions_failure(state: &State) -> Vec<String> {
 
 /// The region a frame of the state's size draws its main panes into, rules included.
 ///
-/// It goes through `bands` and `state_split`, so the state, the frame and the key logic never
-/// disagree about where the panes sit or how wide a line in them is. A run's detail sheet covers
-/// the whole screen above the status bar, so while it is open the region spans that whole area.
+/// A conversation is the whole terminal: column 0 to the last, row 0 to the last, with no header
+/// line, no bots column, no pane title row, no outer rules, no key legend row and no side margin,
+/// at every width. Any other screen keeps its bands and draws over the full width without the bots
+/// column. A run's detail sheet covers the whole screen above the status bar, so while it is open
+/// the region spans that whole area.
 pub fn body_rect(state: &State) -> Rect {
+    if state.conversation() {
+        return Rect::new(0, 0, state.size.cols, state.size.rows);
+    }
     if state.run_sheet() {
         return Rect::new(0, 0, state.size.cols, state.size.rows.saturating_sub(1));
     }
@@ -195,8 +166,6 @@ pub fn body_rect(state: &State) -> Rect {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    use crate::state::Zone;
 
     /// The three bands sit on the rows the shell names, and the body takes what is left.
     #[test]
@@ -223,74 +192,75 @@ mod tests {
         }
     }
 
-    /// A body with no column keeps one page column at each side for the main panes.
+    /// The body keeps one page column at each side for the main panes.
     #[test]
-    fn split_body_keeps_a_margin_without_the_sidebar() {
-        let split = split_body(Rect::new(0, 1, 140, 35), 0);
-        assert_eq!(split.sidebar, None);
+    fn split_body_keeps_a_margin_at_each_side() {
+        let split = split_body(Rect::new(0, 1, 140, 35));
         assert_eq!(split.main, Rect::new(1, 1, 138, 35));
     }
 
-    /// Beside the column the body holds the column's pane, one page column and the main region.
+    /// A conversation's page rect is the whole terminal at every size: column 0 to the last, row
+    /// 0 to the last, with no header line, no bots column, no title row and no side margin.
     #[test]
-    fn split_body_seats_the_sidebar_and_the_main_region() {
-        let split = split_body(Rect::new(0, 1, 140, 35), 30);
-        assert_eq!(split.sidebar, Some(Rect::new(1, 1, 30, 35)));
-        assert_eq!(split.main, Rect::new(32, 1, 107, 35));
-
-        let split = split_body(Rect::new(0, 1, 132, 35), 30);
-        assert_eq!(split.main, Rect::new(32, 1, 99, 35));
+    fn a_conversation_page_rect_is_the_whole_area() {
+        for (cols, rows) in [(120u16, 40u16), (80, 24), (59, 24), (24, 8)] {
+            let state = State {
+                size: crate::state::Size { cols, rows },
+                ..state(cols, 1)
+            };
+            assert!(
+                state.conversation(),
+                "a bare state at {cols}x{rows} is a conversation"
+            );
+            assert_eq!(
+                body_rect(&state),
+                Rect::new(0, 0, cols, rows),
+                "the page rect at {cols}x{rows}"
+            );
+        }
     }
 
-    /// The ruled frame keeps a rule row of its own under the header line from the titled height, so
-    /// its body starts a row lower, and its bots column grows with the width between its bounds
-    /// from 60 columns. Under that the page has the whole width.
+    /// Any other screen keeps its bands: the header line, the body and the status bar, titled from
+    /// the titled height, and draws over the full width without a bots column.
     #[test]
-    fn the_ruled_frame_titles_its_rows_and_grows_its_column() {
-        let ruled = |cols: u16, rows: u16| State {
+    fn another_screen_keeps_its_bands_over_the_full_width() {
+        let sheet = |cols: u16, rows: u16| State {
             size: crate::state::Size { cols, rows },
+            health: Some(crate::state::Health::default()),
             ..state(cols, 1)
         };
-        assert_eq!(body_rect(&ruled(140, 40)), Rect::new(42, 2, 97, 37));
-        assert_eq!(body_rect(&ruled(200, 40)), Rect::new(42, 2, 157, 37));
-        assert_eq!(body_rect(&ruled(60, 40)), Rect::new(27, 2, 32, 37));
-        assert_eq!(body_rect(&ruled(59, 40)), Rect::new(1, 2, 57, 37));
-        // Below the titled height the page's title stands on the frame's rule.
-        assert_eq!(body_rect(&ruled(59, 23)), Rect::new(1, 1, 57, 21));
+        assert!(!sheet(120, 40).conversation());
+        // The body band starts under the header line and the titled rule, and spans the full width.
+        assert_eq!(body_rect(&sheet(120, 40)), Rect::new(1, 2, 118, 37));
+        assert_eq!(body_rect(&sheet(80, 24)), Rect::new(1, 2, 78, 21));
+        // Below the titled height the body starts one row higher.
+        assert_eq!(body_rect(&sheet(80, 23)), Rect::new(1, 1, 78, 21));
         let bands = bands_titled(Rect::new(0, 0, 80, 24), true);
         assert_eq!(bands.body, Rect::new(0, 2, 80, 21));
         assert_eq!(bands.footer, Rect::new(0, 23, 80, 1));
     }
 
-    /// At 60 columns the panel stands beside the page as a column, and at 59 the zone that holds
-    /// the keys draws alone. The page is measured the same while the list covers it.
+    /// The main region is the body less its one page column at each side, at every width: no
+    /// width sets a bots list beside the page, because the list opens as a layer over it.
     #[test]
-    fn split_gives_one_view_the_body_under_60_columns() {
-        let split = |cols: u16, rows: u16, zone: Zone| {
-            state_split(&State {
-                size: crate::state::Size { cols, rows },
-                zone,
+    fn the_main_region_is_the_body_less_its_margins_at_every_width() {
+        for cols in [24u16, 59, 60, 80, 120, 200] {
+            let state = State {
+                size: crate::state::Size { cols, rows: 40 },
                 ..state(cols, 2)
-            })
-        };
-        for zone in [Zone::Pane, Zone::Panel] {
-            let wide = split(60, 24, zone);
-            assert_eq!(wide.sidebar, Some(Rect::new(1, 2, 25, 21)));
+            };
+            let body = state_bands(&state).body;
+            assert_eq!(
+                state_split(&state).main,
+                Rect::new(
+                    body.x.saturating_add(MARGIN),
+                    body.y,
+                    body.width.saturating_sub(MARGIN * 2),
+                    body.height
+                ),
+                "the main region at {cols} columns"
+            );
         }
-        for (cols, rows, body) in [
-            (59, 24, Rect::new(1, 2, 57, 21)),
-            (24, 8, Rect::new(1, 1, 22, 6)),
-        ] {
-            let page = split(cols, rows, Zone::Pane);
-            assert_eq!((page.sidebar, page.main), (None, body));
-            let list = split(cols, rows, Zone::Panel);
-            assert_eq!((list.sidebar, list.main), (Some(body), body));
-        }
-        let bare = State {
-            zone: Zone::Panel,
-            ..state(59, 0)
-        };
-        assert_eq!(state_split(&bare).sidebar, None);
     }
 
     /// A state at one size whose status read names this many bot rows.

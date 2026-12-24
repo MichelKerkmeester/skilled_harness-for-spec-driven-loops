@@ -2,9 +2,10 @@
 // MODULE: Bot Panel
 // ───────────────────────────────────────────────────────────────────
 
-//! The bots panel: every bot once, under the heading of the group its most urgent state puts it
+//! The bots list: every bot once, under the heading of the group its most urgent state puts it
 //! in. The groups that ask for a look stand open and the quiet ones fold to their heading, and a
-//! panel taller than its rows scrolls so the shown bot stays in view.
+//! list taller than its rows scrolls so the shown bot stays in view. The list draws as a layer
+//! over the whole page while `list_open` holds.
 //!
 //! The layout is worked out once as a list of entries that name what each row holds, so the draw
 //! and the click read the same rows.
@@ -13,8 +14,8 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
+use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
 use crate::components::group_heading;
@@ -30,36 +31,6 @@ use crate::text::printable;
 // 2. TYPES
 // ───────────────────────────────────────────────────────────────────
 
-/// What one row of the panel holds.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Entry {
-    /// A group's heading with how many bots stand in it, and whether a quiet group's rows show.
-    Heading {
-        /// The group the heading names.
-        group: Group,
-        /// How many bots stand in the group.
-        count: usize,
-        /// Whether the group's rows draw under it.
-        open: bool,
-    },
-    /// A bot's first line: its tile, name, mark and age.
-    Name(String),
-    /// A bot's second line: what it asks for now.
-    News(String),
-    /// Another repository where questions wait, by its identity.
-    Elsewhere(String),
-    /// How many questions wait in that repository.
-    ElsewhereCount(String),
-    /// The blank between two groups.
-    Blank,
-    /// How many bots stand above the window, on its first row.
-    Above(usize),
-    /// How many bots stand below the window, on its last row.
-    Below(usize),
-    /// The line a filter draws when no bot passes it.
-    Note(&'static str),
-}
-
 /// What a click on one row of the panel reaches.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Hit {
@@ -69,6 +40,46 @@ pub enum Hit {
     Elsewhere(String),
     /// A quiet group's heading, which folds the group while it draws open and opens it otherwise.
     Group(Group, bool),
+}
+
+/// What one row of the full-width bots list holds. The list is a layer over the conversation:
+/// one main row per bot with its mark, name, status in whole words and age, the question of a
+/// waiting bot wrapped on the rows under it, and a last row that names the keys.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ListEntry {
+    /// The title row: how many bots and how many wait.
+    Title,
+    /// A group's heading with how many bots stand in it, and whether a quiet group's rows show.
+    Heading {
+        /// The group the heading names.
+        group: Group,
+        /// How many bots stand in the group.
+        count: usize,
+        /// Whether the group's rows draw under it.
+        open: bool,
+    },
+    /// A bot's main row: its mark, name, status words and age.
+    Bot(String),
+    /// One wrapped row of a waiting bot's question: the bot's id and the wrap row's index, so
+    /// every row of the question belongs to the same bot for the draw and the click.
+    Question(String, usize),
+    /// The last visible row of a question the window cuts short: the bot's id and the wrap row's
+    /// index, drawn ended by the ellipsis because more rows of the question stand below the window.
+    QuestionCut(String, usize),
+    /// Another repository where questions wait, by its identity.
+    Elsewhere(String),
+    /// How many questions wait in that repository.
+    ElsewhereCount(String),
+    /// The blank between two groups.
+    Blank,
+    /// The key legend row: the keys that move, open and close.
+    Keys,
+    /// How many bots stand above the window, on its first row.
+    Above(usize),
+    /// How many bots stand below the window, on its last row.
+    Below(usize),
+    /// The line a filter draws when no bot passes it.
+    Note(&'static str),
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -154,18 +165,45 @@ pub fn fold_or_open(state: &mut State, group: Group, open: bool) {
     }
 }
 
-/// Every row of the whole panel, before any window is cut from it, for a panel `rows` tall.
-fn all_entries(state: &State, rows: usize) -> Vec<Entry> {
-    let roomy = entries_with(state, &|_, _| true).len() <= rows;
-    entries_with(state, &|group, members| open(state, group, members, roomy))
+/// What a click on the row at `index` of a region `rows` tall reaches. The list draws as a layer
+/// over the page while it is open, so its rows answer at the terminal's width; while it is closed
+/// nothing of the list is under the pointer.
+pub fn hit_at(state: &State, rows: usize, index: usize) -> Option<Hit> {
+    if state.list_open {
+        return list_hit_at(state, usize::from(state.size.cols), rows, index);
+    }
+    None
 }
 
-/// Every row of the whole panel, each group opened as `open` decides.
-fn entries_with(state: &State, open: &dyn Fn(Group, &[&StatusRow]) -> bool) -> Vec<Entry> {
+// ───────────────────────────────────────────────────────────────────
+// LIST LAYER
+// ───────────────────────────────────────────────────────────────────
+
+/// How many bots a run of list entries holds: the bots it names and those a folded heading counts.
+fn bots_in_list(entries: &[ListEntry]) -> usize {
+    entries
+        .iter()
+        .map(|entry| match entry {
+            ListEntry::Bot(_) => 1,
+            ListEntry::Heading {
+                count, open: false, ..
+            } => *count,
+            _ => 0,
+        })
+        .sum()
+}
+
+/// Every row of the full-width list at `width` columns, before any window is cut. A waiting bot's
+/// question wraps on the rows under its own, each row an entry of its own that names the same bot.
+fn all_list_entries(state: &State, width: usize) -> Vec<ListEntry> {
     let mut entries = Vec::new();
+    entries.push(ListEntry::Title);
     if let Some(filter) = state.panel_filter {
         if panel_bots(state).is_empty() {
-            return vec![Entry::Note(filter.empty_line())];
+            entries.push(ListEntry::Note(filter.empty_line()));
+            entries.push(ListEntry::Blank);
+            entries.push(ListEntry::Keys);
+            return entries;
         }
     }
     let others = elsewhere(state);
@@ -174,24 +212,26 @@ fn entries_with(state: &State, open: &dyn Fn(Group, &[&StatusRow]) -> bool) -> V
         let at = groups.partition_point(|(group, _)| *group < Group::Elsewhere);
         groups.insert(at, (Group::Elsewhere, Vec::new()));
     }
+    // The list layer has the whole screen, so a quiet group stands open unless the operator folded
+    // it; the fold and open keys stay as they are on the panel.
     for (at, (group, rows)) in groups.into_iter().enumerate() {
         if at > 0 {
-            entries.push(Entry::Blank);
+            entries.push(ListEntry::Blank);
         }
         if group == Group::Elsewhere {
-            entries.push(Entry::Heading {
+            entries.push(ListEntry::Heading {
                 group,
                 count: others.len(),
                 open: true,
             });
             for (identity, _) in &others {
-                entries.push(Entry::Elsewhere(identity.to_string()));
-                entries.push(Entry::ElsewhereCount(identity.to_string()));
+                entries.push(ListEntry::Elsewhere(identity.to_string()));
+                entries.push(ListEntry::ElsewhereCount(identity.to_string()));
             }
             continue;
         }
-        let open = open(group, &rows);
-        entries.push(Entry::Heading {
+        let open = open(state, group, &rows, true);
+        entries.push(ListEntry::Heading {
             group,
             count: rows.len(),
             open,
@@ -200,82 +240,131 @@ fn entries_with(state: &State, open: &dyn Fn(Group, &[&StatusRow]) -> bool) -> V
             continue;
         }
         for row in rows {
-            entries.push(Entry::Name(row.bot_id.clone()));
-            if sidebar::has_news_line(state, row, group) {
-                entries.push(Entry::News(row.bot_id.clone()));
+            entries.push(ListEntry::Bot(row.bot_id.clone()));
+            let wrapped = sidebar::wrap_question_rows(state, row, width).len();
+            for index in 0..wrapped {
+                entries.push(ListEntry::Question(row.bot_id.clone(), index));
             }
         }
     }
+    entries.push(ListEntry::Blank);
+    entries.push(ListEntry::Keys);
     entries
 }
 
-/// How many bots a run of entries holds: the bots it names and those a folded heading counts.
-fn bots_in(entries: &[Entry]) -> usize {
-    entries
-        .iter()
-        .map(|entry| match entry {
-            Entry::Name(_) => 1,
-            Entry::Heading {
-                count, open: false, ..
-            } => *count,
-            _ => 0,
-        })
-        .sum()
-}
-
-/// The rows the panel draws in a region `rows` tall: every entry while they fit, else a window
-/// that keeps the shown bot's line in view, with a count of the bots above it on its first
-/// row and of the bots below it on its last.
-pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
-    let all = all_entries(state, rows);
+/// The rows the full-width list draws in a region `rows` tall: every entry while they fit, else a
+/// window that keeps the picked bot's main row in view, its question rows following as far as they
+/// fit with the last visible one marked to draw ended by the ellipsis when rows are left out, and
+/// a count of the bots above it on its first row and of the bots below it on its last.
+pub fn list_window(state: &State, width: usize, rows: usize) -> Vec<ListEntry> {
+    let all = all_list_entries(state, width);
     if all.len() <= rows || rows < 3 {
         return all.into_iter().take(rows).collect();
     }
     let shown = shown_bot(state);
+    let away = state.picked_elsewhere().map(|page| page.identity.as_str());
     let target = all
         .iter()
-        .position(|entry| match (entry, state.picked_elsewhere()) {
-            (Entry::Elsewhere(id), Some(page)) => *id == page.identity,
-            (Entry::Name(id), None) => Some(id.as_str()) == shown,
+        .position(|entry| match (entry, away) {
+            (ListEntry::Elsewhere(id), Some(page)) => id == page,
+            (ListEntry::Bot(id), None) => Some(id.as_str()) == shown,
             _ => false,
         })
         .unwrap_or(0);
-    // The window is the rows left once a count line stands at each end it cuts, and it starts as
-    // low as it must for the shown bot's second line to stay inside it.
+    // The picked bot's rows end at the last question row of the same bot, so a block that fits
+    // the window is never cut in two.
+    let mut target_end = target + 1;
+    match &all[target] {
+        ListEntry::Bot(id) => {
+            while target_end < all.len() {
+                match &all[target_end] {
+                    ListEntry::Question(qid, _) if qid == id => target_end += 1,
+                    _ => break,
+                }
+            }
+        }
+        ListEntry::Elsewhere(id) => {
+            if target_end < all.len() {
+                if let ListEntry::ElsewhereCount(qid) = &all[target_end] {
+                    if qid == id {
+                        target_end += 1;
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
     let mut start = 0;
     loop {
         let top = usize::from(start > 0);
         let room = rows - top;
         let more_below = all.len() - start > room;
         let cap = room - usize::from(more_below);
-        if target + 1 < start + cap || start + cap >= all.len() {
-            // A bot's first line never stands at the window's foot without its second, nor a
-            // group's heading without a bot under it, so what the window cuts counts below it
-            // whole.
+        let fits = target < start + cap && target_end <= start + cap;
+        let reaches_end = start + cap >= all.len();
+        // The picked bot's main row never leaves the window: when its block is taller than the
+        // window, the loop stops at the main row and cuts the question rows that do not fit,
+        // instead of scrolling on until the question's end fits without its bot.
+        if fits || reaches_end || start == target {
+            let cutting = !fits && !reaches_end;
             let mut end = (start + cap).min(all.len());
-            while end < all.len()
-                && end > start + 1
-                && match &all[end - 1] {
-                    Entry::Name(id) => all[end] == Entry::News(id.clone()),
-                    Entry::Elsewhere(id) => all[end] == Entry::ElsewhereCount(id.clone()),
-                    Entry::Blank | Entry::Heading { open: true, .. } => true,
-                    _ => false,
+            if !cutting {
+                // The window never ends inside a bot's block: a main row without its question
+                // rows, or a heading without a bot under it, moves whole below the cut.
+                while end < all.len() && end > start + 1 {
+                    match &all[end - 1] {
+                        ListEntry::Bot(id) => {
+                            if matches!(&all[end], ListEntry::Question(qid, _) if qid == id) {
+                                end -= 1;
+                                continue;
+                            }
+                        }
+                        ListEntry::Elsewhere(id) => {
+                            if matches!(&all[end], ListEntry::ElsewhereCount(qid) if qid == id) {
+                                end -= 1;
+                                continue;
+                            }
+                        }
+                        ListEntry::Blank | ListEntry::Heading { open: true, .. } => {
+                            end -= 1;
+                            continue;
+                        }
+                        _ => {}
+                    }
+                    break;
                 }
-            {
-                end -= 1;
+                // The window must still hold the picked bot's rows whole after the adjustment,
+                // and never moves start past the main row to do it.
+                if target_end > end && end < all.len() && start < target {
+                    start += 1;
+                    continue;
+                }
             }
-            let window = &all[start..end];
+            let mut window: Vec<ListEntry> = all[start..end].to_vec();
+            // A window that cuts the picked bot's question marks its last visible row, so the
+            // draw ends that row with the ellipsis and the question reads as continuing below.
+            if target_end > end {
+                let last = end - start - 1;
+                let marked = match &window[last] {
+                    ListEntry::Question(id, index) => {
+                        Some(ListEntry::QuestionCut(id.clone(), *index))
+                    }
+                    _ => None,
+                };
+                if let Some(marked) = marked {
+                    window[last] = marked;
+                }
+            }
             let mut out = Vec::with_capacity(rows);
             if top == 1 {
-                out.push(Entry::Above(bots_in(&all[..start])));
+                out.push(ListEntry::Above(bots_in_list(&all[..start])));
             }
-            out.extend(window.iter().cloned());
+            out.extend(window);
             if more_below {
-                // The count keeps the window's last row however many rows the cut gave back.
                 while out.len() + 1 < rows {
-                    out.push(Entry::Blank);
+                    out.push(ListEntry::Blank);
                 }
-                out.push(Entry::Below(bots_in(&all[end..])));
+                out.push(ListEntry::Below(bots_in_list(&all[end..])));
             }
             return out;
         }
@@ -283,48 +372,156 @@ pub fn entries(state: &State, rows: usize) -> Vec<Entry> {
     }
 }
 
-/// Drawing and hit testing share the rows below the panel title and its rule.
-pub fn list_rect(pane: Rect, titled: bool) -> Rect {
-    let mut inset = crate::layout::pane::inset(pane, titled);
-    // The selection mark stands in the page margin one column left of the pane, so the list
-    // reaches that column and stops one short of the divider, which keeps the age column where
-    // the pane's own width puts it.
-    inset.x = inset.x.saturating_sub(1);
-    inset.width = inset.width.saturating_sub(1);
-    inset
-}
-
-/// Where the list stands while it is the one view drawn into `pane`, after the row its title takes.
-///
-/// The header line already names the screen and counts the bots, so a title row is drawn only while
-/// the title says more: a filter, or a read that failed. `titled` is a frame whose rule stands
-/// above the pane and not on its first row.
-pub fn view_rects(state: &State, pane: Rect, titled: bool) -> (Option<Rect>, Rect) {
-    let ruled = pane.height >= crate::layout::pane::RULED_FROM_ROWS;
-    let named = ruled && (state.panel_filter.is_some() || state.board.error.is_some());
-    let mut list = crate::layout::pane::inset(pane, false);
-    if titled && ruled && !named {
-        list.y -= 1;
-        list.height += 1;
-    }
-    // The selection mark stands in the page margin one column left of the pane.
-    list.x = list.x.saturating_sub(1);
-    list.width = pane.right() - list.x;
-    // The rows that say why a read failed stand under the list.
-    let failure = crate::layout::frame::questions_failure(state).len();
-    list.height = list.height.saturating_sub(failure as u16);
-    let title = Rect::new(pane.x, pane.y, pane.width, 1);
-    (named.then_some(title), list)
-}
-
-/// What a click on the row at `index` of a region `rows` tall reaches.
-pub fn hit_at(state: &State, rows: usize, index: usize) -> Option<Hit> {
-    match entries(state, rows).into_iter().nth(index)? {
-        Entry::Name(id) | Entry::News(id) => Some(Hit::Bot(id)),
-        Entry::Heading { group, open, .. } if group.quiet() => Some(Hit::Group(group, open)),
-        Entry::Elsewhere(id) | Entry::ElsewhereCount(id) => Some(Hit::Elsewhere(id)),
+/// What a click on the row at `index` of the full-width list reaches. Every wrapped row of a
+/// bot's question means the same bot as its main row.
+pub fn list_hit_at(state: &State, width: usize, rows: usize, index: usize) -> Option<Hit> {
+    match list_window(state, width, rows).into_iter().nth(index)? {
+        ListEntry::Bot(id) | ListEntry::Question(id, _) | ListEntry::QuestionCut(id, _) => {
+            Some(Hit::Bot(id))
+        }
+        ListEntry::Heading { group, open, .. } if group.quiet() => Some(Hit::Group(group, open)),
+        ListEntry::Elsewhere(id) | ListEntry::ElsewhereCount(id) => Some(Hit::Elsewhere(id)),
         _ => None,
     }
+}
+
+/// A question row the window cuts short: its own text ended by the ellipsis, cut to the width so
+/// the ellipsis fits and says the question continues below the window.
+fn cut_short(line: Line<'static>, width: usize, ellipsis: &str) -> Line<'static> {
+    let room = width.saturating_sub(UnicodeWidthStr::width(ellipsis));
+    let mut cut = clip_spans(line.spans, room, "");
+    let style = cut.spans.last().map(|span| span.style).unwrap_or_default();
+    cut.spans.push(Span::styled(ellipsis.to_string(), style));
+    cut
+}
+
+/// The full-width list's lines for a region `width` wide and `rows` tall.
+pub fn list_lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<Line<'static>> {
+    let away = state.picked_elsewhere().map(|page| page.identity.as_str());
+    let shown = shown_bot(state).filter(|_| away.is_none());
+    let banded = look.on(Surface::Selection);
+    let meta = look.role(|roles| roles.row_meta);
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let bots = bots_by_attention(state);
+    let row_of = |id: &str| bots.iter().copied().find(|row| row.bot_id == id);
+    let window = list_window(state, width, rows);
+    window
+        .into_iter()
+        .map(|entry| match entry {
+            ListEntry::Title => sidebar::list_title_line(state, look, width),
+            ListEntry::Heading { group, count, open } => match group {
+                Group::NeedsYou if questions_unread(state) => group_heading::titled_panel_line(
+                    "May need you",
+                    group,
+                    count,
+                    open,
+                    width,
+                    look,
+                ),
+                _ => group_heading::panel_line(group, count, open, width, look),
+            },
+            ListEntry::Bot(id) => match row_of(&id) {
+                Some(row) => {
+                    let picked = shown == Some(id.as_str());
+                    let row_look = if picked { &banded } else { look };
+                    let group = group_of(state, row);
+                    sidebar::list_bot_line(state, row_look, row, group, picked, width)
+                }
+                None => Line::default(),
+            },
+            // The entry holds its own wrap row's index, so a window that starts inside a question
+            // draws the rows it shows, not rows counted from the window's top.
+            ListEntry::Question(id, row_index) => match row_of(&id) {
+                Some(row) => {
+                    let picked = shown == Some(id.as_str());
+                    let row_look = if picked { &banded } else { look };
+                    let lines = sidebar::list_question_lines(state, row_look, row, width);
+                    lines.into_iter().nth(row_index).unwrap_or_default()
+                }
+                None => Line::default(),
+            },
+            // A row the window cuts short draws its own wrap row ended by the ellipsis, so the
+            // question reads as continuing below the window.
+            ListEntry::QuestionCut(id, row_index) => match row_of(&id) {
+                Some(row) => {
+                    let picked = shown == Some(id.as_str());
+                    let row_look = if picked { &banded } else { look };
+                    let lines = sidebar::list_question_lines(state, row_look, row, width);
+                    let line = lines.into_iter().nth(row_index).unwrap_or_default();
+                    cut_short(line, width, ellipsis)
+                }
+                None => Line::default(),
+            },
+            ListEntry::Elsewhere(identity) => {
+                let picked = away == Some(identity.as_str());
+                let look = if picked { &banded } else { look };
+                let (glyph, ink) = sidebar::group_mark(look, Group::Elsewhere);
+                let plain = look.role(|roles| roles.row);
+                let (mark, name) = match picked {
+                    true => (
+                        look.glyph(|glyphs| glyphs.focus_mark),
+                        plain.patch(look.role(|roles| roles.row_picked)),
+                    ),
+                    false => (" ", plain),
+                };
+                clip_spans(
+                    vec![
+                        Span::styled(mark, name),
+                        Span::raw(" "),
+                        Span::styled(glyph, ink),
+                        Span::raw(" "),
+                        Span::styled(printable(&identity), name),
+                    ],
+                    width,
+                    ellipsis,
+                )
+            }
+            ListEntry::ElsewhereCount(identity) => {
+                let waiting = elsewhere(state)
+                    .into_iter()
+                    .find(|(other, _)| *other == identity)
+                    .map_or(0, |(_, waiting)| waiting);
+                let noun = if waiting == 1 {
+                    "question"
+                } else {
+                    "questions"
+                };
+                let picked = away == Some(identity.as_str());
+                let look = if picked { &banded } else { look };
+                clip_spans(
+                    vec![Span::styled(
+                        format!("    {waiting} {noun}"),
+                        look.role(|roles| roles.tile),
+                    )],
+                    width,
+                    ellipsis,
+                )
+            }
+            ListEntry::Note(note) => clip_spans(
+                vec![Span::styled(format!(" {note}"), meta)],
+                width,
+                ellipsis,
+            ),
+            ListEntry::Blank => Line::default(),
+            ListEntry::Keys => sidebar::list_keys_line(state, look, width),
+            ListEntry::Above(count) => clip_spans(
+                vec![Span::styled(
+                    format!(" {} {count} more", look.glyph(|glyphs| glyphs.arrow_up)),
+                    meta,
+                )],
+                width,
+                ellipsis,
+            ),
+            ListEntry::Below(count) => clip_spans(
+                vec![Span::styled(
+                    format!(" {} {count} more", look.glyph(|glyphs| glyphs.arrow_down)),
+                    meta,
+                )],
+                width,
+                ellipsis,
+            ),
+        })
+        .collect()
 }
 
 /// The panel's title: how many bots it lists, the filter and how many bots it hides while one is
@@ -352,133 +549,6 @@ pub fn title(state: &State, look: &Look) -> Line<'static> {
         ));
     }
     line
-}
-
-fn indented(mut line: Line<'static>) -> Line<'static> {
-    line.spans.insert(0, Span::raw(" "));
-    line
-}
-
-/// The panel's lines for a region `width` wide and `rows` tall. The shown bot stays selected
-/// while the page holds the keys.
-pub fn lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<Line<'static>> {
-    // One row of the list is picked, so no bot is marked while another repository is.
-    let away = state.picked_elsewhere().map(|page| page.identity.as_str());
-    let shown = shown_bot(state).filter(|_| away.is_none());
-    let banded = look.on(Surface::Selection);
-    let meta = look.role(|roles| roles.row_meta);
-    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let bots = bots_by_attention(state);
-    let row_of = |id: &str| bots.iter().copied().find(|row| row.bot_id == id);
-    let width = width.saturating_sub(1);
-    let draw = |entry| match entry {
-        Entry::Heading { group, count, open } => match group {
-            // With no list of the questions, the status read alone says who was asked.
-            Group::NeedsYou if questions_unread(state) => {
-                group_heading::titled_panel_line("May need you", group, count, open, width, look)
-            }
-            _ => group_heading::panel_line(group, count, open, width, look),
-        },
-        Entry::Name(id) => match row_of(&id) {
-            Some(row) => {
-                let marked = shown == Some(id.as_str());
-                let row_look = if marked { &banded } else { look };
-                let group = group_of(state, row);
-                sidebar::panel_name_line(state, row_look, row, group, marked, width + 1)
-            }
-            None => Line::default(),
-        },
-        Entry::News(id) => match row_of(&id) {
-            Some(row) => {
-                let marked = shown == Some(id.as_str());
-                let row_look = if marked { &banded } else { look };
-                let group = group_of(state, row);
-                // An answered filter is the answered list, so each bot's second line says
-                // what was answered rather than what it asks now.
-                match state.panel_filter.filter(|filter| filter.answered()) {
-                    Some(filter) => {
-                        sidebar::panel_answered_line(state, row_look, row, filter, width)
-                    }
-                    None => sidebar::panel_news_line(state, row_look, row, group, width),
-                }
-            }
-            None => Line::default(),
-        },
-        Entry::Elsewhere(identity) => {
-            let marked = away == Some(identity.as_str());
-            let look = if marked { &banded } else { look };
-            let (glyph, ink) = sidebar::group_mark(look, Group::Elsewhere);
-            let plain = look.role(|roles| roles.row);
-            let (mark, name) = match marked {
-                true => (
-                    look.glyph(|glyphs| glyphs.focus_mark),
-                    plain.patch(look.role(|roles| roles.row_picked)),
-                ),
-                false => (" ", plain),
-            };
-            clip_spans(
-                vec![
-                    Span::styled(mark, name),
-                    Span::raw(" "),
-                    Span::styled(glyph, ink),
-                    Span::raw(" "),
-                    Span::styled(printable(&identity), name),
-                ],
-                width,
-                ellipsis,
-            )
-        }
-        Entry::ElsewhereCount(identity) => {
-            let waiting = elsewhere(state)
-                .into_iter()
-                .find(|(other, _)| *other == identity)
-                .map_or(0, |(_, waiting)| waiting);
-            let noun = if waiting == 1 {
-                "question"
-            } else {
-                "questions"
-            };
-            let marked = away == Some(identity.as_str());
-            let look = if marked { &banded } else { look };
-            clip_spans(
-                vec![Span::styled(
-                    format!("    {waiting} {noun}"),
-                    look.role(|roles| roles.tile),
-                )],
-                width,
-                ellipsis,
-            )
-        }
-        Entry::Note(note) => clip_spans(
-            vec![Span::styled(format!(" {note}"), meta)],
-            width,
-            ellipsis,
-        ),
-        Entry::Blank => Line::default(),
-        Entry::Above(count) => clip_spans(
-            vec![Span::styled(
-                format!(" {} {count} more", look.glyph(|glyphs| glyphs.arrow_up)),
-                meta,
-            )],
-            width,
-            ellipsis,
-        ),
-        Entry::Below(count) => clip_spans(
-            vec![Span::styled(
-                format!(" {} {count} more", look.glyph(|glyphs| glyphs.arrow_down)),
-                meta,
-            )],
-            width,
-            ellipsis,
-        ),
-    };
-    entries(state, rows)
-        .into_iter()
-        .map(|entry| match entry {
-            Entry::Name(_) | Entry::Elsewhere(_) => draw(entry),
-            _ => indented(draw(entry)),
-        })
-        .collect()
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -521,74 +591,64 @@ mod tests {
         }
     }
 
-    /// Sixty bots that have run fold into one Done heading, and opening it scrolls the window to
-    /// keep the shown bot in view between the two count lines.
-    #[test]
-    fn sixty_bots_scroll_with_counts_and_keep_the_shown_bot() {
-        let rows: Vec<StatusRow> = (0..60).map(|n| bot(&format!("b{n:02}"), true)).collect();
-        let mut state = with_bots(rows);
-        assert_eq!(
-            entries(&state, 20),
-            vec![Entry::Heading {
-                group: Group::Done,
-                count: 60,
-                open: false
-            }]
-        );
-        state.panel_open.push(Group::Done);
-        state.chat_view.bot = Some(crate::ids::BotId("b40".to_string()));
-        let window = entries(&state, 20);
-        assert_eq!(window.len(), 20);
-        assert!(matches!(window.first(), Some(Entry::Above(n)) if *n > 0));
-        assert!(matches!(window.last(), Some(Entry::Below(n)) if *n > 0));
-        assert!(window.contains(&Entry::Name("b40".to_string())));
-        assert!(
-            window.contains(&Entry::News("b40".to_string())),
-            "the shown bot's row keeps its subtitle"
-        );
-        assert!(
-            window
-                .iter()
-                .any(|entry| matches!(entry, Entry::News(id) if id != "b40")),
-            "background rows keep their subtitles"
-        );
-    }
-
-    /// A click on a quiet heading names its group, and a click on a bot's line names the bot. A
-    /// panel that fits every row opens its quiet groups, and the heading's click folds one.
+    /// A click on a quiet heading names its group, and a click on a bot's row names the bot, read
+    /// from the same rows the list draws. The heading's click folds the group.
     #[test]
     fn a_click_reads_the_rows_the_draw_lays_out() {
-        let state = with_bots(vec![bot("ran", true), bot("never", false)]);
-        let laid = entries(&state, 20);
+        let mut state = list_state(vec![bot("ran", true), bot("never", false)], Vec::new());
+        let window = list_window(&state, 80, 20);
         assert_eq!(
-            laid[0],
-            Entry::Heading {
+            window[1],
+            ListEntry::Heading {
                 group: Group::Done,
                 count: 1,
                 open: true
             }
         );
-        assert_eq!(hit_at(&state, 20, 0), Some(Hit::Group(Group::Done, true)));
-        assert_eq!(hit_at(&state, 20, 1), Some(Hit::Bot("ran".to_string())));
-        assert_eq!(hit_at(&state, 20, 3), None);
-        assert_eq!(hit_at(&state, 20, 4), Some(Hit::Group(Group::Idle, true)));
-        assert_eq!(hit_at(&state, 20, 5), Some(Hit::Bot("never".to_string())));
-        let mut state = state;
-        fold_or_open(&mut state, Group::Done, true);
         assert_eq!(
-            entries(&state, 20)[0],
-            Entry::Heading {
+            list_hit_at(&state, 80, 20, 1),
+            Some(Hit::Group(Group::Done, true))
+        );
+        assert_eq!(
+            list_hit_at(&state, 80, 20, 2),
+            Some(Hit::Bot("ran".to_string()))
+        );
+        assert_eq!(list_hit_at(&state, 80, 20, 3), None);
+        assert_eq!(
+            list_hit_at(&state, 80, 20, 4),
+            Some(Hit::Group(Group::Idle, true))
+        );
+        assert_eq!(
+            list_hit_at(&state, 80, 20, 5),
+            Some(Hit::Bot("never".to_string()))
+        );
+        fold_or_open(&mut state, Group::Done, true);
+        let window = list_window(&state, 80, 20);
+        assert_eq!(
+            window[1],
+            ListEntry::Heading {
                 group: Group::Done,
                 count: 1,
                 open: false
             }
         );
-        assert_eq!(hit_at(&state, 20, 1), None);
-        assert_eq!(hit_at(&state, 20, 2), Some(Hit::Group(Group::Idle, true)));
-        assert_eq!(hit_at(&state, 20, 3), Some(Hit::Bot("never".to_string())));
+        assert_eq!(
+            list_hit_at(&state, 80, 20, 1),
+            Some(Hit::Group(Group::Done, false))
+        );
+        assert_eq!(list_hit_at(&state, 80, 20, 2), None);
+        assert_eq!(
+            list_hit_at(&state, 80, 20, 3),
+            Some(Hit::Group(Group::Idle, true))
+        );
+        assert_eq!(
+            list_hit_at(&state, 80, 20, 4),
+            Some(Hit::Bot("never".to_string()))
+        );
     }
 
-    /// A bot that only the status read says is asked stands under a heading that admits the doubt.
+    /// A bot that only the status read says is asked stands under a heading that admits the doubt,
+    /// and its row says the question's text was not read.
     #[test]
     fn an_unread_question_is_headed_may_need_you() {
         let mut state = with_bots(vec![bot("ran", true)]);
@@ -599,42 +659,439 @@ mod tests {
             ..StatusRow::default()
         });
         state.inbox.error = Some("index locked".to_string());
-        let look = Look::new(
-            &crate::style::sheet::SHEET,
-            crate::style::look::Tier::C16,
-            false,
-            false,
-        );
-        let drawn: Vec<String> = lines(&state, &look, 40, 20)
+        let look = list_look();
+        let drawn: Vec<String> = list_lines(&state, &look, 80, 20)
             .iter()
             .map(ToString::to_string)
             .collect();
-        assert_eq!(drawn[0].trim_end(), " MAY NEED YOU  1", "{drawn:#?}");
         assert!(
-            drawn[2].contains("Open question, text not read"),
+            drawn.iter().any(|row| row.contains("MAY NEED YOU")),
+            "{drawn:#?}"
+        );
+        assert!(
+            drawn
+                .iter()
+                .any(|row| row.contains("Open question, text not read")),
             "{drawn:#?}"
         );
     }
 
-    /// A panel too short to show every group open folds its quiet groups, as a crowded panel
-    /// always has, while one that fits them shows them open, as the approved mockups draw Done.
-    #[test]
-    fn quiet_groups_open_only_while_the_whole_panel_fits() {
-        let state = with_bots(vec![bot("ran", true), bot("never", false)]);
-        let heading = |rows| entries(&state, rows)[0].clone();
-        // The bot that never ran has no news, so the whole panel is six rows.
-        assert!(matches!(heading(6), Entry::Heading { open: true, .. }));
-        assert!(matches!(heading(5), Entry::Heading { open: false, .. }));
+    // ───────────────────────────────────────────────────────────────────
+    // LIST LAYER TESTS
+    // ───────────────────────────────────────────────────────────────────
+
+    /// An open item of one bot, asked at one instant, with the question a case names.
+    fn open_item(bot: &str, question: &str) -> crate::model::InboxItem {
+        crate::model::InboxItem {
+            id: crate::ids::ItemId(format!("item-{bot}")),
+            bot_id: bot.to_string(),
+            question: question.to_string(),
+            state: crate::model::ItemState::Open,
+            at: "2026-12-01T00:00:00.000Z".to_string(),
+            ..crate::model::InboxItem::default()
+        }
     }
 
-    /// A bot that is done with neither a result nor a time to show takes one row.
+    /// A state with the list layer open, the given bots and the given open items.
+    fn list_state(rows: Vec<StatusRow>, items: Vec<crate::model::InboxItem>) -> State {
+        let mut state = with_bots(rows);
+        state.inbox = Remote {
+            rows: items,
+            last_ok_at: Some(0),
+            ..Remote::default()
+        };
+        state.list_open = true;
+        state
+    }
+
+    /// A look for reading the list layer's drawn rows.
+    fn list_look() -> Look {
+        Look::new(
+            &crate::style::sheet::SHEET,
+            crate::style::look::Tier::C16,
+            false,
+            true,
+        )
+    }
+
+    /// A long question is whole at 80 columns: it wraps on the rows under the bot's own row and
+    /// no row ends in an ellipsis.
     #[test]
-    fn a_done_bot_without_news_takes_one_row() {
-        let mut quiet = bot("quiet", true);
-        if let Some(run) = quiet.last_run.as_mut() {
-            run.dispatched_at = None;
+    fn a_long_question_wraps_whole_at_eighty_columns() {
+        let long = "Which channel should we use for the release announcements, and should the \
+                    discount line come before the tax line in the receipt mail template?";
+        let state = list_state(vec![bot("digest", true)], vec![open_item("digest", long)]);
+        let look = list_look();
+        let drawn = list_lines(&state, &look, 80, 24);
+        let text: Vec<String> = drawn.iter().map(ToString::to_string).collect();
+        // The question wraps to more than one row.
+        let question_rows: Vec<&String> = text
+            .iter()
+            .filter(|row| {
+                row.contains("channel") || row.contains("discount") || row.contains("receipt")
+            })
+            .collect();
+        assert!(
+            question_rows.len() > 1,
+            "the long question wraps to several rows: {text:#?}"
+        );
+        // No row cuts the question with an ellipsis.
+        for row in &text {
+            assert!(
+                !row.contains("..."),
+                "no row cuts the question with an ellipsis: {row}"
+            );
         }
-        let state = with_bots(vec![quiet]);
-        assert_eq!(entries(&state, 20).len(), 2, "{:?}", entries(&state, 20));
+        // Every word of the question appears somewhere in the drawn rows.
+        let all: String = text.join(" ");
+        for word in [
+            "Which",
+            "channel",
+            "release",
+            "announcements",
+            "discount",
+            "tax",
+            "receipt",
+        ] {
+            assert!(all.contains(word), "the word {word} is drawn: {all}");
+        }
+    }
+
+    /// A click on any wrapped row of a bot's question means the same bot as a click on its main
+    /// row: every row of the bot belongs to that bot.
+    #[test]
+    fn a_click_on_a_wrapped_question_row_means_the_same_bot() {
+        let long = "Which channel should we use for the release announcements, and should the \
+                    discount line come before the tax line in the receipt mail template?";
+        let state = list_state(vec![bot("digest", true)], vec![open_item("digest", long)]);
+        let window = list_window(&state, 80, 24);
+        // Find the bot's main row and its question rows.
+        let bot_at = window
+            .iter()
+            .position(|entry| matches!(entry, ListEntry::Bot(id) if id == "digest"))
+            .expect("the bot's main row is drawn");
+        let question_rows: Vec<usize> = window
+            .iter()
+            .enumerate()
+            .filter(|(_, entry)| matches!(entry, ListEntry::Question(id, _) if id == "digest"))
+            .map(|(at, _)| at)
+            .collect();
+        assert!(
+            !question_rows.is_empty(),
+            "the question wraps to rows of its own: {window:#?}"
+        );
+        // The main row and every question row reach the same bot.
+        let main_hit = list_hit_at(&state, 80, 24, bot_at);
+        assert_eq!(main_hit, Some(Hit::Bot("digest".to_string())));
+        for at in question_rows {
+            let hit = list_hit_at(&state, 80, 24, at);
+            assert_eq!(
+                hit,
+                Some(Hit::Bot("digest".to_string())),
+                "the wrapped row at {at} means the same bot"
+            );
+        }
+    }
+
+    /// A list longer than the screen scrolls and keeps the picked bot's rows whole in view: its
+    /// main row and every wrapped row of its question stay inside the window.
+    #[test]
+    fn the_picked_row_stays_whole_in_view_in_a_long_list() {
+        // Thirty bots, each done, fold under one heading until it is opened.
+        let rows: Vec<StatusRow> = (0..30).map(|n| bot(&format!("b{n:02}"), true)).collect();
+        let mut state = list_state(rows, Vec::new());
+        state.panel_open.push(Group::Done);
+        // The picked bot stands near the end of the list.
+        state.chat_view.bot = Some(crate::ids::BotId("b25".to_string()));
+        let window = list_window(&state, 80, 10);
+        assert_eq!(window.len(), 10, "the window fills the rows: {window:#?}");
+        // The picked bot's main row stands in the window.
+        assert!(
+            window
+                .iter()
+                .any(|entry| matches!(entry, ListEntry::Bot(id) if id == "b25")),
+            "the picked bot's row stays in view: {window:#?}"
+        );
+        // The window shows it scrolled: a count above or below.
+        assert!(
+            window
+                .iter()
+                .any(|entry| matches!(entry, ListEntry::Above(_) | ListEntry::Below(_))),
+            "the window says it scrolled: {window:#?}"
+        );
+    }
+
+    /// A window that starts inside a question draws the rows the question wraps to at the indices
+    /// the entries hold, not rows counted afresh from the window's top.
+    #[test]
+    fn a_window_that_starts_inside_a_question_draws_its_own_rows() {
+        // One bot waits on a question long enough to wrap past the window's top, and the picked
+        // bot stands below it, so the window opens inside the question's rows.
+        let long = "Which channel should we use for the release announcements, and should the \
+                    discount line come before the tax line in the receipt mail template? The \
+                    runbook names four channels and each reaches a different audience, so the \
+                    choice decides who hears about the release first. Should the announcement go \
+                    out before the notes are translated into every language we support, or after \
+                    the translated notes have been reviewed? And who confirms that the receipt \
+                    mail renders correctly in each client, with the discount line in its place?";
+        let mut state = list_state(
+            vec![bot("aaa", true), bot("zzz", true)],
+            vec![open_item("aaa", long)],
+        );
+        state.chat_view.bot = Some(crate::ids::BotId("zzz".to_string()));
+        let look = list_look();
+        let width = 80;
+        let rows = 10;
+        let window = list_window(&state, width, rows);
+        // The window starts inside the waiting bot's question: its first question row carries an
+        // index above zero, and no earlier row of that question stands in the window.
+        let (at, id, index) = window
+            .iter()
+            .enumerate()
+            .find_map(|(at, entry)| match entry {
+                ListEntry::Question(id, index) => Some((at, id.clone(), *index)),
+                _ => None,
+            })
+            .expect("the window holds a row of the question");
+        assert!(
+            index > 0,
+            "the window starts inside the question: {window:#?}"
+        );
+        assert!(
+            !window[..at]
+                .iter()
+                .any(|entry| matches!(entry, ListEntry::Question(other, _) if *other == id)),
+            "the question's earlier rows stand above the window: {window:#?}"
+        );
+        // The drawn row is the question's own wrap row at the index the entry holds.
+        let row = state
+            .status
+            .rows
+            .rows
+            .iter()
+            .find(|row| row.bot_id == id)
+            .expect("the waiting bot is listed");
+        let expected = sidebar::list_question_lines(&state, &look, row, width)
+            .into_iter()
+            .nth(index)
+            .expect("the question wraps to that row");
+        let drawn = list_lines(&state, &look, width, rows);
+        assert_eq!(
+            drawn[at].to_string(),
+            expected.to_string(),
+            "the row at {at} draws wrap row {index} of the question"
+        );
+    }
+
+    // ───────────────────────────────────────────────────────────────────
+    // WINDOW TESTS
+    // ───────────────────────────────────────────────────────────────────
+
+    /// Fills the open item of `bot` with a question that wraps to exactly `rows` rows at `width`
+    /// columns in the list, built word by word so the count lands on the number the case names.
+    fn question_wrapping_to(state: &mut State, bot: &str, width: usize, rows: usize) {
+        const WORDS: [&str; 10] = [
+            "alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india",
+            "juliet",
+        ];
+        let mut question = String::new();
+        let mut at = 0usize;
+        loop {
+            {
+                let item = state
+                    .inbox
+                    .rows
+                    .iter_mut()
+                    .find(|item| item.bot_id == bot)
+                    .expect("the bot waits on an open item");
+                item.question = question.clone();
+            }
+            let count = {
+                let row = state
+                    .status
+                    .rows
+                    .rows
+                    .iter()
+                    .find(|row| row.bot_id == bot)
+                    .expect("the bot is listed");
+                sidebar::wrap_question_rows(state, row, width).len()
+            };
+            if count == rows {
+                return;
+            }
+            assert!(
+                count < rows,
+                "the question overshoots {rows} rows at width {width}: {count} rows after {at} words"
+            );
+            question.push_str(WORDS[at % WORDS.len()]);
+            question.push(' ');
+            at += 1;
+        }
+    }
+
+    /// Three bots at `width` columns: `first` waits on a question two rows tall, `middle` on one
+    /// forty rows tall and `last` on none, so a pick above, on and below the tall question can be
+    /// checked at one size.
+    fn tall_question_state(width: usize) -> State {
+        let mut state = list_state(
+            vec![bot("first", true), bot("middle", true), bot("last", true)],
+            vec![open_item("first", ""), open_item("middle", "")],
+        );
+        question_wrapping_to(&mut state, "first", width, 2);
+        question_wrapping_to(&mut state, "middle", width, 40);
+        state
+    }
+
+    /// What a click on a drawn row should reach, read from the entry the window draws there: a
+    /// bot's own rows mean the bot, a quiet group's heading means the fold, and the markers,
+    /// blanks and other rows mean nothing.
+    fn expected_hit(entry: &ListEntry) -> Option<Hit> {
+        match entry {
+            ListEntry::Bot(id) | ListEntry::Question(id, _) | ListEntry::QuestionCut(id, _) => {
+                Some(Hit::Bot(id.clone()))
+            }
+            ListEntry::Heading { group, open, .. } if group.quiet() => {
+                Some(Hit::Group(*group, *open))
+            }
+            _ => None,
+        }
+    }
+
+    /// Every drawn row of the window clicks to what it names, at one size.
+    fn clicks_name_the_drawn_rows(state: &State, width: usize, rows: usize, window: &[ListEntry]) {
+        for (index, entry) in window.iter().enumerate() {
+            assert_eq!(
+                list_hit_at(state, width, rows, index),
+                expected_hit(entry),
+                "the row at {index} clicks to what it draws at {width}x{rows}: {entry:?}"
+            );
+        }
+    }
+
+    /// A picked bot whose question is shorter than the window stands whole beside a taller one:
+    /// its main row and every wrapped row of its question stay in view, and none is cut short.
+    #[test]
+    fn a_short_question_stands_whole_beside_a_tall_one() {
+        for (width, rows) in [(24usize, 8usize), (40, 12), (80, 24)] {
+            let mut state = tall_question_state(width);
+            state.chat_view.bot = Some(crate::ids::BotId("first".to_string()));
+            let row = state
+                .status
+                .rows
+                .rows
+                .iter()
+                .find(|row| row.bot_id == "first")
+                .expect("the bot is listed");
+            let whole = sidebar::wrap_question_rows(&state, row, width).len();
+            let window = list_window(&state, width, rows);
+            let main_at = window
+                .iter()
+                .position(|entry| matches!(entry, ListEntry::Bot(id) if id == "first"))
+                .unwrap_or_else(|| {
+                    panic!("the picked bot's main row stays in view at {width}x{rows}: {window:#?}")
+                });
+            for offset in 1..=whole {
+                assert!(
+                    matches!(window.get(main_at + offset), Some(ListEntry::Question(id, _)) if id == "first"),
+                    "the whole question follows the main row at {width}x{rows}: {window:#?}"
+                );
+            }
+            let look = list_look();
+            let drawn = list_lines(&state, &look, width, rows);
+            for row in drawn.iter().skip(main_at + 1).take(whole) {
+                assert!(
+                    !row.to_string().ends_with("..."),
+                    "no row of the short question is cut at {width}x{rows}: {:?}",
+                    row.to_string()
+                );
+            }
+            clicks_name_the_drawn_rows(&state, width, rows, &window);
+        }
+    }
+
+    /// A picked bot whose question is taller than the window keeps its main row in view: the
+    /// question rows follow as far as they fit, the last visible one ends in the ellipsis, and
+    /// every drawn row still clicks to the bot it names.
+    #[test]
+    fn a_question_taller_than_the_window_keeps_its_bot_in_view() {
+        for (width, rows) in [(24usize, 8usize), (40, 12), (80, 24)] {
+            let mut state = tall_question_state(width);
+            state.chat_view.bot = Some(crate::ids::BotId("middle".to_string()));
+            let row = state
+                .status
+                .rows
+                .rows
+                .iter()
+                .find(|row| row.bot_id == "middle")
+                .expect("the bot is listed");
+            let total = sidebar::wrap_question_rows(&state, row, width).len();
+            assert_eq!(
+                total, 40,
+                "the question wraps to forty rows at width {width}"
+            );
+            let window = list_window(&state, width, rows);
+            let main_at = window
+                .iter()
+                .position(|entry| matches!(entry, ListEntry::Bot(id) if id == "middle"))
+                .unwrap_or_else(|| {
+                    panic!("the picked bot's main row stays in view at {width}x{rows}: {window:#?}")
+                });
+            // The rows that name the picked bot are its main row and the question rows that fit:
+            // contiguous from the main row down, filling the window but for the two markers.
+            let clicks: Vec<usize> = (0..window.len())
+                .filter(|&index| {
+                    list_hit_at(&state, width, rows, index) == Some(Hit::Bot("middle".to_string()))
+                })
+                .collect();
+            assert_eq!(
+                clicks.len(),
+                rows - 2,
+                "the main row and the question rows that fit fill the window at {width}x{rows}: {window:#?}"
+            );
+            assert_eq!(
+                clicks[0], main_at,
+                "the question rows follow the main row at {width}x{rows}: {window:#?}"
+            );
+            assert!(
+                clicks.windows(2).all(|pair| pair[1] == pair[0] + 1),
+                "the picked bot's rows stand contiguous at {width}x{rows}: {clicks:?}"
+            );
+            assert!(
+                clicks.len() - 1 < total,
+                "rows of the question are left out below the window at {width}x{rows}"
+            );
+            // The last visible question row ends in the ellipsis that says the question continues.
+            let look = list_look();
+            let drawn = list_lines(&state, &look, width, rows);
+            let last = clicks[clicks.len() - 1];
+            assert!(
+                drawn[last].to_string().ends_with("..."),
+                "the last visible question row ends in the ellipsis at {width}x{rows}: {:?}",
+                drawn[last].to_string()
+            );
+            clicks_name_the_drawn_rows(&state, width, rows, &window);
+        }
+    }
+
+    /// A pick below a tall question keeps its own row in view, and the window opens inside the
+    /// question's rows at the wrap indices their entries hold.
+    #[test]
+    fn a_pick_below_a_tall_question_keeps_its_row_in_view() {
+        for (width, rows) in [(24usize, 8usize), (40, 12), (80, 24)] {
+            let mut state = tall_question_state(width);
+            state.chat_view.bot = Some(crate::ids::BotId("last".to_string()));
+            let window = list_window(&state, width, rows);
+            assert!(
+                window
+                    .iter()
+                    .any(|entry| matches!(entry, ListEntry::Bot(id) if id == "last")),
+                "the picked bot's main row stays in view at {width}x{rows}: {window:#?}"
+            );
+            assert!(
+                matches!(window.get(1), Some(ListEntry::Question(id, index)) if id == "middle" && *index > 0),
+                "the window opens inside the tall question at {width}x{rows}: {window:#?}"
+            );
+            clicks_name_the_drawn_rows(&state, width, rows, &window);
+        }
     }
 }

@@ -144,7 +144,13 @@ fn without_tail(mut rows: Vec<String>) -> Vec<String> {
 
 #[track_caller]
 fn same(drawing: &str, state: &State) {
-    let wanted = drawing.trim_matches('\n').lines().map(str::to_string);
+    // One newline opens the raw string and one closes it; a blank first row of the frame stands
+    // between them, so only those two come off.
+    let drawing = drawing
+        .strip_prefix('\n')
+        .and_then(|rest| rest.strip_suffix('\n'))
+        .unwrap_or(drawing);
+    let wanted = drawing.lines().map(str::to_string);
     let drawn = without_tail(drawn(state));
     assert_eq!(
         drawn,
@@ -173,33 +179,20 @@ fn health_reads_as_drawn_at_each_width() {
     }
 }
 
-/// With no bot remembered the list has the keys, and the page shows the bot that needs the operator
-/// most.
+/// With no bot remembered the list starts closed, and the page shows the bot that needs the
+/// operator most, its waiting question open as a card.
 #[test]
 fn the_first_screen_reads_as_drawn() {
     same(FIRST_80, &first_screen(80, ROWS));
 }
 
-/// The help names the few keys that lead everywhere, in the page beside the list.
+/// The help names the few keys that lead everywhere, on the page's whole width.
 #[test]
 fn the_help_reads_as_drawn() {
     let mut state = five_bots(80, ROWS);
     state.chat_view.bot = Some(BotId("hello".to_string()));
     press(&mut state, Key::Char('?'));
-    let rows = drawn(&state);
-    let page: Vec<&str> = rows
-        .iter()
-        .filter_map(|row| row.split_once(['│', '┼']))
-        .map(|(_, page)| page.strip_prefix(' ').unwrap_or(page))
-        .skip_while(|page| page.trim() != "Help")
-        .collect();
-    let (help, footer) = HELP
-        .trim_matches('\n')
-        .rsplit_once("\n\n")
-        .expect("the help and its keys");
-    let wanted: Vec<&str> = help.lines().collect();
-    assert_eq!(page[..wanted.len()], wanted, "{rows:#?}");
-    assert_eq!(rows.last().map(String::as_str), Some(footer));
+    same(HELP, &state);
 }
 
 // ── The drawings ───────────────────────────────────────────────────
@@ -208,26 +201,20 @@ fn the_help_reads_as_drawn() {
 const HEALTH_80: &str = r#"
  BOTS    2 need you  1 failed                              Ctrl+N Next question
 ────────────────────────────────────────────────────────────────────────────────
- BOTS  5                 │  ? hello ×
-─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │ Health                             4 bots to look at
-  ? digest               │
-     9m  Which channel?  │ ? digest
-❯ ? hello                │   Waits for your answer, 9m
-     2m  Delete last ye… │
-                         │ ? hello
- FAILED  1               │   Waits for your answer, 2m
-  × nightly-report       │
-     4m  Postcheck fail… │ × nightly-report
-                         │   Failed 4m ago: the postcheck failed
- WORKING  1              │   Next run tomorrow 02:00
-  ◐ builder              │
-     12m  Run npm run b… │ ○ archive
-                         │   Schedule is not loaded
- IDLE  1                 │
-  ○ archive              │
-     disabled            │
-                         │
+ Health                                                       4 bots to look at
+
+ ? digest
+   Waits for your answer, 9m
+
+ ? hello
+   Waits for your answer, 2m
+
+ × nightly-report
+   Failed 4m ago: the postcheck failed
+   Next run tomorrow 02:00
+
+ ○ archive
+   Schedule is not loaded
 ────────────────────────────────────────────────────────────────────────────────
  HEALTH    ↑↓ Scroll    i Show ids    Esc Back
 "#;
@@ -236,25 +223,20 @@ const HEALTH_80: &str = r#"
 const HEALTH_60: &str = r#"
  BOTS    2 need you  1 failed          Ctrl+N Next question
 ────────────────────────────────────────────────────────────
- BOTS  5                 │  ? hello ×
-─────────────────────────┼──────────────────────────────────
- NEEDS YOU  2            │ Health         4 bots to look at
-  ? digest               │
-     9m  Which channel?  │ ? digest
-❯ ? hello                │   Waits for your answer, 9m
-     2m  Delete last ye… │
-                         │ ? hello
- FAILED  1               │   Waits for your answer, 2m
-  × nightly-report       │
-     4m  Postcheck fail… │ × nightly-report
-                         │   Failed 4m ago: the postcheck
- WORKING  1              │   failed
-  ◐ builder              │   Next run tomorrow 02:00
-     12m  Run npm run b… │
-                         │ ○ archive
- IDLE  1                 │   Schedule is not loaded
-  ○ archive              │
-     disabled            │
+ Health                                   4 bots to look at
+
+ ? digest
+   Waits for your answer, 9m
+
+ ? hello
+   Waits for your answer, 2m
+
+ × nightly-report
+   Failed 4m ago: the postcheck failed
+   Next run tomorrow 02:00
+
+ ○ archive
+   Schedule is not loaded
 ────────────────────────────────────────────────────────────
  HEALTH    ↑↓ Scroll    i Show ids    Esc Back
 "#;
@@ -309,52 +291,60 @@ const HEALTH_32: &str = r#"
 
 /// The first screen.
 const FIRST_80: &str = r#"
- BOTS    2 need you  1 failed                              Ctrl+N Next question
-────────────────────────────────────────────────────────────────────────────────
- BOTS  5                 │
-─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │ digest
-❯ ? digest               │ Schedule   every day at 07:00
-     9m  Which channel?  │
-  ? hello                │ Today
-     2m  Delete last ye… │
-                         │ 21:05  ? asked you a question           Ctrl+T Steps
- FAILED  1               │
-  × nightly-report       │ ? digest asks                         Expires in 23h
-     4m  Postcheck fail… │   Which channel?
-                         │
- WORKING  1              │
-  ◐ builder              │
-     12m  Run npm run b… │
-                         │
- IDLE  1                 │
-  ○ archive              │
-     disabled            │
-                         │
-────────────────────────────────────────────────────────────────────────────────
- BOTS    Enter Open    ↑↓ Move    Tab Page    e Edit    p Pause    ? Help
+
+Today
+
+21:05  ? asked you a question                                       Ctrl+T Steps
+
+
+
+
+
+
+
+
+
+┌─ PERMISSION  1 of 2 ─────────────────────────────────────────┐
+│ digest asks                                   Expires in 23h │
+│ Which channel?                                               │
+│                                                              │
+│   1  Yes is not possible: the bots command is older than     │
+│      this app                                                │
+│   2  Asks every time                                         │
+│   3  No, and tell digest what to do instead                  │
+│                                                              │
+│ Say no or update the bots command.                           │
+│                                                              │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
 "#;
 
 /// The help in the page and the keys under it.
 const HELP: &str = r#"
- Help
- ↑↓  Enter    Pick a bot and open it
- Enter        Send your message
- Ctrl+N       Go to the next question
- Ctrl+T       Read each step of this bot
- Tab          Go between the bots and the page
- Ctrl+C       Stop this bot. Enter says yes
- Ctrl+D       Twice: leave the app, every run goes
-              on
- /            Everything else, by name
- Esc          Go back one step
+ BOTS    2 need you  1 failed                              Ctrl+N Next question
+────────────────────────────────────────────────────────────────────────────────
+  ────────────────────────────────────────────────────────────────────────────
+  Help
+  ↑↓  Enter    Pick a bot and open it
+  Enter        Send your message
+  Ctrl+N       Go to the next question
+  Ctrl+T       Read each step of this bot
+  Tab          Go between the bots and the page
+  Ctrl+C       Stop this bot. Enter says yes
+  Ctrl+D       Twice: leave the app, every run goes on
+  /            Everything else, by name
+  Esc          Go back one step
 
- All keys here
- Tab Bots                Give the keys to the bots
-                         panel
- ↑↓ Scroll               Scroll the text one row up
-                         or down
-   ↓ 179 more lines
+  All keys here
+  Tab Bots                Open the bots list
+  ↑↓ Scroll               Scroll the text one row up or down
+  Enter Type              Start typing a message to the bot
+  Ctrl+W Close            Close the shown bot's tab
+  / Commands              Open the command menu for what you are on
+    ↓ 102 more lines
 
+ ──────────────────────────────────────────────────────────────────────────────
+ ❯ Answer hello
+────────────────────────────────────────────────────────────────────────────────
  HELP    ↑↓ Scroll    Esc Back
 "#;

@@ -426,3 +426,71 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## pi-claude-code-ui
+
+`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs` take the quiet tool lines from pi-claude-code-ui, by Moeeze Hassan (FammasMaz), the interface plugin for Pi at `https://github.com/FammasMaz/pi-claude-code-ui`, read as its installed package, version 1.0.118.
+
+What was taken is the behaviour and the wording of the quiet tool lines: calls in a row fold into one sentence, a failure turns the dot red and the sentence says how many failed, an edit never folds, a finished command is one line with its line count and a running one shows its line count and its clock, and the output of a command opens with Ctrl+O or a click.
+
+What changed: the lines are written anew in Rust over this runtime's own step data, and no line of the plugin is copied.
+
+The licence is MIT. The full text follows, copied verbatim from the source package's `LICENSE` file.
+
+```text
+MIT License
+
+Copyright (c) 2026 Moeeze Hassan (FammasMaz)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## @juicesharp/rpiv-ask-user-question
+
+`.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/card.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay/card.rs` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` take the question screen from @juicesharp/rpiv-ask-user-question, by juicesharp, the question plugin for Pi at `https://github.com/juicesharp/rpiv-mono` under `packages/rpiv-ask-user-question`, read as its installed package, version 2.16.0.
+
+What was taken is the rules of state, keys and layout of the question screen: a question opens as a card over the page, an answer is chosen with the arrow keys or a digit, Enter sends what is chosen, Esc goes one step back, and the operator's own words are never a yes. One question at a time is all the data of this runtime carries, so the tab row, the notes and the preview of the plugin are not taken.
+
+What changed: the screen is written anew in Rust, and no line of the plugin is copied. Expiry, the digest a yes is bound to, the masking of a shown command, standing permissions and the rule that a key pressed before the card was drawn does nothing stay this runtime's own.
+
+The licence is MIT. The full text follows, copied verbatim from the source package's `LICENSE` file.
+
+```text
+MIT License
+
+Copyright (c) 2026 juicesharp
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

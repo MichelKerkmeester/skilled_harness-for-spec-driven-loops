@@ -6,11 +6,12 @@
 // records and lease side files, so no run and no executor is started.
 
 import { spawn } from 'node:child_process';
-import { appendFileSync, mkdirSync, utimesSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { endSteps, startStepRecorder, STEPS_FILE } from '../lib/run-steps-recorder.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { BOTS_CLI, botWorld, IDENTITY, runCli, waitFor } from './runner-support.js';
 import { writeRecord } from './status-support.js';
@@ -180,5 +181,84 @@ describe('bots show --follow', () => {
     expect(await open.closed).toBe(1);
     clearTimeout(late);
     expect(open.seen.stderr).toBe('bots: follow-incomplete: run run-1 has no end and its runner is gone\n');
+  });
+
+  it('prints a finished run the real writer recorded, with the hidden mark where a secret stood', async () => {
+    const world = botWorld();
+    // Built from parts at run time, so no string in this file looks like a real key.
+    const secret = ['invented', 'value', String(1000 + 237)].join('-');
+    const name = 'demo-token';
+    const mark = `[redacted: ${name}]`;
+    const folder = tempDir('bots-follow-');
+    const log = join(folder, 'stdout.log');
+    const recorder = startStepRecorder({
+      runId: 'run-1',
+      runFolder: folder,
+      stdoutLog: log,
+      kind: 'cli-codex',
+      model: 'gpt-test',
+      task: 'count the lines of the notes',
+      known: new Map([[name, secret]]),
+    });
+    if (recorder === null) throw new Error('the recorder did not start');
+    const event = (fields: Record<string, unknown>): string => `${JSON.stringify(fields)}\n`;
+    // The secret stands in a thought, in a command and in the command's output, as a child would print it.
+    writeFileSync(
+      log,
+      event({ type: 'item.completed', item: { id: 'item_0', type: 'reasoning', text: `thinking of ${secret} here` } }) +
+        event({ type: 'item.started', item: { id: 'item_1', type: 'command_execution', command: `echo ${secret}` } }) +
+        event({
+          type: 'item.completed',
+          item: { id: 'item_1', type: 'command_execution', command: `echo ${secret}`, aggregated_output: `${secret}\n`, exit_code: 0, status: 'completed' },
+        }) +
+        event({ type: 'item.completed', item: { id: 'item_2', type: 'agent_message', text: 'done counting' } }),
+    );
+    const stepsPath = join(folder, STEPS_FILE);
+    const count = (): number => readFileSync(stepsPath, 'utf8').split('\n').filter((line) => line !== '').length;
+    // The run and task records stand already; the four events above make six once the worker has read them all.
+    await waitFor(() => count() >= 6);
+    await recorder.stop(10_000);
+    await endSteps({ runId: 'run-1', runFolder: folder, outcome: 'completed', reason: null });
+    ended(world, 'run-1', folder);
+
+    // runCli answers only when the call ends by itself; a follow that waited for ever would time out instead.
+    const run = follow(world, ['--run', 'run-1', '--jsonl']);
+    expect(run.status).toBe(0);
+    expect(run.stderr).toBe('');
+    // Every record the writer put in the file, in order, each once, byte for byte.
+    expect(run.stdout).toBe(readFileSync(stepsPath, 'utf8'));
+    const records = run.stdout.trimEnd().split('\n').map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(records.map((record) => record.seq)).toEqual(records.map((_, index) => index + 1));
+    expect(records.map((record) => record.type)).toEqual(['run', 'task', 'thinking', 'tool', 'tool', 'say', 'end']);
+    // The raw log really held the secret, so the cleaning proved below is not vacuous.
+    expect(readFileSync(log, 'utf8')).toContain(secret);
+    expect(run.stdout).not.toContain(secret);
+    expect(run.stderr).not.toContain(secret);
+    expect(records.find((record) => record.type === 'thinking')?.text).toContain(mark);
+    const tools = records.filter((record) => record.type === 'tool');
+    expect(tools).toHaveLength(2);
+    for (const tool of tools) expect(tool.title).toContain(mark);
+    expect(tools.find((tool) => tool.state === 'ok')?.output).toContain(mark);
+    // A text that held no secret passes through unchanged.
+    expect(records.find((record) => record.type === 'say')?.text).toBe('done counting');
+  });
+
+  it('says steps-not-kept for a finished run without a steps file and ends by itself', () => {
+    const world = botWorld();
+    ended(world, 'run-1', runFolder(null));
+    // The same call as the recorded run above, over a folder that holds only its raw log.
+    expect(follow(world, ['--run', 'run-1', '--jsonl'])).toEqual({
+      status: 4,
+      stdout: '',
+      stderr: 'bots: steps-not-kept: No steps were kept for this run.\n',
+    });
+  });
+
+  it('skips a broken line in the middle of a steps file and prints the records around it', () => {
+    const world = botWorld();
+    // Half a record, as a writer killed mid-line leaves behind.
+    const broken = '{"v":1,"seq":3,"at":"2026-12-22T10:00:00.000Z","type":"sa';
+    ended(world, 'run-1', runFolder(RUN + TASK + `${broken}\n` + END));
+    expect(follow(world, ['--run', 'run-1', '--jsonl'])).toEqual({ status: 0, stdout: RUN + TASK + END, stderr: '' });
   });
 });

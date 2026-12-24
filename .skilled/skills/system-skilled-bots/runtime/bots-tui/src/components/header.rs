@@ -23,7 +23,7 @@ use crate::state::{
     bot_count, group_counts, questions_unread, waiting, Group, State, HOLD_SECONDS,
 };
 use crate::style::look::{Look, Tier};
-use crate::style::metrics::RULED_SIDEBAR_FROM;
+use crate::style::metrics::NARROW_BELOW;
 use crate::style::sheet::SHEET;
 use crate::text::age::{age_label, stale_label};
 use crate::text::printable;
@@ -192,7 +192,7 @@ pub fn waiting_elsewhere(state: &State) -> u64 {
 /// How old the screen's numbers are in words, once that is a minute or more. A younger reading is
 /// not worth a place on the row. The page's own read counts while it has one, else the status read
 /// the bots panel draws from, so a preview with no conversation read still says how old it is.
-fn updated_label(state: &State) -> Option<String> {
+pub fn updated_label(state: &State) -> Option<String> {
     let at = state.chat.last_ok_at.or(state.status.last_ok_at)?;
     (state.now.saturating_sub(at) >= STALE_AFTER_MS)
         .then(|| format!("Updated {}", age_label(state.now, at)))
@@ -265,7 +265,7 @@ fn right_notice(state: &State, width: usize) -> Option<Notice> {
     }
     let bot = name(&offer.bot);
     let forms = match width {
-        w if w >= usize::from(RULED_SIDEBAR_FROM) => vec![
+        w if w >= usize::from(NARROW_BELOW) => vec![
             format!(" Take back {bot} {seconds}s"),
             format!(" Take back {seconds}s"),
         ],
@@ -278,7 +278,7 @@ fn right_notice(state: &State, width: usize) -> Option<Notice> {
 /// The header line. It holds no key to the other view, which stands in the footer.
 pub fn top_bar(state: &State, width: u16, look: &Look) -> TopBar {
     let width = usize::from(width);
-    let narrow = width < usize::from(RULED_SIDEBAR_FROM);
+    let narrow = width < usize::from(NARROW_BELOW);
     let primary = RoleName::AppTitle.style(look);
     let bots = state
         .inbox

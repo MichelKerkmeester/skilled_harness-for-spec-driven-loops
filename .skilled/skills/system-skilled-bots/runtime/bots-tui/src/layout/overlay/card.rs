@@ -63,7 +63,7 @@ const PATCH_NUMBER: usize = 4;
 const PATCH_INDENT: usize = PATCH_NUMBER + 3;
 
 /// The cells in front of an answer up to its number.
-const ANSWER_MARK: usize = 2;
+pub(super) const ANSWER_MARK: usize = 2;
 
 /// The words the runtime writes where the description of a skill is still missing.
 const PLACEHOLDER: &str = "Rewrite this line before the skill goes live.";
@@ -120,23 +120,23 @@ pub struct Line {
 }
 
 impl Line {
-    fn one(text: impl Into<String>, tone: Tone) -> Self {
+    pub(super) fn one(text: impl Into<String>, tone: Tone) -> Self {
         Self::default().and(text, tone)
     }
 
-    fn and(mut self, text: impl Into<String>, tone: Tone) -> Self {
+    pub(super) fn and(mut self, text: impl Into<String>, tone: Tone) -> Self {
         self.push(text, tone);
         self
     }
 
-    fn push(&mut self, text: impl Into<String>, tone: Tone) {
+    pub(super) fn push(&mut self, text: impl Into<String>, tone: Tone) {
         let text = text.into();
         if !text.is_empty() {
             self.runs.push(Run { text, tone });
         }
     }
 
-    fn pieces(mut self, pieces: &[Piece], tone: Tone) -> Self {
+    pub(super) fn pieces(mut self, pieces: &[Piece], tone: Tone) -> Self {
         for piece in pieces {
             let tone = if piece.stale { Tone::Stale } else { tone };
             self.push(piece.text.clone(), tone);
@@ -149,12 +149,12 @@ impl Line {
         self.runs.iter().map(|run| run.text.as_str()).collect()
     }
 
-    fn width(&self) -> usize {
+    pub(super) fn width(&self) -> usize {
         self.runs.iter().map(|run| run.text.width()).sum()
     }
 
     /// The row with blanks up to `width`, cut with `…` when it is longer.
-    fn fit(self, width: usize) -> Self {
+    pub(super) fn fit(self, width: usize) -> Self {
         let have = self.width();
         if have <= width {
             return self.and(" ".repeat(width - have), Tone::Text);
@@ -312,16 +312,16 @@ pub struct CardView {
 /// One row of the evidence with the piece of text it belongs to, so what is out of sight is
 /// counted in lines and files and not in rows.
 #[derive(Clone, Debug, Default)]
-struct Row {
-    line: Line,
+pub(super) struct Row {
+    pub(super) line: Line,
     /// The line or the file the row counts for. Absent on a row that is a heading.
-    unit: Option<Unit>,
+    pub(super) unit: Option<Unit>,
     /// The file name the row is part of.
-    name: Option<usize>,
+    pub(super) name: Option<usize>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-enum Unit {
+pub(super) enum Unit {
     Action(usize),
     Name(usize),
     Patch(usize),
@@ -342,36 +342,36 @@ enum Mode {
 
 /// The rows of a change at one width.
 #[derive(Default)]
-struct ChangeRows {
-    names: Vec<Row>,
+pub(super) struct ChangeRows {
+    pub(super) names: Vec<Row>,
     /// The first changed lines under the names, their file in front.
     tail: Vec<Line>,
     patch_lines: usize,
     /// The names with their whole patches, which stand here once the evidence was opened.
-    patches: Vec<Row>,
+    pub(super) patches: Vec<Row>,
 }
 
 /// What the rows of a change were laid out from: the change, the width and whether it was opened.
 type ChangeKey = (RunChange, usize, bool);
 
 /// Every part of a card at one width.
-struct Parts {
-    who: Vec<Line>,
-    question: Vec<Line>,
-    action_label: Option<Vec<String>>,
-    action: Vec<Row>,
+pub(super) struct Parts {
+    pub(super) who: Vec<Line>,
+    pub(super) question: Vec<Line>,
+    pub(super) action_label: Option<Vec<String>>,
+    pub(super) action: Vec<Row>,
     /// How many of those rows, from the first one, are the command itself and not a field beside it.
     /// All of them where there is no command.
-    command: usize,
-    change_label: Option<Vec<String>>,
+    pub(super) command: usize,
+    pub(super) change_label: Option<Vec<String>>,
     /// The rows that stand in place of the names.
-    fold: Vec<Line>,
+    pub(super) fold: Vec<Line>,
     /// Whether those rows say why there are no names.
-    no_names: bool,
-    change: Rc<ChangeRows>,
-    notes: Vec<Line>,
-    warns: bool,
-    place: Vec<Line>,
+    pub(super) no_names: bool,
+    pub(super) change: Rc<ChangeRows>,
+    pub(super) notes: Vec<Line>,
+    pub(super) warns: bool,
+    pub(super) place: Vec<Line>,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -933,7 +933,7 @@ impl ChangeRows {
 
 impl Parts {
     /// Every part at the width its text wraps to.
-    fn measure(card: &Card, content: &Content, width: usize, clock: Clock) -> Self {
+    pub(super) fn measure(card: &Card, content: &Content, width: usize, clock: Clock) -> Self {
         let words = |text: &str, tone: Tone| -> Vec<Line> {
             wrap_words(text, width.max(1))
                 .into_iter()
@@ -1001,7 +1001,7 @@ impl Parts {
         }
     }
 
-    fn file_count(&self) -> usize {
+    pub(super) fn file_count(&self) -> usize {
         self.change
             .names
             .last()
@@ -1097,7 +1097,7 @@ impl Parts {
     }
 
     /// Whether the deadline has room in the row of who wants what.
-    fn beside(&self, deadline: &str, width: usize) -> bool {
+    pub(super) fn beside(&self, deadline: &str, width: usize) -> bool {
         self.who.len() == 1 && self.who[0].width() + 2 + deadline.width() <= width
     }
 }
@@ -1216,15 +1216,15 @@ fn dashed(label: &[String], width: usize) -> Line {
 // ───────────────────────────────────────────────────────────────────
 
 /// The rows a text draws in its room, with the marks that count what is out of sight.
-struct Window {
-    lines: Vec<Line>,
-    view: View,
-    scroll: Scroll,
+pub(super) struct Window {
+    pub(super) lines: Vec<Line>,
+    pub(super) view: View,
+    pub(super) scroll: Scroll,
 }
 
 /// Where all parts share one `area`, every row counts, since it holds the question and the command
 /// alike.
-fn window<R: Borrow<Row>>(rows: &[R], room: usize, top: usize, area: bool) -> Window {
+pub(super) fn window<R: Borrow<Row>>(rows: &[R], room: usize, top: usize, area: bool) -> Window {
     let view = view(rows.len(), room, top, !area);
     let hidden = |rows: &[R]| {
         if area {
@@ -1284,7 +1284,7 @@ fn plural(count: usize) -> &'static str {
 }
 
 /// The file names a window drew whole, the first and one past the last.
-fn names_drawn<R: Borrow<Row>>(rows: &[R], view: &View) -> Option<(usize, usize)> {
+pub(super) fn names_drawn<R: Borrow<Row>>(rows: &[R], view: &View) -> Option<(usize, usize)> {
     let room = view.end - view.start;
     let mut drawn: Option<(usize, usize)> = None;
     let mut at = 0;
@@ -2036,7 +2036,7 @@ impl Painter<'_> {
 }
 
 /// An answer whose value the arrows change, its two marks quiet beside the words.
-fn value_marks(text: &str, marks: (char, char), tone: Tone) -> Line {
+pub(super) fn value_marks(text: &str, marks: (char, char), tone: Tone) -> Line {
     let mut line = Line::default();
     for piece in text.split_inclusive([marks.0, marks.1]) {
         match piece

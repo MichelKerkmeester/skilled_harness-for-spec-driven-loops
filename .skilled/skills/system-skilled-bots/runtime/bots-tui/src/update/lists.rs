@@ -326,8 +326,9 @@ pub(super) fn open_card(state: &mut State, id: ItemId) -> Vec<Effect> {
     state.overlay = None;
     leave_sheets(state);
     state.timelines.stop_asks = None;
-    // The card takes the keys, so the page is the zone that holds them.
-    state.zone = Zone::Pane;
+    // The card takes the keys, so the list closes over the page and the page holds them; no
+    // card stands under the open list.
+    crate::state::close_list(state);
     // The card holds the keys by itself, so opening it on the shown bot leaves the composer as it
     // stood: a draft being written stays in the composer the notice stands in for and draws again
     // once the card closes. A card on another bot takes that bot's own page as it left it.

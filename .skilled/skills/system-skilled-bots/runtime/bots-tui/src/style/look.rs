@@ -147,6 +147,18 @@ pub enum Ink {
     BoxDone,
     /// The ground of a tool that did not.
     BoxFailed,
+    /// The ground of a line a diff adds.
+    AddRow,
+    /// The ground of the number column of a line a diff adds.
+    AddGutter,
+    /// The ground of a word an added line changed.
+    AddWord,
+    /// The ground of a line a diff removes.
+    DelRow,
+    /// The ground of the number column of a line a diff removes.
+    DelGutter,
+    /// The ground of a word a removed line changed.
+    DelWord,
 }
 
 /// One colour per ink, so a role names a meaning and the palette decides the value.
@@ -222,6 +234,18 @@ pub struct Inks {
     pub box_done: Colour,
     /// The ground of a tool that did not, none at the 16-colour tier.
     pub box_failed: Colour,
+    /// The ground of a line a diff adds, none at the 16-colour tier.
+    pub add_row: Colour,
+    /// The ground of the number column of a line a diff adds, none at the 16-colour tier.
+    pub add_gutter: Colour,
+    /// The ground of a word an added line changed, none at the 16-colour tier.
+    pub add_word: Colour,
+    /// The ground of a line a diff removes, none at the 16-colour tier.
+    pub del_row: Colour,
+    /// The ground of the number column of a line a diff removes, none at the 16-colour tier.
+    pub del_gutter: Colour,
+    /// The ground of a word a removed line changed, none at the 16-colour tier.
+    pub del_word: Colour,
 }
 
 /// A plane a part draws on, from the frame's chrome to a raised panel.
@@ -434,6 +458,18 @@ pub struct Roles {
     pub box_failed: Role,
     /// A word an edit changed inside its line.
     pub word_changed: Role,
+    /// The ground of a line a diff adds.
+    pub add_row: Role,
+    /// The ground of the number column of a line a diff adds, quieter than the row.
+    pub add_gutter: Role,
+    /// The ground of a word an added line changed, stronger than the row.
+    pub add_word: Role,
+    /// The ground of a line a diff removes.
+    pub del_row: Role,
+    /// The ground of the number column of a line a diff removes, quieter than the row.
+    pub del_gutter: Role,
+    /// The ground of a word a removed line changed, stronger than the row.
+    pub del_word: Role,
 }
 
 /// A glyph, the stand-in an ASCII terminal draws in its place and the Nerd Font icon a terminal
@@ -815,6 +851,12 @@ impl Inks {
             Ink::BoxRunning => self.box_running,
             Ink::BoxDone => self.box_done,
             Ink::BoxFailed => self.box_failed,
+            Ink::AddRow => self.add_row,
+            Ink::AddGutter => self.add_gutter,
+            Ink::AddWord => self.add_word,
+            Ink::DelRow => self.del_row,
+            Ink::DelGutter => self.del_gutter,
+            Ink::DelWord => self.del_word,
         }
     }
 }

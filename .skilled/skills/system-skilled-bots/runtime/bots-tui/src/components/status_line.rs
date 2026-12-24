@@ -476,7 +476,10 @@ mod tests {
         );
     }
 
-    /// A state on the page with a failed send for the bot on screen, on a body of that height.
+    /// A state on the page with a failed send for the bot on screen, on a body of that height. A
+    /// help sheet stands open over the page: these cases read the status row of a screen that is
+    /// not a conversation, since a conversation frames its composer at every height and draws the
+    /// failed send on the notice row above the input instead.
     fn failed_send(rows: u16) -> State {
         let bot = BotId("hello".to_string());
         let mut state = State {
@@ -491,6 +494,7 @@ mod tests {
         state.chat_view.mode = ChatMode::Typing;
         state.chat_view.draft = "ship it".to_string();
         state.chat_view.notice_target = Some((bot, None));
+        state.help = Some(crate::state::Help::default());
         state
     }
 

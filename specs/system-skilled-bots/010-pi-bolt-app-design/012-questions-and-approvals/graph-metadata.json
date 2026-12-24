@@ -47,12 +47,17 @@
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs",
       ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/overlay.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/mod.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs",
+      ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay/question_screen.rs",
       ".skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md"
     ],
     "entities": [],
     "causal_summary": "A question is a boxed form of at most 64 cells with a `Send` button, unlike the rest of the page",
     "created_at": "2026-12-24T07:03:21Z",
-    "last_save_at": "2026-12-24T07:09:09.121Z",
+    "last_save_at": "2026-12-24T16:08:47.715Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,10 +68,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f0ca97cd32166dc7f7323703534c67bc4f3deafc6fbed5673521fa55b693ebb2",
+    "source_fingerprint": "sha256:676c2fbea68e15f18ffabd0a822bcc7f7e7efe60e7a20d88ca72a9b31851cfa3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0ffb81829abd30775bbb3d47d7f9fab3e9028f17c7a0feeec5da180cf8b36d96",
+      "spec.md": "e3f9fa14610b88ed55df23f05791183b3d6559c8527969b5e517961554604614",
       "plan.md": "8b1217a6899906fa496d716d140a8bbf1ae7fccf9799df8a3de6dfe87e764aba",
       "tasks.md": "0a08da5dd49ab63223370438887a09c5d4cb189b56ac108593acecd7900d96e1",
       "implementation-summary.md": "17e773056b3316aa0e7ecf54840fe5ac8e89e2afb335f731ac2d091e640d5c1f"

@@ -86,6 +86,8 @@ $ rg -n 'words: format!' .skilled/skills/system-skilled-bots/runtime/bots-tui/sr
 - Test whether a tool that ended can still be named as running
 - Name only keys that work in a plain terminal
 
+**Amended 2026-12-24, from the approved mock.** The elapsed time in the working line is the clock that REQ-007 lets move.
+
 ### Out of Scope
 
 - Sending a message into a running turn - every program needs its own way and the unknowns are open
@@ -101,6 +103,12 @@ $ rg -n 'words: format!' .skilled/skills/system-skilled-bots/runtime/bots-tui/sr
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/palette_panel.rs` | Modify | Five rows under the input |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/palette.rs` | Modify | The place of the list |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | Modify | Key assignments and hints |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/mod.rs` | Modify | The key that takes a queued line back |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | Modify | Reads that key from the terminal |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/slash_list.rs` | Create | The five rows under the input |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | Modify | The place of the working line |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | Modify | The rows of input, list and working line |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | Modify | Take back a queued line and clicks on the list |
 | `.skilled/skills/system-skilled-bots/runtime/lib/run-control.ts` | Modify | Only when the test shows an old step |
 <!-- /ANCHOR:scope -->
 

@@ -1,11 +1,13 @@
 // ───────────────────────────────────────────────────────────────────
-// MODULE: Bots Column Tests
+// MODULE: Bots List Tests
 // ───────────────────────────────────────────────────────────────────
 
-//! The column of bots: a full column from 100 columns that grows with the width, and every bot
-//! the checkout defines listed, a bot that never ran last with its idle mark.
+//! The bots list layer over the page: its title names the count of bots in every chat mode, the
+//! same bots are listed once at 59 and at 60 columns, and every bot the checkout defines is
+//! listed, a bot that never ran last with its idle mark.
 
 use super::support::*;
+use bots_tui::keys::Key;
 use bots_tui::model::CheckoutScope;
 use bots_tui::state::{Payload, State};
 use bots_tui::Options;
@@ -34,59 +36,35 @@ fn status_defining_a_new_bot() -> bots_tui::model::StatusPayload {
     status
 }
 
-#[test]
-fn panel_heading_names_selection_only_while_the_panel_holds_the_keys() {
-    use bots_tui::state::{ChatMode, Zone};
-
-    let mut state = landed(120, 40);
-    let heading = |state: &State| {
-        draw_frame(state, 120, 40, Options::default())[2]
-            .split('│')
-            .next()
-            .unwrap()
-            .trim()
-            .to_owned()
-    };
-    state.chat_view.mode = ChatMode::Typing;
-    assert_eq!(heading(&state), "BOTS  4");
-    state.chat_view.mode = ChatMode::Main;
-    state.zone = Zone::Panel;
-    assert_eq!(heading(&state), "BOTS  4");
+/// The frame with the bots list open over the page, opened by its own key.
+fn list_at(state: &State, cols: u16, rows: u16) -> Vec<String> {
+    let mut state = state.clone();
+    press(&mut state, Key::Alt('s'));
+    draw_frame(&state, cols, rows, Options::default())
 }
 
-/// The ruled column takes three tenths of the width between 25 and 40 columns.
+/// The layer's title names the count of bots, whichever mode the page under it is in.
 #[test]
-fn from_100_columns_the_ruled_column_grows_with_the_width() {
-    for (cols, width) in [(60u16, 25usize), (100, 30), (120, 36), (160, 40), (200, 40)] {
-        let state = landed(cols, 30);
-        assert_eq!(
-            state.column_width(),
-            u16::try_from(width).unwrap(),
-            "{cols}"
-        );
-        let drawn = draw_frame(&state, cols, 30, Options::default());
-        assert_eq!(drawn[1], "\u{2500}".repeat(usize::from(cols)), "{cols}");
-        let panel: String = drawn[2].chars().take(width).collect();
+fn the_list_title_names_the_bot_count_in_every_chat_mode() {
+    use bots_tui::state::ChatMode;
+    for (mode, at) in [(ChatMode::Main, "Main"), (ChatMode::Typing, "Typing")] {
+        let mut state = landed(120, 40);
+        state.chat_view.mode = mode;
+        let drawn = list_at(&state, 120, 40);
         assert!(
-            panel.contains("BOTS  4") && drawn[4].contains("NEEDS YOU  2"),
-            "{cols}: {drawn:#?}"
+            drawn[0].contains("Bots · 4"),
+            "{at}: the title names the count: {drawn:#?}"
         );
-        let edge: Vec<char> = drawn[3].chars().collect();
-        assert_eq!(edge[width], '┼', "{cols}: {drawn:#?}");
     }
 }
 
-/// At 60 columns the bots stand beside the page as a column, and one column narrower they are a
-/// list of their own: the same bots, drawn once in either arrangement.
+/// The list layer draws the same bots once at 59 and at 60 columns: one layout at every width, so
+/// a narrow window changes how the rows wrap and nothing else.
 #[test]
-fn the_column_breakpoint_sits_between_59_and_60_columns() {
-    let wide = landed(60, 30);
-    assert!(wide.sidebar() && !wide.one_view());
-    let mut narrow = landed(59, 30);
-    narrow.zone = bots_tui::state::Zone::Panel;
-    assert!(narrow.list_shown() && !narrow.sidebar());
-    for (state, cols) in [(&wide, 60u16), (&narrow, 59)] {
-        let drawn = draw_frame(state, cols, 30, Options::default());
+fn the_list_layer_draws_the_same_bots_at_59_and_60_columns() {
+    for cols in [59u16, 60] {
+        let state = landed(cols, 30);
+        let drawn = list_at(&state, cols, 30);
         let text = drawn.join("\n");
         for bot in ["hello", "digest", "nightly-report"] {
             assert_eq!(
@@ -102,34 +80,24 @@ fn the_column_breakpoint_sits_between_59_and_60_columns() {
                 "{cols} columns counts {heading} once: {drawn:#?}"
             );
         }
-        if cols == 60 {
-            assert!(
-                text.matches("BOTS  4").count() == 1,
-                "{cols} columns repeats no panel title: {drawn:#?}"
-            );
-        }
+        assert_eq!(
+            text.matches("Bots · 4").count(),
+            1,
+            "{cols} columns repeats no list title: {drawn:#?}"
+        );
     }
 }
 
-/// The panel lists every bot the checkout defines, and a bot that never ran stands last, in the
-/// Idle group, with its idle mark and the words that say so once the group opens. The group draws
-/// folded once the operator folds it.
+/// The list lists every bot the checkout defines, and a bot that never ran stands last, in the
+/// Idle group, with its idle mark. The group draws folded once the operator folds it.
 #[test]
 fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
     let mut state = landed(140, 40);
     land(&mut state, Payload::Status(status_defining_a_new_bot()));
-    let column_of = |state: &bots_tui::state::State| -> Vec<String> {
-        // The column's own cells, from the body's edge up to its thin rule.
-        let width = usize::from(state.column_width());
-        draw_frame(state, 140, 40, Options::default())
-            .iter()
-            .map(|row| row.chars().take(width).collect())
-            .collect()
-    };
     state.panel_folded = vec![bots_tui::state::Group::Done, bots_tui::state::Group::Idle];
-    let folded = column_of(&state);
+    let folded = list_at(&state, 140, 40);
     assert!(
-        folded.iter().filter(|row| row.contains("BOTS  5")).count() == 1
+        folded.iter().filter(|row| row.contains("Bots · 5")).count() == 1
             && folded.iter().any(|row| row.contains("NEEDS YOU  2")),
         "{folded:#?}"
     );
@@ -140,26 +108,25 @@ fn every_defined_bot_is_listed_and_a_new_one_stands_last() {
     assert!(folded[idle].contains("IDLE  2"), "{folded:#?}");
 
     state.panel_folded.clear();
-    let column = column_of(&state);
+    let list = list_at(&state, 140, 40);
     let row_of = |bot: &str| {
-        column
-            .iter()
+        list.iter()
             .position(|text| text.contains(&format!(" {bot}")))
-            .unwrap_or_else(|| panic!("{bot} is not listed: {column:#?}"))
+            .unwrap_or_else(|| panic!("{bot} is not listed: {list:#?}"))
     };
     let new = row_of("zeta-new");
     for bot in ["hello", "digest", "nightly-report", "archive"] {
         assert!(
             row_of(bot) < new,
-            "{bot} stands after the new bot: {column:#?}"
+            "{bot} stands after the new bot: {list:#?}"
         );
     }
     assert!(
-        column[new].contains("\u{25cb} zeta-new"),
-        "the new bot has no idle mark: {column:#?}"
+        list[new].contains("\u{25cb} zeta-new"),
+        "the new bot has no idle mark: {list:#?}"
     );
     assert!(
-        column[new + 1] == " ".repeat(usize::from(state.column_width())),
-        "{column:#?}"
+        list[new + 1].trim().is_empty(),
+        "no blank row stands under the last bot: {list:#?}"
     );
 }

@@ -147,7 +147,7 @@ While it runs, the screen sets the terminal title to `bots`, or `! <n> waiting -
 
 ## 7. KEYS
 
-The screen is one view: the grouped bots panel and the open bot's page, with one tab per open bot above the page. From 60 columns the panel stands down the left beside the page. Below 60 columns the screen draws the list or the page, never both, and opens on the list. `Tab` switches between them, `Enter` on a bot shows its page and `Esc` on the page goes back to the list. The footer names the keys of the zone that holds them, each `Enter` as the action it runs there. A narrow footer shortens its hints and drops them from the last one, but never the first one or `Esc`.
+The screen is one view: the open bot's page, with one tab per open bot above the page, and the grouped bots list as a layer over it. A conversation is the whole terminal at every width, and the list opens over the page on `Tab` or `Alt+S` rather than beside it. `Tab` switches between them, `Enter` on a bot shows its page and `Esc` on the page goes back to the list. The footer names the keys of the zone that holds them, each `Enter` as the action it runs there. A narrow footer shortens its hints and drops them from the last one, but never the first one or `Esc`.
 
 | Where | Key | Action |
 |---|---|---|
@@ -158,7 +158,7 @@ The screen is one view: the grouped bots panel and the open bot's page, with one
 | Bots panel, page, message box, question card, live view, permissions page and page of another repository | `Ctrl+N` or `Alt+N` | Open the next question that waits on you on its bot's page, keeping a half-typed answer. Pressed before the questions were read, it shows `Reading the questions` and holds every key but `Esc`, the next-question keys, exit, suspend and repaint until they are. If that read fails the screen says `Questions not read`. For `Alt+N` on macOS the terminal must send Option as Meta |
 | Panel, page, message box, question card and run detail | `Ctrl+T` | Open the live view on the steps of the run. From a question card it shows the run that asked, and from a run detail the run shown there |
 | Bots panel, page, message box and question card | `Alt+J` and `Alt+K` | Show the next or the previous bot in the panel's order, wrapping. On macOS the terminal must send Option as Meta |
-| Bots panel, page and message box | `Alt+S` | Open the health page. It lists every bot that waits for you or whose last run failed, and every bot with a setup fault, in the order of the list. Each block says the cause, such as `Waits for your answer, 9m`, and gives the repair command to copy, which the screen never runs. A listener that is down has a line of its own. With nothing to look at the page says `Every bot is fine.` |
+| Bots panel, page and message box | `Alt+E` | Open the health page. It lists every bot that waits for you or whose last run failed, and every bot with a setup fault, in the order of the list. Each block says the cause, such as `Waits for your answer, 9m`, and gives the repair command to copy, which the screen never runs. A listener that is down has a line of its own. With nothing to look at the page says `Every bot is fine.` |
 | Bots panel, page, message box and question card | `Ctrl+X` | Take back the newest answer you sent, while its run still waits. For ten seconds it works whatever bot is shown and the header counts them down, as `Ctrl+X Take back <bot> 9s`. After that it takes back the newest answer of the shown bot until its run starts. While your message or your words hold text it does nothing, and `take back` in the command menu still works |
 | Bots panel | `a` | Open the message box on the bot of a failed run with `Run <run id> failed: <reason>. What went wrong?`, sending nothing until `Enter`. Bound only while the shown bot's last run failed and it takes chat. On the page use `ask why` in the command menu |
 | Bots panel, a bot shown | `e` | Open the shown bot's `BOT.md` in `VISUAL`, else `EDITOR`. With neither set, or no file, the status line says why. On the page use `edit` in the command menu |
@@ -169,15 +169,15 @@ The screen is one view: the grouped bots panel and the open bot's page, with one
 | Anywhere | `Ctrl+L` | Repaint the whole screen |
 | Anywhere | `Ctrl+Z` | Suspend the screen to the shell, and stay and say so where the shell holds no job control |
 | Bots panel | `Up` and `Down` | Show the bot above or below |
-| Bots panel | `Enter` | Open the shown bot's tab and page. When a question of that bot waits, its card opens. Else the keys go to the message box. Below 60 columns the page takes the place of the list |
+| Bots panel | `Enter` | Open the shown bot's tab and page. When a question of that bot waits, its card opens. Else the keys go to the message box |
 | Bots panel, a row under `Elsewhere` | `Enter` or a click | Show in the place of the page which repository waits and the commands that open it. The heading itself takes no click |
 | Page of another repository | `c` | Copy the commands |
 | Page of another repository | `Esc` or `Ctrl+C` | Close it and go back to the list |
-| Bots panel | `Tab` | Give the keys to the page. Below 60 columns this shows the page |
+| Bots panel | `Tab` | Give the keys to the page |
 | Bots panel, page, message box and question card | `Ctrl+Left` and `Ctrl+Right` | Show the previous or next open-bot tab, wrapping |
 | Bots panel or page, a tab open | `Ctrl+W` | Close the active bot tab. In the message box and in your words on a card it deletes the word before the caret |
-| Bots panel or page, a filter on | `Esc` | Take the panel filter off and list every bot again. Below 60 columns `Esc` on the page first goes to the list, where the next `Esc` takes the filter off |
-| Bot page | `Tab` or `Esc` | Give the keys back to the panel. Below 60 columns this shows the list |
+| Bots panel or page, a filter on | `Esc` | Take the panel filter off and list every bot again |
+| Bot page | `Tab` or `Esc` | Give the keys back to the panel |
 | Bot page | `Up` and `Down` | Scroll the timeline one line. Up from the window at rest opens the window at the line that window ends on, and Down takes it back to rest |
 | Bot page | `PgUp` and `PgDn` | Scroll one window keeping one line in view |
 | Bot page | `Home` and `End` | Jump to the first entry or to the newest, which follows new entries again |
@@ -216,7 +216,7 @@ The screen is one view: the grouped bots panel and the open bot's page, with one
 | Question card | `PgUp` and `PgDn` | Move the text one page |
 | Question card | `Esc` | Go one step back: the chosen answer, the opened text, then the card. A closed question stays closed until you open it again |
 | Question card | `Ctrl+T` | Show the steps of the run that asked |
-| Question card | `Tab` | Give the keys to the panel, with nothing chosen and your words kept. Below 60 columns this shows the list |
+| Question card | `Tab` | Give the keys to the panel, with nothing chosen and your words kept |
 | Question card | `Ctrl+C` | Close the card, keeping your words for the next time it opens |
 | Question card, typing | `Ctrl+J`, `Shift+Enter` or `Alt+Enter` | Add a new line |
 | Question card, typing | `Left`, `Right`, `Home`, `End`, `Backspace`, `Ctrl+A`, `Ctrl+E`, `Ctrl+W`, `Ctrl+K`, `Ctrl+Y`, `Alt+B`, `Alt+F` and `Alt+D` | Edit your words as the chat keys edit a message |
@@ -256,7 +256,7 @@ The screen is one view: the grouped bots panel and the open bot's page, with one
 | Help panel | `?`, `Esc` or `Ctrl+C` | Close the panel |
 | Health page and settings sheet | `Up`, `Down`, `PgUp` and `PgDn` | Scroll one row or one page |
 | Health page | `i` | Name the item that holds a bot and the launchd jobs it lost, or leave them out again. They are left out each time the page opens |
-| Health page and settings sheet | `Esc`, `Alt+S` or `Ctrl+C` | Close the page |
+| Health page and settings sheet | `Esc`, `Alt+E` or `Ctrl+C` | Close the page |
 | Permissions page | `Up` and `Down` | Pick the permission above or below |
 | Permissions page | `x` | Ask whether to take the picked permission back. `Enter` takes it back and `Esc` keeps it |
 | Permissions page | `Enter` | Open the steps of the run that used it last, or the question it came from |
@@ -270,11 +270,11 @@ A waiting question of the shown bot opens by itself on its page while the page h
 
 ### The live view
 
-`Ctrl+T` shows what a run does, step by step: its thoughts, what it says, its commands with their output and its edits as a diff. It opens on the run at work, else on the bot's newest run. From 100 columns it stands beside the bots panel, and below that it takes the whole window. It follows the newest step until you move. A view you moved stands still, says how many steps came since and follows again on `End`. An open question always goes first and closes the view. The view keeps the newest 2,000 steps of a run.
+`Ctrl+T` shows what a run does, step by step: its thoughts, what it says, its commands with their output and its edits as a diff. It opens on the run at work, else on the bot's newest run. From 100 columns it draws under the header line and its rules, and below that no header line is drawn and the steps start at the top row. It follows the newest step until you move. A view you moved stands still, says how many steps came since and follows again on `End`. An open question always goes first and closes the view. The view keeps the newest 2,000 steps of a run.
 
 You also see the current step without the view:
 
-- In the bots list the second line of a working bot names its current step, such as `Run cargo test`. A step that has ended opens on `Last: `. After more than five minutes without a new step the line says so, as `No new step for 6m`.
+- In the bots list a working bot's row names its current step, such as `Run cargo test`. A step that has ended opens on `Last: `. After more than five minutes without a new step the row says so, as `No new step for 6m`.
 - In the chat the newest steps stand under the row of the run at work, and `Ctrl+T` stands at the right edge of that row. From 24 rows the chat shows as many steps as fit. A row such as `6 steps not shown, 1 failed` counts the ones that do not, and a click on it opens the live view. The newest thought stands whole while the window has room, else its last lines stand under a count of the earlier ones. Click a thought to fold it to `Thinking...` and click again to open it. Each tool stands in a box: grey while it runs, green when it worked and red when it did not. A command shows its last five lines and how long it took. While it works under Pi its lines come one by one over `Elapsed 4s`, and under another runtime the box shows the clock alone. An edit shows its diff with the changed words inverted. Below 24 rows a tool takes one row and no box, four steps show on a wide page and three on a narrower one.
 
 The steps are cleaned before they are stored, so the screen only reads clean text. The cleaning removes the secrets the bots runtime knows. Three kinds can slip through:
@@ -289,7 +289,7 @@ So do not share a copied step before you read it.
 
 ## 8. THE CONVERSATION ON THE PAGE
 
-From 60 columns the screen opens on the shown bot's page with the composer focused. Below 60 columns it opens on the list, unless words typed before the first read already belong to the page. The first status read picks the bot: the one the payload's `checkout.lastBot` names while the checkout still defines it, else the only bot. With several bots and none remembered no bot is picked, so the choice is yours. The bots panel and the command menu are the ways to pick another bot; no key opens a bot list of its own.
+The screen opens on the shown bot's page with the composer focused, at every width. The first status read picks the bot: the one the payload's `checkout.lastBot` names while the checkout still defines it, else the only bot. With several bots and none remembered no bot is picked, so the choice is yours. The bots list, which opens over the page on `Tab` or `Alt+S`, and the command menu are the ways to pick another bot.
 
 | Call | Argv | When | Deadline |
 |---|---|---|---|
@@ -331,7 +331,7 @@ These eight rows are the state glyphs of `SHEET.glyphs` in [`src/style/sheet.rs`
 | `●` | `=` | What the bot says among the steps of a run |
 | `─` | `-` | The screen's rules under the header line and over the footer, a pane's top and bottom rule, the rule above a docked detail, a panel's top rule and the composer's rule |
 | `╌` | `-` | The dashed rules around the asked text in an open question |
-| `│` | a vertical bar | The column rule between a list and its detail pane, and the thin rule beside the bots column |
+| `│` | a vertical bar | The bar that marks a thought row in the steps |
 | `▎` | a vertical bar | A markdown quote's bar |
 | `·` | `-` | The separator between two facts, two footer labels or two parts of a sentence |
 | `⎿` | a backslash | The next step on the page a repository with no bot draws |
@@ -430,28 +430,28 @@ openhuman's terminal client (licensed GPL-3.0) was read as a design reference fo
 
 ## 15. THE SCREEN
 
-The shell splits the frame into three bands: the header line on the first row, the body and the status bar on the last row. The frame draws no boxes: two full-width grey `#3f3f46` rules sit under the header line and over the status bar, a grey `│` parts the bots panel from the page from 60 columns, and each pane's title stands on its own row or on the rule where the frame is short. The bots panel stands open behind one thin rule at its right edge: every bot once under the heading of its most urgent group, Needs you, Elsewhere, Failed and Working open and Scheduled, Done and Idle folded to a heading with a count until opened. A pane of three rows or more draws its rules, so the 24x8 floor still draws a ruled pane with four text rows, and a shorter pane draws its text alone. [`design/DESIGN.md`](design/DESIGN.md) writes the page down as a style reference.
+On every screen but a conversation the shell splits the frame into three bands: the header line on the first row, the body and the status bar on the last row; a conversation is the whole terminal, first row to last. The frame draws no boxes: two full-width grey `#3f3f46` rules sit under the header line and over the status bar, and each pane's title stands on its own row or on the rule where the frame is short. The bots list opens as a layer over the whole page: every bot once under the heading of its most urgent group, Needs you, Elsewhere, Failed and Working open and Scheduled, Done and Idle open unless the operator folded them. A pane of three rows or more draws its rules, so the 24x8 floor still draws a ruled pane with four text rows, and a shorter pane draws its text alone. [`design/DESIGN.md`](design/DESIGN.md) writes the page down as a style reference.
 
-The header line opens with ` BOTS` and names what needs you: `1 needs you` or `<n> need you`, `Questions not read` in place of that count while the first read of the questions failed and `<n> failed`. A warning follows when a read failed, a read went stale or a listener is down, and from 60 columns the count of waits in other identities. The right end holds one thing: an answer that was not sent, `Taken back` while the reopened question fills the window, the way to take an answer back, `Ctrl+N Next question` while another question waits or, from 60 columns, the age of a reading that is a minute old, as `Updated 2m ago`. The group headings in the bots panel carry their own counts. A warning the line cannot hold goes to the status bar. In the bots panel the shown bot's row stands on the selection band in bold with `❯` in front of it, also while the page holds the keys. At 16 colours and in mono it draws in reverse video.
+The header line opens with ` BOTS` and names what needs you: `1 needs you` or `<n> need you`, `Questions not read` in place of that count while the first read of the questions failed and `<n> failed`. A warning follows when a read failed, a read went stale or a listener is down, and from 60 columns the count of waits in other identities. The right end holds one thing: an answer that was not sent, `Taken back` while the reopened question fills the window, the way to take an answer back, `Ctrl+N Next question` while another question waits or, from 60 columns, the age of a reading that is a minute old, as `Updated 2m ago`. The group headings in the bots panel carry their own counts. A warning the line cannot hold goes to the status bar. In the bots panel the shown bot's row stands on the selection band in bold with `❯` in front of it. At 16 colours and in mono it draws in reverse video.
 
-The bots panel lists every bot once under its group heading. A bot with news takes two lines: its mark and name, then the age of its news and what it says. For a working bot that is its current step. An idle bot without news takes one line. A name too long for its line is cut in the middle, so its ending stays. The side-by-side panel takes a title row of its own from 24 rows, reading `BOTS` and its count and adding `   /   SELECT` while the panel holds the keys. Under 24 rows the title stands on the rule under the header line. Below 60 columns the list fills the body and takes a title row only while a filter is on or the bots read failed. The page carries a row of open-bot tabs above the conversation: every open bot has a tab with its state glyph, shown name and `×` close mark, the active tab is reverse video, and a narrow row windows whole tabs around the active one with hidden-tab counts at the ends. Under the tabs the bot page draws the schedule line on top, then one timeline of messages, replies, run events and the pinned open-question card above the composer. A line that says `Today` or the date opens each day of the timeline. Below 60 columns the schedule line is hidden.
+The bots list covers the whole terminal while it is open, every bot once under its group heading. A bot takes one main row: its mark and name, its status in whole words and the age at the right edge, and a working bot's row names its current step. A waiting bot's question wraps on the rows under its own. A name too long for its row is cut in the middle, so its ending stays. The list's title row names how many bots there are, the filter and how many it hides while one is on, and how many wait on an answer at the right edge, and its last row names the keys that move, open and close. The page carries a row of open-bot tabs above the conversation: every open bot has a tab with its state glyph, shown name and `×` close mark, the active tab is reverse video, and a narrow row windows whole tabs around the active one with hidden-tab counts at the ends. Under the tabs the bot page draws the schedule line on top, then one timeline of messages, replies, run events and the pinned open-question card above the composer. A line that says `Today` or the date opens each day of the timeline. Below 60 columns the schedule line is hidden.
 
 The status bar holds a chip that names where you are and the keys of that place, and its right end says one thing per frame, in this order: the exit hint, a toast, the first line of a failure with its re-run command while it fits, the warning the header line could not hold, then a run that just finished. A run that was working in one Activity read and is done or failed in the next draws `✓ hello done` or `× hello failed` for five seconds, with a failed run's mark and words in the same roles the failure line uses, and when several runs finish in one read a failed run is named first whatever the read order, else the first run read, and the rest are counted, as `✓ hello done +1` or `× digest failed +1`. A failure holds the line for its five seconds: a later read in which runs only finished well adds them to its count, and only a newer failure replaces it. Otherwise the right end is blank. A status too wide to stand beside the first key hint is cut with `…` to the room that hint leaves. It is dropped where that room is under 12 columns. Only the exit hint may take the place of the first key hint.
 
-The dark palette is the sheet written in [`design/DESIGN.md`](design/DESIGN.md): near-white `#f0f0f0` text on the terminal's own background, secondary `#acacac`, faint `#8f8f8f`, rules `#3f3f46`, link `#4493f8`, Claude orange `#d77757` for what waits on your answer, working `#facc15`, done `#10b981`, failed `#ef4444`/`#ff6568` and the selection band `#2a2726`. It is decided once in the sheet and the tier is read once at start. The full token table is in [`design/DESIGN.md`](design/DESIGN.md):
+The dark palette is the sheet written in [`design/DESIGN.md`](design/DESIGN.md): near-white `#f0f0f0` text on the terminal's own background, secondary and faint `#a1a09f`, rules `#3f3f46`, accent `#a5d5fe`, pale yellow `#fefdc2` for what waits on your answer, working `#a5d5fe`, done `#b4fa72`, failed `#ff8272` and the selection band `#2a2726`. It is decided once in the sheet and the tier is read once at start. The full token table is in [`design/DESIGN.md`](design/DESIGN.md):
 
 | Role | Ink | 256 | truecolor |
 |---|---|---|---|
 | Text | `text` | 255 | #f0f0f0 |
-| Secondary | `dim` | 145 | #acacac |
-| Link and prompt accent | `accent` | 33 | #4493f8 |
-| Needs you | `needs_you` | 173 | #d77757 |
-| Working | `working` | 220 | #facc15 |
-| Done | `done` | 36 | #10b981 |
-| Error and failed dot | `error`, `failed_dot` | 203 | #ff6568, #ef4444 |
+| Secondary | `dim` | 247 | #a1a09f |
+| Link and prompt accent | `accent` | 153 | #a5d5fe |
+| Needs you | `needs_you` | 229 | #fefdc2 |
+| Working | `working` | 153 | #a5d5fe |
+| Done | `done` | 155 | #b4fa72 |
+| Error and failed dot | `error`, `failed_dot` | 209 | #ff8272 |
 | Rules | `rule` | 238 | #3f3f46 |
-| Faint meta and hint | `faint` | 245 | #8f8f8f |
-| Operator line band | `band` | 237 | #373737 |
+| Faint meta and hint | `faint` | 247 | #a1a09f |
+| Operator line band | `band` | 234 | #221f1e |
 
 A `COLORTERM` of `truecolor` or `24bit` takes the RGB values, a `TERM` that holds `256color` the indexed ones, and every other terminal takes the 16 words. Mono comes from `--mono`, from a `NO_COLOR` set to a value that is not empty or from `TERM=dumb`, or from a stdout that is not a terminal: every colour and background is dropped and every weight is kept, so the glyph, the weight and the word still carry the meaning.
 
@@ -466,15 +466,15 @@ The sheet names four surfaces. Each one is a fill with the inks chosen against i
 
 The fills draw at 256 colours and at truecolor only. A 16-colour terminal draws the page alone, and mono or `--ascii` drops every fill, so a part keeps the style it had. A drawing part names the plane, not a colour: it draws with `Look::on(surface)` and takes its inks from that surface pair, so a fill and its inks move together.
 
-The lists and the detail pane stand on the page between their rules. The chat transcript and the welcome block stand open on the page. The composer stands under one plain grey rule, with `❯` in front of the draft. The operator's turn draws its words white on the `#373737` band across the pane's text width, under its time and `You`, and a plain reply opens on no mark. The shown bot's row draws on the selection band with its name in bold and `❯` in front of it. No status line stands under the composer. A state glyph draws in its state's colour with no chip behind it.
+The lists and the detail pane stand on the page between their rules. The chat transcript and the welcome block stand open on the page. The composer stands under one plain grey rule, with `❯` in front of the draft. The operator's turn draws its words white on the `#221f1e` band across the pane's text width, under its time and `You`, and a plain reply opens on no mark. The shown bot's row draws on the selection band with its name in bold and `❯` in front of it. No status line stands under the composer. A state glyph draws in its state's colour with no chip behind it.
 
 The screen asks the terminal nothing about its page: it writes no background query and never turns on mode 2031. A terminal can still send a colour-scheme report unasked, `CSI ? 997 ; 1 n` or `CSI ? 997 ; 2 n`, and crossterm 0.29's event reader cannot carry one: it holds a `CSI ?` sequence ending in `n` until a later `u` or `c` arrives, and every key typed in between is lost. So a pseudo-terminal interposer stands in front of crossterm's reader (`src/input/`): at start the real terminal moves to a saved descriptor and the pseudo-terminal's slave takes descriptor 0 before crossterm's first read, and a copy thread reads the real terminal, takes such a report out and writes every other byte, unchanged, to the master. crossterm's own reader, unmodified, parses keys, pastes and mouse reports from there, and its own `SIGWINCH` source sends each resize, which the key loop copies onto the pseudo-terminal. A lone escape is held at most 15 ms, and when it goes on it goes in a write of its own: the bytes after it wait, at most 10 ms, until crossterm has read it, so an Esc followed at once by a mouse report, an arrow key or a paste reaches crossterm as Esc and that event, never as Esc and typed keys. A longer report prefix waits for its rest with no limit, as crossterm's own parser waits for an unfinished sequence, and a pause drops it, because its tail goes to the program that has the terminal next; nothing inside a bracketed paste is held or taken. The external editor gets the real terminal as its stdin while the copy thread is paused, and every other child takes a null or piped stdin. The guard turns the real terminal's raw mode off on exit, on a panic, across `Ctrl+Z` and around the external editor, and the interposer puts the real terminal back on descriptor 0 when the screen ends or panics. A panic while the editor or a stop has the terminal leaves descriptor 0 alone, and the interposer comes out when the screen ends. The interposer goes in whenever stdin is a terminal, so a report the screen never asked for costs no key and leaves the frame as it was.
 
 Each frame sits in a DEC mode 2026 bracket on a terminal, so the terminal swaps a whole frame rather than half of one.
 
-A web link in a chat reply, a detail page or the detail column is wrapped in an OSC 8 pair only where the terminal reads one. `TERM_PROGRAM` has to be `Orca`, `iTerm.app`, `WezTerm` or `ghostty`, and the frame has to be neither mono nor ASCII. Only `http` and `https` links are wrapped, and a link of any other scheme stays plain text.
+A web link in a chat reply or a detail page is wrapped in an OSC 8 pair only where the terminal reads one. `TERM_PROGRAM` has to be `Orca`, `iTerm.app`, `WezTerm` or `ghostty`, and the frame has to be neither mono nor ASCII. Only `http` and `https` links are wrapped, and a link of any other scheme stays plain text.
 
-The bots panel draws from 60 columns while a bot is installed. It takes three tenths of the frame's columns, at least 25 and at most 40, with its thin right rule included, and the page starts one blank column after it. It lists every bot the checkout defines once under the heading of its most urgent group, Needs you, Elsewhere, Failed and Working open and Scheduled, Done and Idle folded to a heading with a count. A quiet group stands open while the whole list fits, while it holds the shown bot or under a filter. A bot with news takes two lines. The second opens with the age or `NO QUESTIONS`, a waiting bot then shows the sentence its question asks with and a working bot its current step, never its output. While the first read of the questions failed, a bot with an open question in the status read stands under `MAY NEED YOU` with `Open question, text not read`. Below 60 columns the list and the page each fill the body in turn and message text starts two columns in. The open-bot tabs stand on the page's first row: one tab per open bot in opening order, each with its state glyph, shown name and `×` close mark, the active tab in reverse video. `Ctrl+Left`/`Ctrl+Right` switch tabs and wrap, `Ctrl+W` closes the active tab outside text entry, and a click on a tab or its close mark shows or closes that bot.
+The bots list opens as a layer over the whole page, at every width. It lists every bot the checkout defines once under the heading of its most urgent group, Needs you, Elsewhere, Failed and Working open and Scheduled, Done and Idle open unless the operator folded them. A bot takes one main row: its pick mark, state mark, name, status in whole words and age at the right edge, with `NO QUESTIONS` before the status words while a bypass is live, and a waiting bot's question wraps on the rows under its own. A working bot's row names its current step, never its output. While the first read of the questions failed, a bot with an open question in the status read stands under `MAY NEED YOU` with `Open question, text not read`. Message text starts two columns in on a narrow page. The open-bot tabs stand on the page's first row: one tab per open bot in opening order, each with its state glyph, shown name and `×` close mark, the active tab in reverse video. `Ctrl+Left`/`Ctrl+Right` switch tabs and wrap, `Ctrl+W` closes the active tab outside text entry, and a click on a tab or its close mark shows or closes that bot.
 
 Run detail shows the whole answer of a run. Run detail and health cut no value: a long value wraps, the label stands above its value below 60 columns and a page that goes on ends on `↓ N more lines`. Help says the same when more keys are below. A pane without a text row draws no `❯`.
 
@@ -482,7 +482,7 @@ A phone grid keeps the same dark page. From 24 rows the pane draws its title row
 
 | Frame | What it draws |
 |---|---|
-| 46x36 portrait | One view below 60 columns: the list, or the page with its timeline and composer and without the schedule line. A waiting question fills the body |
+| 46x36 portrait | The page with its timeline and composer and without the schedule line, and the bots list as a layer over it. A waiting question fills the body |
 | 92x12 landscape | Eight body rows, below the nine the framed composer needs, so the composer is one bare row |
 
 Both phone grids keep the fills the dark sheet draws at 256 colours and truecolor, and their mono frames keep every glyph and weight.

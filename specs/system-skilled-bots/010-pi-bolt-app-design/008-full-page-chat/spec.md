@@ -98,14 +98,24 @@ $ rg -n 'pub const RULED_SIDEBAR|pub const LIVE_PANEL_FROM' .skilled/skills/syst
 |-----------|-------------|-------------|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs` | Modify | The page without its frame |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | Modify | Full width |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_page.rs` | Modify | The conversation as the page |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | Modify | The list on demand |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay.rs` | Modify | The bots list as a layer over the page |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/` | Modify | The conversation as the page, the list and the clicks on both |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | Modify | The list on demand, with the whole status of each bot |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | Modify | Two quiet lines and the cue for another bot |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | Modify | The input between two rules |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | Modify | No header over a conversation |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | Delete | The strip of tabs goes |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/` | Modify | A key for the list and for every view |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/` | Modify | Opening and closing the list, and no send before a frame was drawn |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/` | Modify | What the list, the help and the footer read |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/metrics.rs` | Modify | Widths of the panel that goes |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | Modify | Roles with the Orca values |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/look.rs` | Modify | The same roles at 256 and 16 colours |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md` | Modify | The same roles, which a test compares |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/` | Modify | Approved frames of the new page |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/design/mockups.md` and `.skilled/skills/system-skilled-bots/runtime/bots-tui/design/chat-mockups.md` | Modify | The approved screens of the new page |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/full_page.rs` | Create | The acceptance tests of this phase |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/` | Modify | Moved tests and approved frames of the new page |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/README.md` | Modify | The keys and the page in words |
 <!-- /ANCHOR:scope -->
 
 ---

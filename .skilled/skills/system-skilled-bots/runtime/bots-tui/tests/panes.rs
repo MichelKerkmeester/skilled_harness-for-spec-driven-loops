@@ -49,8 +49,8 @@ use bots_tui::ids::{BotId, Surface};
 use bots_tui::model::{ActivityGroup, ActivityRow, Message, Role, RunState, Transcript};
 use bots_tui::state::card::{Card, Opening};
 use bots_tui::state::{
-    spinner_moving, ChatMode, ChatSending, Msg, Overlay, Palette, Payload, Phase, Size, Source,
-    State, StatusLine,
+    spinner_moving, ChatMode, ChatSending, Health, Help, Msg, Overlay, Palette, Payload, Phase,
+    Size, Source, State, StatusLine,
 };
 use bots_tui::Options;
 
@@ -173,13 +173,16 @@ fn status_row_at(rows: u16) -> usize {
     usize::from(rows).saturating_sub(1)
 }
 
-/// The header line, the header flag and the chat composer all stay drawn at every size.
+/// The header line, the header flag and the chat composer all stay drawn at every size. The
+/// header stands on a view that keeps the old frame, so the sweep opens the health page; the
+/// composer stands on the conversation, which is the whole terminal.
 #[test]
 fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
     for (cols, rows) in SIZES {
         let size = format!("{cols}x{rows}");
         for (tab, _) in TAB_LABELS {
-            let state = base(cols, rows);
+            let mut state = base(cols, rows);
+            state.health = Some(Health::default());
             let drawn = draw_frame(&state, cols, rows, Options::default());
             assert!(
                 // Below 40 columns only the first count stands, so the brand gives way.
@@ -193,6 +196,7 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
     for (cols, rows) in SIZES {
         let size = format!("{cols}x{rows}");
         let mut state = base(cols, rows);
+        state.health = Some(Health::default());
         fail(&mut state, Surface::Status);
         // The bar's flag is read on its own, with no failure line in the row it can be handed to.
         state.last_error = None;
@@ -231,11 +235,9 @@ fn io_32_f113_no_frame_part_hides_between_24_by_8_and_80_by_24() {
         state.chat_view.mode = ChatMode::Typing;
         state.chat_view.draft = "zq7".to_string();
         let drawn = draw_frame(&state, cols, rows, Options::default());
-        let status = status_row_at(rows);
         assert!(
-            (2..status).any(|y| drawn[y].contains("zq7")),
-            "the composer row hides the draft at {size}: {:?}",
-            &drawn[2..status]
+            drawn.iter().any(|row| row.contains("zq7")),
+            "the composer row hides the draft at {size}: {drawn:#?}"
         );
     }
 }
@@ -266,8 +268,8 @@ fn draft_row(drawn: &[String]) -> usize {
 }
 
 /// On the dark page the composer stands under one plain rule with no box, as Claude Code's input
-/// does: the row opens on the prompt and the screen's own rule under the page closes it. The rule
-/// names no bot, since the tab and the box already do.
+/// does: the row opens on the prompt's three cells and the screen's own rule under the page closes
+/// it. The rule names no bot, since the input row already does.
 #[test]
 fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
     let state = composer_state(80, 24);
@@ -276,7 +278,7 @@ fn ui_25_the_dark_composer_stands_between_two_plain_rules() {
     let main = bots_tui::layout::frame::body_rect(&state);
     let pane_row = |y: usize| -> String { drawn[y].chars().skip(usize::from(main.x)).collect() };
     assert!(
-        pane_row(row).starts_with("\u{276f} zq7"),
+        pane_row(row).starts_with(" \u{276f} zq7"),
         "the composer row does not open on the prompt: {:?}",
         pane_row(row)
     );
@@ -326,11 +328,14 @@ fn ui_25_the_ascii_composer_rules_and_the_bare_short_row() {
     );
 }
 
-/// The composer's rules start at a body of nine rows, so a body of eight keeps the bare row.
+/// The composer's rules start at a body of nine rows, so a body of eight keeps the bare row. On
+/// the conversation the input is always framed, so the threshold is read on the help page, which
+/// keeps the old frame.
 #[test]
 fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     // The body is the terminal's rows less the two strips and the pane's top and bottom rows.
-    let state = composer_state(59, 12);
+    let mut state = composer_state(59, 12);
+    state.help = Some(Help::default());
     assert_eq!(state.body_rows(), 8, "59x12 leaves a body of eight rows");
     let drawn = draw_frame(&state, 59, 12, boxed());
     let row = draft_row(&drawn);
@@ -340,7 +345,8 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
         drawn[row]
     );
 
-    let state = composer_state(59, 13);
+    let mut state = composer_state(59, 13);
+    state.help = Some(Help::default());
     assert_eq!(state.body_rows(), 9, "59x13 leaves a body of nine rows");
     let drawn = draw_frame(&state, 59, 13, boxed());
     let row = draft_row(&drawn);
@@ -356,42 +362,56 @@ fn ui_25_the_frame_starts_at_a_body_of_nine_rows() {
     );
 }
 
-/// The composer keeps the body's last row at the shortest frame, and no cell of the pane title
-/// reaches it.
+/// The composer keeps the page's foot at the shortest frame, and no cell of a pane title reaches
+/// it. The conversation holds every row of the terminal, so the shortest frame still draws the
+/// input, and a stale read names its age on the page.
 #[test]
 fn io_32_f113_a_one_row_body_draws_no_pane_title() {
     let mut state = base(24, 8);
     land(&mut state, Payload::Inbox(inbox_fixture()));
     state.chat_view.bot = Some(BotId("hello".to_string()));
     land(&mut state, Payload::Chat(chat_fixture()));
-    assert_eq!(state.body_rows(), 4, "24x8 leaves a body of four rows");
+    assert_eq!(
+        state.body_rows(),
+        8,
+        "24x8 leaves the whole terminal to the conversation"
+    );
     assert_eq!(
         state.chat_view.mode,
         ChatMode::Main,
         "the pane draws its transcript, not the composer's typing state"
     );
 
-    // The composer stands on the last text row of the pane.
+    // The composer stands on the page at the shortest frame, with no pane title cell on its row.
     let drawn = draw_frame(&state, 24, 8, Options::default());
-    let body = &drawn[5];
+    let row = drawn
+        .iter()
+        .position(|row| row.contains("\u{276f} Answer hello"))
+        .unwrap_or_else(|| panic!("the shortest frame does not draw the composer: {drawn:#?}"));
     assert!(
-        !body.contains("Chat \u{b7}"),
-        "the composer's row keeps a cell of the pane title: {body:?}"
-    );
-    assert!(
-        body.contains("\u{276f} Answer hello"),
-        "the shortest body does not draw the composer: {body:?}"
+        !drawn[row].contains("Chat \u{b7}"),
+        "the composer's row keeps a cell of the pane title: {:?}",
+        drawn[row]
     );
 
-    // A 24-wide composer row fills its row, so the title's tail is read where the title is longer
-    // than the composer row: a stale pane names its age, and no cell of that name may show.
+    // A stale read names its age on the page, and no cell of a pane title stands beside the input.
     land_stale(&mut state, Payload::Chat(chat_fixture()));
     state.size = Size { cols: 80, rows: 8 };
     let drawn = draw_frame(&state, 80, 8, Options::default());
     assert!(
-        drawn[5].trim_end().ends_with(" \u{276f} Answer hello"),
+        drawn
+            .iter()
+            .any(|row| row.contains("\u{d7} bots: chat --transcript --json exited 1: index locked")),
+        "the stale read names no age: {drawn:#?}"
+    );
+    let row = drawn
+        .iter()
+        .position(|row| row.contains("\u{276f} Answer hello"))
+        .unwrap_or_else(|| panic!("the stale frame does not draw the composer: {drawn:#?}"));
+    assert!(
+        drawn[row].trim_end().ends_with(" \u{276f} Answer hello"),
         "the composer's row keeps a cell of the pane title beside it: {:?}",
-        drawn[5]
+        drawn[row]
     );
 }
 
@@ -441,6 +461,8 @@ fn column_of(row: &str, text: &str) -> u16 {
 }
 
 /// The body takes every row the chrome leaves, so no pane draws over the status row or the keys.
+/// The old frame's math is read on a view that keeps it, the health page; the conversation holds
+/// the whole terminal instead.
 #[test]
 fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
     // The tab strip and the status bar take a row each, and the pane's own rules take a row
@@ -458,7 +480,8 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
             Rect::new(0, 1, cols, height),
             "the body at {cols}x{rows}"
         );
-        let state = base(cols, rows);
+        let mut state = base(cols, rows);
+        state.health = Some(Health::default());
         // A ruled frame from 24 rows gives one more row to the rule under the tab strip.
         let titled = u16::from(cols >= 1 && rows >= 24);
         assert_eq!(
@@ -479,20 +502,30 @@ fn vr_02_bands_give_the_body_every_row_the_chrome_leaves() {
             "the state and the frame disagree at {cols}x{rows}"
         );
     }
-    // At 80x24 the panel stands beside the page, so the page keeps eighteen text rows under its
-    // title rule.
-    assert_eq!(base(80, 24).body_rows(), 18);
-    // Under 60 columns the page is drawn alone and keeps the same rows.
-    let mut narrow = base(59, 24);
-    narrow.chat_view.bot = Some(BotId("hello".to_string()));
-    assert_eq!(narrow.body_rows(), 18);
+    // A conversation holds every row of the terminal at any width: no header, panel or title row
+    // takes one, so a narrow window changes how text wraps and nothing else.
+    for cols in [80u16, 59] {
+        let state = base(cols, 24);
+        assert_eq!(state.body_rows(), 24, "the conversation at {cols}x24");
+        assert_eq!(
+            bots_tui::layout::frame::body_rect(&state),
+            Rect::new(0, 0, cols, 24),
+            "the conversation's body at {cols}x24"
+        );
+        assert!(
+            !state.title_row(),
+            "the conversation at {cols}x24 draws a title row"
+        );
+    }
 }
 
-/// On the dark page the header line stands on the page itself: its brand in bold, its counts in
-/// the inks of their states and no fill under any of its cells.
+/// On a view that keeps the old frame the header line stands on the page itself: its brand in
+/// bold, its counts in the inks of their states and no fill under any of its cells. The
+/// conversation draws no header, so the health page carries it.
 #[test]
 fn vr_03_the_header_line_stands_on_the_page() {
-    let state = frame_state("Page, every read landed", 140, 40);
+    let mut state = frame_state("Page, every read landed", 140, 40);
+    state.health = Some(Health::default());
     let colour = Options {
         tier: Tier::Rgb,
         ..Options::default()
@@ -545,17 +578,7 @@ fn assert_role(buffer: &Buffer, (x, y): (u16, u16), style: Style) {
 
 // A page opens on its own title in the body's first row and holds no centred line.
 
-use std::ops::Range;
-
 use bots_tui::model::StatusPayload;
-
-/// The page's text rows in a state's frame, so a page is read inside its own rows rather than off
-/// the top bar or the bots panel beside it: the rows under the pane's title row, or under
-/// the rule a short frame sets that title on, down to the rule above the status bar.
-fn body_band(state: &State) -> Range<u16> {
-    let page = bots_tui::layout::frame::body_rect(state);
-    page.top() + 1..page.bottom() - 1
-}
 
 /// A state on one tab whose status read landed and names no bot, which draws the first-run page.
 fn no_bot_state(cols: u16, rows: u16) -> State {
@@ -580,30 +603,29 @@ fn vr_08_first_run_names_the_next_command() {
     let (cols, rows) = (140u16, 40u16);
     let state = no_bot_state(cols, rows);
     let drawn = draw_frame(&state, cols, rows, boxed());
-    let page: Vec<String> = body_band(&state)
-        .map(|y| in_pane(&drawn[usize::from(y)]))
-        .collect();
+    // The conversation is the whole terminal, so the page is read on the frame's own rows and
+    // opens on the first one: no title bar stands over it.
     assert_eq!(
-        page.first().map(String::as_str),
-        Some(" Your AI teammate"),
-        "the page does not open on its own name in the body's first row: {page:?}"
+        drawn.first().map(|row| row.trim()),
+        Some("Your AI teammate"),
+        "the page does not open on its own name in the frame's first row: {drawn:#?}"
     );
     assert!(
-        page.iter().any(|line| line.trim() == setup),
-        "the page does not name the setup command: {page:?}"
+        drawn.iter().any(|row| row.trim() == setup),
+        "the page does not name the setup command: {drawn:#?}"
     );
-    let nested = page
+    let nested = drawn
         .iter()
-        .position(|line| line.contains("\u{23bf}  bots status --rebuild"))
-        .unwrap_or_else(|| panic!("the page hangs no setup command under its check: {page:?}"));
+        .position(|row| row.contains("\u{23bf}  bots status --rebuild"))
+        .unwrap_or_else(|| panic!("the page hangs no setup command under its check: {drawn:#?}"));
     assert!(
-        page[nested - 1].contains("status index") && page[nested - 1].contains("not built yet"),
-        "the command does not hang under the check it closes: {page:?}"
+        drawn[nested - 1].contains("status index") && drawn[nested - 1].contains("not built yet"),
+        "the command does not hang under the check it closes: {drawn:#?}"
     );
     for part in ["Bots", "Page", "Card", "Message"] {
         assert!(
-            page.iter().any(|line| line.trim_start().starts_with(part)),
-            "the page does not preview the {part} part: {page:?}"
+            drawn.iter().any(|row| row.trim_start().starts_with(part)),
+            "the page does not preview the {part} part: {drawn:#?}"
         );
     }
 
@@ -612,12 +634,9 @@ fn vr_08_first_run_names_the_next_command() {
     let (cols, rows) = (80u16, 16u16);
     let state = no_bot_state(cols, rows);
     let drawn = draw_frame(&state, cols, rows, boxed());
-    let short: Vec<String> = body_band(&state)
-        .map(|y| in_pane(&drawn[usize::from(y)]))
-        .collect();
     assert!(
-        short.iter().any(|line| line.trim() == setup),
-        "a short body drops the command the reader acts on: {short:?}"
+        drawn.iter().any(|row| row.trim() == setup),
+        "a short frame drops the command the reader acts on: {drawn:#?}"
     );
     for part in [
         "Bots        ",
@@ -626,8 +645,8 @@ fn vr_08_first_run_names_the_next_command() {
         "Message     ",
     ] {
         assert!(
-            !short.iter().any(|line| line.trim_start().starts_with(part)),
-            "a short body still previews the {part} part: {short:?}"
+            !drawn.iter().any(|row| row.trim_start().starts_with(part)),
+            "a short frame still previews the {part} part: {drawn:#?}"
         );
     }
 }
@@ -860,6 +879,9 @@ fn tx_08_a_finished_run_is_named_for_five_seconds() {
     };
 
     let mut state = base(80, 24);
+    // A chosen bot gives the page its foot, which is where the finished-run line stands now that
+    // no status bar draws under the page.
+    state.chat_view.bot = Some(BotId("hello".to_string()));
     land(
         &mut state,
         Payload::Activity(today(vec![
@@ -902,9 +924,14 @@ fn tx_08_a_finished_run_is_named_for_five_seconds() {
         !drawn.iter().any(|row| row.contains("hello done")),
         "the name is gone five seconds on: {drawn:#?}"
     );
+    // The bots list names the working bot again once the name leaves the foot. The list is a
+    // layer over the page, so it is opened on a copy to be read.
+    let mut open = state.clone();
+    bots_tui::state::open_list(&mut open);
+    let layer = draw_frame(&open, 80, 24, Options::default());
     assert!(
-        drawn.iter().any(|row| row.contains("WORKING  1")),
-        "the panel names the working bot again: {drawn:#?}"
+        layer.iter().any(|row| row.contains("WORKING  1")),
+        "the list names the working bot again: {layer:#?}"
     );
 
     land(
@@ -958,6 +985,7 @@ fn tx_08_runs_that_finish_together_name_the_first_and_count_the_rest() {
     };
 
     let mut state = base(80, 24);
+    state.chat_view.bot = Some(BotId("hello".to_string()));
     land(
         &mut state,
         Payload::Activity(today(vec![
@@ -1006,6 +1034,7 @@ fn tx_08_a_failed_run_draws_its_mark_in_the_failed_role() {
     };
 
     let mut state = base(80, 24);
+    state.chat_view.bot = Some(BotId("hello".to_string()));
     land(
         &mut state,
         Payload::Activity(today(vec![row("hello", RunState::Working, "r1")])),
@@ -1053,6 +1082,7 @@ fn tx_08_a_failure_leads_the_line_when_a_done_run_reads_first() {
     };
 
     let mut state = base(80, 24);
+    state.chat_view.bot = Some(BotId("hello".to_string()));
     land(
         &mut state,
         Payload::Activity(today(vec![
@@ -1089,6 +1119,7 @@ fn tx_08_a_failure_leads_the_line_when_a_done_run_reads_first() {
 
     // Two failures in one read: the first failed run read leads, and the second is counted.
     let mut state = base(80, 24);
+    state.chat_view.bot = Some(BotId("hello".to_string()));
     land(
         &mut state,
         Payload::Activity(today(vec![
@@ -1145,6 +1176,7 @@ fn tx_08_a_failure_holds_the_line_for_its_five_seconds() {
     };
 
     let mut state = base(80, 24);
+    state.chat_view.bot = Some(BotId("hello".to_string()));
     land(
         &mut state,
         Payload::Activity(today(vec![

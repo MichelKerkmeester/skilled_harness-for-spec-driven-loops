@@ -38,11 +38,6 @@ pub fn send(button: &Button) -> bool {
     matches!(button, Button::Send(_))
 }
 
-/// The words of the footer that send, for a card without a row for a button of its own.
-pub fn footer_send(button: &Button) -> bool {
-    matches!(button, Button::Footer(Key::Enter, words) if words.contains("Send"))
-}
-
 fn change(button: &Button) -> bool {
     matches!(button, Button::Change(_))
 }

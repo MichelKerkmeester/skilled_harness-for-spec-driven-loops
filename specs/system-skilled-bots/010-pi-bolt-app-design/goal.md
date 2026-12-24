@@ -44,7 +44,7 @@ Frozen choices. Changing one is an amendment.
 | D1 | The parts are built in this order: buttons with full mouse support, the look of Pi, live thoughts, live command output. Phases 007 to 013 follow in number order. |
 | D2 | A live thought or output passes the hold-back rule first. Stored secrets stay hidden as today. |
 | D3 | Every answer takes two clicks on real buttons: one chooses and a second one on `Send` sends. |
-| D4 | `mistral-5-flash` at `max` through `cli-mistral-vibe` does as much of the work as possible, code included, several side by side where files differ. This holds for every worker, loop, fan-out and session. The main session writes the briefs, reads every diff and runs the tests. No OpenCode Go model runs. |
+| D4 | `mistral-5-flash` at `max` through `cli-mistral-vibe` does as much of the work as possible, code included, with as many side by side as files allow. This holds for every worker, loop, fan-out and session. The main session writes the briefs, reads every diff and runs the tests. No OpenCode Go model runs. |
 | D5 | An Opus high reviewer judges the pictures of phases 003 and 004 and a fresh Opus run those of 013, in at most 3 rounds. A round whose P1 count does not fall stops with its findings kept. |
 | D6 | A run of a bot with a real model starts only after the operator agreed to it. |
 | D7 | Code taken from Pi or Pi-Bolt keeps its MIT notice in `THIRD-PARTY-NOTICES.md`. |
@@ -122,6 +122,7 @@ and findings belong here.
 
 | Item | Note |
 |------|------|
+| D4 amended | Operator, 2026-12-24: "Increase or maximize mistral 5 flash max cli vibe swarm parallelism" |
 | Criteria opened again | The seven new phases fall under the same criteria, so all five are open until those are built |
 | Goal written after phases 001 and 002 | The packet ran without a goal until the operator asked for the worker rule to stand in one |
 <!-- /ANCHOR:log -->

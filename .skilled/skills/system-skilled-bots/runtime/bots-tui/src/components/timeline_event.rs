@@ -230,7 +230,8 @@ pub(crate) fn standing_line(
 }
 
 /// The question that stands in the row of the shown bot's run once the operator asked to stop it.
-/// Absent while nobody did.
+/// Absent while nobody did. The keys that answer it stand behind it in the hint ink, two spaces
+/// apart, because the page draws no key legend row of its own.
 pub(crate) fn stop_line(
     state: &State,
     look: &Look,
@@ -244,15 +245,29 @@ pub(crate) fn stop_line(
     let short = format!("Stop {}?", printable(&bot_name(state, bot)));
     let lead = clock.len() + 2;
     let long = format!("{short} This ends its run.");
-    let words = match lead + UnicodeWidthStr::width(long.as_str()) <= width {
-        true => long,
-        false => short,
-    };
+    let hint = look.role(|roles| roles.hint);
+    let keys = [
+        Span::styled("Enter Stop", hint),
+        Span::raw("  "),
+        Span::styled("Esc Keep", hint),
+    ];
+    let keys_width: usize = keys.iter().map(Span::width).sum();
+    // The words "This ends its run." give way before the keys do, and the question before
+    // nothing: a row too narrow for the keys keeps the question whole and gives up the keys.
+    let gap = 2;
+    let room = |words: &str| lead + UnicodeWidthStr::width(words) + gap + keys_width <= width;
+    let words = if room(&long) { long } else { short };
+    let behind = room(&words);
+    let mut spans = vec![
+        Span::styled(format!("{clock}  "), look.role(|roles| roles.row_meta)),
+        Span::styled(words, look.role(|roles| roles.row)),
+    ];
+    if behind {
+        spans.push(Span::raw(" ".repeat(gap)));
+        spans.extend(keys);
+    }
     Some(clip_spans(
-        vec![
-            Span::styled(format!("{clock}  "), look.role(|roles| roles.row_meta)),
-            Span::styled(words, look.role(|roles| roles.row)),
-        ],
+        spans,
         width,
         look.glyph(|glyphs| glyphs.ellipsis),
     ))
@@ -895,5 +910,53 @@ mod tests {
             "\u{2026}",
         );
         assert_eq!(text(&empty), "");
+    }
+
+    /// The stop question carries the keys that answer it behind it, in the hint ink and two spaces
+    /// apart: at 80 and at 60 columns the question and both keys stand whole, and a narrower row
+    /// gives up the words "This ends its run." before the keys.
+    #[test]
+    fn the_stop_question_names_its_two_keys() {
+        let look = look();
+        let mut state = state();
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        state.timelines.stop_asks = Some("hello".to_string());
+        let hint = look.role(|roles| roles.hint);
+        let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+
+        // At both widths the whole row stands: the question, its words and both keys.
+        for width in [80usize, 60] {
+            let line = stop_line(&state, &look, "21:04", width).expect("the question draws");
+            assert_eq!(
+                text(&line),
+                "21:04  Stop hello? This ends its run.  Enter Stop  Esc Keep",
+                "{width}: {line:?}"
+            );
+            assert!(
+                !text(&line).contains(ellipsis),
+                "{width}: nothing is cut: {line:?}"
+            );
+            for word in ["Enter Stop", "Esc Keep"] {
+                let span = line
+                    .spans
+                    .iter()
+                    .find(|span| span.content.as_ref() == word)
+                    .unwrap_or_else(|| panic!("{width}: no span for {word}: {line:?}"));
+                assert_eq!(span.style, hint, "{width}: {word} draws in the hint ink");
+            }
+        }
+
+        // A narrower row gives up the words first and keeps the question and both keys whole.
+        let line = stop_line(&state, &look, "21:04", 50).expect("the question draws");
+        assert_eq!(
+            text(&line),
+            "21:04  Stop hello?  Enter Stop  Esc Keep",
+            "{line:?}"
+        );
+
+        // Narrower still, below the widths the keys are guaranteed at, the question stands whole
+        // alone rather than cut.
+        let line = stop_line(&state, &look, "21:04", 30).expect("the question draws");
+        assert_eq!(text(&line), "21:04  Stop hello?", "{line:?}");
     }
 }

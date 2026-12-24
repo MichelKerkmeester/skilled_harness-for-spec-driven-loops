@@ -74,6 +74,15 @@ and findings belong here.
 |------|-------|----------|
 | Goal authored | Done | Operator, 2026-12-24: "Yes, these seven (Recommended)" |
 | Build | Pending | Starts after the operator says so |
+| Page and list | Built, not committed | f6474bc7fab holds colours and keys; workers g8frame and i8list are done, j8wire and h8page still ran |
+| Second review of the page | In progress | Worker diffs read, list and footer faults fixed with tests, key safety and drawing faults with workers k8safe and l8draw |
+| Tests and leftovers | In progress | Three page faults fixed, tests/full_page.rs written with 6 of 7 passing, seven workers still move the old tests |
+| Old page tests moved | Done but for 12 | Whole app suite: 262 failed before, 12 after (1 answer_flow, 1 end_to_end, 2 gallery, 8 golden). Nothing committed |
+| List news and recorded screens | Done, not committed | The list shows a bot's news again, the rules show a set-aside draft and hidden rows again, goldens and frames recorded anew. Last whole run: 2 failed, both repaired and passing in their own files |
+| Worker findings reviewed | In progress | Seven repairs with workers: Enter guard, questions not read, new mark, mouse close, tab tests, slow test, list window |
+| Second repair round | In progress | Read and accepted: a8guard (widened to clicks and reads), b8warn, d8mouse, f8flake, h8list. c8new and e8tabs still ran at 16:12. After them: record the frames, both suites, close |
+| Last repairs | Implemented, frames not recorded | Full app suite of 16:23: only recorded frames, the words bots list and one gallery row are red |
+| Frames and snapshot | In progress | Golden files and approved frames recorded and compared, chat suite 232 passed, clippy exit 0 on the snapshot tree. Whole suite of the snapshot ran at 16:42, worker f8strip removes the tab strip |
 
 ### Deviations and findings
 

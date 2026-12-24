@@ -11,7 +11,6 @@
 
 use bots_tui::cli::Program;
 use bots_tui::components::footer_keys;
-use bots_tui::components::sidebar::sidebar_lines;
 use bots_tui::components::status_line::status_text;
 use bots_tui::ids::{BotId, Surface};
 use bots_tui::keys::{FooterLine, Key};
@@ -177,11 +176,11 @@ fn id_an_alias_outside_the_grammar_reads_as_the_id() {
     }
 }
 
-/// The full bots column names the bot by its alias and its tile takes the alias's first letter.
+/// The bots list names the bot by its alias, never by the identity's own name.
 #[test]
-fn id_the_full_bots_column_names_the_bot_by_its_alias() {
+fn id_the_bots_list_names_the_bot_by_its_alias() {
     let state = helper_state(140, 40);
-    let lines: Vec<String> = sidebar_lines(&state, &look(), None, 30, 40)
+    let lines: Vec<String> = bots_tui::screens::bot_panel::list_lines(&state, &look(), 140, 40)
         .iter()
         .map(text)
         .collect();
@@ -226,13 +225,20 @@ fn id_the_finished_run_notice_names_the_bot_by_its_alias() {
     assert!(line.contains("helper done"), "{line}");
 }
 
-/// The chat pane's title and a reply's head row name the replying bot by its alias.
+/// The page's footer and a reply's head row name the replying bot by its alias. A conversation
+/// draws no title row of its own, so the footer line that names the shown bot carries what the
+/// pane's title carried.
 #[test]
 fn id_the_chat_title_and_a_reply_name_the_bot_by_its_alias() {
     let state = helper_state(80, 24);
     let drawn = draw_frame(&state, 80, 24);
     let joined = drawn.join("\n");
-    assert!(joined.contains("? helper \u{d7}"), "{joined}");
+    // The footer's first line opens on the shown bot's name, which is the alias.
+    let footer = drawn
+        .iter()
+        .find(|row| row.contains("? digest needs you"))
+        .expect("the footer draws");
+    assert!(footer.trim_start().starts_with("helper"), "{joined}");
     let reply = drawn
         .iter()
         .position(|row| row.contains("Three merges: the lint fix"))
@@ -286,8 +292,8 @@ fn id_the_list_payload_reads_titles_and_the_alias() {
     assert_eq!(list.conversations[1].title_source.as_deref(), Some("auto"));
 }
 
-/// The page's title names the bot and its state and never the conversation's own title, which the
-/// turns under it already show.
+/// A conversation draws no title row of its own, and the conversation's own title never stands on
+/// the page, which the turns under it already show. The footer names the shown bot by its alias.
 #[test]
 fn id_the_chat_title_names_the_conversation_title() {
     let mut state = helper_state(80, 24);
@@ -296,8 +302,8 @@ fn id_the_chat_title_names_the_conversation_title() {
         vec![titled("hello", Some("Release notes"), Some("operator"))],
     );
     let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("? helper \u{d7}"), "{drawn}");
     assert!(!drawn.contains("Release notes"), "{drawn}");
+    assert!(drawn.contains("helper"), "{drawn}");
 }
 /// The command menu lists each named conversation by its id and then its title, and one without a
 /// title by its id alone.
@@ -370,13 +376,10 @@ fn id_long_and_wide_titles_draw_within_the_pane() {
         &mut state,
         vec![titled("hello", Some(&wide), Some("operator"))],
     );
-    // The page's title never carries the conversation's title, so a wide one cannot push the
-    // state word or the next-waiting key off the line.
+    // The page never carries the conversation's title, so a wide one cannot push the footer's
+    // words off the line.
     let drawn = draw_frame(&state, 80, 24);
-    assert!(
-        drawn.iter().any(|row| row.contains("? helper \u{d7}")),
-        "{drawn:#?}"
-    );
+    assert!(drawn.iter().any(|row| row.contains("helper")), "{drawn:#?}");
     assert!(
         !drawn.iter().any(|row| row.contains("\u{7d71}")),
         "{drawn:#?}"
@@ -476,7 +479,9 @@ fn id_a_refused_rename_shows_on_the_notice_row() {
         let notice = drawn[..composer].join("\n");
         let prefix: String = line[6..].chars().take(20).collect();
         assert!(notice.contains(&prefix), "{line}\n{}", drawn.join("\n"));
-        if line[6..].chars().count() > 46 {
+        // The notice row spans the whole terminal on a conversation, so the text clips only past
+        // the full width less the "bots: " prefix, not at the old pane's narrower edge.
+        if line[6..].chars().count() > 74 {
             assert!(notice.contains('\u{2026}'), "{line}\n{}", drawn.join("\n"));
         }
     }
@@ -737,7 +742,7 @@ fn id_routines_the_detail_head_and_the_ask_row_name_the_alias() {
         Surface::Status,
         Payload::Status(aliased_status(&[("hello", "helper"), ("digest", "dee")])),
     );
-    // The ask row stands above the composer only beside the bots column, in a tall body.
+    // The ask row stands above the composer in a tall body.
     state.size = Size {
         cols: 140,
         rows: 40,
@@ -822,43 +827,6 @@ fn id_the_welcome_block_names_the_alias() {
 // ───────────────────────────────────────────────────────────────────
 // 7. RENAME SAFETY AND ALIAS TRUST
 // ───────────────────────────────────────────────────────────────────
-
-/// The screen cell where `text` first draws in the bots column, as (column, row).
-fn column_cell(state: &State, cols: u16, rows: u16, text: &str) -> (u16, u16) {
-    let drawn = draw_frame(state, cols, rows);
-    for (row, line) in drawn.iter().enumerate() {
-        let left: String = line.chars().take(30).collect();
-        if let Some(at) = left.find(text) {
-            let column = left[..at].chars().count();
-            return (
-                u16::try_from(column).expect("fits"),
-                u16::try_from(row).expect("fits"),
-            );
-        }
-    }
-    panic!("no {text:?} in the bots column:\n{}", drawn.join("\n"));
-}
-
-/// A click on another bot's line in the bots column while the rename prompt is open does not move
-/// the chat, so the rename `Enter` asks for still names the conversation on screen.
-#[test]
-fn id_a_bots_column_click_never_moves_the_chat_under_an_open_rename() {
-    let mut state = helper_state(140, 30);
-    // The screen opened with `--mouse`, as the bots column takes a click only then.
-    state.mouse = true;
-    open_rename(&mut state);
-    assert!(state.rename.is_some(), "the menu opens the prompt");
-    let (column, row) = column_cell(&state, 140, 30, "digest");
-    update(&mut state, Msg::Click { column, row });
-    assert_eq!(
-        state.chat_view.bot,
-        Some(hello()),
-        "the click moved the chat"
-    );
-    type_keys(&mut state, "X");
-    let effects = update(&mut state, Msg::Key(Key::Enter));
-    assert_eq!(rename_of(&effects), Some((hello(), None, "X".to_string())));
-}
 
 /// When the chosen bot or conversation changes by any path while the prompt is open, the prompt
 /// closes, and an `Enter` that meets a prompt for another conversation renames nothing.

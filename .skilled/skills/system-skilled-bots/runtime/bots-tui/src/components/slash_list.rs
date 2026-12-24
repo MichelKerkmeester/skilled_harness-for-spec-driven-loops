@@ -1,0 +1,416 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Slash List
+// ───────────────────────────────────────────────────────────────────
+
+//! The list of slash commands under the input: at most five rows around the picked command, the
+//! one row that says no command fits, and the confirm question whole or not at all. The row count
+//! and the rows come from the same window, so layout, draw and clicks never disagree. Nothing
+//! calls this yet; the composer block wires it in under the input's lower rule.
+
+// ───────────────────────────────────────────────────────────────────
+// 1. IMPORTS
+// ───────────────────────────────────────────────────────────────────
+
+use ratatui::text::Line;
+use unicode_width::UnicodeWidthStr;
+
+use crate::components::palette_panel::{entry_line, run_name, NAME_GAP};
+use crate::state::{Command, MenuEntry, Palette, State};
+use crate::style::look::{Look, Surface};
+
+// ───────────────────────────────────────────────────────────────────
+// 2. CONSTANTS
+// ───────────────────────────────────────────────────────────────────
+
+/// The most command rows the list draws under the input.
+const MAX_ROWS: usize = 5;
+
+// ───────────────────────────────────────────────────────────────────
+// 3. CORE LOGIC
+// ───────────────────────────────────────────────────────────────────
+
+/// Whether the list draws at all: the palette is open on a conversation page that draws its
+/// composer, the only block the list rides in.
+fn list_drawn(state: &State) -> bool {
+    state.palette.is_some() && state.conversation() && crate::layout::chat::page_has_composer(state)
+}
+
+/// The columns the list draws in where no width is handed in: the chat pane's text columns, the
+/// ones the composer itself draws in.
+fn list_width(state: &State) -> usize {
+    crate::layout::chat::chat_width(state)
+}
+
+/// The entries the list draws, as the first and the one past the last: at most five around the
+/// picked one, which always stands in view, so a click and the drawn rows never disagree.
+fn window(state: &State) -> (usize, usize) {
+    let entries = crate::state::palette_listed(state);
+    let Some(palette) = state.palette.as_ref() else {
+        return (0, 0);
+    };
+    // A selection past the list's end stands on its last entry, so the picked row never leaves view.
+    let selected = palette.selected.min(entries.len().saturating_sub(1));
+    crate::layout::palette::palette_window(selected, palette.scroll, MAX_ROWS, entries.len())
+}
+
+/// The confirm question's rows at one width as plain text, absent while no question waits or the
+/// list cannot hold it whole: a question left cut must not send, so it is left out entire.
+fn confirm_row_texts(state: &State, width: usize) -> Option<Vec<String>> {
+    let text = crate::layout::palette::confirm_line(state)?;
+    let rows: Vec<String> = text
+        .split('\n')
+        .flat_map(|part| crate::text::wrap(part, width.max(1)))
+        .collect();
+    (rows.len() <= MAX_ROWS).then_some(rows)
+}
+
+/// The name column the entries draw their words after: the longest name in view plus its gap, so
+/// every detail starts in the same column, and never narrower than the sheet's own minimum. The
+/// rule is the palette panel's own, kept here so both lists align their words.
+fn name_columns(state: &State, look: &Look, shown: &[MenuEntry]) -> usize {
+    shown
+        .iter()
+        .map(|entry| match &entry.command {
+            command @ (Command::RunDetail(id) | Command::OlderSteps(id)) => {
+                crate::state::run_label(state, id).map_or(0, |(age, _)| {
+                    UnicodeWidthStr::width(run_name(command, &age).as_str()) + NAME_GAP
+                })
+            }
+            command => UnicodeWidthStr::width(command.name()) + NAME_GAP,
+        })
+        .max()
+        .unwrap_or(0)
+        .max(look.spacing().palette_name)
+}
+
+/// The rows the slash list takes under the input's lower rule: 0 while the palette is closed or
+/// the page draws no composer, at most five entry rows or the one no-match row, and the confirm
+/// question's rows whole or none while one waits. Counted at the width the composer draws in.
+pub fn list_rows(state: &State) -> usize {
+    if !list_drawn(state) {
+        return 0;
+    }
+    let palette = state
+        .palette
+        .as_ref()
+        .expect("the list draws only with the palette open");
+    if palette.confirming() {
+        return confirm_row_texts(state, list_width(state)).map_or(0, |rows| rows.len());
+    }
+    let entries = crate::state::palette_listed(state);
+    if entries.is_empty() {
+        // The no-match row stands only where a typed filter names nothing.
+        return usize::from(!palette.filter.is_empty());
+    }
+    let (first, past) = window(state);
+    past.saturating_sub(first)
+}
+
+/// The list's rows as drawn: up to five matching commands around the selection, the no-match row
+/// when the filter matches nothing, or the confirm text when one waits, whole or not at all.
+pub fn rows(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
+    if !list_drawn(state) {
+        return Vec::new();
+    }
+    let palette = state
+        .palette
+        .as_ref()
+        .expect("the list draws only with the palette open");
+    if palette.confirming() {
+        return confirm_row_texts(state, width).map_or_else(Vec::new, |texts| {
+            texts
+                .into_iter()
+                .map(|row| Line::styled(row, look.role(|roles| roles.row)))
+                .collect()
+        });
+    }
+    let entries = crate::state::palette_listed(state);
+    if entries.is_empty() {
+        if palette.filter.is_empty() {
+            return Vec::new();
+        }
+        // The words the palette panel says today, so the two never disagree.
+        return vec![Line::styled(
+            format!(
+                "Nothing matches {}.",
+                crate::text::printable(&palette.filter)
+            ),
+            look.role(|roles| roles.row),
+        )];
+    }
+    let (first, past) = window(state);
+    let shown = &entries[first..past];
+    let armed = crate::state::palette_armed(state);
+    // The command word the operator is typing, the part of the filter before its first space.
+    let needle = palette.filter.split(' ').next().unwrap_or("");
+    let columns = name_columns(state, look, shown);
+    shown
+        .iter()
+        .enumerate()
+        .map(|(at, entry)| {
+            let index = first + at;
+            let marked = armed && index == palette.selected;
+            // The picked row draws on the selection surface, as the palette panel draws it.
+            let entry_look = match marked {
+                true => look.on(Surface::Selection),
+                false => *look,
+            };
+            // A run reads by its age and how it ended, the two things that tell one run from another.
+            let run = match &entry.command {
+                Command::RunDetail(id) | Command::OlderSteps(id) => {
+                    crate::state::run_label(state, id)
+                }
+                _ => None,
+            };
+            let mut line = entry_line(
+                &entry_look,
+                entry,
+                run.as_ref(),
+                marked,
+                columns,
+                needle,
+                width,
+            );
+            if marked {
+                // The whole row takes the picked weight, as the page's own lists draw a picked
+                // row, so it reads as picked even where no band is painted under these rows.
+                let picked = look.role(|roles| roles.row_picked);
+                for span in &mut line.spans {
+                    span.style = span.style.patch(picked);
+                }
+            }
+            line
+        })
+        .collect()
+}
+
+/// Whether the confirm question stands whole in the list's rows, so a key may send what it names.
+/// While a question waits the list's rows are that question whole or none, so a non-empty list is
+/// the question shown whole; a key sends nothing that was not readable.
+pub fn confirm_shown(state: &State, look: &Look, width: usize) -> bool {
+    list_drawn(state)
+        && state.palette.as_ref().is_some_and(Palette::confirming)
+        && !rows(state, look, width).is_empty()
+}
+
+/// The command a click on one of the list's rows means: the entry drawn on that row, built from
+/// the same window `rows` draws, so a click never runs another command than the one drawn. The
+/// no-match row and the confirm question's rows name no command.
+pub fn entry_at(state: &State, row: usize) -> Option<usize> {
+    if !list_drawn(state) {
+        return None;
+    }
+    let palette = state.palette.as_ref()?;
+    if palette.confirming() {
+        return None;
+    }
+    let entries = crate::state::palette_listed(state);
+    if entries.is_empty() {
+        return None;
+    }
+    let (first, past) = window(state);
+    let at = first.checked_add(row)?;
+    (at < past).then_some(at)
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. TESTS
+// ───────────────────────────────────────────────────────────────────
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use ratatui::style::Modifier;
+
+    use crate::ids::BotId;
+    use crate::state::{Size, Verb};
+    use crate::style::look::Tier;
+    use crate::style::sheet::SHEET;
+
+    /// The look a frame is drawn with.
+    fn look() -> Look {
+        Look::new(&SHEET, Tier::C16, false, false)
+    }
+
+    /// A conversation state with the command menu open on the given filter and one bot shown, so
+    /// the page draws its composer and the list has commands to list.
+    fn state_with(filter: &str, cols: u16) -> State {
+        let mut state = State {
+            size: Size { cols, rows: 40 },
+            palette: Some(Palette {
+                filter: filter.to_string(),
+                ..Palette::default()
+            }),
+            ..State::default()
+        };
+        state.chat_view.bot = Some(BotId("digest".to_string()));
+        state
+    }
+
+    /// The text of one drawn row, so a case reads as the row it expects.
+    fn text(line: &Line<'static>) -> String {
+        line.spans
+            .iter()
+            .map(|span| span.content.as_ref())
+            .collect()
+    }
+
+    /// At most five commands stand under the input, and the picked one stays in view while the
+    /// selection walks the whole list.
+    #[test]
+    fn at_most_five_commands_stand_and_the_picked_one_stays_in_view() {
+        let mut state = state_with("", 80);
+        let total = crate::state::palette_listed(&state).len();
+        assert!(total > MAX_ROWS, "the list has more commands than it draws");
+        let look = look();
+        for selected in 0..total {
+            if let Some(palette) = state.palette.as_mut() {
+                palette.selected = selected;
+                palette.scroll = 0;
+            }
+            let entries = crate::state::palette_listed(&state);
+            let drawn = rows(&state, &look, 80);
+            assert!(drawn.len() <= MAX_ROWS, "{selected}: {} rows", drawn.len());
+            assert_eq!(
+                list_rows(&state),
+                drawn.len(),
+                "{selected}: count and rows drift"
+            );
+            let picked = entries[selected].command.name();
+            assert!(
+                drawn.iter().any(|row| text(row).contains(picked)),
+                "{selected}: the picked {picked} left view in {drawn:?}"
+            );
+        }
+    }
+
+    /// The picked row draws in the style of a picked row and no other row does.
+    #[test]
+    fn the_picked_row_draws_in_the_style_of_a_picked_row() {
+        let mut state = state_with("", 80);
+        if let Some(palette) = state.palette.as_mut() {
+            palette.selected = 2;
+        }
+        let look = look();
+        let picked = look.role(|roles| roles.row_picked);
+        assert!(
+            picked.add_modifier.contains(Modifier::REVERSED),
+            "the C16 look marks a picked row in reverse video"
+        );
+        let drawn = rows(&state, &look, 80);
+        assert!(drawn.len() > 2, "the picked row stands in view");
+        for (row, line) in drawn.iter().enumerate() {
+            let marked = entry_at(&state, row) == Some(2);
+            for span in &line.spans {
+                assert_eq!(
+                    span.style.add_modifier.contains(Modifier::REVERSED),
+                    marked,
+                    "row {row} span {:?}",
+                    span.content
+                );
+            }
+        }
+    }
+
+    /// A filter that matches nothing draws the one row that says no command fits, in the words the
+    /// palette of today says, and no click on it means a command.
+    #[test]
+    fn no_match_says_no_command_fits() {
+        let state = state_with("qqzz", 80);
+        let look = look();
+        let drawn = rows(&state, &look, 80);
+        assert_eq!(drawn.len(), 1);
+        assert_eq!(list_rows(&state), 1);
+        assert_eq!(text(&drawn[0]), "Nothing matches qqzz.");
+        assert_eq!(entry_at(&state, 0), None);
+        assert_eq!(entry_at(&state, 1), None);
+    }
+
+    /// The confirm question stands whole or not at all, at 80 columns and at 40: while it fits the
+    /// list's rows every row of it stands and a key may send; where it does not fit, no row of it
+    /// stands and no key may send.
+    #[test]
+    fn the_confirm_text_stands_whole_or_not_at_all() {
+        let look = look();
+        let mut state = state_with("", 80);
+        if let Some(palette) = state.palette.as_mut() {
+            palette.confirm = Some((Verb::Run, BotId("digest".to_string())));
+        }
+        for width in [80, 40] {
+            assert!(confirm_shown(&state, &look, width), "{width}");
+            let drawn = rows(&state, &look, width);
+            assert_eq!(list_rows(&state), drawn.len(), "{width}");
+            assert_eq!(drawn.len(), 2, "{width}: the question and its command");
+            let said = drawn.iter().map(text).collect::<Vec<_>>().join("\n");
+            assert!(said.contains("Run digest?"), "{width}: {said}");
+            assert!(said.contains("bots run -- digest"), "{width}: {said}");
+            assert_eq!(
+                entry_at(&state, 0),
+                None,
+                "{width}: the question names no entry"
+            );
+        }
+        // A question too long for the list's rows stands none at all.
+        let mut long = state_with("", 40);
+        let bot = BotId(
+            "digest-with-a-name-that-is-far-too-long-to-hold-whole-in-five-rows-at-forty-columns"
+                .to_string(),
+        );
+        long.chat_view.bot = Some(bot.clone());
+        if let Some(palette) = long.palette.as_mut() {
+            palette.confirm = Some((Verb::Disable, bot));
+        }
+        assert!(!confirm_shown(&long, &look, 40));
+        assert!(rows(&long, &look, 40).is_empty());
+        assert_eq!(list_rows(&long), 0);
+        assert_eq!(entry_at(&long, 0), None);
+    }
+
+    /// A click on every drawn row means the entry drawn on it, and a row past the list means no
+    /// command.
+    #[test]
+    fn entry_at_agrees_with_rows_for_every_row() {
+        let mut state = state_with("", 80);
+        let look = look();
+        let total = crate::state::palette_listed(&state).len();
+        for selected in [0, 1, total / 2, total - 1] {
+            if let Some(palette) = state.palette.as_mut() {
+                palette.selected = selected;
+                palette.scroll = 0;
+            }
+            let entries = crate::state::palette_listed(&state);
+            let drawn = rows(&state, &look, 80);
+            for (row, line) in drawn.iter().enumerate() {
+                let at = entry_at(&state, row)
+                    .unwrap_or_else(|| panic!("{selected}/{row}: no entry for a drawn row"));
+                let name = entries[at].command.name();
+                assert!(
+                    text(line).contains(name),
+                    "{selected}/{row}: the click means {name}, not the drawn row {:?}",
+                    text(line)
+                );
+            }
+            assert_eq!(entry_at(&state, drawn.len()), None, "{selected}");
+            assert_eq!(entry_at(&state, usize::MAX), None, "{selected}");
+        }
+    }
+
+    /// The list draws nothing while the palette is closed or the page draws no composer.
+    #[test]
+    fn the_list_draws_nothing_where_the_page_draws_no_composer() {
+        let look = look();
+        let mut closed = state_with("", 80);
+        closed.palette = None;
+        assert_eq!(list_rows(&closed), 0);
+        assert!(rows(&closed, &look, 80).is_empty());
+        assert!(!confirm_shown(&closed, &look, 80));
+        assert_eq!(entry_at(&closed, 0), None);
+        // The palette open where no bot is shown, so the page draws no composer.
+        let mut no_bot = state_with("", 80);
+        no_bot.chat_view.bot = None;
+        assert_eq!(list_rows(&no_bot), 0);
+        assert!(rows(&no_bot, &look, 80).is_empty());
+        assert_eq!(entry_at(&no_bot, 0), None);
+    }
+}

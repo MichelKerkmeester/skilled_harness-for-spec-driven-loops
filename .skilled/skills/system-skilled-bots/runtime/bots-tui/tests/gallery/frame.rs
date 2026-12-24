@@ -15,7 +15,7 @@ use ratatui::widgets::Paragraph;
 use ratatui::Frame;
 
 use bots_tui::components::pane_frame::{paint, paint_open, Body, Composer};
-use bots_tui::components::{footer_keys, header, rule, sidebar, status_line, too_small};
+use bots_tui::components::{footer_keys, header, rule, status_line, too_small};
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::ExitKey;
 use bots_tui::model::{InboxItem, ItemState, ListenerRow};
@@ -24,7 +24,6 @@ use bots_tui::state::{
     ChatMode, ExitHint, Help, Overlay, Palette, Payload, Phase, Source, State, StatusLine,
 };
 use bots_tui::style::look::Look;
-use bots_tui::style::metrics::RULED_SIDEBAR_MIN;
 
 use crate::{chat_support, pane_support, Entry};
 
@@ -123,65 +122,55 @@ pub fn entries() -> Vec<Entry> {
                 look,
             )
         }),
-        // The column draws its own rectangle, which is the one the shell hands it beside the pane.
-        entry("sidebar", "four bots", 29, 35, |frame, area, look| {
-            let lines = sidebar::sidebar_lines(
+        // The bots list opens as a layer over the whole page: its title, a heading per group and
+        // one row per bot, with a waiting bot's question on the rows under it.
+        entry("sidebar", "four bots", 80, 24, |frame, area, look| {
+            let lines = bots_tui::screens::bot_panel::list_lines(
                 &sidebar_state(),
                 look,
-                Some("hello"),
                 usize::from(area.width),
                 usize::from(area.height),
             );
             frame.render_widget(Paragraph::new(lines), area);
         }),
-        // A bot whose run ended after the run last seen for it ends its first line with `new`.
-        entry("sidebar", "an unseen run", 29, 35, |frame, area, look| {
-            let lines = sidebar::sidebar_lines(
-                &unseen_state(),
+        // A bot whose run ended after the run last seen for it says `new` before its age, and the
+        // shown bot's row stands banded beside it, the way the list marks the bot the page shows.
+        entry("sidebar", "an unseen run", 80, 24, |frame, area, look| {
+            let mut state = unseen_state();
+            state.chat_view.bot = Some(BotId("hello".to_string()));
+            let lines = bots_tui::screens::bot_panel::list_lines(
+                &state,
                 look,
-                Some("hello"),
                 usize::from(area.width),
                 usize::from(area.height),
             );
             frame.render_widget(Paragraph::new(lines), area);
         }),
-        // The shell separates the column of bots from the pane beside it with a divider down every
-        // body row, and no component draws that line for itself, so this entry paints the column
-        // the way the shell does: the bots on the left and the line standing on the cell one blank
-        // column past their last one.
-        entry(
-            "sidebar",
-            "beside the pane",
-            140,
-            40,
-            |frame, area, look| {
-                let column = Rect::new(area.x, area.y, RULED_SIDEBAR_MIN, area.height);
-                let lines = sidebar::sidebar_lines(
-                    &sidebar_state(),
-                    look,
-                    Some("hello"),
-                    usize::from(column.width),
-                    usize::from(column.height),
-                );
-                frame.render_widget(Paragraph::new(lines), column);
-                let divider = column.x.saturating_add(column.width).saturating_add(1);
-                let glyph = look.glyph(|glyphs| glyphs.divider);
-                let style = look.role(|roles| roles.divider);
-                let buffer = frame.buffer_mut();
-                for row in 0..area.height {
-                    if let Some(cell) = buffer.cell_mut((divider, area.y.saturating_add(row))) {
-                        cell.set_symbol(glyph);
-                        cell.set_style(style);
-                    }
-                }
-            },
-        ),
+        // A question too long for one row wraps whole on the rows under its bot.
+        entry("sidebar", "a long question", 80, 24, |frame, area, look| {
+            let mut state = sidebar_state();
+            state.inbox.rows.push(InboxItem {
+                id: ItemId("long".to_string()),
+                bot_id: "nightly-report".to_string(),
+                question: "Which channel should the release announcements use, and should the discount line come before the tax line in the receipt mail template?".to_string(),
+                state: ItemState::Open,
+                at: "2026-11-25T21:12:04.000Z".to_string(),
+                ..InboxItem::default()
+            });
+            let lines = bots_tui::screens::bot_panel::list_lines(
+                &state,
+                look,
+                usize::from(area.width),
+                usize::from(area.height),
+            );
+            frame.render_widget(Paragraph::new(lines), area);
+        }),
         // A bot the checkout defines that never ran stands last with its idle mark.
         entry(
             "sidebar",
             "a bot that never ran",
-            29,
-            35,
+            80,
+            24,
             |frame, area, look| {
                 let mut state = sidebar_state();
                 state.status.rows.rows.push(bots_tui::model::StatusRow {
@@ -191,10 +180,9 @@ pub fn entries() -> Vec<Entry> {
                     state: "never-run".to_string(),
                     ..bots_tui::model::StatusRow::default()
                 });
-                let lines = sidebar::sidebar_lines(
+                let lines = bots_tui::screens::bot_panel::list_lines(
                     &state,
                     look,
-                    Some("hello"),
                     usize::from(area.width),
                     usize::from(area.height),
                 );
@@ -424,17 +412,6 @@ fn counts_on() -> State {
     state
 }
 
-/// The column of bots with every last run seen but the one of `archive`, which ended after the
-/// run last seen for it.
-fn unseen_state() -> State {
-    let mut state = sidebar_state();
-    bots_tui::state::baseline_seen(&mut state);
-    if let Some(entry) = state.seen_runs.iter_mut().find(|(bot, _)| bot == "archive") {
-        entry.1 = String::new();
-    }
-    state
-}
-
 /// The page with the next waiting question in front of it as the card, the way the next-waiting
 /// key leaves it.
 fn card_state() -> State {
@@ -446,12 +423,22 @@ fn card_state() -> State {
     );
     state
 }
-/// A state on one tab at a whole 140x40 frame whose status read names the fixture's four bots and
-/// whose inbox read holds the fixture's open items, so the column of bots is drawn beside the pane
-/// and the Inbox tab carries a count that widens its underline over the divider.
+/// A state at a whole 140x40 frame whose status read names the fixture's four bots and whose
+/// inbox read holds the fixture's open items, so the bots list draws real rows.
 fn sidebar_state() -> State {
     let mut state = pane_support::base(140, 40);
     pane_support::land(&mut state, Payload::Inbox(pane_support::inbox_fixture()));
+    state
+}
+
+/// The list of bots with every last run seen but the one of `archive`, which ended after the run
+/// last seen for it.
+fn unseen_state() -> State {
+    let mut state = sidebar_state();
+    bots_tui::state::baseline_seen(&mut state);
+    if let Some(entry) = state.seen_runs.iter_mut().find(|(bot, _)| bot == "archive") {
+        entry.1 = String::new();
+    }
     state
 }
 

@@ -113,6 +113,17 @@ pub const SHEET: Sheet = Sheet {
         box_running: tiers(DEFAULT, idx(237), hex("#34383a")),
         box_done: tiers(DEFAULT, idx(22), hex("#254131")),
         box_failed: tiers(DEFAULT, idx(52), hex("#5b282a")),
+        // The grounds of a diff's changed lines take Orca's row, gutter and changed-word
+        // colours. At 256 colours the nearest entries are greys nobody could tell apart, so the
+        // rows take the table's darkest green and red as the box grounds do, the changed words
+        // the next step up, where the code ink still reads, and the near-neutral gutters the
+        // nearest grey. No ground draws at sixteen colours, under mono or in an ASCII frame.
+        add_row: tiers(DEFAULT, idx(22), hex("#2c341f")),
+        add_gutter: tiers(DEFAULT, idx(234), hex("#212418")),
+        add_word: tiers(DEFAULT, idx(58), hex("#475c2f")),
+        del_row: tiers(DEFAULT, idx(52), hex("#37221f")),
+        del_gutter: tiers(DEFAULT, idx(234), hex("#271a18")),
+        del_word: tiers(DEFAULT, idx(88), hex("#5f352f")),
     },
 
     // Roles: the ink a part is drawn in, then its weights.
@@ -202,6 +213,14 @@ pub const SHEET: Sheet = Sheet {
         box_done: on_top().on(BoxDone),
         box_failed: on_top().on(BoxFailed),
         word_changed: on_top().reversed(),
+        // A diff ground patches the rows it lies under, so each keeps its own ink, as the box
+        // grounds do. None draws where no ground can draw.
+        add_row: on_top().on(AddRow),
+        add_gutter: on_top().on(AddGutter),
+        add_word: on_top().on(AddWord),
+        del_row: on_top().on(DelRow),
+        del_gutter: on_top().on(DelGutter),
+        del_word: on_top().on(DelWord),
     },
 
     // Glyphs: the glyph, then its --ascii stand-in.
@@ -297,6 +316,7 @@ pub const DARK: Sheet = SHEET;
 
 #[cfg(test)]
 mod tests {
+    use ratatui::style::Color;
     use unicode_width::UnicodeWidthStr;
 
     use super::{SHEET, THINKING, WORDS_MARK};
@@ -369,7 +389,7 @@ mod tests {
     }
 
     /// Every role line of the sheet with its name, so a sweep cannot miss one.
-    fn every_role() -> [(&'static str, Role); 70] {
+    fn every_role() -> [(&'static str, Role); 76] {
         let Roles {
             app_title,
             flag_failed,
@@ -441,6 +461,12 @@ mod tests {
             box_done,
             box_failed,
             word_changed,
+            add_row,
+            add_gutter,
+            add_word,
+            del_row,
+            del_gutter,
+            del_word,
         } = SHEET.roles;
         [
             ("app_title", app_title),
@@ -513,6 +539,12 @@ mod tests {
             ("box_done", box_done),
             ("box_failed", box_failed),
             ("word_changed", word_changed),
+            ("add_row", add_row),
+            ("add_gutter", add_gutter),
+            ("add_word", add_word),
+            ("del_row", del_row),
+            ("del_gutter", del_gutter),
+            ("del_word", del_word),
         ]
     }
 
@@ -819,6 +851,12 @@ mod tests {
             inks.box_running,
             inks.box_done,
             inks.box_failed,
+            inks.add_row,
+            inks.add_gutter,
+            inks.add_word,
+            inks.del_row,
+            inks.del_gutter,
+            inks.del_word,
         ] {
             for word in [
                 Color::Cyan,
@@ -871,5 +909,142 @@ mod tests {
         assert_eq!(ascii.fill(Surface::Selection), None);
         assert_eq!(ascii.focus_mark(), ">");
         assert_eq!(dark.focus_mark(), " ", "the band names the row, not a mark");
+    }
+
+    /// The channels of a 256-table index in the cube or the grey ramp, which is every index the
+    /// sheet's inks use, so a test can measure a colour the table holds. The first sixteen words
+    /// are the terminal's own palette and measure nothing here.
+    fn indexed_rgb(index: u8) -> (u8, u8, u8) {
+        const LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
+        match index {
+            16..=231 => {
+                let cube = index - 16;
+                (
+                    LEVELS[usize::from(cube / 36)],
+                    LEVELS[usize::from((cube / 6) % 6)],
+                    LEVELS[usize::from(cube % 6)],
+                )
+            }
+            232..=255 => {
+                let grey = 8 + (index - 232) * 10;
+                (grey, grey, grey)
+            }
+            _ => panic!("the first sixteen words are the terminal's own palette"),
+        }
+    }
+
+    /// The WCAG relative luminance of a colour the sheet holds, so a test can measure how well
+    /// text reads on a ground rather than eyeball it.
+    fn luminance(color: Color) -> f64 {
+        let channel = |value: u8| {
+            let s = f64::from(value) / 255.0;
+            if s <= 0.03928 {
+                s / 12.92
+            } else {
+                ((s + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        let (r, g, b) = match color {
+            Color::Rgb(r, g, b) => (r, g, b),
+            Color::Indexed(index) => indexed_rgb(index),
+            other => panic!("the sheet holds no {other:?} to measure"),
+        };
+        0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+    }
+
+    /// How well one colour reads on another: the WCAG contrast ratio, the measure the sheet
+    /// holds its inks at 4.5:1 on a fill by.
+    fn contrast(text: Color, ground: Color) -> f64 {
+        let (a, b) = (luminance(text), luminance(ground));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    /// Each ground of a diff's changed lines keeps its designed value, draws where a ground can
+    /// draw and holds text that reads on it. The code ink clears the page's 4.5:1 on all six
+    /// grounds at both rich tiers, the added ink reads on the added row, gutter and word, and
+    /// the error ink on the removed row and gutter. A changed word on a removed line draws in
+    /// the code ink, because the error ink measures under 4.5:1 on that ground. At sixteen
+    /// colours, under mono and in an ASCII frame no ground draws, as with the box grounds.
+    #[test]
+    fn diff_grounds_hold_text_that_reads_on_them() {
+        let inks = super::SHEET.colors;
+        for (name, ink, index, rgb) in [
+            ("add_row", inks.add_row, 22, (0x2c, 0x34, 0x1f)),
+            ("add_gutter", inks.add_gutter, 234, (0x21, 0x24, 0x18)),
+            ("add_word", inks.add_word, 58, (0x47, 0x5c, 0x2f)),
+            ("del_row", inks.del_row, 52, (0x37, 0x22, 0x1f)),
+            ("del_gutter", inks.del_gutter, 234, (0x27, 0x1a, 0x18)),
+            ("del_word", inks.del_word, 88, (0x5f, 0x35, 0x2f)),
+        ] {
+            assert_eq!(
+                ink.c16,
+                Color::Reset,
+                "{name} draws a ground at sixteen colours"
+            );
+            assert_eq!(ink.c256, Color::Indexed(index), "{name} at 256 colours");
+            assert_eq!(
+                ink.rgb,
+                Color::Rgb(rgb.0, rgb.1, rgb.2),
+                "{name} at truecolor"
+            );
+        }
+
+        for tier in [Tier::C256, Tier::Rgb] {
+            let look = Look::new(&SHEET, tier, false, false);
+            let code = look
+                .role(|roles| roles.code_number)
+                .fg
+                .expect("the code ink draws");
+            let added = look
+                .role(|roles| roles.code_added)
+                .fg
+                .expect("the added ink draws");
+            let error = look
+                .role(|roles| roles.code_removed)
+                .fg
+                .expect("the error ink draws");
+            let check = |name: &str, role: Role, text: &[Color]| {
+                let ground = look
+                    .ground(|_| role)
+                    .unwrap_or_else(|| panic!("{name} draws no ground at {tier:?}"));
+                let bg = ground
+                    .bg
+                    .unwrap_or_else(|| panic!("{name} carries no background at {tier:?}"));
+                for fg in text {
+                    let ratio = contrast(*fg, bg);
+                    assert!(
+                        ratio >= 4.5,
+                        "{name} at {tier:?}: text on it reads at {ratio:.2}:1, under the page's 4.5:1"
+                    );
+                }
+            };
+            check("add_row", SHEET.roles.add_row, &[code, added]);
+            check("add_gutter", SHEET.roles.add_gutter, &[code, added]);
+            check("add_word", SHEET.roles.add_word, &[code, added]);
+            check("del_row", SHEET.roles.del_row, &[code, error]);
+            check("del_gutter", SHEET.roles.del_gutter, &[code, error]);
+            check("del_word", SHEET.roles.del_word, &[code]);
+        }
+
+        for (tier, mono, ascii) in [
+            (Tier::C16, false, false),
+            (Tier::Rgb, true, false),
+            (Tier::Rgb, false, true),
+        ] {
+            let look = Look::new(&SHEET, tier, mono, ascii);
+            for (name, role) in [
+                ("add_row", SHEET.roles.add_row),
+                ("add_gutter", SHEET.roles.add_gutter),
+                ("add_word", SHEET.roles.add_word),
+                ("del_row", SHEET.roles.del_row),
+                ("del_gutter", SHEET.roles.del_gutter),
+                ("del_word", SHEET.roles.del_word),
+            ] {
+                assert!(
+                    look.ground(|_| role).is_none(),
+                    "{name} draws a ground at {tier:?} with mono {mono} and ascii {ascii}"
+                );
+            }
+        }
     }
 }

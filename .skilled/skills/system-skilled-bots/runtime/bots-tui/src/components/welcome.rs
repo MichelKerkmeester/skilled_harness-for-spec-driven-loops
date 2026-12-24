@@ -50,7 +50,7 @@ pub enum Form {
 pub enum Target {
     /// Focus the composer, as `Enter` at rest does.
     Focus,
-    /// Give the keys to the bots panel, as `Tab` does.
+    /// Open the bots list, as `Tab` does.
     Panel,
     /// Open help, as `?` does.
     Help,
@@ -185,7 +185,7 @@ fn key_lines(state: &State, form: &Form) -> Vec<(String, String, KeyTarget)> {
     let mut lines = vec![
         (
             "Tab".to_string(),
-            "bots panel".to_string(),
+            "bots list".to_string(),
             KeyTarget::One(Target::Panel),
         ),
         (
@@ -312,7 +312,7 @@ fn last_run(state: &State, bot: &str) -> Vec<(String, Kind)> {
     }
 }
 
-/// What the bot's last run produced: the words the bots panel draws on the bot's second line
+/// What the bot's last run produced: the words the bots list draws on the bot's second line
 /// past its group word, absent where the bot has no run or that line says nothing past its
 /// group word.
 fn run_summary(state: &State, look: &Look, bot: &str) -> Option<String> {
@@ -448,7 +448,7 @@ mod tests {
         assert!(drawn[2].contains("Upload timed out"), "{text:?}");
         for key in [
             "type + Enter",
-            "bots panel",
+            "bots list",
             "every key",
             "/ Ctrl+P",
             "click",

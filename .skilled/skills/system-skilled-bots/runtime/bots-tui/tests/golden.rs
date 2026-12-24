@@ -3986,7 +3986,7 @@ fn run_detail_failure_band_and_inks() {
     for y in [1, 25] {
         assert_eq!(frame[(1, y)].fg, Color::Rgb(0x3f, 0x3f, 0x46));
     }
-    assert_eq!(frame[(24, 9)].fg, Color::Rgb(0x10, 0xb9, 0x81));
+    assert_eq!(frame[(24, 9)].fg, Color::Rgb(0xb4, 0xfa, 0x72));
 
     for mode in [Mode::Ascii, Mode::Mono] {
         let opts = Options {

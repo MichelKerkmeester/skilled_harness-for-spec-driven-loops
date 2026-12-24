@@ -88,6 +88,8 @@ $ rg -n 'press_enter|fn unread|fn deadline' .skilled/skills/system-skilled-bots/
 - Fix the four faults the last review found on these screens
 - Fold the screen away and bring it back
 
+**Amended 2026-12-24.** The place above the input and the fold key reach files the first table left out. They are added below, and no safety check of a permission moves.
+
 ### Out of Scope
 
 - Several questions, checkboxes, notes and previews - they need new runtime fields and are later work
@@ -102,6 +104,13 @@ $ rg -n 'press_enter|fn unread|fn deadline' .skilled/skills/system-skilled-bots/
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | Modify | The rows of a question |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/overlay.rs` | Modify | Keys and hints |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/overlay.rs` | Modify | Fold and bring back |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/mod.rs` | Modify | The action of the fold key |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | Modify | Runs the fold action |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | Modify | The room of the question at the bottom |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs` | Modify | The page first, then the question over the input |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay/question_screen.rs` | Create | The rows of the new screen |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow/fold.rs` | Create | Fold and bring back |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/question_screen_frames.rs` | Create | The approved frames |
 | `.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md` | Modify | The notice of the question plugin |
 <!-- /ANCHOR:scope -->
 

@@ -1,0 +1,926 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Full Page Tests
+// ───────────────────────────────────────────────────────────────────
+
+//! The conversation as the whole page: every view opens by its key and by its slash command, the
+//! bots list opens over a half-written draft and gives it back, another bot's question names
+//! itself in the footer and moves nothing, a long status stands whole in the list, the marks of
+//! done, failed and waiting differ at both colour tiers, a long draft leaves the conversation in
+//! sight, and a click on take back lands on its drawn row.
+
+mod common;
+#[path = "chat/support.rs"]
+mod support;
+
+use ratatui::backend::TestBackend;
+use ratatui::Terminal;
+
+use bots_tui::components::sidebar::LIST_MARK_COLUMNS;
+use bots_tui::ids::{BotId, ItemId, Surface};
+use bots_tui::keys::{Action, Key};
+use bots_tui::model::{TimelineEntry, TimelinePayload};
+use bots_tui::screens;
+use bots_tui::screens::buttons::{button_at, buttons};
+use bots_tui::state::{Button, ChatMode, Effect, Msg, Payload, Read, Size, State};
+use bots_tui::style::look::Tier;
+use bots_tui::style::metrics::COMPOSER_MAX_ROWS;
+use bots_tui::update::update;
+use bots_tui::Options;
+
+use support::{base, draw_frame, inbox_items, land, land_chat, now, status_fixture};
+
+/// The read refusal that holds the composer, so no typed line can fix it and a letter on the page
+/// is not text.
+const HELD_READ: &str = "bots: chat --transcript --json exited 4: {\"version\":1,\"reason\":\"bot-unknown\",\"class\":null,\"detail\":\"hello\"}";
+
+/// The page at one size: the fixtures landed, the shown bot's questions taken off the inbox and
+/// its transcript read, so the conversation draws whole.
+fn page_state(cols: u16, rows: u16) -> State {
+    let mut state = base(cols, rows);
+    state.inbox.rows.retain(|item| item.bot_id != "hello");
+    land_chat(&mut state, "chat-transcript.json");
+    state
+}
+
+/// Types one slash command in the menu and presses Enter, as the loop does. The menu opens with
+/// its own key because `/` is text while a draft holds words.
+fn run_slash(state: &mut State, words: &str) {
+    update(state, Msg::Key(Key::Ctrl('p')));
+    assert!(state.palette.is_some(), "the menu opens for {words:?}");
+    for c in words.chars() {
+        update(state, Msg::Key(Key::Char(c)));
+    }
+    update(state, Msg::Key(Key::Enter));
+    assert!(state.palette.is_none(), "the menu closes after {words:?}");
+}
+
+/// The modifier key named the way the platform names it, as the footer names it.
+fn alt_key_name() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "Option+N"
+    } else {
+        "Alt+N"
+    }
+}
+
+/// One view of the page in the table below: the key that opens it, the slash command that opens
+/// the same, the state that says it is open, and the words only its frame draws. `key` is None
+/// where no key row opens the view, and `action` is what such a row would have to bind.
+struct View {
+    name: &'static str,
+    key: Option<Key>,
+    slash: &'static str,
+    action: Action,
+    open: fn(&State) -> bool,
+    word: &'static str,
+    /// A word of the view's own body, where the view draws more than its frame.
+    body_word: Option<&'static str>,
+}
+
+/// Every view of the page opens by its key and by its slash command, and draws a word only it
+/// draws. A view with only one of the two ways is a fault and says so here, not silently.
+#[test]
+fn every_view_opens_by_key_and_by_slash_command() {
+    let views = [
+        View {
+            name: "bots list",
+            key: Some(Key::Alt('s')),
+            slash: "bots",
+            action: Action::ToggleBotsList,
+            open: |state| state.list_open,
+            word: "NEEDS YOU",
+            body_word: None,
+        },
+        View {
+            name: "health",
+            key: Some(Key::Alt('e')),
+            slash: "health",
+            action: Action::OpenHealth,
+            open: |state| state.health.is_some(),
+            word: "Waits for your answer",
+            body_word: None,
+        },
+        View {
+            name: "help",
+            key: Some(Key::Char('?')),
+            slash: "help",
+            action: Action::OpenHelp,
+            open: |state| state.help.is_some(),
+            word: "All keys here",
+            body_word: None,
+        },
+        View {
+            name: "steps",
+            key: Some(Key::Ctrl('t')),
+            slash: "steps",
+            action: Action::OpenLive,
+            open: |state| state.live.is_some(),
+            word: "Reading the steps.",
+            body_word: None,
+        },
+        View {
+            name: "permissions",
+            key: None,
+            slash: "permissions",
+            action: Action::OpenPermissions,
+            open: |state| state.permissions.is_some(),
+            word: "A permission skips a question",
+            body_word: None,
+        },
+        View {
+            name: "fields",
+            key: Some(Key::Char('d')),
+            slash: "fields",
+            action: Action::OpenDetail,
+            open: |state| state.chat_detail,
+            word: "default bot",
+            body_word: None,
+        },
+        View {
+            name: "waiting questions",
+            key: Some(Key::Ctrl('n')),
+            slash: "answer",
+            action: Action::NextNeedsYou,
+            open: |state| state.overlay.is_some(),
+            word: "digest asks",
+            body_word: None,
+        },
+        View {
+            name: "viewer",
+            key: Some(Key::Ctrl('o')),
+            slash: "transcript",
+            action: Action::OpenViewer,
+            open: |state| state.viewer.is_some(),
+            word: "Esc/Ctrl+O close",
+            // The viewer reads the whole transcript full screen, so a turn of it must draw.
+            body_word: Some("what changed on main"),
+        },
+    ];
+    let mut faults: Vec<String> = Vec::new();
+    for view in &views {
+        // A view with no key opens only by its slash command: the key table must say so.
+        if view.key.is_none() && !bots_tui::keys::rows().any(|row| row.action == view.action) {
+            faults.push(format!(
+                "{}: no key row binds {:?}; only the menu entry /{} opens it",
+                view.name, view.action, view.slash
+            ));
+        }
+        for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+            for way in ["key", "slash"] {
+                let mut state = page_state(cols, rows);
+                match (way, view.key) {
+                    ("key", Some(key)) => {
+                        if view.name == "fields" {
+                            // A letter on the page is text, so the fields open by their key only
+                            // where no message can be typed: the composer held by a refused read.
+                            state.chat.error = Some(HELD_READ.to_string());
+                        }
+                        update(&mut state, Msg::Key(key));
+                    }
+                    ("key", None) => continue,
+                    _ => run_slash(&mut state, view.slash),
+                }
+                if !(view.open)(&state) {
+                    faults.push(format!(
+                        "{}: {cols}x{rows}: the {way} way did not open it",
+                        view.name
+                    ));
+                    continue;
+                }
+                let drawn = draw_frame(&state, cols, rows).join("\n");
+                if !drawn.contains(view.word) {
+                    faults.push(format!(
+                        "{}: {cols}x{rows}: the {way} way opens it but no {:?} draws:\n{drawn}",
+                        view.name, view.word
+                    ));
+                }
+                if let Some(word) = view.body_word {
+                    if !drawn.contains(word) {
+                        faults.push(format!(
+                            "{}: {cols}x{rows}: the {way} way opens it but its body draws no {word:?}:\n{drawn}",
+                            view.name
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        faults.is_empty(),
+        "views that do not open both ways or do not draw their own words:\n{}",
+        faults.join("\n")
+    );
+}
+
+/// The bots list opens over a half-written draft by Alt+S and by /bots, and Esc gives the draft,
+/// the caret, the scroll and the typing mode back unchanged.
+#[test]
+fn the_list_opens_both_ways_over_a_draft_and_gives_it_back() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        for way in ["key", "slash"] {
+            let mut state = page_state(cols, rows);
+            update(&mut state, Msg::Key(Key::Enter));
+            for c in "half a thought".chars() {
+                update(&mut state, Msg::Key(Key::Char(c)));
+            }
+            // A scrolled window, so the scroll has a value that could be lost.
+            state.chat_view.scroll_from_bottom = 2;
+            let draft = state.chat_view.draft.clone();
+            let caret = state.chat_view.caret;
+            let mode = state.chat_view.mode;
+            let scroll = state.chat_view.scroll_from_bottom;
+            let zone = state.zone;
+            match way {
+                "key" => {
+                    update(&mut state, Msg::Key(Key::Alt('s')));
+                }
+                _ => {
+                    update(&mut state, Msg::Key(Key::Ctrl('p')));
+                    assert!(state.palette.is_some(), "{cols}x{rows}: the menu opens");
+                    // The menu keeps the half-written draft while it stands.
+                    assert_eq!(
+                        state.chat_view.draft, draft,
+                        "{cols}x{rows}: the menu took the draft"
+                    );
+                    for c in "bots".chars() {
+                        update(&mut state, Msg::Key(Key::Char(c)));
+                    }
+                    update(&mut state, Msg::Key(Key::Enter));
+                    assert!(state.palette.is_none(), "{cols}x{rows}: the menu closes");
+                }
+            }
+            assert!(
+                state.list_open,
+                "{cols}x{rows}: the {way} way did not open the list"
+            );
+            assert_eq!(
+                state.chat_view.draft, draft,
+                "{cols}x{rows}: the open list took the draft"
+            );
+            update(&mut state, Msg::Key(Key::Esc));
+            assert!(
+                !state.list_open,
+                "{cols}x{rows}: Esc did not close the list"
+            );
+            assert_eq!(
+                state.chat_view.draft, draft,
+                "{cols}x{rows}: the draft changed"
+            );
+            assert_eq!(
+                state.chat_view.caret, caret,
+                "{cols}x{rows}: the caret moved"
+            );
+            assert_eq!(
+                state.chat_view.mode, mode,
+                "{cols}x{rows}: the mode changed"
+            );
+            assert_eq!(
+                state.chat_view.scroll_from_bottom, scroll,
+                "{cols}x{rows}: the scroll moved"
+            );
+            assert_eq!(state.zone, zone, "{cols}x{rows}: the zone changed");
+        }
+    }
+}
+
+/// A question of another bot lands while a draft is half written: the footer names that bot with
+/// /bots and its Option key, and the draft, caret, mode, zone and shown bot do not move. While
+/// the list is open the cue is not drawn.
+#[test]
+fn another_bots_question_shows_in_the_footer_and_moves_nothing() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let mut state = page_state(cols, rows);
+        // Nobody else waits yet.
+        state.inbox.rows.retain(|item| item.bot_id != "digest");
+        update(&mut state, Msg::Key(Key::Enter));
+        for c in "half a thought".chars() {
+            update(&mut state, Msg::Key(Key::Char(c)));
+        }
+        let before = draw_frame(&state, cols, rows);
+        assert!(
+            !before.iter().any(|row| row.contains("/bots or")),
+            "{cols}x{rows}: a cue draws before any other bot waits:\n{}",
+            before.join("\n")
+        );
+        let draft = state.chat_view.draft.clone();
+        let caret = state.chat_view.caret;
+        let mode = state.chat_view.mode;
+        let zone = state.zone;
+        let bot = state.chat_view.bot.clone();
+        // The question of another bot lands, as the next read brings it.
+        land(&mut state, Surface::Inbox, Payload::Inbox(inbox_items()));
+        let after = draw_frame(&state, cols, rows);
+        let line = after
+            .iter()
+            .find(|row| row.contains("/bots or"))
+            .unwrap_or_else(|| {
+                panic!(
+                    "{cols}x{rows}: no footer line names the waiting bot:\n{}",
+                    after.join("\n")
+                )
+            });
+        assert!(
+            line.contains("digest"),
+            "{cols}x{rows}: the cue names no bot: {line:?}"
+        );
+        assert!(
+            line.contains("needs you"),
+            "{cols}x{rows}: the cue says no need: {line:?}"
+        );
+        assert!(
+            line.contains(alt_key_name()),
+            "{cols}x{rows}: the cue names no Option key: {line:?}"
+        );
+        assert_eq!(
+            state.chat_view.draft, draft,
+            "{cols}x{rows}: the draft changed"
+        );
+        assert_eq!(
+            state.chat_view.caret, caret,
+            "{cols}x{rows}: the caret moved"
+        );
+        assert_eq!(
+            state.chat_view.mode, mode,
+            "{cols}x{rows}: the mode changed"
+        );
+        assert_eq!(state.zone, zone, "{cols}x{rows}: the zone changed");
+        assert_eq!(
+            state.chat_view.bot, bot,
+            "{cols}x{rows}: the shown bot changed"
+        );
+        // While the list is open it covers the whole terminal, so the cue is not drawn.
+        update(&mut state, Msg::Key(Key::Alt('s')));
+        assert!(state.list_open, "{cols}x{rows}: the list did not open");
+        let listed = draw_frame(&state, cols, rows);
+        assert!(
+            !listed.iter().any(|row| row.contains("/bots or")),
+            "{cols}x{rows}: the cue draws while the list is open:\n{}",
+            listed.join("\n")
+        );
+    }
+}
+
+/// A waiting bot whose question is long: the list wraps the whole question on the rows under the
+/// bot's own row, no row cuts it with an ellipsis, and the footer cue is not drawn while the
+/// list is open.
+#[test]
+fn a_long_status_stands_whole_in_the_list() {
+    const LONG: &str = "Which channel should the nightly report go to when the primary channel is down and the secondary channel has also failed?";
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let mut state = page_state(cols, rows);
+        for item in state.inbox.rows.iter_mut() {
+            if item.bot_id == "digest" {
+                item.question = LONG.to_string();
+            }
+        }
+        update(&mut state, Msg::Key(Key::Alt('s')));
+        assert!(state.list_open, "{cols}x{rows}: the list did not open");
+        let drawn = draw_frame(&state, cols, rows);
+        let joined = drawn.join("\n");
+        // The bot's own row stands with its name, its status words and its age.
+        let main = drawn
+            .iter()
+            .find(|row| row.contains("digest") && row.contains("Needs you"))
+            .unwrap_or_else(|| panic!("{cols}x{rows}: no row holds the waiting bot:\n{joined}"));
+        assert!(
+            !main.contains('…') && !main.contains("..."),
+            "{cols}x{rows}: the bot's row is cut: {main:?}"
+        );
+        // The question wraps to rows of its own and every word of it stands.
+        let question_rows: Vec<&String> = drawn
+            .iter()
+            .filter(|row| {
+                row.contains("channel") || row.contains("secondary") || row.contains("failed?")
+            })
+            .collect();
+        assert!(
+            question_rows.len() > 1,
+            "{cols}x{rows}: the long question does not wrap to several rows:\n{joined}"
+        );
+        for row in &drawn {
+            assert!(
+                !row.contains('…') && !row.contains("..."),
+                "{cols}x{rows}: a row cuts the status with an ellipsis: {row:?}"
+            );
+        }
+        for word in [
+            "Which",
+            "channel",
+            "nightly",
+            "primary",
+            "secondary",
+            "failed?",
+        ] {
+            assert!(
+                joined.contains(word),
+                "{cols}x{rows}: the word {word:?} of the question is not drawn:\n{joined}"
+            );
+        }
+        // The footer cue is not drawn while the list is open.
+        assert!(
+            !joined.contains("/bots or"),
+            "{cols}x{rows}: the cue draws while the list is open:\n{joined}"
+        );
+    }
+}
+
+/// A done, a failed and a waiting bot stand in one list, drawn at 256 colours and at 16: the
+/// mark cell of each bot's row carries a different glyph and a different colour at both tiers,
+/// so the three states never read as one.
+#[test]
+fn done_failed_and_waiting_differ_with_256_and_16_colours() {
+    // Three bots: archive done (a benign exit), nightly-report failed, digest waiting.
+    let mut status = status_fixture();
+    status.rows.retain(|row| {
+        row.kind == "bot" && ["archive", "digest", "nightly-report"].contains(&row.bot_id.as_str())
+    });
+    for row in status.rows.iter_mut() {
+        if row.bot_id == "archive" {
+            if let Some(run) = row.last_run.as_mut() {
+                run.exit_reason = Some("success".to_string());
+                run.exit_class = None;
+            }
+        }
+    }
+    let mut state = State {
+        size: Size { cols: 80, rows: 24 },
+        now: now(),
+        ..State::default()
+    };
+    land(&mut state, Surface::Status, Payload::Status(status));
+    land(&mut state, Surface::Inbox, Payload::Inbox(inbox_items()));
+    state.chat_view.bot = Some(BotId("digest".to_string()));
+    update(&mut state, Msg::Key(Key::Alt('s')));
+    assert!(state.list_open, "the list did not open");
+    for tier in [Tier::C256, Tier::C16] {
+        let options = Options {
+            tier,
+            ..Options::default()
+        };
+        let mut terminal =
+            Terminal::new(TestBackend::new(80, 24)).expect("the test terminal opens");
+        terminal
+            .draw(|frame| screens::draw(frame, &state, &options))
+            .expect("the frame draws");
+        let buffer = terminal.backend().buffer();
+        let drawn: Vec<String> = (0..24)
+            .map(|y| (0..80).map(|x| buffer[(x, y)].symbol()).collect())
+            .collect();
+        // The state mark stands in the mark columns of each bot's own row.
+        let column = u16::try_from(LIST_MARK_COLUMNS - 2).expect("the mark column fits");
+        let mut marks: Vec<(&str, String, ratatui::style::Color)> = Vec::new();
+        for bot in ["archive", "digest", "nightly-report"] {
+            let at = drawn
+                .iter()
+                .position(|row| row.contains(bot))
+                .unwrap_or_else(|| panic!("{tier:?}: no row holds {bot}:\n{}", drawn.join("\n")));
+            let cell = &buffer[(column, at as u16)];
+            marks.push((bot, cell.symbol().to_string(), cell.fg));
+        }
+        // The glyphs differ pairwise, and so do the colours they draw in.
+        for (index, (bot, glyph, colour)) in marks.iter().enumerate() {
+            for (other, other_glyph, other_colour) in marks.iter().skip(index + 1) {
+                assert_ne!(
+                    glyph, other_glyph,
+                    "{tier:?}: {bot} and {other} draw the same mark {glyph:?}"
+                );
+                assert_ne!(
+                    colour, other_colour,
+                    "{tier:?}: {bot} and {other} draw the same colour {colour:?}"
+                );
+            }
+        }
+    }
+}
+
+/// A draft of twenty lines draws at most the composer's own rows, the caret's row is among them,
+/// and the transcript keeps its rows above the input.
+#[test]
+fn a_long_draft_leaves_the_conversation_in_sight() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        for caret_line in [1usize, 20] {
+            let mut state = page_state(cols, rows);
+            state.chat_view.mode = ChatMode::Typing;
+            state.chat_view.draft = (1..=20)
+                .map(|n| format!("line {n}"))
+                .collect::<Vec<_>>()
+                .join("\n");
+            // The caret at the first cell of the given draft line.
+            let mut caret = 0usize;
+            for (at, part) in state.chat_view.draft.split('\n').enumerate() {
+                if at == caret_line - 1 {
+                    break;
+                }
+                caret += part.chars().count() + 1;
+            }
+            state.chat_view.caret = caret;
+            let mut terminal =
+                Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
+            terminal
+                .draw(|frame| screens::draw(frame, &state, &Options::default()))
+                .expect("the frame draws");
+            let backend = terminal.backend();
+            let buffer = backend.buffer();
+            let drawn: Vec<String> = (0..rows)
+                .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
+                .collect();
+            // At most the composer's own rows of the draft draw.
+            let draft_rows = drawn.iter().filter(|row| row.contains("line ")).count();
+            assert!(
+                (1..=COMPOSER_MAX_ROWS).contains(&draft_rows),
+                "{cols}x{rows}: {draft_rows} draft rows draw, at most {COMPOSER_MAX_ROWS} may:\n{}",
+                drawn.join("\n")
+            );
+            // The caret's row is among them.
+            assert!(
+                backend.cursor_visible(),
+                "{cols}x{rows}: caret on line {caret_line}: the caret is hidden"
+            );
+            let position = backend.cursor_position();
+            let row: String = (0..cols)
+                .map(|x| buffer[(x, position.y)].symbol())
+                .collect();
+            assert!(
+                row.trim_end().ends_with(&format!("line {caret_line}")),
+                "{cols}x{rows}: caret on line {caret_line}: the cursor row reads {row:?}"
+            );
+            // The transcript keeps its rows above the input.
+            let transcript_at = drawn
+                .iter()
+                .position(|row| row.contains("Three merges"))
+                .unwrap_or_else(|| {
+                    panic!(
+                        "{cols}x{rows}: no transcript row draws above the input:\n{}",
+                        drawn.join("\n")
+                    )
+                });
+            let input_at = drawn
+                .iter()
+                .position(|row| row.contains("line "))
+                .expect("a draft row draws");
+            assert!(
+                transcript_at < input_at,
+                "{cols}x{rows}: the transcript stands below the input:\n{}",
+                drawn.join("\n")
+            );
+        }
+    }
+}
+
+/// A page with an answer whose run still waits draws its way back in words; the button list names
+/// the TakeBack button on exactly the row and the cells those words stand in.
+#[test]
+fn a_click_on_take_back_lands_on_its_drawn_row() {
+    // One answered question on the shown bot's timeline, answered by the operator a moment ago.
+    let item = serde_json::json!({
+        "at": "2026-11-25T21:12:04.000Z", "kind": "item", "itemKind": null, "id": "d",
+        "state": "answered",
+        "question": "Delete last year's build folders?",
+        "asks": "approval", "asked": "Delete last year's build folders?",
+        "args": {"command": "rm -r dist/2025-*"},
+        "expiresAt": "2026-11-26T01:00:00.000Z",
+        "answer": {"text": "approve", "by": "sam", "scope": "once", "surface": "terminal",
+            "answeredAt": "2026-11-25T21:14:04.000Z"}
+    });
+    let entry: TimelineEntry = serde_json::from_value(item).expect("an answered item parses");
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let mut state = page_state(cols, rows);
+        state.timelines.generation += 1;
+        let generation = state.timelines.generation;
+        update(
+            &mut state,
+            Msg::Shown {
+                bot: BotId("hello".to_string()),
+                generation,
+                outcome: Ok(Read {
+                    payload: Payload::Timeline(TimelinePayload {
+                        version: 1,
+                        bot_id: "hello".to_string(),
+                        transcript: "ok".to_string(),
+                        runs: "ok".to_string(),
+                        items: "ok".to_string(),
+                        truncated: false,
+                        entries: vec![entry.clone()],
+                    }),
+                    warning: None,
+                }),
+            },
+        );
+        state.timelines.operator = Some("sam".to_string());
+        // The run the answer waits for has not started, so the way back stands.
+        for row in state.status.rows.rows.iter_mut() {
+            if row.bot_id == "hello" {
+                row.resume_pending = true;
+            }
+        }
+        state.mouse = true;
+        assert!(
+            state.take_back_offer().is_some(),
+            "{cols}x{rows}: no answer can be taken back"
+        );
+        let drawn = draw_frame(&state, cols, rows);
+        // The drawn words of the way back.
+        let (at, row) = drawn
+            .iter()
+            .enumerate()
+            .find(|(_, row)| row.contains("Take back"))
+            .unwrap_or_else(|| {
+                panic!(
+                    "{cols}x{rows}: no row draws the way back:\n{}",
+                    drawn.join("\n")
+                )
+            });
+        let cells: Vec<char> = row.chars().collect();
+        // The button list names the TakeBack button on exactly that row and those cells.
+        let found: Vec<(Button, ratatui::layout::Rect)> = buttons(&state)
+            .into_iter()
+            .filter(|(button, _)| matches!(button, Button::TakeBack(_)))
+            .collect();
+        assert_eq!(
+            found.len(),
+            1,
+            "{cols}x{rows}: expected one TakeBack button, found {}",
+            found.len()
+        );
+        let (button, rect) = &found[0];
+        let Button::TakeBack(id) = button else {
+            unreachable!()
+        };
+        assert_eq!(
+            id,
+            &ItemId("d".to_string()),
+            "{cols}x{rows}: the button names another item"
+        );
+        assert_eq!(
+            rect.y as usize, at,
+            "{cols}x{rows}: the button stands on row {}, the words on row {at}",
+            rect.y
+        );
+        let under: String = (rect.x..rect.x + rect.width)
+            .map(|x| cells.get(x as usize).copied().unwrap_or(' '))
+            .collect();
+        assert!(
+            under.contains("Take back"),
+            "{cols}x{rows}: the cells under the button read {under:?}, not the drawn words"
+        );
+        // No cell outside the button carries the words, and the phrase starts at its first cell.
+        let outside: String = cells
+            .iter()
+            .enumerate()
+            .filter(|(x, _)| *x < rect.x as usize || *x >= (rect.x + rect.width) as usize)
+            .map(|(_, c)| c)
+            .collect();
+        assert!(
+            !outside.contains("Take back"),
+            "{cols}x{rows}: the words stand outside the button's cells: {outside:?}"
+        );
+        if rect.x > 0 {
+            assert_eq!(
+                cells.get(rect.x as usize - 1),
+                Some(&' '),
+                "{cols}x{rows}: the words begin before the button's first cell"
+            );
+        }
+        // A click on the first cell of the words lands on the button.
+        assert_eq!(
+            button_at(&state, rect.x, rect.y),
+            Some(button.clone()),
+            "{cols}x{rows}: a click on the words lands on nothing"
+        );
+    }
+}
+
+/// Types a half-written draft on the shown bot's page, so the message box holds the keys.
+fn typing_draft(state: &mut State, words: &str) {
+    update(state, Msg::Key(Key::Enter));
+    for c in words.chars() {
+        update(state, Msg::Key(Key::Char(c)));
+    }
+    assert_eq!(
+        state.chat_view.mode,
+        ChatMode::Typing,
+        "the message box does not hold the keys"
+    );
+    assert_eq!(state.chat_view.draft, words);
+}
+
+/// Says a whole frame has drawn since the last key, which is what clears the `Enter` guard:
+/// the loop drops the guard once a frame has shown what `Enter` does now.
+fn drew_a_frame(state: &mut State) {
+    state.footer_unseen = false;
+}
+
+/// An `Enter` that lands in the same frame as the key closing a layer over a half-written
+/// draft sends nothing and keeps the draft: the frame still on the screen showed the layer,
+/// so the `Enter` was meant for it and not for the page underneath. Once a whole frame has
+/// drawn, the same `Enter` sends.
+#[test]
+fn an_enter_with_the_closing_key_in_one_frame_sends_nothing_until_a_frame_is_drawn() {
+    // Each way a layer closes back onto the typing page: the list by Esc, by Tab and by
+    // Alt+S, the menu by Esc, and the permissions page by Esc.
+    let ways: [(&str, Key, Key); 5] = [
+        ("the list by Esc", Key::Alt('s'), Key::Esc),
+        ("the list by Tab", Key::Alt('s'), Key::Tab),
+        ("the list by Alt+S", Key::Alt('s'), Key::Alt('s')),
+        ("the menu by Esc", Key::Ctrl('p'), Key::Esc),
+        ("the permissions page by Esc", Key::Alt('p'), Key::Esc),
+    ];
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        for (name, open, close) in ways {
+            let mut state = page_state(cols, rows);
+            typing_draft(&mut state, "half a thought");
+            update(&mut state, Msg::Key(open));
+            // A whole frame draws between the open and the close, so only the close can be
+            // what the `Enter` below waits on.
+            drew_a_frame(&mut state);
+            update(&mut state, Msg::Key(close));
+            assert_eq!(
+                state.chat_view.mode,
+                ChatMode::Typing,
+                "{cols}x{rows} {name} changed the mode"
+            );
+            let effects = update(&mut state, Msg::Key(Key::Enter));
+            assert!(
+                !effects.iter().any(|effect| matches!(
+                    effect,
+                    Effect::ChatSend { .. } | Effect::ChatSendTo { .. }
+                )),
+                "{cols}x{rows} {name}: the Enter sent the draft: {effects:?}"
+            );
+            assert!(
+                state.chat_view.sending.is_none(),
+                "{cols}x{rows} {name}: a send started"
+            );
+            assert!(
+                state.chat_view.queued.is_none(),
+                "{cols}x{rows} {name}: a line queued"
+            );
+            assert_eq!(
+                state.chat_view.draft, "half a thought",
+                "{cols}x{rows} {name}: the draft moved"
+            );
+            // Once a whole frame has drawn, the same `Enter` sends the draft.
+            drew_a_frame(&mut state);
+            let effects = update(&mut state, Msg::Key(Key::Enter));
+            assert!(
+                effects
+                    .iter()
+                    .any(|effect| matches!(effect, Effect::ChatSend { .. })),
+                "{cols}x{rows} {name}: the Enter after a drawn frame did not send: {effects:?}"
+            );
+        }
+    }
+}
+
+/// An `Enter` that lands in the same frame as the key opening the list over a half-written
+/// draft acts on nothing: the frame still on the screen showed the message box, where the
+/// `Enter` meant a send, so it drops until a whole frame has drawn and shown the list.
+#[test]
+fn an_enter_with_the_opening_key_in_one_frame_acts_on_nothing() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let mut state = page_state(cols, rows);
+        typing_draft(&mut state, "half a thought");
+        update(&mut state, Msg::Key(Key::Alt('s')));
+        assert!(state.list_open, "{cols}x{rows}: the list did not open");
+        let effects = update(&mut state, Msg::Key(Key::Enter));
+        assert!(
+            state.list_open,
+            "{cols}x{rows}: the Enter left the list and opened a bot's page"
+        );
+        assert!(
+            !effects.iter().any(|effect| matches!(
+                effect,
+                Effect::ChatSend { .. } | Effect::ChatSendTo { .. }
+            )),
+            "{cols}x{rows}: the Enter sent the draft: {effects:?}"
+        );
+        assert_eq!(
+            state.chat_view.draft, "half a thought",
+            "{cols}x{rows}: the draft moved"
+        );
+        // Once a whole frame has drawn, the same `Enter` opens the picked bot's page, as the
+        // list's own key row labels it.
+        drew_a_frame(&mut state);
+        update(&mut state, Msg::Key(Key::Enter));
+        assert!(
+            !state.list_open,
+            "{cols}x{rows}: the Enter after a drawn frame did not open the page"
+        );
+    }
+}
+
+/// A line held during a send waits for the same frame: an `Enter` that lands in the same
+/// frame as the key closing the list over the typing page queues nothing, and once a whole
+/// frame has drawn the same `Enter` queues the line.
+#[test]
+fn a_queued_line_waits_for_a_frame_after_the_list_closes() {
+    let mut state = page_state(80, 24);
+    typing_draft(&mut state, "first line");
+    let effects = update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::ChatSend { .. })),
+        "the first line did not send: {effects:?}"
+    );
+    assert!(state.chat_view.sending.is_some(), "no send is out");
+    // A second line typed while the first send is out.
+    for c in "second line".chars() {
+        update(&mut state, Msg::Key(Key::Char(c)));
+    }
+    assert_eq!(state.chat_view.draft, "second line");
+    update(&mut state, Msg::Key(Key::Alt('s')));
+    assert!(state.list_open, "the list did not open during the send");
+    // A whole frame draws between the open and the close, so only the close guards.
+    drew_a_frame(&mut state);
+    update(&mut state, Msg::Key(Key::Esc));
+    assert!(!state.list_open, "Esc did not close the list");
+    let effects = update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        state.chat_view.queued.is_none(),
+        "the Enter queued the line in the same frame as the close: {effects:?}"
+    );
+    assert_eq!(state.chat_view.draft, "second line", "the draft moved");
+    // Once a whole frame has drawn, the same `Enter` queues the line.
+    drew_a_frame(&mut state);
+    update(&mut state, Msg::Key(Key::Enter));
+    assert_eq!(
+        state
+            .chat_view
+            .queued
+            .as_ref()
+            .map(|queued| queued.text.as_str()),
+        Some("second line"),
+        "the Enter after a drawn frame did not queue the line"
+    );
+}
+
+/// Walking the list over a page whose message box holds the keys is a preview: no tab opens
+/// for a bot the walk passes, and the draft stays on the page it was written on, with its
+/// typing mode.
+#[test]
+fn walking_the_list_over_a_typing_page_opens_no_tab_and_keeps_the_draft() {
+    let mut state = page_state(80, 24);
+    typing_draft(&mut state, "half a thought");
+    let tabs_before = state.tabs.open.clone();
+    let shown = state.chat_view.bot.clone();
+    update(&mut state, Msg::Key(Key::Alt('s')));
+    assert!(state.list_open, "the list did not open");
+    update(&mut state, Msg::Key(Key::Down));
+    assert_ne!(
+        state.chat_view.bot, shown,
+        "the first step did not move to another bot"
+    );
+    for step in 2..=3 {
+        update(&mut state, Msg::Key(Key::Down));
+        assert!(state.list_open, "step {step}: the walk closed the list");
+        assert_eq!(
+            state.tabs.open, tabs_before,
+            "step {step}: the walk opened a tab for a bot passed"
+        );
+    }
+    // The draft survives the walk: on the page it was written on, kept for its bot, or
+    // back on the page if the walk returned to it.
+    let kept = state
+        .tabs
+        .pages
+        .iter()
+        .find(|(bot, _)| bot.0 == "hello")
+        .map(|(_, page)| (page.draft.as_str(), page.mode));
+    let live = (state.chat_view.draft.as_str(), state.chat_view.mode);
+    assert!(
+        kept == Some(("half a thought", ChatMode::Typing))
+            || live == ("half a thought", ChatMode::Typing),
+        "the draft was lost: kept {kept:?}, live {live:?}"
+    );
+}
+
+/// A click that closes a layer guards the page as a key does: the `Enter` pressed before the page
+/// stood on the screen again sends nothing.
+#[test]
+fn an_enter_right_after_a_click_closed_the_menu_sends_nothing() {
+    let mut state = page_state(120, 40);
+    state.mouse = true;
+    typing_draft(&mut state, "half a thought");
+    update(&mut state, Msg::Key(Key::Ctrl('p')));
+    drew_a_frame(&mut state);
+    let panel = bots_tui::layout::palette::menu_panel(&state).expect("the menu draws a panel");
+    assert!(panel.y > 0, "no row stands above the menu");
+    let (column, row) = (panel.x, panel.y - 1);
+    update(&mut state, Msg::Click { column, row });
+    assert!(
+        state.palette.is_none(),
+        "the click beside the menu left it open"
+    );
+    let effects = update(&mut state, Msg::Key(Key::Enter));
+    assert!(effects.is_empty(), "the Enter acted: {effects:?}");
+    assert_eq!(state.chat_view.draft, "half a thought");
+    drew_a_frame(&mut state);
+    let effects = update(&mut state, Msg::Key(Key::Enter));
+    assert!(
+        effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::ChatSend { .. })),
+        "the Enter after a drawn frame did not send: {effects:?}"
+    );
+}

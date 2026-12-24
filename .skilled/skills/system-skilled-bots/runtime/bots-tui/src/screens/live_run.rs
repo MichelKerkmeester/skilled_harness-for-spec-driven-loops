@@ -32,7 +32,7 @@ use crate::state::{
     RunStanding, RunStep, State, StepLine, StepLineKind,
 };
 use crate::style::look::{Look, Tier};
-use crate::style::metrics::{LIVE_PANEL_FROM, RULED_SIDEBAR_FROM};
+use crate::style::metrics::{LIVE_PANEL_FROM, NARROW_BELOW};
 use crate::style::sheet::SHEET;
 use crate::text::age::{day_month, local_clock};
 use crate::text::{count, printable, tail_within};
@@ -721,7 +721,7 @@ fn news(state: &State, live: &LiveView, look: &Look) -> Option<String> {
         .unwrap_or(usize::MAX)
         .saturating_sub(silent.count());
     let down = look.glyph(|glyphs| glyphs.arrow_down);
-    let words = match state.size.cols < RULED_SIDEBAR_FROM {
+    let words = match state.size.cols < NARROW_BELOW {
         true => format!("{new} new"),
         false => count(new, "new step", "new steps"),
     };
@@ -733,7 +733,7 @@ fn news(state: &State, live: &LiveView, look: &Look) -> Option<String> {
 fn follow_words(state: &State, live: &LiveView) -> Option<&'static str> {
     let steps = &state.steps;
     live.pick()?;
-    let narrow = state.size.cols < RULED_SIDEBAR_FROM;
+    let narrow = state.size.cols < NARROW_BELOW;
     let asked = steps.end.as_ref().and_then(|end| end.outcome.as_deref());
     if asked == Some("awaiting-decision") || steps.failing {
         return None;

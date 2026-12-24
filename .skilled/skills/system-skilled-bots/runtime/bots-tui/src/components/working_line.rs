@@ -155,7 +155,7 @@ mod tests {
         state.timelines.stop_asks = Some("hello".to_string());
         assert_eq!(
             words(&line(&state, &look, 52)),
-            "21:14  Stop hello? This ends its run."
+            "21:14  Stop hello?  Enter Stop  Esc Keep"
         );
         assert_eq!(words(&line(&state, &look, 30)), "21:14  Stop hello?");
         state.timelines.stop_asks = Some("digest".to_string());

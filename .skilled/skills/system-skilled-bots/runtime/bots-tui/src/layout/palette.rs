@@ -11,15 +11,15 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
-use ratatui::layout::Rect;
+use ratatui::layout::{Position, Rect};
 use unicode_width::UnicodeWidthStr;
 
 use crate::ids::BotId;
 use crate::layout::frame::body_rect;
 use crate::layout::overlay::{dock, rule_rows};
-use crate::layout::pane::{inset, RULED_FROM_ROWS};
+use crate::layout::pane::inset;
 use crate::state::{Command, FieldInk, HealthRow, RunStanding, State, Verb, PASS_HOURS};
-use crate::style::metrics::{PANEL_MARGIN, RULED_SIDEBAR_FROM};
+use crate::style::metrics::{NARROW_BELOW, PANEL_MARGIN};
 use crate::text::markdown::Join;
 
 // ───────────────────────────────────────────────────────────────────
@@ -201,18 +201,18 @@ pub fn help(state: &State, main: Rect) -> Help {
     Help { panel, rows, room }
 }
 
-/// The rectangle a sheet in the place of the page takes at one main pane: the pane under its tabs,
-/// or all of it where the list and the page do not fit side by side.
+/// The rectangle a sheet in the place of the page takes at one main pane: on a titled frame it
+/// starts right under the frame's rule, since no tabs stand over the page there, and on a shorter
+/// frame it takes the pane's inset.
 pub fn sheet_rect(state: &State, main: Rect) -> Rect {
-    let titled = state.title_row();
-    if titled && state.column_width() == 0 {
+    if state.title_row() {
         // No tabs stand over the page here, so it starts right under the frame's rule.
         return Rect {
             height: main.height.saturating_sub(1),
             ..main
         };
     }
-    inset(main, titled && main.height > RULED_FROM_ROWS)
+    inset(main, false)
 }
 
 /// The health page at one main pane.
@@ -330,7 +330,7 @@ fn page_layout(state: &State, width: usize) -> (Vec<HealthRow>, Vec<(usize, Join
         Some(open) if open.settings => crate::state::settings_rows(state),
         _ => crate::state::health_rows(state),
     };
-    let stacked = state.size.cols < RULED_SIDEBAR_FROM;
+    let stacked = state.size.cols < NARROW_BELOW;
     for row in source {
         let at = rows.len();
         match row {
@@ -537,12 +537,20 @@ pub fn above_input(state: &State, main: Rect) -> Rect {
     )
 }
 
+/// The command menu's layout at the state's size: the rectangle it docks into and its placed
+/// panel, read from the same rectangles the frame draws, so a click and the drawn menu never
+/// disagree about where the panel stands.
+fn placed_menu(state: &State) -> Option<(Rect, Menu)> {
+    state.palette.as_ref()?;
+    let main = panels_main(state, body_rect(state));
+    Some((main, menu(state, main)))
+}
+
 /// The command menu entry drawn at one screen cell, so a click picks the entry under it. The
 /// menu's head, its confirm line and the cells beside the panel name none.
 pub fn menu_entry_at(state: &State, column: u16, row: u16) -> Option<usize> {
     let palette = state.palette.as_ref()?;
-    let main = panels_main(state, body_rect(state));
-    let placed = menu(state, main);
+    let (main, placed) = placed_menu(state)?;
     let panel = placed.panel;
     if column < panel.x || column >= panel.right() || row < panel.y || row >= panel.bottom() {
         return None;
@@ -558,6 +566,22 @@ pub fn menu_entry_at(state: &State, column: u16, row: u16) -> Option<usize> {
         .0
         .checked_add(usize::from(row).checked_sub(first)?)?;
     (at < placed.window.1).then_some(at)
+}
+
+/// The command menu's panel at the state's size, so a click can tell the menu's own rows from the
+/// page outside it.
+pub fn menu_panel(state: &State) -> Option<Rect> {
+    placed_menu(state).map(|(_, placed)| placed.panel)
+}
+
+/// Whether a screen cell stands outside the command menu's panel. A click there closes the menu
+/// as Esc does, and a click inside the panel on no entry row does nothing, so the panel's edge is
+/// read from the same layout `menu_entry_at` reads.
+pub fn outside_menu(state: &State, column: u16, row: u16) -> bool {
+    let Some(panel) = menu_panel(state) else {
+        return false;
+    };
+    !panel.contains(Position::new(column, row))
 }
 
 /// The rows of the main pane the pane above keeps while a panel is open.

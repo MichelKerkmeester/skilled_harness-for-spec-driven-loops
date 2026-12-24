@@ -248,6 +248,26 @@ pub enum Msg {
         /// How it ended.
         end: FollowEnd,
     },
+    /// The step records one read of a finished run's steps brought back.
+    KeptSteps {
+        /// The read's own number, which the ask handed out.
+        id: u64,
+        /// The run the records belong to.
+        run_id: String,
+        /// The records, in the order they were written.
+        records: Vec<StepRecord>,
+        /// How many lines were no record.
+        unread: usize,
+    },
+    /// One read of a finished run's steps ended.
+    KeptEnded {
+        /// The read's own number.
+        id: u64,
+        /// The run the read belonged to.
+        run_id: String,
+        /// How it ended.
+        end: FollowEnd,
+    },
     /// The checkout's branch the read worker found after a status read, sent only when it differs
     /// from the last one sent.
     Branch {
@@ -481,6 +501,16 @@ pub enum Effect {
     },
     /// One read of a run's detail, run on the read worker.
     FetchRun {
+        /// The run to read.
+        run_id: String,
+    },
+    /// One read of a finished run's steps, run on the read worker.
+    FetchRunSteps {
+        /// The read's own number, which its messages carry back, so a late reply of a
+        /// superseded read is dropped.
+        id: u64,
+        /// The bot whose run to read.
+        bot: BotId,
         /// The run to read.
         run_id: String,
     },

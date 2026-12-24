@@ -85,6 +85,8 @@ $ rg -n 'ROOMY_FROM_ROWS' .skilled/skills/system-skilled-bots/runtime/bots-tui/s
 - Take the coloured boxes away
 - Give the dot of a running step a colour of its own
 
+**Amended 2026-12-24, from the approved mock.** Ctrl+O opens and folds the tool output on the page. The full transcript loses that key and keeps its slash command and its menu entry. `components/detail_block.rs` draws the detail of a conversation and no tool output, so it stays as it is.
+
 ### Out of Scope
 
 - Two columns for a diff - it needs 150 columns, and one column is readable everywhere
@@ -97,7 +99,12 @@ $ rg -n 'ROOMY_FROM_ROWS' .skilled/skills/system-skilled-bots/runtime/bots-tui/s
 |-----------|-------------|-------------|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/step_row.rs` | Modify | Rows without boxes |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs` | Modify | Groups and the fold rules |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | Modify | Opened output |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/groups.rs` | Create | The fold rules and the sentence of a group |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/live.rs` | Modify | The rows of an opened output, without boxes |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/look.rs` | Modify | Grounds of added and removed lines |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | Modify | The same grounds in each colour setting |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/design/DESIGN.md` | Modify | The same grounds in the token table |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | Modify | Ctrl+O opens and folds the output |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/text/highlight.rs` | Modify | Colours of a diff by role |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/selection.rs` | Modify | A copy without marks |
 | `.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md` | Modify | The notice of the interface plugin, when its code is followed |

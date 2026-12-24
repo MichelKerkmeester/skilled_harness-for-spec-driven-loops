@@ -27,7 +27,7 @@ use crate::state::card::{
 };
 use crate::state::{
     AnswerCall, AnswerError, AnswerOk, ChatMode, Effect, FailKind, Overlay, OverlayView, Payload,
-    Phase, Read, ReadError, RunRead, Scope, State, Verb, Zone, HOLD_SECONDS,
+    Phase, Read, ReadError, RunRead, Scope, State, Verb, HOLD_SECONDS,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -192,7 +192,8 @@ fn rest(state: &mut State) {
 /// so a sentence begun for something else never answers the question.
 fn to_message_box(state: &mut State) {
     rest(state);
-    state.zone = Zone::Pane;
+    // The message box takes the keys where the operator sees them, so the list closes over it.
+    crate::state::close_list(state);
     state.chat_view.mode = ChatMode::Typing;
 }
 
@@ -329,7 +330,7 @@ pub fn on_overlay_action(state: &mut State, action: Action) -> Vec<Effect> {
                     put_off(state);
                     if guest {
                         // The question came by itself, so this key does what it does without one.
-                        state.zone = Zone::Pane;
+                        crate::state::close_list(state);
                         state.chat_view.mode = ChatMode::Main;
                     }
                     return Vec::new();

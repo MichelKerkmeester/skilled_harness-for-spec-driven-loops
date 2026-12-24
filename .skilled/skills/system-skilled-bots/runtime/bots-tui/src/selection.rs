@@ -506,7 +506,9 @@ mod tests {
             .collect();
         let first = *rows.first().expect("the reply is drawn");
         let last = rows.last().expect("the reply is drawn").1;
-        dragged(&mut state, first, (cols - 2, last))
+        // A conversation draws to the last column, with no side margin the old page kept.
+        let right = body.right().saturating_sub(1);
+        dragged(&mut state, first, (right, last))
     }
 
     /// Drags over every row a sheet draws under its title.

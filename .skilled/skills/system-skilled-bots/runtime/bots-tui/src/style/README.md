@@ -16,9 +16,9 @@ version: 1.0.1.0
 
 `style/` decides how bots-ui looks. `sheet.rs` holds every value the screen draws with, one line per entry, and `look.rs` holds the types behind those entries and the resolver that turns a role into a ratatui `Style`. A component takes a `Look` and names a role or a key, so the value is decided here and nowhere else.
 
-The sheet has seven parts: 33 inks, 70 roles, 29 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
+The sheet has seven parts: 39 inks, 76 roles, 29 glyphs, the working mark's ten spinner frames and their four ASCII stand-ins, one border, two column widths and the surface pairs. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
 
-There is one sheet. `SHEET` is the sheet as written, chosen for a dark page, and its palette follows Claude Code's dark theme: secondary grey (145, `#acacac`) for a quiet ink and a hint, faint grey (245, `#8f8f8f`) for times, meta and the footer words, link blue (33, `#4493f8`) for the accent and for what points somewhere, Claude orange (173, `#d77757`) for what waits on you, glyph and words alike, yellow (220, `#facc15`) for a run at work and its verb, red (203, `#ff6568`) for a failure and amber (178, `#eab308`) for a stale reading and for a danger or a hidden part on a card. It draws a ruled frame whose one box is the open question on a wide page: grey `#888888` rules, bold white pane titles and no chip behind the shown open-bot tab, which draws in reverse video. Its two fills are the band behind the picked row, `#2a2726`, and the `#373737` band behind the operator's own chat line. [`../../design/DESIGN.md`](../../design/DESIGN.md) writes the sheet down as a style reference, and the `design_md` test fails when an ink here and its row there disagree. `DARK` is `SHEET` unchanged. The system and dark themes draw `SHEET`, and Mono draws it with every colour dropped.
+There is one sheet. `SHEET` is the sheet as written, chosen for a dark page, and its palette follows the operator's Claude Code theme Orca, one named ink per meaning: one muted grey (247, `#a1a09f`) for secondary text, times, meta, thoughts and the footer words alike, light blue (153, `#a5d5fe`) for the accent, for what points somewhere and for a run at work and its verb, pale yellow (229, `#fefdc2`) for what waits on you, glyph and words alike, green (155, `#b4fa72`) for a finished run and for added lines, red (209, `#ff8272`) for a failure and for removed lines, and amber (178, `#eab308`) for a stale reading and for a danger or a hidden part on a card. It draws a ruled frame whose one box is the open question on a wide page: grey `#3f3f46` rules, bold white pane titles and no chip behind the shown open-bot tab, which draws in reverse video. Its two fills are the band behind the picked row, `#2a2726`, and the `#221f1e` band behind the operator's own chat line. [`../../design/DESIGN.md`](../../design/DESIGN.md) writes the sheet down as a style reference, and the `design_md` test fails when an ink here and its row there disagree. `DARK` is `SHEET` unchanged. The system and dark themes draw `SHEET`, and Mono draws it with every colour dropped.
 
 The sheet is a `const`, so no file is read at run time. There is no parse of a value and no start-up error, and a bad value fails the build at the line that holds it. `Theme::look()` returns the one look a frame draws with. The tier it draws at is read once at start: `COLORTERM` naming `truecolor` or `24bit` gives the 24-bit values, a `TERM` holding `256color` gives the indexed ones and every other terminal gets the 16 words.
 
@@ -30,8 +30,8 @@ Every change starts in `sheet.rs`, which holds one line per entry. Change the va
 
 ### 2.1 A colour
 
-1. Find the ink under `colors` in `src/style/sheet.rs`. The line `dim: tiers(DEFAULT, idx(145), hex("#acacac")),` becomes `dim: tiers(DEFAULT, idx(145), hex("#a8a8a8")),`.
-2. Every role drawn in `Dim` follows, because a role names an ink and never a value. `pane_rule`, `divider`, `row_meta`, `tile`, `composer_rule`, `hint`, `footer`, `md_bullet` and `code_comment` read `Dim` today.
+1. Find the ink under `colors` in `src/style/sheet.rs`. The line `dim: tiers(DARK_GRAY, idx(247), hex("#a1a09f")),` becomes `dim: tiers(DARK_GRAY, idx(247), hex("#a8a8a8")),`.
+2. Every role drawn in `Dim` follows, because a role names an ink and never a value. `pane_title`, `group_heading`, `day_heading`, `turn_bar`, `tile`, `composer_rule`, `hint`, `md_bullet` and `code_comment` read `Dim` today.
 
 See the result in every component:
 
@@ -43,7 +43,7 @@ The run prints every component in all 131 states with colour, and writes the sam
 
 ### 2.2 A weight
 
-`tab_active: role(Text).bold(),` becomes `role(Text).dim16(),`. The weight methods are `bold`, `dim`, `italic`, `underlined` and `reversed`, and each has a `16` form such as `bold16`, which adds the weight at the 16-colour tier only.
+`pane_title_focus: role(Text).bold(),` becomes `role(Text).dim16(),`. The weight methods are `bold`, `dim`, `italic`, `underlined` and `reversed`, and each has a `16` form such as `bold16`, which adds the weight at the 16-colour tier only.
 
 ### 2.3 A column width
 
@@ -112,7 +112,7 @@ A value is a terminal word such as `CYAN`, `DEFAULT` for the reader's own foregr
 
 `word` and `idx` set all three tiers to the same value, and `hex` sets all three to a 24-bit value, so a tier that cannot take truecolor receives that value and the terminal decides what to draw. `tiers(c16, c256, rgb)` is the builder for a colour that must differ per tier.
 
-There are 33 inks. Twelve carry a meaning: `text`, `dim`, `accent`, `stale`, `error`, the six run states and `unknown`. Four colour a fenced code block: `code`, `keyword`, `literal` and `added`. Three carry the ruled frame: `rule` for the screen's rules, the pane rules and the column between two panes, `dash` for the dashed rules inside a prompt and `band` for the fill behind the operator's own chat line. The 16-colour tier holds no grey fill, so the band draws only at 256 colours and at truecolor. Three more are `faint`, `failed_dot` and `hover`. Five are fills: `question_band` behind the question chip and the ANSWER mode's mark in the footer, `card_surface` on a decision card, `error_surface` on an error outcome block, `button` behind a button at rest and `button_lit` behind the chosen one and the one under the pointer. The last six draw a run: `thought` for a bot's thinking, `box_text` for what a tool printed, `box_error` for a failure and a removed line in a box, and the grounds `box_running`, `box_done` and `box_failed` of a tool's box.
+There are 39 inks. Twelve carry a meaning: `text`, `dim`, `accent`, `stale`, `error`, the six run states and `unknown`. Four colour a fenced code block: `code`, `keyword`, `literal` and `added`. Three carry the ruled frame: `rule` for the screen's rules and the pane rules, `dash` for the dashed rules inside a prompt and `band` for the fill behind the operator's own chat line. The 16-colour tier holds no grey fill, so the band draws only at 256 colours and at truecolor. Three more are `faint`, `failed_dot` and `hover`. Five are fills: `question_band` behind the question chip and the ANSWER mode's mark in the footer, `card_surface` on a decision card, `error_surface` on an error outcome block, `button` behind a button at rest and `button_lit` behind the chosen one and the one under the pointer. Six draw a run: `thought` for a bot's thinking, `box_text` for what a tool printed, `box_error` for a failure and a removed line in a box, and the grounds `box_running`, `box_done` and `box_failed` of a tool's box. The last six ground a diff's changed lines: `add_row` behind a line a diff adds, `add_gutter` behind its number column and `add_word` behind the words it changed, and `del_row`, `del_gutter` and `del_word` the same behind a removed line. Like the box grounds, none of the six draws at the 16-colour tier, under Mono or in an ASCII frame.
 
 ### 3.2 Roles
 
@@ -121,7 +121,7 @@ A `Role` is four things: the ink it draws in, the ink behind it, the weights it 
 - `role(ink)` is one ink with no background and no weights.
 - `bold`, `dim`, `italic`, `underlined` and `reversed` add a weight at every tier. The same five with `16` add it at the 16-colour tier only.
 - `on(ink)` draws the part on a background ink.
-- `on_top()` takes no ink, so the role patches the colours of what it lies on. `row_selected` is `on_top().bold()`, which is how a selected row keeps the ink of the row beneath it and gains only the weight. `selection` is `on_top().reversed()`, so the cells an in-app selection covers swap their own ink and background, which reads in every theme and in Mono.
+- `on_top()` takes no ink, so the role patches the colours of what it lies on. `row_selected` is `on_top().bold().reversed16()`, so a selected row keeps the ink of the row beneath it and gains the bold weight, with reverse video besides at the sixteen-colour tier. `selection` is `on_top().reversed()`, so the cells an in-app selection covers swap their own ink and background, which reads in every theme and in Mono.
 
 The 16-colour weights exist because a colour alone cannot carry a meaning at that tier. A role that has to stay apart from its neighbour adds bold or reverse video there as well, and Mono keeps both weight sets so the same meaning survives with no colour at all.
 
@@ -137,7 +137,7 @@ The screen asks the terminal nothing about its page, so the surfaces never depen
 
 ### 3.4 Tiers, backgrounds and Mono
 
-`Look::role(|roles| roles.tab_active)` takes the tier's value out of the ink, then adds `weights` at every tier and `weights16` at the 16-colour tier. `Tier` has three values: `C16`, `C256` and `Rgb`.
+`Look::role(|roles| roles.pane_title_focus)` takes the tier's value out of the ink, then adds `weights` at every tier and `weights16` at the 16-colour tier. `Tier` has three values: `C16`, `C256` and `Rgb`.
 
 A part that needs a background asks the look for it rather than testing the tier. `Look::filled(role)` is true while the background a role names draws at this tier and `Look::banded(role)` while that background survives an ASCII frame, so a part draws a background only where the terminal has it. Both are false under Mono. `banded` is false in an ASCII frame as well. The operator's turn draws its background only where `banded(turn_band)` is true: at 256 colours and at truecolor its words stand on the message band, and everywhere else the grey `❯` in front of each line is what names the turn.
 
@@ -155,11 +155,11 @@ The per-site choices are not the last word. `ascii::ascii_symbol` is the last pa
 
 `Look::linked(true)` records what the environment learned about the terminal, and `Look::links()` answers whether a web link may carry an OSC 8 pair. The bit records the environment alone, so the pair is written when `TERM_PROGRAM` is `Orca`, `iTerm.app`, `WezTerm` or `ghostty` and the frame is neither Mono nor an `--ascii` frame.
 
-A chat reply, a detail page and the detail column wrap an `http` or an `https` address in one pair, so a click opens its target. Any other scheme is never wrapped.
+A chat reply and a detail page wrap an `http` or an `https` address in one pair, so a click opens its target. Any other scheme is never wrapped.
 
 ### 3.7 The closed lists
 
-`Inks`, `Roles`, `Glyphs`, `Borders` and `Spacing` are closed lists, and a missing or unknown entry does not compile. The resolver names the field, `|roles| roles.tab_active`, so there is no lookup by string and no enum of roles. Adding a role is its field in `Roles` and its line in `sheet.rs`.
+`Inks`, `Roles`, `Glyphs`, `Borders` and `Spacing` are closed lists, and a missing or unknown entry does not compile. The resolver names the field, `|roles| roles.pane_title_focus`, so there is no lookup by string and no enum of roles. Adding a role is its field in `Roles` and its line in `sheet.rs`.
 
 A new `BorderKind` also needs its arm in `Look::panel_box`, which names every kind the sheet holds, so a new border cannot reach a panel without a shape of its own.
 
@@ -181,9 +181,8 @@ A sentence, a label and a key label stay in the file that holds them. A glyph in
 | `BODY_MARGIN` | 1 | The page columns at each side of the body, so a pane's rule never sits on the terminal's edge. |
 | `TITLE_ROW_FROM_ROWS` | 24 | The frame rows from which each pane takes a title row under the rule beneath the header line, rather than its title on that rule. |
 | `QUESTION_PAGE_BELOW` | 80 | The width below which the open question takes the whole body. |
-| `RULED_SIDEBAR_FROM` | 60 | The width from which the frame draws the bots column beside the pane. Below it the bots list or the page fills the body instead. |
-| `RULED_SIDEBAR_MIN` | 25 | The fewest columns the bots column takes, its rule included. |
-| `RULED_SIDEBAR_MAX` | 40 | The most columns the bots column takes, its rule included; between the two it takes three tenths of the frame. |
+| `NARROW_BELOW` | 60 | The width below which the screen draws its narrow forms: the header line drops the words a wide row holds, the page keeps the speaker's column and the schedule line for a wide window only, a health sheet stacks a value under its label, and the live view shortens its words and drops the clock column. |
+| `LIVE_PANEL_FROM` | 100 | The width from which the live view draws the header line and its rules above its steps. |
 | `PANEL_MAX_COLS` | 100 | A panel's widest width. |
 | `PANEL_MARGIN` | 2 | The columns a panel gives up to the body. |
 | `PANEL_PADDING` | 1 | The columns of padding inside a panel border. |
@@ -192,7 +191,7 @@ A sentence, a label and a key label stay in the file that holds them. A glyph in
 | `HELP_CELL` | 24 | The columns one help label holds. |
 | `HELP_DESCRIPTION_MIN` | 16 | The fewest columns a key's description keeps beside its cell before it moves under the key. |
 
-These sizes stay out of the sheet because the key logic reads them. A size the keys measure with has to move with the key that measures it. A wrong value here changes what a key does and not only what a frame shows, so such a change needs its own test. Eleven of them are named in `state/` beside the key logic. The rest are read by `layout/` and by the drawing code that calls it, so a key pages through the same value the frame draws. `PANEL_PADDING` is also read by `Look::panel_box`, so a border's padding and the arithmetic that stands in for it cannot drift apart. The `state/` module names `style::metrics` and `style::look::ThemeName` and nothing else of `style`, so no ink, role or glyph reaches the state.
+These sizes stay out of the sheet because the key logic reads them. A size the keys measure with has to move with the key that measures it. A wrong value here changes what a key does and not only what a frame shows, so such a change needs its own test. Eight of them are named in `state/` beside the key logic. The rest are read by `layout/` and by the drawing code that calls it, so a key pages through the same value the frame draws. `PANEL_PADDING` is also read by `Look::panel_box`, so a border's padding and the arithmetic that stands in for it cannot drift apart. The `state/` module names `style::metrics` and `style::look::ThemeName` and nothing else of `style`, so no ink, role or glyph reaches the state.
 
 The indent is not a key. `components/activity_row.rs` writes a four-space indent into the rows under a run's name and `components/composer.rs` writes a two-space one into every draft row after the first. The transcript's text column takes two cells for the turn's mark and the viewer takes a two-column body margin, both in `layout/chat.rs`. `layout::chat::chat_text_lines` wraps a turn to that column, which decides how many lines the turn takes and so how far a key scrolls. A key in the sheet would change some of those places and not others, and no test would see the half it missed. Changing the indent is a code change with its tests.
 
@@ -219,8 +218,8 @@ The folder is flat and holds no subfolder.
 | File | Responsibility |
 |---|---|
 | `sheet.rs` | `SHEET`, the system sheet: its `colors`, `roles`, `glyphs`, `spinner`, `borders`, `spacing` and `surfaces` blocks, and `DARK`, the same sheet under the dark theme's name. Its tests sweep every glyph and every role. |
-| `look.rs` | The types: `Colour`, `Ink`, `Inks`, `Role`, `Roles`, `Glyph`, `Glyphs`, `Frames`, `BorderKind`, `Borders`, `Spacing`, `Sheet`, `ThemeName`, `Tier`, `Surface`, `Pair`, `PairSet` and `Look`. The 17 colour constants and `PLAIN`. The builders `idx`, `hex`, `tiers`, `role`, `on_top` and `glyph`, plus the weight and background methods on `Role`. The resolver `Look::new`, `on`, `asking`, `held`, `stilled`, `with_nerd_font`, `titled`, `titles_rows`, `linked`, `links`, `focus_mark`, `fill`, `stands_on`, `surface_style`, `role`, `filled`, `banded`, `glyph`, `spinner`, `spacing` and `panel_box`. |
-| `metrics.rs` | The 19 frame sizes the key logic reads beside the drawing code (section 4). |
+| `look.rs` | The types: `Colour`, `Ink`, `Inks`, `Role`, `Roles`, `Glyph`, `Glyphs`, `Frames`, `BorderKind`, `Borders`, `Spacing`, `Sheet`, `ThemeName`, `Tier`, `Surface`, `Pair`, `PairSet` and `Look`. The 11 colour constants and `PLAIN`. The builders `idx`, `hex`, `tiers`, `role`, `on_top` and `glyph`, plus the weight and background methods on `Role`. The resolver `Look::new`, `on`, `asking`, `held`, `stilled`, `with_nerd_font`, `titled`, `titles_rows`, `linked`, `links`, `focus_mark`, `fill`, `stands_on`, `surface_style`, `role`, `filled`, `banded`, `glyph`, `spinner`, `spacing` and `panel_box`. |
+| `metrics.rs` | The 15 frame sizes the key logic reads beside the drawing code (section 4). |
 | `mod.rs` | `Theme` with its `mono`, `ascii`, `tier`, `name`, `links`, `still`, `nerd_font` and `titled` fields. The methods `Theme::new`, `Theme::draws_mono`, `Theme::look` and `Theme::colors`. `Colors`, the 12-colour palette with `Colors::all`. `NO_COLOUR`, the palette a Mono screen draws. |
 | `ascii.rs` | `ascii_symbol`, the last ASCII pass of a frame, with its fallback table. |
 

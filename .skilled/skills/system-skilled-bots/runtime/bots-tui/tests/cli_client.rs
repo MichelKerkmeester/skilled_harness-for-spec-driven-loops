@@ -315,13 +315,13 @@ fn ui_28_no_color_and_a_dumb_term_draw_mono() {
 fn frame_loader_reads_frame_1() {
     let frame = load_frame("Page, the first frame", "80x24");
     assert_eq!(frame.len(), 24);
-    // The bots panel's first heading stands beside the page's tab strip on the row under the rule
-    // beneath the header line, and the strip names archive as the shown tab.
+    // The page draws nothing above the talk, and its footer names the shown bot and the first bot
+    // that waits.
+    assert!(frame[0].trim().is_empty(), "{frame:#?}");
     assert!(
-        frame[4].contains("NEEDS YOU  2") && frame[2].contains("│  archive \u{d7}"),
+        frame[22].starts_with("shop \u{b7} archive") && frame[22].contains("? digest +1 needs you"),
         "{frame:#?}"
     );
-    assert!(frame[2].contains("BOTS  4"), "{frame:#?}");
     assert!(
         frame
             .iter()

@@ -3412,6 +3412,27 @@ mod tests {
         assert_eq!(line(&card), "hello starts nothing until you answer.");
     }
 
+    /// A permission opens with nothing chosen, and two presses of `Enter` with a frame between
+    /// them allow nothing: no answer is chosen and nothing is sent. The card keeps no clock of
+    /// its own, so the drawn frame is what stands between the presses here.
+    #[test]
+    fn a_permission_opens_unchosen_and_two_enters_allow_nothing() {
+        let mut card = asked(command());
+        assert_eq!(
+            card.chosen(),
+            None,
+            "nothing is chosen when a permission opens"
+        );
+        for press in 1..=2 {
+            assert!(
+                !matches!(card.press_enter(), Enter::Send(_)),
+                "Enter {press} sends nothing while nothing is chosen"
+            );
+            assert_eq!(card.chosen(), None, "Enter {press} chooses nothing");
+            read(&mut card);
+        }
+    }
+
     #[test]
     fn a_question_has_its_replies_or_yes_and_no_or_words_alone() {
         let own = asked(plain(false, &[]));
@@ -4073,6 +4094,39 @@ mod tests {
         let mut own = all_read(plain(false, &[]));
         assert_eq!(own.typed('1', NOW), Typed::Words);
         assert_eq!(all_read(command()).typed('7', NOW), Typed::Nothing);
+    }
+
+    /// A digit on the send line goes back with that option chosen: with option 1 chosen, `2`
+    /// chooses option 2 and sends nothing by itself, and the next deliberate `Enter` carries
+    /// option 2 rather than the option the line showed.
+    #[test]
+    fn a_digit_on_the_send_line_chooses_that_option() {
+        let mut card = all_read(command());
+        assert!(card.choose(1));
+        assert_eq!(card.chosen(), Some(Answer::Yes));
+        assert_eq!(
+            card.typed('2', NOW),
+            Typed::Chose,
+            "the digit chooses, it neither types nor sends"
+        );
+        assert_eq!(card.chosen(), Some(Answer::Standing), "option 2 is chosen");
+        assert_eq!(
+            card.press_enter(),
+            Enter::Nothing,
+            "the digit alone sends nothing"
+        );
+        read(&mut card);
+        assert_eq!(
+            card.press_enter(),
+            sends(
+                "approve",
+                Scope::Always {
+                    hours: 24,
+                    target: None
+                }
+            ),
+            "the next send carries option 2"
+        );
     }
 
     #[test]

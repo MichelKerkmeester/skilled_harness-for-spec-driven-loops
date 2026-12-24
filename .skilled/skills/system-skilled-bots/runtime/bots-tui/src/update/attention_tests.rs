@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The keys and clicks that take the operator to what needs them: the next waiting item, the
-//! answer that moves on, the bots column's order, its click and its keys, the unseen count and the
+//! answer that moves on, the bots list's order, its click and its keys, the unseen count and the
 //! footer that leads with the selected row's action.
 
 // ───────────────────────────────────────────────────────────────────
@@ -55,7 +55,7 @@ fn bot(id: &str, run: &str) -> StatusRow {
 }
 
 /// A desktop-wide state on the page with three bots, two items waiting and a first status read
-/// landed, so the bots column draws.
+/// landed, so the bots list draws.
 fn desk() -> State {
     let mut state = State {
         size: Size {
@@ -125,7 +125,7 @@ fn landed(state: &State) -> Option<(String, bool)> {
         .map(|open| (open.item_id.0.clone(), state.overlay_view.on_card))
 }
 
-/// One key goes to the next bot that needs you in the column's order, shows its page and puts the
+/// One key goes to the next bot that needs you in the list's order, shows its page and puts the
 /// cursor on its question's card with nothing armed; the same key on a card moves to the next one.
 #[test]
 fn alt_n_lands_on_the_next_waiting_bots_card() {
@@ -199,7 +199,7 @@ fn a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot() {
     assert_eq!(receipt.words, "You said yes");
     assert_eq!(receipt.bot, "beta");
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
-    // The answered bot no longer waits, so the column moves it below the bot that does,
+    // The answered bot no longer waits, so the list moves it below the bot that does,
     // and the shown bot is still the one answered.
     let order: Vec<&str> = crate::state::bots_by_attention(&state)
         .into_iter()
@@ -215,24 +215,26 @@ fn a_landed_card_answer_leaves_a_receipt_and_keeps_the_bot() {
         .map(|row| crate::state::group_of(&state, row))
         .expect("beta has a status row");
     assert_ne!(group, crate::state::Group::NeedsYou);
-    let entries = crate::screens::bot_panel::entries(&state, 200);
+    let entries = crate::screens::bot_panel::list_window(&state, 200, 200);
     let under = entries
         .iter()
         .take_while(
-            |entry| !matches!(entry, crate::screens::bot_panel::Entry::Name(id) if id == "beta"),
+            |entry| !matches!(entry, crate::screens::bot_panel::ListEntry::Bot(id) if id == "beta"),
         )
         .filter_map(|entry| match entry {
-            crate::screens::bot_panel::Entry::Heading { group, open, .. } => Some((*group, *open)),
+            crate::screens::bot_panel::ListEntry::Heading { group, open, .. } => {
+                Some((*group, *open))
+            }
             _ => None,
         })
         .last();
     assert_eq!(under, Some((group, true)), "{entries:?}");
 }
 
-/// The bots column puts the bots with a waiting item first, the longest-waiting question first,
+/// The bots list puts the bots with a waiting item first, the longest-waiting question first,
 /// ahead of the rest.
 #[test]
-fn the_bots_column_sorts_by_attention() {
+fn the_bots_list_sorts_by_attention() {
     let state = desk();
     let order: Vec<&str> = crate::state::bots_by_attention(&state)
         .into_iter()
@@ -245,7 +247,7 @@ fn the_bots_column_sorts_by_attention() {
         false,
         true,
     );
-    let lines: Vec<String> = crate::components::sidebar::sidebar_lines(&state, &look, None, 29, 30)
+    let lines: Vec<String> = crate::screens::bot_panel::list_lines(&state, &look, 140, 40)
         .iter()
         .map(|line| {
             line.spans
@@ -261,14 +263,19 @@ fn the_bots_column_sorts_by_attention() {
     );
 }
 
-/// A click on a bot's line in the column switches the page to that bot, and Alt+J and Alt+K
-/// step through the bots in the column's order.
+/// A click on a bot's line in the list layer switches the page to that bot and closes the list,
+/// and Alt+J and Alt+K step through the bots in the list's order.
 #[test]
 fn a_click_or_alt_j_k_selects_a_bot() {
     let mut state = desk();
-    // The column draws the count, a blank, then three rows per bot: gamma, beta, alpha.
-    let body = crate::layout::frame::bands(ratatui::layout::Rect::new(0, 0, 140, 40)).body;
-    let beta_row = body.y + 2 + 2 + 3;
+    // The list opens as a layer over the whole terminal; a click on a bot's row shows that bot.
+    press(&mut state, Key::Alt('s'));
+    assert!(state.list_open, "Alt+S opens the list");
+    let frame = bots_frame(&state);
+    let beta_row = frame
+        .iter()
+        .position(|row| row.contains("beta"))
+        .expect("beta is drawn in the list") as u16;
     update(
         &mut state,
         Msg::Click {
@@ -277,6 +284,7 @@ fn a_click_or_alt_j_k_selects_a_bot() {
         },
     );
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    assert!(!state.list_open, "the list closes over the picked bot");
     press(&mut state, Key::Alt('j'));
     assert_eq!(state.chat_view.bot, Some(BotId("alpha".to_string())));
     press(&mut state, Key::Alt('j'));
@@ -318,7 +326,9 @@ fn an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown() {
     assert_eq!(crate::state::unseen_count(&state), 1);
 }
 
-/// On a question card the footer leads with the key that answers it.
+/// On a question card that takes the whole window the footer leads with the key that answers it.
+/// A card boxed on a wide conversation names its keys inside its own box instead, so the footer
+/// is read where the question takes the window.
 #[test]
 fn the_footer_leads_with_the_cards_action() {
     let footer = |state: &State| {
@@ -326,7 +336,13 @@ fn the_footer_leads_with_the_cards_action() {
         frame.last().cloned().unwrap_or_default()
     };
     let mut state = desk();
+    // A narrow window gives the open question the whole screen, with its keys on the footer row.
+    state.size = Size { cols: 59, rows: 24 };
     press(&mut state, Key::Alt('n'));
+    assert!(
+        crate::layout::chat::question_page(&state),
+        "the question takes the window"
+    );
     let fresh = footer(&state);
     assert!(fresh.starts_with(" ANSWER    3 No"), "{fresh}");
     press(&mut state, Key::Char('3'));
@@ -627,7 +643,7 @@ fn alt_j_keeps_its_order_across_a_status_read() {
     assert_eq!(order.get(1).map(String::as_str), Some("f"), "{order:?}");
 }
 
-/// Alt+J walks the column in the order it stood before each step, so a failed bot that stops
+/// Alt+J walks the list in the order it stood before each step, so a failed bot that stops
 /// being news once it is shown does not drop to the bottom and make the walk skip the bots after
 /// it.
 #[test]
@@ -883,7 +899,7 @@ fn a_failed_row_becomes_an_unsent_chat_draft() {
     assert!(update(&mut stranger, Msg::Key(Key::Char('a'))).is_empty());
 }
 
-/// In the list the key asks about the shown bot's last run, the one the column marks, and the
+/// In the list the key asks about the shown bot's last run, the one the list marks, and the
 /// footer names it there.
 #[test]
 fn the_shown_bots_failed_run_becomes_a_draft_from_another_tab() {
@@ -1208,6 +1224,8 @@ fn the_line_about_a_failed_run_never_answers_a_resting_question() {
     press(&mut state, Key::Char('a'));
     let line = state.chat_view.draft.clone();
     assert!(line.starts_with("Run r7 failed"), "{line}");
+    // The page stands on the screen again before the operator reads the line and presses Enter.
+    state.footer_unseen = false;
     press(&mut state, Key::Enter);
     assert_eq!(landed(&state), Some(("i9".to_string(), true)));
     let card = state.card.as_ref().expect("the question is open");
@@ -1239,7 +1257,7 @@ fn the_line_about_a_failed_run_never_answers_a_resting_question() {
 /// bot's page, and no other question in its place.
 #[test]
 fn a_failed_answer_comes_back_with_its_bot() {
-    // Steps through the bots column until this bot's page is shown.
+    // Steps through the bots list until this bot's page is shown.
     let show = |state: &mut State, bot: &str| {
         for _ in 0..3 {
             if state
@@ -1360,7 +1378,7 @@ fn the_next_question_opens_from_every_sheet() {
 /// and another bot only for a fault of its setup.
 #[test]
 fn health_and_the_list_name_the_same_bots_in_the_same_order() {
-    use crate::screens::bot_panel::Entry;
+    use crate::screens::bot_panel::ListEntry;
     use crate::state::{Group, HealthRow};
 
     let mut state = desk();
@@ -1383,11 +1401,11 @@ fn health_and_the_list_name_the_same_bots_in_the_same_order() {
 
     let mut group = None;
     let mut listed = Vec::new();
-    for entry in crate::screens::bot_panel::entries(&state, 200) {
+    for entry in crate::screens::bot_panel::list_window(&state, 200, 200) {
         match entry {
-            Entry::Heading { group: next, .. } => group = Some(next),
-            Entry::Name(id) if matches!(group, Some(Group::NeedsYou | Group::Failed)) => {
-                listed.push(id.to_string());
+            ListEntry::Heading { group: next, .. } => group = Some(next),
+            ListEntry::Bot(id) if matches!(group, Some(Group::NeedsYou | Group::Failed)) => {
+                listed.push(id);
             }
             _ => {}
         }
@@ -1405,8 +1423,10 @@ fn health_and_the_list_name_the_same_bots_in_the_same_order() {
     assert_eq!(other, ["zeta"]);
 }
 
-/// One bot has one mark: the list and Health draw it alike for a bot that asks, one that failed,
-/// one the operator stopped, one at work and a calm one, in both sets of signs.
+/// One bot has one mark: the list layer and Health draw it alike for a bot that asks, one that
+/// failed, one the operator stopped, one at work and a calm one, in both sets of signs. The list
+/// is a layer over the whole terminal and Health is a view of its own, so each is drawn in its
+/// own frame and the marks are compared across the two.
 #[test]
 fn health_and_the_list_draw_the_same_mark_for_a_bot() {
     use crate::model::ActivityGroup;
@@ -1452,38 +1472,48 @@ fn health_and_the_list_draw_the_same_mark_for_a_bot() {
     state.status.last_ok_at = Some(state.now);
     state.inbox.last_ok_at = Some(state.now);
     state.chat_view.bot = Some(BotId("gamma".to_string()));
-    state.health = Some(Health::default());
-    for (ascii, divider, marks) in [
-        (false, '│', ["?", "×", "⊘", "◐", "○"]),
-        (true, '|', ["!", "x", "-", "*", "."]),
+
+    // The mark drawn before a bot's name in one frame: the word before the name on its row.
+    let mark_in = |frame: &[String], name: &str| {
+        frame.iter().find_map(|row| {
+            let words: Vec<&str> = row.split_whitespace().collect();
+            let at = words.iter().position(|word| *word == name)?;
+            Some(words.get(at.checked_sub(1)?)?.to_string())
+        })
+    };
+
+    for (ascii, marks) in [
+        (false, ["?", "×", "⊘", "◐", "○"]),
+        (true, ["!", "x", "-", "*", "."]),
     ] {
         let options = crate::Options {
             ascii,
             ..crate::Options::default()
         };
-        let frame = bots_frame_with(&state, &options);
-        let sides: Vec<(&str, &str)> = frame
-            .iter()
-            .filter_map(|row| row.split_once(divider))
-            .collect();
-        let mark = |side: &dyn Fn(&(&'_ str, &'_ str)) -> String, name: &str| {
-            sides.iter().find_map(|row| {
-                let text = side(row);
-                let words: Vec<&str> = text.split_whitespace().collect();
-                let at = words.iter().position(|word| *word == name)?;
-                Some(words.get(at.checked_sub(1)?)?.to_string())
-            })
-        };
+        // The list layer drawn over the whole terminal.
+        let mut list_state = state.clone();
+        list_state.health = None;
+        press(&mut list_state, Key::Alt('s'));
+        assert!(list_state.list_open, "Alt+S opens the list");
+        let list_frame = bots_frame_with(&list_state, &options);
+        // The health view drawn in its own frame.
+        let mut health_state = state.clone();
+        health_state.health = Some(Health::default());
+        let health_frame = bots_frame_with(&health_state, &options);
         for (name, wanted) in ["gamma", "broken", "halted", "busy", "idle"]
             .into_iter()
             .zip(marks)
         {
-            let list = mark(&|row| row.0.to_string(), name);
-            let health = mark(&|row| row.1.to_string(), name);
-            assert_eq!(list.as_deref(), Some(wanted), "list, {name}: {frame:#?}");
-            assert_eq!(health, list, "Health, {name}: {frame:#?}");
+            let list = mark_in(&list_frame, name);
+            let health = mark_in(&health_frame, name);
+            assert_eq!(
+                list.as_deref(),
+                Some(wanted),
+                "list, {name}: {list_frame:#?}"
+            );
+            assert_eq!(health, list, "Health, {name}: {health_frame:#?}");
         }
-        let words = frame.join("\n");
+        let words = health_frame.join("\n");
         assert!(words.contains("Stopped 5m ago"), "{words}");
     }
 }

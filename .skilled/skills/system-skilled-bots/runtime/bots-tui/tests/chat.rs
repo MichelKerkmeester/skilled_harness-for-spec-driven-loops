@@ -16,6 +16,8 @@ mod snapshot;
 mod support;
 #[path = "chat/timeline.rs"]
 mod timeline;
+#[path = "chat/transcript.rs"]
+mod transcript;
 #[path = "chat/views.rs"]
 mod views;
 
@@ -269,9 +271,9 @@ fn vr_09_a_reply_head_carries_its_time_and_name_above_the_text() {
 }
 
 /// The composer's prompt takes the typing weight while a draft is written and the resting weight
-/// when it is not, and the frame keeps one role in both. A prompt that stayed bold once the draft
-/// was sent would read as a line still being written, and a frame that took the typing weight
-/// would redraw while the text inside it changed. The prompt opens the row, as Claude Code's does.
+/// when it is not. A conversation draws its input between two plain rules that keep one role in
+/// both states, so only the prompt and the draft text change weight. A prompt that stayed bold
+/// once the draft was sent would read as a line still being written.
 #[test]
 fn vr_09_composer_mark_turns_bold_while_typing() {
     let look = Look::new(&SHEET, Tier::C256, false, false);
@@ -280,13 +282,16 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
     let typing = look.role(|roles| roles.composer_rule_typing);
 
     let mut state = chat_state_at(80, 24, fresh_transcript());
-    let prompt = 0u16;
+    // A conversation's composer draws its lines as: top rule, input row, bottom rule, footer.
+    // The input row opens on " ❯ " — a blank, the prompt, a blank — so the prompt sits at
+    // column 1 of the composer's second line.
+    let prompt = 1u16;
     let at_rest = composer_at(&state, &look);
-    let mark = drawn_line(at_rest.lines[0].clone(), 80);
+    let mark = drawn_line(at_rest.lines[1].clone(), 80);
     assert_eq!(
         mark[(prompt, 0)].symbol(),
         "\u{276f}",
-        "the prompt opens the row"
+        "the prompt opens the input row"
     );
     assert_eq!(
         mark[(prompt, 0)].modifier,
@@ -297,10 +302,10 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
         !mark[(prompt, 0)].modifier.contains(Modifier::BOLD),
         "the prompt draws bold at rest"
     );
-    assert!(at_rest.bottom.is_none(), "the composer draws a second rule");
-    let drawn = at_rest.top.clone().expect("the top rule draws");
+    // The rules above and below the input keep the frame role in both states.
+    let drawn = drawn_line(at_rest.lines[0].clone(), 80);
     assert_eq!(
-        drawn_line(drawn, 80)[(0, 0)].modifier,
+        drawn[(0, 0)].modifier,
         rule.add_modifier,
         "a resting rule takes the typing weight"
     );
@@ -309,7 +314,7 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
     state.chat_view.draft = "zq7".to_string();
     state.chat_view.caret = 3;
     let writing = composer_at(&state, &look);
-    let mark = drawn_line(writing.lines[0].clone(), 80);
+    let mark = drawn_line(writing.lines[1].clone(), 80);
     assert_eq!(
         mark[(prompt, 0)].modifier,
         typing.add_modifier,
@@ -319,99 +324,41 @@ fn vr_09_composer_mark_turns_bold_while_typing() {
         mark[(prompt, 0)].modifier.contains(Modifier::BOLD),
         "the prompt draws no bold while a draft is written"
     );
-    let drawn = writing.top.clone().expect("the top rule draws");
+    let drawn = drawn_line(writing.lines[0].clone(), 80);
     assert_eq!(
-        drawn_line(drawn, 80)[(0, 0)].modifier,
+        drawn[(0, 0)].modifier,
         rule.add_modifier,
-        "a rule turns bold while a draft is written"
-    );
-}
-
-/// A body of eight rows gives the composer one bare row and a body of nine gives it the two rules
-/// as well. A rule drawn one row early costs the transcript the row the design spent on the newest
-/// turn, and a bare row drawn one row late costs the transcript its last two rows for nothing.
-#[test]
-fn vr_09_composer_is_one_bare_row_under_nine_body_rows() {
-    let look = Look::new(&SHEET, Tier::C256, false, false);
-
-    let short = chat_state_at(59, 12, fresh_transcript());
-    assert_eq!(short.body_rows(), 8, "59x12 leaves a body of eight rows");
-    let composer = composer_at(&short, &look);
-    assert!(
-        composer.top.is_none(),
-        "the short composer draws a top rule"
-    );
-    assert!(
-        composer.bottom.is_none(),
-        "the short composer draws a bottom rule"
-    );
-    assert_eq!(
-        composer.lines.len(),
-        1,
-        "the short composer takes more than its one row"
-    );
-
-    let tall = chat_state_at(59, 13, fresh_transcript());
-    assert_eq!(tall.body_rows(), 9, "59x13 leaves a body of nine rows");
-    let composer = composer_at(&tall, &look);
-    assert!(
-        composer.top.is_some(),
-        "the tall composer draws no top rule"
-    );
-    assert!(
-        composer.bottom.is_none(),
-        "the tall composer draws a rule of its own under its line"
-    );
-    assert_eq!(
-        composer.lines.len(),
-        1,
-        "the tall composer takes more than its one row"
+        "the rule changes weight while a draft is written"
     );
 }
 
 /// The open question draws as one pinned card at the foot of the page, never as a separate ask
-/// line, and only the header shows the next question key.
+/// line. A conversation draws no header line, so the waiting count stands in the footer's cue
+/// for another bot.
 #[test]
 fn vr_09_folded_ask_draws_from_16_body_rows() {
     for (cols, rows) in [(140u16, 39u16), (46, 38), (80, 24)] {
         let state = chat_state_at(cols, rows, fresh_transcript());
         let drawn = draw_frame(&state, cols, rows);
         let text = drawn.join("\n");
-        let split = bots_tui::layout::frame::state_split(&state);
-        let page: Vec<String> = drawn
-            [usize::from(split.main.y)..usize::from(split.main.y + split.main.height)]
-            .iter()
-            .map(|row| {
-                row.chars()
-                    .skip(usize::from(split.main.x))
-                    .take(usize::from(split.main.width))
-                    .collect()
-            })
-            .collect();
-        let page = page.join("\n");
         assert!(
             !text.contains("asks:"),
             "{cols}x{rows}: the old folded ask is drawn:\n{text}"
         );
-        assert!(
-            drawn[0].contains("Ctrl+N") && !drawn[1..].join("\n").contains("Ctrl+N"),
-            "{cols}x{rows}: the old ask row key is drawn:\n{text}"
-        );
         assert_eq!(
-            page.matches("? hello asks").count(),
+            text.matches("? hello asks").count(),
             1,
             "{cols}x{rows}: the pinned card is not drawn once:\n{text}"
         );
         assert_eq!(
-            page.matches("Ship the release?").count(),
+            text.matches("Ship the release?").count(),
             1,
             "{cols}x{rows}: the pinned question is not drawn once:\n{text}"
         );
     }
 
-    // A landscape phone's short body keeps the same card and the waiting count.
+    // A landscape phone's short body keeps the same card, and the footer names the waiting bot.
     let state = chat_state_at(92, 12, fresh_transcript());
-    assert!(state.body_rows() < 16, "92x12 leaves a short body");
     let drawn = draw_frame(&state, 92, 12);
     for row in &drawn {
         assert!(
@@ -420,37 +367,33 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
         );
     }
     assert!(
-        drawn[0].contains("2 need you"),
-        "the header line misses the waiting bots: {:?}",
-        drawn[0]
+        drawn.iter().any(|row| row.contains("needs you")),
+        "the footer misses the waiting bot: {:?}",
+        drawn
     );
 }
 /// Every body keeps its newest turn above the input, a desktop one as much as a phone one, so the
 /// conversation meets the place the reader types and the air stands above the first turn. A window
-/// that fills up keeps that same bottom edge.
+/// that fills up keeps that same bottom edge. A conversation draws no title row, so the transcript
+/// opens on the terminal's first row.
 #[test]
 fn vr_09_newest_turn_meets_the_input_at_every_size() {
-    // The page's title stands on the body's first row and the rule under it on the second.
-    let caption_of = |state: &State| usize::from(bots_tui::layout::frame::body_rect(state).y) + 1;
-
     for (cols, rows, newest) in [
         (
             140u16,
             40u16,
             "Three merges: the lint fix, the changelog and the CI cache bump.",
         ),
-        (80u16, 24u16, "the CI cache bump."),
+        (
+            80u16,
+            24u16,
+            "Three merges: the lint fix, the changelog and the CI cache bump.",
+        ),
         (46u16, 36u16, "and the CI cache bump."),
     ] {
         let mut state = chat_state_at(cols, rows, fresh_transcript());
         state.inbox.rows.clear();
         let drawn = draw_frame(&state, cols, rows);
-        let caption = caption_of(&state);
-        assert!(
-            pane_row(&state, &drawn, caption + 1).is_empty(),
-            "a body of {cols}x{rows} starts its transcript at the top: {:?}",
-            drawn[caption + 1]
-        );
         assert_eq!(
             pane_row(&state, &drawn, newest_turn_row(&state, &drawn)).trim(),
             newest,
@@ -1148,29 +1091,26 @@ fn composer_top_rule(frame: &[String]) -> String {
     frame[top_rule_row(frame)].clone()
 }
 
-/// Ctrl+S sets the draft aside and draws the stash mark in the composer's top rule, and a second Ctrl+S puts the text back and drops the mark.
+/// Ctrl+S sets the draft aside and a second Ctrl+S puts the text back. The rule above the input
+/// says so while the draft is set aside, since nothing else on the page does.
 #[test]
 fn tx_13_ctrl_s_stashes_the_draft_and_brings_it_back() {
     let mut state = typing("run the report", 14);
     state.chat_view.bot = Some(BotId("hello".into()));
-    let before = composer_top_rule(&draw_frame(&state, 80, 24));
-    assert!(!before.contains("stash"), "{before}");
 
     assert!(update(&mut state, Msg::Key(Key::Ctrl('s'))).is_empty());
     assert_eq!(state.chat_view.draft, "");
     assert_eq!(state.chat_view.caret, 0);
     assert_eq!(state.chat_view.stash, "run the report");
-    let stashed = composer_top_rule(&draw_frame(&state, 80, 24));
-    // The boxed page closes the rule on its corner and the ruled page runs it straight on.
-    let stashed = stashed.trim_end();
-    assert!(stashed.ends_with(" stash ──"), "{stashed}");
+    let rule = composer_top_rule(&draw_frame(&state, 80, 24));
+    assert!(rule.contains(" stash "), "{rule}");
 
     update(&mut state, Msg::Key(Key::Ctrl('s')));
     assert_eq!(state.chat_view.draft, "run the report");
     assert_eq!(state.chat_view.caret, 14);
     assert_eq!(state.chat_view.stash, "");
-    let back = composer_top_rule(&draw_frame(&state, 80, 24));
-    assert!(!back.contains("stash"), "{back}");
+    let rule = composer_top_rule(&draw_frame(&state, 80, 24));
+    assert!(!rule.contains("stash"), "{rule}");
 }
 
 /// With a stash and a draft Ctrl+S swaps the two, and with neither it leaves the composer empty and
@@ -1683,8 +1623,9 @@ fn chat_a_held_composer_offers_no_typing_and_keeps_its_step() {
                 "{name} at {cols}x{rows} drew no step:\n{all}"
             );
         }
-        // At 24x8 the body has no room for the welcome block or the step row, so the step is not
-        // drawn there, and still nothing offers typing.
+        // At 24x8 nothing offers typing either. With no turn the step rides on the welcome block,
+        // which folds to its one line at this width, so it draws nowhere; with turns the step
+        // stands on the row under the notice and draws clipped to the width.
         let mut state = chat_in(name, 24, 8);
         support::fail_chat(
             &mut state,
@@ -1698,7 +1639,14 @@ fn chat_a_held_composer_offers_no_typing_and_keeps_its_step() {
                 "{name} at 24x8 offers {offer:?}:\n{all}"
             );
         }
-        assert!(!all.contains("Pick another bot"), "{name} at 24x8:\n{all}");
+        if name == "rows" {
+            assert!(
+                all.contains("Pick another bot"),
+                "{name} at 24x8 drew no step:\n{all}"
+            );
+        } else {
+            assert!(!all.contains("Pick another bot"), "{name} at 24x8:\n{all}");
+        }
     }
 }
 
@@ -2385,10 +2333,10 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
 }
 
 /// A transcript longer than its window fills every row at rest: sixty-three display lines in a
-/// twenty-row window draw the earlier marker, its blank, then the last eighteen lines cut by
-/// line, so no padding blank stands between the marker's blank and the first transcript line. The
-/// transcript is one day long, so no day divider reaches the window and the marker row keeps the
-/// count of the lines above.
+/// twenty-three-row window draw the earlier marker, its blank, then the last twenty-one lines cut
+/// by line, so no padding blank stands between the marker's blank and the first transcript line.
+/// The transcript is one day long, so no day divider reaches the window and the marker row keeps
+/// the count of the lines above.
 #[test]
 fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
     // Nineteen one-line replies and a last reply of two lines: 21 text lines and 20 heads, with a
@@ -2412,7 +2360,9 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
     let rows = bots_tui::layout::chat::chat_window_rows(&state);
     let width = bots_tui::layout::chat::chat_width(&state);
     let all = bots_tui::layout::chat::chat_lines(&state, width);
-    assert_eq!(rows, 20, "the window holds {rows} rows at 120x28");
+    // The conversation is the whole terminal, so the window holds every row but the composer's
+    // five: the rule, the input row, the rule and the two quiet footer lines.
+    assert_eq!(rows, 23, "the window holds {rows} rows at 120x28");
     assert_eq!(
         all.len(),
         63,
@@ -3246,11 +3196,12 @@ fn tx_26_a_modified_click_on_either_half_of_a_wrapped_link_opens_it_whole() {
 
 /// A drag over wrapped turns copies the messages' own text: a wrapped line joins back into one
 /// line with no break and no indent, a wrapped link pastes whole, and the turns' facts lines stay
-/// out of the copy.
+/// out of the copy. The link runs past the hundred-cell text column, so it still cuts mid-word
+/// and pastes back as one piece.
 #[test]
 fn tx_26_a_drag_over_wrapped_turns_copies_the_message_text() {
     use bots_tui::state::Effect;
-    let url = "https://example.com/a/very/long/path/that/keeps/going/and/going/until/it/wraps/the/row/index.html";
+    let url = "https://example.com/a/very/long/path/that/keeps/going/and/going/until/it/wraps/the/row/and/keeps/wrapping/past/the/text/column/index.html";
     let mut transcript = fresh_transcript();
     transcript
         .messages
@@ -3694,11 +3645,12 @@ fn tx_22_the_earlier_marker_names_the_operator_line_above_the_window() {
         let named = if cols >= 80 { "run triage 中" } else { "run" };
         assert!(top.contains(named), "{cols}: {top}");
         assert!(!top.contains("status of every"), "{cols}: only the newest");
-        // The clipped marker stays inside the pane's text columns, so the body's margin column
-        // at the edge stays blank.
+        // A conversation has no side margin, so the marker clips at the row's own edge: one longer
+        // than the row ends on the ellipsis in its last cell, one that fits leaves it blank.
+        let want = if cols >= 80 { Some(' ') } else { Some('…') };
         assert_eq!(
             top.chars().nth(usize::from(cols) - 1),
-            Some(' '),
+            want,
             "{cols}: {top}"
         );
     }
@@ -3833,15 +3785,11 @@ fn queued_text(state: &State) -> Option<String> {
 
 /// `Enter` during a send holds the draft as one queued line, drawn in the muted ink on the row
 /// directly above the composer, and sends nothing until the first send returns. Then the queued
-/// line goes out as typed to the same bot.
+/// line goes out as typed to the same bot. No key legend row draws on a conversation, so the
+/// queue is named by the queued line itself and by no footer key.
 #[test]
 fn tx_06_enter_during_a_send_queues_the_draft_and_sends_it_when_the_send_returns() {
     let mut state = hello_sent();
-    let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(
-        drawn.contains("Enter Queue"),
-        "the footer offers the queue:\n{drawn}"
-    );
     type_text(&mut state, "next one");
     let effects = update(&mut state, Msg::Key(Key::Enter));
     assert_eq!(
@@ -3858,10 +3806,6 @@ fn tx_06_enter_during_a_send_queues_the_draft_and_sends_it_when_the_send_returns
         frame[rule - 1].contains("next one"),
         "the queued line stands directly above the composer:\n{}",
         frame.join("\n")
-    );
-    assert!(
-        !frame.join("\n").contains("Enter Queue"),
-        "one line at a time"
     );
     let look = Look::new(&SHEET, Tier::C256, true, false);
     let last = body_lines(&state, &look)
@@ -4644,13 +4588,14 @@ fn search_hits_for(state: &mut State, query: &str) -> Vec<usize> {
 }
 
 /// A phrase split across two soft-wrapped display rows is found at the row holding its first
-/// character, at a narrow width and at a width where the whole phrase fits on one row.
+/// character, at a narrow width and at a width where the whole phrase fits on one row. The message
+/// runs past the narrow width's text column, so the phrase still splits there.
 #[test]
 fn tx_16_a_phrase_split_by_a_soft_wrap_is_found_at_two_widths() {
     let transcript = Transcript {
         version: 1,
         conversation_id: support::HELLO.to_string(),
-        messages: vec![message(Role::Human, "ship the release date", "ada")],
+        messages: vec![message(Role::Human, "the ship the release date", "ada")],
     };
     let mut narrow = chat_at_rest(24, 24, transcript.clone());
     let narrow_rows = message_text_rows(&narrow, 0);
@@ -4659,7 +4604,7 @@ fn tx_16_a_phrase_split_by_a_soft_wrap_is_found_at_two_widths() {
             .iter()
             .map(|(_, line)| line.as_str())
             .collect::<Vec<_>>(),
-        vec!["ship the release", "date"],
+        vec!["the ship the release", "date"],
         "the narrow width does not split the phrase across two rows"
     );
     let mut wide = chat_at_rest(80, 24, transcript);
@@ -4669,7 +4614,7 @@ fn tx_16_a_phrase_split_by_a_soft_wrap_is_found_at_two_widths() {
             .iter()
             .map(|(_, line)| line.as_str())
             .collect::<Vec<_>>(),
-        vec!["ship the release date"],
+        vec!["the ship the release date"],
         "the wide width does not hold the phrase on one row"
     );
 
@@ -4700,12 +4645,13 @@ fn tx_16_a_phrase_split_by_a_soft_wrap_is_found_at_two_widths() {
 
 /// One space in the search text matches a run of spaces in the message, whether the run sits
 /// inside one row or a soft wrap falls in it, so wrapped and unwrapped text find the same phrase.
+/// The message runs past the narrow width's text column, so the wrap still falls in the run there.
 #[test]
 fn tx_16_a_single_space_matches_a_run_of_spaces_wrapped_or_not() {
     let transcript = Transcript {
         version: 1,
         conversation_id: support::HELLO.to_string(),
-        messages: vec![message(Role::Human, "ship the release  date", "ada")],
+        messages: vec![message(Role::Human, "the ship the release  date", "ada")],
     };
     let mut narrow = chat_at_rest(24, 24, transcript.clone());
     let narrow_rows = message_text_rows(&narrow, 0);
@@ -4837,13 +4783,15 @@ fn tx_16_a_word_cut_across_two_rows_is_found() {
 #[test]
 fn tx_16_a_split_match_reports_one_match_and_jumps_to_its_first_row() {
     let mut transcript = numbered_transcript(30);
-    transcript.messages[2] = message(Role::Human, "ship the release date", "ada");
+    transcript.messages[2] = message(Role::Human, "the ship the release date", "ada");
     let mut state = chat_at_rest(24, 24, transcript);
     let width = bots_tui::layout::chat::chat_width(&state);
     let all = bots_tui::layout::chat::chat_lines(&state, width);
     let release_row = all
         .iter()
-        .position(|line| matches!(line, ChatLine::Text(text) if text.line == "ship the release"))
+        .position(
+            |line| matches!(line, ChatLine::Text(text) if text.line == "the ship the release"),
+        )
         .expect("the split phrase's first row is drawn");
     assert!(
         matches!(
@@ -5238,20 +5186,27 @@ fn tx_28_a_file_past_the_first_200_is_found_by_its_name() {
     assert_eq!(state.chat_view.draft, "zeta.rs");
 }
 
-/// While the file list holds the keys the footer offers none it takes for itself, so no `Enter
-/// Send` or `Esc Leave` stands under a list where `Enter` inserts and `Esc` closes.
+/// While the file list holds the keys it names its own on its row above the composer, and the
+/// page's two quiet footer lines offer no key at all, so no `Enter Send` or `Esc Leave` stands
+/// under a list where `Enter` inserts and `Esc` closes. No key legend row draws on a conversation,
+/// so there is no label left to suppress.
 #[test]
 fn tx_28_the_footer_offers_no_key_the_open_list_takes() {
     let mut state = typing_text("");
-    let drawn = draw_frame(&state, 80, 24).join("\n");
-    assert!(drawn.contains("Enter Send"), "{drawn}");
     update(&mut state, Msg::Key(Key::Char('@')));
     land_files(&mut state, &["a.rs"]);
-    let drawn = draw_frame(&state, 80, 24).join("\n");
+    let frame = draw_frame(&state, 80, 24);
+    let drawn = frame.join("\n");
+    // The list names the keys it takes on its own row, directly above the composer's top rule.
+    let rule = top_rule_row(&frame);
+    assert!(frame[rule - 1].contains("Enter insert"), "{drawn}");
+    assert!(frame[rule - 1].contains("Esc close"), "{drawn}");
     for label in ["Enter Send", "Esc Leave", "Ctrl+J New line"] {
         assert!(!drawn.contains(label), "{label}:\n{drawn}");
     }
-    assert!(drawn.contains("Enter insert"), "{drawn}");
+    // The open list leaves the quiet footer lines standing: the first still names the place.
+    let place = frame[frame.len() - 2].trim_start();
+    assert!(place.starts_with("hello"), "{drawn}");
 }
 
 /// A scratch folder named for this process and the case, removed when the test ends.

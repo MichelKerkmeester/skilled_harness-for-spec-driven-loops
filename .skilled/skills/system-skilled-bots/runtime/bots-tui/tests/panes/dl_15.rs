@@ -13,7 +13,9 @@ use ratatui::style::{Color, Modifier};
 use ratatui::Terminal;
 
 use super::support::*;
+use bots_tui::components::pane_frame::composer_window;
 use bots_tui::ids::BotId;
+use bots_tui::layout::chat::chat_draft_drawn_rows;
 use bots_tui::layout::frame::{bands, body_rect};
 use bots_tui::screens::bot_page::chat_pane;
 use bots_tui::state::{ChatMode, Payload, State};
@@ -77,9 +79,10 @@ struct Rows {
     first: u16,
     /// The last row the composer's input draws on.
     last: u16,
-    /// The rule above the input, absent where the body draws none.
+    /// The rule above the input, absent where the window gives way before it.
     top: Option<u16>,
-    /// The rule below the input, absent where the body draws none.
+    /// The last row the composer draws on, the page's second footer line while the window keeps
+    /// it.
     bottom: Option<u16>,
 }
 
@@ -172,33 +175,31 @@ fn chat_state(cols: u16, rows: u16, input: Input) -> State {
 // ───────────────────────────────────────────────────────────────────
 
 /// The rows the composer takes in one frame, read off the block the pane hands the frame and the
-/// height that block is drawn at, so a case reads the rows the paint fills.
+/// window the draw gives it, so a case reads the rows the paint fills.
 fn composer_rows(size: &str, input: Input, state: &State, body: Rect) -> Rows {
     let look = Theme::new(&colour()).look();
     let (_, block) = chat_pane(state, &look, body);
     let block =
         block.unwrap_or_else(|| panic!("{size} {} input keeps no composer to read", input.name()));
-    // The composer stands at the foot of the text inside the pane's rule.
-    let body = bots_tui::layout::pane::inset(body, look.titles_rows());
-    let lines = block.lines.len().max(1);
-    // A framed input keeps its bottom edge and the status line under its own rows.
-    let under = block.rows_under();
-    let framed = block.top.is_some() && usize::from(body.height) >= lines + 1 + under;
-    let under = if framed { under } else { 0 };
-    let height = u16::try_from(lines)
-        .unwrap_or(u16::MAX)
-        .min(body.height.max(1));
-    let last = body
-        .y
-        .saturating_add(body.height)
-        .saturating_sub(1)
-        .saturating_sub(u16::try_from(under).unwrap_or(u16::MAX));
-    let first = last.saturating_sub(height.saturating_sub(1));
+    // A conversation draws the composer's own lines at the foot of the area, windowed per
+    // `composer_window`: the rule above the input, the draft rows, the rule under them and the
+    // page's two footer lines.
+    let (first, kept) =
+        composer_window(block.lines.len(), block.caret_row, usize::from(body.height));
+    let foot = body
+        .bottom()
+        .saturating_sub(u16::try_from(kept).unwrap_or(u16::MAX));
+    let row_of = |line: usize| {
+        foot.saturating_add(u16::try_from(line.saturating_sub(first)).unwrap_or(u16::MAX))
+    };
+    // The input opens on the composer's second line, under the rule above it, and runs for the
+    // draft rows the layout draws.
+    let draft = chat_draft_drawn_rows(state);
     Rows {
-        first,
-        last,
-        top: framed.then(|| first.saturating_sub(1)),
-        bottom: framed.then(|| last.saturating_add(1)),
+        first: row_of(1),
+        last: row_of(draft),
+        top: (first == 0).then(|| row_of(0)),
+        bottom: (kept > 0).then(|| row_of(first + kept - 1)),
     }
 }
 

@@ -158,7 +158,7 @@ pub const LIVE_ROWS: &[Row] = &[
         when: &[],
         action: Action::NextBot,
         label: "Alt+J Next bot",
-        description: "Show the next bot in the column",
+        description: "Show the next bot",
         line: FooterLine::One,
     },
     Row {
@@ -167,7 +167,7 @@ pub const LIVE_ROWS: &[Row] = &[
         when: &[],
         action: Action::PrevBot,
         label: "Alt+K Previous bot",
-        description: "Show the previous bot in the column",
+        description: "Show the previous bot",
         line: FooterLine::Help,
     },
     Row {

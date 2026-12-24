@@ -19,9 +19,7 @@ use crate::model::{parse_utc, StepCut, StepFile, StepRecord};
 use crate::state::{
     Fold, FollowEnd, ReaderState, RunStep, Size, State, StepLine, StepLineKind, MORE_CAME,
 };
-use crate::style::metrics::{
-    BODY_MARGIN, LIVE_PANEL_FROM, RULED_SIDEBAR_FROM, TITLE_ROW_FROM_ROWS,
-};
+use crate::style::metrics::{BODY_MARGIN, LIVE_PANEL_FROM, NARROW_BELOW, TITLE_ROW_FROM_ROWS};
 use crate::text::age::elapsed_label;
 use crate::text::changed_words::changed_words;
 use crate::text::markdown::{render, Mark};
@@ -59,7 +57,7 @@ pub struct HeadWords {
 
 /// The steps width from which a step draws its clock column: a 60-column terminal's less its two
 /// margins.
-const CLOCK_FROM: u16 = RULED_SIDEBAR_FROM - 2 * BODY_MARGIN;
+const CLOCK_FROM: u16 = NARROW_BELOW - 2 * BODY_MARGIN;
 
 /// The columns the clock time and the two spaces after it take.
 const CLOCK_COLUMN: usize = 7;
@@ -150,7 +148,7 @@ pub fn areas(state: &State) -> LiveAreas {
             .rows
             .iter()
             .filter(|row| row.kind == "bot");
-        let strip = cols >= RULED_SIDEBAR_FROM && rows >= TITLE_ROW_FROM_ROWS && bots.count() > 1;
+        let strip = cols >= NARROW_BELOW && rows >= TITLE_ROW_FROM_ROWS && bots.count() > 1;
         let top = if strip { 4 } else { 2 };
         (inside(0), strip.then(|| inside(2)), top)
     };
@@ -224,7 +222,7 @@ pub fn folded_words(size: Size) -> usize {
     let [roomy, small, tight] = FOLDED_WORDS;
     if size.rows < TIGHT_BELOW_ROWS {
         tight
-    } else if size.cols >= RULED_SIDEBAR_FROM && size.rows >= ROOMY_FROM_ROWS {
+    } else if size.cols >= NARROW_BELOW && size.rows >= ROOMY_FROM_ROWS {
         roomy
     } else {
         small
@@ -1629,6 +1627,8 @@ mod tests {
                 },
                 ..Remote::default()
             },
+            // The live view is not a conversation, so the frame keeps its bands and title row.
+            live: Some(crate::state::LiveView::default()),
             ..State::default()
         }
     }

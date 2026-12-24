@@ -102,7 +102,7 @@ pub fn help_groups(state: &State) -> Vec<(String, Vec<&'static str>)> {
     // The zone that does not hold the keys gets a group of its own, so help names the keys Tab
     // reaches as well as the ones that act here.
     for (heading, zone) in [
-        ("The bots panel", Context::Panel),
+        ("The bots list", Context::Panel),
         ("The page", Context::Page),
     ] {
         if stack.contains(&zone) {

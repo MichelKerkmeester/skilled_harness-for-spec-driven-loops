@@ -13,6 +13,7 @@ use ratatui::style::Color;
 use ratatui::Terminal;
 
 use super::support::*;
+use bots_tui::components::pane_frame::{body_lines_rect, composer_window};
 use bots_tui::ids::BotId;
 use bots_tui::layout::frame::{bands, body_rect};
 use bots_tui::screens::bot_page::chat_pane;
@@ -109,27 +110,26 @@ fn welcome_state(cols: u16, rows: u16) -> State {
 // ───────────────────────────────────────────────────────────────────
 
 /// The rows the composer takes in one frame, read off the block the pane hands the frame and the
-/// height that block is drawn at, so a case reads the rows the paint fills.
+/// window the draw gives it, so a case reads the rows the paint fills.
 fn composer_rows(size: &str, state: &State, body: Rect) -> Rows {
     let look = Theme::new(&colour()).look();
     let (_, block) = chat_pane(state, &look, body);
     let block = block.unwrap_or_else(|| panic!("{size} keeps no composer to read"));
-    // The composer stands at the foot of the text inside the pane's rule.
-    let body = bots_tui::layout::pane::inset(body, look.titles_rows());
-    let lines = block.lines.len().max(1);
-    let framed = block.top.is_some() && usize::from(body.height) >= lines + 2;
-    let height = u16::try_from(lines)
-        .unwrap_or(u16::MAX)
-        .min(body.height.max(1));
-    let last = body
-        .y
-        .saturating_add(body.height)
-        .saturating_sub(1)
-        .saturating_sub(u16::from(framed));
-    let first = last.saturating_sub(height.saturating_sub(1));
+    // A conversation draws the composer's own lines at the foot of the area, windowed per
+    // `composer_window`: the rule above the input, the draft rows, the rule under them and the
+    // page's two footer lines.
+    let (first, kept) =
+        composer_window(block.lines.len(), block.caret_row, usize::from(body.height));
+    let foot = body
+        .bottom()
+        .saturating_sub(u16::try_from(kept).unwrap_or(u16::MAX));
+    let row_of = |line: usize| {
+        foot.saturating_add(u16::try_from(line.saturating_sub(first)).unwrap_or(u16::MAX))
+    };
+    // The input opens on the composer's second line, under the rule above it.
     Rows {
-        first,
-        top: framed.then(|| first.saturating_sub(1)),
+        first: row_of(1),
+        top: (first == 0).then(|| row_of(0)),
     }
 }
 
@@ -298,10 +298,9 @@ fn dl_17_a_bot_with_no_run_opens_the_page() {
             .last_run = None;
         let body = body_rect(&state);
         let plain = shell(&state, &mono());
-        // The page's text starts under the pane's title, and under the rule that closes the title
-        // where the frame is tall enough to draw one.
-        let titles = bots_tui::layout::frame::titles_rows(rows);
-        let page = bots_tui::layout::pane::inset(body, titles);
+        // A conversation draws its page from the body's first row, with no title row or rule above
+        // it; any other screen keeps the pane's inset.
+        let page = body_lines_rect(body, state.title_row(), state.conversation(), 0);
         assert!(
             row_text(&plain, page.y, body).contains("hello"),
             "{size} leaves rows above the bot's name"

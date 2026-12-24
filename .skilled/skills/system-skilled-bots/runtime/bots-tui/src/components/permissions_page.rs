@@ -113,13 +113,10 @@ pub fn page_keys(state: &State) -> Option<PageKeys> {
     Some(PageKeys { chip: "READ", keys })
 }
 
-/// The rectangle both pages draw into: the pane beside the bots list, or the window between the
-/// header and the footer where the list and the page do not fit side by side.
+/// The rectangle both pages draw into: the body between the header and the footer, less its one
+/// page column at each side.
 pub fn page_rect(state: &State) -> Rect {
-    sheet_rect(
-        state,
-        split_body(state_bands(state).body, state.column_width()).main,
-    )
+    sheet_rect(state, split_body(state_bands(state).body).main)
 }
 
 /// The permission drawn at one screen cell, by its id.

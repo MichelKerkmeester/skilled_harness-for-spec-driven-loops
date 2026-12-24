@@ -6,7 +6,7 @@
 
 use serde_json::json;
 
-use super::click::{answer, cell, click, footer_send, open_with_mouse, slide};
+use super::click::{answer, cell, click, open_with_mouse, send, slide};
 use super::support::*;
 use bots_tui::keys::Key;
 use bots_tui::model::{ChangedFile, RunChange, RunDetail};
@@ -70,7 +70,7 @@ fn a_click_on_a_locked_yes_does_nothing() {
     }
     click(&mut state, answer(1));
     assert_eq!(card(&state).chosen(), Some(Answer::Yes));
-    assert!(sent(&click(&mut state, footer_send)).is_some());
+    assert!(sent(&click(&mut state, send)).is_some());
 }
 
 /// A No needs no reading, because it approves nothing.

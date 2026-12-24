@@ -70,27 +70,128 @@ pub fn list_rect(area: Rect, titled: bool) -> Rect {
     geometry(area, titled).list
 }
 
+/// The rectangle a page's body lines are drawn in: a conversation draws them from the first row of
+/// `area`, every other screen from the list rect inside the pane's rules, and in both cases the
+/// composer stands at the foot, so its `under` rows are left out. The draw, the click reading and
+/// the copy all read this one rectangle, so a click lands on the row the eye sees.
+pub fn body_lines_rect(area: Rect, titled: bool, conversation: bool, under: u16) -> Rect {
+    let mut rect = if conversation {
+        area
+    } else {
+        list_rect(area, titled)
+    };
+    rect.height = rect.height.saturating_sub(under);
+    rect
+}
+
+/// The window of a page composer's lines that a window `height` rows tall draws, as the first line
+/// drawn and how many lines follow it.
+///
+/// A page composer's lines are the rule above the input, the draft rows, the rule under them and
+/// the page's two footer rows, and the caret's row counts from the first line, so it stands on a
+/// draft row, never on a rule. The composer takes at most the window's height, and the rows that do
+/// not fit give way in a fixed order: the footer's second line, then its first, then the rule under
+/// the input, then the rule above it, and then the draft rows farthest from the caret, so the
+/// caret's row stays drawn.
+pub fn composer_window(lines: usize, caret_row: usize, height: usize) -> (usize, usize) {
+    let kept = lines.min(height);
+    let lose = lines.saturating_sub(kept);
+    if lose <= 3 {
+        // The rows that give way stand at the foot, so the window keeps its first line.
+        return (0, kept);
+    }
+    // The rules and the footer have given way, so the window holds draft rows alone, centred on
+    // the caret's row as far as the draft's two ends allow.
+    let first = caret_row
+        .saturating_sub(kept / 2)
+        .clamp(1, lose.saturating_sub(3));
+    (first, kept)
+}
+
+/// How a composer fits at the foot of `area`: the rows it takes, whether its frame's edges draw,
+/// its own rows after the fit, and the rows under them.
+struct ComposerFit {
+    /// The rows the composer takes at the foot, its frame's edges included.
+    taken: u16,
+    /// Whether the frame's top and bottom edges draw.
+    framed: bool,
+    /// The composer's own rows after the fit.
+    rows: usize,
+    /// The rows under the composer's own rows: the bottom edge.
+    under: u16,
+}
+
+/// Measures how a composer fits at the foot of `area`. A conversation's composer keeps at most the
+/// area's height, windowed per `composer_window`; any other screen's composer takes its rows inside
+/// the pane's rule, with its frame's edges where they fit.
+fn composer_fit(
+    area: Rect,
+    titled: bool,
+    conversation: bool,
+    composer: Option<&Composer>,
+) -> ComposerFit {
+    let Some(composer) = composer else {
+        return ComposerFit {
+            taken: 0,
+            framed: false,
+            rows: 0,
+            under: 0,
+        };
+    };
+    if conversation {
+        let (_, kept) = composer_window(
+            composer.lines.len(),
+            composer.caret_row,
+            usize::from(area.height),
+        );
+        return ComposerFit {
+            taken: u16::try_from(kept).unwrap_or(u16::MAX),
+            framed: false,
+            rows: kept,
+            under: 0,
+        };
+    }
+    let inner = list_rect(area, titled);
+    let framed = composer.top.is_some();
+    let rows = composer.lines.len().max(1);
+    let under = composer.rows_under();
+    // A pane a docked panel left too short for the frame draws the composer's rows alone, so no
+    // edge and no row of it lands above the pane, on the top bar.
+    let framed = framed && usize::from(inner.height) >= rows + 1 + under;
+    let under = if framed { under } else { 0 };
+    // A pane with no text row has no row for the composer either, and one forced there would land
+    // on whatever took the pane's place.
+    let rows = rows.min(usize::from(inner.height));
+    let taken = rows + if framed { 1 + under } else { 0 };
+    ComposerFit {
+        taken: u16::try_from(taken).unwrap_or(u16::MAX),
+        framed,
+        rows,
+        under: u16::try_from(under).unwrap_or(u16::MAX),
+    }
+}
+
 /// The row key drawn at one screen cell, read from the keys a list body built beside its lines.
 ///
-/// `keys` holds one entry per list line, `None` for a caption, a heading or a blank row, so a cell
-/// outside the list's own rectangle or past its last line names no row. A body without a composer
-/// paints its list exactly where this reads it, because both go through `list_rect`.
+/// `keys` holds one entry per body line, `None` for a caption, a heading or a blank row, so a cell
+/// outside the rectangle the body lines are drawn in or past its last line names no row. The
+/// rectangle is the one the draw paints into, read from `body_lines_rect`, so a click lands on the
+/// row the eye sees, a conversation's included.
 pub fn row_at<K: Clone>(
     area: Rect,
     titled: bool,
-    body: &Body,
+    conversation: bool,
+    composer: Option<&Composer>,
     keys: &[Option<K>],
     column: u16,
     row: u16,
 ) -> Option<K> {
-    let list = list_rect(area, titled);
+    let under = composer_fit(area, titled, conversation, composer).taken;
+    let list = body_lines_rect(area, titled, conversation, under);
     if column < list.x || column >= list.right() || row < list.y || row >= list.bottom() {
         return None;
     }
     let line = usize::from(row - list.y);
-    if line >= body.lines.len() {
-        return None;
-    }
     keys.get(line).cloned().flatten()
 }
 
@@ -140,7 +241,7 @@ pub fn band(frame: &mut Frame, rect: Rect, lines: &[Line<'static>], look: &Look)
 /// width so its escape bytes cost no column and the diff never skips the cell after it. A cell's
 /// colour and weight are left as the paragraph drew them, so a link on a fill keeps the fill, and
 /// no cell's visible text changes. A look the terminal never told about links writes nothing.
-fn link_cells(frame: &mut Frame, rect: Rect, look: &Look) {
+pub fn link_cells(frame: &mut Frame, rect: Rect, look: &Look) {
     if !look.links() {
         return;
     }
@@ -172,27 +273,6 @@ fn link_cells(frame: &mut Frame, rect: Rect, look: &Look) {
                         .set_diff_option(CellDiffOption::ForcedWidth(NonZeroU16::MIN));
                 }
             }
-        }
-    }
-}
-
-/// Draws the thin column that parts two panes with no box, in the divider's role, from the row
-/// under the top rule of `beside` to the row above its bottom rule.
-pub fn column_rule(frame: &mut Frame, column: u16, beside: Rect, look: &Look) {
-    let glyph = look.glyph(|glyphs| glyphs.divider);
-    let style = look.role(|roles| roles.divider);
-    let buffer = frame.buffer_mut();
-    let bottom = beside.bottom().saturating_sub(1);
-    // A titled frame's rule runs under the header line, outside the pane, so the column starts on
-    // the pane's title row and meets that rule.
-    let top = match look.titles_rows() {
-        true => beside.y,
-        false => beside.y.saturating_add(1),
-    };
-    for row in top..bottom {
-        if let Some(cell) = buffer.cell_mut((column, row)) {
-            cell.set_symbol(glyph);
-            cell.set_style(style);
         }
     }
 }
@@ -250,34 +330,18 @@ fn paint_framed(
     let g = geometry(area, titled);
     // The composer and the list share the text rows inside the pane's rule.
     let inner = g.list;
-    let has_composer = composer.is_some();
-    // A framed composer takes its own rows and the frame's two edges.
-    let framed = composer
-        .as_ref()
-        .is_some_and(|composer| composer.top.is_some());
-    let rows = composer
-        .as_ref()
-        .map_or(0, |composer| composer.lines.len())
-        .max(1);
-    let under = composer.as_ref().map_or(0, Composer::rows_under);
-    // A pane a docked panel left too short for the frame draws the composer's rows alone, so no
-    // edge and no row of it lands above the pane, on the top bar.
-    let framed = framed && usize::from(inner.height) >= rows + 1 + under;
-    let under = if framed { under } else { 0 };
-    // A pane with no text row has no row for the composer either, and one forced there would land
-    // on whatever took the pane's place.
-    let rows = rows.min(usize::from(inner.height));
-    let taken = rows + if framed { 1 + under } else { 0 };
+    // The conversation page draws through the screens' own draw instead, so this fit reads a
+    // screen that is not a conversation.
+    let fit = composer_fit(area, titled, false, composer.as_ref());
+    let framed = fit.framed;
+    let rows = fit.rows;
     let composer_row = inner
         .y
         .saturating_add(inner.height.saturating_sub(1))
-        .saturating_sub(u16::try_from(under).unwrap_or(u16::MAX));
-    let mut list = list_rect(area, titled);
-    if has_composer {
-        list.height = list
-            .height
-            .saturating_sub(u16::try_from(taken).unwrap_or(u16::MAX));
-    }
+        .saturating_sub(fit.under);
+    // The body lines keep the rows the composer leaves, in the one rectangle the click reading
+    // reads too.
+    let list = body_lines_rect(area, titled, false, fit.taken);
     // A pane a docked panel left with no text row draws no rule, so two edges never stack empty.
     // The page draws no box at all: plain rules above and below the text, with the title standing
     // on the top one. The pane owns its rectangle, so a rule laid across the body under it gives

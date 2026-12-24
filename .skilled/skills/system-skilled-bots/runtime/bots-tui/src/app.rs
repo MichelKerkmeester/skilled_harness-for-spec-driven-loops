@@ -423,6 +423,7 @@ impl<'t, B: Backend> App<'t, B> {
                 | Effect::FetchShow { .. }
                 | Effect::FetchGrants { .. }
                 | Effect::FetchRun { .. }
+                | Effect::FetchRunSteps { .. }
                 | Effect::RenameConversation { .. } => {
                     if let Some(worker) = &self.worker {
                         worker.submit(&effect);
@@ -1283,10 +1284,6 @@ mod tests {
         matches!(button, Button::Send(_))
     }
 
-    fn enters(button: &Button) -> bool {
-        matches!(button, Button::Footer(Key::Enter, _))
-    }
-
     fn chosen(app: &App<'_, TestBackend>) -> Option<usize> {
         app.state
             .card
@@ -1316,11 +1313,6 @@ mod tests {
         click_at(&mut app, sends, after(600));
         assert!(app.settle(Duration::from_secs(10)));
         assert!(!answered(), "a press 400 ms after another one sent");
-
-        // The footer sends the same answer, from a cell no press was on yet.
-        click_at(&mut app, enters, after(1_050));
-        assert!(app.settle(Duration::from_secs(10)));
-        assert!(!answered(), "the footer sent 450 ms after another press");
 
         click_at(&mut app, sends, after(1_551));
         assert!(app.settle(Duration::from_secs(10)));
@@ -2634,9 +2626,10 @@ mod tests {
     }
 
     /// Keys that reach the loop together on a screen that takes no text are keys, not a paste:
-    /// a link that batches its writes still moves the keys to the panel and back to the page.
+    /// a link that batches its writes still opens the list. The return behind the Tab was pressed
+    /// before the list stood on the screen, so it waits for a drawn frame and picks no bot unseen.
     #[test]
-    fn tx_10_a_tab_key_and_a_return_together_on_the_panel_both_act() {
+    fn tx_10_a_tab_opens_the_list_and_a_return_beside_it_waits_for_the_frame() {
         let dir = test_dir("tx-10-list-enter");
         let program = test_program(&dir.join("argv.log"), "ok");
         let mut terminal = test_terminal();
@@ -2667,8 +2660,19 @@ mod tests {
         assert_eq!(app.flush_burst(t0 + Duration::from_millis(200)), None);
         assert_eq!(
             app.state.zone,
+            crate::state::Zone::Panel,
+            "the Tab was dropped or the return acted on a list nobody saw"
+        );
+        app.state.footer_unseen = false;
+        assert_eq!(
+            app.feed(Msg::Key(Key::Enter), t0 + Duration::from_millis(400)),
+            None
+        );
+        assert_eq!(app.flush_burst(t0 + Duration::from_millis(600)), None);
+        assert_eq!(
+            app.state.zone,
             crate::state::Zone::Pane,
-            "the Tab or the return was dropped"
+            "the return after a drawn list was dropped"
         );
     }
 

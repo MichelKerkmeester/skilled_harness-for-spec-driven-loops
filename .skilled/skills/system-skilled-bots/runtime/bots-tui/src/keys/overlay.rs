@@ -358,7 +358,7 @@ pub const OVERLAY_ROWS: &[Row] = &[
         when: &[],
         action: Action::NextBot,
         label: "Alt+J/K Bots",
-        description: "Show the next or the previous bot in the column",
+        description: "Show the next or the previous bot",
         line: FooterLine::Help,
     },
     Row {
@@ -367,7 +367,7 @@ pub const OVERLAY_ROWS: &[Row] = &[
         when: &[],
         action: Action::PrevBot,
         label: "Alt+J/K Bots",
-        description: "Show the next or the previous bot in the column",
+        description: "Show the next or the previous bot",
         line: FooterLine::Help,
     },
     Row {

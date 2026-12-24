@@ -29,7 +29,7 @@ use crate::style::look::{Look, Surface};
 
 /// The least cells between an entry's name and its words. With one the two read as one sentence
 /// wherever no ink parts them.
-const NAME_GAP: usize = 2;
+pub(crate) const NAME_GAP: usize = 2;
 
 // ───────────────────────────────────────────────────────────────────
 // 3. CORE LOGIC
@@ -240,7 +240,7 @@ fn cut_middle(line: &str, width: usize, ellipsis: &str) -> String {
 }
 
 /// The name of an entry for one run: what it opens and the age that tells the run from the others.
-fn run_name(command: &Command, age: &str) -> String {
+pub(crate) fn run_name(command: &Command, age: &str) -> String {
     match command {
         Command::OlderSteps(_) => format!("{} {age}", command.name()),
         _ => format!("run {age}"),
@@ -249,7 +249,7 @@ fn run_name(command: &Command, age: &str) -> String {
 
 /// One entry: the mark the selected row opens with, its verb padded to the sheet's column so every
 /// command starts in the same one, and the command the verb runs, muted.
-fn entry_line(
+pub(crate) fn entry_line(
     look: &Look,
     entry: &MenuEntry,
     past: Option<&(String, RunStanding)>,

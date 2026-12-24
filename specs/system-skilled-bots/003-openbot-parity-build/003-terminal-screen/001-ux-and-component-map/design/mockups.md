@@ -73,75 +73,75 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    2 need you  1 failed                              Ctrl+N Next question
+
+
+
+
+
+
+
+
+                             archive · 4 bots ready
+                            ✓ Last run ended 1h ago
+
+
+
+
+
+
+
+
+
 ────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │  archive ×
-─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │ Schedule   On demand
-  ? digest               │
-     9m  Which channel?  │
-  ? hello                │
-     2m  Ship the relea… │
-                         │
- FAILED  1               │
-  × nightly-report       │                archive · 4 bots ready
-     4m  error           │               ✓ Last run ended 1h ago
-                         │
- IDLE  1                 │
-❯ ○ archive              │
-     disabled            │
-                         │
-                         │
-                         │
-                         │ ────────────────────────────────────────────────────
-                         │ ❯ Message archive
+ ❯ Message archive
 ────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter Send    Esc Read    Tab Bots    / Commands
+shop · archive                         ? digest +1 needs you · /bots or Option+N
+
 ```
 
 **120x40**
 
 ```text
- BOTS    2 need you  1 failed                                                                      Ctrl+N Next question
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                 archive · 4 bots ready
+                                                ✓ Last run ended 1h ago
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │  archive ×
-────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                       │ Schedule   On demand
-  ? digest                          │
-     9m  Which channel?             │
-  ? hello                           │
-     2m  Ship the release?          │
-                                    │
- FAILED  1                          │
-  × nightly-report                  │
-     4m  error                      │
-                                    │
- IDLE  1                            │
-❯ ○ archive                         │
-     disabled                       │
-                                    │
-                                    │
-                                    │                              archive · 4 bots ready
-                                    │                              ✓ Last run ended 1h ago
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │ ─────────────────────────────────────────────────────────────────────────────────
-                                    │ ❯ Message archive
+ ❯ Message archive
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- WRITE    Enter Send    Esc Read    Tab Bots    / Commands
+shop · archive                                                                 ? digest +1 needs you · /bots or Option+N
+
 ```
 
 ### Header, status failed, rows kept
@@ -149,75 +149,75 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    2 need you  1 failed  status failed               Ctrl+N Next question
-────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │
-─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │
-  ? digest               │
-     9m  Which channel?  │
-  ? hello                │
-     2m  Ship the relea… │
-                         │
- FAILED  1               │                    No bot chosen.
-  × nightly-report       │       Press Tab and pick one in the bots list.
-     4m  error           │
-                         │              Tab            bots panel
- IDLE  1                 │              ?              every key
-  ○ archive              │              / Ctrl+P       commands
-     disabled            │
-                         │
-                         │
-                         │
-                         │
-                         │
-────────────────────────────────────────────────────────────────────────────────
- READ  Enter Type  Esc Bots        × bots: status --json exited 1: index locked
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+× bots: status --json exited 1: index locked
 ```
 
 **120x40**
 
 ```text
- BOTS    2 need you  1 failed  status failed                                                       Ctrl+N Next question
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │
-────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                       │
-  ? digest                          │
-     9m  Which channel?             │
-  ? hello                           │
-     2m  Ship the release?          │
-                                    │
- FAILED  1                          │
-  × nightly-report                  │
-     4m  error                      │
-                                    │
- IDLE  1                            │
-  ○ archive                         │
-     disabled                       │
-                                    │
-                                    │                                  No bot chosen.
-                                    │                     Press Tab and pick one in the bots list.
-                                    │
-                                    │                             Tab            bots panel
-                                    │                             ?              every key
-                                    │                             / Ctrl+P       commands
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- READ    Enter Type    Esc Bots    ↑↓ Scroll    / Commands                 × bots: status --json exited 1: index locked
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+× bots: status --json exited 1: index locked
 ```
 
 ### Decision overlay, idle
@@ -757,75 +757,75 @@ Each section names the state, then draws it at 80x24 and at 120x40. The too-smal
 **80x24**
 
 ```text
- BOTS    2 need you  1 failed                              Ctrl+N Next question
-────────────────────────────────────────────────────────────────────────────────
- BOTS  4                 │
-─────────────────────────┼──────────────────────────────────────────────────────
- NEEDS YOU  2            │
-  ? digest               │
-     9m  Which channel?  │                    No bot chosen.
-  ? hello                │       Press Tab and pick one in the bots list.
-     2m  Ship the relea… │
-                         │              Tab            bots panel
- FAILED  1               │              ?              every key
-  × nightly-report       │              / Ctrl+P       commands
-     4m  error           │
-                         │
- IDLE  1                 │
-  ○ archive              │
-     disabled            │  ──────────────────────────────────────────────────
-                         │  Commands                                    0 of 0
-                         │
-                         │  /able
-                         │
-                         │  Nothing matches able.
-────────────────────────────────────────────────────────────────────────────────
- MENU    Enter Run    ↑↓ Move    Esc Back
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+ ──────────────────────────────────────────────────────────────────────────────
+ Commands                                                                0 of 0
+
+ /able
+
+ Nothing matches able.
+
 ```
 
 **120x40**
 
 ```text
- BOTS    2 need you  1 failed                                                                      Ctrl+N Next question
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- BOTS  4                            │
-────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────
- NEEDS YOU  2                       │
-  ? digest                          │
-     9m  Which channel?             │
-  ? hello                           │
-     2m  Ship the release?          │
-                                    │
- FAILED  1                          │
-  × nightly-report                  │
-     4m  error                      │
-                                    │
- IDLE  1                            │                                  No bot chosen.
-  ○ archive                         │                     Press Tab and pick one in the bots list.
-     disabled                       │
-                                    │                             Tab            bots panel
-                                    │                             ?              every key
-                                    │                             / Ctrl+P       commands
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │
-                                    │  ───────────────────────────────────────────────────────────────────────────────
-                                    │  Commands                                                                 0 of 0
-                                    │
-                                    │  /able
-                                    │
-                                    │  Nothing matches able.
-────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- MENU    Enter Run    ↑↓ Move    Esc Back
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Commands                                                                                                        0 of 0
+
+ /able
+
+ Nothing matches able.
+
 ```
 
 ### Too-small screen, below 24 columns or 8 rows

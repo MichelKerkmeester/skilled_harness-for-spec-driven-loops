@@ -58,6 +58,7 @@ pub mod scroll_marker;
 pub mod selection_mark;
 /// The bots sidebar: its count, the tile, the name and the newest line of each bot.
 pub mod sidebar;
+pub mod slash_list;
 /// The status row above the key lines.
 pub mod status_line;
 /// The marker glyph a run state draws and the colour it draws in.

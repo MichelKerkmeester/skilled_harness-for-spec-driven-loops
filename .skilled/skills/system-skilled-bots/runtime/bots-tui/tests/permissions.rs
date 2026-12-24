@@ -29,71 +29,69 @@ use bots_tui::update::permissions;
 // FRAMES
 // ───────────────────────────────────────────────────────────────────
 
-// The page as the design draws it, without the blank column at its left edge.
+// The page as the design draws it, without the blank column at its left edge. No bots column
+// stands beside the page any more, so the page takes the whole width and its rows run wider.
 
 const W120: &[&str] = &[
-    "Permissions                                                              3 active",
+    "Permissions                                                                                                   3 active",
     "A permission skips a question. It does not check what the bot then does.",
     "",
-    "❯ hello · this exact command                                 until tomorrow 21:14",
+    "❯ hello · this exact command                                                                      until tomorrow 21:14",
     "    rm -r tmp/cache",
     "    Used 3 of 20 times, last 14:10",
     "",
-    "  digest · post to #releases                                          until 23:40",
+    "  digest · post to #releases                                                                               until 23:40",
     "    You do not see the text first.",
     "    Not used yet",
     "",
-    "  builder · every question                                            until 22:10",
+    "  builder · every question                                                                                 until 22:10",
     "    Pay, send, merge, deploy, secrets and questions without a yes still ask.",
     "    Used 5 of 20 times, last 21:02",
     "",
     "Ended",
-    "  archive · this exact command                                    archive changed",
+    "  archive · this exact command                                                                         archive changed",
 ];
 
 const W80: &[&str] = &[
-    "Permissions                                 3 active",
-    "A permission skips a question. It does not check",
-    "what the bot then does.",
+    "Permissions                                                           3 active",
+    "A permission skips a question. It does not check what the bot then does.",
     "",
-    "❯ hello · this exact command    until tomorrow 21:14",
+    "❯ hello · this exact command                              until tomorrow 21:14",
     "    rm -r tmp/cache",
     "    Used 3 of 20 times, last 14:10",
     "",
-    "  digest · post to #releases             until 23:40",
+    "  digest · post to #releases                                       until 23:40",
     "    You do not see the text first.",
     "    Not used yet",
     "",
-    "  builder · every question               until 22:10",
+    "  builder · every question                                         until 22:10",
+    "    Pay, send, merge, deploy, secrets and questions without a yes still ask.",
+    "    Used 5 of 20 times, last 21:02",
+    "",
+    "Ended",
+    "  archive · this exact command                                 archive changed",
+];
+
+const W60: &[&str] = &[
+    "Permissions                                       3 active",
+    "A permission skips a question. It does not check what the",
+    "bot then does.",
+    "",
+    "❯ hello · this exact command          until tomorrow 21:14",
+    "    rm -r tmp/cache",
+    "    Used 3 of 20 times, last 14:10",
+    "",
+    "  digest · post to #releases                   until 23:40",
+    "    You do not see the text first.",
+    "    Not used yet",
+    "",
+    "  builder · every question                     until 22:10",
     "    Pay, send, merge, deploy, secrets and questions",
     "    without a yes still ask.",
     "    Used 5 of 20 times, last 21:02",
     "",
     "Ended",
-    "  archive · this exact command       archive changed",
-];
-
-const W60: &[&str] = &[
-    "Permissions             3 active",
-    "A permission skips a question.",
-    "It does not check what the bot",
-    "then does.",
-    "",
-    "❯ hello · this exact command",
-    "    until tomorrow 21:14",
-    "    rm -r tmp/cache",
-    "    Used 3 of 20 times, last",
-    "    14:10",
-    "",
-    "  digest · post to #releases",
-    "    until 23:40",
-    "    You do not see the text",
-    "    first.",
-    "    Not used yet",
-    "",
-    "  builder · every question",
-    "    until 22:10",
-    "  ↓ 8 more lines",
+    "  archive · this exact command             archive changed",
 ];
 
 const W46: &[&str] = &[
@@ -335,17 +333,19 @@ fn the_page_says_when_it_holds_none_or_does_not_know() {
     let effects = permissions::open(&mut state);
     let rows = drawn(&state);
     assert_eq!(rows[0], "Permissions", "no count before the read");
-    assert_eq!(rows[4], "Reading the permissions.");
+    assert!(
+        rows.iter().any(|row| row == "Reading the permissions."),
+        "the page says it is reading: {rows:?}"
+    );
 
     land(&mut state, &effects, Vec::new());
     let rows = drawn(&state);
     assert!(rows[0].ends_with("0 active"), "{rows:?}");
-    assert_eq!(
-        rows[4..6],
-        [
-            "None. A question offers one when it can be skipped",
-            "safely."
-        ]
+    // The sentence takes one row at this width now that the page is the whole width.
+    assert!(
+        rows.iter()
+            .any(|row| row == "None. A question offers one when it can be skipped safely."),
+        "{rows:?}"
     );
     assert_eq!(footer(&state), ["Esc Back"]);
 
@@ -390,8 +390,26 @@ fn a_permission_goes_only_after_the_question_in_its_row() {
         ["x Take back", "Enter Last use", "↑↓ Move", "Esc Back"]
     );
     assert!(press(&mut state, Key::Char('x')).is_empty(), "x only asks");
+    let rows = drawn(&state);
+    // The question must stand in the picked permission's own block, where its answer keys act.
+    let picked = rows
+        .iter()
+        .position(|row| row.starts_with("❯ hello"))
+        .unwrap_or_else(|| panic!("the picked row draws: {rows:?}"));
+    let next = rows
+        .iter()
+        .position(|row| row.starts_with("  digest"))
+        .unwrap_or_else(|| panic!("the next permission draws: {rows:?}"));
+    let question = rows
+        .iter()
+        .position(|row| row.contains("Take this back?"))
+        .unwrap_or_else(|| panic!("the question draws: {rows:?}"));
+    assert!(
+        picked < question && question < next,
+        "the question stands inside the picked block: {rows:?}"
+    );
     assert_eq!(
-        drawn(&state)[7],
+        rows[question],
         "    Take this back? hello asks again next time."
     );
     assert_eq!(footer(&state), ["Enter Take back", "Esc Keep"]);
@@ -488,7 +506,10 @@ fn a_permission_taken_back_ends_at_once_and_the_pick_stays_in_place() {
     permissions::on_taken(&mut state, "hello.delete", Ok(taken(None)));
     let rows = drawn(&state);
     assert!(rows[0].ends_with("2 active"), "{rows:?}");
-    assert!(rows[4].starts_with("❯ digest"), "{rows:?}");
+    assert!(
+        rows.iter().any(|row| row.starts_with("❯ digest")),
+        "the pick stays in view: {rows:?}"
+    );
     let text = rows.join("\n");
     let at = text.find("Ended").expect("the ended ones have a heading");
     assert!(text[at..].contains("hello · this exact command"), "{text}");
@@ -599,21 +620,42 @@ fn hidden_characters_and_more_lines_of_an_action_are_seen() {
         vec![with("a", action), with("b", &long)],
     );
     let rows = drawn(&state);
-    assert_eq!(rows[5], "    rm<U+200B> -r tmp …");
-    assert!(rows[9].ends_with('…'), "{rows:?}");
+    let hidden = rows
+        .iter()
+        .position(|row| row.contains("rm<U+200B>"))
+        .unwrap_or_else(|| panic!("the hidden character is named: {rows:?}"));
+    assert_eq!(rows[hidden], "    rm<U+200B> -r tmp …");
+    let long = rows
+        .iter()
+        .position(|row| row.contains("echo echo"))
+        .unwrap_or_else(|| panic!("the long action draws: {rows:?}"));
+    assert!(rows[long].ends_with('…'), "{rows:?}");
 }
 
 #[test]
 fn the_picked_row_is_bold_on_the_band_and_ascii_has_its_marks() {
     let state = opened(80, 25);
+    // The picked row is found by its name, not by a row number the page's width could move.
+    let picked_row = |buffer: &ratatui::buffer::Buffer, area: Rect| {
+        (area.y..area.bottom())
+            .find(|y| {
+                (area.x..area.right())
+                    .map(|x| buffer[(x, *y)].symbol())
+                    .collect::<String>()
+                    .contains("hello")
+            })
+            .expect("the picked permission draws")
+    };
     let (buffer, area) = paint(&state, false);
-    let name = &buffer[(area.x + 2, area.y + 4)];
+    let picked = picked_row(&buffer, area);
+    let name = &buffer[(area.x + 2, picked)];
     assert!(name.modifier.contains(Modifier::BOLD));
-    let blank = &buffer[(area.right() - 1, area.y + 5)];
+    let blank = &buffer[(area.right() - 1, picked + 1)];
     assert_eq!(blank.bg, name.bg, "the band runs to the edge");
     assert_ne!(name.bg, buffer[(area.x, area.y)].bg);
     let (buffer, area) = paint(&state, true);
-    assert_eq!(buffer[(area.x, area.y + 4)].symbol(), ">");
+    let picked = picked_row(&buffer, area);
+    assert_eq!(buffer[(area.x, picked)].symbol(), ">");
 }
 
 #[test]

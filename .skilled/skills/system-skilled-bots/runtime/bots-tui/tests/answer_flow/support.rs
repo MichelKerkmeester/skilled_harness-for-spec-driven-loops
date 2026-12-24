@@ -196,6 +196,15 @@ pub fn press_blind(state: &mut State, key: Key) -> Vec<Effect> {
     }
 }
 
+/// Presses and lets go on one cell without drawing between, as the loop does for clicks that
+/// arrive together before the next frame.
+pub fn click_blind(state: &mut State, at: (u16, u16)) -> Vec<Effect> {
+    let (column, row) = at;
+    let mut effects = update(state, Msg::Press { column, row });
+    effects.extend(update(state, Msg::Release { column, row }));
+    effects
+}
+
 /// Types a text a key at a time and returns every effect it gave.
 pub fn type_text(state: &mut State, text: &str) -> Vec<Effect> {
     text.chars()

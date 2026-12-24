@@ -302,11 +302,12 @@ impl ExitKey {
 /// What a key row does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
-    /// Give the keys to the other zone: the panel from the page, the page from the panel.
+    /// Give the keys to the other zone: the panel from the page, the page from the panel. The
+    /// panel is the bots list, so this opens the list over the page or closes it, through the same
+    /// two functions `ToggleBotsList` uses.
     ToggleFocus,
-    /// Open the bots list over the page, or close it when it is open. For now it moves the keys
-    /// between the panel and the page exactly as `ToggleFocus` does; the list becomes a layer over
-    /// the page in a later change, and only this action's arm moves then.
+    /// Open the bots list as a layer over the page, or close it when it is open. Opening gives
+    /// the list the keys, closing gives them back to the page.
     ToggleBotsList,
     /// Give the keys to the shown bot's page.
     FocusPage,

@@ -17,7 +17,7 @@ use crate::state::permissions::{
 };
 use crate::state::{
     bot_name, next_card, AnswerError, Effect, Payload, PermissionRevoked, Read, ReadError, State,
-    Toast, Zone, TOAST_MS,
+    Toast, TOAST_MS,
 };
 use crate::text::printable;
 
@@ -340,7 +340,8 @@ fn open_last_use(state: &mut State) -> Vec<Effect> {
         return Vec::new();
     };
     close(state);
-    state.zone = Zone::Pane;
+    // The question the grant came from opens on its card, so the list closes over the page.
+    crate::state::close_list(state);
     let open = state
         .inbox
         .rows

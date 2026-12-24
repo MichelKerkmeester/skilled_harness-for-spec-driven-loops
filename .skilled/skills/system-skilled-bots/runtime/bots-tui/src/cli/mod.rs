@@ -41,7 +41,7 @@ pub use parse::{
 };
 pub use read::{
     chat_list, chat_transcript, chat_transcript_in, grants, permissions, read, read_refresh,
-    run_show, show,
+    run_show, run_steps, show,
 };
 pub use write::{
     answer, answer_detached, chat_send, chat_send_in, chat_send_watched, rename, revoke_detached,

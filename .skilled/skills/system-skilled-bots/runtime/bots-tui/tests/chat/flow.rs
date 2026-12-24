@@ -248,20 +248,6 @@ fn keys_typing_lines() {
     assert_labels_drawn(&state, &one, &two);
 }
 
-/// At a narrow width the footer keeps its chip and the keys that fit whole, dropping the rest
-/// from the right.
-#[test]
-fn narrow_footer_drops_keys_from_the_right_whole() {
-    let mut state = chat_state(60, 20);
-    state.chat_view.mode = ChatMode::Typing;
-    let drawn = draw_frame(&state, 60, 20);
-    let footer = drawn[19].trim_end();
-    assert_eq!(
-        footer,
-        " WRITE    Enter Answer    Esc Read    Tab Bots    / Commands"
-    );
-}
-
 /// A send in flight trades the send key for the queue key, which holds one line behind the send.
 #[test]
 fn keys_sending_lines() {
@@ -303,12 +289,7 @@ fn worker_reads_go_on_while_a_send_is_out() {
     );
     assert_eq!(app.state.status.last_ok_at, Some(now()));
     assert!(app.state.chat_view.sending.is_some());
-    let bar = &draw_frame(&app.state, 80, 24)[0];
-    // The header line names the brand and what the landed read found, with no age while it is new.
-    assert!(
-        bar.starts_with(" BOTS    2 need you") && !bar.contains("Updated"),
-        "the bar does not name the landed read: {bar}"
-    );
+    // A conversation draws no header line, so the landed read shows in the state, not on a bar.
 
     assert_eq!(
         app.handle(Msg::Tick {
@@ -321,11 +302,6 @@ fn worker_reads_go_on_while_a_send_is_out() {
         app.state.status.last_ok_at,
         Some(now() + 60_000),
         "the status read lands again under the send"
-    );
-    let bar = &draw_frame(&app.state, 80, 24)[0];
-    assert!(
-        bar.starts_with(" BOTS    2 need you") && !bar.contains("Updated"),
-        "the bar ages the newest read: {bar}"
     );
 
     kill_group_of(&fx);
@@ -492,7 +468,7 @@ fn ui_06_a_200_character_draft_draws_its_first_and_last_word_in_at_most_6_rows()
     );
 }
 
-/// A draft past six rows draws six and counts the rows it does not draw on the top edge.
+/// A draft past six rows draws six and counts the rows it does not draw on the rule above it.
 #[test]
 fn ui_06_a_long_draft_draws_6_rows_and_counts_the_rest() {
     let mut state = chat_state(80, 24);
@@ -506,19 +482,19 @@ fn ui_06_a_long_draft_draws_6_rows_and_counts_the_rest() {
     assert_eq!(bottom - top - 1, 6, "{frame:#?}");
     assert!(frame[bottom - 1].contains("omegaword"), "{frame:#?}");
     let rule = frame[top].trim_end();
-    let counted = rule
+    let hidden: usize = rule
         .split_once('\u{2191}')
-        .map(|(_, rest)| rest.trim_start())
-        .expect("the top edge counts the rows it does not draw");
-    let hidden: usize = counted
-        .split_whitespace()
-        .next()
+        .and_then(|(_, rest)| rest.split_whitespace().next())
         .and_then(|word| word.parse().ok())
-        .expect("the count is a number");
+        .expect("the rule counts the rows it does not draw");
     assert!(hidden >= 1, "{rule:?}");
+    // The caret at the start of the draft leaves the hidden rows below, on the other rule.
+    state.chat_view.caret = 0;
+    let frame = draw_frame(&state, 80, 24);
+    let below = format!("\u{2193} {hidden} more line");
+    assert!(frame.iter().any(|row| row.contains(&below)), "{frame:#?}");
 
-    // A body of three rows keeps the bare row, which draws the draft row the caret sits on and
-    // has no frame to count the rows it cannot draw.
+    // A short terminal still draws the draft row the caret sits on, between the same two rules.
     let mut state = chat_state(24, 8);
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = draft_of(700, "alphaword", "omegaword");
@@ -527,16 +503,16 @@ fn ui_06_a_long_draft_draws_6_rows_and_counts_the_rest() {
     let row = frame
         .iter()
         .find(|row| in_pane(row).starts_with(" \u{276f} "))
-        .expect("the bare composer row is drawn");
+        .expect("the composer's input row is drawn");
     assert!(row.contains("omegaword"), "{row:?}");
     assert!(
         !row.contains('\u{2191}') && !row.contains('+'),
-        "the bare row counts the rows it cannot draw: {row:?}"
+        "the input row counts the rows it cannot draw: {row:?}"
     );
 }
 
 /// A draft past the composer's rows takes them from the transcript window only while the window
-/// keeps three rows, so a body of nine rows still draws three transcript rows.
+/// keeps three rows, so a short terminal still draws three transcript rows.
 #[test]
 fn ui_06_a_long_draft_leaves_three_transcript_rows() {
     let mut state = base(59, 13);
@@ -544,7 +520,7 @@ fn ui_06_a_long_draft_leaves_three_transcript_rows() {
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = draft_of(700, "alphaword", "omegaword");
     state.chat_view.caret = state.chat_view.draft.chars().count();
-    assert_eq!(state.body_rows(), 9, "59x13 leaves a body of nine rows");
+    assert_eq!(state.body_rows(), 13, "59x13 is the whole terminal");
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
         3,
@@ -553,7 +529,7 @@ fn ui_06_a_long_draft_leaves_three_transcript_rows() {
 
     let frame = draw_frame(&state, 59, 13);
     let top = top_rule_row(&frame);
-    let list_top = usize::from(bots_tui::layout::frame::body_rect(&state).y) + 1;
+    let list_top = usize::from(bots_tui::layout::frame::body_rect(&state).y);
     assert_eq!(
         top - list_top,
         3,
@@ -1251,12 +1227,11 @@ fn ui_11_a_short_scrolled_window_keeps_a_message_line() {
     assert_eq!(state.chat_view.scroll_from_bottom, 1);
 
     let frame = draw_frame(&state, 40, 8);
-    // A body of three rows keeps no caption and no rule, so the band between the rule under the
-    // tab bar and the status row is the whole pane.
-    let body = &frame[2..frame.len() - 3];
+    // A conversation gives the transcript every row above the composer's top rule.
+    let body = &frame[..top_rule_row(&frame)];
     assert!(
         !body.iter().any(|row| row.contains("newer message")),
-        "a two-row window has no room for the marker: {frame:#?}"
+        "a short window has no room for the marker: {frame:#?}"
     );
     assert!(
         body.iter().any(|row| row.contains("msg-")),
@@ -1285,15 +1260,15 @@ fn ui_11_one_up_press_at_the_head_draws_no_zero_count() {
 /// left readable only by its facts line.
 #[test]
 fn ui_11_a_five_row_window_shows_every_message_text_while_scrolling() {
-    // 80x13 keeps nine body rows once the composer takes its rule and its line alone.
+    // A conversation gives the transcript every row the composer leaves.
     let mut state = base(80, 13);
     state.inbox.rows.clear();
     land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
-        7,
-        "80x13 gives the transcript a seven-row window"
+        8,
+        "80x13 gives the transcript an eight-row window"
     );
 
     let mut frames = vec![draw_frame(&state, 80, 13)];
@@ -1343,8 +1318,7 @@ fn ui_11_a_five_row_window_shows_every_message_text_while_scrolling() {
 /// rather than trading it for a marker that counts nothing.
 #[test]
 fn ui_11_a_transcript_that_fits_does_not_scroll() {
-    // 80x24 leaves the page 18 text rows once the rule under the header and the rule under the
-    // title row each take one.
+    // A conversation gives the transcript every row the composer leaves.
     let mut state = base(80, 24);
     // No ask waits, so the folded ask row takes none of the window.
     state.inbox.rows.clear();
@@ -1360,8 +1334,8 @@ fn ui_11_a_transcript_that_fits_does_not_scroll() {
     assert_eq!(state.chat_view.mode, ChatMode::Main);
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
-        16,
-        "80x24 gives the transcript a sixteen-row window"
+        19,
+        "80x24 gives the transcript a nineteen-row window"
     );
 
     update(&mut state, Msg::Key(Key::Up));

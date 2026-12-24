@@ -6,10 +6,11 @@
 
 use serde_json::json;
 
+use super::click::{answer, cell, click, open_with_mouse, send, slide};
 use super::support::*;
 use bots_tui::keys::Key;
 use bots_tui::state::card::Answer;
-use bots_tui::state::{Scope, Zone};
+use bots_tui::state::{Effect, Scope, Zone};
 
 /// Nothing is chosen when a card opens, a number chooses and `Enter` sends what stood on the screen.
 #[test]
@@ -171,4 +172,81 @@ fn a_skill_is_confirmed_with_the_digest_of_its_text() {
     let call = sent(&effects).expect("the skill is confirmed");
     assert_eq!((call.text.as_str(), call.hold), ("confirm", None));
     assert_eq!(call.shown.as_deref(), Some("9f2c"));
+}
+
+/// Both kinds take two steps and wait for a frame, by keys: nothing is sent before a second
+/// step, and an `Enter` that arrives with the choice, before a frame showed it, sends nothing.
+#[test]
+fn two_steps_and_the_wait_hold_for_both_kinds_by_keys() {
+    for (fields, expected) in [
+        (permission(), call("approve", Some(Scope::Once))),
+        (replies(), call("#releases", None)),
+    ] {
+        let mut state = open(fields);
+        assert!(
+            sent(&press(&mut state, Key::Enter)).is_none(),
+            "nothing is chosen, so Enter sends nothing"
+        );
+        assert_eq!(card(&state).chosen(), None);
+        press_blind(&mut state, Key::Char('1'));
+        assert_eq!(card(&state).chosen_number(), Some(1));
+        assert!(
+            sent(&press_blind(&mut state, Key::Enter)).is_none(),
+            "an Enter in the same burst as the choice sends nothing"
+        );
+        assert_eq!(card(&state).chosen_number(), Some(1), "the choice stays");
+        show(&mut state);
+        assert_eq!(sent(&press(&mut state, Key::Enter)), Some(&expected));
+    }
+}
+
+/// Both kinds take two steps and wait for a frame, by clicks: a click on an answer chooses and
+/// never sends, and a click on `Send` before a frame showed the choice sends nothing either.
+#[test]
+fn two_steps_and_the_wait_hold_for_both_kinds_by_clicks() {
+    for (fields, expected) in [
+        (permission(), call("approve", Some(Scope::Once))),
+        (replies(), call("#releases", None)),
+    ] {
+        let mut state = open_with_mouse(fields);
+        let at = cell(&state, answer(1));
+        assert!(
+            sent(&click_blind(&mut state, at)).is_none(),
+            "a click on an answer never sends"
+        );
+        assert_eq!(card(&state).chosen_number(), Some(1));
+        let at = cell(&state, send);
+        assert!(
+            sent(&click_blind(&mut state, at)).is_none(),
+            "a Send click before a frame showed the choice sends nothing"
+        );
+        assert_eq!(card(&state).chosen_number(), Some(1), "the choice stays");
+        show(&mut state);
+        assert_eq!(sent(&click(&mut state, send)), Some(&expected));
+    }
+}
+
+/// A fast double click on `Send` sends one answer: the first click sends and puts the answer
+/// out, and the second finds a card that takes no answer any more.
+#[test]
+fn a_fast_double_click_on_send_sends_one_answer() {
+    for (fields, expected) in [
+        (permission(), call("approve", Some(Scope::Once))),
+        (replies(), call("#releases", None)),
+    ] {
+        let mut state = open_with_mouse(fields);
+        click(&mut state, answer(1));
+        let at = cell(&state, send);
+        let mut effects = slide(&mut state, at, at);
+        effects.extend(slide(&mut state, at, at));
+        let calls: Vec<_> = effects
+            .iter()
+            .filter_map(|effect| match effect {
+                Effect::SendAnswer(call) => Some(call),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(calls.len(), 1, "a fast double click sent {calls:?}");
+        assert_eq!(calls[0], &expected);
+    }
 }

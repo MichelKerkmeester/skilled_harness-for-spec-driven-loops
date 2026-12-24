@@ -5,43 +5,61 @@
 //! The row budget: a large payload visits at most the body height.
 
 use super::support::*;
+use bots_tui::keys::Key;
 use bots_tui::state::Payload;
 use bots_tui::Options;
 
-/// Under 60 columns the list and the page each have every row between the header line and the
-/// status bar, on the titled frame and on a shorter one.
+/// Under 60 columns the one page has every row of the terminal less its foot, and the bots list
+/// opened over it covers every row, on a tall frame and on a shorter one.
 #[test]
 fn one_view_has_every_row_under_60_columns() {
-    use bots_tui::state::Zone;
-
-    for (rows, list_rows) in [(24u16, 20u16), (20, 16)] {
+    for rows in [24u16, 20] {
         let mut state = base(59, rows);
         land(&mut state, Payload::Inbox(inbox_fixture()));
         state.chat_view.bot = Some(bots_tui::ids::BotId("hello".to_string()));
         land(&mut state, Payload::Chat(chat_fixture()));
+        // No header, column or key legend takes a row: the page is the whole terminal less its
+        // foot of a rule, the input, a rule and two quiet lines.
         let window = bots_tui::layout::chat::chat_window_rows(&state);
-        let titled = usize::from(state.title_row());
-        assert_eq!(window, usize::from(rows) - 6 - 2 * titled, "59x{rows}");
-        let drawn = draw_frame(&state, 59, rows, Options::default());
+        assert_eq!(window, usize::from(rows) - 5, "59x{rows}");
+        let page = draw_frame(&state, 59, rows, Options::default());
         assert!(
-            drawn
+            page.iter().any(|row| row.contains("\u{276f} Answer hello")),
+            "the page draws no composer at 59x{rows}: {page:#?}"
+        );
+        let rule = page
+            .iter()
+            .position(|row| row.chars().all(|c| c == '\u{2500}'))
+            .unwrap_or_else(|| panic!("the page draws no foot rule at 59x{rows}: {page:#?}"));
+        assert_eq!(rule, window, "the foot stands off the window at 59x{rows}");
+
+        // The bots list opens over the whole terminal and holds every row, the foot's included.
+        press(&mut state, Key::Alt('s'));
+        let layer = draw_frame(&state, 59, rows, Options::default());
+        for words in [" Bots", "hello", "Esc close"] {
+            assert!(
+                layer.iter().any(|row| row.contains(words)),
+                "the open list draws no {words:?} row at 59x{rows}: {layer:#?}"
+            );
+        }
+        assert!(
+            !layer
                 .iter()
                 .any(|row| row.contains("\u{276f} Answer hello")),
-            "the page draws no composer at 59x{rows}: {drawn:#?}"
+            "the open list leaves the page's input showing at 59x{rows}: {layer:#?}"
         );
-
-        state.zone = Zone::Panel;
-        let pane = bots_tui::layout::frame::state_split(&state)
-            .sidebar
-            .expect("the list has the body");
-        let list = bots_tui::screens::bot_panel::view_rects(&state, pane, state.title_row()).1;
-        assert_eq!((list.y, list.height), (2, list_rows), "59x{rows}");
         // The hidden page keeps its measure, so it stands where it was when it comes back.
         assert_eq!(
             bots_tui::layout::chat::chat_window_rows(&state),
             window,
             "59x{rows}"
         );
+        // Closing goes through the writer the key reaches, so the reducer's question flow, which
+        // opens a waiting question on any key that leaves the page at rest, stays out of this
+        // drawing test.
+        bots_tui::state::close_list(&mut state);
+        let back = draw_frame(&state, 59, rows, Options::default());
+        assert_eq!(back, page, "the page comes back changed at 59x{rows}");
     }
 }
 
@@ -105,14 +123,14 @@ fn two_thousand_bots_draw_within_ten_times_a_ten_bot_frame() {
     }
 }
 
-/// A bot name of wide characters is cut on a cell boundary in the panel, never through a
-/// character: the panel's row shows a whole-character start of the name and ends it on the
+/// A bot name of wide characters is cut on a cell boundary in the bots list, never through a
+/// character: the list's row shows a whole-character start of the name and ends it on the
 /// ellipsis.
 #[test]
 fn a_wide_bot_name_is_cut_on_a_cell_boundary() {
     let word = "\u{65e5}\u{672c}\u{8a9e}\u{306e}\u{9577}\u{3044}\u{540d}\u{524d}";
     let name = word.repeat(4);
-    let mut state = base(140, 40);
+    let mut state = base(59, 24);
     let mut status = many_bots(0);
     status.rows.push(bots_tui::model::StatusRow {
         kind: "bot".to_string(),
@@ -121,16 +139,15 @@ fn a_wide_bot_name_is_cut_on_a_cell_boundary() {
     });
     land(&mut state, Payload::Status(status));
     state.chat_view.bot = Some(bots_tui::ids::BotId(name.clone()));
-    let drawn = draw_frame(&state, 140, 40, Options::default());
-    // The panel is the part of each row left of its rule.
-    let panel: Vec<String> = drawn
-        .iter()
-        .map(|row| row.split('\u{2502}').next().unwrap_or_default().to_string())
-        .collect();
-    let row = panel
+    // The bot rows live in the bots list now, a layer over the whole terminal at every width, so
+    // the name is cut only where the terminal is narrower than it.
+    press(&mut state, Key::Alt('s'));
+    assert!(state.list_open, "Alt+S opens no bots list");
+    let drawn = draw_frame(&state, 59, 24, Options::default());
+    let row = drawn
         .iter()
         .find(|row| row.contains('\u{65e5}'))
-        .unwrap_or_else(|| panic!("the panel draws no row of the wide name: {panel:#?}"));
+        .unwrap_or_else(|| panic!("the list draws no row of the wide name: {drawn:#?}"));
     assert!(
         row.contains('\u{2026}'),
         "the cut name ends on no ellipsis: {row:?}"
@@ -146,7 +163,7 @@ fn a_wide_bot_name_is_cut_on_a_cell_boundary() {
     assert!(!shown.is_empty() && shown.len() < name.len(), "{row:?}");
     assert!(
         name.starts_with(shown.as_str()),
-        "the panel split a character: {shown:?}"
+        "the list split a character: {shown:?}"
     );
 }
 

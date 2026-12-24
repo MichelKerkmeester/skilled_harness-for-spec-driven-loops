@@ -10,7 +10,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
 use std::thread::JoinHandle;
@@ -18,7 +18,9 @@ use std::time::Duration;
 
 use crate::cli::{self, FollowJob, Program};
 use crate::ids::{BotId, ItemId, Surface};
-use crate::state::{AnswerCall, AnswerError, Effect, FailKind, Msg, ReadError, Scope, Verb};
+use crate::state::{
+    AnswerCall, AnswerError, Effect, FailKind, FollowEnd, Msg, ReadError, Scope, Verb,
+};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES
@@ -105,6 +107,15 @@ pub enum Job {
         /// The run to read.
         run_id: String,
     },
+    /// One read of a finished run's steps.
+    RunSteps {
+        /// The read's own number, which its messages carry back.
+        id: u64,
+        /// The bot whose run to read.
+        bot: BotId,
+        /// The run to read.
+        run_id: String,
+    },
     /// One rename of a conversation, a write like the answer.
     Rename {
         /// The bot the conversation belongs to.
@@ -150,6 +161,17 @@ pub struct FollowWorker {
     /// The stop flag of the newest job.
     stop: Arc<AtomicBool>,
     handle: Option<JoinHandle<()>>,
+}
+
+/// The most steps reads that run at once. A steps file can be 8 MiB, so each read runs on a
+/// thread of its own beside the queue, but two at most: the rest wait for a slot.
+const STEPS_SLOTS: usize = 2;
+
+/// The slots the steps reads take between them, so never more than two run at once.
+#[derive(Default)]
+struct StepsSlots {
+    /// How many reads hold a slot.
+    taken: AtomicUsize,
 }
 
 /// Reports a thread that died by panicking, so the loop can leave with 1.
@@ -253,6 +275,12 @@ impl Worker {
                 conversation: conversation.clone(),
                 title: title.clone(),
             },
+            // A finished run's steps are read on a thread of their own, beside the queue.
+            Effect::FetchRunSteps { id, bot, run_id } => Job::RunSteps {
+                id: *id,
+                bot: bot.clone(),
+                run_id: run_id.clone(),
+            },
             // The loop clears the terminal itself, so no worker ever runs this effect.
             Effect::Redraw => return,
             // The loop stops the process itself, so no worker ever runs this effect.
@@ -299,8 +327,11 @@ fn run(program: Program, jobs: Receiver<Job>, tx: Sender<Msg>, shutting_down: Ar
     // with none, which is what this starts from too.
     let mut branch: Option<String> = None;
     // A run's detail measures the changed files and can take half a minute, so it runs beside the
-    // queue and an answer never waits behind it.
+    // queue and an answer never waits behind it. A finished run's steps read beside the queue the
+    // same way, through the slots below.
     let mut details: Vec<JoinHandle<()>> = Vec::new();
+    // The slots the steps reads take between them, shared by the threads this loop spawns.
+    let steps_slots = Arc::new(StepsSlots::default());
     // The read ends once the loop dropped its sender, since no further job can arrive then.
     while let Ok(job) = jobs.recv() {
         queue.push_back(job);
@@ -319,6 +350,16 @@ fn run(program: Program, jobs: Receiver<Job>, tx: Sender<Msg>, shutting_down: Ar
                     details.retain(|handle| !handle.is_finished());
                     details.push(std::thread::spawn(move || {
                         run_job(&program, &tx, &flag, job);
+                    }));
+                } else if matches!(job, Job::RunSteps { .. }) {
+                    // A steps read runs beside the queue too, on a thread that first takes one of
+                    // the two slots, so a slow file never holds the queue and never more than two
+                    // files are read at once.
+                    let (program, tx, flag) = (program.clone(), tx.clone(), shutting_down.clone());
+                    let slots = Arc::clone(&steps_slots);
+                    details.retain(|handle| !handle.is_finished());
+                    details.push(std::thread::spawn(move || {
+                        run_steps_read(&program, &tx, &flag, &slots, job);
                     }));
                 } else {
                     run_job(&program, &tx, &shutting_down, job);
@@ -344,6 +385,33 @@ fn run(program: Program, jobs: Receiver<Job>, tx: Sender<Msg>, shutting_down: Ar
 fn join_all(details: Vec<JoinHandle<()>>) {
     for handle in details {
         let _ = handle.join();
+    }
+}
+
+impl StepsSlots {
+    /// Takes a slot, waiting while two reads hold them. Returns false when the quit flag was set
+    /// first, so a read still waiting at quit never starts.
+    fn take(&self, shutting_down: &AtomicBool) -> bool {
+        loop {
+            if shutting_down.load(Ordering::Relaxed) {
+                return false;
+            }
+            let taken = self.taken.load(Ordering::Relaxed);
+            if taken < STEPS_SLOTS
+                && self
+                    .taken
+                    .compare_exchange(taken, taken + 1, Ordering::Relaxed, Ordering::Relaxed)
+                    .is_ok()
+            {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    /// Gives a slot back for a waiting read.
+    fn give_back(&self) {
+        self.taken.fetch_sub(1, Ordering::Relaxed);
     }
 }
 
@@ -531,6 +599,22 @@ fn run_job(program: &Program, tx: &Sender<Msg>, shutting_down: &Arc<AtomicBool>,
             let outcome = cli::run_show(program, &run_id, shutting_down.as_ref());
             let _ = tx.send(Msg::RunShown { run_id, outcome });
         }
+        Job::RunSteps { id, bot, run_id } => {
+            // The records and the end go out together, also when the read failed or was
+            // cancelled by an error, so the run never stays marked as reading.
+            let (records, unread, end) =
+                match cli::run_steps(program, &bot, &run_id, shutting_down.as_ref()) {
+                    Ok(read) => read,
+                    Err(error) => (Vec::new(), 0, FollowEnd::Failed(error.line)),
+                };
+            let _ = tx.send(Msg::KeptSteps {
+                id,
+                run_id: run_id.clone(),
+                records,
+                unread,
+            });
+            let _ = tx.send(Msg::KeptEnded { id, run_id, end });
+        }
         Job::Rename {
             bot,
             conversation,
@@ -551,6 +635,22 @@ fn run_job(program: &Program, tx: &Sender<Msg>, shutting_down: &Arc<AtomicBool>,
             });
         }
     }
+}
+
+/// Runs one steps read on its own thread, after taking one of the two slots. A read still
+/// waiting at quit takes no slot and starts nothing, so it is dropped, never started detached.
+fn run_steps_read(
+    program: &Program,
+    tx: &Sender<Msg>,
+    flag: &Arc<AtomicBool>,
+    slots: &Arc<StepsSlots>,
+    job: Job,
+) {
+    if !slots.take(flag) {
+        return;
+    }
+    run_job(program, tx, flag, job);
+    slots.give_back();
 }
 
 /// Ends the queue at quit: reads are dropped and writes, answers and verbs, are started detached.
@@ -588,6 +688,7 @@ fn abandon(program: &Program, queue: VecDeque<Job>) {
             | Job::Grants { .. }
             | Job::Permissions { .. }
             | Job::RunShow { .. }
+            | Job::RunSteps { .. }
             | Job::Rename { .. } => {}
         }
     }
@@ -1239,6 +1340,164 @@ mod tests {
 
         assert!(elapsed < Duration::from_millis(1500), "{elapsed:?}");
         assert_eq!(logged_verbs(&log), vec!["status"]);
+    }
+
+    /// A steps read runs on a thread of its own, so a read submitted behind it is answered
+    /// while the steps read still runs.
+    #[test]
+    fn a_steps_job_runs_beside_the_queue_like_a_run_detail() {
+        const SCRIPT: &str = r#"
+if [ "$1" = "status" ]; then printf '{"version":1,"rows":[]}'; exit 0; fi
+sleep 1
+printf '{"v":1,"seq":1,"type":"end"}\n'
+"#;
+        let dir = test_dir("a-steps-job-runs-beside-the-queue");
+        let mut program = test_program(&dir.join("argv.log"), "ok");
+        program.leading = vec!["-c".to_string(), SCRIPT.to_string(), "bots".to_string()];
+        let (tx, rx) = mpsc::channel::<Msg>();
+        let worker = Worker::spawn(program, tx);
+
+        worker.submit(&Effect::FetchRunSteps {
+            id: 1,
+            bot: BotId("hello".to_string()),
+            run_id: "r1".to_string(),
+        });
+        // Long enough for the steps read to be running on its own thread.
+        std::thread::sleep(Duration::from_millis(300));
+        worker.submit(&Effect::Fetch {
+            surface: Surface::Status,
+            bot: None,
+            generation: 1,
+        });
+
+        // The status read is answered first, so the queue never waited on the steps read.
+        let first = next(&rx);
+        assert!(
+            matches!(
+                &first,
+                Msg::Fetched {
+                    surface: Surface::Status,
+                    generation: 1,
+                    ..
+                }
+            ),
+            "{first:?}"
+        );
+        match next(&rx) {
+            Msg::KeptSteps {
+                id: 1,
+                run_id,
+                records,
+                unread: 0,
+            } => {
+                assert_eq!(run_id, "r1");
+                assert_eq!(records.len(), 1);
+            }
+            other => panic!("expected the kept steps, got {other:?}"),
+        }
+        assert!(matches!(
+            next(&rx),
+            Msg::KeptEnded {
+                id: 1,
+                run_id,
+                end: FollowEnd::Ended
+            } if run_id == "r1"
+        ));
+        worker.shutdown();
+    }
+
+    /// A steps job still queued at quit is dropped with the other reads, never started.
+    #[test]
+    fn a_steps_job_queued_at_quit_is_dropped() {
+        let dir = test_dir("a-steps-job-queued-at-quit-is-dropped");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "slow");
+        let (tx, _rx) = mpsc::channel::<Msg>();
+        let worker = Worker::spawn(program, tx);
+
+        worker.submit(&Effect::Fetch {
+            surface: Surface::Status,
+            bot: None,
+            generation: 1,
+        });
+        // Long enough for the status read to be running, so the steps job below still waits.
+        std::thread::sleep(Duration::from_millis(300));
+        worker.submit(&Effect::FetchRunSteps {
+            id: 1,
+            bot: BotId("hello".to_string()),
+            run_id: "r1".to_string(),
+        });
+        worker.shutdown();
+
+        // The log holds the status call and no follow call: the steps job never started.
+        assert_eq!(logged_verbs(&log), vec!["status"]);
+        let calls = std::fs::read_to_string(&log).unwrap_or_default();
+        assert!(!calls.contains("--follow"), "{calls}");
+    }
+
+    /// Never more than two steps reads run at once: the rest wait for a slot on their own
+    /// thread, and every one of them still lands.
+    #[test]
+    fn at_most_two_steps_reads_run_at_once() {
+        const SCRIPT: &str = r#"
+echo "start $$" >> "$0"
+sleep 1
+printf '{"v":1,"seq":1,"type":"end"}\n'
+echo "end $$" >> "$0"
+"#;
+        let dir = test_dir("at-most-two-steps-reads-run-at-once");
+        let log = dir.join("children.log");
+        let mut program = test_program(&log, "ok");
+        program.leading = vec![
+            "-c".to_string(),
+            SCRIPT.to_string(),
+            log.display().to_string(),
+        ];
+        let (tx, rx) = mpsc::channel::<Msg>();
+        let worker = Worker::spawn(program, tx);
+
+        for id in 1..=5u64 {
+            worker.submit(&Effect::FetchRunSteps {
+                id,
+                bot: BotId("hello".to_string()),
+                run_id: format!("r{id}"),
+            });
+        }
+
+        // Every read lands, its records first and then its end, under its own number.
+        let mut ended = 0;
+        while ended < 5 {
+            match next(&rx) {
+                Msg::KeptSteps { .. } => {}
+                Msg::KeptEnded {
+                    end: FollowEnd::Ended,
+                    ..
+                } => ended += 1,
+                other => panic!("expected a kept read's messages, got {other:?}"),
+            }
+        }
+
+        // The starts and the ends in the log never stand more than two deep.
+        let mut running = 0i64;
+        let mut most = 0i64;
+        let mut starts = 0;
+        for line in std::fs::read_to_string(&log)
+            .expect("the children logged")
+            .lines()
+        {
+            match line.split_whitespace().next() {
+                Some("start") => {
+                    running += 1;
+                    starts += 1;
+                    most = most.max(running);
+                }
+                Some("end") => running -= 1,
+                _ => {}
+            }
+        }
+        assert_eq!(starts, 5, "every read ran");
+        assert_eq!(most, 2, "never more than two reads ran at once");
+        worker.shutdown();
     }
 
     #[test]

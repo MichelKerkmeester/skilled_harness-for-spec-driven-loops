@@ -27,6 +27,7 @@ use crate::state::{Button, State};
 use crate::style::look::{Look, Tier};
 use crate::style::metrics::LIVE_PANEL_FROM;
 use crate::style::sheet::{ARROWS_CHOOSE, ARROWS_MOVE, ARROWS_SCROLL, ARROWS_UNTIL, SHEET};
+use crate::text::printable;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -798,7 +799,14 @@ fn hint_spans(area: Rect, bar: &Bar) -> Vec<(u16, u16, &Hint)> {
 }
 
 /// The row of the status bar and the bar it draws now, absent where the frame has no such row.
+///
+/// A conversation has none, so no click there may stand for a key nobody sees. A question that takes
+/// its whole window is the one that draws the bar.
 fn drawn_bar(state: &State) -> Option<(Rect, Bar)> {
+    let question = state.overlay.is_some() && crate::layout::chat::question_page(state);
+    if state.conversation() && !question {
+        return None;
+    }
     let band =
         crate::layout::frame::bands(Rect::new(0, 0, state.size.cols, state.size.rows)).footer;
     if band.height == 0 {
@@ -918,6 +926,239 @@ pub fn draw(frame: &mut Frame, area: Rect, state: &State, look: &Look, status: &
         }
     }
     frame.render_widget(Paragraph::new(line), area);
+}
+
+/// The two quiet lines at the foot of a conversation page, drawn as the last rows of the composer's
+/// lines so the page has no other bottom part.
+///
+/// The first names where the operator is — the repository folder and branch and the shown bot — and,
+/// while another bot waits for the operator, the cue that reaches it at the right edge. A line the
+/// status row draws today takes the first line's place while it stands, in its own colours, so no
+/// notice is lost now that no key legend row draws under the page. The second holds what the app
+/// knows of the shown bot's last run on the left and the model the run asked for at the right,
+/// each value left out where the app does not know it.
+pub fn page_footer(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
+    vec![
+        footer_place_line(state, look, width),
+        footer_run_line(state, look, width),
+    ]
+}
+
+/// The modifier key named the way the platform names it, so a cue matches the keyboard in front of
+/// the operator.
+pub(crate) fn alt_key(key: &str) -> String {
+    let name = if cfg!(target_os = "macos") {
+        "Option"
+    } else {
+        "Alt"
+    };
+    format!("{name}+{key}")
+}
+
+/// The folder name of the checkout, absent while the path names no folder.
+fn checkout_folder(checkout: &str) -> Option<String> {
+    std::path::Path::new(checkout)
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .filter(|name| !name.is_empty())
+}
+
+/// The other bots that wait for the operator, each once, oldest question first. Absent while only
+/// the shown bot waits or no bot does. A question of another bot never moves the focus and never
+/// changes the draft; it only names itself here.
+fn waiting_other_bots(state: &State) -> Vec<String> {
+    let shown = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
+    let mut seen: Vec<&str> = Vec::new();
+    let mut names: Vec<String> = Vec::new();
+    for item in crate::state::waiting_items(state) {
+        if Some(item.bot_id.as_str()) == shown || seen.contains(&item.bot_id.as_str()) {
+            continue;
+        }
+        seen.push(item.bot_id.as_str());
+        names.push(printable(&crate::state::bot_name(state, &item.bot_id)));
+    }
+    names
+}
+
+/// The width a line's spans take.
+fn spans_width(spans: &[Span<'static>]) -> usize {
+    spans
+        .iter()
+        .map(|span| UnicodeWidthStr::width(span.content.as_ref()))
+        .sum()
+}
+
+/// The words the first footer line carries while no questions read has landed, which the header
+/// line drew in the place of a count it did not have.
+const QUESTIONS_NOT_READ: &str = "Questions not read";
+
+/// The warning that stands on the page and its style: a failed or old status read or a channel that
+/// does not listen, then a questions read that never landed, then a source of this page that did
+/// not read, then how old the page is.
+fn page_warning(state: &State, look: &Look) -> Option<(String, Style)> {
+    if let Some(words) = crate::components::header::flag(state) {
+        let style = match crate::components::header::is_failure(&words) {
+            true => look.role(|roles| roles.flag_failed),
+            false => look.role(|roles| roles.flag_stale),
+        };
+        return Some((printable(&words), style));
+    }
+    // A screen that never read the questions holds no list of them, and silence would read as
+    // none, so the failure stands in the header's old words and its failure colour. A failed
+    // status read above still wins.
+    if crate::state::questions_unread(state) {
+        return Some((
+            QUESTIONS_NOT_READ.to_string(),
+            look.role(|roles| roles.flag_failed),
+        ));
+    }
+    let stale = look.role(|roles| roles.flag_stale);
+    if let Some(unread) = crate::state::page_unread(state) {
+        let error = crate::state::shown_timeline(state).and_then(|shown| shown.error.as_deref());
+        let words = crate::components::schedule_line::unread_words(unread, error);
+        return Some((words, stale));
+    }
+    crate::components::header::updated_label(state)
+        .map(|words| (words, look.role(|roles| roles.footer)))
+}
+
+/// The first footer line: the status row's own words while one stands, else the place the operator
+/// is, with the cue for another bot at the right edge.
+fn footer_place_line(state: &State, look: &Look, width: usize) -> Line<'static> {
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    // What the status row draws today takes the line while it stands, in the colours it draws in.
+    let status = crate::components::status_line::bar_parts(state, look, width, None);
+    if !status.is_empty() {
+        let spans = without_speaker(status, width)
+            .into_iter()
+            .map(|(text, style)| Span::styled(text, style))
+            .collect();
+        return clip_spans(spans, width, ellipsis);
+    }
+    let muted = look.role(|roles| roles.footer);
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let name = state
+        .chat_view
+        .bot
+        .as_ref()
+        .map(|bot| printable(&crate::state::bot_name(state, &bot.0)))
+        .unwrap_or_default();
+    // The repository folder and branch, when the app knows them, then the shown bot's name.
+    let mut left = String::new();
+    if let Some(folder) = state.checkout.as_deref().and_then(checkout_folder) {
+        left.push_str(&printable(&folder));
+    }
+    if let Some(branch) = state.branch.as_deref() {
+        if left.is_empty() {
+            left.push_str(&printable(branch));
+        } else {
+            left.push_str(&format!(" ({})", printable(branch)));
+        }
+    }
+    if !left.is_empty() {
+        left.push_str(&format!(" {separator} "));
+    }
+    left.push_str(&name);
+    // What the app could not read, or read too long ago, stands in the place of the repository, so
+    // a quiet page never passes for one with nothing to say. The cue keeps its own edge beside it.
+    let warning = page_warning(state, look);
+    let muted = warning.as_ref().map_or(muted, |(_, style)| *style);
+    let short = warning.as_ref().map_or(name, |(words, _)| words.clone());
+    if warning.is_some() {
+        left.clone_from(&short);
+    }
+    // The cue for the other bots that wait gives way in two steps when the line is too narrow for
+    // it: first the repository gives way to the bot's name alone, then the cue counts the wait
+    // instead of naming the bots. While the bots list is open over the page it draws no cue, since
+    // the list itself shows every bot that waits.
+    let others = waiting_other_bots(state);
+    if !others.is_empty() && !state.list_open {
+        let attention = look.role(|roles| roles.mark_needs_you);
+        // While several bots wait the cue names the first and counts the rest behind it.
+        let named = if others.len() == 1 {
+            others[0].clone()
+        } else {
+            format!("{} +{}", others[0], others.len() - 1)
+        };
+        let mut cue = format!("? {named} needs you {separator} /bots or {}", alt_key("N"));
+        if UnicodeWidthStr::width(left.as_str()) + UnicodeWidthStr::width(cue.as_str()) >= width {
+            left = short;
+        }
+        if UnicodeWidthStr::width(left.as_str()) + UnicodeWidthStr::width(cue.as_str()) >= width {
+            let noun = if others.len() == 1 {
+                "needs you"
+            } else {
+                "need you"
+            };
+            cue = format!("? {} {noun} {separator} /bots", others.len());
+        }
+        // The cue stands whole with a blank before it, and the words beside it take what is left.
+        let room = width.saturating_sub(UnicodeWidthStr::width(cue.as_str()) + 1);
+        let mut spans = clip_spans(vec![Span::styled(left, muted)], room, ellipsis).spans;
+        let used = spans_width(&spans) + UnicodeWidthStr::width(cue.as_str());
+        spans.push(Span::raw(" ".repeat(width.saturating_sub(used))));
+        spans.push(Span::styled(cue, attention));
+        return clip_spans(spans, width, ellipsis);
+    }
+    clip_spans(vec![Span::styled(left, muted)], width, ellipsis)
+}
+
+/// A token count in the quiet short form: plain under a thousand, then thousands and millions.
+fn compact_tokens(tokens: u64) -> String {
+    match tokens {
+        0..1_000 => format!("{tokens}"),
+        1_000..1_000_000 => format!("{}k", tokens / 1_000),
+        _ => format!("{}M", tokens / 1_000_000),
+    }
+}
+
+/// The second footer line: what the app knows of the shown bot's last run on the left — the tokens
+/// it used and what they cost, each left out where no record named it — and the model the run asked
+/// for at the right. The app knows no share of the context and no effort to name, so it names none.
+/// While the two do not fit with at least one blank between them the model gives way whole rather
+/// than cut in half, and the values are cut with the ellipsis only when they alone are too long.
+fn footer_run_line(state: &State, look: &Look, width: usize) -> Line<'static> {
+    let muted = look.role(|roles| roles.footer);
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let mut left = String::new();
+    let mut right = String::new();
+    // The steps the app holds are the shown bot's last run only while they name that bot.
+    if state.chat_view.bot.is_some() && state.steps.bot == state.chat_view.bot {
+        let usage = state.steps.usage();
+        let up = look.glyph(|glyphs| glyphs.arrow_up);
+        let down = look.glyph(|glyphs| glyphs.arrow_down);
+        let mut parts: Vec<String> = Vec::new();
+        if let Some(tokens) = usage.tokens_in {
+            parts.push(format!("{up}{}", compact_tokens(tokens)));
+        }
+        if let Some(tokens) = usage.tokens_out {
+            parts.push(format!("{down}{}", compact_tokens(tokens)));
+        }
+        if let Some(cost) = usage.cost_usd {
+            parts.push(format!("${cost:.2}"));
+        }
+        left = parts.join(" ");
+        if let Some(model) = state
+            .steps
+            .run
+            .as_ref()
+            .and_then(|run| run.model.as_deref())
+        {
+            right = printable(model);
+        }
+    }
+    let left_width = UnicodeWidthStr::width(left.as_str());
+    let right_width = UnicodeWidthStr::width(right.as_str());
+    // At least one blank stays between the values and the model, so the model gives way whole
+    // before the values are cut: no two values ever run together as one word.
+    let model_stands = left.is_empty() || left_width + 1 + right_width <= width;
+    let mut spans = vec![Span::styled(left, muted)];
+    if !right.is_empty() && model_stands {
+        let used = left_width + right_width;
+        spans.push(Span::raw(" ".repeat(width.saturating_sub(used))));
+        spans.push(Span::styled(right, muted));
+    }
+    clip_spans(spans, width, ellipsis)
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -1196,5 +1437,250 @@ mod tests {
         let narrow = drawn_status(&state, 56);
         assert!(narrow.contains("answer timed out"), "{narrow}");
         assert!(!narrow.contains("bots-ui:"), "{narrow}");
+    }
+
+    /// No cell of a conversation is a button that is not drawn, so a click on its quiet last rows
+    /// never sends the draft.
+    #[test]
+    fn a_click_under_the_message_box_presses_no_hidden_key() {
+        for (cols, rows) in [(24, 8), (40, 24), (80, 24), (120, 40)] {
+            let mut state = state_on(Zone::Pane);
+            state.size = crate::state::Size { cols, rows };
+            state.mouse = true;
+            state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+            state.chat_view.mode = crate::state::ChatMode::Typing;
+            state.chat_view.draft = "hi".to_string();
+            assert!(footer_buttons(&state).is_empty());
+            for row in rows - 2..rows {
+                for column in 0..cols {
+                    let effects =
+                        crate::update::update(&mut state, crate::state::Msg::Click { column, row });
+                    assert!(effects.is_empty(), "{column},{row}: {effects:?}");
+                    assert_eq!(state.chat_view.draft, "hi");
+                    assert_eq!(state.chat_view.mode, crate::state::ChatMode::Typing);
+                    assert!(!state.list_open, "{column},{row}");
+                }
+            }
+        }
+    }
+
+    /// A page that could not be read whole says so in its footer, beside the cue for another bot,
+    /// and both stand apart on a narrow line.
+    #[test]
+    fn a_warning_takes_the_place_of_the_repository_and_leaves_the_cue() {
+        let look = plain_look();
+        let words = |state: &State, width: usize| -> String {
+            let line = page_footer(state, &look, width).remove(0);
+            line.spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect()
+        };
+        let mut state = state_on(Zone::Pane);
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        let mut unread = state.clone();
+        unread.timelines.by_bot.insert(
+            "hello".to_string(),
+            crate::state::Shown {
+                payload: Some(crate::model::TimelinePayload {
+                    items: "error".to_string(),
+                    ..crate::model::TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
+        let mut failed = state.clone();
+        failed.status.error = Some("the read broke".to_string());
+        for (state, warning) in [(unread, "questions unavailable"), (failed, "status failed")] {
+            assert!(words(&state, 80).starts_with(warning), "{warning}");
+            let mut asked = state.clone();
+            asked.inbox.rows = vec![crate::model::InboxItem {
+                id: crate::ids::ItemId("q".to_string()),
+                bot_id: "digest".to_string(),
+                state: crate::model::ItemState::Open,
+                ..crate::model::InboxItem::default()
+            }];
+            let line = words(&asked, 80);
+            assert!(line.starts_with(warning), "{line}");
+            assert!(line.contains(" ? digest needs you"), "{line}");
+            let narrow = words(&asked, 30);
+            assert!(narrow.ends_with(" ? 1 needs you \u{b7} /bots"), "{narrow}");
+        }
+    }
+
+    /// The footer's cue counts every other bot that waits, each bot once: the long cue names the
+    /// first and counts the rest behind it, and the short cue says how many bots wait.
+    #[test]
+    fn the_short_cue_counts_every_other_bot_that_waits() {
+        let look = plain_look();
+        let separator = look.glyph(|glyphs| glyphs.separator);
+        let ask = |bot: &str, at: &str| crate::model::InboxItem {
+            id: crate::ids::ItemId(format!("item-{bot}-{at}")),
+            bot_id: bot.to_string(),
+            question: format!("A question for {bot}?"),
+            state: crate::model::ItemState::Open,
+            at: at.to_string(),
+            ..crate::model::InboxItem::default()
+        };
+        let words = |line: &Line<'static>| -> String {
+            line.spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect()
+        };
+        let mut state = state_on(Zone::Pane);
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        // Three other bots wait, digest on two questions, and the shown bot waits too: the shown
+        // bot is never counted and each other bot counts once.
+        state.inbox.rows = vec![
+            ask("digest", "2026-12-01T00:00:00.000Z"),
+            ask("hello", "2026-12-01T00:30:00.000Z"),
+            ask("digest", "2026-12-01T01:00:00.000Z"),
+            ask("nightly", "2026-12-01T02:00:00.000Z"),
+            ask("archive", "2026-12-01T03:00:00.000Z"),
+        ];
+        // Room for the long cue: it names the first bot and counts the rest behind it.
+        let line = footer_place_line(&state, &look, 120);
+        let text = words(&line);
+        let long = format!(
+            "? digest +2 needs you {separator} /bots or {}",
+            alt_key("N")
+        );
+        assert!(text.contains(&long), "{text:?}");
+        // Too narrow for the long cue: the short cue counts the bots that wait, not the questions.
+        let line = footer_place_line(&state, &look, 30);
+        let text = words(&line);
+        let short = format!("? 3 need you {separator} /bots");
+        assert!(text.contains(&short), "{text:?}");
+        assert!(
+            !text.contains("digest"),
+            "the short cue names no bot: {text:?}"
+        );
+        // One other bot waits, on two questions: the count reads singular and stays one bot.
+        state.inbox.rows.retain(|item| item.bot_id == "digest");
+        let line = footer_place_line(&state, &look, 30);
+        let text = words(&line);
+        let short = format!("? 1 needs you {separator} /bots");
+        assert!(text.contains(&short), "{text:?}");
+    }
+
+    /// A questions read that never landed says so on the quiet page at every size, in the failure
+    /// colour the header used, and a read that landed since takes the words away; a failed status
+    /// read still wins over it.
+    #[test]
+    fn a_questions_read_that_never_landed_says_so_on_the_page() {
+        let look = plain_look();
+        let first_line = |state: &State, width: usize| -> String {
+            let line = page_footer(state, &look, width).remove(0);
+            line.spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect()
+        };
+        let mut state = state_on(Zone::Pane);
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        // The first questions read failed and no read has landed since.
+        state.inbox.error = Some("index locked".to_string());
+        for (cols, rows) in [(24, 8), (80, 24), (120, 40)] {
+            state.size = Size { cols, rows };
+            let line = first_line(&state, usize::from(cols));
+            assert!(
+                line.starts_with("Questions not read"),
+                "{cols}x{rows}: {line:?}"
+            );
+        }
+        // The words stand in the failure colour, not in the quiet footer ink.
+        let line = page_footer(&state, &look, 80).remove(0);
+        let failed = look.role(|roles| roles.flag_failed);
+        assert!(
+            line.spans.iter().any(|span| {
+                span.content.as_ref() == "Questions not read" && span.style == failed
+            }),
+            "{line:?}"
+        );
+        // A read that landed since takes the warning away, even while the old error is held.
+        state.inbox.last_ok_at = Some(1);
+        for (cols, rows) in [(24, 8), (80, 24), (120, 40)] {
+            state.size = Size { cols, rows };
+            let line = first_line(&state, usize::from(cols));
+            assert!(
+                !line.contains("Questions not read"),
+                "{cols}x{rows}: {line:?}"
+            );
+            assert!(line.starts_with("hello"), "{cols}x{rows}: {line:?}");
+        }
+        // A failed status read still wins over the questions warning.
+        let mut both = state.clone();
+        both.inbox.last_ok_at = None;
+        both.status.error = Some("the read broke".to_string());
+        let line = first_line(&both, 80);
+        assert!(line.starts_with("status failed"), "{line:?}");
+        assert!(!line.contains("Questions not read"), "{line:?}");
+    }
+
+    /// The run line keeps at least one blank between the values and the model: while both do not
+    /// fit the model gives way whole rather than cut in half, and only values too long alone are
+    /// cut with the ellipsis, so no two values ever run together as one word.
+    #[test]
+    fn the_model_gives_way_whole_before_the_run_values_are_cut() {
+        let look = plain_look();
+        let run_line = |state: &State, width: usize| -> String {
+            let line = page_footer(state, &look, width).remove(1);
+            line.spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect()
+        };
+        let mut state = state_on(Zone::Pane);
+        state.chat_view.bot = Some(crate::ids::BotId("hello".to_string()));
+        state.steps.bot = Some(crate::ids::BotId("hello".to_string()));
+        state.steps.usage_records = vec![crate::model::StepRecord {
+            record: "usage".to_string(),
+            scope: Some("run".to_string()),
+            tokens_in: Some(92_000),
+            tokens_out: Some(238),
+            cost_usd: Some(0.42),
+            ..Default::default()
+        }];
+        let left = "\u{2191}92k \u{2193}238 $0.42";
+        let long = "cli-pi/opus-4.5-20261201-long";
+        state.steps.run = Some(crate::model::StepRecord {
+            record: "run".to_string(),
+            model: Some(long.to_string()),
+            ..Default::default()
+        });
+        // At 80 both stand: the model whole at the right edge, with blanks before it.
+        let gap = 80 - left.chars().count() - long.chars().count();
+        assert_eq!(
+            run_line(&state, 80),
+            format!("{left}{}{long}", " ".repeat(gap))
+        );
+        // At 40 and at 24 the two do not fit: the model gives way whole and the values stand.
+        for width in [40, 24] {
+            assert_eq!(run_line(&state, width), left, "{width}");
+        }
+        // Where they fit with exactly one blank to spare, the blank is kept and neither is cut.
+        state.steps.run = Some(crate::model::StepRecord {
+            record: "run".to_string(),
+            model: Some("cli-pi/opus-4.5-20261201".to_string()),
+            ..Default::default()
+        });
+        assert_eq!(
+            run_line(&state, 40),
+            format!("{left} cli-pi/opus-4.5-20261201")
+        );
+        // Values too long alone are cut with the ellipsis once the model has given way.
+        state.steps.usage_records = vec![crate::model::StepRecord {
+            record: "usage".to_string(),
+            scope: Some("run".to_string()),
+            tokens_in: Some(1_234_567_890),
+            tokens_out: Some(1_234_567_890),
+            cost_usd: Some(12_345_678.25),
+            ..Default::default()
+        }];
+        let line = run_line(&state, 24);
+        assert!(line.ends_with('\u{2026}'), "{line:?}");
+        assert!(!line.contains("cli-pi"), "{line:?}");
+        assert_eq!(line.chars().count(), 24, "{line:?}");
     }
 }

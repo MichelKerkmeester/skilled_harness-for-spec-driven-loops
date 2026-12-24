@@ -71,7 +71,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-24T10:39:18.399Z",
+    "last_save_at": "2026-12-24T16:08:47.713Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -79,13 +79,13 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:55c749cefe798f8961888a617789cd3892ce2763db2393c3f172e34fc53e0c2a",
+    "source_fingerprint": "sha256:734e20d31f3fda5ad4066b379d7e28205253a6286526331703baefad66dd5d9b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "b1b6169a1a41cb5d32cfa7e91ca5618bb75c2a74568afd75c0b2cba96b28c4be",
       "decision-record.md": "7dac7810006f26a2e651459bb522db9b9bf7fbb96cbd5ccb7e425e3b288014ae"
     },
-    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/007-safe-answers-and-small-fixes",
-    "last_active_at": "2026-12-24T09:42:20.956Z"
+    "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat",
+    "last_active_at": "2026-12-24T15:42:27.491Z"
   }
 }

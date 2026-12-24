@@ -64,6 +64,8 @@ fn the_list_says_the_same_before_and_after_a_read() {
         let effects = press(&mut state, Key::Enter);
         let call = sent(&effects).cloned().expect("the answer is sent");
         reply(&mut state, &call, landed());
+        // The list is a layer over the page now, so it opens before its rows are read.
+        press(&mut state, Key::Alt('s'));
         let list = row_with(&state, listed);
         assert!(!list.contains('…'), "{list}");
         read_after(&mut state);

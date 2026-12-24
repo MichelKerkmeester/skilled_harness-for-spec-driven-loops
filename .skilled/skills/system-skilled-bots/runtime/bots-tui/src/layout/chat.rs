@@ -13,6 +13,8 @@ use unicode_width::UnicodeWidthStr;
 
 /// The rows of the run at work.
 pub mod block;
+/// The fold rules of the tool calls and the sentence a row of them reads as.
+pub mod groups;
 /// The rows of a question in the talk and what the page keeps of a thought.
 pub mod talk;
 
@@ -29,9 +31,7 @@ use crate::state::{
     local_day, page_item_at, page_items, page_schedule, page_unread, working_run, ChatFailed,
     ChatMode, NoticeKey, Overlay, PageItem, PaneState, Source, State, StatusLine, Zone,
 };
-use crate::style::metrics::{
-    BODY_MARGIN, COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS, RULED_SIDEBAR_FROM,
-};
+use crate::style::metrics::{BODY_MARGIN, COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS, NARROW_BELOW};
 use crate::text::draft::wrap_draft;
 use crate::text::wrap_joined;
 
@@ -102,15 +102,14 @@ pub enum ChatLine {
     Blank,
 }
 
-/// The drawn shape a page takes, picked by the width of its pane and not of the window, since the
-/// bots list takes cells from it.
+/// The drawn shape a page takes, picked by the width of its pane.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PageForm {
     /// Under 46 cells: words start two columns in and a fact with no room gets a row of its own.
     Small,
     /// From 46 cells: the same column, with room for a fact at the right edge.
     Middle,
-    /// From 54 cells beside the list: words start under the speaker.
+    /// From 54 cells on a window of 60 columns or more: words start under the speaker.
     Wide,
 }
 
@@ -122,7 +121,7 @@ const WIDE_FROM: usize = 54;
 /// one drawn for it, so it never moves its words under the speaker.
 pub fn page_form(state: &State) -> PageForm {
     let pane = chat_width(state) + 2 * usize::from(BODY_MARGIN);
-    match (state.size.cols < RULED_SIDEBAR_FROM, pane) {
+    match (state.size.cols < NARROW_BELOW, pane) {
         (false, WIDE_FROM..) => PageForm::Wide,
         (_, MIDDLE_FROM..) => PageForm::Middle,
         _ => PageForm::Small,
@@ -143,9 +142,11 @@ pub fn viewer_width(state: &State) -> usize {
     usize::from(state.size.cols).saturating_sub(2).max(1)
 }
 
-/// The rows the viewer draws lines in: the whole body, since its keys take the footer.
+/// The rows the viewer draws lines in: the whole body, less the row its keys take where the page has
+/// no footer row of its own.
 pub fn viewer_rows(state: &State) -> usize {
-    state.body_rows().max(1)
+    let keys = usize::from(state.conversation());
+    state.body_rows().saturating_sub(keys).max(1)
 }
 
 /// The viewer's largest first line, the one that puts the newest line on its last row.
@@ -160,12 +161,15 @@ pub fn chat_width(state: &State) -> usize {
     crate::layout::pane::geometry(crate::layout::frame::body_rect(state), state.title_row()).width
 }
 
-/// Whether the chat composer draws its rounded frame: a body of nine rows or more with a bot chosen.
+/// Whether the chat composer draws its frame: on a conversation always, since the input stands
+/// between two rules whatever the height, and on any other screen in a body of nine rows or more
+/// with a bot chosen.
 ///
 /// The composer draws in every state a chosen bot's read can leave the pane in, loading and failed
 /// included, so a key that types always types into a row the screen shows.
 pub fn chat_composer_framed(state: &State) -> bool {
-    state.body_rows() >= COMPOSER_FRAMED_ROWS && state.chat_view.bot.is_some()
+    state.chat_view.bot.is_some()
+        && (state.conversation() || state.body_rows() >= COMPOSER_FRAMED_ROWS)
 }
 
 /// Whether the page has a message box: with a bot chosen, while no open question holds the keys and
@@ -179,10 +183,24 @@ pub fn chat_composer_ruled(state: &State) -> bool {
     chat_composer_framed(state) && page_has_composer(state)
 }
 
-/// The rows the composer's rule takes: one while it draws, none otherwise.
+/// The rows the composer's rules take inside its own lines. A conversation draws the input between
+/// two full-width rules, both rows of the composer's lines; any other screen draws one rule above
+/// the input, on the frame's own edge.
 fn chat_rule_rows(state: &State) -> usize {
-    if chat_composer_ruled(state) {
+    if state.conversation() && chat_composer_framed(state) {
+        2
+    } else if chat_composer_ruled(state) {
         COMPOSER_FRAME_ROWS
+    } else {
+        0
+    }
+}
+
+/// The rows the page's two quiet footer lines take at the foot of the composer. They ride with the
+/// composer, so they stand exactly where a composer draws and nowhere else.
+fn chat_footer_rows(state: &State) -> usize {
+    if state.conversation() && page_has_composer(state) {
+        2
     } else {
         0
     }
@@ -211,8 +229,14 @@ pub fn page_previewed(state: &State) -> bool {
 
 /// The rows the page draws above its timeline: in a preview the bot's name, then the schedule line
 /// once the bot's timeline has read, the permissions that stand and the line that names a source it
-/// could not read. A short body gives every row to the conversation, and its preview keeps the name.
+/// could not read. A conversation draws none of them, so its transcript opens on the first row; the
+/// bots list and the slash commands reach those views. A short body gives every row to the
+/// conversation, and its preview keeps the name. A page the panel previews keeps its rows: the
+/// preview is the one way a conversation still draws them.
 pub fn chat_top_rows(state: &State) -> usize {
+    if state.conversation() && !page_previewed(state) {
+        return 0;
+    }
     let named = state.chat_view.bot.is_some() && page_previewed(state);
     if !chat_composer_framed(state) {
         return usize::from(named);
@@ -230,12 +254,10 @@ pub fn chat_permissions(state: &State) -> Option<usize> {
     (active > 0 && !card_holds_keys(state)).then_some(active)
 }
 
-/// Whether the page draws its schedule line. An open question takes that row, since when the bot
-/// runs next says nothing about the answer. A window with room for one view gives it to the talk.
+/// Whether the page draws its schedule line: on a window of 60 columns or more, while the bot's
+/// schedule was read and no question card holds the keys, since an open question takes that row.
 pub fn chat_schedule_row(state: &State) -> bool {
-    state.size.cols >= RULED_SIDEBAR_FROM
-        && page_schedule(state).is_some()
-        && !card_holds_keys(state)
+    state.size.cols >= NARROW_BELOW && page_schedule(state).is_some() && !card_holds_keys(state)
 }
 
 /// The row under the notice that gives a held composer's next step once the transcript holds
@@ -424,29 +446,42 @@ pub fn chat_file_list_rows(state: &State) -> usize {
 /// screen's rule under the page closes it.
 pub const COMPOSER_FRAME_ROWS: usize = 1;
 
-/// The rows the composer takes with a one-row draft: its frame and the line inside it, or its one
-/// bare row under the height the frame needs.
+/// The rows the composer takes with a one-row draft: its frame and the line inside it, the page's
+/// footer where one rides with it, or its one bare row under the height the frame needs.
 pub(super) fn chat_composer_rows(state: &State) -> usize {
     if chat_composer_framed(state) {
-        1 + chat_rule_rows(state)
+        1 + chat_rule_rows(state) + chat_footer_rows(state)
     } else {
-        1
+        1 + chat_footer_rows(state)
     }
+}
+
+/// The rows the layout counts for the composer at the foot of the page: none where the page draws
+/// none, the drawn draft rows between the rules with the footer rows that ride with them where it
+/// draws a framed one, and the one bare row otherwise.
+fn chat_composer_counted_rows(state: &State) -> usize {
+    if state.chat_view.bot.is_some() && !page_has_composer(state) {
+        0
+    } else if chat_composer_framed(state) {
+        chat_draft_drawn_rows(state) + chat_rule_rows(state) + chat_footer_rows(state)
+    } else {
+        1 + chat_footer_rows(state)
+    }
+}
+
+/// The rows the composer takes at the foot of a window `height` rows tall, as the layout counts
+/// them, never more than the window holds. Read where no look is at hand to build the composer
+/// itself, so the rows the page's body lines keep are measured the same way the draw measures them.
+pub(crate) fn chat_composer_taken(state: &State, height: usize) -> usize {
+    chat_composer_counted_rows(state).min(height)
 }
 
 /// The rows the transcript draws in: the body less the caption, the composer as it draws and the
 /// folded ask.
 pub fn chat_transcript_rows(state: &State) -> usize {
-    let composer = if state.chat_view.bot.is_some() && !page_has_composer(state) {
-        0
-    } else if chat_composer_framed(state) {
-        chat_draft_drawn_rows(state) + chat_rule_rows(state)
-    } else {
-        1
-    };
     state
         .body_rows()
-        .saturating_sub(chat_head_rows(state) + composer)
+        .saturating_sub(chat_head_rows(state) + chat_composer_counted_rows(state))
 }
 
 /// The composer rule already separates the input from the last visible turn.
@@ -477,10 +512,14 @@ pub fn card_holds_keys(state: &State) -> bool {
     state.overlay_view.on_card && overlay.item.bot_id == bot.0
 }
 
-/// The columns one draft row holds: the composer width less the two the prompt takes, and less the
-/// blank and side after the row where the input draws its frame. The prompt opens the row in the
-/// page's own text column, so nothing stands in front of it.
+/// The columns one draft row holds: the composer width less the lead its rows open on. A
+/// conversation's input opens on three cells — a blank, the prompt and a blank — so its rows wrap
+/// three columns before the edge; any other screen's input opens on the prompt and its space, less
+/// the blank and side after the row where the input draws its frame.
 pub fn chat_draft_width(state: &State) -> usize {
+    if state.conversation() {
+        return chat_width(state).saturating_sub(3).max(1);
+    }
     let frame = if chat_composer_framed(state) {
         COMPOSER_FRAME_COLUMNS / 2
     } else {
@@ -496,7 +535,8 @@ pub fn chat_draft_rows(state: &State) -> Vec<String> {
 
 /// The draft rows the composer draws. An unframed composer draws one. A framed one always draws its
 /// first row, however short the body, and one more for each further draft row while the transcript
-/// window keeps three rows, up to `COMPOSER_MAX_ROWS`, six.
+/// window keeps three rows, up to `COMPOSER_MAX_ROWS`, six, so a long draft never pushes the
+/// conversation off the page.
 pub fn chat_draft_drawn_rows(state: &State) -> usize {
     if !chat_composer_framed(state) {
         return 1;

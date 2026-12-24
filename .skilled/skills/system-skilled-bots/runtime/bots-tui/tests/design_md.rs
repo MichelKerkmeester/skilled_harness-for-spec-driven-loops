@@ -183,31 +183,31 @@ fn design_section_five(document: &str) -> &str {
     &rest[..end]
 }
 
-/// The sidebar breakpoint the crate draws with, read from the metrics constants.
-fn sidebar_breakpoint() -> String {
+/// The width below which the screen draws its narrow forms, read from the metrics constants.
+fn narrow_below() -> String {
     let metrics = crate_file("src/style/metrics.rs");
     let line = metrics
         .lines()
-        .find(|line| line.contains("pub const RULED_SIDEBAR_FROM: u16 ="))
-        .expect("metrics.rs names the sidebar breakpoint");
+        .find(|line| line.contains("pub const NARROW_BELOW: u16 ="))
+        .expect("metrics.rs names the narrow-forms width");
     line.split('=')
         .nth(1)
         .map(|value| value.trim().trim_end_matches(';').to_string())
-        .expect("the sidebar breakpoint has a value")
+        .expect("the narrow-forms width has a value")
 }
 
-/// Section 5 describes the built one screen: the breakpoint, the grouped panel, the open-bot tabs,
-/// the bot page with its pinned question card, the calm header line and the stacked fallback. It
-/// also names none of the removed tabbed screen's surfaces.
+/// Section 5 describes the built one screen: the narrow-forms width, the grouped panel, the
+/// open-bot tabs, the bot page with its pinned question card, the calm header line and the
+/// stacked fallback. It also names none of the removed tabbed screen's surfaces.
 #[test]
 fn the_structure_section_matches_the_one_screen_as_built() {
     let document = crate_file("design/DESIGN.md");
     let section = design_section_five(&document);
     let lower = section.to_lowercase();
-    let breakpoint = sidebar_breakpoint();
+    let narrow = narrow_below();
     assert!(
-        lower.contains(&format!("{breakpoint} columns")),
-        "DESIGN.md section 5 does not name the {breakpoint}-column breakpoint"
+        lower.contains(&format!("{narrow} columns")),
+        "DESIGN.md section 5 does not name the {narrow}-column width"
     );
     assert!(
         lower.contains("stack"),

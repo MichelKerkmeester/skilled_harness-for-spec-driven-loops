@@ -16,6 +16,8 @@ use crate::text::printable;
 
 /// The card that asks for an answer: its rows, its answers and what a frame showed of it.
 pub mod card;
+/// The question and the permission as a screen in place of the input: one rule, then the rows.
+pub mod question_screen;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CONSTANTS

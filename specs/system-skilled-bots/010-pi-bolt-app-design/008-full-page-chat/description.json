@@ -1,18 +1,28 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/010-pi-bolt-app-design/008-full-page-chat",
   "description": "Phase 8: full-page-chat",
   "keywords": [
     "phase",
     "full-page-chat"
   ],
-  "lastUpdated": "2026-12-24T07:03:17.953Z",
+  "lastUpdated": "2026-12-24T15:42:27.461Z",
   "specId": "008",
   "folderSlug": "full-page-chat",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 9,
+  "memoryNameHistory": [
+    "24-12-26_12-08__phase-007-closed-phase-008-colours-and-keys.md",
+    "24-12-26_12-40__read-the-three-unread-worker-diffs-of-the-full.md",
+    "24-12-26_13-42__closed-the-four-small-points-of-the-full-page-in.md",
+    "24-12-26_14-43__all-eight-workers-of-the-full-page-ended-the.md",
+    "24-12-26_14-58__restored-the-news-of-a-bot-in-the-bots-list-and.md",
+    "24-12-26_15-48__read-the-reports-of-fifteen-workers-of-the-full.md",
+    "24-12-26_16-13__second-repair-round-of-the-full-page-five-worker.md",
+    "24-12-26_16-25__accepted-c8new-for-the-full-page-chat-repaired.md",
+    "24-12-26_16-42__recorded-the-frames-and-golden-files-of-the-full.md"
+  ]
 }

@@ -16,7 +16,8 @@ use bots_tui::model::{
 };
 use bots_tui::screens;
 use bots_tui::state::{
-    ChatMode, ChatSending, FailKind, Msg, Payload, Read, ReadError, Size, Source, State, StatusLine,
+    ChatMode, ChatSending, FailKind, FollowEnd, Msg, Payload, Read, ReadError, Size, Source, State,
+    StatusLine,
 };
 use bots_tui::update::reads::on_fetched;
 use bots_tui::Options;
@@ -171,9 +172,15 @@ pub fn land_show(state: &mut State, outcome: Result<TimelinePayload, &str>) {
     );
 }
 
-/// Lands one transcript fixture on the chat surface.
+/// Lands one transcript fixture on the chat surface, with the steps of its finished runs already
+/// read. A case therefore sees only what its own message asks for.
 pub fn land_chat(state: &mut State, name: &str) {
-    land(state, Surface::Chat, Payload::Chat(transcript(name)));
+    let landed = transcript(name);
+    for run_id in landed.messages.iter().filter_map(|m| m.run_id.as_deref()) {
+        let id = state.kept.begin(run_id);
+        state.kept.finish(id, run_id, FollowEnd::Ended);
+    }
+    land(state, Surface::Chat, Payload::Chat(landed));
 }
 
 /// The twelve chat frames the snapshot tests compare against.

@@ -15,6 +15,7 @@ use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
 use crate::components::clip_spans;
+use crate::components::footer_keys::page_footer;
 use crate::components::pane_frame::Composer;
 use crate::layout::chat::{
     chat_composer_ruled, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
@@ -280,8 +281,94 @@ fn framed_row(look: &Look, row: Line<'static>, width: usize) -> Line<'static> {
     Line::from(spans)
 }
 
+/// The composer of a conversation page: the input between two full-width rules in the frame's
+/// colour, with the page's two quiet footer rows under them, so the lines the screen receives end
+/// on the footer and the page has no other bottom part. The first input row opens on a blank, the
+/// prompt and a blank, and every row after it on three blanks, so the draft wraps three columns
+/// before the edge and the caret stands on the drawn text. The caret's row counts from the first
+/// line, the rule above the input.
+fn chat_page_composer(state: &State, look: &Look, width: usize) -> Composer {
+    let rows = chat_draft_rows(state);
+    let drawn = chat_draft_drawn_rows(state);
+    let start = draft_start(state, &rows, drawn);
+    let below = rows.len().saturating_sub(start).saturating_sub(drawn);
+    // The rules say what the page cannot show: a draft set aside and the rows outside the window.
+    let above = Some(start).filter(|n| *n > 0);
+    let below = Some(below).filter(|n| *n > 0);
+    let stashed = !state.chat_view.stash.is_empty();
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
+    let lead = format!(" {prompt} ");
+    let lead_width = UnicodeWidthStr::width(lead.as_str());
+    let (typing, composer) = draft_inks(state, look);
+    let rests = state.chat_view.mode != ChatMode::Typing;
+    let mut lines = vec![frame_edge(look, above, None, stashed, width)];
+    let caret_row;
+    let caret;
+    if state.chat_view.draft.is_empty() || (rests && chat_held(state).is_some()) {
+        // No draft to draw: the one row says what the input is for, and the caret stands on the
+        // first cell past the lead, where the next character lands.
+        let words = chat_hint(state).unwrap_or_default();
+        let row = if rests {
+            Line::styled(clip(&format!("{lead}{words}"), width, ellipsis), typing)
+        } else {
+            clip_spans(
+                vec![
+                    Span::styled(lead.clone(), typing),
+                    Span::styled(words, look.role(|roles| roles.hint)),
+                ],
+                width,
+                ellipsis,
+            )
+        };
+        lines.push(row);
+        caret_row = 1;
+        caret = lead_width;
+    } else {
+        for (at, row) in rows.iter().skip(start).take(drawn).enumerate() {
+            let text = printable(row);
+            if at == 0 {
+                lines.push(clip_spans(
+                    vec![
+                        Span::styled(lead.clone(), typing),
+                        Span::styled(text, composer),
+                    ],
+                    width,
+                    ellipsis,
+                ));
+            } else {
+                lines.push(Line::styled(
+                    clip(&format!("   {text}"), width, ellipsis),
+                    composer,
+                ));
+            }
+        }
+        let (row, column) = draft_caret(
+            &state.chat_view.draft,
+            chat_draft_width(state),
+            state.chat_view.caret,
+        );
+        caret_row = 1 + row.saturating_sub(start);
+        caret = lead_width + column;
+    }
+    lines.push(frame_edge(look, None, below, false, width));
+    lines.extend(page_footer(state, look, width));
+    Composer {
+        top: None,
+        lines,
+        caret_row,
+        caret,
+        bottom: None,
+    }
+}
+
 /// The composer and, in a tall body, the rule above it.
 pub fn chat_composer_block(state: &State, look: &Look, width: usize, framed: bool) -> Composer {
+    // A conversation's input stands between two rules whatever the height, and its lines carry the
+    // page's footer, so the page has no bottom part outside them.
+    if framed && state.conversation() {
+        return chat_page_composer(state, look, width);
+    }
     let rows = chat_draft_rows(state);
     let drawn = chat_draft_drawn_rows(state);
     if !framed {
@@ -359,7 +446,9 @@ mod tests {
     }
 
     /// A chat state of the given body height, in the given mode, holding the given draft with the
-    /// caret past its last character.
+    /// caret past its last character. A help sheet stands open over the page: these cases exercise
+    /// the framed and bare composer of a screen that is not a conversation, since a conversation
+    /// draws its input between the page's own two rules instead.
     fn state_with(rows: u16, mode: ChatMode, draft: &str) -> State {
         let mut state = State {
             size: Size { cols: COLS, rows },
@@ -371,6 +460,7 @@ mod tests {
         state.chat_view.mode = mode;
         state.chat_view.draft = draft.to_string();
         state.chat_view.caret = draft.chars().count();
+        state.help = Some(crate::state::Help::default());
         state
     }
 
@@ -648,5 +738,56 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// A conversation state: no sheet open over the page, so the composer draws as the page's
+    /// input between its own two rules.
+    fn page_state(rows: u16, mode: ChatMode, draft: &str) -> State {
+        let mut state = state_with(rows, mode, draft);
+        state.help = None;
+        state
+    }
+
+    /// A conversation's composer is the page's input: two full-width rules in the frame's colour
+    /// with the input between them and the footer's two quiet rows under, the caret counting from
+    /// the first line, and no edge of its own above or below. At the shortest frame the input
+    /// keeps its caret row between the rules.
+    #[test]
+    fn the_page_composer_stands_between_two_rules_with_the_footer_under_it() {
+        let state = page_state(TALL_ROWS, ChatMode::Typing, "zq7");
+        let block = chat_composer_block(&state, &look(), COLS.into(), true);
+        assert!(block.top.is_none(), "the rules ride inside the lines");
+        assert!(block.bottom.is_none(), "the page has no other bottom part");
+        assert_eq!(block.lines.len(), 5, "rule, input, rule, two footer rows");
+        let rule = "\u{2500}".repeat(usize::from(COLS));
+        assert_eq!(text(&drawn(block.lines[0].clone(), COLS)), rule);
+        assert_eq!(text(&drawn(block.lines[2].clone(), COLS)), rule);
+        assert_eq!(
+            text(&drawn(block.lines[1].clone(), COLS)),
+            " \u{276f} zq7",
+            "the input opens on a blank, the prompt and a blank"
+        );
+        // The caret counts from the first line and stands past the three-cell lead.
+        assert_eq!((block.caret_row, block.caret), (1, 6));
+        // The footer's two rows close the lines: the bot's name, and no run the app does not know.
+        assert_eq!(text(&drawn(block.lines[3].clone(), COLS)), "hello");
+        assert_eq!(text(&drawn(block.lines[4].clone(), COLS)), "");
+        // The rules draw in the frame's colour.
+        let frame = look().role(|roles| roles.composer_frame);
+        let buffer = drawn(block.lines[0].clone(), COLS);
+        assert_eq!(Some(buffer[(0, 0)].fg), frame.fg, "the rule's ink");
+        // At the shortest frame the input keeps its caret row between the rules.
+        let short = page_state(8, ChatMode::Typing, "zq7");
+        let block = chat_composer_block(&short, &look(), COLS.into(), true);
+        assert_eq!(block.lines.len(), 5, "the rules and the footer still draw");
+        assert_eq!(
+            block.caret_row, 1,
+            "the caret keeps its row under the top rule"
+        );
+        assert_eq!(
+            text(&drawn(block.lines[1].clone(), COLS)),
+            " \u{276f} zq7",
+            "the input still draws its row"
+        );
     }
 }

@@ -60,7 +60,7 @@ The five tests of `tests/gallery.rs`:
 - `every_state_draws` fails when a state leaves its whole area blank, and when a draw lands in a cell outside the area the entry names.
 - `every_key_reaches_a_cell` fails when a sheet key, moved alone in a copy of the sheet, changes no drawn cell of any entry, and the failure lists each key by name as `ink <name>`, `role <name>`, `glyph <name>`, `stand-in <name>` or `spacing <name>`.
 - `gallery_shows_every_component` fails when the gallery folder or one of its files cannot be written, and otherwise prints every component's rows as ANSI and writes the `.ans` and `.txt` pair.
-- `composer_surroundings_keep_their_order_and_the_cursor_in_the_composer` draws the whole screen at five sizes in eight chat cases and fails when a neighbour of the composer loses its order, when the prompt row is not drawn, when the cursor leaves that row while typing, or when the fields panel, the command menu or the help panel covers the input or the top bar.
+- `composer_surroundings_keep_their_order_and_the_cursor_in_the_composer` draws the whole screen at five sizes in eight chat cases and fails when a neighbour of the composer loses its order, when the prompt row is not drawn, when the cursor leaves that row while typing, or when the fields panel, the command menu or the help panel covers the input, the status row or the footer.
 
 ---
 

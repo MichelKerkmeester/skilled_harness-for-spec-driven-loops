@@ -112,6 +112,12 @@ pub(super) fn stack_of(state: &State, palette_open: bool, help_open: bool) -> Ve
     if detail_open(state) {
         return vec![Context::Detail];
     }
+    // The list is a layer over the whole page, so while it is open it holds the keys whatever
+    // the page underneath is doing: a hidden message box takes no key, and the page's mode
+    // keeps its value until the list closes and the mode match runs again.
+    if state.list_open {
+        return vec![Context::Panel, Context::Main];
+    }
     match state.chat_view.mode {
         ChatMode::Typing => vec![Context::Composer],
         ChatMode::Main if state.zone == super::Zone::Panel => vec![Context::Panel, Context::Main],
@@ -148,9 +154,9 @@ pub(super) fn cond_with(state: &State, palette_open: bool) -> Cond {
         held: chat_held(state).is_some(),
         queued: state.chat_view.queued.is_some(),
         failed_run: super::menu_bot(state).is_some() && super::failed_draft(state).is_some(),
-        // A page drawn alone hides the list its filter narrows, so its `Esc` goes to the list
-        // first and the filter comes off there, in sight.
-        filtered: state.panel_filter.is_some() && (!state.one_view() || state.list_shown()),
+        // A filter narrows the list, so it comes off only where the list is in sight: while the
+        // layer is open. A closed list hides its filter, and `Esc` opens the list first.
+        filtered: state.panel_filter.is_some() && state.list_shown(),
         bot_shown: super::menu_bot(state).is_some(),
         tabs_many: super::tab_order(state).len() > 1,
         tab_open: !super::tab_order(state).is_empty(),

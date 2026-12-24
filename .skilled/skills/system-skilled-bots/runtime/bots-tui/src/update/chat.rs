@@ -26,7 +26,7 @@ use crate::state::{
     chat_bots, chat_held, file_list_matches, file_list_passes, held_message, history_matches,
     history_preview, is_notice, AnswerError, AnswerOk, ChatError, ChatMode, ChatOk, ChatQueued,
     ChatSending, ChatView, Effect, FileList, Payload, Read, ReadError, RenamePrompt, Source, State,
-    StatusLine, Zone,
+    StatusLine,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -311,8 +311,8 @@ pub(super) fn early_draft(state: &State) -> bool {
 /// operator picks one in the bots panel.
 ///
 /// At start-up a bot is chosen whatever the count, the last one chatted with first, and the
-/// composer takes the keys, so typing and Enter talk to a bot at once. A screen with room for one
-/// view opens on the list instead, unless words typed before the read already belong to a page.
+/// composer takes the keys, so typing and Enter talk to a bot at once. The list starts closed:
+/// the page shows the bot the rules pick first, and the list is one key away.
 pub(super) fn chat_first_choice(state: &mut State) -> bool {
     // Once a tab has been opened the operator chooses every bot, so closing the last tab leaves
     // the choose-a-bot page rather than opening the only bot again.
@@ -324,22 +324,12 @@ pub(super) fn chat_first_choice(state: &mut State) -> bool {
     if state.start_on_chat && !bots.is_empty() {
         state.start_on_chat = false;
         let remembered = start_bot(state, &bots);
-        // With no bot remembered the list holds the keys, on the bot that needs the operator most.
-        let on_list =
-            remembered.is_none() || state.one_view() && state.chat_view.draft.trim().is_empty();
-        if on_list {
-            state.zone = Zone::Panel;
-        }
         let listed = crate::state::bots_by_attention(state);
         let first = listed.first().map(|row| BotId(row.bot_id.clone()));
         let Some(bot) = remembered.or(first) else {
             return false;
         };
         state.chat_view.bot = Some(bot.clone());
-        // The list only picks the bot, so its tab opens with its page.
-        if on_list {
-            return true;
-        }
         state.tabs.open_tab(&bot);
         if chat_held(state).is_none() {
             state.chat_view.mode = ChatMode::Typing;
@@ -404,11 +394,9 @@ pub(super) fn choose_conversation(
     bot: BotId,
     conversation: Option<String>,
 ) -> Vec<Effect> {
-    // A choice says the operator came to read that conversation, so a narrow terminal opens the
-    // page as `Enter` on a bot in the list does.
-    if state.one_view() {
-        state.zone = Zone::Pane;
-    }
+    // A choice says the operator came to read that conversation, so the page takes the keys back
+    // and the list closes over it, as `Enter` on a bot in the list does.
+    crate::state::close_list(state);
     let Some(conversation) = conversation else {
         // The bot's own conversation replaces a named one of the same bot, so the name and its
         // transcript go before the read.
@@ -440,6 +428,9 @@ pub(super) fn draft_failed_run(state: &mut State) -> Vec<Effect> {
     let Some((bot, line)) = crate::state::failed_draft(state) else {
         return Vec::new();
     };
+    // The line is written on the bot's own page, so the list closes over it: the composer takes
+    // the keys where the operator sees them, not under the drawn list.
+    crate::state::close_list(state);
     close_chat_lines(state);
     // Asked from a run's detail, the line stands on the page under it.
     super::lists::leave_sheets(state);
@@ -2363,30 +2354,31 @@ mod on_chat_action {
         });
 
         // The read never landed, so the pane is loading, and a loading pane frames its composer
-        // as every other state with a bot does. Sixteen terminal rows leave ten for the
-        // transcript.
+        // as every other state with a bot does. A conversation takes the whole terminal, so
+        // sixteen rows leave eleven for the transcript once the composer's rules and footer
+        // lines are taken.
         state.size.cols = 59;
         state.size.rows = 16;
         let rows = chat_window_rows(&state);
-        assert_eq!(rows, 10);
+        assert_eq!(rows, 11);
         let window = chat_window(&state, chat_width(&state), rows);
-        // The marker and its blank take two rows and the last eight lines are cut by line, so the
-        // window fills all ten rows and the marker counts the eight lines hidden above it.
+        // The marker and its blank take two rows and the last nine lines are cut by line, so the
+        // window fills all eleven rows and the marker counts the seven lines hidden above it.
         assert_eq!(window.len(), rows);
-        assert_eq!(window[0], ChatLine::Earlier(3, 8));
+        assert_eq!(window[0], ChatLine::Earlier(2, 7));
         assert_eq!(window[1], ChatLine::Blank);
-        // The cut lands by line, on the blank before the fourth turn, whose head draws under it.
-        assert_eq!(window[2], ChatLine::Blank);
-        assert!(
-            matches!(&window[3], ChatLine::Head(index) if *index == 3),
-            "{:?}",
-            window[3]
-        );
+        // The cut lands by line, inside the third turn, whose text draws under the marker.
         assert!(
             matches!(
-                &window[4],
-                ChatLine::Text(TextLine { index: 3, line, first: true, .. }) if line == "m3"
+                &window[2],
+                ChatLine::Text(TextLine { index: 2, line, first: true, .. }) if line == "m2"
             ),
+            "{:?}",
+            window[2]
+        );
+        assert_eq!(window[3], ChatLine::Blank);
+        assert!(
+            matches!(&window[4], ChatLine::Head(index) if *index == 3),
             "{:?}",
             window[4]
         );
@@ -2400,18 +2392,19 @@ mod on_chat_action {
         let mut state = state_on_chat();
         state.chat.last_ok_at = Some(0);
         state.size.cols = 120;
-        assert_eq!(state.body_rows(), 18);
-        assert_eq!(chat_window_rows(&state), 16);
-        // A page drawn alone keeps the rows it has beside the panel.
+        // A conversation is the whole terminal: no chrome rows are taken from the body.
+        assert_eq!(state.body_rows(), 24);
+        assert_eq!(chat_window_rows(&state), 19);
+        // One layout at every width: a narrow window wraps text and changes nothing else.
         state.size.cols = 59;
-        assert_eq!(state.body_rows(), 18);
+        assert_eq!(state.body_rows(), 24);
         assert!(chat_composer_framed(&state));
-        assert_eq!(chat_window_rows(&state), 16);
+        assert_eq!(chat_window_rows(&state), 19);
 
-        // A phone in landscape leaves seven body rows, which is under the height the rules need,
-        // so the composer keeps one bare row and the transcript takes the rest.
+        // A short window still frames the composer between its rules and footer lines, and the
+        // transcript takes the rows the composer leaves.
         state.size = Size { cols: 92, rows: 11 };
-        assert!(!chat_composer_framed(&state));
+        assert!(chat_composer_framed(&state));
         assert_eq!(chat_window_rows(&state), 6);
     }
 
@@ -2436,89 +2429,13 @@ mod on_chat_action {
             state: ItemState::Open,
             ..InboxItem::default()
         }];
-        assert_eq!(state.body_rows(), 34);
-        assert_eq!(chat_window_rows(&state), 32);
+        // A conversation is the whole terminal: no chrome rows are taken from the body.
+        assert_eq!(state.body_rows(), 40);
+        assert_eq!(chat_window_rows(&state), 35);
 
         // An answered item keeps the same room for the transcript.
         state.inbox.rows[0].state = ItemState::Answered;
-        assert_eq!(chat_window_rows(&state), 32);
-    }
-
-    /// The first status read of a start at this size, with these words typed before it landed.
-    fn started(cols: u16, bots: &[&str], typed: &str) -> State {
-        let mut state = crate::state::start_state(None);
-        state.size = Size { cols, rows: 24 };
-        for c in typed.chars() {
-            update(&mut state, Msg::Key(Key::Char(c)));
-        }
-        let generation = state.status.generation;
-        super::super::test_support::deliver(
-            &mut state,
-            Surface::Status,
-            generation,
-            crate::state::Payload::Status(status_with(bots)),
-        );
-        state
-    }
-
-    /// Under 60 columns the screen opens on the list, with the bot it would chat with picked, and a
-    /// line typed before the bots were read keeps the page its words belong to. A wider screen
-    /// opens on the message box, and one with no bot has no list to open.
-    #[test]
-    fn a_narrow_start_opens_on_the_list() {
-        for bots in [&["hello"][..], &["digest", "hello"][..]] {
-            let state = started(59, bots, "");
-            assert_eq!(state.zone, Zone::Panel);
-            assert_eq!(state.chat_view.mode, ChatMode::Main);
-            assert_eq!(state.chat_view.bot, Some(BotId(bots[0].to_string())));
-        }
-        let mut state = started(59, &["hello"], "");
-        // Picking alone opens no page, so the bot joins the tabs once its page is shown.
-        assert!(state.tabs.open.is_empty());
-        update(&mut state, Msg::Key(Key::Enter));
-        assert_eq!(state.zone, Zone::Pane);
-        assert_eq!(state.tabs.open, vec![BotId("hello".to_string())]);
-
-        let state = started(59, &["hello"], "hi");
-        assert_eq!(state.zone, Zone::Pane);
-        assert_eq!(state.chat_view.mode, ChatMode::Typing);
-        assert_eq!(state.chat_view.draft, "hi");
-
-        let state = started(60, &["hello"], "");
-        assert_eq!(state.zone, Zone::Pane);
-        assert_eq!(state.chat_view.mode, ChatMode::Typing);
-
-        assert_eq!(started(59, &[], "").zone, Zone::Pane);
-    }
-
-    /// A question that waits at a narrow start leaves the list up, whose keys never reach the bot,
-    /// and the page it is opened on shows the question open.
-    #[test]
-    fn a_narrow_start_with_a_waiting_question_opens_on_the_list() {
-        let mut state = started(59, &["hello"], "");
-        let generation = state.inbox.generation;
-        super::super::test_support::deliver(
-            &mut state,
-            Surface::Inbox,
-            generation,
-            crate::state::Payload::Inbox(vec![InboxItem {
-                id: ItemId("q".to_string()),
-                bot_id: "hello".to_string(),
-                state: ItemState::Open,
-                ..InboxItem::default()
-            }]),
-        );
-        assert!(state.list_shown());
-        assert!(state.overlay.is_none());
-        update(&mut state, Msg::Key(Key::Char('1')));
-        assert!(state.list_shown());
-        assert_eq!(state.chat_view.draft, "");
-
-        update(&mut state, Msg::Key(Key::Enter));
-        let open = state.overlay.as_ref().map(|open| open.item_id.0.as_str());
-        assert_eq!(open, Some("q"));
-        assert!(!state.list_shown());
-        assert!(crate::layout::chat::question_page(&state));
+        assert_eq!(chat_window_rows(&state), 35);
     }
 
     /// The scroll stops at the lines above the window and comes back to the bottom.

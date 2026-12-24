@@ -23,6 +23,9 @@ mod help;
 /// The names the screen draws for a bot and a conversation, and the rename prompt.
 mod identity;
 
+/// The steps of finished runs, kept per run beside the one live store.
+pub mod kept;
+
 /// The steps of one run as they arrive, and the place the live view holds in them.
 mod live;
 
@@ -60,9 +63,7 @@ use crate::ids::{BotId, EpochMs, ItemId};
 use crate::model::{
     ActivityGroup, BoardRow, InboxItem, Routine, StandingGrant, StatusPayload, Transcript,
 };
-use crate::style::metrics::{
-    CHROME_ROWS, MIN_COLS, MIN_ROWS, RULED_SIDEBAR_FROM, RULED_SIDEBAR_MAX, RULED_SIDEBAR_MIN,
-};
+use crate::style::metrics::{CHROME_ROWS, MIN_COLS, MIN_ROWS};
 
 pub use attention::{
     answered_items, baseline_seen, bot_mark, bot_working, bots_at_work, bots_by_attention,
@@ -100,6 +101,8 @@ pub use identity::{
     bot_alias, bot_name, bot_name_with_id, bypass_until, conversation_title, rebuild_aliases,
     shown_title, trusted_aliases, RenamePrompt,
 };
+
+pub use kept::{KeptRun, KeptRuns, RUNS_KEPT};
 
 pub use live::{
     live_matches, newer_run, step_count, step_place, step_text, FindRestore, Fold, FoundLines,
@@ -161,14 +164,15 @@ pub enum Focus {
     Unfocused,
 }
 
-/// The zone that holds the keys and so draws its picked row on the band: the bots panel or the
-/// page beside it. Tab moves the keys between the two.
+/// The zone that holds the keys and so draws its picked row: the bots list layer or the page
+/// under it. `open_list` and `close_list` write it together with `list_open`, so the list is open
+/// exactly while the panel is the zone.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Zone {
     /// The shown bot's page, where the screen starts.
     #[default]
     Pane,
-    /// The bots panel, after the operator walked or clicked it.
+    /// The bots list layer, while it holds the keys.
     Panel,
 }
 
@@ -253,6 +257,9 @@ pub struct State {
     pub grants_read_at: Option<EpochMs>,
     /// The zone that holds the keys, which alone draws its picked row on the band.
     pub zone: Zone,
+    /// Whether the bots list is open as a layer over the page. The conversation underneath keeps
+    /// its draft, caret, scroll and mode while the layer is open.
+    pub list_open: bool,
     /// The quiet panel groups the operator opened, which otherwise draw folded on a crowded panel.
     pub panel_open: Vec<Group>,
     /// The quiet panel groups the operator folded, which otherwise draw open on a panel that fits.
@@ -309,6 +316,8 @@ pub struct State {
     pub health: Option<Health>,
     /// The steps of the run the follow worker reads.
     pub steps: StepStore,
+    /// The steps of finished runs, kept per run beside the live store.
+    pub kept: KeptRuns,
     /// The live view, absent while it is closed.
     pub live: Option<LiveView>,
     /// The bots CLI does not know how to follow a run, so it is not asked again in this session.
@@ -345,8 +354,9 @@ pub struct State {
     /// finish does not name it a second time, however late that read lands.
     pub announced: Option<Announced>,
     /// The bots whose failed run stopped being news because the main pane showed them, which keep
-    /// their place in the column until the walk or click sequence ends with any other key or click, so a walk through the column does
-    /// not skip the bots that stood after them and a clicked line does not jump away.
+    /// their place in the list until the walk or click sequence ends with any other key or click,
+    /// so a walk through the list does not skip the bots that stood after them and a clicked line
+    /// does not jump away.
     pub held_rank: Vec<String>,
     /// The typed answers a prompt held when the next-waiting key moved past it, by item, so its
     /// prompt opens on the same words when the walk comes back to it.
@@ -435,6 +445,7 @@ impl Default for State {
             grants: Default::default(),
             grants_read_at: None,
             zone: Zone::Pane,
+            list_open: false,
             panel_open: Vec::new(),
             panel_folded: Vec::new(),
             panel_filter: None,
@@ -458,6 +469,7 @@ impl Default for State {
             help: Default::default(),
             health: None,
             steps: StepStore::default(),
+            kept: KeptRuns::default(),
             live: None,
             live_unsupported: false,
             preview_run: None,
@@ -577,8 +589,13 @@ impl State {
         self.size.cols < MIN_COLS || self.size.rows < MIN_ROWS
     }
 
-    /// The text rows a pane holds once the bands and the pane's own rules are taken.
+    /// The text rows a pane holds once the bands and the pane's own rules are taken. A
+    /// conversation holds every row of the terminal, since no band, rule or margin stands around
+    /// it.
     pub fn body_rows(&self) -> usize {
+        if self.conversation() {
+            return usize::from(self.size.rows);
+        }
         // The pane's own rules take a row above and below its text, and a titled frame's rule
         // under the header line one more. A titled pane draws a rule under its title row, so its
         // text starts one row lower, the inset the drawing takes. A titled frame always leaves the
@@ -595,25 +612,23 @@ impl State {
             .saturating_sub(u16::from(self.title_row()))
     }
 
-    /// Whether the frame has room for the bots list or the page but not both, so it draws the one
-    /// the keys are in. With no bot there is no list, and the page is drawn at every width.
-    pub fn one_view(&self) -> bool {
-        self.size.cols < RULED_SIDEBAR_FROM && !self.too_small() && self.has_bots()
-    }
-
-    /// Whether the bots list is the one view the frame draws. The message box, a question and the
-    /// page's own lines and fields can take the keys while the panel is still the zone, and then
-    /// the page is drawn, because that is where they stand.
-    pub fn list_shown(&self) -> bool {
-        self.one_view()
-            && self.zone == Zone::Panel
-            && self.chat_view.mode == ChatMode::Main
-            && self.overlay.is_none()
-            && self.rename.is_none()
-            && self.transcript_search.is_none()
+    /// Whether the shown screen is a conversation: the chat page with or without an open
+    /// question, while no sheet, menu or view covers it. The conversation draws over the whole
+    /// terminal, with no header line, no bots column, no pane title row, no outer rules, no key
+    /// legend row and no side margin.
+    pub fn conversation(&self) -> bool {
+        !self.run_sheet()
+            && self.live.is_none()
+            && self.health.is_none()
+            && self.help.is_none()
             && self.permissions.is_none()
             && self.elsewhere.is_none()
-            && !self.chat_detail
+    }
+
+    /// Whether the bots list draws over the page. The list is a layer that `list_open` holds, not
+    /// a view that replaces the page in a narrow window.
+    pub fn list_shown(&self) -> bool {
+        self.list_open
     }
 
     /// The other repository the pick of the bots list stands on, while the list holds the keys.
@@ -624,33 +639,33 @@ impl State {
     }
 
     /// Whether the frame gives each pane a title row of its own under a rule beneath the header
-    /// strip, which costs the body one row.
+    /// strip, which costs the body one row. A conversation draws no title row: it is the whole
+    /// terminal.
     pub fn title_row(&self) -> bool {
-        crate::style::metrics::titles_rows(self.size.rows)
+        !self.conversation() && crate::style::metrics::titles_rows(self.size.rows)
     }
 
-    /// Whether the frame draws the bots sidebar, which takes the body's left columns from
-    /// `RULED_SIDEBAR_FROM` once a status read names a bot to draw in it.
-    pub fn sidebar(&self) -> bool {
-        self.size.cols >= RULED_SIDEBAR_FROM && self.has_bots()
-    }
-
-    /// The columns the bots column takes at the body's left edge, its rule included, and 0 where
-    /// the frame draws no column.
-    pub fn column_width(&self) -> u16 {
-        if self.sidebar() {
-            // The column grows with the terminal, three tenths of its width between its two
-            // bounds, so the names stay whole on a wide screen without starving the list.
-            (self.size.cols.saturating_mul(3) / 10).clamp(RULED_SIDEBAR_MIN, RULED_SIDEBAR_MAX)
-        } else {
-            0
-        }
-    }
-
-    /// Whether a status read names a bot for the column to list.
+    /// Whether a status read names a bot for the list to show.
     pub fn has_bots(&self) -> bool {
         self.status.rows.rows.iter().any(|row| row.kind == "bot")
     }
+}
+
+/// Opens the bots list as a layer over the page and gives it the keys.
+///
+/// Together with `close_list` this is the only code that writes `list_open`, and it writes the
+/// zone in the same breath, so the list and the zone that holds the keys never disagree: the list
+/// is open exactly while the panel is the zone.
+pub fn open_list(state: &mut State) {
+    state.list_open = true;
+    state.zone = Zone::Panel;
+}
+
+/// Closes the bots list and gives the keys back to the page. The conversation underneath kept its
+/// draft, caret, scroll and mode while the layer was open, so it draws again as it was left.
+pub fn close_list(state: &mut State) {
+    state.list_open = false;
+    state.zone = Zone::Pane;
 }
 
 /// The state the screen opens in: the page, waiting for the first status read to choose a bot and

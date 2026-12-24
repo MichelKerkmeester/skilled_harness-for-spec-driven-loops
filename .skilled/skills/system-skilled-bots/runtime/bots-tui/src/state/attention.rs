@@ -1560,15 +1560,17 @@ mod tests {
             .find(|row| row.bot_id == "ran")
             .expect("the bot is listed");
         assert_eq!(group_of(&state, row), Group::NeedsYou);
-        let entries = crate::screens::bot_panel::entries(&state, 40);
+        let entries = crate::screens::bot_panel::list_window(&state, 80, 40);
         let at = entries
             .iter()
-            .position(|entry| *entry == crate::screens::bot_panel::Entry::Name("ran".to_string()))
-            .expect("the panel draws the shown bot");
+            .position(|entry| {
+                matches!(entry, crate::screens::bot_panel::ListEntry::Bot(id) if id == "ran")
+            })
+            .expect("the list draws the shown bot");
         assert!(
             entries[..at].iter().all(|entry| !matches!(
                 entry,
-                crate::screens::bot_panel::Entry::Heading { group, .. } if *group != Group::NeedsYou
+                crate::screens::bot_panel::ListEntry::Heading { group, .. } if *group != Group::NeedsYou
             )),
             "{entries:?}"
         );

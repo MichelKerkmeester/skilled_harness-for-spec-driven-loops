@@ -17,7 +17,7 @@ use super::lists::open_card;
 use crate::state::status::{Toast, TOAST_MS};
 use crate::state::{
     menu_bot, palette_armed, palette_keys, palette_listed, pass_offer, ChatMode, Command, Effect,
-    Health, Help, MenuEntry, Palette, Payload, Read, ReadError, RunRead, State, Zone, PASS_HOURS,
+    Health, Help, MenuEntry, Palette, Payload, Read, ReadError, RunRead, State, PASS_HOURS,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -209,7 +209,8 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                         Some(Action::TakeBack) => super::answers::take_back_newest(state),
                         Some(action @ Action::RenameConversation) => {
                             state.chat_view.mode = ChatMode::Main;
-                            state.zone = Zone::Pane;
+                            // The rename prompt draws on the page, so the list closes over it.
+                            crate::state::close_list(state);
                             apply(state, action)
                         }
                         Some(action) => apply(state, action),
@@ -257,6 +258,8 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                 // One whose card was not read to its end opens there with nothing chosen.
                 Command::NoQuestions(id) if pass_offer(state).is_none_or(|it| it.id != id) => {
                     state.palette = None;
+                    // A card opens on its page, so the list closes over it.
+                    crate::state::close_list(state);
                     open_card(state, id)
                 }
                 Command::NoQuestions(id) => {
@@ -340,6 +343,8 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                     // The entry lands where the next-waiting key would, on the question's card,
                     // with nothing armed, so choosing the entry sends nothing.
                     state.palette = None;
+                    // A card opens on its page, so the list closes over it.
+                    crate::state::close_list(state);
                     open_card(state, id)
                 }
             }

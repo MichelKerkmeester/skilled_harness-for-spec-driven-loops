@@ -504,9 +504,11 @@ fn no_rule_stands_over_nothing() {
 }
 
 /// The footer names the key that opens a folded change under a command, also while nothing scrolls.
+/// The row of keys draws while the card takes the whole window. A wider window boxes the card into
+/// the page with its answers inside it, and no row of keys draws over a conversation.
 #[test]
 fn a_folded_change_names_the_key_that_opens_it() {
-    for (cols, rows) in [(80, 24), (100, 30), (120, 36)] {
+    for (cols, rows) in [(79, 24), (72, 30), (64, 36)] {
         let shown = drawn(&command_and_change(cols, rows, false));
         assert!(shown.contains("Enter Read on"), "{cols}x{rows}:\n{shown}");
         assert!(shown.contains("Ctrl+O Open all"), "{cols}x{rows}:\n{shown}");
@@ -632,7 +634,7 @@ fn a_receiver_with_an_odd_letter_warns() {
     }
 }
 
-/// A confirm line that fits no way is not offered in the footer, and the menu says what helps.
+/// A confirm line that fits no way is not offered in words, and the menu says what helps.
 #[test]
 fn a_low_menu_offers_no_yes_it_does_not_show() {
     for (cols, rows, fits) in [(32, 12, true), (80, 12, true), (24, 8, false)] {
@@ -646,7 +648,9 @@ fn a_low_menu_offers_no_yes_it_does_not_show() {
         let shown = drawn(&state);
         let at = format!("{cols}x{rows}:\n{shown}");
         assert_eq!(shown.contains("20 times at most"), fits, "{at}");
-        assert_eq!(shown.contains("Enter Yes"), fits, "{at}");
+        // The yes is offered in the confirm line's own words, which the menu draws only while the
+        // line fits. The row of keys that named the Enter key no longer draws over a conversation.
+        assert_eq!(shown.contains("Yes to this one"), fits, "{at}");
         assert_eq!(shown.contains("Make the window"), !fits, "{at}");
         assert_eq!(writes(&press(&mut state, Key::Enter)), fits, "{at}");
     }
@@ -710,6 +714,8 @@ fn a_double_click_on_the_footer_sends_nothing() {
     use bots_tui::components::footer_keys::key_at;
     let mut state = page(vec![item(ASKED, "hello", permission())]);
     state.mouse = true;
+    // A question that takes the whole window is the one that draws its keys in a footer.
+    state.size.cols = 59;
     press(&mut state, Key::Ctrl('n'));
     land_change(&mut state);
     // An answer that means yes chooses it first, and the next `Enter` sends it.
@@ -952,9 +958,11 @@ fn ctrl_c_asks_before_it_stops() {
     type_text(&mut state, "next");
     assert!(press(&mut state, Key::Ctrl('c')).is_empty());
     assert_eq!(state.timelines.stop_asks.as_deref(), Some("hello"));
-    let footer = drawn(&state);
-    for word in ["Enter Stop", "Esc Keep", "Ctrl+C Leave"] {
-        assert!(footer.contains(word), "{word} is missing:\n{footer}");
+    let shown = drawn(&state);
+    // The stop question names its own keys on its line. The row of keys that also named Ctrl+C no
+    // longer draws over a conversation, and a second Ctrl+C still leaves, as the next test proves.
+    for word in ["Enter Stop", "Esc Keep"] {
+        assert!(shown.contains(word), "{word} is missing:\n{shown}");
     }
     assert!(!writes(&press(&mut state, Key::Esc)));
     assert_eq!(state.timelines.stop_asks, None);
@@ -1077,10 +1085,10 @@ fn the_menu_opens_the_permissions() {
     assert!(state.permissions.is_none());
 }
 
-/// With no bot remembered the list holds the keys on the bot that needs the operator most, and its
-/// question stays at rest in the preview.
+/// With no bot remembered the page holds the keys on the bot that needs the operator most, its
+/// question open as a card that opened by itself, and the list starts closed.
 #[test]
-fn the_first_screen_is_the_list() {
+fn the_first_screen_is_the_page() {
     let mut state = page(vec![item(OTHER, "digest", permission())]);
     state.chat_view.bot = None;
     state.chat_view.mode = ChatMode::Main;
@@ -1102,8 +1110,13 @@ fn the_first_screen_is_the_list() {
             }),
         },
     );
-    assert_eq!(state.zone, Zone::Panel);
+    assert_eq!(state.zone, Zone::Pane);
+    assert!(!state.list_open, "the list starts closed");
     assert_eq!(state.chat_view.bot, Some(BotId("digest".to_string())));
-    assert_eq!(opened(&state), None);
-    assert!(state.tabs.open.is_empty(), "a preview opens no tab");
+    assert_eq!(opened(&state), Some(OTHER));
+    // The question opened by itself, so its numbers are still the message's until it was seen.
+    assert!(
+        state.card.as_ref().is_some_and(|card| card.is_guest()),
+        "the card opened by itself"
+    );
 }
