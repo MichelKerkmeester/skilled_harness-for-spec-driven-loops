@@ -8,29 +8,30 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push"
-    last_updated_at: "2026-12-24T18:34:07Z"
+    last_updated_at: "2026-12-24T19:22:38Z"
     last_updated_by: "generate-context"
-    recent_action: "Updated four CI workflows and the docs that cite them"
-    next_safe_action: "Ask before the push to main, then compare the first run on main"
+    recent_action: "Landed the job splits on main and built time-balanced CLI shards"
+    next_safe_action: "Confirm the push of the CLI shard change, then compare its first run on main"
     packet_purpose: "Purpose: Finish CI sooner after a push while every test still runs."
     blockers: []
     key_files:
       - ".github/workflows/opencode-plugin-tests.yml"
       - ".github/workflows/deep-loop-runtime.yml"
       - ".github/workflows/bots-git-hooks.yml"
-      - ".github/workflows/bots-runtime.yml"
+      - ".github/workflows/spec-kit-check.yml"
+      - ".skilled/skills/system-spec-kit/runtime/cli/tests/helpers/weighted-shard-sequencer.ts"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-024-faster-ci-after-push"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "ef5be3b0-4dcb-47da-845f-2aa7de33218d"
+      sessionId: "331169bd-b824-4db8-97b1-3dfac3fbaa43"
       workspace: "/Volumes/ExternalSSD/worktrees/skilled/828-faster-ci-after-push"
-      savedAt: "2026-12-24T18:34:07Z"
+      savedAt: "2026-12-24T19:22:38Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 65
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -48,7 +49,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 024-faster-ci-after-push |
-| **Completed** | Not yet. The edits are made and the test stage passed. The run on main is open |
+| **Completed** | Not yet. The job splits are on main as `22899391c3a`. The CLI shard change is tested and not on main |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -63,7 +64,7 @@ Two long CI jobs are now two jobs each, and an edit to a git-hook file starts on
 
 You wait for the slowest workflow after a push. The plugin and deep-loop workflows made you wait for independent suites in a row, so those suites now run side by side. The deep-loop files that depend on timing still run one at a time, on a runner of their own.
 
-The CLI vitest shards are unchanged. In all five measured runs the shard with `upgrade-legacy-core-b.vitest.ts` lasted exactly as long as that one file, 187 to 324 s. Balancing whole files over the shards cannot shorten it.
+In all five measured runs the CLI shard with `upgrade-legacy-core-b.vitest.ts` lasted exactly as long as that one file, 187 to 324 s, so balancing whole files could not shorten it. That file is now two files, with every test unchanged, and the three shards divide the files by recorded time instead of by count. A shard starts its longest files first.
 
 ### Files Changed
 
@@ -73,6 +74,9 @@ The CLI vitest shards are unchanged. In all five measured runs the shard with `u
 | `.github/workflows/deep-loop-runtime.yml` | Modified | One matrix entry for the serial files, one for the rest |
 | `.github/workflows/bots-git-hooks.yml` | Created | The two git-hook harnesses with their own path filter |
 | `.github/workflows/bots-runtime.yml` | Modified | Without the harnesses and the four git-hook paths |
+| `upgrade-legacy-core-b.vitest.ts`, `upgrade-legacy-core-c.vitest.ts` | Split | 17 and 4 of the 21 tests, about 163 s and 158 s by their CI times |
+| `helpers/weighted-shard-sequencer.ts` and its test | Created | Divide the CLI shards by time and prove no file is left out |
+| `.skilled/skills/system-spec-kit/vitest.config.ts`, `.github/workflows/spec-kit-check.yml` | Modified | Use the sequencer and describe it |
 | `.github/workflows/README.md`, two `sk-code-ci` references, the bots `ARCHITECTURE.md` and the deep-loop `integration-points.md` | Modified | Match the new jobs |
 <!-- /ANCHOR:what-built -->
 
@@ -81,7 +85,7 @@ The CLI vitest shards are unchanged. In all five measured runs the shard with `u
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not pushed yet. The filters, project selection, lint and document checks passed on 2026-12-24. Every step of the split jobs and the new harness job then ran once on this Mac and passed.
+The job splits went to main as `22899391c3a` after the operator approved the push. The CLI shard change followed on the same branch and is not pushed yet. The filters, project selection, lint and document checks passed on 2026-12-24. Every step of the split jobs and the new harness job then ran once on this Mac and passed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -94,7 +98,9 @@ Not pushed yet. The filters, project selection, lint and document checks passed 
 | A separate workflow for the git-hook harnesses | A path filter belongs to a workflow. Doing it inside `bots-runtime.yml` needs an extra job that every bots push waits for |
 | `--project=!serial` instead of `--project=parallel` | A project added to the vitest config later still runs |
 | All four git-hook paths moved, not only `hook-flags.sh` | No bots vitest suite, and no library those suites import, reads any of them |
-| The CLI shards stay as they are | One file sets the time, and splitting a test file was not part of the approval |
+| Split one test file and balance the shards | The operator approved both on 2026-12-24. One file set the time of the slowest shard |
+| Recorded seconds in the sequencer, no list of files per shard | A new or unlisted file still gets a shard, and an old number only makes the shards less even |
+| Only a run with `--shard` uses the new order | A local run keeps vitest's own cache of local timings |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -114,7 +120,10 @@ Not pushed yet. The filters, project selection, lint and document checks passed 
 | Hook suites against CI, 1,916 to 1,895 | The same 84 files. The 21 extra tests are the zsh cases of the shell shim suite, which the Ubuntu run does not have |
 | Git-hook harness steps | 34 and 38 passed, 0 failed |
 | Bots vitest shards | Not run. Their commands did not change, only the path filters and the harness steps |
-| First run on main | Not run yet |
+| Three CLI shards with the CI command | 213 files, none twice and none missing. 2,738 passed, 5 skipped, 0 failed: the 2,739 tests of CI plus the 4 new ones |
+| Plugin run 51650510048 on main | Every total equal to run 51627928339. Slowest job 317 s, was 464 s |
+| Git-hook harness run 51650510376 on main | 34 and 38 passed in a job of 140 s |
+| Deep-loop run 51650510941 on main | Every total equal to run 51627928264: vitest 4,321 in 241 files, node:test 318. Slowest job 410 s, was 729 s |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -122,7 +131,7 @@ Not pushed yet. The filters, project selection, lint and document checks passed 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The time saved is an estimate.** It comes from step times until a run on main shows it.
+1. **The CLI shard time is an estimate.** It comes from the CI times of each file until a run on main shows it.
 2. **More jobs per push.** Three more jobs can wait in the queue when a push starts everything, because the account runs at most 20 at once.
 <!-- /ANCHOR:limitations -->
 

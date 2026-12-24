@@ -15,6 +15,7 @@
       "phase 24 faster ci after push",
       "faster ci after push plan",
       "faster ci after push tasks",
+      "024-faster-ci-after-push operator decisions",
       "faster ci after push implementation summary"
     ],
     "key_topics": [
@@ -23,13 +24,13 @@
       "phase",
       "plan",
       "tasks",
+      "024-faster-ci-after-push",
+      "operator",
+      "decisions",
       "implementation",
       "summary",
       "main",
-      "operator",
-      "waits",
-      "slowest",
-      "workflow"
+      "waits"
     ],
     "importance_tier": "normal",
     "status": "in_progress",
@@ -37,12 +38,20 @@
       "spec.md",
       "plan.md",
       "tasks.md",
+      "decision-record.md",
       "implementation-summary.md",
       ".github/workflows/opencode-plugin-tests.yml",
       ".github/workflows/deep-loop-runtime.yml",
       ".github/workflows/bots-git-hooks.yml",
       ".github/workflows/bots-runtime.yml",
+      ".skilled/skills/system-spec-kit/vitest.config.ts",
+      ".github/workflows/spec-kit-check.yml",
       ".github/workflows/README.md",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/upgrade-legacy-core-b.vitest.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/upgrade-legacy-core-c.vitest.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/helpers/weighted-shard-sequencer.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/weighted-shard-sequencer.vitest.ts",
+      ".skilled/skills/system-spec-kit/runtime/cli/tests/README.md",
       ".skilled/skills/sk-code/sk-code-ci/references/job-shape-rules.md",
       ".skilled/skills/system-skilled-bots/ARCHITECTURE.md",
       ".skilled/skills/system-deep-loop/runtime/references/integration-points.md"
@@ -50,22 +59,24 @@
     "entities": [],
     "causal_summary": "After a push to main, the operator waits for the slowest workflow",
     "created_at": "2026-12-24T18:30:08Z",
-    "last_save_at": "2026-12-24T18:51:13.855Z",
+    "last_save_at": "2026-12-24T19:22:38.782Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:827dcb696a5235199bacc470f7cfb78a63273e410aa6194ee219d2e4a4174b6e",
+    "source_fingerprint": "sha256:c77cf6ec09f9923d4dac15b3eb51af38793f3c39626ea8fadaf237853e5a1df2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e47a1eacc913c3f2f8994b63fd5ab9839a34d30a376e55902a7b0b31f9385139",
+      "spec.md": "e82a14b9a1d98322e3f953013591109a4f8b9e0590d6fa7e4484db723038a907",
       "plan.md": "bf2fdcce8b00b2212469bb0c03de63ce7f7d0211c9aeb62f5b8e2464b140e013",
-      "tasks.md": "e50904f9f6c47c2c003cc8aacec19e1109716290abafe77890b1c8442e3545d1",
-      "implementation-summary.md": "33f155101927e8c161b511fce615f659a433750551cb49cc5aca5c8e69916260"
+      "tasks.md": "6916d00e640af5c7f3e0aa986332c243133ec1f3ed420525bc0434f9a0a4a206",
+      "decision-record.md": "4670a40b4029d2f7a06c254d8cd755c97902237ea550567a200d14fb3f1a7371",
+      "implementation-summary.md": "69dd37ceebe1b343da892bb3844015b3480a66c2d5d144f530999d4e11faca20"
     },
     "last_active_child_id": null,
     "last_active_at": null

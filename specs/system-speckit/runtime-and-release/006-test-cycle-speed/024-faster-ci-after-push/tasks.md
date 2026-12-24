@@ -45,6 +45,8 @@ contextType: "general"
 - [x] T004 Split the deep-loop job into two matrix entries (`.github/workflows/deep-loop-runtime.yml`). Verify: `npx vitest list --filesOnly` counts 11 files for `serial`, 223 for `!serial` and 234 without a project.
 - [x] T005 Move the git-hook harnesses to their own workflow (`.github/workflows/bots-git-hooks.yml`). Verify: matching every tracked path against the old and new filters lists 0 lost paths and 4 that start the harness job alone.
 - [x] T006 Correct the counts and cited lines (`.github/workflows/README.md`). Verify: `check_readme_references.py` and `check_derived_readme_counts.py` print `fail=0`.
+- [x] T010 Move the four manifest and before-image tests to their own file (`upgrade-legacy-core-c.vitest.ts`). Verify: the two files hold 17 and 4 tests, 21 as before.
+- [x] T011 Divide the CLI shards by recorded time (`helpers/weighted-shard-sequencer.ts`). Verify: `npx vitest run --project cli tests/weighted-shard-sequencer.vitest.ts` passes 4 tests.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -53,8 +55,10 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T007 Run every step of the edited jobs once (`.github/workflows/`). Verify: each step prints `### EXIT 0`.
-- [ ] T008 Get the operator's answer on splitting the slowest CLI test file (`spec.md`). Verify: Open Questions in `spec.md` says `None`.
-- [ ] T009 Compare the first run on main with the run on `501c9c4380a` (`implementation-summary.md`). Verify: the passed, skipped and file totals are equal and each slowest job is at least 10% shorter.
+- [x] T008 Get the operator's answer on splitting the slowest CLI test file (`spec.md`). Verify: Open Questions in `spec.md` says `None`.
+- [x] T009 Compare the first run on main with the run on `501c9c4380a` (`implementation-summary.md`). Verify: the passed, skipped and file totals are equal and each slowest job is at least 10% shorter.
+- [x] T012 Run the three CLI shards with the CI command (`runtime/cli/tests/`). Verify: 213 files, none twice and none missing, 0 failed.
+- [ ] T013 Compare the CLI shards on main with the run on `22899391c3a` (`implementation-summary.md`). Verify: equal totals plus the 4 new tests, slowest shard below 187 s.
 <!-- /ANCHOR:phase-3 -->
 
 ---

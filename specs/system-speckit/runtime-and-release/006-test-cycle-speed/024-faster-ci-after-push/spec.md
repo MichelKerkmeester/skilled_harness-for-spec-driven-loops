@@ -37,7 +37,7 @@ contextType: "general"
 
 This is **Phase 24** of the Test Cycle Speed specification.
 
-**Scope Boundary**: How three workflows divide their suites over jobs, and which paths start the bots suites. No test file, vitest config or assertion changes.
+**Scope Boundary**: How three workflows divide their suites over jobs, and which paths start the bots suites. One slow CLI test file is split in two and the CLI shards divide by time. No assertion changes.
 
 **Dependencies**:
 - Phase 004 showed that the serial deep-loop files fail when they run beside other files, so they stay serial.
@@ -46,6 +46,7 @@ This is **Phase 24** of the Test Cycle Speed specification.
 **Deliverables**:
 - Two jobs in `opencode-plugin-tests.yml` and two in `deep-loop-runtime.yml`.
 - A `bots-git-hooks.yml` workflow for the two git-hook harnesses.
+- CLI vitest shards divided by recorded time, with `upgrade-legacy-core-b.vitest.ts` split into two files.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -92,10 +93,11 @@ CLI vitest shards, wall time of the slowest shard and of upgrade-legacy-core-b.v
 - Move the `.skilled/bin` and skill `node --test` suites and the Code Mode steps to a second job in `opencode-plugin-tests.yml`.
 - Split `deep-loop-runtime.yml` into a serial part and a part with every other project plus the `node --test` suites.
 - Move the two git-hook harnesses to `bots-git-hooks.yml`, and take the four git-hook paths out of the `bots-runtime.yml` filters.
+- Move four tests of `upgrade-legacy-core-b.vitest.ts` unchanged into `upgrade-legacy-core-c.vitest.ts`, and divide the CLI shards by recorded time. The operator approved both on 2026-12-24.
 - Correct the documents that count or cite these jobs.
 
 ### Out of Scope
-- Balancing the CLI vitest shards - one file sets the time of the slowest shard, so moving whole files cannot shorten it. See Open Questions.
+- Making the slow sidecar test itself faster - the tests move unchanged.
 - Splitting the two largest bots test files, a lighter checkout, splitting the advisor job and a larger GitHub plan - the operator did not approve them.
 
 ### Files to Change
@@ -106,6 +108,13 @@ CLI vitest shards, wall time of the slowest shard and of upgrade-legacy-core-b.v
 | `.github/workflows/deep-loop-runtime.yml` | Modify | Two-part matrix |
 | `.github/workflows/bots-runtime.yml` | Modify | Drop the harness steps and the git-hook paths |
 | `.github/workflows/bots-git-hooks.yml` | Create | Without it a hook edit has to start the bots vitest shards to reach the harnesses |
+| `.github/workflows/spec-kit-check.yml` | Modify | Comment on how the CLI shards divide |
+| `.skilled/skills/system-spec-kit/runtime/cli/tests/upgrade-legacy-core-b.vitest.ts` | Modify | Four tests move out |
+| `.skilled/skills/system-spec-kit/runtime/cli/tests/upgrade-legacy-core-c.vitest.ts` | Create | Two files can run on two workers, one cannot |
+| `.skilled/skills/system-spec-kit/runtime/cli/tests/helpers/weighted-shard-sequencer.ts` | Create | Vitest divides shards by file count only |
+| `.skilled/skills/system-spec-kit/runtime/cli/tests/weighted-shard-sequencer.vitest.ts` | Create | Proves that no file is left out of the shards |
+| `.skilled/skills/system-spec-kit/vitest.config.ts` | Modify | Use the sequencer |
+| `.skilled/skills/system-spec-kit/runtime/cli/tests/README.md` | Modify | Name the helpers folder |
 | `.github/workflows/README.md` | Modify | Rows for the new workflow and the new job shapes |
 | `.skilled/skills/sk-code/sk-code-ci/references/job-shape-rules.md`, `ci-workflow-standards.md` | Modify | Counts and cited lines |
 | `.skilled/skills/system-skilled-bots/ARCHITECTURE.md` | Modify | Where CI runs the bots checks |
@@ -121,6 +130,8 @@ CLI vitest shards, wall time of the slowest shard and of upgrade-legacy-core-b.v
 .github/workflows/deep-loop-runtime.yml
 .github/workflows/bots-runtime.yml
 .github/workflows/bots-git-hooks.yml
+.github/workflows/spec-kit-check.yml
+.skilled/skills/system-spec-kit/vitest.config.ts
 ```
 <!-- /ANCHOR:watch-set -->
 
@@ -144,6 +155,8 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|---------------------|
 | REQ-004 | The split jobs finish sooner | On main the slowest job of each split workflow takes at least 10% less than the single job did |
 | REQ-005 | A git-hook edit starts only the harness job | The path filters match the four hook paths in `bots-git-hooks.yml` alone |
+| REQ-006 | Every CLI test file runs in exactly one shard | The three shards together run every CLI test file once, and a file without a recorded time still gets a shard |
+| REQ-007 | The slowest CLI shard finishes sooner | On main its vitest time is below 187 s, the fastest of the five measured runs |
 <!-- /ANCHOR:requirements -->
 
 ---
@@ -171,7 +184,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Should `upgrade-legacy-core-b.vitest.ts` be split into two files, so that a time-balanced shard split can work? The operator approved balancing the shards, not splitting a test file.
+None.
 <!-- /ANCHOR:questions -->
 
 ---

@@ -4,6 +4,8 @@
 
 import path from 'node:path';
 
+import WeightedShardSequencer from './runtime/cli/tests/helpers/weighted-shard-sequencer';
+
 // A safety cap for a hung test. Save and validation tests run the full writer and take longer when files run side by side.
 const TEST_TIMEOUT_MS = 120_000;
 const TEARDOWN_TIMEOUT_MS = 1_000;
@@ -18,6 +20,8 @@ const TEARDOWN_TIMEOUT_MS = 1_000;
 // bare 5s default.
 export default {
   test: {
+    // Only a run with --shard uses its division and order.
+    sequence: { sequencer: WeightedShardSequencer },
     // Snapshots live in a plain `snapshots/` folder beside each test, because
     // the folder rule forbids double-underscore names such as vitest's default
     // `__snapshots__`.
