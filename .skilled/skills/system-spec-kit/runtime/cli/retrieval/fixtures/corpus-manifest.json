@@ -1,5 +1,5 @@
 {
-  "corpusHash": "4495ea6f70a54816b4de7a513c573698a20f5c7cf6c3f5f017b69bae86d6575d",
+  "corpusHash": "fd8b3bfcc4056d276f8803e299a8392eec9cea4cd06dea979507d1d745bcf61b",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31420,
+  "includedPathCount": 31457,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -89,6 +89,7 @@
     ".skilled/changelog/skilled/v4.2.1.0.md",
     ".skilled/changelog/skilled/v4.2.2.0.md",
     ".skilled/changelog/skilled/v4.2.2.1.md",
+    ".skilled/changelog/skilled/v4.2.2.2.md",
     ".skilled/hooks/README.md",
     ".skilled/hooks/ask-surface-guard/README.md",
     ".skilled/hooks/cli-dispatch/README.md",
@@ -1373,6 +1374,7 @@
     ".skilled/skills/sk-code/sk-code-ci/changelog/v1.1.15.0.md",
     ".skilled/skills/sk-code/sk-code-ci/changelog/v1.1.16.0.md",
     ".skilled/skills/sk-code/sk-code-ci/changelog/v1.1.17.0.md",
+    ".skilled/skills/sk-code/sk-code-ci/changelog/v1.1.18.0.md",
     ".skilled/skills/sk-code/sk-code-ci/changelog/v1.1.2.0.md",
     ".skilled/skills/sk-code/sk-code-ci/changelog/v1.1.3.0.md",
     ".skilled/skills/sk-code/sk-code-ci/changelog/v1.1.4.0.md",
@@ -1575,6 +1577,7 @@
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.18.0.md",
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.19.0.md",
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.2.0.md",
+    ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.20.0.md",
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.3.0.md",
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.4.0.md",
     ".skilled/skills/sk-code/sk-code-review/changelog/v1.9.5.0.md",
@@ -5149,6 +5152,7 @@
     ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.5.4.0.md",
     ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.6.0.0.md",
     ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.7.0.0.md",
+    ".skilled/skills/sk-doc/sk-create-changelog/changelog/v1.7.1.0.md",
     ".skilled/skills/sk-doc/sk-create-changelog/manual-testing-playbook/manual-testing-playbook.md",
     ".skilled/skills/sk-doc/sk-create-changelog/manual-testing-playbook/release-and-boundaries/pause-on-ambiguous-component-conversation.md",
     ".skilled/skills/sk-doc/sk-create-changelog/manual-testing-playbook/release-and-boundaries/pause-on-ambiguous-component.md",
@@ -5424,6 +5428,7 @@
     ".skilled/skills/sk-doc/sk-create-repo-rule/changelog/v1.1.7.0.md",
     ".skilled/skills/sk-doc/sk-create-repo-rule/changelog/v1.1.8.0.md",
     ".skilled/skills/sk-doc/sk-create-repo-rule/changelog/v2.0.0.0.md",
+    ".skilled/skills/sk-doc/sk-create-repo-rule/changelog/v2.0.1.0.md",
     ".skilled/skills/sk-doc/sk-create-repo-rule/manual-testing-playbook/lifecycle-and-wiring/rule-retirement.md",
     ".skilled/skills/sk-doc/sk-create-repo-rule/manual-testing-playbook/lifecycle-and-wiring/scope-boundary-halt.md",
     ".skilled/skills/sk-doc/sk-create-repo-rule/manual-testing-playbook/manual-testing-playbook.md",
@@ -5881,6 +5886,7 @@
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.1.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.10.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.11.0.md",
+    ".skilled/skills/system-cli-orchestration/changelog/v2.1.12.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.2.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.3.0.md",
     ".skilled/skills/system-cli-orchestration/changelog/v2.1.4.0.md",
@@ -8422,6 +8428,7 @@
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.4.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.5.0.md",
     ".skilled/skills/system-skilled-doctor/changelog/v2.0.6.0.md",
+    ".skilled/skills/system-skilled-doctor/changelog/v2.0.7.0.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/README.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-check.md",
     ".skilled/skills/system-skilled-doctor/manual-testing-playbook/doctor-commands/doctor-agents-md-embed-restore.md",
@@ -8787,6 +8794,7 @@
     ".skilled/skills/system-spec-kit/changelog/v2.18.1.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.0.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.1.0.md",
+    ".skilled/skills/system-spec-kit/changelog/v2.19.10.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.2.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.3.0.md",
     ".skilled/skills/system-spec-kit/changelog/v2.19.4.0.md",
@@ -9216,6 +9224,35 @@
     "specs/agents-md/instruction-file-architecture/004-prompting-guide-alignment/plan.md",
     "specs/agents-md/instruction-file-architecture/004-prompting-guide-alignment/spec.md",
     "specs/agents-md/instruction-file-architecture/004-prompting-guide-alignment/tasks.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract/acceptance-criteria.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract/goal.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract/implementation-summary.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract/plan.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract/spec.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract/tasks.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/acceptance-criteria.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/design/agents-md-draft.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/design/rule-ledger.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/goal.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/implementation-summary.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/plan.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/spec.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/tasks.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison/acceptance-criteria.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison/goal.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison/implementation-summary.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison/plan.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison/results.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison/spec.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison/tasks.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/acceptance-criteria.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/goal.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/implementation-summary.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/plan.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/spec.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/tasks.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/goal.md",
+    "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/spec.md",
     "specs/agents-md/instruction-surface-integrity/001-runtime-surface-coverage/implementation-summary.md",
     "specs/agents-md/instruction-surface-integrity/001-runtime-surface-coverage/plan.md",
     "specs/agents-md/instruction-surface-integrity/001-runtime-surface-coverage/spec.md",
@@ -31444,7 +31481,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "5d90b949f50757375439ea3ac3e68e2dbc02c5257619a6a8360203fb622cff40",
+  "manifestHash": "8fbcaaac7e351b9b47232e8cf454389cbbcb8b7c313d8bf2fcd413e05e72c527",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
@@ -32120,6 +32157,22 @@
     },
     {
       "path": "specs/agents-md/instruction-file-architecture/004-prompting-guide-alignment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/scratch",
       "reason": "excluded directory"
     },
     {

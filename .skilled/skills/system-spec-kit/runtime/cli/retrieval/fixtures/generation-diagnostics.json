@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7375,
-    "ok": 22420,
+    "missing-frontmatter": 7376,
+    "ok": 22456,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31420,
+  "documentsScanned": 31457,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "5d90b949f50757375439ea3ac3e68e2dbc02c5257619a6a8360203fb622cff40",
+  "manifestHash": "8fbcaaac7e351b9b47232e8cf454389cbbcb8b7c313d8bf2fcd413e05e72c527",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48725,
+      "ok": 48779,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -34509,6 +34509,12 @@
     {
       "category": "missing-frontmatter",
       "line": 1,
+      "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/design/agents-md-draft.md",
+      "reason": "no opening frontmatter delimiter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 1,
       "path": "specs/agents-md/repo-rule-operations/002-repo-rule-advisor-surfacing/006-rule-concision-rewrites/ledgers/answer-the-actual-request.ledger.md",
       "reason": "no opening frontmatter delimiter"
     },
@@ -56336,6 +56342,22 @@
     },
     {
       "path": "specs/agents-md/instruction-file-architecture/004-prompting-guide-alignment/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/001-checks-and-contract/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/002-agents-md-rewrite/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/003-behaviour-comparison/scratch",
+      "reason": "excluded directory"
+    },
+    {
+      "path": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/scratch",
       "reason": "excluded directory"
     },
     {
