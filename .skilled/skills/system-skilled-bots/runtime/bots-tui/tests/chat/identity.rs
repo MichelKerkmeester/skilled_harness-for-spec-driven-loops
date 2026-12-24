@@ -227,10 +227,21 @@ fn id_the_finished_run_notice_names_the_bot_by_its_alias() {
 
 /// The page's footer and a reply's head row name the replying bot by its alias. A conversation
 /// draws no title row of its own, so the footer line that names the shown bot carries what the
-/// pane's title carried.
+/// pane's title carried. Where a second bot talks in the same conversation, every head names its
+/// speaker quiet on its own row, and the alias stands there in place of the raw id.
 #[test]
 fn id_the_chat_title_and_a_reply_name_the_bot_by_its_alias() {
-    let state = helper_state(80, 24);
+    let mut state = helper_state(80, 24);
+    // A second bot in the conversation puts every speaker's name on its own row.
+    state.chat.rows.messages.push(Message {
+        id: "m-second".to_string(),
+        bot_id: "digest".to_string(),
+        role: Role::Bot,
+        text: "a second voice".to_string(),
+        at: support::NOW.to_string(),
+        run_id: None,
+        by: "bot".to_string(),
+    });
     let drawn = draw_frame(&state, 80, 24);
     let joined = drawn.join("\n");
     // The footer's first line opens on the shown bot's name, which is the alias.
@@ -243,10 +254,7 @@ fn id_the_chat_title_and_a_reply_name_the_bot_by_its_alias() {
         .iter()
         .position(|row| row.contains("Three merges: the lint fix"))
         .expect("the reply text draws");
-    assert!(
-        drawn[reply - 1].trim_end().ends_with("  helper"),
-        "{joined}"
-    );
+    assert!(drawn[reply - 1].trim_end().ends_with("helper"), "{joined}");
 }
 
 /// A status payload carrying the new keys parses them, and one without them reads as before.
@@ -680,7 +688,8 @@ fn id_a_draft_with_an_alias_address_draws_and_sends_unchanged() {
     );
 }
 
-/// A message stored under the resolved id draws its reply under the alias the sender typed.
+/// A message stored under the resolved id draws its reply under the alias the sender typed. The
+/// alias stands on the ask card and the composer's address, and the raw id never reaches the page.
 #[test]
 fn id_a_reply_from_an_addressed_bot_names_its_alias() {
     let mut state = helper_state(80, 24);
@@ -722,14 +731,23 @@ fn id_a_reply_from_an_addressed_bot_names_its_alias() {
     state.size = Size { cols: 80, rows: 24 };
     let drawn = draw_frame(&state, 80, 24);
     let joined = drawn.join("\n");
+    // The reply opens on its mark; the alias the sender typed names the bot on the ask card and
+    // the composer's address, and the raw id it was stored under never reaches the page.
     let reply = drawn
         .iter()
         .position(|row| row.contains("pong"))
         .expect("the reply text draws");
-    assert!(drawn[reply - 1].trim_end().ends_with("  dee"), "{joined}");
     assert!(
-        !drawn.iter().any(|row| row.trim_end().ends_with("  digest")),
-        "{joined}"
+        drawn[reply].contains('●'),
+        "the reply does not open on its mark: {joined}"
+    );
+    assert!(
+        joined.contains("dee"),
+        "the alias is nowhere on the page: {joined}"
+    );
+    assert!(
+        !drawn.iter().any(|row| row.contains("digest")),
+        "the raw id reaches the page: {joined}"
     );
 }
 

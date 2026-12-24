@@ -153,6 +153,15 @@ pub fn lang(tag: &str) -> Option<Lang> {
     }
 }
 
+/// The language a file path names, read off the extension after its last dot through the same
+/// names a fence tag uses. A path without an extension, or with one no fence tag names, names
+/// no language, and the code of its rows draws plain.
+pub fn lang_of_path(path: &str) -> Option<Lang> {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    let (_, extension) = name.rsplit_once('.')?;
+    lang(extension)
+}
+
 /// Splits one line of code into runs, left to right.
 ///
 /// The text of the runs joined back together is the line itself, so a pane can colour a line
@@ -584,6 +593,21 @@ mod tests {
         }
         assert_eq!(lang("Rust"), Some(Lang::Rust));
         assert_eq!(lang("JSONC"), Some(Lang::Json));
+    }
+
+    /// A file path names its language by the extension after its last dot, through the names a
+    /// fence tag uses, and a path whose extension no tag names names none.
+    #[test]
+    fn tx_19_a_file_path_names_its_language() {
+        assert_eq!(lang_of_path("one.rs"), Some(Lang::Rust));
+        assert_eq!(lang_of_path("src/cart/discount.ts"), Some(Lang::Script));
+        assert_eq!(lang_of_path("scripts/test.sh"), Some(Lang::Shell));
+        assert_eq!(lang_of_path("main.py"), Some(Lang::Python));
+        assert_eq!(lang_of_path("data.json"), Some(Lang::Json));
+        assert_eq!(lang_of_path("notes.txt"), None);
+        assert_eq!(lang_of_path("Makefile"), None);
+        assert_eq!(lang_of_path("archive.tar.gz"), None);
+        assert_eq!(lang_of_path("src/"), None);
     }
 
     /// Neighbouring runs of one kind merge and no run is empty, so a draw loop walks few runs.

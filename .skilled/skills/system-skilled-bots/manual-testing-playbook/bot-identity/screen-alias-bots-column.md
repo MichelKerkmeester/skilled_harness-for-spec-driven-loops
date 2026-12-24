@@ -1,10 +1,10 @@
 ---
-title: "BOT-170 -- The bots column names a bot by its alias"
-description: "This scenario proves that the terminal screen's bots column draws each bot by its alias, and that a bot with no alias keeps its id."
-version: 2.0.5.0
+title: "BOT-170 -- The bots list names a bot by its alias"
+description: "This scenario proves that the terminal screen's bots list draws each bot by its alias, and that a bot with no alias keeps its id."
+version: 2.0.6.0
 ---
 
-# BOT-170 -- The bots column names a bot by its alias
+# BOT-170 -- The bots list names a bot by its alias
 
 This document is the execution contract for `BOT-170`. It names the screen, the files and the behaviour it proves, and it gives the bash blocks an operator runs from a plain terminal, once with the stub executor and once with a real external executor.
 
@@ -12,23 +12,23 @@ This document is the execution contract for `BOT-170`. It names the screen, the 
 
 ## 1. OVERVIEW
 
-The world holds three bots, two with an alias. The operator opens the screen wide enough for the bots column and reads it. No bot is chosen at start, so the operator shows `pb-chat` from the column to read its welcome block.
+The world holds three bots, two with an alias. At start a bot is chosen whatever the count, the last one chatted with first, and the composer takes the keys, so the screen opens on a bot's page with the list closed; the operator opens the list with `Tab`, shows `pb-chat` from it and reads its welcome block.
 
 ### Why This Matters
 
-The bots column is where an operator finds a bot at a glance. If it drew the id beside a chat that names the alias, the operator would hold two names for one bot, and a tile built from the id would show letters the name beside it does not have.
+The bots list is where an operator finds a bot at a glance. If it drew the id beside a chat that names the alias, the operator would hold two names for one bot, and a row built from the id would show letters the name beside it does not have.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the column reads `helper`, `hal` and `pb-plain`.
-- Real user request: `Show my bots by the nicknames I gave them in the bots column.`
-- Prompt: `Show my bots by the nicknames I gave them in the bots column.`
-- Expected execution process: build the world, open the screen at 140 columns, read the column, press `Tab`, `Down` and `Tab` to open the first bot's page, read its welcome block, exit, remove the world.
-- Expected signals: a welcome block reading `helper · 3 bots ready`, and column lines naming `helper`, `hal` and `pb-plain`.
+- Objective: Prove the list reads `helper`, `hal` and `pb-plain`.
+- Real user request: `Show my bots by the nicknames I gave them in the bots list.`
+- Prompt: `Show my bots by the nicknames I gave them in the bots list.`
+- Expected execution process: build the world, open the screen (it opens on a bot's page), open the bots list with `Tab`, press `Down` until the list marks `helper` and `Enter` to open `pb-chat`'s page, read its welcome block, exit, remove the world.
+- Expected signals: a welcome block reading `helper · 3 bots ready`, and list rows naming `helper`, `hal` and `pb-plain`.
 - Desired user-visible outcome: the operator reads each bot by the name they chose.
-- Pass/fail: PASS if the column names the aliases and the bot with none by its id. FAIL if any line is built from `pb-chat` or `pb-hal`.
+- Pass/fail: PASS if the list names the aliases and the bot with none by its id. FAIL if any row is built from `pb-chat` or `pb-hal`.
 
 ---
 
@@ -36,7 +36,7 @@ The bots column is where an operator finds a bot at a glance. If it drew the id 
 
 ### Prompt
 
-- Prompt: `Show my bots by the nicknames I gave them in the bots column.`
+- Prompt: `Show my bots by the nicknames I gave them in the bots list.`
 
 > **A real terminal only.** Run this from a real interactive terminal or a detached tmux session started with a clean environment, never from inside an AI runtime session, because the recursion guard refuses a run whose ancestry or environment names an executor.
 
@@ -46,7 +46,7 @@ The bots column is where an operator finds a bot at a glance. If it drew the id 
 
 > **The world.** Three bots: `pb-chat` carries `alias: helper`, `pb-hal` carries `alias: hal` and `pb-plain` carries no alias.
 
-> **The size matters.** Open at 140 columns by 30 rows, where the bots column draws.
+> **The size matters.** Open at 140 columns by 30 rows. The bots list opens as a layer over the whole terminal at every width.
 
 ### Commands
 
@@ -96,27 +96,27 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 0 -- the welcome block names the alias
 
-- Action: open the screen at 140 columns by 30 rows. It opens with the bots panel holding the keys, so press `Down` until the column marks `helper`, then press `Tab`. The conversation of `pb-chat` is empty, so a welcome block stands in the transcript space. Copy it.
+- Action: open the screen at 140 columns by 30 rows. At start a bot is chosen whatever the count, the last one chatted with first, so it opens on a bot's page with the list closed. Press `Tab` to open the bots list over the page; it marks the shown bot. If it already marks `helper`, press `Enter` at once; otherwise press `Down` until it marks `helper`, then press `Enter`. The conversation of `pb-chat` is empty, so a welcome block stands in the transcript space. Copy it.
 - Expected: its heading reads `helper · 3 bots ready`, the line under it reads `No run yet`, and no key line follows, because a chosen bot's block shows its last run in place of the keys. Neither line names `pb-chat`.
 
-### Turn 1 -- the full column names the aliases
+### Turn 1 -- the full list names the aliases
 
-- Action: wait for the first read and copy the bots panel at the left of the body.
-- Expected: three bot lines under `IDLE  3` whose names read `helper`, `hal` and `pb-plain`, each after the idle mark with nothing under it. No line reads `pb-chat` or `pb-hal`.
+- Action: press `Tab` to open the bots list again and copy it.
+- Expected: three bot rows under `IDLE  3` whose names read `helper`, `hal` and `pb-plain`, each after the idle mark with nothing under it. No row reads `pb-chat` or `pb-hal`.
 
 ### Expected
 
 - The welcome block reads `helper · 3 bots ready` and draws no key line.
-- The column names `helper`, `hal` and `pb-plain`.
+- The list names `helper`, `hal` and `pb-plain`.
 
 ### Evidence
 
-Copy the welcome block and the column. Name the variant, and for the external variant say that no run was dispatched, since the bots never run.
+Copy the welcome block and the list. Name the variant, and for the external variant say that no run was dispatched, since the bots never run.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: the welcome block or a line is built from an id that has an alias, or a glyph falls outside the column.
+- **Fail**: the welcome block or a row is built from an id that has an alias, or a glyph falls outside the list.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
@@ -140,7 +140,7 @@ Copy the welcome block and the column. Name the variant, and for the external va
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | The welcome block's heading and its last-run line |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `panel_name_line` draws the idle mark and the shown name |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | `list_bot_line` draws the idle mark and the shown name on a list row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---

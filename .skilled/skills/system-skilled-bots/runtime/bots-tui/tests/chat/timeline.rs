@@ -52,7 +52,8 @@ fn rows_with(frame: &[String], text: &str) -> usize {
 // ───────────────────────────────────────────────────────────────────
 
 /// A conversation draws no schedule line: the older day's run stands above the day line, the
-/// turns and runs in time order and the open question's card newest, just above the composer.
+/// turns and runs in time order and the open question's card newest. The run at work has no row in
+/// the talk: its working line stands under the card, in the fixed block above the composer.
 #[test]
 fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
     let frame = draw_frame(&page(120, 36), 120, 36);
@@ -60,20 +61,25 @@ fn timeline_order_puts_the_schedule_first_and_the_newest_last() {
     let failed = row_of(&frame, "\u{d7} failed").unwrap_or_else(|| panic!("{drawn}"));
     let today = row_of(&frame, "Today").unwrap_or_else(|| panic!("{drawn}"));
     let asked = row_of(&frame, "what changed on main").unwrap_or_else(|| panic!("{drawn}"));
-    let working = row_of(&frame, "\u{25d0} working").unwrap_or_else(|| panic!("{drawn}"));
+    let ended = row_of(&frame, "asked you a question").unwrap_or_else(|| panic!("{drawn}"));
+    let working = row_of(&frame, "Working\u{2026}").unwrap_or_else(|| panic!("{drawn}"));
     let card = row_of(&frame, "hello asks").unwrap_or_else(|| panic!("{drawn}"));
     let composer = row_of(&frame, "Answer hello")
         .and_then(|at| at.checked_sub(1))
         .unwrap_or_else(|| panic!("{drawn}"));
+    assert!(failed < today && today < asked && asked < ended, "{drawn}");
     assert!(
-        failed < today && today < asked && asked < working,
+        ended < card && card < working && working < composer,
         "{drawn}"
     );
-    assert!(working < card && card < composer, "{drawn}");
-    // Nothing of the conversation stands between the card's last line and the composer's rule.
+    assert_eq!(rows_with(&frame, "\u{25d0} working"), 0, "{drawn}");
+    // Nothing of the conversation stands between the card's last line and the row of the folded
+    // question, which is the row over the working line. A blank row of air stands under that line.
     let answers = row_of(&frame, "Ship the release?").unwrap_or_else(|| panic!("{drawn}"));
+    let folded = row_of(&frame, "Ctrl+] brings it back").unwrap_or_else(|| panic!("{drawn}"));
+    assert_eq!(folded + 1, working, "{drawn}");
     assert!(
-        frame[answers + 1..composer]
+        frame[answers + 1..folded]
             .iter()
             .all(|row| on_page(row).trim().is_empty()),
         "{drawn}"
@@ -213,7 +219,7 @@ fn timeline_order_draws_runs_on_a_page_with_no_turn() {
     land_show(&mut state, Ok(timeline("show-hello.json")));
     let drawn = draw_frame(&state, 120, 36).join("\n");
     assert!(drawn.contains("\u{d7} failed"), "{drawn}");
-    assert!(drawn.contains("\u{25d0} working"), "{drawn}");
+    assert!(drawn.contains("Working\u{2026}"), "{drawn}");
 }
 
 /// The question to stop a run stands on the page while the talk still loads and has no row for that

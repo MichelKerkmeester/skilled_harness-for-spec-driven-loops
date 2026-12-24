@@ -28,7 +28,8 @@ use crate::model::{
 use crate::text::printable;
 
 use super::{
-    newest_run, reason_headline, run_failed, waiting, FollowEnd, State, TakeBack, HOLD_SECONDS,
+    newest_run, reason_headline, run_failed, waiting, working_run, FollowEnd, State, TakeBack,
+    HOLD_SECONDS,
 };
 
 // ───────────────────────────────────────────────────────────────────
@@ -74,6 +75,9 @@ pub enum PageItem {
     Message(usize),
     /// One run the transcript holds no reply for.
     Run(RunEntry),
+    /// One finished run whose steps are held, drawn where it stands: its head and the rows of its
+    /// kept steps, in place of the run's own row.
+    KeptSteps(RunEntry),
     /// One question, drawn as a read-only card.
     Card(ItemEntry),
     /// The page's questions that can no longer be answered, drawn as one group line with their
@@ -201,6 +205,35 @@ fn sort_key(at: &str) -> EpochMs {
     parse_utc(at).unwrap_or(EpochMs::MAX)
 }
 
+/// Whether the run's steps are held, so the page draws them where the run stands: the store holds
+/// steps, or its read ended with nothing kept.
+fn kept_steps(state: &State, run_id: &str) -> bool {
+    let Some(store) = state.steps_of(run_id) else {
+        return false;
+    };
+    if !store.steps.is_empty() {
+        return true;
+    }
+    let outcome = match state.steps.run_id.as_deref() == Some(run_id) {
+        true => state.steps.outcome.as_ref(),
+        false => state
+            .kept
+            .kept(run_id)
+            .and_then(|kept| kept.outcome.as_ref()),
+    };
+    // A read that broke, or a format this build does not read, says nothing about what was kept.
+    outcome.is_some_and(FollowEnd::kept_nothing)
+}
+
+/// Whether the page already draws the run's steps from the live store, as the block under its row,
+/// so the kept rows must not draw them a second time.
+fn drawn_live(state: &State, run_id: &str) -> bool {
+    let steps = &state.steps;
+    steps.run_id.as_deref() == Some(run_id)
+        && steps.bot == state.chat_view.bot
+        && working_run(state).is_some_and(|run| run.run_id.as_deref() == Some(run_id))
+}
+
 /// The shown bot's page in draw order, oldest first: the transcript's turns in file order, with
 /// the runs and questions of the `show` read placed among them by time.
 ///
@@ -244,10 +277,18 @@ pub fn page_items(state: &State) -> Vec<PageItem> {
         match entry {
             TimelineEntry::Run(run) => {
                 let id = run.run_id.as_deref();
-                if id.is_some_and(|id| replied.contains(id)) && id != newest {
+                if sending && run.state == "working" {
                     continue;
                 }
-                if sending && run.state == "working" {
+                // A finished run whose steps are held draws them where it stands, in place of its
+                // own row, unless the live path already draws them under it.
+                if let Some(id) = id {
+                    if kept_steps(state, id) && !drawn_live(state, id) {
+                        extras.push((sort_key(&run.at), 0, PageItem::KeptSteps(run.clone())));
+                        continue;
+                    }
+                }
+                if id.is_some_and(|id| replied.contains(id)) && id != newest {
                     continue;
                 }
                 extras.push((sort_key(&run.at), 0, PageItem::Run(run.clone())));
@@ -547,7 +588,7 @@ pub fn page_has_events(state: &State) -> bool {
 pub fn page_item_at(state: &State, item: &PageItem) -> Option<EpochMs> {
     let at = match item {
         PageItem::Message(index) => &state.chat.rows.messages.get(*index)?.at,
-        PageItem::Run(run) => &run.at,
+        PageItem::Run(run) | PageItem::KeptSteps(run) => &run.at,
         PageItem::Card(card) => &card.at,
         // The group dates itself by its newest question, where it stands on the page.
         PageItem::Expired(items) => {
@@ -1072,5 +1113,178 @@ mod tests {
             None
         );
         assert_eq!(parked_item_id(&Role::Bot, "Ship? (item a)"), None);
+    }
+
+    /// One `say` record, the smallest step a read can bring back.
+    fn say(seq: u64, text: &str) -> crate::model::StepRecord {
+        crate::model::StepRecord {
+            seq,
+            record: "say".to_string(),
+            text: Some(text.to_string()),
+            ..crate::model::StepRecord::default()
+        }
+    }
+
+    /// Fills a kept store for one run with these records, as a read that ended would.
+    fn hold(
+        state: &mut State,
+        run_id: &str,
+        records: Vec<crate::model::StepRecord>,
+        end: FollowEnd,
+    ) {
+        let id = state.kept.begin(run_id);
+        assert!(state.kept.add(id, run_id, records, 0));
+        assert!(state.kept.finish(id, run_id, end));
+    }
+
+    /// A page without kept runs gives the same items as before, whether no store is held or a held
+    /// store is empty: runs draw as runs, and a replied one folds into its reply but the newest.
+    #[test]
+    fn a_page_without_kept_runs_gives_the_same_items_as_before() {
+        let fixture = || {
+            page(
+                vec![
+                    message("m1", Role::Human, "2026-11-25T21:00:00.000Z", "go", None),
+                    message(
+                        "m2",
+                        Role::Bot,
+                        "2026-11-25T21:01:00.000Z",
+                        "done",
+                        Some("r1"),
+                    ),
+                ],
+                vec![
+                    run("2026-11-25T21:00:30.000Z", "r1", "done"),
+                    run("2026-11-25T21:30:00.000Z", "r2", "done"),
+                ],
+            )
+        };
+        for state in [fixture(), {
+            let mut state = fixture();
+            hold(&mut state, "r1", Vec::new(), FollowEnd::Ended);
+            state
+        }] {
+            let items = page_items(&state);
+            assert_eq!(items.len(), 3, "{items:?}");
+            assert!(matches!(items[0], PageItem::Message(0)));
+            assert!(matches!(items[1], PageItem::Message(1)));
+            assert!(matches!(&items[2], PageItem::Run(run) if run.run_id.as_deref() == Some("r2")));
+        }
+    }
+
+    /// A finished run whose steps are held draws them where it stands, before the reply it wrote.
+    #[test]
+    fn a_finished_run_with_kept_steps_draws_them_where_it_stands() {
+        let mut state = page(
+            vec![
+                message("m1", Role::Human, "2026-11-25T21:00:00.000Z", "go", None),
+                message(
+                    "m2",
+                    Role::Bot,
+                    "2026-11-25T21:01:00.000Z",
+                    "done",
+                    Some("r1"),
+                ),
+            ],
+            vec![run("2026-11-25T21:00:30.000Z", "r1", "done")],
+        );
+        hold(
+            &mut state,
+            "r1",
+            vec![say(1, "working it out")],
+            FollowEnd::Ended,
+        );
+        let items = page_items(&state);
+        assert_eq!(items.len(), 3, "{items:?}");
+        assert!(matches!(items[0], PageItem::Message(0)));
+        assert!(
+            matches!(&items[1], PageItem::KeptSteps(run) if run.run_id.as_deref() == Some("r1"))
+        );
+        assert!(matches!(items[2], PageItem::Message(1)));
+    }
+
+    /// The run that ended a moment ago keeps its rows from the live store, which still names it.
+    #[test]
+    fn the_run_that_just_ended_keeps_its_rows_from_the_live_store() {
+        let mut state = page(
+            vec![message(
+                "m1",
+                Role::Human,
+                "2026-11-25T21:00:00.000Z",
+                "go",
+                None,
+            )],
+            vec![run("2026-11-25T21:00:30.000Z", "r1", "done")],
+        );
+        state.steps.run_id = Some("r1".to_string());
+        state.steps.bot = Some(BotId("hello".to_string()));
+        state.steps.add(say(1, "working it out"));
+        state.steps.finish(FollowEnd::Ended);
+        let items = page_items(&state);
+        assert!(
+            matches!(&items[..], [PageItem::Message(0), PageItem::KeptSteps(run)] if run.run_id.as_deref() == Some("r1")),
+            "{items:?}"
+        );
+    }
+
+    /// A run the live path draws keeps its own row, so its steps are not drawn twice.
+    #[test]
+    fn a_run_the_live_path_draws_keeps_its_own_row() {
+        let mut state = page(
+            vec![message(
+                "m1",
+                Role::Human,
+                "2026-11-25T21:00:00.000Z",
+                "go",
+                None,
+            )],
+            vec![run("2026-11-25T21:00:30.000Z", "r1", "working")],
+        );
+        state.steps.run_id = Some("r1".to_string());
+        state.steps.bot = Some(BotId("hello".to_string()));
+        state.steps.add(say(1, "working it out"));
+        let items = page_items(&state);
+        assert!(
+            matches!(&items[..], [PageItem::Message(0), PageItem::Run(run)] if run.run_id.as_deref() == Some("r1")),
+            "{items:?}"
+        );
+    }
+
+    /// A run whose read ended with nothing kept draws its rows where it stands, and one whose read
+    /// ended having kept no steps but no refusal keeps its own row.
+    #[test]
+    fn a_run_whose_read_ended_with_nothing_kept_draws_its_line() {
+        let fixture = || {
+            page(
+                vec![message(
+                    "m1",
+                    Role::Human,
+                    "2026-11-25T21:00:00.000Z",
+                    "go",
+                    None,
+                )],
+                vec![run("2026-11-25T21:00:30.000Z", "r1", "done")],
+            )
+        };
+        let mut state = fixture();
+        hold(&mut state, "r1", Vec::new(), FollowEnd::NothingKept);
+        let items = page_items(&state);
+        assert!(
+            matches!(&items[..], [PageItem::Message(0), PageItem::KeptSteps(run)] if run.run_id.as_deref() == Some("r1")),
+            "{items:?}"
+        );
+        for end in [
+            FollowEnd::Ended,
+            FollowEnd::NewerFormat,
+            FollowEnd::Failed("bots: steps-unreadable: EIO".to_string()),
+        ] {
+            let mut state = fixture();
+            hold(&mut state, "r1", Vec::new(), end);
+            let items = page_items(&state);
+            assert!(
+                matches!(&items[..], [PageItem::Message(0), PageItem::Run(_)]),
+                "{items:?}"
+            );
+        }
     }
 }

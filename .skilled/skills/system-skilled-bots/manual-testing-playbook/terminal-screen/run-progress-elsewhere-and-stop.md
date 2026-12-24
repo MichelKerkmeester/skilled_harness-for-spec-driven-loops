@@ -1,7 +1,7 @@
 ---
 title: "BOT-130 -- The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted"
 description: "This scenario proves that the command menu offers stop with its confirm line and sends bots stop, that a run at work draws what it is doing where the activity read names progress, and that open items in another identity on the same state root draw in the bots list under an `ELSEWHERE` heading."
-version: 1.2.5.0
+version: 1.2.6.0
 ---
 
 # BOT-130 -- The command menu stops a run, a working row says what it is doing, and waits elsewhere are counted
@@ -28,7 +28,7 @@ An operator had no way to end a run from the screen, no sign of what a long run 
 - Real user request: `Stop my slow bot from the screen and show me what it is doing and what waits in my other repositories.`
 - Prompt: `Stop my slow bot from the screen and show me what it is doing and what waits in my other repositories.`
 - Expected execution process: build the binary, make two checkouts on one state root, fail the other bot once, open the screen, open the bots list with `Tab`, start the slow bot, read the working row and the elsewhere group, then stop the run from the command menu.
-- Expected signals: `pb-slow` stands under the `WORKING  1` heading with `◐`, the status word `Working` and its age at the right edge. The page reads `◐ working <n>s`. The list holds the other repository under `ELSEWHERE  1` with `1 question` under its identity row; no header line draws on the conversation. The command menu lists `stop` right after `run`, and with `stop` armed its last line reads `bots stop -- pb-slow`. `Enter` asks `Stop pb-slow?  Its run at work ends` over that command. After the second `Enter` the run leaves `WORKING` and lands under `FAILED  1` as `⊘ pb-slow` with `Stopped by you`, where the runtime records the reason `stopped-by-operator` (BOT-145).
+- Expected signals: `pb-slow` stands under the `WORKING  1` heading with `◐`, the status word `Working` and its age at the right edge. The page's working line reads ` ✻ Working… (<n>s)` with `Ctrl+T Steps` at its right edge once the page read names the run. The list holds the other repository under `ELSEWHERE  1` with `1 question` under its identity row; no header line draws on the conversation. The command menu lists `stop` right after `run`, and with `stop` armed its last line reads `bots stop -- pb-slow`. `Enter` asks `Stop pb-slow?  Its run at work ends` over that command. After the second `Enter` the run leaves `WORKING` and lands under `FAILED  1` as `⊘ pb-slow` with `Stopped by you`, where the runtime records the reason `stopped-by-operator` (BOT-145).
 - Desired user-visible outcome: the operator sees what the run does, ends it from the screen and learns that another repository waits.
 - Pass/fail: PASS if every expected signal holds. FAIL if the menu lacks `stop`, the confirm sends something else, progress is missing on the screen where `bots activity --json` names it, or the count is missing where `bots status --json` names it.
 
@@ -104,8 +104,8 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 1 -- the run says what it is doing, and waits elsewhere are counted
 
-- Action: with the bots list open (press `Tab`), run `"$W/pbots" run pb-slow &` in a second shell, wait ten seconds and read the list. In the second shell run `"$W/pbots" activity --json | tr -d ' \n' | grep -o '"progress":{[^}]*}'`. Both reads print pretty JSON, so the spaces and line breaks are taken out before the grep.
-- Expected: `pb-slow` stands under `WORKING  1` with `◐`, the status word `Working`, the news behind the status word naming the step the run is on, and its age at the right edge. The page draws `◐ working <n>s` with the time of day before it and `Ctrl+T` at the right edge. Where the activity grep names a `progress` step, that step stands in the news on the main row while it fits and wrapped whole on the rows under the bot where it does not.
+- Action: with the bots list open (press `Tab`), run `"$W/pbots" run pb-slow &` in a second shell, wait ten seconds and read the list, then close the list with `Tab` and read the page's working line. In the second shell run `"$W/pbots" activity --json | tr -d ' \n' | grep -o '"progress":{[^}]*}'`. Both reads print pretty JSON, so the spaces and line breaks are taken out before the grep.
+- Expected: `pb-slow` stands under `WORKING  1` with `◐`, the status word `Working`, the news behind the status word naming the step the run is on, and its age at the right edge. With the list closed again the page's working line reads ` ✻ Working… (<n>s)`, with no time of day in front and `Ctrl+T Steps` at the right edge once the page read names the run. Where the activity grep names a `progress` step, that step stands in the news on the main row while it fits and wrapped whole on the rows under the bot where it does not, and the working line names it too where its kind is command, read, edit or search, as `Running <title>… (<n>s)`.
 - Expected: where the status grep in the block printed a `waitingElsewhere` entry, the list holds the other repository under an `ELSEWHERE  1` heading, with its identity row and `1 question` under it. No header line draws on the conversation, so the count stands in the list and on the header line of the screens that keep one.
 
 ### Turn 2 -- stop from the command menu

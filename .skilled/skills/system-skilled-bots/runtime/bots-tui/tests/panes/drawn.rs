@@ -180,7 +180,7 @@ fn health_reads_as_drawn_at_each_width() {
 }
 
 /// With no bot remembered the list starts closed, and the page shows the bot that needs the
-/// operator most, its waiting question open as a card.
+/// operator most, its waiting question standing as a screen in place of the input.
 #[test]
 fn the_first_screen_reads_as_drawn() {
     same(FIRST_80, &first_screen(80, ROWS));
@@ -289,7 +289,7 @@ const HEALTH_32: &str = r#"
  HEALTH  i Show ids  Esc Back
 "#;
 
-/// The first screen.
+/// The first screen, with the waiting question standing as a screen in place of the input.
 const FIRST_80: &str = r#"
 
 Today
@@ -304,19 +304,20 @@ Today
 
 
 
-┌─ PERMISSION  1 of 2 ─────────────────────────────────────────┐
-│ digest asks                                   Expires in 23h │
-│ Which channel?                                               │
-│                                                              │
-│   1  Yes is not possible: the bots command is older than     │
-│      this app                                                │
-│   2  Asks every time                                         │
-│   3  No, and tell digest what to do instead                  │
-│                                                              │
-│ Say no or update the bots command.                           │
-│                                                              │
-│                                                              │
-└──────────────────────────────────────────────────────────────┘
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ digest asks                                                     Expires in 23h
+ Which channel?
+
+
+   1  Yes is not possible: the bots command is older than this app
+   2  Asks every time
+   3  No, and tell digest what to do instead
+digest                                     ? hello needs you · /bots or Option+N
+
+
 "#;
 
 /// The help in the page and the keys under it.
@@ -341,7 +342,7 @@ const HELP: &str = r#"
   Enter Type              Start typing a message to the bot
   Ctrl+W Close            Close the shown bot's tab
   / Commands              Open the command menu for what you are on
-    ↓ 102 more lines
+    ↓ 106 more lines
 
  ──────────────────────────────────────────────────────────────────────────────
  ❯ Answer hello

@@ -536,8 +536,6 @@ pub struct Glyphs {
     pub fold_closed: Glyph,
     /// The mark before a folded group's heading while the group is open.
     pub fold_open: Glyph,
-    /// The mark in front of each line of the operator's own turn.
-    pub turn_mark: Glyph,
     /// The dashed rule a prompt draws above and below the text it asks about.
     pub dash: Glyph,
 }
@@ -591,6 +589,9 @@ pub struct Sheet {
     pub glyphs: Glyphs,
     /// The frames the working mark steps through while a chat send is out.
     pub spinner: Frames,
+    /// The star frames the working line steps through while a run works. The star shapes stand
+    /// for that line only; every other working mark keeps the spinner above.
+    pub star: Frames,
     /// The border each panel draws.
     pub borders: Borders,
     /// The column widths the drawing code reads.
@@ -1255,6 +1256,24 @@ impl Look {
         frames[step]
     }
 
+    /// The star frame of the working line for an instant in milliseconds, one step per quarter
+    /// second, wrapping. A look that holds the mark still draws the first frame, so the line
+    /// keeps its star rather than the working glyph.
+    pub fn star_spinner(&self, at_ms: i64) -> &'static str {
+        let frames = if self.ascii {
+            self.sheet.star.stand_ins
+        } else {
+            self.sheet.star.frames
+        };
+        if self.still {
+            return frames[0];
+        }
+        let step = at_ms
+            .div_euclid(SPINNER_STEP_MS)
+            .rem_euclid(frames.len() as i64) as usize;
+        frames[step]
+    }
+
     /// The column widths the drawing code reads.
     pub fn spacing(&self) -> &'static Spacing {
         &self.sheet.spacing
@@ -1600,6 +1619,33 @@ mod tests {
         assert_eq!(ascii.spinner(500), "-", "the third ASCII frame");
         assert_eq!(ascii.spinner(750), "\\", "a backslash draws fourth");
         assert_eq!(ascii.spinner(1_000), "|", "four frames wrap");
+    }
+
+    /// The working line's star steps through its own frames, one per quarter second, and wraps
+    /// after four. A still look draws the first frame so the line keeps its star, and an ASCII
+    /// frame draws the stand-in.
+    #[test]
+    fn the_working_lines_star_steps_and_wraps() {
+        let unicode = Look::new(&SHEET, Tier::C16, false, false);
+        assert_eq!(unicode.star_spinner(0), "✻", "the first frame");
+        assert_eq!(
+            unicode.star_spinner(249),
+            "✻",
+            "a step holds to the last ms"
+        );
+        assert_eq!(unicode.star_spinner(250), "✽", "the second frame");
+        assert_eq!(unicode.star_spinner(500), "✶", "the third frame");
+        assert_eq!(unicode.star_spinner(750), "✢", "the fourth frame");
+        assert_eq!(unicode.star_spinner(1_000), "✻", "four frames wrap");
+        let still = unicode.stilled(true);
+        assert_eq!(
+            still.star_spinner(250),
+            "✻",
+            "a still look draws the first frame"
+        );
+        let ascii = Look::new(&SHEET, Tier::C16, false, true);
+        assert_eq!(ascii.star_spinner(0), "*", "the ASCII stand-in");
+        assert_eq!(ascii.star_spinner(250), "*", "the ASCII stand-in holds");
     }
 
     /// A glyph that carries a Nerd Font icon draws the icon only on a look told the font is there,

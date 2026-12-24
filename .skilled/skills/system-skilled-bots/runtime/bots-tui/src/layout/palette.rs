@@ -550,6 +550,14 @@ fn placed_menu(state: &State) -> Option<(Rect, Menu)> {
 /// menu's head, its confirm line and the cells beside the panel name none.
 pub fn menu_entry_at(state: &State, column: u16, row: u16) -> Option<usize> {
     let palette = state.palette.as_ref()?;
+    // On a conversation the menu rides in the list under the input, so a click reads the list's
+    // own rows rather than the docked panel's.
+    if let Some(list) = list_panel(state) {
+        if !list.contains(Position::new(column, row)) {
+            return None;
+        }
+        return crate::layout::slash_list::entry_at(state, usize::from(row - list.y));
+    }
     let (main, placed) = placed_menu(state)?;
     let panel = placed.panel;
     if column < panel.x || column >= panel.right() || row < panel.y || row >= panel.bottom() {
@@ -571,7 +579,34 @@ pub fn menu_entry_at(state: &State, column: u16, row: u16) -> Option<usize> {
 /// The command menu's panel at the state's size, so a click can tell the menu's own rows from the
 /// page outside it.
 pub fn menu_panel(state: &State) -> Option<Rect> {
+    // On a conversation the menu rides in the list under the input, so the list's rows are the
+    // panel a click reads; every other screen keeps the docked panel.
+    if crate::layout::slash_list::rides_under_input(state) {
+        return list_panel(state);
+    }
     placed_menu(state).map(|(_, placed)| placed.panel)
+}
+
+/// The rectangle the command list draws under the conversation input while the menu rides there:
+/// the rows between the input's lower rule and the page's two footer rows, in the body's whole
+/// width, which is the width the composer draws the list in. A window too short draws no list, and
+/// the empty rectangle leaves every click outside the menu, as a click beside the docked panel is.
+fn list_panel(state: &State) -> Option<Rect> {
+    if !crate::layout::slash_list::rides_under_input(state) {
+        return None;
+    }
+    /// The page footer keeps its two rows at the foot, under the list.
+    const FOOTER_ROWS: u16 = 2;
+    let body = body_rect(state);
+    let height = u16::try_from(crate::layout::slash_list::list_rows(state)).unwrap_or(u16::MAX);
+    Some(Rect::new(
+        body.x,
+        body.bottom()
+            .saturating_sub(FOOTER_ROWS)
+            .saturating_sub(height),
+        body.width,
+        height,
+    ))
 }
 
 /// Whether a screen cell stands outside the command menu's panel. A click there closes the menu
@@ -709,6 +744,11 @@ pub fn confirm_line(state: &State) -> Option<String> {
 ///
 /// A line the operator cannot read whole must not send, so the key handler asks this first.
 pub fn palette_confirm_shown(state: &State) -> bool {
+    // On a conversation the confirm question rides in the list under the input, so the guard
+    // reads the list's own rows; every other screen keeps the docked panel's measure.
+    if crate::layout::slash_list::rides_under_input(state) {
+        return crate::layout::slash_list::confirm_shown(state);
+    }
     state
         .palette
         .as_ref()
@@ -823,7 +863,7 @@ mod tests {
         }
         let placed = menu(&state, main(80, 35));
         assert!(placed.confirm);
-        assert_eq!(placed.window, (0, 21));
+        assert_eq!(placed.window, (0, 22));
         // In a low pane the entries go first, then the blank rows of the head and then the filter.
         for (rows, head) in [(7, 4), (4, 2), (3, 1)] {
             let low = menu(&state, main(80, rows));

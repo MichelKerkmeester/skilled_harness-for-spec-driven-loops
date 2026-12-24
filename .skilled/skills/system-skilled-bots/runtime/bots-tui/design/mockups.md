@@ -846,6 +846,8 @@ Too small · Ctrl+D exit
 
 ### Card, the answered reply
 
+This frame shows the layout from before the conversation became the whole page. The page now draws as the whole terminal, with no header line, no bots column and no key legend. The frames in `chat-mockups.md` show its states as built.
+
 **80x24**
 
 ```text
@@ -855,7 +857,7 @@ Too small · Ctrl+D exit
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  1            │ Schedule   every day at 09:00   Next Tomorrow 09:00
   ? digest               │
-     9m  Which channel?  │ Today                                PgUp  5 earlier
+     9m  Which channel?  │ Today                            PgUp  5 lines above
                          │
  FAILED  1               │ 21:02  You
   × nightly-report       │        what changed on main since yesterday?

@@ -1,7 +1,7 @@
 ---
 title: "BOT-125 -- The no-motion switch holds the working mark still"
-description: "This scenario proves that a chat send under --no-motion or BOTS_NO_MOTION=1 draws the working glyph still instead of stepping the spinner, and that without the switch the spinner steps."
-version: 1.0.4.0
+description: "This scenario proves that a chat send under --no-motion or BOTS_NO_MOTION=1 holds the working line's star still instead of stepping it, and that without the switch the star steps."
+version: 1.0.5.0
 ---
 
 # BOT-125 -- The no-motion switch holds the working mark still
@@ -12,13 +12,13 @@ This document is the execution contract for `BOT-125`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot whose stand-in answers after eight seconds. The operator opens the screen with `--no-motion`, sends `slow one` and reads the working line twice half a second apart: both reads show `<hh:mm>  ◐ working`. The operator opens it again with `BOTS_NO_MOTION=1` and sees the same, then once more with neither and sees the spinner frame change between the two reads.
+The operator builds the release binary and a throwaway world with one chat bot whose stand-in answers after eight seconds. The operator opens the screen with `--no-motion`, sends `slow one` and reads the working line twice half a second apart: both reads show ` ✻ Working…`. The operator opens it again with `BOTS_NO_MOTION=1` and sees the same, then once more with neither and sees the star frame change between the two reads.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
 ### Why This Matters
 
-Over a slow link or under a screen reader each spinner step is a redraw of the row. One switch holds the mark still and keeps the loop on its one-second clock.
+Over a slow link or under a screen reader each star step is a redraw of the row. One switch holds the star still and keeps the loop on its one-second clock.
 
 ---
 
@@ -28,9 +28,9 @@ Over a slow link or under a screen reader each spinner step is a redraw of the r
 - Real user request: `Stop the working spinner from animating.`
 - Prompt: `Stop the working spinner from animating.`
 - Expected execution process: build the binary, make the world, open the screen with --no-motion, send a slow message, read the working line twice, leave, repeat under BOTS_NO_MOTION=1, then repeat with neither and compare.
-- Expected signals: under `--no-motion` both reads of the working line start `<hh:mm>  ◐ working`. Under `BOTS_NO_MOTION=1` the same. With neither the two reads show different spinner frames before `working <n>s`, from `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`.
+- Expected signals: under `--no-motion` both reads of the working line start ` ✻ Working…`. Under `BOTS_NO_MOTION=1` the same. With neither the two reads show different star frames before `Working… (<n>s)`, from `✻ ✽ ✶ ✢`.
 - Desired user-visible outcome: the operator gets a still working mark when asked and the moving one by default.
-- Pass/fail: PASS if every expected signal holds. FAIL if a spinner frame draws under either switch, or the default draws the still mark.
+- Pass/fail: PASS if every expected signal holds. FAIL if a star frame other than `✻` draws under either switch, or the default draws the still star on both reads.
 
 ---
 
@@ -101,23 +101,23 @@ rm -rf "$W" && unset -f bot
 ### Turn 1 -- the flag holds the mark still
 
 - Action: wait for the composer to read `Message pb-chat`, type `slow one`, wait one second, press `Enter`, read the working line, wait half a second, read it again, wait for the reply, then press `Ctrl+D` twice.
-- Expected: both reads start `<hh:mm>  ◐ working`.
+- Expected: both reads start ` ✻ Working…`.
 
 ### Turn 2 -- the environment switch does the same
 
 - Action: the same steps under `BOTS_NO_MOTION=1`.
-- Expected: both reads start `<hh:mm>  ◐ working`.
+- Expected: both reads start ` ✻ Working…`.
 
 ### Turn 3 -- motion is the default
 
 - Action: the same steps with neither switch.
-- Expected: the mark before `working <n>s` is a spinner frame from `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` on both reads, and the two frames differ. Read once more when both reads happen to fall on one frame.
+- Expected: the star before `Working… (<n>s)` is a frame from `✻ ✽ ✶ ✢` on both reads, and the two frames differ. Read once more when both reads happen to fall on one frame.
 
 
 ### Expected
 
-- Under either switch the working line draws `◐` on both reads.
-- With neither the frame steps.
+- Under either switch the working line draws `✻` on both reads.
+- With neither the star steps.
 
 ### Evidence
 
@@ -126,7 +126,7 @@ Copy both reads of the working line for each turn. Name the variant, and for the
 ### Pass / Fail
 
 - **Pass**: every expected line above holds.
-- **Fail**: a spinner frame draws under either switch, or the default draws the still mark on both reads.
+- **Fail**: a star frame other than `✻` draws under either switch, or the default draws the still star on both reads.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
@@ -150,7 +150,7 @@ Copy both reads of the working line for each turn. Name the variant, and for the
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/lib.rs` | `--no-motion` and `BOTS_NO_MOTION` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/look.rs` | `Look::spinner` returns the working glyph on a still look |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/look.rs` | `Look::star_spinner` returns the first star frame on a still look |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/app.rs` | The working flag stays off under no motion, so the tick stays at one second |
 
 ---

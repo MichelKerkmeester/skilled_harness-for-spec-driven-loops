@@ -16,6 +16,8 @@ pub mod overlay;
 pub mod palette;
 /// The list and detail geometry of a pane.
 pub mod pane;
+/// The measures of the slash command list under the input: its rows, window and clicks.
+pub mod slash_list;
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS

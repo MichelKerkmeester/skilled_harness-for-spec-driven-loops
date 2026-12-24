@@ -1,7 +1,7 @@
 ---
 title: "BOT-178 -- A scripted conversation addresses bots by alias and id from the screen"
-description: "This scenario proves through a scripted three-line conversation typed into the screen that `@<alias>` and `@<id>` in a message reach the addressed bot, that the turns name that bot by its alias, and that an unknown address is refused with the line returned to the draft."
-version: 1.0.4.0
+description: "This scenario proves through a scripted three-line conversation typed into the screen that `@<alias>` and `@<id>` in a message reach the addressed bot and draw on its page rather than on the page they were typed on, and that an unknown address is refused with the line returned to the draft."
+version: 1.0.5.0
 ---
 
 # BOT-178 -- A scripted conversation addresses bots by alias and id from the screen
@@ -12,23 +12,23 @@ This document is the execution contract for `BOT-178`. It names the screen, the 
 
 ## 1. OVERVIEW
 
-The operator opens the screen on `pb-chat` and types the three scripted lines below, one at a time, waiting for each reply.
+The operator opens the screen on `pb-chat` and types the three scripted lines below, one at a time, waiting for each send to return, then opens `pb-hal`'s page to read the addressed turns there.
 
 ### Why This Matters
 
-An alias is only worth having if a message addressed to it reaches the right bot and the reply shows who answered. A typed alias the screen re-coloured or rewrote would change what the bot reads.
+An alias is only worth having if a message addressed to it reaches the right bot and the turns it draws stand on that bot's page. A typed alias the screen re-coloured or rewrote would change what the bot reads.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove turns 1 and 2 reach `pb-hal` and draw a reply head naming `hal`, the draft is sent as typed, and turn 3 shows `bots: bot-unknown: nobody` with the line back in the draft.
+- Objective: Prove turns 1 and 2 reach `pb-hal` and draw on its page under the conversation they were typed in, not on `pb-chat`'s page, that the draft is sent as typed, and that turn 3 stands as a failed turn reading `bots: bot-unknown: nobody` with the line back in the draft.
 - Real user request: `Let me talk to another bot by its nickname from the chat screen.`
 - Prompt: `Let me talk to another bot by its nickname from the chat screen.`
-- Expected execution process: build the world, send one CLI message, open the screen, type the three scripted lines, read the turns, read the records, exit, remove the world.
-- Expected signals: two operator heads reading `<time>  You` and two reply heads reading `<time>  hal`, `bots: bot-unknown: nobody` on the notice row, and two records naming `pb-hal`.
-- Desired user-visible outcome: the operator addresses a bot by nickname and sees it answer by that name.
-- Pass/fail: PASS if both addressed lines reach `pb-hal` under its alias and the unknown address is refused. FAIL if a line reaches `pb-chat`, a turn names `pb-hal`, or the unknown address appends a line.
+- Expected execution process: build the world, send one CLI message, open the screen, type the three scripted lines, read the page after each send, open `pb-hal`'s page and read the addressed turns there, read the records, exit, remove the world.
+- Expected signals: after each addressed send the page still shows `pb-chat` reading its own conversation and neither the line nor the reply draws on it, the read taking every turn that names another bot off the page; the addressed turns draw on `pb-hal`'s page under the conversation named `pb-chat`, every head row drawing empty there as on `pb-chat`'s page, so no row reads `You` or `hal` and no head row carries a clock time; the unknown address stands as a failed turn reading `× bots: bot-unknown: nobody` with `back in the input · Enter sends it again` at its right, no notice row saying it a second time, and the line back in the draft; and the transcript read names `pb-hal` on both addressed lines and both replies.
+- Desired user-visible outcome: the operator addresses a bot by nickname, sees the exchange draw on that bot's page under the conversation it was typed in, and sees an address nobody carries refused with the line returned to the draft.
+- Pass/fail: PASS if both addressed lines reach `pb-hal` and draw on its page, no head row on either page names a speaker, and the unknown address is refused. FAIL if an addressed line or reply draws on `pb-chat`'s page, a head row names a speaker or carries a clock time, or the unknown address appends a line.
 
 ---
 
@@ -99,50 +99,58 @@ The scripted lines below are typed into the screen's message line in order, one 
 
 | Turn | Line typed | What it proves |
 |---|---|---|
-| 1 | `@hal Reply with one short sentence: what is an alias?` | An alias address reaches `pb-hal` and its reply names `hal` |
-| 2 | `@pb-hal Reply with one short sentence: what is an id?` | An id address shows the same alias |
+| 1 | `@hal Reply with one short sentence: what is an alias?` | An alias address reaches `pb-hal` and draws on its page |
+| 2 | `@pb-hal Reply with one short sentence: what is an id?` | An id address reaches the same bot and draws there too |
 | 3 | `@nobody hello` | An address nobody carries is refused and the line comes back |
 
 ### Turn 1 -- an alias address
 
-- Action: open the screen at 140 columns by 30 rows on `pb-chat`, press `Enter`, type line 1 of the test conversation exactly and press `Enter`. Wait for the reply and copy the two newest turns.
-- Expected: the human line reads the text as typed, `@hal` included, and the head above it reads the time, two spaces, then `You`. The reply's head reads the time the same way, then `hal`, naming the bot by its alias.
+- Action: open the screen at 140 columns by 30 rows on `pb-chat`, press `Enter`, type line 1 of the test conversation exactly and press `Enter`. Wait for the send to return, then copy the whole page.
+- Expected: the draft is sent as typed to `pb-chat`, the shown bot, because the screen resolves no address. The CLI resolves `@hal` to `pb-hal`, stores the line in `pb-chat`'s conversation under `pb-hal`'s id and runs `pb-hal`, and the reply lands in the same conversation under the same id. When the send returns the page still shows `pb-chat` reading its own conversation, and neither the line nor the reply draws on it: the read takes every turn that names another bot off the page, so the page keeps only the `Hello` exchange the CLI send left. Every head row draws empty, because every message on the page is addressed to the shown bot, and each turn opens on its band, the operator's on ` ❯ ` and a reply's on ` ● `. Record the page exactly as it draws, including any row this scenario does not name.
 
 ### Turn 2 -- an id address
 
-- Action: type line 2 and press `Enter`, wait for the reply and copy the two newest turns.
-- Expected: the operator's head reads the time, two spaces, then `You`, as turn 1 did. The reply's head reads the time, then `hal`, the same alias turn 1 drew. Neither head reads `pb-hal`.
+- Action: type line 2 and press `Enter`, wait for the send to return, then copy the whole page again.
+- Expected: the same as turn 1, with `@pb-hal` resolving to the same bot `pb-hal`. The line and its reply are stored in `pb-chat`'s conversation under `pb-hal`'s id and draw nowhere on this page, which still shows only the `Hello` exchange. No head row names a speaker and none carries a clock time. Record the page exactly as it draws.
 
 ### Turn 3 -- an unknown address
 
-- Action: type line 3 and press `Enter`, then copy the notice row and the draft.
-- Expected: the notice row reads `bots: bot-unknown: nobody`, the draft holds `@nobody hello` again, and no new turn lands.
+- Action: type line 3 and press `Enter`, wait for the send to return, then copy the foot of the page, the row above the composer and the draft.
+- Expected: the CLI refuses the address with `bots: bot-unknown: nobody` and appends nothing. The refused line stands at the foot of the page as a failed turn: `@nobody hello` on the operator's band, and under it `× bots: bot-unknown: nobody` with `back in the input · Enter sends it again` at its right. No notice row draws above the composer, because the failed turn already says the reason. The draft holds `@nobody hello` again, so `Enter` sends it into the same refusal.
 
-### Turn 4 -- the records keep the id
+### Turn 4 -- the addressed turns draw on the addressed bot's page
 
-- Action: press `Esc`, then `Ctrl+D` twice, and run `"$W/pbots" chat pb-chat --transcript --json | grep -oE '"botId": ?"pb-hal"' | wc -l`.
-- Expected: a count of at least 2, so the replies are stored under the id.
+- Action: press `Tab`, step to `pb-hal` in the bots list with the arrow keys and press `Enter`. Then press `Ctrl+P`, type `conversation` and press `Enter` on the entry that names `pb-chat`, once the list read has landed and the entry stands in the menu.
+- Expected: `pb-hal`'s page opens on its own conversation first, which holds no turns; record the rows it draws. The menu's entry reads `pb-chat: Hello`, the conversation's id and the title its first human message gives it; record it exactly as drawn. Choosing it reads the conversation named `pb-chat` on `pb-hal`'s page, and the read keeps only the turns that name `pb-hal`: both addressed lines, `@hal` and `@pb-hal` included as typed, and both replies. The `Hello` exchange does not draw there, because it names `pb-chat`. Every head row draws empty on this page too, because every kept message is addressed to the shown bot. Record the page exactly as it draws, including any run row.
+
+### Turn 5 -- the records keep the id
+
+- Action: press `Ctrl+D` twice, and run `"$W/pbots" chat pb-chat --transcript --json | grep -oE '"botId": ?"pb-hal"' | wc -l`.
+- Expected: a count of 4, both addressed lines and both replies stored in `pb-chat`'s conversation under `pb-hal`'s id, while the `Hello` exchange names `pb-chat`.
 
 ### Expected
 
-- Lines 1 and 2 reach `pb-hal` and their reply heads read `<time>  hal`.
-- Line 3 shows `bots: bot-unknown: nobody` and comes back to the draft.
-- The stored replies carry `pb-hal`.
+- Lines 1 and 2 are sent as typed to `pb-chat`, reach `pb-hal` and draw on its page under the conversation named `pb-chat`, not on `pb-chat`'s page.
+- No head row on either page reads `You`, `hal` or any speaker name, and no head row carries a clock time.
+- Line 3 stands as a failed turn reading `× bots: bot-unknown: nobody` with `back in the input · Enter sends it again`, no notice row saying it a second time, and comes back to the draft.
+- The transcript read names `pb-hal` on both addressed lines and both replies.
 
 ### Evidence
 
-Copy the turns after each line, the notice row at turn 3 and the count. Name the variant.
+Copy the page after each send, the failed turn at turn 3 with the row above the composer, the menu's `conversation` entry and the page it opens on `pb-hal`, and the count. Name the variant.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: a line reaches `pb-chat`, a turn names `pb-hal`, the unknown address appends a line, or the count is under 2.
+- **Fail**: an addressed line or reply draws on `pb-chat`'s page, a head row names a speaker or carries a clock time, the transcript read names `pb-chat` on an addressed line, the unknown address appends a line, or the count is not 4.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
 
-1. Turn 3 lands a turn: the address resolved. Run `"$W/pbots" status --json` and check no bot carries `nobody`.
-2. A reply names `pb-hal`: the status read carries no alias for it.
+1. An addressed line or reply draws on `pb-chat`'s page: the read kept a turn that names another bot. Read `own_turns` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` and the `Surface::Chat` arm of `store_read` in `src/update/reads.rs`.
+2. A head row names a speaker: `names_stand` in `src/layout/chat.rs` read true, which needs a kept reply whose bot id differs from the shown bot or a role this build does not know. Read the transcript read in turn 5 and check every message's `botId`.
+3. Turn 3 lands a turn in the conversation file: the address resolved. Run `"$W/pbots" status --json` and check no bot carries `nobody`.
+4. The menu lists no `conversation` entry on `pb-hal`'s page: the list read names only the conversations that hold one of `pb-hal`'s messages. Run `"$W/pbots" chat pb-hal --list --json` and look for `pb-chat`.
 
 ---
 
@@ -160,7 +168,14 @@ Copy the turns after each line, the notice row at turn 3 and the count. Name the
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The turn head names the alias |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `Action::SendText` sends the draft as typed to the shown bot, `end_chat_send` stands a refused line as a failed turn and puts it back in the draft, and `choose_conversation` reads a named conversation on the shown bot's page |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/reads.rs` | `store_read` applies `own_turns` to every chat read, taking the turns that name another bot off the page |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | `own_turns` keeps only the shown bot's turns |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` | `names_stand` decides whether any head row names a speaker, and `chat_notice_row` keeps the notice row off while the failed turn says the reason |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | `head_line` draws the head row empty while `names_stand` is false, and the failed turn's note line |
+| `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts` | `parseAddress` resolves the leading `@alias` or `@id` and keeps the address in the stored text, `prepareHumanMessage` stores the line under the resolved bot's id, and `listConversations` lists every conversation holding one of a bot's messages |
+| `.skilled/bin/bots.cjs` | `chatVerb` sends to the positional bot's conversation and `sendMessage` runs the addressed bot |
+| `.skilled/skills/system-skilled-bots/runtime/lib/request-drain.ts` | `appendReply` stores the reply in the same conversation under the addressed bot's id |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |
 
 ---

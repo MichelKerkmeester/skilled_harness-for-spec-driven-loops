@@ -259,8 +259,8 @@ pub(super) fn transcript_search_key(state: &mut State, key: Key) -> Option<Vec<E
 }
 
 /// A key while the viewer is open: the arrows and the page keys scroll it, `Home` and `End` jump
-/// to either end, and `Esc` or `Ctrl+O` close it, leaving the Chat window where it was. The exit
-/// keys fall through to the shell; every other key does nothing.
+/// to either end, and `Esc` closes it, leaving the Chat window where it was. The exit keys fall
+/// through to the shell; every other key does nothing.
 pub(super) fn viewer_key(state: &mut State, key: Key) -> Option<Vec<Effect>> {
     if matches!(
         key,
@@ -272,7 +272,7 @@ pub(super) fn viewer_key(state: &mut State, key: Key) -> Option<Vec<Effect>> {
     let page = viewer_rows(state);
     let top = state.viewer.unwrap_or(max).min(max);
     let next = match key {
-        Key::Esc | Key::Ctrl('o') => {
+        Key::Esc => {
             // A selection made in the viewer marks its cells, which mean nothing on the pane.
             state.viewer = None;
             state.selection = None;
@@ -536,6 +536,12 @@ pub(super) fn chat_action(state: &mut State, action: Action) -> Vec<Effect> {
                     ChatMode::Main => Vec::new(),
                 }
             }
+            Action::TakeBackQueued => {
+                // The row binds at rest too, and the draft keeps the line in view there until the
+                // next letter joins it, so the same handler runs without changing the mode.
+                take_back_queued(state);
+                Vec::new()
+            }
             _ => Vec::new(),
         },
         ChatMode::Typing => match action {
@@ -737,9 +743,12 @@ pub(super) fn chat_action(state: &mut State, action: Action) -> Vec<Effect> {
                 if text.is_empty() || state.chat_view.sending.is_some() {
                     return Vec::new();
                 }
-                take_sent_draft(state, &text);
-                let conversation = state.chat_view.conversation.clone();
-                start_chat_send(state, bot, conversation, text, removed)
+                // The sent line adds rows at the end, so a scrolled window keeps its place.
+                super::reads::holding_page(state, |state| {
+                    take_sent_draft(state, &text);
+                    let conversation = state.chat_view.conversation.clone();
+                    start_chat_send(state, bot, conversation, text, removed)
+                })
             }
             Action::OpenFileList => {
                 // The `@` is typed as text first, so closing the list keeps it in the draft.
@@ -786,6 +795,12 @@ pub(super) fn chat_action(state: &mut State, action: Action) -> Vec<Effect> {
                     text,
                     removed,
                 });
+                Vec::new()
+            }
+            Action::TakeBackQueued => {
+                // The line goes back in front of the draft and sends nothing; one written for
+                // another bot or conversation stays queued, because no draft here would hold it.
+                take_back_queued(state);
                 Vec::new()
             }
             Action::Close => {
@@ -884,7 +899,9 @@ fn next_ask(state: &mut State) -> Vec<Effect> {
         return Vec::new();
     }
     let ask = state.chat_view.asks.remove(0);
-    start_chat_send(state, ask.bot, ask.conversation, ask.text, ask.removed)
+    super::reads::holding_page(state, |state| {
+        start_chat_send(state, ask.bot, ask.conversation, ask.text, ask.removed)
+    })
 }
 
 /// The body of `on_chat_sent`, before the next ask line goes out.
@@ -1337,6 +1354,30 @@ pub fn on_editor_done(state: &mut State, outcome: Result<String, String>) {
             });
         }
     }
+}
+
+/// Puts the queued line back in front of the draft and clears the queue, sending nothing. The
+/// line belongs to its bot and conversation, so while the operator reads another one it stays
+/// queued: no draft on screen would hold it, and taking it would lose the words.
+pub(super) fn take_back_queued(state: &mut State) {
+    let here = state.chat_view.queued.as_ref().is_some_and(|queued| {
+        state.chat_view.bot.as_ref() == Some(&queued.bot)
+            && state.chat_view.conversation == queued.conversation
+    });
+    if !here {
+        return;
+    }
+    let queued = state
+        .chat_view
+        .queued
+        .take()
+        .expect("the queued line was read above");
+    restore_failed_text(
+        state,
+        &queued.bot,
+        queued.conversation.as_ref(),
+        queued.text,
+    );
 }
 
 /// Puts the queued line back in front of the draft instead of sending it, as a failed send's text
@@ -2355,35 +2396,38 @@ mod on_chat_action {
 
         // The read never landed, so the pane is loading, and a loading pane frames its composer
         // as every other state with a bot does. A conversation takes the whole terminal, so
-        // sixteen rows leave eleven for the transcript once the composer's rules and footer
-        // lines are taken.
+        // fifteen rows leave nine for the transcript once the composer's rules, footer lines and
+        // the fixed working row are taken.
         state.size.cols = 59;
-        state.size.rows = 16;
+        state.size.rows = 15;
         let rows = chat_window_rows(&state);
-        assert_eq!(rows, 11);
+        assert_eq!(rows, 9);
         let window = chat_window(&state, chat_width(&state), rows);
-        // The marker and its blank take two rows and the last nine lines are cut by line, so the
-        // window fills all eleven rows and the marker counts the seven lines hidden above it.
+        // The marker and its blank take two rows and the last seven lines are cut by line, so the
+        // window fills all nine rows and the marker counts the three lines hidden above it.
         assert_eq!(window.len(), rows);
-        assert_eq!(window[0], ChatLine::Earlier(2, 7));
+        assert_eq!(window[0], ChatLine::Earlier(1, 3));
         assert_eq!(window[1], ChatLine::Blank);
-        // The cut lands by line, inside the third turn, whose text draws under the marker.
+        // The cut lands by line, inside the second turn, whose text draws under the marker.
         assert!(
             matches!(
                 &window[2],
-                ChatLine::Text(TextLine { index: 2, line, first: true, .. }) if line == "m2"
+                ChatLine::Text(TextLine { index: 1, line, first: true, .. }) if line == "m1"
             ),
             "{:?}",
             window[2]
         );
-        assert_eq!(window[3], ChatLine::Blank);
+        // The head row of the next turn stands where a blank parts the two.
+        assert_eq!(window[3], ChatLine::Head(2));
+        assert_eq!(window[window.len() - 2], ChatLine::Head(4));
         assert!(
-            matches!(&window[4], ChatLine::Head(index) if *index == 3),
+            matches!(
+                &window[window.len() - 1],
+                ChatLine::Text(TextLine { index: 4, line, .. }) if line == "m4"
+            ),
             "{:?}",
-            window[4]
+            window[window.len() - 1]
         );
-        assert_eq!(window[window.len() - 2], ChatLine::Blank);
-        assert_eq!(window[window.len() - 1], ChatLine::Working);
     }
 
     /// Every body row outside the composer is available to the transcript.

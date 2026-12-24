@@ -1,7 +1,7 @@
 ---
 title: "BOT-060 -- The welcome block, the first run page and the bot last chatted with"
 description: "This scenario proves that a repository with no bot draws the first-run check page titled `Your AI teammate` with `No bot in this repository yet.`, that a second visit with two enabled bots and no recorded last bot opens on the first bot's page with the composer taking the keys and the list closed, that the operator opens the list with `Tab`, picks the second bot with `Down` and opens its page with `Enter`, and that after a chat with the chosen bot the screen opens on the bot last chatted with."
-version: 1.0.13.0
+version: 1.0.14.0
 ---
 
 # BOT-060 -- The welcome block, the first run page and the bot last chatted with
@@ -128,12 +128,12 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 
 ### Turn 6 -- hi goes to pb-two and the reply lands
 
-- Expected: after `Enter`, the composer hint names `Message pb-two`. Typing `h` and `i` draws the draft `hi` on the composer row. `Enter` sends: the working line reads `<hh:mm>  ⠋ working <n>s` where the reply will sit, and the composer is empty again. The page keeps no title row: the conversation is the whole terminal, so no tab name, no close mark and no message count draws above the transcript. When the send lands, the transcript read brings the conversation back: your turn, a line with the clock time and `You` over `hi`, then the reply, a line with the clock time and `pb-two` over `stub done`.
+- Expected: after `Enter`, the composer hint names `Message pb-two`. Typing `h` and `i` draws the draft `hi` on the composer row. `Enter` sends: the working line reads ` ✻ Working… (<n>s)` as a fixed row directly above the input's top rule, and the composer is empty again. The page keeps no title row: the conversation is the whole terminal, so no tab name, no close mark and no message count draws above the transcript. When the send lands, the transcript read brings the conversation back: your turn, a head row that stands empty over ` ❯ hi`, then the reply, a head row that stands empty over ` ● stub done`.
 - Expected: `Ctrl+D` twice leaves. The first press draws `Second Ctrl+D quits` on the page's first footer line under the input.
 
 ### Turn 7 -- the screen reopens on the bot last chatted with
 
-- Expected: the screen opens on `pb-two`'s page as the whole terminal, with no list open, and the composer takes the keys at start-up, so its row reads `❯ Message pb-two`. Once the transcript read lands, the transcript draws the conversation from the first row: the day heading, then `hi` under a head line with the clock time and `You`, then `stub done` under a head line with the clock time and `pb-two`. No page name, no tab row and no status bar draw. No welcome block draws, because the conversation holds turns. The chosen bot is `pb-two`, the one the send recorded as the last chatted with.
+- Expected: the screen opens on `pb-two`'s page as the whole terminal, with no list open, and the composer takes the keys at start-up, so its row reads `❯ Message pb-two`. Once the transcript read lands, the transcript draws the conversation from the first row: a blank row, then the day heading, then `hi` under a head row that stands empty, opening on the prompt mark as ` ❯ hi`, then `stub done` under a head row that stands empty, opening on the round reply mark as ` ● stub done`. No page name, no tab row and no status bar draw. No welcome block draws, because the conversation holds turns. The chosen bot is `pb-two`, the one the send recorded as the last chatted with.
 - Expected: `Ctrl+D` twice leaves.
 
 ### Turn 8 -- the CLI reads the conversation the screen wrote
@@ -147,7 +147,7 @@ rm -rf "$W" && unset -f penv pbots pui pui_missing_tree
 - `exit=0` from both enables on turn 3.
 - The second visit opens on `pb-chat`'s page with the composer taking the keys and the list closed.
 - `Tab` opens the list over the whole terminal, `Down` picks `pb-two` with the page under it following, and the walk opens no tab because no row draws the open bots. `Enter` opens `pb-two`'s page and closes the list.
-- The working line, then `hi` under `You` and `stub done` under `pb-two` on the `pb-two` page.
+- The working line, then `hi` opening on the prompt mark as ` ❯ hi` and `stub done` opening on the round reply mark as ` ● stub done` on the `pb-two` page.
 - The third visit opens on `pb-two`'s page, names `pb-two` in the composer hint, draws the conversation, and opens no bot list.
 - The CLI transcript read names `pb-two` and holds `hi` and `stub done`.
 
@@ -199,8 +199,8 @@ The three screen visits with their turns read off the screen, both enable lines 
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/context.rs` | The exit hint |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | The key rows the turns press: `Esc`, `Enter`, `h`, `i`, `Ctrl+D`; the list's `Tab` and `Down` are in `src/keys/shell.rs` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The hints `Message <bot>` and `Answer <bot>` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line drawn where the reply will sit |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The head line of a turn, with its clock time and speaker, and the words under it |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | The working line drawn as a fixed row directly above the input's top rule |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The head row of a turn, empty while the band and the mark name the speaker, and the mark each turn opens on |
 | `.skilled/skills/system-skilled-bots/runtime/tests/fixtures/stub-executor/codex-stub.cjs` | The stub reply `stub done` |
 
 The welcome block's forms and its key lines are [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs] (`heading`, `key_lines`). The first run page's plain lines and its kept setup command are [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/first_run.rs] (`first_run_body`). The start-up choice is [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs] (`chat_first_choice`, `start_bot`).

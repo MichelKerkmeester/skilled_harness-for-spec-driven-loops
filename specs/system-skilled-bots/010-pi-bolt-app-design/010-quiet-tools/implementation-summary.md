@@ -8,17 +8,28 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools"
-    last_updated_at: "2026-12-24T07:03:20Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_at: "2026-12-24T21:48:46Z"
+    last_updated_by: "generate-context"
+    recent_action: "Recorded the frames of the quiet tools page"
+    next_safe_action: "Review the app suite result, then fill the acceptance rows"
+    packet_purpose: "Purpose: The page reads like a conversation, and only changed lines carry a coloured ground."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/groups.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat/block.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/quiet.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-010-quiet-tools"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "0744642c-888a-4776-af29-2e8076e08e9d"
+      workspace: "/Volumes/ExternalSSD/worktrees/skilled/824-pi-chat-build"
+      savedAt: "2026-12-24T21:29:54Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---

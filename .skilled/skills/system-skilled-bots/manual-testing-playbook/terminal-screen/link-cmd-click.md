@@ -1,7 +1,7 @@
 ---
 title: "BOT-074 -- A modified click opens a reply's link and a missing opener says why"
 description: "This scenario proves that a Cmd-click on macOS, or a Ctrl-click elsewhere, opens an `https` link from a reply in the browser, that a plain click on the link selects nothing, that a double-click selects the link as one word and copies it on release, that a modified click on a file path opens nothing, and that a screen whose `PATH` holds no opener reads `Open failed:` with the reason on the footer's first line."
-version: 1.0.11.0
+version: 1.0.12.0
 ---
 
 # BOT-074 -- A modified click opens a reply's link and a missing opener says why
@@ -32,7 +32,7 @@ The failure half matters as much as the success half. The opener is spawned by n
 - Real user request: `Open the links in my bot's replies with a click, and tell me why when nothing opens.`
 - Prompt: `Open the links in my bot's replies with a click, and tell me why when nothing opens.`
 - Expected execution process: build the release binary, write the stand-in reply, open the screen, send `links please`, modified-click the link, plain-click it, double-click it, modified-click the file path, leave with `Ctrl+D` twice, open the screen again with a `PATH` that holds only the node dir and the stand-in dir, modified-click the link again, leave, then read the conversation as JSON.
-- Expected signals: the reply row `Docs at https://example.com/docs and the file src/app.rs` under a head line with the time and `pb-chat`. The browser opening `https://example.com/docs` with the footer's first line unchanged after the modified click. No selection ink and no copy line after the plain click. The link drawn reversed as one word and a `Copied 24 characters with` line after the double-click. No toast after the file path click, and `Open failed: open not found` on macOS or `Open failed: xdg-open not found` elsewhere after the second launch.
+- Expected signals: the reply row ` ● Docs at https://example.com/docs and the file src/app.rs` opening on the round reply mark, under a head row that stands empty. The browser opening `https://example.com/docs` with the footer's first line unchanged after the modified click. No selection ink and no copy line after the plain click. The link drawn reversed as one word and a `Copied 24 characters with` line after the double-click. No toast after the file path click, and `Open failed: open not found` on macOS or `Open failed: xdg-open not found` elsewhere after the second launch.
 - Desired user-visible outcome: the operator opens a reply's link with the click their terminal already reports, reads a double-click as a one-word selection they can copy, and reads the reason on the footer's first line when the machine has no opener.
 - Pass/fail: PASS if the modified click opens the link and draws nothing, the plain click selects nothing, the double-click selects the link as one word, the file path click opens nothing, and the second launch draws the failed open with the opener's name. FAIL if the browser opens on a plain click, the double-click selects more or less than the link, the file path opens anything, the first open draws a failure, or the second launch opens the browser or draws no `Open failed:` line.
 
@@ -99,9 +99,9 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the send draws the reply with the link and the file path
 
 - Action: type `links please`, then press `Enter`.
-- Expected: the operator's own line draws as typed on its grey band, `links please` under a head line with the time and `You`.
-- Expected: the stand-in prints `$W/reply.md`, so the run stands as one line, `✓ done in <n>s` with `Ctrl+T Steps` at its right edge. Under it the reply draws a head line with the time and `pb-chat` over `Docs at https://example.com/docs and the file src/app.rs`, the line whole on one row.
-- Expected: neither turn opens on a mark or draws a facts line under it, and no row of the reply draws a backtick.
+- Expected: the operator's own line draws as typed on its grey band, opening on the prompt mark as ` ❯ links please` under a head row that stands empty.
+- Expected: the stand-in prints `$W/reply.md`, so the run stands as one line, `✓ done in <n>s` with `Ctrl+T Steps` at its right edge. Under it the reply draws under a head row that stands empty, opening on the round reply mark as ` ● Docs at https://example.com/docs and the file src/app.rs`, the line whole on one row.
+- Expected: each turn opens on its own mark, the operator's on the prompt mark and the reply's on the round reply mark, neither draws a facts line under it, and no row of the reply draws a backtick.
 
 ### Turn 2 -- the modified click opens the link
 
@@ -144,7 +144,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The reply draws under its head line `pb-chat` as `Docs at https://example.com/docs and the file src/app.rs`, with the operator's line above it under `You`.
+- The reply draws under a head row that stands empty, opening on the round reply mark as ` ● Docs at https://example.com/docs and the file src/app.rs`, with the operator's line above it opening on the prompt mark as ` ❯ links please`.
 - The modified click opens `https://example.com/docs` in the browser and draws nothing on the footer's first line.
 - The plain click draws no selection, names no copy line and opens nothing.
 - The double-click draws the link reversed as one word, and the release draws `Copied 24 characters with` the tools this machine takes, or `Copy failed:` where it has none.
@@ -197,7 +197,7 @@ Copy the whole frame at five moments: after Turn 1, where the operator's row and
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/child.rs` | The helper runner that spawns the opener program by name, so a program the `PATH` lacks fails as the program's name and `not found` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | Draws the toast on the footer's first line, the failed mark with the text, ahead of every other line the row holds |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/clipboard.rs` | The copy toast's words, `Copied N characters with` and `Copy failed:`, and `no clipboard tool` where it found none |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The head line of a turn with its time and name, and the words under it |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The head row of a turn, empty while the band and the mark name the speaker, and the mark each turn opens on |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | `tx_26_a_modified_click_opens_a_web_link_and_a_plain_click_selects_nothing`, which maps `Ctrl` and `Super` to the open and a plain press to a click, and `tx_26_a_double_click_selects_a_word_and_a_triple_click_its_line` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/end_to_end.rs` | `tx_26_a_ctrl_click_runs_the_opener_with_the_link`, which runs a fake opener and then a missing one and asserts the `Open failed:` toast |
 | `.skilled/skills/system-skilled-bots/USER-GUIDE.md` | The mouse paragraph, whose sentence names the plain click on a link that selects nothing |

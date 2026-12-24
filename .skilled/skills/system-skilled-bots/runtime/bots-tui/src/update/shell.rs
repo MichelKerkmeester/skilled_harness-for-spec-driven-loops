@@ -176,6 +176,14 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
             Vec::new()
         }
         Action::PaletteRun => {
+            // Where the menu rides under the input and the window leaves the list no row, no row
+            // is drawn, so Enter runs nothing rather than a command no row shows. The menu stays
+            // open, the filter stands and Esc still closes it; the docked panel keeps its rules.
+            if crate::layout::slash_list::rides_under_input(state)
+                && !crate::layout::slash_list::row_free(state)
+            {
+                return Vec::new();
+            }
             // A filtered list that armed no row runs nothing on Enter, so a near match never sends a command.
             if !palette_armed(state) {
                 return Vec::new();
@@ -240,6 +248,10 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                 Command::Live => {
                     state.palette = None;
                     apply(state, Action::OpenLive)
+                }
+                Command::Transcript => {
+                    state.palette = None;
+                    apply(state, Action::OpenViewer)
                 }
                 Command::OlderSteps(run_id) => {
                     state.palette = None;

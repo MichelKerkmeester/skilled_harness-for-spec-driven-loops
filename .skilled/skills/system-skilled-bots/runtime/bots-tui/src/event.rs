@@ -377,6 +377,8 @@ pub fn map_key(event: KeyEvent) -> Option<Key> {
         KeyCode::Tab | KeyCode::BackTab => Key::Tab,
         KeyCode::Esc => Key::Esc,
         KeyCode::Backspace => Key::Backspace,
+        // Alt with Up keeps its modifier, because the table binds it apart from the plain arrow.
+        KeyCode::Up if event.modifiers.contains(KeyModifiers::ALT) => Key::AltUp,
         KeyCode::Up => Key::Up,
         KeyCode::Down => Key::Down,
         // Ctrl with an arrow steps between the bot tabs, and a terminal that sends the arrow
@@ -682,6 +684,21 @@ mod tests {
             KeyEventKind::Release,
         );
         assert_eq!(map_key(event), None);
+    }
+
+    /// Alt+Up reaches the table with its modifier, where it binds apart from the plain arrow,
+    /// and the plain arrows keep their own meaning whatever modifier a terminal reports.
+    #[test]
+    fn alt_up_arrives_with_its_modifier() {
+        // The form a plain terminal sends, `CSI 1;3A`, is read by crossterm as Up with Alt held.
+        let alt_up = KeyEvent::new(KeyCode::Up, KeyModifiers::ALT);
+        assert_eq!(map_key(alt_up), Some(Key::AltUp));
+
+        let up = KeyEvent::new(KeyCode::Up, KeyModifiers::NONE);
+        assert_eq!(map_key(up), Some(Key::Up));
+
+        let alt_down = KeyEvent::new(KeyCode::Down, KeyModifiers::ALT);
+        assert_eq!(map_key(alt_down), Some(Key::Down));
     }
 
     /// Under capture the wheel maps to a wheel step and a left press to a click at its cell, and

@@ -1,7 +1,7 @@
 ---
 title: "BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters"
-description: "This scenario proves that a waiting item draws in the command menu as `answer` beside `<bot>: <question>`, after the commands and before the keys, that choosing the entry lands on the same question-card prompt `Ctrl+N` opens with nothing sent, and that typing `nq` lists an answer whose question holds the letters in a run above `Ctrl+N Next question`, whose matched letters draw bold, with `Enter` armed only once an arrow picks the row."
-version: 1.0.7.0
+description: "This scenario proves that a waiting item draws in the command menu as `answer` beside `<bot>: <question>`, after the commands and before the keys, that choosing the entry lands on the same question prompt `Ctrl+N` opens with nothing sent, and that typing `nq` lists an answer whose question holds the letters in a run above `Ctrl+N Next question`, whose matched letters draw bold, with `Enter` armed only once an arrow picks the row."
+version: 1.0.8.0
 ---
 
 # BOT-193 -- The command menu offers each waiting question as an answer entry and finds a key by its first letters
@@ -28,7 +28,7 @@ The scenario runs once, with the shipped stand-in executor: the bot parks its qu
 - Real user request: `Show me which question my bot is waiting on, and let me pick it from the command menu instead of pressing Ctrl+N until I reach it.`
 - Prompt: `Show me which question my bot is waiting on, and let me pick it from the command menu instead of pressing Ctrl+N until I reach it.`
 - Expected execution process: build the world with one bot whose stand-in parks `Can you unquote it?`, park it, open the screen at 140x40 in a private tmux server, press `Esc` and `/`, read the menu, type `answer` and press `Enter`, read the prompt, press `Esc` and `Ctrl+N` and compare the two, read the inbox, press `Esc`, `/` and `nq`, read the list plain and with escapes, press `Enter`, press `Down` twice and `Enter`, then `Esc` and `Ctrl+D` twice.
-- Expected signals: the `answer` row reads `pb-digest: Can you unquote it?`, standing among the command rows ahead of the key rows, with `? Help` carrying `Open this list of keys for what you are on`. `/answer` leaves `answer` armed on the first row. `Enter` opens the question card on `pb-digest`'s page with the title `QUESTION`, `pb-digest asks`, the question `Can you unquote it?` and the rows `1  Yes`, `2  No` and `3  Something else`, with the footer naming `Esc Later` and no `Enter` while nothing is chosen. `Ctrl+N` opens the same prompt and the inbox line still starts `open`. `/nq` lists `answer` above `Ctrl+N Next question` with `1 of 2`, the `N` of `Next` and the `q` of `question` opening `\x1b[1m`, and `Enter` changes nothing. Two `Down` presses mark `Ctrl+N Next question` under `2 of 2`, and `Enter` opens the same prompt.
+- Expected signals: the `answer` row reads `pb-digest: Can you unquote it?`, standing among the command rows ahead of the key rows, with `? Help` carrying `Open this list of keys for what you are on`. `/answer` leaves `answer` armed on the first row. `Enter` opens the question on `pb-digest`'s page as a screen in the place of the input, under one plain rule with no title word on it, with `pb-digest asks`, the question `Can you unquote it?` and the rows `1  Yes`, `2  No` and `3  Something else`, with the page's two quiet footer lines under the screen and no `Enter` sending while nothing is chosen. `Ctrl+N` opens the same prompt and the inbox line still starts `open`. `/nq` lists `answer` above `Ctrl+N Next question`, the `N` of `Next` and the `q` of `question` opening `\x1b[1m`, and `Enter` changes nothing. Two `Down` presses mark `Ctrl+N Next question` on the second row, and `Enter` opens the same prompt.
 - Desired user-visible outcome: the operator picks a waiting question by name from the menu, sees the same prompt the walking key opens, and sees why a first-letters guess is listed without being run by `Enter`.
 - Pass/fail: PASS if every expected line holds in both the plain and the styled capture. FAIL if the `answer` entry is missing or draws among the keys, choosing it answers or lands anywhere `Ctrl+N` would not, `/nq` misses the answer row or ranks it below the key, a matched letter draws plain, `Enter` runs a row, or an arrow cannot arm the entry.
 
@@ -84,8 +84,8 @@ shot() { $T capture-pane -p -t bot-193 > "$W/$1.txt"; $T capture-pane -p -e -t b
 
 # Turn 1: 140x40, the menu read with an empty filter.
 $T new-session -d -s bot-193 -x 140 -y 40 "$W/pui"
-# The transcript shows the question's text before the card opens, so the wait names the card's title.
-wait_for "─ QUESTION" 30
+# The transcript shows the question's text before it opens, so the wait names its first reply.
+wait_for "1  Yes" 30
 # The question opens by itself: one Escape closes it and leaves the page at rest.
 $T send-keys -t bot-193 Escape; sleep 0.5
 $T send-keys -t bot-193 -l '/'; sleep 1; shot turn1
@@ -124,40 +124,40 @@ rm -rf "$W" && unset -f wait_for shot
 ### Turn 1 -- the menu offers the waiting question as an answer entry
 
 - Action: wait for the question to open by itself, press `Esc` to close it, then press `/`.
-- Expected: the menu docks at the bottom of the page under one rule, its title line reading `Commands` at the panel's first column. The `answer` row reads `pb-digest: Can you unquote it?`, standing among the commands, under the `steps` row, and ahead of the key rows. The empty filter arms the menu's first row, so `run` is the only menu entry on the selection band. A dark truecolor frame marks the armed row with that band and draws no `❯`, so read it with `capture-pane -e`.
+- Expected: the menu rides in a list under the input, between the input's lower rule and the footer, drawing at most five rows around the picked one and no title line. The `answer` row reads `pb-digest: Can you unquote it?`, standing among the commands, under the `steps` row, and ahead of the key rows. The empty filter arms the menu's first row, so `run` is the only menu entry on the selection band. A dark truecolor frame marks the armed row with that band and draws no `❯`, so read it with `capture-pane -e`.
 
 ### Turn 2 -- choosing the entry lands where Ctrl+N would and sends nothing
 
 - Action: type `answer`, then press `Enter`.
-- Expected: while typing, the filter line reads `/answer`, the title line's right end reads `1 of <n>`, and the first row reads `answer` on the selection band beside `pb-digest: Can you unquote it?`, armed because the filter starts the entry's own name. The filters `answered today` and `is:answered` follow it without the band.
-- Expected: after `Enter` the menu is gone and the question card on `pb-digest`'s page is open: the title `QUESTION`, `pb-digest asks` with the deadline, the question `Can you unquote it?`, then `1  Yes`, `2  No` and `3  Something else`, with the footer naming `Esc Later` and no `Enter` while nothing is chosen. Nothing is sent.
+- Expected: while typing, the input row reads ` ❯ /answer`, and the first row reads `answer` on the selection band beside `pb-digest: Can you unquote it?`, armed because the filter starts the entry's own name. The filters `answered today` and `is:answered` follow it without the band.
+- Expected: after `Enter` the menu is gone and the question on `pb-digest`'s page is open as a screen in the place of the input: one plain rule on top with no title word on it, `pb-digest asks` with the deadline, the question `Can you unquote it?`, then `1  Yes`, `2  No` and `3  Something else`, with the page's two quiet footer lines under the screen and no status bar drawing to name `Esc Later`. No `Enter` sends while nothing is chosen.
 
 ### Turn 3 -- Ctrl+N opens the same prompt, and the item still waits
 
 - Action: press `Esc`, then `Ctrl+N`, then in a second shell run `"$W/pbots" inbox; echo "exit=$?"` with `W` set to the world path.
-- Expected: `Esc` closes the question and its card stays on the page. `Ctrl+N` opens the same card the menu entry opened: `QUESTION` over `Can you unquote it?`, with the same three choices.
+- Expected: `Esc` closes the question and its card stays on the page. `Ctrl+N` opens the same question the menu entry opened, with `pb-digest asks`, `Can you unquote it?` and the same three choices.
 - Expected: the second shell prints one line that starts `open`, names the item id and `pb-digest`, and carries `Can you unquote it?` on the tab-indented line below it, then `exit=0`. A line on stderr also says `inbox` is now `bots list` and the old name keeps working. Nothing has been answered.
 
 ### Turn 4 -- first letters list the entry last, bold its letters and arm nothing
 
 - Action: press `Esc`, `/`, then type `nq`.
-- Expected: the filter line reads `/nq` and the title line's right end reads `1 of 2`. The first row reads `answer` beside `pb-digest: Can you unquote it?` and carries no band: its question holds `nq` inside `unquote`, so it draws in the inside-a-word tier, ahead of the key. The second row reads `Ctrl+N Next question` beside `Open the next question waiting on you` and carries no band either, because no name holds `nq` in a run and the row is listed by its first letters alone.
+- Expected: the input row reads ` ❯ /nq`. The first row reads `answer` beside `pb-digest: Can you unquote it?` and carries no band: its question holds `nq` inside `unquote`, so it draws in the inside-a-word tier, ahead of the key. The second row reads `Ctrl+N Next question` beside `Open the next question waiting on you` and carries no band either, because no name holds `nq` in a run and the row is listed by its first letters alone.
 - Expected: read with `capture-pane -e`, the `N` of `Next` and the `q` of `question` each open `\x1b[1m` and close it at once, while `Ctrl+N ` and the `ext ` between them and the `uestion` after them stay plain: every matched letter draws bold and no other letter of the entry does.
-- Expected: `Enter` changes nothing. The menu stays open with the same `/nq` and `1 of 2`, no prompt opens and no row runs, because a filter that matches inside a word or by first letters arms no row.
+- Expected: `Enter` changes nothing. The menu stays open with the same ` ❯ /nq` input row, no prompt opens and no row runs, because a filter that matches inside a word or by first letters arms no row.
 
 ### Turn 5 -- the arrow arms the entry, and Enter opens the prompt it names
 
 - Action: press `Down`, `Down`, `Enter`, then `Esc`, then `Ctrl+D` twice.
-- Expected: the first `Down` arms the list at its first row, so the band draws on `answer`. The second `Down` moves it to the second row, `Ctrl+N Next question`, and the title line's right end reads `2 of 2`.
-- Expected: `Enter` closes the menu and opens the same card with `Can you unquote it?`, the landing `Ctrl+N` gives. `Esc` closes it, the first `Ctrl+D` draws `Second Ctrl+D quits` on the footer's first line, and the second leaves the screen.
+- Expected: the first `Down` arms the list at its first row, so the band draws on `answer`. The second `Down` moves it to the second row, `Ctrl+N Next question`.
+- Expected: `Enter` closes the menu and opens the same question with `Can you unquote it?`, the landing `Ctrl+N` gives. `Esc` closes it, the first `Ctrl+D` draws `Second Ctrl+D quits` on the footer's first line, and the second leaves the screen.
 
 ### Expected
 
 - `answer` beside `pb-digest: Can you unquote it?`, standing among the command rows ahead of the key rows, with `? Help` carrying `Open this list of keys for what you are on`.
-- `/answer` with `answer` on the first of its rows and `answer` armed on the first row, and `Enter` opening the `QUESTION` card with `Can you unquote it?` on the bot page with nothing sent.
+- `/answer` with `answer` on the first of its rows and `answer` armed on the first row, and `Enter` opening the question with `Can you unquote it?` on the bot page with nothing sent.
 - `Ctrl+N` opening the same prompt, and the inbox line still starting `open` with `exit=0`.
 - `/nq` listing `answer` above `Ctrl+N Next question`, the `N` of `Next` and the `q` of `question` inside `\x1b[1m`, and `Enter` running nothing.
-- Two `Down` presses arming `Ctrl+N Next question` under `2 of 2`, and `Enter` opening the same prompt.
+- Two `Down` presses arming `Ctrl+N Next question` on the second row, and `Enter` opening the same prompt.
 
 ### Evidence
 

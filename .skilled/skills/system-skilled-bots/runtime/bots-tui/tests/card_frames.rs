@@ -7,19 +7,15 @@
 
 use ratatui::backend::TestBackend;
 use ratatui::buffer::{Buffer, Cell};
-use ratatui::style::Modifier;
 use ratatui::Terminal;
 use serde_json::{json, Value};
 
-use bots_tui::components::footer_keys::bar_line;
 use bots_tui::ids::BotId;
-use bots_tui::layout::chat::{card_drawn, question_page};
+use bots_tui::layout::chat::card_drawn;
 use bots_tui::layout::frame::body_rect;
-use bots_tui::layout::overlay::card::{
-    card_content, draw_card, first_row, next_page, saw, CardView,
-};
+use bots_tui::layout::overlay::card::{card_content, draw_card, first_row, saw, CardView};
 use bots_tui::model::{InboxItem, RunChange, RunDetail};
-use bots_tui::screens::bot_page::{card_answer_at, card_caret};
+use bots_tui::screens::bot_page::card_answer_at;
 use bots_tui::screens::buttons::buttons;
 use bots_tui::state::card::{Card, Clock, Ended, Enter, Facts, Opening, Part, Room, Sort};
 use bots_tui::state::Help;
@@ -1043,162 +1039,6 @@ fn frame(state: &State) -> (Vec<String>, Buffer, (u16, u16)) {
     (rows, buffer, (caret.x, caret.y))
 }
 
-/// The box stands whole on the page and its composer gives it the rows, and each narrower or
-/// shorter window gives the card all of itself.
-#[test]
-fn the_card_stands_on_the_page_or_takes_the_window() {
-    for (cols, rows, boxed) in [
-        (120, 40, true),
-        (80, 24, true),
-        (80, 12, false),
-        (79, 24, false),
-        (46, 24, false),
-        (24, 8, false),
-    ] {
-        let state = screen(cols, rows, delete());
-        assert_eq!(question_page(&state), !boxed, "{cols}x{rows}");
-        let (drawn, ..) = frame(&state);
-        let at = format!("{cols}x{rows}: {drawn:#?}");
-        assert!(
-            drawn.iter().any(|row| row.contains("─ PERMISSION ")),
-            "{at}"
-        );
-        assert!(drawn.iter().any(|row| row.contains("1  Yes")), "{at}");
-        assert!(
-            drawn.iter().any(|row| row.contains("3  No, and tell")),
-            "{at}"
-        );
-        assert_eq!(drawn.iter().any(|row| row.contains("└────")), boxed, "{at}");
-        assert!(
-            !drawn.iter().any(|row| row.contains("Close the question")),
-            "{at}"
-        );
-    }
-}
-
-/// A change that arrives finds the card where it stood: a box stays a box beside its list, and a
-/// question too long for the box keeps the window.
-#[test]
-fn a_change_that_arrives_leaves_the_card_in_its_place() {
-    // A conversation's page room is the whole terminal now, so the question has to run well past
-    // the old length before the box cannot hold it and the card takes the window.
-    let long = "Delete the build folders of last year now that the release is out and nobody needs them? The dist folders hold every branch merged since January, the cache copies sit beside them where the CI wrote them, and the old tags still point at commits nobody checks out any more. Keep the one folder the release notes link to, and ask before anything outside dist is touched. The nightly job rebuilds them either way, so nothing here is the only copy of a result anyone still reads.";
-    let read = json!({ "state": "read" });
-    for (asked, boxed) in [("Delete last year's build folders?", true), (long, false)] {
-        for change in [read.clone(), twelve_files()] {
-            let fields = over(delete(), json!({ "asked": asked, "change": null }));
-            let mut state = screen(80, 24, fields);
-            let (before, ..) = frame(&state);
-            assert!(before.join("\n").contains("Reading the change…"));
-            assert_eq!(question_page(&state), !boxed, "{before:#?}");
-            card_drawn(&mut state);
-            let item = state.overlay.as_ref().expect("a question").item.clone();
-            state.overlay_view.run = Some(RunRead {
-                run_id: item.id.0.clone(),
-                detail: Some(RunDetail {
-                    change: serde_json::from_value(change.clone()).expect("the change parses"),
-                    ..RunDetail::default()
-                }),
-                error: None,
-            });
-            let facts = state.card_facts(&item);
-            state.card.as_mut().expect("a card").update(facts);
-            let (after, ..) = frame(&state);
-            assert!(!after.join("\n").contains("Reading the change…"));
-            assert_eq!(question_page(&state), !boxed, "{after:#?}");
-        }
-    }
-}
-
-/// While rows are free the answers of an opened card keep their blank row, and the footer names
-/// the key that folds it, also once an answer is chosen.
-#[test]
-fn an_opened_card_keeps_its_blank_row_and_names_its_fold() {
-    let change = json!({
-        "state": "read",
-        "files": [file("bin/release.sh", "mode", 0, 0), file("docs/notes.md", "changed", 14, 2)],
-        "added": 14,
-        "removed": 2,
-    });
-    for (cols, rows) in [(80, 24), (46, 24)] {
-        let mut state = screen(cols, rows, over(delete(), json!({ "change": change })));
-        state.card.as_mut().expect("a card").toggle_evidence();
-        card_drawn(&mut state);
-        for number in 1..=2 {
-            let (drawn, ..) = frame(&state);
-            let yes = drawn.iter().position(|row| row.contains("1  Yes"));
-            assert_eq!(drawn[yes.expect("a yes") - 1], "", "{drawn:#?}");
-            assert!(state.card.as_mut().expect("a card").choose(number));
-            card_drawn(&mut state);
-        }
-        let fold = cols == 80;
-        assert!(state.card.as_mut().expect("a card").choose(1));
-        let bar = bar_line(&state, usize::from(cols) - 1);
-        assert_eq!(bar.contains("Ctrl+O Fold all"), fold, "{bar}");
-    }
-}
-
-/// The reply that opens the line for words, and every other one, stands where it stood before.
-#[test]
-fn no_choice_moves_a_row_of_a_question_without_room() {
-    let asked =
-        "Should the nightly report keep its seven small tables or move every number into one \
-        very wide chart that readers can sort by team, week and region, given that prints lose \
-        colour, phones cut long rows and Ada asked twice for fewer pages before Friday 9 January?";
-    let fields = json!({
-        "asks": "answer",
-        "asked": asked,
-        "options": ["Keep the tables", "One wide chart", "Ask Ada first"],
-    });
-    let plain = |rows: Vec<String>| -> Vec<String> {
-        let last = rows.iter().position(|row| row.contains("Something else"));
-        let above = &rows[..=last.expect("the last answer")];
-        above.iter().map(|row| row.replace('❯', " ")).collect()
-    };
-    let mut state = screen(24, 24, fields.clone());
-    card_drawn(&mut state);
-    let before = plain(frame(&state).0);
-    for number in 1..=4 {
-        assert!(state.card.as_mut().expect("a card").choose(number));
-        card_drawn(&mut state);
-        assert_eq!(plain(frame(&state).0), before, "{number}");
-    }
-    let (rows, ..) = frame(&state);
-    assert!(rows.iter().any(|row| row.trim() == ">"), "{rows:#?}");
-
-    // The strip keeps every row above the line for words too.
-    let mut strip = screen(80, 12, delete());
-    card_drawn(&mut strip);
-    let before = frame(&strip).0;
-    assert!(strip.card.as_mut().expect("a card").choose(3));
-    let after = frame(&strip).0;
-    assert_eq!(after[..9], before[..9], "{after:#?}");
-    assert_eq!(after[10].trim(), ">", "{after:#?}");
-}
-
-/// The frame that shows the last row no longer offers the key that reads on.
-#[test]
-fn the_footer_of_the_last_page_names_the_choice() {
-    let asked = "word ".repeat(50);
-    let mut state = screen(
-        24,
-        14,
-        json!({ "asks": "answer", "asked": asked, "options": ["a", "b"] }),
-    );
-    for _ in 0..100 {
-        let bar = frame(&state).0[13].clone();
-        card_drawn(&mut state);
-        let unread = state.card.as_ref().expect("a card").unread().is_some();
-        assert_eq!(bar.contains("Enter Read"), unread, "{bar}");
-        if !unread {
-            assert!(bar.contains("1-3 Choose"), "{bar}");
-            return;
-        }
-        state.overlay_view.top += 1;
-    }
-    panic!("the question never came to its end");
-}
-
 /// Nothing counts as read before it stood on the screen, and a card that something covers shows
 /// nothing.
 #[test]
@@ -1254,84 +1094,7 @@ fn a_cell_names_the_answer_drawn_there() {
     }
 }
 
-/// The caret stands behind the words, in the window by the card's own drawing and on the page for
-/// the screen to place.
-#[test]
-fn the_caret_stands_behind_the_words() {
-    for (cols, rows) in [(46, 24), (80, 24)] {
-        let mut state = screen(cols, rows, delete());
-        card_drawn(&mut state);
-        let card = state.card.as_mut().expect("a card");
-        assert!(card.choose(3));
-        card.set_words("keep".to_string(), 4);
-        let (drawn, _, caret) = frame(&state);
-        let y = drawn
-            .iter()
-            .position(|row| row.contains("> keep"))
-            .expect("the words draw");
-        let byte = drawn[y].find("> keep").expect("the words draw");
-        let wanted = ((drawn[y][..byte].chars().count() + 6) as u16, y as u16);
-        let look = Look::new(&SHEET, Tier::Rgb, false, false).titled(state.title_row());
-        match question_page(&state) {
-            true => assert_eq!(caret, wanted),
-            false => assert_eq!(card_caret(&state, &look, body_rect(&state)), Some(wanted)),
-        }
-    }
-}
-
-/// The danger row, the chosen row and an answer that is locked each have their own ink, and plain
-/// signs keep the edge of the box in line.
-#[test]
-fn inks_and_plain_signs() {
-    let fields = over(
-        delete(),
-        json!({ "clash": { "row": "also", "command": "deploy", "question": "delete" } }),
-    );
-    let mut state = screen(80, 40, fields);
-    card_drawn(&mut state);
-    assert!(state.card.as_mut().expect("a card").choose(1));
-    let (drawn, buffer, _) = frame(&state);
-    let look = Look::new(&SHEET, Tier::Rgb, false, false);
-    let cell = |words: &str| {
-        let y = drawn
-            .iter()
-            .position(|row| row.contains(words))
-            .expect("it is drawn");
-        let byte = drawn[y].find(words).expect("it is drawn");
-        &buffer[(drawn[y][..byte].chars().count() as u16, y as u16)]
-    };
-    assert_eq!(
-        Some(cell("This is also a deploy").fg),
-        look.role(|r| r.flag_stale).fg
-    );
-    assert!(cell("❯ 1  Yes").modifier.contains(Modifier::BOLD));
-    assert!(!cell("3  No, and tell").modifier.contains(Modifier::BOLD));
-
-    let folded = over(
-        delete(),
-        json!({ "change": twelve_files(), "commandKinds": ["delete"] }),
-    );
-    let state = screen(80, 40, folded);
-    let mut terminal = Terminal::new(TestBackend::new(80, 40)).expect("the terminal opens");
-    let options = Options {
-        ascii: true,
-        ..Options::default()
-    };
-    terminal
-        .draw(|frame| bots_tui::screens::draw(frame, &state, &options))
-        .expect("the frame draws");
-    let buffer = terminal.backend().buffer().clone();
-    let row = |y: u16| (0..80).map(|x| buffer[(x, y)].symbol()).collect::<String>();
-    let fold = (0..40)
-        .map(row)
-        .find(|row| row.contains("[+]"))
-        .expect("the fold mark draws");
-    assert!(fold.trim_end().ends_with('|'), "{fold}");
-    assert!(fold.is_ascii());
-}
-
-/// The card of a skill whose description is missing opens on that line, and `Enter` starts the
-/// file names at their first row.
+/// The card of a skill whose description is missing opens on that line.
 #[test]
 fn the_text_starts_where_it_matters() {
     for drawing in [PLACEHOLDER_80, PLACEHOLDER_32] {
@@ -1361,14 +1124,6 @@ fn the_text_starts_where_it_matters() {
             "{drawn:#?}"
         );
     }
-    let mut state = screen(80, 60, over(delete(), json!({ "change": twelve_files() })));
-    card_drawn(&mut state);
-    let next = next_page(&state);
-    assert_eq!(
-        state.card.as_mut().expect("a card").press_enter(),
-        Enter::ReadOn
-    );
-    assert_eq!(next, 0);
 }
 
 // ───────────────────────────────────────────────────────────────────

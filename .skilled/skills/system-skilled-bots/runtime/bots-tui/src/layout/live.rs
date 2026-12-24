@@ -89,10 +89,7 @@ const LOOSE_FROM_ROWS: u16 = 48;
 /// The last rows of its output a folded tool shows in its box.
 const OUTPUT_LINES: usize = 5;
 
-/// The rows of a folded edit in its box, the ones in a window without rows to spare, and the most
-/// of them that stand before its first change.
-const EDIT_ROWS: usize = 12;
-const EDIT_ROWS_SMALL: usize = 7;
+/// The most rows of an edit that stand before its first change.
 const LINES_BEFORE_CHANGE: usize = 3;
 
 /// The window height below which a folded thought leaves room for the step under it.
@@ -621,7 +618,7 @@ fn body_rows(
         "task" => task_rows(record, open, room),
         "plan" => plan_rows(record, open, room),
         "tool" if open => open_tool_rows(record, wide, room, fold.boxed),
-        "tool" if fold.boxed => boxed_tool_rows(record, wide, room, fold),
+        "tool" if fold.boxed => boxed_tool_rows(record, wide, room),
         "tool" => folded_tool_rows(record, wide, room),
         _ => Vec::new(),
     }
@@ -863,13 +860,13 @@ fn folded_tool_rows(record: &StepRecord, wide: bool, room: usize) -> Vec<StepLin
 
 /// What a folded tool shows in its box: the end of its output, the change it made or why it was
 /// refused.
-fn boxed_tool_rows(record: &StepRecord, wide: bool, room: usize, fold: Fold) -> Vec<StepLine> {
+fn boxed_tool_rows(record: &StepRecord, wide: bool, room: usize) -> Vec<StepLine> {
     match (record.state.as_deref(), record.kind.as_deref()) {
         (Some("denied"), _) => first_rows(record.why.as_deref(), room),
         (Some("failed"), _) if !has_output(record) => first_rows(record.why.as_deref(), room),
         (Some("failed"), _) => last_lines(record, room),
         (_, Some("read" | "search")) => Vec::new(),
-        (_, Some("edit")) => boxed_edit_rows(record, wide, fold),
+        (_, Some("edit")) => boxed_edit_rows(record, wide),
         _ => last_lines(record, room),
     }
 }
@@ -947,18 +944,18 @@ fn last_line(record: &StepRecord) -> Vec<StepLine> {
     rows
 }
 
-/// The first changed lines of an edit and the count of the others.
+/// The changed lines of an edit, every one of them, and the one row that says what the recorder
+/// or the CLI cut out of its patches.
 fn folded_edit_rows(record: &StepRecord, wide: bool) -> Vec<StepLine> {
     let files = record.files.as_deref().unwrap_or_default();
-    let shown = if wide { 4 } else { 2 };
     let mut changed: Vec<StepLine> = files
         .iter()
         .flat_map(|file| patch_rows(file, wide, PatchForm::Changes))
         .filter(is_change)
         .collect();
-    let gone = cut_from(files);
     let any = !changed.is_empty();
-    changed = folded(changed, Some(&gone), shown);
+    // What the recorder or the CLI cut says so once, counting only what is really gone.
+    changed.extend(cut_row(&cut_from(files)));
     if any && files.iter().any(is_so_far) {
         changed.insert(0, so_far_row());
     }
@@ -980,11 +977,12 @@ fn cut_from(files: &[StepFile]) -> StepCut {
     gone
 }
 
-/// The first rows of an edit with the lines around each change, and the count of the others. The
-/// change leads, so few lines stand before the first one. Several files are named one by one.
-fn boxed_edit_rows(record: &StepRecord, wide: bool, fold: Fold) -> Vec<StepLine> {
+/// The rows of an edit with the lines around each change, and the one row that says what the
+/// recorder or the CLI cut out of its patches. No row count cuts the edit: every changed line
+/// stands, so a change can never hide. The change leads, so few lines stand before the first one.
+/// Several files are named one by one.
+fn boxed_edit_rows(record: &StepRecord, wide: bool) -> Vec<StepLine> {
     let files = record.files.as_deref().unwrap_or_default();
-    let shown = if fold.air { EDIT_ROWS } else { EDIT_ROWS_SMALL };
     let mut rows = Vec::new();
     for file in files {
         let mut patch = patch_rows(file, wide, PatchForm::Around);
@@ -997,7 +995,8 @@ fn boxed_edit_rows(record: &StepRecord, wide: bool, fold: Fold) -> Vec<StepLine>
         rows.extend(patch);
     }
     let any = rows.iter().any(is_change);
-    let mut rows = folded(rows, Some(&cut_from(files)), shown);
+    // What the recorder or the CLI cut says so once, counting only what is really gone.
+    rows.extend(cut_row(&cut_from(files)));
     if any && files.iter().any(is_so_far) {
         rows.insert(0, so_far_row());
     }
@@ -1436,15 +1435,14 @@ fn row_marks(
 }
 
 /// The changed parts of every line, compared where one line took the place of one line alone. More
-/// lines on either side have no pair to be compared with. Only the lines `within` are compared,
-/// since the page lays a folded box out anew for every frame.
-fn changed_parts(lines: &[PatchLine], within: Range<usize>) -> Vec<Vec<Range<usize>>> {
+/// lines on either side have no pair to be compared with.
+fn changed_parts(lines: &[PatchLine]) -> Vec<Vec<Range<usize>>> {
     let kind = |at: usize| match lines.get(at) {
         Some(PatchLine::Code { kind, .. }) => *kind,
         _ => StepLineKind::More,
     };
     let mut parts = vec![Vec::new(); lines.len()];
-    for at in within.start.max(1)..within.end.min(lines.len()) {
+    for at in 1..lines.len() {
         let before = at.checked_sub(2).map(kind);
         let pair = (kind(at - 1), kind(at)) == (StepLineKind::Removed, StepLineKind::Added);
         if !pair || before == Some(StepLineKind::Removed) || kind(at + 1) == StepLineKind::Added {
@@ -1466,15 +1464,7 @@ fn changed_parts(lines: &[PatchLine], within: Range<usize>) -> Vec<Vec<Range<usi
 /// the number, and a narrow row drops the numbers.
 fn patch_rows(file: &StepFile, wide: bool, form: PatchForm) -> Vec<StepLine> {
     let lines = patch_lines(file);
-    let within = match form {
-        PatchForm::Around => {
-            let is_change = |line: &PatchLine| matches!(line, PatchLine::Code { kind, .. } if *kind != StepLineKind::Body);
-            let first = lines.iter().position(is_change).unwrap_or(lines.len());
-            first..first.saturating_add(EDIT_ROWS + 1)
-        }
-        _ => 0..lines.len(),
-    };
-    let changed = changed_parts(&lines, within);
+    let changed = changed_parts(&lines);
     let signs_first = matches!(
         form,
         PatchForm::Around | PatchForm::Whole { boxed: true, .. }
@@ -1689,9 +1679,9 @@ mod tests {
         })
     }
 
-    /// An edit shows four changed lines with their numbers, or two bare ones on a narrow row.
+    /// An edit shows every changed line with its numbers, or bare ones on a narrow row.
     #[test]
-    fn an_edit_folds_to_its_first_changed_lines() {
+    fn an_edit_shows_every_changed_line() {
         assert_eq!(
             rows(edit(), false, 78),
             [
@@ -1710,7 +1700,9 @@ mod tests {
                 "Edit address-form.tsx",
                 "Removed| - if (!result) return null;",
                 "Added| + if (result.timedOut) {",
-                "More| 3 more lines",
+                "Added| +   return <AddressRetry />;",
+                "Added| + }",
+                "Added| + track(result);",
                 "",
             ]
         );

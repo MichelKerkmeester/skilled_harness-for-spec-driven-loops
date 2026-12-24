@@ -366,6 +366,682 @@ fn every_bound_label_is_drawn() {
     }
 }
 
+/// One word of a drawn row, with what stands before it.
+struct Word<'a> {
+    /// The word's text.
+    text: &'a str,
+    /// The whitespace cells before the word.
+    gap: usize,
+    /// The word before this one is the middle dot that parts two hints.
+    after_dot: bool,
+    /// The word opens the row.
+    first: bool,
+}
+
+/// The words of a drawn row, each with the gap before it and whether the middle dot parts it
+/// from the word before.
+fn words_of(row: &str) -> Vec<Word<'_>> {
+    let mut raw: Vec<(&str, usize)> = Vec::new();
+    let mut start: Option<usize> = None;
+    let mut gap = 0usize;
+    for (at, c) in row.char_indices() {
+        if c.is_whitespace() {
+            if let Some(from) = start.take() {
+                raw.push((&row[from..at], gap));
+                gap = 0;
+            }
+            gap += 1;
+        } else if start.is_none() {
+            start = Some(at);
+        }
+    }
+    if let Some(from) = start {
+        raw.push((&row[from..], gap));
+    }
+    raw.iter()
+        .enumerate()
+        .map(|(at, &(text, gap))| Word {
+            text,
+            gap,
+            after_dot: at > 0 && raw[at - 1].0 == "\u{b7}",
+            first: at == 0,
+        })
+        .collect()
+}
+
+/// The named keys a hint writes as a bare word, as the Key each names. These count only where
+/// they stand as the key of a hint; after a modifier word they name the chord's key instead.
+const NAMED_WORDS: [(&str, Key); 7] = [
+    ("Enter", Key::Enter),
+    ("Esc", Key::Esc),
+    ("Tab", Key::Tab),
+    ("Home", Key::Home),
+    ("End", Key::End),
+    ("PgUp", Key::PageUp),
+    ("PgDn", Key::PageDown),
+];
+
+/// The key words a chord may end on besides a single character, as the Key each names bare.
+const CHORD_WORDS: [(&str, Key); 4] = [
+    ("Up", Key::Up),
+    ("Down", Key::Down),
+    ("Left", Key::Left),
+    ("Right", Key::Right),
+];
+
+/// The arrow glyphs a hint writes, as the Key each names.
+const ARROWS: [(char, Key); 4] = [
+    ('\u{2191}', Key::Up),
+    ('\u{2193}', Key::Down),
+    ('\u{2190}', Key::Left),
+    ('\u{2192}', Key::Right),
+];
+
+/// The modifier words a chord opens with. Option is the Mac's name for Alt.
+const MODIFIERS: [&str; 5] = ["Ctrl", "Alt", "Option", "Shift", "Cmd"];
+
+/// The modifier word at this cell of a word, with its length in cells, when a '+' follows it.
+fn modifier_at(chars: &[char], at: usize) -> Option<(&'static str, usize)> {
+    MODIFIERS.iter().find_map(|word| {
+        let len = word.chars().count();
+        let fits = chars.len() > at + len
+            && word.chars().enumerate().all(|(i, c)| chars[at + i] == c)
+            && chars[at + len] == '+';
+        fits.then_some((*word, len))
+    })
+}
+
+/// The Key a chord stands for, read from its modifier words and its key part — a single
+/// character, a named key word or an arrow glyph. The chords the table keys specially map to
+/// their own keys: Ctrl+Left and Ctrl+Right, Alt+Enter, Alt+Up, Shift+Enter and Ctrl+Shift+C.
+/// Option reads as Alt, the Mac's name for the same key. A chord the app has no key for maps to
+/// none.
+fn chord_key(mods: &[&str], part: &str) -> Option<Key> {
+    let named = NAMED_WORDS
+        .iter()
+        .chain(CHORD_WORDS.iter())
+        .find(|(name, _)| *name == part)
+        .map(|(_, key)| *key);
+    let arrow = ARROWS
+        .iter()
+        .find(|(glyph, _)| part.chars().eq(std::iter::once(*glyph)))
+        .map(|(_, key)| *key);
+    let special = named.or(arrow);
+    let character = || part.chars().next().filter(|_| part.chars().count() == 1);
+    match mods {
+        ["Ctrl"] => match special {
+            Some(Key::Left) => Some(Key::CtrlLeft),
+            Some(Key::Right) => Some(Key::CtrlRight),
+            Some(_) => None,
+            None => character().map(|c| Key::Ctrl(c.to_ascii_lowercase())),
+        },
+        ["Alt"] | ["Option"] => match special {
+            Some(Key::Enter) => Some(Key::AltEnter),
+            Some(Key::Up) => Some(Key::AltUp),
+            Some(_) => None,
+            None => character().map(|c| Key::Alt(c.to_ascii_lowercase())),
+        },
+        ["Shift"] => match special {
+            Some(Key::Enter) => Some(Key::ShiftEnter),
+            _ => None,
+        },
+        ["Ctrl", "Shift"] => match part {
+            "C" | "c" => Some(Key::CopySelection),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// The chords a word carries, wherever they stand in it, as the written name and the Key each
+/// stands for — none where the chord is no key of the app. A chord is one or more modifier
+/// words, each followed by '+', then the key: a named key word, an arrow glyph or a single
+/// character, each whole — a character with another letter after it is part of a word, not a
+/// key. Two keys can share one chord's modifiers and each is read: two arrows, as in Ctrl+←→,
+/// or two characters parted by '/', as in Alt+J/K.
+fn chords_in(text: &str) -> Vec<(String, Option<Key>)> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut found = Vec::new();
+    let mut at = 0usize;
+    while at < chars.len() {
+        let Some((word, len)) = modifier_at(&chars, at) else {
+            at += 1;
+            continue;
+        };
+        // A modifier word inside a longer word opens no chord.
+        if at > 0 && chars[at - 1].is_alphanumeric() {
+            at += 1;
+            continue;
+        }
+        let mut mods = vec![word];
+        let mut pos = at + len + 1;
+        while let Some((word, len)) = modifier_at(&chars, pos) {
+            mods.push(word);
+            pos += len + 1;
+        }
+        // The key part, whole: a named word, an arrow glyph or one character.
+        let named = NAMED_WORDS
+            .iter()
+            .chain(CHORD_WORDS.iter())
+            .map(|(name, _)| *name)
+            .find(|name| {
+                let cells: Vec<char> = name.chars().collect();
+                chars[pos..].starts_with(&cells)
+                    && chars
+                        .get(pos + cells.len())
+                        .is_none_or(|c| !c.is_alphanumeric())
+            });
+        let (part, mut end) = match named {
+            Some(name) => (name.to_string(), pos + name.chars().count()),
+            None => {
+                let Some(&c) = chars.get(pos) else {
+                    at += 1;
+                    continue;
+                };
+                let arrow = ARROWS.iter().any(|(glyph, _)| *glyph == c);
+                let whole = c != '+'
+                    && !c.is_whitespace()
+                    && c != '\u{2026}'
+                    && chars
+                        .get(pos + 1)
+                        .is_none_or(|next| !next.is_alphanumeric());
+                if !arrow && !whole {
+                    at += 1;
+                    continue;
+                }
+                (c.to_string(), pos + 1)
+            }
+        };
+        let mut names = vec![(
+            format!("{}+{}", mods.join("+"), part),
+            chord_key(&mods, &part),
+        )];
+        // A second key under the same modifiers: another arrow, or a character after '/'.
+        while let Some(&c) = chars.get(end) {
+            if !ARROWS.iter().any(|(glyph, _)| *glyph == c) {
+                break;
+            }
+            names.push((
+                format!("{}+{}", mods.join("+"), c),
+                chord_key(&mods, &c.to_string()),
+            ));
+            end += 1;
+        }
+        if chars.get(end) == Some(&'/') {
+            if let Some(&c) = chars.get(end + 1) {
+                let whole = c != '+'
+                    && !c.is_whitespace()
+                    && c != '\u{2026}'
+                    && chars
+                        .get(end + 2)
+                        .is_none_or(|next| !next.is_alphanumeric());
+                if whole {
+                    names.push((
+                        format!("{}+{}", mods.join("+"), c),
+                        chord_key(&mods, &c.to_string()),
+                    ));
+                    end += 2;
+                }
+            }
+        }
+        found.extend(names);
+        at = end;
+    }
+    found
+}
+
+/// The keys a word carries where it stands as the key of a hint: a run of arrow glyphs, two
+/// named words parted by '/', as in PgUp/PgDn, or one named word. Anything else — a sentence
+/// word, a bare letter, a digit, a chord — carries no bare key name; chords are read wherever
+/// they stand, by chords_in.
+fn key_words_in(text: &str) -> Vec<(String, Key)> {
+    if !text.is_empty()
+        && text
+            .chars()
+            .all(|c| ARROWS.iter().any(|(glyph, _)| *glyph == c))
+    {
+        return text
+            .chars()
+            .map(|c| {
+                let key = ARROWS
+                    .iter()
+                    .find(|(glyph, _)| *glyph == c)
+                    .map(|(_, key)| *key)
+                    .expect("every cell was checked to be an arrow");
+                (c.to_string(), key)
+            })
+            .collect();
+    }
+    if let Some((first, second)) = text.split_once('/') {
+        let one = NAMED_WORDS.iter().find(|(name, _)| *name == first);
+        let two = NAMED_WORDS.iter().find(|(name, _)| *name == second);
+        return match (one, two) {
+            (Some((_, one)), Some((_, two))) => {
+                vec![(first.to_string(), *one), (second.to_string(), *two)]
+            }
+            _ => Vec::new(),
+        };
+    }
+    NAMED_WORDS
+        .iter()
+        .find(|(name, _)| *name == text)
+        .map(|(_, key)| vec![(text.to_string(), *key)])
+        .unwrap_or_default()
+}
+
+/// The key names a drawn row carries, as the written name and the Key it stands for — none
+/// where the name is a chord the app has no key for.
+///
+/// The rule that keeps a word of a sentence from reading as a key:
+///
+/// - A chord — one or more of the modifier words Ctrl, Alt, Option, Shift, Cmd, each followed by
+///   '+', then the key — is a name wherever it stands in a row, because no word of a sentence
+///   carries a modifier prefix.
+///
+/// - A named key word (Enter, Esc, Tab, Home, End, PgUp, PgDn) or a run of arrow glyphs is a
+///   name only where it stands as the key of a hint: at the start of a hint, which is the start
+///   of the row, right after the middle dot '·' that parts two hints, or after a gap of two or
+///   more spaces, which is how a footer parts its hints. The key part of a hint is the run of
+///   key words at its start across single spaces, so 'Home End jump' names Home and End both. A
+///   named word one space behind another word stands inside a sentence and is not a name.
+///
+/// - A word the ellipsis '…' touches is cut text: a hint a narrow window cut short is left out,
+///   and no name is read from the word that carries the cut.
+fn key_names_in(row: &str) -> Vec<(String, Option<Key>)> {
+    let words = words_of(row);
+    let mut found: Vec<(String, Option<Key>)> = Vec::new();
+    for (at, word) in words.iter().enumerate() {
+        if word.text.contains('\u{2026}') {
+            continue;
+        }
+        found.extend(chords_in(word.text));
+        if !(word.first || word.gap >= 2 || word.after_dot) {
+            continue;
+        }
+        // The run of key words at the hint's start, across single spaces only.
+        let mut run = at;
+        while run < words.len() {
+            let current = &words[run];
+            if (run > at && current.gap != 1) || current.text.contains('\u{2026}') {
+                break;
+            }
+            let names = key_words_in(current.text);
+            if names.is_empty() {
+                break;
+            }
+            found.extend(names.into_iter().map(|(name, key)| (name, Some(key))));
+            run += 1;
+        }
+    }
+    found
+}
+
+/// The faults a row's key names carry, each as a sentence naming the name and what is wrong
+/// with it. A hint may name only a key a plain terminal sends that some row of the table binds,
+/// so three things are faults: a name that is no key of the app, a key a plain terminal cannot
+/// send apart from plainer ones, and a key no row binds in any context.
+fn hint_faults(row: &str) -> Vec<String> {
+    let mut faults = Vec::new();
+    for (name, key) in key_names_in(row) {
+        match key {
+            None => faults.push(format!("{name:?} is no key of the app")),
+            Some(key) if !keys::plain_key(&key) => faults.push(format!(
+                "{name:?} is {key:?}, which a plain terminal cannot send apart from plainer ones"
+            )),
+            Some(key) => {
+                let bound = keys::rows().any(|table_row| match table_row.key {
+                    KeyMatch::Exact(bound) => bound == key,
+                    _ => false,
+                });
+                if !bound {
+                    faults.push(format!(
+                        "{name:?} is {key:?}, which no row of the key table binds in any context"
+                    ));
+                }
+            }
+        }
+    }
+    faults
+}
+
+/// Every hint names a key a plain terminal sends that some row of the table binds. The plain
+/// table leaves out exactly Shift+Enter and Ctrl+Shift+C, the two keys a plain terminal cannot
+/// send apart from plainer ones, so no row label and no drawn footer, frame or help text may
+/// name them, and a row that binds one of those keys names a plain key instead. Beyond those two
+/// names, every row the states draw — the frame, the footer key lines, the help panel — is
+/// scanned for the key names it carries, and each name is turned into its Key and checked: a
+/// plain key, and bound in some context.
+#[test]
+fn every_hint_names_a_plain_key() {
+    for key in [Key::ShiftEnter, Key::CopySelection] {
+        assert!(!keys::plain_key(&key), "{key:?} is not a plain key");
+    }
+    for key in [
+        Key::AltUp,
+        Key::AltEnter,
+        Key::CtrlLeft,
+        Key::CtrlRight,
+        Key::Enter,
+        Key::Esc,
+        Key::Tab,
+        Key::Backspace,
+        Key::Up,
+        Key::Down,
+        Key::Left,
+        Key::Right,
+        Key::Home,
+        Key::End,
+        Key::PageUp,
+        Key::PageDown,
+        Key::Ctrl('j'),
+        Key::Alt('b'),
+        Key::Char('a'),
+    ] {
+        assert!(keys::plain_key(&key), "{key:?} is a plain key");
+    }
+    // A row that binds a key outside the plain table names a plain key instead, so the hint never
+    // promises what a plain terminal cannot send. A key newly left out of the table needs its
+    // written name added here, which the panic enforces.
+    for row in keys::rows() {
+        let KeyMatch::Exact(key) = row.key else {
+            continue;
+        };
+        if keys::plain_key(&key) {
+            continue;
+        }
+        let named = match key {
+            Key::ShiftEnter => "Shift+Enter",
+            Key::CopySelection => "Ctrl+Shift+C",
+            other => panic!("no written name is recorded for {other:?}"),
+        };
+        assert!(
+            !row.label.contains(named),
+            "the {:?} row binds {key:?} but its label names it: {:?}",
+            row.context,
+            row.label
+        );
+    }
+    // The drawn footer lines, the frames and the help panel name no key outside the plain table
+    // either. The mouse group is read only with the mouse off: it lists gestures rather than
+    // keys, and its copy chord names the one key this scan forbids.
+    let mut states: Vec<State> = Vec::new();
+    let mut page = shell(80, 24);
+    page.chat_view.bot = Some(BotId("hello".to_string()));
+    states.push(page);
+    let mut typing = shell(80, 24);
+    typing.chat_view.bot = Some(BotId("hello".to_string()));
+    typing.chat_view.mode = ChatMode::Typing;
+    states.push(typing.clone());
+    let mut queued = typing;
+    queued.chat_view.sending = Some(ChatSending {
+        bot: BotId("hello".to_string()),
+        text: "hi".to_string(),
+        removed: 0,
+        started_at: queued.now,
+    });
+    queued.chat_view.queued = Some(bots_tui::state::ChatQueued {
+        bot: BotId("hello".to_string()),
+        conversation: None,
+        text: "next one".to_string(),
+        removed: 0,
+    });
+    states.push(queued);
+    let mut card = shell(80, 24);
+    card.chat_view.bot = Some(BotId("hello".to_string()));
+    card.overlay = Some(Overlay {
+        item_id: ItemId("x".to_string()),
+        options: Vec::new(),
+        item: InboxItem::default(),
+        phase: Phase::Idle,
+        buffer: String::new(),
+        caret: 0,
+        rerun: None,
+    });
+    card.overlay_view.on_card = true;
+    card.card = Some(Card::open(
+        card.card_facts(&InboxItem::default()),
+        Opening::Asked,
+    ));
+    states.push(card);
+    let mut menu = shell(80, 24);
+    menu.chat_view.bot = Some(BotId("hello".to_string()));
+    menu.palette = Some(Palette::default());
+    states.push(menu);
+    let mut list = shell(80, 24);
+    list.chat_view.bot = Some(BotId("hello".to_string()));
+    bots_tui::state::open_list(&mut list);
+    states.push(list);
+    let mut help = shell(80, 24);
+    help.chat_view.bot = Some(BotId("hello".to_string()));
+    help.help = Some(Help::default());
+    states.push(help);
+    let mut health = shell(80, 24);
+    health.health = Some(bots_tui::state::Health::default());
+    states.push(health);
+    let mut live = shell(80, 24);
+    live.chat_view.bot = Some(BotId("hello".to_string()));
+    live.live = Some(bots_tui::state::LiveView::default());
+    live.steps.run = Some(Default::default());
+    states.push(live);
+    // A run at work: a message still out whose run the timeline reports as working, so the
+    // working line draws under it with its key.
+    let mut working = shell(80, 24);
+    working.chat_view.bot = Some(BotId("hello".to_string()));
+    working.chat_view.mode = ChatMode::Typing;
+    working.chat_view.sending = Some(ChatSending {
+        bot: BotId("hello".to_string()),
+        text: "is the release ready?".to_string(),
+        removed: 0,
+        started_at: at("2026-11-25T21:13:54.000Z"),
+    });
+    working.timelines.generation += 1;
+    let generation = working.timelines.generation;
+    update(
+        &mut working,
+        Msg::Shown {
+            bot: BotId("hello".to_string()),
+            generation,
+            outcome: Ok(Read {
+                payload: Payload::Timeline(bots_tui::model::TimelinePayload {
+                    version: 1,
+                    bot_id: "hello".to_string(),
+                    transcript: "ok".to_string(),
+                    runs: "ok".to_string(),
+                    items: "ok".to_string(),
+                    truncated: false,
+                    entries: vec![bots_tui::model::TimelineEntry::Run(
+                        bots_tui::model::RunEntry {
+                            at: "2026-11-25T21:13:55.000Z".to_string(),
+                            run_id: Some("r1".to_string()),
+                            state: "working".to_string(),
+                            ..bots_tui::model::RunEntry::default()
+                        },
+                    )],
+                }),
+                warning: None,
+            }),
+        },
+    );
+    states.push(working);
+    // A question open, its card holding the page, and the same question folded back onto it.
+    let mut question = waiting_desk();
+    question.size = Size { cols: 80, rows: 24 };
+    press(&mut question, Key::Alt('n'));
+    states.push(question.clone());
+    press(&mut question, Key::Ctrl(']'));
+    states.push(question);
+    // The page of standing permissions open: it lists the standing grants.
+    let mut permissions_page = shell(80, 24);
+    let effects = bots_tui::update::permissions::open(&mut permissions_page);
+    let grant_generation = effects
+        .iter()
+        .find_map(|effect| match effect {
+            Effect::FetchPermissions { generation } => Some(*generation),
+            _ => None,
+        })
+        .expect("opening the page reads the list");
+    bots_tui::update::permissions::on_listed(
+        &mut permissions_page,
+        grant_generation,
+        Ok(Read {
+            payload: Payload::Permissions(vec![standing_grant()]),
+            warning: None,
+        }),
+    );
+    states.push(permissions_page);
+    // A permission question open on the conversation page: the screen stands where the input
+    // stood, with the command and its place drawn, so its yes is open.
+    let mut approval = shell(80, 24);
+    approval.chat_view.bot = Some(BotId("digest".to_string()));
+    approval.inbox.rows = vec![approval_item()];
+    approval.inbox.last_ok_at = Some(approval.now);
+    press(&mut approval, Key::Alt('n'));
+    // The read of the run behind the question lands, changed nothing, as the loop leaves it.
+    update(
+        &mut approval,
+        Msg::RunShown {
+            run_id: "p1".to_string(),
+            outcome: Ok(Read {
+                payload: Payload::Run(Box::new(bots_tui::model::RunDetail {
+                    run_id: "p1".to_string(),
+                    ..Default::default()
+                })),
+                warning: None,
+            }),
+        },
+    );
+    bots_tui::layout::chat::card_drawn(&mut approval);
+    states.push(approval.clone());
+    // The same permission with option 1 chosen: the options fold into one send line.
+    press(&mut approval, Key::Char('1'));
+    states.push(approval);
+    // A conversation of two messages, which the viewer and its search read.
+    let conversation = |state: &mut State| {
+        state.chat_view.bot = Some(BotId("hello".to_string()));
+        state.chat.rows = bots_tui::model::Transcript {
+            version: 1,
+            conversation_id: "hello".to_string(),
+            messages: vec![
+                bots_tui::model::Message {
+                    id: "m1".to_string(),
+                    bot_id: "hello".to_string(),
+                    role: bots_tui::model::Role::Human,
+                    text: "is the release ready?".to_string(),
+                    at: "2026-11-25T21:10:00.000Z".to_string(),
+                    run_id: None,
+                    by: "michel".to_string(),
+                },
+                bots_tui::model::Message {
+                    id: "m2".to_string(),
+                    bot_id: "hello".to_string(),
+                    role: bots_tui::model::Role::Bot,
+                    text: "yes, it is".to_string(),
+                    at: "2026-11-25T21:11:00.000Z".to_string(),
+                    run_id: Some("r1".to_string()),
+                    by: "bot".to_string(),
+                },
+            ],
+        };
+    };
+    // The whole transcript open in the viewer, its keys over the footer.
+    let mut transcript = shell(80, 24);
+    conversation(&mut transcript);
+    transcript.viewer = Some(0);
+    states.push(transcript);
+    // The search over the transcript, its line above the composer with its keys.
+    let mut search = shell(80, 24);
+    conversation(&mut search);
+    search.chat_view.mode = ChatMode::Typing;
+    search.transcript_search = Some(bots_tui::state::TranscriptSearch {
+        query: "release".to_string(),
+        typing: true,
+        at: 0,
+        scroll: 0,
+    });
+    states.push(search);
+    // The command menu open under the input, on the slash that opened it.
+    let mut slash = shell(80, 24);
+    slash.chat_view.bot = Some(BotId("hello".to_string()));
+    slash.chat_view.mode = ChatMode::Typing;
+    press(&mut slash, Key::Char('/'));
+    states.push(slash);
+    for state in &states {
+        let mut text = draw(state, 80, 24).join("\n");
+        text.push_str(&bots_tui::components::footer_keys::key_line(
+            state,
+            FooterLine::One,
+            80,
+        ));
+        text.push_str(&bots_tui::components::footer_keys::key_line(
+            state,
+            FooterLine::Two,
+            80,
+        ));
+        text.push_str(&bots_tui::state::help_lines(state).join("\n"));
+        for named in ["Shift+Enter", "Ctrl+Shift+C"] {
+            assert!(
+                !text.contains(named),
+                "a drawn hint names {named:?} in a {:?} state:\n{text}",
+                bots_tui::state::context_stack(state)
+            );
+        }
+        // Every key name the same rows carry reads as a plain key that some row of the table
+        // binds in some context, so a hint that names a mistyped or unbound key fails here.
+        let mut rows = draw(state, 80, 24);
+        rows.push(bots_tui::components::footer_keys::key_line(
+            state,
+            FooterLine::One,
+            80,
+        ));
+        rows.push(bots_tui::components::footer_keys::key_line(
+            state,
+            FooterLine::Two,
+            80,
+        ));
+        rows.extend(bots_tui::state::help_lines(state));
+        for row in &rows {
+            let faults = hint_faults(row);
+            assert!(
+                faults.is_empty(),
+                "a drawn row names a key no plain terminal sends or no row binds, in a {:?} state: {}\n{row:?}",
+                bots_tui::state::context_stack(state),
+                faults.join("; ")
+            );
+        }
+    }
+}
+
+/// The scan fails when a hint names a key no row binds, so a mistyped hint cannot pass silent:
+/// a chord no row of the table binds in any context is a fault, a key a plain terminal cannot
+/// send apart from plainer ones is a fault too, the keys a real hint names are not, a word of a
+/// sentence is not read as a key, and a hint the ellipsis cut short is left out.
+#[test]
+fn a_hint_with_an_unbound_key_is_found() {
+    // No row of the table binds Ctrl+Q in any context, so a hint that names it is a fault.
+    let faults = hint_faults("Ctrl+Q Fold");
+    assert!(
+        faults
+            .iter()
+            .any(|fault| fault.contains("Ctrl+Q") && fault.contains("no row")),
+        "the scan finds the unbound chord: {faults:?}"
+    );
+    // A key a plain terminal cannot send apart from plainer ones is a fault as well.
+    let faults = hint_faults("Shift+Enter New line");
+    assert!(
+        faults.iter().any(|fault| fault.contains("Shift+Enter")),
+        "the scan finds the key a plain terminal cannot send: {faults:?}"
+    );
+    // The keys a real hint names are bound, so the same shape of row without a fault is clean.
+    assert!(
+        hint_faults("Enter Open · Esc Back · Ctrl+D Exit").is_empty(),
+        "bound keys carry no fault"
+    );
+    // A named word inside a sentence is not a key, and a cut hint is left out.
+    assert!(hint_faults("Stop this bot. Enter says yes").is_empty());
+    assert!(hint_faults("Ctrl+Sh…").is_empty());
+    assert!(hint_faults("↑↓ scroll · PgUp/PgDn pa…").is_empty());
+}
+
 /// The shell bands at 80x24 hold the rows the panes do not own.
 #[test]
 fn shell_snapshot_80x24() {
@@ -579,9 +1255,14 @@ fn footer_modes_lead_with_chip_and_first_key() {
         run: Some(Default::default()),
         ..Default::default()
     });
-    // A question that takes the whole window keeps the old frame at 60 columns.
+    // A question long enough that the screen cannot hold it takes the whole window at 60
+    // columns and keeps the old frame there.
     let mut review = waiting_desk();
     review.size = Size { cols: 60, rows: 24 };
+    review.inbox.rows[1].question = "Should the nightly report keep the full customer list in every message it sends, or only the count of rows that changed since the last run? "
+        .repeat(6)
+        .trim_end()
+        .to_string();
     press(&mut review, Key::Alt('n'));
     press(&mut review, Key::Alt('n'));
     press(&mut review, Key::Char('3'));
@@ -1057,7 +1738,8 @@ fn ui_29_the_status_row_names_the_working_count_and_the_read_age() {
     assert!(!drawn.join("\n").contains('\u{d7}'), "{}", drawn[23]);
 }
 
-/// The menu lists each command once with its own line, and every entry is drawn in the panel.
+/// The menu lists each command once with its own line, and every entry is drawn in the list under
+/// the input as the selection walks to it.
 #[test]
 fn palette_lists_every_binding() {
     // A shown bot that the status lists, so the menu holds every command that can run there.
@@ -1080,6 +1762,7 @@ fn palette_lists_every_binding() {
             "health",
             "help",
             "steps",
+            "transcript",
             "permissions",
             "edit",
             "rename",
@@ -1092,7 +1775,7 @@ fn palette_lists_every_binding() {
             "ask",
             "Tab Bots",
             "Ctrl+F Search",
-            "Ctrl+O Transcript",
+            "Ctrl+O Output",
             "Enter Type",
             "Ctrl+L Redraw",
             "Alt+H Highlight",
@@ -1119,15 +1802,16 @@ fn palette_lists_every_binding() {
     state.size = Size { cols, rows };
     for entry in &entries {
         let drawn = draw(&state, cols, rows);
-        // The panel's own rows start on the line that names it and end on the body's last one.
-        let first = drawn
+        // The list's rows start under the input's lower rule and end on the body's last one, and
+        // the window follows the picked row, so each entry draws on its own step of the walk.
+        let input = drawn
             .iter()
-            .position(|row| row.contains("Commands") && row.contains(" of "))
-            .unwrap_or_else(|| panic!("the menu names itself: {drawn:#?}"));
-        let panel = drawn[first..=usize::from(rows) - 2].join("\n");
+            .position(|row| row.contains("\u{276f} /"))
+            .unwrap_or_else(|| panic!("the input shows no slash: {drawn:#?}"));
+        let list = drawn[input..=usize::from(rows) - 2].join("\n");
         assert!(
-            panel.contains(entry.detail.as_str()),
-            "the menu does not draw {:?}:\n{panel}",
+            list.contains(entry.detail.as_str()),
+            "the list does not draw {:?}:\n{list}",
             entry.detail
         );
         press(&mut state, Key::Down);
@@ -1168,13 +1852,14 @@ fn palette_filters_as_the_operator_types() {
     assert_eq!(palette.filter, "pa");
 
     let drawn = draw(&state, 80, 24);
-    let first = drawn
+    // The list under the input draws the entries the filter matches and not the ones it drops.
+    let input = drawn
         .iter()
-        .position(|row| row.contains("Commands") && row.contains(" of "))
-        .expect("the menu names itself");
-    let panel = drawn[first..=22].join("\n");
-    assert!(panel.contains("bots pause -- digest"), "{panel}");
-    assert!(!panel.contains("bots run -- digest"), "{panel}");
+        .position(|row| row.contains("\u{276f} /pa"))
+        .expect("the input shows the typed letters");
+    let list = drawn[input..].join("\n");
+    assert!(list.contains("hold its schedule"), "{list}");
+    assert!(!list.contains("start a run now"), "{list}");
     // The menu draws no key bar over a conversation, so its keys are read in the help list.
     let listed: String = bots_tui::state::help_groups(&state)
         .iter()
@@ -1308,17 +1993,20 @@ fn ui_08_the_palette_lists_what_runs_here_and_names_a_miss() {
 }
 
 /// The menu names the armed position out of its matches on its title line, and since it is as tall
-/// as its content the body it docks in holds every entry.
+/// as its content the body it docks in holds every entry. The bots list page keeps the docked
+/// panel; on a conversation the menu rides in the list under the input, which draws at most five
+/// rows and no counter.
 #[test]
 fn ui_23_the_palette_fills_the_body_and_counts_the_position() {
-    // The page's menu holds the verbs, the commands that open something, the three panel filters,
-    // the ask, what a letter does in the bots list and the other keys of the page.
+    // The bots list page's menu holds the verbs, the commands that open something, the three
+    // panel filters, the ask and the keys of the list.
     let (cols, rows) = (140u16, 46u16);
     let mut state = with_bot_row(routines_state());
     state.size = Size { cols, rows };
+    state.list_open = true;
     press(&mut state, Key::Ctrl('p'));
     let matches = bots_tui::state::palette_listed(&state).len();
-    assert_eq!(matches, 32, "the page's menu lists {matches} commands");
+    assert_eq!(matches, 29, "the page's menu lists {matches} commands");
 
     let details: Vec<String> = bots_tui::state::palette_listed(&state)
         .into_iter()
@@ -1423,10 +2111,10 @@ fn ui_07_slash_is_text_inside_the_menu() {
     assert!(state.help.is_none(), "the slash opened the help panel");
 
     let drawn = draw(&state, 80, 24);
-    // The filter line draws the slash and the filter text after one leading cell.
+    // The input row draws the slash that opened the menu and the slash typed into it as text.
     assert!(
-        drawn.iter().any(|row| row.trim() == "//"),
-        "the filter line holds no second slash:\n{}",
+        drawn.iter().any(|row| row.contains("\u{276f} //")),
+        "the input row holds no second slash:\n{}",
         drawn.join("\n")
     );
 }
@@ -1719,16 +2407,15 @@ fn ui_17_an_inside_word_match_arms_no_row_and_enter_sends_nothing() {
         "a match inside a word armed a row"
     );
 
+    // The list under the input draws both near matches, and no row of it is armed.
     let drawn = draw(&state, 80, 24);
-    let title = drawn
+    let input = drawn
         .iter()
-        .position(|row| row.contains("Commands") && row.contains(" of "))
-        .expect("the menu names itself");
-    assert!(
-        drawn[title].trim_end().ends_with("1 of 2"),
-        "the title line does not count the matches: {}",
-        drawn[title]
-    );
+        .position(|row| row.contains("\u{276f} /able"))
+        .expect("the input shows the typed letters");
+    let list = drawn[input..].join("\n");
+    assert!(list.contains("let it run"), "{list}");
+    assert!(list.contains("keep it from running"), "{list}");
 
     let effects = press(&mut state, Key::Enter);
     assert!(effects.is_empty(), "{effects:?}");
@@ -1799,6 +2486,7 @@ fn ui_17_word_start_matches_rank_first() {
             "print",
             "bots",
             "steps",
+            "transcript",
             "permissions",
             "rename",
             "fields",
@@ -1819,9 +2507,12 @@ fn ui_17_word_start_matches_rank_first() {
 }
 
 /// An empty filter arms the top row, and the border carries the position of the row Enter runs.
+/// The bots list page keeps the docked panel whose border draws the count; the list under the
+/// input draws no counter.
 #[test]
 fn ui_17_an_empty_filter_arms_the_top_row() {
     let mut state = routines_state();
+    state.list_open = true;
     press(&mut state, Key::Ctrl('p'));
     assert!(
         bots_tui::state::palette_armed(&state),
@@ -2357,12 +3048,14 @@ fn word_cells(state: &State, options: &Options, word: &str) -> Vec<(String, bool
 }
 
 /// The filter pa draws the p and a of pause in bold, and the rest of the name plain, in color,
-/// mono and ascii.
+/// mono and ascii. The picked row draws in the picked style over its whole width, so the arrow
+/// walks the pick to the second match and the letters read on the pause row beside it.
 #[test]
 fn tx_20_the_filter_pa_bolds_the_p_and_a_of_pause() {
     let mut state = routines_state();
     press(&mut state, Key::Ctrl('p'));
     type_filter(&mut state, "pa");
+    press(&mut state, Key::Down);
     for options in [
         Options::default(),
         Options {
@@ -2402,10 +3095,13 @@ fn tx_20_an_inside_match_bolds_its_letters_and_no_filter_bolds_none() {
     }
 }
 
-/// An entry bolds the letters of the word the filter starts.
+/// An entry bolds the letters of the word the filter starts. A filter that matches one entry
+/// leaves it picked on the list under the input, where the picked row draws in the picked style
+/// over its whole width, so the letters read on the bots list page, which keeps the docked panel.
 #[test]
 fn tx_20_a_key_label_bolds_the_word_the_filter_starts() {
     let mut state = routines_state();
+    state.list_open = true;
     press(&mut state, Key::Ctrl('p'));
     type_filter(&mut state, "ref");
     let cells = word_cells(&state, &Options::default(), "refresh");
@@ -2656,14 +3352,15 @@ fn tx_03_d_on_the_chat_tab_docks_the_chat_fields_and_d_or_esc_closes_them() {
     );
 }
 
-/// On a short body the fields panel, the command menu and help dock above the chat input and take
-/// only the rows left, so the input is never covered and nothing of it stands beside the panel.
+/// On a short body the fields panel and help dock above the chat input and take only the rows
+/// left, and the command menu rides in the list under the input, so the input is never covered
+/// and nothing of the menu stands over it.
 #[test]
 fn tx_03_on_a_short_body_a_panel_docks_above_the_chat_input() {
     for (cols, rows) in [(92u16, 12u16), (80, 10), (140, 8), (160, 8), (80, 24)] {
         for (panel, key, mark) in [
             ("fields", None, "Detail"),
-            ("menu", Some(Key::Char('/')), "Commands"),
+            ("menu", Some(Key::Char('/')), "start a run now"),
             ("help", Some(Key::Char('?')), "Help"),
         ] {
             let mut state = State {
@@ -2683,26 +3380,41 @@ fn tx_03_on_a_short_body_a_panel_docks_above_the_chat_input() {
             let frame = draw(&state, cols, rows);
             let joined = frame.join("\n");
             let status = usize::from(rows) - 1;
+            // The menu types its slash into the input row; the other panels leave the draft's
+            // placeholder standing.
+            let word = if panel == "menu" {
+                "\u{276f} /"
+            } else {
+                "\u{276f} Message hello"
+            };
             let input = frame[..status]
                 .iter()
-                .rposition(|line| line.contains("\u{276f} Message hello"))
+                .rposition(|line| line.contains(word))
                 .unwrap_or_else(|| {
                     panic!("the {panel} at {cols}x{rows} covered the input:\n{joined}")
                 });
             assert!(input >= 2, "{panel} at {cols}x{rows}:\n{joined}");
-            // On a short body the panel's first line stands above the input wherever it shows.
+            // On a short body the panel's first line stands above the input wherever it shows,
+            // and the menu's list stands under it.
             if rows > 12 {
                 continue;
             }
             if let Some(top) = frame.iter().position(|line| line.contains(mark)) {
-                assert!(
-                    top < input,
-                    "the {panel} at {cols}x{rows} is under the input:\n{joined}"
-                );
+                if panel == "menu" {
+                    assert!(
+                        top > input,
+                        "the {panel} at {cols}x{rows} stands over the input:\n{joined}"
+                    );
+                } else {
+                    assert!(
+                        top < input,
+                        "the {panel} at {cols}x{rows} is under the input:\n{joined}"
+                    );
+                }
             } else {
                 assert!(
                     rows <= 10,
-                    "the {panel} at {cols}x{rows} drew no title:\n{joined}"
+                    "the {panel} at {cols}x{rows} drew no row to mark:\n{joined}"
                 );
             }
             assert!(
@@ -2905,21 +3617,31 @@ fn tx_26_the_held_composer_footer_offers_no_enter_type() {
 
 /// A click on a command menu entry runs it as `Enter` on it would, through its confirm line where
 /// the entry has one. A click on the menu's head runs nothing, and a click on the page outside
-/// the menu's panel closes the menu as Esc does and runs nothing else.
+/// the menu closes it as Esc does and runs nothing else. On a conversation the menu rides in the
+/// list under the input, so the entry rows and the page outside them are read there; the head is
+/// read on the bots list page, which keeps the docked panel.
 #[test]
 fn tx_26_a_click_on_a_menu_entry_runs_it_through_its_confirm_line() {
+    // The bots list page keeps the docked panel, whose head names no entry.
+    let mut panel_page = routines_state();
+    panel_page.list_open = true;
+    panel_page.mouse = true;
+    press(&mut panel_page, Key::Ctrl('p'));
+    let frame = draw(&panel_page, 80, 24);
+    let (column, head) = cell_of(&frame, 0, "Commands");
+    click(&mut panel_page, column + 2, head);
+    assert!(panel_page.palette.is_some(), "the head closed the menu");
+
     for cols in [80u16, 100, 120, 140] {
         let mut state = routines_state();
         state.size = Size { cols, rows: 30 };
         state.mouse = true;
         press(&mut state, Key::Char('/'));
         let frame = draw(&state, cols, 30);
-        let (column, head) = cell_of(&frame, 0, "Commands");
-        click(&mut state, column + 2, head);
-        assert!(state.palette.is_some(), "{cols}: the head closed the menu");
-        // The menu docks from the top row, so the page outside it is the input row below it. A
-        // click there closes the menu as Esc does and runs nothing else: no entry, no caret move.
-        let (column, input) = cell_of(&frame, 0, " ❯ ");
+        // The list rides under the input, so the page outside it starts at the input row above
+        // it. A click there closes the menu as Esc does and runs nothing else: no entry, no caret
+        // move.
+        let (column, input) = cell_of(&frame, 0, " \u{276f} ");
         let caret = state.chat_view.caret;
         let effects = click(&mut state, column, input);
         assert!(
@@ -2937,8 +3659,7 @@ fn tx_26_a_click_on_a_menu_entry_runs_it_through_its_confirm_line() {
         // Reopen the menu for the entry clicks below.
         press(&mut state, Key::Char('/'));
         let frame = draw(&state, cols, 30);
-        let (_, head) = cell_of(&frame, 0, "Commands");
-        let (column, pause) = cell_of(&frame, usize::from(head), "pause");
+        let (column, pause) = cell_of(&frame, 0, "pause");
         let effects = click(&mut state, column, pause);
         let confirm = state
             .palette
@@ -2954,8 +3675,11 @@ fn tx_26_a_click_on_a_menu_entry_runs_it_through_its_confirm_line() {
                 .any(|effect| matches!(effect, Effect::Verb { .. })),
             "{cols}: the click sent the verb past its confirm line"
         );
-        // An entry click waits while the confirm line is drawn, as the arrows do.
-        click(&mut state, column, pause + 1);
+        // A click on the question's own row waits while the confirm line is drawn, as the arrows
+        // do.
+        let frame = draw(&state, cols, 30);
+        let (column, question) = cell_of(&frame, 0, "Pause digest?");
+        click(&mut state, column, question);
         assert!(matches!(
             state
                 .palette
@@ -3020,10 +3744,9 @@ fn tx_26_a_click_outside_the_menu_during_a_confirm_leaves_the_question() {
         state.chat_view.draft = "half a thought".to_string();
         state.chat_view.caret = 4;
         let frame = draw(&state, cols, rows);
-        let (_, head) = cell_of(&frame, 0, "Commands");
-        // The entry row stands under the filter line, which itself holds the typed word.
-        let (_, filter_row) = cell_of(&frame, usize::from(head), "/pause");
-        let (column, pause) = cell_of(&frame, usize::from(filter_row) + 1, "pause");
+        // The input row holds the typed word, and the entry row stands in the list under it.
+        let (_, input) = cell_of(&frame, 0, "\u{276f} /pause");
+        let (column, pause) = cell_of(&frame, usize::from(input) + 1, "pause");
         click(&mut state, column, pause);
         assert!(
             matches!(
@@ -3959,8 +4682,8 @@ fn open_question_draws_one_selection_mark_in_the_view_in_sight() {
 }
 
 /// Alt+N selects the next bot that needs you in the list's rank order, shows its page and opens
-/// its question's card, whose cursor marks the reply an arrow selects. A second press
-/// walks on to the next waiting bot.
+/// its question on the page's question screen, where an arrow chooses a reply and the send line
+/// names what Enter would send. A second press walks on to the next waiting bot.
 #[test]
 fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     let mut state = waiting_desk();
@@ -3980,12 +4703,23 @@ fn alt_n_selects_the_next_waiting_bot_with_the_cursor_on_its_card() {
     assert_eq!(state.zone, bots_tui::state::Zone::Pane);
     assert_eq!(state.chat_view.bot, Some(BotId("gamma".to_string())));
     assert!(state.overlay_view.on_card);
-    // An arrow rests the cursor on the first row, so its mark names what Enter would send.
-    press(&mut state, Key::Down);
+    // The screen lists the replies with their numbers while none is chosen.
     let drawn = draw(&state, 120, 40).join("\n");
     assert!(drawn.contains("Question i1?"), "{drawn}");
-    assert!(drawn.contains("❯ 1  email"), "{drawn}");
+    assert!(drawn.contains("1  email"), "{drawn}");
     assert!(drawn.contains("2  chat"), "{drawn}");
+    // An arrow chooses the first reply: the options fold into one send line whose mark names
+    // what Enter would send.
+    press(&mut state, Key::Down);
+    assert_eq!(
+        state.card.as_ref().and_then(|card| card.chosen_number()),
+        Some(1),
+        "the arrow chose no first reply"
+    );
+    let drawn = draw(&state, 120, 40).join("\n");
+    assert!(drawn.contains("Question i1?"), "{drawn}");
+    assert!(drawn.contains("❯ email"), "{drawn}");
+    assert!(drawn.contains("Enter to send"), "{drawn}");
 
     press(&mut state, Key::Alt('n'));
     assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
@@ -4535,13 +5269,16 @@ fn a_click_on_a_card_answer_chooses_it_and_never_sends() {
 
         state.mouse = true;
         let frame = draw(&state, cols, rows);
-        let (column, row) = cell_of(&frame, 0, "No, and tell digest");
         let (q_column, q_row) = cell_of(&frame, 0, "Ship the release?");
         let mut question = state.clone();
         assert!(!sends_an_answer(&click(&mut question, q_column, q_row)));
         assert_eq!(chosen(&question), None, "{cols}x{rows}: the question chose");
 
+        // The words open under the chosen answer and the rows above it give way, so the
+        // answer's cell is read again in each frame: both clicks land on the answer itself.
         for _ in 0..2 {
+            let frame = draw(&state, cols, rows);
+            let (column, row) = cell_of(&frame, 0, "No, and tell digest");
             let effects = click(&mut state, column, row);
             assert!(!sends_an_answer(&effects), "{cols}x{rows}: a click sent");
             assert_eq!(chosen(&state), Some(3), "{cols}x{rows}");
@@ -4684,6 +5421,41 @@ fn the_typing_footer_keeps_tab_bots_on_a_narrow_bar() {
             words,
             "{cols}: the words did not survive the way off the card"
         );
+    }
+}
+
+/// One approval permission of `digest`: a short command in a checkout with a standing offer,
+/// as the inbox read carries it, so its yes opens once the command and its place are drawn.
+fn approval_item() -> InboxItem {
+    InboxItem {
+        id: ItemId("p1".to_string()),
+        bot_id: "digest".to_string(),
+        question: "Delete last year's build folders?".to_string(),
+        state: ItemState::Open,
+        at: "2026-11-25T21:10:00.000Z".to_string(),
+        expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+        facts: bots_tui::model::QuestionFacts {
+            asks: Some("approval".to_string()),
+            asked: Some("Delete last year's build folders?".to_string()),
+            args: Some(serde_json::json!({ "command": "rm -r dist/2025-*" })),
+            masked: Some(false),
+            command_kinds: Some(vec!["delete".to_string()]),
+            kind_shown: Some("delete".to_string()),
+            runs_in: Some(bots_tui::model::Whereabouts {
+                kind: "checkout".to_string(),
+                path: "~/code/shop".to_string(),
+                branch: None,
+            }),
+            standing: Some(bots_tui::model::StandingOffer {
+                offer: true,
+                kind: Some("delete".to_string()),
+                covers: Some("action".to_string()),
+                max_hours: Some(24),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+        ..InboxItem::default()
     }
 }
 

@@ -1,7 +1,7 @@
 ---
 title: "BOT-175 -- The menu's rename entry renames the conversation on screen and Esc cancels"
 description: "This scenario proves that the command menu's `rename` entry opens a title prompt, that `Enter` renames the conversation through the CLI and the fields panel's title row follows, that `Esc` closes the prompt with nothing run, and that the entry stands in the menu with its own words."
-version: 1.0.10.0
+version: 1.0.11.0
 ---
 
 # BOT-175 -- The menu's rename entry renames the conversation on screen and Esc cancels
@@ -22,11 +22,11 @@ Renaming a session from the screen saves a trip to the CLI. If the prompt ran on
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove `Renamed to Release notes` shows, the fields panel's `title` row reads `Release notes`, the CLI list agrees, a cancelled rename changes nothing, a paste fills the prompt as one line, and a click on another bot while the prompt is open leaves the chat where it was.
+- Objective: Prove `Renamed to Release notes` shows, the fields panel's `title` row reads `Release notes`, the CLI list agrees, a cancelled rename changes nothing, a paste fills the prompt as one line, and that `Tab` and a click while the prompt holds the keys leave the chat where it was.
 - Real user request: `Let me rename this chat from the screen.`
 - Prompt: `Let me rename this chat from the screen.`
 - Expected execution process: build the world, send one CLI message, open the screen, rename, cancel a second rename, read the CLI list, exit, remove the world.
-- Expected signals: the menu row `rename  rename the conversation on screen`, a `title:` prompt row, `Renamed to Release notes`, the fields panel's `title` row reading `Release notes`, `title: Paste notes_` after a paste, the page still on `helper` after a click on `hal`, and a list line ending `  Release notes`.
+- Expected signals: the menu row `rename  rename the conversation on screen`, a `title:` prompt row, `Renamed to Release notes`, the fields panel's `title` row reading `Release notes`, `title: Paste notes_` after a paste, the page still on `helper` after `Tab` and a click while the prompt holds the keys, and a list line ending `  Release notes`.
 - Desired user-visible outcome: the operator renames a session in place.
 - Pass/fail: PASS if the rename lands, the title row follows and the cancel runs nothing. FAIL if the rename does not land, the title row keeps the old title, or `Esc` renames.
 
@@ -102,8 +102,8 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 2 -- the prompt opens and renames
 
-- Action: press `Ctrl+P`, type `rename`, press `Enter` and copy the row above the composer. Type `Release notes`, copy the row again, then press `Enter` and copy the status bar. Press `Ctrl+P`, type `fields`, press `Enter` and copy the fields panel. Press `Esc` to close it.
-- Expected: the row reads `title: _ · Enter rename · Esc cancel`, then `title: Release notes_ · Enter rename · Esc cancel`. After `Enter` the row is gone, the status bar reads `Renamed to Release notes`, and within a few seconds the fields panel's `title` row reads `Release notes`.
+- Action: press `Ctrl+P`, type `rename`, press `Enter` and copy the row above the composer. Type `Release notes`, copy the row again, then press `Enter` and copy the first footer line. Press `Ctrl+P`, type `fields`, press `Enter` and copy the fields panel. Press `Esc` to close it.
+- Expected: the row reads `title: _ · Enter rename · Esc cancel`, then `title: Release notes_ · Enter rename · Esc cancel`. After `Enter` the row is gone, the first footer line reads `Renamed to Release notes`, and within a few seconds the fields panel's `title` row reads `Release notes`.
 
 ### Turn 3 -- Esc cancels
 
@@ -115,10 +115,10 @@ cd / && rm -rf "$W" && unset -f bot
 - Action: open the prompt again from the menu, then paste a two-line text: in tmux, `set-buffer` with the text `Paste` and `notes` on two lines, then `paste-buffer -p -t run`. Copy the row above the composer, then press `Esc`.
 - Expected: the row reads `title: Paste notes_ · Enter rename · Esc cancel`, the two lines joined by one space, and nothing goes into the message line. After `Esc` the row is gone.
 
-### Turn 5 -- a click on another bot leaves the prompt on the conversation shown
+### Turn 5 -- Tab and a click leave the prompt on the conversation shown
 
-- Action: open the prompt again from the menu and type `Kept`. Find the cell where `hal` starts in the bots column on the last capture (1-based column and row), and click it with the terminal's own mouse bytes: a press then a release, `1b 5b 3c 30 3b <column digits> 3b <row digits> 4d` and the same with `6d`, each digit as its hex byte, so column 7 row 6 is `send-keys -H 1b 5b 3c 30 3b 37 3b 36 4d 1b 5b 3c 30 3b 37 3b 36 6d`. Copy the screen and press `Esc`. Open the fields from the menu and copy them.
-- Expected: the shown tab still names `helper`, so the chat did not move to `hal`, and the prompt row still reads `title: Kept_ · Enter rename · Esc cancel`. After `Esc` nothing was renamed: the fields' `conversation` row reads `pb-chat` and the `title` row reads `Release notes`.
+- Action: open the prompt again from the menu and type `Kept`. Press `Tab` once and copy the screen, then click a cell of the page's own rows with the terminal's own mouse bytes: a press then a release, `1b 5b 3c 30 3b <column digits> 3b <row digits> 4d` and the same with `6d`, each digit as its hex byte, so column 7 row 6 is `send-keys -H 1b 5b 3c 30 3b 37 3b 36 4d 1b 5b 3c 30 3b 37 3b 36 6d`. Copy the screen and press `Esc` once, which closes the prompt with nothing asked; a second `Esc` on the page at rest would open the bots list over it, so press `Esc` once only. Open the fields from the menu and copy them.
+- Expected: `Tab` does nothing while the prompt holds the keys. No bots list opens over the prompt and the prompt row still reads `title: Kept_ · Enter rename · Esc cancel`, because the prompt takes every key but `Ctrl+D`, `Ctrl+L` and `Ctrl+Z`, which pass through to the screen. The click on the page's rows reaches nothing either: with the prompt open the click path skips the page's own rows and no list is open to hit, so the page still shows `helper` and the prompt row still reads `title: Kept_ · Enter rename · Esc cancel`. After `Esc` nothing was renamed: the fields' `conversation` row reads `pb-chat` and the `title` row reads `Release notes`.
 
 ### Turn 6 -- the CLI agrees
 
@@ -131,11 +131,11 @@ cd / && rm -rf "$W" && unset -f bot
 - The prompt row, `Renamed to Release notes`, and the fields panel's `title` row `Release notes`.
 - `Esc` renames nothing and the CLI list ends `  Release notes`.
 - A paste reads `title: Paste notes_`.
-- A bots-column click with the prompt open leaves the chat on `helper` and the prompt on `Kept`.
+- `Tab` and a click with the prompt open leave the chat on `helper` and the prompt on `Kept`.
 
 ### Evidence
 
-Copy the menu row, the prompt row at turns 2, 4 and 5, the toast, the fields panel each time it is opened and the CLI lists. Name the variant.
+Copy the menu row, the prompt row at turns 2, 4 and 5, the toast on the first footer line, the fields panel each time it is opened and the CLI lists. Name the variant.
 
 ### Pass / Fail
 
@@ -145,7 +145,7 @@ Copy the menu row, the prompt row at turns 2, 4 and 5, the toast, the fields pan
 
 ### Failure Triage
 
-1. The menu lists no `rename`: no bot is shown. Pick `helper` in the bots panel first.
+1. The menu lists no `rename`: no bot is shown. Pick `helper` in the bots list first.
 2. The toast shows and the title does not follow: the list read after the rename failed. Run `"$W/pbots" chat pb-chat --list --json`.
 3. A click does nothing at any time: the screen was opened with `--no-mouse`, under `TERM=dumb` or with a stdin or stdout that is not a terminal, or the bytes name the wrong cell; the column and row are 1-based.
 
@@ -164,7 +164,8 @@ Copy the menu row, the prompt row at turns 2, 4 and 5, the toast, the fields pan
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `list_owed_conversations`, `open_rename`, `rename_key` and `on_renamed` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | `list_owed_conversations`, `open_rename`, `rename_key` and `on_renamed`: the prompt takes every key but `Ctrl+D`, `Ctrl+L` and `Ctrl+Z` |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/mod.rs` | The key path that runs `rename_key` first while the prompt is open, and the click path whose `uncovered` gate skips the page's rows while it is |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/palette.rs` | The menu's `rename` and `fields` entries |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/cli/write.rs` | `rename` |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |

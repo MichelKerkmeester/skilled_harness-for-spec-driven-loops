@@ -9,15 +9,19 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use super::groups::{call_rows, never_folds, page_rows, CallRow, PageRow};
 use super::talk::{spoken_words, thought_words};
-use super::{chat_window_rows, page_form, page_holds_card, text_column, PageForm};
+use super::{
+    chat_window_rows, page_form, page_holds_card, step_column, working_line_stands, PageForm,
+};
 use crate::layout::live::{
-    earlier_lines, has_clock, is_boxed, step_rows_within, verb_column, whole_words, window_fold,
+    earlier_lines, has_clock, step_rows_within, verb_column, whole_words, window_fold,
 };
 use crate::state::{working_run, Fold, RunStep, State, StepLine, StepLineKind};
 use crate::style::metrics::TITLE_ROW_FROM_ROWS;
 use crate::text::words::not_shown;
 use crate::text::{printable, wrap};
+use std::collections::BTreeSet;
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES AND CONSTANTS
@@ -27,9 +31,9 @@ use crate::text::{printable, wrap};
 const BLOCK_STEPS: usize = 4;
 const BLOCK_STEPS_NARROW: usize = 3;
 
-/// The rows of a window the whole form leaves to others: the head of the run, and the count of the
-/// lines above a cut window with the blank under it.
-const ROWS_AROUND: usize = 3;
+/// The rows of a window the whole form leaves to others: the count of the lines above a cut window
+/// with the blank under it. The head of the run takes one more where the page draws it.
+const ROWS_AROUND: usize = 2;
 
 /// The rows the newest thought keeps under steps that could fill the window: its last lines, the
 /// count of the ones above them and the blank under it.
@@ -48,17 +52,22 @@ const FOLDED_THOUGHT: &str = "Thinking...";
 /// One row of the run at work.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BlockRow<'a> {
-    /// The step the row belongs to, or leads to where it is about the block itself.
+    /// The step the row belongs to, or leads to where it is about the block itself. On the one
+    /// line of a row of calls, the first call of the row.
     pub step: &'a RunStep,
     /// Whether the row is about the block rather than one of its steps: how many steps it leaves
-    /// out, or the blank over its first box.
+    /// out.
     pub about: bool,
     /// In a small window what was thought or said, absent on a step that is neither.
     pub words: Option<String>,
     /// Whether the row goes on with the thought of the one above in a small window.
     pub continued: bool,
-    /// The row as a window with room draws it, absent in a small one.
+    /// The row as a window with room draws it, absent in a small one and on the one line of a
+    /// row of calls.
     pub line: Option<StepLine>,
+    /// The calls this row is the one line of, where a row of calls folds: two or more read as
+    /// their sentence, one as its own line. Absent on every other row.
+    pub calls: Option<Vec<&'a RunStep>>,
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -75,7 +84,7 @@ pub fn block_rows(state: &State, width: usize) -> Vec<BlockRow<'_>> {
     if !working || steps.bot != state.chat_view.bot {
         return Vec::new();
     }
-    let fold = window_fold(state);
+    let fold = talk_fold(state);
     // An open question needs the rows more than the steps that led to it.
     match fold.boxed && !page_holds_card(state) {
         true => whole_rows(state, width, fold),
@@ -83,13 +92,25 @@ pub fn block_rows(state: &State, width: usize) -> Vec<BlockRow<'_>> {
     }
 }
 
-/// The columns a tool's step is laid out in: all of them where its clock time has a column, which
-/// is then the indent of the page, and the ones after that indent elsewhere.
-pub fn step_cells(state: &State, width: usize) -> u16 {
+/// The columns a step of the talk is laid out in. Where the width carries a clock column the step
+/// is laid out with it — the 7 cells the page drops again when it draws the row, less the one
+/// blank the page puts in front — and elsewhere one cell narrower than the page, for that blank.
+pub fn step_cells(width: usize) -> u16 {
     let cells = u16::try_from(width).unwrap_or(u16::MAX);
     match has_clock(cells) {
-        true => cells,
-        false => cells.saturating_sub(u16::try_from(text_column(state)).unwrap_or(0)),
+        true => cells.saturating_add(6),
+        false => cells.saturating_sub(1),
+    }
+}
+
+/// The form the talk gives its steps: the window's fold with the air of a box off and its loose
+/// rows off, since no box stands on the page and the blank rows of a gone box would only part the
+/// steps. The steps view keeps its own fold.
+pub fn talk_fold(state: &State) -> Fold {
+    Fold {
+        air: false,
+        loose: false,
+        ..window_fold(state)
     }
 }
 
@@ -98,27 +119,69 @@ pub fn is_spoken(step: &RunStep) -> bool {
     matches!(step.record.record.as_str(), "thinking" | "say")
 }
 
-/// A step and the rows the block draws of it.
-type Drawn<'a> = (&'a RunStep, Vec<StepLine>);
+/// A unit of the block and the rows the block draws of it.
+type Drawn<'a> = (PageRow<'a>, Vec<UnitRow<'a>>);
 
-/// The newest steps that fit the window, under the count of the ones that do not. A step that
+/// One row a unit draws: a laid-out line of a step, or the one line of a row of calls.
+#[derive(Clone, Debug)]
+enum UnitRow<'a> {
+    /// A laid-out row of this step.
+    Line(&'a RunStep, StepLine),
+    /// The one line of these calls: their sentence where there are two or more, the own line of
+    /// the one call where there is one.
+    Calls(Vec<&'a RunStep>),
+}
+
+impl<'a> UnitRow<'a> {
+    /// Whether the row is a blank that sets a step apart.
+    fn is_blank(&self) -> bool {
+        matches!(self, UnitRow::Line(_, line) if line.is_blank())
+    }
+
+    /// Whether the row is the head of its unit: the one line of a row of calls, or a head row.
+    fn is_head(&self) -> bool {
+        match self {
+            UnitRow::Calls(_) => true,
+            UnitRow::Line(_, line) => line.kind == StepLineKind::Head,
+        }
+    }
+}
+
+/// The step a unit's rows belong to where one step must be named: the first call of a row.
+fn unit_step<'a>(unit: &PageRow<'a>) -> &'a RunStep {
+    match unit {
+        PageRow::Calls(calls) => calls[0],
+        PageRow::Step(step) => step,
+    }
+}
+
+/// The newest units that fit the window, under the count of the ones that do not. A step that
 /// failed is named there, since a newer thought may speak of it.
 fn whole_rows(state: &State, width: usize, fold: Fold) -> Vec<BlockRow<'_>> {
-    let room = chat_window_rows(state).saturating_sub(ROWS_AROUND).max(1);
+    let head_drawn = !(working_line_stands(state) && state.steps.run_id.is_some());
+    let around = ROWS_AROUND + usize::from(head_drawn);
+    let room = chat_window_rows(state).saturating_sub(around).max(1);
     let steps = || state.steps.steps.iter().filter(|step| in_whole_block(step));
-    let mut block = newest_steps(state, width, fold, room);
-    if block.len() < steps().count() && room > 1 {
-        let beside_count = newest_steps(state, width, fold, room - 1);
-        // The end of a finished tool says more than a count, so it keeps the row they both need.
-        if box_rows(&beside_count, fold) >= box_rows(&block, fold) {
+    let shown =
+        |block: &[Drawn]| -> usize { block.iter().map(|(unit, _)| unit.numbers().len()).sum() };
+    let mut block = newest_units(state, width, fold, room);
+    if shown(&block) < steps().count() && room > 1 {
+        let beside_count = newest_units(state, width, fold, room - 1);
+        // The changed lines of a finished edit say more than a count, so they keep the row they
+        // both need.
+        if finished_rows(&beside_count) >= finished_rows(&block) {
             block = beside_count;
         }
     }
     let rows_of_block = block.iter().map(|(_, rows)| rows.len()).sum::<usize>();
-    let left_out = |step: &&RunStep| block.iter().all(|(shown, _)| shown.number != step.number);
-    let gone: Vec<&RunStep> = steps().filter(left_out).collect();
+    let shown: BTreeSet<u64> = block.iter().flat_map(|(unit, _)| unit.numbers()).collect();
+    let gone: Vec<&RunStep> = steps()
+        .filter(|step| !shown.contains(&step.number))
+        .collect();
     let mut about = Vec::new();
-    if let Some(newest) = gone.last().filter(|_| rows_of_block < room) {
+    // A block that fills the room exactly has no row to give. One that runs past it scrolls, so the
+    // count costs nothing there.
+    if let Some(newest) = gone.last().filter(|_| rows_of_block != room) {
         let failed = gone.iter();
         let failed = failed.filter(|step| step.record.state.as_deref() == Some("failed"));
         // The store lets the oldest steps of a long run go, and those are not shown either.
@@ -130,63 +193,139 @@ fn whole_rows(state: &State, width: usize, fold: Fold) -> Vec<BlockRow<'_>> {
         }
         about.push((*newest, StepLine::new(StepLineKind::More, words)));
     }
-    let taken = about.len() + rows_of_block;
-    if let Some((first, _)) = block.first().filter(|_| taken < room) {
-        if is_boxed(&first.record, fold) {
-            about.push((*first, StepLine::new(StepLineKind::Body, "")));
+    let mut out = Vec::new();
+    for (step, line) in about {
+        out.push(BlockRow {
+            step,
+            about: true,
+            words: None,
+            continued: false,
+            line: Some(line),
+            calls: None,
+        });
+    }
+    // One blank row sets the first step apart from what stands above it: the run's head row, or
+    // the count of the steps left out. Where neither stands, the page's own blank above the block
+    // does it instead. A window without a row to spare keeps the step and gives up the blank.
+    let blank_fits = out.len() + rows_of_block < room;
+    if !block.is_empty() && blank_fits && (head_drawn || !out.is_empty()) {
+        out.push(BlockRow {
+            step: unit_step(&block[0].0),
+            about: true,
+            words: None,
+            continued: false,
+            line: Some(StepLine::new(StepLineKind::Body, "")),
+            calls: None,
+        });
+    }
+    for (_, rows) in block {
+        for row in rows {
+            let (step, line, calls) = match row {
+                UnitRow::Calls(calls) => (calls[0], None, Some(calls)),
+                UnitRow::Line(step, line) => (step, Some(line), None),
+            };
+            out.push(BlockRow {
+                step,
+                about: false,
+                words: None,
+                continued: false,
+                line,
+                calls,
+            });
         }
     }
-    let row = |step, about, line| BlockRow {
-        step,
-        about,
-        words: None,
-        continued: false,
-        line: Some(line),
+    out
+}
+
+/// The rows of the newest unit of a block where that is a finished tool that never folds, and
+/// none elsewhere: its changed lines say more than a count does.
+fn finished_rows(block: &[Drawn]) -> usize {
+    let Some((PageRow::Step(step), rows)) = block.last() else {
+        return 0;
     };
-    let about = about.into_iter().map(|(step, line)| row(step, true, line));
-    let steps = block.into_iter();
-    let steps = steps.flat_map(|(step, rows)| rows.into_iter().map(move |line| (step, line)));
-    about
-        .chain(steps.map(|(step, line)| row(step, false, line)))
-        .collect()
+    match never_folds(&step.record) && step.record.state.as_deref() != Some("running") {
+        true => rows.len(),
+        false => 0,
+    }
 }
 
-/// Whether a step is a tool in a box that has ended.
-fn is_finished_box(step: &RunStep, fold: Fold) -> bool {
-    is_boxed(&step.record, fold) && step.record.state.as_deref() != Some("running")
-}
-
-/// The rows of the newest step of a block where that is a finished tool, and none elsewhere.
-fn box_rows(block: &[Drawn], fold: Fold) -> usize {
-    let newest = block.last();
-    let finished = newest.filter(|(step, _)| is_finished_box(step, fold));
-    finished.map_or(0, |(_, rows)| rows.len())
-}
-
-/// The newest steps that fit `room` rows, oldest first. The newest thought says why the steps after
-/// it are taken, so it stands before any of them but a finished tool that is the newest step. That
-/// one keeps all its rows where they fit, since they say how it ended, and the thought ends in the
-/// rows it leaves or goes where they are too few for a line of it. A step after the thought that
-/// finds no room for all its rows keeps its first one, and once one finds no room for that either
-/// the others up to the thought go.
-fn newest_steps(state: &State, width: usize, fold: Fold, room: usize) -> Vec<Drawn<'_>> {
-    let steps = state.steps.steps.iter().rev();
-    let drawn = || steps.clone().filter(|step| in_whole_block(step));
-    let thought = drawn().find(|step| step.record.record == "thinking");
-    let finished = drawn().find(|step| is_finished_box(step, fold));
-    let finished = finished.map(|step| step.number);
-    let rows_of = |step: &RunStep| match is_spoken(step) {
-        true => spoken_rows(state, step, width),
-        false => step_rows_within(step, false, step_cells(state, width), fold, false),
+/// The newest units that fit `room` rows, oldest first. The newest thought says why the units
+/// after it are taken, so it stands before any of them but a finished tool that never folds.
+/// That one keeps all its rows where they fit, since they say how it ended, and the thought ends
+/// in the rows it leaves or goes where they are too few for a line of it. A unit after the
+/// thought that finds no room for all its rows keeps its first one — a row of calls its sentence
+/// alone, speech its first line — and a tool that never folds is left out whole rather than cut,
+/// since its changed lines must not hide. Once one finds no room for that either, the others up
+/// to the thought go.
+fn newest_units<'a>(state: &'a State, width: usize, fold: Fold, room: usize) -> Vec<Drawn<'a>> {
+    let units: Vec<PageRow<'a>> =
+        page_rows(state.steps.steps.iter().filter(|step| in_whole_block(step)));
+    let thought = units.iter().rev().find_map(|unit| match unit {
+        PageRow::Step(step) if step.record.record == "thinking" => Some(*step),
+        _ => None,
+    });
+    let finished = units.iter().rev().find_map(|unit| match unit {
+        PageRow::Step(step)
+            if never_folds(&step.record) && step.record.state.as_deref() != Some("running") =>
+        {
+            Some(step.number)
+        }
+        _ => None,
+    });
+    let thought_rows: Vec<StepLine> = thought
+        .map(|step| spoken_rows(state, step, width))
+        .unwrap_or_default();
+    let cells = step_cells(width);
+    let run_id = state.steps.run_id.as_deref().unwrap_or_default();
+    let rows_of = |unit: &PageRow<'a>| -> Vec<UnitRow<'a>> {
+        match unit {
+            PageRow::Step(step) => {
+                let step = *step;
+                let lines = match is_spoken(step) {
+                    true => spoken_rows(state, step, width),
+                    false => {
+                        let open = step.record.record == "tool"
+                            && state.steps.is_tool_open(run_id, step.number);
+                        step_rows_within(step, open, cells, fold, false)
+                    }
+                };
+                lines
+                    .into_iter()
+                    .map(|line| UnitRow::Line(step, line))
+                    .collect()
+            }
+            PageRow::Calls(calls) => {
+                let mut rows: Vec<UnitRow<'a>> = call_rows(
+                    calls,
+                    |call| state.steps.is_tool_open(run_id, call.number),
+                    |call| step_rows_within(call, true, cells, fold, false),
+                )
+                .into_iter()
+                .map(|row| match row {
+                    CallRow::Line(calls) => UnitRow::Calls(calls),
+                    CallRow::Output(call, line) => UnitRow::Line(call, line),
+                })
+                .collect();
+                // Every unit ends with the blank that sets it apart from the next, as a step's
+                // own rows do; the newest unit's blank is dropped below, where nothing follows.
+                if !rows.last().is_some_and(UnitRow::is_blank) {
+                    rows.push(UnitRow::Line(
+                        calls[calls.len() - 1],
+                        StepLine::new(StepLineKind::Body, ""),
+                    ));
+                }
+                rows
+            }
+        }
     };
-    let thought_rows = thought.map(rows_of).unwrap_or_default();
     let mut thought_to_come = thought.is_some();
-    let mut block: Vec<Drawn> = Vec::new();
+    let mut block: Vec<Drawn<'a>> = Vec::new();
     let mut taken = 0;
     let mut first_rows = false;
     let mut full = false;
-    for step in drawn() {
-        let is_thought = thought.is_some_and(|thought| thought.number == step.number);
+    for unit in units.iter().rev() {
+        let is_thought = matches!(unit, PageRow::Step(step) if thought.is_some_and(|thought| thought.number == step.number));
+        let is_finished = matches!(unit, PageRow::Step(step) if finished == Some(step.number));
         thought_to_come &= !is_thought;
         if first_rows && !thought_to_come && !is_thought {
             break;
@@ -194,18 +333,15 @@ fn newest_steps(state: &State, width: usize, fold: Fold, room: usize) -> Vec<Dra
         if full && !is_thought {
             continue;
         }
-        let mut rows = match is_thought {
-            true => thought_rows.clone(),
-            false => rows_of(step),
-        };
+        let mut rows = rows_of(unit);
         let newest = block.is_empty();
-        if newest && rows.last().is_some_and(StepLine::is_blank) {
-            // Nothing stands below the newest step to be set apart from.
+        if newest && rows.last().is_some_and(UnitRow::is_blank) {
+            // Nothing stands below the newest unit to be set apart from.
             rows.pop();
         }
         let left = room.saturating_sub(taken);
-        // What the thought keeps for itself of the rows this step finds.
-        let kept = match finished == Some(step.number) {
+        // What the thought keeps for itself of the rows this unit finds.
+        let kept = match is_finished {
             _ if !thought_to_come => 0,
             true if newest && rows.len() <= left => 0,
             true => FEWEST_THOUGHT_ROWS.min(room / 2),
@@ -213,28 +349,31 @@ fn newest_steps(state: &State, width: usize, fold: Fold, room: usize) -> Vec<Dra
             false => left,
         };
         let kept = kept.min(thought_rows.len()).min(left);
-        let kept = match says_nothing(kept, &thought_rows) {
+        let kept = match says_nothing(kept, thought_rows.len()) {
             true => 0,
             false => kept,
         };
         let left = left - kept;
-        if is_thought && !newest && says_nothing(left, &rows) {
+        if is_thought && !newest && says_nothing(left, rows.len()) {
             break;
         }
         first_rows |= rows.len() > left && !is_thought;
-        if is_thought || (newest && is_spoken(step)) {
+        let spoken_unit = matches!(unit, PageRow::Step(step) if is_spoken(step));
+        if is_thought || (newest && spoken_unit) {
             rows = last_rows(rows, left);
         } else if first_rows {
             if !thought_to_come && !newest {
                 break;
             }
-            rows = first_row(step, rows, fold);
-            if newest && rows.len() > left {
-                rows.retain(|row| row.kind == StepLineKind::Head);
-            }
+            // The newest unit stands whole where it never folds, even past the room: the page
+            // scrolls over it, so a change never hides.
+            rows = first_row(unit, rows);
             if !newest {
-                // Without the blank row under it a box would read as one with the next.
-                rows.push(StepLine::new(StepLineKind::Body, ""));
+                // Without a blank row under it a cut unit would read as one with the next.
+                rows.push(UnitRow::Line(
+                    unit_step(unit),
+                    StepLine::new(StepLineKind::Body, ""),
+                ));
                 if left < rows.len() {
                     full = true;
                     continue;
@@ -242,30 +381,39 @@ fn newest_steps(state: &State, width: usize, fold: Fold, room: usize) -> Vec<Dra
             }
         }
         taken += rows.len();
-        block.push((step, rows));
+        block.push((unit.clone(), rows));
     }
     block.reverse();
     block
 }
 
 /// Whether this many rows would hold no line of a thought: only its count, or nothing.
-fn says_nothing(room: usize, thought: &[StepLine]) -> bool {
-    room < thought.len().min(FEWEST_THOUGHT_ROWS)
+fn says_nothing(room: usize, lines: usize) -> bool {
+    room < lines.min(FEWEST_THOUGHT_ROWS)
 }
 
-/// A step in one row, in a box with the blank rows every box of the frame has. Speech keeps its
-/// first line, since its mark alone would say nothing.
-fn first_row(step: &RunStep, mut rows: Vec<StepLine>, fold: Fold) -> Vec<StepLine> {
-    if is_spoken(step) {
-        let words = spoken_words(step.record.text.as_deref().unwrap_or_default());
-        return vec![StepLine::new(StepLineKind::Head, words)];
+/// A unit in one row where the window has no room for all of it. Speech keeps its first line,
+/// since its mark alone would say nothing, and a row of calls keeps its sentence. A tool that
+/// never folds is not cut at all: its changed lines must not hide, so where they do not fit the
+/// unit is left out whole.
+fn first_row<'a>(unit: &PageRow<'a>, rows: Vec<UnitRow<'a>>) -> Vec<UnitRow<'a>> {
+    match unit {
+        PageRow::Step(step) => {
+            let step = *step;
+            match (is_spoken(step), never_folds(&step.record)) {
+                (true, _) => {
+                    let words = spoken_words(step.record.text.as_deref().unwrap_or_default());
+                    vec![UnitRow::Line(
+                        step,
+                        StepLine::new(StepLineKind::Head, words),
+                    )]
+                }
+                (false, true) => rows,
+                (false, false) => rows.into_iter().filter(UnitRow::is_head).collect(),
+            }
+        }
+        PageRow::Calls(calls) => vec![UnitRow::Calls(calls.clone())],
     }
-    rows.retain(|row| row.kind == StepLineKind::Head);
-    if fold.air && !fold.flat && is_boxed(&step.record, fold) {
-        rows.insert(0, StepLine::new(StepLineKind::Air, ""));
-        rows.push(StepLine::new(StepLineKind::Air, ""));
-    }
-    rows
 }
 
 /// The rows of a thought or of speech, whole or as the one line a click folded a thought to, and
@@ -274,7 +422,7 @@ fn spoken_rows(state: &State, step: &RunStep, width: usize) -> Vec<StepLine> {
     let mut rows = match state.steps.folded.contains(&step.number) {
         true => vec![StepLine::new(StepLineKind::Head, FOLDED_THOUGHT)],
         false => {
-            let taken = text_column(state) + MARK_CELLS;
+            let taken = step_column() + MARK_CELLS;
             whole_words(&step.record, width.saturating_sub(taken).max(1))
         }
     };
@@ -282,9 +430,30 @@ fn spoken_rows(state: &State, step: &RunStep, width: usize) -> Vec<StepLine> {
     rows
 }
 
+/// The end of a unit's rows in `room` rows, under the count of the rows that stand above it. Only
+/// speech is cut to its end, so every row is a laid-out line of the one step. A text that fits
+/// stays whole.
+fn last_rows<'a>(rows: Vec<UnitRow<'a>>, room: usize) -> Vec<UnitRow<'a>> {
+    let Some(UnitRow::Line(step, _)) = rows.first() else {
+        return rows;
+    };
+    let step = *step;
+    let lines: Vec<StepLine> = rows
+        .into_iter()
+        .filter_map(|row| match row {
+            UnitRow::Line(_, line) => Some(line),
+            UnitRow::Calls(_) => None,
+        })
+        .collect();
+    last_lines(lines, room)
+        .into_iter()
+        .map(|line| UnitRow::Line(step, line))
+        .collect()
+}
+
 /// The end of a text in `room` rows, under the count of the rows that stand above it. A text that
 /// fits stays whole.
-fn last_rows(mut rows: Vec<StepLine>, room: usize) -> Vec<StepLine> {
+fn last_lines(mut rows: Vec<StepLine>, room: usize) -> Vec<StepLine> {
     if rows.len() <= room {
         return rows;
     }
@@ -321,7 +490,7 @@ fn short_rows(state: &State, width: usize) -> Vec<BlockRow<'_>> {
     }
     block.reverse();
     let cells = u16::try_from(width).unwrap_or(u16::MAX);
-    let room = width.saturating_sub(text_column(state) + MARK_CELLS + verb_column(cells));
+    let room = width.saturating_sub(step_column() + MARK_CELLS + verb_column(cells));
     let two = wide && state.size.rows >= TITLE_ROW_FROM_ROWS;
     let mut rows = Vec::new();
     for step in block {
@@ -348,6 +517,7 @@ fn short_rows(state: &State, width: usize) -> Vec<BlockRow<'_>> {
             words: parts.next(),
             continued: false,
             line: None,
+            calls: None,
         });
         rows.extend(parts.map(|words| BlockRow {
             step,
@@ -355,6 +525,7 @@ fn short_rows(state: &State, width: usize) -> Vec<BlockRow<'_>> {
             words: Some(words),
             continued: true,
             line: None,
+            calls: None,
         }));
     }
     rows
@@ -385,5 +556,243 @@ fn in_block(step: &RunStep) -> bool {
         "task" => false,
         "thinking" => !words.trim().is_empty(),
         _ => true,
+    }
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 4. TESTS
+// ───────────────────────────────────────────────────────────────────
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ids::BotId;
+    use crate::model::{Message, TimelineEntry};
+    use crate::model::{Role, StepRecord, TimelinePayload, Transcript};
+    use crate::state::Shown;
+    use crate::style::look::{Look, Tier};
+    use crate::style::sheet::SHEET;
+    use ratatui::text::{Line, Span};
+
+    use super::super::MESSAGE_TEXT_COLUMN;
+
+    fn thinking(seq: u64, text: &str) -> StepRecord {
+        StepRecord {
+            seq,
+            record: "thinking".to_string(),
+            text: Some(text.to_string()),
+            ..StepRecord::default()
+        }
+    }
+
+    fn say(seq: u64, text: &str) -> StepRecord {
+        StepRecord {
+            seq,
+            record: "say".to_string(),
+            text: Some(text.to_string()),
+            ..StepRecord::default()
+        }
+    }
+
+    fn task(seq: u64, text: &str) -> StepRecord {
+        StepRecord {
+            seq,
+            record: "task".to_string(),
+            text: Some(text.to_string()),
+            ..StepRecord::default()
+        }
+    }
+
+    fn edit(seq: u64) -> StepRecord {
+        StepRecord {
+            seq,
+            record: "tool".to_string(),
+            kind: Some("edit".to_string()),
+            name: Some("Edit".to_string()),
+            title: Some("one.rs".to_string()),
+            state: Some("ok".to_string()),
+            files: Some(vec![crate::model::StepFile {
+                path: "one.rs".to_string(),
+                change: "update".to_string(),
+                patch: Some("@@ -1 +1 @@\n-old\n+new".to_string()),
+                cut: None,
+            }]),
+            ..StepRecord::default()
+        }
+    }
+
+    fn command(seq: u64, title: &str) -> StepRecord {
+        StepRecord {
+            seq,
+            record: "tool".to_string(),
+            kind: Some("command".to_string()),
+            name: Some("Bash".to_string()),
+            title: Some(title.to_string()),
+            state: Some("ok".to_string()),
+            output: Some("done".to_string()),
+            ..StepRecord::default()
+        }
+    }
+
+    /// The working run the block draws: a thought, two commands that fold into one row of calls,
+    /// an edit and a word said, under the operator's message.
+    fn working(height: u16) -> State {
+        let mut state = State::default();
+        state.chat_view.bot = Some(BotId("hello".to_string()));
+        state.chat.last_ok_at = Some(0);
+        state.size.rows = height;
+        state.size.cols = 120;
+        state.chat.rows = Transcript {
+            messages: vec![Message {
+                id: "m1".to_string(),
+                bot_id: "hello".to_string(),
+                role: Role::Human,
+                text: "go".to_string(),
+                at: "2026-11-25T21:00:00.000Z".to_string(),
+                run_id: None,
+                by: "ada".to_string(),
+            }],
+            ..Transcript::default()
+        };
+        state.timelines.by_bot.insert(
+            "hello".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    bot_id: "hello".to_string(),
+                    transcript: "ok".to_string(),
+                    runs: "ok".to_string(),
+                    items: "ok".to_string(),
+                    entries: vec![TimelineEntry::Run(crate::model::RunEntry {
+                        at: "2026-11-25T21:00:30.000Z".to_string(),
+                        run_id: Some("r1".to_string()),
+                        state: "working".to_string(),
+                        ..crate::model::RunEntry::default()
+                    })],
+                    ..TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
+        state.steps.run_id = Some("r1".to_string());
+        state.steps.bot = Some(BotId("hello".to_string()));
+        state
+    }
+
+    /// The column a span's words start on in a drawn line: the cells the spans before it take.
+    fn column_of(line: &Line<'static>, needle: &str) -> Option<usize> {
+        let mut at = 0;
+        for span in &line.spans {
+            if span.content.contains(needle) {
+                return Some(at);
+            }
+            at += span.width();
+        }
+        None
+    }
+
+    /// A step's mark stands on the message's mark column and its words on the message's words
+    /// column, at every width, where the width carries a clock column and where it does not.
+    #[test]
+    fn steps_stand_at_the_column_of_the_messages() {
+        let look = Look::new(&SHEET, Tier::C256, false, false);
+        for width in [120usize, 80, 40] {
+            let mut state = working(36);
+            state.steps.add(thinking(1, "hmm"));
+            state.steps.add(edit(2));
+            state.steps.add(say(3, "all done"));
+            let lines = crate::components::timeline_event::block_lines(&state, &look, width);
+            let thought = lines
+                .iter()
+                .find(|line| column_of(line, "hmm").is_some())
+                .unwrap_or_else(|| panic!("{width}: the thought draws: {lines:?}"));
+            assert_eq!(
+                column_of(thought, "hmm"),
+                Some(MESSAGE_TEXT_COLUMN),
+                "{width}: the thought's words stand on the message's column: {thought:?}"
+            );
+            assert_eq!(
+                thought.spans.first().map(Span::width),
+                Some(step_column()),
+                "{width}: the thought's mark stands on the message's mark column: {thought:?}"
+            );
+            let head = lines
+                .iter()
+                .find(|line| column_of(line, "Edit").is_some())
+                .unwrap_or_else(|| panic!("{width}: the edit's head draws: {lines:?}"));
+            assert_eq!(
+                column_of(head, "Edit"),
+                Some(MESSAGE_TEXT_COLUMN),
+                "{width}: the tool's name stands on the message's column: {head:?}"
+            );
+            assert_eq!(
+                head.spans.first().map(Span::width),
+                Some(step_column()),
+                "{width}: the tool's mark stands on the message's mark column: {head:?}"
+            );
+        }
+    }
+
+    /// One blank row stands around an edit at every height the window gives its steps room,
+    /// never two, and one blank stands between any two steps.
+    #[test]
+    fn one_blank_row_around_an_edit() {
+        for height in [24u16, 36, 48] {
+            let mut state = working(height);
+            state.steps.add(thinking(1, "hmm"));
+            state.steps.add(command(2, "make build"));
+            state.steps.add(command(3, "make test"));
+            state.steps.add(edit(4));
+            state.steps.add(say(5, "all done"));
+            let rows = block_rows(&state, 80);
+            let blank = |row: &BlockRow| row.line.as_ref().is_some_and(StepLine::is_blank);
+            assert!(
+                rows.windows(2)
+                    .all(|pair| !(blank(&pair[0]) && blank(&pair[1]))),
+                "{height}: two blank rows stand together: {rows:?}"
+            );
+            let head = rows
+                .iter()
+                .position(|row| row.step.record.kind.as_deref() == Some("edit") && !blank(row))
+                .expect("the edit draws");
+            let last = rows
+                .iter()
+                .rposition(|row| row.step.record.kind.as_deref() == Some("edit") && !blank(row))
+                .expect("the edit draws");
+            assert!(head >= 2 && last + 2 < rows.len(), "{height}: {rows:?}");
+            assert!(
+                blank(&rows[head - 1]),
+                "{height}: no blank above the edit: {rows:?}"
+            );
+            assert!(
+                !blank(&rows[head - 2]),
+                "{height}: two blanks above the edit: {rows:?}"
+            );
+            assert!(
+                blank(&rows[last + 1]),
+                "{height}: no blank under the edit: {rows:?}"
+            );
+            assert!(
+                !blank(&rows[last + 2]),
+                "{height}: two blanks under the edit: {rows:?}"
+            );
+        }
+    }
+
+    /// A task is the turn above the run, so the block leaves it out: the operator's message stands
+    /// there already, and a task that repeats it would say the same words twice.
+    #[test]
+    fn a_task_that_repeats_the_message_is_not_drawn() {
+        let mut state = working(36);
+        state.steps.add(task(1, "go"));
+        state.steps.add(thinking(2, "hmm"));
+        let rows = block_rows(&state, 80);
+        assert!(
+            rows.iter().all(|row| row.step.record.record != "task"),
+            "no task row draws: {rows:?}"
+        );
+        assert!(
+            rows.iter().any(|row| row.step.record.record == "thinking"),
+            "the thought still draws: {rows:?}"
+        );
     }
 }

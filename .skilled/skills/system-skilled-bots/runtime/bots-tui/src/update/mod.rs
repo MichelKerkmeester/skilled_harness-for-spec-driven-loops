@@ -48,12 +48,15 @@ mod attention_tests;
 
 use crate::ids::{EpochMs, Surface};
 use crate::keys::{self, Action, Context, Key};
-use crate::layout::chat::{chat_max_scroll, viewer_max};
+use crate::layout::chat::{
+    chat_lines, chat_max_scroll, chat_width, chat_window, chat_window_rows, viewer_max, ChatLine,
+};
+use crate::screens::bot_page::tool_calls_in_line;
 use crate::screens::bot_panel::Hit;
 use crate::screens::buttons::button_at;
 use crate::state::{
-    close_list, cond, context_stack, detail_open, history_preview, open_list, Armed, Button,
-    ChatMode, Effect, ExitHint, HistorySearch, Msg, NoticeKey, Size, State, Toast,
+    close_list, cond, context_stack, detail_open, history_preview, open_list, page_items, Armed,
+    Button, ChatMode, Effect, ExitHint, HistorySearch, Msg, NoticeKey, Size, State, Toast,
     TranscriptSearch, EXIT_HINT_MS, TOAST_MS,
 };
 use crate::text::draft::{byte_at, draft_byte, line_end};
@@ -69,7 +72,9 @@ use self::lists::{
     open_card, open_next_waiting, open_shown_question, refresh_now, resting_question,
     settle_owed_question, show_bot, show_bot_step, wait_for_questions,
 };
-use self::overlay::{on_overlay_action, overlay_on_paste};
+use self::overlay::{
+    bring_back_folded, fold_for_list, on_overlay_action, overlay_on_paste, toggle_fold,
+};
 use self::reads::{
     issue_fetch, issue_page_fetch, issue_preview_run_fetch, on_fetched, on_shown, refresh,
 };
@@ -708,10 +713,22 @@ pub fn action_of(state: &State, key: &Key) -> Option<Action> {
     let facts = cond(state);
     // A modified Enter binds only while typing a chat draft, so everywhere else it is the Enter a
     // terminal without the modifier would have sent.
-    keys::resolve(&stack, key, &facts).or_else(|| match key {
-        Key::ShiftEnter | Key::AltEnter => keys::resolve(&stack, &Key::Enter, &facts),
-        _ => None,
-    })
+    keys::resolve(&stack, key, &facts)
+        .or_else(|| match key {
+            Key::ShiftEnter | Key::AltEnter => keys::resolve(&stack, &Key::Enter, &facts),
+            _ => None,
+        })
+        .or_else(|| folded_key(key, &stack))
+}
+
+/// The fold key where no card holds the keys. The table binds it on an open card only, so the
+/// same key that folded a question brings it back from here, on the page and in the message box,
+/// and nowhere a layer holds the keys.
+fn folded_key(key: &Key, stack: &[Context]) -> Option<Action> {
+    if !matches!(key, Key::Ctrl(']') | Key::Ctrl('5')) {
+        return None;
+    }
+    matches!(stack.first(), Some(Context::Page | Context::Composer)).then_some(Action::FoldCard)
 }
 
 /// Turns one key press into the action it binds and applies it.
@@ -1266,13 +1283,10 @@ fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
             Target::Menu => on_shell_action(state, Action::OpenPalette),
         });
     }
-    // A queued line is sent as typed and no key edits it, so a click on it focuses the composer
-    // under it, as `Enter` at rest does, and leaves the line as it is.
+    // A click on the queued line does what its key does: the line goes back into the draft, and
+    // where that key binds nothing the click does nothing either.
     if crate::screens::bot_page::queued_at(state, &look, area, column, row) {
-        if state.chat_view.mode != ChatMode::Typing {
-            return Some(update(state, Msg::Key(Key::Enter)));
-        }
-        return Some(Vec::new());
+        return Some(update(state, Msg::Key(Key::AltUp)));
     }
     // A click in the composer focuses it, as `Enter` at rest does, and puts the caret on the clicked
     // cell, so a wide character or a wrapped row is reached the way the arrows reach it.
@@ -1311,12 +1325,138 @@ fn click_chat(state: &mut State, column: u16, row: u16) -> Option<Vec<Effect>> {
                 reads::holding_page(state, |state| state.steps.fold_thought(number));
                 Vec::new()
             }
+            // A row of calls opens and folds its output where it stands, under the window that
+            // keeps the row where the reader clicked it.
+            TalkHit::Tool(run, calls) => {
+                let anchor = tool_row_named(state, &run, &calls);
+                toggle_calls_held(state, anchor.as_ref(), &run, &calls);
+                Vec::new()
+            }
             TalkHit::Answer(_) => apply(state, Action::OpenViewer),
         });
     }
     let earlier = crate::screens::bot_page::marker_at(state, &look, area, column, row)?;
     state.chat_view.scroll_from_bottom = if earlier { chat_max_scroll(state) } else { 0 };
     Some(Vec::new())
+}
+
+/// Whether a call's output stands open, in the store that holds its run: the live store while it
+/// names the run, else the kept store of a finished run.
+fn tool_open(state: &State, run_id: &str, number: u64) -> bool {
+    state
+        .steps_of(run_id)
+        .is_some_and(|store| store.is_tool_open(run_id, number))
+}
+
+/// Toggles one call's output in the store that holds its run.
+fn toggle_tool(state: &mut State, run_id: &str, number: u64) {
+    if state.steps.run_id.as_deref() == Some(run_id) {
+        state.steps.toggle_tool_open(run_id, number);
+    } else if let Some(kept) = state.kept.by_run.get_mut(run_id) {
+        kept.store.toggle_tool_open(run_id, number);
+    }
+}
+
+/// Toggles the calls a row of the talk names: the own line of one call flips that call, and the
+/// sentence of a group opens every call of it while none stands open and folds them all
+/// otherwise, so a click on the sentence never leaves the group half open.
+fn toggle_calls(state: &mut State, run_id: &str, calls: &[u64]) {
+    let any_open = calls.iter().any(|number| tool_open(state, run_id, *number));
+    for number in calls {
+        if calls.len() == 1 || tool_open(state, run_id, *number) == any_open {
+            toggle_tool(state, run_id, *number);
+        }
+    }
+}
+
+/// The line of the window that names these calls, which a click reached through its hit.
+fn tool_row_named(state: &State, run_id: &str, calls: &[u64]) -> Option<ChatLine> {
+    let width = chat_width(state);
+    let items = page_items(state);
+    chat_window(state, width, chat_window_rows(state))
+        .into_iter()
+        .find(|line| {
+            tool_calls_in_line(state, &items, width, line)
+                .is_some_and(|(run, named)| run == run_id && named == calls)
+        })
+}
+
+/// The newest row of calls the window draws, with the line that draws it and the run and calls it
+/// names, absent while the page shows none: the row the toggle key reaches.
+fn newest_tool_row(state: &State) -> Option<(ChatLine, String, Vec<u64>)> {
+    let width = chat_width(state);
+    let items = page_items(state);
+    chat_window(state, width, chat_window_rows(state))
+        .into_iter()
+        .rev()
+        .find_map(|line| {
+            tool_calls_in_line(state, &items, width, &line).map(|(run, calls)| (line, run, calls))
+        })
+}
+
+/// Toggles the calls a row names under the window that keeps the row where it stood.
+fn toggle_calls_held(state: &mut State, anchor: Option<&ChatLine>, run_id: &str, calls: &[u64]) {
+    holding_row(state, anchor, |state| toggle_calls(state, run_id, calls));
+}
+
+/// Runs a change of the page's lines under the row that asked for it, so the row keeps its place
+/// on the screen when the rows under it open. The window moves by the lines the change adds or
+/// takes away below the row, and the scroll is then checked against the window as it draws and
+/// stepped to the nearest one that draws the row where it stood, since the window kinds set their
+/// markers on different rows. A kept row keeps its name when a row of calls forms or grows, so
+/// the row is found by that name on both sides of the change; a row of the run at work is found
+/// by its place, which a cut window can move, and then the nearest scroll stands.
+fn holding_row<T>(
+    state: &mut State,
+    anchor: Option<&ChatLine>,
+    change: impl FnOnce(&mut State) -> T,
+) -> T {
+    let Some(anchor) = anchor else {
+        return change(state);
+    };
+    let width = chat_width(state);
+    let rows = chat_window_rows(state);
+    let before_lines = chat_lines(state, width);
+    let Some(before_at) = before_lines.iter().position(|line| line == anchor) else {
+        return change(state);
+    };
+    let before_window = chat_window(state, width, rows);
+    let Some(screen_row) = before_window.iter().position(|line| line == anchor) else {
+        return change(state);
+    };
+    let below_before = before_lines.len() - 1 - before_at;
+    let scroll_before = state.chat_view.scroll_from_bottom;
+    let done = change(state);
+    let after_lines = chat_lines(state, width);
+    // Folding at rest cannot hold the row: the window already ends on the page's last line, and
+    // no scroll reaches below it, so the row moves with the page as it shortens.
+    if scroll_before == 0 && after_lines.len() < before_lines.len() {
+        return done;
+    }
+    let Some(after_at) = after_lines.iter().position(|line| line == anchor) else {
+        return done;
+    };
+    let below_after = after_lines.len() - 1 - after_at;
+    let delta = below_after as isize - below_before as isize;
+    if delta == 0 {
+        return done;
+    }
+    let max = chat_max_scroll(state);
+    let estimate = (scroll_before as isize + delta).clamp(0, max as isize) as usize;
+    for step in 0..=rows {
+        for candidate in [
+            estimate.saturating_add(step).min(max),
+            estimate.saturating_sub(step),
+        ] {
+            state.chat_view.scroll_from_bottom = candidate;
+            let window = chat_window(state, width, rows);
+            if window.iter().position(|line| line == anchor) == Some(screen_row) {
+                return done;
+            }
+        }
+    }
+    state.chat_view.scroll_from_bottom = estimate;
+    done
 }
 
 /// Routes one action to the arm that owns it.
@@ -1359,6 +1499,17 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
             }
             Vec::new()
         }
+        // The output of the newest group or command in view opens where it stands or folds again,
+        // under the window that keeps that row in place. A page with no such row in view says
+        // nothing and does nothing, and the key never chooses or sends an answer.
+        Action::ToggleToolOutput => {
+            if chat && state.chat_view.bot.is_some() {
+                if let Some((line, run, calls)) = newest_tool_row(state) {
+                    toggle_calls_held(state, Some(&line), &run, &calls);
+                }
+            }
+            Vec::new()
+        }
         // The loop clears the terminal on this effect, so no field of the state moves.
         Action::Redraw => vec![Effect::Redraw],
         Action::ToggleHighlight => {
@@ -1390,15 +1541,38 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
                 self::chat::close_chat_lines(state);
             }
             state.panel_elsewhere = None;
+            let mut effects = Vec::new();
             // The list and the zone move together, through the only two functions that write
             // either: opening gives the list the keys, closing gives them back to the page.
             if state.list_open {
                 close_list(state);
                 tabs::open_shown_tab(state);
+                // Esc or Alt+S closes the list back onto the page it opened over, so a question
+                // folded away for the list comes back as it was, with nothing chosen: a choice
+                // still needs its own step before anything sends. Tab closes the list without
+                // this way back, as it does today.
+                if action == Action::ToggleBotsList {
+                    effects.extend(bring_back_folded(state));
+                }
             } else {
                 open_list(state);
             }
             // Moving the focus leaves a selection behind, as moving the caret does.
+            state.selection = None;
+            effects
+        }
+        // Alt+S over an open card: the card folds away exactly as the fold key folds it, and the
+        // bots list opens over the page. With no bot there is no list, and the card stays open.
+        Action::FoldToList => {
+            if !state.has_bots() {
+                return Vec::new();
+            }
+            fold_for_list(state);
+            // The page's own search and rename lines take keys before the list would, so they
+            // close, as they do when the list opens from the page.
+            self::chat::close_chat_lines(state);
+            state.panel_elsewhere = None;
+            open_list(state);
             state.selection = None;
             Vec::new()
         }
@@ -1558,6 +1732,7 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
             Vec::new()
         }
         Action::CardEnter | Action::CardEsc => on_overlay_action(state, action),
+        Action::FoldCard => toggle_fold(state),
         Action::OpenAll if state.card.is_some() => on_overlay_action(state, action),
         Action::OpenAll | Action::AskStop | Action::StopRun | Action::KeepRun
             if state.live.is_some() =>
@@ -1565,6 +1740,14 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
             live::on_action(state, action)
         }
         Action::TakeBack => answers::take_back_key(state),
+        Action::TakeBackQueued => {
+            // The queued line belongs to the chat pane, so a screen holding the keys takes nothing.
+            if chat {
+                on_chat_action(state, action)
+            } else {
+                Vec::new()
+            }
+        }
         Action::AskStop => {
             // The question stands in the row of the run, so the page goes to where that row is.
             self::chat::close_chat_lines(state);

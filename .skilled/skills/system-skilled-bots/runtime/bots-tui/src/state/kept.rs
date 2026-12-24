@@ -93,6 +93,17 @@ impl KeptRuns {
         id
     }
 
+    /// Holds the steps the follow read to the end of a run, so the page keeps them without a second
+    /// read once the follow turns to another run.
+    pub fn hold(&mut self, run_id: &str, store: StepStore) {
+        self.begin(run_id);
+        if let Some(kept) = self.by_run.get_mut(run_id) {
+            kept.reading = false;
+            kept.outcome = store.outcome.clone();
+            kept.store = store;
+        }
+    }
+
     /// Takes the records of the read with this number, when it is still the newest for the run.
     pub fn add(&mut self, id: u64, run_id: &str, records: Vec<StepRecord>, unread: usize) -> bool {
         let Some(kept) = self.by_run.get_mut(run_id) else {

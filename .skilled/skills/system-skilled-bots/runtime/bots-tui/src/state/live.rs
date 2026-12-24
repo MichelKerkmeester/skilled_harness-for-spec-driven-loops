@@ -69,6 +69,9 @@ pub struct StepStore {
     pub failing: bool,
     /// The numbers of the thoughts the operator folded on the page.
     pub folded: BTreeSet<u64>,
+    /// The calls whose output the operator opened on the page, by run and step number. The run
+    /// travels with the key, so a read of another run never inherits an open call.
+    pub open_tools: BTreeSet<(String, u64)>,
 }
 
 /// Whether a follow is out.
@@ -308,6 +311,21 @@ impl StepStore {
         if !self.folded.remove(&number) {
             self.folded.insert(number);
         }
+    }
+
+    /// Opens a call's output on the page, or folds it again.
+    pub fn toggle_tool_open(&mut self, run_id: &str, number: u64) {
+        let key = (run_id.to_string(), number);
+        if !self.open_tools.remove(&key) {
+            self.open_tools.insert(key);
+        }
+    }
+
+    /// Whether a call's output stands open on the page.
+    pub fn is_tool_open(&self, run_id: &str, number: u64) -> bool {
+        self.open_tools
+            .iter()
+            .any(|(run, at)| run == run_id && *at == number)
     }
 
     /// Takes one record in: it updates the step with its type and id, or becomes a new one.

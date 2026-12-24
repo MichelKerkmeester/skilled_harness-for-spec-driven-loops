@@ -1,7 +1,7 @@
 ---
 title: "BOT-062 -- A send out draws the working line and a refusal holds the composer"
-description: "This scenario proves that a send out draws the working line with its spinner and its elapsed count while the composer stays empty and a second Enter sends nothing, that the reply lands when the stand-in executor answers after eight seconds, and that a bot dropped from the checkout while the screen is open refuses the next send, keeps the draft, draws the refusal and its next step on the notice row, and holds the composer at rest with `Enter` unbound."
-version: 1.0.13.0
+description: "This scenario proves that a send out draws the working line with its star and its elapsed count while the composer stays empty and a second Enter sends nothing, that the reply lands when the stand-in executor answers after eight seconds, and that a bot dropped from the checkout while the screen is open refuses the next send, keeps the draft, draws the refusal and its next step on the notice row, and holds the composer at rest with `Enter` unbound."
+version: 1.0.14.0
 ---
 
 # BOT-062 -- A send out draws the working line and a refusal holds the composer
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-062`. It names the keys, the dr
 
 ## 1. OVERVIEW
 
-The operator sends one line to a chat bot whose stand-in executor waits eight seconds before it answers. While the send is out the sent line stands in the transcript over the working line, which steps a spinner a quarter second at a time and counts the seconds since the send, the composer stays empty, and a second Enter sends nothing. When the answer lands the working line becomes the run's `done` line with the reply under it and the composer offers the line again, and a read of the throwaway state root holds both turns. The operator then drops the bot from the checkout in a second shell while the screen stays open and sends again: the runtime refuses the send as `bot-unknown`, the transcript and then the notice row draw the refusal and the next step, the draft is kept, and once the composer is at rest it draws the refusal in place of the draft and `Enter` is unbound.
+The operator sends one line to a chat bot whose stand-in executor waits eight seconds before it answers. While the send is out the sent line stands in the transcript over the working line, which steps a star a quarter second at a time and counts the seconds since the send, the composer stays empty, and a second Enter sends nothing. When the answer lands the working line goes away and the run's own `done` row stands in the talk with the reply under it, the composer offers the line again, and a read of the throwaway state root holds both turns. The operator then drops the bot from the checkout in a second shell while the screen stays open and sends again: the runtime refuses the send as `bot-unknown`, the transcript and then the notice row draw the refusal and the next step, the draft is kept, and once the composer is at rest it draws the refusal in place of the draft and `Enter` is unbound.
 
 ### Why This Matters
 
@@ -26,7 +26,7 @@ A send that takes seconds is the one moment a chat screen can invite a mistake: 
 - Real user request: `Send my bot a slow question and show me it is working while it waits, then show me what the composer does once the bot is gone.`
 - Prompt: `Send my bot a slow question and show me it is working while it waits, then show me what the composer does once the bot is gone.`
 - Expected execution process: build the world with a stand-in executor that answers after eight seconds, open the screen, send `slow one`, watch the working line and the composer while the send is out, wait for the reply, drop the bot from the checkout in a second shell while the screen stays open, send again, then leave typing.
-- Expected signals: the working line draws the time, a spinner frame and `working` with the elapsed seconds while the composer's row reads `❯ Message pb-chat` and a second Enter sends nothing, the reply `done after a pause` lands after about eight seconds, and the stored conversation holds both turns. After the drop the refused send keeps the draft and the refused line stands in the transcript over `× bots: bot-unknown: pb-chat` with `Enter sends it again` at its right edge. The next poll's read is refused with the notice row reading `× pb-chat is not a bot in this repository. · Ctrl+P refresh` over `Pick another bot in the bots list, or run /bots:create.`, and an Enter then reads `× Not sent: the last read failed · Ctrl+P refresh`. At rest the notice row after `r` reads `× pb-chat is not a bot in this repository. · r retry` while the composer reads `❯ bot-unknown: pb-chat` and `Enter` does nothing.
+- Expected signals: the working line draws a star frame and `Working…` with the elapsed seconds in brackets while the composer's row reads `❯ Message pb-chat` and a second Enter sends nothing, the reply `done after a pause` lands after about eight seconds, and the stored conversation holds both turns. After the drop the refused send keeps the draft and the refused line stands in the transcript over `× bots: bot-unknown: pb-chat` with `Enter sends it again` at its right edge. The next poll's read is refused with the notice row reading `× pb-chat is not a bot in this repository. · Ctrl+P refresh` over `Pick another bot in the bots list, or run /bots:create.`, and an Enter then reads `× Not sent: the last read failed · Ctrl+P refresh`. At rest the notice row after `r` reads `× pb-chat is not a bot in this repository. · r retry` while the composer reads `❯ bot-unknown: pb-chat` and `Enter` does nothing.
 - Desired user-visible outcome: the operator sees the wait counted where the reply will stand, sees the composer stand down while it waits, and sees a refused send keep the draft and say what to do next.
 - Pass/fail: PASS if the working line counts the send out while the composer stays empty and a second Enter sends nothing, the reply lands, and the dropped bot's send is refused with the notice sentence, the next step, the kept draft and the held composer at rest. FAIL if the working line does not count, a second Enter sends a line, the reply never lands, the refused send drops the draft or appends a turn, or `Enter` still sends while the composer is held.
 
@@ -94,21 +94,21 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 2 -- the send goes out and the working line stands where the reply will
 
 - Action: type `slow one` and press `Enter`.
-- Expected: the draft leaves the composer and stands in the transcript under a head line with the time and `You`. Under it stands the working line: the time, a spinner frame, then `working 0s`. Once the page knows the run the line ends on `Ctrl+T Steps`, and `Ctrl+C Stop` asks whether the run at work must stop.
+- Expected: the draft leaves the composer and stands in the transcript opening on the prompt mark as ` ❯ slow one`, under a blank row. Under it stands the working line, reading ` ✻ Working… (0s)` with no clock in front. Once the page knows the run the line ends on `Ctrl+T Steps`, and `Ctrl+C Stop` asks whether the run at work must stop.
 - Expected: no open-bot tab row draws above the transcript: a conversation draws no header line, no page name and no tab row, so the transcript opens on the first row.
 - Expected: the welcome block clears for as long as the send is out, so it never covers the working line.
 
-### Turn 3 -- the send is out: the spinner steps, the composer stays empty and Enter sends nothing
+### Turn 3 -- the send is out: the star steps, the composer stays empty and Enter sends nothing
 
 - Action: watch the working line, then press `Enter` a second time.
-- Expected: the mark steps through the frames `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` one frame every 250 ms, and the words count the seconds since the send, `working 1s`, then `working 2s`, climbing while the stand-in sleeps.
+- Expected: the star steps through the frames `✻ ✽ ✶ ✢` one frame every 250 ms, and the words count the seconds since the send, `Working… (1s)`, then `Working… (2s)`, climbing while the stand-in sleeps.
 - Expected: the composer stays empty: its row reads `❯ Message pb-chat`, and no key legend bar draws under the input on a conversation.
 - Expected: the second `Enter` sends nothing: the send stays out and the draft stays empty, because `Enter Queue` holds typed words only and an empty draft has none.
 
 ### Turn 4 -- the reply lands after about eight seconds
 
 - Action: wait under the working line.
-- Expected: after about eight seconds the working line becomes the run's own line, `✓ done in <n>s` with `Ctrl+T Steps` at its right edge. The operator's turn `slow one` stays above it under its `You` head, and the reply `done after a pause` stands under it below a head line with the time and `pb-chat`. Neither turn opens on a mark or draws a facts line under it.
+- Expected: after about eight seconds the working line goes away and the run's own row stands in the talk between the turns, reading the clock time then `✓ done in <n>s` with `Ctrl+T Steps` at its right edge. The operator's turn `slow one` stays above it under a head row that stands empty, opening on the prompt mark as ` ❯ slow one`, and the reply `done after a pause` stands under it below a head row that stands empty, opening on the round reply mark as ` ● done after a pause`. Each turn opens on its own mark and neither draws a facts line under it.
 - Expected: no open-bot tab row draws above the transcript once the reply lands either, and the composer offers the line again: its row reads `❯ Message pb-chat`.
 
 ### Turn 5 -- the bot is dropped while the screen is open and the send is refused
@@ -137,14 +137,14 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Expected
 
-- The working line counts the send out, its spinner stepping every 250 ms and its seconds climbing, while the composer stays empty and a second `Enter` sends nothing.
+- The working line counts the send out, its star stepping every 250 ms and its seconds climbing, while the composer stays empty and a second `Enter` sends nothing.
 - The reply `done after a pause` lands after about eight seconds and the stored conversation holds both turns.
 - After the drop, the refused send keeps `are you there` and the transcript shows the refused line over `× bots: bot-unknown: pb-chat` and `Enter sends it again`. Within one poll the notice row reads `× pb-chat is not a bot in this repository. · Ctrl+P refresh` over `Pick another bot in the bots list, or run /bots:create.`, a second `Enter` reads `× Not sent: the last read failed · Ctrl+P refresh`, and at rest after `r` the row reads `× pb-chat is not a bot in this repository. · r retry` over the same step.
 - At rest the composer reads `❯ bot-unknown: pb-chat` and `Enter` does nothing.
 
 ### Evidence
 
-Copy the frame at five decisive moments: the working line with its spinner and elapsed count over the empty composer, the two turns after the reply lands, the refused send with the draft kept and the refused line in the transcript, the failed read's sentence with the step under it, and the held composer at rest with its notice row. Keep the build's `exit=0`, the drop's `exit=0` and the stored conversation's two messages, which the refused send did not grow.
+Copy the frame at five decisive moments: the working line with its star and elapsed count over the empty composer, the two turns after the reply lands, the refused send with the draft kept and the refused line in the transcript, the failed read's sentence with the step under it, and the held composer at rest with its notice row. Keep the build's `exit=0`, the drop's `exit=0` and the stored conversation's two messages, which the refused send did not grow.
 
 ### Pass / Fail
 
@@ -178,7 +178,7 @@ Copy the frame at five decisive moments: the working line with its spinner and e
 
 | File | Role |
 |---|---|
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | Draws the working line, its spinner mark and the elapsed count |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/working_line.rs` | Draws the working line, its star mark and the elapsed count |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | Draws the composer's hint, the draft and the held refusal in their place |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | `footer_place_line` draws the exit hint on the first quiet footer line under the input |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/welcome.rs` | Draws the welcome block the pane shows before the first send |
@@ -187,11 +187,11 @@ Copy the frame at five decisive moments: the working line with its spinner and e
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/chat.rs` | Holds the send in flight, the held-composer words and the refusal's next step |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs` | The EnterText guard a held composer refuses |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/chat.rs` | Binds `Enter Send` while no send is out and the main `Enter` row while the composer is not held |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | Holds the spinner frames and the glyphs the turns and the notice draw |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/style/sheet.rs` | Holds the working line's star frames and the glyphs the turns and the notice draw |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/event.rs` | Ticks the working mark every 250 ms while a send is out |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat.rs` | Asserts a held composer offers no typing and keeps its step |
 
-The spinner frames and the 250 ms tick are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/002-status-signals/spec.md:119]. The working line and the composer's rules are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:133]. The main `Enter` row with no `Enter Type` while the composer is held is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:228].
+The star frames and the 250 ms tick are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/002-status-signals/spec.md:119]. The working line and the composer's rules are [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/009-visual-redesign/spec.md:133]. The main `Enter` row with no `Enter Type` while the composer is held is [SOURCE: specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/001-key-map-delta/design/key-map.md:228].
 
 ---
 

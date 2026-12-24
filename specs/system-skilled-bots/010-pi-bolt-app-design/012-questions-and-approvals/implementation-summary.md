@@ -8,17 +8,28 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/012-questions-and-approvals"
-    last_updated_at: "2026-12-24T07:03:22Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_at: "2026-12-24T21:53:36Z"
+    last_updated_by: "generate-context"
+    recent_action: "Repaired three question screen faults the app suite found"
+    next_safe_action: "Review the held page change and update the stale test expectations"
+    packet_purpose: "Purpose: The operator answers where they type, sees what a yes would do and never sends an answer they did not choose."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/overlay/question_screen.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/overlay.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/reads.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-012-questions-and-approvals"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "9a3ae4f9-5724-4c84-9bae-dc6cf47c7fee"
+      workspace: "/Volumes/ExternalSSD/worktrees/skilled/824-pi-chat-build"
+      savedAt: "2026-12-24T21:53:36Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---

@@ -324,7 +324,15 @@ fn settle_follow(state: &mut State) -> Vec<Effect> {
         reader_id: state.steps.reader_id,
         ..StepStore::default()
     };
-    holding_page(state, |state| state.steps = steps);
+    holding_page(state, |state| {
+        let ended = std::mem::replace(&mut state.steps, steps);
+        // The run that just ended stays on the page while the follow turns to the next one.
+        if ended.outcome == Some(FollowEnd::Ended) && !ended.steps.is_empty() {
+            if let Some(run_id) = ended.run_id.clone() {
+                state.kept.hold(&run_id, ended);
+            }
+        }
+    });
     if let Some(live) = state.live.as_mut() {
         *live = LiveView {
             run: live.run.take(),

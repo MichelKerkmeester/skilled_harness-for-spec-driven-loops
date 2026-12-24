@@ -10,7 +10,7 @@
 
 use crate::ids::EpochMs;
 use crate::model::{RunState, StepRecord};
-use crate::state::RunStep;
+use crate::state::{RunStep, StepLine, StepLineKind};
 use crate::text::age::elapsed_label;
 use crate::text::count;
 
@@ -31,6 +31,37 @@ struct Part {
     kind: Kind,
     count: usize,
     running: bool,
+}
+
+/// One unit of a run's rows on the page: a row of calls that fold into one line, or one step
+/// that keeps its own rows.
+#[derive(Clone, Debug, PartialEq)]
+pub enum PageRow<'a> {
+    /// Reads, searches and commands in a row, oldest first. One line names them all.
+    Calls(Vec<&'a RunStep>),
+    /// A step that keeps its own rows: a thought, a word said, an edit, any other record.
+    Step(&'a RunStep),
+}
+
+impl<'a> PageRow<'a> {
+    /// The numbers of the steps this unit stands for, oldest first.
+    pub fn numbers(&self) -> Vec<u64> {
+        match self {
+            PageRow::Calls(calls) => calls.iter().map(|call| call.number).collect(),
+            PageRow::Step(step) => vec![step.number],
+        }
+    }
+}
+
+/// One row a row of calls takes on the page.
+#[derive(Clone, Debug, PartialEq)]
+pub enum CallRow<'a> {
+    /// The one line that names the calls: their sentence where there are two or more, the own
+    /// line of the one call where there is one. Also the own line of an open call under the
+    /// sentence, and of the newest call that still runs.
+    Line(Vec<&'a RunStep>),
+    /// A laid-out row of one call's opened output, built the way the live view builds it.
+    Output(&'a RunStep, StepLine),
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -58,8 +89,33 @@ pub fn folds_into_group(record: &StepRecord) -> bool {
 
 /// Whether a call still runs. A tool record without a state is read as still running, the way
 /// the live view's facts read it.
-fn runs(record: &StepRecord) -> bool {
+pub fn runs(record: &StepRecord) -> bool {
     matches!(record.state.as_deref(), Some("running") | None)
+}
+
+/// The steps of a run as the page draws them, oldest first: consecutive calls that fold stand
+/// as one row, and everything else stands as its own step. A wordless thought between two calls
+/// is left out of the page, so the calls it parted read as one row, as the reader sees them.
+pub fn page_rows<'a>(steps: impl IntoIterator<Item = &'a RunStep>) -> Vec<PageRow<'a>> {
+    let mut rows: Vec<PageRow<'a>> = Vec::new();
+    for step in steps {
+        let folds = folds_into_group(&step.record);
+        let mut joined = false;
+        if folds {
+            if let Some(PageRow::Calls(calls)) = rows.last_mut() {
+                calls.push(step);
+                joined = true;
+            }
+        }
+        if !joined {
+            rows.push(if folds {
+                PageRow::Calls(vec![step])
+            } else {
+                PageRow::Step(step)
+            });
+        }
+    }
+    rows
 }
 
 impl Kind {
@@ -114,18 +170,18 @@ pub fn group_state(steps: &[&RunStep]) -> RunState {
     }
 }
 
-/// One sentence for a row of calls: "Read 2 files, ran 1 shell command", or "Read 2 files,
-/// running 1 shell command…" while a call runs. The calls that did not work are counted at its
-/// end: " · 1 failed", " · 1 denied" or " · 1 stopped".
+/// One sentence for a row of calls, in the two parts a narrow line gives way over: the words
+/// that count the calls, joined as they always were, and the counts of the calls that did not
+/// work, each behind its separator — " · 1 failed", " · 1 denied" or " · 1 stopped", or none.
 ///
 /// The calls are counted by their kind, each kind in the order it first appears in the row,
-/// and a kind whose calls still run takes its running words. No word comes from a record's
-/// text: the sentence counts calls by the kind and state the store hands over cleaned, so
-/// nothing a record carried can reach the line raw.
+/// and a kind whose calls still run takes its running words, with an ellipsis closing the
+/// words. No word comes from a record's text: the sentence counts calls by the kind and state
+/// the store hands over cleaned, so nothing a record carried can reach the line raw.
 ///
 /// A row of one call draws as that call's own line, not as a sentence, so callers ask for the
 /// sentence only of a row of two or more calls.
-pub fn group_sentence(steps: &[&RunStep]) -> String {
+pub fn group_sentence_parts(steps: &[&RunStep]) -> (String, String) {
     let mut parts: Vec<Part> = Vec::new();
     for step in steps {
         let record = &step.record;
@@ -148,7 +204,7 @@ pub fn group_sentence(steps: &[&RunStep]) -> String {
         parts[at].count += 1;
         parts[at].running |= runs(record);
     }
-    let mut sentence = parts
+    let mut words = parts
         .iter()
         .enumerate()
         .map(|(at, part)| {
@@ -160,8 +216,9 @@ pub fn group_sentence(steps: &[&RunStep]) -> String {
         .collect::<Vec<_>>()
         .join(", ");
     if parts.iter().any(|part| part.running) {
-        sentence.push('…');
+        words.push('…');
     }
+    let mut counts = String::new();
     for (state, word) in [
         ("failed", "failed"),
         ("denied", "denied"),
@@ -172,9 +229,19 @@ pub fn group_sentence(steps: &[&RunStep]) -> String {
             .filter(|step| step.record.state.as_deref() == Some(state))
             .count();
         if calls > 0 {
-            sentence.push_str(&format!(" · {calls} {word}"));
+            counts.push_str(&format!(" · {calls} {word}"));
         }
     }
+    (words, counts)
+}
+
+/// One sentence for a row of calls: "Read 2 files, ran 1 shell command", or "Read 2 files,
+/// running 1 shell command…" while a call runs, with the calls that did not work counted at its
+/// end. The two parts `group_sentence_parts` gives, joined as one string.
+pub fn group_sentence(steps: &[&RunStep]) -> String {
+    let (words, counts) = group_sentence_parts(steps);
+    let mut sentence = words;
+    sentence.push_str(&counts);
     sentence
 }
 
@@ -231,6 +298,48 @@ fn shown_lines(text: Option<&str>) -> usize {
         .take_while(|line| line.trim().is_empty())
         .count();
     lines.len() - skipped
+}
+
+/// The rows a row of calls takes on the page: the one line that names them all, then under it
+/// the own line and the opened output of each call that stands open, and last the own line of
+/// the newest call that still runs, so a running call never hides inside its sentence. A row of
+/// one call draws its own line as that first row, so opening it adds only its output under the
+/// line, and no second own line repeats it.
+///
+/// `is_open` says which calls stand open, and `rows_of` builds a call's opened rows the way the
+/// live view builds them, so a mark of a hidden secret stays hidden the same way here. The head
+/// row of an opened call is left out, since its own line names it, and so are the air rows of a
+/// box, since no box stands on this page.
+pub fn call_rows<'a>(
+    calls: &[&'a RunStep],
+    is_open: impl Fn(&RunStep) -> bool,
+    rows_of: impl Fn(&RunStep) -> Vec<StepLine>,
+) -> Vec<CallRow<'a>> {
+    let mut rows = vec![CallRow::Line(calls.to_vec())];
+    for call in calls {
+        if !is_open(call) {
+            continue;
+        }
+        // Only a sentence stays above the own line of an open call; a row of one call already
+        // draws that line as its first row.
+        if calls.len() > 1 {
+            rows.push(CallRow::Line(vec![*call]));
+        }
+        for line in rows_of(call) {
+            if matches!(line.kind, StepLineKind::Head | StepLineKind::Air) {
+                continue;
+            }
+            rows.push(CallRow::Output(call, line));
+        }
+    }
+    if calls.len() > 1 {
+        if let Some(running) = calls.iter().rev().find(|call| runs(&call.record)) {
+            if !is_open(running) {
+                rows.push(CallRow::Line(vec![*running]));
+            }
+        }
+    }
+    rows
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -437,5 +546,39 @@ mod tests {
             assert_eq!(hidden, word, "{word:?}");
             assert_eq!(printable(word), word, "{word:?}");
         }
+    }
+
+    /// A row of one call draws its own line once, also when the call stands open: its opened
+    /// output follows under that one line, and no second own line repeats it. A row of two
+    /// calls keeps its sentence above the own line of the call that stands open.
+    #[test]
+    fn an_open_call_keeps_one_own_line_under_the_sentence() {
+        let output = |_: &RunStep| {
+            vec![StepLine {
+                kind: StepLineKind::Body,
+                text: "invented output".to_string(),
+                ..StepLine::default()
+            }]
+        };
+        // One call, open: its own line and its output, and nothing twice.
+        let steps = vec![call("command", "ok")];
+        let plan = call_rows(&row(&steps), |_| true, output);
+        assert_eq!(plan.len(), 2, "{plan:?}");
+        assert!(matches!(&plan[0], CallRow::Line(calls) if calls.len() == 1));
+        assert!(matches!(&plan[1], CallRow::Output(..)));
+        // One call, folded: its own line alone.
+        let plan = call_rows(&row(&steps), |_| false, output);
+        assert_eq!(plan.len(), 1, "{plan:?}");
+        // Two calls, the first open: the sentence, then its own line and its output.
+        let mut steps = vec![call("command", "ok"), call("command", "ok")];
+        steps[1].number = 1;
+        let row = row(&steps);
+        let plan = call_rows(&row, |call| call.number == 0, output);
+        assert_eq!(plan.len(), 3, "{plan:?}");
+        assert!(matches!(&plan[0], CallRow::Line(calls) if calls.len() == 2));
+        assert!(
+            matches!(&plan[1], CallRow::Line(calls) if calls.len() == 1 && calls[0].number == 0)
+        );
+        assert!(matches!(&plan[2], CallRow::Output(..)));
     }
 }

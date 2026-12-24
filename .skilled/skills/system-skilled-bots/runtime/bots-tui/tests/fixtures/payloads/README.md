@@ -45,6 +45,7 @@ The folder is flat and holds no code. The crate's readers open a file by name, a
 | `show-hello.json` | `bots show hello --json`: the timeline of the hello bot | crate job `cargo test` | `tests/panes/tabs.rs`, `tests/chat/timeline.rs`, `tests/golden.rs` |
 | `status.json` | `bots status --json` | crate job `cargo test`, copy diff | `tests/panes/support.rs` `status_fixture`, `tests/chat/support.rs` `status_fixture`, `src/model.rs` `sample_payloads_parse`, the fake CLI `status` |
 | `steps.jsonl` | `bots show --follow --jsonl`: the 41 records of one run, one JSON document per line | crate job `cargo test` | the fake CLI `show --follow`, the unit tests of `src/cli/follow.rs` and `src/state/live.rs` |
+| `steps-held-back.jsonl` | `bots show --follow --jsonl`: the 6 records of one finished run whose thought, command line, command output and edit patch each held an invented value, one JSON document per line, each value replaced by its `[redacted: demo-token]` mark | crate job `cargo test`, runtime job `cli-follow.vitest.ts` | `tests/chat/held_back.rs`, `runtime/tests/cli-follow.vitest.ts` |
 
 ---
 
@@ -68,6 +69,7 @@ The crate's tests and the fake CLI open a payload by its file name. `payload-con
 |---|---|---|
 | `tests/panes/support.rs` | `include_str!`, so the bytes are compiled into the test target | `activity.json`, `inbox.json`, `routines.json`, `status.json`, `chat-transcript.json` |
 | `tests/chat/support.rs` | `payload_path(name)` joins `CARGO_MANIFEST_DIR` with the folder, then `parse_fixture` reads and parses the file | `status.json`, `inbox.json` and the chat sample `frame_state` picks |
+| `tests/chat/held_back.rs` and `runtime/tests/cli-follow.vitest.ts` | by file name: `payload_path` then a read and a parse of each line, and `readFileSync` of the whole text, held byte for byte | `steps-held-back.jsonl` |
 | `src/model.rs` | `include_str!` in the `sample_payloads_parse` unit test | `status.json`, `activity.json`, `inbox.json`, `routines.json` |
 | `src/cli/follow.rs` and `src/state/live.rs` | `include_str!` in their unit tests | `steps.jsonl` |
 | `runtime/tests/payload-contract.vitest.ts` | Lists the folder and parses each sample it knows | `inbox.grant.json` and every `chat-*.json` |

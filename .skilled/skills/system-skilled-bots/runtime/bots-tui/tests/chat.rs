@@ -6,10 +6,28 @@
 //! An integration test file is a crate root, so each group names its file under `tests/chat/`.
 
 mod common;
+#[path = "chat/copy.rs"]
+mod copy;
+#[path = "chat/ended.rs"]
+mod ended;
 #[path = "chat/flow.rs"]
 mod flow;
+#[path = "chat/held_back.rs"]
+mod held_back;
 #[path = "chat/identity.rs"]
 mod identity;
+#[path = "chat/motion.rs"]
+mod motion;
+#[path = "chat/open.rs"]
+mod open;
+#[path = "chat/queued.rs"]
+mod queued;
+#[path = "chat/quiet.rs"]
+mod quiet;
+#[path = "chat/sent_line.rs"]
+mod sent_line;
+#[path = "chat/slash.rs"]
+mod slash;
 #[path = "chat/snapshot.rs"]
 mod snapshot;
 #[path = "chat/support.rs"]
@@ -20,6 +38,8 @@ mod timeline;
 mod transcript;
 #[path = "chat/views.rs"]
 mod views;
+#[path = "chat/working_line.rs"]
+mod working_line;
 
 use bots_tui::components::pane_frame::Composer;
 use bots_tui::ids::{BotId, Surface};
@@ -104,9 +124,10 @@ fn body_lines(state: &State, look: &Look) -> Vec<Line<'static>> {
     chat_pane(state, look, body_rect(state)).0.lines
 }
 
-/// The first line of the operator's turn, with its two-column inset.
+/// The first line of the operator's turn, opening on the prompt mark.
 fn turn_line(state: &State, look: &Look) -> Line<'static> {
-    turn_line_marked(state, look, "  ")
+    let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
+    turn_line_marked(state, look, &format!(" {prompt} "))
 }
 
 /// The first line of the operator's turn with the given prefix.
@@ -223,44 +244,33 @@ fn vr_09_the_dark_operator_turn_stands_on_the_band() {
     }
 }
 
-/// A reply's head row stands above its text: the clock time in the muted ink, two spaces, then the
-/// bot's name in the head ink, and no facts line follows the text. A head that lost its time ink
-/// would stop telling a reply's time from its words, and a facts line under the text would read as
-/// a second turn.
+/// A reply opens on its own mark with no head row above it: the clock and the speaker's name left
+/// the head row, so the time stands on the run row only and the day line names the day. A head
+/// that still carried the time would draw a second column of facts beside the words, and a name
+/// above a sole speaker's reply would pass its words for another's.
 #[test]
-fn vr_09_a_reply_head_carries_its_time_and_name_above_the_text() {
+fn vr_09_a_reply_opens_on_its_mark_with_no_head_above_it() {
     let state = chat_state_at(140, 40, fresh_transcript());
     let look = Look::new(&SHEET, Tier::C256, false, false);
     let lines = body_lines(&state, &look);
+    let reply = look.glyph(|glyphs| glyphs.reply);
     let text = lines
         .iter()
-        .position(|line| words(line).starts_with("       Three merges"))
-        .expect("the reply text is drawn");
-    let head = lines.get(text - 1).expect("the reply keeps a head row");
-    assert_eq!(
-        words(head).trim(),
-        format!("21:14  {}", support::HELLO),
-        "the head row names the time and the bot"
+        .position(|line| words(line).starts_with(&format!(" {reply} ")))
+        .expect("the reply text is drawn on its mark");
+    // The row above the reply carries no clock and no name: it stands empty, where a blank
+    // separated the turns before.
+    let head = lines.get(text - 1).expect("the reply keeps its head row");
+    assert!(
+        words(head).trim().is_empty(),
+        "the head row above the reply still carries facts: {:?}",
+        words(head)
     );
-    let time = head
-        .spans
-        .iter()
-        .find(|span| span.content.contains("21:14"))
-        .expect("the head draws its time as one span");
-    assert_eq!(
-        time.style,
-        look.role(|roles| roles.row_meta),
-        "the head's time takes the muted ink"
-    );
-    let name = head
-        .spans
-        .iter()
-        .find(|span| span.content.contains(support::HELLO))
-        .expect("the head draws the bot's name as one span");
-    assert_eq!(
-        name.style,
-        look.role(|roles| roles.turn_head),
-        "the head's name takes the head ink"
+    // The reply's words start in the same column as the operator's, after the mark and its gap.
+    let row = words(&lines[text]);
+    assert!(
+        row.starts_with(&format!(" {reply} Three merges")),
+        "the reply does not open on its mark: {row:?}"
     );
     // No facts line follows the text: the row under it is blank.
     assert!(
@@ -378,6 +388,9 @@ fn vr_09_folded_ask_draws_from_16_body_rows() {
 /// opens on the terminal's first row.
 #[test]
 fn vr_09_newest_turn_meets_the_input_at_every_size() {
+    let look = Look::new(&SHEET, Tier::C256, false, false);
+    let reply = look.glyph(|glyphs| glyphs.reply);
+    let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
     for (cols, rows, newest) in [
         (
             140u16,
@@ -394,9 +407,15 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
         let mut state = chat_state_at(cols, rows, fresh_transcript());
         state.inbox.rows.clear();
         let drawn = draw_frame(&state, cols, rows);
+        // The row opens on its turn's mark; the words under comparison start after it.
+        let row = pane_row(&state, &drawn, newest_turn_row(&state, &drawn));
+        let text = row
+            .trim()
+            .strip_prefix(&format!("{reply} "))
+            .or_else(|| row.trim().strip_prefix(&format!("{prompt} ")))
+            .unwrap_or(row.trim());
         assert_eq!(
-            pane_row(&state, &drawn, newest_turn_row(&state, &drawn)).trim(),
-            newest,
+            text, newest,
             "the newest turn's text is not the last turn row at {cols}x{rows}"
         );
     }
@@ -404,9 +423,14 @@ fn vr_09_newest_turn_meets_the_input_at_every_size() {
     let mut state = chat_state_at(140, 40, short_turns(14));
     state.inbox.rows.clear();
     let drawn = draw_frame(&state, 140, 40);
+    let row = pane_row(&state, &drawn, newest_turn_row(&state, &drawn));
+    let text = row
+        .trim()
+        .strip_prefix(&format!("{reply} "))
+        .or_else(|| row.trim().strip_prefix(&format!("{prompt} ")))
+        .unwrap_or(row.trim());
     assert_eq!(
-        pane_row(&state, &drawn, newest_turn_row(&state, &drawn)).trim(),
-        "msg-14",
+        text, "msg-14",
         "the newest turn's text is not the last row above the ask"
     );
 }
@@ -421,6 +445,10 @@ fn turns_of_different_heights() -> Transcript {
             "Three merges: the lint fix, the changelog and the CI cache bump.",
             "bot",
         ),
+        message(Role::Human, "did the cache bump land before the changelog?", "ada"),
+        message(Role::Bot, "It landed first.", "bot"),
+        message(Role::Human, "I want the release note in the right order.", "ada"),
+        message(Role::Bot, "Noted.", "bot"),
         message(
             Role::Human,
             "did the cache bump land\nbefore the changelog?\nI want the release note\nin the right order.\nand the digest names the\nlint fix first either way",
@@ -457,9 +485,16 @@ fn vr_09_a_desktop_window_that_cannot_hold_the_conversation_ends_on_its_last_row
     );
     let rule = top_rule_row(&drawn);
     // The composer's rule sets the input off from the transcript, so no blank row stands between.
+    // The newest turn opens on its reply mark; the words follow it.
+    let look = Look::new(&SHEET, Tier::C256, false, false);
+    let reply = look.glyph(|glyphs| glyphs.reply);
+    let last = pane_row(&state, &drawn, rule - 1);
+    let text = last
+        .trim()
+        .strip_prefix(&format!("{reply} "))
+        .unwrap_or(last.trim());
     assert_eq!(
-        pane_row(&state, &drawn, rule - 1).trim(),
-        "Noted.",
+        text, "Noted.",
         "the newest turn's text is not the transcript's last row: {drawn:#?}"
     );
 
@@ -1921,7 +1956,7 @@ fn assert_no_line_undrawn(all: &[ChatLine], frames: &[std::ops::Range<usize>], w
 /// left over.
 #[test]
 fn tx_26_page_up_and_down_leave_no_line_undrawn() {
-    let mut state = chat_at_rest(100, 30, turns_at_four_heights());
+    let mut state = chat_at_rest(100, 20, turns_at_four_heights());
     let width = bots_tui::layout::chat::chat_width(&state);
     let rows = bots_tui::layout::chat::chat_window_rows(&state);
     let most = bots_tui::layout::chat::chat_max_scroll(&state);
@@ -2232,7 +2267,7 @@ fn tx_26_a_scrolled_window_never_counts_zero_earlier_messages() {
         state.chat_view.scroll_from_bottom = scroll;
         let drawn = draw_frame(&state, 100, 30);
         assert!(
-            !drawn.iter().any(|row| row.contains("0 earlier")),
+            !drawn.iter().any(|row| row.contains(" 0 lines above")),
             "scroll {scroll} counts zero earlier messages:\n{}",
             drawn.join("\n")
         );
@@ -2320,7 +2355,7 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
     );
     let drawn = draw_frame(&state, 100, 30);
     assert!(
-        !drawn.iter().any(|row| row.contains("0 earlier")),
+        !drawn.iter().any(|row| row.contains(" 0 lines above")),
         "the window counts zero earlier messages:\n{}",
         drawn.join("\n")
     );
@@ -2332,15 +2367,17 @@ fn tx_26_a_window_at_rest_with_one_tall_turn_never_counts_zero_earlier() {
     );
 }
 
-/// A transcript longer than its window fills every row at rest: sixty-three display lines in a
-/// twenty-three-row window draw the earlier marker, its blank, then the last twenty-one lines cut
-/// by line, so no padding blank stands between the marker's blank and the first transcript line.
+/// A transcript longer than its window fills every row at rest: forty-three display lines in a
+/// twenty-three-row window draw the earlier marker, its blank, then the last lines cut by line, so
+/// one blank and no more stands between the marker and the first transcript line. An empty row the
+/// cut lands on goes to the foot of the window.
 /// The transcript is one day long, so no day divider reaches the window and the marker row keeps
 /// the count of the lines above.
 #[test]
 fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
-    // Nineteen one-line replies and a last reply of two lines: 21 text lines and 20 heads, with a
-    // blank before each turn and the blank and day line that open the page, make 63 display lines.
+    // Nineteen one-line replies and a last reply of two lines: 21 text lines and 20 heads, with
+    // the day line that opens the page, make 42 display lines; each turn's head row stands where
+    // a blank separated the turns before.
     let mut messages: Vec<Message> = (1..=19)
         .map(|at| {
             let mut one = message(Role::Bot, &format!("reply number {at}"), "bot");
@@ -2365,7 +2402,7 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
     assert_eq!(rows, 23, "the window holds {rows} rows at 120x28");
     assert_eq!(
         all.len(),
-        63,
+        43,
         "the transcript holds {} display lines",
         all.len()
     );
@@ -2379,13 +2416,17 @@ fn tx_26_a_long_transcript_at_rest_fills_every_row_before_any_padding() {
         ChatLine::Blank,
         "the marker's blank is not the second row: {window:?}"
     );
+    // The first of them is a head that names nobody and so draws empty: it would double the
+    // marker's blank, so its row stands at the foot instead.
+    assert!(matches!(all[hidden], ChatLine::Head(_)));
     assert_eq!(
-        &window[2..],
-        &all[hidden..],
+        &window[2..rows - 1],
+        &all[hidden + 1..],
         "a padding row stands before the first transcript line: {window:?}"
     );
+    assert_eq!(window[rows - 1], ChatLine::Blank);
     assert!(
-        !matches!(window[2], ChatLine::Blank),
+        matches!(window[2], ChatLine::Text(_)),
         "the row after the marker's blank is padding, not a transcript line: {window:?}"
     );
     // The marker counts the hidden display lines and the messages whose whole turn stands wholly
@@ -3195,7 +3236,7 @@ fn tx_26_a_modified_click_on_either_half_of_a_wrapped_link_opens_it_whole() {
 }
 
 /// A drag over wrapped turns copies the messages' own text: a wrapped line joins back into one
-/// line with no break and no indent, a wrapped link pastes whole, and the turns' facts lines stay
+/// line with no break and no indent, a wrapped link pastes whole, and the turns' head rows stay
 /// out of the copy. The link runs past the hundred-cell text column, so it still cuts mid-word
 /// and pastes back as one piece.
 #[test]
@@ -3224,7 +3265,7 @@ fn tx_26_a_drag_over_wrapped_turns_copies_the_message_text() {
         update(&mut state, Msg::Release { column: 0, row: 0 }),
         vec![Effect::Copy {
             text: format!(
-                "Three merges: the lint fix, the changelog and the CI cache bump.\n\nSee {url} now."
+                "Three merges: the lint fix, the changelog and the CI cache bump.\nSee {url} now."
             )
         }]
     );
@@ -3284,6 +3325,16 @@ fn chat_at_rest(cols: u16, rows: u16, transcript: Transcript) -> State {
     state
 }
 
+/// Opens the whole transcript viewer by its slash command, as the operator does: the menu's own
+/// key, the command's name, then Enter. The menu's key answers from the page and from the
+/// message box alike, where a slash would be text.
+fn open_transcript_viewer(state: &mut State) {
+    update(state, Msg::Key(Key::Ctrl('p')));
+    type_text(state, "transcript");
+    update(state, Msg::Key(Key::Enter));
+    assert!(state.viewer.is_some(), "the slash command opened no viewer");
+}
+
 /// `Home` at rest jumps to the first message and `End` back to the newest, drawn on the last
 /// transcript row with no newer marker, and the follow holds again. While typing both keys stay
 /// with the caret.
@@ -3322,9 +3373,9 @@ fn tx_12_home_and_end_jump_to_either_end_of_the_transcript() {
     }
 }
 
-/// `Ctrl+O` opens the whole transcript full screen, from rest or from the focused input; the
-/// arrows, the page keys, `Home` and `End` scroll it; `Esc` or `Ctrl+O` closes it and the Chat
-/// window is where it was.
+/// The slash command opens the whole transcript full screen, from rest or from the focused
+/// input; the arrows, the page keys, `Home` and `End` scroll it; `Esc` closes it and the Chat
+/// window is where it was, while the output chord does nothing inside it.
 #[test]
 fn tx_18_the_viewer_reads_the_whole_transcript_and_restores_the_scroll() {
     for (cols, rows) in [(80u16, 24u16), (120, 40)] {
@@ -3334,13 +3385,13 @@ fn tx_18_the_viewer_reads_the_whole_transcript_and_restores_the_scroll() {
         }
         let scroll = state.chat_view.scroll_from_bottom;
         assert!(scroll > 0);
-        update(&mut state, Msg::Key(Key::Ctrl('o')));
+        open_transcript_viewer(&mut state);
         let text = frame_and_cursor(&state, cols, rows).0.join("\n");
         assert!(
             text.contains("reply number 40"),
             "the viewer opens on the newest:\n{text}"
         );
-        assert!(text.contains("Esc/Ctrl+O close"), "{text}");
+        assert!(text.contains("Esc close"), "{text}");
         update(&mut state, Msg::Key(Key::Home));
         let drawn = frame_and_cursor(&state, cols, rows).0;
         // The viewer's first rows stand under the rule the ruled frame lays beneath the tab strip:
@@ -3386,19 +3437,22 @@ fn tx_18_the_viewer_reads_the_whole_transcript_and_restores_the_scroll() {
             "Esc restores the scroll"
         );
         let text = frame_and_cursor(&state, cols + 4, rows).0.join("\n");
-        assert!(!text.contains("Esc/Ctrl+O close"), "{text}");
+        assert!(!text.contains("Esc close"), "{text}");
+        // The output chord does not close the viewer; `Esc` does, and the window is where it was.
+        open_transcript_viewer(&mut state);
         update(&mut state, Msg::Key(Key::Ctrl('o')));
-        update(&mut state, Msg::Key(Key::Ctrl('o')));
+        assert!(state.viewer.is_some(), "the output chord closed the viewer");
+        update(&mut state, Msg::Key(Key::Esc));
         assert_eq!(
             state.chat_view.scroll_from_bottom, scroll,
-            "Ctrl+O closes too"
+            "Esc restores the scroll"
         );
         // From the focused input the draft stays as typed.
         update(&mut state, Msg::Key(Key::Enter));
         update(&mut state, Msg::Key(Key::Char('h')));
-        update(&mut state, Msg::Key(Key::Ctrl('o')));
+        open_transcript_viewer(&mut state);
         let text = frame_and_cursor(&state, cols + 4, rows).0.join("\n");
-        assert!(text.contains("Esc/Ctrl+O close"), "{text}");
+        assert!(text.contains("Esc close"), "{text}");
         update(&mut state, Msg::Key(Key::Char('x')));
         update(&mut state, Msg::Key(Key::Esc));
         assert_eq!(state.chat_view.draft, "h");
@@ -3416,7 +3470,7 @@ fn tx_18_a_turn_taller_than_the_pane_is_read_whole_in_the_viewer() {
         .messages
         .push(message(Role::Bot, &text.join("\n"), "bot"));
     let mut state = chat_at_rest(60, 40, transcript);
-    update(&mut state, Msg::Key(Key::Ctrl('o')));
+    open_transcript_viewer(&mut state);
     update(&mut state, Msg::Key(Key::Home));
     let mut seen = std::collections::BTreeSet::new();
     for _ in 0..80 {
@@ -3783,8 +3837,8 @@ fn queued_text(state: &State) -> Option<String> {
         .map(|queued| queued.text.clone())
 }
 
-/// `Enter` during a send holds the draft as one queued line, drawn in the muted ink on the row
-/// directly above the composer, and sends nothing until the first send returns. Then the queued
+/// `Enter` during a send holds the draft as one queued line, drawn in the muted ink above the
+/// working row and the composer, and sends nothing until the first send returns. Then the queued
 /// line goes out as typed to the same bot. No key legend row draws on a conversation, so the
 /// queue is named by the queued line itself and by no footer key.
 #[test]
@@ -3803,14 +3857,20 @@ fn tx_06_enter_during_a_send_queues_the_draft_and_sends_it_when_the_send_returns
     let frame = draw_frame(&state, 80, 24);
     let rule = top_rule_row(&frame);
     assert!(
-        frame[rule - 1].contains("next one"),
-        "the queued line stands directly above the composer:\n{}",
+        frame[rule - 1].contains("Working"),
+        "the working line stands directly above the composer:\n{}",
+        frame.join("\n")
+    );
+    assert!(
+        frame[rule - 2].contains("next one"),
+        "the queued line stands above the working line:\n{}",
         frame.join("\n")
     );
     let look = Look::new(&SHEET, Tier::C256, true, false);
     let last = body_lines(&state, &look)
-        .pop()
-        .expect("the pane draws rows");
+        .into_iter()
+        .find(|line| words(line).contains("next one"))
+        .expect("the pane draws the queued row");
     assert!(words(&last).contains("next one"), "{}", words(&last));
     for span in &last.spans {
         assert_eq!(
@@ -4221,10 +4281,10 @@ fn tx_06_another_conversation_draws_no_queued_line() {
     );
 }
 
-/// A click on the queued line focuses the composer and leaves the line as typed, and with the
+/// A click on the queued line takes it back into the draft and sends nothing, and with the
 /// queued line drawn under it the notice row's key label still takes its own click.
 #[test]
-fn tx_06_a_click_on_the_queued_line_focuses_the_composer_and_the_notice_keeps_its_click() {
+fn tx_06_a_click_on_the_queued_line_takes_it_back_and_the_notice_keeps_its_click() {
     let mut state = hello_sent();
     state.mouse = true;
     type_text(&mut state, "waiting");
@@ -4241,18 +4301,33 @@ fn tx_06_a_click_on_the_queued_line_focuses_the_composer_and_the_notice_keeps_it
         .find("waiting")
         .map(|at| frame[row][..at].chars().count())
         .expect("the queued line names its words") as u16;
-    update(
+    let effects = update(
         &mut state,
         Msg::Click {
             column,
             row: row as u16,
         },
     );
-    assert_eq!(state.chat_view.mode, ChatMode::Typing, "the click focuses");
-    assert_eq!(queued_text(&state).as_deref(), Some("waiting"));
+    assert_eq!(effects, Vec::new(), "the click sends nothing: {effects:?}");
+    assert_eq!(queued_text(&state), None, "the click clears the queue");
+    assert_eq!(
+        state.chat_view.draft, "waiting",
+        "the click puts the line back in the draft"
+    );
+    assert_eq!(
+        state.chat_view.mode,
+        ChatMode::Main,
+        "the take-back leaves the mode as it was"
+    );
     update(&mut state, Msg::Release { column: 0, row: 0 });
 
+    // The notice half needs the queued line under it again, so the taken-back line goes back
+    // behind the send that is still out.
+    update(&mut state, Msg::Key(Key::Enter));
+    update(&mut state, Msg::Key(Key::Enter));
+    assert_eq!(queued_text(&state).as_deref(), Some("waiting"));
     update(&mut state, Msg::Key(Key::Esc));
+    assert_eq!(state.chat_view.mode, ChatMode::Main);
     state.last_error = Some(StatusLine {
         source: Source::ChatSend,
         text: "bots: chat --message exited 2: refused".to_string(),
@@ -4304,7 +4379,7 @@ fn tx_18_a_drag_in_the_viewer_copies_its_line_beside_the_sidebar_too() {
     for (cols, rows) in [(80u16, 24u16), (140, 40)] {
         let mut state = chat_at_rest(cols, rows, numbered_transcript(40));
         state.mouse = true;
-        update(&mut state, Msg::Key(Key::Ctrl('o')));
+        open_transcript_viewer(&mut state);
         let frame = draw_frame(&state, cols, rows);
         let row = frame
             .iter()
@@ -4341,7 +4416,7 @@ fn tx_18_clicks_in_the_viewer_leave_the_chat_window_and_esc_clears_its_selection
             update(&mut state, Msg::Key(Key::Up));
         }
         let scroll = state.chat_view.scroll_from_bottom;
-        update(&mut state, Msg::Key(Key::Ctrl('o')));
+        open_transcript_viewer(&mut state);
         for row in 2..rows - 3 {
             for column in [2, cols / 2] {
                 update(&mut state, Msg::Click { column, row });
@@ -4510,7 +4585,7 @@ fn tx_05_the_exit_keys_pass_through_the_history_search_and_the_viewer() {
             state.chat_view.history = vec!["alpha line".to_string()];
             update(&mut state, Msg::Key(Key::Ctrl('r')));
         } else {
-            update(&mut state, Msg::Key(Key::Ctrl('o')));
+            open_transcript_viewer(&mut state);
         }
         let first = update(&mut state, Msg::Key(Key::Ctrl('d')));
         let second = update(&mut state, Msg::Key(Key::Ctrl('d')));
@@ -4526,7 +4601,7 @@ fn tx_05_the_exit_keys_pass_through_the_history_search_and_the_viewer() {
 fn tx_18_the_wheel_scrolls_the_viewer() {
     let mut state = chat_at_rest(80, 24, numbered_transcript(40));
     state.mouse = true;
-    update(&mut state, Msg::Key(Key::Ctrl('o')));
+    open_transcript_viewer(&mut state);
     let max = bots_tui::layout::chat::viewer_max(&state);
     update(&mut state, Msg::Wheel { up: true });
     assert_eq!(state.viewer, Some(max - 1), "the wheel scrolls the viewer");

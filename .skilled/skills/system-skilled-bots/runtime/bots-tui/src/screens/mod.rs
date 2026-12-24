@@ -83,7 +83,9 @@ pub fn aligned<'s>(state: &'s State, _theme: &Theme) -> std::borrow::Cow<'s, Sta
 }
 
 /// Patches every transcript cell that draws the transcript search's text, case aside, with the
-/// selected-row role, so each match stands out in colour and in Mono alike.
+/// selected-row role, so each match stands out in colour and in Mono alike. Only the message text
+/// rows take a mark, the rows `transcript_matches` counts: a kept or step row the copy reads is
+/// not searched, and a mark on a row no jump reaches would promise what the search does not hold.
 fn draw_search_marks(frame: &mut Frame, state: &State, look: &Look) {
     let Some(search) = &state.transcript_search else {
         return;
@@ -92,8 +94,37 @@ fn draw_search_marks(frame: &mut Frame, state: &State, look: &Look) {
         return;
     }
     let area = crate::layout::frame::body_rect(state);
+    // The screen row of a window line, read the way `transcript_rows` lays the window out.
+    let under = u16::try_from(crate::layout::chat::chat_composer_taken(
+        state,
+        usize::from(area.height),
+    ))
+    .unwrap_or(u16::MAX);
+    let list = crate::components::pane_frame::body_lines_rect(
+        area,
+        state.title_row(),
+        state.conversation(),
+        under,
+    );
+    let width = crate::layout::pane::geometry(area, state.title_row()).width;
+    let window = crate::layout::chat::chat_window(
+        state,
+        width,
+        crate::layout::chat::chat_window_rows(state),
+    );
+    let pad = u16::try_from(crate::layout::chat::chat_top_rows(state)).unwrap_or(u16::MAX);
     let rows = crate::screens::bot_page::transcript_rows(state, area).into_iter();
     let rows = rows.filter(|(_, kind)| kind.is_some());
+    let rows = rows.filter(|(y, _)| {
+        let at = y
+            .checked_sub(list.y)
+            .and_then(|y| y.checked_sub(pad))
+            .map(usize::from);
+        matches!(
+            at.and_then(|at| window.get(at)),
+            Some(crate::layout::chat::ChatLine::Text(_))
+        )
+    });
     let rows = rows.map(|(y, _)| Rect::new(area.x, y, area.width, 1));
     mark_rows(frame, rows, &search.query, look);
 }
@@ -195,6 +226,12 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
             return;
         }
         draw_page(frame, area, state, theme);
+        // A question screen stands where the input stood, over the full width, with the page's two
+        // footer rows under it; the conversation the layout measured stands above it.
+        if crate::layout::chat::question_screen_open(state) {
+            crate::components::question_card::draw_page(frame, state, &look);
+            draw_screen_footer(frame, area, state, &look);
+        }
         if let Some(at) = bot_page::card_caret(state, &look, area) {
             frame.set_cursor_position(at);
         }
@@ -203,7 +240,9 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
             draw_list_layer(frame, area, state, &look);
         }
         let panels = crate::layout::palette::panels_main(state, area);
-        if state.palette.is_some() {
+        // Where the page draws its composer the menu rides in the slash list under the input, so
+        // the docked panel stands down there; every other screen keeps it.
+        if state.palette.is_some() && !crate::layout::slash_list::rides_under_input(state) {
             crate::components::palette_panel::draw_palette(frame, panels, state, &look);
         }
         // The fields stand over the input, as the menu does, so the draft stays in sight.
@@ -337,6 +376,26 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     frame_rule_again(frame, b.body, &look);
     if state.viewer.is_some() {
         draw_viewer(frame, b.body, b.footer, state, &look);
+    }
+}
+
+/// Draws the page's two quiet footer rows under the question screen, the rows they take under the
+/// input when no question is open.
+fn draw_screen_footer(frame: &mut Frame, area: Rect, state: &State, look: &Look) {
+    let screen = crate::layout::chat::question_rect(state);
+    for (at, line) in footer_keys::page_footer(state, look, usize::from(area.width))
+        .into_iter()
+        .enumerate()
+    {
+        let y = screen
+            .bottom()
+            .saturating_add(u16::try_from(at).unwrap_or(u16::MAX));
+        if y >= area.bottom() {
+            break;
+        }
+        let row = Rect::new(area.x, y, area.width, 1);
+        frame.render_widget(Clear, row);
+        frame.render_widget(Paragraph::new(line), row);
     }
 }
 
@@ -539,7 +598,7 @@ fn draw_viewer(frame: &mut Frame, body: Rect, footer: Rect, state: &State, look:
     let up = look.glyph(|glyphs| glyphs.arrow_up);
     let down = look.glyph(|glyphs| glyphs.arrow_down);
     let keys = format!(
-        "{up}{down} scroll {separator} PgUp/PgDn page {separator} Home End jump {separator} Esc/Ctrl+O close"
+        "{up}{down} scroll {separator} PgUp/PgDn page {separator} Home End jump {separator} Esc close"
     );
     let width = usize::from(footer.width.saturating_sub(1));
     let line = Line::styled(
@@ -598,6 +657,7 @@ pub struct FieldsPanel {
 pub fn fields_over_input(state: &State, look: &Look, area: Rect) -> Option<FieldsPanel> {
     if !state.conversation()
         || state.viewer.is_some()
+        || crate::layout::chat::question_screen_open(state)
         || (state.overlay.is_some() && crate::layout::chat::question_page(state))
     {
         return None;
@@ -791,26 +851,48 @@ mod tests {
 
         let mut state = typing_page();
         assert!(frame_of(&state).1, "the page shows it");
-        for key in [Key::Alt('s'), Key::Ctrl('o')] {
-            crate::update::update(&mut state, Msg::Key(key));
-            assert!(!frame_of(&state).1, "{key:?}");
+        // The bots list opens by its key, the transcript by its command.
+        let transcript = [Key::Ctrl('p')]
+            .into_iter()
+            .chain("transcript".chars().map(Key::Char))
+            .chain([Key::Enter]);
+        for (layer, keys) in [
+            ("the bots list", vec![Key::Alt('s')]),
+            ("the transcript", transcript.collect()),
+        ] {
+            for key in keys {
+                crate::update::update(&mut state, Msg::Key(key));
+            }
+            assert!(!frame_of(&state).1, "{layer}");
             crate::update::update(&mut state, Msg::Key(Key::Esc));
-            assert!(frame_of(&state).1, "after {key:?}");
+            assert!(frame_of(&state).1, "after {layer}");
         }
     }
 
     /// The viewer opens on the newest line, which stands right over its keys and not under them.
+    /// It opens by its slash command now that the output chord toggles a tool call, and `Esc`
+    /// alone closes it: the chord does nothing inside it.
     #[test]
     fn the_viewer_shows_its_last_line_over_its_keys() {
         use crate::keys::Key;
         use crate::state::Msg;
 
         let mut state = typing_page();
-        crate::update::update(&mut state, Msg::Key(Key::Ctrl('o')));
+        crate::update::update(&mut state, Msg::Key(Key::Ctrl('p')));
+        for c in "transcript".chars() {
+            crate::update::update(&mut state, Msg::Key(Key::Char(c)));
+        }
+        crate::update::update(&mut state, Msg::Key(Key::Enter));
         crate::update::update(&mut state, Msg::Key(Key::End));
         let (rows, _) = frame_of(&state);
-        assert!(rows[23].contains("Esc/Ctrl+O close"), "{rows:#?}");
+        assert!(rows[23].contains("Esc close"), "{rows:#?}");
         assert!(rows[22].contains("reply 30"), "{rows:#?}");
+        crate::update::update(&mut state, Msg::Key(Key::Ctrl('o')));
+        assert!(state.viewer.is_some(), "the output chord closed the viewer");
+        let (rows, _) = frame_of(&state);
+        assert!(rows[23].contains("Esc close"), "{rows:#?}");
+        crate::update::update(&mut state, Msg::Key(Key::Esc));
+        assert!(state.viewer.is_none(), "Esc left the viewer open");
     }
     use crate::state::Palette;
     use ratatui::backend::TestBackend;
@@ -1090,17 +1172,25 @@ mod tests {
         state
     }
 
-    /// An open question that takes the whole window draws on a conversation too, with the answer
-    /// keys on the footer row and the header where the card leaves it a row, and the page under
-    /// it is not drawn.
+    /// An open question stands where the input stood, over the full width, with the conversation
+    /// above it and the page's two footer rows under it. The input itself is not drawn while the
+    /// screen is open.
     #[test]
-    fn a_question_that_takes_the_window_draws_with_its_keys() {
-        for (cols, height) in [(59u16, 24u16), (80, 12)] {
+    fn a_question_stands_where_the_input_was_over_the_full_width() {
+        // Twelve rows cannot hold what an answer needs, so the question takes the window there.
+        let short = question_open_at(80, 12);
+        assert!(crate::layout::chat::question_page(&short));
+        assert!(!crate::layout::chat::question_screen_open(&short));
+        for (cols, height) in [(59u16, 24u16), (80, 24)] {
             let state = question_open_at(cols, height);
             assert!(state.conversation(), "{cols}x{height}");
             assert!(
-                crate::layout::chat::question_page(&state),
-                "{cols}x{height}: the question takes the window"
+                crate::layout::chat::question_screen_open(&state),
+                "{cols}x{height}: the question stands in the place of the input"
+            );
+            assert!(
+                !crate::layout::chat::question_page(&state),
+                "{cols}x{height}: the question no longer takes the whole window"
             );
             let drawn = rows(&state, cols, height);
             let page = drawn.join("\n");
@@ -1110,21 +1200,27 @@ mod tests {
             );
             assert!(page.contains("1  Yes"), "{cols}x{height}:\n{page}");
             assert!(page.contains("3  No, and tell"), "{cols}x{height}:\n{page}");
-            // The answer keys stand on the footer row the card leaves free.
-            let footer = drawn.last().expect("a footer row");
-            assert!(
-                footer.contains("ANSWER"),
-                "{cols}x{height}: the footer row reads {footer:?}"
+            // The screen spans the full width and stands pinned above the two footer rows.
+            let screen = crate::layout::chat::question_rect(&state);
+            assert_eq!(screen.x, 0, "{cols}x{height}");
+            assert_eq!(
+                screen.width, cols,
+                "{cols}x{height}: the screen spans the full width"
             );
-            // The header stands on the row the card leaves above it, where it leaves one.
-            if crate::layout::chat::question_rect(&state).y > 0 {
-                assert!(
-                    !drawn[0].trim().is_empty(),
-                    "{cols}x{height}: the header row is blank:\n{page}"
-                );
-            }
-            // The page under the question is not drawn: no transcript day and no input prompt.
-            assert!(!page.contains("Today"), "{cols}x{height}:\n{page}");
+            assert_eq!(
+                usize::from(screen.bottom()) + 2,
+                usize::from(height),
+                "{cols}x{height}: the two footer rows stand under the screen:\n{page}"
+            );
+            // The page's footer stands on the row directly under the screen.
+            let under = drawn
+                .get(usize::from(screen.bottom()))
+                .expect("a footer row under the screen");
+            assert!(
+                !under.trim().is_empty(),
+                "{cols}x{height}: no footer row stands under the screen:\n{page}"
+            );
+            // The input is not drawn while the screen is open.
             assert!(!page.contains('\u{276f}'), "{cols}x{height}:\n{page}");
         }
     }

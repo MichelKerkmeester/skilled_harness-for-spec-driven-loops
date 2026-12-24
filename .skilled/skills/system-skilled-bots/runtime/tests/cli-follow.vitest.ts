@@ -7,10 +7,11 @@
 
 import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { closingRecords, createStepStream } from '../lib/run-steps.js';
 import { endSteps, startStepRecorder, STEPS_FILE } from '../lib/run-steps-recorder.js';
 import { identityStatePaths } from '../lib/state-root.js';
 import { BOTS_CLI, botWorld, IDENTITY, runCli, waitFor } from './runner-support.js';
@@ -241,6 +242,91 @@ describe('bots show --follow', () => {
     expect(tools.find((tool) => tool.state === 'ok')?.output).toContain(mark);
     // A text that held no secret passes through unchanged.
     expect(records.find((record) => record.type === 'say')?.text).toBe('done counting');
+  });
+
+  it('prints a finished run whose held-back values stand masked, byte for byte as the fixture holds them', () => {
+    const world = botWorld();
+    // Built from parts at run time, so no string in this file looks like a real key.
+    const secret = ['invented', 'value', String(1000 + 237)].join('-');
+    const name = 'demo-token';
+    const mark = `[redacted: ${name}]`;
+    const at = '2026-12-22T10:00:00.000Z';
+    const folder = tempDir('bots-follow-');
+    // The real writer with its clock fixed, the way the steps tests fix it, so the records
+    // equal the fixture byte for byte and no field depends on the clock or the folder.
+    const stream = createStepStream({ kind: 'cli-mistral-vibe', known: new Map([[name, secret]]), now: () => at });
+    const event = (fields: Record<string, unknown>): string => `${JSON.stringify(fields)}\n`;
+    // The raw log lines, each holding the raw value: a thought, a command line with its
+    // output, and an edit's patch.
+    const raw = [
+      event({ type: 'reasoning', id: 'r1', text: `thinking of ${secret} here`, summary: [] }),
+      event({
+        type: 'effect',
+        id: 'e1',
+        title: 'bash',
+        toolCallId: 'call-e1',
+        detail: { kind: 'shell', toolName: 'bash', input: { command: `echo ${secret}` } },
+        state: {
+          status: 'completed',
+          output: { output: `token=${secret}\nmode=quiet\n` },
+          outputText: '',
+          durationMs: 0,
+          display: { success: true, message: 'demo' },
+        },
+      }),
+      event({
+        type: 'effect',
+        id: 'e2',
+        title: 'edit',
+        toolCallId: 'call-e2',
+        detail: {
+          kind: 'file_edit',
+          toolName: 'edit',
+          input: {
+            filePath: 'src/demo.ts',
+            oldString: `const key = '${secret}';\n`,
+            newString: 'const key = readEnv();\n',
+            replaceAll: false,
+          },
+        },
+        state: {
+          status: 'completed',
+          output: { file: 'src/demo.ts' },
+          outputText: '',
+          durationMs: 0,
+          display: { success: true, message: 'demo' },
+        },
+      }),
+    ];
+    // The raw log really held the value, so the cleaning proved below is not vacuous.
+    const log = join(folder, 'stdout.log');
+    writeFileSync(log, raw.join(''));
+    expect(readFileSync(log, 'utf8')).toContain(secret);
+    const records = [
+      ...stream.first({ runId: 'run-1', model: 'gpt-test' }, 'count the lines of the notes'),
+      ...raw.flatMap((line) => stream.line(line)),
+    ];
+    const kept = records.map((record) => `${JSON.stringify(record)}\n`).join('');
+    const closing = closingRecords(kept, 'completed', null, at)
+      .map((record) => `${JSON.stringify(record)}\n`)
+      .join('');
+    writeFileSync(join(folder, STEPS_FILE), kept + closing);
+    ended(world, 'run-1', folder);
+
+    // Read back through the real command.
+    const run = follow(world, ['--run', 'run-1', '--jsonl']);
+    expect(run.status).toBe(0);
+    expect(run.stderr).toBe('');
+    // The result equals the fixture the crate's screen test reads, byte for byte, and holds
+    // the value nowhere. When the masking breaks, this case fails.
+    const fixture = readFileSync(
+      resolve(import.meta.dirname, '..', 'bots-tui', 'tests', 'fixtures', 'payloads', 'steps-held-back.jsonl'),
+      'utf8',
+    );
+    expect(fixture).toContain(mark);
+    expect(run.stdout).toBe(fixture);
+    expect(run.stdout).not.toContain(secret);
+    expect(run.stderr).not.toContain(secret);
   });
 
   it('says steps-not-kept for a finished run without a steps file and ends by itself', () => {

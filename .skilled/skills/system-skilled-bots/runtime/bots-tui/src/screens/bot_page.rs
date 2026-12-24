@@ -9,6 +9,8 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use std::collections::BTreeMap;
+
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 
@@ -16,41 +18,55 @@ use crate::components::button_look::{button_cells, Shows};
 use crate::components::clip_spans;
 use crate::components::composer::{chat_composer_block, draft_start};
 use crate::components::empty_state::note_line;
+use crate::components::markdown::{md_spans, thought_spans};
 use crate::components::pane_frame::{
     body_lines_rect, composer_window, list_rect, row_at, Body, Composer,
 };
 use crate::components::question_card::open_line;
 use crate::components::schedule_line::{permissions_line, schedule_line, unread_line};
 use crate::components::scroll_marker;
+use crate::components::status_mark::{standing_mark, state_color};
+use crate::components::step_row::{
+    box_ground, call_line, diff_lines, edit_lang, fact_spans, group_line, step_lines,
+};
 use crate::components::timeline_event::{
-    block_lines, day_line, day_line_marked, event_line, expired_line, stop_line, talk_line,
+    block_lines, day_line, day_line_marked, event_line, expired_line, place_step_line,
+    standing_line, stop_line, talk_line, StandingLine,
 };
 use crate::components::turn;
 use crate::components::welcome::{form_for_no_bot, welcome_rows, Form, Target};
 use crate::components::working_line;
 use crate::ids::{BotId, ItemId};
-use crate::layout::chat::block::block_rows;
+use crate::layout::chat::block::{
+    block_rows, is_spoken, step_cells, talk_fold, BlockRow, MARK_CELLS,
+};
+use crate::layout::chat::kept::{kept_rows, step_form, talk_step_rows, KeptDraw, KeptRow, NO_STEP};
 use crate::layout::chat::talk::{
     back_words, leads_to_steps, page_answer, PageAnswer, TalkKind, TalkRow,
 };
 use crate::layout::chat::{
     card_overlay, chat_composer_framed, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
     chat_failed_turn, chat_file_list_rows, chat_held_step, chat_notice, chat_notice_row,
-    chat_permissions, chat_schedule_row, chat_search_line, chat_top_rows, chat_transcript_rows,
-    chat_window, chat_window_rows, file_list_window, page_has_composer, page_holds_card,
-    page_previewed, question_page, question_rect, rename_line, talk_rows, text_column,
-    viewer_lines, viewer_max, viewer_rows, viewer_width, ChatLine,
+    chat_permissions, chat_schedule_row, chat_search_line, chat_search_open, chat_top_rows,
+    chat_transcript_rows, chat_window, chat_window_rows, file_list_window, folded_question_hint,
+    folded_question_stands, page_has_composer, page_holds_card, page_previewed, question_page,
+    question_rect, rename_line, step_column, talk_rows, viewer_lines, viewer_max, viewer_rows,
+    viewer_width, working_line_rows, working_line_stands, ChatLine, MESSAGE_TEXT_COLUMN,
+};
+use crate::layout::live::{
+    body_column, cut_to, drawn_head, step_rows_within, text_column as live_text_column, verb_column,
 };
 use crate::layout::overlay::card::card_view;
 use crate::layout::pane::geometry;
-use crate::model::ItemEntry;
+use crate::model::{ItemEntry, RunEntry, RunState, StepRecord, TimelineEntry};
 use crate::state::{
     bot_name, chat_held, chat_held_step_words, chat_queued_line, file_list_matches,
     notice_key_label, page_has_events, page_items, page_schedule, page_stale, page_unread,
-    refusal_of, refusal_words, shown_timeline, working_row, Button, NoticeKey, PageItem, PaneState,
-    State,
+    refusal_of, refusal_words, run_standing, shown_timeline, step_count, working_row, Button, Fold,
+    NoticeKey, PageItem, PaneState, RunStep, State, StepLine, StepLineKind, StepRows,
 };
 use crate::style::look::Look;
+use crate::style::sheet::THINKING;
 use crate::text::age::local_clock;
 use crate::text::draft::{draft_caret, draft_index_at};
 use crate::text::{clip, printable};
@@ -66,6 +82,9 @@ const STALE_NOTE: &str = "  Messages from the last successful read stay on scree
 // 3. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
+/// The drawn kept rows of one page, by run id, each with the identity the page's lines name.
+type KeptPage = BTreeMap<String, Vec<((u64, usize), Line<'static>)>>;
+
 /// What every line of one drawing of the page shares.
 struct PageDraw<'a> {
     /// The page's entries.
@@ -78,6 +97,8 @@ struct PageDraw<'a> {
     whole: bool,
     /// The lines of the run at work, laid out once for all of them.
     block: Vec<Line<'static>>,
+    /// The drawn rows of the finished runs whose kept steps stand in the window.
+    kept: KeptPage,
 }
 
 /// One page line, styled by the entry it belongs to: a turn's line here, and a day line, a run or
@@ -100,8 +121,8 @@ fn chat_line(state: &State, look: &Look, page: &PageDraw, line: &ChatLine) -> Li
         ChatLine::Below(n) => scroll_marker::below_line(*n, width, look, !page_holds_card(state)),
         ChatLine::Text(text) => turn::text_line(state, look, text, width),
         ChatLine::Head(index) => turn::head_line(state, look, *index, width),
-        ChatLine::Working => working_line::line(state, look, width),
-        ChatLine::FailedText(text) => turn::failed_text_line(state, text, look, width),
+        ChatLine::FailedText(text, first) => turn::failed_text_line(text, *first, look, width),
+        ChatLine::SentText(text, first) => turn::sent_text_line(text, *first, look, width),
         ChatLine::FailedNote => match chat_failed_turn(state) {
             Some(failed) => turn::failed_note_line(&failed.reason, look, width),
             None => Line::from(""),
@@ -110,6 +131,7 @@ fn chat_line(state: &State, look: &Look, page: &PageDraw, line: &ChatLine) -> Li
         ChatLine::Day(_)
         | ChatLine::DayMarked(..)
         | ChatLine::Event(..)
+        | ChatLine::Kept(..)
         | ChatLine::Step(_)
         | ChatLine::Card(..)
         | ChatLine::Answer(..)
@@ -182,6 +204,12 @@ fn timeline_line(
             _ => None,
         },
         ChatLine::Step(row) => page.block.get(*row).cloned(),
+        ChatLine::Kept(run_id, step, row) => page
+            .kept
+            .get(run_id.as_str())?
+            .iter()
+            .find(|((at_step, at_row), _)| *at_step == *step && *at_row == *row)
+            .map(|(_, line)| line.clone()),
         ChatLine::Card(at, row) | ChatLine::Answer(at, row) => {
             let rows = talk_rows(state, items.get(*at)?, width, page.whole);
             Some(talk_line(look, rows.get(*row)?, width))
@@ -201,6 +229,507 @@ fn timeline_line(
         },
         _ => None,
     }
+}
+
+/// The drawn kept rows of the runs the given lines name, each run drawn once for all its rows.
+fn kept_draw(state: &State, look: &Look, width: usize, lines: &[ChatLine]) -> KeptPage {
+    let mut runs: Vec<&str> = Vec::new();
+    for line in lines {
+        if let ChatLine::Kept(run_id, ..) = line {
+            if !runs.contains(&run_id.as_str()) {
+                runs.push(run_id.as_str());
+            }
+        }
+    }
+    runs.into_iter()
+        .map(|run_id| (run_id.to_string(), kept_lines(state, look, run_id, width)))
+        .collect()
+}
+
+/// The drawn rows of one finished run's kept steps, each with the identity the page's lines name.
+fn kept_lines(
+    state: &State,
+    look: &Look,
+    run_id: &str,
+    width: usize,
+) -> Vec<((u64, usize), Line<'static>)> {
+    let rows = kept_rows(state, run_id, width);
+    let mut drawn: Vec<((u64, usize), Line<'static>)> = Vec::with_capacity(rows.len());
+    let mut at = 0;
+    while at < rows.len() {
+        let row = &rows[at];
+        match row.draw {
+            KeptDraw::Step => {
+                // A tool's rows draw through the steps view, which wants the step's whole rows at
+                // once, so they are drawn together here.
+                let number = row.step.unwrap_or(NO_STEP);
+                let mut end = at + 1;
+                while end < rows.len()
+                    && rows[end].step == Some(number)
+                    && matches!(rows[end].draw, KeptDraw::Step)
+                {
+                    end += 1;
+                }
+                let lines = kept_step_lines(state, look, run_id, number, width);
+                debug_assert_eq!(lines.len(), end - at, "the row list and the draw agree");
+                for (row, line) in lines.into_iter().enumerate() {
+                    drawn.push(((number, row), line));
+                }
+                at = end;
+            }
+            _ => {
+                let identity = (row.step.unwrap_or(NO_STEP), row.row);
+                drawn.push((identity, kept_row_line(state, look, run_id, row, width)));
+                at += 1;
+            }
+        }
+    }
+    drawn
+}
+
+/// The rows of one kept step, drawn as the steps view draws them and placed at the page's step
+/// column: the head of the run already gives the time, so the clock column the steps view lays
+/// out is dropped, and one blank stands in front of every row that draws.
+fn kept_step_lines(
+    state: &State,
+    look: &Look,
+    run_id: &str,
+    number: u64,
+    width: usize,
+) -> Vec<Line<'static>> {
+    let Some(store) = state.steps_of(run_id) else {
+        return Vec::new();
+    };
+    let Some(step) = store.steps.iter().find(|step| step.number == number) else {
+        return Vec::new();
+    };
+    let (cells, fold) = step_form(state, width);
+    let full = u16::try_from(width).unwrap_or(u16::MAX);
+    let lines = talk_step_rows(step_rows_within(step, true, cells, fold, false));
+    let rows = StepRows {
+        width: cells,
+        fold,
+        lines,
+        ..StepRows::default()
+    };
+    let ground = box_ground(&step.record, fold, look);
+    step_lines(
+        step,
+        &rows,
+        false,
+        state.now,
+        state.local_offset,
+        cells,
+        look,
+    )
+    .into_iter()
+    .map(|line| place_step_line(line, full, ground))
+    .collect()
+}
+
+/// One row of a finished run that is not a tool's row: its head, a quiet note, a row of a thought
+/// or of speech, or a blank.
+fn kept_row_line(
+    state: &State,
+    look: &Look,
+    run_id: &str,
+    row: &KeptRow,
+    width: usize,
+) -> Line<'static> {
+    match &row.draw {
+        KeptDraw::Head => kept_head_line(state, look, run_id, width),
+        KeptDraw::Note(words) => {
+            let column = MESSAGE_TEXT_COLUMN;
+            let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+            Line::from(vec![
+                Span::raw(" ".repeat(column)),
+                Span::styled(
+                    cut_to(words, width.saturating_sub(column), ellipsis),
+                    look.role(|roles| roles.row_meta),
+                ),
+            ])
+        }
+        KeptDraw::Spoken { thinks, line } => kept_spoken_line(look, *thinks, line, row.row, width),
+        KeptDraw::Calls(numbers) => {
+            let Some(store) = state.steps_of(run_id) else {
+                return Line::default();
+            };
+            let calls: Vec<&RunStep> = numbers
+                .iter()
+                .filter_map(|number| store.steps.iter().find(|step| step.number == *number))
+                .collect();
+            quiet_calls_line(state, look, &calls, width)
+        }
+        KeptDraw::Quiet(line) => match line.kind {
+            StepLineKind::Air => Line::default(),
+            StepLineKind::Head => {
+                let Some(store) = state.steps_of(run_id) else {
+                    return Line::default();
+                };
+                let number = row.step.unwrap_or(NO_STEP);
+                let Some(step) = store.steps.iter().find(|step| step.number == number) else {
+                    return Line::default();
+                };
+                quiet_head_line(look, step, width)
+            }
+            _ => {
+                let column = MESSAGE_TEXT_COLUMN;
+                let cells = u16::try_from(width.saturating_sub(column)).unwrap_or(u16::MAX);
+                // The language of the file the row belongs to, where its step says which.
+                let lang = row.step.and_then(|number| {
+                    state
+                        .steps_of(run_id)
+                        .and_then(|store| store.steps.iter().find(|step| step.number == number))
+                        .and_then(|step| edit_lang(step, line))
+                });
+                indent(
+                    diff_lines(std::slice::from_ref(line), cells, look, lang)
+                        .into_iter()
+                        .next()
+                        .unwrap_or_default(),
+                    column,
+                )
+            }
+        },
+        KeptDraw::Blank | KeptDraw::Step => Line::default(),
+    }
+}
+
+/// The head row of a finished run, as the run's own row draws it but with no key on it.
+fn kept_head_line(state: &State, look: &Look, run_id: &str, width: usize) -> Line<'static> {
+    let Some(run) = kept_run_entry(state, run_id) else {
+        return Line::default();
+    };
+    let clock = local_clock(&run.at, state.local_offset);
+    let standing = run_standing(state, run);
+    let mark = standing_mark(&standing, look);
+    // A run read in part has no count, since it would be wrong.
+    let store = state.steps_of(run_id);
+    let counts = store.is_some_and(|store| store.end.is_some());
+    standing_line(
+        state,
+        look,
+        StandingLine {
+            clock,
+            mark,
+            standing,
+            steps: if counts {
+                store.map_or(0, step_count)
+            } else {
+                0
+            },
+            key: false,
+        },
+        width,
+    )
+}
+
+/// One row of a kept thought or of speech: its mark in front of the first row, and no title, since
+/// the ink says already which of the two it is.
+fn kept_spoken_line(
+    look: &Look,
+    thinks: bool,
+    row: &StepLine,
+    at: usize,
+    width: usize,
+) -> Line<'static> {
+    let column = step_column();
+    let ink = match thinks {
+        true => look.role(|roles| roles.thought),
+        false => look.role(|roles| roles.turn_text),
+    };
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let room = width.saturating_sub(column + MARK_CELLS);
+    if row.is_blank() && at > 0 {
+        return Line::default();
+    }
+    let mark = match (at, thinks) {
+        // The count above the end of a cut text would read as its first words behind its mark.
+        (0, _) if row.kind == StepLineKind::More => Span::styled(
+            look.glyph(|glyphs| glyphs.fold_closed),
+            look.role(|roles| roles.row_meta),
+        ),
+        (0, true) => Span::styled(look.glyph(|_| THINKING), look.role(|roles| roles.hint)),
+        (0, false) => Span::styled(look.glyph(|glyphs| glyphs.reply), ink),
+        _ => Span::raw(" "),
+    };
+    let mut spans = vec![Span::raw(" ".repeat(column)), mark, Span::raw(" ")];
+    match &row.md {
+        Some(md) if thinks => spans.extend(thought_spans(look, md)),
+        Some(md) => spans.extend(md_spans(look, md, true)),
+        None => {
+            let ink = match row.kind {
+                StepLineKind::More => look.role(|roles| roles.row_meta),
+                _ => ink,
+            };
+            spans.push(Span::styled(cut_to(&row.text, room, ellipsis), ink));
+        }
+    }
+    Line::from(spans)
+}
+
+/// The rows of the run at work, drawn quiet: a row of calls reads as one line, a tool that never
+/// folds keeps its changed lines, and no row stands on a box. A small window draws one line a
+/// step, as before, so it keeps the old drawing whole.
+fn quiet_block_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static>> {
+    let rows = block_rows(state, width);
+    if rows
+        .iter()
+        .all(|row| row.line.is_none() && row.calls.is_none())
+    {
+        return block_lines(state, look, width);
+    }
+    let column = step_column();
+    let mut lines = Vec::with_capacity(rows.len());
+    let mut at = 0;
+    while at < rows.len() {
+        let row = &rows[at];
+        if row.about {
+            let line = row
+                .line
+                .as_ref()
+                .map_or_else(Line::default, |row| about_line(look, row, column, width));
+            lines.push(line);
+            at += 1;
+            continue;
+        }
+        if let Some(calls) = &row.calls {
+            lines.push(quiet_calls_line(state, look, calls, width));
+            at += 1;
+            continue;
+        }
+        // The rows of one step draw together: speech with its mark, a tool quiet, any other step
+        // as the steps view draws it.
+        let number = row.step.number;
+        let mut end = at + 1;
+        while end < rows.len() {
+            let next = &rows[end];
+            if next.about || next.calls.is_some() || next.step.number != number {
+                break;
+            }
+            end += 1;
+        }
+        let chunk = &rows[at..end];
+        let whole: Vec<StepLine> = chunk.iter().filter_map(|row| row.line.clone()).collect();
+        debug_assert_eq!(whole.len(), chunk.len(), "a whole row carries its line");
+        let step = row.step;
+        let drawn = match (is_spoken(step), step.record.record.as_str()) {
+            (true, _) => {
+                let thinks = step.record.record == "thinking";
+                spoken_lines(look, &whole, thinks, column, width)
+            }
+            (false, "tool") => quiet_tool_lines(look, step, &whole, width),
+            (false, _) => step_view_lines(state, look, step, whole, width),
+        };
+        lines.extend(drawn);
+        at = end;
+    }
+    lines
+}
+
+/// The one line of a row of calls: the sentence of two or more, the own line of one, indented to
+/// the page's text column.
+fn quiet_calls_line(state: &State, look: &Look, calls: &[&RunStep], width: usize) -> Line<'static> {
+    let column = step_column();
+    let cells = u16::try_from(width.saturating_sub(column)).unwrap_or(u16::MAX);
+    let line = match calls {
+        [] => Line::default(),
+        [one] => call_line(one, state.now, cells, look),
+        many => group_line(many, cells, look),
+    };
+    indent(line, column)
+}
+
+/// A line indented to the page's text column, where it holds any words at all.
+fn indent(mut line: Line<'static>, column: usize) -> Line<'static> {
+    if column > 0 && !line.spans.is_empty() {
+        line.spans.insert(0, Span::raw(" ".repeat(column)));
+    }
+    line
+}
+
+/// The head row of a tool on the quiet page: its dot in the ink of its state, the verb and what
+/// it did, and its facts at the right edge, where a command line puts its count and clock.
+fn quiet_head_line(look: &Look, step: &RunStep, width: usize) -> Line<'static> {
+    let column = step_column();
+    let cells = u16::try_from(width.saturating_sub(column)).unwrap_or(u16::MAX);
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let head = drawn_head(&step.record, cells, Fold::default());
+    let facts = head.facts.join(&format!(" {separator} "));
+    let dot = Span::styled(
+        look.glyph(|glyphs| glyphs.reply),
+        state_color(look, &dot_state(&step.record)),
+    );
+    let verb = match head.verb.is_empty() {
+        true => String::new(),
+        false => format!("{} ", head.verb),
+    };
+    let width_of = |words: &str| unicode_width::UnicodeWidthStr::width(words);
+    let room = usize::from(cells).saturating_sub(dot.width() + 1 + width_of(&verb));
+    let fact_room = width_of(&facts).min(room);
+    let title_room = room.saturating_sub(fact_room + usize::from(!facts.is_empty()));
+    let title = cut_to(&printable(&head.title), title_room, ellipsis);
+    let fact = cut_to(&facts, fact_room, ellipsis);
+    let mut spans = vec![dot, Span::raw(" ")];
+    if !verb.is_empty() {
+        // The name of the tool stands out in the bold ink; what it did stays in the plain ink.
+        spans.push(Span::styled(verb, look.role(|roles| roles.md_bold)));
+    }
+    spans.push(Span::styled(title, look.role(|roles| roles.row)));
+    if !fact.is_empty() {
+        let used: usize = spans.iter().map(Span::width).sum();
+        let gap = usize::from(cells).saturating_sub(used + width_of(&fact));
+        spans.push(Span::raw(" ".repeat(gap)));
+        spans.extend(fact_spans(&fact, look.role(|roles| roles.row_meta), look));
+    }
+    indent(Line::from(spans), column)
+}
+
+/// The state a tool record draws its dot in, as the steps view reads its mark.
+fn dot_state(record: &StepRecord) -> RunState {
+    match record.state.as_deref() {
+        Some("running") => RunState::Working,
+        Some("ok") => RunState::Done,
+        Some("failed") => RunState::Failed,
+        Some("denied") => RunState::Stopped,
+        _ => RunState::Unknown(String::new()),
+    }
+}
+
+/// The rows of a tool on the quiet page: its head as one quiet line, and its other rows through
+/// `diff_lines`, so only the lines an edit changed stand on a ground. The air of a box draws as
+/// the blank row it always was, with no box to stand in.
+fn quiet_tool_lines(
+    look: &Look,
+    step: &RunStep,
+    rows: &[StepLine],
+    width: usize,
+) -> Vec<Line<'static>> {
+    // The rows under the head start at the words' column, where a message's words start.
+    let cells = u16::try_from(width.saturating_sub(MESSAGE_TEXT_COLUMN)).unwrap_or(u16::MAX);
+    rows.iter()
+        .map(|row| match row.kind {
+            StepLineKind::Air => Line::default(),
+            StepLineKind::Head => quiet_head_line(look, step, width),
+            _ => indent(
+                diff_lines(std::slice::from_ref(row), cells, look, edit_lang(step, row))
+                    .into_iter()
+                    .next()
+                    .unwrap_or_default(),
+                MESSAGE_TEXT_COLUMN,
+            ),
+        })
+        .collect()
+}
+
+/// A row about the block itself: how many steps it leaves out.
+fn about_line(look: &Look, row: &StepLine, column: usize, width: usize) -> Line<'static> {
+    if row.is_blank() {
+        return Line::default();
+    }
+    let ink = look.role(|roles| roles.row_meta);
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let room = width.saturating_sub(column + MARK_CELLS);
+    Line::from(vec![
+        Span::raw(" ".repeat(column)),
+        Span::styled(look.glyph(|glyphs| glyphs.fold_closed), ink),
+        Span::raw(" "),
+        Span::styled(cut_to(&row.text, room, ellipsis), ink),
+    ])
+}
+
+/// The rows of a thought or of speech: its mark in front of the first one, and no title, since
+/// the ink says already which of the two it is.
+fn spoken_lines(
+    look: &Look,
+    rows: &[StepLine],
+    thinks: bool,
+    column: usize,
+    width: usize,
+) -> Vec<Line<'static>> {
+    let ink = match thinks {
+        true => look.role(|roles| roles.thought),
+        false => look.role(|roles| roles.turn_text),
+    };
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let room = width.saturating_sub(column + MARK_CELLS);
+    let line = |(at, row): (usize, &StepLine)| {
+        if row.is_blank() && at > 0 {
+            return Line::default();
+        }
+        let mark = match (at, thinks) {
+            // The count above the end of a cut text would read as its first words behind its mark.
+            (0, _) if row.kind == StepLineKind::More => Span::styled(
+                look.glyph(|glyphs| glyphs.fold_closed),
+                look.role(|roles| roles.row_meta),
+            ),
+            (0, true) => Span::styled(look.glyph(|_| THINKING), look.role(|roles| roles.hint)),
+            (0, false) => Span::styled(look.glyph(|glyphs| glyphs.reply), ink),
+            _ => Span::raw(" "),
+        };
+        let mut spans = vec![Span::raw(" ".repeat(column)), mark, Span::raw(" ")];
+        match &row.md {
+            Some(md) if thinks => spans.extend(thought_spans(look, md)),
+            Some(md) => spans.extend(md_spans(look, md, true)),
+            None => {
+                let ink = match row.kind {
+                    StepLineKind::More => look.role(|roles| roles.row_meta),
+                    _ => ink,
+                };
+                spans.push(Span::styled(cut_to(&row.text, room, ellipsis), ink));
+            }
+        }
+        Line::from(spans)
+    };
+    rows.iter().enumerate().map(line).collect()
+}
+
+/// The rows of a step that is not a tool, as the steps view draws them, placed at the page's step
+/// column: the head of the run already gives the time, so the clock column the steps view lays
+/// out is dropped, and the ground of a box covers the indent as well, where a step has one.
+fn step_view_lines(
+    state: &State,
+    look: &Look,
+    step: &RunStep,
+    rows: Vec<StepLine>,
+    width: usize,
+) -> Vec<Line<'static>> {
+    let cells = step_cells(width);
+    let full = u16::try_from(width).unwrap_or(u16::MAX);
+    let fold = talk_fold(state);
+    let rows = StepRows {
+        width: cells,
+        fold,
+        lines: rows,
+        ..StepRows::default()
+    };
+    let ground = box_ground(&step.record, fold, look);
+    step_lines(
+        step,
+        &rows,
+        false,
+        state.now,
+        state.local_offset,
+        cells,
+        look,
+    )
+    .into_iter()
+    .map(|line| place_step_line(line, full, ground))
+    .collect()
+}
+
+/// The run's entry on the shown page, absent while the page does not name it.
+fn kept_run_entry<'a>(state: &'a State, run_id: &str) -> Option<&'a RunEntry> {
+    shown_timeline(state)?
+        .payload
+        .as_ref()?
+        .entries
+        .iter()
+        .find_map(|entry| match entry {
+            TimelineEntry::Run(run) if run.run_id.as_deref() == Some(run_id) => Some(run),
+            _ => None,
+        })
 }
 
 /// Keep the first day beside the schedule. The pane fills unused rows below the transcript
@@ -225,7 +754,8 @@ fn transcript_lines(
         bot,
         width,
         whole: false,
-        block: block_lines(state, look, width),
+        block: quiet_block_lines(state, look, width),
+        kept: kept_draw(state, look, width, &window),
     };
     window
         .iter()
@@ -402,10 +932,51 @@ pub enum TalkHit {
     Steps(Option<u64>),
     /// A whole thought, which a click folds to one line and opens again.
     Thought(u64),
+    /// A row of calls, whose output a click opens where it stands or folds again: the run and
+    /// the numbers of the calls the row names.
+    Tool(String, Vec<u64>),
     /// The way back from the answer to this question.
     TakeBack(ItemId),
     /// An answered question, which the whole talk shows with nothing folded.
     Answer(ItemId),
+}
+
+/// The run and the calls a line of the talk names for the toggle of their output: the one line a
+/// row of calls draws, whether the sentence of a group or the own line of one call. Absent on
+/// every other row, so a click or the toggle key reaches only what it names, and never a card row
+/// or an answer.
+pub fn tool_calls_in_line(
+    state: &State,
+    items: &[PageItem],
+    width: usize,
+    line: &ChatLine,
+) -> Option<(String, Vec<u64>)> {
+    let block = |row: usize| {
+        let rows = block_rows(state, width);
+        let row = rows.get(row)?;
+        let calls = row.calls.as_ref()?;
+        let run_id = state.steps.run_id.clone()?;
+        Some((run_id, calls.iter().map(|call| call.number).collect()))
+    };
+    match line {
+        ChatLine::Step(row) => block(*row),
+        ChatLine::Event(at, row) => match items.get(*at)? {
+            // The rows under a run's head are its block only while the run is the one the page
+            // follows; another run's detail row names no call, and neither does the head.
+            PageItem::Run(run) if *row > 0 && run.run_id == state.steps.run_id => block(row - 1),
+            _ => None,
+        },
+        ChatLine::Kept(run_id, step, at) => {
+            let row = kept_rows(state, run_id, width)
+                .into_iter()
+                .find(|row| row.step.unwrap_or(NO_STEP) == *step && row.row == *at)?;
+            match row.draw {
+                KeptDraw::Calls(numbers) => Some((run_id.clone(), numbers)),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
 }
 
 /// What a click on one cell of the talk reaches, absent off the rows of a run and of an answer and
@@ -420,6 +991,11 @@ pub fn talk_hit_at(
     let width = geometry(area, look.titles_rows()).width;
     let cell = usize::from(column.checked_sub(list_rect(area, look.titles_rows()).x)?);
     page_line_at(state, look, area, column, row, |items, line| {
+        // A row of calls opens and folds its output where it stands, so the click never reaches
+        // the steps view from it.
+        if let Some((run, calls)) = tool_calls_in_line(state, items, width, line) {
+            return Some(TalkHit::Tool(run, calls));
+        }
         let step = |row: usize| {
             let rows = block_rows(state, width);
             rows.get(row).map(|row| {
@@ -431,7 +1007,6 @@ pub fn talk_hit_at(
             })
         };
         match line {
-            ChatLine::Working => Some(TalkHit::Steps(None)),
             ChatLine::Step(row) => step(*row),
             ChatLine::Event(at, row) => match items.get(*at)? {
                 PageItem::Run(run) if leads_to_steps(state, run) => match row {
@@ -452,6 +1027,48 @@ pub fn talk_hit_at(
             _ => None,
         }
     })
+    .or_else(|| working_line_hit_at(state, look, area, column, row))
+}
+
+/// The steps hit on the fixed working row. The transcript hit map has no row for this line now,
+/// so the fixed block supplies the same `Steps(None)` target its transcript row had before.
+fn working_line_hit_at(
+    state: &State,
+    look: &Look,
+    area: Rect,
+    column: u16,
+    row: u16,
+) -> Option<TalkHit> {
+    if !working_line_stands(state) || state.too_small() || welcome_form(state).is_some() {
+        return None;
+    }
+    let covered = state.palette.is_some()
+        || state.help.is_some()
+        || state.health.is_some()
+        || state.viewer.is_some()
+        || state.rename.is_some()
+        || state.live.is_some()
+        || state.permissions.is_some()
+        || state.elsewhere.is_some()
+        || state.chat_detail;
+    if covered {
+        return None;
+    }
+    let (body, composer) = chat_pane(state, look, area);
+    let mut keys: Vec<Option<TalkHit>> = vec![None; body.lines.len()];
+    // The working row stands directly above the composer, with the air row under it where the
+    // page is tall enough for one, so it is the last fixed row less the rows the line takes.
+    let at = body.lines.len().checked_sub(working_line_rows(state))?;
+    *keys.get_mut(at)? = Some(TalkHit::Steps(None));
+    row_at(
+        area,
+        look.titles_rows(),
+        state.conversation(),
+        composer.as_ref(),
+        &keys,
+        column,
+        row,
+    )
 }
 
 /// Whether a click on a row of an answer lands on its way back or on the answer itself.
@@ -753,12 +1370,15 @@ pub fn notice_at(
 }
 
 /// The rows the pane draws between the notice row and the composer: the held step, the search
-/// line and the queued line, in that order.
+/// line, the queued line, the file list, the folded question and the working row with the air
+/// under it, in that order.
 fn rows_below_notice(state: &State) -> usize {
     usize::from(chat_held_step(state).is_some())
-        + usize::from(chat_search_line(state).is_some())
+        + usize::from(chat_search_open(state))
         + usize::from(chat_queued_line(state).is_some())
         + chat_file_list_rows(state)
+        + usize::from(folded_question_stands(state))
+        + working_line_rows(state)
 }
 
 /// The open file list's rows, directly above the composer: a window of the matching files around
@@ -818,8 +1438,9 @@ fn file_list_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static
     lines
 }
 
-/// The queued line, on the row directly above the composer: the line as typed, in the muted ink,
-/// so it reads as waiting rather than sent.
+/// The queued line in the fixed block: the line as typed, in the muted ink, with the key that
+/// takes it back. The key hint leaves whole before the message's words are clipped on a narrow
+/// row, so the words the operator wrote stay readable longest.
 fn queued_row(state: &State, look: &Look, width: usize) -> Option<Line<'static>> {
     let queued = chat_queued_line(state)?;
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
@@ -830,12 +1451,16 @@ fn queued_row(state: &State, look: &Look, width: usize) -> Option<Line<'static>>
     } else {
         String::new()
     };
+    let message = format!("  queued {separator} {}{more}", printable(first));
+    // These are the words of the Alt+Up row in the chat key table.
+    let with_key = format!("{message} {separator} Alt+Up Take back");
+    let drawn = if unicode_width::UnicodeWidthStr::width(with_key.as_str()) <= width {
+        with_key
+    } else {
+        message
+    };
     Some(Line::styled(
-        clip(
-            &format!("  queued {separator} {}{more}", printable(first)),
-            width,
-            ellipsis,
-        ),
+        clip(&drawn, width, ellipsis),
         look.role(|roles| roles.row_meta),
     ))
 }
@@ -845,8 +1470,11 @@ pub fn queued_at(state: &State, look: &Look, area: Rect, column: u16, row: u16) 
     chat_queued_line(state).is_some() && {
         let (body, composer) = chat_pane(state, look, area);
         let mut keys: Vec<Option<()>> = vec![None; body.lines.len()];
-        // The file list, when open, draws under the queued line.
-        let at = body.lines.len().checked_sub(1 + chat_file_list_rows(state));
+        // The file list, folded question and working row with its air draw under the queued line.
+        let below = chat_file_list_rows(state)
+            + usize::from(folded_question_stands(state))
+            + working_line_rows(state);
+        let at = body.lines.len().checked_sub(1 + below);
         if let Some(slot) = at.and_then(|at| keys.get_mut(at)) {
             *slot = Some(());
         }
@@ -945,10 +1573,46 @@ pub fn composer_index_at(
     Some(draft_index_at(draft, width, at, cell))
 }
 
+/// The column a row of the run at work starts its words on, past the mark the page draws in front
+/// of them, so a copy takes the words alone. Every row's words start at the message's column: a
+/// tool's head past its dot, its diff and output rows on their own text, which keeps its sign, a
+/// row of calls and the count line past their mark, and a small window's one line a step past its
+/// mark and verb. A nested step keeps the indent the steps view gives it.
+fn block_row_words_column(row: &BlockRow, width: usize, quiet: bool) -> usize {
+    let full = u16::try_from(width).unwrap_or(u16::MAX);
+    let nest = body_column(&row.step.record, full).saturating_sub(live_text_column(full));
+    if !quiet {
+        // A small window draws one line a step: a thought or a word said behind its mark and
+        // verb, any other step as its head line.
+        return match &row.words {
+            Some(_) => step_column() + MARK_CELLS + verb_column(full),
+            None => MESSAGE_TEXT_COLUMN + nest,
+        };
+    }
+    if row.about || row.calls.is_some() {
+        return MESSAGE_TEXT_COLUMN;
+    }
+    let step = row.step;
+    let tool = step.record.record == "tool";
+    let head = row
+        .line
+        .as_ref()
+        .is_some_and(|line| line.kind == StepLineKind::Head);
+    let base = match (is_spoken(step), tool) {
+        (false, false) => MESSAGE_TEXT_COLUMN + nest,
+        _ => MESSAGE_TEXT_COLUMN,
+    };
+    match (tool, head) {
+        (true, false) => MESSAGE_TEXT_COLUMN,
+        _ => base,
+    }
+}
+
 /// Builds the chat pane's body for whichever state its remote derives, with the composer's rows.
 /// What each drawn transcript row holds, by screen row, so a copy and a link read the message's
 /// own text: a text row names the column its text starts on and how it joins the row above, and a
-/// head or a marker, which a copy leaves out, holds `None`. Empty off a conversation.
+/// head or a marker, which a copy leaves out, holds `None`. A row of the run at work names the
+/// column its words start on, past its indent and mark. Empty off a conversation.
 pub fn transcript_rows(
     state: &State,
     area: Rect,
@@ -973,7 +1637,17 @@ pub fn transcript_rows(
     let rows = chat_window_rows(state);
     let window = chat_window(state, width, rows);
     let pad = chat_top_rows(state);
-    let from = list.x.saturating_add(text_column(state) as u16);
+    // A message's words start in the mark's column; the kept rows name their own.
+    let from = list.x.saturating_add(MESSAGE_TEXT_COLUMN as u16);
+    // The kept rows of one run are laid out once for all the window's rows of it.
+    let mut kept_cache: BTreeMap<String, Vec<KeptRow>> = BTreeMap::new();
+    // The rows of the run at work are laid out once for all the window's rows of it, and read the
+    // way the page draws them: whole rows where any row carries its line, one line a step else.
+    let items = page_items(state);
+    let block = block_rows(state, width);
+    let quiet = block
+        .iter()
+        .any(|row| row.line.is_some() || row.calls.is_some());
     window
         .iter()
         .enumerate()
@@ -987,6 +1661,42 @@ pub fn transcript_rows(
                     };
                     Some((from.saturating_add(bars), text.join))
                 }
+                ChatLine::Kept(run_id, step, row) => {
+                    // A copy takes the row's words without its indent and mark.
+                    let rows = kept_cache
+                        .entry(run_id.clone())
+                        .or_insert_with(|| kept_rows(state, run_id, width));
+                    let kept = rows
+                        .iter()
+                        .find(|kept| kept.step.unwrap_or(NO_STEP) == *step && kept.row == *row)?;
+                    Some((
+                        list.x.saturating_add(kept.from as u16),
+                        crate::text::markdown::Join::Line,
+                    ))
+                }
+                // A copy takes a row of the run at work from its words on, past its indent,
+                // mark and branches.
+                ChatLine::Step(row) => {
+                    let row = block.get(*row)?;
+                    Some((
+                        list.x
+                            .saturating_add(block_row_words_column(row, width, quiet) as u16),
+                        crate::text::markdown::Join::Line,
+                    ))
+                }
+                ChatLine::Event(at, row) => match items.get(*at)? {
+                    // The rows under a run's head are its block only while the run is the one
+                    // the page follows; the head itself and another run's rows copy as drawn.
+                    PageItem::Run(run) if *row > 0 && run.run_id == state.steps.run_id => {
+                        let row = block.get(*row - 1)?;
+                        Some((
+                            list.x
+                                .saturating_add(block_row_words_column(row, width, quiet) as u16),
+                            crate::text::markdown::Join::Line,
+                        ))
+                    }
+                    _ => return None,
+                },
                 ChatLine::Head(_)
                 | ChatLine::Earlier(..)
                 | ChatLine::EarlierLines(_)
@@ -1010,17 +1720,22 @@ pub fn viewer_body(state: &State, look: &Look) -> Vec<Line<'static>> {
     let lines = viewer_lines(state);
     let items = page_items(state);
     let top = state.viewer.unwrap_or(0).min(viewer_max(state));
+    let shown: Vec<ChatLine> = lines
+        .iter()
+        .skip(top)
+        .take(viewer_rows(state))
+        .cloned()
+        .collect();
     let page = PageDraw {
         items: &items,
         bot,
         width,
         whole: true,
-        block: block_lines(state, look, width),
+        block: quiet_block_lines(state, look, width),
+        kept: kept_draw(state, look, width, &shown),
     };
-    lines
+    shown
         .iter()
-        .skip(top)
-        .take(viewer_rows(state))
         .map(|line| chat_line(state, look, &page, line))
         .collect()
 }
@@ -1032,11 +1747,16 @@ fn stop_line_alone(state: &State, look: &Look, bot: &BotId, width: usize) -> Opt
     if state.timelines.stop_asks.as_ref() != Some(&bot.0) {
         return None;
     }
+    // The working row stands in the fixed block now, for any run at work of the shown bot. Its
+    // own draw carries the question, so the fallback below must not put a second question on a
+    // transcript row.
+    if working_line_stands(state) {
+        return None;
+    }
     if welcome_form(state).is_none() {
         let items = page_items(state);
         let window = chat_window(state, width, chat_window_rows(state));
         let asked = window.iter().any(|line| match line {
-            ChatLine::Working => true,
             ChatLine::Event(at, 0) => {
                 matches!(items.get(*at), Some(PageItem::Run(run)) if run.state == "working")
             }
@@ -1129,6 +1849,23 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
                 lines.push(queued);
             }
             lines.extend(file_list_lines(state, look, g.width));
+            // The folded question and the send's row dock in that order directly above the
+            // input's top rule. The layout counts these same two presence predicates.
+            if let Some(words) = folded_question_hint(state) {
+                lines.push(Line::styled(
+                    clip(&format!("  {words}"), g.width, ellipsis),
+                    look.role(|roles| roles.hint),
+                ));
+            }
+            if working_line_stands(state) {
+                lines.push(working_line::line(state, look, g.width));
+                // One blank row of air stands between the working line and the input's upper
+                // rule from 36 rows on, drawn by the same helper the layout counts the line
+                // with.
+                for _ in 1..working_line_rows(state) {
+                    lines.push(Line::from(""));
+                }
+            }
         }
     } else {
         let form = form_for_no_bot(state);
@@ -1305,11 +2042,11 @@ mod tests {
         assert_eq!(first.as_deref(), Some("Today"));
     }
 
-    /// Your turn opens on its head — the clock time and `You` — and its words stand on the turn's
-    /// band in the speaker's column, and a reply opens on its own head with its words starting on
-    /// the same column, so the two voices part by their heads and the band.
+    /// Your turn opens on the prompt mark and its words stand on the turn's band, and a reply
+    /// opens on the round mark with its words starting in the same column, so the two voices part
+    /// by their marks and the band. No head row carries a clock or a name.
     #[test]
-    fn your_line_stands_behind_the_bar_and_a_reply_on_its_own_head() {
+    fn your_line_stands_behind_the_bar_and_a_reply_on_its_own_mark() {
         let (state, area) = state_at(140, 40);
         let look = look();
         let body = pane(&state, &look, area);
@@ -1318,31 +2055,43 @@ mod tests {
             .iter()
             .position(|row| !row.is_empty())
             .expect("the transcript draws a day");
+        let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
+        let reply = look.glyph(|glyphs| glyphs.reply);
         assert_eq!(drawn[top], "Today");
-        assert_eq!(drawn[top + 2], "21:14  You");
+        assert_eq!(drawn[top + 1], "", "the head row draws empty");
         assert_eq!(
-            drawn[top + 3],
-            "       what changed on main since yesterday?"
+            drawn[top + 2],
+            format!(" {prompt} what changed on main since yesterday?")
         );
-        assert_eq!(drawn[top + 4], "");
-        assert_eq!(drawn[top + 5], "21:14  hello");
+        assert_eq!(drawn[top + 3], "", "the reply's head row draws empty too");
         assert_eq!(
-            drawn[top + 6],
-            "       Three merges: the lint fix, the changelog and the CI cache bump."
+            drawn[top + 4],
+            format!(" {reply} Three merges: the lint fix, the changelog and the CI cache bump.")
+        );
+        // No row carries a clock time or a speaker's name.
+        assert!(
+            drawn.iter().all(|row| !row.contains("21:14")),
+            "no clock on a message row: {drawn:#?}"
+        );
+        assert!(
+            drawn
+                .iter()
+                .all(|row| !row.contains("  You") && !row.contains("  hello")),
+            "no speaker name on a message row: {drawn:#?}"
         );
         let band = look.role(|roles| roles.turn_band);
         assert_eq!(
-            body.lines[top + 3].spans[0].style.fg,
+            body.lines[top + 2].spans[0].style.fg,
             look.role(|roles| roles.turn_bar).fg,
             "the mark draws in the quiet role"
         );
         assert_eq!(
-            body.lines[top + 3].spans[1].style,
+            body.lines[top + 2].spans[1].style,
             look.role(|roles| roles.turn_text).patch(band),
             "your words draw in the transcript's own ink on the band"
         );
         assert_eq!(
-            body.lines[top + 6].spans[1].style,
+            body.lines[top + 4].spans[2].style,
             look.role(|roles| roles.turn_text),
             "the reply's words draw in the transcript's own ink"
         );
@@ -1393,9 +2142,9 @@ mod tests {
 
     /// The page at a wide size draws no schedule line and no permissions row — the bots list and
     /// the slash commands reach those views — while the day heading stands over the day's turns
-    /// and a turn head carries its time in its own column before the speaker.
+    /// and a message opens on its mark, with no clock and no name on its row.
     #[test]
-    fn the_page_at_one_hundred_and_twenty_columns_draws_the_day_and_turn_heads() {
+    fn the_page_at_one_hundred_and_twenty_columns_draws_the_day_and_marked_messages() {
         let (mut state, _) = state_at(120, 40);
         // A scheduled bot with a standing grant: both views exist, and neither draws on the page.
         state.timelines.by_bot.insert(
@@ -1439,19 +2188,17 @@ mod tests {
             page.iter().any(|row| row == "Today"),
             "the day heading stands over the turns: {page:?}"
         );
-        // A turn head reads `HH:MM`, two spaces, then the speaker, here the operator.
-        let head = page.iter().find(|row| {
-            let bytes = row.as_bytes();
-            bytes.len() >= 10
-                && bytes[0..2].iter().all(|b| b.is_ascii_digit())
-                && bytes[2] == b':'
-                && bytes[3..5].iter().all(|b| b.is_ascii_digit())
-                && &bytes[5..7] == b"  "
-                && row[7..].starts_with("You")
-        });
+        // A message opens on its mark, and no message row carries a clock time or a name.
+        let look = look();
+        let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
         assert!(
-            head.is_some(),
-            "a turn head carries its time before the speaker: {page:?}"
+            page.iter()
+                .any(|row| row.starts_with(&format!(" {prompt} "))),
+            "the operator's message opens on the prompt mark: {page:?}"
+        );
+        assert!(
+            page.iter().all(|row| !row.contains("21:14")),
+            "no clock time on a message row: {page:?}"
         );
     }
 
@@ -1767,11 +2514,12 @@ mod tests {
             reason: reason.to_string(),
         });
         let look = look();
+        let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
         let body = pane(&state, &look, area);
         let drawn = rows(&body);
         let at = drawn
             .iter()
-            .position(|row| row == &format!("       {text}"))
+            .position(|row| row == &format!(" {prompt} {text}"))
             .unwrap_or_else(|| panic!("no failed turn: {drawn:#?}"));
         let under = &drawn[at + 1];
         assert!(
@@ -1851,24 +2599,28 @@ mod tests {
     #[test]
     fn a_tall_body_starts_the_conversation_at_the_top() {
         let (state, area) = state_at(140, 40);
-        let body = pane(&state, &look(), area);
+        let look = look();
+        let body = pane(&state, &look, area);
         let drawn = rows(&body);
+        let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
+        let reply = look.glyph(|glyphs| glyphs.reply);
         assert_eq!(body.lines.len(), 35, "the rows the composer leaves");
         assert_eq!(drawn[0], "");
         assert_eq!(drawn[1], "Today");
-        assert_eq!(drawn[2], "");
-        assert_eq!(drawn[3], "21:14  You");
-        assert_eq!(drawn[4], "       what changed on main since yesterday?");
-        assert_eq!(drawn[5], "");
-        assert_eq!(drawn[6], "21:14  hello");
+        assert_eq!(drawn[2], "", "the head row draws empty");
         assert_eq!(
-            drawn[7],
-            "       Three merges: the lint fix, the changelog and the CI cache bump."
+            drawn[3],
+            format!(" {prompt} what changed on main since yesterday?")
         );
-        assert_eq!(drawn[8], "");
-        assert_eq!(drawn[9], "? hello asks");
-        assert_eq!(drawn[10], "  Ship the release?");
-        assert!(drawn[11..].iter().all(String::is_empty));
+        assert_eq!(drawn[4], "", "the reply's head row draws empty too");
+        assert_eq!(
+            drawn[5],
+            format!(" {reply} Three merges: the lint fix, the changelog and the CI cache bump.")
+        );
+        assert_eq!(drawn[6], "");
+        assert_eq!(drawn[7], "? hello asks");
+        assert_eq!(drawn[8], "  Ship the release?");
+        assert!(drawn[9..].iter().all(String::is_empty));
     }
 
     /// A short conversation starts near the top, and once it outgrows the window the newest lines
@@ -1877,26 +2629,30 @@ mod tests {
     fn a_narrow_body_shows_short_turns_from_the_top_and_keeps_the_newest_lines() {
         let (mut state, area) = state_at(80, 24);
         state.inbox.rows.clear();
-        let drawn = rows(&pane(&state, &look(), area));
+        let look = look();
+        let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
+        let reply = look.glyph(|glyphs| glyphs.reply);
+        let drawn = rows(&pane(&state, &look, area));
         assert_eq!(drawn.len(), 19);
         assert_eq!(drawn[0], "");
         assert_eq!(drawn[1], "Today");
-        assert_eq!(drawn[2], "");
-        assert_eq!(drawn[3], "21:14  You");
-        assert_eq!(drawn[4], "       what changed on main since yesterday?");
-        assert_eq!(drawn[5], "");
-        assert_eq!(drawn[6], "21:14  hello");
+        assert_eq!(drawn[2], "", "the head row draws empty");
         assert_eq!(
-            drawn[7].trim_end(),
-            "       Three merges: the lint fix, the changelog and the CI cache bump.",
+            drawn[3],
+            format!(" {prompt} what changed on main since yesterday?")
+        );
+        assert_eq!(drawn[4], "", "the reply's head row draws empty too");
+        assert_eq!(
+            drawn[5].trim_end(),
+            format!(" {reply} Three merges: the lint fix, the changelog and the CI cache bump."),
             "the reply draws on one row at the page's full width: {drawn:#?}"
         );
-        assert!(drawn[8..].iter().all(String::is_empty));
+        assert!(drawn[6..].iter().all(String::is_empty));
 
         state.chat.rows.messages[1].text = format!("{}latest", "older\n".repeat(20));
-        let drawn = rows(&pane(&state, &look(), area));
+        let drawn = rows(&pane(&state, &look, area));
         assert!(drawn[0].contains("lines above · PgUp"), "{drawn:#?}");
-        assert_eq!(drawn[18], "       latest");
+        assert_eq!(drawn[18], "   latest");
     }
 
     /// The open question draws once as a pinned card above the composer, and no separate ask row
@@ -2360,5 +3116,207 @@ mod tests {
         chat_pane(state, look, area)
             .1
             .expect("the pane keeps a composer")
+    }
+
+    /// A thought of the run at work.
+    fn thinking(seq: u64, text: &str) -> StepRecord {
+        StepRecord {
+            seq,
+            record: "thinking".to_string(),
+            text: Some(text.to_string()),
+            ..StepRecord::default()
+        }
+    }
+
+    /// A word said by the bot.
+    fn say(seq: u64, text: &str) -> StepRecord {
+        StepRecord {
+            seq,
+            record: "say".to_string(),
+            text: Some(text.to_string()),
+            ..StepRecord::default()
+        }
+    }
+
+    /// An edit of one file, with the changed lines it draws.
+    fn edit(seq: u64) -> StepRecord {
+        StepRecord {
+            seq,
+            record: "tool".to_string(),
+            kind: Some("edit".to_string()),
+            name: Some("Edit".to_string()),
+            title: Some("one.rs".to_string()),
+            state: Some("ok".to_string()),
+            files: Some(vec![crate::model::StepFile {
+                path: "one.rs".to_string(),
+                change: "update".to_string(),
+                patch: Some("@@ -1 +1 @@\n-old\n+new".to_string()),
+                cut: None,
+            }]),
+            ..StepRecord::default()
+        }
+    }
+
+    /// A command that ran.
+    fn command(seq: u64, title: &str) -> StepRecord {
+        StepRecord {
+            seq,
+            record: "tool".to_string(),
+            kind: Some("command".to_string()),
+            name: Some("Bash".to_string()),
+            title: Some(title.to_string()),
+            state: Some("ok".to_string()),
+            output: Some("done".to_string()),
+            ..StepRecord::default()
+        }
+    }
+
+    /// The run at work the page draws under the operator's message: a thought, two commands that
+    /// fold into one row of calls, an edit and a word said.
+    fn working_state() -> State {
+        let mut state = State::default();
+        state.chat_view.bot = Some(hello());
+        state.chat.last_ok_at = Some(0);
+        state.size = Size {
+            cols: 120,
+            rows: 36,
+        };
+        state.chat.rows = Transcript {
+            messages: vec![Message {
+                id: "m1".to_string(),
+                bot_id: "hello".to_string(),
+                role: Role::Human,
+                text: "go".to_string(),
+                at: "2026-11-25T21:00:00.000Z".to_string(),
+                run_id: None,
+                by: "ada".to_string(),
+            }],
+            ..Transcript::default()
+        };
+        state.timelines.by_bot.insert(
+            "hello".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    bot_id: "hello".to_string(),
+                    transcript: "ok".to_string(),
+                    runs: "ok".to_string(),
+                    items: "ok".to_string(),
+                    entries: vec![TimelineEntry::Run(RunEntry {
+                        at: "2026-11-25T21:00:30.000Z".to_string(),
+                        run_id: Some("r1".to_string()),
+                        state: "working".to_string(),
+                        ..RunEntry::default()
+                    })],
+                    ..TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
+        state.steps.run_id = Some("r1".to_string());
+        state.steps.bot = Some(hello());
+        state
+    }
+
+    /// The name of a tool stands in the bold ink where the talk draws it, and what it did stays
+    /// in the plain ink: on the head line of an edit and on the call line of a command.
+    #[test]
+    fn the_name_of_a_tool_is_bold() {
+        use ratatui::style::Modifier;
+
+        let look = look();
+        let bold = look.role(|roles| roles.md_bold);
+        let plain = look.role(|roles| roles.row);
+        let now = crate::model::parse_utc(NOW).expect("the fixture instant parses");
+        let edit_step = RunStep {
+            number: 1,
+            record: edit(1),
+            ..RunStep::default()
+        };
+        let command_step = RunStep {
+            number: 2,
+            record: command(2, "npm test"),
+            ..RunStep::default()
+        };
+        let head = quiet_head_line(&look, &edit_step, 80);
+        let call = call_line(&command_step, now, 60, &look);
+        for (line, verb) in [(&head, "Edit "), (&call, "Run ")] {
+            let spans = &line.spans;
+            let at = spans
+                .iter()
+                .position(|span| span.content.as_ref() == verb)
+                .unwrap_or_else(|| panic!("the verb {verb:?} stands on the line: {spans:?}"));
+            let title = &spans[at + 1];
+            assert!(
+                !title.content.is_empty(),
+                "what the tool did stands on the line: {spans:?}"
+            );
+            assert_eq!(
+                spans[at].style, bold,
+                "the name of the tool stands in the bold ink: {spans:?}"
+            );
+            assert!(
+                spans[at].style.add_modifier.contains(Modifier::BOLD),
+                "the name of the tool is bold: {spans:?}"
+            );
+            assert_eq!(
+                title.style, plain,
+                "what the tool did stays in the plain ink: {spans:?}"
+            );
+            assert!(
+                !title.style.add_modifier.contains(Modifier::BOLD),
+                "what the tool did is not bold: {spans:?}"
+            );
+        }
+    }
+
+    /// A copy of a row of the run at work starts at its words, past the mark the page draws in
+    /// front of them: the column the copy reads is the column the drawn line's words stand on,
+    /// at every width, for a thought, a row of calls, an edit's head and its changed lines, and
+    /// a word said.
+    #[test]
+    fn a_copy_of_a_step_starts_at_its_words() {
+        let look = look();
+        for width in [120usize, 80, 40] {
+            let mut state = working_state();
+            state.steps.add(thinking(1, "hmm"));
+            state.steps.add(command(2, "npm test"));
+            state.steps.add(command(3, "npm run lint"));
+            state.steps.add(edit(4));
+            state.steps.add(say(5, "all done"));
+            let block = block_rows(&state, width);
+            let drawn = quiet_block_lines(&state, &look, width);
+            assert_eq!(
+                drawn.len(),
+                block.len(),
+                "{width}: one drawn line a row of the block"
+            );
+            for (row, line) in block.iter().zip(drawn.iter()) {
+                let text: String = line
+                    .spans
+                    .iter()
+                    .map(|span| span.content.as_ref())
+                    .collect();
+                if text.trim().is_empty() {
+                    // A blank row copies nothing.
+                    continue;
+                }
+                let from = block_row_words_column(row, width, true);
+                let chars: Vec<char> = text.chars().collect();
+                assert!(
+                    chars.len() > from,
+                    "{width}: no words stand at column {from}: {text:?}"
+                );
+                for (at, c) in chars.iter().enumerate().take(from) {
+                    assert!(
+                        c == &' ' || at == step_column(),
+                        "{width}: a mark stands outside the step column at {at}: {text:?}"
+                    );
+                }
+                assert!(
+                    !chars[from].is_whitespace(),
+                    "{width}: the words do not start at column {from}: {text:?}"
+                );
+            }
+        }
     }
 }

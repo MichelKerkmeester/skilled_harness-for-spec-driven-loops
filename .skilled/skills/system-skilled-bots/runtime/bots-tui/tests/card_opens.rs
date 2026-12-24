@@ -310,7 +310,9 @@ fn a_change_that_came_too_early_is_read_again() {
 }
 
 /// A command with eight changed files, read to its end with `Enter` in a window of this size.
-fn command_and_change(cols: u16, rows: u16, opened: bool) -> State {
+/// `words` lengthens the question past what the question screen holds, so the card takes the
+/// whole window instead and draws its own keys in the footer.
+fn command_and_change(cols: u16, rows: u16, opened: bool, words: usize) -> State {
     let files: Vec<serde_json::Value> = (1..=8)
         .map(|n| {
             json!({
@@ -323,6 +325,9 @@ fn command_and_change(cols: u16, rows: u16, opened: bool) -> State {
     let mut fields = permission();
     fields["where"] =
         json!({ "kind": "copy", "path": ".worktrees/412-hello", "branch": "worktrees/412-hello" });
+    if words > 0 {
+        fields["asked"] = json!("word ".repeat(words));
+    }
     let mut state = page(vec![item(ASKED, "hello", fields)]);
     update(&mut state, Msg::Resize { cols, rows });
     press(&mut state, Key::Ctrl('n'));
@@ -344,11 +349,13 @@ fn command_and_change(cols: u16, rows: u16, opened: bool) -> State {
     state
 }
 
-/// The rule over the text names what stands under it: `Command` over the command and `Change` once
-/// only the change is left there. A chosen yes brings the command back, since the last line then
-/// says that exactly this is run.
+/// A chosen yes brings the command back once reading scrolled it away, since the send line then
+/// says that exactly this is run. Where the card takes the whole window the rule over the text also
+/// names what stands under it: `Command` over the command and `Change` once only the change is left
+/// there. The question screen draws no rules.
 #[test]
 fn a_yes_stands_under_the_command_it_is_for() {
+    let mut windows = 0;
     for (cols, rows, opened) in [
         (80, 24, true),
         (120, 36, true),
@@ -358,7 +365,8 @@ fn a_yes_stands_under_the_command_it_is_for() {
         (32, 12, false),
     ] {
         let at = format!("{cols}x{rows}");
-        let mut state = command_and_change(cols, rows, opened);
+        let mut state = command_and_change(cols, rows, opened, 0);
+        windows += usize::from(bots_tui::layout::chat::question_page(&state));
         let mut pressed = 0;
         while state
             .card
@@ -375,17 +383,22 @@ fn a_yes_stands_under_the_command_it_is_for() {
         assert!(end.contains("csv.ts"), "{at}:\n{end}");
         assert!(!end.contains("rm -r dist"), "{at}:\n{end}");
         assert!(!end.contains("╌ Command"), "{at}:\n{end}");
+        let window = bots_tui::layout::chat::question_page(&state);
         // The smallest window shares one area, where the rules scroll with the text.
-        if (cols, rows) != (32, 12) {
+        if window && (cols, rows) != (32, 12) {
             assert!(end.contains("╌ Change  8 files"), "{at}:\n{end}");
         }
         press(&mut state, Key::Char('1'));
         assert_eq!(chosen(&state), Some(Answer::Yes), "{at}");
         let yes = drawn(&state);
         assert!(yes.contains("rm -r dist/2025-*"), "{at}:\n{yes}");
-        assert!(yes.contains("╌ Command"), "{at}:\n{yes}");
+        assert_eq!(yes.contains("╌ Command"), window, "{at}:\n{yes}");
         assert_eq!(sent(&press(&mut state, Key::Enter)).len(), 1, "{at}");
     }
+    assert!(
+        windows > 0,
+        "no size took the window, so no rule was checked"
+    );
 }
 
 /// The question with this command open in a window of this size, its run read and nothing changed.
@@ -476,7 +489,7 @@ fn a_chosen_yes_lets_the_text_go_up() {
 #[test]
 fn no_rule_stands_over_nothing() {
     for (cols, rows, opened) in [(80, 24, true), (32, 24, true), (80, 12, false)] {
-        let mut state = command_and_change(cols, rows, opened);
+        let mut state = command_and_change(cols, rows, opened, 0);
         // A folded change stands in one text with its command once its names were asked for.
         for _ in 0..if opened { 0 } else { 60 } {
             press(&mut state, Key::Enter);
@@ -504,12 +517,13 @@ fn no_rule_stands_over_nothing() {
 }
 
 /// The footer names the key that opens a folded change under a command, also while nothing scrolls.
-/// The row of keys draws while the card takes the whole window. A wider window boxes the card into
-/// the page with its answers inside it, and no row of keys draws over a conversation.
+/// The row of keys draws only while the card takes the whole window, which now stands when the
+/// question screen cannot hold what an answer needs, so the question here is long enough for that.
+/// Where the screen stands in place of the input it draws no row of keys over the conversation.
 #[test]
 fn a_folded_change_names_the_key_that_opens_it() {
     for (cols, rows) in [(79, 24), (72, 30), (64, 36)] {
-        let shown = drawn(&command_and_change(cols, rows, false));
+        let shown = drawn(&command_and_change(cols, rows, false, 300));
         assert!(shown.contains("Enter Read on"), "{cols}x{rows}:\n{shown}");
         assert!(shown.contains("Ctrl+O Open all"), "{cols}x{rows}:\n{shown}");
     }
@@ -634,7 +648,9 @@ fn a_receiver_with_an_odd_letter_warns() {
     }
 }
 
-/// A confirm line that fits no way is not offered in words, and the menu says what helps.
+/// A confirm line that fits no way is not offered in words, and the menu says what helps. The
+/// first run keeps the docked panel; on a conversation page the menu rides in the list under the
+/// input, which wraps the confirm at the input's width and draws no taller-window row.
 #[test]
 fn a_low_menu_offers_no_yes_it_does_not_show() {
     for (cols, rows, fits) in [(32, 12, true), (80, 12, true), (24, 8, false)] {
@@ -642,6 +658,10 @@ fn a_low_menu_offers_no_yes_it_does_not_show() {
         update(&mut state, Msg::Resize { cols, rows });
         frame(&mut state);
         press(&mut state, Key::Esc);
+        // A first run keeps the docked panel: the status read has landed with no bot ever seen,
+        // so the menu docks as a panel instead of riding in the list under the input.
+        state.status.last_ok_at = Some(state.now);
+        state.status.rows.rows.retain(|row| row.kind != "bot");
         press(&mut state, Key::Ctrl('p'));
         type_text(&mut state, "no");
         press(&mut state, Key::Enter);
@@ -712,9 +732,12 @@ fn no_other_question_opens_while_an_answer_is_on_the_way() {
 #[test]
 fn a_double_click_on_the_footer_sends_nothing() {
     use bots_tui::components::footer_keys::key_at;
-    let mut state = page(vec![item(ASKED, "hello", permission())]);
+    // A question long enough that the screen cannot hold it at this width, so the card takes the
+    // whole window and draws its keys in the footer, yet short enough to be read whole there.
+    let mut fields = permission();
+    fields["asked"] = json!("word ".repeat(100));
+    let mut state = page(vec![item(ASKED, "hello", fields)]);
     state.mouse = true;
-    // A question that takes the whole window is the one that draws its keys in a footer.
     state.size.cols = 59;
     press(&mut state, Key::Ctrl('n'));
     land_change(&mut state);

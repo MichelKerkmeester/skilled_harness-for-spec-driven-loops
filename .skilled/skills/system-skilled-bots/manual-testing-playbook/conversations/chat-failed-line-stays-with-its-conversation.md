@@ -1,7 +1,7 @@
 ---
 title: "BOT-089 -- A failed send's line returns only to the conversation it was sent from"
 description: "This scenario proves that a chat line whose run fails after the operator moved to another conversation of the same bot goes into no draft there, the resend key stays with the originating conversation, `Up` still recalls the line from the bot's history and both conversation files keep what each send appended."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-089 -- A failed send's line returns only to the conversation it was sent from
@@ -99,19 +99,19 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the screen opens on the bot's own conversation
 
 - Action: in the shell where step 1 defined `pui`, run `pui` and wait for the first reads to land.
-- Expected: the tab strip on the pane's first row names `pb-chat` and the schedule line `Schedule   On demand` stands on the first body row. The composer row reads `❯ Message pb-chat`.
+- Expected: the transcript opens on the first row of the terminal. The composer row reads `❯ Message pb-chat`.
 
 ### Turn 2 -- the line goes out and the operator moves to conversation side
 
 - Action: type `run the report`, wait a quarter second and press `Enter`. Wait for the notice row, about four seconds, then press `Esc`, `Ctrl+P`, wait half a second for the conversation list, type `conv` so the entry `conversation  side` is highlighted and press `Enter`.
-- Expected: while the send is out the transcript of the bot's own conversation shows the working line `<hh:mm>  ⠋ working <n>s`.
+- Expected: while the send is out the sent line stands at once in the transcript as the row ` ❯ run the report`, before the bot's file holds the message, and the working line ` ✻ Working… (<n>s)` stands as a fixed row directly above the input's top rule, its star one of `✻ ✽ ✶ ✢` stepping every 250 ms.
 - Expected: after `Enter` on `side` the transcript shows the seeded line `hello side` and its bot reply, so the pane reads `side`, not the bot's own conversation, which holds only the line out.
 
 ### Turn 3 -- the failure is named while side is on screen
 
 - Action: read the notice row above the composer's top rule, still drawn on `side` after the switch.
 - Expected: the notice row above the composer's top rule names `bots: chat --message exited 1: <request-id> quarantined: <cause>`.
-- Expected: the composer row reads `❯ Message pb-chat` at rest. Press `Enter` once to focus it: the words stay and the status bar's chip changes from `READ` to `WRITE`. The line `run the report` is not in the draft on `side`.
+- Expected: the composer row reads `❯ Message pb-chat` at rest. Press `Enter` once to focus it: the words stay. The line `run the report` is not in the draft on `side`.
 
 ```text
 bots: chat --message exited 1: <request-id> quarantined: <cause>
@@ -141,7 +141,7 @@ The block above is one run's notice after `Enter`. The request id and the cause 
 
 ### Evidence
 
-Copy the frame right after the switch with the pane's title and the seeded line. Copy the frame after the failure with the notice row and the composer row whole. Copy the frame after `Up`. Copy both transcript objects with their exit lines. Name the variant, and for the external variant the model the dispatch receipt names.
+Copy the frame right after the switch with the seeded line. Copy the frame after the failure with the notice row and the composer row whole. Copy the frame after `Up`. Copy both transcript objects with their exit lines. Name the variant, and for the external variant the model the dispatch receipt names.
 
 ### Pass / Fail
 
@@ -156,7 +156,7 @@ Copy the frame right after the switch with the pane's title and the seeded line.
 3. The notice row reads `exited 1`: the recursion guard failed the chat send because the screen ran inside an AI session or with an executor word in its environment, and a chat send reports the guard as a failed run, never as exit 3. Start it from a plain terminal or a clean tmux session.
 4. The external run answers instead of failing: the model wrote its answer inside the four second budget. Lower `timeoutSeconds` to 2 and run again.
 5. `Enter` right after the typed line sends nothing: a driver that types faster than a person can have its `Enter` taken as part of a paste burst. A driver such as `tmux send-keys` waits a quarter second between the text and `Enter`.
-6. After the switch `Up` scrolls instead of recalling: choosing from the command menu leaves the composer at rest, and the status bar's chip reads `READ`. Press `Enter` once to focus it, as Turn 3 says.
+6. After the switch `Up` scrolls instead of recalling: choosing from the command menu leaves the composer at rest. Press `Enter` once to focus it, as Turn 3 says.
 
 ---
 

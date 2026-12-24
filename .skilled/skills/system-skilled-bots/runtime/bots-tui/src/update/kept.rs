@@ -382,9 +382,15 @@ mod tests {
             },
         );
         assert_eq!(state.chat_view.scroll_from_bottom, 20);
+        // The count of the lines above may grow with the read; every row under it stays.
+        let under = |window: Vec<ChatLine>| -> Vec<ChatLine> {
+            let counts = |line: &ChatLine| matches!(line, ChatLine::EarlierLines(_));
+            assert_eq!(window.iter().filter(|line| counts(line)).count(), 1);
+            window.into_iter().filter(|line| !counts(line)).collect()
+        };
         assert_eq!(
-            chat_window(&state, width, rows),
-            before,
+            under(chat_window(&state, width, rows)),
+            under(before),
             "the scrolled window keeps its rows"
         );
         assert_eq!(

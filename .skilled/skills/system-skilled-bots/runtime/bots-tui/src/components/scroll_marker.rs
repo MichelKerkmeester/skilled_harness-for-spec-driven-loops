@@ -115,9 +115,9 @@ pub fn newer_line(n: usize, width: usize, look: &Look) -> Line<'static> {
 }
 
 /// The quiet line under a turn too tall for the window: how many of its lines are below and the
-/// key that reads the transcript whole, shortened to the longest form that fits.
+/// command that reads the transcript whole, shortened to the longest form that fits.
 ///
-/// `read_all` says whether that key acts here. An open question holds the keys and binds it to
+/// `read_all` says whether that command acts here. An open question holds the keys and binds it to
 /// nothing, so the line then gives the count alone.
 pub fn below_line(n: usize, width: usize, look: &Look, read_all: bool) -> Line<'static> {
     let down = look.glyph(|glyphs| glyphs.arrow_down);
@@ -125,8 +125,8 @@ pub fn below_line(n: usize, width: usize, look: &Look, read_all: bool) -> Line<'
     let lines = count(n, "more line", "more lines");
     let mut forms = Vec::new();
     if read_all {
-        forms.push(format!("  {down} {lines} {separator} Ctrl+O read all"));
-        forms.push(format!("  {down} {lines} {separator} Ctrl+O"));
+        forms.push(format!("  {down} {lines} {separator} /transcript read all"));
+        forms.push(format!("  {down} {lines} {separator} /transcript"));
     } else {
         forms.push(format!("  {down} {lines}"));
     }
@@ -202,15 +202,21 @@ mod tests {
         );
     }
 
-    /// The line under a cut turn names the key that reads it whole, and an open question, under
-    /// which that key does nothing, gets the count alone.
+    /// The line under a cut turn names the command that reads it whole, and an open question,
+    /// under which that command does nothing, gets the count alone.
     #[test]
     fn the_below_line_names_no_key_an_open_question_does_not_bind() {
         let look = Look::new(&SHEET, Tier::C16, false, false);
         assert_eq!(
             words(&below_line(5, 80, &look, true)),
-            "  ↓ 5 more lines · Ctrl+O read all"
+            "  ↓ 5 more lines · /transcript read all"
         );
+        // A narrow frame gives way by the same rule: the words drop first, then the command.
+        assert_eq!(
+            words(&below_line(5, 35, &look, true)),
+            "  ↓ 5 more lines · /transcript"
+        );
+        assert_eq!(words(&below_line(5, 20, &look, true)), "  ↓ 5 more");
         assert_eq!(words(&below_line(5, 80, &look, false)), "  ↓ 5 more lines");
         assert_eq!(words(&below_line(1, 80, &look, false)), "  ↓ 1 more line");
         assert_eq!(words(&below_line(5, 10, &look, false)), "  ↓ 5 more");

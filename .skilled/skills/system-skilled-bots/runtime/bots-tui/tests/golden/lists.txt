@@ -1243,16 +1243,16 @@ style 34:113-118 fg=DarkGray bg=Reset mod=NONE
 
 Today
 
-21:02  You
-       what changed on main since yesterday?
+ ❯ what changed on main since yesterday?
 
-21:03  hello
-       Three merges: the lint fix, the changelog and the CI cache bump.
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:12  ? asked you a question                                       Ctrl+T Steps
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -1265,17 +1265,13 @@ Today
 hello                                     ? digest needs you · /bots or Option+N
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-9 fg=Reset bg=Reset mod=BOLD
-style 4:0-6 fg=DarkGray bg=Reset mod=DIM
-style 6:0-6 fg=DarkGray bg=Reset mod=NONE
-style 6:7-11 fg=Reset bg=Reset mod=BOLD
-style 9:0-6 fg=DarkGray bg=Reset mod=NONE
-style 9:7-7 fg=Yellow bg=Reset mod=BOLD
-style 9:74-79 fg=DarkGray bg=Reset mod=NONE
-style 11:0-0 fg=Yellow bg=Reset mod=BOLD
-style 11:2-11 fg=Reset bg=Reset mod=BOLD
-style 11:66-79 fg=DarkGray bg=Reset mod=NONE
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
 style 19:0-79 fg=DarkGray bg=Reset mod=DIM
 style 20:0-14 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -1286,16 +1282,16 @@ style 22:42-79 fg=Yellow bg=Reset mod=BOLD
 
 Today
 
-21:02  You
-       what changed on main since yesterday?
+ ❯ what changed on main since yesterday?
 
-21:03  hello
-       Three merges: the lint fix, the changelog and the CI cache bump.
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:12  ? asked you a question                                                                               Ctrl+T Steps
 
 ? hello asks                                                                                              Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -1324,17 +1320,13 @@ Today
 hello                                                                             ? digest needs you · /bots or Option+N
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-9 fg=Reset bg=Reset mod=BOLD
-style 4:0-6 fg=DarkGray bg=Reset mod=DIM
-style 6:0-6 fg=DarkGray bg=Reset mod=NONE
-style 6:7-11 fg=Reset bg=Reset mod=BOLD
-style 9:0-6 fg=DarkGray bg=Reset mod=NONE
-style 9:7-7 fg=Yellow bg=Reset mod=BOLD
-style 9:114-119 fg=DarkGray bg=Reset mod=NONE
-style 11:0-0 fg=Yellow bg=Reset mod=BOLD
-style 11:2-11 fg=Reset bg=Reset mod=BOLD
-style 11:106-119 fg=DarkGray bg=Reset mod=NONE
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:114-119 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:106-119 fg=DarkGray bg=Reset mod=NONE
 style 35:0-119 fg=DarkGray bg=Reset mod=DIM
 style 36:0-14 fg=DarkGray bg=Reset mod=DIM
 style 37:0-119 fg=DarkGray bg=Reset mod=DIM
@@ -1520,16 +1512,16 @@ style 13:43-50 fg=DarkGray bg=Reset mod=NONE
 
 Today
 
-21:02  You
-       caf? ?
+ > caf? ?
 
-21:03  hello
-       Three merges: the lint fix, the changelog and the CI cache bump.
+ = Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:12  ! asked you a question                                       Ctrl+T Steps
 
 ! hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -1542,17 +1534,13 @@ Today
 hello                                     ? digest needs you - /bots or Option+N
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-9 fg=Reset bg=Reset mod=BOLD
-style 4:0-6 fg=DarkGray bg=Reset mod=DIM
-style 6:0-6 fg=DarkGray bg=Reset mod=NONE
-style 6:7-11 fg=Reset bg=Reset mod=BOLD
-style 9:0-6 fg=DarkGray bg=Reset mod=NONE
-style 9:7-7 fg=Yellow bg=Reset mod=BOLD
-style 9:74-79 fg=DarkGray bg=Reset mod=NONE
-style 11:0-0 fg=Yellow bg=Reset mod=BOLD
-style 11:2-11 fg=Reset bg=Reset mod=BOLD
-style 11:66-79 fg=DarkGray bg=Reset mod=NONE
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
 style 19:0-79 fg=DarkGray bg=Reset mod=DIM
 style 20:0-14 fg=DarkGray bg=Reset mod=DIM
 style 21:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -1580,16 +1568,16 @@ style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 
 Today
 
-21:02  You
-       caf? ?
+ > caf? ?
 
-21:03  hello
-       Three merges: the lint fix, the changelog and the CI cache bump.
+ = Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:12  ! asked you a question                                       Ctrl+T Steps
 
 ! hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -1602,17 +1590,13 @@ Today
 hello                                     ? digest needs you - /bots or Option+N
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-9 fg=Reset bg=Reset mod=BOLD
-style 4:0-6 fg=DarkGray bg=Reset mod=DIM
-style 6:0-6 fg=DarkGray bg=Reset mod=NONE
-style 6:7-11 fg=Reset bg=Reset mod=BOLD
-style 9:0-6 fg=DarkGray bg=Reset mod=NONE
-style 9:7-7 fg=Yellow bg=Reset mod=BOLD
-style 9:74-79 fg=DarkGray bg=Reset mod=NONE
-style 11:0-0 fg=Yellow bg=Reset mod=BOLD
-style 11:2-11 fg=Reset bg=Reset mod=BOLD
-style 11:66-79 fg=DarkGray bg=Reset mod=NONE
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
 style 19:0-79 fg=DarkGray bg=Reset mod=DIM
 style 20:0-2 fg=Reset bg=Reset mod=BOLD
 style 21:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -1644,48 +1628,48 @@ cursor 3,4
 
  /
 
-   bots               open the bots list over the page, or close it - Alt+S
-   health             what each bot needs - Alt+E
-   help               every key of where you are - ?
-   answer             digest: Which channel?
-   answer             hello: Ship the release?
-   permissions        what runs without asking
-   refresh            read everything again now
-   settings           the flags this screen started with
-   is:needs           list only the bots that need you
-   is:answered        list only the bots with an answered question
-   answered today     list only the bots you answered today
-   ask                ask @bot @bot <text>: one message to each bot named
-   Tab Bots           Open the bots list
-   d Detail           Show the conversation's fields where no message can be...
-   Ctrl+F Search      Search the transcript, then n and N to step
-   Ctrl+O Transcript  Read the whole transcript full screen
-   Enter Type         Start typing a message to the bot
-   Ctrl+L Redraw      Clear the terminal and draw the whole screen again
-   Alt+H Highlight    Turn code colouring in replies off or back on
+   bots             open the bots list over the page, or close it - Alt+S
+   health           what each bot needs - Alt+E
+   help             every key of where you are - ?
+   answer           digest: Which channel?
+   answer           hello: Ship the release?
+   permissions      what runs without asking
+   refresh          read everything again now
+   settings         the flags this screen started with
+   is:needs         list only the bots that need you
+   is:answered      list only the bots with an answered question
+   answered today   list only the bots you answered today
+   ask              ask @bot @bot <text>: one message to each bot named
+   Tab Bots         Open the bots list
+   d Detail         Show the conversation's fields where no message can be...
+   Ctrl+F Search    Search the transcript, then n and N to step
+   Ctrl+O Output    Open or fold the output of the newest group or command...
+   Enter Type       Start typing a message to the bot
+   Ctrl+L Redraw    Clear the terminal and draw the whole screen again
+   Alt+H Highlight  Turn code colouring in replies off or back on
 style 0:1-78 fg=Blue bg=Reset mod=BOLD
 style 1:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
 style 1:72-78 fg=DarkGray bg=Reset mod=NONE
 style 5:1-2 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 5:22-74 fg=DarkGray bg=Reset mod=NONE
-style 6:22-48 fg=DarkGray bg=Reset mod=NONE
-style 7:22-51 fg=DarkGray bg=Reset mod=NONE
-style 8:22-43 fg=DarkGray bg=Reset mod=NONE
-style 9:22-45 fg=DarkGray bg=Reset mod=NONE
-style 10:22-45 fg=DarkGray bg=Reset mod=NONE
-style 11:22-46 fg=DarkGray bg=Reset mod=NONE
-style 12:22-55 fg=DarkGray bg=Reset mod=NONE
-style 13:22-53 fg=DarkGray bg=Reset mod=NONE
-style 14:22-65 fg=DarkGray bg=Reset mod=NONE
-style 15:22-58 fg=DarkGray bg=Reset mod=NONE
-style 16:22-72 fg=DarkGray bg=Reset mod=NONE
-style 17:22-39 fg=DarkGray bg=Reset mod=NONE
-style 18:22-78 fg=DarkGray bg=Reset mod=NONE
-style 19:22-64 fg=DarkGray bg=Reset mod=NONE
-style 20:22-58 fg=DarkGray bg=Reset mod=NONE
-style 21:22-54 fg=DarkGray bg=Reset mod=NONE
-style 22:22-71 fg=DarkGray bg=Reset mod=NONE
-style 23:22-66 fg=DarkGray bg=Reset mod=NONE
+style 5:20-72 fg=DarkGray bg=Reset mod=NONE
+style 6:20-46 fg=DarkGray bg=Reset mod=NONE
+style 7:20-49 fg=DarkGray bg=Reset mod=NONE
+style 8:20-41 fg=DarkGray bg=Reset mod=NONE
+style 9:20-43 fg=DarkGray bg=Reset mod=NONE
+style 10:20-43 fg=DarkGray bg=Reset mod=NONE
+style 11:20-44 fg=DarkGray bg=Reset mod=NONE
+style 12:20-53 fg=DarkGray bg=Reset mod=NONE
+style 13:20-51 fg=DarkGray bg=Reset mod=NONE
+style 14:20-63 fg=DarkGray bg=Reset mod=NONE
+style 15:20-56 fg=DarkGray bg=Reset mod=NONE
+style 16:20-70 fg=DarkGray bg=Reset mod=NONE
+style 17:20-37 fg=DarkGray bg=Reset mod=NONE
+style 18:20-76 fg=DarkGray bg=Reset mod=NONE
+style 19:20-62 fg=DarkGray bg=Reset mod=NONE
+style 20:20-76 fg=DarkGray bg=Reset mod=NONE
+style 21:20-52 fg=DarkGray bg=Reset mod=NONE
+style 22:20-69 fg=DarkGray bg=Reset mod=NONE
+style 23:20-64 fg=DarkGray bg=Reset mod=NONE
 
 === sweep: the palette over the page 24x8 ascii
  ----------------------
@@ -1728,7 +1712,7 @@ style 7:12-22 fg=DarkGray bg=Reset mod=NONE
 --------------------------------------------------------------------------------
  Say no or update the bots command.
 --------------------------------------------------------------------------------
- ANSWER    3 No    Esc Later    Ctrl+T Steps    Tab Bots
+ ANSWER    3 No    Esc Later    Ctrl+T Steps    Tab Bots    Ctrl+] Fold
 style 0:1-4 fg=Reset bg=Reset mod=BOLD
 style 0:9-18 fg=Yellow bg=Reset mod=BOLD
 style 0:21-28 fg=Red bg=Reset mod=NONE
@@ -1748,6 +1732,7 @@ style 23:12-14 fg=DarkGray bg=Reset mod=NONE
 style 23:22-27 fg=DarkGray bg=Reset mod=NONE
 style 23:38-43 fg=DarkGray bg=Reset mod=NONE
 style 23:51-55 fg=DarkGray bg=Reset mod=NONE
+style 23:66-70 fg=DarkGray bg=Reset mod=NONE
 
 === sweep: the approval prompt 24x8 ascii
 -- PERMISSION  23h -----
@@ -2012,20 +1997,20 @@ style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 cursor 3,4
 
 === sizes: the chat composer 30x10 color
-  ↑ 13 lines above · PgUp · w…
-
+  ↑ 11 lines above · PgUp · w…
 
 ? hello asks    Expires in 23h
   Ship the release?
+
 ──────────────────────────────
  ❯ zq7
 ──────────────────────────────
 hello    ? 1 needs you · /bots
 
 style 0:28-29 fg=DarkGray bg=Reset mod=NONE
-style 3:0-0 fg=Yellow bg=Reset mod=BOLD
-style 3:2-11 fg=Reset bg=Reset mod=BOLD
-style 3:16-29 fg=DarkGray bg=Reset mod=NONE
+style 2:0-0 fg=Yellow bg=Reset mod=BOLD
+style 2:2-11 fg=Reset bg=Reset mod=BOLD
+style 2:16-29 fg=DarkGray bg=Reset mod=NONE
 style 5:0-29 fg=DarkGray bg=Reset mod=DIM
 style 6:0-2 fg=Reset bg=Reset mod=BOLD
 style 7:0-29 fg=DarkGray bg=Reset mod=DIM
@@ -2034,24 +2019,24 @@ style 8:9-29 fg=Yellow bg=Reset mod=BOLD
 cursor 3,6
 
 === sizes: the chat composer 40x12 color
-  ↑ 9 lines above · PgUp · what changed…
-
+  ↑ 7 lines above · PgUp · what changed…
 
 21:12  ? asked you a question     Ctrl+T
 
 ? hello asks              Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────
  ❯ zq7
 ────────────────────────────────────────
 hello              ? 1 needs you · /bots
 
 style 0:27-39 fg=DarkGray bg=Reset mod=NONE
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=Yellow bg=Reset mod=BOLD
-style 5:0-0 fg=Yellow bg=Reset mod=BOLD
-style 5:2-11 fg=Reset bg=Reset mod=BOLD
-style 5:26-39 fg=DarkGray bg=Reset mod=NONE
+style 2:0-6 fg=DarkGray bg=Reset mod=NONE
+style 2:7-7 fg=Yellow bg=Reset mod=BOLD
+style 4:0-0 fg=Yellow bg=Reset mod=BOLD
+style 4:2-11 fg=Reset bg=Reset mod=BOLD
+style 4:26-39 fg=DarkGray bg=Reset mod=NONE
 style 7:0-39 fg=DarkGray bg=Reset mod=DIM
 style 8:0-2 fg=Reset bg=Reset mod=BOLD
 style 9:0-39 fg=DarkGray bg=Reset mod=DIM
@@ -2060,12 +2045,12 @@ style 10:19-39 fg=Yellow bg=Reset mod=BOLD
 cursor 3,8
 
 === sizes: the chat composer 60x16 color
-  ↑ 5 lines above · PgUp · what changed on main since yeste…
+Today                                     PgUp  1 line above
 
+ ❯ what changed on main since yesterday?
 
-21:03  hello
-       Three merges: the lint fix, the changelog and the CI
-       cache bump.
+ ● Three merges: the lint fix, the changelog and the CI
+   cache bump.
 
 21:12  ? asked you a question                   Ctrl+T Steps
 
@@ -2076,9 +2061,10 @@ cursor 3,8
 ────────────────────────────────────────────────────────────
 hello                 ? digest needs you · /bots or Option+N
 
-style 0:27-59 fg=DarkGray bg=Reset mod=NONE
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-11 fg=Reset bg=Reset mod=BOLD
+style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 0:42-45 fg=Reset bg=Reset mod=BOLD
+style 0:46-59 fg=DarkGray bg=Reset mod=NONE
+style 2:0-2 fg=DarkGray bg=Reset mod=DIM
 style 7:0-6 fg=DarkGray bg=Reset mod=NONE
 style 7:7-7 fg=Yellow bg=Reset mod=BOLD
 style 7:54-59 fg=DarkGray bg=Reset mod=NONE
@@ -2096,16 +2082,16 @@ cursor 3,12
 
 Today
 
-21:02  You
-       what changed on main since yesterday?
+ ❯ what changed on main since yesterday?
 
-21:03  hello
-       Three merges: the lint fix, the changelog and the CI cache bump.
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:12  ? asked you a question                                       Ctrl+T Steps
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -2118,17 +2104,13 @@ Today
 hello                                     ? digest needs you · /bots or Option+N
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-9 fg=Reset bg=Reset mod=BOLD
-style 4:0-6 fg=DarkGray bg=Reset mod=DIM
-style 6:0-6 fg=DarkGray bg=Reset mod=NONE
-style 6:7-11 fg=Reset bg=Reset mod=BOLD
-style 9:0-6 fg=DarkGray bg=Reset mod=NONE
-style 9:7-7 fg=Yellow bg=Reset mod=BOLD
-style 9:74-79 fg=DarkGray bg=Reset mod=NONE
-style 11:0-0 fg=Yellow bg=Reset mod=BOLD
-style 11:2-11 fg=Reset bg=Reset mod=BOLD
-style 11:66-79 fg=DarkGray bg=Reset mod=NONE
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
 style 19:0-79 fg=DarkGray bg=Reset mod=DIM
 style 20:0-2 fg=Reset bg=Reset mod=BOLD
 style 21:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -2140,16 +2122,16 @@ cursor 3,20
 
 Today
 
-21:02  You
-       what changed on main since yesterday?
+ ❯ what changed on main since yesterday?
 
-21:03  hello
-       Three merges: the lint fix, the changelog and the CI cache bump.
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:12  ? asked you a question                                       Ctrl+T Steps
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -2162,17 +2144,13 @@ Today
 hello                                     ? digest needs you · /bots or Option+N
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-9 fg=Reset bg=Reset mod=BOLD
-style 4:0-6 fg=DarkGray bg=Reset mod=DIM
-style 6:0-6 fg=DarkGray bg=Reset mod=NONE
-style 6:7-11 fg=Reset bg=Reset mod=BOLD
-style 9:0-6 fg=DarkGray bg=Reset mod=NONE
-style 9:7-7 fg=Yellow bg=Reset mod=BOLD
-style 9:74-79 fg=DarkGray bg=Reset mod=NONE
-style 11:0-0 fg=Yellow bg=Reset mod=BOLD
-style 11:2-11 fg=Reset bg=Reset mod=BOLD
-style 11:66-79 fg=DarkGray bg=Reset mod=NONE
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
 style 19:0-79 fg=DarkGray bg=Reset mod=DIM
 style 20:0-2 fg=Reset bg=Reset mod=BOLD
 style 21:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -2184,16 +2162,16 @@ cursor 3,20
 
 Today
 
-21:02  You
-       what changed on main since yesterday?
+ > what changed on main since yesterday?
 
-21:03  hello
-       Three merges: the lint fix, the changelog and the CI cache bump.
+ = Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:12  ! asked you a question                                       Ctrl+T Steps
 
 ! hello asks                                                      Expires in 23h
   Ship the release?
+
+
 
 
 
@@ -2206,17 +2184,13 @@ Today
 hello                                     ? digest needs you - /bots or Option+N
 
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-9 fg=Reset bg=Reset mod=BOLD
-style 4:0-6 fg=DarkGray bg=Reset mod=DIM
-style 6:0-6 fg=DarkGray bg=Reset mod=NONE
-style 6:7-11 fg=Reset bg=Reset mod=BOLD
-style 9:0-6 fg=DarkGray bg=Reset mod=NONE
-style 9:7-7 fg=Yellow bg=Reset mod=BOLD
-style 9:74-79 fg=DarkGray bg=Reset mod=NONE
-style 11:0-0 fg=Yellow bg=Reset mod=BOLD
-style 11:2-11 fg=Reset bg=Reset mod=BOLD
-style 11:66-79 fg=DarkGray bg=Reset mod=NONE
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
 style 19:0-79 fg=DarkGray bg=Reset mod=DIM
 style 20:0-2 fg=Reset bg=Reset mod=BOLD
 style 21:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -2262,25 +2236,25 @@ style 6:3-23 fg=Yellow bg=Reset mod=BOLD
 cursor 3,4
 
 === composer: the rules at the six-row threshold 80x12 color
-  ↑ 8 lines above · PgUp · what changed on main since yesterday?
-
+  ↑ 6 lines above · PgUp · what changed on main since yesterday?
 
 21:12  ? asked you a question                                       Ctrl+T Steps
 
 ? hello asks                                                      Expires in 23h
   Ship the release?
+
 ────────────────────────────────────────────────────────────────────────────────
  ❯ zq7
 ────────────────────────────────────────────────────────────────────────────────
 hello                                     ? digest needs you · /bots or Option+N
 
 style 0:27-63 fg=DarkGray bg=Reset mod=NONE
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=Yellow bg=Reset mod=BOLD
-style 3:74-79 fg=DarkGray bg=Reset mod=NONE
-style 5:0-0 fg=Yellow bg=Reset mod=BOLD
-style 5:2-11 fg=Reset bg=Reset mod=BOLD
-style 5:66-79 fg=DarkGray bg=Reset mod=NONE
+style 2:0-6 fg=DarkGray bg=Reset mod=NONE
+style 2:7-7 fg=Yellow bg=Reset mod=BOLD
+style 2:74-79 fg=DarkGray bg=Reset mod=NONE
+style 4:0-0 fg=Yellow bg=Reset mod=BOLD
+style 4:2-11 fg=Reset bg=Reset mod=BOLD
+style 4:66-79 fg=DarkGray bg=Reset mod=NONE
 style 7:0-79 fg=DarkGray bg=Reset mod=DIM
 style 8:0-2 fg=Reset bg=Reset mod=BOLD
 style 9:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -2289,25 +2263,25 @@ style 10:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,8
 
 === composer: the rules at the six-row threshold 80x12 ascii
-  ^ 8 lines above - PgUp - what changed on main since yesterday?
-
+  ^ 6 lines above - PgUp - what changed on main since yesterday?
 
 21:12  ! asked you a question                                       Ctrl+T Steps
 
 ! hello asks                                                      Expires in 23h
   Ship the release?
+
 --------------------------------------------------------------------------------
  > zq7
 --------------------------------------------------------------------------------
 hello                                     ? digest needs you - /bots or Option+N
 
 style 0:27-63 fg=DarkGray bg=Reset mod=NONE
-style 3:0-6 fg=DarkGray bg=Reset mod=NONE
-style 3:7-7 fg=Yellow bg=Reset mod=BOLD
-style 3:74-79 fg=DarkGray bg=Reset mod=NONE
-style 5:0-0 fg=Yellow bg=Reset mod=BOLD
-style 5:2-11 fg=Reset bg=Reset mod=BOLD
-style 5:66-79 fg=DarkGray bg=Reset mod=NONE
+style 2:0-6 fg=DarkGray bg=Reset mod=NONE
+style 2:7-7 fg=Yellow bg=Reset mod=BOLD
+style 2:74-79 fg=DarkGray bg=Reset mod=NONE
+style 4:0-0 fg=Yellow bg=Reset mod=BOLD
+style 4:2-11 fg=Reset bg=Reset mod=BOLD
+style 4:66-79 fg=DarkGray bg=Reset mod=NONE
 style 7:0-79 fg=DarkGray bg=Reset mod=DIM
 style 8:0-2 fg=Reset bg=Reset mod=BOLD
 style 9:0-79 fg=DarkGray bg=Reset mod=DIM
@@ -2316,9 +2290,9 @@ style 10:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,8
 
 === composer: the rules at the six-row threshold 80x13 color
-  ↑ 7 lines above · PgUp · what changed on main since yesterday?
+  ↑ 5 lines above · PgUp · what changed on main since yesterday?
 
-       Three merges: the lint fix, the changelog and the CI cache bump.
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:12  ? asked you a question                                       Ctrl+T Steps
 
@@ -2344,9 +2318,9 @@ style 11:42-79 fg=Yellow bg=Reset mod=BOLD
 cursor 3,9
 
 === composer: the rules at the six-row threshold 80x13 ascii
-  ^ 7 lines above - PgUp - what changed on main since yesterday?
+  ^ 5 lines above - PgUp - what changed on main since yesterday?
 
-       Three merges: the lint fix, the changelog and the CI cache bump.
+ = Three merges: the lint fix, the changelog and the CI cache bump.
 
 21:12  ! asked you a question                                       Ctrl+T Steps
 
@@ -2602,7 +2576,7 @@ cursor 3,20
 
 
 
-
+ ✻ Working… (0s)
 ────────────────────────────────────────────────────────────────────────────────
  ❯ Message hello
 ────────────────────────────────────────────────────────────────────────────────
@@ -2611,6 +2585,8 @@ hello
 style 8:30-34 fg=Reset bg=Reset mod=BOLD
 style 8:35-49 fg=DarkGray bg=Reset mod=NONE
 style 9:27-51 fg=DarkGray bg=Reset mod=NONE
+style 18:0-10 fg=Blue bg=Reset mod=NONE
+style 18:11-15 fg=DarkGray bg=Reset mod=NONE
 style 19:0-79 fg=DarkGray bg=Reset mod=DIM
 style 20:0-2 fg=Reset bg=Reset mod=BOLD
 style 20:3-15 fg=DarkGray bg=Reset mod=DIM
@@ -2631,45 +2607,23 @@ cursor 3,20
 
 
 
-┌─ PERMISSION ─────────────────────────────────────────────────┐
-│ hello asks                                                   │
-│                                                              │
-│   1  Yes is not possible: the bots command is older than     │
-│      this app                                                │
-│   2  Asks every time                                         │
-│   3  No, and tell hello what to do instead                   │
-│                                                              │
-│ Say no or update the bots command.                           │
-│                                                              │
-│                                                              │
-└──────────────────────────────────────────────────────────────┘
-style 12:0-63 fg=Blue bg=Reset mod=BOLD
-style 13:0-0 fg=Blue bg=Reset mod=BOLD
-style 13:63-63 fg=Blue bg=Reset mod=BOLD
-style 14:0-0 fg=Blue bg=Reset mod=BOLD
-style 14:63-63 fg=Blue bg=Reset mod=BOLD
-style 15:0-0 fg=Blue bg=Reset mod=BOLD
-style 15:2-57 fg=DarkGray bg=Reset mod=NONE
-style 15:63-63 fg=Blue bg=Reset mod=BOLD
-style 16:0-0 fg=Blue bg=Reset mod=BOLD
-style 16:2-14 fg=DarkGray bg=Reset mod=NONE
-style 16:63-63 fg=Blue bg=Reset mod=BOLD
-style 17:0-0 fg=Blue bg=Reset mod=BOLD
-style 17:2-21 fg=DarkGray bg=Reset mod=NONE
-style 17:63-63 fg=Blue bg=Reset mod=BOLD
-style 18:0-0 fg=Blue bg=Reset mod=BOLD
-style 18:2-43 fg=DarkGray bg=Reset mod=DIM
-style 18:63-63 fg=Blue bg=Reset mod=BOLD
-style 19:0-0 fg=Blue bg=Reset mod=BOLD
-style 19:63-63 fg=Blue bg=Reset mod=BOLD
-style 20:0-0 fg=Blue bg=Reset mod=BOLD
-style 20:2-35 fg=DarkGray bg=Reset mod=DIM
-style 20:63-63 fg=Blue bg=Reset mod=BOLD
-style 21:0-0 fg=Blue bg=Reset mod=BOLD
-style 21:63-63 fg=Blue bg=Reset mod=BOLD
-style 22:0-0 fg=Blue bg=Reset mod=BOLD
-style 22:63-63 fg=Blue bg=Reset mod=BOLD
-style 23:0-63 fg=Blue bg=Reset mod=BOLD
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ hello asks
+
+
+   1  Yes is not possible: the bots command is older than this app
+   2  Asks every time
+   3  No, and tell hello what to do instead
+hello
+
+style 15:0-79 fg=Blue bg=Reset mod=BOLD
+style 19:1-65 fg=DarkGray bg=Reset mod=NONE
+style 20:1-20 fg=DarkGray bg=Reset mod=NONE
+style 21:1-42 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === keys: the prompt with choices 80x24 color
 
@@ -2684,45 +2638,23 @@ style 23:0-63 fg=Blue bg=Reset mod=BOLD
 
 
 
-┌─ PERMISSION ─────────────────────────────────────────────────┐
-│ hello asks                                                   │
-│                                                              │
-│   1  Yes is not possible: the bots command is older than     │
-│      this app                                                │
-│   2  Asks every time                                         │
-│   3  No, and tell hello what to do instead                   │
-│                                                              │
-│ Say no or update the bots command.                           │
-│                                                              │
-│                                                              │
-└──────────────────────────────────────────────────────────────┘
-style 12:0-63 fg=Blue bg=Reset mod=BOLD
-style 13:0-0 fg=Blue bg=Reset mod=BOLD
-style 13:63-63 fg=Blue bg=Reset mod=BOLD
-style 14:0-0 fg=Blue bg=Reset mod=BOLD
-style 14:63-63 fg=Blue bg=Reset mod=BOLD
-style 15:0-0 fg=Blue bg=Reset mod=BOLD
-style 15:2-57 fg=DarkGray bg=Reset mod=NONE
-style 15:63-63 fg=Blue bg=Reset mod=BOLD
-style 16:0-0 fg=Blue bg=Reset mod=BOLD
-style 16:2-14 fg=DarkGray bg=Reset mod=NONE
-style 16:63-63 fg=Blue bg=Reset mod=BOLD
-style 17:0-0 fg=Blue bg=Reset mod=BOLD
-style 17:2-21 fg=DarkGray bg=Reset mod=NONE
-style 17:63-63 fg=Blue bg=Reset mod=BOLD
-style 18:0-0 fg=Blue bg=Reset mod=BOLD
-style 18:2-43 fg=DarkGray bg=Reset mod=DIM
-style 18:63-63 fg=Blue bg=Reset mod=BOLD
-style 19:0-0 fg=Blue bg=Reset mod=BOLD
-style 19:63-63 fg=Blue bg=Reset mod=BOLD
-style 20:0-0 fg=Blue bg=Reset mod=BOLD
-style 20:2-35 fg=DarkGray bg=Reset mod=DIM
-style 20:63-63 fg=Blue bg=Reset mod=BOLD
-style 21:0-0 fg=Blue bg=Reset mod=BOLD
-style 21:63-63 fg=Blue bg=Reset mod=BOLD
-style 22:0-0 fg=Blue bg=Reset mod=BOLD
-style 22:63-63 fg=Blue bg=Reset mod=BOLD
-style 23:0-63 fg=Blue bg=Reset mod=BOLD
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ hello asks
+
+
+   1  Yes is not possible: the bots command is older than this app
+   2  Asks every time
+   3  No, and tell hello what to do instead
+hello
+
+style 15:0-79 fg=Blue bg=Reset mod=BOLD
+style 19:1-65 fg=DarkGray bg=Reset mod=NONE
+style 20:1-20 fg=DarkGray bg=Reset mod=NONE
+style 21:1-42 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === keys: the prompt typing an answer 80x24 color
 
@@ -2737,45 +2669,23 @@ style 23:0-63 fg=Blue bg=Reset mod=BOLD
 
 
 
-┌─ PERMISSION ─────────────────────────────────────────────────┐
-│ hello asks                                                   │
-│                                                              │
-│   1  Yes is not possible: the bots command is older than     │
-│      this app                                                │
-│   2  Asks every time                                         │
-│   3  No, and tell hello what to do instead                   │
-│                                                              │
-│ Say no or update the bots command.                           │
-│                                                              │
-│                                                              │
-└──────────────────────────────────────────────────────────────┘
-style 12:0-63 fg=Blue bg=Reset mod=BOLD
-style 13:0-0 fg=Blue bg=Reset mod=BOLD
-style 13:63-63 fg=Blue bg=Reset mod=BOLD
-style 14:0-0 fg=Blue bg=Reset mod=BOLD
-style 14:63-63 fg=Blue bg=Reset mod=BOLD
-style 15:0-0 fg=Blue bg=Reset mod=BOLD
-style 15:2-57 fg=DarkGray bg=Reset mod=NONE
-style 15:63-63 fg=Blue bg=Reset mod=BOLD
-style 16:0-0 fg=Blue bg=Reset mod=BOLD
-style 16:2-14 fg=DarkGray bg=Reset mod=NONE
-style 16:63-63 fg=Blue bg=Reset mod=BOLD
-style 17:0-0 fg=Blue bg=Reset mod=BOLD
-style 17:2-21 fg=DarkGray bg=Reset mod=NONE
-style 17:63-63 fg=Blue bg=Reset mod=BOLD
-style 18:0-0 fg=Blue bg=Reset mod=BOLD
-style 18:2-43 fg=DarkGray bg=Reset mod=DIM
-style 18:63-63 fg=Blue bg=Reset mod=BOLD
-style 19:0-0 fg=Blue bg=Reset mod=BOLD
-style 19:63-63 fg=Blue bg=Reset mod=BOLD
-style 20:0-0 fg=Blue bg=Reset mod=BOLD
-style 20:2-35 fg=DarkGray bg=Reset mod=DIM
-style 20:63-63 fg=Blue bg=Reset mod=BOLD
-style 21:0-0 fg=Blue bg=Reset mod=BOLD
-style 21:63-63 fg=Blue bg=Reset mod=BOLD
-style 22:0-0 fg=Blue bg=Reset mod=BOLD
-style 22:63-63 fg=Blue bg=Reset mod=BOLD
-style 23:0-63 fg=Blue bg=Reset mod=BOLD
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ hello asks
+
+
+   1  Yes is not possible: the bots command is older than this app
+   2  Asks every time
+   3  No, and tell hello what to do instead
+hello
+
+style 15:0-79 fg=Blue bg=Reset mod=BOLD
+style 19:1-65 fg=DarkGray bg=Reset mod=NONE
+style 20:1-20 fg=DarkGray bg=Reset mod=NONE
+style 21:1-42 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === keys: the prompt typing over choices 80x24 color
 
@@ -2790,45 +2700,23 @@ style 23:0-63 fg=Blue bg=Reset mod=BOLD
 
 
 
-┌─ PERMISSION ─────────────────────────────────────────────────┐
-│ hello asks                                                   │
-│                                                              │
-│   1  Yes is not possible: the bots command is older than     │
-│      this app                                                │
-│   2  Asks every time                                         │
-│   3  No, and tell hello what to do instead                   │
-│                                                              │
-│ Say no or update the bots command.                           │
-│                                                              │
-│                                                              │
-└──────────────────────────────────────────────────────────────┘
-style 12:0-63 fg=Blue bg=Reset mod=BOLD
-style 13:0-0 fg=Blue bg=Reset mod=BOLD
-style 13:63-63 fg=Blue bg=Reset mod=BOLD
-style 14:0-0 fg=Blue bg=Reset mod=BOLD
-style 14:63-63 fg=Blue bg=Reset mod=BOLD
-style 15:0-0 fg=Blue bg=Reset mod=BOLD
-style 15:2-57 fg=DarkGray bg=Reset mod=NONE
-style 15:63-63 fg=Blue bg=Reset mod=BOLD
-style 16:0-0 fg=Blue bg=Reset mod=BOLD
-style 16:2-14 fg=DarkGray bg=Reset mod=NONE
-style 16:63-63 fg=Blue bg=Reset mod=BOLD
-style 17:0-0 fg=Blue bg=Reset mod=BOLD
-style 17:2-21 fg=DarkGray bg=Reset mod=NONE
-style 17:63-63 fg=Blue bg=Reset mod=BOLD
-style 18:0-0 fg=Blue bg=Reset mod=BOLD
-style 18:2-43 fg=DarkGray bg=Reset mod=DIM
-style 18:63-63 fg=Blue bg=Reset mod=BOLD
-style 19:0-0 fg=Blue bg=Reset mod=BOLD
-style 19:63-63 fg=Blue bg=Reset mod=BOLD
-style 20:0-0 fg=Blue bg=Reset mod=BOLD
-style 20:2-35 fg=DarkGray bg=Reset mod=DIM
-style 20:63-63 fg=Blue bg=Reset mod=BOLD
-style 21:0-0 fg=Blue bg=Reset mod=BOLD
-style 21:63-63 fg=Blue bg=Reset mod=BOLD
-style 22:0-0 fg=Blue bg=Reset mod=BOLD
-style 22:63-63 fg=Blue bg=Reset mod=BOLD
-style 23:0-63 fg=Blue bg=Reset mod=BOLD
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ hello asks
+
+
+   1  Yes is not possible: the bots command is older than this app
+   2  Asks every time
+   3  No, and tell hello what to do instead
+hello
+
+style 15:0-79 fg=Blue bg=Reset mod=BOLD
+style 19:1-65 fg=DarkGray bg=Reset mod=NONE
+style 20:1-20 fg=DarkGray bg=Reset mod=NONE
+style 21:1-42 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === keys: header bot count 80x24 color
 

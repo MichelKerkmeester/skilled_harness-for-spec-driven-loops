@@ -359,7 +359,8 @@ fn the_short_steps_read_as_drawn() {
             " ✓ Edit  address-form.tsx               +3 -1",
             "   - if (!result) return null;",
             "   + if (result.timedOut) {",
-            "   ▸ 2 more lines",
+            "   +   return <AddressRetry />;",
+            "   + }",
             "",
             " × Run   npm run lint                  exit 1",
             "   1 error, 1 warning",
@@ -812,6 +813,38 @@ fn open_and_close_keeps_the_place_in_the_chat() {
     }
 }
 
+/// A read of the conversation that lands while the view covers the page leaves the page at the
+/// same rows as one that lands on the open page.
+#[test]
+fn conversation_read_under_the_view_keeps_the_place_in_the_chat() {
+    let ids: Vec<String> = (10..40)
+        .map(|n| format!("202611{:02}T090000Z-000000{n}", n % 20 + 1))
+        .collect();
+    let mut runs: Vec<(&str, &str)> = ids.iter().map(|id| (id.as_str(), "done")).collect();
+    runs.push((RUN, "working"));
+    for (cols, rows) in [(40, 24), (80, 24), (120, 36)] {
+        for scrolled in [1, 3] {
+            let at = format!("{cols}x{rows} up {scrolled}");
+            let mut state = page(cols, rows);
+            state.zone = Zone::Pane;
+            land_page(&mut state, &runs);
+            land_steps(&mut state, common::live::working_records());
+            for _ in 0..scrolled {
+                update(&mut state, Msg::Wheel { up: true });
+            }
+            let mut without = state.clone();
+            press(&mut state, Key::Ctrl('t'));
+            assert!(state.live.is_some(), "{at}");
+            common::live::land_chat(&mut state);
+            common::live::land_chat(&mut without);
+            press(&mut state, Key::Esc);
+            assert!(state.live.is_none(), "{at}");
+            assert_eq!(rows_of(&state), rows_of(&without), "{at}");
+            assert_eq!(state.chat_view, without.chat_view, "{at}");
+        }
+    }
+}
+
 /// On the next bot the find and the copy read that bot's steps and none of the bot before it.
 #[test]
 fn find_and_copy_read_the_next_bot() {
@@ -1117,10 +1150,9 @@ fn hold_keeps_every_row_when_the_silence_ends() {
 /// key goes back to the card.
 #[test]
 fn question_goes_before_the_view() {
-    // One column below the width that boxes the card into the page: there the card takes the whole
-    // window and its footer row draws, which is where a guest's numbers and an operator's answer
-    // are named.
-    let mut state = working(bots_tui::style::metrics::QUESTION_PAGE_BELOW - 1, 24);
+    // A window too low for the question screen: there the card takes the whole window and draws its
+    // own footer row, which is where a guest's numbers and an operator's answer are named.
+    let mut state = working(bots_tui::style::metrics::QUESTION_PAGE_BELOW - 1, 10);
     land_question(&mut state, BOT);
     assert!(state.live.is_none() && state.overlay.is_some());
     assert!(!frame(&state).contains(" LIVE "));
@@ -1133,8 +1165,11 @@ fn question_goes_before_the_view() {
     // to this one, so its footer names the answer it takes.
     let (after, last) = (rows_of(&state), before.len() - 1);
     assert_eq!(after[..last], before[..last]);
-    assert!(before[last].starts_with(" ANSWER    1-3 Choose"));
-    assert!(after[last].starts_with(" ANSWER    3 No"));
+    assert!(
+        before[last].starts_with(" ANSWER    1-3 Choose"),
+        "{before:#?}"
+    );
+    assert!(after[last].starts_with(" ANSWER    3 No"), "{after:#?}");
 }
 
 /// While a question waits it is named once in every window, the narrowest included, and its key
@@ -1329,8 +1364,8 @@ fn gaps_hold_no_hostile_text() {
 // 7. FOLD AND OPEN
 // ───────────────────────────────────────────────────────────────────
 
-/// A failed command shows its last lines in its box and an edit its first ones, and Enter opens
-/// the picked step whole.
+/// A failed command shows its last lines in its box and an edit every changed line, and Enter
+/// opens the picked step whole.
 #[test]
 fn fold_shows_the_news_and_enter_the_whole_step() {
     for cols in [80, 40] {
@@ -1341,8 +1376,9 @@ fn fold_shows_the_news_and_enter_the_whole_step() {
         let mut state = watching(cols, 80, records);
         let drawn = frame(&state);
         assert!(drawn.contains("+12 line 12"), "{drawn}");
-        assert!(!drawn.contains("+13 line 13"), "{drawn}");
-        assert!(drawn.contains("▸ 8 more lines"), "{drawn}");
+        assert!(drawn.contains("+13 line 13"), "{drawn}");
+        assert!(drawn.contains("+20 line 20"), "{drawn}");
+        assert!(!drawn.contains("more lines"), "{drawn}");
         // A narrow box wraps two of the lines, and their rows count toward the five.
         let earlier = if cols == 80 { 21 } else { 23 };
         assert!(

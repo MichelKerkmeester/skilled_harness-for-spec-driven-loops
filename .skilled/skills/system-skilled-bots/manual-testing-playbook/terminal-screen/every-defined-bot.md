@@ -1,10 +1,10 @@
 ---
-title: "BOT-123 -- The bots column lists every defined bot and a bot that never ran stands last"
+title: "BOT-123 -- The bots list lists every defined bot and a bot that never ran stands last"
 description: "This scenario proves that the bots list lists every bot the checkout defines, including one that has never run and was never enabled, and that such a bot stands last with the idle mark before its name, the status word `No run yet` and nothing under it."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
-# BOT-123 -- The bots column lists every defined bot and a bot that never ran stands last
+# BOT-123 -- The bots list lists every defined bot and a bot that never ran stands last
 
 This document is the execution contract for `BOT-123`. It names the world, the sizes and what the screen must show, and it gives one bash block an operator runs from a plain terminal.
 
@@ -139,7 +139,7 @@ Copy the bots list rows at 132x30 and under `--ascii`, and the rows after each `
 ### Failure Triage
 
 1. The list's title row reads ` Bots · 2`: the binary is older than this change, or the CLI is older and its status read has no `checkout` field. Rebuild with step 1 and read `"$W/pbots" status --json` for `checkout.bots`.
-2. The screen draws `Too small · Ctrl+D Exit` instead of the page: the window is under 24 columns or 8 rows. Read `tput cols` and `tput lines`.
+2. The screen draws the too-small line instead of the page — the full `Too small <cols>x<rows> · needs 24x8 · Ctrl+D Exit` while it fits the width, else `Too small · Ctrl+D Exit`, else `Ctrl+D Exit` alone: the window is under 24 columns or 8 rows. Read `tput cols` and `tput lines`.
 
 ---
 

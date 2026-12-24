@@ -563,9 +563,11 @@ fn palette_up_and_down_move_the_selection() {
     state.chat_view.bot = Some(crate::ids::BotId("digest".to_string()));
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Ctrl('p')));
     // The six verbs, the commands that open something, the three panel filters, what a letter does
-    // in the bots list and the other keys of the page, each named once.
+    // in the bots list and the other keys of the page, each named once. The output toggle keeps
+    // its key entry, and the transcript stands apart as a command with no key, where the
+    // transcript alone stood before.
     let count = crate::state::palette_listed(&state).len();
-    assert_eq!(count, 32);
+    assert_eq!(count, 33);
 
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -594,7 +596,7 @@ fn palette_up_and_down_move_the_selection() {
 /// Every overlay row binds in the overlay context and carries a label the footer can draw.
 #[test]
 fn overlay_bindings_carry_labels() {
-    assert_eq!(OVERLAY_ROWS.len(), 41);
+    assert_eq!(OVERLAY_ROWS.len(), 44);
     for row in OVERLAY_ROWS {
         let key = row.key;
         assert!(
@@ -701,20 +703,20 @@ fn shell_split_sits_before_the_main_quit_keys() {
 /// The chat rows add no palette entry, so the palette's frame is the same on the panel and the page.
 #[test]
 fn chat_rows_keep_their_count() {
-    assert_eq!(CHAT_ROWS.len(), 75);
+    assert_eq!(CHAT_ROWS.len(), 77);
     assert_eq!(
         CHAT_ROWS
             .iter()
             .filter(|row| row.context == Context::Page)
             .count(),
-        15
+        16
     );
     assert_eq!(
         CHAT_ROWS
             .iter()
             .filter(|row| row.context == Context::Composer)
             .count(),
-        52
+        53
     );
     let listed: Vec<&'static str> = palette_entries().iter().map(|row| row.label).collect();
     let shell: Vec<&'static str> = SHELL_ROWS
@@ -896,6 +898,37 @@ fn ctrl_t_opens_the_live_view_only_where_nothing_goes_before_it() {
             "{stack:?} opened the view"
         );
     }
+}
+
+/// Alt+S over an open card folds the question away and opens the bots list, where on the page and
+/// in the message box it only opens the list, and the other ways to another bot keep their actions
+/// on the card.
+#[test]
+fn alt_s_over_a_card_folds_it_for_the_list() {
+    let cond = Cond::default();
+    let card = [Context::Card, Context::Overlay];
+    assert_eq!(
+        resolve(&card, &Key::Alt('s'), &cond),
+        Some(Action::FoldToList)
+    );
+    assert_eq!(resolve(&card, &Key::Alt('j'), &cond), Some(Action::NextBot));
+    assert_eq!(resolve(&card, &Key::Alt('k'), &cond), Some(Action::PrevBot));
+    assert_eq!(
+        resolve(&card, &Key::Alt('n'), &cond),
+        Some(Action::NextNeedsYou)
+    );
+    assert_eq!(
+        resolve(&[Context::Page, Context::Main], &Key::Alt('s'), &cond),
+        Some(Action::ToggleBotsList)
+    );
+    assert_eq!(
+        resolve(&[Context::Composer], &Key::Alt('s'), &cond),
+        Some(Action::ToggleBotsList)
+    );
+    assert_eq!(
+        resolve(&[Context::Panel, Context::Main], &Key::Alt('s'), &cond),
+        Some(Action::ToggleBotsList)
+    );
 }
 
 /// The live view keeps the page's own keys for what they do on the page, and binds no letter that

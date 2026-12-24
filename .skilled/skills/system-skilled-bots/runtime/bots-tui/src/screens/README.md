@@ -91,8 +91,8 @@ src/screens/
 | `mod.rs` | `draw_shell` | Draws the page over the whole terminal on a conversation and the three shell bands on every other screen, the bots list layer, the panels and the transcript viewer in the order above. |
 | `mod.rs` | `ascii_pass` | Gives every non-ASCII cell its stand-in and blanks the cells a wide symbol covered. |
 | `mod.rs` | `skip_covered_columns` | Marks the blank column a wide glyph covers as one the frame's diff skips, so an incremental write cannot shift the rest of the row. |
-| `bot_page.rs` | `chat_pane` | Builds the transcript window and the composer, and returns them as a `Body` and an optional `Composer`. |
-| `bot_page.rs` | `chat_line`, `STALE_NOTE` | Turns one `ChatLine` into a line through the scroll marker, the turn, the working line or the stale note. |
+| `bot_page.rs` | `chat_pane` | Builds the transcript window, the fixed rows above the input with the working line among them, and the composer, and returns them as a `Body` and an optional `Composer`. |
+| `bot_page.rs` | `chat_line`, `STALE_NOTE` | Turns one `ChatLine` into a line through the scroll marker, the turn, the sent line, the timeline row or the stale note. The working line is not one of these: `chat_pane` draws it in the fixed block above the input. |
 | `buttons.rs` | `buttons`, `button_at` | Name every button a click can press now with its cells, and the one under a cell. The press, the light under the pointer and the time a button stood in its place read this one list. |
 | `live_run.rs` | `draw` | Draws the title, the line of other bots, the steps in the window, the status line and the find line that takes its place. |
 | `live_run.rs` | `newest_cells`, `word_cells` | Name the cells of `End Newest`, which take a click, and the cells of the steps' own words, which the marks of a find may cover. |

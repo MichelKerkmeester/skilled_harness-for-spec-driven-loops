@@ -1305,6 +1305,23 @@ impl Card {
         }
     }
 
+    /// Whether a yes is held back for a reason no other row of the card says: the folder the
+    /// command runs in is not known, or the names of the changed files are still folded.
+    pub fn holds_yes_unsaid(&self) -> bool {
+        self.phase == Phase::Open
+            && self.has_yes()
+            && match self.lock() {
+                Lock::NoPlace => true,
+                Lock::UnreadNames => self.chosen.is_none() && self.change_folded,
+                _ => false,
+            }
+    }
+
+    /// Whether the words are over their limit, so nothing sends until they are shorter.
+    pub fn words_too_long(&self) -> bool {
+        self.words_open() && self.over_by() > 0
+    }
+
     /// Why no yes can be given in fewer words, for a card with one row of `width` cells for the last
     /// line. Absent where that line says something else or none of the words fit.
     pub fn short_line(&self, width: usize) -> Option<LastLine> {

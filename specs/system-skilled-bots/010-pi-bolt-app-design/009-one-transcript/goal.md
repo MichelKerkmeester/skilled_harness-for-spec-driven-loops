@@ -74,6 +74,7 @@ and findings belong here.
 |------|-------|----------|
 | Goal authored | Done | Operator, 2026-12-24: "Yes, these seven (Recommended)" |
 | Build | Pending | Starts after the operator says so |
+| Message layout and proofs of finished runs | Built, frames open | lib 981 passed, answer_flow 75 passed, chat ended and 200-run proofs passed |
 
 ### Deviations and findings
 

@@ -1310,11 +1310,15 @@ fn mockup_refused_send(cols: u16, rows: u16) -> State {
     state
 }
 
-/// The transcript fixture read in the full-screen viewer `Ctrl+O` opens.
+/// The transcript fixture read in the full-screen viewer its slash command opens.
 fn chat_viewer(cols: u16, rows: u16) -> State {
     let mut state = chat_state(cols, rows);
-    pane_support::press(&mut state, Key::Ctrl('o'));
-    assert!(state.viewer.is_some(), "Ctrl+O opened no viewer");
+    pane_support::press(&mut state, Key::Ctrl('p'));
+    for c in "transcript".chars() {
+        pane_support::press(&mut state, Key::Char(c));
+    }
+    pane_support::press(&mut state, Key::Enter);
+    assert!(state.viewer.is_some(), "the slash command opened no viewer");
     state
 }
 

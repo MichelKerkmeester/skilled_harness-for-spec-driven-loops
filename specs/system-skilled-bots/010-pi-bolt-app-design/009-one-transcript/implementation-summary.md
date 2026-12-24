@@ -8,17 +8,27 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/009-one-transcript"
-    last_updated_at: "2026-12-24T07:03:19Z"
-    last_updated_by: "template-author"
-    recent_action: "Initialized Level 2 template"
-    next_safe_action: "Replace continuity placeholders"
+    last_updated_at: "2026-12-24T18:22:25Z"
+    last_updated_by: "generate-context"
+    recent_action: "Accepted the slash list package and made the progress page"
+    next_safe_action: "Record frames, then fill the acceptance rows"
+    packet_purpose: "Purpose: The operator reads afterwards what the bot thought, ran and changed, in the order it happened."
     blockers: []
-    key_files: []
+    key_files:
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/slash_list.rs"
+      - ".skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/ended.rs"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-009-one-transcript"
       parent_session_id: null
-    completion_pct: 0
+    session_ref:
+      runtime: "claude"
+      sessionId: "c630c716-12aa-4971-8cc9-9084c78c6977"
+      workspace: "/Volumes/ExternalSSD/worktrees/skilled/824-pi-chat-build"
+      savedAt: "2026-12-24T18:22:25Z"
+      locatorKind: "transcript_path"
+      version: 1
+    completion_pct: 85
     open_questions: []
     answered_questions: []
 ---

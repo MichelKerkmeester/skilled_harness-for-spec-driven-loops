@@ -10,6 +10,8 @@ mod card;
 #[path = "answer_flow/click.rs"]
 mod click;
 mod common;
+#[path = "answer_flow/fold.rs"]
+mod fold;
 #[path = "answer_flow/lock.rs"]
 mod lock;
 #[path = "answer_flow/no_write.rs"]
@@ -18,8 +20,12 @@ mod no_write;
 mod quit;
 #[path = "answer_flow/refusal.rs"]
 mod refusal;
+#[path = "answer_flow/resize.rs"]
+mod resize;
 #[path = "answer_flow/support.rs"]
 mod support;
+#[path = "answer_flow/switch.rs"]
+mod switch;
 #[path = "answer_flow/take_back.rs"]
 mod take_back;
 #[path = "answer_flow/typing.rs"]

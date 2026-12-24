@@ -513,7 +513,7 @@ fn ui_06_a_long_draft_draws_7_rows_and_counts_the_rest() {
 }
 
 /// A draft past the composer's rows takes them from the transcript window only while the window
-/// keeps three rows, so a short terminal still draws three transcript rows.
+/// keeps three rows. The folded question has its own fixed row above those transcript rows.
 #[test]
 fn ui_06_a_long_draft_leaves_three_transcript_rows() {
     let mut state = base(59, 12);
@@ -533,8 +533,12 @@ fn ui_06_a_long_draft_leaves_three_transcript_rows() {
     let list_top = usize::from(bots_tui::layout::frame::body_rect(&state).y);
     assert_eq!(
         top - list_top,
-        3,
-        "the drawn window keeps three transcript rows right on the composer's rule: {frame:#?}"
+        4,
+        "three transcript rows and the folded question row stand above the composer's rule: {frame:#?}"
+    );
+    assert!(
+        frame[top - 1].contains("Ctrl+] brings it back"),
+        "the folded question keeps its own row: {frame:#?}"
     );
     assert!(frame.join("\n").contains("omegaword"), "{frame:#?}");
 }
@@ -682,12 +686,16 @@ fn ui_13_enter_removes_a_zero_width_space_and_names_the_count() {
             text: "Removed 1 hidden character before sending.".to_string(),
         })
     );
-    // The notice is the Chat pane's own, so it stands on the notice row above the composer's top
-    // rule and the status row keeps the screen-wide line.
+    // The working row stands directly above the composer's top rule, so the pane's notice stands
+    // one row higher; the status row keeps the screen-wide line.
     let frame = draw_frame(&state, 80, 24);
     let rule = top_rule_row(&frame);
+    assert!(
+        frame[rule - 1].contains("Working"),
+        "the working row stands above the composer's rule: {frame:#?}"
+    );
     assert_eq!(
-        inner(&frame[rule - 1]),
+        inner(&frame[rule - 2]),
         "Removed 1 hidden character before sending."
     );
     assert!(
@@ -889,7 +897,9 @@ fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
 
     let drawn = draw_frame(&state, 80, 24);
     assert!(
-        drawn.iter().any(|row| row.contains("working 3s")),
+        drawn
+            .iter()
+            .any(|row| row.contains("Working") && row.contains("(3s)")),
         "no working line counts the seconds: {drawn:#?}"
     );
 
@@ -902,7 +912,10 @@ fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
             ..Options::default()
         },
     );
-    let row = match ascii.iter().find(|row| row.contains("working 3s")) {
+    let row = match ascii
+        .iter()
+        .find(|row| row.contains("Working") && row.contains("(3s)"))
+    {
         Some(row) => row,
         None => panic!("no ascii working line counts the seconds: {ascii:#?}"),
     };
@@ -911,7 +924,7 @@ fn ui_12_the_working_line_counts_the_seconds_since_the_send() {
     assert_eq!(elapsed_label(75_000), "1m 15s");
 }
 
-/// A three-row window keeps the working line while a send is in flight, rather than spending its
+/// A short window keeps the working line while a send is in flight, rather than spending its
 /// last row on the message text above it.
 #[test]
 fn ui_12_a_short_window_keeps_the_working_line() {
@@ -936,13 +949,13 @@ fn ui_12_a_short_window_keeps_the_working_line() {
     assert!(state.chat_view.sending.is_some(), "the send is in flight");
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
-        3,
-        "80x8 gives the transcript a three-row window"
+        2,
+        "80x8 gives the transcript a two-row window beside the fixed working row"
     );
 
     let drawn = draw_frame(&state, 80, 8);
     assert!(
-        drawn.iter().any(|row| row.contains("working")),
+        drawn.iter().any(|row| row.contains("Working")),
         "no row draws the working line: {drawn:#?}"
     );
 }
@@ -977,7 +990,7 @@ fn ui_12_a_four_and_five_row_window_keeps_the_working_line() {
 
         let drawn = draw_frame(&state, 80, rows);
         assert!(
-            drawn.iter().any(|row| row.contains("working")),
+            drawn.iter().any(|row| row.contains("Working")),
             "no row draws the working line at 80x{rows}: {drawn:#?}"
         );
     }
@@ -1240,13 +1253,41 @@ fn ui_11_a_short_scrolled_window_keeps_a_message_line() {
     );
 }
 
-/// One Up press at the head of a transcript longer than its pane hides only the facts line of the
+/// One Up press at the head of a transcript longer than its pane hides only the head row of the
 /// newest message, so no message is below the window and no marker counts zero of them.
 #[test]
 fn ui_11_one_up_press_at_the_head_draws_no_zero_count() {
+    // Twenty short turns keep the transcript longer than its pane at every size below, where ten
+    // would fit whole in a desktop window now that each turn draws one row fewer.
+    let long: Transcript = {
+        let messages = (1..=20)
+            .map(|index| Message {
+                id: format!("m{index}"),
+                bot_id: HELLO.to_string(),
+                role: if index % 2 == 1 {
+                    Role::Human
+                } else {
+                    Role::Bot
+                },
+                text: format!("msg-{index:02}"),
+                at: NOW.to_string(),
+                run_id: None,
+                by: if index % 2 == 1 {
+                    "ada".to_string()
+                } else {
+                    "bot".to_string()
+                },
+            })
+            .collect();
+        Transcript {
+            version: 1,
+            conversation_id: HELLO.to_string(),
+            messages,
+        }
+    };
     for (cols, rows) in [(80u16, 24u16), (140, 34), (46, 36), (40, 8)] {
         let mut state = base(cols, rows);
-        land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
+        land(&mut state, Surface::Chat, Payload::Chat(long.clone()));
         update(&mut state, Msg::Key(Key::Up));
         assert_eq!(state.chat_view.scroll_from_bottom, 1);
         let frame = draw_frame(&state, cols, rows);

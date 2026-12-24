@@ -297,6 +297,79 @@ fn a_click_or_alt_j_k_selects_a_bot() {
     assert_eq!(state.chat_view.bot, Some(BotId("alpha".to_string())));
 }
 
+/// Alt+S over an open question card folds the card away, as the fold key does, and opens the bots
+/// list; closing the list with Esc on the same bot brings the question back with nothing chosen,
+/// and no key on either way sends an answer.
+#[test]
+fn alt_s_over_a_card_folds_it_for_the_list_and_esc_brings_it_back() {
+    let mut state = desk();
+    // Alt+N opens gamma's waiting question on its card.
+    press(&mut state, Key::Alt('n'));
+    assert_eq!(landed(&state), Some(("i1".to_string(), true)));
+    let effects = update(&mut state, Msg::Key(Key::Alt('s')));
+    assert!(state.list_open, "Alt+S opens the list over the open card");
+    assert!(state.overlay.is_none(), "the card is folded away");
+    assert!(state.card.is_none(), "no card stands under the list");
+    assert_eq!(
+        state.closed_questions,
+        vec![ItemId("i1".to_string())],
+        "the question waits folded"
+    );
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, crate::state::Effect::SendAnswer(_))),
+        "Alt+S sent an answer: {effects:?}"
+    );
+    let effects = update(&mut state, Msg::Key(Key::Esc));
+    assert!(!state.list_open, "Esc closes the list");
+    assert_eq!(
+        landed(&state),
+        Some(("i1".to_string(), true)),
+        "the question comes back on the same bot"
+    );
+    assert!(
+        state.closed_questions.is_empty(),
+        "the question rests no more"
+    );
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, crate::state::Effect::SendAnswer(_))),
+        "Esc sent an answer: {effects:?}"
+    );
+    // Choosing another bot in the list leaves the question folded and waiting.
+    let mut state = desk();
+    press(&mut state, Key::Alt('n'));
+    press(&mut state, Key::Alt('s'));
+    assert!(state.list_open);
+    let frame = bots_frame(&state);
+    let beta_row = frame
+        .iter()
+        .position(|row| row.contains("beta"))
+        .expect("beta is drawn in the list") as u16;
+    let effects = update(
+        &mut state,
+        Msg::Click {
+            column: 6,
+            row: beta_row,
+        },
+    );
+    assert_eq!(state.chat_view.bot, Some(BotId("beta".to_string())));
+    assert!(!state.list_open, "the list closes over the picked bot");
+    assert_eq!(
+        state.closed_questions,
+        vec![ItemId("i1".to_string())],
+        "gamma's question stays folded and waiting"
+    );
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, crate::state::Effect::SendAnswer(_))),
+        "the click sent an answer: {effects:?}"
+    );
+}
+
 /// A run that ends while another bot is shown counts as unseen, and showing the bot clears it.
 #[test]
 fn an_unseen_run_counts_on_the_activity_tab_until_its_bot_is_shown() {
@@ -336,8 +409,10 @@ fn the_footer_leads_with_the_cards_action() {
         frame.last().cloned().unwrap_or_default()
     };
     let mut state = desk();
-    // A narrow window gives the open question the whole screen, with its keys on the footer row.
     state.size = Size { cols: 59, rows: 24 };
+    // A question long enough that the screen cannot hold its whole head with every option row,
+    // so the card really takes the window at this size, with its keys on the footer row.
+    state.inbox.rows[0].question = "Should the nightly report keep its seven small tables or move every number into one very wide chart that readers can sort by team, week and region, given that prints lose colour, phones cut long rows and Ada asked twice for fewer pages before Friday 9 January? The report goes to every team lead each Monday, and the wide chart was asked for twice already, once by Ada and once by the prints that lose their colour on the second page, so the question is whether the tables stay or every number moves into the one chart readers can sort by team, week and region before the next report goes out on Monday morning and the month is closed.".to_string();
     press(&mut state, Key::Alt('n'));
     assert!(
         crate::layout::chat::question_page(&state),

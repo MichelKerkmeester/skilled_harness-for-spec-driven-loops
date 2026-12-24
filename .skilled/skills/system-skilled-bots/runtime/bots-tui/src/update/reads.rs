@@ -9,7 +9,10 @@
 // ───────────────────────────────────────────────────────────────────
 
 use crate::ids::{BotId, EpochMs, ItemId, Surface};
-use crate::layout::chat::{chat_lines, chat_max_scroll, chat_width, page_previewed, ChatLine};
+use crate::layout::chat::{
+    chat_lines, chat_max_scroll, chat_width, chat_window, chat_window_rows, page_previewed,
+    ChatLine,
+};
 use crate::model::{
     parse_utc, ActivityGroup, ActivityRow, BoardRow, InboxItem, Role, Routine, RunState,
     StatusPayload, Transcript,
@@ -158,20 +161,33 @@ pub(super) fn keeping_selection(state: &mut State, change: impl FnOnce(&mut Stat
     }
 }
 
-/// The lines of the page under a scrolled window and how far up it stands, absent at rest, where
-/// the window follows the newest line.
-type ScrolledPage = Option<(usize, Vec<ChatLine>)>;
+/// The lines of the page under a scrolled window, how far up it stands, and the first line the
+/// window draws, absent at rest, where the window follows the newest line.
+type ScrolledPage = Option<(usize, usize, Vec<ChatLine>)>;
 
 fn scrolled_page(state: &State) -> ScrolledPage {
     let scroll = state.chat_view.scroll_from_bottom;
-    (scroll > 0).then(|| (scroll, chat_lines(state, chat_width(state))))
+    (scroll > 0).then(|| {
+        let width = chat_width(state);
+        let lines = chat_lines(state, width);
+        // The chip over a scrolled window counts the display lines above it, which is the first
+        // line the window draws; a window at the very top opens on a blank. Any other window kind
+        // keeps the old behavior, whose first row says nothing.
+        let window = chat_window(state, width, chat_window_rows(state));
+        let start = match window.first() {
+            Some(ChatLine::Earlier(_, above) | ChatLine::EarlierLines(above)) => *above,
+            Some(ChatLine::Blank) => 0,
+            _ => usize::MAX,
+        };
+        (scroll, start, lines)
+    })
 }
 
 /// Puts a scrolled window back over the lines it drew, whatever a change added or took away above
 /// or below them. A window that was moved since stays where it was moved to.
 fn hold_page(state: &mut State, before: ScrolledPage) {
     let scroll = state.chat_view.scroll_from_bottom;
-    let Some((_, before)) = before.filter(|(was, _)| *was == scroll) else {
+    let Some((_, start, before)) = before.filter(|(was, _, _)| *was == scroll) else {
         return;
     };
     let after = chat_lines(state, chat_width(state));
@@ -183,15 +199,18 @@ fn hold_page(state: &mut State, before: ScrolledPage) {
     let same_above = pairs.take_while(|(old, new)| old == new).count();
     let pairs = before.iter().rev().zip(after.iter().rev());
     let same_below = pairs.take_while(|(old, new)| old == new).count();
-    // The change stands above the window's last line, so the way up from the foot is the same.
-    if end > same_above && scroll < same_below {
+    // The change stands at or above the window's first line, so the way up from the foot is the
+    // same. A change that begins inside the window goes to the anchor below instead, which keeps
+    // the top row where it stood.
+    if end > same_above && scroll < same_below && same_above <= start {
         return;
     }
     // A read can change the page at both ends at once, so the last turn that opens over the
-    // window's last line says where that line went.
+    // window's last line says where that line went. A kept row names its run and step, so it
+    // finds itself again when a read lands its steps.
     let turn = before[..end]
         .iter()
-        .rposition(|line| matches!(line, ChatLine::Head(_)));
+        .rposition(|line| matches!(line, ChatLine::Head(_) | ChatLine::Kept(..)));
     let moved = turn.and_then(|at| Some((at, after.iter().position(|line| *line == before[at])?)));
     let end = moved.map_or(end, |(from, to)| end - from + to);
     // At rest the next line would take the window along, so a page that got shorter than the
@@ -214,10 +233,27 @@ pub(super) fn holding_page<T>(state: &mut State, change: impl FnOnce(&mut State)
         super::overlay::place_question(state);
         return done;
     }
-    let before = scrolled_page(state);
+    let before = uncovered(state, |state| scrolled_page(state));
     let done = change(state);
-    hold_page(state, before);
+    uncovered(state, |state| hold_page(state, before));
     done
+}
+
+/// Runs a measure of the page as it stands once every layer over it is closed. A view that covers
+/// the page draws in rows and columns of its own, which say nothing about the place under it.
+fn uncovered<T>(state: &mut State, measure: impl FnOnce(&mut State) -> T) -> T {
+    let live = state.live.take();
+    let health = state.health.take();
+    let help = state.help.take();
+    let permissions = state.permissions.take();
+    let elsewhere = state.elsewhere.take();
+    let measured = measure(state);
+    state.live = live;
+    state.health = health;
+    state.help = help;
+    state.permissions = permissions;
+    state.elsewhere = elsewhere;
+    measured
 }
 
 /// Stores one read's reply, once `on_fetched` has matched its generation.
@@ -233,7 +269,7 @@ pub(super) fn on_read(
     // A transcript read that lands while the window is scrolled keeps the window where it was, so
     // the lines the read added above it do not move it.
     let before = match surface == Surface::Chat && outcome.is_ok() {
-        true => scrolled_page(state),
+        true => uncovered(state, |state| scrolled_page(state)),
         false => None,
     };
     match outcome {
@@ -302,7 +338,7 @@ pub(super) fn on_read(
             });
         }
     }
-    hold_page(state, before);
+    uncovered(state, |state| hold_page(state, before));
     if follow {
         super::overlay::place_question(state);
     }

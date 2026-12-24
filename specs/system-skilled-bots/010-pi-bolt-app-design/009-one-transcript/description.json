@@ -1,18 +1,23 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/010-pi-bolt-app-design/009-one-transcript",
   "description": "Phase 9: one-transcript",
   "keywords": [
     "phase",
     "one-transcript"
   ],
-  "lastUpdated": "2026-12-24T07:03:19.145Z",
+  "lastUpdated": "2026-12-24T18:22:25.453Z",
   "specId": "009",
   "folderSlug": "one-transcript",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 4,
+  "memoryNameHistory": [
+    "24-12-26_18-29__closed-phase-008-phase-009-the-store-the-reads.md",
+    "24-12-26_19-16__accepted-the-message-layout-without-a-clock-and.md",
+    "24-12-26_19-17__one-transcript-of-the-bots-terminal-app-system.md",
+    "24-12-26_19-22__one-transcript-of-the-bots-terminal-app-system.md"
+  ]
 }

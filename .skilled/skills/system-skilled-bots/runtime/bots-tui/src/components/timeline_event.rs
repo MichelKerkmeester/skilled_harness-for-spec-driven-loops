@@ -10,6 +10,7 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
@@ -17,12 +18,14 @@ use crate::components::clip_spans;
 use crate::components::markdown::{md_spans, thought_spans};
 use crate::components::status_mark::{marker, standing_mark, state_color};
 use crate::components::step_row::{box_ground, head_line, on_ground, step_lines};
-use crate::layout::chat::block::{block_rows, is_spoken, step_cells, BlockRow, MARK_CELLS};
+use crate::layout::chat::block::{
+    block_rows, is_spoken, step_cells, talk_fold, BlockRow, MARK_CELLS,
+};
 use crate::layout::chat::talk::{
     leads_to_steps, Back, TalkKind, TalkRow, RUNS_NEXT, TAKE_BACK, TAKE_BACK_KEY,
 };
-use crate::layout::chat::{page_form, text_column, PageForm};
-use crate::layout::live::{cut_to, has_clock, verb_column, window_fold};
+use crate::layout::chat::{page_form, step_column, text_column, PageForm};
+use crate::layout::live::{cut_to, has_clock, verb_column};
 use crate::model::{RunEntry, RunState};
 use crate::state::{
     bot_name, local_day, run_standing, step_count, RunStanding, State, StepLine, StepLineKind,
@@ -31,6 +34,7 @@ use crate::state::{
 use crate::style::look::Look;
 use crate::style::sheet::THINKING;
 use crate::text::age::local_clock;
+use crate::text::words::lines_above;
 use crate::text::{clip, count, pad, printable};
 
 // ───────────────────────────────────────────────────────────────────
@@ -290,17 +294,11 @@ pub fn block_lines(state: &State, look: &Look, width: usize) -> Vec<Line<'static
             }
             Some(row) if row.about => {
                 let rows = whole.iter();
-                lines.extend(rows.map(|row| about_line(look, row, text_column(state), width)));
+                lines.extend(rows.map(|row| about_line(look, row, step_column(), width)));
             }
             Some(row) if is_spoken(row.step) => {
                 let thinks = row.step.record.record == "thinking";
-                lines.extend(spoken_lines(
-                    look,
-                    &whole,
-                    thinks,
-                    text_column(state),
-                    width,
-                ));
+                lines.extend(spoken_lines(look, &whole, thinks, step_column(), width));
             }
             Some(row) => lines.extend(tool_lines(state, look, row, whole, width)),
             None => {}
@@ -371,8 +369,8 @@ fn spoken_lines(
     rows.iter().enumerate().map(line).collect()
 }
 
-/// The rows of any other step as the steps view draws them. The head of the run already gives the
-/// time, so the clock column stays blank, and the ground of a box covers the indent as well.
+/// The rows of any other step as the steps view draws them, placed at the page's step column. The
+/// head of the run already gives the time, so the clock column the steps view lays out is dropped.
 fn tool_lines(
     state: &State,
     look: &Look,
@@ -380,20 +378,17 @@ fn tool_lines(
     rows: Vec<StepLine>,
     width: usize,
 ) -> Vec<Line<'static>> {
-    let cells = step_cells(state, width);
+    let cells = step_cells(width);
     let full = u16::try_from(width).unwrap_or(u16::MAX);
-    let fold = window_fold(state);
-    let heads: Vec<bool> = rows
-        .iter()
-        .map(|row| row.kind == StepLineKind::Head)
-        .collect();
+    let fold = talk_fold(state);
     let rows = StepRows {
         width: cells,
         fold,
         lines: rows,
         ..StepRows::default()
     };
-    let mut lines = step_lines(
+    let ground = box_ground(&row.step.record, fold, look);
+    step_lines(
         row.step,
         &rows,
         false,
@@ -401,20 +396,54 @@ fn tool_lines(
         state.local_offset,
         cells,
         look,
-    );
-    let ground = box_ground(&row.step.record, fold, look);
-    for (line, head) in lines.iter_mut().zip(heads) {
-        if has_clock(full) {
-            if let Some(clock) = line.spans.first_mut().filter(|_| head) {
-                clock.content = " ".repeat(clock.width()).into();
-            }
-        } else if !line.spans.is_empty() {
-            line.spans
-                .insert(0, Span::raw(" ".repeat(text_column(state))));
-            *line = on_ground(std::mem::take(line), full, ground);
-        }
+    )
+    .into_iter()
+    .map(|line| place_step_line(line, full, ground))
+    .collect()
+}
+
+/// A step row of the talk drawn through the steps view, placed at the page's step column. The row
+/// was laid out in `step_cells` cells, which carry the clock column of the steps view where the
+/// width has one: those first 7 cells are dropped here — the clock span and its blanks on a head
+/// row, leading blanks of the padding on any other row — and one blank is put in front, so the
+/// mark stands at `step_column()` and the words at the message's column while the right edge
+/// stays the edge of the page. Where the width has no clock column the row is laid out one cell
+/// narrower than the page and takes the one blank alone. A row with nothing drawn stays empty.
+pub fn place_step_line(mut line: Line<'static>, full: u16, ground: Option<Style>) -> Line<'static> {
+    if line.spans.is_empty() {
+        return line;
     }
-    lines
+    if has_clock(full) {
+        line = drop_cells(line, 7);
+    }
+    line.spans.insert(0, Span::raw(" "));
+    on_ground(line, full, ground)
+}
+
+/// The line without its first `cells` cells, splitting the span the drop ends in. The dropped
+/// cells are the clock column of the steps view — a clock span and its blanks, or leading blanks
+/// of a padding — so the split only ever ends in blanks or clock digits, one cell a character.
+fn drop_cells(mut line: Line<'static>, cells: usize) -> Line<'static> {
+    let mut left = cells;
+    while left > 0 {
+        let Some(first) = line.spans.first_mut() else {
+            break;
+        };
+        let width = first.width();
+        if width <= left {
+            left -= width;
+            line.spans.remove(0);
+            continue;
+        }
+        let cut = first
+            .content
+            .char_indices()
+            .nth(left)
+            .map_or(first.content.len(), |(at, _)| at);
+        first.content = first.content[cut..].to_string().into();
+        left = 0;
+    }
+    line
 }
 
 /// One row of the block of a small window, as the steps view draws the first row of a step. Its
@@ -424,12 +453,12 @@ fn tool_lines(
 /// more than the name of the step. A thought is quiet and in italics, as in the steps view.
 fn short_line(state: &State, look: &Look, row: &BlockRow, width: usize) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let column = text_column(state);
-    let cells = u16::try_from(width).unwrap_or(u16::MAX);
+    let column = step_column();
+    let full = u16::try_from(width).unwrap_or(u16::MAX);
     if let Some(words) = &row.words {
         let hint = look.role(|roles| roles.hint);
         let thinks = row.step.record.record == "thinking";
-        let verb = verb_column(cells);
+        let verb = verb_column(full);
         let (mark, mark_ink, name, ink) = match thinks {
             true => (
                 look.glyph(|_| THINKING),
@@ -461,16 +490,12 @@ fn short_line(state: &State, look: &Look, row: &BlockRow, width: usize) -> Line<
             Span::styled(words, ink),
         ]);
     }
-    let draw = |width| head_line(row.step, false, state.now, state.local_offset, width, look);
-    if has_clock(cells) {
-        // The clock column is as wide as the indent, and the head already gives the time.
-        let mut line = draw(cells);
-        line.spans[0] = Span::raw(" ".repeat(line.spans[0].width()));
-        return line;
-    }
-    let mut line = draw(cells.saturating_sub(u16::try_from(column).unwrap_or(0)));
-    line.spans.insert(0, Span::raw(" ".repeat(column)));
-    line
+    let cells = step_cells(width);
+    place_step_line(
+        head_line(row.step, false, state.now, state.local_offset, cells, look),
+        full,
+        None,
+    )
 }
 
 /// One row of a question at rest, of an answered one or of what a take back did.
@@ -668,7 +693,7 @@ pub fn day_line_marked(
     let marker = [
         Span::styled("PgUp", look.role(|roles| roles.footer_key_primary)),
         Span::styled("  ", meta),
-        Span::styled(format!("{hidden} earlier"), meta),
+        Span::styled(lines_above(hidden), meta),
     ];
     let marker_width: usize = marker
         .iter()
@@ -861,7 +886,7 @@ mod tests {
         let today = local_day(&state, state.now);
         let drawn = text(&day_line_marked(&state, &look, today, 43, 40));
         assert!(drawn.starts_with("Today"), "{drawn:?}");
-        assert!(drawn.ends_with("PgUp  43 earlier"), "{drawn:?}");
+        assert!(drawn.ends_with("PgUp  43 lines above"), "{drawn:?}");
         assert_eq!(UnicodeWidthStr::width(drawn.as_str()), 40);
         let narrow = text(&day_line_marked(&state, &look, today, 43, 12));
         assert_eq!(narrow, "Today");

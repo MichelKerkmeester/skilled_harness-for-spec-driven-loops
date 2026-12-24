@@ -35,10 +35,11 @@ pub enum Row {
     /// A row a copy keeps as it is drawn.
     #[default]
     Drawn,
-    /// A row of a message's text: the column its text starts on, after the turn's mark, and how
-    /// it joins the row above in the message.
+    /// A row whose words a copy takes from `from` on, past what the page draws in front of them:
+    /// a message's text row, after the turn's mark, or a row of the run at work, past its indent
+    /// and mark. `join` says how a message's row joins the one above it.
     Text {
-        /// The first column of the message's text.
+        /// The first column of the row's words.
         from: u16,
         /// How the row joins the row above it.
         join: Join,

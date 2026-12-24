@@ -2,7 +2,7 @@
 // MODULE: Chat Gallery Entries
 // ───────────────────────────────────────────────────────────────────
 
-//! The chat tab: `composer`, `highlight`, `markdown`, `scroll_marker`, `turn` and
+//! The chat tab: `composer`, `highlight`, `markdown`, `scroll_marker`, `slash_list`, `turn` and
 //! `working_line`.
 //! Every entry hands the component the area it draws in, so an entry at the size a part needs
 //! reads the way the pane reads it.
@@ -20,13 +20,15 @@ use bots_tui::components::composer::chat_composer_block;
 use bots_tui::components::highlight::code_spans;
 use bots_tui::components::markdown::md_spans;
 use bots_tui::components::scroll_marker::{below_line, earlier_line, newer_line};
+use bots_tui::components::slash_list;
 use bots_tui::components::turn::text_line;
 use bots_tui::components::welcome::{welcome_rows, Form};
 use bots_tui::components::working_line;
-use bots_tui::ids::Surface;
+use bots_tui::ids::{BotId, Surface};
 use bots_tui::layout::chat::{chat_composer_framed, chat_turn_lines};
+use bots_tui::layout::slash_list::list_rows;
 use bots_tui::model::{Message, Role, Transcript};
-use bots_tui::state::{ChatMode, ChatSending, Payload, State};
+use bots_tui::state::{ChatMode, ChatSending, Palette, Payload, Size, State};
 use bots_tui::style::look::Look;
 use bots_tui::text::markdown::render;
 
@@ -234,6 +236,42 @@ fn composer_entry(name: &'static str, state: State, rows: u16) -> Entry {
     )
 }
 
+/// A conversation page at the composer's width with the command menu open on the given filter
+/// and selection: a chosen bot and nothing else, so the page draws its composer and the list
+/// rides under the input with rows to spare.
+fn slash_state(filter: &str, selected: usize) -> State {
+    let mut state = State {
+        size: Size {
+            cols: COMPOSER_COLS,
+            rows: STATE_ROWS,
+        },
+        palette: Some(Palette {
+            filter: filter.to_string(),
+            selected,
+            ..Palette::default()
+        }),
+        ..State::default()
+    };
+    state.chat_view.bot = Some(BotId("digest".to_string()));
+    state
+}
+
+/// One state of the list under the input, painted with the rows the component itself returns and
+/// sized by the measure the composer block reads, so the area and the drawn rows agree.
+fn slash_entry(name: &'static str, state: State) -> Entry {
+    let rows = u16::try_from(list_rows(&state)).expect("the list fits the gallery's area");
+    entry(
+        "slash_list",
+        name,
+        COMPOSER_COLS,
+        rows,
+        move |frame, area, look| {
+            let drawn = slash_list::rows(&state, look, usize::from(area.width));
+            lines(frame, area, drawn);
+        },
+    )
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. ENTRIES
 // ───────────────────────────────────────────────────────────────────
@@ -248,7 +286,20 @@ pub fn entries() -> Vec<Entry> {
     entries.push(working_entry());
     entries.extend(welcome_entries());
     entries.extend(composer_entries());
+    entries.extend(slash_list_entries());
     entries
+}
+
+/// The four states of the list under the input: five commands with the first chosen, the same
+/// five with a later one chosen, the list narrowed by the letters typed, and the one row that
+/// says no command fits.
+fn slash_list_entries() -> Vec<Entry> {
+    vec![
+        slash_entry("first chosen", slash_state("", 0)),
+        slash_entry("later chosen", slash_state("", 2)),
+        slash_entry("narrowed", slash_state("r", 0)),
+        slash_entry("no match", slash_state("zzz", 0)),
+    ]
 }
 
 /// Lines of one block tagged `tag`, each drawn with its runs coloured by kind.

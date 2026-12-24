@@ -62,6 +62,8 @@ pub enum Command {
     Help,
     /// Open the live view: every step of the shown bot's run.
     Live,
+    /// Open the whole transcript full screen, read-only.
+    Transcript,
     /// Open the steps of the run with this id, an older one of the shown page's runs.
     OlderSteps(String),
     /// Open the settings page: how the screen was started and the flag that changes each setting.
@@ -109,6 +111,7 @@ impl Command {
             Command::Health => "health",
             Command::Help => "help",
             Command::Live | Command::OlderSteps(_) => "steps",
+            Command::Transcript => "transcript",
             Command::Settings => "settings",
             Command::Filter(filter) => filter.word(),
             Command::Ask => "ask",
@@ -293,11 +296,17 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         detail: "every key of where you are".to_string(),
         key: None,
     });
-    // The view shows one bot's run, so with no bot shown there is nothing to open.
+    // The views read one bot's run and conversation, so with no bot shown there is nothing to open.
     if bot.is_some() {
         entries.push(MenuEntry {
             command: Command::Live,
             detail: "read the steps of the last run".to_string(),
+            key: None,
+        });
+        // The transcript opens from here and its slash command alone, so the entry names no key.
+        entries.push(MenuEntry {
+            command: Command::Transcript,
+            detail: "read the whole conversation full screen".to_string(),
             key: None,
         });
         // The menu lists each run once already, so its steps wait until their name is typed.
@@ -861,6 +870,7 @@ mod tests {
             ("print", "copy chat to the shell"),
             ("health", "what each bot needs"),
             ("steps", "read the steps of the last run"),
+            ("transcript", "read the whole conversation full screen"),
             ("permissions", "what runs without asking"),
             ("run detail", "asked you a question"),
         ] {
@@ -890,7 +900,8 @@ mod tests {
         );
     }
 
-    /// An action with an entry of its own is listed once, and that entry names its key.
+    /// An action with an entry of its own is listed once, and that entry names its key, except
+    /// the transcript, which opens by its slash command alone and so names none.
     #[test]
     fn the_menu_lists_an_action_once_with_its_key() {
         let mut state = State {
@@ -913,6 +924,12 @@ mod tests {
                 .collect();
             assert_eq!(found, [key], "{name}");
         }
+        let found: Vec<Option<&str>> = listed
+            .iter()
+            .filter(|entry| entry.command.name() == "transcript")
+            .map(|entry| entry.key)
+            .collect();
+        assert_eq!(found, [None], "transcript");
     }
 
     /// `take back` is offered only while an answer could still be taken back, and it and

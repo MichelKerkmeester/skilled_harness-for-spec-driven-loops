@@ -16,7 +16,7 @@ version: 1.0.2.0
 
 `layout/` owns where things go on the screen. A function here takes a rectangle, a state or both and returns a rectangle, a line list, a count or a line range. Nothing in the folder draws a cell, so a component asks where its view is and then draws into it.
 
-`frame.rs` splits the terminal into the three bands the shell uses and splits the body into the region the main panes take. It also gives the rows under a narrow list that say why the questions could not be read. `pane.rs` gives a body's text rectangle inside its plain rules and hands out the blank rows between groups. `chat.rs` measures the chat pane: the display lines of the transcript with the turn marks and the working line among them, the rows the transcript's window, the draft and the composer take, the viewer's sizes and the scroll steps the chat keys move by. `chat/block.rs` picks the steps that stand under a run at work and gives their rows. `chat/talk.rs` gives the rows of a question at rest and of an answered one and the one set of words for how a run stands. `live.rs` places the live view and turns each step into its rows, so the keys scroll by the rows the frame draws. `overlay.rs` docks a panel to the bottom of the main pane and `overlay/card.rs` turns the open question into rows and says what a frame showed of it. `palette.rs` docks the panels to the bottom of the main pane, each under its own rule: the command menu, the help panel, the health page, the settings and run-detail sheets and the conversation fields. It gives the menu its entry window and decides whether its confirm line can be read whole, gives the help panel and the health page their rows and the rows each shows at once, and returns the rows the pane above keeps while any of them is open. On the bot page, where those panels would leave the pane no row above its input, `panels_main` docks them above the input instead. It also maps a click to the menu entry under it, and `outside_menu` tells a click beside the drawn menu from one on it. `screens::draw_shell` draws them into that one rectangle in the order `src/screens/README.md` gives, so the help panel lands over the menu and the health page. The open question docks under nothing, since its card stands in the talk or takes the window. The bot page's fields dock in `screens/mod.rs` through `overlay::dock`.
+`frame.rs` splits the terminal into the three bands the shell uses and splits the body into the region the main panes take. It also gives the rows under a narrow list that say why the questions could not be read. `pane.rs` gives a body's text rectangle inside its plain rules and hands out the blank rows between groups. `chat.rs` measures the chat pane: the display lines of the transcript with the turn marks among them, the fixed rows that stand above the input, the rows the transcript's window, the draft and the composer take, the viewer's sizes and the scroll steps the chat keys move by. `chat/block.rs` picks the steps that stand under a run at work and gives their rows. `chat/talk.rs` gives the rows of a question at rest and of an answered one and the one set of words for how a run stands. `live.rs` places the live view and turns each step into its rows, so the keys scroll by the rows the frame draws. `overlay.rs` docks a panel to the bottom of the main pane and `overlay/card.rs` turns the open question into rows and says what a frame showed of it. `palette.rs` docks the panels to the bottom of the main pane, each under its own rule: the command menu, the help panel, the health page, the settings and run-detail sheets and the conversation fields. It gives the menu its entry window and decides whether its confirm line can be read whole, gives the help panel and the health page their rows and the rows each shows at once, and returns the rows the pane above keeps while any of them is open. On the bot page, where those panels would leave the pane no row above its input, `panels_main` docks them above the input instead. It also maps a click to the menu entry under it, and `outside_menu` tells a click beside the drawn menu from one on it. `slash_list.rs` measures the slash command list that rides under the input on a conversation page: whether it rides there, the letters typed after the slash, the rows it takes, the window it draws, the entry a click names and whether the confirm question stands whole. `screens::draw_shell` draws them into that one rectangle in the order `src/screens/README.md` gives, so the help panel lands over the menu and the health page. The open question docks under nothing: on a conversation page it stands as a screen in the place of the input, and only when the screen cannot hold what an answer needs does its card take the window. The bot page's fields dock in `screens/mod.rs` through `overlay::dock`.
 
 The folder holds no style. It names no colour, no weight, no border and no glyph. The sizes it measures with come from `style::metrics`, so the frame, the key logic and the layout read one set of numbers.
 
@@ -26,7 +26,7 @@ The folder holds no style. It names no colour, no weight, no border and no glyph
 
 ```text
 layout/
-├── mod.rs      # declares the six modules
+├── mod.rs      # declares the seven modules
 ├── frame.rs    # the three bands, the body split and the body rectangle
 ├── pane.rs     # a pane's geometry and the blank rows between groups
 ├── live.rs     # where the live view draws and the rows each step of a run takes
@@ -34,9 +34,12 @@ layout/
 ├── overlay/
 │   └── card.rs # the open question as rows, and what a frame counts as read
 ├── palette.rs  # the menu, the help panel and the health page, their windows and the confirm line
+├── slash_list.rs # the slash command list under the input: its rows, window and clicks
 ├── chat.rs     # the transcript's lines, rows, windows and scroll steps and the viewer's sizes
 ├── chat/
-│   ├── block.rs # the steps under a run at work: whole thoughts and boxes, or one line each in a small window
+│   ├── block.rs # the steps under a run at work: whole thoughts and the lines of the tools, or one line each in a small window
+│   ├── groups.rs # which calls fold into one quiet line, and the sentence that line reads
+│   ├── kept.rs  # the kept steps of a finished run, laid out where the run stands
 │   └── talk.rs  # the rows of a question at rest and of an answered one, and how a run stands in words
 └── README.md
 ```
@@ -47,18 +50,21 @@ layout/
 
 | File | Key items |
 |---|---|
-| `mod.rs` | `chat`, `frame`, `live`, `overlay`, `palette`, `pane` |
+| `mod.rs` | `chat`, `frame`, `live`, `overlay`, `palette`, `pane`, `slash_list` |
 | `frame.rs` | `Bands`, `BodySplit`, `bands`, `split_body`, `split_in`, `body_rect`, `questions_failure` |
 | `pane.rs` | `Geometry`, `geometry`, `rhythm` |
 | `live.rs` | `LiveAreas`, `HeadWords`, `areas`, `has_clock`, `text_column`, `verb_column`, `body_column`, `has_bar`, `words_column`, `folded_words`, `fold_of`, `is_boxed`, `head_room`, `cut_to`, `head_words`, `drawn_head`, `has_took_row`, `is_final`, `whole_words`, `earlier_lines`, `step_rows`, `step_rows_within`, `matching_lines`, `match_row`, `note_rows`, `runtime_name` |
 | `overlay.rs` | `rule_rows`, `dock`, `withdrawn_cause_words` |
 | `overlay/card.rs` | `Tone`, `Run`, `Line`, `Content`, `Shown`, `Scroll`, `CardView`, `card_content`, `card_view`, `next_page`, `words_width`, `first_row`, `draw_card`, `saw` |
 | `palette.rs` | `Menu`, `HelpRow`, `Help`, `HealthPage`, `menu`, `help`, `sheet_rect`, `health`, `health_page_rows`, `panels_main`, `above_input`, `chat_input_drawn`, `menu_entry_at`, `menu_panel`, `outside_menu`, `pane`, `help_rows`, `palette_window`, `window_start`, `confirm_text`, `pass_confirm_text`, `confirm_line`, `palette_confirm_shown` |
-| `chat.rs` | `TextLine`, `ChatLine`, `ChatScroll`, `viewer_lines`, `viewer_width`, `viewer_rows`, `viewer_max`, `card_drawn`, `chat_width`, `chat_composer_framed`, `chat_transcript_rows`, `chat_window_rows`, `chat_draft_width`, `chat_draft_rows`, `chat_draft_drawn_rows`, `chat_text_lines`, `chat_turn_lines`, `sent_run_works`, `page_form`, `chat_lines`, `talk_rows`, `transcript_matches`, `chat_window`, `chat_max_scroll`, `chat_scroll`, `text_column`, `question_page`, `question_rect` |
+| `slash_list.rs` | `rides_under_input`, `typed`, `list_rows`, `confirm_shown`, `entry_at`, `list_drawn`, `window`, `confirm_row_texts` |
+| `chat.rs` | `TextLine`, `ChatLine`, `ChatScroll`, `viewer_lines`, `viewer_width`, `viewer_rows`, `viewer_max`, `card_drawn`, `chat_width`, `chat_composer_framed`, `chat_transcript_rows`, `chat_window_rows`, `chat_draft_width`, `chat_draft_rows`, `chat_draft_drawn_rows`, `chat_text_lines`, `chat_turn_lines`, `sent_run_works`, `working_line_stands`, `working_began`, `working_line_rows`, `chat_sent_line`, `page_form`, `chat_lines`, `talk_rows`, `transcript_matches`, `chat_window`, `chat_max_scroll`, `chat_scroll`, `text_column`, `step_column`, `question_page`, `question_rect` |
 | `chat/block.rs` | `BlockRow`, `MARK_CELLS`, `block_rows`, `step_cells`, `is_spoken` |
+| `chat/groups.rs` | `PageRow`, `CallRow`, `never_folds`, `folds_into_group`, `page_rows`, `group_state`, `group_sentence`, `command_facts`, `call_rows` |
+| `chat/kept.rs` | `NO_STEP`, `KeptRow`, `KeptDraw`, `step_form`, `kept_rows` |
 | `chat/talk.rs` | `TalkRow`, `TalkKind`, `PageAnswer`, `page_answer`, `resting_rows`, `answer_rows`, `leads_to_steps`, `active_permissions`, `back_words`, `taken_back_rows`, `thought_words`, `spoken_words` |
 
-`mod.rs` declares the six modules and holds no code of its own.
+`mod.rs` declares the seven modules and holds no code of its own.
 
 ### Frame bands
 
@@ -88,9 +94,17 @@ Every pane's text stands two columns inside its rule, the side and one blank, an
 
 `chat_top_rows(state)` counts the rows between the tabs and the talk. `chat_schedule_row(state)` is true from `NARROW_BELOW` (60) columns, while the bot's schedule was read and no question card holds the keys, so below 60 columns the schedule row is hidden. `chat_permissions(state)` adds a row while a permission stands. The day lines are lines of the talk itself, one `ChatLine::Day` above the first row of each day, and they stay at every width.
 
+### The fixed rows above the input
+
+The fixed rows stand between the transcript's window and the input's top rule and do not scroll. From top to bottom they are the notice, the held step, the search line or rename prompt, the queued line, the file list, the folded question and the working line, and `chat_head_rows(state)` counts them in that order. A row stands only while there is something to say.
+
+`working_line_stands(state)` is true while a send is out to the shown bot or the shown bot has a working run on a conversation page, so a run this app did not send gets the row too, and false while the bot's open question holds the keys in place of the input. `working_line_rows(state)` is the one row the line takes, plus one blank row of air from `WORKING_AIR_FROM_ROWS` (36) rows on, between the line and the input's top rule. `working_began(state)` is the instant the line counts its time from: the working run's own start, or the send's own start until the page names the run it began, which `sent_run_works(state)` decides. The transcript draws no head row for a run the working line stands for, so the line is the only row that says a run works.
+
+`chat_sent_line(state)` is the send in flight whose text no read message carries yet. The page draws it at the foot as the operator's own turn under a blank row, so the line one sends stands at once before the bot's file has it, and a read message carries the send once it is the operator's, holds the same text and was appended no earlier than the send started. A line that was refused and is sent again stands once. A reader who scrolled up keeps the same rows when the fixed working rows appear and when an answer lands: `chat_window` measures the window at its former height and spends marker and blank rows rather than moving the text.
+
 ### The open question
 
-A turn's words start on `text_column(state)`, two columns in on a narrow page and seven under the speaker on a wide one, which is a window of `NARROW_BELOW` (60) columns or more with a pane of 54 cells or more, so the wrap, the draw and the copy by mouse read one value. `question_page(state)` is true while the open question fills the body: below `QUESTION_PAGE_BELOW` (80) columns, where the window has too few rows for its box or while its evidence is open. The replies and the send line keep their rows and only the question scrolls.
+A turn's words start on `text_column(state)`, two columns in on a narrow page and seven under the speaker on a wide one, which is a window of `NARROW_BELOW` (60) columns or more with a pane of 54 cells or more, so the wrap, the draw and the copy by mouse read one value. A step of a run stands in the talk at the same column as the messages at every width: its mark on `step_column()`, the message's text column less the cells the mark and the blank after it take, and its words where a message's words start. `text_column(state)` stays for the rows of questions and answers and for the rows that open with a clock time. `question_page(state)` is true while the open question's card fills the whole window: whenever the question screen is not open and the card is opened or draws unboxed. On a conversation page the screen stands in the place of the input while it holds what an answer needs, so the card takes the window only when the screen cannot hold it, in a small window or under a very long question; a page that is no conversation keeps the card's own drawing. The replies and the send line keep their rows and only the question scrolls.
 
 ### Answer panel rows
 
@@ -106,7 +120,7 @@ An open question docks under nothing. `card_view(state)` returns the open card a
 
 `head_words` gives the first row of a step at a width: its verb, its title and its facts. `step_rows_within` gives every row the step takes, folded or open, and `fold_of` says which form a window of this size gives its steps: how many rows of a thought it keeps, whether a tool stands in a box from 24 rows on and whether blank rows open and close that box from 36 and part it from within from 48. `window_fold` adds whether the screen draws no ground, where the blank edge rows go. `drawn_head` leaves the time out of the first row where the box says it on a row of its own, and `has_took_row` says whether it does. For a command at work with output that row stays empty here, and `step_row.rs` draws its clock as `Elapsed 4s`. `matching_lines` and `match_row` answer the find, so a match opens on the row that holds it. `note_rows` gives the sentences about the run over the first step and under the last one, among them why no thinking shows and that the steps could not be read.
 
-`block_rows` in `chat/block.rs` picks the steps the page draws under a run at work, its newest thought always among them. From 24 rows it fills the window from the newest step back, with whole thoughts and the boxes of the tools. The newest finished tool keeps every row of its box before an older thought gets its rows. A thought too long for its room keeps its last lines under a count, and a step that finds no room for all its rows keeps its first one. The steps that find no room at all are counted in one row at the top with the ones the store let go, which also says how many of them failed. In a smaller window, and while a question card holds the page, each step takes one line, four on a wide page and three on a narrower one.
+`block_rows` in `chat/block.rs` picks the steps the page draws under a run at work, its newest thought always among them. From 24 rows it fills the window from the newest step back, with whole thoughts and the lines of the tools. The newest edit of a run at work stands whole, also when it is taller than the window, and the page scrolls over it so a change never hides. A thought too long for its room keeps its last lines under a count, and a step that finds no room for all its rows keeps its first one. The steps that find no room at all are counted in one row above them, with the ones the store let go, which also says how many of them failed. In a smaller window, and while a question card holds the page, each step takes one line, four on a wide page and three on a narrower one.
 
 ### The command menu and the help panel
 
@@ -136,7 +150,7 @@ An open question docks under nothing. `card_view(state)` returns the open card a
 | Style | The only style name is `style::metrics`, for the sizes the frame, the key logic and the layout share. No file names a colour, a weight, a border or a glyph. |
 | Imports | The crate modules this folder may name are `ids`, `model`, `state`, `text` and `style`, and the import table in `tests/architecture.rs` narrows `style` to `style::metrics`. From `ratatui` it takes only `layout::Rect`, and the files that wrap words measure text with `unicode_width::UnicodeWidthStr`. |
 | State | Every function reads a `&State` or a rectangle and returns a value. Nothing here changes the state. |
-| Shared measurement | `update/overlay.rs` calls `card_view`, `first_row`, `next_page` and `words_width` of `layout::overlay::card`, and `update/shell.rs` and `components/footer_keys.rs` call `layout::palette::palette_confirm_shown`. In the other direction `overlay/card.rs` reads the open `Card` of `state::card`, and `palette.rs` calls `state::palette_listed`, `state::bot_name_with_id`, `state::help_groups` and `state::help_key_rows`. The reducer and the frame therefore page and draw from one measurement. |
+| Shared measurement | `update/overlay.rs` calls `card_view`, `first_row`, `next_page` and `words_width` of `layout::overlay::card`, and `update/shell.rs` and `components/footer_keys.rs` call `layout::palette::palette_confirm_shown`. In the other direction `overlay/card.rs` reads the open `Card` of `state::card`, `palette.rs` calls `state::palette_listed`, `state::bot_name_with_id`, `state::help_groups` and `state::help_key_rows`, and `components/slash_list.rs` reads the list's measures from `layout::slash_list`. The reducer and the frame therefore page and draw from one measurement. |
 | Ownership | The row labels and the entry list belong to `state/` and the wrapped lines to `text/`. The colours, the glyphs and the cells belong to `style/` and to the component that draws. |
 
 `overlay/card.rs` reads the open question from `state::card`, makes every text of a bot printable through `text::shown` and measures the typed words with `text::draft`. `overlay.rs` names only `text::printable`, for a cause of withdrawal it does not know.

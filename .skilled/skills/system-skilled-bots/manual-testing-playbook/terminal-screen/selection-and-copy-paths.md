@@ -1,7 +1,7 @@
 ---
 title: "BOT-073 -- Every selection the body marks is copied, and the footer's first line names the path it took"
 description: "This scenario proves that a drag across a reply reverses its cells and on release leaves `Copied 9 characters with pbcopy` on the footer's first line while `pbpaste` prints `stub done`, that a double click takes the word and a triple click the whole drawn line, that `Ctrl+Shift+C` copies the held selection again and does nothing with nothing selected, that an arrow key, `Enter`, a typed character, a wheel step, a click, a tab change and a resize each clear the selection, and that the copy names `pbcopy and tmux`, `OSC 52` or `Copy failed: pbcopy not found` as the environment says."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # BOT-073 -- Every selection the body marks is copied, and the footer's first line names the path it took
@@ -14,7 +14,7 @@ This document is the execution contract for `BOT-073`. It names the three select
 
 The operator builds the release binary and opens the screen on a throwaway world that holds one chat bot. The operator sends `hello`, and the stub executor answers `stub done`, so the transcript holds an operator turn and a reply with text to select.
 
-The operator then works every gesture on that reply: a drag across two of its words, a double click on one word and a triple click on the row. Each gesture reverses the cells it covers, and the release copies the text they hold, so the footer's first line names the tool that took the copy and the number of characters it took. A plain reply opens on no mark, so the triple click reverses `stub done` and copies the same words. The operator checks the same text with `pbpaste`.
+The operator then works every gesture on that reply: a drag across two of its words, a double click on one word and a triple click on the row. Each gesture reverses the cells it covers, and the release copies the message text under them, because a transcript copy starts three cells in, at the text, and leaves the turn's mark out, so the footer's first line names the tool that took the copy and the number of characters it took. A plain reply opens on the round mark `●`, so the triple click reverses `● stub done` and copies `stub done` alone. The operator checks the same text with `pbpaste`.
 
 The operator then proves the copy key and the clearing rules: `Ctrl+Shift+C` copies the held selection again and does nothing with nothing selected, while an arrow key, `Enter`, a typed character, a wheel step, a click, a tab change and a resize each drop the selection. The operator relaunches the screen inside a private tmux server, then with `SSH_CONNECTION` set, then with a PATH that holds only the folder node lives in, and reads the footer's first line each time: the tmux buffer takes the copy as well, the SSH launch goes out as OSC 52, and the bare PATH leaves `Copy failed:` with the reason.
 
@@ -34,7 +34,7 @@ The clearing rules keep the mark honest. A selection that outlived a scroll, a r
 - Real user request: `Show me selecting and copying text on the bot screen, every path a copy can take, and what the screen says when a copy fails.`
 - Prompt: `Show me selecting and copying text on the bot screen, every path a copy can take, and what the screen says when a copy fails.`
 - Expected execution process: build the release binary, open the screen on a throwaway world, send `hello`, drag, double click and triple click on the reply, press `Ctrl+Shift+C` with and without a held selection, clear the selection each way, relaunch inside a private tmux server, then with `SSH_CONNECTION` set and then with a PATH that holds only the node folder, and read the conversation as JSON.
-- Expected signals: the reversed cells, `Copied 9 characters with pbcopy`, `pbpaste` printing `stub done`, `Copied 4 characters with pbcopy` for the word, the same 9 for the line because a plain reply's row holds its text alone, `Copied 9 characters, sent with OSC 52`, `Copied 9 characters with pbcopy and tmux` with `tmux show-buffer` printing the text, `× Copy failed: pbcopy not found`, and no toast at all with nothing selected.
+- Expected signals: the reversed cells, `Copied 9 characters with pbcopy`, `pbpaste` printing `stub done`, `Copied 4 characters with pbcopy` for the word, the same 9 for the line because the copy starts three cells in and leaves the reply mark's cells out, `Copied 9 characters, sent with OSC 52`, `Copied 9 characters with pbcopy and tmux` with `tmux show-buffer` printing the text, `× Copy failed: pbcopy not found`, and no toast at all with nothing selected.
 - Desired user-visible outcome: the operator sees exactly the cells a release will copy, reads where the copy went, and knows why a copy that failed did.
 - Pass/fail: PASS if every gesture reverses the cells it covers, the release copies the message text they hold, the count and the path in the row match the environment, the copy key copies only a held selection, every clearing trigger drops the mark and the copy, and the failing launch draws `Copy failed:` with its reasons. FAIL if a gesture copies other text, the row names a path the environment does not take, `Ctrl+Shift+C` acts with nothing selected, a clearing trigger leaves the mark, or the failing launch draws nothing.
 
@@ -100,7 +100,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the send lands, so the transcript holds a reply to select
 
 - Action: type `hello` and press `Enter`, then wait for the reply.
-- Expected: the transcript draws the operator's turn `hello` under a head line with the time and `You`. Under a blank line it draws the reply `stub done` under a head line with the time and `pb-chat`. Neither turn opens on a mark or draws a facts line under it.
+- Expected: the transcript draws the operator's turn `hello` on its band under a head row that draws empty, because the band and the mark name the speaker already, its row reading ` ❯ hello`. The reply `stub done` draws under its own head row, which draws empty and stands where a blank separated the turns before, its row reading ` ● stub done`. Both turns open on a mark, the operator's on the prompt sign `❯` and the reply's on the round mark `●`, and neither draws a facts line under it.
 - Expected: the composer's hint comes back after the send, so its row reads `❯ Message pb-chat`. No tab row, header line or key legend draws on the page: the transcript opens on its first row, and the input stands between two rules at the foot with the two quiet footer lines under it.
 
 ### Turn 2 -- the drag marks the cells and the release copies them
@@ -121,9 +121,9 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 4 -- the triple click takes the whole drawn line
 
 - Action: triple click on the reply row.
-- Expected: the whole drawn text of the row reverses from its first drawn cell to its last, so the cells the selection covers read `stub done`.
-- Expected: on release the footer's first line reads `Copied 9 characters with pbcopy`, and `pbpaste` prints `stub done`, because a plain reply's row holds the message text alone.
-- Expected: the head line above the reply is not part of the selection, because the triple click takes the one row under the pointer.
+- Expected: the whole drawn row reverses from its first drawn cell to its last, so the cells the selection covers read `● stub done`, the mark included.
+- Expected: on release the footer's first line reads `Copied 9 characters with pbcopy`, and `pbpaste` prints `stub done`, because the copy starts three cells in, at the text, and leaves the mark's cells out.
+- Expected: the head row above the reply draws empty and is not part of the selection, because the triple click takes the one row under the pointer.
 
 ### Turn 5 -- `Ctrl+Shift+C` copies the held selection again, and does nothing with nothing selected
 
@@ -150,7 +150,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 7 -- a wheel step, a click, a tab change and a resize each clear the selection
 
 - Action: drag `stub done`, then roll the wheel one notch up.
-- Expected: the mark drops at the notch, and the transcript does not move, because its day line and its two turns fit whole in the rows the window holds at 100 by 30, so a transcript that fits its window whole takes no scroll and keeps the cut it drew: `hello` under its head line, the blank row, then `stub done` under its head line, and no row naming `lines above` or `newer messages`, because a transcript that fits its window draws neither marker.
+- Expected: the mark drops at the notch, and the transcript does not move, because its day line and its two turns fit whole in the rows the window holds at 100 by 30, so a transcript that fits its window whole takes no scroll and keeps the cut it drew: ` ❯ hello` under its empty head row, then ` ● stub done` under its own empty head row, which stands where the blank row stood, and no row naming `lines above` or `newer messages`, because a transcript that fits its window draws neither marker.
 - Action: drag again, then click a blank row of the transcript.
 - Expected: the mark drops and the click selects nothing, because a blank row is no target.
 - Action: drag again, then resize the terminal window.
@@ -190,7 +190,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Expected
 
 - A drag reverses the cells it covers, and the release leaves `Copied 9 characters with pbcopy` with `pbpaste` printing `stub done`.
-- A double click leaves `Copied 4 characters with pbcopy`, and a triple click the same 9, because a plain reply's row holds its text alone.
+- A double click leaves `Copied 4 characters with pbcopy`, and a triple click the same 9, because the copy starts three cells in and leaves the reply mark's cells out.
 - `Ctrl+Shift+C` copies a held selection again, and with nothing selected it draws no toast and does not quit, while `Ctrl+C` leaves the composer instead of copying.
 - An arrow key, `Enter`, a typed character, a wheel step, a click, a tab change and a resize each drop the mark, and the copy key then finds nothing.
 - Inside tmux the row reads `Copied 9 characters with pbcopy and tmux` and `tmux show-buffer` prints the text.
@@ -214,7 +214,7 @@ Copy the whole frame at seven decisive moments: the reply row with the drag's re
 3. The footer's first line draws no toast after a release: the line is held by the exit hint, or the three seconds passed. Read `exit_hint_text` before the toast in the line's lead order and `TOAST_MS`.
 4. `Copy failed: pbcopy not found` on a host that has `pbcopy`: the launch inherited a PATH without `/usr/bin`. Read the launch line and the way `run_helper` names a program it could not start.
 5. The drag copies nothing: the press started outside the body, the drag ended on its anchor, or the mouse was never captured. Read `press_cell`, `on_drag` and the capture rule.
-6. The word copies fewer characters than the row draws: the row's first or last cell is blank, so the selection stopped short. Read `word_at`. A line copy of a failed turn's row is shorter than the drawn row by its `×` and the space after it, which a transcript copy leaves out by design.
+6. The word copies fewer characters than the row draws: the row's first or last cell is blank, so the selection stopped short. Read `word_at`. A line copy of a failed turn's row copies the row as drawn, lead included: the refused line draws ` ❯ <text>` and the note under it `  × <reason>`. A copy shorter than its drawn row by the blank, the mark and the blank after it is a message text row, copied from column 3, such as a reply whose text begins `failed: `.
 7. Inside tmux the row names only `pbcopy`: `TMUX` was empty for the screen, so the plan took no paste buffer. Read the tmux line in `Clipboard::plan`.
 8. Over SSH the row names `pbcopy`: `SSH_CONNECTION` was empty when the screen started. Read the OSC 52 line in `Clipboard::plan` and the sequence `osc52` writes.
 9. `Ctrl+C` leaves the composer or draws the exit hint where a copy was expected: the terminal sent `Ctrl+C` without Shift, so the key arrived as its own key rather than as the copy key. Read the copy arm in `event.rs` and the key table.

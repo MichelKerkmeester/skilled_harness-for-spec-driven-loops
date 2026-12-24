@@ -14,21 +14,21 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
-use crate::components::highlight::token_style;
+use crate::components::highlight::{diff_code_ink, token_style};
 use crate::components::markdown::{md_spans, thought_spans};
 use crate::components::status_mark::{marker, state_color};
 use crate::ids::EpochMs;
-use crate::layout::chat::groups::{command_facts, group_sentence, group_state};
+use crate::layout::chat::groups::{command_facts, group_sentence_parts, group_state};
 use crate::layout::live::{
     body_column, cut_to, drawn_head, has_bar, has_clock, has_took_row, head_room, is_boxed,
     is_final, text_column, verb_column, words_column,
 };
-use crate::model::{PlanItem, RunState, StepRecord};
+use crate::model::{PlanItem, RunState, StepFile, StepRecord};
 use crate::state::{Fold, RunStep, StepLine, StepLineKind, StepRows};
 use crate::style::look::{Look, Roles, Surface};
 use crate::style::sheet::THINKING;
 use crate::text::age::elapsed_label;
-use crate::text::highlight::{tokens, Lang, Token};
+use crate::text::highlight::{lang_of_path, tokens, Lang, Token};
 use crate::text::{pad, printable};
 
 // ───────────────────────────────────────────────────────────────────
@@ -545,25 +545,38 @@ fn quiet_dot(state: &RunState, look: &Look) -> Span<'static> {
 }
 
 /// The line of a folded group of calls: the dot of the group's state, the sentence the calls
-/// read as one, and the quiet hint with the key that opens them. The sentence gives way before
-/// the hint does, since the key stays whole.
+/// read as one, and the quiet hint with the key that opens them. When the width runs out the
+/// hint goes first, whole and never cut in the middle, then the words that count the calls are
+/// cut with the ellipsis, and the counts of the calls that did not work stay whole as long as
+/// they fit the row at all.
 pub fn group_line(steps: &[&RunStep], width: u16, look: &Look) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let dot = quiet_dot(&group_state(steps), look);
     let lead = dot.width() + 1;
-    let hint = cut_to(
-        " (Ctrl+O to toggle)",
-        usize::from(width).saturating_sub(lead),
-        ellipsis,
-    );
-    let room = usize::from(width).saturating_sub(lead + hint.width());
-    let sentence = cut_to(&group_sentence(steps), room, ellipsis);
-    Line::from(vec![
+    let room = usize::from(width).saturating_sub(lead);
+    let (words, counts) = group_sentence_parts(steps);
+    let hint = " (Ctrl+O to toggle)";
+    // The hint stands only where the whole sentence fits beside it, and goes whole otherwise.
+    let hint = match words.width() + counts.width() + hint.width() <= room {
+        true => hint,
+        false => "",
+    };
+    let room = room.saturating_sub(hint.width());
+    // The counts of what did not work stay whole while the row holds them at all.
+    let counts = cut_to(&counts, counts.width().min(room), ellipsis);
+    let words = cut_to(&words, room.saturating_sub(counts.width()), ellipsis);
+    let mut spans = vec![
         dot,
         Span::raw(" "),
-        Span::styled(sentence, look.role(|roles| roles.row)),
-        Span::styled(hint, look.role(|roles| roles.hint)),
-    ])
+        Span::styled(words, look.role(|roles| roles.row)),
+    ];
+    if !counts.is_empty() {
+        spans.push(Span::styled(counts, look.role(|roles| roles.row)));
+    }
+    if !hint.is_empty() {
+        spans.push(Span::styled(hint, look.role(|roles| roles.hint)));
+    }
+    Line::from(spans)
 }
 
 /// One call on the quiet page, as a single line: its dot, the verb and what it did, and at the
@@ -587,7 +600,8 @@ pub fn call_line(step: &RunStep, now: EpochMs, width: u16, look: &Look) -> Line<
     let fact = cut_to(&facts, fact_room, ellipsis);
     let mut spans = vec![dot, Span::raw(" ")];
     if !verb.is_empty() {
-        spans.push(Span::styled(verb, look.role(|roles| roles.hint)));
+        // The name of the tool stands out in the bold ink; what it did stays in the plain ink.
+        spans.push(Span::styled(verb, look.role(|roles| roles.md_bold)));
     }
     spans.push(Span::styled(title, look.role(|roles| roles.row)));
     if !fact.is_empty() {
@@ -601,45 +615,53 @@ pub fn call_line(step: &RunStep, now: EpochMs, width: u16, look: &Look) -> Line<
 
 /// The rows of an edit on the quiet page, without a box. An added row stands on the added
 /// ground and a removed row on the removed one, each with the quieter ground on the gutter that
-/// opens the row and the stronger one on the words the edit changed; every other row draws on
-/// no ground at all. A changed word on a removed line takes the ink code draws in, since the
-/// error ink of the line reads too weak on the word's ground. The first row of the step draws
-/// as its words alone; a caller that wants its mark and its facts draws that row separately.
-pub fn diff_lines(rows: &[StepLine], width: u16, look: &Look) -> Vec<Line<'static>> {
+/// opens the row and the stronger one on the words the edit changed. The gutter keeps the ink
+/// of its sign, and the code after it draws in the inks of its language, every other word in
+/// the bright plain ink. A row around the change draws in one quiet ink on no ground at all,
+/// so only the lines an edit changed stand out. The first row of the step draws as its words
+/// alone; a caller that wants its mark and its facts draws that row separately.
+///
+/// `lang` is the language of the file the rows belong to where the caller knows it, and None
+/// where it does not, so the code of those rows draws in the plain ink.
+pub fn diff_lines(
+    rows: &[StepLine],
+    width: u16,
+    look: &Look,
+    lang: Option<Lang>,
+) -> Vec<Line<'static>> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     rows.iter()
-        .map(|row| diff_line(row, width, ellipsis, look))
+        .map(|row| diff_line(row, width, ellipsis, look, lang))
         .collect()
 }
 
 /// One row of an edit, cut to the width it is drawn at.
-fn diff_line(row: &StepLine, width: u16, ellipsis: &str, look: &Look) -> Line<'static> {
+fn diff_line(
+    row: &StepLine,
+    width: u16,
+    ellipsis: &str,
+    look: &Look,
+    lang: Option<Lang>,
+) -> Line<'static> {
     let cut = cut_to(&row.text, usize::from(width), ellipsis);
     if cut.is_empty() {
         return Line::default();
     }
-    let token = match row.kind {
-        StepLineKind::Added => Token::Added,
-        StepLineKind::Removed => Token::Removed,
-        _ => tokens(Lang::Diff, &row.text)
-            .first()
-            .map_or(Token::Plain, |(_, token)| *token),
-    };
-    let ink = token_style(look, token);
-    let (row_ground, gutter_ground, word_ground, word_ink) = match row.kind {
+    let (row_ground, gutter_ground, word_ground, sign_ink) = match row.kind {
         StepLineKind::Added => (
             look.ground(|roles| roles.add_row),
             look.ground(|roles| roles.add_gutter),
             look.ground(|roles| roles.add_word),
-            ink,
+            token_style(look, Token::Added),
         ),
         StepLineKind::Removed => (
             look.ground(|roles| roles.del_row),
             look.ground(|roles| roles.del_gutter),
             look.ground(|roles| roles.del_word),
-            token_style(look, Token::Plain),
+            token_style(look, Token::Removed),
         ),
-        _ => return Line::from(Span::styled(cut, ink)),
+        // A row around the change reads as one quiet line, so the changed rows stand out alone.
+        _ => return Line::from(Span::styled(cut, look.role(|roles| roles.row_meta))),
     };
     // The cut keeps a prefix of the row, so a changed part ends where the cut does.
     let kept: usize = row
@@ -653,28 +675,138 @@ fn diff_line(row: &StepLine, width: u16, ellipsis: &str, look: &Look) -> Line<'s
     let mut spans = Vec::new();
     let gutter = gutter_end(text);
     if gutter > 0 {
-        spans.push(grounded(&text[..gutter], ink, gutter_ground));
+        spans.push(grounded(&text[..gutter], sign_ink, gutter_ground));
     }
-    let mut from = gutter;
-    for part in &row.changed {
-        let start = part.start.max(from);
-        let end = part.end.min(kept);
-        if start >= end {
-            continue;
-        }
-        if start > from {
-            spans.push(grounded(&text[from..start], ink, None));
-        }
-        spans.push(grounded(&text[start..end], word_ink, word_ground));
-        from = end;
-    }
-    if from < text.len() {
-        spans.push(grounded(&text[from..], ink, None));
-    }
+    spans.extend(token_spans(
+        &text[gutter..],
+        gutter,
+        &row.changed,
+        lang,
+        word_ground,
+        look,
+    ));
     if kept < cut.len() {
-        spans.push(Span::styled(cut[kept..].to_string(), ink));
+        spans.push(Span::styled(cut[kept..].to_string(), sign_ink));
     }
     on_ground(Line::from(spans), width, row_ground)
+}
+
+/// The spans of the code of a diff row after its gutter: every run in the ink of its token in
+/// the row's language, on the stronger ground where the edit changed the words. A row whose
+/// file names no language draws its code in the plain ink. `base` is the byte offset the code
+/// starts at in the row text, which the changed parts are counted in.
+fn token_spans(
+    code: &str,
+    base: usize,
+    changed: &[Range<usize>],
+    lang: Option<Lang>,
+    word_ground: Option<Style>,
+    look: &Look,
+) -> Vec<Span<'static>> {
+    // The runs of the language as byte ranges over the row text, and one plain run over the
+    // whole code where no language names it.
+    let mut runs: Vec<(Range<usize>, Token)> = Vec::new();
+    let mut at = base;
+    if let Some(lang) = lang {
+        for (run, token) in tokens(lang, code) {
+            let end = at + run.len();
+            runs.push((at..end, token));
+            at = end;
+        }
+    }
+    if runs.is_empty() && !code.is_empty() {
+        runs.push((base..base + code.len(), Token::Plain));
+    }
+    // The parts the edit changed, kept inside the code the cut left.
+    let end = base + code.len();
+    let changed: Vec<Range<usize>> = changed
+        .iter()
+        .map(|part| part.start.max(base)..part.end.min(end))
+        .filter(|part| part.start < part.end)
+        .collect();
+    // A span breaks where a run of the language breaks and where a changed part begins or ends.
+    let mut bounds: Vec<usize> = vec![base, end];
+    for (range, _) in &runs {
+        bounds.push(range.start);
+        bounds.push(range.end);
+    }
+    for part in &changed {
+        bounds.push(part.start);
+        bounds.push(part.end);
+    }
+    bounds.sort_unstable();
+    bounds.dedup();
+    bounds
+        .windows(2)
+        .map(|pair| {
+            let (start, end) = (pair[0], pair[1]);
+            let token = runs
+                .iter()
+                .find(|(range, _)| range.start <= start && end <= range.end)
+                .map_or(Token::Plain, |(_, token)| *token);
+            let ground = match changed
+                .iter()
+                .any(|part| part.start <= start && end <= part.end)
+            {
+                true => word_ground,
+                false => None,
+            };
+            grounded(
+                &code[start - base..end - base],
+                diff_code_ink(look, token),
+                ground,
+            )
+        })
+        .collect()
+}
+
+/// The language the code of a row of an edit draws in, from the file the row belongs to. An
+/// edit of one file gives every row the language of that file's path. An edit of several files
+/// gives a row the language of the file it names, and none where it names no file, so the code
+/// of a row that does not say its file draws plain.
+pub fn edit_lang(step: &RunStep, row: &StepLine) -> Option<Lang> {
+    let files = step.record.files.as_deref().unwrap_or_default();
+    let patched: Vec<&StepFile> = files.iter().filter(|file| file.patch.is_some()).collect();
+    match patched.as_slice() {
+        [] => None,
+        [one] => lang_of_path(&one.path),
+        many => {
+            let words = row.text.trim();
+            many.iter()
+                .find(|file| words == file.path || words.ends_with(&format!(" {}", file.path)))
+                .and_then(|file| lang_of_path(&file.path))
+        }
+    }
+}
+
+/// The fact at the right edge of a head as spans: a count that opens on `+` draws in the added
+/// ink and one that opens on `-` in the removed ink, so the head of an edit says what it did in
+/// the inks its rows draw in. Any other word keeps the ink it is given.
+pub fn fact_spans(fact: &str, ink: Style, look: &Look) -> Vec<Span<'static>> {
+    let mut spans = Vec::new();
+    for piece in fact.split_inclusive(' ') {
+        let word = piece.trim_end_matches(' ');
+        let blank = &piece[word.len()..];
+        let count = |sign: u8| {
+            word.len() > 1
+                && word.as_bytes()[0] == sign
+                && word[1..].bytes().all(|b| b.is_ascii_digit())
+        };
+        let word_ink = if count(b'+') {
+            token_style(look, Token::Added)
+        } else if count(b'-') {
+            token_style(look, Token::Removed)
+        } else {
+            ink
+        };
+        if !word.is_empty() {
+            spans.push(Span::styled(word.to_string(), word_ink));
+        }
+        if !blank.is_empty() {
+            spans.push(Span::styled(blank.to_string(), ink));
+        }
+    }
+    spans
 }
 
 /// A span in an ink, on a ground where the look draws one.
@@ -1314,6 +1446,47 @@ mod tests {
         );
     }
 
+    /// The count of the calls that did not work outlives the key hint: as the width runs out
+    /// the hint goes first, whole and never cut in the middle, then the words that count the
+    /// calls are cut with the ellipsis, and the failed count stays whole as long as it fits the
+    /// row at all.
+    #[test]
+    fn the_failed_count_outlives_the_key_hint() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let dot = look.glyph(|glyphs| glyphs.reply);
+        let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+        let steps = [
+            stored(tool("read", "src/a.rs", "ok")),
+            stored(tool("read", "src/b.rs", "ok")),
+            stored(tool("command", "make", "ok")),
+            stored(tool("command", "make test", "failed")),
+        ];
+        let row: Vec<&RunStep> = steps.iter().collect();
+        for (width, expected) in [
+            (
+                80,
+                format!("{dot} Read 2 files, ran 2 shell commands · 1 failed (Ctrl+O to toggle)"),
+            ),
+            (
+                46,
+                format!("{dot} Read 2 files, ran 2 shell comman{ellipsis} · 1 failed"),
+            ),
+            (32, format!("{dot} Read 2 files, ran {ellipsis} · 1 failed")),
+            (20, format!("{dot} Read 2{ellipsis} · 1 failed")),
+        ] {
+            let line = group_line(&row, width, &look);
+            let text = line.to_string();
+            assert_eq!(text, expected, "{width}: {text}");
+            assert!(line.width() <= usize::from(width), "{width}: {text}");
+            // The failed count stands whole at every width, and the hint is never cut midway.
+            assert!(text.contains("1 failed"), "{width}: {text}");
+            assert!(
+                !text.contains("Ctrl") || text.contains("(Ctrl+O to toggle)"),
+                "{width}: the hint is cut in the middle: {text}"
+            );
+        }
+    }
+
     /// A running command line holds its line count and its clock; an ended one keeps the count
     /// and loses the clock.
     #[test]
@@ -1346,8 +1519,8 @@ mod tests {
 
     /// Only the rows of a diff carry a ground: an added row on the added grounds and a removed
     /// row on the removed ones, each with its changed word on the stronger ground, and every
-    /// other row on none. A changed word on a removed line draws in the code ink, not the error
-    /// ink, which reads too weak on that ground.
+    /// other row on none. A changed word draws in the ink of its token in the row's language,
+    /// not in the ink of the row's sign.
     #[test]
     fn only_diff_rows_carry_a_ground() {
         for tier in [Tier::C256, Tier::Rgb] {
@@ -1381,7 +1554,7 @@ mod tests {
             edit["files"] = serde_json::json!([{
                 "path": "one.rs",
                 "change": "update",
-                "patch": "@@ -1,2 +1,2 @@\n old\n-old\n+new\n",
+                "patch": "@@ -1,2 +1,2 @@\n old\n-match x\n+if x\n",
             }]);
             let step = stored(edit);
             let rows = step_rows(&step, true, 40);
@@ -1393,13 +1566,18 @@ mod tests {
                 rows.iter().any(|row| row.kind == StepLineKind::Removed),
                 "{tier:?}: the edit has a removed row"
             );
-            let lines = diff_lines(&rows, 40, &look);
+            let lines = diff_lines(&rows, 40, &look, Some(Lang::Rust));
             assert_eq!(lines.len(), rows.len());
             let plain = token_style(&look, Token::Plain).fg;
             let removed = token_style(&look, Token::Removed).fg;
+            let keyword = token_style(&look, Token::Keyword).fg;
             assert_ne!(
                 plain, removed,
                 "{tier:?}: the code ink and the error ink differ"
+            );
+            assert_ne!(
+                keyword, plain,
+                "{tier:?}: the keyword ink and the plain ink differ"
             );
             let mut added_word = false;
             let mut removed_word = false;
@@ -1415,6 +1593,13 @@ mod tests {
                             "{tier:?} {row:?}: {bgs:?}"
                         );
                         added_word |= bgs.contains(&add_word);
+                        for span in &line.spans {
+                            if span.style.bg == add_word {
+                                // The changed word is `if`, a keyword, and draws in its ink.
+                                assert_eq!(span.style.fg, keyword, "{tier:?} {span:?}");
+                                assert_ne!(span.style.fg, plain, "{tier:?} {span:?}");
+                            }
+                        }
                     }
                     StepLineKind::Removed => {
                         let grounds = [del_row, del_gutter, del_word];
@@ -1426,7 +1611,8 @@ mod tests {
                         for span in &line.spans {
                             if span.style.bg == del_word {
                                 removed_word = true;
-                                assert_eq!(span.style.fg, plain, "{tier:?} {span:?}");
+                                // The changed word is `match`, a keyword, and draws in its ink.
+                                assert_eq!(span.style.fg, keyword, "{tier:?} {span:?}");
                                 assert_ne!(span.style.fg, removed, "{tier:?} {span:?}");
                             }
                         }
@@ -1459,7 +1645,7 @@ mod tests {
         let step = stored(edit);
         let fold = fold_of(Size { cols: 80, rows: 24 });
         let rows = step_rows_within(&step, false, 78, fold, false);
-        let lines = diff_lines(&rows, 78, &look);
+        let lines = diff_lines(&rows, 78, &look, Some(Lang::Rust));
         let mut ends = Vec::new();
         for (row, line) in rows.iter().zip(&lines) {
             let ground = match row.kind {
@@ -1485,6 +1671,252 @@ mod tests {
         assert_eq!(ends.len(), 8, "{rows:?}");
         // The sign, the two cells of the number column and the one blank after it.
         assert!(ends.iter().all(|end| *end == 4), "{ends:?}");
+    }
+
+    /// A changed line draws its code in the inks of its language: the gutter keeps the ink of
+    /// its sign, and a keyword, a number, a string and a comment each draw in their own ink,
+    /// with every other word in the bright plain ink, all on the row's ground.
+    #[test]
+    fn a_changed_line_draws_its_code_in_the_inks_of_its_language() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let mut edit = tool("edit", "one.rs", "ok");
+        edit["files"] = serde_json::json!([{
+            "path": "one.rs",
+            "change": "update",
+            "patch": "@@ -1,1 +1,2 @@\n old\n+let n = 42; let s = \"hi\"; // ok\n",
+        }]);
+        let step = stored(edit);
+        let fold = fold_of(Size { cols: 80, rows: 24 });
+        let rows = step_rows_within(&step, false, 78, fold, false);
+        let row = rows
+            .iter()
+            .find(|row| row.kind == StepLineKind::Added)
+            .expect("an added row");
+        let line = diff_lines(std::slice::from_ref(row), 78, &look, Some(Lang::Rust))
+            .into_iter()
+            .next()
+            .expect("a line");
+        let ink = |token: Token| token_style(&look, token).fg;
+        let span = |words: &str| {
+            line.spans
+                .iter()
+                .find(|span| span.content.contains(words))
+                .unwrap_or_else(|| panic!("no span holds {words:?}: {line:?}"))
+        };
+        // The gutter keeps the ink of its sign, on its own ground.
+        assert_eq!(line.spans[0].style.fg, ink(Token::Added));
+        assert_eq!(
+            line.spans[0].style.bg,
+            look.ground(|roles| roles.add_gutter)
+                .and_then(|ground| ground.bg)
+        );
+        assert_eq!(span("let").style.fg, ink(Token::Keyword));
+        assert_eq!(span("42").style.fg, ink(Token::Number));
+        assert_eq!(span("\"hi\"").style.fg, ink(Token::Str));
+        assert_eq!(span("// ok").style.fg, ink(Token::Comment));
+        assert_eq!(span(" = ").style.fg, ink(Token::Plain));
+        // The code stands on the row's ground, and no word wears the ink of the sign.
+        assert_eq!(
+            span("let").style.bg,
+            look.ground(|roles| roles.add_row)
+                .and_then(|ground| ground.bg)
+        );
+        for span in &line.spans[1..] {
+            assert_ne!(span.style.fg, ink(Token::Added), "{span:?}");
+        }
+    }
+
+    /// A row around a change draws its number and its code in one quiet ink on no ground, so
+    /// only the lines an edit changed stand out.
+    #[test]
+    fn a_line_around_a_change_is_quiet() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let mut edit = tool("edit", "one.rs", "ok");
+        edit["files"] = serde_json::json!([{
+            "path": "one.rs",
+            "change": "update",
+            "patch": "@@ -1,2 +1,2 @@\n old\n-match x\n+if x\n",
+        }]);
+        let step = stored(edit);
+        let fold = fold_of(Size { cols: 80, rows: 24 });
+        let rows = step_rows_within(&step, false, 78, fold, false);
+        let quiet = look.role(|roles| roles.row_meta);
+        assert_ne!(
+            quiet.fg,
+            token_style(&look, Token::Plain).fg,
+            "the quiet ink and the bright plain ink differ"
+        );
+        let mut seen = false;
+        for (row, line) in rows
+            .iter()
+            .zip(diff_lines(&rows, 78, &look, Some(Lang::Rust)))
+        {
+            if matches!(row.kind, StepLineKind::Added | StepLineKind::Removed)
+                || row.text.trim().is_empty()
+            {
+                continue;
+            }
+            seen = true;
+            assert_eq!(line.spans.len(), 1, "{row:?}: {line:?}");
+            assert_eq!(line.spans[0].style.fg, quiet.fg, "{row:?}");
+            assert_eq!(line.spans[0].style.bg, None, "{row:?}");
+        }
+        assert!(seen, "the edit has a row around its change: {rows:?}");
+    }
+
+    /// A word the edit changed keeps the stronger ground, and its ink is the ink of its token:
+    /// the changed number draws in the number ink on the word ground, while the words around
+    /// it keep the row ground and their own inks.
+    #[test]
+    fn a_changed_word_keeps_its_ground() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let mut edit = tool("edit", "one.rs", "ok");
+        edit["files"] = serde_json::json!([{
+            "path": "one.rs",
+            "change": "update",
+            "patch": "@@ -1 +1 @@\n-let a = 1;\n+let a = 2;\n",
+        }]);
+        let step = stored(edit);
+        let fold = fold_of(Size { cols: 80, rows: 24 });
+        let rows = step_rows_within(&step, false, 78, fold, false);
+        let row = rows
+            .iter()
+            .find(|row| row.kind == StepLineKind::Added)
+            .expect("an added row");
+        let line = diff_lines(std::slice::from_ref(row), 78, &look, Some(Lang::Rust))
+            .into_iter()
+            .next()
+            .expect("a line");
+        let add_word = look
+            .ground(|roles| roles.add_word)
+            .and_then(|ground| ground.bg);
+        let add_row = look
+            .ground(|roles| roles.add_row)
+            .and_then(|ground| ground.bg);
+        let word = line
+            .spans
+            .iter()
+            .find(|span| span.style.bg == add_word)
+            .expect("a changed word on its ground");
+        assert_eq!(word.content.as_ref(), "2");
+        assert_eq!(word.style.fg, token_style(&look, Token::Number).fg);
+        let around = line
+            .spans
+            .iter()
+            .find(|span| span.content.contains("let"))
+            .expect("the keyword around the changed word");
+        assert_eq!(around.style.bg, add_row);
+        assert_eq!(around.style.fg, token_style(&look, Token::Keyword).fg);
+    }
+
+    /// A file whose extension names no language draws its code in the plain ink on its ground,
+    /// and the gutter keeps the ink of its sign. An edit of several files gives a row the
+    /// language of the file it names, and none where it names no file.
+    #[test]
+    fn an_unknown_file_stays_plain() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let mut edit = tool("edit", "notes.txt", "ok");
+        edit["files"] = serde_json::json!([{
+            "path": "notes.txt",
+            "change": "update",
+            "patch": "@@ -1 +1 @@\n-let a = 1;\n+let a = 2;\n",
+        }]);
+        let step = stored(edit);
+        let fold = fold_of(Size { cols: 80, rows: 24 });
+        let rows = step_rows_within(&step, false, 78, fold, false);
+        let row = rows
+            .iter()
+            .find(|row| row.kind == StepLineKind::Added)
+            .expect("an added row");
+        let lang = edit_lang(&step, row);
+        assert_eq!(lang, None, "the extension names no language");
+        let line = diff_lines(std::slice::from_ref(row), 78, &look, lang)
+            .into_iter()
+            .next()
+            .expect("a line");
+        let plain = token_style(&look, Token::Plain).fg;
+        assert_eq!(line.spans[0].style.fg, token_style(&look, Token::Added).fg);
+        for span in &line.spans[1..] {
+            if span.content.trim().is_empty() {
+                continue;
+            }
+            assert_eq!(span.style.fg, plain, "{span:?}");
+        }
+        // A file whose extension names a language gives its rows that language.
+        let mut rust = tool("edit", "one.rs", "ok");
+        rust["files"] = serde_json::json!([{
+            "path": "one.rs",
+            "change": "update",
+            "patch": "@@ -1 +1 @@\n-let a = 1;\n+let a = 2;\n",
+        }]);
+        let step = stored(rust);
+        let rows = step_rows_within(&step, false, 78, fold, false);
+        let row = rows
+            .iter()
+            .find(|row| row.kind == StepLineKind::Added)
+            .expect("an added row");
+        assert_eq!(edit_lang(&step, row), Some(Lang::Rust));
+        // An edit of several files gives a row the language of the file it names, and none
+        // where it names no file.
+        let mut several = tool("edit", "two files", "ok");
+        several["files"] = serde_json::json!([
+            {
+                "path": "one.rs",
+                "change": "update",
+                "patch": "@@ -1 +1 @@\n-a\n+b\n"
+            },
+            {
+                "path": "notes.txt",
+                "change": "update",
+                "patch": "@@ -1 +1 @@\n-c\n+d\n"
+            },
+        ]);
+        let step = stored(several);
+        let names = StepLine::new(StepLineKind::Body, "changed one.rs");
+        assert_eq!(edit_lang(&step, &names), Some(Lang::Rust));
+        let bare = StepLine::new(StepLineKind::Body, "notes.txt");
+        assert_eq!(edit_lang(&step, &bare), None);
+        let code = StepLine::new(StepLineKind::Added, "+ 2 let x = 1;");
+        assert_eq!(edit_lang(&step, &code), None);
+    }
+
+    /// Where the look draws no colour the signs alone say which line added and which removed,
+    /// and the facts of a head say their counts in words, so no information hangs on colour
+    /// only.
+    #[test]
+    fn no_colour_still_shows_the_signs() {
+        let rows = [
+            StepLine::new(StepLineKind::Body, "  1 let a = 1;"),
+            StepLine::new(StepLineKind::Removed, "- 1 let a = 1;"),
+            StepLine::new(StepLineKind::Added, "+ 1 let a = 2;"),
+        ];
+        // No colour at all: every span draws without an ink or a ground.
+        let mono = Look::new(&SHEET, Tier::C16, true, false);
+        let lines = diff_lines(&rows, 78, &mono, Some(Lang::Rust));
+        assert!(lines[1].to_string().starts_with('-'), "{lines:?}");
+        assert!(lines[2].to_string().starts_with('+'), "{lines:?}");
+        for line in &lines {
+            for span in &line.spans {
+                assert_eq!(span.style.fg, None, "{span:?}");
+                assert_eq!(span.style.bg, None, "{span:?}");
+            }
+        }
+        let spans = fact_spans("+3 -1", mono.role(|roles| roles.row_meta), &mono);
+        let words: String = spans.iter().map(|span| span.content.as_ref()).collect();
+        assert_eq!(words, "+3 -1");
+        for span in &spans {
+            assert_eq!(span.style.fg, None, "{span:?}");
+        }
+        // An ASCII frame draws no ground, and the signs still say which line changed.
+        let ascii = Look::new(&SHEET, Tier::Rgb, false, true);
+        let lines = diff_lines(&rows, 78, &ascii, Some(Lang::Rust));
+        assert!(lines[1].to_string().starts_with('-'), "{lines:?}");
+        assert!(lines[2].to_string().starts_with('+'), "{lines:?}");
+        for line in &lines {
+            for span in &line.spans {
+                assert_eq!(span.style.bg, None, "{span:?}");
+            }
+        }
     }
 
     /// The dot of a running call never wears the ink of a reply's mark, on its own line and on
@@ -1591,7 +2023,7 @@ mod tests {
             }]);
             let step = stored(edit);
             let rows = step_rows(&step, true, 40);
-            for line in diff_lines(&rows, 40, &look) {
+            for line in diff_lines(&rows, 40, &look, Some(Lang::Rust)) {
                 let text = line.to_string();
                 assert!(line.width() <= 40, "{tier:?} {text}");
                 assert!(!text.contains('\u{1b}'), "{tier:?} {text:?}");

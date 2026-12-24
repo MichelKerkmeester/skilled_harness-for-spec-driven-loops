@@ -21,7 +21,8 @@ use std::rc::Rc;
 use serde_json::Value;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
-use crate::layout::chat::{chat_width, chat_window_rows, page_holds_card};
+use crate::layout::chat::{card_holds_keys, chat_width, chat_window_rows, page_holds_card};
+use crate::layout::overlay::question_screen::draw_question_screen;
 use crate::model::{ChangedFile, ChangedFolder, ChangedKey, Expected, RunChange};
 use crate::state::card::{
     folded_names, view, Answer, Body, Card, Clock, Drawn, Enter, Esc, Frame, Gate, LastLine, Part,
@@ -1315,13 +1316,30 @@ pub fn card_view(state: &State) -> Option<CardView> {
         return None;
     }
     let content = card_content(state)?;
-    let mut open = draw_card(
-        card,
-        &content,
-        room_of(state),
-        state.overlay_view.top,
-        clock_of(state),
-    );
+    let top = state.overlay_view.top;
+    let clock = clock_of(state);
+    // A question or a permission on a conversation page stands in the screen in the place of the
+    // input; every other sort and every other page keeps the card's own drawing.
+    let mut open = if crate::layout::chat::question_screen_open(state) {
+        draw_question_screen(
+            card,
+            &content,
+            crate::layout::chat::question_screen_room(state),
+            top,
+            clock,
+        )
+    } else {
+        // A question the screen declined takes the window: the page offers it no box, so the card
+        // draws over the whole window and pages its question there.
+        let mut room = room_of(state);
+        if state.conversation()
+            && card_holds_keys(state)
+            && matches!(&card.facts().sort, Sort::Ask(_))
+        {
+            room.page = None;
+        }
+        draw_card(card, &content, room, top, clock)
+    };
     let id = &state.overlay.as_ref()?.item_id;
     for button in open.buttons.iter_mut().filter(|button| button.live) {
         let is = |other: Option<&Button>| match (button.act, other) {

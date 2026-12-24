@@ -1,10 +1,10 @@
 ---
-title: "BOT-070 -- The status bar, the bell and the terminal title"
+title: "BOT-070 -- The footer's first line, the bell and the terminal title"
 description: "This scenario proves that the terminal title reads `bots` on launch and `! 1 waiting - bots` once one item waits on an answer, that a chat send that finishes draws `✓ pb-chat done` on the first quiet footer line under the input for about five seconds, that a double-click copy draws `Copied <n> characters with <tool>` there for about three, that a first `Ctrl+C` draws `Second Ctrl+C quits` there for one to two seconds, that a parked ask draws the cue `? pb-release needs you · /bots or Option+N` at the right edge of that line and raises the bots list's `NEEDS YOU` count to 1 and the terminal title to `! 1 waiting - bots`, and raises one `bots: pb-release asks: Ship the release notes now or wait for review?` notification under `--bell`, and that exit puts the old title back."
-version: 1.1.7.0
+version: 1.1.8.0
 ---
 
-# BOT-070 -- The status bar, the bell and the terminal title
+# BOT-070 -- The footer's first line, the bell and the terminal title
 
 This document is the execution contract for `BOT-070`. It names the transient lines the first quiet footer line under the input holds on a conversation, the `--bell` notification and the terminal title, and it gives one bash block an operator runs from a plain terminal.
 
@@ -171,7 +171,7 @@ Copy the launch frame with its title reading `bots`. Copy the footer line with `
 4. The title stays `bots` after the ask: the title is rewritten only when the open count changed, so the inbox read may not have landed yet. Wait one more poll, then read `retitle` in `app.rs`.
 5. No bell and no notification: `--bell` was not on the launch line, or the count never rose through a read while the screen watched. Launch with `"$W/pui" --bell` and send the ask while the screen is open, not before it.
 7. The plain bell rings instead of a notification: the terminal is not on the OSC 9 allow-list, so the bell is the documented fallback. Read the `TERM_PROGRAM` allow-list in `notify_osc.rs` and the `--bell` row of the crate README.
-8. The screen opens on `Too small · Ctrl+D Exit`: the terminal is under 24 columns or 8 rows. Resize and relaunch.
+8. The screen opens on the too-small line — the full `Too small <cols>x<rows> · needs 24x8 · Ctrl+D Exit` while it fits the width, else `Too small · Ctrl+D Exit`, else `Ctrl+D Exit` alone: the terminal is under 24 columns or 8 rows. Resize and relaunch.
 9. The ask exits 4 with `bot-unknown`: the `pb-release` bot was not written or not committed. Rerun step 1 and check the two `BOT.md` files before the commit line runs.
 10. The second `Ctrl+D` leaves the screen open: the two presses were more than two seconds apart, so the hint had gone and the press armed it again. Press again inside the window.
 11. No bell and no notification although the count rose: the screen's window had the focus when the read landed, and a terminal that reports focus is not rung while the operator looks at the screen. Send the ask again from a second shell kept in front, or read `ring` in `app.rs`.

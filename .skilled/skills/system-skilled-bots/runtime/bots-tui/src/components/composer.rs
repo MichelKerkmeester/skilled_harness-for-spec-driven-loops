@@ -17,6 +17,7 @@ use unicode_width::UnicodeWidthStr;
 use crate::components::clip_spans;
 use crate::components::footer_keys::page_footer;
 use crate::components::pane_frame::Composer;
+use crate::components::slash_list;
 use crate::layout::chat::{
     chat_composer_ruled, chat_draft_drawn_rows, chat_draft_rows, chat_draft_width,
     COMPOSER_FRAME_COLUMNS,
@@ -282,8 +283,9 @@ fn framed_row(look: &Look, row: Line<'static>, width: usize) -> Line<'static> {
 }
 
 /// The composer of a conversation page: the input between two full-width rules in the frame's
-/// colour, with the page's two quiet footer rows under them, so the lines the screen receives end
-/// on the footer and the page has no other bottom part. The first input row opens on a blank, the
+/// colour, the menu's list under the lower rule while one is open, and the page's two quiet
+/// footer rows under them, so the lines the screen receives end on the footer and the page has no
+/// other bottom part. The first input row opens on a blank, the
 /// prompt and a blank, and every row after it on three blanks, so the draft wraps three columns
 /// before the edge and the caret stands on the drawn text. The caret's row counts from the first
 /// line, the rule above the input.
@@ -293,8 +295,9 @@ fn chat_page_composer(state: &State, look: &Look, width: usize) -> Composer {
     let start = draft_start(state, &rows, drawn);
     let below = rows.len().saturating_sub(start).saturating_sub(drawn);
     // The rules say what the page cannot show: a draft set aside and the rows outside the window.
-    let above = Some(start).filter(|n| *n > 0);
-    let below = Some(below).filter(|n| *n > 0);
+    let picking = crate::layout::slash_list::rides_under_input(state);
+    let above = Some(start).filter(|n| *n > 0 && !picking);
+    let below = Some(below).filter(|n| *n > 0 && !picking);
     let stashed = !state.chat_view.stash.is_empty();
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
@@ -305,7 +308,16 @@ fn chat_page_composer(state: &State, look: &Look, width: usize) -> Composer {
     let mut lines = vec![frame_edge(look, above, None, stashed, width)];
     let caret_row;
     let caret;
-    if state.chat_view.draft.is_empty() || (rests && chat_held(state).is_some()) {
+    if let Some(filter) = crate::layout::slash_list::typed(state) {
+        // The menu holds the keys, so the input shows what they type. The draft comes back as it
+        // was once the menu closes.
+        let ink = look.role(|roles| roles.composer);
+        let typed = printable(&filter);
+        caret_row = 1;
+        caret = (lead_width + UnicodeWidthStr::width(typed.as_str())).min(width.saturating_sub(1));
+        let cells = vec![Span::styled(lead.clone(), ink), Span::styled(typed, ink)];
+        lines.push(clip_spans(cells, width, ellipsis));
+    } else if state.chat_view.draft.is_empty() || (rests && chat_held(state).is_some()) {
         // No draft to draw: the one row says what the input is for, and the caret stands on the
         // first cell past the lead, where the next character lands.
         let words = chat_hint(state).unwrap_or_default();
@@ -352,6 +364,9 @@ fn chat_page_composer(state: &State, look: &Look, width: usize) -> Composer {
         caret = lead_width + column;
     }
     lines.push(frame_edge(look, None, below, false, width));
+    // The menu's list rides between the input's lower rule and the footer, so the footer keeps
+    // its two rows at the foot and the input moves up by the list's rows.
+    lines.extend(slash_list::rows(state, look, width));
     lines.extend(page_footer(state, look, width));
     Composer {
         top: None,

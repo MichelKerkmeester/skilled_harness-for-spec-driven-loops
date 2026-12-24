@@ -167,6 +167,65 @@ pub(super) fn put_off(state: &mut State) {
     rest(state);
 }
 
+/// Folds the open card away, or brings the shown bot's folded question back with the same key.
+/// Both ways reuse the paths the card already has: the fold is `put_off`, which keeps the words
+/// typed into the card for their item and leaves the message box's draft alone, and the way back
+/// is `bring_back_folded`, so every guard on a pending answer holds and no card is built here.
+pub(super) fn toggle_fold(state: &mut State) -> Vec<Effect> {
+    if state.overlay.is_some() {
+        put_off(state);
+        return Vec::new();
+    }
+    bring_back_folded(state)
+}
+
+/// Folds the open card away for the bots list, exactly as the fold key folds it: nothing is
+/// answered, nothing is sent, and the words typed into the card are kept for their item. The way
+/// back is the list closing on the same bot, which `bring_back_folded` walks. With no card open
+/// it does nothing, so the key that opens the list never also reaches the question.
+pub(super) fn fold_for_list(state: &mut State) {
+    if state.overlay.is_some() {
+        put_off(state);
+    }
+}
+
+/// Brings the shown bot's newest folded question back, as the fold key does with the same key: it
+/// leaves the closed list, opens with nothing chosen and the words it kept, and the page scrolls
+/// the card into view. Absent while the shown bot has no folded question that still waits, so
+/// choosing another bot in the list leaves the question folded and waiting.
+pub(super) fn bring_back_folded(state: &mut State) -> Vec<Effect> {
+    let Some(id) = folded_question(state) else {
+        return Vec::new();
+    };
+    // A question opened again rests no more, so it leaves the closed list, as every way back
+    // does; the page also scrolls the card into view, as every opener on the page does.
+    state.closed_questions.retain(|closed| closed != &id);
+    let effects = open_question(state, &id, Opening::Asked);
+    state.chat_view.scroll_from_bottom = 0;
+    if state.overlay.is_some() {
+        reveal_card(state);
+    }
+    effects
+}
+
+/// The shown bot's newest question that was folded away and still waits on an answer, absent
+/// while none does. The closed list holds the most recently closed question last, so the walk
+/// reads it backwards.
+fn folded_question(state: &State) -> Option<ItemId> {
+    let shown = state.chat_view.bot.as_ref()?;
+    let waiting: Vec<ItemId> = crate::state::waiting_items(state)
+        .into_iter()
+        .filter(|item| item.bot_id == shown.0)
+        .map(|item| item.id.clone())
+        .collect();
+    state
+        .closed_questions
+        .iter()
+        .rev()
+        .find(|id| waiting.contains(*id))
+        .cloned()
+}
+
 /// Closes the card for good until the operator opens it again. The question rests in the talk.
 /// While its answer is on the way the other questions of the bot rest too, because the next one
 /// would open in its place.
@@ -1100,6 +1159,11 @@ pub(super) fn reveal_card(state: &mut State) {
         if state.overlay_view.cols != 0 {
             state.overlay_view.top = 0;
             state.overlay_view.names_open = false;
+            // No key reads past the first row of the new wrap before a frame showed it. A choice
+            // that stood on the screen may still leave.
+            if let Some(card) = state.card.as_mut().filter(|card| card.chosen().is_none()) {
+                card.scrolled();
+            }
         }
         state.overlay_view.cols = state.size.cols;
     }

@@ -1,7 +1,7 @@
 ---
 title: "BOT-072 -- Every mouse click target answers where the pointer names it"
-description: "This scenario proves that a left click runs the target the pointer names on the one screen: a status bar key hint on a screen that draws the bar runs its key, a menu entry runs as Enter does and a verb opens its confirm line, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a bot's line in the bots list closes the list and shows that bot and a quiet group's heading folds or opens it, a click on a reply of the question card chooses it and a click on `Send` sends it, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send stands as a failed turn and goes out again on `Enter`, the transcript markers jump to the ends they name, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else."
-version: 1.1.8.0
+description: "This scenario proves that a left click runs the target the pointer names on the one screen: a status bar key hint on a screen that draws the bar runs its key, a menu entry runs as Enter does and a verb opens its confirm line, each welcome key line runs its key's action, a composer cell focuses at rest and places the caret while typing, a bot's line in the bots list closes the list and shows that bot and a quiet group's heading folds or opens it, a click on a reply of the open question chooses it and a click on the send line sends it, a send that waits draws its notice with no failed mark and no key, so a click on that row sends nothing, a refused send stands as a failed turn and goes out again on `Enter`, the transcript markers jump to the ends they name, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else."
+version: 1.1.9.0
 ---
 
 # BOT-072 -- Every mouse click target answers where the pointer names it
@@ -12,15 +12,15 @@ This document is the execution contract for `BOT-072`. It names every target a l
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and makes a throwaway world that holds two bots, then parks one item with the asking bot, so its page holds a question card and a conversation to click in. The question opens by itself, and the operator closes it to reach the other targets. The welcome's key lines draw only while no bot is chosen, so the operator closes the open tabs to reach them. The screen opens on the parked bot's page at 120 columns by 30 rows, where the conversation is the whole terminal and the bots list opens over it with `Option+S`.
+The operator builds the release binary and makes a throwaway world that holds two bots, then parks one item with the asking bot, so its page holds an open question and a conversation to click in. The question opens by itself, and the operator closes it to reach the other targets. The welcome's key lines draw only while no bot is chosen, so the operator closes the open tabs to reach them. The screen opens on the parked bot's page at 120 columns by 30 rows, where the conversation is the whole terminal and the bots list opens over it with `Option+S`.
 
-The operator then works every click target the screen offers: each line of the welcome block, the composer's own cells at rest and while typing, the help panel and the command menu opened from the welcome, a bot's line and a quiet group's heading in the bots list, a reply on the question card, the command menu's entries and its confirm line, the help panel's status bar `Esc Back` hint, the two transcript markers at a height where the transcript overflows, the plain notice row a send that waits leaves behind and the failed turn a refused send leaves, which names the key that sends the kept line again. Among the turns sit the clicks that must do nothing: the heading of the ready welcome block, and a blank row of the list.
+The operator then works every click target the screen offers: each line of the welcome block, the composer's own cells at rest and while typing, the help panel and the command menu opened from the welcome, a bot's line and a quiet group's heading in the bots list, a reply on the open question, the command menu's entries and its confirm line, the help panel's status bar `Esc Back` hint, the two transcript markers at a height where the transcript overflows, the plain notice row a send that waits leaves behind and the failed turn a refused send leaves, which names the key that sends the kept line again. Among the turns sit the clicks that must do nothing: the heading of the ready welcome block, and a blank row of the list.
 
 The operator leaves with `Ctrl+D` twice and reads the inbox and the transcript the turns left behind.
 
 ### Why This Matters
 
-The mouse is the second way to work the screen, and the only one whose targets are invisible: the operator points at a cell and the screen has to decide what that cell means. A click that runs the wrong key, or a click that slips through an open menu to the page under it, acts on something the operator never aimed at. A reply is a write, so one click must never answer: it chooses the reply, as its digit does, and only `Enter` or a second click on `Send` sends the chosen reply.
+The mouse is the second way to work the screen, and the only one whose targets are invisible: the operator points at a cell and the screen has to decide what that cell means. A click that runs the wrong key, or a click that slips through an open menu to the page under it, acts on something the operator never aimed at. A reply is a write, so one click must never answer: it chooses the reply, as its digit does, and only `Enter` or a click on the send line sends the chosen reply.
 
 The notice row and the markers are the cases where a click lands on a row of text rather than on a key or a list entry: a send that waits leaves a notice with no key beside it, so its cells have to act on nothing, a send that is refused leaves a failed turn that names its reason and keeps the words in the input, and a scrolled transcript offers its two ends as buttons. Each has to answer as the row draws it, or the operator who clicks is working a different screen than the operator who types.
 
@@ -28,13 +28,13 @@ The notice row and the markers are the cases where a click lands on a row of tex
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove every row of the click-target table on the live screen: the status bar key hint on the help panel, the command menu entry and its confirm line, the welcome key lines, the composer cell at rest and while typing, a bot's line and a quiet group's heading in the bots list, the question card's replies, the waiting notice row that carries no key, the failed turn a refused send leaves, the two transcript markers, the blank row of the list that names nothing and the click outside the open menu that closes it.
+- Objective: Prove every row of the click-target table on the live screen: the status bar key hint on the help panel, the command menu entry and its confirm line, the welcome key lines, the composer cell at rest and while typing, a bot's line and a quiet group's heading in the bots list, the open question's replies and its send line, the waiting notice row that carries no key, the failed turn a refused send leaves, the two transcript markers, the blank row of the list that names nothing and the click outside the open menu that closes it.
 - Real user request: `Show me every thing a mouse click does on the bot screen, and the clicks that do nothing.`
 - Prompt: `Show me every thing a mouse click does on the bot screen, and the clicks that do nothing.`
-- Expected execution process: build the release binary, build the throwaway world with two bots, park one item, open the screen at 120x30, show `pb-chat` from the bots list, work the composer cells, close the tabs with `Ctrl+W` and work the welcome lines, the help and the menu, the list's bot lines, heading and blank row, the card's replies, the menu entry and the help panel's status bar hint, the unbound theme key, the transcript markers at 120x11, the waiting notice's row and the refused send's failed turn, leave with `Ctrl+D` twice, then read the inbox and the transcript.
-- Expected signals: a click on `pb-chat`'s line in the bots list closes the list and shows it, and `b` opens no list and starts a message. With no bot chosen the `?`, `/ Ctrl+P` and `Tab` clicks open help, open the menu and open the bots list. A click on the ready welcome block's heading names nothing. The composer cell focuses at rest and places the caret while typing, so `hi` with a click and an `X` reads `hXi`. A bot's line closes the list and shows that bot, a quiet heading folds and opens its group while the list stays up, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else. A click on `wait for review` chooses it, as `2` would, a second click there sends nothing, a press on `Send` that is let go elsewhere sends nothing and a click on `Send 2` sends it, so the page draws `✓ Sent "wait for review"` and the block's `--all` read names the item answered. The menu entry click opens `Pause pb-ask?  Its schedule stops until you resume it` over `bots pause -- pb-ask`. The `Esc Back` click on the help panel's status bar closes the help panel. The marker clicks jump to the top of the transcript and back to the newest entry. The waiting notice draws with no failed mark and no key, so a click on its row sends nothing. The refused send stands as a failed turn reading `× bots: bot-unknown: pb-gone` with `back in the input · Enter sends it again` at its right, no notice row says it a second time and `Enter` sends the kept line into the same refusal.
+- Expected execution process: build the release binary, build the throwaway world with two bots, park one item, open the screen at 120x30, show `pb-chat` from the bots list, work the composer cells, close the tabs with `Ctrl+W` and work the welcome lines, the help and the menu, the list's bot lines, heading and blank row, the question's replies, the menu entry and the help panel's status bar hint, the unbound theme key, the transcript markers at 120x11, the waiting notice's row and the refused send's failed turn, leave with `Ctrl+D` twice, then read the inbox and the transcript.
+- Expected signals: a click on `pb-chat`'s line in the bots list closes the list and shows it, and `b` opens no list and starts a message. With no bot chosen the `?`, `/ Ctrl+P` and `Tab` clicks open help, open the menu and open the bots list. A click on the ready welcome block's heading names nothing. The composer cell focuses at rest and places the caret while typing, so `hi` with a click and an `X` reads `hXi`. A bot's line closes the list and shows that bot, a quiet heading folds and opens its group while the list stays up, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else. A click on `wait for review` chooses it, as `2` would, a click on the words `Esc to change` sends nothing, a press on the send line that is let go elsewhere sends nothing and a click on the words `Enter to send` sends it, so the page draws `✓ Sent "wait for review"` and the block's `--all` read names the item answered. The menu entry click opens `Pause pb-ask?  Its schedule stops until you resume it` over `bots pause -- pb-ask`. The `Esc Back` click on the help panel's status bar closes the help panel. The marker clicks jump to the top of the transcript and back to the newest entry. The waiting notice draws with no failed mark and no key, so a click on its row sends nothing. The refused send stands as a failed turn reading `× bots: bot-unknown: pb-gone` with `back in the input · Enter sends it again` at its right, no notice row says it a second time and `Enter` sends the kept line into the same refusal.
 - Desired user-visible outcome: the operator sees the pointer act on every target the screen draws, and knows the cells that only look clickable.
-- Pass/fail: PASS if every named click does what its turn expects and the no-op clicks change nothing. FAIL if a click acts on the wrong target, one click on a reply sends it, a press on `Send` that is let go elsewhere sends it, a no-op click shows a bot or folds a group, a click outside the open menu runs an entry or shows a bot, a marker jumps to the wrong end, the waiting notice carries a failed mark or a key, a click on it sends the draft, the refused send leaves no failed turn, a second one appends another or the item reads open after the answer.
+- Pass/fail: PASS if every named click does what its turn expects and the no-op clicks change nothing. FAIL if a click acts on the wrong target, one click on a reply sends it, a press on the send line that is let go elsewhere sends it, a no-op click shows a bot or folds a group, a click outside the open menu runs an entry or shows a bot, a marker jumps to the wrong end, the waiting notice carries a failed mark or a key, a click on it sends the draft, the refused send leaves no failed turn, a second one appends another or the item reads open after the answer.
 
 ---
 
@@ -77,7 +77,7 @@ pbots() { penv "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout"; }
 pui() { penv TERM="${TERM:-xterm-256color}" "$UI" --repo "$W/checkout" --skilled-tree "$REPO_ROOT" "$@"; }
 pbots enable pb-chat >/dev/null 2>&1; echo "exit=$?"
 pbots enable pb-ask >/dev/null 2>&1; echo "exit=$?"
-# Park one item, so the page holds a question card whose replies take a click.
+# Park one item, so the page holds an open question whose replies take a click.
 pbots chat pb-ask --message "Ask a question."; echo "exit=$?"
 # 2. Open the screen. Do turns 1 to 18 in it, then press Ctrl+D twice to leave.
 pui
@@ -95,8 +95,8 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the screen opens on the parked bot's page
 
 - Action: with the terminal at 120 columns by 30 rows, run the block. When the first reads have landed, read the screen.
-- Expected: the park printed `exit=5`. The page shows `pb-ask`, because the park was the last chat this checkout recorded, and the conversation is the whole terminal: no bots panel stands beside it, no row draws the open bots and no schedule line draws. The waiting question is open by itself on its card, titled `QUESTION`, with `pb-ask asks`, the question and its numbered replies. The line `Close the question to write to pb-ask.` stands where the composer would.
-- Expected: under `Today` the timeline draws a head line with the time and `You` over `Ask a question.`, above the open card with its replies `1  ship now`, `2  wait for review` and `3  Something else`. The park's `needs you:` reply draws no turn of its own, because the card stands for it.
+- Expected: the park printed `exit=5`. The page shows `pb-ask`, because the park was the last chat this checkout recorded, and the conversation is the whole terminal: no bots panel stands beside it, no row draws the open bots and no schedule line draws. The waiting question is open by itself as a screen in the place of the input, under one plain rule with no title word on it, with `pb-ask asks`, the question and its numbered replies. While the question holds the keys no input draws where the composer would, and `Esc` closes the question and brings the input back.
+- Expected: under `Today` the timeline draws a head row that stands empty over the operator's turn ` ❯ Ask a question.`, with the conversation's rows above the question screen at the foot, which lists its replies `1  ship now`, `2  wait for review` and `3  Something else`. The park's `needs you:` reply draws no turn of its own, because the open question stands for it.
 
 ### Turn 2 -- b opens no list, and pb-chat's line in the bots list shows it
 
@@ -163,25 +163,27 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: press `Esc`.
 - Expected: the list closes and the page of `pb-ask` draws again.
 
-### Turn 11 -- a click chooses a reply and a click on Send sends it
+### Turn 11 -- a click chooses a reply and a click on the send line sends it
 
 - Action: press `Ctrl+N`.
-- Expected: the question card on pb-ask's page takes the keys and lists its replies: `1  ship now`, `2  wait for review` and `3  Something else`, with nothing chosen. Each reply stands on a fill as a button and lights up while the pointer is on it. Under them `Send` stands in grey, and a click on it does nothing.
+- Expected: the question on pb-ask's page takes the keys as a screen in the place of the input and lists its replies: `1  ship now`, `2  wait for review` and `3  Something else`, with nothing chosen. Each reply stands as a button and lights up while the pointer is on it. No send target stands while nothing is chosen.
 - Action: click the `wait for review` row.
-- Expected: the click chooses the reply as `2` would and sends nothing: the card's last line reads `pb-ask goes on with this answer in a new run.` and the status bar leads with `Enter Send 2`, with `Esc Change` after it.
-- Action: click the `wait for review` row again.
-- Expected: the second click sends nothing and the reply stays chosen.
-- Action: press the mouse button on `Send 2`, move the pointer off it and let go.
+- Expected: the click chooses the reply as `2` would and sends nothing: the replies fold into one short send line that reads `❯ wait for review` with `Enter to send` and `Esc to change`; no status bar draws on the page, which draws no key legend row.
+- Action: click the words `Esc to change` on the send line.
+- Expected: the click lets go of the choice and sends nothing; the numbered replies stand again.
+- Action: click the `wait for review` row.
+- Expected: the click chooses the reply again and the send line returns; nothing is sent.
+- Action: press the mouse button on the send line, move the pointer off it and let go.
 - Expected: nothing is sent and the reply stays chosen.
-- Action: click `Send 2`.
-- Expected: the click sends the chosen reply. While the answer is out the card's last line reads `Sending your answer to pb-ask…`. Once it lands the card gives way to the receipt `✓ Sent "wait for review"` with `Ctrl+X Take back` at its right end, and the bots list moves `pb-ask` out of `NEEDS YOU` when it opens. The block's step 3 read is what names the answer: the item reads `answered` with the answer `wait for review` and the scope `once`. The answer queued one resume request, and nothing in this world drains it, so the transcript keeps the two messages the park wrote.
+- Action: click the words `Enter to send` on the send line.
+- Expected: the click sends the chosen reply. While the answer is out one quiet row reads `Sending your answer to pb-ask…`. Once it lands the question closes and the talk shows the receipt `✓ Sent "wait for review"` with `Ctrl+X Take back` at its right end, and the bots list moves `pb-ask` out of `NEEDS YOU` when it opens. The block's step 3 read is what names the answer: the item reads `answered` with the answer `wait for review` and the scope `once`. The answer queued one resume request, and nothing in this world drains it, so the transcript keeps the two messages the park wrote.
 
 ### Turn 12 -- a menu entry runs as `Enter` and a verb opens its confirm line
 
 - Action: press `/`.
 - Expected: the command menu opens with the shown bot as its subject, each verb detail naming `pb-ask`.
 - Action: click the `pause` entry.
-- Expected: the click selects the entry and runs it as `Enter` does: the confirm line draws under the entries, reading `Pause pb-ask?  Its schedule stops until you resume it` with `bots pause -- pb-ask` under it, and nothing is sent.
+- Expected: the click selects the entry and runs it as `Enter` does: the confirm question draws whole in the list's rows under the input, reading `Pause pb-ask?  Its schedule stops until you resume it` with `bots pause -- pb-ask` under it, and nothing is sent.
 - Action: press `Esc`, then press `Esc`.
 - Expected: the first `Esc` closes the confirm line and returns to the list. The second closes the menu.
 
@@ -198,7 +200,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 15 -- the transcript markers jump to the ends they name
 
 - Action: resize the terminal window to 120 columns by 11 rows. Under tmux, run `tmux resize-window -x 120 -y 11`.
-- Expected: the page's timeline outgrows the window that is left, so the window holds the newest lines with `↑ <n> lines above · PgUp · Ask a question.` at its top, the marker counting the lines it hides and naming the newest operator line among them, and the composer draws no frame, because the page leaves it one bare row.
+- Expected: the page's timeline outgrows the window that is left, so the window holds the newest lines with `↑ <n> lines above · PgUp · Ask a question.` at its top, the marker counting the lines it hides and naming the newest operator line among them, and the composer keeps its frame, because on a conversation the input stands between two rules whatever the height.
 - Action: click the `↑ <n> lines above` marker.
 - Expected: the window jumps to the top of the timeline. At this height only the day line `Today` draws there, with blank rows around it. A `↓ <n> newer message · Jump to bottom · End` marker holds the window's last row and counts the messages still below it.
 - Action: click the `Jump to bottom` marker.
@@ -207,7 +209,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 16 -- a waiting send empties the draft and draws a plain notice
 
 - Action: resize the terminal back to 120 columns by 30 rows, press `Enter` to focus the composer, type `hXi`, then press `Enter`.
-- Expected: the send waits instead of running, because the item turn 11 answered left a resume request that waits for a drain, so `bots chat` saves the line, queues it, defers it and prints `bots: pb-ask is finishing an answered question first; your message waits and runs after it`. The timeline gains the operator's turn, `hXi` under a head line with the time and `You`, and no reply turn, because the message waits in the queue. The draft empties so the composer's row reads `❯ Message pb-ask`, and the notice row directly above the composer's top rule draws the CLI's own sentence with no failed mark and no key, cut to the page's width.
+- Expected: the send waits instead of running, because the item turn 11 answered left a resume request that waits for a drain, so `bots chat` saves the line, queues it, defers it and prints `bots: pb-ask is finishing an answered question first; your message waits and runs after it`. The timeline gains the operator's turn, `hXi` opening on the prompt mark as ` ❯ hXi` under a head row that stands empty, and no reply turn, because the message waits in the queue. The draft empties so the composer's row reads `❯ Message pb-ask`, and the notice row directly above the composer's top rule draws the CLI's own sentence with no failed mark and no key, cut to the page's width.
 - Action: click the notice row.
 - Expected: the row names no key, so the click sends nothing: no turn is added, the draft stays empty, and the composer's row still reads `❯ Message pb-ask`.
 - Action: type `again`, then press `Enter`.
@@ -241,19 +243,19 @@ rm -rf "$W" && unset -f penv pbots pui
 - `b` opens no list and starts a message, and a click on `pb-chat`'s line in the bots list closes the list and shows it. With no bot chosen the welcome's `?`, `/ Ctrl+P` and `Tab` lines open help, open the menu and open the bots list, and a click on the ready block's heading names nothing.
 - The composer cell focuses at rest and places the caret while typing, so `hi` with a click and an `X` reads `hXi`.
 - A bot's line in the list closes the list and shows that bot, a quiet heading folds and opens its group while the list stays up, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else.
-- A click on the card's `wait for review` chooses it and a click on `Send 2` sends it: the page draws `✓ Sent "wait for review"`, and the JSON inbox reads the item `answered` with the scope `once`.
+- A click on the question's `wait for review` chooses it and a click on the send line sends it: the page draws `✓ Sent "wait for review"`, and the JSON inbox reads the item `answered` with the scope `once`.
 - The menu entry click opens `Pause pb-ask?  Its schedule stops until you resume it` and sends nothing. The `Esc Back` click on the help panel's status bar closes the help panel.
 - The marker clicks jump to the timeline's top and back to the newest entry, and the waiting notice draws with no failed mark and no key, so a click on its row sends nothing.
 - The refused send stands as one failed turn with `× bots: bot-unknown: pb-gone` and `Enter sends it again`, and `Enter` sends the kept line into the same refusal with the draft kept and nothing written.
 
 ### Evidence
 
-Every turn's screen text as it appeared: the parked bot's page of turn 1, the page after `b` and the welcome in turn 2, the welcome block in turn 3, the composer's rows in turns 4 and 5, the help panel, the menu and the list of turns 6 to 8, the list after each click of turn 9 and after the outside click of turn 10, the card's replies, its last line after each click, its `Sending` line and the receipt in turn 11, the confirm line of turn 12, the help panel's status bar hint of turn 13, the unchanged frame of turn 14, the three frames of turn 15, the waiting notice row of turn 16, the failed turn after each refused send of turn 17 and the footer line of turn 18. The whole terminal transcript of the command block, with the park's `exit=5`, the screen's `screen exit=0` and every other `exit=` line, is the record of the run. Every quoted line is checked in the files the anchors table names.
+Every turn's screen text as it appeared: the parked bot's page of turn 1, the page after `b` and the welcome in turn 2, the welcome block in turn 3, the composer's rows in turns 4 and 5, the help panel, the menu and the list of turns 6 to 8, the list after each click of turn 9 and after the outside click of turn 10, the question's replies, its send line after each click, its `Sending` row and the receipt in turn 11, the confirm line of turn 12, the help panel's status bar hint of turn 13, the unchanged frame of turn 14, the three frames of turn 15, the waiting notice row of turn 16, the failed turn after each refused send of turn 17 and the footer line of turn 18. The whole terminal transcript of the command block, with the park's `exit=5`, the screen's `screen exit=0` and every other `exit=` line, is the record of the run. Every quoted line is checked in the files the anchors table names.
 
 ### Pass / Fail
 
-- **Pass**: every click acts on the target its turn names, a click on the card's reply chooses it and a click on `Send 2` sends it, the item reads answered, the refused send leaves one failed turn and `Enter` sends the kept line into the same refusal, the marker clicks reach the timeline's top and return to the newest entry, the blank row of the list names nothing, and a click outside the open menu closes it and nothing else.
-- **Fail**: a click acts on the wrong target, one click on a reply sends it, a press on `Send` that is let go elsewhere sends it, a no-op click shows a bot or folds a group, a click outside the open menu runs an entry or shows a bot, a marker jumps to the wrong end, the waiting notice carries a failed mark or a key, a click on it sends the draft, the refused send leaves no failed turn, a second one appends another or the item reads open after the answer.
+- **Pass**: every click acts on the target its turn names, a click on the question's reply chooses it and a click on the send line sends it, the item reads answered, the refused send leaves one failed turn and `Enter` sends the kept line into the same refusal, the marker clicks reach the timeline's top and return to the newest entry, the blank row of the list names nothing, and a click outside the open menu closes it and nothing else.
+- **Fail**: a click acts on the wrong target, one click on a reply sends it, a press on the send line that is let go elsewhere sends it, a no-op click shows a bot or folds a group, a click outside the open menu runs an entry or shows a bot, a marker jumps to the wrong end, the waiting notice carries a failed mark or a key, a click on it sends the draft, the refused send leaves no failed turn, a second one appends another or the item reads open after the answer.
 - **Skip**: only when no interactive terminal is available to run the live screen, when `cargo` is missing or when the release binary fails to build, naming which of the three is the blocker.
 
 ### Failure Triage
@@ -261,7 +263,7 @@ Every turn's screen text as it appeared: the parked bot's page of turn 1, the pa
 1. `error: manifest path ... does not exist`: the crate is absent. Confirm it sits at `.skilled/skills/system-skilled-bots/runtime/bots-tui`.
 2. The park prints an exit other than 5: the stub did not park the ask. Read the `STUB:decide` and `STUB:option` lines in the bot's body and the decision marker the runner reads.
 3. A click lands nowhere: the screen never captured the mouse, because the launch carried `--no-mouse`, `TERM=dumb` or a piped stdout. Read the capture rule and relaunch without it.
-4. The screen draws `Too small · Ctrl+D Exit`: the terminal is under 24 columns or 8 rows. Resize to 120 columns by 30 rows.
+4. The screen draws the too-small line instead of the page — the full `Too small <cols>x<rows> · needs 24x8 · Ctrl+D Exit` while it fits the width, else `Too small · Ctrl+D Exit`, else `Ctrl+D Exit` alone: the terminal is under 24 columns or 8 rows. Resize to 120 columns by 30 rows.
 5. The welcome draws only `? help`: the page was too short for the key lines, so the block folded. Read `welcome_rows` and the folded form, and resize taller.
 6. `b` opens a list or changes the bot: a key row still binds `b` on the page. Read the page rows in `src/keys/chat.rs`.
 7. A list click shows the wrong bot or folds the wrong group: the pointer named a row the list had redrawn. Read `hit_at` in `screens/bot_panel.rs`, which reads the rows the draw lays out.
@@ -269,7 +271,7 @@ Every turn's screen text as it appeared: the parked bot's page of turn 1, the pa
 9. A theme list opens in turn 14: the binary predates the dark-only screen. Rebuild it.
 10. Turn 15 draws no marker: the terminal is not at 11 rows, so the timeline still fits its window. Resize and read `chat_window_rows`.
 11. Turn 16's send runs instead of waiting with `awaiting-resume-hold`: the resume request was drained, so no hold stood. Read `pbots status --json` for the bot's open request.
-12. The card keeps its `Sending` line after the click on `Send 2`: the answer CLI has not come back. Read the card's last line and `bots answer`'s exit.
+12. The card keeps its `Sending` row after the click on the send line: the answer CLI has not come back. Read the card's last line and `bots answer`'s exit.
 13. The frame draws `>` in place of `❯` and `-` in place of `─`: the screen is in mono or ASCII form, so the glyph falls back. Run at a colour terminal without `--ascii`.
 14. Turn 17's send appends a turn instead of being refused: the draft's address resolved to a bot the checkout holds, so the line was written and a run started. Read `parseAddress` in `.skilled/skills/system-skilled-bots/runtime/lib/conversation.ts`, then confirm the address names a bot the world has not got.
 15. Turn 17 draws no failed turn: the runtime took the line, or the draft was not put back. Read `chat_failed_turn` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/chat.rs` and `restore_failed_text` in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/chat.rs`.

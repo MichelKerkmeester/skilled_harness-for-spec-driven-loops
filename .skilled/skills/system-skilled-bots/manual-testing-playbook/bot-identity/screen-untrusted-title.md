@@ -1,10 +1,10 @@
 ---
-title: "BOT-174 -- A hostile, long or wide conversation title draws safely inside the pane"
-description: "This scenario proves that a conversation title holding a terminal escape and a direction override draws as plain text with neither taking effect, and that a long title of wide characters is cut inside the pane's text columns without breaking the frame."
-version: 1.0.9.0
+title: "BOT-174 -- A hostile, long or wide conversation title draws safely on the page"
+description: "This scenario proves that a conversation title holding a terminal escape and a direction override draws as plain text with neither taking effect, and that a long title of wide characters is cut inside the page's text columns without breaking the frame."
+version: 1.0.10.0
 ---
 
-# BOT-174 -- A hostile, long or wide conversation title draws safely inside the pane
+# BOT-174 -- A hostile, long or wide conversation title draws safely on the page
 
 This document is the execution contract for `BOT-174`. It names the screen, the files and the behaviour it proves, and it gives the bash blocks an operator runs from a plain terminal, once with the stub executor and once with a real external executor.
 
@@ -16,13 +16,13 @@ The operator writes a title file by hand for the named conversation `standup`, h
 
 ### Why This Matters
 
-A title is text the screen did not write: a hand edit, a bug or a crafted file can put anything in it. If an escape in a title reached the terminal, a title could clear the screen or recolour what follows. If a wide title overran the pane's text columns, the frame would tear at every width.
+A title is text the screen did not write: a hand edit, a bug or a crafted file can put anything in it. If an escape in a title reached the terminal, a title could clear the screen or recolour what follows. If a wide title overran the page's text columns, the frame would tear at every width.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the hand-written title draws its words in order with no effect, and the wide title is cut with `…` inside the pane's text columns at three widths.
+- Objective: Prove the hand-written title draws its words in order with no effect, and the wide title is cut with `…` inside the page's text columns at three widths.
 - Real user request: `Make sure a strange session title cannot break my screen.`
 - Prompt: `Make sure a strange session title cannot break my screen.`
 - Expected execution process: build the world, write the two titles, open the screen at three sizes, read the fields panel's `title` field each time, exit, remove the world.
@@ -105,7 +105,7 @@ cd / && rm -rf "$W" && unset -f bot
 ### Turn 1 -- the wide title fits at every width
 
 - Action: open the screen at 140 columns by 30 rows on the bot page with `pb-chat`'s own conversation, press `Ctrl+P`, type `fields` and press `Enter` to open the conversation's fields and copy the `title` field with the rule above it. Resize to 120 by 30 and then to 80 by 24, copying the field each time, then press `Esc` to close the fields.
-- Expected: the pane's first row is the tab strip, which names the open bots alone as `helper ×` and never the conversation's title. At each width the `title` field holds the wide characters after the key `title` and is cut with `…` on its one row. The panel stands one column in from each pane edge and cuts its fields to its rule's width, so the field's last cell stands at or left of the panel rule's last column at every width. The screen does not exit.
+- Expected: the transcript opens on the first row of the terminal and no row names the conversation's title. At each width the `title` field holds the wide characters after the key `title` and is cut with `…` on its one row. The panel stands one column in from each page edge and cuts its fields to its rule's width, so the field's last cell stands at or left of the panel rule's last column at every width. The screen does not exit.
 
 ### Turn 2 -- the hostile title draws as text
 

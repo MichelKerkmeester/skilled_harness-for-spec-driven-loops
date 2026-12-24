@@ -563,7 +563,15 @@ fn card_place(state: &State, card: &Card) -> Place {
         },
         Key::Esc,
     );
+    // The fold key works in every state of the card. A bar with room names it last, where a narrow
+    // bar drops it first.
+    let fold = hint("Ctrl+] Fold", Key::Ctrl(']'));
     let answers = |hints: Vec<Option<Hint>>| Place {
+        chip: "ANSWER",
+        hints: hints.into_iter().flatten().chain([fold.clone()]).collect(),
+    };
+    // A card that must be read first keeps its room for the key that opens the unread text.
+    let reading = |hints: Vec<Option<Hint>>| Place {
         chip: "ANSWER",
         hints: hints.into_iter().flatten().collect(),
     };
@@ -611,7 +619,7 @@ fn card_place(state: &State, card: &Card) -> Place {
     let enter = |words: String| Some(hint(words, Key::Enter));
 
     match card.enter() {
-        Enter::ReadOn => answers(vec![
+        Enter::ReadOn => reading(vec![
             enter("Enter Read on".into()),
             no.map(|number| by_number(number, "No")),
             scroll,

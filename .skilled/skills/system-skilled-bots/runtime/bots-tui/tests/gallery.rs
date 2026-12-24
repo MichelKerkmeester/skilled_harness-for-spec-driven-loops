@@ -60,7 +60,7 @@ use bots_tui::style::sheet::SHEET;
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 132 states.
+/// number of gallery entries it holds. The counts add up to the library's 136 states.
 const STATES: [(&str, usize); 35] = [
     ("activity_row", 0),
     ("button_look", 5),
@@ -89,8 +89,7 @@ const STATES: [(&str, usize); 35] = [
     ("scroll_marker", 6),
     ("selection_mark", 1),
     ("sidebar", 4),
-    // The list draws nothing until the message box carries it, so it has no state to show yet.
-    ("slash_list", 0),
+    ("slash_list", 4),
     ("status_line", 7),
     ("status_mark", 8),
     ("step_row", 13),
@@ -578,7 +577,7 @@ fn every_role() -> [Line<Role, Roles>; 67] {
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-fn every_glyph() -> [Line<Glyph, Glyphs>; 24] {
+fn every_glyph() -> [Line<Glyph, Glyphs>; 23] {
     let Glyphs {
         needs_you,
         working,
@@ -606,12 +605,11 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 24] {
         idle,
         fold_closed,
         fold_open,
-        turn_mark,
         // The day heading no longer draws dashed rules, so the sweep cannot see this glyph or its
         // stand-in. A change that paints with it adds its line back.
         dash: _,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 24] = [
+    let lines: [Line<Glyph, Glyphs>; 23] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -637,7 +635,6 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 24] {
         ("idle", idle, |glyphs| &mut glyphs.idle),
         ("fold_closed", fold_closed, |glyphs| &mut glyphs.fold_closed),
         ("fold_open", fold_open, |glyphs| &mut glyphs.fold_open),
-        ("turn_mark", turn_mark, |glyphs| &mut glyphs.turn_mark),
     ];
     pick_reaches(&lines, SHEET.glyphs);
     lines
@@ -1076,6 +1073,22 @@ fn surrounding_state(case: &str, cols: u16, rows: u16) -> bots_tui::state::State
     state
 }
 
+/// The first row at or above `at` that is neither the working line, the blank row of air under it
+/// on a tall window, nor the row that says what brings a folded question back. All of them keep
+/// their place right above the composer.
+fn above_standing_rows(rows: &[String], at: usize) -> usize {
+    let working = |row: &String| row.contains("Working… (3s)");
+    let standing = |row: &String| row.contains("Ctrl+]") || working(row);
+    let at = match at > 0 && rows[at].trim().is_empty() && working(&rows[at - 1]) {
+        true => at - 1,
+        false => at,
+    };
+    (0..=at)
+        .rev()
+        .find(|row| !standing(&rows[*row]))
+        .unwrap_or(0)
+}
+
 /// The composer stands with every neighbour it has today: the caption, the welcome block, the
 /// folded ask, the notice row and the queued line above it, the transcript and the working line
 /// above them, the
@@ -1152,15 +1165,17 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
             }
             // A chat failure stands on the notice row right above the composer's top rule, or on
             // the status row where the composer has no rules.
-            // The file list's key row stands directly above the composer, its files above that.
+            // The file list's key row stands directly above the composer and its standing rows, its
+            // files above that.
             if case == "file list" {
                 let framed = drawn.prompt >= 3
                     && drawn.rows[drawn.prompt - 1].contains(&"\u{2500}".repeat(20));
-                let want = if framed {
+                let under = if framed {
                     drawn.prompt - 2
                 } else {
                     drawn.prompt - 1
                 };
+                let want = above_standing_rows(&drawn.rows, under);
                 assert!(
                     drawn.rows[want].contains("Enter insert"),
                     "file list at {cols}x{rows}:\n{}",
@@ -1174,16 +1189,17 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
                     drawn.rows.join("\n")
                 );
             }
-            // The queued line stands directly above the composer: on the row above its top rule,
-            // or on the row above its bare prompt, and under the notice row.
+            // The queued line stands directly above the composer and its standing rows, over the top
+            // rule or the bare prompt, and under the notice row.
             if case == "queued" {
                 let framed = drawn.prompt >= 3
                     && drawn.rows[drawn.prompt - 1].contains(&"\u{2500}".repeat(20));
-                let want = if framed {
+                let under = if framed {
                     drawn.prompt - 2
                 } else {
                     drawn.prompt - 1
                 };
+                let want = above_standing_rows(&drawn.rows, under);
                 assert!(
                     drawn.rows[want].contains("and the tests?"),
                     "queued at {cols}x{rows}:\n{}",
@@ -1207,7 +1223,11 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
                     });
                 let framed = drawn.prompt >= 3
                     && drawn.rows[drawn.prompt - 1].contains(&"\u{2500}".repeat(20));
-                let want = if framed { drawn.prompt - 2 } else { status_row };
+                let want = if framed {
+                    above_standing_rows(&drawn.rows, drawn.prompt - 2)
+                } else {
+                    status_row
+                };
                 assert_eq!(
                     at,
                     want,
@@ -1258,7 +1278,13 @@ fn composer_surroundings_keep_their_order_and_the_cursor_in_the_composer() {
             );
             // No panel covers the input: one that fits under it docks there, and one that would
             // fill the body docks above it and takes the rows left.
-            let drawn = surroundings(&state, cols, rows, "Answer hello", panel);
+            // The menu is typed in the input itself, so its slash stands there and not the hint.
+            let input = if panel == "command menu" {
+                "/"
+            } else {
+                "Answer hello"
+            };
+            let drawn = surroundings(&state, cols, rows, input, panel);
             assert!(
                 drawn.prompt < status_row,
                 "the {panel} at {cols}x{rows} covered the input:\n{}",

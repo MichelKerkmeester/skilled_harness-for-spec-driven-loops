@@ -400,6 +400,13 @@ pub enum FollowEnd {
     Failed(String),
 }
 
+impl FollowEnd {
+    /// Whether the read proved that no steps of the run were kept. A read that broke proves nothing.
+    pub fn kept_nothing(&self) -> bool {
+        matches!(self, FollowEnd::NothingKept | FollowEnd::NoRun)
+    }
+}
+
 /// One thing the loop asks the worker to do.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Effect {

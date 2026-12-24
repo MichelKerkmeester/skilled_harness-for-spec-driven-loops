@@ -15,6 +15,8 @@ use unicode_width::UnicodeWidthStr;
 pub mod block;
 /// The fold rules of the tool calls and the sentence a row of them reads as.
 pub mod groups;
+/// The rows of a finished run whose steps are kept.
+pub mod kept;
 /// The rows of a question in the talk and what the page keeps of a thought.
 pub mod talk;
 
@@ -22,14 +24,16 @@ use self::block::block_rows;
 use self::talk::{
     active_permissions, answer_rows, page_answer, resting_rows, taken_back_rows, TalkRow,
 };
-use crate::ids::Surface;
-use crate::layout::overlay::card::{card_view, saw, CardView};
+use crate::ids::{EpochMs, Surface};
+use crate::layout::overlay::card::{card_content, card_view, saw, CardView};
+use crate::layout::overlay::question_screen::{question_screen_fits, ScreenRoom};
 use crate::model::{parse_utc, ItemEntry, Role, RunEntry};
-use crate::state::card::Card;
+use crate::state::card::{Card, Clock, Sort};
 use crate::state::{
     chat_held_step_words, chat_queued_line, file_list_matches, history_matches, is_notice,
-    local_day, page_item_at, page_items, page_schedule, page_unread, working_run, ChatFailed,
-    ChatMode, NoticeKey, Overlay, PageItem, PaneState, Source, State, StatusLine, Zone,
+    local_day, page_item_at, page_items, page_schedule, page_unread, waiting_items, working_run,
+    ChatFailed, ChatMode, ChatSending, NoticeKey, Overlay, PageItem, PaneState, Source, State,
+    StatusLine, Zone,
 };
 use crate::style::metrics::{composer_max_rows, BODY_MARGIN, COMPOSER_FRAMED_ROWS, NARROW_BELOW};
 use crate::text::draft::wrap_draft;
@@ -70,12 +74,15 @@ pub enum ChatLine {
     Below(usize),
     /// One line of a message's text.
     Text(TextLine),
-    /// The head of the turn at this message index: its clock time and its speaker.
+    /// The head of the turn at this message index: empty while the band and the mark name the
+    /// speaker already, the speaker's name quiet on its own row where more than one speaks.
     Head(usize),
-    /// The line under the newest human message while its send is in flight.
-    Working,
-    /// One line of the text of a send the CLI refused, drawn as the operator's own line.
-    FailedText(String),
+    /// One line of the text of a send the CLI refused, drawn as the operator's own line, with
+    /// whether it opens the refused turn.
+    FailedText(String, bool),
+    /// One line of the text of a send still out, drawn as the operator's own line until the read
+    /// brings the message, with whether it opens the turn.
+    SentText(String, bool),
     /// The line under a refused send: why it did not go out and the key that sends it again.
     FailedNote,
     /// The note a stale transcript draws under its messages.
@@ -88,7 +95,10 @@ pub enum ChatLine {
     /// One row of the run at this index of the page's items: its head, or a row under it, which is
     /// one of its last steps while the page holds those and its detail otherwise.
     Event(usize, usize),
-    /// One of the last steps of the run a send started, under the working line.
+    /// One row of a finished run's kept steps: the run's id, the step's number (the run's own rows
+    /// carry `kept::NO_STEP`) and the row within them, so a landing read finds the same row again.
+    Kept(String, u64, usize),
+    /// One of the last steps of the run a send started, in the transcript under its run.
     Step(usize),
     /// One line of the question card at this index of the page's items, then which of its lines
     /// it is: a row of the question at rest or of the open card's box.
@@ -199,7 +209,7 @@ fn chat_rule_rows(state: &State) -> usize {
 /// The rows the page's two quiet footer lines take at the foot of the composer. They ride with the
 /// composer, so they stand exactly where a composer draws and nowhere else.
 fn chat_footer_rows(state: &State) -> usize {
-    if state.conversation() && page_has_composer(state) {
+    if state.conversation() && (page_has_composer(state) || question_screen_open(state)) {
         2
     } else {
         0
@@ -277,6 +287,27 @@ pub fn chat_failed_turn(state: &State) -> Option<&ChatFailed> {
         state.chat_view.bot.as_ref() == Some(&failed.bot)
             && state.chat_view.conversation == failed.conversation
     })
+}
+
+/// The milliseconds a read message's clock may differ from the send's, so a message the CLI
+/// appended just as the send started still counts as that send's own line.
+const SEND_SLACK_MS: EpochMs = 2_000;
+
+/// The send in flight whose text the page draws before the read brings it: the send out to the
+/// shown bot that no read message carries yet. A read message carries the send when it is the
+/// operator's, holds the same text and was appended no earlier than the send started, with the
+/// slack above for the two clocks to differ. A message whose time does not parse counts as
+/// carrying it: it sorts at the newest end, where the sent line would stand, so the words never
+/// stand twice in one place. Once a message carries the send, its turn stands in the talk and
+/// the sent text draws no more.
+pub fn chat_sent_line(state: &State) -> Option<&ChatSending> {
+    let sending = state.chat_view.sending_to_chosen()?;
+    let carried = state.chat.rows.messages.iter().any(|message| {
+        message.role == Role::Human
+            && message.text == sending.text
+            && parse_utc(&message.at).is_none_or(|at| at + SEND_SLACK_MS >= sending.started_at)
+    });
+    (!carried).then_some(sending)
 }
 
 /// Whether the notice row draws above the composer. A refusal the transcript already shows as a
@@ -373,8 +404,16 @@ pub fn rename_line(text: &str, width: usize) -> String {
     format!("{HEAD}{tail}_{keys}")
 }
 
+/// Whether the row above the composer holds a rename or search prompt. This reads only whether a
+/// prompt is open, never the prompt's words: counting rows must not lay out the transcript to find
+/// search matches.
+pub fn chat_search_open(state: &State) -> bool {
+    state.rename.is_some() || state.transcript_search.is_some() || state.history_search.is_some()
+}
+
 /// The search line drawn above the composer while a search is open: the transcript search's text,
-/// its place among the matches and its keys, or the history search's text and keys.
+/// its place among the matches and its keys, or the history search's text and keys. Call this where
+/// the row is drawn, not where its presence is counted.
 pub fn chat_search_line(state: &State) -> Option<String> {
     // The rename prompt stands where a search line would, so it takes the row here. The pane draws that row through `rename_line` at its own width, and this unclipped
     // form only counts the row.
@@ -382,7 +421,7 @@ pub fn chat_search_line(state: &State) -> Option<String> {
         return Some(rename_line(&prompt.text, usize::MAX));
     }
     if let Some(search) = &state.transcript_search {
-        let found = transcript_matches(state).len();
+        let found = transcript_match_count(state);
         let query = crate::text::printable(&search.query);
         let place = match (search.query.is_empty(), found) {
             (true, _) => String::new(),
@@ -414,13 +453,15 @@ pub fn chat_search_line(state: &State) -> Option<String> {
 
 /// The rows above the transcript's window: the rows of the lines that dock above the composer.
 /// The tab strip stands on the pane's first row and takes none.
-pub(super) fn chat_head_rows(state: &State) -> usize {
+pub(crate) fn chat_head_rows(state: &State) -> usize {
     chat_top_rows(state)
         + usize::from(chat_notice_row(state))
         + usize::from(chat_held_step(state).is_some())
-        + usize::from(chat_search_line(state).is_some())
+        + usize::from(chat_search_open(state))
         + usize::from(chat_queued_line(state).is_some())
         + chat_file_list_rows(state)
+        + usize::from(folded_question_stands(state))
+        + working_line_rows(state)
 }
 
 /// The most file rows the open file list draws: five on a body of 14 rows or more, two below.
@@ -458,15 +499,24 @@ pub(super) fn chat_composer_rows(state: &State) -> usize {
 
 /// The rows the layout counts for the composer at the foot of the page: none where the page draws
 /// none, the drawn draft rows between the rules with the footer rows that ride with them where it
-/// draws a framed one, and the one bare row otherwise.
+/// draws a framed one, the one bare row otherwise, and the menu's list where it rides in the
+/// block, so the transcript window gives up the list's rows and the whole block shifts up.
 fn chat_composer_counted_rows(state: &State) -> usize {
-    if state.chat_view.bot.is_some() && !page_has_composer(state) {
+    // A question screen stands in the place of the input: its own rows and the footer rows under
+    // them, so the transcript above gives exactly the rows the draw lays.
+    if question_screen_open(state) {
+        return question_screen_rows(state)
+            + chat_footer_rows(state)
+            + crate::layout::slash_list::list_rows(state);
+    }
+    let rows = if state.chat_view.bot.is_some() && !page_has_composer(state) {
         0
     } else if chat_composer_framed(state) {
         chat_draft_drawn_rows(state) + chat_rule_rows(state) + chat_footer_rows(state)
     } else {
         1 + chat_footer_rows(state)
-    }
+    };
+    rows + crate::layout::slash_list::list_rows(state)
 }
 
 /// The rows the composer takes at the foot of a window `height` rows tall, as the layout counts
@@ -512,6 +562,104 @@ pub fn card_holds_keys(state: &State) -> bool {
     state.overlay_view.on_card && overlay.item.bot_id == bot.0
 }
 
+/// The transcript rows that stay above a question screen whatever the screen needs.
+const TRANSCRIPT_ROWS_KEPT: usize = 3;
+
+/// Whether the open card is a question or a permission on a conversation page, where it stands in
+/// the place of the input rather than as a box in the talk or over the whole window. Every other
+/// sort of card, and every page that is no conversation, keeps the card's own drawing. A question
+/// the screen cannot hold what an answer needs stands nowhere: the card takes the window instead.
+pub fn question_screen_open(state: &State) -> bool {
+    if !(state.conversation() && !state.too_small() && card_holds_keys(state)) {
+        return false;
+    }
+    let Some(card) = state.card.as_ref() else {
+        return false;
+    };
+    if !matches!(&card.facts().sort, Sort::Ask(_)) {
+        return false;
+    }
+    let Some(content) = card_content(state) else {
+        return false;
+    };
+    // The room the screen would take. The page's two footer rows ride with it, so they are
+    // counted here as they stand while it is open: reading them through chat_footer_rows would
+    // ask this very function.
+    let room = ScreenRoom {
+        cols: chat_width(state),
+        rows: state
+            .body_rows()
+            .saturating_sub(chat_head_rows(state))
+            .saturating_sub(2)
+            .saturating_sub(TRANSCRIPT_ROWS_KEPT),
+        buttons: state.mouse,
+    };
+    let clock = Clock {
+        now: state.now,
+        offset: state.local_offset,
+    };
+    question_screen_fits(card, &content, room, clock)
+}
+
+/// The room the question screen takes at the foot of a conversation page: the full width, the rows
+/// the page leaves it once the transcript rows that always stay are kept, and the mouse.
+pub fn question_screen_room(state: &State) -> ScreenRoom {
+    ScreenRoom {
+        cols: chat_width(state),
+        rows: state
+            .body_rows()
+            .saturating_sub(chat_head_rows(state))
+            .saturating_sub(chat_footer_rows(state))
+            .saturating_sub(TRANSCRIPT_ROWS_KEPT),
+        buttons: state.mouse,
+    }
+}
+
+/// The rows the question screen draws at the foot of a conversation page: exactly the rows its draw
+/// lays, read from the one view the draw renders, so the layout and the draw never disagree.
+pub fn question_screen_rows(state: &State) -> usize {
+    if !question_screen_open(state) {
+        return 0;
+    }
+    card_view(state).map_or(0, |open| open.lines.len())
+}
+
+/// The folded question of the shown bot that still waits, absent while none does. This finds the
+/// item only; it does not lay out the transcript or build the hint's words.
+fn folded_question_item(state: &State) -> Option<&crate::model::InboxItem> {
+    if !state.conversation() || state.overlay.is_some() {
+        return None;
+    }
+    let bot = state.chat_view.bot.as_ref()?;
+    let waiting: Vec<_> = waiting_items(state)
+        .into_iter()
+        .filter(|item| item.bot_id == bot.0)
+        .map(|item| item.id.clone())
+        .collect();
+    let id = state
+        .closed_questions
+        .iter()
+        .rev()
+        .find(|id| waiting.iter().any(|waiting| waiting == *id))?;
+    state.inbox.rows.iter().find(|item| &item.id == id)
+}
+
+/// Whether the fixed block draws the folded question's row. The presence check is separate from
+/// the words so a row counter never needs to lay out the page.
+pub fn folded_question_stands(state: &State) -> bool {
+    folded_question_item(state).is_some()
+}
+
+/// The words of the row above the composer while the shown bot's newest question was folded away
+/// and still waits: typing does not answer it, and the fold key brings it back.
+pub fn folded_question_hint(state: &State) -> Option<&'static str> {
+    let item = folded_question_item(state)?;
+    match item.facts.asks.as_deref() {
+        Some("approval") => Some("Ctrl+] brings it back · typing does not answer the permission"),
+        _ => Some("Ctrl+] brings it back · typing does not answer the question"),
+    }
+}
+
 /// The columns one draft row holds: the composer width less the lead its rows open on. A
 /// conversation's input opens on three cells — a blank, the prompt and a blank — so its rows wrap
 /// three columns before the edge; any other screen's input opens on the prompt and its space, less
@@ -541,6 +689,10 @@ pub fn chat_draft_drawn_rows(state: &State) -> usize {
     if !chat_composer_framed(state) {
         return 1;
     }
+    // The open command list types into one row in place of the draft.
+    if crate::layout::slash_list::rides_under_input(state) {
+        return 1;
+    }
     let room = 1 + chat_window_rows_one_row(state).saturating_sub(3);
     chat_draft_rows(state)
         .len()
@@ -555,6 +707,10 @@ pub fn chat_draft_drawn_rows(state: &State) -> usize {
 
 /// The widest the transcript's text column grows, so a line stays readable on a wide terminal.
 pub(super) const CHAT_TEXT_MAX: usize = 100;
+
+/// The column a message's words start on: a blank, the turn's mark and a blank. The mark hangs in
+/// the gap before the words, and every wrapped row of the message keeps the same column.
+pub const MESSAGE_TEXT_COLUMN: usize = 3;
 
 /// The column a turn's speaker and body text start on: the five cells of the head's time and the
 /// two spaces after it.
@@ -573,12 +729,37 @@ pub fn text_column(state: &State) -> usize {
     }
 }
 
+/// The column a step's mark stands on in the talk: the message's text column less the cells the
+/// mark and the blank after it take. A step stands in the same column as the messages at every
+/// width, its mark where a turn's mark stands and its words where a turn's words start.
+pub fn step_column() -> usize {
+    MESSAGE_TEXT_COLUMN - block::MARK_CELLS
+}
+
+/// Whether the conversation holds a speaker beside the operator and the shown bot, so each message
+/// names its speaker on a quiet row of its own. Two bots in one conversation, or a source this
+/// build does not know, would otherwise pass for another's words: the band names the operator and
+/// the round mark names the shown bot, and no mark tells two other speakers apart.
+pub fn names_stand(state: &State) -> bool {
+    let shown = state.chat_view.bot.as_ref().map(|bot| bot.0.as_str());
+    state
+        .chat
+        .rows
+        .messages
+        .iter()
+        .any(|message| match &message.role {
+            Role::Human => false,
+            Role::Bot => Some(message.bot_id.as_str()) != shown,
+            Role::Unknown(_) => true,
+        })
+}
+
 /// A message's text as the lines its turn draws: split on each line feed, made printable and
-/// wrapped to the text column, with the indent each line came with kept inside that column.
+/// wrapped to the message's text column, with the indent each line came with kept inside that
+/// column.
 ///
-/// The column leaves the cells before the speaker's column for the head's time and the turn's
-/// mark, and never grows past its own widest measure, so a reply reads as one column on a
-/// terminal of any width.
+/// The column leaves the cells before it for the turn's mark, and never grows past its own widest
+/// measure, so a reply reads as one column on a terminal of any width.
 pub fn chat_text_lines(state: &State, text: &str, width: usize) -> Vec<String> {
     chat_text_rows(state, text, width)
         .into_iter()
@@ -601,11 +782,12 @@ pub(super) fn chat_text_rows(
     lines
 }
 
-/// The cells a turn's text takes at a pane width: the columns before the speaker's column are
-/// the head's time and the mark's hang, never past the column's widest measure.
-pub(super) fn chat_text_budget(state: &State, width: usize) -> usize {
+/// The cells a message's text takes at a pane width: the pane less the mark's column, never past
+/// the column's widest measure. The head row carries no clock and no name any more, so the words
+/// start right after the mark whatever the page's form.
+pub(super) fn chat_text_budget(_state: &State, width: usize) -> usize {
     width
-        .saturating_sub(text_column(state))
+        .saturating_sub(MESSAGE_TEXT_COLUMN)
         .clamp(1, CHAT_TEXT_MAX)
 }
 
@@ -660,14 +842,104 @@ pub fn sent_run_works(state: &State) -> bool {
         .is_some_and(|(began, sent)| began >= sent.started_at)
 }
 
+/// Whether the fixed block draws the row of the run at work: the send in flight, or the shown
+/// bot's working run on a conversation page, so a run this app did not send gets the row too.
+/// This reads only the state's own reads, never the rows of the transcript, so counting the row
+/// cannot lay out the page.
+pub fn working_line_stands(state: &State) -> bool {
+    if state.chat_view.bot.is_none() {
+        return false;
+    }
+    // While the shown bot's open question holds the keys, the question stands in place of the
+    // input and the run waits for its answer, so nothing works. This reads the open card only,
+    // never the rows the screen fits, so a row counter can call it without recursing.
+    if state.conversation()
+        && !state.too_small()
+        && card_holds_keys(state)
+        && state
+            .card
+            .as_ref()
+            .is_some_and(|card| matches!(&card.facts().sort, Sort::Ask(_)))
+    {
+        return false;
+    }
+    state.chat_view.sending_to_chosen().is_some()
+        || (state.conversation() && working_run(state).is_some())
+}
+
+/// The instant the row of the run at work counts its time from: the working run's own start, so a
+/// run this app did not send counts from there. A send that is out counts from its own start until
+/// the page names the run it began, because the page can still name the run before it. The row's draw and its stop question's measure both read it, so the clock they lead
+/// with never disagrees.
+pub(crate) fn working_began(state: &State) -> EpochMs {
+    let sent = state.chat_view.sending_to_chosen();
+    working_run(state)
+        .filter(|_| sent.is_none() || sent_run_works(state))
+        .and_then(|run| parse_utc(&run.at))
+        .or_else(|| sent.map(|sent| sent.started_at))
+        .unwrap_or(state.now)
+}
+
+/// The terminal rows from which one blank row of air stands under the working line, between it
+/// and the input's upper rule.
+const WORKING_AIR_FROM_ROWS: u16 = 36;
+
+/// The rows the working line takes above the input: none while it stands nowhere, its own row,
+/// and from `WORKING_AIR_FROM_ROWS` rows on one blank row of air under it. Every place that
+/// counts the line or clicks it reads this one helper, so the row counters and the click tests
+/// never disagree about the rows it takes.
+pub fn working_line_rows(state: &State) -> usize {
+    if !working_line_stands(state) {
+        return 0;
+    }
+    1 + usize::from(state.size.rows >= WORKING_AIR_FROM_ROWS)
+}
+
+/// Whether the fixed working row draws its stop question whole. The row counters deliberately do
+/// not call this: it reads the rows back to decide whether a key may answer what the eye can see.
+fn stop_question_drawn(state: &State) -> bool {
+    // Other screens own their stop question and their own visibility rules.
+    if !state.conversation() {
+        return true;
+    }
+    let Some(bot) = state.chat_view.bot.as_ref() else {
+        return true;
+    };
+    if state.timelines.stop_asks.as_deref() != Some(bot.0.as_str()) {
+        return true;
+    }
+    if state.too_small() {
+        return false;
+    }
+    let height = usize::from(crate::layout::frame::body_rect(state).height);
+    let under = chat_composer_taken(state, height);
+    let row = chat_head_rows(state).saturating_sub(working_line_rows(state));
+    if row >= height.saturating_sub(under) {
+        return false;
+    }
+    // `working_line::line` gives the stop question the same clock and lead as this check. The
+    // question stays whole before the key hints do, so only its own cells decide whether Enter is
+    // armed.
+    let began = working_began(state);
+    let clock = crate::text::age::short_date(began, began, state.local_offset);
+    let question = format!(
+        "Stop {}?",
+        crate::text::printable(&crate::state::bot_name(state, &bot.0))
+    );
+    clock.len() + 2 + UnicodeWidthStr::width(question.as_str()) <= chat_width(state)
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 6. THE TRANSCRIPT WINDOW
 // ───────────────────────────────────────────────────────────────────
 
-/// Every display line of the page in time order, with the working line and the stale note after it.
+/// Every display line of the page in time order, with the stale note after it. The working row is
+/// part of the fixed block above the input, not of these lines.
 ///
-/// A turn is its head and its text lines, and one blank line stands between two turns, so a reply
-/// never sits against the message above it. A run is its head row and the detail row under it
+/// A turn is its head row and its text lines. The head draws empty while the band and the mark
+/// name the speaker already, and stands where a blank separated the turns before, so a reply never
+/// sits against the message above it; where more than one speaker talks, a blank sets the head's
+/// quiet name row off from the words above it. A run is its head row and the detail row under it
 /// where the read carries one, and runs in a row stand together under one blank; a question and an
 /// answer each stand under a blank of their own. A day line opens every day the page draws, the
 /// first one included, under a blank that sets it off from the page's top line, so the page always
@@ -714,7 +986,15 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
     // draw no day line between them and the group.
     let mut grouped: Vec<&str> = Vec::new();
     let block = block_rows(state, width).len();
+    // One reading for the whole page: either every message names its speaker or none does.
+    let named = names_stand(state);
     for (at, item) in items.iter().enumerate() {
+        // The open question stands in the screen at the foot of the page, not in the talk above it.
+        if question_screen_open(state)
+            && matches!(item, PageItem::Card(card) if card_overlay(state, card).is_some())
+        {
+            continue;
+        }
         let in_group =
             matches!(item, PageItem::Card(card) if grouped.contains(&card.id.0.as_str()));
         let item_day = match in_group {
@@ -731,7 +1011,11 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
         day = item_day.or(day);
         match item {
             PageItem::Message(index) => {
-                if !lines.is_empty() {
+                // The head row stands where a blank separated the turns before. While the band
+                // and the mark name the speaker already it draws empty and no blank stands
+                // beside it; where more than one speaker talks, a blank sets the quiet name row
+                // off from the words above it.
+                if named && !lines.is_empty() {
                     lines.push(ChatLine::Blank);
                 }
                 lines.push(ChatLine::Head(*index));
@@ -746,12 +1030,41 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
                 if !lines.is_empty() && !last_was_run {
                     lines.push(ChatLine::Blank);
                 }
-                lines.push(ChatLine::Event(at, 0));
+                // While the working line above the input stands for this very run, that line is
+                // the run's head row and the transcript draws no second head for it. The steps
+                // still stand here under the blank, with the row identities the scroll and the
+                // clicks use unchanged.
+                let head_is_the_working_line = working_line_stands(state)
+                    && run.run_id.is_some()
+                    && working_run(state).is_some_and(|working| working.run_id == run.run_id);
+                if !head_is_the_working_line {
+                    lines.push(ChatLine::Event(at, 0));
+                }
                 if block > 0 && run.run_id == state.steps.run_id {
                     lines.extend((1..=block).map(|row| ChatLine::Event(at, row)));
                 } else if run.detail.is_some() && !replied(state, run) {
                     lines.push(ChatLine::Event(at, 1));
                 }
+                last_was_run = true;
+            }
+            PageItem::KeptSteps(run) => {
+                let Some(run_id) = run.run_id.as_deref() else {
+                    continue;
+                };
+                let rows = kept::kept_rows(state, run_id, width);
+                if rows.is_empty() {
+                    continue;
+                }
+                if !lines.is_empty() && !last_was_run {
+                    lines.push(ChatLine::Blank);
+                }
+                lines.extend(rows.into_iter().map(|row| {
+                    ChatLine::Kept(
+                        run_id.to_string(),
+                        row.step.unwrap_or(kept::NO_STEP),
+                        row.row,
+                    )
+                }));
                 last_was_run = true;
             }
             PageItem::Card(card) => {
@@ -784,26 +1097,51 @@ fn lines_of(state: &State, items: &[PageItem], width: usize, whole: bool) -> Vec
         }
     }
     let carded = items.iter().any(|item| matches!(item, PageItem::Card(_)));
-    if let Some(failed) = chat_failed_turn(state) {
+    // The same line sent again stands once, as the line on its way: its refused turn comes back
+    // only when that send is refused too.
+    let not_sent_again = |failed: &&ChatFailed| {
+        state
+            .chat_view
+            .sending_to_chosen()
+            .is_none_or(|sending| sending.text != failed.text)
+    };
+    if let Some(failed) = chat_failed_turn(state).filter(not_sent_again) {
         if !lines.is_empty() {
             lines.push(ChatLine::Blank);
         }
         lines.extend(
             chat_text_rows(state, &failed.text, width)
                 .into_iter()
-                .map(|(line, _)| ChatLine::FailedText(line)),
+                .enumerate()
+                .map(|(at, (line, _))| ChatLine::FailedText(line, at == 0)),
         );
         lines.push(ChatLine::FailedNote);
     }
-    if state.chat_view.sending_to_chosen().is_some() {
+    // The line a send carries stands at the foot under a blank row while the send is out and no
+    // read message carries it yet, so the words the operator sent stand where their turn will
+    // stand, above the steps of the run the send started.
+    if let Some(sent) = chat_sent_line(state) {
         if !lines.is_empty() {
             lines.push(ChatLine::Blank);
         }
-        lines.push(ChatLine::Working);
-        // A question on the page goes first, so the steps leave it their rows.
-        if !carded && sent_run_works(state) {
-            lines.extend((0..block).map(ChatLine::Step));
+        lines.extend(
+            chat_text_rows(state, &sent.text, width)
+                .into_iter()
+                .enumerate()
+                .map(|(at, (line, _))| ChatLine::SentText(line, at == 0)),
+        );
+    }
+    // A question on the page goes first, so the steps leave it their rows. The working row itself
+    // stands in the fixed block above the input, not in these transcript lines.
+    if state.chat_view.sending_to_chosen().is_some()
+        && !carded
+        && sent_run_works(state)
+        && block > 0
+    {
+        if !lines.is_empty() {
+            lines.push(ChatLine::Blank);
         }
+        lines.extend((0..block).map(ChatLine::Step));
     }
     if state.chat.pane_state() == PaneState::Stale {
         if !lines.is_empty() {
@@ -828,17 +1166,33 @@ pub fn card_box(state: &State, card: &ItemEntry) -> Option<CardView> {
 }
 
 /// Whether the open question takes the whole window, as it does on a terminal too narrow or too
-/// short for its box and while its evidence is open.
+/// short for its box and while its evidence is open. A question screen on a conversation page
+/// stands at the foot instead, so it never takes the window there.
 pub fn question_page(state: &State) -> bool {
     let Some(card) = state.card.as_ref().filter(|_| !state.too_small()) else {
         return false;
     };
+    if question_screen_open(state) {
+        return false;
+    }
     card.is_opened() || card_view(state).is_some_and(|open| !open.boxed)
 }
 
-/// The rows an open question that takes the window draws in: all of them but the footer, and the
-/// header where the card leaves it one.
+/// The rows an open question draws in: a question screen stands where the input stood, its rows at
+/// the foot with the page's footer rows under them; a question that takes the window draws all of
+/// them but the footer, and the header where the card leaves it one.
 pub fn question_rect(state: &State) -> Rect {
+    if question_screen_open(state) {
+        let footer = u16::try_from(chat_footer_rows(state)).unwrap_or(u16::MAX);
+        let rows = u16::try_from(question_screen_rows(state)).unwrap_or(u16::MAX);
+        let height = rows.min(state.size.rows.saturating_sub(footer));
+        let y = state
+            .size
+            .rows
+            .saturating_sub(footer)
+            .saturating_sub(height);
+        return Rect::new(0, y, state.size.cols, height);
+    }
     let header = card_view(state).is_none_or(|open| open.header);
     let top = u16::from(header);
     Rect::new(
@@ -890,6 +1244,15 @@ pub fn card_once_seen(state: &State) -> Option<Card> {
 /// A card that did not stand whole on the screen showed nothing, and no `Enter` acts on it until it
 /// does.
 pub fn card_drawn(state: &mut State) {
+    // A fixed row that the frame could not draw whole must not leave Enter armed for a question
+    // the operator never saw. This runs before the card early return because a stop ask needs no
+    // card of its own.
+    if state.timelines.stop_asks.is_some()
+        && working_line_stands(state)
+        && !stop_question_drawn(state)
+    {
+        state.timelines.stop_asks = None;
+    }
     let shown = card_shown(state);
     let Some(card) = state.card.as_mut() else {
         return;
@@ -950,14 +1313,15 @@ pub fn card_scroll(state: &State) -> Option<usize> {
 /// Whether a display line opens an entry of the page: a turn's head, a run's head row or a card's
 /// head. The card's own cut at rest opens only at such a line, so no entry draws without its start.
 fn opens_entry(line: &ChatLine) -> bool {
-    matches!(
-        line,
+    match line {
+        ChatLine::Kept(_, step, 0) => *step == kept::NO_STEP,
         ChatLine::Head(_)
-            | ChatLine::Event(_, 0)
-            | ChatLine::Card(_, 0)
-            | ChatLine::Answer(_, 0)
-            | ChatLine::Expired(_)
-    )
+        | ChatLine::Event(_, 0)
+        | ChatLine::Card(_, 0)
+        | ChatLine::Answer(_, 0)
+        | ChatLine::Expired(_) => true,
+        _ => false,
+    }
 }
 
 /// Whether a display line is part of an entry of the page rather than a marker, a blank or a day.
@@ -967,6 +1331,7 @@ fn entry_line(line: &ChatLine) -> bool {
         ChatLine::Text(_)
             | ChatLine::Head(_)
             | ChatLine::Event(..)
+            | ChatLine::Kept(..)
             | ChatLine::Card(..)
             | ChatLine::Answer(..)
             | ChatLine::Expired(_)
@@ -1005,6 +1370,39 @@ fn turns_above(lines: &[ChatLine], start: usize) -> usize {
 /// and in the search, so a soft wrap that lands inside a run of spaces finds the same phrase the
 /// unwrapped row does. An empty search text holds no match.
 pub fn transcript_matches(state: &State) -> Vec<usize> {
+    let lines = chat_lines(state, chat_width(state));
+    transcript_match_rows(state, &lines)
+}
+
+/// The number of transcript matches, counted from the messages' own text rows. Unlike
+/// `transcript_matches`, this never asks for the page's row window, so a row counter can read the
+/// search line's words without calling back into the counter through the match search.
+fn transcript_match_count(state: &State) -> usize {
+    let width = chat_width(state);
+    let mut lines = Vec::new();
+    for item in page_items(state) {
+        match item {
+            PageItem::Message(index) => {
+                // A turn's head is a non-text row in the full page too, so it ends any logical
+                // match before this message's text begins.
+                lines.push(ChatLine::Blank);
+                lines.extend(
+                    chat_turn_lines(state, index, width)
+                        .into_iter()
+                        .map(ChatLine::Text),
+                );
+            }
+            // One non-text row is enough to end a logical match. The full page may put several
+            // markers here, but none of them is message text.
+            _ => lines.push(ChatLine::Blank),
+        }
+    }
+    transcript_match_rows(state, &lines).len()
+}
+
+/// The matches in already laid-out lines, with the same logical-text rules for the full page and
+/// the count-only message rows.
+fn transcript_match_rows(state: &State, lines: &[ChatLine]) -> Vec<usize> {
     let Some(search) = &state.transcript_search else {
         return Vec::new();
     };
@@ -1016,7 +1414,6 @@ pub fn transcript_matches(state: &State) -> Vec<usize> {
         .map(|(c, _)| c)
         .collect();
     let needle_len = needle.len();
-    let lines = chat_lines(state, chat_width(state));
     let mut hits = Vec::new();
     let mut logical: Vec<(char, usize)> = Vec::new();
     let flush = |logical: &mut Vec<(char, usize)>, hits: &mut Vec<usize>| {
@@ -1225,7 +1622,9 @@ fn rest_window(lines: &[ChatLine], rows: usize, card_open: bool) -> RestWindow {
 fn cuts_by_entry(state: &State, lines: &[ChatLine], rows: usize) -> bool {
     let of_card = |line: &&ChatLine| matches!(line, ChatLine::Card(..));
     let foot = lines.iter().rev().take_while(of_card).count();
-    page_holds_card(state) || foot + 2 > rows
+    // A question screen stands at the foot, not in the talk, so the talk above it cuts like any
+    // conversation rather than around a card.
+    (page_holds_card(state) && !question_screen_open(state)) || foot + 2 > rows
 }
 
 /// How the window at rest cuts the transcript while an open question card stands on the shown
@@ -1294,7 +1693,7 @@ fn card_rest_window(lines: &[ChatLine], rows: usize) -> RestWindow {
 /// from its start and stops short under the marker that names the lines below it. A cut window
 /// whose rows reach no day line keeps the earlier marker row it always had, so the lines above
 /// still have a count somewhere.
-fn rest_lines(lines: &[ChatLine], rows: usize, card_open: bool) -> Vec<ChatLine> {
+fn rest_lines(lines: &[ChatLine], rows: usize, card_open: bool, names: bool) -> Vec<ChatLine> {
     let rest = rest_window(lines, rows, card_open);
     // Only the card's own cut stops short of the transcript's end, under an entry too tall for
     // the window, and the marker that names the lines below it takes a row of its own.
@@ -1336,11 +1735,27 @@ fn rest_lines(lines: &[ChatLine], rows: usize, card_open: bool) -> Vec<ChatLine>
         earlier_row(turns_above(lines, rest.start), rest.start),
         ChatLine::Blank,
     ];
-    window.extend(lines[rest.start..rest.end].iter().cloned());
+    // The marker's own blank already parts it from the conversation, so a cut that lands on an empty
+    // row leaves that row to the foot of the window, where it gives the input air.
+    let content = &lines[rest.start..rest.end];
+    let double = content.first().is_some_and(|line| empty_row(line, names));
+    window.extend(content[usize::from(double)..].iter().cloned());
+    if double {
+        window.push(ChatLine::Blank);
+    }
     if below {
         window.push(ChatLine::Below(below_count(lines, rest.end)));
     }
     window
+}
+
+/// Whether a line draws as an empty row. A head that names no speaker draws as one.
+fn empty_row(line: &ChatLine, names: bool) -> bool {
+    match line {
+        ChatLine::Blank => true,
+        ChatLine::Head(_) => !names,
+        _ => false,
+    }
 }
 
 /// The entries a window that stops short of the transcript's end hides below it: the count the
@@ -1354,6 +1769,7 @@ fn below_count(lines: &[ChatLine], end: usize) -> usize {
                 ChatLine::Text(_)
                     | ChatLine::Head(_)
                     | ChatLine::Event(..)
+                    | ChatLine::Kept(..)
                     | ChatLine::Card(..)
                     | ChatLine::Answer(..)
             )
@@ -1385,9 +1801,53 @@ pub fn chat_window(state: &State, width: usize, rows: usize) -> Vec<ChatLine> {
     if let Some(window) = open_card_window(state, &lines, rows) {
         return window;
     }
-    let window = transcript_window(state, &lines, rows);
-    if state.chat_view.scroll_from_bottom == 0 && !page_holds_card(state) {
+    // A scrolled reader keeps the turn rows when the fixed working rows appear. Measure the
+    // window at its former height, then spend marker rows rather than moving the text.
+    let fixed = match state.chat_view.scroll_from_bottom {
+        0 => 0,
+        _ => working_line_rows(state),
+    };
+    let reference_rows = rows.saturating_add(fixed);
+    let window = transcript_window(state, &lines, reference_rows);
+    if state.chat_view.scroll_from_bottom == 0
+        && (!page_holds_card(state) || question_screen_open(state))
+    {
         return keep_question(&lines, rows, window);
+    }
+    if fixed > 0 {
+        fit_scrolled_working_row(window, rows, reference_rows, names_stand(state))
+    } else {
+        window
+    }
+}
+
+/// Fits a scrolled window measured before the fixed working rows stood into the rows left for it,
+/// one row at a time. The blank rows over the jump marker go first, since no text moves then, next
+/// the one under the top marker; a turn row is spent only where no blank is left to spend. A head
+/// that names no speaker draws as a blank row, so it counts as one.
+fn fit_scrolled_working_row(
+    mut window: Vec<ChatLine>,
+    rows: usize,
+    reference_rows: usize,
+    names: bool,
+) -> Vec<ChatLine> {
+    let (_, blank) = chat_scrolled_room(reference_rows);
+    let empty = |line: &ChatLine| empty_row(line, names);
+    while window.len() > rows {
+        let last = window.len().saturating_sub(1);
+        if reference_rows > 3 {
+            if blank && last > 0 && empty(&window[last - 1]) {
+                window.remove(last - 1);
+            } else if window.len() > 2 && empty(&window[1]) {
+                window.remove(1);
+            } else {
+                window.truncate(rows);
+            }
+        } else if matches!(window.last(), Some(ChatLine::Newer(_))) {
+            window.pop();
+        } else {
+            window.truncate(rows);
+        }
     }
     window
 }
@@ -1487,7 +1947,12 @@ fn transcript_window(state: &State, lines: &[ChatLine], rows: usize) -> Vec<Chat
         .min(scroll_limit(rows, len));
     if rows > 3 {
         return match scroll {
-            0 => rest_lines(lines, rows, cuts_by_entry(state, lines, rows)),
+            0 => rest_lines(
+                lines,
+                rows,
+                cuts_by_entry(state, lines, rows),
+                names_stand(state),
+            ),
             _ => scrolled_window(lines, rows, scroll),
         };
     }
@@ -1505,10 +1970,7 @@ fn transcript_window(state: &State, lines: &[ChatLine], rows: usize) -> Vec<Chat
                 && (entry_line(line)
                     || matches!(
                         line,
-                        ChatLine::Working
-                            | ChatLine::StaleNote
-                            | ChatLine::FailedText(_)
-                            | ChatLine::FailedNote
+                        ChatLine::StaleNote | ChatLine::FailedText(..) | ChatLine::FailedNote
                     ))
         };
         if let Some(first) = lines.iter().position(keeps) {
@@ -1603,13 +2065,13 @@ mod tests {
         let rows = 8;
         for len in [rows - 1, rows] {
             let lines: Vec<_> = (0..len).map(|line| ChatLine::Card(0, line)).collect();
-            assert_eq!(rest_lines(&lines, rows, true), lines);
+            assert_eq!(rest_lines(&lines, rows, true, true), lines);
             assert_eq!(scroll_limit(rows, len), 0);
         }
     }
 
-    /// A question the operator closed still reads as one in the shortest windows, and offers none of
-    /// its answers, since they take no key there.
+    /// A question the operator closed still reads as one in the shortest windows, directly or
+    /// through its fixed folded row, and offers none of its answers, since they take no key there.
     #[test]
     fn a_closed_question_shows_no_answers() {
         use crate::ids::{BotId, ItemId};
@@ -1643,7 +2105,10 @@ mod tests {
                     .collect();
                 let has = |words: &str| all.iter().any(|row| row.contains(words));
                 let at = format!("{cols}x{rows} {asked} {stale}: {all:#?}");
-                assert!(has("Which one?"), "{at}");
+                assert!(
+                    has("Which one?") || has("Ctrl+] brings it back"),
+                    "the question or its fixed folded row is visible: {at}"
+                );
                 // The line that says the talk is old may take the row of the name, never the question.
                 assert!(stale || has("? hello asks"), "{at}");
                 for answer in ["Approve once", "Deny"].iter().chain(&options) {
@@ -1653,9 +2118,8 @@ mod tests {
         }
     }
 
-    /// Under 60 columns a turn's words start two columns in, and a drag over them copies the whole
-    /// message, so the copy cuts each line where the draw starts it. From 60 they keep their column
-    /// beside the time.
+    /// A message's words start in the mark's column at every width, and a drag over them copies
+    /// the whole message, so the copy cuts each line where the draw starts it.
     #[test]
     fn a_narrow_copy_takes_the_whole_text() {
         use crate::model::Message;
@@ -1664,7 +2128,13 @@ mod tests {
 
         let text = "Phase 1 is built on branch bots/spec-factory-builder-3f9d2b11 and 31 tests \
                     pass, so the next step can start now.";
-        for (cols, column) in [(24u16, 2u16), (40, 2), (59, 2), (60, 7)] {
+        for (cols, column) in [
+            (24u16, MESSAGE_TEXT_COLUMN as u16),
+            (40, MESSAGE_TEXT_COLUMN as u16),
+            (59, MESSAGE_TEXT_COLUMN as u16),
+            (60, MESSAGE_TEXT_COLUMN as u16),
+            (120, MESSAGE_TEXT_COLUMN as u16),
+        ] {
             for role in [Role::Human, Role::Bot] {
                 let mut state = State {
                     size: Size { cols, rows: 24 },

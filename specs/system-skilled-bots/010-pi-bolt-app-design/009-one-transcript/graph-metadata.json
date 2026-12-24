@@ -60,8 +60,8 @@
     "entities": [],
     "causal_summary": "When a run ends the app draws no rows for it, and `done in 21s` is all that is left of the work",
     "created_at": "2026-12-24T07:03:18Z",
-    "last_save_at": "2026-12-24T17:27:19.859Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-24T18:22:25.453Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -71,13 +71,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2abb54c915d4a4f8bcc7de0c649c1d99ee2d397d5c9c78005cdc2e8087fb0ea0",
+    "source_fingerprint": "sha256:44488cf40712eeb5ca6c536397916baf832e1c0d9ab615fefc423c7d747938e6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "23c248a52712cf48aba9db88ae70d7503b89082104d7718b56f70867769eef28",
       "plan.md": "1504910ee811d450b65497b0d8139b41685dbd279db031df2c8a431d46918109",
       "tasks.md": "372d19db0dc6f828bdb00acd8a43642d9df035e3be2b7b7f0b9c4f8279f8e040",
-      "implementation-summary.md": "74d37031c4884c165c059a9f8a208803bddacbea737039c8d79219b1a5048bf7"
+      "implementation-summary.md": "fdec54fb39db7c0beea941ae7841cb20e84bfa52410450ff0f8379ba27f740c4"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -663,8 +663,10 @@ const NESTED: char = '\u{23bf}';
 /// The mark a selected row and an armed menu row open with, which the panel's cursor repeats.
 const FOCUS: char = '\u{276f}';
 
-/// The rule a pane stands between and the divider beside the bots column.
+/// The rule a pane stands between.
 const PANE_RULE: char = '\u{2500}';
+/// The bar a thought's rows hang on in a window too short for its blank rows, where the bots
+/// column's divider once stood.
 const PANE_SIDE: char = '\u{2502}';
 
 /// The glyphs the redesign draws, each with the stand-in an ASCII terminal draws instead. The
@@ -727,6 +729,12 @@ fn vr_10_ascii_draws_a_stand_in_for_every_new_glyph() {
             "the 140x40 frame with the sidebar",
             frame_state("Page, every read landed", 140, 40),
         ),
+        // The side glyph draws no divider beside a column any more, the list being a layer over
+        // the page; a thought's bar in a short window is where it stands now.
+        (
+            "the short steps with a thought's bar",
+            common::live::long_thought(80, 20),
+        ),
     ];
     let mut seen = [0usize; STAND_INS.len()];
     for (name, state) in cases {
@@ -779,11 +787,11 @@ fn vr_10_ascii_draws_a_stand_in_for_every_new_glyph() {
 fn working_mark(drawn: &[String]) -> char {
     let row = drawn
         .iter()
-        .find(|row| row.contains(" working "))
+        .find(|row| row.contains(" Working… "))
         .unwrap_or_else(|| panic!("no row draws the working line: {drawn:#?}"));
     let inside = in_pane(row);
     let before = inside
-        .split(" working ")
+        .split(" Working… ")
         .next()
         .expect("the row names the work");
     before

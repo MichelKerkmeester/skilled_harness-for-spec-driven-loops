@@ -1,7 +1,7 @@
 ---
 title: "system-skilled-bots: Manual Testing Playbook"
 description: "Operator index for system-skilled-bots: hub routing across its four bot modes, and runtime scenarios that author, run, queue, isolate, deliver, schedule, report, converse, remember, link a channel, set up a checkout, drive the terminal screen on throwaway bots and set up the software factory."
-version: 1.3.63.0
+version: 1.3.64.0
 ---
 
 # system-skilled-bots: Manual Testing Playbook
@@ -738,7 +738,7 @@ Verify the first chat send draws the human turn, the working line and the reply.
 #### Scenario Contract
 Prompt: `Send my bot a first message from the screen and show me it answered, then show me the conversation that was saved.`
 
-Expected signals: the composer row `❯ Message pb-chat` before the send. The working line `<hh:mm>  ⠋ working 0s` while the send is out. The operator's turn as the head row `<hh:mm>  You` over the row `       hello there`. The run's row `<hh:mm>  ✓ done in <n>s` between the two turns. The reply as the head row `<hh:mm>  pb-chat` over the row `       stub done`. The pane's first row holding the tab strip `pb-chat ×`, the open bot's name and its close mark, with no message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
+Expected signals: the composer row `❯ Message pb-chat` before the send. The working line ` ✻ Working… (0s)` while the send is out, with no clock in front. The operator's turn as the row ` ❯ hello there` opening on the prompt mark. The run's row `<hh:mm>  ✓ done in <n>s` between the two turns. The reply as the row ` ● stub done` opening on the round reply mark. No message count on any row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and two messages whose `"role"` values are `human` then `bot`.
 
 #### Test Execution
 > **Feature File:** [BOT-077](conversations/chat-first-send-and-reply.md)
@@ -751,7 +751,7 @@ Verify a send out draws the working line and the waiting draft sends once the re
 #### Scenario Contract
 Prompt: `Send my bot a check and show me it is working while it waits, keep my next line typed meanwhile, and send it once the reply lands.`
 
-Expected signals: the working line draws a spinner frame and `working 0s` with the frames stepping every 250 ms and the seconds climbing, the composer's row reads `❯ Message pb-chat` and the status bar swaps its `Enter Send` label for `Enter Queue` while the send is out, a second `Enter` sends nothing and holds the line on the row above the composer as `  queued · and the release notes`, the reply `Checked the three merges. All green.` lands whole after about six seconds under a head row above the operator's turn `check main`, the finished run stands as the row `<clock>  ✓ done in <n>s` above that reply, the queued row goes and its line goes out as the second turn the moment that reply lands, and the pane's first row draws the open bot's tab with its glyph and its close mark and no message count. The transcript read holds four messages in order.
+Expected signals: the working line draws a star frame and `Working… (0s)` with the star stepping every 250 ms and the seconds climbing, directly above the input's top rule, the composer's row reads `❯ Message pb-chat` while the send is out, a second `Enter` sends nothing and holds the line on the row above the working line as `  queued · and the release notes · Alt+Up Take back`, the reply `Checked the three merges. All green.` lands whole after about six seconds on the row that opens on the round reply mark `●`, under the operator's turn `check main` that opens on the prompt mark `❯`, the finished run stands as the row `<clock>  ✓ done in <n>s` above that reply, the queued row goes and its line goes out as the second turn the moment that reply lands, and no message count on any row. The transcript read holds four messages in order.
 
 #### Test Execution
 > **Feature File:** [BOT-078](conversations/chat-working-then-reply.md)
@@ -764,7 +764,7 @@ Verify a long markdown reply draws its blocks, scrolls under its markers, search
 #### Scenario Contract
 Prompt: `Ask my bot how the rollout is tracked, then let me read its long answer scrolled and rewrapped.`
 
-Expected signals: the pane's first row, the tab strip naming the open bot and its close mark, ` pb-chat ×`, the same row while the send is out and after the reply lands, with the working line `<hh:mm>  ⠋ working 0s` drawn above the composer's rule while the send is out. The operator's turn drawn under the day line `Today`, as a head row `<hh:mm>  You` over the question `how is the rollout tracked?`. The reply's heading `Worker Queue Rollout` in the speaker's column with no hash, its bullets on `◦` with the nested one two cells further in, its ordered rows `       1.`, `       2.` and `       3.`, its task rows `       ✓ Shadow mode enabled in staging` and `       ○ Production canary tenants selected`, the code row `       node scripts/queue/drain.js --tenant canary --dry-run`, and the reply's last code row as the newest row at 120 columns by 44 rows. No notice row above the composer's rule, with `✓ pb-chat done` on the status bar's right end. The 80-column window's first row `  ↑ 29 lines above · PgUp · how is the rollout trac…` at rest, with the question cut into that row, and the reply's own last row `        -dry-run` as its last, the window opened one line above those rows after one `Up` with a count of `30`, the window's last row given to `  ↓ Jump to bottom · End`, eleven rows between the markers each holding a line of the conversation, the count back to `29` after a second `Up`, `19` after one `PgUp`, three blank rows once three presses carry the window to the transcript's top, with the day line `Today` on the fourth and the operator's turn drawing on the sixth row, and the rest frame back after `End`, ending on `        -dry-run`, the search line `  search: runbook · 1 match · Enter jump · Esc close` while the word is typed and `  search: runbook · 1 of 1 · n N match · Esc end se…` after `Enter`, the row `       The drain command the runbook ships is the` drawn in the window after the jump with `  ↓ Jump to bottom · End` on the window's last row and no count of hidden lines under it, and the Turn 4 frame back at rest after `Esc`, ending on `        -dry-run`. The 80-column status bar `READ    Enter Type    Esc Bots    ↑↓ Scroll    / Commands`. The wrapped rows `       pass owns its own gate:`, `           against the legacy` and `         WORKER_QUEUE_V2` at 60 columns. `exit=0` and a transcript of two messages whose roles are `human` then `bot`.
+Expected signals: the working line ` ✻ Working… (0s)` drawn above the composer's rule while the send is out. The operator's turn drawn under the day line `Today`, as the row ` ❯ how is the rollout tracked?` that opens on the prompt mark. The reply's heading `Worker Queue Rollout` on the row that opens on the round reply mark `●`, with no hash, its bullets on `◦` with the nested one two cells further in, its ordered rows `   1.`, `   2.` and `   3.`, its task rows `   ✓ Shadow mode enabled in staging` and `   ○ Production canary tenants selected`, the code row `   node scripts/queue/drain.js --tenant canary --dry-run`, and the reply's last code row as the newest row at 120 columns by 44 rows. No notice row above the composer's rule, with `✓ pb-chat done` on the first footer line. The 80-column window's first row `  ↑ 29 lines above · PgUp · how is the rollout trac…` at rest, with the question cut into that row, and the reply's own last row `        -dry-run` as its last, the window opened one line above those rows after one `Up` with a count of `30`, the window's last row given to `  ↓ Jump to bottom · End`, eleven rows between the markers each holding a line of the conversation, the count back to `29` after a second `Up`, `19` after one `PgUp`, three blank rows once three presses carry the window to the transcript's top, with the day line `Today` on the fourth and the operator's turn drawing on the sixth row, and the rest frame back after `End`, ending on `        -dry-run`, the search line `  search: runbook · 1 match · Enter jump · Esc close` while the word is typed and `  search: runbook · 1 of 1 · n N match · Esc end se…` after `Enter`, the row `       The drain command the runbook ships is the` drawn in the window after the jump with `  ↓ Jump to bottom · End` on the window's last row and no count of hidden lines under it, and the Turn 4 frame back at rest after `Esc`, ending on `        -dry-run`. No key legend row draws on the page at 80 columns. The wrapped rows `       pass owns its own gate:`, `           against the legacy` and `         WORKER_QUEUE_V2` at 60 columns. `exit=0` and a transcript of two messages whose roles are `human` then `bot`.
 
 #### Test Execution
 > **Feature File:** [BOT-079](conversations/chat-long-markdown-reply.md)
@@ -777,7 +777,7 @@ Verify a send to a disabled bot draws the refused run's row and the send's exit 
 #### Scenario Contract
 Prompt: `Send my bot a message while it is disabled, show me the refusal on the screen, then enable it and show me the next message gets through.`
 
-Expected signals: the pane's first row ` pb-chat ×`, the open-bot tab strip naming the bot the screen has open and the mark that closes its tab, with the schedule line `Schedule   On demand` as the first body row under it. The working line `<hh:mm>  ⠋ working 0s` where the reply will land while the send is out. The refused run's row `<hh:mm>  ⊘ stopped after <time> · disabled`, with no `pb-chat` head row. The notice row `× bots: chat --message exited 1: <request id> quarantined: disabled · Enter sends it again`, whose id the row clips with a `…` before the key at 80 columns. The sent line back in the draft as `❯ are you there`, then the composer's words `❯ Message pb-chat` once `Ctrl+U` clears it, with that line kept as the newest history line. `bots: pb-chat no longer disabled` with `exit=0` from the second shell and the same turn and run row redrawn after the menu's `refresh` entry. The reply `stub done` under its head row `<hh:mm>  pb-chat` and the refused send's notice row cleared to a blank row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
+Expected signals: The working line ` ✻ Working… (0s)` as a fixed row directly above the input's top rule while the send is out. The refused run's row `<hh:mm>  ⊘ stopped after <time> · disabled`, standing in place of the refused message. The notice row `× bots: chat --message exited 1: <request id> quarantined: disabled · Enter sends it again`, whose id the row clips with a `…` before the key at 80 columns. The sent line back in the draft as `❯ are you there`, then the composer's words `❯ Message pb-chat` once `Ctrl+U` clears it, with that line kept as the newest history line. `bots: pb-chat no longer disabled` with `exit=0` from the second shell and the same turn and run row redrawn after the menu's `refresh` entry. The reply `stub done` as the row ` ● stub done` opening on the round reply mark, and the refused send's notice row cleared to a blank row. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `are you there`, `failed: disabled`, `still there?` and `stub done`.
 
 #### Test Execution
 > **Feature File:** [BOT-080](conversations/chat-refused-send.md)
@@ -790,7 +790,7 @@ Verify a failed chat send draws the failed run's row and the notice row, and the
 #### Scenario Contract
 Prompt: `Send my bot a line, show me the failure on the screen when the run fails, then send the same line again once the executor works and show me both replies were kept.`
 
-Expected signals: the working line `<hh:mm>  ⠋ working 0s` while the send is out, under the tab strip ` pb-chat ×` that names the open bot on the pane's first row. The failed run as the row `<hh:mm>  × failed after <time> · Executor crashed`, with no `pb-chat` head row. The notice row `× bots: chat --message exited 1: rq-<request id>… · Enter sends it again`, its reason cut short of the words `quarantined: crash`. The kept draft `❯ run the report`, the composer's empty input row `❯ Message pb-chat` inside its frame once `Ctrl+U` clears that draft, then the draft `❯ run the report` back after `Up`. The reply as the head row `<hh:mm>  pb-chat` over the row `       The report is ready.`, with the notice row cleared and `✓ pb-chat done` at the status bar's right end. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `run the report`, `failed: crash`, `run the report` and `The report is ready.`.
+Expected signals: the working line ` ✻ Working… (0s)` while the send is out. The failed run as the row `<hh:mm>  × failed after <time> · Executor crashed`, standing in place of the failed message. The notice row `× bots: chat --message exited 1: rq-<request id>… · Enter sends it again`, its reason cut short of the words `quarantined: crash`. The kept draft `❯ run the report`, the composer's empty input row `❯ Message pb-chat` inside its frame once `Ctrl+U` clears that draft, then the draft `❯ run the report` back after `Up`. The reply as the row ` ● The report is ready.` opening on the round reply mark, with the notice row cleared and `✓ pb-chat done` on the first footer line. `exit=0` and one transcript object carrying `"version": 1`, `"conversationId": "pb-chat"` and four messages whose texts are `run the report`, `failed: crash`, `run the report` and `The report is ready.`.
 
 #### Test Execution
 > **Feature File:** [BOT-081](conversations/chat-failed-send.md)
@@ -803,7 +803,7 @@ Verify several chat turns, the history walk and the clear that keeps its line.
 #### Scenario Contract
 Prompt: `Send my bot a few messages one after another, then use the arrow keys to pull an older one back, correct it, clear a draft without losing it, send a two-line message, and show me the conversation that was saved.`
 
-Expected signals: six messages stack in the pane over the three sends, and the third reply pushes the oldest line under the earlier marker `  ↑ 9 lines above · PgUp · one`. The pane's title is the open-bot tab strip, so it holds no message count and no conversation title at any point, and both stand in the detail block that the menu's `fields` entry opens. The composer recalls `❯ three`, then `❯ two`, then `❯ three` again across `Up`, `Up`, `Down` with nothing sent. The edited send lands `three again` under the head row `HH:MM  You`, and no sender row draws under a turn. The newest run draws as the row `HH:MM  ✓ done in <n>s` above its reply. `Ctrl+U` falls back to the empty typing row `❯ Message pb-chat` and `Up` brings `❯ spare line` back. The two-line draft draws `❯ first line` over `  second line` and lands as one turn with the marker `  ↑ 22 lines above · PgUp · three`. The first `PgUp` after it puts `  ↑ 12 lines above · PgUp · two` on the window's first row and `  ↓ 3 newer messages · Jump to bottom · End` on its last. The second puts `  ↑ 2 lines above · PgUp` and `  ↓ 6 newer messages · Jump to bottom · End` there. The third reaches the top of the conversation, the day line `Today` and the head row `HH:MM  You` over `one`, above `  ↓ 7 newer messages · Jump to bottom · End`. `Second Ctrl+D quits`, then `exit=0` and `messages=10` with five `human` and five `bot` entries, the ninth carrying `"first line\nsecond line"`.
+Expected signals: six messages stack in the pane over the three sends, and the third reply pushes the oldest line under the earlier marker `  ↑ 9 lines above · PgUp · one`. No message count and no conversation title stand on any row, and both stand in the detail block that the menu's `fields` entry opens. The composer recalls `❯ three`, then `❯ two`, then `❯ three` again across `Up`, `Up`, `Down` with nothing sent. The edited send lands `three again` on the mark row ` ❯ three again` under an empty head row, and no sender row draws under a turn. The newest run draws as the row `HH:MM  ✓ done in <n>s` above its reply. `Ctrl+U` falls back to the empty typing row `❯ Message pb-chat` and `Up` brings `❯ spare line` back. The two-line draft draws `❯ first line` over `  second line` and lands as one turn with the marker `  ↑ 22 lines above · PgUp · three`. The first `PgUp` after it puts `  ↑ 12 lines above · PgUp · two` on the window's first row and `  ↓ 3 newer messages · Jump to bottom · End` on its last. The second puts `  ↑ 2 lines above · PgUp` and `  ↓ 6 newer messages · Jump to bottom · End` there. The third reaches the top of the conversation, the day line `Today` and the mark row ` ❯ one` under an empty head row, above `  ↓ 7 newer messages · Jump to bottom · End`. `Second Ctrl+D quits`, then `exit=0` and `messages=10` with five `human` and five `bot` entries, the ninth carrying `"first line\nsecond line"`.
 
 #### Test Execution
 > **Feature File:** [BOT-082](conversations/chat-multi-turn-and-history.md)
@@ -816,7 +816,7 @@ Verify switching bots in the chat gives each bot its own conversation.
 #### Scenario Contract
 Prompt: `Show me each bot's own conversation when I switch between them, and tell me where a line that names another bot goes.`
 
-Expected signals: at the open the page previews `pb-chat` with `pb-chat · 2 bots ready` over `No run yet` and the pane's first row carries no tab, and the panel's pick of `pb-chat` leaves the tab strip reading ` pb-chat × ` with the composer row `❯ Message pb-chat` once it takes the keys. After the walk to `pb-two` that strip names `pb-two` in its shown tab with the block heading `pb-two · 2 bots ready` and the line `No run yet`, and the composer row reads `❯ Message pb-two` once it takes the keys back. Every turn draws as a head naming the time and the speaker, `You` for the operator and the bot's own name for its reply, with the message text on the row under it, so `hi two` and `stub done` stand under `You` and `pb-two`, and `hi one` comes back under `You` and `pb-chat` after the switch back. The same strip survives a `b` pressed on the page. The draft row `❯ draft kept` stays on `pb-chat`'s page, `pb-two` draws its own empty draft, and the addressed line draws under `pb-chat`'s strip with its reply head naming `pb-two`. Both transcript objects name `"botId"` `pb-chat` for the first two messages and `pb-two` for the addressed pair.
+Expected signals: at the open the screen shows `pb-chat`'s page with the composer row `❯ Message pb-chat` already holding the keys. After the walk to `pb-two` the composer row reads `❯ Message pb-two` once it takes the keys back. On each single-bot page no head row names a speaker — every message is addressed to the shown bot, so each head row draws empty and the turns open on their marks, ` ❯ hi two` and ` ● stub done` on `pb-two`'s page and ` ❯ hi one` and ` ● stub done` back on `pb-chat`'s — and after the addressed send the page still shows `pb-chat` reading its own conversation, neither the line nor the reply drawing on it, the read taking every turn that names another bot off the page, so no head row on any page names a speaker or carries a clock time. The draft row `❯ draft kept` stays on `pb-chat`'s page, `pb-two` draws its own empty draft, and the addressed turns draw on `pb-two`'s page under the conversation named `pb-chat`, every head row drawing empty there too. Both transcript objects name `"botId"` `pb-chat` for the first two messages and `pb-two` for the addressed pair.
 
 #### Test Execution
 > **Feature File:** [BOT-083](conversations/chat-switch-bot.md)
@@ -829,7 +829,7 @@ Verify a copied reply returns through the composer as text or as one chip.
 #### Scenario Contract
 Prompt: `Copy a line out of my bot's reply, paste it back into the message box, and send it.`
 
-Expected signals: the reply's line `Run cargo test --locked in the crate folder, then open target/release/bots-ui.` whole on one row under its head row `pb-chat`, its words with no mark in front of them. `Copied 78 characters with pbcopy` after the triple click and `pbpaste` printing the reply's own text, the inset left out. `Copied 22 characters with pbcopy` after the double click and `pbpaste` printing the path without the full stop. The composer row `❯ target/release/bots-ui` after the short paste. The chip row `❯ target/release/bots-ui[pasted 12 lines]` and the row `❯ target/release/bots-ui` after one `Backspace`. The working line `<hh:mm>  ⠋ working 0s` while the send is out, and the tab strip `pb-chat ×` on the pane's first row, which names the bot and its close mark and carries no count or working word. The human turn `target/release/bots-ui` under its head row `<hh:mm>  You` and the reply again under the tab strip. `exit=0` and four messages, human, bot, human, bot, from the read.
+Expected signals: the reply's line `Run cargo test --locked in the crate folder, then open target/release/bots-ui.` whole on one row that opens on the round reply mark `●`. `Copied 78 characters with pbcopy` after the triple click and `pbpaste` printing the reply's own text, the inset left out. `Copied 22 characters with pbcopy` after the double click and `pbpaste` printing the path without the full stop. The composer row `❯ target/release/bots-ui` after the short paste. The chip row `❯ target/release/bots-ui[pasted 12 lines]` and the row `❯ target/release/bots-ui` after one `Backspace`. The working line ` ✻ Working… (0s)` while the send is out, with no clock in front. The human turn `target/release/bots-ui` as the row ` ❯ target/release/bots-ui` and the reply again in the transcript. `exit=0` and four messages, human, bot, human, bot, from the read.
 
 #### Test Execution
 > **Feature File:** [BOT-084](conversations/chat-select-and-copy-reply.md)
@@ -842,7 +842,7 @@ Verify a scrolled conversation keeps its place and Jump to bottom returns.
 #### Scenario Contract
 Prompt: `Scroll back through this long conversation, show me a reply landing without my window jumping, and get me back to the newest line in one key.`
 
-Expected signals: the page's title row carrying one tab, `pb-chat` with its `×` close mark, and the bots column reading ` BOTS  1` over ` IDLE  1`. `Schedule   On demand` on the page's first text row, because this bot's trigger is manual. `  ↑ 373 lines above · PgUp · Three open questions before tomorrow:…` on the window's first row with a blank row under it, then the last six lines of the bot's `My recommendations.` answer and the two newest turns under that, nineteen lines in all, cut by line so the first six are that answer's tail. Two `PgUp` presses lowering that count to `357` and then to `341`, with `  ↓ 2 newer messages · Jump to bottom · End` and then `  ↓ 3 newer messages · Jump to bottom · End` on the window's last row under a blank row. The bots column reading ` WORKING  1` over `❯ ◐ pb-chat             now` after the send and on the poll that brings the sent line in, with `Ctrl+C Stop` on the status bar while the send is out. The window still on the older turns it was reading across the landing, with the count above at `344` and the jump marker counting `5`. After `End`, the newest rows, the day line `Today`, the head line `<time>  You` over `ping` and the head line `<time>  pb-chat` over `new reply while you read`, ending the window, with `  ↑ 381 lines above · PgUp` on the window's first row, the bots column reading ` DONE  1`, and no notice row above the composer. `  ↓ Jump to bottom · End` with no count after one wheel notch. `exit=0` and a transcript of 42 messages whose last two are a `human` `ping` and a `bot` `new reply while you read`.
+Expected signals: `  ↑ 373 lines above · PgUp · Three open questions before tomorrow:…` on the window's first row with a blank row under it, then the last six lines of the bot's `My recommendations.` answer and the two newest turns under that, nineteen lines in all, cut by line so the first six are that answer's tail. Two `PgUp` presses lowering that count to `357` and then to `341`, with `  ↓ 2 newer messages · Jump to bottom · End` and then `  ↓ 3 newer messages · Jump to bottom · End` on the window's last row under a blank row. `Ctrl+C` bound to ask whether the run at work must stop while the send is out, with no footer row naming it. The window still on the older turns it was reading across the landing, with the count above at `344` and the jump marker counting `5`. After `End`, the newest rows, the day line `Today`, the mark row ` ❯ ping` and the mark row ` ● new reply while you read` under empty head rows, ending the window, with `  ↑ 381 lines above · PgUp` on the window's first row, and no notice row above the composer. `  ↓ Jump to bottom · End` with no count after one wheel notch. `exit=0` and a transcript of 42 messages whose last two are a `human` `ping` and a `bot` `new reply while you read`.
 Focused test signal: `composer_page_keys_scroll_and_keep_the_draft` passes with `exit=0` and confirms `PgUp` and `PgDn` preserve the typed draft and caret.
 
 #### Test Execution
@@ -856,7 +856,7 @@ Verify the conversation fixtures render their transcript rows as built.
 #### Scenario Contract
 Prompt: `Seed each conversation fixture the crate ships into my bot's chat, one at a time, and show me the transcript rows each one draws.`
 
-Expected signals: the pane's first row holding the one open tab, `pb-chat ×`, one cell in from the pane's first column, the tab drawn in reverse video with no conversation title and no message count on the row, the same row for every fixture. Headings drawn without their hashes, bullets on the sheet's `◦`, task rows on the sheet's `✓` and `○`, the blockquote behind its `▎` bar, the table as aligned columns over a rule and the `---` as a rule. The seven code tags each coloured by its kind with no fence row and no language tag on screen, and `Alt+H` taking the colour off and back on with every character unchanged. The long paragraphs breaking only between words. CJK, the flag, the family emoji, the keycaps and the skin tone each two cells wide with the rows below undrifted and the no-space line broken at thirty characters a row. `× failed: executor exited 1`, `? needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)` and the fields panel rows `title         did the nightly build for the payments service fin…`, `messages      12` and `redacted      deploy-token`. `(empty reply)` for both replies with nothing to say and the blank rows kept under the whitespace reply. `exit=0` and a transcript of six messages from the last read.
+Expected signals: the transcript opens on the first row of the terminal, and no row draws the open bots, a conversation title or a message count, the same for every fixture. Headings drawn without their hashes, bullets on the sheet's `◦`, task rows on the sheet's `✓` and `○`, the blockquote behind its `▎` bar, the table as aligned columns over a rule and the `---` as a rule. The seven code tags each coloured by its kind with no fence row and no language tag on screen, and `Alt+H` taking the colour off and back on with every character unchanged. The long paragraphs breaking only between words. CJK, the flag, the family emoji, the keycaps and the skin tone each two cells wide with the rows below undrifted and the no-space line broken at thirty characters a row. `× failed: executor exited 1`, `? needs you: Deploy to staging now? (item 20261130T101500Z-1a2b3c4d)` and the fields panel rows `title         did the nightly build for the payments service fin…`, `messages      12` and `redacted      deploy-token`. `(empty reply)` for both replies with nothing to say and the blank rows kept under the whitespace reply. `exit=0` and a transcript of six messages from the last read.
 
 #### Test Execution
 > **Feature File:** [BOT-086](conversations/chat-fixture-transcripts-render.md)
@@ -869,7 +869,7 @@ Verify the first live conversation through the screen.
 #### Scenario Contract
 Prompt: `Talk to my bot for real from the screen, show me its answer, and show me the evidence that says which model it called.`
 
-Expected signals: the composer row `❯ Message pb-live` between its two grey rules, under the open-bot tab strip ` pb-live ×` on the pane's first row, which names the bot and its close mark and carries no count. The working line `<hh:mm>  ⠋ working <elapsed>` while the call is out, with an elapsed count that grows and the tab strip above it unchanged. The operator's turn, then one bot turn whose head row carries the clock time, two spaces and `pb-live` above a non-empty reply that opens on no mark, under that same tab strip, which takes no title from the conversation and counts no turn. `Second Ctrl+D quits` on the first exit key. `exit=0` on the transcript read with two messages whose `"role"` values are `human` then `bot`. `exit=0` on both state listings, with the identity folder inside each, and one `opencode-go/deepseek-v4.1-flash` line from the route search.
+Expected signals: the composer row `❯ Message pb-live` between its two grey rules, The working line ` ✻ Working… (<elapsed>)` while the call is out, with an elapsed count that grows. The operator's turn as the row ` ❯ Reply with one short sentence: what is a terminal UI?` that opens on the prompt mark, then one bot turn whose row opens on the round reply mark `●` above a non-empty reply. `Second Ctrl+D quits` on the first exit key. `exit=0` on the transcript read with two messages whose `"role"` values are `human` then `bot`. `exit=0` on both state listings, with the identity folder inside each, and one `opencode-go/deepseek-v4.1-flash` line from the route search.
 
 #### Test Execution
 > **Feature File:** [BOT-087](conversations/live-bot-first-conversation.md)
@@ -882,7 +882,7 @@ Verify a live bot draws a markdown reply, the follow-up carries the turn before 
 #### Scenario Contract
 Prompt: `Chat with my bot for real: ask it for three uses of a terminal UI as a markdown list with a bash example, ask which of those three is the most common, then drag over the code block to copy it.`
 
-Expected signals: the smoke send prints `· pb-live · working…`, the audit line and `pb-live › ` with one sentence, then `exit=0`. The screen opens with `pb-live ×` on the Chat pane's first row, the tab strip naming the open bot and its close mark only, and the composer in typing mode. The markdown reply draws the three items on the sheet's list glyph and its bash block's `export` and each double-quoted string in their code colours, the one plain block look across one `Alt+H` press and the colours back on the next. The follow-up reply names one of the three uses. The drag leaves `Copied N characters with pbcopy` on the status bar. `Second Ctrl+D quits`, then `exit=0` with `messages=6`, the grep printing `opencode-go/deepseek-v4.1-flash` and the `ls` showing the runs stayed in the world.
+Expected signals: the smoke send prints `· pb-live · working…`, the audit line and `pb-live › ` with one sentence, then `exit=0`. The screen opens on the bot page with the transcript on the first row and the composer in typing mode. The markdown reply draws the three items on the sheet's list glyph and its bash block's `export` and each double-quoted string in their code colours, the one plain block look across one `Alt+H` press and the colours back on the next. The follow-up reply names one of the three uses. The drag leaves `Copied N characters with pbcopy` on the first footer line. `Second Ctrl+D quits`, then `exit=0` with `messages=6`, the grep printing `opencode-go/deepseek-v4.1-flash` and the `ls` showing the runs stayed in the world.
 
 #### Test Execution
 > **Feature File:** [BOT-088](conversations/live-bot-multi-turn-markdown.md)
@@ -1160,7 +1160,7 @@ Expected signals: the first record's `actor` is the OS user, the foreign `--as` 
 
 ## 17. TERMINAL SCREEN (`BOT-043..BOT-045`, `BOT-059..BOT-076`, `BOT-090`, `BOT-094..BOT-095`, `BOT-100..BOT-104`, `BOT-120..BOT-130`, `BOT-182`, `BOT-185..BOT-194`, `BOT-199`)
 
-49 scenarios. BOT-043 to BOT-045 cover the `ui` refusal, the inbox pane keys and the drawn key set and run without a tty. BOT-059 to BOT-076 have an operator open `bots-ui` and press the keys: start-up, the welcome forms, the composer, the notice row, the open bots order, help and the command menu, the detail view, mono and ASCII, markdown, status signals, the mouse, selection and copy, links, small terminals and the phone sizes. BOT-090 checks that a long link costs one OSC 8 pair per row. BOT-094 and BOT-095 are the two real-window checks the operator runs, each with a headless part an agent runner can run, so a run with no display records the window turns `SKIP` and reports the frames it read. BOT-100 to BOT-104 cover the keys that take the operator to what needs them: the next-waiting key and the answer that leaves its receipt, the bots list in attention order with its click and keys, the unseen-run mark, the notice that names the item and the bar a question draws when it takes the whole window. BOT-120 checks the frame itself: the transcript on the first row, the input between two rules at the foot and the two footer lines under it, with no header line, no bots column, no tab row and no status bar, at two sizes and under mono and ASCII. BOT-121 folds the quiet Activity groups when the list outgrows the window and BOT-123 lists every defined bot with a never-run bot last. BOT-124 checks the reason a failed row names and the age a new run gives the done row, BOT-125 the no-motion switch and BOT-126 the quotes, task items, tables and rules a chat reply draws. BOT-128 checks the marker under a reply taller than the transcript, BOT-129 that a colour-scheme report the screen never asked for costs no key, BOT-130 the stop verb, the working row's progress and the count of what waits elsewhere, BOT-182 the verified release download of `bots ui --download` and BOT-185 the open-transcript chat look read headless from tmux in Claude Code's dark style: the ruled input, the two footer lines, the band behind your own line, no tab row at all, the icons and the ASCII stand-ins. BOT-186 checks that Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone and BOT-187 that the working line names the step the send's run reached beside the seconds. BOT-188 checks that plain `bots ui` draws in the current terminal, that a window opens only for a named terminal at a desktop and that a named terminal runs in place inside tmux, without a TTY, over SSH and inside a window it opened and BOT-189 the setup check's font row and its install after a yes. BOT-190 checks the health page `Alt+E` opens, with its calm line and the block a held bot gets and BOT-191 the focus reports that keep a run new and the bell quiet while the operator looks at the screen. BOT-192 checks the span a working run has worked and the `needs a look` of a dead run's leftover child, BOT-193 the command menu's `answer` entries for waiting questions and its first-letters match, BOT-194 the `a Ask why` key that opens Chat on a failed run with an unsent question and sets a typed draft aside and BOT-199 that the quarantine cause line takes priority over an earlier generic chat warning.
+49 scenarios. BOT-043 to BOT-045 cover the `ui` refusal, the inbox pane keys and the drawn key set and run without a tty. BOT-059 to BOT-076 have an operator open `bots-ui` and press the keys: start-up, the welcome forms, the composer, the notice row, the open bots order, help and the command menu, the detail view, mono and ASCII, markdown, status signals, the mouse, selection and copy, links, small terminals and the phone sizes. BOT-090 checks that a long link costs one OSC 8 pair per row. BOT-094 and BOT-095 are the two real-window checks the operator runs, each with a headless part an agent runner can run, so a run with no display records the window turns `SKIP` and reports the frames it read. BOT-100 to BOT-104 cover the keys that take the operator to what needs them: the next-waiting key and the answer that leaves its receipt, the bots list in attention order with its click and keys, the unseen-run mark, the notice that names the item and the foot of the conversation page with the list's own key row. BOT-120 checks the frame itself: the transcript on the first row, the input between two rules at the foot and the two footer lines under it, with no header line, no bots column, no tab row and no status bar, at two sizes and under mono and ASCII. BOT-121 folds the quiet Activity groups when the list outgrows the window and BOT-123 lists every defined bot with a never-run bot last. BOT-124 checks the reason a failed row names and the age a new run gives the done row, BOT-125 the no-motion switch and BOT-126 the quotes, task items, tables and rules a chat reply draws. BOT-128 checks the marker under a reply taller than the transcript, BOT-129 that a colour-scheme report the screen never asked for costs no key, BOT-130 the stop verb, the working row's progress and the count of what waits elsewhere, BOT-182 the verified release download of `bots ui --download` and BOT-185 the open-transcript chat look read headless from tmux in Claude Code's dark style: the ruled input, the two footer lines, the band behind your own line, no tab row at all, the icons and the ASCII stand-ins. BOT-186 checks that Esc stops the chat's own send, draws it as stopped by you and leaves another bot's run alone and BOT-187 that the working line names the step the send's run reached beside the seconds. BOT-188 checks that plain `bots ui` draws in the current terminal, that a window opens only for a named terminal at a desktop and that a named terminal runs in place inside tmux, without a TTY, over SSH and inside a window it opened and BOT-189 the setup check's font row and its install after a yes. BOT-190 checks the health page `Alt+E` opens, with its calm line and the block a held bot gets and BOT-191 the focus reports that keep a run new and the bell quiet while the operator looks at the screen. BOT-192 checks the span a working run has worked and the `needs a look` of a dead run's leftover child, BOT-193 the command menu's `answer` entries for waiting questions and its first-letters match, BOT-194 the `a Ask why` key that opens Chat on a failed run with an unsent question and sets a typed draft aside and BOT-199 that the quarantine cause line takes priority over an earlier generic chat warning.
 
 ### BOT-043 | The ui verb refuses a missing crate and a missing binary, and the crate is MIT and Apache-2.0
 
@@ -1248,7 +1248,7 @@ Verify a send out draws the working line and a refusal holds the composer.
 #### Scenario Contract
 Prompt: `Send my bot a slow question and show me it is working while it waits, then show me what the composer does once the bot is gone.`
 
-Expected signals: the working line draws the time, a spinner frame and `working` with the elapsed seconds while the composer's row reads `❯ Message pb-chat` and a second Enter sends nothing, the reply `done after a pause` lands after about eight seconds, the stored conversation holds both turns, and after the drop the refused send keeps the draft while the next poll's read is refused with the notice row reading `× pb-chat is not a bot in this repository. · Ctrl+P refresh` over `Pick another bot in the bots list, or run /bots:create.`, and the send's own line, `× bots: bot-unknown: pb-chat · Enter sends it again`, passes for the frame before that poll, and at rest the notice row reads `× pb-chat is not a bot in this repository. · r retry` while the composer reads `❯ bot-unknown: pb-chat` and no status bar draws on the conversation.
+Expected signals: the working line draws a star frame and `Working…` with the elapsed seconds in brackets while the composer's row reads `❯ Message pb-chat` and a second Enter sends nothing, the reply `done after a pause` lands after about eight seconds, the stored conversation holds both turns, and after the drop the refused send keeps the draft while the next poll's read is refused with the notice row reading `× pb-chat is not a bot in this repository. · Ctrl+P refresh` over `Pick another bot in the bots list, or run /bots:create.`, and the send's own line, `× bots: bot-unknown: pb-chat · Enter sends it again`, passes for the frame before that poll, and at rest the notice row reads `× pb-chat is not a bot in this repository. · r retry` while the composer reads `❯ bot-unknown: pb-chat` and no status bar draws on the conversation.
 
 #### Test Execution
 > **Feature File:** [BOT-062](terminal-screen/composer-held-and-sending.md)
@@ -1266,7 +1266,7 @@ Expected signals: the failed bot turn drawn under the mark `×` with a text begi
 #### Test Execution
 > **Feature File:** [BOT-063](terminal-screen/notice-row.md)
 
-### BOT-064 | Every open-bot tab key reaches its tab and a question opens on the bot's page
+### BOT-064 | Every switch key reaches its bot and a question opens on the bot's page
 
 #### Description
 Verify every switch key reaches its bot, that a waiting question opens on its bot's page and that `Esc` closes it without answering.
@@ -1274,7 +1274,7 @@ Verify every switch key reaches its bot, that a waiting question opens on its bo
 #### Scenario Contract
 Prompt: `Show me that every switch key reaches its bot, that the waiting question opens on the bot's page, and that the screen returns to the bot I was on.`
 
-Expected signals: the park prints `pb-ask › needs you: Ship the release notes now or wait for review? (item <item id>)` with `exit=5`. The screen opens with the question `QUESTION` over the page. No tab row draws: no row names the open bots above the transcript. `Tab` opens the bots list over the whole terminal, whose title row reads ` Bots · 2` with `? 1 needs you` at the right edge, whose `NEEDS YOU  1` heading holds the waiting bot, and the keys line under its rows reads ` ↑↓ move · Enter open · Esc close`. `Alt+J` walks the list to `pb-chat` as a preview and `Tab` closes the list on its page. `Ctrl+Right` from `pb-chat` wraps to `pb-ask` and `Ctrl+Left` wraps back. `Ctrl+N` shows the question with `Ship the release notes now or wait for review?`, `1  ship now`, `2  wait for review` and `3  Something else`. After `Esc` the question rests on the page as its head and its words with no reply line. The composer draft `Answer after the review` returns with `pb-ask` after switching away and back. The menu's `refresh` reads everything again, and the footer's first line names no age while the reading is under a minute old. `Ctrl+L` redraws the same frame. `Ctrl+W` closes the shown bot's open tab, and closing the last one leaves a page reading `No bot chosen.` with `Press Tab and pick one in the bots list.` under it. The inbox read holds one open item with a null answer.
+Expected signals: the park prints `pb-ask › needs you: Ship the release notes now or wait for review? (item <item id>)` with `exit=5`. The screen opens with the question standing as a screen in the place of the input, under one plain rule with no title word on it. No tab row draws: no row names the open bots above the transcript. `Tab` opens the bots list over the whole terminal, whose title row reads ` Bots · 2` with `? 1 needs you` at the right edge, whose `NEEDS YOU  1` heading holds the waiting bot, and the keys line under its rows reads ` ↑↓ move · Enter open · Esc close`. `Alt+J` walks the list to `pb-chat` as a preview and `Tab` closes the list and opens `pb-chat`'s page. `Ctrl+Right` from `pb-chat` wraps to `pb-ask` and `Ctrl+Left` wraps back. `Ctrl+N` shows the question with `Ship the release notes now or wait for review?`, `1  ship now`, `2  wait for review` and `3  Something else`. After `Esc` the question rests on the page as its head and its words with no reply line. The composer draft `Answer after the review` returns with `pb-ask` after switching away and back. The menu's `refresh` reads everything again, and the footer's first line names no age while the reading is under a minute old. `Ctrl+L` redraws the same frame. `Ctrl+W` closes the shown bot's open tab, and closing the last one leaves a page reading `No bot chosen.` with `Press Tab and pick one in the bots list.` under it. The inbox read holds one open item with a null answer.
 
 #### Test Execution
 > **Feature File:** [BOT-064](terminal-screen/tabs-and-navigation.md)
@@ -1287,7 +1287,7 @@ Verify the help panel lists the focused zone's keys and the command menu runs no
 #### Scenario Contract
 Prompt: `Show me the bots screen's help panel and command menu: the key list ? opens on the bot page and on the bots list, the menu / and Ctrl+P open with its filter and arrows, Esc cancelling a verb's confirm line before it runs, and Ctrl+C asking once before it quits.`
 
-Expected signals: the key list opening on the heading `Help` with the nine keys a person needs first and `All keys here` under them, its page rows `Enter Type`, `Ctrl+F Search`, `Home End Jump` and `/ Commands`, the `Typing a message` and `Command menu` headings reached by paging, the list's own keys holding `Tab Page`, `↑↓ Move` and `Enter Open` under `All keys here` and the bot page keys under ` The page`, ` Commands` with its entry count and the filter line ` /`, the same menu on Ctrl+P, the filter line ` /pau` with `1 of 1`, the line `Pause pb-chat?  Its schedule stops until you resume it` over `bots pause -- pb-chat`, its removal on Esc with the menu still open, `Second Ctrl+C quits` on the footer's first line once, and `screen exit=0` with no pause switch file and an empty `"messages"` array.
+Expected signals: the key list opening on the heading `Help` with the nine keys a person needs first and `All keys here` under them, its page rows `Enter Type`, `Ctrl+F Search`, `Home End Jump` and `/ Commands`, the `Typing a message` and `Command menu` headings reached by paging, the list's own keys holding `Tab Page`, `↑↓ Move` and `Enter Open` under `All keys here` and the bot page keys under ` The page`, the menu's entry rows under the input with the filter ` /` shown in the input row, the same menu on Ctrl+P, the input row ` ❯ /pau` with the one row `pause`, the confirm question `Pause pb-chat?  Its schedule stops until you resume it` drawing whole in the list's rows with `bots pause -- pb-chat` standing only in it, its removal on Esc with the menu still open, `Second Ctrl+C quits` on the footer's first line once, and `screen exit=0` with no pause switch file and an empty `"messages"` array.
 
 #### Test Execution
 > **Feature File:** [BOT-065](terminal-screen/help-and-command-menu.md)
@@ -1298,9 +1298,9 @@ Expected signals: the key list opening on the heading `Help` with the nine keys 
 Verify the menu's `fields` entry docks the conversation's fields and that `d` or `Esc` closes them.
 
 #### Scenario Contract
-Prompt: `Show me the menu opens the conversation's fields under the page, that d and Esc close them, and that d stays a letter everywhere else.`
+Prompt: `Show me the menu opens the conversation's fields over the input, that d and Esc close them, and that d stays a letter everywhere else.`
 
-Expected signals: the park printed `exit=5`, and the screen opens on `pb-ask`'s page with no tab row drawing. The bots list, opened with `Tab`, shows the `NEEDS YOU  1` heading with the `? pb-ask` row and its age. The pinned question card shows `? pb-ask asks` and the question. `Ctrl+P`, `fields` and `Enter` draw the `Detail` panel at the bottom of the page under the composer, with `conversation  pb-ask`, `default bot   pb-ask`, a `messages` field with the message count, a `last reply` field naming `pb-ask` and `needs you`, and an `answer in` field reading `the card, Ctrl+N`, with no status bar drawing on the conversation. `d` and `Esc` each close the panel and restore the frame before it. On the page `d` starts a message and opens no panel. At 92x12 the panel docks above the chat input and the input row stays visible. With no bot chosen, `d` leaves the context on the page. `screen exit=0`; and the inbox read holds one item whose `state` reads `open`.
+Expected signals: the park printed `exit=5`, and the screen opens on `pb-ask`'s page with no tab row drawing. The bots list, opened with `Tab`, shows the `NEEDS YOU  1` heading with the `? pb-ask` row and its age. The question opens by itself as a screen in the place of the input, its head reading `pb-ask asks` and the question. `Ctrl+P`, `fields` and `Enter` draw the `Detail` panel over the input at the foot of the page, with `conversation  pb-ask`, `default bot   pb-ask`, a `messages` field with the message count, a `last reply` field naming `pb-ask` and `needs you`, and an `answer in` field reading `the card, Ctrl+N`, with no status bar drawing on the conversation. `d` and `Esc` each close the panel and restore the frame before it. On the page `d` starts a message and opens no panel. At 92x12 the panel docks above the chat input and the input row stays visible. With no bot chosen, `d` leaves the context on the page. `screen exit=0`; and the inbox read holds one item whose `state` reads `open`.
 
 #### Test Execution
 > **Feature File:** [BOT-066](terminal-screen/detail-view.md)
@@ -1331,7 +1331,7 @@ Expected signals: the reply's first row reads `Everything` with no hash, its bul
 #### Test Execution
 > **Feature File:** [BOT-069](terminal-screen/markdown-and-code-rendering.md)
 
-### BOT-070 | The status bar, the bell and the terminal title
+### BOT-070 | The footer's first line, the bell and the terminal title
 
 #### Description
 Verify the footer's first line, the bell and the terminal title.
@@ -1352,7 +1352,7 @@ Verify the wheel moves one step at a time and the terminal keeps its own selecti
 #### Scenario Contract
 Prompt: `Let me scroll my chat and my lists with the wheel, one line at a time, and tell me how I still select and copy text with my terminal.`
 
-Expected signals: the transcript's bottom row naming `Jump to bottom` and `End` once it is scrolled, its top row counting the lines above the cut with `lines above` and `PgUp`, and every row between the two markers holding a line of the conversation. The draft still in the composer after the wheel. The focus mark `❯` walking the two `pb-chat` rows under the `DONE  2` heading in the bots list. The help panel's `Mouse` section with `wheel scroll` and the one native-select row this terminal uses. The `Commands` title's position and the focus mark `❯` moving one entry per notch. The terminal's own selection painted over the dragged cells with no `Copied` line on the footer's first line, and no `Mouse` section under `--no-mouse` or `TERM=dumb`.
+Expected signals: the transcript's bottom row naming `Jump to bottom` and `End` once it is scrolled, its top row counting the lines above the cut with `lines above` and `PgUp`, and every row between the two markers holding a line of the conversation. The draft still in the composer after the wheel. The focus mark `❯` walking the two `pb-chat` rows under the `DONE  2` heading in the bots list. The help panel's `Mouse` section with `wheel scroll` and the one native-select row this terminal uses. The selection band moving one entry per notch in the list under the input. The terminal's own selection painted over the dragged cells with no `Copied` line on the footer's first line, and no `Mouse` section under `--no-mouse` or `TERM=dumb`.
 
 #### Test Execution
 > **Feature File:** [BOT-071](terminal-screen/mouse-capture-and-wheel.md)
@@ -1365,12 +1365,12 @@ Verify every mouse click target answers where the pointer names it.
 #### Scenario Contract
 Prompt: `Show me every thing a mouse click does on the bot screen, and the clicks that do nothing.`
 
-Expected signals: a click on `pb-chat`'s line in the bots list shows it, and `b` opens no list and starts a message. With no bot chosen the page reads `No bot chosen.` and `Press Tab and pick one in the bots list.`, and no status bar draws for the `?`, `/ Ctrl+P` and `Tab` clicks. A click on the welcome block's heading gives the page the keys. The composer cell focuses at rest and places the caret while typing, so `hi` with a click and an `X` reads `hXi`. A bot's line in the list shows that bot, a quiet heading folds and opens its group, and the blank list row and a menu-open click change nothing. A click on `wait for review` chooses it, as `2` would, a second click there sends nothing, a press on `Send` that is let go elsewhere sends nothing and a click on `Send 2` sends it, so the page draws `✓ Sent "wait for review"` and the block's `--all` read names the item answered. The menu entry click opens `Pause pb-ask?  Its schedule stops until you resume it` over `bots pause -- pb-ask`. `Esc` closes the menu. The marker clicks jump to the top of the transcript and back to the newest entry. The waiting notice draws with no failed mark and no key, so a click on its row sends nothing. The refused send stands as a failed turn reading `× bots: bot-unknown: pb-gone` with `back in the input · Enter sends it again` at its right, no notice row says it a second time and `Enter` sends the kept line into the same refusal.
+Expected signals: a click on `pb-chat`'s line in the bots list closes the list and shows it, and `b` opens no list and starts a message. With no bot chosen the page reads `No bot chosen.` with `Press Tab and pick one in the bots list.` under it, and the `?`, `/ Ctrl+P` and `Tab` clicks open help, open the menu and open the bots list. A click on the ready welcome block's heading names nothing. The composer cell focuses at rest and places the caret while typing, so `hi` with a click and an `X` reads `hXi`. A bot's line closes the list and shows that bot, a quiet heading folds and opens its group while the list stays up, a blank row of the list names nothing, and a click outside the open menu closes the menu and nothing else. A click on `wait for review` chooses it, as `2` would, and sends nothing: the replies fold into one short send line with `Enter to send` and `Esc to change`. A click on the `Esc to change` words lets go and sends nothing, a press on the send line let go elsewhere sends nothing, and a click on the `Enter to send` words sends it, so the page draws `✓ Sent "wait for review"` and the block's `--all` read names the item answered. The menu entry click opens `Pause pb-ask?  Its schedule stops until you resume it` over `bots pause -- pb-ask`. `Esc` closes the menu. The marker clicks jump to the top of the transcript and back to the newest entry. The waiting notice draws with no failed mark and no key, so a click on its row sends nothing. The refused send stands as a failed turn reading `× bots: bot-unknown: pb-gone` with `back in the input · Enter sends it again` at its right, no notice row says it a second time and `Enter` sends the kept line into the same refusal.
 
 #### Test Execution
 > **Feature File:** [BOT-072](terminal-screen/mouse-click-targets.md)
 
-### BOT-073 | Every selection the body marks is copied, and the status bar names the path it took
+### BOT-073 | Every selection the body marks is copied, and the footer's first line names the path it took
 
 #### Description
 Verify every selection the body marks is copied, and the footer's first line names the path it took.
@@ -1378,7 +1378,7 @@ Verify every selection the body marks is copied, and the footer's first line nam
 #### Scenario Contract
 Prompt: `Show me selecting and copying text on the bot screen, every path a copy can take, and what the screen says when a copy fails.`
 
-Expected signals: the reversed cells, `Copied 9 characters with pbcopy`, `pbpaste` printing `stub done`, `Copied 4 characters with pbcopy` for the word, the same 9 for the line because a plain reply's row holds its text alone, `Copied 9 characters, sent with OSC 52`, `Copied 9 characters with pbcopy and tmux` with `tmux show-buffer` printing the text, `× Copy failed: pbcopy not found`, and no toast at all with nothing selected.
+Expected signals: the reversed cells, `Copied 9 characters with pbcopy`, `pbpaste` printing `stub done`, `Copied 4 characters with pbcopy` for the word, the same 9 for the line because the copy starts three cells in and leaves the reply mark's cells out, `Copied 9 characters, sent with OSC 52`, `Copied 9 characters with pbcopy and tmux` with `tmux show-buffer` printing the text, `× Copy failed: pbcopy not found`, and no toast at all with nothing selected.
 
 #### Test Execution
 > **Feature File:** [BOT-073](terminal-screen/selection-and-copy-paths.md)
@@ -1391,7 +1391,7 @@ Verify a modified click opens a reply's link and a missing opener says why.
 #### Scenario Contract
 Prompt: `Open the links in my bot's replies with a click, and tell me on the footer's first line why when nothing opens.`
 
-Expected signals: the reply row `Docs at https://example.com/docs and the file src/app.rs` under a head line with the time and `pb-chat`. The browser opening `https://example.com/docs` with no line on the footer after the modified click. No selection ink and no copy line after the plain click. The link drawn reversed as one word and a `Copied 24 characters with` line after the double-click. No toast after the file path click, and `Open failed: open not found` on macOS or `Open failed: xdg-open not found` elsewhere after the second launch.
+Expected signals: the reply row ` ● Docs at https://example.com/docs and the file src/app.rs` opening on the round reply mark, under a head row that stands empty. The browser opening `https://example.com/docs` with no line on the footer after the modified click. No selection ink and no copy line after the plain click. The link drawn reversed as one word and a `Copied 24 characters with` line after the double-click. No toast after the file path click, and `Open failed: open not found` on macOS or `Open failed: xdg-open not found` elsewhere after the second launch.
 
 #### Test Execution
 > **Feature File:** [BOT-074](terminal-screen/link-cmd-click.md)
@@ -1404,7 +1404,7 @@ Verify every size from the floor to a wide desktop draws its own frame.
 #### Scenario Contract
 Prompt: `Show me what my screen does when I shrink and grow the terminal, and that what I typed is still there afterwards.`
 
-Expected signals: `Too small · Ctrl+D Exit` alone at 23x8 and at 24x7. The conversation filling the whole terminal at 24x8, with no header line, no bots column and no status bar. The bots list opening over the whole terminal at 60x24 with `Tab`. No tab row drawing at 140, 55, 40 and 24 columns, the transcript opening on the first row at each. No header line on row 0: the transcript opens on the first row. The bots list over the whole terminal at 132x30, listing `pb-chat` under its heading, with no `▌` mark and no `┬` tee anywhere. The turns `resize check` and `stub done`, each under its own head line, near the top of the page with the empty rows under them at 140x40 and at 60x24. `❯ draft survives` in the composer after the resize round trip. `Second Ctrl+D quits and drops the unsent draft to pb-chat` on the footer's first line after the first `Ctrl+D`. The transcript read printing the sent line and `stub done` with `exit=0`.
+Expected signals: `Too small · Ctrl+D Exit` alone at 23x8 and at 24x7. The conversation filling the whole terminal at 24x8, with no header line, no bots column and no status bar. The bots list opening over the whole terminal at 60x24 with `Tab`. No tab row drawing at 140, 55, 40 and 24 columns, the transcript opening on the first row at each. No header line on row 0: the transcript opens on the first row. The bots list over the whole terminal at 132x30, listing `pb-chat` under its heading, with no `▌` mark and no `┬` tee anywhere. The turns `resize check` and `stub done`, each under its own head row that draws empty, near the top of the page with the empty rows under them at 140x40 and at 60x24. `❯ draft survives` in the composer after the resize round trip. `Second Ctrl+D quits and drops the unsent draft to pb-chat` on the footer's first line after the first `Ctrl+D`. The transcript read printing the sent line and `stub done` with `exit=0`.
 
 #### Test Execution
 > **Feature File:** [BOT-075](terminal-screen/short-and-narrow-terminals.md)
@@ -1417,7 +1417,7 @@ Verify that the bots list opens over the whole terminal at phone sizes and that 
 #### Scenario Contract
 Prompt: `Show me my screen the way a phone sees it, and let me answer the waiting question there with a number or a tap.`
 
-Expected signals: at 46x36 the launch frame is the conversation filling the whole terminal, and `Tab` opens the bots list over it. After `Enter` on `pb-ask` the question opens by itself under the title `QUESTION` with `1  ship now`, `2  wait for review` and `3  Something else`. A number or a click chooses a reply and the status bar leads with `Enter Send` and its number, without sending. At 92x12 the question stands on the page with no bots panel beside it. At 40x24 and 24x24 the question opens by itself again each time the page comes back. `Enter` at 24x24 sends and leaves a receipt. At 92x12 a chat read failure reads `× pb-chat is not a bot in this repository.` on the notice row. The JSON inbox reads the item `answered` with `wait for review`.
+Expected signals: at 46x36 the launch frame is the conversation filling the whole terminal, and `Tab` opens the bots list over it. After `Enter` on `pb-ask` its question opens by itself as a screen in the place of the input, under one plain rule with no title word on it, with `1  ship now`, `2  wait for review` and `3  Something else`. A number or a click chooses a reply and the replies fold into one short send line that reads `Enter to send` with `Esc to change`, without sending. At 92x12 the question takes the whole window. At 40x24 and 24x24 the question opens by itself again each time the page comes back. `Enter` at 24x24 sends and leaves a receipt. At 92x12 a chat read failure reads `× pb-chat is not a bot in this repository.` on the notice row. The JSON inbox reads the item `answered` with `wait for review`.
 
 #### Test Execution
 > **Feature File:** [BOT-076](terminal-screen/phone-grid.md)
@@ -1441,9 +1441,9 @@ Expected signals: the six link rows draw whole in the transcript; the count prin
 Verify the desktop-grade look reads in a real terminal window at the desktop size and both phone grids.
 
 #### Scenario Contract
-Prompt: `Show me the look in my own terminal window, so I can see the raised panels and the colours for myself, and prove the phone sizes still draw right without opening a window at all.`
+Prompt: `Show me the look in my own terminal window, so I can see the bands and the colours for myself, and prove the phone sizes still draw right without opening a window at all.`
 
-Expected signals: `140` and `40` from `tput`. The composer standing on the page between two grey rules that name no bot, with its row reading `❯ Message pb-chat`. The grey band behind your own line, with no bots panel beside the page and no open-bot tab row. A grey block from the 24-bit probe with `TERM_PROGRAM` and `COLORTERM` printed beside it. Ten fast key presses and a chat scroll with no torn frame and no `?2026`. At 46x36 the page fills the whole terminal with its transcript and composer, and `Tab` opens the bots list over it. At 92x12 the composer is one bare row. The operator's one line naming the display, the terminal and its version, `TERM_PROGRAM`, true colour, mode 2026 and the date.
+Expected signals: `140` and `40` from `tput`. The composer standing on the page between two grey rules that name no bot, with its row reading `❯ Message pb-chat`. The grey band behind your own line, with no bots panel beside the page and no open-bot tab row. A grey block from the 24-bit probe with `TERM_PROGRAM` and `COLORTERM` printed beside it. Ten fast key presses and a chat scroll with no torn frame and no `?2026`. At 46x36 the page fills the whole terminal with its transcript and composer, and `Tab` opens the bots list over it. At 92x12 the composer keeps its frame, the input standing between two rules whatever the height. The operator's one line naming the display, the terminal and its version, `TERM_PROGRAM`, true colour, mode 2026 and the date.
 
 #### Test Execution
 > **Feature File:** [BOT-094](terminal-screen/real-window-look.md)
@@ -1469,12 +1469,12 @@ Verify `Ctrl+N` opens the oldest waiting question from the bot page and wraps, a
 #### Scenario Contract
 Prompt: `Take me to the next thing that needs me, and after I answer it take me to the one after.`
 
-Expected signals: both parks print `exit=5`. The first `Ctrl+N` shows the question card on the page of `pb-ask-a`. The second names `pb-ask-b` and the third names `pb-ask-a` again. The `half` words follow `pb-ask-a` when the card moves or closes. Once the first `Enter` sends, the count of what waits on the footer's first line changes from two to one before the answer returns. After the first answer lands the card is closed and the talk shows the answered row, then the next `Ctrl+N` opens the `pb-ask-b` card. After the second `Enter` sends the second answer, the count on the footer's first line goes and the next `Ctrl+N` reads `nothing waits on you` there. The closing inbox read lists no open item.
+Expected signals: both parks print `exit=5`. The first `Ctrl+N` shows the question of `pb-ask-a` as a screen in the place of the input on its page. The second names `pb-ask-b` and the third names `pb-ask-a` again. The `half` words follow `pb-ask-a` when the question moves or closes. Once the first `Enter` sends, the count of what waits on the footer's first line changes from two to one before the answer returns. After the first answer lands the question is closed and the talk shows the answered row, then the next `Ctrl+N` opens the `pb-ask-b` question. After the second `Enter` sends the second answer, the count on the footer's first line goes and the next `Ctrl+N` reads `nothing waits on you` there. The closing inbox read lists no open item.
 
 #### Test Execution
 > **Feature File:** [BOT-100](terminal-screen/next-waiting-and-advance.md)
 
-### BOT-101 | The bots column puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
+### BOT-101 | The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots
 
 #### Description
 Verify the bots list sorts by attention and that a click on a bot line and `Alt+J` and `Alt+K` switch the shown bot.
@@ -1513,15 +1513,15 @@ Expected signals: the park prints `exit=5` and the failing run a non-zero exit; 
 #### Test Execution
 > **Feature File:** [BOT-103](terminal-screen/notices-by-item.md)
 
-### BOT-104 | The footer leads with the key that acts where the keys are
+### BOT-104 | The conversation foot draws two quiet lines, and the bots list names its own keys
 
 #### Description
-Verify the conversation page draws no status bar, that a question taking the whole window draws one that leads with the key that acts and shortens a hint before it drops one, and that no `Ctrl+C Exit` draws.
+Verify the conversation page draws no key legend bar, that its foot is the input between two rules with two quiet footer lines under them, and that the bots list layer names its keys on the row under its last group.
 
 #### Scenario Contract
-Prompt: `Show me on the screen what Enter does on the row I am on.`
+Prompt: `Show me what the foot of the conversation says, and what keys the bots list names.`
 
-Expected signals: the park prints `exit=5`. The page at rest draws no status bar: the input stands between two rules with the two quiet footer lines under it. The keys line under the bots list's rows reads ` ↑↓ move · Enter open · Esc close`. A question that takes the whole window draws the bar, which starts `ANSWER    1-3 Choose    Esc Later`, and no `Ctrl+C Exit` draws.
+Expected signals: the park prints `exit=5`. At both sizes the input stands between two full-width rules with two quiet footer lines under them, and no header line, tab row or key legend bar draws. The list's key row reads ` ↑↓ move · Enter open · Esc close` under its last group. With the question parked the list's title row reads ` Bots · 1` with `? 1 needs you` at its right edge, and `Esc` closes the list and gives the draft back. No `Ctrl+C Exit` is drawn on the page.
 
 #### Test Execution
 > **Feature File:** [BOT-104](terminal-screen/footer-row-action.md)
@@ -1529,12 +1529,12 @@ Expected signals: the park prints `exit=5`. The page at rest draws no status bar
 ### BOT-120 | The conversation draws over the whole terminal and the bots list opens over it
 
 #### Description
-Verify the conversation draws the whole terminal: the transcript on the first row, the input between two rules at the foot and two footer lines under it, with no header line, no bots column, no tab row and no status bar.
+Verify the conversation draws the whole terminal: the transcript opening on a blank row 0 with the day line under it, the input between two rules at the foot and two footer lines under it, with no header line, no bots column, no tab row and no status bar.
 
 #### Scenario Contract
 Prompt: `Show me the screen's frame: where the transcript, the input and the footer stand, and that no tabs, panel or key bar draw.`
 
-Expected signals: the park prints `exit=5`. Row 0 opens the transcript, with no header line above it and no ` BOTS` word. The input stands between two full-width rules at the foot, and the two quiet footer lines stand under it. No bots column, no title row, no schedule line and no tab row draw on the page. The open question card titled `PERMISSION` with `pb-ask asks`, `Ship the pane notes?` and its numbered replies stands on the page. The footer's first line names the repository folder, the branch and the shown bot, and its second line the last run's tokens and the model. At 80x24 the conversation still fills the whole terminal, with no panel beside it and no tab row. The card's replies are `1  Yes`, a second one that starts `2  Asks every time` and `3  No, and tell pb-ask what to do instead`. The first `Ctrl+D` draws `Second Ctrl+D quits` on the footer's first line. Under `--ascii` the rules draw `-`, with no byte at or above 0x80.
+Expected signals: the park prints `exit=5`. Row 0 is blank and the day line follows it, with no header line above it and no ` BOTS` word. The input stands between two full-width rules at the foot, and the two quiet footer lines stand under it. No bots column, no title row, no schedule line and no tab row draw on the page. The open question stands as a screen in the place of the input, under one plain rule with no title word on it, with `pb-ask asks`, `Ship the pane notes?` and its numbered replies. The footer's first line names the repository folder, the branch and the shown bot, and its second line the last run's tokens and the model. At 80x24 the conversation still fills the whole terminal, with no panel beside it and no tab row. The replies are `1  Yes`, `2  No` and `3  Something else`, and no status bar names them. The first `Ctrl+D` draws `Second Ctrl+D quits` on the footer's first line. Under `--ascii` the rules draw `-`, with no byte at or above 0x80.
 
 #### Test Execution
 > **Feature File:** [BOT-120](terminal-screen/crisp-panes.md)
@@ -1552,7 +1552,7 @@ Expected signals: the park prints `exit=5` and each finishing run `exit=0`. At 8
 #### Test Execution
 > **Feature File:** [BOT-121](terminal-screen/activity-fold.md)
 
-### BOT-123 | The bots column lists every defined bot and a bot that never ran stands last
+### BOT-123 | The bots list lists every defined bot and a bot that never ran stands last
 
 #### Description
 Verify the bots list lists every defined bot and a bot that never ran stands last.
@@ -1586,7 +1586,7 @@ Verify the no-motion switch holds the working mark still.
 #### Scenario Contract
 Prompt: `Stop the working spinner from animating.`
 
-Expected signals: under `--no-motion` both reads of the working line start `<hh:mm>  ◐ working`. Under `BOTS_NO_MOTION=1` the same. With neither the two reads show different spinner frames before `working <n>s`, from `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏`.
+Expected signals: under `--no-motion` both reads of the working line start ` ✻ Working…`. Under `BOTS_NO_MOTION=1` the same. With neither the two reads show different star frames before `Working… (<n>s)`, from `✻ ✽ ✶ ✢`.
 
 #### Test Execution
 > **Feature File:** [BOT-125](terminal-screen/no-motion.md)
@@ -1612,7 +1612,7 @@ Verify a reply taller than the transcript shows its end and counts the lines abo
 #### Scenario Contract
 Prompt: `Show me when a long reply does not fit on screen.`
 
-Expected signals: After the reply lands the transcript shows `tall line 40` and not `tall line 01`. Its first row reads `↑ <n> lines above · PgUp · tall one`. After `Ctrl+O` and `Home` the viewer shows `tall line 01`, and after `End` it shows `tall line 40`. A short reply sent next shows whole and no row reads `more lines`.
+Expected signals: After the reply lands the transcript shows `tall line 40` and not `tall line 01`. Its first row reads `↑ <n> lines above · PgUp · tall one`. After `/transcript` and `Home` the viewer shows `tall line 01`, and after `End` it shows `tall line 40`. A short reply sent next shows whole and no row reads `more lines`.
 
 #### Test Execution
 > **Feature File:** [BOT-128](terminal-screen/more-below-marker.md)
@@ -1638,7 +1638,7 @@ Verify the command menu stops a run, a working row says what it is doing, and wa
 #### Scenario Contract
 Prompt: `Stop my slow bot from the screen and show me what it is doing and what waits in my other repositories.`
 
-Expected signals: `pb-slow` stands under the `WORKING  1` heading with `◐` and its age. The page reads `◐ working <n>s` with the last event under it. The bots list holds the other repository under `ELSEWHERE  1`, and no header line draws on the conversation. The command menu lists `stop` right after `run`, and with `stop` armed its last line reads `bots stop -- pb-slow`. `Enter` asks `Stop pb-slow?  Its run at work ends` over that command, and the confirm line names `Enter Yes`. After the second `Enter` the run leaves `WORKING` and lands under `FAILED` as `⊘ pb-slow` with `Stopped by you`, where the runtime records the reason `stopped-by-operator` (BOT-145).
+Expected signals: `pb-slow` stands under the `WORKING  1` heading with `◐` and its age. The page's working line reads ` ✻ Working… (<n>s)` with `Ctrl+T Steps` at its right edge once the page read names the run. The bots list holds the other repository under `ELSEWHERE  1`, and no header line draws on the conversation. The command menu lists `stop` right after `run`, and with `stop` armed its last line reads `bots stop -- pb-slow`. `Enter` asks `Stop pb-slow?  Its run at work ends` over that command, and the confirm line names `Enter Yes`. After the second `Enter` the run leaves `WORKING` and lands under `FAILED` as `⊘ pb-slow` with `Stopped by you`, where the runtime records the reason `stopped-by-operator` (BOT-145).
 
 #### Test Execution
 > **Feature File:** [BOT-130](terminal-screen/run-progress-elsewhere-and-stop.md)
@@ -1665,7 +1665,7 @@ Verify the bot page draws in Claude Code's dark look with no box, your line on a
 #### Scenario Contract
 Prompt: `Show me the chat screen and prove it looks like Claude Code: no boxes, a ruled input and two quiet footer lines.`
 
-Expected signals: at 132x30 the row holding `hello look` opens on a blank mark and carries the band's background escape, the row holding the reply opens on no mark at all, the input stands between two plain rules that name no bot, no header line opens on `BOTS` and no key row draws, no row holds a message count, and no row holds `┌`, `└`, `╭` or `╰`. No row carries a mode chip, and two rows carry the band of your turn. At 80x24 no header line reads ` BOTS` and no key row holds hints. A ten-line draft leaves the input's top edge reading `↑ 4 more lines`. Under `--nerd-font` the frame holds no private-use code point. Under `--ascii` the input's row reads `> Message pb-look` under a rule of `-` and both transcript rows still open on a blank.
+Expected signals: at 132x30 the row holding `hello look` opens on the prompt mark ` ❯ ` and carries the band's background escape, the row holding the reply opens on the round reply mark ` ● `, the input stands between two plain rules that name no bot, no header line opens on `BOTS` and no key row draws, no row holds a message count, and no row holds `┌`, `└`, `╭` or `╰`. No row carries a mode chip, and one row carries the band of your turn. At 80x24 no header line reads ` BOTS` and no key row holds hints. A ten-line draft leaves the input's top edge reading `↑ 4 more lines`. Under `--nerd-font` the frame holds no private-use code point. Under `--ascii` the input's row reads `> Message pb-look` under a rule of `-` and the row holding `hello look` opening on the prompt stand-in ` > ` and the row holding the reply on the reply stand-in ` = `.
 
 #### Test Execution
 > **Feature File:** [BOT-185](terminal-screen/claude-code-look.md)
@@ -1673,12 +1673,12 @@ Expected signals: at 132x30 the row holding `hello look` opens on a blank mark a
 ### BOT-186 | Ctrl+C and Enter stop the chat's own send, draw it as stopped by you and leave another bot's run alone
 
 #### Description
-Verify `Ctrl+C` on a chat send that is out asks first and `Enter` stops that send's run, the working line reads `stopping`, the turn reads `stopped by you` behind the stopped mark, the line does not come back into the input, the run record says `stopped-by-operator` and another bot's run goes on.
+Verify `Ctrl+C` on a chat send that is out asks first and `Enter` stops that send's run, the working line reads `Stopping…`, the turn reads `stopped by you` behind the stopped mark, the line does not come back into the input, the run record says `stopped-by-operator` and another bot's run goes on.
 
 #### Scenario Contract
 Prompt: `Stop the bot's answer while it is still working and show me it stopped only that run.`
 
-Expected signals: before the stop the working line reads `working` with its seconds, and the conversation draws no status bar. After `Ctrl+C` the line asks `Stop pb-stop? This ends its run.` and the confirm line offers `Enter` for yes and `Esc` for no. After `Enter` the line reads `stopping`. A row then reads `⊘ stopped by you`, and no row holds `failed: stopped-by-operator`. Once the send returns, the input row reads `Message pb-stop`, no status bar draws, and the stopped turn is still drawn. `bots status` prints `stopped-by-operator` on the `pb-stop` row. In the stub variant `other run alive: yes`.
+Expected signals: before the stop the working line reads `Working…` with its seconds in brackets, and the conversation draws no status bar. After `Ctrl+C` the line asks `Stop pb-stop? This ends its run.` and the confirm line offers `Enter` for yes and `Esc` for no. After `Enter` the line reads `Stopping…`. A row then reads `⊘ stopped by you`, and no row holds `failed: stopped-by-operator`. Once the send returns, the input row reads `Message pb-stop`, no status bar draws, and the stopped turn is still drawn. `bots status` prints `stopped-by-operator` on the `pb-stop` row. In the stub variant `other run alive: yes`.
 
 #### Test Execution
 > **Feature File:** [BOT-186](terminal-screen/chat-stop-send.md)
@@ -1686,12 +1686,12 @@ Expected signals: before the stop the working line reads `working` with its seco
 ### BOT-187 | The chat's working line counts its run and leaves nothing of the progress behind
 
 #### Description
-Verify the working line reads the time, a moving mark and `working` with the seconds while a send is out, that it leads to the steps with `Ctrl+T` once the page knows the run, and that no progress line reaches a notice or the transcript.
+Verify the working line reads a moving star and `Working…` with the seconds in brackets while a send is out, that it leads to the steps with `Ctrl+T` once the page knows the run, and that no progress line reaches a notice or the transcript.
 
 #### Scenario Contract
 Prompt: `Show me what the bot is doing while it works on my message.`
 
-Expected signals: every working row read matches `<hh:mm>  <mark> working <n>s`, with `Ctrl+T Steps` at its right edge once the page knows the run, and the seconds never go down. In the final frame a row holds the reply, and `progress rows: 0`.
+Expected signals: every working row read starts on one blank, a star frame and `Working… (<n>s)`, with no clock in front and no step count, `Ctrl+T Steps` at its right edge once the page knows the run, and the seconds never go down. In the final frame a row holds the reply, and `progress rows: 0`.
 
 #### Test Execution
 > **Feature File:** [BOT-187](terminal-screen/chat-send-progress.md)
@@ -1768,12 +1768,12 @@ Expected signals: the bots list opens under its ` Bots · 2` title row with the 
 ### BOT-193 | The command menu offers each waiting question as an answer entry and finds a key by its first letters
 
 #### Description
-Verify a waiting item draws in the command menu as `answer` beside `<bot>: <question>`, after the commands and before the keys, that choosing the entry lands on the question card `Ctrl+N` opens with nothing sent, and that typing `nw` lists the answer above `Ctrl+N Next question`, whose matched letters draw bold, with `Enter` armed only once an arrow picks the row.
+Verify a waiting item draws in the command menu as `answer` beside `<bot>: <question>`, after the commands and before the keys, that choosing the entry lands on the question `Ctrl+N` opens with nothing sent, and that typing `nw` lists the answer above `Ctrl+N Next question`, whose matched letters draw bold, with `Enter` armed only once an arrow picks the row.
 
 #### Scenario Contract
 Prompt: `Show me which question my bot is waiting on, and let me pick it from the command menu instead of pressing Ctrl+N until I reach it.`
 
-Expected signals: the `answer` row reads `pb-digest: Can you unquote it?`, standing among the command rows ahead of the key rows, with `? Help` carrying `Open this list of keys for what you are on`. `/answer` leaves `answer` armed on the first row. `Enter` opens the question card on `pb-digest`'s page with the title `QUESTION`, `pb-digest asks`, the question `Can you unquote it?` and the rows `1  Yes`, `2  No` and `3  Something else`, with the footer naming `Esc Later` and no `Enter` while nothing is chosen, and the bots list's `NEEDS YOU  1` heading counts the item. `Ctrl+N` opens the same prompt and the inbox line still starts `open`. `/nq` lists `answer` above `Ctrl+N Next question` with `1 of 2`, the `N` of `Next` and the `q` of `question` opening `\x1b[1m`, and `Enter` changes nothing. Two `Down` presses mark `Ctrl+N Next question` under `2 of 2`, and `Enter` opens the same prompt.
+Expected signals: the `answer` row reads `pb-digest: Can you unquote it?`, standing among the command rows ahead of the key rows, with `? Help` carrying `Open this list of keys for what you are on`. `/answer` leaves `answer` armed on the first row. `Enter` opens the question on `pb-digest`'s page as a screen in the place of the input, under one plain rule with no title word on it, with `pb-digest asks`, the question `Can you unquote it?` and the rows `1  Yes`, `2  No` and `3  Something else`, with the page's two quiet footer lines under the screen and no `Enter` sending while nothing is chosen, and the bots list's `NEEDS YOU  1` heading counts the item. `Ctrl+N` opens the same prompt and the inbox line still starts `open`. `/nq` lists `answer` above `Ctrl+N Next question` under the input row ` ❯ /nq`, the `N` of `Next` and the `q` of `question` opening `\x1b[1m`, and `Enter` changes nothing. Two `Down` presses mark `Ctrl+N Next question` on the second row, and `Enter` opens the same prompt.
 
 #### Test Execution
 > **Feature File:** [BOT-193](terminal-screen/menu-answer-entries-and-initials.md)
@@ -2239,7 +2239,7 @@ Expected signals: a `working` row with `reason leftover-child`, a second run ref
 
 ## 25. BOT IDENTITY (`BOT-160..BOT-167`, `BOT-170..BOT-179`)
 
-Eighteen scenarios on who a bot is and what its sessions are called: a conversation named by its first message and renamed by the operator, the title that goes with a reset or a delete, the cut and the secret scan on a title, an alias that addresses a bot and is shown in its replies, the checker's alias uniqueness and the alias in the status payload, an alias addressed from a Telegram chat, the per-bot `AGENTS.md` before the body in every chat, and the approval and size bound that guard it. BOT-170 to BOT-179 carry the same names onto the terminal screen: the bots column and its tiles, the list rows and detail heads, the Chat pane title, the command menu's conversation entries, a hostile title, the rename from the menu and its refusals, the at-sign bot names, and two scripted conversations. Each runs once with the stub executor and once with `VARIANT=external` on pi DeepSeek V4.1 Flash, and every chat-facing one carries a scripted test conversation.
+Eighteen scenarios on who a bot is and what its sessions are called: a conversation named by its first message and renamed by the operator, the title that goes with a reset or a delete, the cut and the secret scan on a title, an alias that addresses a bot and is shown in its replies, the checker's alias uniqueness and the alias in the status payload, an alias addressed from a Telegram chat, the per-bot `AGENTS.md` before the body in every chat, and the approval and size bound that guard it. BOT-170 to BOT-179 carry the same names onto the terminal screen: the bots list and its rows, the detail heads, the first footer line, the command menu's conversation entries, a hostile title, the rename from the menu and its refusals, the at-sign bot names, and two scripted conversations. Each runs once with the stub executor and once with `VARIANT=external` on pi DeepSeek V4.1 Flash, and every chat-facing one carries a scripted test conversation.
 
 ### BOT-160 | A conversation is named by its first message and renamed by the operator
 
@@ -2345,41 +2345,41 @@ Expected signals: `pb-chat › failed: definition-drifted` with exit 1, a reply 
 #### Test Execution
 > **Feature File:** [BOT-167](bot-identity/agents-md-approval-and-bounds.md)
 
-### BOT-170 | The bots column names a bot by its alias
+### BOT-170 | The bots list names a bot by its alias
 
 #### Description
-Verify the bots column names each bot by its alias, with a bot that has none keeping its id.
+Verify the bots list names each bot by its alias, with a bot that has none keeping its id.
 
 #### Scenario Contract
-Prompt: `Show my bots by the nicknames I gave them in the bots column.`
+Prompt: `Show my bots by the nicknames I gave them in the bots list.`
 
-Expected signals: column lines `helper`, `hal` and `pb-plain`, and, once the first bot's page is opened, a welcome block reading `helper · 3 bots ready` with `No run yet` under it.
+Expected signals: bots list rows `helper`, `hal` and `pb-plain` when the list opens over the terminal.
 
 #### Test Execution
 > **Feature File:** [BOT-170](bot-identity/screen-alias-bots-column.md)
 
-### BOT-171 | The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id
+### BOT-171 | The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id
 
 #### Description
-Verify the bots panel row, the waiting question, the finished-run line and the Chat ask row draw the alias, and the `Detail` panel's `default bot` field reads the alias with the id.
+Verify the bots list row, the waiting question, the first footer line's finished-run note and the Chat ask row draw the alias, and the `Detail` panel's `default bot` field reads the alias with the id.
 
 #### Scenario Contract
-Prompt: `Use the nicknames on the bots panel and the question card too.`
+Prompt: `Use the nicknames on the bots list and the open question too.`
 
-Expected signals: a status bar line ` helper done`, a bots panel row `helper`, a `Detail` panel `default bot` field reading `helper (pb-chat)`, a confirm line `Send bots pause to helper (pb-chat)?`, and in the stub variant a `NEEDS YOU  1` heading over an `asker` row.
+Expected signals: a first footer line ` helper done`, a bots list row `helper`, a `Detail` panel `default bot` field reading `helper (pb-chat)`, a confirm line `Send bots pause to helper (pb-chat)?`, and in the stub variant a `NEEDS YOU  1` heading over an `asker` row.
 
 #### Test Execution
 > **Feature File:** [BOT-171](bot-identity/screen-alias-rows-and-notices.md)
 
-### BOT-172 | The Chat pane names its bot by alias and its conversation by title
+### BOT-172 | The Chat page names its bot by alias and its conversation by title
 
 #### Description
-Verify the Chat pane title reads the alias and the conversation title, the turns and composer name the alias, and the fields keep the id.
+Verify the first footer line names the bot's alias, the detail fields name the conversation's title and keep the id beside it, and the composer names the alias while no turn row carries a clock time or a speaker name.
 
 #### Scenario Contract
-Prompt: `Show which bot and which session I am in at the top of the chat.`
+Prompt: `Show which bot and which session I am in on the chat page.`
 
-Expected signals: the pane title the tab strip ` helper × `, a bot turn head line reading `<time>  helper`, the composer row `❯ Message helper`, and fields `title` and `default bot  helper (pb-chat)`.
+Expected signals: the first footer line naming `helper`, no turn row carrying a clock time or a speaker name (every message on the page is addressed to the shown bot, so each head row draws empty and the turns open on their marks, ` ❯ ` for the operator and ` ● ` for the reply), the composer row `❯ Message helper`, and fields `title` and `default bot  helper (pb-chat)`.
 
 #### Test Execution
 > **Feature File:** [BOT-172](bot-identity/screen-chat-alias-and-title.md)
@@ -2418,7 +2418,7 @@ Verify the command menu's `rename` entry opens a title prompt, `Enter` renames t
 #### Scenario Contract
 Prompt: `Let me rename this chat from the screen.`
 
-Expected signals: the menu row `rename  rename the conversation on screen`, a `title:` prompt row, `Renamed to Release notes`, the fields panel's `title` row reading `Release notes`, `title: Paste notes_` after a paste, the page still on `helper` after a click on `hal`, and a list line ending `  Release notes`.
+Expected signals: the menu row `rename  rename the conversation on screen`, a `title:` prompt row, `Renamed to Release notes`, the fields panel's `title` row reading `Release notes`, `title: Paste notes_` after a paste, the page still on `helper` after `Tab` and a click while the prompt holds the keys, and a list line ending `  Release notes`.
 
 #### Test Execution
 > **Feature File:** [BOT-175](bot-identity/screen-rename-key.md)
@@ -2452,12 +2452,12 @@ Expected signals: `@helper` and `@hal` ahead of `hello.txt`, `@helper` in the dr
 ### BOT-178 | A scripted conversation addresses bots by alias and id from the screen
 
 #### Description
-Verify through a scripted three-line conversation that `@<alias>` and `@<id>` reach the addressed bot under its alias and an unknown address is refused.
+Verify through a scripted three-line conversation that `@<alias>` and `@<id>` reach the addressed bot and draw on its page, and that an unknown address is refused.
 
 #### Scenario Contract
 Prompt: `Let me talk to another bot by its nickname from the chat screen.`
 
-Expected signals: two operator heads reading `<time>  You` and two reply heads reading `<time>  hal`, `bots: bot-unknown: nobody` on the notice row, and two records naming `pb-hal`.
+Expected signals: after each addressed send the page still shows `pb-chat` reading its own conversation and neither the line nor the reply draws on it, the read taking every turn that names another bot off the page; the addressed turns draw on `pb-hal`'s page under the conversation named `pb-chat`, every head row drawing empty there as on `pb-chat`'s page, so no row reads `You` or `hal` and no head row carries a clock time; the unknown address stands as a failed turn reading `× bots: bot-unknown: nobody` with `back in the input · Enter sends it again`, no notice row saying it a second time, and the line back in the draft; and the transcript read names `pb-hal` on both addressed lines and both replies.
 
 #### Test Execution
 > **Feature File:** [BOT-178](bot-identity/screen-alias-test-conversation.md)
@@ -2614,8 +2614,8 @@ The runtime's vitest suite covers the same behavior with stubbed hosts. These sc
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/cli_client.rs` | The client and the stub binary | BOT-043 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/answer_flow.rs` | The inbox pane keys | BOT-044 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/render_keys.rs` | The drawn key set | BOT-045 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes.rs` | The four tabs | BOT-045 |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | The health page's blocks, its down-listener lines, its calm line and the calm words it shares with the bots column, an older payload and its printable text | BOT-190 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/panes.rs` | The frame's bands, the header line on the views that keep it, the composer between two rules and the first-run page | BOT-045 |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/health.rs` | The health page's blocks, its down-listener lines, its calm line and the calm words it shares with the bots list, an older payload and its printable text | BOT-190 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/end_to_end.rs` | The bell that waits for the terminal to lose focus | BOT-191 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/activity_row.rs` | The working row's age cell | BOT-192 |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/update/attention_tests.rs` | The menu's `answer` entries oldest first and the landing `Alt+N` gives. The failed-run question, its bot and the set-aside draft | BOT-193, BOT-194 |
@@ -2733,7 +2733,7 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-101 | The bots list puts the bot that needs you first, and a click or Alt+J and Alt+K switch bots | Terminal Screen | [BOT-101](terminal-screen/bots-column-attention-order.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-102 | A run that ends while you look elsewhere is marked new until you look at its bot | Terminal Screen | [BOT-102](terminal-screen/unseen-run-mark.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-103 | A notice names the bot and the question that waits, and a failed run posts its own under --bell-failed | Terminal Screen | [BOT-103](terminal-screen/notices-by-item.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
-| BOT-104 | No status bar on the conversation, and a full-window question draws one that leads with the acting key | Terminal Screen | [BOT-104](terminal-screen/footer-row-action.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
+| BOT-104 | The conversation foot draws two quiet lines, and the bots list names its own keys | Terminal Screen | [BOT-104](terminal-screen/footer-row-action.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-105 | A markdown link in a reply draws its text and then its target, and the target opens | Conversations | [BOT-105](conversations/chat-markdown-links.md) | [terminal-screen](../feature-catalog/terminal-screen/terminal-screen.md) |
 | BOT-110 | A Telegram chat follows its own conversation across three turns | Conversations | [BOT-110](conversations/telegram-chat-follows-its-history.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
 | BOT-111 | A Slack chat follows its own conversation across three turns | Conversations | [BOT-111](conversations/slack-chat-follows-its-history.md) | [bot-conversations](../feature-catalog/conversations/bot-conversations.md) |
@@ -2776,8 +2776,8 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-165 | A Telegram chat addresses a bot by its alias | Bot Identity | [BOT-165](bot-identity/telegram-alias-address.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-166 | A bot's AGENTS.md comes before its body in every chat | Bot Identity | [BOT-166](bot-identity/agents-md-before-every-chat.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-167 | An edited AGENTS.md waits for approval and an oversized one is refused | Bot Identity | [BOT-167](bot-identity/agents-md-approval-and-bounds.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-170 | The bots column names a bot by its alias | Bot Identity | [BOT-170](bot-identity/screen-alias-bots-column.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
-| BOT-171 | The bots panel, the question card and the status bar name a bot by its alias and the Detail panel keeps the id | Bot Identity | [BOT-171](bot-identity/screen-alias-rows-and-notices.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-170 | The bots list names a bot by its alias | Bot Identity | [BOT-170](bot-identity/screen-alias-bots-column.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
+| BOT-171 | The bots list, the open question and the footer lines name a bot by its alias and the Detail panel keeps the id | Bot Identity | [BOT-171](bot-identity/screen-alias-rows-and-notices.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-172 | The Chat pane names its bot by alias and its conversation by title | Bot Identity | [BOT-172](bot-identity/screen-chat-alias-and-title.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-173 | The command menu lists a conversation by its name and its title | Bot Identity | [BOT-173](bot-identity/screen-picker-conversation-titles.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |
 | BOT-174 | A hostile, long or wide conversation title draws safely inside the pane | Bot Identity | [BOT-174](bot-identity/screen-untrusted-title.md) | [bot-identity-and-titles](../feature-catalog/conversations/bot-identity-and-titles.md) |

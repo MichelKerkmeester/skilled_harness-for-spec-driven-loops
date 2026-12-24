@@ -30,13 +30,6 @@ const PHONE_COLS: usize = 46;
 /// The rows the Orca phone app's key rail draws its terminal at.
 const PHONE_ROWS: usize = 36;
 
-/// The row the frame draws its top bar on, where the active tab's label stands.
-const TOP_ROW: usize = 0;
-
-/// The row the frame draws its status bar on, the frame's last: the keys and, at its right end, a
-/// failure while one stands.
-const BAR_ROW: usize = PHONE_ROWS - 1;
-
 /// How long a press of the phone rail may take to show on the screen.
 const PHONE_LIMIT: Duration = Duration::from_secs(15);
 
@@ -1554,7 +1547,7 @@ fn answers_one_item_in_a_pseudo_terminal() {
     press(&mut keys, b"\r");
     wait_screen(&output, "docs/notes.md", Duration::from_secs(10));
     press(&mut keys, b"1");
-    wait_screen(&output, "Send Yes", Duration::from_secs(10));
+    wait_screen(&output, "Enter to send", Duration::from_secs(10));
     // An Enter sends only once the send line has stood unchanged for a moment and no Enter came
     // inside that wait, so a doubled or held key approves nothing. The press waits out that
     // moment in real time, as an operator's hand would.
@@ -2582,8 +2575,8 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
     );
 
     // Alt+N, sent as Esc then the letter, puts the shown bot's waiting question in front of the
-    // reader as the card, and Esc leaves it again. The fixture's question expired by the real clock,
-    // so the card offers no key but Esc.
+    // reader as the question screen, and Esc leaves it again. The fixture's question expired by the
+    // real clock, so the screen says so and offers no answer.
     press(&mut session.keys, b"\x1bn");
     wait_screen_from(
         &output,
@@ -2594,8 +2587,9 @@ fn vr_16_phone_rail_bytes_reach_every_action() {
         PHONE_LIMIT,
         |rows| {
             holds(rows, " asks ")
-                && row_holds(rows, TOP_ROW, "BOTS")
-                && row_holds(rows, BAR_ROW, "Esc Close")
+                && holds(rows, "EXPIRED")
+                && holds(rows, "Nobody answered by")
+                && !holds(rows, "Answer hello")
         },
     );
     press(&mut session.keys, b"\x1b");
@@ -3334,52 +3328,34 @@ fn quit_and_read(mut session: Screen) -> Vec<u8> {
 }
 
 /// With --mouse the screen turns capture on, a wheel step moves the command menu's picked row and
-/// the exit turns capture off. Without the flag the screen never turns capture on.
+/// the exit turns capture off. Without the flag the screen never turns capture on. The menu rides
+/// in the list under the input on the page the screen opens on, so the wheel's move is read from
+/// the confirm question the next Enter raises rather than from the docked panel's counter.
 #[test]
 fn tx_26_mouse_capture_by_default_off_under_no_mouse_and_the_wheel_moves_a_row() {
     let dir = case_dir("mouse");
 
-    // The menu names the picked row's place on its title line, `<n> of <count>`, which this byte
-    // reader sees in any look, so the case reads that number rather than the row's band.
     let mut session = start_screen_with(&dir, COLS, ROWS, &[]);
     wait_inbox_count(&session.output, Duration::from_secs(15));
-    let position = |rows: &[String]| -> Option<usize> {
-        let title = rows.iter().find(|row| row.contains("Commands"))?;
-        let before = title.split(" of ").next()?;
-        before.split_whitespace().last()?.parse().ok()
-    };
-    let read_until = |session: &Screen, what: &str, ready: &dyn Fn(Option<usize>) -> bool| {
-        let started = Instant::now();
-        loop {
-            let bytes = session
-                .output
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner())
-                .clone();
-            let rows = screen(&bytes);
-            if ready(position(&rows)) {
-                break position(&rows);
-            }
-            assert!(
-                started.elapsed() < Duration::from_secs(15),
-                "{what}: {rows:#?}"
-            );
-            std::thread::sleep(POLL);
-        }
-    };
-    // The command menu is a list the wheel walks. Its first wheel step arms a row, so the place
-    // that step names is where the next step moves from.
+    // The command menu is a list the wheel walks, and its first entry is `run`, so one wheel step
+    // picks `stop` and the next Enter raises that entry's confirm question.
     press(&mut session.keys, b"\x10");
-    wait_screen(&session.output, "Commands", Duration::from_secs(10));
+    wait_screen(&session.output, "start a run now", Duration::from_secs(10));
     // SGR wheel-down at column 20, row 8, the report a capturing terminal sends.
     press(&mut session.keys, b"\x1b[<65;20;8M");
-    let first = read_until(&session, "no picked row", &|at| at.is_some());
-    press(&mut session.keys, b"\x1b[<65;20;8M");
-    let moved = read_until(&session, "the wheel moved no row", &|at| at != first);
-    assert!(
-        moved > first,
-        "the wheel did not move the selection down: {first:?} to {moved:?}"
+    press(&mut session.keys, b"\r");
+    let rows = wait_screen(
+        &session.output,
+        "Its run at work ends",
+        Duration::from_secs(10),
     );
+    assert!(
+        rows.iter().any(|row| row.contains("Its run at work ends")),
+        "the wheel did not move the selection to the second entry: {rows:#?}"
+    );
+    // Leave the question and close the menu, so the quit reads as it does on the plain page.
+    press(&mut session.keys, b"\x1b");
+    press(&mut session.keys, b"\x1b");
     let bytes = quit_and_read(session);
     let on = find(&bytes, b"\x1b[?1000h").unwrap_or_else(|| {
         panic!(
@@ -3428,13 +3404,15 @@ const PRINT_STEPS: &[(&[u8], &str)] = &[
     // The print takes the conversation at exit, so this wait proves hello's read landed
     // before the command is armed: every word above can draw before that read does.
     (b"", "Three merges"),
-    (b"\x10", "Commands"),
-    // One key per step, because a run of keys inside the paste window reads as a paste.
-    (b"p", "/p "),
-    (b"r", "/pr "),
-    (b"i", "/pri "),
-    (b"n", "/prin "),
-    (b"t", "/print "),
+    (b"\x10", "start a run now"),
+    // One key per step, because a run of keys inside the paste window reads as a paste. The menu
+    // rides in the list under the input on this page, so each wait reads the input row's typed
+    // letters rather than the docked panel's filter line.
+    (b"p", "/p"),
+    (b"r", "/pr"),
+    (b"i", "/pri"),
+    (b"n", "/prin"),
+    (b"t", "/print"),
     (b"\r", "prints on exit"),
 ];
 
@@ -3556,7 +3534,7 @@ fn tx_06_a_line_queued_during_a_held_send_goes_out_after_it() {
     press(&mut session.keys, b"\r");
     // The page draws no key legend any more, so the send's start is read from the working line the
     // transcript draws while the send runs.
-    wait_screen(&session.output, " working ", Duration::from_secs(10));
+    wait_screen(&session.output, " Working…", Duration::from_secs(10));
     // The working line is drawn once the send starts, before the fake CLI has logged its own
     // start, so the case waits for that line. Read at one instant, a CLI still starting would
     // count no send at all.

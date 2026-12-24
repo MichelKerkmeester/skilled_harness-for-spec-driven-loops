@@ -1,0 +1,6 @@
+{"v":1,"seq":1,"at":"2026-12-22T10:00:00.000Z","type":"run","runId":"run-1","runtime":"cli-mistral-vibe","source":"vibe --output streaming","model":"gpt-test","shares":{"thinking":"unknown","toolStart":false,"diff":"text","cost":"none"}}
+{"v":1,"seq":2,"at":"2026-12-22T10:00:00.000Z","type":"task","text":"count the lines of the notes"}
+{"v":1,"seq":3,"at":"2026-12-22T10:00:00.000Z","type":"thinking","id":"r1","form":"text","text":"thinking of [redacted: demo-token] here"}
+{"v":1,"seq":4,"at":"2026-12-22T10:00:00.000Z","type":"tool","id":"e1","kind":"command","name":"bash","title":"echo [redacted: demo-token]","state":"ok","output":"token=[redacted: demo-token]\nmode=quiet\n"}
+{"v":1,"seq":5,"at":"2026-12-22T10:00:00.000Z","type":"tool","id":"e2","kind":"edit","name":"edit","title":"src/demo.ts","state":"ok","files":[{"path":"src/demo.ts","change":"update","patch":"@@\n-const key = '[redacted: demo-token]';\n+const key = readEnv();"}]}
+{"v":1,"seq":6,"at":"2026-12-22T10:00:00.000Z","type":"end","outcome":"completed"}

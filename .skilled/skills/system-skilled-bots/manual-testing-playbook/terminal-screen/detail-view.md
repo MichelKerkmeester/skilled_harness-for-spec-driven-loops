@@ -1,7 +1,7 @@
 ---
 title: "BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them"
 description: "This scenario proves that the command menu's `fields` entry docks the conversation's fields over the input at the foot of the page, that `d` or Esc closes them and restores the frame, that `d` on the page and in the box is a letter of the message, that the panel stands above the chat input at every height, and that with no bot chosen `d` opens nothing."
-version: 1.0.9.0
+version: 1.0.10.0
 ---
 
 # BOT-066 -- The menu's fields entry docks the conversation's fields and d or Esc closes them
@@ -26,7 +26,7 @@ The fields panel is the one place the current conversation's file, default bot, 
 - Real user request: `Show me the menu opens the conversation's fields over the input, that d and Esc close them, and that d stays a letter everywhere else.`
 - Prompt: `Show me the menu opens the conversation's fields over the input, that d and Esc close them, and that d stays a letter everywhere else.`
 - Expected execution process: build the release binary, build the throwaway world with two bots, park one item with the asking bot, open the screen at 90x30, do the turns in it, leave with Ctrl+D twice, then read the inbox and the transcript the park wrote.
-- Expected signals: the park printed `exit=5`, and the screen opens on `pb-ask`'s page, with no tab row and no bots panel beside it. The bots list, opened with `Tab`, shows the `NEEDS YOU  1` heading with the `? pb-ask` row, its age at the right edge and its question on the rows under it. The question opens by itself as a card titled `QUESTION` and rests under `? pb-ask asks` after `Esc`. `Ctrl+P`, `fields` and `Enter` draw the `Detail` panel over the input at the foot of the page, its title line reading `Detail · Esc Back`, with `conversation  pb-ask`, `default bot   pb-ask`, a `messages` field with the message count, a `last reply` field naming `pb-ask` and `needs you`, and an `answer in` field reading `the card, Ctrl+N`. No status bar draws on the page. `d` and `Esc` each close the panel and restore the frame before it. On the page `d` starts a message and opens no panel. At 92x12 the panel still docks above the chat input and the input row stays visible. With no bot chosen, `d` leaves the context on the page. `screen exit=0`, and the inbox read holds one item whose `state` reads `open`.
+- Expected signals: the park printed `exit=5`, and the screen opens on `pb-ask`'s page, with no tab row and no bots panel beside it. The bots list, opened with `Tab`, shows the `NEEDS YOU  1` heading with the `? pb-ask` row, its age at the right edge and its question on the rows under it. The question opens by itself as a screen in the place of the input and rests under `? pb-ask asks` after `Esc`. `Ctrl+P`, `fields` and `Enter` draw the `Detail` panel over the input at the foot of the page, its title line reading `Detail · Esc Back`, with `conversation  pb-ask`, `default bot   pb-ask`, a `messages` field with the message count, a `last reply` field naming `pb-ask` and `needs you`, and an `answer in` field reading `the card, Ctrl+N`. No status bar draws on the page. `d` and `Esc` each close the panel and restore the frame before it. On the page `d` starts a message and opens no panel. At 92x12 the panel still docks above the chat input and the input row stays visible. With no bot chosen, `d` leaves the context on the page. `screen exit=0`, and the inbox read holds one item whose `state` reads `open`.
 
 ---
 
@@ -69,7 +69,7 @@ pbots() { penv "$NODE" "$BOTS_CLI" "$@" --repo "$W/checkout"; }
 pui() { penv TERM="${TERM:-xterm-256color}" "$UI" --repo "$W/checkout" --skilled-tree "$REPO_ROOT" "$@"; }
 pbots enable pb-chat >/dev/null 2>&1; echo "exit=$?"
 pbots enable pb-ask >/dev/null 2>&1; echo "exit=$?"
-# Park one item, so the bots list holds a needs-you row and the item's card stands on its page.
+# Park one item, so the bots list holds a needs-you row and the item's question stands on its page.
 pbots chat pb-ask --message "Ask a question."; echo "exit=$?"
 # 2. Open the screen. Do the turns below in it, then press Ctrl+D twice to leave.
 pui
@@ -84,12 +84,12 @@ pbots chat pb-ask --transcript --json; echo "exit=$?"
 rm -rf "$W" && unset -f penv pbots pui
 ```
 
-### Turn 1 -- the screen opens on `pb-ask`'s page with its card
+### Turn 1 -- the screen opens on `pb-ask`'s page with its question
 
 - Action: with the terminal at 90 columns by 30 rows, run the block and read the frame once the first reads have landed.
 - Expected: the park printed `exit=5`, and the screen opens on `pb-ask`'s page, because the park was the last chat this checkout recorded. No tab row draws the open bots, and no bots panel stands beside the page.
-- Expected: the transcript opens on the first row of the terminal with no header line above it, and the input stands between two rules at the foot with two quiet footer lines under it.
-- Expected: the page draws the turn `Ask a question.` and the run row `? asked you a question`, and once the inbox is read the question opens by itself as a card titled `QUESTION` with `1  ship now`, `2  wait for review` and `3  Something else`.
+- Expected: the transcript opens on a blank first row with the day line under it and no header line above it, and the input stands between two rules at the foot with two quiet footer lines under it.
+- Expected: the page draws the turn `Ask a question.` and the run row `? asked you a question`, and once the inbox is read the question opens by itself as a screen in the place of the input, under one plain rule with no title word on it, with `1  ship now`, `2  wait for review` and `3  Something else`.
 
 ### Turn 2 -- the menu's fields entry docks the conversation's fields
 

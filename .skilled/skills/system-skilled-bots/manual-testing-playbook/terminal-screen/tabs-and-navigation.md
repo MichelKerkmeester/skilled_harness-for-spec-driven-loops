@@ -1,10 +1,10 @@
 ---
-title: "BOT-064 -- Every open-bot tab key reaches its tab and a question opens on the bot's page"
-description: "This scenario proves that `Tab` opens the bots list over the page and gives the keys back, that `Alt+J` walks the list to the next bot and `Tab` closes the list on its page, that `Ctrl+Left` and `Ctrl+Right` step the open bots and wrap at both ends, that `Ctrl+N` opens the waiting question on its bot's page and card, that `Esc` closes the question, that the menu's `refresh` reads again and `Ctrl+L` repaints, that a composer draft survives a switch, and that `Ctrl+W` closes the shown bot's open tab."
-version: 1.0.14.0
+title: "BOT-064 -- Every switch key reaches its bot and a question opens on the bot's page"
+description: "This scenario proves that `Tab` opens the bots list over the page and gives the keys back, that `Alt+J` walks the list to the next bot and `Tab` closes the list on its page, that `Ctrl+Left` and `Ctrl+Right` step the open bots and wrap at both ends, that `Ctrl+N` opens the waiting question on its bot's page, that `Esc` closes the question, that the menu's `refresh` reads again and `Ctrl+L` repaints, that a composer draft survives a switch, and that `Ctrl+W` closes the shown bot's open tab."
+version: 1.0.15.0
 ---
 
-# BOT-064 -- Every open-bot tab key reaches its tab and a question opens on the bot's page
+# BOT-064 -- Every switch key reaches its bot and a question opens on the bot's page
 
 This document is the execution contract for `BOT-064`. It names the keys, the drawn rows and the navigation state it proves, and it gives one bash block an operator runs from a plain terminal.
 
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-064`. It names the keys, the dr
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and makes a throwaway world with a chat bot and a second bot whose run parks one open item, then opens the screen at 60 columns by 30 rows. The screen opens on the conversation of `pb-ask` with its waiting question open over the page. `Esc` closes the question and leaves the page at rest. `Tab` opens the bots list as a layer over the whole terminal. `Alt+J` walks the list to the next bot, `pb-chat`, as a preview, and `Tab` closes the list and opens its page, so both bots stay open in the order the switch keys use. `Ctrl+Right` and `Ctrl+Left` step the two open bots and wrap at both ends. `Ctrl+N` opens the waiting question again, which at 60 columns fills the screen. `Esc` closes it and leaves the card pinned at the bottom of the page. A draft typed in the composer survives a switch and comes back with its bot. The menu's `refresh` reads the bots and page again, `Ctrl+L` repaints the same frame, and `Ctrl+W` closes the shown bot's open tab until no bot is left open and the page asks for a bot. The inbox read at the end proves the walk answered nothing.
+The operator builds the release binary and makes a throwaway world with a chat bot and a second bot whose run parks one open item, then opens the screen at 60 columns by 30 rows. The screen opens on the conversation of `pb-ask` with its waiting question open as a screen in the place of the input. `Esc` closes the question and leaves the page at rest. `Tab` opens the bots list as a layer over the whole terminal. `Alt+J` walks the list to the next bot, `pb-chat`, as a preview, and `Tab` closes the list and opens its page, so both bots stay open in the order the switch keys use. `Ctrl+Right` and `Ctrl+Left` step the two open bots and wrap at both ends. `Ctrl+N` opens the waiting question again as a screen in the place of the input. `Esc` closes it and leaves the card pinned at the bottom of the page. A draft typed in the composer survives a switch and comes back with its bot. The menu's `refresh` reads the bots and page again, `Ctrl+L` repaints the same frame, and `Ctrl+W` closes the shown bot's open tab until no bot is left open and the page asks for a bot. The inbox read at the end proves the walk answered nothing.
 
 ### Why This Matters
 
@@ -26,7 +26,7 @@ The open bots are the screen's map, so a switch key that lands on another bot's 
 - Real user request: `Show me that every switch key reaches its bot, that the waiting question opens on the bot's page, and that the screen returns to the bot I was on.`
 - Prompt: `Show me that every switch key reaches its bot, that the waiting question opens on the bot's page, and that the screen returns to the bot I was on.`
 - Expected execution process: build the binary, park one item with the stub executor, open the screen at 60x30, do the turns in it, leave with `Ctrl+D` twice, and read the inbox as JSON.
-- Expected signals: the park prints `pb-ask › needs you: Ship the release notes now or wait for review? (item <item id>)` with `exit=5`. The screen opens with the question `QUESTION` over the page. `Tab` opens the bots list over the whole terminal: its title row reads ` Bots · 2` with `? 1 needs you` at the right edge, its `NEEDS YOU  1` heading holds the waiting bot, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`. `Alt+J` walks the list to `pb-chat` as a preview and `Tab` closes the list and opens `pb-chat`'s page. `Ctrl+Right` from `pb-chat` wraps to `pb-ask` and `Ctrl+Left` wraps back, and no row draws the open bots at any point. `Ctrl+N` shows the question with `Ship the release notes now or wait for review?`, `1  ship now`, `2  wait for review` and `3  Something else`, and the answer keys name no `Enter` while nothing is chosen. After `Esc` the question rests on the page as its head and its words with no reply line. The composer draft `Answer after the review` returns with `pb-ask` after switching away and back. The menu's `refresh` reads everything again, and the footer's first line names no age while the reading is under a minute old. `Ctrl+L` redraws the same frame. `Ctrl+W` closes the shown bot's open tab, and closing the last one leaves a page reading `No bot chosen.` with `Press Tab and pick one in the bots list.` under it. The inbox read holds one open item with a null answer.
+- Expected signals: the park prints `pb-ask › needs you: Ship the release notes now or wait for review? (item <item id>)` with `exit=5`. The screen opens with the question standing as a screen in the place of the input, under one plain rule with no title word on it. `Tab` opens the bots list over the whole terminal: its title row reads ` Bots · 2` with `? 1 needs you` at the right edge, its `NEEDS YOU  1` heading holds the waiting bot, and the keys line under them reads ` ↑↓ move · Enter open · Esc close`. `Alt+J` walks the list to `pb-chat` as a preview and `Tab` closes the list and opens `pb-chat`'s page. `Ctrl+Right` from `pb-chat` wraps to `pb-ask` and `Ctrl+Left` wraps back, and no row draws the open bots at any point. `Ctrl+N` shows the question with `Ship the release notes now or wait for review?`, `1  ship now`, `2  wait for review` and `3  Something else`, and while nothing is chosen no `Enter` sends. After `Esc` the question rests on the page as its head and its words with no reply line. The composer draft `Answer after the review` returns with `pb-ask` after switching away and back. The menu's `refresh` reads everything again, and the footer's first line names no age while the reading is under a minute old. `Ctrl+L` redraws the same frame. `Ctrl+W` closes the shown bot's open tab, and closing the last one leaves a page reading `No bot chosen.` with `Press Tab and pick one in the bots list.` under it. The inbox read holds one open item with a null answer.
 - Desired user-visible outcome: the operator walks the open bots with the switch and close keys, opens the waiting question on its bot's page, answers nothing by accident on the way, and comes back to the draft they left.
 - Pass/fail: PASS if every turn draws what it names below and the final inbox read holds the item open with no answer. FAIL if a switch key lands on the wrong bot, the switch refuses to wrap, `Ctrl+N` opens the wrong page or card, `Esc` answers an item, the draft is lost across a switch, `Ctrl+W` leaves the bot open, or the item reads answered.
 
@@ -42,7 +42,7 @@ The open bots are the screen's map, so a switch key that lands on another bot's 
 
 > **One stub executor.** `pbots` puts the shipped test executor first on PATH, so `runtime: {kind: cli-codex}` resolves to a stub that never calls a model. `STUB:decide=` makes it print the decision marker, and each `STUB:option=` adds one choice, so the parked item is the same every run.
 
-> **The size matters.** Resize the terminal to 60 columns by 30 rows before the first turn. The conversation takes the whole width at every size, and below 80 columns an open question fills the screen.
+> **The size matters.** Resize the terminal to 60 columns by 30 rows before the first turn. The conversation takes the whole width at every size, and on it an open question stands as a screen in the place of the input wherever the screen holds what an answer needs, taking the whole window only where it does not.
 
 > **Keys from tmux.** A runner driving the screen through tmux sends `Ctrl+N` as `send-keys C-n`, `Alt+J` as `M-j`, and `Ctrl+Left` and `Ctrl+Right` as the terminal's own control-arrow bytes.
 
@@ -91,7 +91,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- the question opens by itself and Esc closes it
 
 - Action: wait for the first reads, read the screen, press `Esc` once and read the page.
-- Expected: once the questions are read, the waiting question fills the screen under the header line: the rule `QUESTION`, `pb-ask asks` with the deadline, `Ship the release notes now or wait for review?`, the `Change` block with `pb-ask works in your checkout. Its changes are not measured.` and the answers `1  ship now`, `2  wait for review` and `3  Something else`. The status bar starts `ANSWER    1-3 Choose    Esc Later` and names no `Enter`, because nothing is chosen. For a moment after the card opens it reads `Enter Read on`.
+- Expected: once the questions are read, the waiting question stands as a screen in the place of the input, with the conversation's rows above it: one plain rule on top across the full width with no title word on it and no box around the rows, `pb-ask asks` with the deadline, `Ship the release notes now or wait for review?`, the words `pb-ask works in your checkout. Its changes are not measured.` and the answers `1  ship now`, `2  wait for review` and `3  Something else`. No header line and no status bar draw on the page: a conversation draws no key legend row, so no `ANSWER` chip and no `1-3 Choose` or `Esc Later` labels stand on any row; the page's two quiet footer lines stand under the screen, and while nothing is chosen no `Enter` sends. One quiet row reads `Enter Read on` only while the evidence is taller than its room; here everything fits, so no such row stands.
 - Expected: `Esc` closes the question. The card stays pinned on the page, the composer's one row reads `❯ Answer pb-ask` between its two rules, and the two quiet footer lines stand under them, the first naming the checkout folder and `pb-ask`. No tab row draws: `pb-ask` stays open in the order the switch keys use. The closed question does not open again by itself.
 
 ### Turn 2 -- Tab opens the bots list over the page
@@ -113,7 +113,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 5 -- Ctrl+N opens the waiting question again
 
 - Action: press `Ctrl+N` and read the screen.
-- Expected: `Ctrl+N` shows the question of `pb-ask` over the whole screen: `QUESTION`, `pb-ask asks`, the question, then `1  ship now`, `2  wait for review` and `3  Something else`. The status bar starts `ANSWER    ↑↓ Choose    Esc Later`. Nothing is sent.
+- Expected: `Ctrl+N` shows the question of `pb-ask` as a screen in the place of the input: one plain rule on top with no title word on it, `pb-ask asks` with the deadline, the question, then `1  ship now`, `2  wait for review` and `3  Something else`, with the conversation's rows above and the page's two quiet footer lines under the screen. No status bar draws on the page: a conversation draws no key legend row, so no `ANSWER` chip and no `1-3 Choose` or `Esc Later` labels stand on any row. Nothing is sent.
 
 ### Turn 6 -- Esc closes the question and leaves the card pinned
 
@@ -128,7 +128,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 8 -- the menu's refresh reads again and Ctrl+L repaints
 
 - Action: press `Esc` to leave typing, press `Ctrl+P`, type `refresh`, press `Enter`, read the footer's first line, then press `Ctrl+L` and read the frame.
-- Expected: `refresh` asks for the reads again. The footer's first line names no age, because an age stands there only from one minute. `Ctrl+L` clears and redraws the same frame: the same `pb-ask` page with its pinned card, the same composer and the same two footer lines, with nothing lost and no key needed twice.
+- Expected: `refresh` asks for the reads again. The footer's first line names no age, because an age stands there only from one minute. `Ctrl+L` clears and redraws the same frame: the same `pb-ask` page with its waiting question, the same composer and the same two footer lines, with nothing lost and no key needed twice.
 
 ### Turn 9 -- Ctrl+W closes the shown bot's open tab
 
@@ -143,11 +143,11 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Expected
 
 - The park line names the item with `exit=5` before the screen opens.
-- The screen opens with the waiting question over the page, and `Esc` closes it.
+- The screen opens with the waiting question as a screen in the place of the input, and `Esc` closes it.
 - `Tab` opens the bots list over the whole terminal, whose title row reads ` Bots · 2` with `? 1 needs you` at the right edge and whose `NEEDS YOU  1` heading holds the waiting bot.
 - `Alt+J` walks the list to `pb-chat` and `Tab` closes the list on its page. Both bots stay open in the switch order and no row draws them.
 - `Ctrl+Left` and `Ctrl+Right` step the open bots and wrap at both ends.
-- `Ctrl+N` shows the question with the two options numbered first, then `Something else`, with no `Enter` on the answer keys while nothing is chosen.
+- `Ctrl+N` shows the question with the two options numbered first, then `Something else`, with no `Enter` sending while nothing is chosen.
 - `Esc` closes the question and leaves the card pinned, with the page's two footer lines drawing again.
 - The composer draft `Answer after the review` returns with `pb-ask` after switching away and back.
 - The menu's `refresh` reads again and the footer's first line names no age. `Ctrl+L` repaints the same frame.
@@ -156,7 +156,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 ### Evidence
 
-Copy the frame at each decisive moment: the question and the page after `Esc` in Turn 1, the bots list with its title row, heading and last key row after Turn 2, the page after `Tab` in Turn 3, the page and the footer's first line after each press in Turn 4, the question after Turn 5, the pinned card after Turn 6, the composer with its returned draft after Turn 7 and the `No bot chosen.` page after Turn 9. Keep the park line with its `exit=5`, both enable lines with their exits, and the whole inbox read with its `open` and `null` row and its `exit=0`. Every quoted line is checked in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/tabs.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` and the other files the anchors table names.
+Copy the frame at each decisive moment: the question and the page after `Esc` in Turn 1, the bots list with its title row, heading and last key row after Turn 2, the page after `Tab` in Turn 3, the page and the footer's first line after each press in Turn 4, the question after Turn 5, the waiting question after Turn 6, the composer with its returned draft after Turn 7 and the `No bot chosen.` page after Turn 9. Keep the park line with its `exit=5`, both enable lines with their exits, and the whole inbox read with its `open` and `null` row and its `exit=0`. Every quoted line is checked in `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/keys/`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/tabs.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs`, `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` and the other files the anchors table names.
 
 ### Pass / Fail
 
@@ -197,7 +197,7 @@ Copy the frame at each decisive moment: the question and the page after `Esc` in
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/bot_panel.rs` | The bots list as a layer over the whole terminal: one main row per bot and the question or news that wraps whole under it |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/sidebar.rs` | The list's title row, bot rows, wrapped rows and last key row |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/header.rs` | The header line, which draws on the screens that are not a conversation |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | The pinned question card, the open question over the page and the card's read-only form |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/question_card.rs` | `open_line` draws one row of the open question and `draw_page` draws the question that takes the whole window |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | The two quiet footer lines under the input and the cue for another bot that waits |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/composer.rs` | The hints `Message <bot>` and `Answer <bot>` and the drawn draft rows between two rules |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/status_line.rs` | The status words that take the footer's first line while they stand: the exit hint, a toast, a failure line and a finished run |

@@ -74,7 +74,9 @@ fn the_list_says_the_same_before_and_after_a_read() {
     }
 }
 
-/// A window the reopened card fills says in its header that the answer was taken back.
+/// A window the reopened card stands in says in the talk above it that the answer was taken
+/// back. The card no longer fills the window, so the row of the talk that says so stands where
+/// it always stood, and no notice stands in a header in its place.
 #[test]
 fn a_card_that_fills_the_window_says_taken_back() {
     let mut state = answered();
@@ -90,14 +92,14 @@ fn a_card_that_fills_the_window_says_taken_back() {
     ];
     read(&mut state, asked);
     assert_eq!(opened(&state), Some(ASKED));
-    let header = |state: &State| rows_of(state).remove(0);
-    assert!(
-        header(&state).ends_with("Taken back "),
-        "{}",
-        header(&state)
-    );
+    let drawn = rows_of(&state).join("\n");
+    assert!(drawn.contains("Taken back"), "{drawn}");
     state.now += 10_000;
-    assert!(!header(&state).contains("Taken back"));
+    let drawn = rows_of(&state).join("\n");
+    assert!(
+        drawn.contains("Taken back"),
+        "the talk keeps the row that says so: {drawn}"
+    );
 }
 
 /// For ten seconds the newest answer can be taken back with one press, and its seconds count down.

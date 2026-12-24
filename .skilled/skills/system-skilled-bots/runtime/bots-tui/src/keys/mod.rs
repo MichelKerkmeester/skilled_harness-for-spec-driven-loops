@@ -184,6 +184,9 @@ pub enum Key {
     CtrlLeft,
     /// The Right arrow with Ctrl held, which steps to the tab after the shown one.
     CtrlRight,
+    /// The Up arrow with Alt held, which a plain terminal sends as `CSI 1;3A` and the event
+    /// source reads as Up with Alt held.
+    AltUp,
     /// The Home key.
     Home,
     /// The End key.
@@ -232,6 +235,8 @@ pub enum When {
     Sending,
     /// No chat line is queued behind the send that is out.
     NotQueued,
+    /// A chat line is queued behind the send that is out.
+    Queued,
     /// The chat draft's caret stands at a word start: the draft's start or after whitespace.
     WordStart,
     /// The shown bot's last run failed, so a line asking what went wrong is in reach.
@@ -447,6 +452,8 @@ pub enum Action {
     SendText,
     /// Hold the typed line until the send that is out returns, then send it.
     QueueText,
+    /// Put the queued line back in front of the draft, sending nothing.
+    TakeBackQueued,
     /// Stop the chat send that is out, ending its run.
     StopSend,
     /// Open the chat draft in the operator's editor.
@@ -465,8 +472,18 @@ pub enum Action {
     CardEnter,
     /// Take the card one step back, sending nothing.
     CardEsc,
+    /// Fold the open card away, or bring the question it answered back with the same key. The
+    /// fold keeps the words typed into the card, and the key binds on the open card in the
+    /// table and on the page beside it where no card holds the keys.
+    FoldCard,
+    /// Fold the open card away, exactly as `FoldCard` folds it, and open the bots list over the
+    /// page. Closing the list with Esc or Alt+S on the same bot brings the question back through
+    /// `FoldCard`'s way back, with nothing chosen.
+    FoldToList,
     /// Open everything folded here, or fold it again.
     OpenAll,
+    /// Open the output of the newest group or command in view on the page, or fold it again.
+    ToggleToolOutput,
     /// Take back the newest answer whose run has not started.
     TakeBack,
     /// Open the page of standing permissions.
@@ -768,6 +785,7 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::NotHeld => !cond.held,
         When::Sending => cond.sending,
         When::NotQueued => !cond.queued,
+        When::Queued => cond.queued,
         When::WordStart => cond.word_start,
         When::FailedRun => cond.failed_run,
         When::Filtered => cond.filtered,
@@ -777,6 +795,14 @@ fn when_holds(when: When, cond: &Cond) -> bool {
         When::RunOpen => cond.run_open,
         When::AtWork => cond.at_work,
     }
+}
+
+/// Whether a plain terminal sends the key, so a hint may name only these. Two keys stay out:
+/// Shift+Enter, which only a terminal that sends disambiguated keys reports, and Ctrl+Shift+C,
+/// which only a terminal that tells it from Ctrl+C reports. Alt+Up is in: plain terminals send
+/// it as `CSI 1;3A`, which the event source reads as Up with Alt held.
+pub fn plain_key(key: &Key) -> bool {
+    !matches!(key, Key::ShiftEnter | Key::CopySelection)
 }
 
 /// The action a matched row yields, with the pressed key filled into its payload slot.

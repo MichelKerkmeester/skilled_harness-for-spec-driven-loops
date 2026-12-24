@@ -1,7 +1,7 @@
 ---
 title: "BOT-179 -- A scripted conversation names itself, is renamed from the screen and keeps the name"
 description: "This scenario proves through a scripted conversation typed into the screen that a new conversation takes its first message as its title in the conversation's fields, that the command menu's `rename` entry renames it, and that a later message keeps the operator's title."
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # BOT-179 -- A scripted conversation names itself, is renamed from the screen and keeps the name
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-179`. It names the screen, the 
 
 ## 1. OVERVIEW
 
-The operator opens the screen on a world with no conversation, shows `helper` in the bots panel, and types the scripted lines below.
+The operator opens the screen on a world with no conversation, shows `helper` from the bots list, and types the scripted lines below.
 
 ### Why This Matters
 
@@ -104,17 +104,17 @@ The scripted lines below are typed into the screen's message line in order, one 
 
 ### Turn 1 -- the first message names the conversation
 
-- Action: open the screen at 140 columns by 30 rows. The screen opens on `pb-chat`, the first bot; if the page shows another bot, press `Tab`, walk the bots panel to `helper` and press `Tab`. The message line holds the keys, so type line 1 and press `Enter`. Wait for the reply, press `Ctrl+P`, type `fields`, press `Enter` and copy the `title` and `messages` rows of the conversation's fields.
+- Action: open the screen at 140 columns by 30 rows. The screen opens on `pb-chat`, the first bot; if the page shows another bot, press `Tab` to open the bots list, walk to `helper` and press `Enter`. The message line holds the keys, so type line 1 and press `Enter`. Wait for the reply, press `Ctrl+P`, type `fields`, press `Enter` and copy the `title` and `messages` rows of the conversation's fields.
 - Expected: within a few seconds of the reply the `title` row reads `Plan the release notes for Friday` and the `messages` row reads `2`.
 
 ### Turn 2 -- the rename from the screen
 
-- Action: press `Esc` to close the fields, press `Ctrl+P`, type `rename` and press `Enter`. Type `Release notes`, press `Enter` and copy the status bar. Then open the fields from the menu again and copy the `title` and `messages` rows.
-- Expected: `Renamed to Release notes`, then the `title` row reads `Release notes` and the `messages` row still reads `2`.
+- Action: press `Esc` to close the fields, press `Ctrl+P`, type `rename` and press `Enter`. Type `Release notes`, press `Enter` and copy the first footer line. Then open the fields from the menu again and copy the `title` and `messages` rows.
+- Expected: `Renamed to Release notes` on the first footer line, then the `title` row reads `Release notes` and the `messages` row still reads `2`.
 
 ### Turn 3 -- a later message keeps the name
 
-- Action: press `Esc` to close the fields, press `Enter` until the status bar's chip reads `WRITE`, type line 3, press `Enter`, wait for the reply, open the fields from the menu and copy the `title` and `messages` rows.
+- Action: press `Esc` to close the fields, press `Enter` to take the composer's keys, type line 3, press `Enter`, wait for the reply, open the fields from the menu and copy the `title` and `messages` rows.
 - Expected: the `title` row reads `Release notes` and the `messages` row reads `4`.
 
 ### Turn 4 -- the CLI agrees
@@ -126,7 +126,7 @@ The scripted lines below are typed into the screen's message line in order, one 
 
 - The `title` row reads the first message as the title after turn 1.
 - The rename shows after turn 2 and survives turn 3.
-- The page's own title line names the bot as `helper` and never carries the conversation title, so the fields are where the title is read.
+- The page draws no title line of its own, so the fields are where the title is read.
 - The list JSON carries `titleSource` `operator`.
 
 ### Evidence

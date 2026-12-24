@@ -1,10 +1,10 @@
 ---
-title: "BOT-172 -- The Chat pane names its bot by alias and its conversation by title"
-description: "This scenario proves that the Chat pane's title reads the bot's alias, that the detail fields name the conversation's title and keep the id beside it, and that the turns and the composer name the alias."
-version: 1.0.8.0
+title: "BOT-172 -- The Chat page names its bot by alias and its conversation by title"
+description: "This scenario proves that the first footer line names the bot's alias, that the detail fields name the conversation's title and keep the id beside it, and that the composer names the alias while no turn row carries a clock time or a speaker name."
+version: 1.0.9.0
 ---
 
-# BOT-172 -- The Chat pane names its bot by alias and its conversation by title
+# BOT-172 -- The Chat page names its bot by alias and its conversation by title
 
 This document is the execution contract for `BOT-172`. It names the screen, the files and the behaviour it proves, and it gives the bash blocks an operator runs from a plain terminal, once with the stub executor and once with a real external executor.
 
@@ -16,19 +16,19 @@ The operator sends one message to `pb-chat` from the CLI, so the conversation ex
 
 ### Why This Matters
 
-The pane title is the line that says which bot the operator is typing into, and the detail fields name the session. A title that names no alias and fields that name no conversation leave two sessions with one bot looking the same.
+The first footer line is the line that says which bot the operator is typing into, and the detail fields name the session. A footer that names no alias and fields that name no conversation leave two sessions with one bot looking the same.
 
 ---
 
 ## 2. SCENARIO CONTRACT
 
-- Objective: Prove the pane title is the tab strip ` helper × `, the turns name `helper`, and the fields read `title` `Plan the release notes for Friday`, `messages` with the count and `default bot` `helper (pb-chat)`.
+- Objective: Prove the first footer line names `helper`, the composer names `helper` while the turns draw no speaker name and no clock time, and the fields read `title` `Plan the release notes for Friday`, `messages` with the count and `default bot` `helper (pb-chat)`.
 - Real user request: `Show which bot and which session I am in at the top of the chat.`
 - Prompt: `Show which bot and which session I am in at the top of the chat.`
-- Expected execution process: build the world, send one CLI message, open the screen, read the pane title, the turns, the composer and the fields, exit, remove the world.
-- Expected signals: the pane title the tab strip ` helper × `, a bot turn head line reading `<time>  helper`, the composer row `❯ Message helper`, and fields `title` and `default bot  helper (pb-chat)`.
-- Desired user-visible outcome: the operator reads the bot's name in the pane title and the conversation's name in the fields.
-- Pass/fail: PASS if the title, the turns, the composer and the fields hold. FAIL if any names `pb-chat` alone or the title is missing.
+- Expected execution process: build the world, send one CLI message, open the screen, read the first footer line, the turns, the composer and the fields, exit, remove the world.
+- Expected signals: the first footer line naming `helper`, no turn row carrying a clock time or a speaker name (every message on the page is addressed to the shown bot, so each head row draws empty and the turns open on their marks, ` ❯ ` for the operator and ` ● ` for the reply), the composer row `❯ Message helper`, and fields `title` and `default bot  helper (pb-chat)`.
+- Desired user-visible outcome: the operator reads the bot's name on the footer line and the conversation's name in the fields.
+- Pass/fail: PASS if the footer line, the turns, the composer and the fields hold. FAIL if any names `pb-chat` alone or the footer line is missing.
 
 ---
 
@@ -95,15 +95,15 @@ cd "$W/checkout" && "$W/pui"
 cd / && rm -rf "$W" && unset -f bot
 ```
 
-### Turn 1 -- the first row names the open bot and the title stands in the fields
+### Turn 1 -- the first footer line names the open bot and the title stands in the fields
 
-- Action: open the screen at 140 columns by 30 rows. It opens on the bot page with `pb-chat`, the bot last chatted with. Copy the pane's first row.
-- Expected: the pane's first row is the tab strip, which names the open bots and nothing more, so its one tab reads ` helper × ` in reverse video, with the bot's state glyph in front of the name when the tab carries one. The strip draws no conversation title and no message count. The title stands only in the `title` line of the detail block that the menu's `fields` entry opens, which Turn 3 reads.
+- Action: open the screen at 140 columns by 30 rows. It opens on the bot page with `pb-chat`, the bot last chatted with. Copy the first footer line under the input.
+- Expected: the first footer line names the repository folder, then the branch in parentheses, then the shown bot last in the left group, so it reads `<folder> (<branch>) · helper` with `helper` at the group's right end, not at the line's left end. It draws no conversation title and no message count. The title stands only in the `title` line of the detail block that the menu's `fields` entry opens, which Turn 3 reads.
 
-### Turn 2 -- the turns and the composer name the alias
+### Turn 2 -- the composer names the alias and no turn row names a speaker
 
 - Action: copy the transcript and the composer.
-- Expected: each turn draws one head line, `<time>  You` for the operator and `<time>  helper` for the reply, so the reply names the bot by its shown name and the operator's head names no account. Neither head carries an arrow or an age after the name, and no facts line stands under either turn. The empty composer reads `❯ Message helper` and its rule names no bot. No line names `pb-chat`.
+- Expected: every message on this page is addressed to `pb-chat`, the shown bot, so no name stands: each turn's head row draws empty and stands where a blank separated the turns before, and no turn row carries a clock time or names a speaker, because the band and the mark name the speaker already, the day line draws the day's name alone and the clock stands on the run row only. The operator's turn opens on ` ❯ ` and the reply on ` ● `, a blank on each side of the mark, so both turns' words start three cells in. No head row carries an arrow or an age, and no facts line stands under either turn. The empty composer reads `❯ Message helper` and its rule names no bot. No line names `pb-chat`.
 
 ### Turn 3 -- the fields keep the id
 
@@ -112,18 +112,18 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Expected
 
-- Pane title the tab strip ` helper × `, which names the open bot alone and carries no conversation title or message count.
-- Turns and composer name `helper`.
+- First footer line naming `helper`, which names the shown bot alone and carries no conversation title or message count.
+- The composer names `helper`, and no turn row names a speaker or carries a clock time.
 - Fields read `title  Plan the release notes for Friday`, `messages` with the count and `default bot  helper (pb-chat)`.
 
 ### Evidence
 
-Copy the pane title, the transcript, the composer and the fields panel. Name the variant.
+Copy the first footer line, the transcript, the composer and the fields panel. Name the variant.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: the title lacks `helper` or carries a conversation title, a turn or the composer names `pb-chat`, or the fields lack the id or the title.
+- **Fail**: the footer line lacks `helper` or carries a conversation title, a turn or the composer names `pb-chat`, or the fields lack the id or the title.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage
@@ -147,7 +147,7 @@ Copy the pane title, the transcript, the composer and the fields panel. Name the
 | File | Role |
 |---|---|
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/identity.rs` | `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title` and `shown_title` |
-| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/tab_strip.rs` | `line`, the pane title: the tabs of the open bots |
+| `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs` | `footer_place_line`, the first footer line that names the shown bot |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/detail_block.rs` | `chat_detail`, the `conversation`, `title`, `default bot` and `messages` fields |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/turn.rs` | The facts line |
 | `.skilled/skills/system-skilled-bots/runtime/bots-tui/tests/chat/identity.rs` | The crate tests for the alias, the title and the rename |

@@ -52,6 +52,16 @@ pub fn token_style(look: &Look, token: Token) -> Style {
     }
 }
 
+/// The ink a run of code draws in on a row of a diff: the ink of its kind, where a kind only
+/// the diff itself marks, added or removed, draws as plain code, since the row's own sign says
+/// that already.
+pub fn diff_code_ink(look: &Look, token: Token) -> Style {
+    match token {
+        Token::Added | Token::Removed => token_style(look, Token::Plain),
+        token => token_style(look, token),
+    }
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. TESTS
 // ───────────────────────────────────────────────────────────────────

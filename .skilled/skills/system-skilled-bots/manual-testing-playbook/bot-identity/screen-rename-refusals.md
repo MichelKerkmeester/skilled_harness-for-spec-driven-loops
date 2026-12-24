@@ -1,7 +1,7 @@
 ---
 title: "BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title"
 description: "This scenario proves that a rename the CLI refuses, an empty title, a title over 80 characters, a title holding a stored secret and a conversation with no file, shows the CLI's line on the Chat notice row and changes no title."
-version: 1.0.7.0
+version: 1.0.8.0
 ---
 
 # BOT-176 -- A refused rename shows the CLI's reason on the notice row and keeps the title
@@ -108,12 +108,12 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Turn 3 -- a title holding a stored secret
 
-- Action: open the prompt again from the menu, type `login zq-planted-7781abc`, press `Enter` and copy the row and the pane caption.
-- Expected: the row starts `bots: title-secret`, and the pane caption is still the tab strip naming `helper` and its close mark, with no message count and no conversation title.
+- Action: open the prompt again from the menu, type `login zq-planted-7781abc`, press `Enter` and copy the row and the page.
+- Expected: the row starts `bots: title-secret`, and the page still shows `helper`'s conversation with no message count and no conversation title on any row.
 
 ### Turn 4 -- a conversation with no file
 
-- Action: press `Tab`, press `Down` until the page shows `pb-plain`, press `Tab`, open the prompt from the menu, type `x`, press `Enter` and copy the row.
+- Action: press `Tab` to open the bots list, press `Down` until the list marks `pb-plain`, press `Enter`, open the prompt from the menu, type `x`, press `Enter` and copy the row.
 - Expected: `bots: conversation-missing: pb-plain`.
 
 ### Turn 5 -- nothing was renamed
@@ -128,12 +128,12 @@ cd / && rm -rf "$W" && unset -f bot
 
 ### Evidence
 
-Copy the notice row after each turn, the pane caption at turn 3 and the CLI list. Name the variant.
+Copy the notice row after each turn, the page at turn 3 and the CLI list. Name the variant.
 
 ### Pass / Fail
 
 - **Pass**: every expected line above holds in the variant run.
-- **Fail**: a refusal shows no line, a toast says `Renamed`, the pane title changes or the list title changes.
+- **Fail**: a refusal shows no line, a toast says `Renamed`, the page's bot name changes or the list title changes.
 - **Skip**: no interactive terminal or tmux, `cargo` missing or the release build failing, the CLI refusing with `child-write-refused` or exit 3 because the run sits inside an AI session, or for the external variant `pi` missing, not logged in or the model never answering, naming the blocker
 
 ### Failure Triage

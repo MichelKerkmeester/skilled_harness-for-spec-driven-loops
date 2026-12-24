@@ -15,75 +15,57 @@ use unicode_width::UnicodeWidthStr;
 use crate::components::clip_spans;
 use crate::components::markdown::md_spans;
 use crate::components::status_mark::{marker, state_color};
-use crate::layout::chat::{text_column, TextLine};
+use crate::layout::chat::{names_stand, TextLine, MESSAGE_TEXT_COLUMN};
 use crate::model::{Message, Role, RunState};
 use crate::state::{bot_name, State};
 use crate::style::look::Look;
-use crate::text::age::local_clock;
 use crate::text::{clip, printable};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The head of a turn: the time in the muted ink in its own column, two spaces, then the speaker
-/// — `You` for the operator, the bot's name otherwise — in bold primary ink. The operator's head
-/// stands on the turn's band across the whole width, as its body does.
+/// The head of a turn. While the band and the mark name the speaker already, it draws empty and
+/// stands where a blank separated the turns before. Where more than one speaker talks, the name
+/// stands quiet on its own row, so no one's words pass for another's; the clock stands on the
+/// run row only, and the day line draws the day's name alone.
 pub fn head_line(state: &State, look: &Look, index: usize, width: usize) -> Line<'static> {
+    if !names_stand(state) {
+        return Line::from("");
+    }
     let Some(message) = state.chat.rows.messages.get(index) else {
         return Line::from("");
     };
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let time = look.role(|roles| roles.row_meta);
-    let speaker = look.role(|roles| roles.turn_head);
+    let quiet = look.role(|roles| roles.row_meta);
     let who = match &message.role {
         Role::Human => "You".to_string(),
         Role::Bot => printable(&bot_name(state, &message.bot_id)),
         Role::Unknown(raw) => printable(raw),
     };
-    let at = local_clock(&message.at, state.local_offset);
-    let mut spans = vec![
-        Span::styled(at, time),
-        Span::styled("  ", time),
-        Span::styled(who, speaker),
-    ];
-    if matches!(message.role, Role::Human) && look.banded(|roles| roles.turn_band) {
-        // The operator's head stands on the band, so its inks take the band's fill and the row is
-        // padded to the whole width, as the body rows are.
-        let band = look.role(|roles| roles.turn_band);
-        for span in &mut spans {
-            span.style = band.patch(span.style);
-        }
-        let mut line = clip_spans(spans, width, ellipsis);
-        let drawn = line.width();
-        if drawn < width {
-            line.spans
-                .push(Span::styled(" ".repeat(width - drawn), band));
-        }
-        return line;
-    }
-    clip_spans(spans, width, ellipsis)
+    clip_spans(vec![Span::styled(who, quiet)], width, ellipsis)
 }
 
 /// One line of a message's text, drawn as its turn draws it.
 ///
-/// Operator turns leave the inset blank. Replies put their state mark in the same space
-/// so the words of both turns start in the same column.
+/// The operator's turn opens on the prompt mark and stands on its band; a reply opens on its
+/// state's mark. Both hang the mark in the gap before the words, so the words of both turns start
+/// in the same column and every wrapped row hangs under them.
 pub fn text_line(state: &State, look: &Look, text: &TextLine, width: usize) -> Line<'static> {
     let Some(message) = state.chat.rows.messages.get(text.index) else {
         return Line::from("");
     };
     match &message.role {
-        Role::Human => bar_line(&text.line, text_column(state), look, width),
+        Role::Human => bar_line(&text.line, text.first, look, width),
         Role::Bot | Role::Unknown(_) => reply_line(state, message, look, text, width),
     }
 }
 
-/// The operator's words stand on a full-width band where the look provides one, every line of them
-/// indented to the turn's text column under the head.
-fn bar_line(text: &str, column: usize, look: &Look, width: usize) -> Line<'static> {
+/// The operator's words stand on a full-width band where the look provides one. The first line
+/// opens on the prompt mark, and every wrapped row hangs under the words in the mark's column.
+fn bar_line(text: &str, first: bool, look: &Look, width: usize) -> Line<'static> {
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let bar = look.glyph(|glyphs| glyphs.turn_mark);
+    let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
     let banded = look.banded(|roles| roles.turn_band);
     let band = look.role(|roles| roles.turn_band);
     let mark = look.role(|roles| roles.turn_bar);
@@ -92,9 +74,13 @@ fn bar_line(text: &str, column: usize, look: &Look, width: usize) -> Line<'stati
         true => (band.patch(mark), words.patch(band)),
         false => (mark, words),
     };
+    let lead = match first {
+        true => format!(" {prompt} "),
+        false => " ".repeat(MESSAGE_TEXT_COLUMN),
+    };
     let mut line = clip_spans(
         vec![
-            Span::styled(format!("{bar}{}", " ".repeat(column - 1)), mark),
+            Span::styled(lead, mark),
             Span::styled(printable(text), words),
         ],
         width,
@@ -112,8 +98,14 @@ fn bar_line(text: &str, column: usize, look: &Look, width: usize) -> Line<'stati
 
 /// One line of a refused send's text. It reads as the operator's own turn, because those are the
 /// words they wrote; the line under it says the words never went out.
-pub fn failed_text_line(state: &State, text: &str, look: &Look, width: usize) -> Line<'static> {
-    bar_line(text, text_column(state), look, width)
+pub fn failed_text_line(text: &str, first: bool, look: &Look, width: usize) -> Line<'static> {
+    bar_line(text, first, look, width)
+}
+
+/// One line of a sent text whose send is still out. It reads as the operator's own turn, because
+/// those are the words they wrote, and the read brings them as that same turn.
+pub fn sent_text_line(text: &str, first: bool, look: &Look, width: usize) -> Line<'static> {
+    bar_line(text, first, look, width)
 }
 
 /// The line under a refused send: the failed mark and the reason on the left, where the text is
@@ -155,13 +147,12 @@ fn reply_line(
     text: &TextLine,
     width: usize,
 ) -> Line<'static> {
-    let column = text_column(state);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
     let body = look.role(|roles| roles.turn_text);
     // A run the operator stopped says who stopped it, in the muted ink, rather than the reason
     // word its record keeps.
     if text.first && is_stopped(message) {
-        let mut spans = reply_lead(message, column, look, body);
+        let mut spans = reply_lead(message, look, body);
         spans.push(Span::styled(
             "stopped by you",
             look.role(|roles| roles.row_meta),
@@ -170,7 +161,7 @@ fn reply_line(
     }
     // A reply with no text says so in the muted ink, so its mark never stands alone on the row.
     if text.first && message.text.trim().is_empty() {
-        let mut spans = reply_lead(message, column, look, body);
+        let mut spans = reply_lead(message, look, body);
         spans.push(Span::styled(
             "(empty reply)",
             look.role(|roles| roles.row_meta),
@@ -181,33 +172,36 @@ fn reply_line(
         let line = printable(&text.line);
         if !text.first {
             return Line::styled(
-                clip(&format!("{}{line}", " ".repeat(column)), width, ellipsis),
+                clip(
+                    &format!("{}{line}", " ".repeat(MESSAGE_TEXT_COLUMN)),
+                    width,
+                    ellipsis,
+                ),
                 body,
             );
         }
-        let mut spans = reply_lead(message, column, look, body);
+        let mut spans = reply_lead(message, look, body);
         spans.push(Span::styled(line, body));
         return clip_spans(spans, width, ellipsis);
     };
     // A rendered line draws each run in its own role, at the same inset or the hang that keeps the
     // reply's column.
     let mut spans = if text.first {
-        reply_lead(message, column, look, body)
+        reply_lead(message, look, body)
     } else {
-        vec![Span::styled(" ".repeat(column), body)]
+        vec![Span::styled(" ".repeat(MESSAGE_TEXT_COLUMN), body)]
     };
     spans.extend(md_spans(look, md, !state.chat_view.highlight_off));
     clip_spans(spans, width, ellipsis)
 }
 
 /// The lead a reply's first line draws before its words: the state's mark hung in the gap before
-/// the speaker's column where the reply carries one, and the plain inset where it does not, so
-/// the words start on the speaker's column either way.
-fn reply_lead(message: &Message, column: usize, look: &Look, body: Style) -> Vec<Span<'static>> {
-    let Some((mark, style)) = reply_mark(message, look) else {
-        return vec![Span::styled(" ".repeat(column), body)];
-    };
-    let mut spans = vec![Span::styled(" ".repeat(column - 2), body)];
+/// the words, a blank on each side of it, so the words start in the message's column. A plain
+/// reply opens on the round reply mark; a reply in a state opens on that state's own mark.
+fn reply_lead(message: &Message, look: &Look, body: Style) -> Vec<Span<'static>> {
+    let (mark, style) =
+        reply_mark(message, look).unwrap_or((look.glyph(|glyphs| glyphs.reply), body));
+    let mut spans = vec![Span::styled(" ".repeat(MESSAGE_TEXT_COLUMN - 2), body)];
     spans.extend(mark_spans(mark, style, body));
     spans
 }
@@ -227,10 +221,11 @@ fn is_stopped(message: &Message) -> bool {
     message.role == Role::Bot && message.text.trim() == "failed: stopped-by-operator"
 }
 
-/// The mark a reply opens on and the ink it draws in, absent for a plain reply, which opens on no
-/// mark at all: the stopped mark for a run the operator stopped, the failed mark for any other
-/// text that begins `failed: `, standing on its chip where the look draws one, the needs-you mark
-/// for one that begins `needs you: ` and a question mark for a role this build does not know.
+/// The mark a reply opens on beyond the plain round mark, and the ink it draws in: the stopped
+/// mark for a run the operator stopped, the failed mark for any other text that begins `failed: `,
+/// standing on its chip where the look draws one, the needs-you mark for one that begins
+/// `needs you: ` and a question mark for a role this build does not know. A plain reply returns
+/// none and opens on the round reply mark.
 fn reply_mark(message: &Message, look: &Look) -> Option<(&'static str, Style)> {
     let body = look.role(|roles| roles.turn_text);
     if matches!(message.role, Role::Unknown(_)) {
@@ -317,8 +312,8 @@ mod tests {
         }
     }
 
-    /// A wrapped line of the operator's turn stands at the same inset as its first line does, so
-    /// the message reads as one block and its text keeps one column.
+    /// A wrapped line of the operator's turn hangs in the mark's column, so the message reads as
+    /// one block and its text keeps one column.
     #[test]
     fn every_line_of_your_turn_keeps_the_same_inset() {
         let look = Look::new(&SHEET, Tier::Rgb, false, false);
@@ -340,20 +335,21 @@ mod tests {
             .iter()
             .map(|span| span.content.as_ref())
             .collect();
-        assert_eq!(words.trim_end(), "       and since when?");
+        assert_eq!(words.trim_end(), "   and since when?");
     }
 
-    /// At the 16-colour tier, under mono and in ASCII no band draws on the dark page, so the inset
-    /// stays blank and the text takes the plain ink.
+    /// At the 16-colour tier, under mono and in ASCII no band draws on the dark page, so the words
+    /// take the plain ink; the prompt mark still opens the first line.
     #[test]
     fn no_band_draws_where_the_look_shows_none() {
         let state = state(vec![message(Role::Human, "what changed?", WEEK_AGO)]);
-        for (tier, mono, ascii, mark) in [
-            (Tier::C16, false, false, " "),
-            (Tier::C256, true, false, " "),
-            (Tier::C256, false, true, " "),
+        for (tier, mono, ascii) in [
+            (Tier::C16, false, false),
+            (Tier::C256, true, false),
+            (Tier::C256, false, true),
         ] {
             let look = Look::new(&SHEET, tier, mono, ascii);
+            let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
             let line = text_line(&state, &look, &text(&state, 0, 80), 80);
             assert_eq!(line.spans.len(), 2, "{tier:?} mono {mono} ascii {ascii}");
             let words: String = line
@@ -363,7 +359,7 @@ mod tests {
                 .collect();
             assert_eq!(
                 words,
-                format!("{mark}      what changed?"),
+                format!(" {prompt} what changed?"),
                 "{tier:?} mono {mono} ascii {ascii}"
             );
             assert_eq!(
@@ -374,10 +370,9 @@ mod tests {
         }
     }
 
-    /// A plain reply opens on no mark, its words starting on the speaker's column like the
-    /// operator's; a failed reply's mark stands on the failed chip where the look draws one, and a
-    /// needs-you reply's mark carries that state's own ink, so the glyph and the word tell the
-    /// states apart even where no chip draws.
+    /// A plain reply opens on the round reply mark; a failed reply's mark stands on the failed
+    /// chip where the look draws one, and a needs-you reply's mark carries that state's own ink,
+    /// so the glyph and the word tell the states apart even where no chip draws.
     #[test]
     fn a_reply_opens_on_the_mark_its_state_names() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
@@ -388,12 +383,12 @@ mod tests {
             .iter()
             .map(|span| span.content.as_ref())
             .collect();
+        let reply = look.glyph(|glyphs| glyphs.reply);
         assert_eq!(
             words,
-            format!("{}Three merges landed.", " ".repeat(text_column(&plain))),
-            "a plain reply opens on the inset, no mark"
+            format!(" {reply} Three merges landed."),
+            "a plain reply opens on the round mark"
         );
-        assert_eq!(line.spans[0].style, look.role(|roles| roles.turn_text));
         for (role, words, mark, style) in [
             (
                 Role::Bot,
@@ -416,8 +411,8 @@ mod tests {
         ] {
             let state = state(vec![message(role, words, WEEK_AGO)]);
             let line = text_line(&state, &look, &text(&state, 0, 80), 80);
-            // The mark hangs after the blank cells before the speaker's column; a mark on a chip
-            // keeps the chip to its own cell, so its space is the next span.
+            // The mark hangs after one blank cell; a mark on a chip keeps the chip to its own
+            // cell, so its space is the next span.
             let lead: String = line.spans[1..line.spans.len().min(3)]
                 .iter()
                 .map(|span| span.content.as_ref())
@@ -430,7 +425,7 @@ mod tests {
         }
     }
 
-    /// On the dark page the operator's turn opens on a blank inset and stands on the grey band
+    /// On the dark page the operator's turn opens on the prompt mark and stands on the grey band
     /// across the whole width.
     #[test]
     fn the_operators_turn_stands_on_the_band_on_the_dark_page() {
@@ -442,7 +437,8 @@ mod tests {
             .iter()
             .map(|span| span.content.as_ref())
             .collect();
-        assert_eq!(words.trim_end(), "       what changed?");
+        let prompt = look.glyph(|glyphs| glyphs.composer_prompt);
+        assert_eq!(words.trim_end(), format!(" {prompt} what changed?"));
         assert_eq!(line.width(), 40, "the band runs the whole width");
         let band = look.role(|roles| roles.turn_band).bg;
         assert!(band.is_some(), "the band holds a fill at truecolor");
@@ -455,7 +451,7 @@ mod tests {
         assert_eq!(
             line.spans[0].style.fg,
             look.role(|roles| roles.turn_bar).fg,
-            "the inset keeps the quiet ink"
+            "the mark keeps the quiet ink"
         );
     }
 
@@ -478,7 +474,7 @@ mod tests {
                 .collect();
             assert_eq!(
                 drawn,
-                format!("     {} stopped by you", marker(&RunState::Stopped, &look)),
+                format!(" {} stopped by you", marker(&RunState::Stopped, &look)),
                 "{tier:?}"
             );
             assert_eq!(
@@ -519,8 +515,8 @@ mod tests {
         );
     }
 
-    /// A reply's second line hangs in the speaker's column with no mark of its own, and a list
-    /// item or a code line keeps the indent it came with inside that column.
+    /// A reply's second line hangs in the mark's column with no mark of its own, and a list item
+    /// or a code line keeps the indent it came with inside that column.
     #[test]
     fn a_reply_line_hangs_under_its_text() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
@@ -538,7 +534,45 @@ mod tests {
             80,
         );
         assert_eq!(line.spans.len(), 1);
-        assert_eq!(line.spans[0].content.as_ref(), "       - a list item");
+        assert_eq!(line.spans[0].content.as_ref(), "   - a list item");
         assert_eq!(line.style, look.role(|roles| roles.turn_text));
+    }
+
+    /// The head row draws empty while the band and the mark name the speaker already, and the
+    /// speaker's name quiet on its own row where a second bot talks in the same conversation.
+    #[test]
+    fn the_head_names_the_speaker_only_where_two_bots_talk() {
+        let look = Look::new(&SHEET, Tier::C256, false, false);
+        // One bot beside the operator: no head row draws.
+        let one = state(vec![
+            message(Role::Human, "what changed?", WEEK_AGO),
+            message(Role::Bot, "Three merges landed.", WEEK_AGO),
+        ]);
+        assert_eq!(head_line(&one, &look, 0, 80).spans.len(), 0, "the operator");
+        assert_eq!(head_line(&one, &look, 1, 80).spans.len(), 0, "the bot");
+        // A second bot in the same conversation: every head names its speaker, quiet.
+        let mut two = one.clone();
+        two.chat.rows.messages.push(Message {
+            bot_id: "digest".to_string(),
+            role: Role::Bot,
+            text: "A second voice.".to_string(),
+            at: WEEK_AGO.to_string(),
+            by: "bot".to_string(),
+            ..Message::default()
+        });
+        for (index, name) in [(0, "You"), (1, "hello"), (2, "digest")] {
+            let line = head_line(&two, &look, index, 80);
+            let words: String = line
+                .spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect();
+            assert_eq!(words, name, "message {index}");
+            assert_eq!(
+                line.spans[0].style,
+                look.role(|roles| roles.row_meta),
+                "message {index} draws quiet"
+            );
+        }
     }
 }

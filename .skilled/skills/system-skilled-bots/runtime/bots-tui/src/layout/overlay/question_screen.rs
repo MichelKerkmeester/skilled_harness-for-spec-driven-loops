@@ -9,8 +9,8 @@
 //!
 //! Every text comes from the methods of `Card` and from the measured `Parts`, never put together
 //! anew, and a row a yes opens on is reported as drawn only when this frame really drew it whole,
-//! exactly as the card's own painter reports it. Nothing calls this screen yet: the page wiring is
-//! a later change, and what is drawn today does not move.
+//! exactly as the card's own painter reports it. On a conversation page a card that asks draws
+//! through this screen; every other sort and every other page keeps the card's own path.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -24,7 +24,9 @@ use super::card::{
     names_drawn, value_marks, window, CardAct, CardButton, CardView, Content, Line, Parts, Row,
     Tone, ANSWER_MARK,
 };
-use crate::state::card::{Answer, Asks, Card, Clock, Drawn, Enter, Frame, Gate, Part, Sort};
+use crate::state::card::{
+    Answer, Asks, Card, Clock, Drawn, Enter, Esc, Frame, Gate, LastLine, Part, Sort,
+};
 use crate::text::draft::{draft_caret, wrap_draft};
 use crate::text::shown::{self, Role};
 use crate::text::wrap_words;
@@ -49,6 +51,10 @@ const CHANGE_KEY: &str = "Esc to change";
 
 /// The quiet row under the deny editor of a permission.
 const DENY_HINT: &str = "Enter denies and asks for instructions";
+
+/// The words of the quiet row that says Enter reads on: the words the card's own key line has
+/// for it, which the screen carries as one row since it draws no key line of its own.
+const READ_ON_KEY: &str = "Enter Read on";
 
 // ───────────────────────────────────────────────────────────────────
 // 3. THE ROOM
@@ -85,22 +91,7 @@ pub fn question_screen(
     let parts = Parts::measure(card, content, text_width, clock);
 
     // The head: who asks, the deadline beside it, and the question. It never gives way.
-    let mut head = parts.who.clone();
-    if let Some(deadline) = card.deadline(clock.now) {
-        let ink = if deadline.last_hour {
-            Tone::Stale
-        } else {
-            Tone::Faint
-        };
-        if parts.beside(&deadline.text, text_width) {
-            let pad = text_width.saturating_sub(head[0].width() + deadline.text.width());
-            head[0].push(" ".repeat(pad), Tone::Text);
-            head[0].push(deadline.text.clone(), ink);
-        } else {
-            head.insert(0, Line::one(deadline.text.clone(), ink));
-        }
-    }
-    head.extend(parts.question.iter().cloned());
+    let head = screen_head(card, &parts, text_width, clock);
 
     // The one text that scrolls: the action rows, then the rows of the change. A folded change
     // stands as its one row and reports nothing, since no name was drawn.
@@ -147,10 +138,15 @@ pub fn question_screen(
     let mut answer_buttons: Vec<CardButton> = Vec::new();
     let mut send: Vec<Line> = Vec::new();
     let mut send_button: Option<CardButton> = None;
+    let mut change_buttons: Vec<CardButton> = Vec::new();
+    // The rows and cells of the words that name the key that changes, where the keys wrapped.
+    let mut change_spans: Vec<(usize, usize, usize)> = Vec::new();
     if send_line {
         if let Some(row) = rows.iter().find(|row| Some(row.number) == chosen) {
             let hang = 2;
             let width = text_width.saturating_sub(hang).max(1);
+            // The end a chosen standing offer names stands in its marks, as the options draw it.
+            let marks = (row.answer == Answer::Standing && !card.is_closed()).then_some(('‹', '›'));
             let mut texts: Vec<Line> = match row.answer {
                 Answer::Reply(at) => shown::rows(
                     content.replies.get(at).map_or("", String::as_str),
@@ -162,9 +158,12 @@ pub fn question_screen(
                 .collect(),
                 _ => row
                     .label
-                    .rows(width, None)
+                    .rows(width, marks)
                     .into_iter()
-                    .map(|text| Line::one(text, Tone::Strong))
+                    .map(|text| match marks {
+                        Some(marks) => value_marks(&text, marks, Tone::Strong),
+                        None => Line::one(text, Tone::Strong),
+                    })
                     .collect(),
             };
             if texts.is_empty() {
@@ -179,14 +178,32 @@ pub fn question_screen(
             let fits = texts
                 .last()
                 .is_some_and(|last| last.width() + hints_width <= width);
+            // The cells of the words that name the key that changes, in the drawn row: the row
+            // opens on a blank and the two cells of the lead, so they stand three cells past
+            // their place in the text.
+            let mut change_cells: Option<(usize, usize)> = None;
             if fits {
-                for (words, ink) in hints {
-                    texts.last_mut().expect("one row at least").push(words, ink);
+                for (at, (words, ink)) in hints.iter().enumerate() {
+                    let before = texts.last().expect("one row at least").width();
+                    texts
+                        .last_mut()
+                        .expect("one row at least")
+                        .push(words.clone(), *ink);
+                    if at == 1 {
+                        let after = texts.last().expect("one row at least").width();
+                        change_cells = Some((before + 3, after + 3));
+                    }
                 }
             } else {
-                for words in wrap_words(&format!("{SEND_KEY}   {CHANGE_KEY}"), width) {
-                    texts.push(Line::one(words, Tone::Quiet));
+                // The keys wrap to rows of their own. The words that name the key that changes
+                // carry its button cell for cell, and every other cell of the send line stays
+                // the button that sends.
+                let wrapped = wrap_words(&format!("{SEND_KEY}   {CHANGE_KEY}"), width);
+                let first = texts.len();
+                for words in &wrapped {
+                    texts.push(Line::one(words.clone(), Tone::Quiet));
                 }
+                change_spans = change_word_spans(&wrapped, first);
             }
             for (at, text) in texts.iter().enumerate() {
                 let lead = match at {
@@ -207,6 +224,31 @@ pub fn question_screen(
                     over: false,
                     pressed: false,
                 });
+            }
+            if room.buttons && card.esc() == Esc::Change {
+                // The words that name the key that changes carry its button, listed in front of
+                // the button that sends, so a click on those words lets go of the choice and a
+                // click anywhere else on the line sends. Where the keys wrapped to rows of their
+                // own, the button takes only the cells of those words.
+                let last = send.len().saturating_sub(1);
+                let spans = match change_cells {
+                    Some(cells) => vec![(last, cells.0, cells.1)],
+                    None if change_spans.is_empty() => {
+                        vec![(last, 1, send.last().map_or(1, |line| 1 + line.width()))]
+                    }
+                    None => change_spans.clone(),
+                };
+                for (row, from, to) in spans {
+                    change_buttons.push(CardButton {
+                        act: CardAct::Change,
+                        rows: (row, row + 1),
+                        cells: (from, to),
+                        live: true,
+                        chosen: false,
+                        over: false,
+                        pressed: false,
+                    });
+                }
             }
         }
     } else {
@@ -311,10 +353,56 @@ pub fn question_screen(
         Vec::new()
     };
 
+    // The line on what happens next, drawn once it carries news the rows above do not: an answer
+    // out, refused or not sent, a question ended, or the words open, where it warns that they are
+    // too long. In the open state without words the options and the send line already say what
+    // the keys do, so the line stands back and no offer's end is named that was not offered.
+    let line = card.last_line(clock);
+    // A yes that is held back for a reason no other row gives names it here.
+    let news = card.is_closed() || line.not_sent || card.words_too_long();
+    let status: Vec<Line> = if news || words_open || card.holds_yes_unsaid() {
+        status_rows(line, text_width)
+    } else {
+        Vec::new()
+    };
+
+    // The row under the words with the buttons that send the answer or let go of it, drawn as
+    // the card's own painter draws that row: the mouse alone gets it, and each button stands
+    // for what its key would do, so a click sends only what Enter would send.
+    let mut foot: Vec<Line> = Vec::new();
+    let mut foot_buttons: Vec<CardButton> = Vec::new();
+    if room.buttons && words_open && !over && !card.is_opened() {
+        let live = matches!(card.enter(), Enter::Send(_));
+        let mut line = Line::one(" ", Tone::Text);
+        let mut put = |line: &mut Line, words: &str, act: CardAct, live: bool| {
+            let from = 1 + line.width();
+            line.push(
+                format!("  {words}  "),
+                if live { Tone::Text } else { Tone::Faint },
+            );
+            foot_buttons.push(CardButton {
+                act,
+                rows: (0, 1),
+                cells: (from, 1 + line.width()),
+                live,
+                chosen: false,
+                over: false,
+                pressed: false,
+            });
+        };
+        put(&mut line, &card.send_words(), CardAct::Send, live);
+        if card.esc() == Esc::Change {
+            line.push("  ", Tone::Text);
+            put(&mut line, "Change", CardAct::Change, true);
+        }
+        foot.push(line);
+    }
+
     // The rows each part gets. What a yes opens on never gives way: the rule, the head, the
-    // answers or the send line, the words and the hint come first, in their order on the screen.
-    // Then the evidence, which scrolls in what is left, then the notes and the place, dropped
-    // from their tail, and last the blank rows.
+    // answers or the send line come first, then the line on what happens next, then the words,
+    // the hint and the buttons row, in their order on the screen. Then the evidence, which
+    // scrolls in what is left, then the notes and the place, dropped from their tail, and last
+    // the blank rows.
     let mut left = room.rows;
     let rule_rows = left.min(1);
     left -= rule_rows;
@@ -322,10 +410,31 @@ pub fn question_screen(
     left -= head_rows;
     let tail_rows = left.min(tail.len());
     left -= tail_rows;
+    // The words at the caret stand before a line that only says what happens next, which goes as a
+    // whole where it does not fit. News keeps its rows, cut where the room ends.
+    let words_kept = words.len() + hint.len() + usize::from(!foot.is_empty());
+    let status_kept = match left.min(status.len()) {
+        _ if words_open && !news && left < status.len() + words_kept => 0,
+        kept => kept,
+    };
+    left -= status_kept;
     let words_rows = left.min(words.len());
     left -= words_rows;
     let hint_rows = left.min(hint.len());
     left -= hint_rows;
+    let foot_rows = left.min(foot.len());
+    left -= foot_rows;
+    // While the evidence is taller than the room it gets, or its file names are folded, and Enter
+    // reads on, one quiet row says so. It is counted before the evidence, so the row stands
+    // whenever the evidence overflows, and it goes once all was read.
+    let folded = card.unread() == Some(Part::Change) && card.is_change_folded();
+    let more = text.len() > left || folded;
+    let read_on_rows = if matches!(card.enter(), Enter::ReadOn) && more {
+        left.min(1)
+    } else {
+        0
+    };
+    left -= read_on_rows;
     let evidence_room = left.min(text.len());
     left -= evidence_room;
     let under_wanted = parts.notes.len() + parts.place.len();
@@ -391,6 +500,9 @@ pub fn question_screen(
     let blank_a = blanks_kept.min(1);
     raw.extend(std::iter::repeat_n(Line::default(), blank_a));
     raw.extend(ev.lines.iter().cloned());
+    if read_on_rows > 0 {
+        raw.push(Line::one(READ_ON_KEY, Tone::Quiet));
+    }
     raw.extend(parts.notes.iter().take(kept_notes).cloned());
     raw.extend(parts.place.iter().take(kept_place).cloned());
     let blank_b = blanks_kept - blank_a;
@@ -400,6 +512,9 @@ pub fn question_screen(
     let words_start = raw.len();
     raw.extend(words.iter().take(words_rows).cloned());
     raw.extend(hint.iter().take(hint_rows).cloned());
+    raw.extend(status.iter().take(status_kept).cloned());
+    let foot_start = raw.len();
+    raw.extend(foot.iter().take(foot_rows).cloned());
 
     // Each row takes the width of the screen, one blank cell at each side, the rule excepted,
     // which spans the whole width.
@@ -431,12 +546,25 @@ pub fn question_screen(
         button.rows.0 += tail_start;
         button.rows.1 += tail_start;
     }
+    for button in &mut change_buttons {
+        button.rows.0 += tail_start;
+        button.rows.1 += tail_start;
+        buttons.push(*button);
+    }
     if let Some(button) = &mut send_button {
         button.rows.0 += tail_start;
         button.rows.1 += tail_start;
         buttons.push(*button);
     }
     buttons.retain(|button| button.rows.1 <= tail_end);
+    // The row under the words stands past the tail at the foot of the screen, so its buttons
+    // keep the one row this frame really drew there.
+    if foot_rows == 1 {
+        for button in &mut foot_buttons {
+            button.rows = (foot_start, foot_start + 1);
+        }
+        buttons.extend(foot_buttons);
+    }
     caret = caret
         .map(|(row, column)| (words_start + row, column))
         .filter(|(row, column)| *row < lines.len() && *column < outer);
@@ -483,8 +611,152 @@ pub fn question_screen(
     }
 }
 
+/// The head of the screen: who asks, the deadline beside it, and the question. It never gives way.
+fn screen_head(card: &Card, parts: &Parts, text_width: usize, clock: Clock) -> Vec<Line> {
+    let mut head = parts.who.clone();
+    if let Some(deadline) = card.deadline(clock.now) {
+        let ink = if deadline.last_hour {
+            Tone::Stale
+        } else {
+            Tone::Faint
+        };
+        if parts.beside(&deadline.text, text_width) {
+            let pad = text_width.saturating_sub(head[0].width() + deadline.text.width());
+            head[0].push(" ".repeat(pad), Tone::Text);
+            head[0].push(deadline.text.clone(), ink);
+        } else {
+            head.insert(0, Line::one(deadline.text.clone(), ink));
+        }
+    } else if card.is_over() {
+        // The question is over, so no deadline stands: the word that says how it ended takes the
+        // place beside who asks.
+        let word = card.title().word;
+        if parts.beside(word, text_width) {
+            let pad = text_width.saturating_sub(head[0].width() + word.width());
+            head[0].push(" ".repeat(pad), Tone::Text);
+            head[0].push(word, Tone::Stale);
+        } else {
+            head.insert(0, Line::one(word, Tone::Stale));
+        }
+    }
+    head.extend(parts.question.iter().cloned());
+    head
+}
+
+/// Whether the screen can hold what an answer needs, measured from the facts of the card and the
+/// width alone: the rule, the whole head, every option row, the deny editor at its smallest, the
+/// warning notes when the card warns, and one row of the evidence when there is any. Nothing
+/// chosen, read, opened or scrolled enters the measure, so a choice, a scroll or a page never
+/// switches between the screen and the window: a question the screen cannot hold takes the
+/// window instead, where the card pages its question.
+pub fn question_screen_fits(
+    card: &Card,
+    content: &Content,
+    room: ScreenRoom,
+    clock: Clock,
+) -> bool {
+    let text_width = room.cols.saturating_sub(2).max(1);
+    let parts = Parts::measure(card, content, text_width, clock);
+    // The rule and the whole head.
+    let mut needed = 1 + screen_head(card, &parts, text_width, clock).len();
+    // Every option row, as the screen draws the options with nothing chosen.
+    for row in card.rows(clock) {
+        let indent = ANSWER_MARK + row.number.to_string().len() + 2;
+        let width = text_width.saturating_sub(indent).max(1);
+        needed += match row.answer {
+            Answer::Reply(at) => shown::rows(
+                content.replies.get(at).map_or("", String::as_str),
+                Role::Prose,
+                width,
+            )
+            .len(),
+            _ => row.label.rows(width, None).len(),
+        };
+    }
+    // The deny editor at its smallest: two rows for words, its hint on a permission, its status
+    // row, and its button row when the mouse is on.
+    let permission = matches!(&card.facts().sort, Sort::Ask(ask) if ask.asks != Some(Asks::Answer));
+    needed += WORDS_ROWS + usize::from(permission) + 1 + usize::from(room.buttons);
+    // The warning notes when the card warns.
+    if parts.warns {
+        needed += parts.notes.len();
+    }
+    // One row of the evidence when there is any.
+    needed += usize::from(!parts.action.is_empty() || parts.change_label.is_some());
+    needed <= room.rows
+}
+
 // ───────────────────────────────────────────────────────────────────
-// 5. TESTS
+// 5. THE SCREEN AS THE CARD STANDS ONCE SEEN
+// ───────────────────────────────────────────────────────────────────
+
+/// The rows of the card's line on what happens next, wrapped at the screen's width: the words
+/// `Not sent.` in the error tone when the line opens with them, the rest quiet, as the card's own
+/// painter draws that line.
+fn status_rows(line: LastLine, width: usize) -> Vec<Line> {
+    let mut rows = Vec::new();
+    for (at, row) in wrap_words(&line.text, width.max(1)).into_iter().enumerate() {
+        match row
+            .strip_prefix("Not sent.")
+            .filter(|_| at == 0 && line.not_sent)
+        {
+            Some(rest) => rows.push(Line::one("Not sent.", Tone::Error).and(rest, Tone::Quiet)),
+            None => rows.push(Line::one(row, Tone::Quiet)),
+        }
+    }
+    rows
+}
+
+/// The cells of the words that name the key that changes, row by row, inside the wrapped hint
+/// rows: each span is a row of the send line and the cells its words stand in, three cells past
+/// their place in the text, for the blank and the lead the drawn row opens on. The words open at
+/// `Esc` and run to the end of `change`; a wrap carries them to the next row, where they start at
+/// its first cell. The hint words are plain ascii, so a byte offset is a cell offset.
+fn change_word_spans(wrapped: &[String], first: usize) -> Vec<(usize, usize, usize)> {
+    let mut spans = Vec::new();
+    let mut open = false;
+    for (at, words) in wrapped.iter().enumerate() {
+        let from = if open {
+            0
+        } else {
+            match words.find("Esc") {
+                Some(byte) => byte,
+                None => continue,
+            }
+        };
+        open = true;
+        // `change` is the last word of the hint, so a row that holds it ends with it.
+        let end = words.find("change").map(|byte| byte + "change".len());
+        let to = end.unwrap_or(words.len());
+        spans.push((first + at, from + 3, to + 3));
+        if end.is_some() {
+            break;
+        }
+    }
+    spans
+}
+
+/// Draws the screen as the card stands once this frame was seen, so the gates, the inks and the
+/// send line's live cells read what the frame itself shows, as the card's own painter does. The
+/// frame the view carries keeps the card's own turn, so `saw` takes it exactly as before.
+pub fn draw_question_screen(
+    card: &Card,
+    content: &Content,
+    room: ScreenRoom,
+    top: usize,
+    clock: Clock,
+) -> CardView {
+    let first = question_screen(card, content, room, top, clock);
+    let mut seen = card.clone();
+    seen.drawn(&first.frame);
+    seen.set_standing_fits(first.standing_fits);
+    let mut view = question_screen(&seen, content, room, top, clock);
+    view.frame.turn = card.turn();
+    view
+}
+
+// ───────────────────────────────────────────────────────────────────
+// 6. TESTS
 // ───────────────────────────────────────────────────────────────────
 
 #[cfg(test)]

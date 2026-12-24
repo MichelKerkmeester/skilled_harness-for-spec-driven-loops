@@ -6,7 +6,8 @@
 //! bots list opens over a half-written draft and gives it back, another bot's question names
 //! itself in the footer and moves nothing, a long status stands whole in the list, the marks of
 //! done, failed and waiting differ at both colour tiers, a long draft leaves the conversation in
-//! sight, and a click on take back lands on its drawn row.
+//! sight, a click on take back lands on its drawn row, a held or doubled Enter on the composer
+//! sends once and queues nothing, a click that slips acts nowhere, and a resize keeps the draft.
 
 mod common;
 #[path = "chat/support.rs"]
@@ -22,8 +23,9 @@ use bots_tui::model::{MessageEntry, Role, TimelineEntry, TimelinePayload};
 use bots_tui::screens;
 use bots_tui::screens::buttons::{button_at, buttons};
 use bots_tui::state::{Button, ChatMode, Effect, Msg, Payload, Read, Size, State};
-use bots_tui::style::look::Tier;
+use bots_tui::style::look::{Look, Tier};
 use bots_tui::style::metrics::composer_max_rows;
+use bots_tui::style::sheet::SHEET;
 use bots_tui::update::update;
 use bots_tui::Options;
 
@@ -39,6 +41,31 @@ fn page_state(cols: u16, rows: u16) -> State {
     let mut state = base(cols, rows);
     state.inbox.rows.retain(|item| item.bot_id != "hello");
     land_chat(&mut state, "chat-transcript.json");
+    state
+}
+
+/// A question too long for the question screen at every size the cases draw, so the card takes
+/// the window instead and the page draws its footer hints to click there.
+fn long_question() -> String {
+    "Should the nightly report keep its seven small tables, or move every number into one wide chart that readers can sort by team and week? "
+        .repeat(25)
+        .trim_end()
+        .to_string()
+}
+
+/// The question page at one size: the one waiting question left on the page opened with its
+/// folded text, on a question long enough that the screen cannot hold it, so the card takes the
+/// window.
+fn question_page_state(cols: u16, rows: u16) -> State {
+    let mut state = page_state(cols, rows);
+    state.mouse = true;
+    for item in &mut state.inbox.rows {
+        if item.bot_id == "digest" {
+            item.question = long_question();
+        }
+    }
+    update(&mut state, Msg::Key(Key::Ctrl('n')));
+    update(&mut state, Msg::Key(Key::Ctrl('o')));
     state
 }
 
@@ -65,7 +92,9 @@ fn alt_key_name() -> &'static str {
 
 /// One view of the page in the table below: the key that opens it, the slash command that opens
 /// the same, the state that says it is open, and the words only its frame draws. `key` is None
-/// where no key row opens the view, and `action` is what such a row would have to bind.
+/// where no key opens the view from this page, and `action` is what a key row would have to
+/// bind. `slash_only` says the view opens by its slash command alone, no key row binding its
+/// action anywhere.
 struct View {
     name: &'static str,
     key: Option<Key>,
@@ -75,6 +104,8 @@ struct View {
     word: &'static str,
     /// A word of the view's own body, where the view draws more than its frame.
     body_word: Option<&'static str>,
+    /// Whether the view opens by its slash command alone, with no key row for its action.
+    slash_only: bool,
 }
 
 /// Every view of the page opens by its key and by its slash command, and draws a word only it
@@ -90,6 +121,7 @@ fn every_view_opens_by_key_and_by_slash_command() {
             open: |state| state.list_open,
             word: "NEEDS YOU",
             body_word: None,
+            slash_only: false,
         },
         View {
             name: "health",
@@ -99,6 +131,7 @@ fn every_view_opens_by_key_and_by_slash_command() {
             open: |state| state.health.is_some(),
             word: "Waits for your answer",
             body_word: None,
+            slash_only: false,
         },
         View {
             name: "help",
@@ -108,6 +141,7 @@ fn every_view_opens_by_key_and_by_slash_command() {
             open: |state| state.help.is_some(),
             word: "All keys here",
             body_word: None,
+            slash_only: false,
         },
         View {
             name: "steps",
@@ -117,6 +151,7 @@ fn every_view_opens_by_key_and_by_slash_command() {
             open: |state| state.live.is_some(),
             word: "Reading the steps.",
             body_word: None,
+            slash_only: false,
         },
         View {
             name: "permissions",
@@ -126,6 +161,7 @@ fn every_view_opens_by_key_and_by_slash_command() {
             open: |state| state.permissions.is_some(),
             word: "A permission skips a question",
             body_word: None,
+            slash_only: false,
         },
         View {
             name: "fields",
@@ -135,6 +171,7 @@ fn every_view_opens_by_key_and_by_slash_command() {
             open: |state| state.chat_detail,
             word: "default bot",
             body_word: None,
+            slash_only: false,
         },
         View {
             name: "waiting questions",
@@ -144,24 +181,37 @@ fn every_view_opens_by_key_and_by_slash_command() {
             open: |state| state.overlay.is_some(),
             word: "digest asks",
             body_word: None,
+            slash_only: false,
         },
         View {
             name: "viewer",
-            key: Some(Key::Ctrl('o')),
+            // The transcript opens by its slash command only: no key row binds OpenViewer, and
+            // the chord that once opened it toggles a tool output now.
+            key: None,
             slash: "transcript",
             action: Action::OpenViewer,
             open: |state| state.viewer.is_some(),
-            word: "Esc/Ctrl+O close",
+            word: "Esc close",
             // The viewer reads the whole transcript full screen, so a turn of it must draw.
             body_word: Some("what changed on main"),
+            slash_only: true,
         },
     ];
     let mut faults: Vec<String> = Vec::new();
     for view in &views {
-        // A view with no key opens only by its slash command: the key table must say so.
-        if view.key.is_none() && !bots_tui::keys::rows().any(|row| row.action == view.action) {
+        // A view with no key opens only by its slash command: the key table must say so, unless
+        // the table declares the view slash-only, as it does the transcript.
+        let bound = bots_tui::keys::rows().any(|row| row.action == view.action);
+        if view.key.is_none() && !view.slash_only && !bound {
             faults.push(format!(
                 "{}: no key row binds {:?}; only the menu entry /{} opens it",
+                view.name, view.action, view.slash
+            ));
+        }
+        // A view declared slash-only must stay so: no key row may bind its action.
+        if view.slash_only && bound {
+            faults.push(format!(
+                "{}: a key row binds {:?} though the table says /{} alone opens it",
                 view.name, view.action, view.slash
             ));
         }
@@ -177,7 +227,20 @@ fn every_view_opens_by_key_and_by_slash_command() {
                         }
                         update(&mut state, Msg::Key(key));
                     }
-                    ("key", None) => continue,
+                    ("key", None) => {
+                        // A slash-only view opens by no key: the chord that once opened the
+                        // transcript toggles a tool output now and must not open it.
+                        if view.slash_only {
+                            update(&mut state, Msg::Key(Key::Ctrl('o')));
+                            if (view.open)(&state) {
+                                faults.push(format!(
+                                    "{}: {cols}x{rows}: Ctrl+O opened it though only /{} may",
+                                    view.name, view.slash
+                                ));
+                            }
+                        }
+                        continue;
+                    }
                     _ => run_slash(&mut state, view.slash),
                 }
                 if !(view.open)(&state) {
@@ -1021,4 +1084,333 @@ fn an_enter_right_after_a_click_closed_the_menu_sends_nothing() {
             .any(|effect| matches!(effect, Effect::ChatSend { .. })),
         "the Enter after a drawn frame did not send: {effects:?}"
     );
+}
+
+/// The texts of the sends among the effects, to the bot's own conversation or to a named one.
+fn sent_texts(effects: &[Effect]) -> Vec<String> {
+    effects
+        .iter()
+        .filter_map(|effect| match effect {
+            Effect::ChatSend { text, .. } | Effect::ChatSendTo { text, .. } => Some(text.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// A held Enter on the composer sends the draft once and queues nothing: the first press sends
+/// the whole line, and every press after it finds an empty draft behind a send that is out, so
+/// it sends nothing and holds no queued line.
+#[test]
+fn a_held_enter_on_the_composer_sends_once_and_queues_nothing() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let mut state = page_state(cols, rows);
+        typing_draft(&mut state, "half a thought");
+        let mut sent = Vec::new();
+        for _ in 0..5 {
+            drew_a_frame(&mut state);
+            let effects = update(&mut state, Msg::Key(Key::Enter));
+            sent.extend(sent_texts(&effects));
+            assert!(
+                state.chat_view.queued.is_none(),
+                "{cols}x{rows}: a held Enter queued a line"
+            );
+        }
+        assert_eq!(
+            sent,
+            vec!["half a thought".to_string()],
+            "{cols}x{rows}: a held Enter sent {sent:?}"
+        );
+        assert_eq!(
+            state
+                .chat_view
+                .sending
+                .as_ref()
+                .map(|sending| sending.text.as_str()),
+            Some("half a thought"),
+            "{cols}x{rows}: the one send does not hold the whole draft"
+        );
+        assert_eq!(
+            state.chat_view.draft, "",
+            "{cols}x{rows}: the draft did not leave with the send"
+        );
+        assert_eq!(
+            state.chat_view.mode,
+            ChatMode::Typing,
+            "{cols}x{rows}: a held Enter moved the mode"
+        );
+    }
+}
+
+/// A double Enter on the composer sends the draft once and queues nothing, whether the two
+/// presses land in one frame or a whole frame draws between them: the second press finds an
+/// empty draft behind a send that is out.
+#[test]
+fn a_double_enter_on_the_composer_sends_once_and_queues_nothing() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        for frame_between in [false, true] {
+            let mut state = page_state(cols, rows);
+            typing_draft(&mut state, "half a thought");
+            let mut effects = update(&mut state, Msg::Key(Key::Enter));
+            if frame_between {
+                drew_a_frame(&mut state);
+            }
+            effects.extend(update(&mut state, Msg::Key(Key::Enter)));
+            let sent = sent_texts(&effects);
+            assert_eq!(
+                sent,
+                vec!["half a thought".to_string()],
+                "{cols}x{rows} frame_between={frame_between}: a double Enter sent {sent:?}"
+            );
+            assert!(
+                state.chat_view.queued.is_none(),
+                "{cols}x{rows} frame_between={frame_between}: the second Enter queued a line"
+            );
+            assert_eq!(
+                state.chat_view.sending.as_ref().map(|sending| sending.text.as_str()),
+                Some("half a thought"),
+                "{cols}x{rows} frame_between={frame_between}: the send does not hold the whole draft"
+            );
+            assert_eq!(
+                state.chat_view.draft, "",
+                "{cols}x{rows} frame_between={frame_between}: the draft did not leave"
+            );
+        }
+    }
+}
+
+/// A drawn word cell of the transcript and a cell of the composer's input row: the two cells a
+/// hand that shakes moves between while the button is held.
+fn page_cells(state: &State) -> ((u16, u16), (u16, u16)) {
+    let area = bots_tui::layout::frame::body_rect(state);
+    let look = Look::new(&SHEET, Tier::C256, false, false);
+    let frame = bots_tui::selection::frame(state);
+    let mut transcript = None;
+    let mut composer = None;
+    for row in area.y..area.bottom() {
+        for column in area.x..area.right() {
+            let symbol = frame[(column, row)].symbol();
+            if symbol.trim().is_empty() || !symbol.chars().all(char::is_alphanumeric) {
+                continue;
+            }
+            let on_composer =
+                bots_tui::screens::bot_page::composer_index_at(state, &look, area, column, row)
+                    .is_some();
+            if on_composer {
+                composer = composer.or(Some((column, row)));
+            } else if button_at(state, column, row).is_none() {
+                transcript = transcript.or(Some((column, row)));
+            }
+        }
+    }
+    (
+        transcript.expect("a drawn word of the transcript"),
+        composer.expect("a cell of the composer's input row"),
+    )
+}
+
+/// A click that slips on the page acts nowhere. A press on a transcript row that is let go on
+/// the composer's input row focuses nothing, moves no caret and selects nothing, at rest and
+/// while a draft holds the keys. A press on a footer hint that is let go after a key pressed
+/// with the other hand moved the hints under the pointer runs no key: a release acts only on
+/// what the press armed, named by what it does and never by where it stands.
+#[test]
+fn a_click_that_slips_on_the_page_acts_nowhere() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        // A transcript row, at rest and while a draft holds the keys.
+        for typing in [false, true] {
+            let mut state = page_state(cols, rows);
+            state.mouse = true;
+            if typing {
+                typing_draft(&mut state, "half a thought");
+            }
+            let (transcript, composer) = page_cells(&state);
+            assert!(
+                transcript.1 < composer.1,
+                "{cols}x{rows}: the transcript cell does not stand above the composer"
+            );
+            let mode = state.chat_view.mode;
+            let draft = state.chat_view.draft.clone();
+            let caret = state.chat_view.caret;
+            let scroll = state.chat_view.scroll_from_bottom;
+            update(
+                &mut state,
+                Msg::Press {
+                    column: transcript.0,
+                    row: transcript.1,
+                },
+            );
+            let effects = update(
+                &mut state,
+                Msg::Release {
+                    column: composer.0,
+                    row: composer.1,
+                },
+            );
+            assert!(
+                effects.is_empty(),
+                "{cols}x{rows} typing={typing}: the slipped release acted: {effects:?}"
+            );
+            assert_eq!(
+                state.chat_view.mode, mode,
+                "{cols}x{rows} typing={typing}: the release moved the mode"
+            );
+            assert_eq!(
+                state.chat_view.draft, draft,
+                "{cols}x{rows} typing={typing}: the release moved the draft"
+            );
+            assert_eq!(
+                state.chat_view.caret, caret,
+                "{cols}x{rows} typing={typing}: the release moved the caret"
+            );
+            assert_eq!(
+                state.chat_view.scroll_from_bottom, scroll,
+                "{cols}x{rows} typing={typing}: the release scrolled the transcript"
+            );
+            assert!(
+                state.selection.is_none(),
+                "{cols}x{rows} typing={typing}: the release selected text"
+            );
+            // The cell the release landed on acts when it is clicked squarely, so it is the
+            // slip that kept it from acting.
+            let mut square = page_state(cols, rows);
+            square.mouse = true;
+            if typing {
+                typing_draft(&mut square, "half a thought");
+            }
+            update(
+                &mut square,
+                Msg::Press {
+                    column: composer.0,
+                    row: composer.1,
+                },
+            );
+            update(
+                &mut square,
+                Msg::Release {
+                    column: composer.0,
+                    row: composer.1,
+                },
+            );
+            assert!(
+                square.chat_view.mode != mode || square.chat_view.caret != caret,
+                "{cols}x{rows} typing={typing}: a square click on the release cell acts on nothing"
+            );
+        }
+        // A footer hint on the question page, the one page that draws hints to click.
+        let opened = question_page_state(cols, rows);
+        assert!(
+            bots_tui::layout::chat::question_page(&opened),
+            "{cols}x{rows}: the open question does not take the window"
+        );
+        let hints: Vec<_> = buttons(&opened)
+            .into_iter()
+            .filter(|(button, _)| matches!(button, Button::Footer(..)))
+            .collect();
+        assert!(
+            !hints.is_empty(),
+            "{cols}x{rows}: the question page draws no footer hint"
+        );
+        let mut checked = 0;
+        for (armed, cells) in &hints {
+            for column in cells.x..cells.x + cells.width {
+                let row = cells.y;
+                let mut state = question_page_state(cols, rows);
+                assert_eq!(
+                    button_at(&state, column, row),
+                    Some(armed.clone()),
+                    "{cols}x{rows}: the hint did not stand where it drew"
+                );
+                update(&mut state, Msg::Press { column, row });
+                // A key pressed with the other hand changes the card, and the hints move
+                // under the pointer before the button comes up.
+                update(&mut state, Msg::Key(Key::Char('3')));
+                if button_at(&state, column, row).as_ref() == Some(armed) {
+                    // The same button still stands under the pointer, so the release may act.
+                    continue;
+                }
+                checked += 1;
+                let card = state.card.clone();
+                let effects = update(&mut state, Msg::Release { column, row });
+                assert!(
+                    effects.is_empty(),
+                    "{cols}x{rows} cell ({column},{row}): the release ran a key: {effects:?}"
+                );
+                assert_eq!(
+                    state.card, card,
+                    "{cols}x{rows} cell ({column},{row}): the release changed the card"
+                );
+                assert!(
+                    state.overlay.is_some(),
+                    "{cols}x{rows} cell ({column},{row}): the release closed the card"
+                );
+                assert!(
+                    !state.list_open,
+                    "{cols}x{rows} cell ({column},{row}): the release opened the list"
+                );
+            }
+        }
+        assert!(
+            checked > 0,
+            "{cols}x{rows}: no hint moved under the pointer, so the case proves nothing"
+        );
+    }
+}
+
+/// A resize on the typing page keeps the draft: before any frame draws at the new size the
+/// draft stands whole with its caret and its mode, and an Enter sends that whole draft once at
+/// most, never a part of it and never twice.
+#[test]
+fn a_resize_on_the_typing_page_keeps_the_draft() {
+    for (cols, rows) in [(120u16, 40u16), (80, 24)] {
+        let (new_cols, new_rows) = if cols == 120 { (80, 24) } else { (120, 40) };
+        let mut state = page_state(cols, rows);
+        typing_draft(&mut state, "half a thought");
+        let caret = state.chat_view.caret;
+        update(
+            &mut state,
+            Msg::Resize {
+                cols: new_cols,
+                rows: new_rows,
+            },
+        );
+        assert_eq!(
+            state.size,
+            Size {
+                cols: new_cols,
+                rows: new_rows
+            },
+            "{cols}x{rows}: the resize did not take"
+        );
+        assert_eq!(
+            state.chat_view.draft, "half a thought",
+            "{cols}x{rows}: the resize cut the draft"
+        );
+        assert_eq!(
+            state.chat_view.caret, caret,
+            "{cols}x{rows}: the resize moved the caret"
+        );
+        assert_eq!(
+            state.chat_view.mode,
+            ChatMode::Typing,
+            "{cols}x{rows}: the resize moved the mode"
+        );
+        // An Enter before a frame draws, and one after, send that whole draft once at most.
+        let mut sent = sent_texts(&update(&mut state, Msg::Key(Key::Enter)));
+        drew_a_frame(&mut state);
+        sent.extend(sent_texts(&update(&mut state, Msg::Key(Key::Enter))));
+        assert!(
+            sent.len() <= 1,
+            "{cols}x{rows}: an Enter after the resize sent {sent:?}"
+        );
+        for text in &sent {
+            assert_eq!(
+                text, "half a thought",
+                "{cols}x{rows}: an Enter after the resize sent a part of the draft"
+            );
+        }
+        assert!(
+            state.chat_view.queued.is_none(),
+            "{cols}x{rows}: an Enter after the resize queued a line"
+        );
+    }
 }

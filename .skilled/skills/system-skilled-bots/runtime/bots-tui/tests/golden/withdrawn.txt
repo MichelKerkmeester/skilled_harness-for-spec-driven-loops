@@ -326,42 +326,25 @@ Today
 
 
 
-┌─ WITHDRAWN ──────────────────────────────────────────────────┐
-│ hello asks                                                   │
-│ Ship the withdrawn release?                                  │
-│ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ git push --tags                                              │
-│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ in  ~/code/shop, your checkout, branch main                  │
-│                                                              │
-│ Withdrawn: hello was changed.                                │
-└──────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────
+ hello asks                                                           WITHDRAWN
+ Ship the withdrawn release?
+
+ git push --tags
+ in  ~/code/shop, your checkout, branch main
+
+ Withdrawn: hello was changed.
+hello
+
 style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
 style 3:0-6 fg=DarkGray bg=Reset mod=NONE
 style 3:7-7 fg=DarkGray bg=Reset mod=DIM
 style 3:74-79 fg=DarkGray bg=Reset mod=NONE
-style 14:0-63 fg=Blue bg=Reset mod=BOLD
-style 15:0-0 fg=Blue bg=Reset mod=BOLD
-style 15:63-63 fg=Blue bg=Reset mod=BOLD
-style 16:0-0 fg=Blue bg=Reset mod=BOLD
-style 16:63-63 fg=Blue bg=Reset mod=BOLD
-style 17:0-0 fg=Blue bg=Reset mod=BOLD
-style 17:2-61 fg=DarkGray bg=Reset mod=DIM
-style 17:63-63 fg=Blue bg=Reset mod=BOLD
-style 18:0-0 fg=Blue bg=Reset mod=BOLD
-style 18:63-63 fg=Blue bg=Reset mod=BOLD
-style 19:0-0 fg=Blue bg=Reset mod=BOLD
-style 19:2-61 fg=DarkGray bg=Reset mod=DIM
-style 19:63-63 fg=Blue bg=Reset mod=BOLD
-style 20:0-0 fg=Blue bg=Reset mod=BOLD
-style 20:2-44 fg=DarkGray bg=Reset mod=NONE
-style 20:63-63 fg=Blue bg=Reset mod=BOLD
-style 21:0-0 fg=Blue bg=Reset mod=BOLD
-style 21:63-63 fg=Blue bg=Reset mod=BOLD
-style 22:0-0 fg=Blue bg=Reset mod=BOLD
-style 22:2-30 fg=DarkGray bg=Reset mod=DIM
-style 22:63-63 fg=Blue bg=Reset mod=BOLD
-style 23:0-63 fg=Blue bg=Reset mod=BOLD
+style 14:0-79 fg=Blue bg=Reset mod=BOLD
+style 15:70-78 fg=Yellow bg=Reset mod=NONE
+style 19:1-43 fg=DarkGray bg=Reset mod=NONE
+style 21:1-29 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === withdrawn: the card 80x24 c256
 
@@ -378,57 +361,36 @@ Today
 
 
 
-┌─ WITHDRAWN ──────────────────────────────────────────────────┐
-│ hello asks                                                   │
-│ Ship the withdrawn release?                                  │
-│ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ git push --tags                                              │
-│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ in  ~/code/shop, your checkout, branch main                  │
-│                                                              │
-│ Withdrawn: hello was changed.                                │
-└──────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────
+ hello asks                                                           WITHDRAWN
+ Ship the withdrawn release?
+
+ git push --tags
+ in  ~/code/shop, your checkout, branch main
+
+ Withdrawn: hello was changed.
+hello
+
 style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
 style 3:0-7 fg=Indexed(247) bg=Reset mod=NONE
 style 3:9-28 fg=Indexed(255) bg=Reset mod=NONE
 style 3:68-73 fg=Indexed(255) bg=Reset mod=NONE
 style 3:74-79 fg=Indexed(247) bg=Reset mod=NONE
-style 14:0-63 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 15:0-0 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 15:1-62 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 15:63-63 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 16:0-0 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 16:1-62 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 16:63-63 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 17:0-0 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 17:1-1 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 17:2-3 fg=Indexed(238) bg=Indexed(234) mod=NONE
-style 17:4-10 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 17:11-61 fg=Indexed(238) bg=Indexed(234) mod=NONE
-style 17:62-62 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 17:63-63 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 18:0-0 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 18:1-62 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 18:63-63 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 19:0-0 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 19:1-1 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 19:2-61 fg=Indexed(238) bg=Indexed(234) mod=NONE
-style 19:62-62 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 19:63-63 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 20:0-0 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 20:1-1 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 20:2-44 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 20:45-62 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 20:63-63 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 21:0-0 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 21:1-62 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 21:63-63 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 22:0-0 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 22:1-1 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 22:2-30 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 22:31-62 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 22:63-63 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 23:0-63 fg=Indexed(153) bg=Indexed(234) mod=BOLD
+style 14:0-79 fg=Indexed(153) bg=Indexed(234) mod=BOLD
+style 15:0-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 15:70-78 fg=Indexed(178) bg=Indexed(234) mod=NONE
+style 15:79-79 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 16:0-79 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 17:0-79 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 18:0-79 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 19:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 19:1-43 fg=Indexed(247) bg=Indexed(234) mod=NONE
+style 19:44-79 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 20:0-79 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 21:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 21:1-29 fg=Indexed(247) bg=Indexed(234) mod=NONE
+style 21:30-79 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 22:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 === withdrawn: the card 80x24 rgb
 
@@ -445,57 +407,36 @@ Today
 
 
 
-┌─ WITHDRAWN ──────────────────────────────────────────────────┐
-│ hello asks                                                   │
-│ Ship the withdrawn release?                                  │
-│ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ git push --tags                                              │
-│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ in  ~/code/shop, your checkout, branch main                  │
-│                                                              │
-│ Withdrawn: hello was changed.                                │
-└──────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────
+ hello asks                                                           WITHDRAWN
+ Ship the withdrawn release?
+
+ git push --tags
+ in  ~/code/shop, your checkout, branch main
+
+ Withdrawn: hello was changed.
+hello
+
 style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
 style 3:0-7 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 style 3:9-28 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 3:68-73 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
 style 3:74-79 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 14:0-63 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 15:0-0 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 15:1-62 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 15:63-63 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 16:0-0 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 16:1-62 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 16:63-63 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 17:0-0 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 17:1-1 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 17:2-3 fg=Rgb(63, 63, 70) bg=Rgb(33, 30, 29) mod=NONE
-style 17:4-10 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
-style 17:11-61 fg=Rgb(63, 63, 70) bg=Rgb(33, 30, 29) mod=NONE
-style 17:62-62 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 17:63-63 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 18:0-0 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 18:1-62 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 18:63-63 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 19:0-0 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 19:1-1 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 19:2-61 fg=Rgb(63, 63, 70) bg=Rgb(33, 30, 29) mod=NONE
-style 19:62-62 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 19:63-63 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 20:0-0 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 20:1-1 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 20:2-44 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
-style 20:45-62 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 20:63-63 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 21:0-0 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 21:1-62 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 21:63-63 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 22:0-0 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 22:1-1 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 22:2-30 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
-style 22:31-62 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 22:63-63 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 23:0-63 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
+style 14:0-79 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
+style 15:0-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 15:70-78 fg=Rgb(234, 179, 8) bg=Rgb(33, 30, 29) mod=NONE
+style 15:79-79 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 16:0-79 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 17:0-79 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 18:0-79 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 19:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 19:1-43 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
+style 19:44-79 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 20:0-79 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 21:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 21:1-29 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
+style 21:30-79 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 22:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === withdrawn: the card 80x24 mono
 
@@ -512,333 +453,262 @@ Today
 
 
 
-┌─ WITHDRAWN ──────────────────────────────────────────────────┐
-│ hello asks                                                   │
-│ Ship the withdrawn release?                                  │
-│ ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ git push --tags                                              │
-│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
-│ in  ~/code/shop, your checkout, branch main                  │
-│                                                              │
-│ Withdrawn: hello was changed.                                │
-└──────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────
+ hello asks                                                           WITHDRAWN
+ Ship the withdrawn release?
+
+ git push --tags
+ in  ~/code/shop, your checkout, branch main
+
+ Withdrawn: hello was changed.
+hello
+
 style 1:0-4 fg=Reset bg=Reset mod=BOLD
 style 3:7-7 fg=Reset bg=Reset mod=DIM
-style 14:0-63 fg=Reset bg=Reset mod=BOLD
-style 15:0-0 fg=Reset bg=Reset mod=BOLD
-style 15:63-63 fg=Reset bg=Reset mod=BOLD
-style 16:0-0 fg=Reset bg=Reset mod=BOLD
-style 16:63-63 fg=Reset bg=Reset mod=BOLD
-style 17:0-0 fg=Reset bg=Reset mod=BOLD
-style 17:2-61 fg=Reset bg=Reset mod=DIM
-style 17:63-63 fg=Reset bg=Reset mod=BOLD
-style 18:0-0 fg=Reset bg=Reset mod=BOLD
-style 18:63-63 fg=Reset bg=Reset mod=BOLD
-style 19:0-0 fg=Reset bg=Reset mod=BOLD
-style 19:2-61 fg=Reset bg=Reset mod=DIM
-style 19:63-63 fg=Reset bg=Reset mod=BOLD
-style 20:0-0 fg=Reset bg=Reset mod=BOLD
-style 20:63-63 fg=Reset bg=Reset mod=BOLD
-style 21:0-0 fg=Reset bg=Reset mod=BOLD
-style 21:63-63 fg=Reset bg=Reset mod=BOLD
-style 22:0-0 fg=Reset bg=Reset mod=BOLD
-style 22:2-30 fg=Reset bg=Reset mod=DIM
-style 22:63-63 fg=Reset bg=Reset mod=BOLD
-style 23:0-63 fg=Reset bg=Reset mod=BOLD
+style 14:0-79 fg=Reset bg=Reset mod=BOLD
+style 21:1-29 fg=Reset bg=Reset mod=DIM
 
 === withdrawn: the card 70x16 color
- BOTS
-── WITHDRAWN ─────────────────────────────────────────────────────────
- hello asks
+
+Today
+
+21:12  ? asked you a question                             Ctrl+T Steps
+
+
+──────────────────────────────────────────────────────────────────────
+ hello asks                                                 WITHDRAWN
  Ship the withdrawn release?
- ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
  git push --tags
- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  in  ~/code/shop, your checkout, branch main
 
-
-
-
-──────────────────────────────────────────────────────────────────────
  Withdrawn: hello was changed.
-──────────────────────────────────────────────────────────────────────
- ANSWER    Esc Close    Tab Bots
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 1:0-69 fg=Blue bg=Reset mod=BOLD
-style 4:1-68 fg=DarkGray bg=Reset mod=DIM
-style 6:1-68 fg=DarkGray bg=Reset mod=DIM
-style 7:1-43 fg=DarkGray bg=Reset mod=NONE
-style 12:0-69 fg=Blue bg=Reset mod=BOLD
+hello
+
+style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 3:0-6 fg=DarkGray bg=Reset mod=NONE
+style 3:7-7 fg=DarkGray bg=Reset mod=DIM
+style 3:64-69 fg=DarkGray bg=Reset mod=NONE
+style 6:0-69 fg=Blue bg=Reset mod=BOLD
+style 7:60-68 fg=Yellow bg=Reset mod=NONE
+style 11:1-43 fg=DarkGray bg=Reset mod=NONE
 style 13:1-29 fg=DarkGray bg=Reset mod=DIM
-style 14:0-69 fg=Blue bg=Reset mod=BOLD
-style 15:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 15:11-13 fg=Reset bg=Reset mod=BOLD
-style 15:14-19 fg=DarkGray bg=Reset mod=NONE
-style 15:27-31 fg=DarkGray bg=Reset mod=NONE
+style 14:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === withdrawn: the card 70x16 c256
- BOTS
-── WITHDRAWN ─────────────────────────────────────────────────────────
- hello asks
+
+Today
+
+21:12  ? asked you a question                             Ctrl+T Steps
+
+
+──────────────────────────────────────────────────────────────────────
+ hello asks                                                 WITHDRAWN
  Ship the withdrawn release?
- ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
  git push --tags
- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  in  ~/code/shop, your checkout, branch main
 
-
-
-
-──────────────────────────────────────────────────────────────────────
  Withdrawn: hello was changed.
-──────────────────────────────────────────────────────────────────────
- ANSWER    Esc Close    Tab Bots
-style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 1:0-69 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 2:0-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 3:0-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 4:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 4:1-2 fg=Indexed(238) bg=Indexed(234) mod=NONE
-style 4:3-9 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 4:10-68 fg=Indexed(238) bg=Indexed(234) mod=NONE
-style 4:69-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 5:0-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 6:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 6:1-68 fg=Indexed(238) bg=Indexed(234) mod=NONE
-style 6:69-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 7:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 7:1-43 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 7:44-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
+hello
+
+style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
+style 3:0-7 fg=Indexed(247) bg=Reset mod=NONE
+style 3:9-28 fg=Indexed(255) bg=Reset mod=NONE
+style 3:58-63 fg=Indexed(255) bg=Reset mod=NONE
+style 3:64-69 fg=Indexed(247) bg=Reset mod=NONE
+style 6:0-69 fg=Indexed(153) bg=Indexed(234) mod=BOLD
+style 7:0-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 7:60-68 fg=Indexed(178) bg=Indexed(234) mod=NONE
+style 7:69-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 8:0-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 9:0-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 10:0-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 11:0-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 12:0-69 fg=Indexed(153) bg=Indexed(234) mod=BOLD
+style 11:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 11:1-43 fg=Indexed(247) bg=Indexed(234) mod=NONE
+style 11:44-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 12:0-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 13:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 13:1-29 fg=Indexed(247) bg=Indexed(234) mod=NONE
 style 13:30-69 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 14:0-69 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 15:0-7 fg=Indexed(255) bg=Indexed(236) mod=BOLD
-style 15:11-13 fg=Indexed(255) bg=Reset mod=BOLD
-style 15:14-19 fg=Indexed(247) bg=Reset mod=NONE
-style 15:24-26 fg=Indexed(255) bg=Reset mod=NONE
-style 15:27-31 fg=Indexed(247) bg=Reset mod=NONE
+style 14:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 === withdrawn: the card 70x16 rgb
- BOTS
-── WITHDRAWN ─────────────────────────────────────────────────────────
- hello asks
+
+Today
+
+21:12  ? asked you a question                             Ctrl+T Steps
+
+
+──────────────────────────────────────────────────────────────────────
+ hello asks                                                 WITHDRAWN
  Ship the withdrawn release?
- ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
  git push --tags
- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  in  ~/code/shop, your checkout, branch main
 
-
-
-
-──────────────────────────────────────────────────────────────────────
  Withdrawn: hello was changed.
-──────────────────────────────────────────────────────────────────────
- ANSWER    Esc Close    Tab Bots
-style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 1:0-69 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 2:0-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 3:0-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 4:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 4:1-2 fg=Rgb(63, 63, 70) bg=Rgb(33, 30, 29) mod=NONE
-style 4:3-9 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
-style 4:10-68 fg=Rgb(63, 63, 70) bg=Rgb(33, 30, 29) mod=NONE
-style 4:69-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 5:0-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 6:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 6:1-68 fg=Rgb(63, 63, 70) bg=Rgb(33, 30, 29) mod=NONE
-style 6:69-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 7:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 7:1-43 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
-style 7:44-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+hello
+
+style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
+style 3:0-7 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 3:9-28 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 3:58-63 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 3:64-69 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 6:0-69 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
+style 7:0-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 7:60-68 fg=Rgb(234, 179, 8) bg=Rgb(33, 30, 29) mod=NONE
+style 7:69-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
 style 8:0-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
 style 9:0-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
 style 10:0-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 11:0-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 12:0-69 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
+style 11:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 11:1-43 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
+style 11:44-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 12:0-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
 style 13:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
 style 13:1-29 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
 style 13:30-69 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 14:0-69 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 15:0-7 fg=Rgb(240, 240, 240) bg=Rgb(58, 42, 36) mod=BOLD
-style 15:11-13 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 15:14-19 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 15:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 15:27-31 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 14:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === withdrawn: the card 70x16 mono
- BOTS
-── WITHDRAWN ─────────────────────────────────────────────────────────
- hello asks
+
+Today
+
+21:12  ? asked you a question                             Ctrl+T Steps
+
+
+──────────────────────────────────────────────────────────────────────
+ hello asks                                                 WITHDRAWN
  Ship the withdrawn release?
- ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
  git push --tags
- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  in  ~/code/shop, your checkout, branch main
 
-
-
-
-──────────────────────────────────────────────────────────────────────
  Withdrawn: hello was changed.
-──────────────────────────────────────────────────────────────────────
- ANSWER    Esc Close    Tab Bots
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 1:0-69 fg=Reset bg=Reset mod=BOLD
-style 4:1-68 fg=Reset bg=Reset mod=DIM
-style 6:1-68 fg=Reset bg=Reset mod=DIM
-style 12:0-69 fg=Reset bg=Reset mod=BOLD
+hello
+
+style 1:0-4 fg=Reset bg=Reset mod=BOLD
+style 3:7-7 fg=Reset bg=Reset mod=DIM
+style 6:0-69 fg=Reset bg=Reset mod=BOLD
 style 13:1-29 fg=Reset bg=Reset mod=DIM
-style 14:0-69 fg=Reset bg=Reset mod=BOLD
-style 15:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 15:11-13 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the card 60x14 color
- BOTS
-── WITHDRAWN ───────────────────────────────────────────────
- hello asks
+
+Today
+
+21:12  ? asked you a question                   Ctrl+T Steps
+────────────────────────────────────────────────────────────
+ hello asks                                       WITHDRAWN
  Ship the withdrawn release?
- ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
  git push --tags
- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  in  ~/code/shop, your checkout, branch main
 
-
-────────────────────────────────────────────────────────────
  Withdrawn: hello was changed.
-────────────────────────────────────────────────────────────
- ANSWER    Esc Close    Tab Bots
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 1:0-59 fg=Blue bg=Reset mod=BOLD
-style 4:1-58 fg=DarkGray bg=Reset mod=DIM
-style 6:1-58 fg=DarkGray bg=Reset mod=DIM
-style 7:1-43 fg=DarkGray bg=Reset mod=NONE
-style 10:0-59 fg=Blue bg=Reset mod=BOLD
+hello
+
+style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 3:0-6 fg=DarkGray bg=Reset mod=NONE
+style 3:7-7 fg=DarkGray bg=Reset mod=DIM
+style 3:54-59 fg=DarkGray bg=Reset mod=NONE
+style 4:0-59 fg=Blue bg=Reset mod=BOLD
+style 5:50-58 fg=Yellow bg=Reset mod=NONE
+style 9:1-43 fg=DarkGray bg=Reset mod=NONE
 style 11:1-29 fg=DarkGray bg=Reset mod=DIM
-style 12:0-59 fg=Blue bg=Reset mod=BOLD
-style 13:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 13:11-13 fg=Reset bg=Reset mod=BOLD
-style 13:14-19 fg=DarkGray bg=Reset mod=NONE
-style 13:27-31 fg=DarkGray bg=Reset mod=NONE
+style 12:0-4 fg=DarkGray bg=Reset mod=NONE
 
 === withdrawn: the card 60x14 c256
- BOTS
-── WITHDRAWN ───────────────────────────────────────────────
- hello asks
+
+Today
+
+21:12  ? asked you a question                   Ctrl+T Steps
+────────────────────────────────────────────────────────────
+ hello asks                                       WITHDRAWN
  Ship the withdrawn release?
- ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
  git push --tags
- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  in  ~/code/shop, your checkout, branch main
 
-
-────────────────────────────────────────────────────────────
  Withdrawn: hello was changed.
-────────────────────────────────────────────────────────────
- ANSWER    Esc Close    Tab Bots
-style 0:1-4 fg=Indexed(255) bg=Reset mod=BOLD
-style 1:0-59 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 2:0-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 3:0-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 4:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 4:1-2 fg=Indexed(238) bg=Indexed(234) mod=NONE
-style 4:3-9 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 4:10-58 fg=Indexed(238) bg=Indexed(234) mod=NONE
-style 4:59-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 5:0-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 6:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 6:1-58 fg=Indexed(238) bg=Indexed(234) mod=NONE
-style 6:59-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 7:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 7:1-43 fg=Indexed(247) bg=Indexed(234) mod=NONE
-style 7:44-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
+hello
+
+style 1:0-4 fg=Indexed(247) bg=Reset mod=BOLD
+style 3:0-7 fg=Indexed(247) bg=Reset mod=NONE
+style 3:9-28 fg=Indexed(255) bg=Reset mod=NONE
+style 3:48-53 fg=Indexed(255) bg=Reset mod=NONE
+style 3:54-59 fg=Indexed(247) bg=Reset mod=NONE
+style 4:0-59 fg=Indexed(153) bg=Indexed(234) mod=BOLD
+style 5:0-49 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 5:50-58 fg=Indexed(178) bg=Indexed(234) mod=NONE
+style 5:59-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 6:0-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 7:0-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 8:0-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 9:0-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 10:0-59 fg=Indexed(153) bg=Indexed(234) mod=BOLD
+style 9:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 9:1-43 fg=Indexed(247) bg=Indexed(234) mod=NONE
+style 9:44-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
+style 10:0-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 11:0-0 fg=Indexed(255) bg=Indexed(234) mod=NONE
 style 11:1-29 fg=Indexed(247) bg=Indexed(234) mod=NONE
 style 11:30-59 fg=Indexed(255) bg=Indexed(234) mod=NONE
-style 12:0-59 fg=Indexed(153) bg=Indexed(234) mod=BOLD
-style 13:0-7 fg=Indexed(255) bg=Indexed(236) mod=BOLD
-style 13:11-13 fg=Indexed(255) bg=Reset mod=BOLD
-style 13:14-19 fg=Indexed(247) bg=Reset mod=NONE
-style 13:24-26 fg=Indexed(255) bg=Reset mod=NONE
-style 13:27-31 fg=Indexed(247) bg=Reset mod=NONE
+style 12:0-4 fg=Indexed(247) bg=Reset mod=NONE
 
 === withdrawn: the card 60x14 rgb
- BOTS
-── WITHDRAWN ───────────────────────────────────────────────
- hello asks
+
+Today
+
+21:12  ? asked you a question                   Ctrl+T Steps
+────────────────────────────────────────────────────────────
+ hello asks                                       WITHDRAWN
  Ship the withdrawn release?
- ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
  git push --tags
- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  in  ~/code/shop, your checkout, branch main
 
-
-────────────────────────────────────────────────────────────
  Withdrawn: hello was changed.
-────────────────────────────────────────────────────────────
- ANSWER    Esc Close    Tab Bots
-style 0:1-4 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 1:0-59 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 2:0-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 3:0-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 4:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 4:1-2 fg=Rgb(63, 63, 70) bg=Rgb(33, 30, 29) mod=NONE
-style 4:3-9 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
-style 4:10-58 fg=Rgb(63, 63, 70) bg=Rgb(33, 30, 29) mod=NONE
-style 4:59-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 5:0-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 6:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 6:1-58 fg=Rgb(63, 63, 70) bg=Rgb(33, 30, 29) mod=NONE
-style 6:59-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 7:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 7:1-43 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
-style 7:44-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+hello
+
+style 1:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=BOLD
+style 3:0-7 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 3:9-28 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 3:48-53 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
+style 3:54-59 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 4:0-59 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
+style 5:0-49 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 5:50-58 fg=Rgb(234, 179, 8) bg=Rgb(33, 30, 29) mod=NONE
+style 5:59-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 6:0-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 7:0-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
 style 8:0-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 9:0-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 10:0-59 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
+style 9:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 9:1-43 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
+style 9:44-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
+style 10:0-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
 style 11:0-0 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
 style 11:1-29 fg=Rgb(161, 160, 159) bg=Rgb(33, 30, 29) mod=NONE
 style 11:30-59 fg=Rgb(240, 240, 240) bg=Rgb(33, 30, 29) mod=NONE
-style 12:0-59 fg=Rgb(165, 213, 254) bg=Rgb(33, 30, 29) mod=BOLD
-style 13:0-7 fg=Rgb(240, 240, 240) bg=Rgb(58, 42, 36) mod=BOLD
-style 13:11-13 fg=Rgb(240, 240, 240) bg=Reset mod=BOLD
-style 13:14-19 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
-style 13:24-26 fg=Rgb(240, 240, 240) bg=Reset mod=NONE
-style 13:27-31 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
+style 12:0-4 fg=Rgb(161, 160, 159) bg=Reset mod=NONE
 
 === withdrawn: the card 60x14 mono
- BOTS
-── WITHDRAWN ───────────────────────────────────────────────
- hello asks
+
+Today
+
+21:12  ? asked you a question                   Ctrl+T Steps
+────────────────────────────────────────────────────────────
+ hello asks                                       WITHDRAWN
  Ship the withdrawn release?
- ╌ Command ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
  git push --tags
- ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
  in  ~/code/shop, your checkout, branch main
 
-
-────────────────────────────────────────────────────────────
  Withdrawn: hello was changed.
-────────────────────────────────────────────────────────────
- ANSWER    Esc Close    Tab Bots
-style 0:1-4 fg=Reset bg=Reset mod=BOLD
-style 1:0-59 fg=Reset bg=Reset mod=BOLD
-style 4:1-58 fg=Reset bg=Reset mod=DIM
-style 6:1-58 fg=Reset bg=Reset mod=DIM
-style 10:0-59 fg=Reset bg=Reset mod=BOLD
+hello
+
+style 1:0-4 fg=Reset bg=Reset mod=BOLD
+style 3:7-7 fg=Reset bg=Reset mod=DIM
+style 4:0-59 fg=Reset bg=Reset mod=BOLD
 style 11:1-29 fg=Reset bg=Reset mod=DIM
-style 12:0-59 fg=Reset bg=Reset mod=BOLD
-style 13:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
-style 13:11-13 fg=Reset bg=Reset mod=BOLD
 
 === withdrawn: the run detail success line 80x24 color
  RUN DETAIL    hello    25 Nov 21:04

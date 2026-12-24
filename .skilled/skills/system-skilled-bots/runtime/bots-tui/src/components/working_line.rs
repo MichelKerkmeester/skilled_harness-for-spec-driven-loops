@@ -2,7 +2,8 @@
 // MODULE: Working Line
 // ───────────────────────────────────────────────────────────────────
 
-//! The row of the run behind a message that is out: the row of any run, with a mark that moves.
+//! The row of the run at work, docked directly above the input: any working run of the shown
+//! bot, not only one a send from this app started, with a star that moves.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -11,14 +12,11 @@
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
-use crate::components::sidebar::step_words;
 use crate::components::status_mark::state_color;
-use crate::components::timeline_event::{standing_line, stop_line, StandingLine};
-use crate::layout::chat::{page_form, sent_run_works, PageForm};
-use crate::model::{parse_utc, RunState};
-use crate::state::{
-    run_length, run_standing, step_count, working_row, working_run, RunStanding, State,
-};
+use crate::components::timeline_event::{split_line, stop_line};
+use crate::layout::chat::{page_form, working_began, PageForm};
+use crate::model::RunState;
+use crate::state::{run_length, working_row, working_run, State};
 use crate::style::look::Look;
 use crate::text::age::short_date;
 use crate::text::{clip, printable};
@@ -27,89 +25,101 @@ use crate::text::{clip, printable};
 // 2. CORE LOGIC
 // ───────────────────────────────────────────────────────────────────
 
-/// The row of the run a message from this window started. It reads as the row of any run at work:
-/// when it began, how long it works, how many steps it took and the key that shows them. While the
-/// runtime reports the step the run is on, the words name it in the words the bots list uses, with
-/// how long the run has worked beside the name.
-///
-/// The mark steps through the spinner frames on the screen's clock, so a reader sees that the bot
-/// still works. Until the page names the run, the time counts from the send and no key stands
-/// there. Once the operator stopped it the row says `stopping`.
+/// The fewest cells the name of the work keeps before the key gives way, so a cut name still
+/// says what the run does.
+const NAME_FLOOR: usize = 8;
+
+/// The blank cells between the words of the row and the key at its right edge, the same gap
+/// `split_line` keeps beside a fact at the right.
+const KEY_GAP: usize = 2;
+
+/// The cells the lead takes: one blank, the star and one blank.
+const LEAD_CELLS: usize = 3;
+
+/// The row of the run at work above the input. It reads as the row of any run at work of the
+/// shown bot: the star moves on the screen's clock, the words name the step the runtime reports
+/// or say only that the bot works, and the time in brackets counts from the run's own start,
+/// with the send that is out as the fallback. The key that shows the steps stands at the right
+/// edge while the page names the run. Once the operator asked to stop the run, the stop question
+/// takes the row. Once a stop runs, the row says only that it stops.
 pub fn line(state: &State, look: &Look, width: usize) -> Line<'static> {
-    let run = working_run(state).filter(|_| sent_run_works(state));
-    let sent = state.chat_view.sending_to_chosen();
-    let began = run
-        .and_then(|run| parse_utc(&run.at))
-        .or_else(|| sent.map(|sent| sent.started_at))
-        .unwrap_or(state.now);
+    let began = working_began(state);
     let clock = short_date(began, began, state.local_offset);
     if let Some(line) = stop_line(state, look, &clock, width) {
         return line;
     }
-    let mut standing = match run {
-        Some(run) => run_standing(state, run),
-        None => {
-            let ms = u64::try_from(state.now.saturating_sub(began)).unwrap_or(0);
-            let took = run_length(ms);
-            RunStanding {
-                state: RunState::Working,
-                words: format!("working {took}"),
-                took: Some(took),
-                reason: None,
-                settled: false,
-            }
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let working = state_color(look, &RunState::Working);
+    let quiet = look.role(|roles| roles.row_meta);
+    // The words of the work. A stop says only that it stops and keeps no time, since the run
+    // works no more.
+    let stopping = state.chat_view.stopping;
+    let name = match stopping {
+        true => format!("Stopping{ellipsis}"),
+        false => {
+            reported_step_words(state, ellipsis).unwrap_or_else(|| format!("Working{ellipsis}"))
         }
     };
-    let held = run.is_some_and(|run| run.run_id == state.steps.run_id);
-    let mark = Span::styled(
-        look.spinner(state.now),
-        state_color(look, &RunState::Working),
-    );
-    // The name of the work stands in the words while the runtime reports a step, with the run's
-    // elapsed time after it, and is cut at its end so the clock, the time and the key stay
-    // whole; without a reported step the words stay as they are.
-    if let Some(name) = reported_step_words(state) {
-        let separator = look.glyph(|glyphs| glyphs.separator);
-        let suffix = standing
-            .took
-            .as_deref()
-            .map(|took| format!(" {separator} {took}"));
-        let room = name_room(
-            state,
-            &clock,
-            &mark,
-            run.is_some(),
-            suffix.as_deref(),
-            width,
-        );
-        let name = clip(&name, room, look.glyph(|glyphs| glyphs.ellipsis));
-        standing.words = match suffix {
-            Some(suffix) => format!("{name}{suffix}"),
-            None => name,
-        };
+    let took = match stopping {
+        true => None,
+        false => {
+            let ms = u64::try_from(state.now.saturating_sub(began)).unwrap_or(0);
+            Some(format!(" ({})", run_length(ms)))
+        }
+    };
+    // The key stands while the page names the run. On a small page it gives up its word first,
+    // as the rows of a run do.
+    let keys: &[(&str, &str)] = match (working_run(state).is_some(), page_form(state)) {
+        (false, _) => &[("", "")],
+        (true, PageForm::Small) => &[("Ctrl+T", ""), ("", "")],
+        (true, _) => &[("Ctrl+T", " Steps"), ("Ctrl+T", ""), ("", "")],
+    };
+    let time_width = took.as_deref().map_or(0, UnicodeWidthStr::width);
+    // The name is cut at its end so the time and the key stay whole: the first key that leaves
+    // the name its floor wins, and the last candidate, no key, always cuts the name to fit.
+    let mut fitted = name.clone();
+    let mut key = "";
+    let mut word = "";
+    for (index, &(candidate, candidate_word)) in keys.iter().enumerate() {
+        let last = index + 1 == keys.len();
+        let key_width = UnicodeWidthStr::width(candidate) + UnicodeWidthStr::width(candidate_word);
+        let gap = if key_width > 0 { KEY_GAP } else { 0 };
+        let room = width.saturating_sub(LEAD_CELLS + time_width + gap + key_width);
+        if UnicodeWidthStr::width(name.as_str()) <= room {
+            key = candidate;
+            word = candidate_word;
+            break;
+        }
+        if last || room >= NAME_FLOOR {
+            fitted = clip(&name, room, ellipsis);
+            key = candidate;
+            word = candidate_word;
+            break;
+        }
     }
-    if state.chat_view.stopping {
-        standing.words = "stopping".to_string();
+    let mut left = vec![
+        Span::styled(format!(" {} ", look.star_spinner(state.now)), working),
+        Span::styled(fitted, working),
+    ];
+    if let Some(took) = took {
+        left.push(Span::styled(took, quiet));
     }
-    standing_line(
-        state,
-        look,
-        StandingLine {
-            clock,
-            mark,
-            standing,
-            steps: if held { step_count(&state.steps) } else { 0 },
-            key: run.is_some(),
-        },
-        width,
-    )
+    let mut right = Vec::new();
+    if !key.is_empty() {
+        right.push(Span::styled(key.to_string(), look.role(|roles| roles.row)));
+        if !word.is_empty() {
+            right.push(Span::styled(word.to_string(), quiet));
+        }
+    }
+    split_line(left, right, width, ellipsis)
 }
 
-/// The step the runtime reports for the shown bot's working run, in the words the bots list
-/// uses, absent while the runtime reports no step and while it reports the step as ended. The
-/// name comes only from the activity row, never from the steps file or the run's output, and
-/// goes through `printable` so no control character reaches the terminal.
-fn reported_step_words(state: &State) -> Option<String> {
+/// The step the runtime reports for the shown bot's working run, in the words this row uses:
+/// the verb its kind asks for before its title, with the row's ellipsis after it. Absent while
+/// the runtime reports no step, reports the step as ended, or names a kind this row has no verb
+/// for. The name comes only from the activity row, never from the steps file or the run's
+/// output, and goes through `printable` so no control character reaches the terminal.
+fn reported_step_words(state: &State, ellipsis: &str) -> Option<String> {
     let bot = state.chat_view.bot.as_ref()?.0.as_str();
     let step = working_row(state, bot)?.progress.as_ref()?.step.as_ref()?;
     // A step the payload marks as ended is no longer the work in progress, so the row says what
@@ -117,30 +127,18 @@ fn reported_step_words(state: &State) -> Option<String> {
     if step.running == Some(false) {
         return None;
     }
-    Some(printable(&step_words(step)))
-}
-
-/// The cells the name of the work may take on the row: the width less what the row keeps whole
-/// beside it — the clock, the two spaces, the mark and its space, the elapsed time that follows
-/// the name, and the gap and key words `standing_line` draws for the page form — so a long name
-/// is cut at its end and the clock, the time and the key stay whole. The step count and the
-/// reason give way before the key does.
-fn name_room(
-    state: &State,
-    clock: &str,
-    mark: &Span,
-    key: bool,
-    suffix: Option<&str>,
-    width: usize,
-) -> usize {
-    let fixed = UnicodeWidthStr::width(clock) + 2 + mark.width() + 1;
-    let key = match (key, page_form(state) == PageForm::Small) {
-        (false, _) => 0,
-        (true, true) => 2 + UnicodeWidthStr::width("Ctrl+T"),
-        (true, false) => 2 + UnicodeWidthStr::width("Ctrl+T Steps"),
+    let doing = match step.kind.as_str() {
+        "command" => "Running",
+        "read" => "Reading",
+        "edit" => "Editing",
+        "search" => "Searching",
+        _ => return None,
     };
-    let time = suffix.map_or(0, UnicodeWidthStr::width);
-    width.saturating_sub(fixed + key + time)
+    let title = printable(step.title.trim());
+    if title.is_empty() {
+        return None;
+    }
+    Some(format!("{doing} {title}{ellipsis}"))
 }
 
 // ───────────────────────────────────────────────────────────────────
@@ -153,8 +151,8 @@ mod tests {
 
     use crate::ids::BotId;
     use crate::model::{
-        ActivityGroup, ActivityRow, Message, Role, RunEntry, RunProgress, RunStep, TimelineEntry,
-        TimelinePayload, Transcript,
+        parse_utc, ActivityGroup, ActivityRow, Message, Role, RunEntry, RunProgress, RunStep,
+        TimelineEntry, TimelinePayload, Transcript,
     };
     use crate::state::{ChatSending, Remote, Shown, Size};
     use crate::style::look::Tier;
@@ -202,8 +200,8 @@ mod tests {
         state
     }
 
-    /// The same state at 80 columns with the timeline naming the send's run as working, so the
-    /// row keeps its key and its words come from the run.
+    /// The same state at 80 columns with the timeline naming a run of the bot as working, so
+    /// the row keeps its key and counts its time from the run's own start.
     fn state_with_run() -> State {
         let mut state = state();
         state.size = Size { cols: 80, rows: 24 };
@@ -223,6 +221,14 @@ mod tests {
                 error: None,
             },
         );
+        state
+    }
+
+    /// A run at work that no send from this app started: the send is gone and the timeline
+    /// still names the run as working.
+    fn state_with_un_sent_run() -> State {
+        let mut state = state_with_run();
+        state.chat_view.sending = None;
         state
     }
 
@@ -260,9 +266,58 @@ mod tests {
         })
     }
 
-    /// A reported step names the work in the words the bots list uses. A command that fits
-    /// stands whole; a long command is cut at its end at 80 columns, and the clock and the key
-    /// stay whole.
+    /// A send that went out while the page still names the run before it counts from its own start,
+    /// and from the start of its own run once the page names that one.
+    #[test]
+    fn a_new_send_does_not_count_the_run_before_it() {
+        let mut state = state_with_run();
+        let run = working_began(&state);
+        let sent = state.chat_view.sending.as_mut().expect("a send is out");
+        sent.started_at = run + 1_000;
+        assert_eq!(working_began(&state), run + 1_000, "the run before it");
+        let sent = state.chat_view.sending.as_mut().expect("a send is out");
+        sent.started_at = run - 1_000;
+        assert_eq!(working_began(&state), run, "its own run");
+    }
+
+    /// A run at work that no send from this app started still gets the row above the input: the
+    /// line stands, counts its time from the run's own start and keeps its key, and no clock
+    /// stands in front of the star.
+    #[test]
+    fn a_run_nobody_sent_from_here_has_its_line() {
+        let look = Look::new(&SHEET, Tier::C256, false, false);
+        let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+        let state = state_with_un_sent_run();
+        assert!(crate::layout::chat::working_line_stands(&state));
+        let drawn = words(&line(&state, &look, 80));
+        assert!(
+            drawn.starts_with(&format!(" {} ", look.star_spinner(state.now))),
+            "{drawn}"
+        );
+        assert!(
+            drawn.contains(&format!("Working{ellipsis} (2s)")),
+            "{drawn}"
+        );
+        assert!(drawn.contains("Ctrl+T"), "{drawn}");
+    }
+
+    /// The line names the command the runtime reports, with its time in brackets beside the
+    /// name, counted from the run's own start.
+    #[test]
+    fn the_line_names_the_command_and_its_time() {
+        let look = Look::new(&SHEET, Tier::C256, false, false);
+        let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+        let state = with_reported_step(state_with_run(), command_step("npm test", None));
+        let drawn = words(&line(&state, &look, 80));
+        assert!(
+            drawn.contains(&format!("Running npm test{ellipsis} (2s)")),
+            "{drawn}"
+        );
+    }
+
+    /// A reported step names the work in the words this row uses. A command that fits stands
+    /// whole; a long command is cut at its end at 80 columns, and the time and the key stay
+    /// whole.
     #[test]
     fn names_the_step_the_runtime_reports() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
@@ -278,8 +333,10 @@ mod tests {
 
         let state = with_reported_step(state_with_run(), step("npm test"));
         let drawn = words(&line(&state, &look, 80));
-        assert!(drawn.contains("Run npm test"), "{drawn}");
-        assert!(!drawn.contains(ellipsis), "{drawn}");
+        assert!(
+            drawn.contains(&format!("Running npm test{ellipsis}")),
+            "{drawn}"
+        );
 
         let state = with_reported_step(
             state_with_run(),
@@ -287,10 +344,17 @@ mod tests {
         );
         let line = line(&state, &look, 80);
         let drawn = words(&line);
-        assert!(drawn.starts_with("21:14"), "{drawn}");
-        assert!(drawn.contains("Run npm run build --workspace"), "{drawn}");
+        assert!(
+            drawn.starts_with(&format!(" {} ", look.star_spinner(state.now))),
+            "{drawn}"
+        );
+        assert!(
+            drawn.contains("Running npm run build --workspace"),
+            "{drawn}"
+        );
         assert!(!drawn.contains("configuration release"), "{drawn}");
         assert!(drawn.contains(ellipsis), "{drawn}");
+        assert!(drawn.contains("(2s)"), "{drawn}");
         assert!(drawn.contains("Ctrl+T"), "{drawn}");
         assert!(line.width() <= 80, "{drawn}");
     }
@@ -310,15 +374,16 @@ mod tests {
             }),
         );
         let drawn = words(&line(&state, &look, 80));
-        assert!(drawn.contains("Run ls"), "{drawn}");
+        assert!(drawn.contains("Running ls"), "{drawn}");
         assert!(!drawn.contains(['\u{1b}', '\u{202e}']), "{drawn}");
     }
 
-    /// Without a reported step the row says what it says today, byte for byte: an activity read
-    /// that names a working row but no step changes nothing.
+    /// Without a reported step the row says what it says without one, byte for byte: an
+    /// activity read that names a working row but no step changes nothing.
     #[test]
     fn falls_back_to_working_words_when_no_step_is_reported() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
+        let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
         let plain = state_with_run();
         let reported = with_reported_step(plain.clone(), None);
         assert_eq!(
@@ -326,15 +391,17 @@ mod tests {
             words(&line(&reported, &look, 80))
         );
         let drawn = words(&line(&reported, &look, 80));
-        assert!(drawn.contains("working 2s"), "{drawn}");
+        assert!(
+            drawn.contains(&format!("Working{ellipsis} (2s)")),
+            "{drawn}"
+        );
     }
 
-    /// A long command is cut at its end at 80 columns and at 60, and the time beside the name
-    /// and the key stay whole.
+    /// A long name is cut at its end at 80 columns and at 60, and the time in brackets and the
+    /// key stay whole.
     #[test]
-    fn a_long_command_keeps_its_time_and_its_key_whole() {
+    fn a_long_name_keeps_time_and_key() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
-        let separator = look.glyph(|glyphs| glyphs.separator);
         let title = "npm run build --workspace packages/storefront --configuration release";
         for cols in [80, 60] {
             let mut state = with_reported_step(state_with_run(), command_step(title, None));
@@ -342,8 +409,9 @@ mod tests {
             let width = usize::from(cols);
             let line = line(&state, &look, width);
             let drawn = words(&line);
-            assert!(drawn.contains(&format!("{separator} 2s")), "{drawn}");
+            assert!(drawn.contains("(2s)"), "{drawn}");
             assert!(drawn.contains("Ctrl+T"), "{drawn}");
+            assert!(!drawn.contains("configuration release"), "{drawn}");
             assert!(line.width() <= width, "{drawn}");
         }
     }
@@ -353,14 +421,13 @@ mod tests {
     #[test]
     fn the_time_beside_a_reported_step_moves_each_second() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
-        let separator = look.glyph(|glyphs| glyphs.separator);
         let state = with_reported_step(state_with_run(), command_step("npm test", None));
         let first = words(&line(&state, &look, 80));
         let mut later = state.clone();
         later.now += 1_000;
         let second = words(&line(&later, &look, 80));
-        assert!(first.contains(&format!("{separator} 2s")), "{first}");
-        assert!(second.contains(&format!("{separator} 3s")), "{second}");
+        assert!(first.contains("(2s)"), "{first}");
+        assert!(second.contains("(3s)"), "{second}");
         assert_ne!(first, second, "a second on draws the same row");
     }
 
@@ -369,10 +436,14 @@ mod tests {
     #[test]
     fn an_ended_step_is_not_named() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
+        let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
         let state = with_reported_step(state_with_run(), command_step("npm test", Some(false)));
         let drawn = words(&line(&state, &look, 80));
-        assert!(!drawn.contains("Run npm test"), "{drawn}");
-        assert!(drawn.contains("working 2s"), "{drawn}");
+        assert!(!drawn.contains("Running npm test"), "{drawn}");
+        assert!(
+            drawn.contains(&format!("Working{ellipsis} (2s)")),
+            "{drawn}"
+        );
         assert_eq!(
             drawn,
             words(&line(
@@ -384,30 +455,33 @@ mod tests {
         let mut stopping = state.clone();
         stopping.chat_view.stopping = true;
         let drawn = words(&line(&stopping, &look, 80));
-        assert!(drawn.contains(" stopping"), "{drawn}");
-        assert!(!drawn.contains("Run npm test"), "{drawn}");
+        assert!(drawn.contains(&format!("Stopping{ellipsis}")), "{drawn}");
+        assert!(!drawn.contains("Running npm test"), "{drawn}");
     }
 
-    /// A message that is out reads as a run at work from the moment it was sent, with a mark that
-    /// moves, and names no key before the page knows the run.
+    /// A message that is out reads as a run at work from the moment it was sent, with a star
+    /// that moves, and names no key before the page knows the run.
     #[test]
     fn the_working_line_reads_as_a_run_at_work() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
+        let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
         let line = line(&state(), &look, 80);
         assert_eq!(
             words(&line),
-            format!("21:14  {} working 3s", look.spinner(state().now))
+            format!(" {} Working{ellipsis} (3s)", look.star_spinner(state().now))
         );
-        assert_eq!(line.spans[2].style, look.role(|roles| roles.mark_working));
+        assert_eq!(line.spans[0].style, look.role(|roles| roles.mark_working));
     }
 
-    /// While a stop runs the row says so. While the operator is asked, the question takes the row.
+    /// While a stop runs the row says so. While the operator is asked, the question takes the
+    /// row.
     #[test]
     fn a_stop_takes_the_words_of_the_row() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
+        let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
         let mut state = state();
         state.chat_view.stopping = true;
-        assert!(words(&line(&state, &look, 80)).ends_with(" stopping"));
+        assert!(words(&line(&state, &look, 80)).ends_with(&format!("Stopping{ellipsis}")));
         state.chat_view.stopping = false;
         state.timelines.stop_asks = Some("hello".to_string());
         assert_eq!(
@@ -416,11 +490,11 @@ mod tests {
         );
         assert_eq!(words(&line(&state, &look, 30)), "21:14  Stop hello?");
         state.timelines.stop_asks = Some("digest".to_string());
-        assert!(words(&line(&state, &look, 80)).ends_with("working 3s"));
+        assert!(words(&line(&state, &look, 80)).ends_with(&format!("Working{ellipsis} (3s)")));
     }
 
-    /// The mark steps to the next frame a quarter second on, so a still clock and a moving one
-    /// draw differently, and it returns to the same frame once the ten frames wrap.
+    /// The star steps to the next frame a quarter second on, so a still clock and a moving one
+    /// draw differently, and it returns to the same frame once the four frames wrap.
     #[test]
     fn tx_07_the_working_mark_steps_with_the_clock() {
         let look = Look::new(&SHEET, Tier::C256, false, false);
@@ -431,16 +505,16 @@ mod tests {
         later.now += 250;
         let second = line(&later, &look, 80);
         assert_ne!(
-            first.spans[2].content, second.spans[2].content,
+            first.spans[0].content, second.spans[0].content,
             "a quarter second on draws the same frame"
         );
 
         let mut wrapped = state.clone();
-        wrapped.now += 2_500;
+        wrapped.now += 1_000;
         let third = line(&wrapped, &look, 80);
         assert_eq!(
-            first.spans[2].content, third.spans[2].content,
-            "ten frames on does not return to the first frame"
+            first.spans[0].content, third.spans[0].content,
+            "four frames on does not return to the first frame"
         );
     }
 }

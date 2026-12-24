@@ -9,7 +9,7 @@ trigger_phrases:
   - "bots ui payloads"
 importance_tier: normal
 contextType: reference
-version: 2.1.2.0
+version: 2.1.3.0
 ---
 
 # Bots Terminal Screen
@@ -66,16 +66,16 @@ A key that is not in a table below is not bound. The label column is part of the
 |---------|-------------|---------------|
 | `main` | The one screen at rest, under the page or the bots list | Bot and tab movement, the next question, taking an answer back, the command menu, help, health, the live view, redraw, suspend and quit |
 | `panel` | The bots list holding the keys | Up, Down, Enter, Tab, `r`, `e`, `p`, `a` after a failed run and `Esc` while a filter is on |
-| `page` | The shown bot's page holding the keys at rest | Tab and Esc open the bots list, scroll, page, jump, search, viewer, highlight, `Enter` and every letter to start a message and `Ctrl+C` to stop a run at work |
-| `card` | The open question answering | `Tab`, `Ctrl+T`, `Ctrl+X`, bot and tab movement and the command menu, over the answer keys of `overlay` |
+| `page` | The shown bot's page holding the keys at rest | Tab and Esc open the bots list, scroll, page, jump, search, output, highlight, `Enter` and every letter to start a message and `Ctrl+C` to stop a run at work |
+| `card` | The open question answering | `Tab`, `Alt+S`, `Ctrl+T`, `Ctrl+X`, bot and tab movement and the command menu, over the answer keys of `overlay` |
 | `overlay` | The answer keys of an open question | Up, Down, PgUp, PgDn, digits, `Enter`, `Esc`, `Ctrl+O`, `Ctrl+N`, `Ctrl+C`, any letter to type and the keys that edit your words |
 | `palette` | The command menu | Typing to filter, Backspace, Up, Down, Enter, Esc and the exit keys |
 | `help` | The key help panel | Up, Down, PgUp, PgDn, `?`, Esc and the exit keys |
-| `health` | The health page, the settings and one run's detail | Up, Down, PgUp, PgDn, `i` for the ids on the health page, Esc, `Alt+S`, `Ctrl+T` on a run's detail, the command menu and the exit keys |
+| `health` | The health page, the settings and one run's detail | Up, Down, PgUp, PgDn, `i` for the ids on the health page, Esc, `Alt+E`, `Ctrl+T` on a run's detail, the command menu and the exit keys |
 | `live` | The live view of a run's steps | Up, Down, Enter, `Ctrl+O`, find, copy, paging, the next question, bot movement, the run detail and the way back |
 | `permissions` | The page of standing permissions | Up, Down, `x`, Enter, the next question, the command menu and the way back |
 | `elsewhere` | The page of a question that waits in another repository | `c` to copy the commands, the next question, the command menu and the way back |
-| `composer` | The message box while typing | Typing, editing, history, stash, file list, editor, send, queue, search, viewer, `Ctrl+C` to stop a run at work, the next question, taking an answer back and the way out |
+| `composer` | The message box while typing | Typing, editing, history, stash, file list, editor, send, queue, search, output, `Ctrl+C` to stop a run at work, the next question, taking an answer back and the way out |
 | `detail` | The conversation's fields docked under the page | `d` and `Esc` close, plus the command menu, redraw, suspend and quit |
 | `too-small` | Below 24 columns or 8 rows | `Ctrl+D` only |
 
@@ -99,14 +99,14 @@ A bracketed paste is one message and never a key. On the question card it goes i
 | `Enter` | page | Put the keys in the message box | `Enter Type` |
 | any letter, digit or sign | page, a bot shown whose message box takes text | Start the message with it, so no letter is a command here | `Type message` |
 | `Ctrl+F` | page | Search the transcript. `n` and `N` step on and `Esc` closes the search | `Ctrl+F Search` |
-| `Ctrl+O` | page | Open the read-only transcript viewer. `Ctrl+O` or `Esc` closes it | `Ctrl+O Transcript` |
+| `Ctrl+O` | page | Open or fold the output of the newest group or command in view where it stands. The read-only transcript viewer opens by the menu's `transcript` entry and by `/transcript`, and no key opens it | `Ctrl+O Output` |
 | `Ctrl+Left`, `Ctrl+Right` | panel, page, composer, card when two or more bots are open | Show the previous or next open bot, wrapping. No row draws the open bots | `Ctrl+←→ Tabs` |
 | `Ctrl+W` | panel, page when a bot is open | Close the shown bot. While you type a message or your words on a card it deletes the word before the caret | `Ctrl+W Close` |
 | `Ctrl+N`, `Alt+N` | panel, page, composer, card, live view, permissions, elsewhere | Open the next waiting question as a card on its bot's page, showing that bot. A question whose answer did not leave goes first | `Ctrl+N Next question` |
 | `Ctrl+X` | panel, page, composer, card | Take back the newest answer while its run still waits. For ten seconds it works whatever bot is shown, after that for the shown bot. While the message or your words hold text it does nothing, and the menu's `take back` still works. For one second after it another Ctrl key is dropped | `Ctrl+X Take back` |
 | `Ctrl+T` | main, panel, page, composer, card, a run's detail | Open the live view on the steps of the run | `Ctrl+T Steps` |
 | `Alt+J`, `Alt+K` | main, panel, page, composer, card, live view | Show the next or previous bot in the list's order, wrapping. In the live view the view stays open on that bot's run | `Alt+J/K Bots` |
-| `Alt+S` | main and composer | Open the bots list over the page, or close it when it is open | `Alt+S Bots` |
+| `Alt+S` | main, composer and card | Open the bots list over the page, or close it when it is open. On an open question it folds the question away first, and closing the list on the same bot brings the question back | `Alt+S Bots` |
 | `Alt+E` | main | Open the health page. `Esc` or `Alt+E` closes it | `Alt+E Health` |
 | `Alt+H` | page | Turn code colouring in replies off or back on | `Alt+H Highlight` |
 | `a` | panel, the shown bot's last run failed | Open the message box on that bot with `Run <run id> failed: <reason>. What went wrong?`, sending nothing until `Enter` | `a Ask why` |
@@ -118,7 +118,8 @@ A bracketed paste is one message and never a key. On the question card it goes i
 | `r` | panel, live view, and the page only where no message can be typed | Read every surface again now | `r Refresh` |
 | `d` | page only where no message can be typed | Open the conversation's fields under the transcript. `d` or `Esc` closes them | `d Detail` |
 | `Esc` | panel or page while a filter is on | List every bot in the list again | `Esc Clear filter` |
-| `Ctrl+C` | page, composer and live view while a run of the shown bot works | Ask in the row of the run whether it must stop. `Enter` stops it and `Esc` keeps it. A second `Ctrl+C` leaves the screen and the run goes on. On the page any other key closes the question and does its usual job | `Ctrl+C Stop` |
+| `Ctrl+C` | page, composer and live view while a run of the shown bot works | Ask in the row of the run whether it must stop. `Enter` stops it and `Esc` keeps it. A second `Ctrl+C` leaves the screen and the run goes on. On the page any other key closes the question and does its usual job. A stop question that was not drawn whole is not answered by `Enter` | `Ctrl+C Stop` |
+| `Alt+Up` | page, composer | Put the queued line back in front of the draft, sending nothing. The queued row ends with `Alt+Up Take back`, and on a narrow window the key leaves before the words of the message | `Alt+Up Take back` |
 | `Ctrl+C` | panel, and page with no run at work | Exit on a second press, the first drawing the exit hint. In the message box it leaves the box, on a sheet, a menu or a card it closes it | `Ctrl+C Exit`, `Ctrl+C Close` |
 | `Ctrl+D` | everywhere | Exit on a second press, the first drawing the exit hint | `Ctrl+D Exit` |
 | `Ctrl+L` | everywhere but too-small | Repaint the whole screen, changing no state | `Ctrl+L Redraw` |
@@ -136,6 +137,7 @@ On the page and in the message box a letter is text, so the commands that have a
 | `Enter` | card, overlay | Send what is chosen, or show the next part of a text you did not read to its end. With nothing chosen and nothing left to read it does nothing | `Enter Send Yes`, `Enter Send No`, `Enter Read on` |
 | `Esc` | card, overlay | Go one step back: the chosen answer, the opened text, then the card. The question waits | `Esc Change`, `Esc Fold`, `Esc Later`, `Esc Close` |
 | `Ctrl+O` | card, overlay | Open the folded text of the card, or fold it again | `Ctrl+O Open all` |
+| `Ctrl+]`, `Ctrl+5` | card, overlay | Fold the question away, and `Ctrl+]` brings it back. A plain terminal sends the same key as `Ctrl+5`. The folded question keeps a row of its own above the input at every size | `Ctrl+] Fold` |
 | `Left`, `Right` | card, overlay, no words open | Change how long the chosen permission stands | `←→ Until` |
 | `PgUp`, `PgDn` | card, overlay | Move up or down one page | none |
 | `Ctrl+J`, `Shift+Enter`, `Alt+Enter` | card, overlay, words open | Add a new line to your words | `Ctrl+J New line` |
@@ -144,9 +146,10 @@ On the page and in the message box a letter is text, so the commands that have a
 | `Ctrl+X` | card | Take back the newest answer, while your words are empty | none |
 | `Ctrl+T` | card | Show the steps of the run that asked. Closing the steps brings the card back with nothing chosen | `Ctrl+T Steps` |
 | `Tab` | card | Give the keys to the bots list, with nothing chosen and your words kept | `Tab Bots` |
+| `Alt+S` | card | Fold the question away, as `Ctrl+]` does, and open the bots list. Closing the list on the same bot brings the question back | `Alt+S Bots` |
 | `Ctrl+C` | card, overlay | Close the card | none |
 
-Nothing is chosen when a card opens, so `Enter` sends nothing until you chose. Every answer takes two presses: one that chooses and one that sends. A yes waits until the whole question and all it shows were drawn. Until then the footer reads `Enter Read on` and Yes cannot be chosen, while No and your own words work at any time. On a `PERMISSION` card typed words go back as a No with a reason. When the whole text is a habit such as `y` or `yes`, `Enter` chooses Yes and sends nothing, and the next `Enter` sends it. A card that opened by itself takes no number in its first second without a key, its arrows choose nothing and a letter or a paste goes to the message box.
+Nothing is chosen when a card opens, so `Enter` sends nothing until you chose. Every answer takes two presses: one that chooses and one that sends, and on the screen the choice folds the answers into one short send line with `Enter to send` and `Esc to change`. A yes waits until the whole question and all it shows were drawn. Until then `Enter Read on` stands on one quiet row under the evidence on the screen and in the key line where one draws, and Yes cannot be chosen, while No and your own words work at any time. On a `PERMISSION` card typed words go back as a No with a reason. When the whole text is a habit such as `y` or `yes`, `Enter` chooses Yes and sends nothing, and the next `Enter` sends it. A card that opened by itself takes no number in its first second without a key, its arrows choose nothing and a letter or a paste goes to the message box.
 
 ### The Live View Keys
 
@@ -186,7 +189,7 @@ The find line takes the place of the status line. `Enter` goes to the newest mat
 | `Enter` | Send the message. While a send is out, queue one line behind it. While the shown bot's question is open the words answer it | `Enter Send`, `Enter Answer`, `Enter Queue` |
 | `Ctrl+J`, `Shift+Enter`, `Alt+Enter`, `\` then `Enter` | Add a line feed | `Ctrl+J New line` |
 | `Up`, `Down` | Move the caret between draft rows, or recall a sent line at the first or last row | `↑↓ History` |
-| `Ctrl+F`, `Ctrl+O` | Search the transcript, or open the read-only transcript viewer | `Ctrl+F Search`, `Ctrl+O Transcript` |
+| `Ctrl+F`, `Ctrl+O` | Search the transcript, or open or fold the output of the newest group or command in view | `Ctrl+F Search`, `Ctrl+O Output` |
 | `Ctrl+R` | Search the sent history newest first | `Ctrl+R Search history` |
 | `Left`, `Right`, `Home`, `End`, `Ctrl+A`, `Ctrl+E` | Move the caret one character or to the line ends | `←→ Home End Move`, `Ctrl+A/E Line ends` |
 | `Ctrl+W`, `Ctrl+K`, `Ctrl+Y` | Delete the word before the caret or to the end of the line, and put the killed text back | `Ctrl+W Delete word`, `Ctrl+K Delete to end`, `Ctrl+Y Put back` |
@@ -199,7 +202,7 @@ The find line takes the place of the status line. `Enter` goes to the newest mat
 | `/` on an empty draft | Open the command menu. With text typed `/` is a letter | `/ Commands` |
 | `Esc` | Leave typing and keep the draft. A send that is out goes on | `Esc Read` |
 | `Ctrl+C` | While a run of the bot works, ask whether it must stop. Else leave typing and keep the draft | `Ctrl+C Stop`, `Ctrl+C Leave` |
-| `Ctrl+N`, `Ctrl+X`, `Ctrl+T`, `Alt+S`, `Ctrl+P` | Work as on the page. `Ctrl+X` needs an empty message | none |
+| `Ctrl+N`, `Ctrl+X`, `Ctrl+T`, `Alt+S`, `Ctrl+P`, `Alt+Up` | Work as on the page. `Ctrl+X` needs an empty message | none |
 | `Tab` | Leave typing, keeping the draft, and open the bots list | `Tab Bots` |
 
 ### The Palette, Help and Health Keys
@@ -301,12 +304,12 @@ An `http` or `https` link in a reply, a detail block or a conversation field is 
 
 ### The Bands
 
-A conversation takes the whole terminal at every size. No header line, no status bar, no pane title row, no outer rule and no side margin stands around it. The transcript opens on the first row, and the input stands at the foot between two rules with two quiet lines under them. The screens that are not a conversation keep the three bands: the header line on the first row, the status bar on the last row and the body every row between. The run detail sheet draws no header line, and the live view draws one from 100 columns.
+A conversation takes the whole terminal at every size. No header line, no status bar, no pane title row, no outer rule and no side margin stands around it. The transcript opens on a blank row and the day line, and the input stands at the foot between two rules with two quiet lines under them. The screens that are not a conversation keep the three bands: the header line on the first row, the status bar on the last row and the body every row between. The run detail sheet draws no header line, and the live view draws one from 100 columns.
 
 | Band | What it draws |
 |------|---------------|
 | Header line | On the screens that keep it: at the left the brand `BOTS`, what waits, what failed and any warning. At the right one thing: a send that failed, the way to take an answer back, the key to the next question or the read age |
-| Body | The shown bot's page, the bots list as a layer over it, the pinned question card and any open sheet or panel. The live view takes the rows under the header line from 100 columns and the whole window below that |
+| Body | The shown bot's page, the bots list as a layer over it, an open question standing as a screen in the place of the input and any open sheet or panel. The live view takes the rows under the header line from 100 columns and the whole window below that |
 | Status bar | The chip and the keys of the place at the left and one status line at the right |
 
 Nothing is drawn until the first resize arrives, so the frame before the loop knows its size stays empty.
@@ -354,17 +357,17 @@ A working bot that brought no new step for more than five minutes says `No new s
 
 ### The Bot Page
 
-The page is one timeline, newest at the bottom, and it takes the whole terminal at every width. No name, schedule, permissions or unread row stands above it: the transcript opens on the first row, and its first words are the day the page's turns belong to. No schedule line draws on the page. The bots list shows a scheduled bot's schedule on its row, and editing and pausing the bot stand in the command menu and on `e` and `p` in the list.
+The page is one timeline, newest at the bottom, and it takes the whole terminal at every width. No name, schedule, permissions or unread row stands above it: the transcript opens on a blank row and the day line, and its first words are the day the page's turns belong to. No schedule line draws on the page. The bots list shows a scheduled bot's schedule on its row, and editing and pausing the bot stand in the command menu and on `e` and `p` in the list.
 
-Then come the operator's messages, the bot's replies, runs and questions in time order. A day line, `Today` or the date, stands above the first row of each day at every width. A turn opens on a head with its clock time in the quiet ink and the speaker in bold, `HH:MM  You` for the operator and `HH:MM  <bot>` for a reply. The operator's words stand on the `#221f1e` band across the text width, and a plain reply opens on no mark at all. A reply that carries a state hangs its mark in the gap before the text column: `?` for a reply that needs you, `⊘` for a run the operator stopped, `×` for a failed run and `◇` for a role this build does not know. A turn is its head and its text lines, and no facts line stands under it.
+Then come the operator's messages, the bot's replies, runs and questions in time order. A blank row and a day line, `Today` or the date, stand above the first row of each day at every width. A turn draws no head row with a time and a name while only one speaker talks. The operator's words stand on the `#221f1e` band across the whole width and open on the prompt mark. A plain reply opens on the round reply mark. A reply that carries a state hangs its mark in the gap before the text column: `?` for a reply that needs you, `⊘` for a run the operator stopped, `×` for a failed run and `◇` for a role this build does not know. Where a second speaker talks in the same conversation, each turn names its speaker quiet on a head row of its own, with a blank row above it. The clock stands on the row of a run, not on the day line or a turn. A turn is its head and its text lines, and no facts line stands under it.
 
-**The run at work.** A run is one row: its clock time, its mark and how it stands, such as `working 3m`, `done in 12m`, `failed after 2m` with the reason, `stopped after 1m` or `asked you a question`. The newest run carries `Ctrl+T Steps` at its right edge, or `Ctrl+T` alone on a page under 46 cells. While the shown bot works, a block of its newest steps stands under that row: four steps on a wide page and three on a narrower one, which is every page below 60 columns. The newest thought is always one of them, since it says why the steps after it are taken. A thought opens on `Think`, spoken words on `Says` and a tool on its verb, such as `Run`, `Read` or `Edit`. From 24 rows the newest thought may take two rows on the wide page, and every other step takes one. The wide page also counts the steps on the row of the run. The block goes when the run ends.
+**The run at work.** A run at work draws no row of its own in the transcript. The working line above the input is the only row that says a run works, and it stands for every run at work of the shown bot, also one this app did not send. It reads ` ✻ Working… (12m)`, its star stepping through ✻ ✽ ✶ ✢, with no clock in front and no step count. The time in brackets counts from the run's own start, and a send counts from its own start until the page names the run it began. `Ctrl+T Steps` stands at the right edge and gives up its word first on a narrow page. When the runtime reports a step the line names it, as ` ✻ Running npm run build… (41s)`. While the bot's open question stands in place of the input there is no working line. Any other run keeps one row: its clock time, its mark and how it stands, such as `queued`, `done in 12m`, `failed after 2m` with the reason, `stopped after 1m` or `asked you a question`. The newest of them carries `Ctrl+T Steps` at its right edge, or `Ctrl+T` alone on a page under 46 cells. The steps of a run stand in the transcript where the run stands, at the column of the messages: the mark at column 1 and the words at column 3, at every width. One blank row stands between two steps, also around an edit. A window with room draws the steps whole. A thought opens on its mark and spoken words on the reply mark. A tool opens on one quiet line with a dot in the ink of its state, its verb in bold and what it did. Reads, searches and commands in a row fold into one sentence behind one dot, such as `Read 2 files, ran 1 shell command`. A failure turns the dot red and the sentence says `1 failed`. A task that repeats the message is not drawn. An edit never folds and keeps its changed lines. No tool draws a box or a ground colour, and only the rows of a diff stand on a ground. An added line keeps its green number and sign on a faint green ground and a removed line its red number and sign on a faint red one, its code draws in the colours of its language, and the lines around the change stay quiet grey. The head of an edit counts its changes as `+3` in green and `-1` in red, and without colour the signs `+` and `-` say it. The newest edit stands whole even past the room of the block, and a row counts the steps left out. A small window draws one line a step instead: four steps on a wide page and three on a narrower one, which is every page below 60 columns. The newest thought is always one of them, since it says why the steps after it are taken. There a thought opens on `Think`, spoken words on `Says` and a tool on its verb, such as `Run`, `Read` or `Edit`. From 24 rows the newest thought may take two rows on the wide page, and every other step takes one. The wide page also counts the steps on the row of a run that ended. The block goes when the run ends.
 
-**Questions.** The shown bot's oldest open question is pinned at the bottom of the conversation above the composer. At rest it draws `? <bot> asks` or what the bot wants to do, with the deadline at the right edge, then the question and one short row of what it shows, such as the command or `Command  31 lines`. It draws no answers there, since they take no key. An answered question stays in the talk as one row such as `21:14  ✓ You said yes`, with the question and what it showed under it and `Take back` while that is still possible.
+**Questions.** The shown bot's oldest open question stands as a screen in the place of the input, with rows of the conversation above it and the page's own footer rows under it. At rest it draws `? <bot> asks` or what the bot wants to do, with the deadline at the right edge, then the question and one short row of what it shows, such as the command or `Command  31 lines`. It draws no answers there, since they take no key. An answered question stays in the talk as one row such as `21:14  ✓ You said yes`, with the question and what it showed under it and `Take back` while that is still possible.
 
-The question opens by itself when the page holds the keys, the message box is empty and nothing else is open, and it is the shown bot's oldest one that can still be answered. Another bot's question never opens this way. One closed with `Esc` stays closed until the next-question key, a click on it or `Enter` in the message box. Nothing is chosen and nothing is sent by opening it.
+The question opens by itself when the page holds the keys, the message box is empty and nothing else is open, and it is the shown bot's oldest one that can still be answered. Another bot's question never opens this way. One closed with `Esc` stays closed until the next-question key, a click on it, `Enter` in the message box or `Ctrl+]`, which folds the open question away and brings it back. Nothing is chosen and nothing is sent by opening it.
 
-From 80 columns an open question draws inside a ruled box. Below 80 columns, or where the conversation is too short for the box, it takes the whole body and hides the list. From top to bottom stand:
+The screen draws one rule on top across the full width, with no box, no title rule, no close button and no key bar of its own. Only when the screen cannot hold what an answer needs, in a small window or under a very long question, the card takes the whole window with its title rule as before, and a page that is no conversation keeps the card's own drawing. From top to bottom the card stands:
 
 - the title `PERMISSION`, `QUESTION`, `MEMORY`, `SKILL`, `TEST`, `FAILED`, `STOPPED` or `WARNING`, with `N of M` when more than one question waits
 - who wants what, such as `hello wants to delete`, with the deadline at the right edge. On a narrow window the deadline stands above it when both do not fit in one row
@@ -373,11 +376,13 @@ From 80 columns an open question draws inside a ruled box. Below 80 columns, or 
 - the numbered answers. On a `PERMISSION` these are `Yes`, a yes that also skips the same question for a time and a No with a reason. Where no such permission can be given the second row says why
 - one line that says what happens next. It names no key, since keys stand in the footer only
 
-Only the text scrolls. While part of it was not drawn it ends on `↓ N more lines`, the footer reads `Enter Read on` and Yes cannot be chosen. Expired and withdrawn questions fold into one line on the page with their counts and the hint that opens them, and a withdrawn card reads `Withdrawn · <cause>` and takes no answer.
+Only the text scrolls. While part of it was not drawn it ends on `↓ N more lines` and Yes cannot be chosen, with `Enter Read on` on one quiet row under the evidence on the screen and in the key line where one draws. A yes that waits for the folder the command runs in says so in a status row, since no other row gives that reason. Expired and withdrawn questions fold into one line on the page with their counts and the hint that opens them, and a withdrawn card reads `Withdrawn · <cause>` and takes no answer.
 
 When the bot's conversation holds no turns, the page draws its welcome block instead. A failed conversation read draws the failure state: `Could not load <bot>` in bold, the cause line the read came back with and in the quiet ink `r Retry · d Technical details`, with no send offered. Where a letter on the page is text the line reads `Ctrl+P refresh · Ctrl+P fields`, because the menu holds the two under those names.
 
-**The composer** stands at the foot of the page between two full-width rules with `❯` in front of the draft, and two quiet footer lines stand under them. The input grows to 30 percent of the terminal rows, at least five, so twelve rows at 40 and seven at 24, and the transcript keeps its rows above it. An empty message box reads `Message <bot>`, or `Answer <bot>` while a question of that bot waits. The rules carry the hidden-row counts and the word `stash` when one stands. The first footer line names the repository folder, the branch and the shown bot, and while another bot waits it carries the cue `? <bot> needs you · /bots or Option+N` at the right edge. The second holds the last run's tokens and cost at the left and the model at the right. While the shown bot's question card holds the keys the composer gives way to a notice with no prompt glyph: `Close the question to write to <bot>.` when the draft is empty, else `Draft saved for <bot>. Close the question to resume writing.`
+**The rows above the input.** Fixed rows stand between the transcript and the top rule of the input and do not scroll. From top to bottom they are the notice, the held step, the search line or the rename prompt, the queued line, the file list, the folded question and the working line. A row stands only while there is something to say. The working line is the last fixed row, and from 36 rows one blank row stands between it and the input's top rule. It names the running command when the runtime reports it, and a click on it opens the steps. The steps of the run at work stay in the transcript. The queued line ends with `Alt+Up Take back`, and on a narrow window the key leaves before the words of the message. A question folded away with `Ctrl+]` keeps a row of its own on every size.
+
+**The composer** stands at the foot of the page between two full-width rules with `❯` in front of the draft, and two quiet footer lines stand under them. The input grows to 30 percent of the terminal rows, at least five, so twelve rows at 40 and seven at 24, and the transcript keeps its rows above it. An empty message box reads `Message <bot>`, or `Answer <bot>` while a question of that bot waits. The rules carry the hidden-row counts and the word `stash` when one stands. The first footer line names the repository folder, the branch and the shown bot, and while another bot waits it carries the cue `? <bot> needs you · /bots or Option+N` at the right edge. The second holds the last run's tokens and cost at the left and the model at the right. While the shown bot's question screen is open the input is not drawn: the screen stands in its place, and the draft is kept and comes back with the input when the question is folded away.
 
 ### The Live View
 
@@ -389,7 +394,7 @@ When the bot's conversation holds no turns, the page draws its welcome block ins
 | 60 to 99 | The whole window. From 24 rows and with two bots or more, a line under the title names the other bots |
 | below 60 | The whole window, without clock times and with the file name of a path alone |
 
-The title names the bot, from 80 columns with the runtime and the run's time, and says who needs you with `Ctrl+N Next` where the header line does not. Each step takes one row with its mark, its verb, its title and one fact at the right edge, such as `exit 1`, `4.2s`, `+12 -3` or `38 lines`. Folded it shows the news of the step under that row: the last line of a command, the first changed lines of an edit or the first rows of a thought. A folded thought keeps ten rows, six in a window under 60 columns or 24 rows and two under 12 rows. `Enter` opens it to everything that was kept. A diff that also holds changes of earlier steps opens on `all changes so far`.
+The title names the bot, from 80 columns with the runtime and the run's time, and says who needs you with `Ctrl+N Next` where the header line does not. Each step takes one row with its mark, its verb, its title and one fact at the right edge, such as `exit 1`, `4.2s`, `+12 -3` or `38 lines`. Folded it shows the news of the step under that row: the last line of a command, every changed line of an edit or the first rows of a thought. A folded thought keeps ten rows, six in a window under 60 columns or 24 rows and two under 12 rows. `Enter` opens it to everything that was kept. A diff that also holds changes of earlier steps opens on `all changes so far`.
 
 The status line says how the run stands, how many steps it took, how many failed once it is over and the tokens it used. A view that follows ends that line on `following the newest`. A view you moved stands still while steps arrive, names the picked step as `step 12 of 38` and says how many came since, with `End Newest` as the way back. A new run is named there too and does not move a held view.
 
@@ -411,7 +416,7 @@ Below 24 columns or 8 rows the frame draws one line and nothing else: `Too small
 
 ### The Mouse
 
-While the screen captures the mouse, a wheel step scrolls the open list, the text of a card, the steps of the live view or the timeline. A click on a bot's row in the list shows that bot, a click on a row under `ELSEWHERE` opens the page of that repository, on the screens that draw a status bar a click on a footer label runs that key, and a click on an answer of a card chooses it and never sends. In the live view a click on a step picks it and opens or folds it, and a click on `End Newest` follows the newest step again. A click on a resting question opens it. No row of open bots draws, so no click shows or closes one. A drag selects text and copies on release, a double-click selects a word, path or link and a triple-click selects a line. `Ctrl+Shift+C` copies again and a `Cmd`-click (`Ctrl`-click off macOS) opens an `http` or `https` link. The terminal's own selection still works with the native key named in the help panel. Under `--no-mouse` the screen never captures the mouse.
+While the screen captures the mouse, a wheel step scrolls the open list, the text of a card, the steps of the live view or the timeline. A click on a bot's row in the list shows that bot, a click on a row under `ELSEWHERE` opens the page of that repository, on the screens that draw a status bar a click on a footer label runs that key, and a click on an answer of a card chooses it and never sends. In the live view a click on a step picks it and opens or folds it, and a click on `End Newest` follows the newest step again. A click on a resting question opens it, and a click on the working row above the input opens the steps of the run. No row of open bots draws, so no click shows or closes one. A drag selects text and copies on release, a double-click selects a word, path or link and a triple-click selects a line. `Ctrl+Shift+C` copies again and a `Cmd`-click (`Ctrl`-click off macOS) opens an `http` or `https` link. The terminal's own selection still works with the native key named in the help panel. Under `--no-mouse` the screen never captures the mouse.
 
 ---
 

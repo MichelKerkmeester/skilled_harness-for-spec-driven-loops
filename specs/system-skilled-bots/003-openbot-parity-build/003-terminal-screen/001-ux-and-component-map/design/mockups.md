@@ -22,22 +22,24 @@ The frames are ours. openhuman's client is the design reference and is GPL-3.0-o
 
 ## 2. THE FRAME GRAMMAR
 
+A conversation's page draws none of these rows: it takes the whole terminal, first row to last. The table holds for the screens that keep the bands.
+
 | Row | 80x24 | 120x40 | Content |
 |-----|-------|--------|---------|
 | 1 | 1 | 1 | Header line: the brand `BOTS` in capitals at its left, the count `n need you` and a failed read's flag beside it, and at its right `Ctrl+N Next question` while a question waits that is not open, else the take-back offer or `Updated <age>` from 60 seconds |
 | 2 | 2 | 2 | The rule under the header line, on its own row from 24 rows and set on that rule below 24 |
-| 3 | 3-23 | 3-39 | Body band, 21 rows at 80x24 and 37 at 120x40: the panel and the page at once, or a sheet over them |
+| 3 | 3-23 | 3-39 | Body band, 21 rows at 80x24 and 37 at 120x40: the page over the full width, or a sheet over it |
 | 4 | 3-4 | 3-4 | Pane title row, then the top rule, the title drawn into that rule on a short frame |
 | 5 | 5-22 | 5-38 | Pane text, 18 rows at 80x24 and 34 at 120x40 |
 | 6 | 23 | 39 | Pane bottom rule |
 | 7 | 24 | 40 | Status bar left: the bound keys of the current context, the selected row's action first |
 | 8 | 24 | 40 | Status bar right: one status line, the exit hint, a toast, the newest failure, a flag the header could not hold or a finished run, and blank when none stands |
 
-The body is 21 rows at 80x24 and 37 at 120x40, and the page's title row and its two rules take three of them, so the page draws 18 text rows at 80x24 and 34 at 120x40, which is what `body_rows()` gives. From 60 columns the body is two regions: the bots panel at its left, three tenths of the terminal's width between 25 and 40 columns including its right rule, and the bot page beside it. Below 60 columns the panel stacks above the page instead, sharing the body's rows. There is no list body and no detail region: a page holds one bot's timeline, and the conversation's fields dock under the transcript when `d` asks for them. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:63-83] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:510-561]
+On the screens that keep the bands the body is 21 rows at 80x24 and 37 at 120x40, and a ruled page's title row and its two rules take three of them, so the page draws 18 text rows at 80x24 and 34 at 120x40, which is what `body_rows()` gives there. A conversation keeps every row: `body_rows()` gives it the whole terminal, and no column stands beside the page at any width, because the bots list opens as a layer over it. A page holds one bot's timeline, and on a conversation the fields `d` asks for cover the page above the composer. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:82-100] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/layout/frame.rs:152-160] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/state/mod.rs:595-624] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/screens/mod.rs:593-636]
 
-One status bar row holds the keys at its left and one status line at its right, because the packet requires every bound key to be drawn in the frame that binds it and the bar is the one row the frame gives it. The keys are generated from the key table in context order, so a key with no label cannot be bound and the selected row's action leads the line. A key that does not fit is dropped whole by priority rather than wrapped, and the bar narrows its three-column gap to two before it drops one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:129-194]
+On the screens that keep one, one status bar row holds the keys at its left and one status line at its right. A conversation's page draws no key legend row: the input between its two rules and the footer's two quiet lines close it. The keys are generated from the key table in context order, so a key with no label cannot be bound and the selected row's action leads the line. A key that does not fit is dropped whole by priority rather than wrapped, and the bar narrows its four-cell gap to two before it drops one. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/footer_keys.rs:50-98] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs:70-71]
 
-The footer starts with a chip that says where the keys go, such as `READ`, `WRITE` or `ANSWER`, and draws only keys that act there. The key that is needed most stands first and a footer that is too long loses keys from the end. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs]
+On the screens that keep one, the bar starts with a chip that says where the keys go, such as `READ`, `WRITE` or `ANSWER`. The key that is needed most stands first and a bar that is too long loses keys from the end. [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs:34-35] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs:68-69] [SOURCE: .skilled/skills/system-skilled-bots/runtime/bots-tui/src/components/key_fit.rs:121]
 
 Trailing blanks are trimmed in this document. Each frame is exactly 24, 40 or 7 lines, and its longest line is at most its width, so a reader can check the height and the ceiling without counting spaces.
 
@@ -47,8 +49,8 @@ Trailing blanks are trimmed in this document. Each frame is exactly 24, 40 or 7 
 
 | # | State | Components in the frame | What the frame settles |
 |---|-------|-------------------------|------------------------|
-| 1 | Page, the first frame | Header line, bots panel, page, status bar | The first frame the loop draws from the fake CLI's reads: the bots panel down the left, the shown bot's page beside it and the keys of the focused zone in the status bar |
-| 2 | Header, status failed, rows kept | Header line, bots panel, page, status bar | `status failed` at the right of the header line, the reads kept, the stderr line |
+| 1 | Page, the first frame | Page, composer, footer | The first frame the loop draws from the fake CLI's reads: the shown bot's conversation over the whole terminal, the input between two rules at the foot and the footer's two quiet lines under them |
+| 2 | Header, status failed, rows kept | Page, last row | The reads kept, no bot chosen, and the failed read's line alone on the last row |
 | 3 | Decision overlay, idle | Card, footer | An approval with its command: `Yes`, the permission row, `No` with words. Nothing is chosen when it opens |
 | 4 | Decision overlay, typing | Card, footer | Typed words stand under `No` and leave as a No with a reason |
 | 5 | Decision overlay, sending | Card, footer | The answer is on its way and the card takes no other |
@@ -58,7 +60,7 @@ Trailing blanks are trimmed in this document. Each frame is exactly 24, 40 or 7 
 | 9 | Choice overlay, numbered options | Card, footer | The replies of a plain question and `Something else` |
 | 10 | Palette and help, filtered | Palette | The filter line, the commands it matches, the menu keys |
 | 11 | Too-small screen, below 24 columns or 8 rows | Too-small screen | The one message drawn below 24 columns or 8 rows |
-| 12 | Card, the answered reply | Header line, page, footer | The answered row in the talk with `Ctrl+X Take back` |
+| 12 | Card, the answered reply | Page, footer | The answered row in the talk |
 
 ---
 
@@ -844,6 +846,8 @@ Too small · Ctrl+D exit
 
 ### Card, the answered reply
 
+This frame shows the layout from before the conversation became the whole page. The page now draws as the whole terminal, with no header line, no bots column and no key legend. The frames in `chat-mockups.md` show its states as built.
+
 **80x24**
 
 ```text
@@ -853,7 +857,7 @@ Too small · Ctrl+D exit
 ─────────────────────────┼──────────────────────────────────────────────────────
  NEEDS YOU  1            │ Schedule   every day at 09:00   Next Tomorrow 09:00
   ? digest               │
-     9m  Which channel?  │ Today                                PgUp  5 earlier
+     9m  Which channel?  │ Today                            PgUp  5 lines above
                          │
  FAILED  1               │ 21:02  You
   × nightly-report       │        what changed on main since yesterday?
@@ -923,10 +927,10 @@ Too small · Ctrl+D exit
 | Colour | System is the default palette and Mono is the one the `ui` verb selects when `NO_COLOR` is set, by passing `--mono`. Meaning is always in the glyph and the label, so a Mono frame is the same frame with every colour reset. [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/src/theme.rs:61-82] [SOURCE: specs/system-skilled-bots/context/repositories/openhuman-main/crates/openhuman-tui/README.md:61-62] |
 | The inks on the focused row | The selected row stands on the selection band with its name in bold, only in the zone that holds the keys; at sixteen colours and in mono it stands in reverse video. A plain-text frame shows neither ink, fill nor reverse video, so the selected row reads like the rows around it and the frame reads the same in a diff. |
 | The cursor in free text | The frames show the `>` in front of your words on a card and not the cursor. The real cursor sits after the last character. |
-| The 5-second refresh | No frame changes when a read returns the same rows. Only the ages in the bots list move and, from 60 seconds, the read age at the right end of the header line. |
-| A 2,000-row list | The frame shows 15 list lines at 80x24 and 31 at 120x40. The list scrolls, and the selection stays visible. The frame is the window, not the list. |
+| The 5-second refresh | No frame changes when a read returns the same rows. Only the ages in the bots list move and, from 60 seconds, the read age, at the right end of the header line on the screens that keep one and on the footer's first line on a conversation. |
+| A 2,000-row list | The list is a layer over the whole terminal and scrolls, and the selection stays visible. The frame is the window, not the list. |
 | The too-small screen at 20 columns | The line takes the longest form that fits rather than truncating, so at 20 columns it reads `Ctrl+D exit`, from 23 columns `Too small · Ctrl+D exit`, and the full `Too small <cols>x<rows> · needs 24x8 · Ctrl+D exit` wherever that fits. |
-| The overlay over a scrolled list | The panel clears its own area, so the rows behind it are not drawn. The header line and the status bar stay visible, which is how the operator keeps their place. |
+| The overlay over a scrolled list | The panel clears its own area, so the rows behind it are not drawn. On the screens that keep them the header line and the status bar stay visible, and a conversation draws back as it was left when the layer closes. |
 | A permission the question does not offer | Row 2 of the card then reads `Asks every time` and cannot be chosen, as in "Decision overlay, idle". "Decision overlay, grant present" shows the row of a question that offers one. It names what the permission covers and when it ends. |
 
 ---

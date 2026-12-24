@@ -1,7 +1,7 @@
 ---
 title: "BOT-128 -- A reply taller than the transcript shows its end and counts the lines above"
 description: "This scenario proves that a chat reply taller than the transcript at 80x24 shows its last lines at rest, counts the lines above them on its first row and reads whole in the viewer."
-version: 1.0.6.0
+version: 1.0.7.0
 ---
 
 # BOT-128 -- A reply taller than the transcript shows its end and counts the lines above
@@ -12,7 +12,7 @@ This document is the execution contract for `BOT-128`. It names the world, the s
 
 ## 1. OVERVIEW
 
-The operator builds the release binary and a throwaway world with one chat bot whose answer is forty numbered lines. The operator opens the screen at 80 columns by 24 rows, sends `tall one` and reads the transcript once the reply lands. The transcript follows the reply to its end at `tall line 40`, and its first row reads `↑ <n> lines above · PgUp · tall one`. `Ctrl+O` opens the viewer, where `Home` reaches `tall line 01` and `End` reaches `tall line 40`.
+The operator builds the release binary and a throwaway world with one chat bot whose answer is forty numbered lines. The operator opens the screen at 80 columns by 24 rows, sends `tall one` and reads the transcript once the reply lands. The transcript follows the reply to its end at `tall line 40`, and its first row reads `↑ <n> lines above · PgUp · tall one`. `/transcript`, or the menu's `transcript` entry, opens the viewer, where `Home` reaches `tall line 01` and `End` reaches `tall line 40`.
 
 The scenario runs twice, once per executor variant: the stub variant with a stand-in executor, and the external variant with a real `cli-pi` bot on opencode-go `deepseek-v4.1-flash`.
 
@@ -28,7 +28,7 @@ A reply taller than the pane cannot show whole. The screen has to say that lines
 - Real user request: `Show me when a long reply does not fit on screen.`
 - Prompt: `Show me when a long reply does not fit on screen.`
 - Expected execution process: build the binary, make the world, open the screen at 80x24, send a message whose reply is forty lines, read the transcript, open the viewer and read its start and its end.
-- Expected signals: after the reply lands the transcript shows `tall line 40` and not `tall line 01`. Its first row reads `↑ <n> lines above · PgUp · tall one`. After `Ctrl+O` and `Home` the viewer shows `tall line 01`, and after `End` it shows `tall line 40`. A short reply sent next shows whole and no row reads `more lines`.
+- Expected signals: after the reply lands the transcript shows `tall line 40` and not `tall line 01`. Its first row reads `↑ <n> lines above · PgUp · tall one`. After `/transcript` and `Home` the viewer shows `tall line 01`, and after `End` it shows `tall line 40`. A short reply sent next shows whole and no row reads `more lines`.
 - Desired user-visible outcome: the operator sees that part of the reply stands above and reads it.
 - Pass/fail: PASS if every expected signal holds. FAIL if the cut reply draws no count, the viewer cannot reach both ends or the short reply does not show.
 
@@ -84,7 +84,7 @@ printf '#!/bin/sh\nexec env %s TERM="${TERM:-xterm-256color}" "%s" --repo "%s" -
 "$W/pbots" enable pb-tall >/dev/null 2>&1; echo "exit=$?"
 # The stub variant answers through a stand-in: forty lines for tall one, one line otherwise.
 printf '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.0.0-standin"; exit 0; fi\nif cat | grep -q "short one"; then out="short answer"; else out="$(i=1; while [ $i -le 40 ]; do printf "tall line %%02d\\n" $i; i=$((i+1)); done)"; fi\nwhile [ $# -gt 0 ]; do if [ "$1" = "-o" ]; then printf "%%s\\n" "$out" > "$2"; fi; shift; done\nprintf "%%s\\n" "$out"\n' > "$W/bin/codex" && chmod +x "$W/bin/codex"
-# 2. Open the screen at 80x24. Send tall one, read, Ctrl+O, Home, read, End, read, Esc, send short one, read, then press Ctrl+D twice.
+# 2. Open the screen at 80x24. Send tall one, read, /transcript, Home, read, End, read, Esc, send short one, read, then press Ctrl+D twice.
 "$W/pui"
 ```
 
@@ -100,7 +100,7 @@ rm -rf "$W" && unset -f bot
 
 ### Turn 2 -- the viewer reads it whole
 
-- Action: press `Ctrl+O`, then `Home`, then `End`.
+- Action: press `/`, type `transcript` and press `Enter`, then `Home`, then `End`.
 - Expected: the viewer takes the whole window but its last row and opens on the end. After `Home` it shows your line `tall one`, the run row and `tall line 01` and after `End` it shows `tall line 40`. Its last row names the keys that scroll, jump and close. `Esc` closes it.
 
 ### Turn 3 -- a reply that fits shows whole

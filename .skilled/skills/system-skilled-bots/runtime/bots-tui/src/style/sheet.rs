@@ -253,7 +253,6 @@ pub const SHEET: Sheet = Sheet {
         idle: glyph("○", "."),
         fold_closed: glyph("▸", "[+]"),
         fold_open: glyph("▾", "[-]"),
-        turn_mark: glyph(" ", " "),
         dash: glyph("╌", "-"),
     },
 
@@ -261,6 +260,13 @@ pub const SHEET: Sheet = Sheet {
     spinner: Frames {
         frames: &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
         stand_ins: &["|", "/", "-", "\\"],
+    },
+
+    // Star: the working line's own frames, then their --ascii stand-in. The star shapes stand
+    // for that line only; every other working mark keeps the spinner above.
+    star: Frames {
+        frames: &["✻", "✽", "✶", "✢"],
+        stand_ins: &["*"],
     },
 
     borders: Borders { panel: PLAIN },
@@ -320,7 +326,7 @@ mod tests {
     use crate::style::look::{Glyph, Glyphs, Look, Role, Roles, Tier};
 
     /// Every glyph line of the sheet with its name, so a sweep cannot miss one.
-    fn every_glyph() -> [(&'static str, Glyph); 26] {
+    fn every_glyph() -> [(&'static str, Glyph); 25] {
         let Glyphs {
             needs_you,
             working,
@@ -346,7 +352,6 @@ mod tests {
             idle,
             fold_closed,
             fold_open,
-            turn_mark,
             dash,
         } = SHEET.glyphs;
         [
@@ -374,7 +379,6 @@ mod tests {
             ("idle", idle),
             ("fold_closed", fold_closed),
             ("fold_open", fold_open),
-            ("turn_mark", turn_mark),
             ("dash", dash),
         ]
     }

@@ -1,7 +1,7 @@
 ---
 title: "BOT-063 -- The notice row above the composer names a failed send and a failed read"
 description: "This scenario proves that a chat send which appends a failed turn draws its exit line and `Enter sends it again` on the notice row above the composer, that the failed send keeps its line in the draft and the question it leaves is closed before `Enter` sends the line again, that a send whose only stderr line is the executor's audit note clears the row instead of drawing it, and that a failed conversation read draws the row with `Ctrl+P refresh`, at rest and while typing, until the file is readable again."
-version: 1.0.14.0
+version: 1.0.15.0
 ---
 
 # BOT-063 -- The notice row above the composer names a failed send and a failed read
@@ -88,7 +88,7 @@ rm -rf "$W" && unset -f penv pbots pui
 ### Turn 1 -- a send that appends a failed turn draws the notice row
 
 - Action: type `will fail`, then press `Enter`.
-- Expected: while the send is out, the working line stands where the reply will land and reads the time, a spinner frame and `working` with the seconds. The composer's row reads `❯ Message pb-chat` because the draft left with the send.
+- Expected: while the send is out, the working line stands as a fixed row directly above the input's top rule and reads a star frame and `Working…` with the seconds in brackets, with no clock in front. The composer's row reads `❯ Message pb-chat` because the draft left with the send.
 - Expected: the stand-in prints nothing and exits 1, so the send appends one bot turn whose text is `failed: crash`. Once the run is read, the page draws it as one run row, `× failed after <time> · Executor crashed` with `Ctrl+T Steps` at its right end, and the turn is not drawn a second time.
 - Expected: the notice row is the last body row above the composer's rule. It opens on `× bots: chat --message exited 1: rq-`, cuts the rest of that id with `…` and ends ` · Enter sends it again`.
 - Expected: the sentence is the send's own exit line, which is `bots: chat --message exited 1` and then `: ` and the first line the runtime wrote to stderr that says something. That line names the failed request, `rq-<id> quarantined: crash`. The executor's audit note `[executor-audit] child stdout 0 bytes, not echoed` comes before it and is never drawn: it reports how much child output the run kept back, which is a diagnostic and no failure.
@@ -103,14 +103,14 @@ rm -rf "$W" && unset -f penv pbots pui
 - Action: press `1`, then press `Enter`.
 - Expected: `1` chooses the answer. `Enter` closes the question, so the composer reads `❯ will fail` again.
 - Action: press `Enter`.
-- Expected: `Enter` sends the kept line a second time: a second `You` turn and a second `× failed after <time> · Executor crashed` row land in the transcript, and the notice row keeps the same mark, exit and label with the id of the new request.
+- Expected: `Enter` sends the kept line a second time: a second operator turn, its row reading ` ❯ will fail` under a head row that draws empty, and a second `× failed after <time> · Executor crashed` row land in the transcript, and the notice row keeps the same mark, exit and label with the id of the new request.
 - Expected: the second failed send puts the line back again, so the composer's one row still reads `❯ will fail` and the footer's first line reads `× pb-chat failed`.
 
 ### Turn 3 -- a send that succeeds clears the row though the audit note was written
 
 - Action: press `Ctrl+U` to clear the kept line, press `Ctrl+Z` to suspend the screen, run `rm "$W/bin/codex"` in the shell so the shipped stub answers next, run `fg` to resume the screen, then type `stub send` and press `Enter`. If a `FAILED` card opens on the empty draft, close it with `1` and `Enter` first.
 - Expected: after `Ctrl+U` the row keeps its sentence in plain ink with no mark and no key, because an empty draft holds nothing to send again.
-- Expected: the stub answers `stub done`, so the transcript gains the run row `✓ done in <time>` and a bot turn with the time and `pb-chat` over that text, and the draft is empty.
+- Expected: the stub answers `stub done`, so the transcript gains the run row `✓ done in <time>` and a bot turn under a head row that draws empty, its text row reading ` ● stub done`, and the draft is empty.
 - Expected: the notice row is gone, and the footer's first line reads `✓ pb-chat done`. The CLI exited 0 and appended the reply, and the only line it wrote to stderr was the audit note, which this send's warning path drops because an audit note is never a warning.
 - Expected: this is the observed behaviour to check: a send that worked leaves no notice row, so the row's absence and the `✓ pb-chat done` status agree with the `stub done` reply. Read the transcript, not the row, to judge a send that exits 0.
 
@@ -141,7 +141,7 @@ rm -rf "$W" && unset -f penv pbots pui
 
 - The failed send draws the run row `× failed after <time> · Executor crashed`, the notice row opens on `× bots: chat --message exited 1: rq-` and ends `· Enter sends it again`, and the sent line comes back in the draft as `❯ will fail`.
 - The `FAILED` question closes with `1` and `Enter`, and the kept line sends again and draws a second failed run with the same row.
-- The stub's send draws `stub done` under the bot's name, leaves no notice row and puts `✓ pb-chat done` on the footer's first line.
+- The stub's send draws `stub done` opening on the round mark `●` under a head row that draws empty, leaves no notice row and puts `✓ pb-chat done` on the footer's first line.
 - The unreadable conversation draws `× bots: chat --transcript --json exited 70: ` and the runtime's error, ending `· Ctrl+P refresh` at rest and while the composer is typing.
 - The readable conversation leaves no notice row, the transcript keeps every turn, and the transcript read prints the whole conversation with `exit=0`.
 

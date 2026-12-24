@@ -1,18 +1,24 @@
 {
+  "level": "2",
   "specFolder": "system-skilled-bots/010-pi-bolt-app-design/010-quiet-tools",
   "description": "Phase 10: quiet-tools",
   "keywords": [
     "phase",
     "quiet-tools"
   ],
-  "lastUpdated": "2026-12-24T07:03:20.312Z",
+  "lastUpdated": "2026-12-24T21:48:46.510Z",
   "specId": "010",
   "folderSlug": "quiet-tools",
   "parentChain": [
     "system-skilled-bots",
     "010-pi-bolt-app-design"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 5,
+  "memoryNameHistory": [
+    "24-12-26_20-29__folding-of-tool-calls-on-the-conversation-page-is.md",
+    "24-12-26_21-10__accepted-the-fold-sentence-repair-and-the-open.md",
+    "24-12-26_22-29__read-and-accepted-eight-workers-of-the-pi-chat.md",
+    "24-12-26_22-48__read-and-accepted-the-last-seven-workers-of-the.md",
+    "24-12-26_22-48__read-and-accepted-the-last-seven-workers-of-the.md"
+  ]
 }

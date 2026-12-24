@@ -82,6 +82,26 @@ pub const OVERLAY_ROWS: &[Row] = &[
         description: "Open the folded text of the card, or fold it again",
         line: FooterLine::Two,
     },
+    // The fold key puts the whole card away and brings it back. A plain terminal sends one byte
+    // for Ctrl+], which arrives here as Ctrl+] or as Ctrl+5, so both bind to the same action.
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Ctrl(']')),
+        when: &[],
+        action: Action::FoldCard,
+        label: "Ctrl+] Fold",
+        description: "Fold the question away; Ctrl+] brings it back",
+        line: FooterLine::Help,
+    },
+    Row {
+        context: Context::Overlay,
+        key: KeyMatch::Exact(Key::Ctrl('5')),
+        when: &[],
+        action: Action::FoldCard,
+        label: "Ctrl+] Fold",
+        description: "Same key, as a plain terminal reports it",
+        line: FooterLine::Help,
+    },
     Row {
         context: Context::Overlay,
         key: KeyMatch::Exact(Key::Ctrl('j')),
@@ -350,6 +370,18 @@ pub const OVERLAY_ROWS: &[Row] = &[
         action: Action::OpenPalette,
         label: "Ctrl+P Commands",
         description: "Open the command menu",
+        line: FooterLine::Help,
+    },
+    // Alt+S folds the card away, as the fold key does, and opens the bots list over the page, so
+    // the list is one key away while a question stands in place of the input. Closing the list on
+    // the same bot brings the question back, which the reducer walks through `FoldCard`'s way back.
+    Row {
+        context: Context::Card,
+        key: KeyMatch::Exact(Key::Alt('s')),
+        when: &[],
+        action: Action::FoldToList,
+        label: "Alt+S Bots",
+        description: "Fold the question away, as Ctrl+] does, and open the bots list; closing the list on the same bot brings it back",
         line: FooterLine::Help,
     },
     Row {

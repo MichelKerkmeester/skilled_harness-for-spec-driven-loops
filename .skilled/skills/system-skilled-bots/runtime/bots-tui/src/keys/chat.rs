@@ -127,13 +127,16 @@ pub const CHAT_ROWS: &[Row] = &[
         description: "Search the transcript, then n and N to step",
         line: FooterLine::Help,
     },
+    // The output of a tool call opens where it stands, so the chord that once read the whole
+    // transcript toggles the newest group or command in view instead; the transcript keeps its
+    // entry in the menu and its slash command, and no key of its own.
     Row {
         context: Context::Page,
         key: KeyMatch::Exact(Key::Ctrl('o')),
         when: &[],
-        action: Action::OpenViewer,
-        label: "Ctrl+O Transcript",
-        description: "Read the whole transcript full screen",
+        action: Action::ToggleToolOutput,
+        label: "Ctrl+O Output",
+        description: "Open or fold the output of the newest group or command in view",
         line: FooterLine::Help,
     },
     Row {
@@ -172,6 +175,18 @@ pub const CHAT_ROWS: &[Row] = &[
         description: "Ask whether the run at work must stop",
         line: FooterLine::One,
     },
+    // Alt+Up takes the queued line back into the draft and sends nothing. The queued row draws at
+    // rest as well as while typing, so the key answers in both; a question, a card, the bots list
+    // or the slash list holds the keys instead, and no row in their stack binds it.
+    Row {
+        context: Context::Page,
+        key: KeyMatch::Exact(Key::AltUp),
+        when: &[When::Sending, When::Queued],
+        action: Action::TakeBackQueued,
+        label: "Alt+Up Take back",
+        description: "Put the queued line back in front of the draft, sending nothing",
+        line: FooterLine::Help,
+    },
     Row {
         context: Context::Composer,
         key: KeyMatch::Exact(Key::Enter),
@@ -198,6 +213,16 @@ pub const CHAT_ROWS: &[Row] = &[
         label: "Enter Queue",
         description: "Hold the draft and send it when the reply to the last line is in",
         line: FooterLine::One,
+    },
+    // The same take-back while typing, with the typing condition added to the page row's.
+    Row {
+        context: Context::Composer,
+        key: KeyMatch::Exact(Key::AltUp),
+        when: &[When::Typing, When::Sending, When::Queued],
+        action: Action::TakeBackQueued,
+        label: "Alt+Up Take back",
+        description: "Put the queued line back in front of the draft, sending nothing",
+        line: FooterLine::Help,
     },
     Row {
         context: Context::Composer,
@@ -248,9 +273,9 @@ pub const CHAT_ROWS: &[Row] = &[
         context: Context::Composer,
         key: KeyMatch::Exact(Key::Ctrl('o')),
         when: &[When::Typing],
-        action: Action::OpenViewer,
-        label: "Ctrl+O Transcript",
-        description: "Read the whole transcript full screen",
+        action: Action::ToggleToolOutput,
+        label: "Ctrl+O Output",
+        description: "Open or fold the output of the newest group or command in view",
         line: FooterLine::Help,
     },
     Row {
@@ -345,12 +370,14 @@ pub const CHAT_ROWS: &[Row] = &[
         description: "Edit the draft in VISUAL or EDITOR and bring it back when the editor exits",
         line: FooterLine::Help,
     },
+    // The binding stays so a terminal that reports Shift+Enter still gets a line feed rather
+    // than a send; the hint names Ctrl+J, the key a plain terminal sends for the same thing.
     Row {
         context: Context::Composer,
         key: KeyMatch::Exact(Key::ShiftEnter),
         when: &[When::Typing],
         action: Action::TypeChar('\n'),
-        label: "Shift+Enter New line",
+        label: "Ctrl+J New line",
         description: "Add a new line to the draft without sending it",
         line: FooterLine::Help,
     },

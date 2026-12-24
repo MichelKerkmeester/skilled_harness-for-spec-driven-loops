@@ -167,7 +167,8 @@ fn a_wide_bot_name_is_cut_on_a_cell_boundary() {
     );
 }
 
-/// A run at work costs the shortest one-view page four rows at most, so the composer and at least
+/// A run at work costs the shortest one-view page three rows at most, since the working line above
+/// the input says that it works, so the composer and at least
 /// five rows of the conversation stay on it.
 #[test]
 fn a_full_step_block_leaves_the_conversation_its_rows() {
@@ -202,7 +203,7 @@ fn a_full_step_block_leaves_the_conversation_its_rows() {
     }
     let window = chat_window(&state, chat_width(&state), chat_window_rows(&state));
     let of_run = |line: &&ChatLine| matches!(line, ChatLine::Event(..));
-    assert_eq!(window.iter().filter(of_run).count(), 4, "{window:#?}");
+    assert_eq!(window.iter().filter(of_run).count(), 3, "{window:#?}");
     let turn = |line: &&ChatLine| !matches!(line, ChatLine::Event(..) | ChatLine::Blank);
     assert!(window.iter().filter(turn).count() >= 5, "{window:#?}");
     let drawn = draw_frame(&state, 59, 20, Options::default());
