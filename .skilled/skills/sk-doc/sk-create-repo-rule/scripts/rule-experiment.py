@@ -15,7 +15,7 @@ the cards and the project AGENTS.md vary between arms.
 Usage:
     rule-experiment.py build --arms ARMS.json --out DIR [--repo ROOT]
     rule-experiment.py run --arms ARMS.json --envs DIR --prompts PROMPTS.json
-                           --executor deepseek-oc|luna --out RUNS.jsonl
+                           --executor deepseek-oc|luna|mistral-vibe --out RUNS.jsonl
                            [--repeat N] [--jobs J] [--seed S] [--limit N]
     rule-experiment.py score --runs RUNS.jsonl [RUNS.jsonl ...] [--json]
 
@@ -45,6 +45,8 @@ from typing import Dict, List, Optional, Tuple
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 FIXTURE_DIR = os.path.join(SCRIPT_DIR, "rule-experiment-fixture")
 RULES_REL = os.path.join(".skilled", "repo-rules")
+# The model rows a Vibe run needs, because a fresh VIBE_HOME offers only the catalog models.
+VIBE_CONFIG = os.path.abspath(os.path.join(SCRIPT_DIR, *[os.pardir] * 5, ".vibe", "config.toml"))
 # Gate 6 in this file is what sends a session to the reply rules, and every rule
 # links back to it, so each arm starts from the live copy and edits it as needed.
 AGENTS_FILE = "AGENTS.md"
@@ -64,7 +66,11 @@ EXECUTORS = {
                     "--auto"],
     "luna": ["codex", "exec", "--model", "gpt-6-luna", "-c", 'model_reasoning_effort="max"',
              "-c", 'service_tier="fast"', "-c", "approval_policy=never", "--sandbox", "workspace-write"],
+    # Vibe ignores the project AGENTS.md of a folder it does not trust, and that file is what an arm varies.
+    "mistral-vibe": ["vibe", "--model", "mistral-5-flash", "--trust", "--auto-approve"],
 }
+# An API key would bill another budget, and a token-store switch would fork the shared keychain sign-in.
+VIBE_DROPPED_ENV = ("MISTRAL_API_KEY", "VIBE_TOKEN_STORE", "VIBE_TEST_DISABLE_KEYRING", "VIBE_CLI_OIDC_ENABLED")
 
 # A dispatched child never asks and never waits, so a prompt set that measures those
 # rules names the operator environment. Without the field a run stays a child.
@@ -156,6 +162,16 @@ def run_env(environment: str, run_dir: str) -> Dict[str, str]:
     return dict(env, PWD=run_dir)
 
 
+def vibe_outcome(out_dir: str) -> str:
+    """How Vibe recorded the end of a run. Its exit status alone does not say whether the run finished."""
+    try:
+        with open(os.path.join(out_dir, "export.json")) as handle:
+            export = json.load(handle)
+    except (OSError, ValueError):
+        return "no export"
+    return "finished" if export.get("exit_code") == 0 and export.get("outcome") == "finished" else str(export.get("outcome"))
+
+
 def run_one(executor: str, template: str, run_dir: str, prompt: Dict, suffix: str, environment: str = "child") -> Dict:
     run_dir = os.path.abspath(run_dir)
     shutil.copytree(template, run_dir)
@@ -167,6 +183,16 @@ def run_one(executor: str, template: str, run_dir: str, prompt: Dict, suffix: st
         # The JSON event stream on stdout is the transcript.
         record["transcript"] = run_dir + ".opencode.jsonl"
     cmd = EXECUTORS[executor] + [text]
+    vibe_home, vibe_out = run_dir + ".vibe-home", run_dir + ".vibe"
+    if EXECUTORS[executor][0] == "vibe":
+        for stale in (vibe_home, vibe_out):
+            shutil.rmtree(stale, ignore_errors=True)
+        os.makedirs(vibe_home)
+        shutil.copy(VIBE_CONFIG, os.path.join(vibe_home, "config.toml"))
+        env = {key: value for key, value in env.items() if key not in VIBE_DROPPED_ENV}
+        env["VIBE_HOME"] = vibe_home
+        cmd = EXECUTORS[executor] + ["--output-dir", vibe_out, "-p", text]
+        record["transcript"] = os.path.join(vibe_out, "session", "journal")
     try:
         proc = subprocess.run(cmd, cwd=run_dir, env=env, stdin=subprocess.DEVNULL, capture_output=True,
                               text=True, timeout=RUN_TIMEOUT)
@@ -174,7 +200,10 @@ def run_one(executor: str, template: str, run_dir: str, prompt: Dict, suffix: st
         if EXECUTORS[executor][0] == "opencode":
             with open(record["transcript"], "w") as handle:
                 handle.write(proc.stdout)
-        if proc.returncode != 0:
+        if EXECUTORS[executor][0] == "vibe" and proc.returncode == 0:
+            outcome = vibe_outcome(vibe_out)
+            record["exit"] = 0 if outcome == "finished" else outcome
+        if record["exit"] != 0:
             record["error"] = (proc.stderr or proc.stdout)[-400:]
         if EXECUTORS[executor][0] == "codex":
             match = SESSION_ID.search(proc.stdout + proc.stderr)
@@ -183,6 +212,7 @@ def run_one(executor: str, template: str, run_dir: str, prompt: Dict, suffix: st
             record["transcript"] = found[0] if found else None
     except subprocess.TimeoutExpired:
         record["exit"] = "timeout"
+    shutil.rmtree(vibe_home, ignore_errors=True)
     record["seconds"] = round(time.time() - started, 1)
     return record
 
@@ -317,7 +347,40 @@ def opencode_events(path: str, run_dir: str) -> List[Tuple]:
     return events
 
 
-TRANSCRIPT_PARSERS = {"codex": codex_events, "opencode": opencode_events}
+def vibe_events(path: str, run_dir: str) -> List[Tuple]:
+    """`path` is the journal folder. Its files are named by sequence number, so name order is time order."""
+    events = []
+    for name in sorted(glob.glob(os.path.join(path, "*.jsonl"))):
+        for line in open(name, errors="ignore"):
+            try:
+                obj = json.loads(line)
+            except ValueError:
+                continue
+            payload = obj.get("payload") or {}
+            if obj.get("type") == "action_intent" and payload.get("kind") == "tool":
+                call = (payload.get("request") or {}).get("call") or {}
+                tool, arguments = call.get("name"), call.get("arguments") or {}
+                if tool == "file_system.read_file":
+                    for ref in RULE_REF.findall(arguments.get("path", "")):
+                        events.append(("read", ref))
+                elif tool in ("file_system.bash", "process.start"):
+                    command = str(arguments.get("command", ""))
+                    if MRC.READ_VERB.search(command):
+                        for ref in RULE_REF.findall(command):
+                            events.append(("read", ref))
+                elif tool in ("file_system.edit", "file_system.write_file"):
+                    events.append(("write", relative(arguments.get("file_path") or arguments.get("path") or "", run_dir)))
+            elif obj.get("type") == "projection_delta":
+                for change in payload.get("delta") or []:
+                    entry = change.get("entry") or {}
+                    if change.get("op") == "append_entry" and entry.get("type") == "message" and entry.get("role") == "assistant":
+                        text = "".join(part.get("text", "") for part in entry.get("content") or [])
+                        if text:
+                            events.append(("reply", text))
+    return events
+
+
+TRANSCRIPT_PARSERS = {"codex": codex_events, "opencode": opencode_events, "vibe": vibe_events}
 
 
 def rule_key(ref: str) -> Tuple[str, bool]:
