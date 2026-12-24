@@ -844,7 +844,9 @@ test('killer times out on an active transcript, unarms and releases its lock', a
     const now = new Date();
     fs.utimesSync(transcriptPath, now, now);
   }, 100);
-  const killer = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath });
+  // Wide idleMs margins keep a stalled test process from reading as an idle transcript:
+  // below timeoutMs where changes must keep the target alive, above it for lock or record tests.
+  const killer = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath, idleMs: 1500 });
   try {
     const result = await waitForExit(killer, 5000);
     assert.equal(result.timedOut, undefined, 'killer should stop after its configured timeout');
@@ -881,7 +883,7 @@ test('killer times out on a journal folder whose newest segment keeps changing',
     const now = new Date();
     fs.utimesSync(active, now, now);
   }, 100);
-  const killer = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath: journal });
+  const killer = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath: journal, idleMs: 1500 });
   try {
     const result = await waitForExit(killer, 5000);
     assert.equal(result.timedOut, undefined, 'killer should stop after its configured timeout');
@@ -910,7 +912,7 @@ test('killer keeps watching the remaining segment after the first one is removed
   const target = startTarget(sandbox, path.join(sandbox.root, 'target-signal'));
   await waitForTargetReady(target);
   createRelaunchRecord(sandbox, loopId);
-  const killer = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath: journal });
+  const killer = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath: journal, idleMs: 1500 });
   setTimeout(() => fs.rmSync(first, { force: true }), 300);
   const touchTimer = setInterval(() => {
     const now = new Date();
@@ -944,7 +946,7 @@ test('a second killer respects the lock held by the first killer', async (t) => 
     const now = new Date();
     fs.utimesSync(transcriptPath, now, now);
   }, 100);
-  const first = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath });
+  const first = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath, idleMs: 5000 });
   let second;
   try {
     assert.equal(
@@ -952,7 +954,7 @@ test('a second killer respects the lock held by the first killer', async (t) => 
       true,
       'first killer should hold the lock',
     );
-    second = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath });
+    second = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath, idleMs: 5000 });
     const secondResult = await waitForExit(second, 2000);
     assert.equal(secondResult.timedOut, undefined);
     assert.equal(process.kill(target.pid, 0), true);
@@ -1036,6 +1038,7 @@ test('killer leaves a lock that a contender claimed while it supervised', async 
     loopId,
     targetPid: target.pid,
     transcriptPath,
+    idleMs: 5000,
     timeoutMs: 1500,
   });
   try {
@@ -1089,6 +1092,8 @@ test('killer removes its own lock when no contender claimed it', async (t) => {
     loopId,
     targetPid: target.pid,
     transcriptPath,
+    // Idle above the timeout keeps a stalled touch timer from reading as an idle transcript.
+    idleMs: 5000,
     timeoutMs: 400,
   });
   try {
@@ -1097,6 +1102,7 @@ test('killer removes its own lock when no contender claimed it', async (t) => {
     assert.equal(result.code, 0);
     assert.equal(fs.existsSync(lockPath(sandbox, loopId)), false);
     assert.doesNotMatch(readKillerLog(sandbox), /killer-lock-not-owned/);
+    assert.equal(process.kill(target.pid, 0), true);
   } finally {
     clearInterval(touchTimer);
     killChild(killer);
@@ -2106,12 +2112,13 @@ test('killer hop cap leaves a re-armed record for the same handoff alone', async
     const killerModulePath = require.resolve('../lib/killer.cjs');
     delete require.cache[killerModulePath];
     const { main } = require(killerModulePath);
+    // The deadline stays far above the idle wait, so a stalled process still takes the idle branch.
     await main([
       '--loop-id', loopId,
       '--target-pid', String(target.pid),
       '--transcript', transcriptPath,
       '--idle-ms', '200',
-      '--timeout-ms', '700',
+      '--timeout-ms', '5000',
     ], sandbox.env);
 
     assert.equal(rearmedAt, watchedArmedAt, 'the re-arm must reuse the watched arm time');
@@ -2173,12 +2180,13 @@ test('killer stale branch leaves a re-armed record for the same handoff alone', 
     const killerModulePath = require.resolve('../lib/killer.cjs');
     delete require.cache[killerModulePath];
     const { main } = require(killerModulePath);
+    // The deadline stays far above the idle wait, so a stalled process still takes the idle branch.
     await main([
       '--loop-id', loopId,
       '--target-pid', String(target.pid),
       '--transcript', transcriptPath,
       '--idle-ms', '200',
-      '--timeout-ms', '700',
+      '--timeout-ms', '5000',
     ], sandbox.env);
 
     assert.equal(rearmedAt, watchedArmedAt, 'the re-arm must reuse the watched arm time');
@@ -2206,7 +2214,8 @@ test('killer records a timeout when the transcript vanishes while it waits', asy
   const target = startTarget(sandbox, signalPath);
   await waitForTargetReady(target);
   createRelaunchRecord(sandbox, loopId);
-  const killer = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath });
+  // Idle above a stall before the unlink and below the timeout, so only the vanish ends the wait.
+  const killer = runKiller(sandbox, { loopId, targetPid: target.pid, transcriptPath, idleMs: 2000 });
   try {
     assert.equal(
       await waitFor(() => fs.existsSync(lockPath(sandbox, loopId))),

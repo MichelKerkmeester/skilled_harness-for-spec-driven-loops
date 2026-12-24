@@ -1,5 +1,5 @@
 {
-  "manifestHash": "05cf3a147bce1ae31a76dd0580a521c06611c0879616ec046b897e5233c7be1c",
+  "manifestHash": "5d90b949f50757375439ea3ac3e68e2dbc02c5257619a6a8360203fb622cff40",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -5425,6 +5425,7 @@
     "3e2f71235c": "specs/agents/007-agent-alignment-follow-ups/018-research-duration-check/tasks.md",
     "3e30183910": "specs/system-skilled-bots/005-bots-refinement-research/021-messaging-channels-build/017-sms-channel/goal.md",
     "3e341bf587": ".skilled/skills/system-spec-kit/changelog/v2.12.19.0.md",
+    "3e36a77e2d": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing/tasks.md",
     "3e39f09679": "specs/sk-doc/authoring-modes-and-playbooks/002-create-goal-mode/005-budget-and-chat-slice-handoff/implementation-summary.md",
     "3e3cab11d4": "specs/sk-code/hub-architecture/003-sk-code-poinytail-based-refinement/013-root-cause-and-ux-research/006-hook-late-write-test/goal.md",
     "3e3da3d26b": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/053-final-commit-live-proof/tasks.md",
@@ -15653,6 +15654,7 @@
     "b1ea916e32": "specs/system-skilled-bots/008-live-run-view/003-step-recorder-and-follow/implementation-summary.md",
     "b1f362379e": "specs/system-cli-orchestration/opencode-platform/002-opencode-v1-v2-dual-compat/070-opencode-v1-removal/003-v1-docs-and-playbooks-sweep/tasks.md",
     "b1f4efefbf": "specs/system-skilled-bots/005-bots-refinement-research/019-one-screen-redesign/004-inline-answer/acceptance-criteria.md",
+    "b1f5601375": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing/plan.md",
     "b1fbbfd810": "specs/hooks-plugins-extensions/hook-platform/005-smart-rule-injection/002-event-triggered-injection/plan.md",
     "b1fbe63993": "specs/system-speckit/memory-search-and-knowledge/001-graph-and-context-optimization/003-memory-and-causal-runtime/003-embedder-testing-and-architecture/007-ollama-and-bge-promotion/002-cocoindex-ollama-adapter/tasks.md",
     "b1fd25f463": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/001-release-cleanup/002-skill-and-repo-readmes/implementation-summary.md",
@@ -17716,6 +17718,7 @@
     "c93a4e843a": "specs/system-deep-loop/loop-architecture/002-graph-engineering/010-omega-recs-build/010-outcome-quality-fixtures/plan.md",
     "c93a5e0176": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/007-executor-and-cli-hardening/006-residual-finding-closeouts/implementation-summary.md",
     "c93bd2694f": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/changelog/005-verification-and-remediation/changelog-005-005-002-daemon-launcher-lifecycle.md",
+    "c93d70c181": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing/implementation-summary.md",
     "c942a59232": "specs/hooks-plugins-extensions/spec-gate/006-open-gaps-fixes/003-question-destination-intent/tasks.md",
     "c944bde8b4": ".skilled/skills/system-spec-kit/references/workflows/worked-examples.md",
     "c9463aa67b": "specs/hooks-plugins-extensions/directive-lifecycle/001-injection-bloat-reduction/spec.md",
@@ -21805,6 +21808,7 @@
     "f857d798c8": "specs/system-speckit/memory-search-and-knowledge/006-open-knowledge-format-adoption/004-citation-drift-detection/goal.md",
     "f85a6ee3d5": "specs/sk-doc/hub-routing-and-surfaces/001-hub-routing-quality/002-skill-routing-and-clarity/005-sk-code-hub/implementation-summary.md",
     "f85ac0cdd4": ".skilled/skills/sk-doc/changelog/v2.3.4.0.md",
+    "f85ccd102a": "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing/spec.md",
     "f85d240ca1": "specs/system-speckit/memory-search-and-knowledge/003-memory-search-intelligence/003-spec-data-quality/001-on-write-quality/008-surface-provenance-fields/tasks.md",
     "f85f0edc06": "specs/system-cli-orchestration/model-rosters/010-openscale-concurrency-limit/tasks.md",
     "f869ca2ee1": "specs/sk-doc/document-standards/001-frontmatter-and-description-budget/001-sk-create-frontmatter/006-verification-and-closeout/implementation-summary.md",
@@ -94052,6 +94056,18 @@
     "killer test spawn race tasks": [
       "488a151ef0"
     ],
+    "killer test timing": [
+      "f85ccd102a"
+    ],
+    "killer test timing implementation summary": [
+      "c93d70c181"
+    ],
+    "killer test timing plan": [
+      "b1f5601375"
+    ],
+    "killer test timing tasks": [
+      "3e36a77e2d"
+    ],
     "killer timeout": [
       "8323e99931",
       "da507ee000"
@@ -119636,6 +119652,9 @@
     ],
     "phase 61 v4 0 0 13 changelog trim": [
       "500846ad11"
+    ],
+    "phase 62 killer test timing": [
+      "f85ccd102a"
     ],
     "phase 62 opencode 2 primary v1 fallback": [
       "ed6545c416"

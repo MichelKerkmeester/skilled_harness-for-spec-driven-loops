@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing",
+  "spec_folder": "hooks-plugins-extensions/session-handover/002-session-handover-loop/062-killer-test-timing",
+  "parent_id": "hooks-plugins-extensions/session-handover/002-session-handover-loop",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "killer test timing",
+      "phase 62 killer test timing",
+      "killer test timing plan",
+      "killer test timing tasks",
+      "killer test timing implementation summary"
+    ],
+    "key_topics": [
+      "killer",
+      "test",
+      "timing",
+      "phase",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "run",
+      "failed",
+      "times",
+      "journal"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      ".skilled/hooks/session-handover/tests/killer.test.cjs",
+      "specs/hooks-plugins-extensions/session-handover/002-session-handover-loop/spec.md",
+      ".skilled/hooks/session-handover/lib/killer.cjs",
+      ".skilled/skills/system-spec-kit/runtime/data/trigger-index.json",
+      ".skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh"
+    ],
+    "entities": [],
+    "causal_summary": "A CI run failed on `killer times out on a journal folder whose newest segment keeps changing` with `Error: kill ESRCH` at `process.kill`, and a rerun of the same job went green",
+    "created_at": "2026-12-23T21:59:40Z",
+    "last_save_at": "2026-12-23T22:15:10.259Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f80ccb7dfc91a0f572bb9ca8ee206089519837fabc11c410ce70f7d565fa4ae3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "2c394311b6f10928e853987de718c25088f3acc5afed64ad8fa2963d2590d019",
+      "plan.md": "b01133cfed9ab03cf529de0c39217d967702e4fc2a4a8f1811685afd743a98a1",
+      "tasks.md": "66e3ef6fdaff55f6d81cf76ec5978b44e895229dd773d516ec88fe918e1cef27",
+      "implementation-summary.md": "fcbdbba329fe7d9d3e13533b8bc47cb718510885822de47267fdc4a092f1d7cf"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
