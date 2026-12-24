@@ -1,5 +1,5 @@
 {
-  "manifestHash": "3792dd6fd7d0f04f57e299f42a58e55cf1e03d219a11db54236bc8823dfab386",
+  "manifestHash": "899184f4ec3114171a25bee2a75be943c1d1fae121ffe882f002662a40fa7538",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -22714,6 +22714,12 @@
     ],
     "cheap unclear changes plan": [
       "cheap unclear changes plan"
+    ],
+    "cheap unclear changes results": [
+      "cheap unclear changes results"
+    ],
+    "cheap unclear changes summary": [
+      "cheap unclear changes summary"
     ],
     "cheap unclear changes tasks": [
       "cheap unclear changes tasks"
@@ -109951,6 +109957,9 @@
     "rule delivery trace": [
       "rule delivery trace"
     ],
+    "rule experiment mistral vibe": [
+      "rule experiment mistral vibe"
+    ],
     "rule experiment opencode 2": [
       "rule experiment opencode 2"
     ],
@@ -120502,6 +120511,9 @@
     "sk create repo rule 2 0 1 0": [
       "sk-create-repo-rule 2.0.1.0"
     ],
+    "sk create repo rule 2 0 2 0": [
+      "sk-create-repo-rule 2.0.2.0"
+    ],
     "sk create repo rule conversation plan": [
       "sk create repo rule conversation plan"
     ],
@@ -120564,6 +120576,9 @@
     ],
     "sk create repo rule v2 0 1 0": [
       "sk-create-repo-rule v2.0.1.0"
+    ],
+    "sk create repo rule v2 0 2 0": [
+      "sk-create-repo-rule v2.0.2.0"
     ],
     "sk create skill": [
       "sk create skill"

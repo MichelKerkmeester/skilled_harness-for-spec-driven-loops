@@ -1,5 +1,5 @@
 {
-  "corpusHash": "8b72d871022abe2c6e4133667013d15a9b34808be8b010d9f069e211dc775298",
+  "corpusHash": "5854051462efd7aadfb9eeee476549909328133ae97f80f7c581ae201970d571",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31468,
+  "includedPathCount": 31471,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -5429,6 +5429,7 @@
     ".skilled/skills/sk-doc/sk-create-repo-rule/changelog/v1.1.8.0.md",
     ".skilled/skills/sk-doc/sk-create-repo-rule/changelog/v2.0.0.0.md",
     ".skilled/skills/sk-doc/sk-create-repo-rule/changelog/v2.0.1.0.md",
+    ".skilled/skills/sk-doc/sk-create-repo-rule/changelog/v2.0.2.0.md",
     ".skilled/skills/sk-doc/sk-create-repo-rule/manual-testing-playbook/lifecycle-and-wiring/rule-retirement.md",
     ".skilled/skills/sk-doc/sk-create-repo-rule/manual-testing-playbook/lifecycle-and-wiring/scope-boundary-halt.md",
     ".skilled/skills/sk-doc/sk-create-repo-rule/manual-testing-playbook/manual-testing-playbook.md",
@@ -9254,7 +9255,9 @@
     "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/goal.md",
     "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/spec.md",
     "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/goal.md",
+    "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/implementation-summary.md",
     "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/plan.md",
+    "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/results.md",
     "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/spec.md",
     "specs/agents-md/instruction-file-architecture/006-cheap-unclear-changes/tasks.md",
     "specs/agents-md/instruction-surface-integrity/001-runtime-surface-coverage/implementation-summary.md",
@@ -31492,7 +31495,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "3792dd6fd7d0f04f57e299f42a58e55cf1e03d219a11db54236bc8823dfab386",
+  "manifestHash": "899184f4ec3114171a25bee2a75be943c1d1fae121ffe882f002662a40fa7538",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
