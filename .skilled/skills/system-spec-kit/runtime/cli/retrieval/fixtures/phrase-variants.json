@@ -1,5 +1,5 @@
 {
-  "manifestHash": "5d90b949f50757375439ea3ac3e68e2dbc02c5257619a6a8360203fb622cff40",
+  "manifestHash": "8fbcaaac7e351b9b47232e8cf454389cbbcb8b7c313d8bf2fcd413e05e72c527",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -8866,6 +8866,9 @@
     "ad group roles": [
       "ad group roles"
     ],
+    "adapted agents md marker": [
+      "adapted agents md marker"
+    ],
     "adapter and record contracts": [
       "adapter and record contracts"
     ],
@@ -11715,6 +11718,9 @@
     "agents md alignment tasks": [
       "agents.md alignment tasks"
     ],
+    "agents md behavior comparison results": [
+      "agents md behavior comparison results"
+    ],
     "agents md bloat": [
       "agents.md bloat"
     ],
@@ -11807,6 +11813,9 @@
     ],
     "agents md embed tasks": [
       "agents md embed tasks"
+    ],
+    "agents md history refresh": [
+      "agents md history refresh"
     ],
     "agents md improvement": [
       "AGENTS.md improvement"
@@ -11908,6 +11917,30 @@
     "agents md prompting audit": [
       "agents.md prompting audit"
     ],
+    "agents md restructure goal": [
+      "agents md restructure goal"
+    ],
+    "agents md restructure phase parent spec": [
+      "agents md restructure phase parent spec"
+    ],
+    "agents md rewrite": [
+      "agents md rewrite"
+    ],
+    "agents md rewrite acceptance criteria": [
+      "agents md rewrite acceptance criteria"
+    ],
+    "agents md rewrite goal": [
+      "agents md rewrite goal"
+    ],
+    "agents md rewrite implementation summary": [
+      "agents md rewrite implementation summary"
+    ],
+    "agents md rewrite plan": [
+      "agents md rewrite plan"
+    ],
+    "agents md rewrite tasks": [
+      "agents md rewrite tasks"
+    ],
     "agents md route manifest": [
       "agents md route manifest"
     ],
@@ -11916,6 +11949,9 @@
     ],
     "agents md routing cleanup phase": [
       "agents md routing cleanup phase"
+    ],
+    "agents md rule ledger": [
+      "agents md rule ledger"
     ],
     "agents md runtimes": [
       "AGENTS.md runtimes"
@@ -16515,6 +16551,24 @@
     "behaviour arm live run five runtimes": [
       "behaviour arm live run five runtimes"
     ],
+    "behaviour comparison": [
+      "behaviour comparison"
+    ],
+    "behaviour comparison acceptance criteria": [
+      "behaviour comparison acceptance criteria"
+    ],
+    "behaviour comparison goal": [
+      "behaviour comparison goal"
+    ],
+    "behaviour comparison implementation summary": [
+      "behaviour comparison implementation summary"
+    ],
+    "behaviour comparison plan": [
+      "behaviour comparison plan"
+    ],
+    "behaviour comparison tasks": [
+      "behaviour comparison tasks"
+    ],
     "behaviour proof waivers": [
       "behaviour proof waivers"
     ],
@@ -20456,6 +20510,9 @@
     "cat 24 calibration repair": [
       "cat-24 calibration repair"
     ],
+    "catalog agents md states": [
+      "catalog agents md states"
+    ],
     "catalog alignment tasks": [
       "catalog alignment tasks"
     ],
@@ -23142,6 +23199,24 @@
     "checkpointallwal summary": [
       "checkpointAllWal summary"
     ],
+    "checks and contract": [
+      "checks and contract"
+    ],
+    "checks and contract acceptance criteria": [
+      "checks and contract acceptance criteria"
+    ],
+    "checks and contract goal": [
+      "checks and contract goal"
+    ],
+    "checks and contract implementation summary": [
+      "checks and contract implementation summary"
+    ],
+    "checks and contract plan": [
+      "checks and contract plan"
+    ],
+    "checks and contract tasks": [
+      "checks and contract tasks"
+    ],
     "checktriggerindexfreshness save step": [
       "checkTriggerIndexFreshness save step"
     ],
@@ -23588,6 +23663,9 @@
     ],
     "ci profile location": [
       "ci profile location"
+    ],
+    "ci profile repository name": [
+      "ci profile repository name"
     ],
     "ci profile sk code ci json": [
       "ci profile sk-code ci.json"
@@ -25754,6 +25832,9 @@
     ],
     "cli dispatch resource map": [
       "cli dispatch resource map"
+    ],
+    "cli dispatch rule section": [
+      "cli dispatch rule section"
     ],
     "cli dispatch surface router": [
       "cli dispatch surface router"
@@ -45415,6 +45496,9 @@
     ],
     "docs and release acceptance criteria": [
       "docs and release acceptance criteria"
+    ],
+    "docs and release goal": [
+      "docs and release goal"
     ],
     "docs and release implementation summary": [
       "docs and release implementation summary"
@@ -87142,6 +87226,9 @@
     "phase 1 check engine": [
       "phase 1 check engine"
     ],
+    "phase 1 checks and contract": [
+      "phase 1 checks and contract"
+    ],
     "phase 1 classifier live removal": [
       "phase 1 classifier live removal"
     ],
@@ -88405,6 +88492,9 @@
     "phase 2 agent registry and generated rosters": [
       "phase 2 agent registry and generated rosters"
     ],
+    "phase 2 agents md rewrite": [
+      "phase 2 agents md rewrite"
+    ],
     "phase 2 architecture and contracts": [
       "phase 2 architecture and contracts"
     ],
@@ -89125,6 +89215,9 @@
     "phase 3 alignment fixes": [
       "phase 3 alignment fixes"
     ],
+    "phase 3 behaviour comparison": [
+      "phase 3 behaviour comparison"
+    ],
     "phase 3 bot page timeline": [
       "phase 3 bot page timeline"
     ],
@@ -89673,6 +89766,9 @@
     ],
     "phase 4 dispatch guard and vitest": [
       "phase 4 dispatch guard and vitest"
+    ],
+    "phase 4 docs and release": [
+      "phase 4 docs and release"
     ],
     "phase 4 docs pictures and merge": [
       "phase 4 docs pictures and merge"
@@ -104241,6 +104337,9 @@
     "required ci message check": [
       "required ci message check"
     ],
+    "required clause canary": [
+      "required clause canary"
+    ],
     "required core docs spec": [
       "required core docs spec"
     ],
@@ -106133,6 +106232,10 @@
     ],
     "retired advisor lane shared modules": [
       "retired advisor lane shared modules"
+    ],
+    "retired agents md sections": [
+      "retired AGENTS.md sections",
+      "retired agents md sections"
     ],
     "retired benchmark handling": [
       "retired benchmark handling"
@@ -109814,6 +109917,12 @@
     ],
     "rule delivery trace": [
       "rule delivery trace"
+    ],
+    "rule experiment opencode 2": [
+      "rule experiment opencode 2"
+    ],
+    "rule experiment operator session": [
+      "rule experiment operator session"
     ],
     "rule files as skill references": [
       "rule files as skill references"
@@ -115574,6 +115683,9 @@
     "shorten the wait after a push": [
       "shorten the wait after a push"
     ],
+    "shorter agents md": [
+      "shorter AGENTS.md"
+    ],
     "shorter changelog sentences": [
       "shorter changelog sentences"
     ],
@@ -116785,6 +116897,9 @@
     "sk code ci 1 1 17 0": [
       "sk-code-ci 1.1.17.0"
     ],
+    "sk code ci 1 1 18 0": [
+      "sk-code-ci 1.1.18.0"
+    ],
     "sk code ci 1 1 2 0": [
       "sk-code-ci 1.1.2.0"
     ],
@@ -116893,6 +117008,9 @@
     ],
     "sk code ci v1 1 17 0": [
       "sk-code-ci v1.1.17.0"
+    ],
+    "sk code ci v1 1 18 0": [
+      "sk-code-ci v1.1.18.0"
     ],
     "sk code ci v1 1 2 0": [
       "sk-code-ci v1.1.2.0"
@@ -117952,6 +118070,9 @@
     "sk code review 1 9 2 0": [
       "sk-code-review 1.9.2.0"
     ],
+    "sk code review 1 9 20 0": [
+      "sk-code-review 1.9.20.0"
+    ],
     "sk code review 1 9 3 0": [
       "sk-code-review 1.9.3.0"
     ],
@@ -118107,6 +118228,9 @@
     ],
     "sk code review v1 9 2 0": [
       "sk-code-review v1.9.2.0"
+    ],
+    "sk code review v1 9 20 0": [
+      "sk-code-review v1.9.20.0"
     ],
     "sk code review v1 9 3 0": [
       "sk-code-review v1.9.3.0"
@@ -119245,6 +119369,9 @@
     "sk create changelog 1 7 0 0": [
       "sk-create-changelog 1.7.0.0"
     ],
+    "sk create changelog 1 7 1 0": [
+      "sk-create-changelog 1.7.1.0"
+    ],
     "sk create changelog concise default": [
       "sk-create-changelog concise default"
     ],
@@ -119370,6 +119497,9 @@
     ],
     "sk create changelog v1 7 0 0": [
       "sk-create-changelog v1.7.0.0"
+    ],
+    "sk create changelog v1 7 1 0": [
+      "sk-create-changelog v1.7.1.0"
     ],
     "sk create changelog v4 style changelog": [
       "sk create changelog v4 style changelog"
@@ -120336,6 +120466,9 @@
     "sk create repo rule 2 0 0 0": [
       "sk-create-repo-rule 2.0.0.0"
     ],
+    "sk create repo rule 2 0 1 0": [
+      "sk-create-repo-rule 2.0.1.0"
+    ],
     "sk create repo rule conversation plan": [
       "sk create repo rule conversation plan"
     ],
@@ -120395,6 +120528,9 @@
     ],
     "sk create repo rule v2 0 0 0": [
       "sk-create-repo-rule v2.0.0.0"
+    ],
+    "sk create repo rule v2 0 1 0": [
+      "sk-create-repo-rule v2.0.1.0"
     ],
     "sk create skill": [
       "sk create skill"
@@ -125350,6 +125486,9 @@
     "skilldigests install record": [
       "skillDigests install record"
     ],
+    "skilled adapted marker": [
+      "skilled:adapted marker"
+    ],
     "skilled agent template": [
       "skilled agent template"
     ],
@@ -126195,6 +126334,9 @@
     ],
     "skilled v4 2 2 1": [
       "skilled v4.2.2.1"
+    ],
+    "skilled v4 2 2 2": [
+      "skilled v4.2.2.2"
     ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
@@ -132971,6 +133113,9 @@
     "system cli orchestration 2 1 11 0": [
       "system-cli-orchestration 2.1.11.0"
     ],
+    "system cli orchestration 2 1 12 0": [
+      "system-cli-orchestration 2.1.12.0"
+    ],
     "system cli orchestration 2 1 2 0": [
       "system-cli-orchestration 2.1.2.0"
     ],
@@ -133162,6 +133307,9 @@
     ],
     "system cli orchestration v2 1 11 0": [
       "system-cli-orchestration v2.1.11.0"
+    ],
+    "system cli orchestration v2 1 12 0": [
+      "system-cli-orchestration v2.1.12.0"
     ],
     "system cli orchestration v2 1 2 0": [
       "system-cli-orchestration v2.1.2.0"
@@ -134756,6 +134904,9 @@
     "system skilled doctor 2 0 6 0": [
       "system-skilled-doctor 2.0.6.0"
     ],
+    "system skilled doctor 2 0 7 0": [
+      "system-skilled-doctor 2.0.7.0"
+    ],
     "system skilled doctor benchmark": [
       "system-skilled-doctor benchmark"
     ],
@@ -134860,6 +135011,9 @@
     ],
     "system skilled doctor v2 0 6 0": [
       "system-skilled-doctor v2.0.6.0"
+    ],
+    "system skilled doctor v2 0 7 0": [
+      "system-skilled-doctor v2.0.7.0"
     ],
     "system spec gate": [
       "system-spec-gate"
@@ -135316,6 +135470,9 @@
     ],
     "system spec kit 2 19 1 0": [
       "system-spec-kit 2.19.1.0"
+    ],
+    "system spec kit 2 19 10 0": [
+      "system-spec-kit 2.19.10.0"
     ],
     "system spec kit 2 19 2 0": [
       "system-spec-kit 2.19.2.0"
@@ -136036,6 +136193,9 @@
     ],
     "system spec kit v2 19 1 0": [
       "system-spec-kit v2.19.1.0"
+    ],
+    "system spec kit v2 19 10 0": [
+      "system-spec-kit v2.19.10.0"
     ],
     "system spec kit v2 19 2 0": [
       "system-spec-kit v2.19.2.0"
@@ -142158,6 +142318,9 @@
     ],
     "v4 2 2 1 release notes": [
       "v4.2.2.1 release notes"
+    ],
+    "v4 2 2 2 release notes": [
+      "v4.2.2.2 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"
