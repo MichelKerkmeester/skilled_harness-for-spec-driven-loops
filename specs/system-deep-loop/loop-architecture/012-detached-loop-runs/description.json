@@ -1,0 +1,26 @@
+{
+  "specFolder": "system-deep-loop/loop-architecture/012-detached-loop-runs",
+  "description": "Detached loop runs: a deep loop led by a process of its own that goes on after a session handover",
+  "keywords": [
+    "detached",
+    "loop",
+    "runs",
+    "deep",
+    "led",
+    "process",
+    "own",
+    "goes",
+    "session",
+    "handover"
+  ],
+  "lastUpdated": "2026-12-24T20:16:32.315Z",
+  "specId": "012",
+  "folderSlug": "detached-loop-runs",
+  "parentChain": [
+    "system-deep-loop",
+    "loop-architecture"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

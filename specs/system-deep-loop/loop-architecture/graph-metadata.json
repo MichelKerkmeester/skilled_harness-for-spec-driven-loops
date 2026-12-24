@@ -14,7 +14,8 @@
     "system-deep-loop/loop-architecture/008-always-ask-max-iterations",
     "system-deep-loop/loop-architecture/009-loop-round-cap",
     "system-deep-loop/loop-architecture/010-executor-context-budget",
-    "system-deep-loop/loop-architecture/011-loop-model-required"
+    "system-deep-loop/loop-architecture/011-loop-model-required",
+    "system-deep-loop/loop-architecture/012-detached-loop-runs"
   ],
   "manual": {
     "depends_on": [],
