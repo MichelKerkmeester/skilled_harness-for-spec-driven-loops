@@ -166,7 +166,7 @@ A disabled concern stops at the second box. It never reads a payload.
 
 A truthy value is `1`, `true`, `yes` or `on`, compared without regard to case after trimming. A value that is not a string is false. Every rung reads the environment first and the config file second for the same key.
 
-Two concerns are off until their enable switch is set. They are `session-handover` and `claude-user-hook-sync`. For `session-handover` the caller names its runtime in `options.runtime`, and that runtime's `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` answers while it holds a value. With both of those switches blank, `session-handover` is on for Claude Code, OpenCode and Pi, because `DEFAULT_ON_RUNTIMES` lists `claude`, `opencode` and `pi`.
+Three concerns are off until their enable switch is set. They are `session-handover`, `claude-user-hook-sync` and `heavy-run-guard`. For `session-handover` the caller names its runtime in `options.runtime`, and that runtime's `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` answers while it holds a value. With both of those switches blank, `session-handover` is on for Claude Code, OpenCode and Pi, because `DEFAULT_ON_RUNTIMES` lists `claude`, `opencode` and `pi`.
 
 A switch also answers to a second spelling. `SYSTEM_SESSION_HANDOVER_*` falls back to `SYSTEM_IN_SESSION_HANDOVER_*` while the main name is blank.
 

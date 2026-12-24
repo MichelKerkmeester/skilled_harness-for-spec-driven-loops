@@ -193,19 +193,41 @@ def stop_group(group: int, child: Optional['subprocess.Popen[bytes]'] = None) ->
 
 
 def start_time(pid: int) -> str:
-    """Return when a process started, which tells a reused pid from the original."""
-    result = subprocess.run(
-        ['ps', '-o', 'lstart=', '-p', str(pid)],
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False,
-        env={**os.environ, 'LC_ALL': 'C'},
-    )
+    """Return when a process started, which tells a reused pid from the original. Empty when `ps` fails."""
+    try:
+        result = subprocess.run(
+            ['ps', '-o', 'lstart=', '-p', str(pid)],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False,
+            env={**os.environ, 'LC_ALL': 'C'},
+        )
+    except OSError:
+        return ''
     return result.stdout.decode('utf-8', 'replace').strip()
 
 
+def process_exists(pid: int) -> bool:
+    """True while a pid is in use, also by another user."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
+
+
 def is_command_alive(record: Dict[str, Any]) -> bool:
-    """True while the command a holder record names still runs."""
+    """
+    True while the command a holder record names still runs.
+
+    A start time that cannot be read says nothing about the command, so while the pid is in use
+    an unknown start time counts as alive. Ending the wait would start a second command.
+    """
     group, started = record.get('group'), record.get('group_started')
-    return isinstance(group, int) and group > 1 and bool(started) and start_time(group) == started
+    if not isinstance(group, int) or group <= 1 or not process_exists(group):
+        return False
+    current = start_time(group)
+    return not started or not current or current == started
 
 
 def settle_leftover() -> None:
@@ -224,7 +246,13 @@ def settle_leftover() -> None:
     was_late = False
     while is_command_alive(record):
         is_late = time.time() >= deadline
-        if is_late and not is_protected:
+        started = record.get('group_started')
+        if is_late and not started and not is_protected:
+            # Without a recorded start time the pid may belong to another process by now, so it is
+            # not signalled, and the wait must end somewhere.
+            say(f"no longer waiting for a command that cannot be identified, command pid {record['group']}")
+            break
+        if is_late and not is_protected and start_time(record['group']) == started:
             say(f"stopping a command whose heavy-run was killed: {describe(record, 'started')}")
             stop_group(record['group'])
             break
@@ -324,8 +352,16 @@ def raise_stopped(signum: int, _frame: Any) -> None:
     raise Stopped(signum)
 
 
-def prepare_child() -> None:
-    """Lower the priority and restore the default signals the wrapper replaced."""
+def prepare_child(record: Dict[str, Any]) -> None:
+    """
+    Name the command in the holder record, lower its priority and restore the default signals.
+
+    This runs in the child before the command starts. The child still shares the slot lock here,
+    so when the wrapper is killed at this point the next caller gets the slot only after the
+    record names the command it has to wait for.
+    """
+    group = os.getpid()
+    write_json(HOLDER_PATH, {**record, 'group': group, 'group_started': start_time(group)})
     os.nice(NICE_LEVEL)
     for number in STOP_SIGNALS:
         signal.signal(number, signal.SIG_DFL)
@@ -362,10 +398,11 @@ def run_holding_slot(command: List[str], limit_minutes: float, never_stop: bool)
     child = None
     try:
         try:
-            child = subprocess.Popen(command, env=environment, start_new_session=True, preexec_fn=prepare_child)
+            child = subprocess.Popen(
+                command, env=environment, start_new_session=True, preexec_fn=lambda: prepare_child(record),
+            )
         except OSError as error:
             return start_failure(command, error)
-        write_json(HOLDER_PATH, {**record, 'group': child.pid, 'group_started': start_time(child.pid)})
         if never_stop:
             code = wait_for_end(child, record['command'], limit_minutes)
         else:

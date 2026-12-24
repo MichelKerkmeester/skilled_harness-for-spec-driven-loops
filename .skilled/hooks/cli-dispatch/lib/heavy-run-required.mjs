@@ -41,6 +41,16 @@ const RUN_WORDS = new Set(['run', 'run-script']);
 // Options of the package managers and runners that take the following word as their value.
 const PACKAGE_VALUE_OPTIONS = new Set([
   '--prefix', '-C', '--dir', '--cwd', '-w', '--workspace', '--filter', '-F', '-p', '--package', '--loglevel',
+  '--from', '--include', '--exclude', '-j', '--jobs',
+]);
+// Words that only choose the workspaces. The command they run follows.
+const YARN_WORKSPACE_WORDS = new Set(['workspaces', 'foreach']);
+const PNPM_RECURSIVE_WORDS = new Set(['recursive', 'multi', 'm']);
+// Options of node that take the following word as their value and come before the script or test files.
+const NODE_VALUE_OPTIONS = new Set([
+  '--import', '--require', '-r', '--loader', '--experimental-loader', '--conditions', '-C', '--env-file',
+  '--test-name-pattern', '--test-skip-pattern', '--test-reporter', '--test-reporter-destination',
+  '--test-concurrency', '--test-timeout', '--test-shard',
 ]);
 const CARGO_HEAVY = new Set(['build', 'b', 'test', 't', 'clippy', 'bench', 'nextest']);
 const SWIFT_HEAVY = new Set(['build', 'test']);
@@ -51,6 +61,7 @@ const XCODE_INFO_OPTIONS = new Set([
   '-version', '-list', '-showsdks', '-showBuildSettings', '-showdestinations', '-showTestPlans', '-help', '-usage',
 ]);
 const TEST_FILE = /\.(?:test|spec|vitest)\.[cm]?[jt]sx?(?::\d+)?$/;
+const SCRIPT_FILE = /\.[cm]?[jt]sx?$/;
 const GLOB = /[*?{[]/;
 const MAX_NAMED_TEST_FILES = 5;
 
@@ -77,6 +88,10 @@ function packageManagerTarget(program, args) {
   const [action, ...rest] = fromFirstOperand(args);
   if (!action) return null;
   if (EXEC_WORDS.has(action)) return runnerTarget(rest);
+  if (program === 'yarn' && action === 'workspace') return packageManagerTarget(program, rest.slice(1));
+  if ((program === 'yarn' && YARN_WORKSPACE_WORDS.has(action)) || (program === 'pnpm' && PNPM_RECURSIVE_WORDS.has(action))) {
+    return packageManagerTarget(program, rest);
+  }
   const [script, ...scriptArgs] = RUN_WORDS.has(action) ? fromFirstOperand(rest) : [action, ...rest];
   if (!script) return null;
   if (program === 'npm' && action === 't') return namesFewTestFiles(rest) ? null : 'npm t';
@@ -96,16 +111,27 @@ function vitestTarget(args) {
   return namesFewTestFiles(args) ? null : 'vitest without a few named test files';
 }
 
+function nodeTarget(args) {
+  const words = args.filter((_, index) => !NODE_VALUE_OPTIONS.has(args[index - 1]));
+  const operand = words.findIndex((word) => !word.startsWith('-'));
+  const options = operand < 0 ? words : words.slice(0, operand);
+  if (options.includes('--test')) {
+    // Node's own runner searches a folder, a pattern or the whole tree unless files are named.
+    const operands = words.filter((word) => !word.startsWith('-'));
+    const isTargeted = operands.length > 0 && operands.length <= MAX_NAMED_TEST_FILES
+      && operands.every((word) => SCRIPT_FILE.test(word) && !GLOB.test(word));
+    return isTargeted || options.some((word) => INFO_OPTIONS.has(word)) ? null : 'node --test without a few named test files';
+  }
+  return operand >= 0 && programName(words[operand]) === 'vitest.mjs' ? vitestTarget(words.slice(operand + 1)) : null;
+}
+
 /** What a program would run without the lock, or null. */
 function programTarget(word, args) {
   const program = programName(word);
   if (PACKAGE_MANAGERS.has(program)) return packageManagerTarget(program, args);
   if (PACKAGE_RUNNERS.has(program)) return runnerTarget(args);
   if (program === 'vitest' || program === 'vitest.mjs') return vitestTarget(args);
-  if (program === 'node') {
-    const script = args.findIndex((arg) => !arg.startsWith('-'));
-    return script >= 0 && programName(args[script]) === 'vitest.mjs' ? vitestTarget(args.slice(script + 1)) : null;
-  }
+  if (program === 'node') return nodeTarget(args);
   if (program === 'xcrun') return runnerTarget(args);
   if (args.some((arg) => INFO_OPTIONS.has(arg))) return null;
   if (program === 'cargo') {
@@ -159,5 +185,5 @@ export function heavyRunMessage(target) {
   return `${target} starts a full suite or build outside the machine-wide lock. `
     + `Finish the implementation first, then run it once as: ${HEAVY_RUN_PATH} run -- <command>. `
     + 'It waits for its turn, so use a background call when your shell tool has a short time limit. '
-    + `Vitest on 1 to ${MAX_NAMED_TEST_FILES} named test files needs no lock.`;
+    + `Vitest or node --test on 1 to ${MAX_NAMED_TEST_FILES} named test files needs no lock.`;
 }

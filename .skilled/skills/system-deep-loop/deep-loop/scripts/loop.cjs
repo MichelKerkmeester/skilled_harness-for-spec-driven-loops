@@ -2444,6 +2444,27 @@ function stopVerifyGroup(groupId) {
   signalGroup(groupId, 'SIGKILL');
 }
 
+// A verify has its own process group, so stopping the loop by a signal or Ctrl-C does not
+// reach it, and this process cannot react while it waits for the command. A watcher in that
+// group stops the group once the loop is gone. It is started twice removed, so the command
+// never sees it as its own child, and it ends by itself when the command's shell has ended.
+const WATCHED_VERIFY_SCRIPT = `
+( (
+  PATH=/usr/bin:/bin:$PATH
+  while sleep 1; do
+    parent=$(ps -o ppid= -p $$ | tr -d ' ')
+    [ "$parent" = "$PPID" ] && continue
+    kill -0 $$ 2>/dev/null || exit 0
+    [ -n "$parent" ] || continue
+    trap '' TERM
+    kill -TERM -$$
+    sleep ${VERIFY_STOP_GRACE_MS / 1000}
+    kill -KILL -$$
+  done
+) </dev/null >/dev/null 2>&1 & )
+exec /bin/sh -c "$1"
+`;
+
 // The verify runs in the project root rather than the packet, because loop
 // commands address the work the project owns. A killed or timed out command has
 // no exit code, so the row stores null and marks the timeout. The start time is
@@ -2453,10 +2474,13 @@ function stopVerifyGroup(groupId) {
 function runVerify(command, options) {
   if (typeof options.beforeRun === 'function') options.beforeRun();
   const startedAtMs = Date.now();
-  const result = childProcess.spawnSync(command, {
+  const isWindows = process.platform === 'win32';
+  const file = isWindows ? command : '/bin/sh';
+  const args = isWindows ? [] : ['-c', WATCHED_VERIFY_SCRIPT, 'sh', command];
+  const result = childProcess.spawnSync(file, args, {
     cwd: options.cwd,
     env: options.env,
-    shell: true,
+    shell: isWindows,
     // Its own process group, so a timeout can stop everything the command started.
     detached: true,
     encoding: 'utf8',

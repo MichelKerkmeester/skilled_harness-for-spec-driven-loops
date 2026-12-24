@@ -22,13 +22,13 @@ trigger_phrases:
 
 For example, when a long session nears its context limit, the handover hook asks the session to write a handoff note that a fresh session in the same terminal picks up. When the agent claims a task is done, the completion hook looks for the proof and names what is missing. Almost every hook has its own off switch, and one master switch turns them all off except the git message gate.
 
-Each direct subfolder carries its own README, and most own one concern. Four folders host two related concern keys, and `shared/` holds the helpers the rest import.
+Each direct subfolder carries its own README, and most own one concern. Three folders host two related concern keys, `cli-dispatch/` hosts three, and `shared/` holds the helpers the rest import.
 
 A hook reads a runtime event and answers in one of four ways. It adds context for the runtime to inject, refuses a tool call, writes a local record or stays silent. A runtime's adapter converts that runtime's payload and calls a core that holds the policy, so one core serves every runtime that carries the concern.
 
 Current state:
 
-- A concern is on by default. Session handover and the Claude user-hook sync are the exceptions: handover is on for Claude Code, OpenCode and Pi, and the sync waits for its own enable switch.
+- A concern is on by default. Session handover, the Claude user-hook sync and the heavy-run guard are the exceptions: handover is on for Claude Code, OpenCode and Pi, the sync waits for its own enable switch, and the heavy-run guard waits for `SYSTEM_HEAVY_RUN_GUARD_ENABLED`.
 - Every concern except `git-message-gate` can be silenced. The message gate has no switch, because the commit, PR and branch rules carry no bypass on any surface.
 - The folder is also the browsable index of the hooks the repository installs. A concern whose logic is the owning skill's engine keeps its code in that skill and holds a relative link per runtime here.
 - Hooks stay out of the way of the work they guard. A host that never closes a payload stream gets an answer at the adapter's deadline rather than no answer.

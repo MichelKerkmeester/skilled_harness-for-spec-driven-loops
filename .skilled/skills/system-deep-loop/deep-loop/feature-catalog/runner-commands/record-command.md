@@ -6,7 +6,7 @@ trigger_phrases:
   - "loop.cjs record"
   - "record loop result"
   - "verified record"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # Record command (loop.cjs record)
@@ -33,7 +33,7 @@ If the baseline has `verify.exit` 0 and `verify.timed_out` is false, a later ver
 
 ### Verified And Repaired Records
 
-`record --run` runs the declared verify, or the latest repaired row's `repair.new_cmd`, in the project root, or in the item's throwaway copy when the item is on the `isolate:` line, under a 120-second timeout per run. An isolated item with no open `started` row, or whose copy no longer exists, is refused with `isolated item <id> has no open workspace; run start first`, so its verify never runs in the live tree in the copy's place. That repaired command must match the item's declared `verify`. Exit zero writes `verified` for an item that runs once. A nonzero exit, timeout or signal kill writes `failed` with the observed exit, `timed_out` and an `output_tail` of at most 2000 characters. An item on the `trials:` line runs the verify n times instead and is `verified` only when the Wilson lower bound of its passes is strictly above the Wilson upper bound of the baseline's passes at z 1.96, so one lucky run cannot record a pass and one unlucky run cannot lose one; a timed-out run counts as a failure. `LOOP_VERIFY_TIMEOUT_MS` can lower the 120-second timeout for a test run, or raise it up to 30 minutes for a verify that runs a whole suite. The command exits 0 when it appends a row, so a failed verify is recorded output rather than a command failure. Read the row's `status` for the outcome.
+`record --run` runs the declared verify, or the latest repaired row's `repair.new_cmd`, in the project root, or in the item's throwaway copy when the item is on the `isolate:` line, under a 120-second timeout per run. An isolated item with no open `started` row, or whose copy no longer exists, is refused with `isolated item <id> has no open workspace; run start first`, so its verify never runs in the live tree in the copy's place. That repaired command must match the item's declared `verify`. Exit zero writes `verified` for an item that runs once. A nonzero exit, timeout or signal kill writes `failed` with the observed exit, `timed_out` and an `output_tail` of at most 2000 characters. An item on the `trials:` line runs the verify n times instead and is `verified` only when the Wilson lower bound of its passes is strictly above the Wilson upper bound of the baseline's passes at z 1.96, so one lucky run cannot record a pass and one unlucky run cannot lose one; a timed-out run counts as a failure. `LOOP_VERIFY_TIMEOUT_MS` can lower the 120-second timeout for a test run, or raise it up to 30 minutes for a verify that runs a whole suite. The time a verify waits for the `heavy-run` slot counts toward the timeout. The command exits 0 when it appends a row, so a failed verify is recorded output rather than a command failure. Read the row's `status` for the outcome.
 
 A failed run row also stores `verify.failure_signature`, a 16-character SHA-256 prefix of the whole normalized output tail. Lowercasing, replacing hex and integer runs and collapsing whitespace makes a repeat failure with only changed addresses or counts hash the same, while a timeout is hashed apart from a plain failure. `status` reports two consecutive failures with the same signature in `stalls`; the signature refuses nothing and changes no stop. A failed row recorded without a tail gets no signature.
 
@@ -42,6 +42,10 @@ A failed run row also stores `verify.failure_signature`, a 16-character SHA-256 
 `--status repaired` requires `--old-cmd`, `--reason` and `--new-cmd`. The new command must be non-empty, cannot be recognized as always true and must match the item's declared `verify`. The refusal for an always-true repair is `repaired verify command "<command>" is always true and could not fail`. A mismatch is refused with `repair verify for <id> differs from loop.md; edit the verify cell in loop.md, then run rebind`.
 
 The check and repair paths also reject an empty verify. `check` returns `loop.md item "<id>" has an empty verify value ""`, and a repaired record returns `repaired verify command must not be empty`. An always-true declared verify is refused with `loop.md item "<id>" has an always-true verify command "<command>"`. The detector recognizes forms such as `true`, `:`, `exit 0`, `echo done` and `false || true`.
+
+### Stopping A Verify
+
+The verify runs in its own process group. A timeout stops that whole group: it sends TERM, waits up to 15 seconds and then sends KILL. When the loop itself is stopped or killed, a watcher in the group notices within about a second and stops the group the same way. A process that the verify moved to its own group or session has to be stopped by the verify itself. On Windows there is no watcher, so only a timeout stops the verify there.
 
 ### Run Provenance
 
@@ -83,8 +87,9 @@ The workflow reports a refusal as Contract refused, and reports Item failed only
 
 | File | Type | Role |
 |---|---|---|
-| `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers baseline capture and refusal, verify swaps, empty and always-true commands, failure-cap stops, observed exits, run provenance and scope staleness, failure signatures, writer guards and unchanged state after refusals. |
+| `.skilled/skills/system-deep-loop/deep-loop/scripts/tests/loop.test.cjs` | Automated test | Covers baseline capture and refusal, verify swaps, empty and always-true commands, failure-cap stops, observed exits, run provenance and scope staleness, failure signatures, stopping a verify after a timeout or a killed loop, writer guards and unchanged state after refusals. |
 | `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md` | Manual playbook | Checks the verified guard and the unchanged state after a refusal. |
+| `.skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/stopped-verify-leaves-nothing.md` | Manual playbook | Checks that a timeout and a killed loop both stop what the verify started. |
 
 ---
 

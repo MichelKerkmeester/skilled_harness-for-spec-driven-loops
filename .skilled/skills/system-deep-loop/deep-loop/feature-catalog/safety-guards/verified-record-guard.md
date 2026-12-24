@@ -6,7 +6,7 @@ trigger_phrases:
   - "verified status requirement"
   - "verification command"
   - "exit 0 guard"
-version: 1.0.2.0
+version: 1.0.3.0
 ---
 
 # Verified record guard
@@ -25,7 +25,7 @@ The guard ties closure to a command that can fail and whose exit the runner obse
 
 A verified row is written only by `record --run`. The runner reads the item's declared `verify` command, runs it from the project root under a 120-second timeout and appends `verified` only when that run exits 0. The row stores `verify.cmd`, the exit code in `verify.exit`, `verify.timed_out` and `verify.output_tail`, the last 2000 characters of combined output.
 
-A caller-supplied exit code cannot satisfy the guard. `--status verified` is refused with `verified is recorded only by --run, which executes the item verify itself; rerun with record --packet <dir> --item <id> --run`. A nonzero exit, timeout or signal kill appends a `failed` row with `verify.exit` set to the observed code or `null`.
+A caller-supplied exit code cannot satisfy the guard. `--status verified` is refused with `verified is recorded only by --run, which executes the item verify itself; rerun with record --packet <dir> --item <id> --run`. A timeout stops the whole process group of the verify. A nonzero exit, timeout or signal kill appends a `failed` row with `verify.exit` set to the observed code or `null`.
 
 `check` rejects an empty or whitespace-only verify with `loop.md item "<id>" has an empty verify value ""`. It rejects a command the runner recognizes as always true with `loop.md item "<id>" has an always-true verify command "<command>"`. `record --status repaired` rejects an empty `--new-cmd` with `repaired verify command must not be empty` and rejects an always-true command with `repaired verify command "<command>" is always true and could not fail`.
 

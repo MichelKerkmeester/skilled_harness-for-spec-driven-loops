@@ -163,6 +163,36 @@ test('the next run stops the command of a killed wrapper once its limit has pass
   await until(() => !isAlive(readPid(pidFile)), 'the orphan to stop');
 });
 
+/** Put a `ps` first on the PATH that runs one shell line before it answers. */
+function withPs(dir, env, line) {
+  const bin = path.join(dir, 'bin');
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'ps'), `#!/bin/sh\n${line}\n`, { mode: 0o755 });
+  return { ...env, PATH: `${bin}:${env.PATH}` };
+}
+
+test('a wrapper killed while its command starts still leaves a record the next run waits for', async (t) => {
+  const { dir, env } = sandbox(t);
+  const log = path.join(dir, 'log');
+  const marker = path.join(dir, 'marker');
+  const slow = withPs(dir, env, `echo > "${marker}"; sleep 1; exec /bin/ps "$@"`);
+  const holder = start(['run', 'sh', '-c', `sleep 1; echo end >> "${log}"`], slow);
+  await until(() => fs.existsSync(marker), 'the command to start');
+  holder.kill('SIGKILL');
+  await holder.done;
+  assert.equal(run(['run', 'sh', '-c', `echo next >> "${log}"`], env).status, 0);
+  assert.equal(fs.readFileSync(log, 'utf8'), 'end\nnext\n');
+});
+
+test('the next run keeps waiting for the command of a killed wrapper when ps fails', async (t) => {
+  const { dir, env } = sandbox(t);
+  const log = path.join(dir, 'log');
+  await startAndKillWrapper(dir, env, [], `sleep 2; echo end >> "${log}"`);
+  const next = run(['run', 'sh', '-c', `echo next >> "${log}"`], withPs(dir, env, 'exit 1'));
+  assert.equal(next.status, 0);
+  assert.equal(fs.readFileSync(log, 'utf8'), 'end\nnext\n');
+});
+
 test('a never-stop command of a killed wrapper is never signalled, also past its limit', async (t) => {
   const { dir, env } = sandbox(t);
   const log = path.join(dir, 'log');

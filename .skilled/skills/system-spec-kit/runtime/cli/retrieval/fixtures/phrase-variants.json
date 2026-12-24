@@ -1,5 +1,5 @@
 {
-  "manifestHash": "834a672107275afc52af230a5d1397500aa6a28d44a8613541b5d1105ef9a4e4",
+  "manifestHash": "b8f025ad17f1034308d87beb25fb92dcc4ee450a8304e12663b02cded6714abe",
   "parserVersion": "1.0.0",
   "variants": {
     "0 05 ambiguity window": [
@@ -62085,6 +62085,12 @@
     "heavy run": [
       "heavy-run"
     ],
+    "heavy run queue": [
+      "heavy-run queue"
+    ],
+    "heavy run status": [
+      "heavy-run status"
+    ],
     "held divergence four to one": [
       "held divergence four to one"
     ],
@@ -70680,6 +70686,9 @@
     ],
     "machine text filter": [
       "machine text filter"
+    ],
+    "machine wide test lock": [
+      "machine-wide test lock"
     ],
     "macos daemon ipc sock einval": [
       "macOS daemon-ipc.sock einval"
@@ -81915,6 +81924,9 @@
     ],
     "one status vocabulary": [
       "one status vocabulary"
+    ],
+    "one test suite at a time on this machine": [
+      "one test suite at a time on this machine"
     ],
     "one to one script path proof": [
       "one to one script path proof"
@@ -126395,9 +126407,6 @@
     "skilled v4 2 2 2": [
       "skilled v4.2.2.2"
     ],
-    "skilled v4 2 2 3": [
-      "skilled v4.2.2.3"
-    ],
     "skilled verification phase goal": [
       "skilled verification phase goal"
     ],
@@ -132754,6 +132763,9 @@
     "sweep stale mcp processes": [
       "sweep stale mcp processes"
     ],
+    "sweep swift test helpers": [
+      "sweep swift test helpers"
+    ],
     "sweep temp path orphans": [
       "sweep temp path orphans"
     ],
@@ -132811,6 +132823,12 @@
     ],
     "swift comment routing": [
       "swift comment routing"
+    ],
+    "swift test helper orphan": [
+      "swift test helper orphan"
+    ],
+    "swiftpm testing helper left running": [
+      "swiftpm-testing-helper left running"
     ],
     "swimlane architecture diagram": [
       "swimlane architecture diagram"
@@ -142387,9 +142405,6 @@
     ],
     "v4 2 2 2 release notes": [
       "v4.2.2.2 release notes"
-    ],
-    "v4 2 2 3 release notes": [
-      "v4.2.2.3 release notes"
     ],
     "v4 changelog": [
       "v4 changelog"

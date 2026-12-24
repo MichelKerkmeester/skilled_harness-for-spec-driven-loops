@@ -1,6 +1,6 @@
 ---
 title: "Orphan MCP sweeper and LaunchAgent template"
-description: "Dry-run-first operator runbook and scripts for stale MCP helper cleanup, temporary dispatch artifact cleanup, temporary-path orphan reaping and session cleanup."
+description: "Dry-run-first operator runbook and scripts for stale MCP helper cleanup, temporary dispatch artifact cleanup, temporary-path orphan reaping, Swift test helper sweeping and session cleanup."
 trigger_phrases:
   - "orphan mcp sweeper and launchagent template"
   - "orphan-mcp-sweeper.sh"
@@ -9,6 +9,9 @@ trigger_phrases:
   - "launchagent mcp template"
   - "sweep temp path orphans"
   - "orphan temp process cleanup"
+  - "sweep swift test helpers"
+  - "swift test helper orphan"
+  - "swiftpm-testing-helper left running"
 version: 1.6.7.0
 ---
 

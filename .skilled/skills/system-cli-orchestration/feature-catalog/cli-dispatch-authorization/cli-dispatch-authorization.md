@@ -6,7 +6,7 @@ trigger_phrases:
   - "dispatch inspector classification"
   - "quote-safe executor normalization"
   - "shouldDenyPiDispatch pi authorization gate"
-version: 1.5.8.0
+version: 1.5.9.0
 ---
 
 # CLI Dispatch Authorization And Inspection (system-cli-orchestration)
@@ -51,6 +51,10 @@ A second authorization surface evaluates hard rules against the composed command
 
 Rules are version-scoped. Each rule declares an `appliesTo` list of version families, and when the command invokes an OpenCode binary the engine resolves that binary's family through `.skilled/hooks/cli-dispatch/lib/opencode-version.mjs`. That resolver parses the first supported version token in the binary's `--version` output under a three-second probe timeout, maps major 2 to `v2` and anything else to `unknown`, and caches the answer by canonical path, size, and modification time. A rule whose `appliesTo` list excludes the resolved family is skipped. When the family stays `unknown`, every rule is applied, rules that cover every supported family keep their declared severity and version-specific rules are downgraded to `warn`, so a failed probe or an unrecognized install cannot block a dispatch over advice that may not apply. A check that throws is treated as passing, because a rule bug must never block the dispatch it observes.
 
+### Rules For Every Shell Command
+
+The same engine holds three rules that belong to no skill, so they apply to a command with no dispatch too. `process-env-dump.mjs` refuses a command that would print a process environment. `process-kill-pattern.mjs` refuses one that would kill processes by pattern or by a shared name. `heavy-run-required.mjs` refuses a full test suite or build that starts outside `.skilled/bin/heavy-run`. That third rule is off until `SYSTEM_HEAVY_RUN_GUARD_ENABLED` is set. Each verdict comes back as a `block` from a pseudo-skill, `heavy-run-guard` for the third. The Pi preflight calls the rules by name when a command holds no dispatch.
+
 The `cli-opencode` sidecar at `.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` carries four OpenCode rules, every one scoped to `v2`. `stdin-redirect-required` and `explicit-model-required` are blocking errors. `v2-slash-prompt-route` (warn) covers the case where `run` does not expand a slash-command prompt and the dispatch has to use the server API route instead. `share-requires-confirmation` (warn) covers `--share`, which is not a `run` flag.
 
 
@@ -70,6 +74,9 @@ The `cli-opencode` sidecar at `.skilled/skills/system-cli-orchestration/cli-open
 | `.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.mjs` | Shared | Reads a skill's `hard-rules.json` sidecar and evaluates each declared rule against the composed command before it is spawned, filtering by the resolved OpenCode family and downgrading version-specific rules when the family is unknown. |
 
 | `.skilled/hooks/cli-dispatch/lib/opencode-version.mjs` | Shared | Version resolver for the rule filter: parses a binary's `--version` output into `v2` or `unknown` under a bounded probe and caches by canonical path, size, and modification time. |
+| `.skilled/hooks/cli-dispatch/lib/process-env-dump.mjs` | Shared | Names the form of a command that would print a process environment. |
+| `.skilled/hooks/cli-dispatch/lib/process-kill-pattern.mjs` | Shared | Names the form of a command that would kill processes by pattern or shared name. |
+| `.skilled/hooks/cli-dispatch/lib/heavy-run-required.mjs` | Shared | Names the full suite or build a command would start outside `heavy-run`. Off by default. |
 | `.skilled/skills/system-cli-orchestration/cli-opencode/hard-rules.json` | Shared | The `cli-opencode` rule sidecar: rule id, check id, message, severity, and the `appliesTo` version list for each rule. |
 
 
@@ -80,6 +87,7 @@ The `cli-opencode` sidecar at `.skilled/skills/system-cli-orchestration/cli-open
 | `.skilled/hooks/cli-dispatch/lib/dispatch-audit.test.mjs` | Automated test | Inspector classification table, including the quote-safe executor rows and prose/argument controls, plus the OpenCode version-resolution rows and the `DISPATCH_SHAPES` registry test. |
 | `.skilled/hooks/cli-dispatch/pi/dispatch-preflight-lint.test.ts` | Automated test | `shouldDenyPiDispatch` authorization contract and the `tool_call` gate. |
 | `.skilled/hooks/cli-dispatch/lib/dispatch-rule-checks.test.mjs` | Automated test | Sidecar reading, the check-registry bijection, the `appliesTo` version filter, the unknown-version severity downgrade and `opencode run` evaluation. |
+| `.skilled/hooks/cli-dispatch/lib/heavy-run-required.test.mjs` | Automated test | Refused and allowed suite and build commands, and the switch that turns the rule on. |
 
 ---
 

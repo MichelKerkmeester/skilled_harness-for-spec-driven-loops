@@ -1,7 +1,7 @@
 ---
 title: "deep-loop: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory with integrated review and orchestration guidance plus the per-scenario validation files for the deep-loop mode."
-version: 1.0.12.0
+version: 1.0.13.0
 ---
 
 # deep-loop: Manual Testing Playbook
@@ -36,7 +36,7 @@ node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-pla
 
 ## 1. OVERVIEW
 
-This playbook defines 36 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
+This playbook defines 37 scenarios in six categories for the `deep-loop` mode. They cover contract validation, dispatch and recording, protected inputs, verified baselines, failure stops, state binding, the command surface and ten graph loop types. Each scenario keeps a stable `DLM-NNN` ID and links to a dedicated feature file with the full execution contract.
 
 Coverage note: the playbook covers `loop.cjs` `check`, `next`, `record`, `start`, `rollback`, `status`, `rebind`, `review-prompt` and `review` behavior, the `Loop:` row grammar shared with the goal lint and the `/deep:loop` presentation and resume flow. The hub playbook owns routing-level loop scenarios and links from section 14.
 
@@ -315,6 +315,19 @@ Expected signals: The applied record carries `"status":"verified"` with `workspa
 
 #### Test Execution
 > **Feature File:** [DLM-036](dispatch-and-recording/isolated-workspace-apply.md)
+
+### DLM-037 | A timeout or a killed loop leaves no verify process behind
+
+#### Description
+Verify that a verify which times out, and a verify whose loop is killed, both take every process they started with them.
+
+#### Scenario Contract
+Prompt: `Run one item with a long verify, once until it times out and once until the loop is killed, and report which processes are left.`
+
+Expected signals: The timed-out record exits 0 with `"status":"failed"`, `"exit":null` and `"timed_out":true`, and the background process of its verify is gone. The killed runner exits 137, the process it left running is gone within five seconds and the state log gains no row for that run.
+
+#### Test Execution
+> **Feature File:** [DLM-037](dispatch-and-recording/stopped-verify-leaves-nothing.md)
 
 ---
 
@@ -693,7 +706,7 @@ Expected signals: There are two roots, critique follows both, rewrite follows cr
 
 | Test File | Covered Surface | Playbook Overlap |
 |---|---|---|
-| `scripts/tests/loop.test.cjs` | Contract check, dispatch selection, record guards, stop values, rebind, state-file guards, failure signatures, trials, pinned mode, isolated workspaces, final verify, scoped staleness, start and rollback | DLM-001, DLM-003 to DLM-008, DLM-012, DLM-024 to DLM-036 |
+| `scripts/tests/loop.test.cjs` | Contract check, dispatch selection, record guards, stop values, rebind, state-file guards, failure signatures, trials, pinned mode, isolated workspaces, final verify, scoped staleness, stopping a verify, start and rollback | DLM-001, DLM-003 to DLM-008, DLM-012, DLM-024 to DLM-037 |
 | `scripts/tests/loop-patterns.test.cjs` | Cap grammar and no-progress exit grammar shared with the goal lint | DLM-002 |
 
 ---
@@ -722,6 +735,7 @@ Related hub files:
 | DLM-027 | A passing baseline blocks a verified record | Dispatch and Recording | [DLM-027](dispatch-and-recording/passing-baseline-refused.md) |
 | DLM-034 | A flaky trials verify cannot pass and a real change can | Dispatch and Recording | [DLM-034](dispatch-and-recording/noisy-verify-trials.md) |
 | DLM-036 | An isolated item applies a pass, discards a failure and refuses after live drift | Dispatch and Recording | [DLM-036](dispatch-and-recording/isolated-workspace-apply.md) |
+| DLM-037 | A timeout or a killed loop leaves no verify process behind | Dispatch and Recording | [DLM-037](dispatch-and-recording/stopped-verify-leaves-nothing.md) |
 | DLM-006 | Status reports each stop value | Stop and Status | [DLM-006](stop-and-status/status-stop-values.md) |
 | DLM-028 | The failure cap stops with no_progress | Stop and Status | [DLM-028](stop-and-status/failure-cap-no-progress.md) |
 | DLM-030 | A repeated failure is reported as a stall | Stop and Status | [DLM-030](stop-and-status/repeat-failure-stall.md) |

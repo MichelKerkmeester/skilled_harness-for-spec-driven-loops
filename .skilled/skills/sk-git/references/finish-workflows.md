@@ -12,7 +12,7 @@ trigger_phrases:
   - "reconcile primary checkout after worktree push"
 importance_tier: normal
 contextType: implementation
-version: 1.8.0.0
+version: 1.8.1.0
 ---
 
 # Git Finish - Detailed Workflow Reference
@@ -46,7 +46,7 @@ This workflow assumes any branch already came from the numbered-worktree naming 
 
 ## 2. PROCESS OVERVIEW
 
-1. Verify all tests pass (blocking gate)
+1. Decide where the owed tests run once, here or on the merged result (blocking gate before a push)
 2. Determine base branch for integration
 3. Present 4 structured options (merge, PR, keep, discard)
 4. Execute chosen workflow safely
@@ -538,7 +538,7 @@ Do not add this wait to `git-sync.sh`. A commit hook runs that script, so every 
 
 **Skipping test verification**:
 - **Problem**: Merge broken code, create failing PR
-- **Fix**: Always run tests in Step 1 before offering options
+- **Fix**: Decide in Step 1 where the owed tests run. Run them there, or say that they are owed on the merged result
 - **Detection**: If user says "skip tests" → refuse and explain risk
 
 **Open-ended questions instead of structured options**:
@@ -561,10 +561,10 @@ Do not add this wait to `git-sync.sh`. A commit hook runs that script, so every 
 - **Fix**: Always `git pull` base branch before merging (Step 4, Option 1)
 - **Detection**: Before merge → check if base is up to date
 
-**Skip tests after merge**:
+**Skip tests on a merged result that differs from the branch**:
 - **Problem**: Merged code breaks tests even though feature tests passed
-- **Fix**: Run tests again after merge in Option 1
-- **Detection**: After merge → verify test command runs again
+- **Fix**: When the base branch was ahead, run the owed tests once after the merge in Option 1
+- **Detection**: After merge → confirm a full run passed on this exact state
 
 **Pushed from a worktree, work invisible in the main checkout**:
 - **Problem**: Work committed in a detached/worktree HEAD is pushed with `git push origin HEAD:<branch>`; it lands on origin but the operator's primary checkout still shows the old tree, so the folder looks lost.
@@ -1068,7 +1068,7 @@ Which option? (1-3)
 
 **Step 1 Complete**:
 - ✅ Test command auto-detected or provided by user
-- ✅ All tests pass (0 failures)
+- ✅ All tests pass (0 failures), or the user is told they are owed on the merged result
 - ✅ Test results reported to user
 - ✅ If tests fail, workflow blocks at Step 1
 
@@ -1088,7 +1088,7 @@ Which option? (1-3)
 - ✅ Base branch checked out successfully
 - ✅ Latest changes pulled from remote
 - ✅ Feature branch merged without conflicts
-- ✅ Tests pass after merge
+- ✅ Tests pass on the merged result, in one run
 - ✅ Feature branch deleted (if tests pass)
 
 **Option 2 (PR)**:

@@ -72,8 +72,9 @@ Set `SYSTEM_HEAVY_RUN_GUARD_ENABLED=1` to turn this rule on. `heavyRunTarget` in
 
 | Refused | Still allowed |
 |---|---|
-| `npm test`, `npm run build` and the same scripts through `pnpm`, `yarn` or `bun` | Any of them after `.skilled/bin/heavy-run run --` |
+| `npm test`, `npm run build` and the same scripts through `pnpm`, `yarn` or `bun`, workspace forms included | Any of them after `.skilled/bin/heavy-run run --` |
 | `vitest` with no test file, a glob or more than five files | `vitest run` on one to five named test files |
+| `node --test` with no file, a folder, a glob or more than five files | `node --test` on one to five named files |
 | `cargo` with `build`, `test`, `clippy`, `bench` or `nextest` | `cargo fmt` |
 | `swift build`, `swift test` and `xcodebuild` | `xcodebuild -list` and other information options |
 

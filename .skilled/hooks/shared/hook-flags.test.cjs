@@ -788,6 +788,24 @@ test("every runtime the relaunch loop accepts has its own enable switch in both 
   }
 });
 
+test("hook-flags.sh keeps every concern in DEFAULT_OFF off until its enable switch is set", () => {
+  const { spawnSync } = require("node:child_process");
+  const { DEFAULT_OFF } = require("./hook-flags.cjs");
+  const script = '. "$1"; hook_enabled "$2" && echo on || echo off';
+  const base = { PATH: process.env.PATH, HOOK_FLAGS_CONFIG: path.join(os.tmpdir(), "no-such-hook-flags.env") };
+  const shell = (concern, values) => spawnSync(
+    "bash",
+    ["-c", script, "probe", path.join(__dirname, "hook-flags.sh"), concern],
+    { env: { ...base, ...values }, encoding: "utf8" },
+  ).stdout.trim();
+  for (const [concern, key] of Object.entries(DEFAULT_OFF)) {
+    assert.equal(shell(concern, {}), "off", concern);
+    assert.equal(shell(concern, { [key]: "1" }), "on", concern);
+    assert.equal(shell(concern, { [key]: "1", [concernFlag(concern)]: "1" }), "off", concern);
+  }
+  assert.equal(shell("spec-gate", {}), "on");
+});
+
 test("a legacy MK_ name set in the live environment after load still disables its hook", () => {
   const names = concernSwitchNames("spec-gate");
   const saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));

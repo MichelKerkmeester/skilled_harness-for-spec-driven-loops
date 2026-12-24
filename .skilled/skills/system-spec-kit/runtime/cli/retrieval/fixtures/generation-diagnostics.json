@@ -1,11 +1,11 @@
 {
   "counts": {
     "duplicate-phrase": 51,
-    "missing-frontmatter": 7378,
+    "missing-frontmatter": 7380,
     "ok": 22469,
     "valid-empty-list": 1574
   },
-  "documentsScanned": 31472,
+  "documentsScanned": 31474,
   "ignoredMalformedDocuments": 0,
   "ignoredPaths": [
     {
@@ -17,7 +17,7 @@
     "specs/sk-doc/016-create-diff-mode/014-skill-readme-standardization/012-mcp-chrome-devtools-readme/context/seats/iter-002/deepseek.extracted.md"
   ],
   "malformedDocuments": 0,
-  "manifestHash": "834a672107275afc52af230a5d1397500aa6a28d44a8613541b5d1105ef9a4e4",
+  "manifestHash": "b8f025ad17f1034308d87beb25fb92dcc4ee450a8304e12663b02cded6714abe",
   "parserVersion": "1.0.0",
   "phraseQuality": {
     "documents": {
@@ -35,7 +35,7 @@
       "folder-token-fallback": 28,
       "generic-workflow-word": 3,
       "numeric-only": 27,
-      "ok": 48802,
+      "ok": 48807,
       "prose-sentence": 24,
       "single-token": 151,
       "stop-word-only": 1,
@@ -29216,6 +29216,12 @@
     {
       "category": "missing-frontmatter",
       "line": 2,
+      "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/stopped-verify-leaves-nothing.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
       "path": ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/blocked-graph-conversation.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
@@ -34100,6 +34106,12 @@
       "category": "missing-frontmatter",
       "line": 2,
       "path": ".skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/heal-spec-docs-lane-modes.md",
+      "reason": "no trigger_phrases key in frontmatter"
+    },
+    {
+      "category": "missing-frontmatter",
+      "line": 2,
+      "path": ".skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/heavy-run-queue.md",
       "reason": "no trigger_phrases key in frontmatter"
     },
     {

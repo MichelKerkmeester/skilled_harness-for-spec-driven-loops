@@ -1,5 +1,5 @@
 {
-  "corpusHash": "11610c90ab3986acee0d916f127416a1aab93a063d34e8b08cc3c7f7b128cf0c",
+  "corpusHash": "a97fe87f8325f324af8c2b25a8f43916bbd4968ac007645f93b6bd0f9790aa24",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31472,
+  "includedPathCount": 31474,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -90,7 +90,6 @@
     ".skilled/changelog/skilled/v4.2.2.0.md",
     ".skilled/changelog/skilled/v4.2.2.1.md",
     ".skilled/changelog/skilled/v4.2.2.2.md",
-    ".skilled/changelog/skilled/v4.2.2.3.md",
     ".skilled/hooks/README.md",
     ".skilled/hooks/ask-surface-guard/README.md",
     ".skilled/hooks/cli-dispatch/README.md",
@@ -7219,6 +7218,7 @@
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/passing-baseline-refused.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-unknown-flag.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/record-verified-guard.md",
+    ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/dispatch-and-recording/stopped-verify-leaves-nothing.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/blocked-graph-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/debug-graph-conversation.md",
     ".skilled/skills/system-deep-loop/deep-loop/manual-testing-playbook/graph-loops/doc-alignment-graph-conversation.md",
@@ -8875,6 +8875,7 @@
     ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/graph-metadata-write-guard.md",
     ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/heal-spec-docs-anchor-repair.md",
     ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/heal-spec-docs-lane-modes.md",
+    ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/heavy-run-queue.md",
     ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/json-mode-hybrid-enrichment.md",
     ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/json-primary-deprecation-posture.md",
     ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/lane-residue-gate-and-cleanup.md",
@@ -8988,6 +8989,7 @@
     ".skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/heal-spec-docs-anchor-repair-apply.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/heal-spec-docs-anchor-repair-dry-run.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/heal-spec-docs-lane-modes.md",
+    ".skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/heavy-run-queue.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/json-mode-hybrid-enrichment.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/json-primary-deprecation-posture.md",
     ".skilled/skills/system-spec-kit/manual-testing-playbook/tooling-and-scripts/main-agent-review-and-verdict-handoff.md",
@@ -31496,7 +31498,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "834a672107275afc52af230a5d1397500aa6a28d44a8613541b5d1105ef9a4e4",
+  "manifestHash": "b8f025ad17f1034308d87beb25fb92dcc4ee450a8304e12663b02cded6714abe",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [

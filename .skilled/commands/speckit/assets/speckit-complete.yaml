@@ -902,10 +902,10 @@ workflow:
     - Load tasks.md and parse task structure
     - Execute implementation phase by phase
     - Setup first (project structure, dependencies, configuration)
-    - Follow TDD approach (tests before code where applicable)
+    - Write the tests that tasks.md names and list each command as TEST-DEBT. Do not run a suite in this step
     - Core development (models, services, endpoints)
     - Integration work (database, middleware, logging)
-    - Polish and validation (unit tests, optimization, docs)
+    - Polish (optimization, docs)
     - Respect task dependencies (sequential vs parallel)
     - Update task checklist progressively (mark [x] when complete)
     - Validate against acceptance criteria
@@ -915,8 +915,8 @@ workflow:
     requirements:
     - follow: Check skills folder for coding standards
     - update: task_checklist_progressively
-    - test: before_commit
-    - validate: continuously
+    - test: once_after_the_last_implementation_task
+    - validate: Syntax check or typecheck of the changed files
     confidence_checkpoint:
       evaluate_at: "Before each significant code change"
       per_task_assessment:

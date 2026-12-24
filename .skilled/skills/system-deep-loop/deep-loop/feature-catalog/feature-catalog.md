@@ -7,7 +7,7 @@ trigger_phrases:
   - "bounded verified loop"
   - "loop contract and runner"
 last_updated: "2026-12-13"
-version: 1.0.5.0
+version: 1.0.6.0
 ---
 
 # deep-loop: Feature Catalog
@@ -194,7 +194,7 @@ Records loop outcomes after checking verify, baseline, repair and stop guards.
 
 #### How It Works
 
-`record` validates the item, area and guards, then appends one JSON line to `loop-state.jsonl`. `record --run` executes the item's declared verify from the project root under a 120-second timeout and stores the observed exit and output tail. The row also stores the run's `duration_ms`, its `producer`, the `verify.source`, a scoped `tree` fingerprint and, on failure, a `failure_signature` that a later `status` reads as `stalls`. A mutating item needs a baseline that failed before it can become verified, unless `loop.md` gives that item a reasoned `baseline: skip` line. A repaired `--new-cmd` must match the item's `verify` cell. Reaching the per-item failure cap sets `stop` to `no_progress` and refuses further records.
+`record` validates the item, area and guards, then appends one JSON line to `loop-state.jsonl`. `record --run` executes the item's declared verify from the project root under a 120-second timeout and stores the observed exit and output tail. A timeout, or a stop of the loop itself, also stops every process in the verify's own group. The row also stores the run's `duration_ms`, its `producer`, the `verify.source`, a scoped `tree` fingerprint and, on failure, a `failure_signature` that a later `status` reads as `stalls`. A mutating item needs a baseline that failed before it can become verified, unless `loop.md` gives that item a reasoned `baseline: skip` line. A repaired `--new-cmd` must match the item's `verify` cell. Reaching the per-item failure cap sets `stop` to `no_progress` and refuses further records.
 
 #### Source Files
 
@@ -310,7 +310,7 @@ Requires a meaningful declared verify and runner-observed exit, plus a failed ba
 
 #### How It Works
 
-A verified row is written only by `record --run`, which runs the item's declared verify from the project root under a 120-second timeout. The command must be non-empty and cannot be one the runner recognizes as always true. For a mutating item, `next` runs the verify before the first writer is offered. If a baseline is missing, `record --run` captures it before the completion verify and rejects a pass when that baseline also passed. A repaired row cannot replace the declared verify. The failure cap also closes a unit after its allowed failed rows. A rotation repeat item still needs `--p0`, `--p1` and `--fixed` before a verified row is accepted.
+A verified row is written only by `record --run`, which runs the item's declared verify from the project root under a 120-second timeout. A timed-out verify is stopped with its whole process group and records `failed`. The command must be non-empty and cannot be one the runner recognizes as always true. For a mutating item, `next` runs the verify before the first writer is offered. If a baseline is missing, `record --run` captures it before the completion verify and rejects a pass when that baseline also passed. A repaired row cannot replace the declared verify. The failure cap also closes a unit after its allowed failed rows. A rotation repeat item still needs `--p0`, `--p1` and `--fixed` before a verified row is accepted.
 
 #### Source Files
 

@@ -276,7 +276,7 @@ Some loops you can build with it:
 - **A self-improvement graph.** Benchmark a skill, prompt or scorer, diagnose its weak cases, edit it, benchmark again and compare. To keep the loop honest, the change is graded on held-out cases the diagnosis never saw, and the scorer is locked so the loop cannot edit its own grader. For a noisy check, a step can run its test up to 20 times before and after the change, and it passes only when the gain clears a statistical bar, so one lucky run cannot decide it.
 - **Loops inside loops.** When one step hides its own repeating cycle, turn that cycle into a child loop. The parent step finishes only when the child loop reports done, so you can stack an improvement cycle inside a larger plan.
 
-Safety comes built in. Only one step that changes files runs at a time. A risky step can work in a throwaway copy, and its changes land in your tree only after its check passes. Before a loop that edits files runs unattended, a second AI CLI checks that each editing step's test proves what it claims. You can opt out, and the run records that you did. Every result is written to disk, so a loop survives a crash or a new session.
+Safety comes built in. Only one step that changes files runs at a time. When a check runs too long or you stop the loop, everything that check started stops too. A risky step can work in a throwaway copy, and its changes land in your tree only after its check passes. Before a loop that edits files runs unattended, a second AI CLI checks that each editing step's test proves what it claims. You can opt out, and the run records that you did. Every result is written to disk, so a loop survives a crash or a new session.
 
 **Research and review loops.** Two ready-made loops cover the most common deep work:
 
@@ -317,7 +317,7 @@ Fourteen skills ship with Skilled, and each one loads only when a task needs it.
 
 ### Parent Hubs
 
-**[sk-code](.skilled/skills/sk-code/README.md)** writes, reviews and verifies code in the stack you are in. Use it when you want code that is checked before it is called done, a findings-first code review, a GitHub Actions fix or frontend work in CSS, HTML and the browser.
+**[sk-code](.skilled/skills/sk-code/README.md)** writes, reviews and verifies code in the stack you are in. Use it when you want code that is checked before it is called done, a findings-first code review, a GitHub Actions fix or frontend work in CSS, HTML and the browser. It finishes the code first and runs the test suites once at the end, and suites from all your sessions take turns on one machine.
 
 **[system-deep-loop](.skilled/skills/system-deep-loop/README.md)** runs the loops described in [Deep Loops](#deep-loops). Use it for any job that needs many rounds and a clear finish line: custom loops, deep research and deep review.
 
@@ -341,7 +341,7 @@ Fourteen skills ship with Skilled, and each one loads only when a task needs it.
 
 **[system-skilled-advisor](.skilled/skills/system-skilled-advisor/README.md)** reads each prompt and picks the skill and command that fit, so you never have to.
 
-**[sk-git](.skilled/skills/sk-git/README.md)** handles worktrees, clean commits, pull requests and finishing a branch, so parallel sessions never trip over each other.
+**[sk-git](.skilled/skills/sk-git/README.md)** handles worktrees, clean commits, pull requests and finishing a branch, so parallel sessions never trip over each other. When it finishes a branch, it runs the tests once on the code that will land and pushes nothing until they pass.
 
 **[system-skilled-doctor](.skilled/skills/system-skilled-doctor/README.md)** gets Skilled into your own project and keeps it healthy there, through seventeen doctor commands for installing, linking, updating and checking.
 

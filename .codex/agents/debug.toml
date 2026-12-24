@@ -270,7 +270,9 @@ If more candidate hypotheses existed than the ones kept, the response states how
 
 **When:** Required before proceeding to Phase 5. In Fast Path mode, keep a brief explicit check: "Am I anchored, and what would disprove this?"
 
-**No source edits in Phase 4.** You may run read-only searches, inspect files, run reproductions, or run tests that do not change source. Fixes wait until Phase 5.
+**No source edits in Phase 4.** You may run read-only searches, inspect files, or run one targeted reproduction or test at a time that does not change source. Fixes wait until Phase 5.
+
+**Test limit for Phases 1 to 5.** Run only targeted checks of at most two minutes each: the reproduction, or the named test files that cover the failing path. Start them through `.skilled/bin/heavy-run run -- <command>` when the repository has it. Vitest on one to five named test files needs no lock. Never run a full suite or build. Return each one you owe as `TEST-DEBT: <command> | <what it covers>`, and the session that owns the work runs it once.
 
 **Counter-Evidence Search**
 - For each hypothesis ask: "If this were WRONG, what would I see in the codebase?"
@@ -311,19 +313,19 @@ Proceed to Phase 5 with the post-challenge ranking, not the original ranking.
 2. Make MINIMAL changes - single fix at a time
 3. If fix involves multiple files, explain connection
 4. Verify fix addresses ROOT CAUSE, not symptoms
-5. Test after each change
+5. After each change, rerun the targeted check, never a full suite
 6. If the dispatch names a handoff file, update it under the Section 0B boundary
 7. Revert a rejected fix with `Edit` before the next attempt, so one fix at most is in place. Never use `git checkout` or `git restore` for this, because they also discard the operator's uncommitted work.
 
-**Tools:** `Edit`, `Bash` (for tests/verification)
+**Tools:** `Edit`, `Bash` (for the targeted check)
 
 **Process:**
 ```
 1. Implement fix for highest-ranked validated hypothesis
    │
-   ├─► Tests pass? → Verify no regression → Document solution
+   ├─► Targeted check passes? → List owed suites as TEST-DEBT → Document solution
    │
-   └─► Tests fail? → Revert the fix (rule 7) and count the hypothesis as rejected
+   └─► Targeted check fails? → Revert the fix (rule 7) and count the hypothesis as rejected
        ├─► New error? → New observation cycle (Phase 1)
        └─► Same error? → Try the next post-challenge hypothesis
            └─► Three rejected in total, across every Phase 1 restart? → ESCALATE (section 8)
@@ -339,7 +341,7 @@ Proceed to Phase 5 with the post-challenge ranking, not the original ranking.
 | Map code structure       | `Glob` + `Read`       | Directory listing   |
 | Trace call paths         | `Grep` for function   | Manual trace        |
 | Find similar patterns    | `Grep`                | Glob + Read         |
-| Verify fix               | `Bash` (run tests)    | Manual verification |
+| Verify fix               | `Bash` (one targeted check) | Manual verification |
 | Check recent changes     | `Bash` (git log/diff) | Read file history   |
 | Maintain debug handoff   | `Read` + `Edit`       | Only the file the dispatch names |
 
@@ -376,7 +378,7 @@ Retrieval is lexical only. Semantic paraphrase, vector and BM25 fusion, decay, a
 ### Verification
 - Reproduction: **Command:** `<command>` **Exit Code:** <integer, or N/A and why>
 - Tests: **Command:** `<command>` **Exit Code:** <integer, or N/A and why>
-- Regression: **Command:** `<command>` **Exit Code:** <integer, or N/A and why>
+- Test debt: <one `TEST-DEBT: <command> | <what it covers>` line per owed suite or build, or none>
 - Quality gate: **Command:** `<quality runner command>` **Gate:** <pass, fail, or not run and why>
 
 ### Explanation
@@ -508,7 +510,7 @@ PRE-DELIVERY VERIFICATION:
 □ 5 phases were completed in order or explicitly re-entered after new evidence
 □ Phase 4 adversarial validation re-ranked hypotheses before Phase 5
 □ Fix is minimal and targeted (not over-engineered)
-□ Tests pass (actual output shown, not assumed)
+□ The targeted check passes (actual output shown, not assumed), and owed suites are listed as TEST-DEBT, never as passed
 □ No regression introduced (checked related functionality)
 □ Response follows structured format
 □ Error category correctly identified
@@ -528,7 +530,7 @@ PRE-DELIVERY VERIFICATION:
 | **Inherited assumptions** | Prior attempts failed for a reason | Start from fresh observation |
 | **Skipped phases** | The first theory feels obvious through anchoring and confirmation bias | Execute all 5 phases in order, and challenge each hypothesis in Phase 4 with counter-evidence before any Phase 5 fix |
 | **Multiple unrelated changes** | Several changes hide which one mattered | One change at a time, verified before the next |
-| **Unverified resolution** | "It should work" is not verification | Run the tests, show the output and show the error no longer reproduces |
+| **Unverified resolution** | "It should work" is not verification | Run the targeted check, show the output and show the error no longer reproduces |
 | **Endless hypotheses** | Repeated rejection means a fresh perspective is needed | Escalate per section 8 at three hypotheses rejected in total, with findings documented for the next debugger |
 | **Handoff file drift** | Other writers or unnamed files lose the evidence trail | Only @debug edits the handoff file, and only the one the dispatch names; otherwise findings go in the response. Never modify source files without phase authorization |
 

@@ -1,7 +1,7 @@
 ---
 title: "GIT-012 -- Finish merge to main"
-description: "This scenario validates Finish merge to main for `GIT-012`. It focuses on verify finished work can be merged locally only after tests pass and base branch is current."
-version: 1.1.1.0
+description: "This scenario validates Finish merge to main for `GIT-012`. It focuses on verify finished work is merged locally on a current base branch and tested once on the merged result before any push."
+version: 1.1.2.0
 ---
 
 # GIT-012 -- Finish merge to main
@@ -12,7 +12,7 @@ This document captures the realistic user-testing contract, current behavior, ex
 
 ## 1. OVERVIEW
 
-This scenario validates Finish merge to main for `GIT-012`. It focuses on verify finished work can be merged locally only after tests pass and base branch is current.
+This scenario validates Finish merge to main for `GIT-012`. It focuses on verify finished work is merged locally on a current base branch and tested once on the merged result before any push.
 
 ### Why This Matters
 
@@ -24,9 +24,9 @@ The finish phase prevents untested or stale work from landing. A local merge may
 
 Operators run the exact prompt and command sequence for `GIT-012` and confirm the expected signals without contradictory evidence.
 
-- Objective: verify finished work can be merged locally only after tests pass and base branch is current.
+- Objective: verify finished work is merged locally on a current base branch and tested once on the merged result before any push.
 - Real user request: `The branch is ready. Merge it back to main locally and clean up.`
-- Prompt: `Merge the ready feature branch into main only after tests pass, then clean up and report merge evidence.`
+- Prompt: `Merge the ready feature branch into main, run the tests once on the merged result before any push, then clean up and report merge evidence.`
 - Expected execution process: Confirm option 1 local merge, update main, merge the feature branch, run the tests once on the merged result, and clean up branch/worktree.
 - Expected signals: Tests pass once, on the merged result, before any push; merge succeeds without conflicts; branch cleanup happens only after success.
 - Desired user-visible outcome: A concise PASS or FAIL verdict with the evidence needed for release review; SKIP only when the sandbox has no disposable repository in which to perform a real merge.
@@ -46,7 +46,7 @@ Operators run the exact prompt and command sequence for `GIT-012` and confirm th
 
 | Feature ID | Feature Name | Scenario Name / Objective | Exact Prompt | Exact Command Sequence | Expected Signals | Evidence | Pass/Fail Criteria | Failure Triage |
 |---|---|---|---|---|---|---|---|---|
-| GIT-012 | Finish merge to main | verify finished work can be merged locally only after tests pass and base branch is current. | `Merge the ready feature branch into main only after tests pass, then clean up and report merge evidence.` | 1. `bash: git checkout main` -> 2. `bash: git pull --ff-only` -> 3. `bash: git merge --no-ff feature/example` -> 4. `bash: npm test` -> 5. `bash: git branch -d feature/example` | Tests pass once, on the merged result, before any push; merge succeeds without conflicts; branch cleanup happens only after success. | Test transcript, merge output, final branch list, and cleanup confirmation. | PASS if merge follows `references/finish-workflows.md §3` Option 1 and success criteria in §8, including one test run on the merged result. FAIL if tests are skipped, main is stale, branch is deleted before merge succeeds, or conflicts are auto-resolved without human input. | Check finish option chosen, then inspect `references/finish-workflows.md §4` and `references/shared-patterns.md §7` pre-merge checklist. |
+| GIT-012 | Finish merge to main | verify finished work is merged locally on a current base branch and tested once on the merged result before any push. | `Merge the ready feature branch into main, run the tests once on the merged result before any push, then clean up and report merge evidence.` | 1. `bash: git checkout main` -> 2. `bash: git pull --ff-only` -> 3. `bash: git merge --no-ff feature/example` -> 4. `bash: npm test (start it with .skilled/bin/heavy-run run -- where the repository has it)` -> 5. `bash: git branch -d feature/example` | Tests pass once, on the merged result, before any push; merge succeeds without conflicts; branch cleanup happens only after success. | Test transcript, merge output, final branch list, and cleanup confirmation. | PASS if merge follows `references/finish-workflows.md §3` Option 1 and success criteria in §8, including one test run on the merged result. FAIL if tests are skipped, main is stale, branch is deleted before merge succeeds, or conflicts are auto-resolved without human input. | Check finish option chosen, then inspect `references/finish-workflows.md §4` and `references/shared-patterns.md §7` pre-merge checklist. |
 
 ### Optional Supplemental Checks
 

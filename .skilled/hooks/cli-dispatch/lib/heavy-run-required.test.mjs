@@ -28,13 +28,17 @@ const REFUSED = [
   'cd pkg && npm test', 'npm test 2>&1 | tail -20', '(cd pkg; swift test)', 'CI=true npm test', 'nice -n 10 npm test',
   'timeout 600 npm test', 'bash -c "npm test"', "zsh -lc 'cd x && cargo test'", 'out=$(npm test)', 'eval "npm test"',
   'heavy-run status && npm test',
+  'yarn workspace pkg test', 'yarn workspace pkg run build', 'yarn workspaces foreach -A run test', 'yarn workspaces run test',
+  'pnpm recursive run test', 'pnpm -r test', 'node --test', 'node --test tests/', 'node --test "tests/*.test.mjs"',
+  'node --import ./setup.mjs --test tests/', 'node --test --test-reporter spec',
 ];
 
 const ALLOWED = [
   '.skilled/bin/heavy-run run -- npm test', 'cd pkg && ../.skilled/bin/heavy-run run npm run build',
   'heavy-run run -- bash -c "npm test && npm run build"',
   'npx vitest run src/a.test.ts', 'vitest run a.test.ts b.spec.tsx', 'npm test -- a.test.ts', 'vitest --version',
-  'node --test a.test.mjs', 'npm install', 'npm ci', 'npm run lint', 'npm run typecheck', 'npm build', 'npx tsc --noEmit',
+  'node --test a.test.mjs', 'node --test --test-name-pattern slot a.test.cjs', 'node --import tsx --test a.test.ts',
+  'node script.mjs --test', 'yarn workspace pkg add left-pad', 'pnpm recursive install', 'npm install', 'npm ci', 'npm run lint', 'npm run typecheck', 'npm build', 'npx tsc --noEmit',
   'cargo check', 'cargo fmt', 'cargo test --help', 'swift --version', 'swift package resolve', 'swift build --help',
   'xcodebuild -version', 'xcodebuild -list', 'grep -rn "npm test" .', 'echo npm test', 'git commit -m "fix npm test"',
   "cat <<'EOT' > notes.md\nnpm test\nEOT", 'rg "swift build"', '',

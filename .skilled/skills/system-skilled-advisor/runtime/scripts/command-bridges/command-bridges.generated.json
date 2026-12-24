@@ -1210,7 +1210,19 @@
             "modify the skill setting",
             "modify an environment switch",
             "modify the environment switch",
-            "modify my environment switch"
+            "modify my environment switch",
+            "enable an environment switch",
+            "enable the environment switch",
+            "enable my environment switch",
+            "disable an environment switch",
+            "disable the environment switch",
+            "disable my environment switch",
+            "turn on an environment switch",
+            "turn on the environment switch",
+            "turn on my environment switch",
+            "turn off an environment switch",
+            "turn off the environment switch",
+            "turn off my environment switch"
           ],
           "intentSignals": [
             "/doctor:env list"

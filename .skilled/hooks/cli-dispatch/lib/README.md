@@ -55,7 +55,7 @@ The test files sit outside that order. Each one imports the modules it needs, so
 | `opencode-version.mjs` | Resolves an OpenCode binary to a supported family or `unknown`. |
 | `process-env-dump.mjs` | Reads a shell command and names the form that would print a process environment. It reads a command that holds a `#` a second time without its comments, so an apostrophe in a comment does not hide a later dump. Two rare forms are still missed: a space and `#` inside nested double quotes or `${...}`, and a `#` directly after an array, an extglob, a zsh `=(...)` or a `case` inside `$(...)`. The rule engine appends its verdict for every command. |
 | `process-kill-pattern.mjs` | Reads a shell command and names the form that would kill processes by pattern, by a shared program name, by pid -1 or by pids from a search. The rule engine appends its verdict for every command. |
-| `heavy-run-required.mjs` | Reads a shell command and names the full suite or build it would start outside `heavy-run`. The rule engine appends its verdict only while `SYSTEM_HEAVY_RUN_GUARD_ENABLED` is set. |
+| `heavy-run-required.mjs` | Reads a shell command and names the full suite or build it would start outside `heavy-run`. Vitest or `node --test` on one to five named test files passes. The rule engine appends its verdict only while `SYSTEM_HEAVY_RUN_GUARD_ENABLED` is set. |
 | `dispatch-rule-checks.test.mjs` | `node --test` suite for the rule engine. |
 | `process-env-dump.test.mjs` | `node --test` suite for the environment dump rule, with one run of the Claude preflight. |
 | `process-kill-pattern.test.mjs` | `node --test` suite for the kill pattern rule, with one run of the Claude, Codex and Vibe preflights. |

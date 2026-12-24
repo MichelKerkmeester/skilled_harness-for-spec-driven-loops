@@ -11,7 +11,7 @@ trigger_phrases:
   - "ephemeral session worktrees"
 importance_tier: important
 contextType: implementation
-version: 1.1.8.0
+version: 1.1.9.0
 ---
 
 # Git Worktrees - Detailed Workflow Reference
@@ -61,7 +61,7 @@ If the user has not been prompted or selected a different option:
 2. Verify safety (`.gitignore` check for the `.worktrees/` home)
 3. Create worktree with appropriate lifecycle strategy under the numbered-worktree `worktrees/{NNN}-{slug}` branch grammar (or `branches/{NNN}-{slug}` for a dedicated branch with no worktree)
 4. Run project setup (auto-detect and install dependencies)
-5. Verify clean baseline (run tests)
+5. Verify clean baseline (last green CI or recorded run, or one test run when none exists)
 6. Report location and status
 
 **Branch namespace**:
@@ -293,8 +293,12 @@ corepack prepare
 **Purpose**: Ensure worktree starts in known-good state
 
 **Actions**:
+1. Take the baseline from the last green CI or recorded run of the base commit. When one exists, record it and go to Step 7.
+2. Only when none exists, run the project's tests once:
+
 ```bash
-# Run project-appropriate tests
+# In a repository that has .skilled/bin/heavy-run, start the command with
+# ".skilled/bin/heavy-run run --"
 if [ -f package.json ]; then npm test; fi    # Node.js
 if [ -f Cargo.toml ]; then cargo test; fi   # Rust
 if [ -f pyproject.toml ] || [ -f requirements.txt ]; then pytest; fi  # Python
@@ -308,8 +312,8 @@ Fast mode (large repos):
 - Report failures with details
 - Ask: "Tests are failing. Proceed anyway or investigate first?"
 
-**If tests pass**:
-- Continue to final report
+**If tests pass, or a green run was recorded**:
+- Continue to final report and name the source of the baseline
 
 **Validation**: `baseline_verified`
 
@@ -695,7 +699,7 @@ The deep-loop lane provisioner performs the same sharing correctly, by splitting
 - ✅ Safety verification passed (`.gitignore` check)
 - ✅ Worktree created with appropriate branch strategy
 - ✅ Dependencies installed successfully
-- ✅ Tests pass (baseline verified)
+- ✅ Baseline verified (a recorded green run, or tests that pass)
 - ✅ User informed of location and status
 
 **Quality gates**:

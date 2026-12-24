@@ -8,7 +8,7 @@ trigger_phrases:
   - "what does spec kit do"
   - "spec kit capability inventory"
 last_updated: "2026-11-15"
-version: 2.1.54.0
+version: 2.1.55.0
 ---
 
 # Spec Kit: Feature Catalog
@@ -407,15 +407,31 @@ See [`tooling-and-scripts/decision-worklist.md`](tooling-and-scripts/decision-wo
 
 ---
 
+### Heavy-run queue
+
+#### Description
+
+Runs one test suite, build, benchmark or render at a time on a machine, in order of arrival across every session and repository.
+
+#### Current Reality
+
+`.skilled/bin/heavy-run run -- <command>` waits for the one slot, runs the command at low CPU priority and returns the command's own exit code. A run stops after 45 minutes unless `--limit` or `--never-stop` says otherwise. `status`, `pause` and `resume` show and hold the queue. It needs macOS or Linux. The optional `heavy-run-guard` hook refuses a suite or build that starts outside the queue and is off by default.
+
+#### Source Files
+
+See [`tooling-and-scripts/heavy-run-queue.md`](tooling-and-scripts/heavy-run-queue.md) for full implementation and test file listings.
+
+---
+
 ### Orphan MCP sweeper and LaunchAgent template
 
 #### Description
 
-Dry-run-first operator runbook and scripts for stale MCP helper cleanup, temporary dispatch artifact cleanup, temporary-path orphan reaping and session cleanup.
+Dry-run-first operator runbook and scripts for stale MCP helper cleanup, temporary dispatch artifact cleanup, temporary-path orphan reaping, Swift test helper sweeping and session cleanup.
 
 #### Current Reality
 
-The sweeper serves the skill-advisor and code-mode launchers, and its memory-daemon branches came out with the server. It also reaps a temp-path orphan class: a process reparented to pid 1, owned by the current user, not a zombie, older than `ORPHAN_TEMP_PROCESS_AGE_HOURS` (default 6), whose command line points into the user temp dir, `/tmp/claude-<uid>/` or `~/worktrees/*/.scratch-*`. The shape is re-checked right before each signal, and a TCP listener does not preserve such a process. The skill-advisor launcher is always preserved because it retires itself on its own idle timeout, and its advisor server survives while that launcher is its parent.
+The sweeper serves the skill-advisor and code-mode launchers, and its memory-daemon branches came out with the server. It also reaps a temp-path orphan class: a process reparented to pid 1, owned by the current user, not a zombie, older than `ORPHAN_TEMP_PROCESS_AGE_HOURS` (default 6), whose command line points into the user temp dir, `/tmp/claude-<uid>/` or `~/worktrees/*/.scratch-*`. The shape is re-checked right before each signal, and a TCP listener does not preserve such a process. A fourth class is the Swift test helper orphan: Xcode's `swiftpm-testing-helper` with parent pid 1, owned by the current user and at least `ORPHAN_TEST_HELPER_AGE_MIN` minutes old (default 30). The skill-advisor launcher is always preserved because it retires itself on its own idle timeout, and its advisor server survives while that launcher is its parent.
 
 #### Source Files
 
@@ -431,7 +447,7 @@ The Stop hook's session-cleanup script no-ops without `CLAUDE_SESSION_PID`, beca
 
 #### Current Reality
 
-When enabled, the no-session-pid branch delegates to the orphan-only sweeper, which reaps ownerless reparented daemons and temp-path orphans. Default off, with dry-run and live modes.
+When enabled, the no-session-pid branch delegates to the orphan-only sweeper, which reaps ownerless reparented daemons, temp-path orphans and Swift test helper orphans. Default off, with dry-run and live modes.
 
 #### Source Files
 

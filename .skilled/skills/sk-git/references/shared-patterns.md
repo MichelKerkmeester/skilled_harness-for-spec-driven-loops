@@ -10,7 +10,7 @@ trigger_phrases:
   - "failed push rejected remote"
 importance_tier: normal
 contextType: general
-version: 1.7.2.0
+version: 1.7.3.0
 ---
 
 # Shared Patterns - Cross-Workflow Reference
@@ -591,13 +591,13 @@ git worktree list
 □ Changes are atomic (one logical unit)
 □ Commit message follows Conventional Commits
 □ No sensitive information included
-□ Tests pass
+□ Changed files pass a syntax check or typecheck, and owed tests are listed
 ```
 
 ### Pre-Merge Checklist
 
 ```markdown
-□ All tests pass
+□ All tests pass, or they are owed on the merged result of a local merge and run there once, before any push
 □ Base branch is up to date (git pull)
 □ Feature branch rebased if needed
 □ No merge conflicts
@@ -608,7 +608,7 @@ git worktree list
 ### Pre-PR Checklist
 
 ```markdown
-□ All tests pass
+□ All tests passed once on the state being pushed
 □ Branch pushed to remote
 □ PR title follows conventions
 □ PR body includes summary

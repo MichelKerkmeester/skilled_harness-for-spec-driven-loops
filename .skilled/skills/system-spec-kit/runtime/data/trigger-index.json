@@ -1,5 +1,5 @@
 {
-  "manifestHash": "834a672107275afc52af230a5d1397500aa6a28d44a8613541b5d1105ef9a4e4",
+  "manifestHash": "b8f025ad17f1034308d87beb25fb92dcc4ee450a8304e12663b02cded6714abe",
   "normalization": {
     "case": "lower",
     "maxPhraseLength": 120,
@@ -6324,7 +6324,6 @@
     "47daf09b5f": "specs/system-skilled-bots/003-openbot-parity-build/018-improvements-build/002-cli-clarity/tasks.md",
     "47deff692a": "specs/agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release/spec.md",
     "47dfccffb7": "specs/system-deep-loop/loop-architecture/001-deep-loop-innovation/changelog/003-mode-contracts-migration-and-cutover/002-mode-and-lane-migrations/006-model-benchmark/changelog-002-reducers-and-projections.md",
-    "47e15941ac": ".skilled/changelog/skilled/v4.2.2.3.md",
     "47e2054319": ".skilled/skills/sk-design/sk-design-md-generator/changelog/v1.1.10.0.md",
     "47e4ac9775": "specs/sk-git/commit-standards/005-git-setup-customization/001-deep-research/tasks.md",
     "47e62f0797": "specs/sk-code/code-surfaces/005-sk-code-mobile-cli-deprecation/plan.md",
@@ -18334,6 +18333,7 @@
     "cfcab9246e": "specs/system-speckit/spec-folder-tooling/001-spec-folder-lifecycle/002-relocate-specs-folder/004-code-graph-index-flag-deprecation/spec.md",
     "cfd0533c3b": "specs/sk-doc/authoring-modes-and-playbooks/002-create-goal-mode/012-goal-send-and-dedupe/spec.md",
     "cfd0c81c22": ".skilled/skills/system-cli-orchestration/cli-codex/changelog/v1.3.2.0.md",
+    "cfd4b3f6cb": ".skilled/skills/system-spec-kit/feature-catalog/tooling-and-scripts/heavy-run-queue.md",
     "cfd5709bdf": "specs/system-speckit/memory-search-and-knowledge/002-xce-research-based-refinement/002-memory-store-and-search/003-semantic-trigger-fallback/004-tests-goldens-shadow-eval/implementation-summary.md",
     "cfd584b867": "specs/sk-design/018-sk-design-parent-v2/001-sk-create-chart/012-chart-hover-and-pointer-states/010-corpus-expansion-and-gallery/001-pointer-target-size/tasks.md",
     "cfd5e6b656": "specs/system-deep-loop/loop-architecture/004-workflow-logic-hardening/006-ai-council-mode-deprecation/003-runtime-council-removal/implementation-summary.md",
@@ -42603,7 +42603,7 @@
       "0bcdcc24b0"
     ],
     "build first test once": [
-      "47e15941ac"
+      "0a4a3c0ad0"
     ],
     "build freshness record": [
       "1ad8948ca4"
@@ -89259,7 +89259,13 @@
       "999fd87f23"
     ],
     "heavy run": [
-      "47e15941ac"
+      "0a4a3c0ad0"
+    ],
+    "heavy run queue": [
+      "cfd4b3f6cb"
+    ],
+    "heavy run status": [
+      "cfd4b3f6cb"
     ],
     "held divergence four to one": [
       "d1cf368c50"
@@ -98361,6 +98367,9 @@
     ],
     "machine text filter": [
       "743b9e8f36"
+    ],
+    "machine wide test lock": [
+      "cfd4b3f6cb"
     ],
     "macos daemon ipc sock einval": [
       "0b93eb236a"
@@ -110095,6 +110104,9 @@
     ],
     "one status vocabulary": [
       "0b618a3bd7"
+    ],
+    "one test suite at a time on this machine": [
+      "cfd4b3f6cb"
     ],
     "one to one script path proof": [
       "92abec60e8"
@@ -156978,9 +156990,6 @@
     "skilled v4 2 2 2": [
       "0a4a3c0ad0"
     ],
-    "skilled v4 2 2 3": [
-      "47e15941ac"
-    ],
     "skilled verification phase goal": [
       "0b7f47d4d2"
     ],
@@ -163746,6 +163755,9 @@
     "sweep stale mcp processes": [
       "ece38ca0ac"
     ],
+    "sweep swift test helpers": [
+      "ece38ca0ac"
+    ],
     "sweep temp path orphans": [
       "ece38ca0ac"
     ],
@@ -163805,6 +163817,12 @@
     ],
     "swift comment routing": [
       "49aab03794"
+    ],
+    "swift test helper orphan": [
+      "ece38ca0ac"
+    ],
+    "swiftpm testing helper left running": [
+      "ece38ca0ac"
     ],
     "swimlane architecture diagram": [
       "e4e6cf894c"
@@ -169478,7 +169496,7 @@
       "2e1e94d00a"
     ],
     "test suites take turns": [
-      "47e15941ac"
+      "0a4a3c0ad0"
     ],
     "test support": [
       "b1ac152c6f"
@@ -173975,9 +173993,6 @@
     ],
     "v4 2 2 2 release notes": [
       "0a4a3c0ad0"
-    ],
-    "v4 2 2 3 release notes": [
-      "47e15941ac"
     ],
     "v4 changelog": [
       "780ba972f4"

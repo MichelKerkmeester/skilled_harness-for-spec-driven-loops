@@ -119,12 +119,12 @@ Git development flows through 3 phases:
 | **3. Complete & Integrate** | Merge, create a PR, or discard work (tests-gated) | Untested code merged | Work integrated or discarded | [finish-workflows.md](./references/finish-workflows.md) |
 
 ### Phase Transitions
-Setup (worktree created) → Work → Complete (committed, tests passing) → back to Setup (integrated).
+Setup (worktree created) → Work → Complete (committed, tests passed once on the integrated state) → back to Setup (integrated).
 
 ### Workflow Selection Guide
 - New feature/fix → Phase 1. Quick fix → Phase 2.
 - Ready to commit → Phase 2. No changes yet → keep coding.
-- Tests pass → Phase 3. Failing → return to Phase 2.
+- Committed → Phase 3, which decides where the owed tests run once. Failing tests → return to Phase 2.
 
 ### Common Workflow Patterns
 
@@ -361,7 +361,7 @@ produce the same subject again.
 These choices belong to the operator. Present the options, wait for an explicit answer and treat each answer as covering only the change it was given for. AGENTS.md makes each one a mandatory wait, so no default in this skill, a handoff note or an earlier answer stands in for it.
 
 1. **Workspace** - A) Create a git worktree or B) Work on current branch. See Workspace Choice Enforcement in §3.
-2. **Finish method** - Merge locally, push and open a PR, keep the branch or discard the work, presented once tests pass per [finish-workflows.md](references/finish-workflows.md) Step 3. The `finish-needs-operator-choice` advisory rule in `hard-rules.json` warns at `gh pr create` and `gh pr merge`.
+2. **Finish method** - Merge locally, push and open a PR, keep the branch or discard the work, presented once tests pass, or are named as still owed on the merged result, per [finish-workflows.md](references/finish-workflows.md) Step 3. The `finish-needs-operator-choice` advisory rule in `hard-rules.json` warns at `gh pr create` and `gh pr merge`.
 3. **Push outside the allowlist** - A fresh go-ahead for that push. See Remote Push Permission Enforcement in §3.
 
 ---
@@ -402,7 +402,7 @@ These choices belong to the operator. Present the options, wait for an explicit 
 - Commit message follows Conventional Commits format
 
 ### Integration Complete
-- Tests pass and branch up-to-date before merge/PR
+- Branch up-to-date before merge/PR. Tests pass once on the integrated state, before any push
 - PR description includes context, changes, and testing notes
 - Worktree cleaned up and local/remote feature branches deleted after merge (if used)
 
@@ -412,7 +412,8 @@ These choices belong to the operator. Present the options, wait for an explicit 
 |------|----------|----------|
 | **Pre-commit** | Artifacts excluded and staged-content gates pass | Yes |
 | **Commit-msg** | Message structure passes. Clarity warnings reviewed | Structure only |
-| **Pre-merge** | Tests pass, branch up-to-date | Yes |
+| **Pre-merge** | Branch up-to-date. Tests pass, or are owed on the merged result of a local merge | Yes |
+| **Pre-push** | Tests passed on the exact state being pushed | Yes |
 | **Pre-PR** | Description complete, CI passing | Yes |
 | **Post-merge** | Worktree removed, branches cleaned | No |
 

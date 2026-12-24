@@ -499,7 +499,7 @@ workflow:
     activities:
     - Parse tasks.md, execute phase by phase
     - Setup first (structure, dependencies, config)
-    - Follow TDD where applicable
+    - Write the tests that tasks.md names and list each command as TEST-DEBT. Do not run a suite in this step
     - Core development (models, services, endpoints)
     - Integration (database, middleware, logging)
     - Update task checklist progressively (mark [x])
@@ -522,7 +522,7 @@ workflow:
       no_autonomous_routing: true
       reference: "debug delegation safety contract"
     approach: autonomous_implementation_with_checkpoints
-    requirements: { follow: "Check skills folder for coding standards", update: task_checklist_progressively, test: before_commit, validate: continuously }
+    requirements: { follow: "Check skills folder for coding standards", update: task_checklist_progressively, test: once_in_step_7_after_the_last_implementation_task, validate: "Syntax check or typecheck of the changed files" }
     confidence_checkpoint:
       evaluate_at: "Before each significant code change"
       per_task_assessment:
@@ -664,7 +664,7 @@ rules:
   - validate_before_completion
   - update_task_checklist_progressively
   - self_validate_and_proceed
-  - test_incrementally
+  - implement_first_then_run_the_owed_tests_once
   - use_checklist_for_verification_level_2_plus
   - mark_checklist_items_with_evidence
   - complete_all_p0_items_before_done
