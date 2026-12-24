@@ -35,8 +35,8 @@ The table in `AGENTS.md` decides by the cost of a wrong guess instead of by a se
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] The operator approved the build and named the model
-- [ ] The operator chose the workspace
+- [x] The operator approved the build and named the model: `mistral-5-flash`, 2026-12-24
+- [x] The operator chose the workspace: a git worktree, 2026-12-24
 
 ### Definition of Done
 - [ ] Every requirement in `spec.md` has observed evidence in `goal.md`
@@ -59,6 +59,12 @@ One owner, two followers.
 - **Definition below the table**: cheap means a small edit to tracked files that one revert takes back. Costly means an untracked file, an effect outside the repository, a contract others rely on or work that would mostly be thrown away
 - **`uncertainty-and-honesty.md`**: section 1 points at the cost instead of at different work. Section 2 adds that a value you name as your own choice is a decision and not an invented fact
 - **`communication.md`**: an ambiguous request is asked about first only when the wrong reading is costly
+
+### How the runs start Vibe
+The runner follows `cli-mistral-vibe`: a scratch folder outside the checkout, a fresh `VIBE_HOME` with the repository `.vibe/config.toml`, print mode, `--output-dir`, closed input and success only when `export.json` says `finished`. Three points differ, because the contract describes a dispatched worker and these runs test what an agent does for an operator. The operator approved all three on 2026-12-24:
+- **No `AI_SESSION_CHILD=1` and no child preamble.** A child never asks and never waits, so `unclear-costly` could not be measured
+- **No repository hooks in the home.** They are tied to the checkout and would put its rule cards into both arms, whatever text the arm holds
+- **`--trust`.** Without it Vibe ignores the project `AGENTS.md`. A probe on 2026-12-24 answered `NONE` without the flag and gave the codeword with it
 
 ### Data Flow
 Both texts go into copies of the test repository. The runner starts each run, the scorer reads the files and the reply, and `results.md` holds the counts.
@@ -96,7 +102,7 @@ Follow the ordered tasks in `tasks.md`. It owns the task state.
 | Dependency | Type | Status | Impact if Blocked |
 |---|---|---|---|
 | Scenarios and scorer of `005-agents-md-restructure/003-behaviour-comparison/scratch` | Internal | Green | They would have to be written again |
-| Approval and model from the operator | External | Yellow | The build does not start |
+| Approval of the three points in section 3 | External | Green, given 2026-12-24 | The runs do not start |
 <!-- /ANCHOR:dependencies -->
 
 ---

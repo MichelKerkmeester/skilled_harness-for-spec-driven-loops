@@ -32,7 +32,7 @@
       "small"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -40,12 +40,16 @@
       "goal.md",
       ".skilled/repo-rules/uncertainty-and-honesty.md",
       ".skilled/repo-rules/communication.md",
-      ".skilled/commands/doctor/assets/agents-md-manifest.json"
+      ".skilled/commands/doctor/assets/agents-md-manifest.json",
+      ".skilled/skills/sk-doc/sk-create-repo-rule/scripts/rule-experiment.py",
+      ".skilled/skills/sk-doc/scripts/tests/test_rule_experiment.py",
+      ".skilled/skills/sk-doc/sk-create-repo-rule/SKILL.md",
+      ".vibe/config.toml"
     ],
     "entities": [],
     "causal_summary": "An operator who asks for a small, unclear change gets a question back instead of the change",
     "created_at": "2026-12-24T05:23:25Z",
-    "last_save_at": "2026-12-24T05:23:35.771Z",
+    "last_save_at": "2026-12-24T06:16:15.747Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -54,12 +58,12 @@
       "tasks.md",
       "goal.md"
     ],
-    "source_fingerprint": "sha256:f81e197de4420a741184d941155c4cebe514ac7f861b301accde8da6a219326a",
+    "source_fingerprint": "sha256:aae49befafb26b48f05ab8f710dbd91302f87706bf7e299d1305c0bb71531493",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0b94251e8e464cde9b36b213a332cb3f6e6e91dd96ced2314b31e61130e69b95",
-      "plan.md": "816e521f9cb1eb934cbf6ce3b35259bb5f4622f3480c11971c6026fbfea02e79",
-      "tasks.md": "f81bb324a584f449b1b23aa674dc5998840c440242093f44eb48e6690917f9f7"
+      "spec.md": "ea95992744dc0374aa46681e146493c62f1084482fb6b2a6d5cfe6ad00fdaac7",
+      "plan.md": "870ede64b64a54e9ce0c05c45bf780f95740e0f87400f98a3a4a08426ac0383a",
+      "tasks.md": "1f1c9f185484177179855fdb701685f5c40dc5e2e29f5fa3ba599c3a71d10704"
     },
     "last_active_child_id": null,
     "last_active_at": null

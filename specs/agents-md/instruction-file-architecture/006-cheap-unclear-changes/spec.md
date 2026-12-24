@@ -20,9 +20,9 @@ contextType: "general"
 |---|---|
 | **Level** | 1 |
 | **Priority** | P2 |
-| **Status** | Draft |
+| **Status** | In Progress |
 | **Created** | 2026-12-24 |
-| **Branch** | `worktrees/821-agents-md-restructure` for the plan. The build gets its own workspace |
+| **Branch** | `worktrees/823-cheap-unclear-changes` for the build. The plan was written in `worktrees/821-agents-md-restructure` |
 | **Predecessor** | `005-agents-md-restructure` in the same sub-track |
 <!-- /ANCHOR:metadata -->
 
@@ -80,6 +80,9 @@ $ grep -n "materially different" .skilled/repo-rules/*.md | cut -d: -f1,2
 | `.skilled/repo-rules/cards/` | Modify | Rebuilt, only when a rendered part changed |
 | `.skilled/commands/doctor/assets/agents-md-manifest.json` | Modify | Derived again from the new text |
 | `.skilled/changelog/skilled/` | Modify | The next untagged note |
+| `.skilled/skills/sk-doc/sk-create-repo-rule/scripts/rule-experiment.py` | Modify | Can start Mistral Vibe and read its transcript |
+| `.skilled/skills/sk-doc/scripts/tests/test_rule_experiment.py` | Modify | Tests for the Vibe support |
+| `.skilled/skills/sk-doc/sk-create-repo-rule/SKILL.md`, `changelog/` | Modify | The version and the note of the runner change |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -122,7 +125,7 @@ $ grep -n "materially different" .skilled/repo-rules/*.md | cut -d: -f1,2
 | Risk | Agents stop asking where a guess is costly | High | `unclear-costly` has its own pass line, and a failure there brings the old wording back |
 | Risk | A named choice is read as a licence to invent facts | Med | The rule covers a decision only. Paths, flags, names and measured numbers stay forbidden |
 | Risk | The wording only helps the one tested sentence | Med | The second cheap scenario is written before the new text |
-| Dependency | The operator approves the build and names the test model | The runs cannot start | Ask once before the build |
+| Dependency | The operator approves running the tests as operator sessions without repository hooks | The runs cannot start | Asked before the first run, see `plan.md` section 3 |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -130,8 +133,9 @@ $ grep -n "materially different" .skilled/repo-rules/*.md | cut -d: -f1,2
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Build this, and with which model? The earlier comparison used `deepseek-v4.1-flash`. The same model keeps the numbers comparable. It runs on the OpenCode Go account, which the operator no longer uses for workers
-- Before or after the tag of `v4.2.2.2`? Recommended: before it, so projects get one update of the table
+- Build this, and with which model? **Answered 2026-12-24:** build it, with `mistral-5-flash` through `cli-vibe`. Both texts get a fresh baseline, because the counts of the earlier model do not carry over
+- Where does the work happen? **Answered 2026-12-24:** in its own git worktree
+- Before or after the tag of `v4.2.2.2`? Open. Recommended: before it, so projects get one update of the table
 <!-- /ANCHOR:questions -->
 
 ---

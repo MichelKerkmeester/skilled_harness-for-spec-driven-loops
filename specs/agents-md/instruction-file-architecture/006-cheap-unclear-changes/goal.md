@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "agents-md/instruction-file-architecture/006-cheap-unclear-changes"
     last_updated_at: "2026-12-24T05:23:25Z"
     last_updated_by: "claude-opus"
-    recent_action: "Planned the fix"
-    next_safe_action: "Ask the operator to approve the build and name the model"
+    recent_action: "Fixed the pass line and taught the runner to start Vibe"
+    next_safe_action: "Change the three passages and run the comparison"
     blockers: []
     key_files: []
     session_dedup:
@@ -73,12 +73,15 @@ and findings belong here.
 | Item | State | Evidence |
 |---|---|---|
 | Plan | Done | The operator chose "Plan a separate fix" on 2026-12-24 |
-| Build | Waiting | Not approved yet |
+| Build approval | Done | "Build, mistral-5-flash" and "Create a git worktree", 2026-12-24 |
+| Test setup | Done | Runner, scenarios and pass line committed before the first run |
+| Way of running | Approved | "Yes, run them this way", 2026-12-24: no worker flag, no repository hooks, `--trust` |
 
 ### Deviations and findings
 
 | Item | Note |
 |---|---|
 | A third passage | The earlier result named one reply rule. `communication.md` says the same and has to change too |
+| The model name in the Vibe journal | A run with `--model mistral-5-flash` records `deepseek-v4-1-flash-1017` under `agent_config`. The request itself names `mistral-5-flash`, checked with a local listener. Do not read the served model from that field |
 | The gap below 40% | The table asks below 40% without looking at the cost. A value nobody named easily falls there |
 <!-- /ANCHOR:log -->

@@ -31,9 +31,9 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Copy the inputs and the scorer of the earlier comparison and keep `unclear-cheap` and `unclear-costly` (`scratch/`). Verify: `test_score.py` exits 0.
-- [ ] T002 Add the second cheap scenario with one passing and one failing scorer case (`scratch/`). Verify: `test_score.py` exits 0 and fails when the new rule is removed.
-- [ ] T003 Commit the pass line before any scored run (`results.md`). Verify: the commit is older than the first record in `scratch/runs.jsonl`.
+- [x] T001 Copy the inputs and the scorer of the earlier comparison and keep `unclear-cheap` and `unclear-costly` (`scratch/`). Verify: `test_score.py` exits 0.
+- [x] T002 Add the second cheap scenario with one passing and one failing scorer case (`scratch/`). Verify: `test_score.py` exits 0 and fails when the new rule is removed.
+- [x] T003 Commit the pass line before any scored run (`results.md`). Verify: the commit is older than the first record in `scratch/runs.jsonl`.
 <!-- /ANCHOR:phase-1 -->
 
 ---
