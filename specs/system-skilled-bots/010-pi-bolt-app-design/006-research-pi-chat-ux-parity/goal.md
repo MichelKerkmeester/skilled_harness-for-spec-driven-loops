@@ -87,6 +87,7 @@ and findings belong here.
 | Improvement round and fresh review | Done, three rounds | Round 1: one P1. Round 2: one P0, one P1. Round 3, allowed by the operator: no P0, one P1 on the side panel that D9 drops. `research/review` holds all three |
 | Recolour to Orca | Done | 18 tests passed. Round 4 by a fresh Opus run: no P0, one P1 on the side panel that D9 drops, 59 of 64 pictures approved |
 | Private page | Done | 59 approved screens of 64 in the Orca colours, the other 5 listed apart |
+| Session 2026-12-24, fourth review | Done | research/review/round-4.md, page version 1798094450-fa76, landing still open |
 
 ### Deviations and findings
 

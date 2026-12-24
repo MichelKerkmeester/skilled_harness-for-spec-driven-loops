@@ -8,26 +8,26 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
-    last_updated_at: "2026-12-23T22:13:46Z"
+    last_updated_at: "2026-12-24T06:44:07Z"
     last_updated_by: "generate-context"
     recent_action: "A fresh Opus review approved the Orca colours and the page shows them"
-    next_safe_action: "Plan the build phases and show the operator their order"
+    next_safe_action: "Land branch 820 and plan the build phases"
     packet_purpose: "Purpose: The operator can see what a Pi-like chat would look like in our app and decide what to build."
     blockers: []
     key_files:
+      - "research/review/round-4.md"
       - "research/research.md"
-      - "research/follow-up/steering.md"
-      - "research/follow-up/short-secrets.md"
-      - "scratch/astra-prompts/3-improvement-not-run.txt"
+      - "pictures/index.md"
+      - "scratch/pi-chat-mock/theme.rs"
     session_dedup:
-      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      fingerprint: "sha256:4885fc6f6375ff3e9e4e9a594f97e9e66e9daa07e92df1d2daa2bc914f984aca"
       session_id: "scaffold-006-research-pi-chat-ux-parity"
       parent_session_id: null
     session_ref:
       runtime: "claude"
-      sessionId: "170c3009-e77f-4830-8049-42e5bbf046e1"
+      sessionId: "6df2b74e-6d0d-42d2-a1b0-48d866369b25"
       workspace: "/Volumes/ExternalSSD/worktrees/skilled/820-pi-chat-ux-parity"
-      savedAt: "2026-12-23T22:13:46Z"
+      savedAt: "2026-12-24T06:44:07Z"
       locatorKind: "transcript_path"
       version: 1
     completion_pct: 100
