@@ -894,7 +894,7 @@ workflow:
       on_parallel_dispatch:
         agents:
         - { name: "implementation_agent", focus: "Core implementation tasks from tasks.md" }
-        - { name: "test_agent", focus: "Test implementation and validation" }
+        - { name: "test_author_agent", focus: "Write the tests named in tasks.md. Do not run them. List each command in tasks.md as TEST-DEBT: <command> | <what it covers>" }
         warning: "Development tasks may have dependencies - verify task order"
       fallback: "Proceed with activities below"
     activities:
@@ -955,7 +955,7 @@ workflow:
       use: present_options_to_user
       options:
       - { label: "Review Code", description: "Show code changes" }
-      - { label: "Run Tests", description: "Execute test suite" }
+      - { label: "Run Tests", description: "Run the test stage once, through .skilled/bin/heavy-run" }
       - { label: "Continue", description: "Proceed to completion" }
 
   step_11_acceptance_verify:
@@ -1016,7 +1016,7 @@ workflow:
     activities:
     - Verify all tasks completed
     - Check implemented features match specification
-    - Validate tests pass and coverage meets requirements
+    - "Run every TEST-DEBT command once through .skilled/bin/heavy-run, after the last implementation task, and validate that they pass and coverage meets requirements"
     - Confirm implementation follows technical plan
     - Generate implementation-summary.md
     - Update all task status to completed

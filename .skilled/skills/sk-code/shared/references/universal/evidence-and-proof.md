@@ -10,9 +10,11 @@ trigger_phrases:
   - "final-state proof"
   - "verify before claiming done"
   - "what only the operator can verify"
+  - "implement first test once"
+  - "test debt"
 importance_tier: important
 contextType: implementation
-version: 1.2.2.0
+version: 1.3.0.0
 ---
 
 # Evidence and proof
@@ -37,6 +39,7 @@ carries its receipt, or is explicitly labeled as inferred.**
 - A tool, sub-agent, or reviewer reports success or a finding and you are about to act on it.
 - About to write a completion summary, or tick anything off as done.
 - You are closing out a turn.
+- About to start a test suite, build or benchmark.
 
 ---
 
@@ -116,8 +119,8 @@ instead.
 
 "No regressions" is a comparison, and a comparison needs a before.
 
-1. Capture the real starting numbers, pass/fail counts, timings, sizes, before
-   changing anything.
+1. Take the real starting numbers, pass/fail counts, timings, sizes, from the last green
+   CI or recorded run. Capture them yourself before changing anything only when none exists.
 2. Re-run the **whole** gate afterwards, not the subset you were iterating on.
 3. Report the delta, including the parts that did not move.
 
@@ -209,7 +212,43 @@ after you, and is any of it outside the frozen scope.
 
 ---
 
-## 13. SELF-CHECK
+## 13. TEST TIMING
+
+**Implement first, then test once.** Suites started side by side by several sessions overload
+the machine, and time-limited tests then fail on good code.
+
+1. **Implement first.** Finish every planned implementation task before running a test suite.
+   Until then, check work by reading the diff and by a syntax check or typecheck of the
+   changed files.
+2. **One test stage.** After the last implementation task, run the suites of all changed
+   packages once, on the combined result. Fix the failures together, rerun only the failed
+   files, then finish with one full run. A full run that already passed on this exact state
+   counts and is not repeated.
+3. **One heavy run at a time.** Start every suite, full build, benchmark and screenshot run
+   with `.skilled/bin/heavy-run run -- <command>`. It queues all sessions on the machine.
+   `heavy-run status` shows who holds the slot. Vitest on one to five named test files is a
+   targeted check and needs no lock.
+4. **Workers do not run suites.** A dispatched agent, loop iteration, reviewer or lineage
+   writes or reads code and lists the tests it owes. The session that owns the work runs the
+   test stage.
+5. **Keep the debt visible.** Record each postponed test as
+   `TEST-DEBT: <command> | <what it covers>` in the packet's `tasks.md`, or in the reply when
+   there is no packet. Report the work as "implemented, not yet tested" until every line has
+   passed.
+6. **Early checks.** One targeted check of at most two minutes may run early, through
+   `heavy-run`, when the next step is hard to reverse, when later tasks build on a contract
+   nobody has exercised, when a bug must be reproduced before it can be fixed, or when the
+   operator asks for it. The negative control in §5 is such a check.
+7. **Failures under load.** Rerun a timed-out test once, alone, through `heavy-run`. If it
+   passes, record it as load-sensitive. If it fails, treat it as real.
+8. **What the debt blocks.** A completion claim, a merge to the main branch, a push to it, a
+   release and an install. It does not block the next implementation task or a commit on a
+   work branch. One merge may come first: a local merge whose result is tested before it is
+   pushed.
+
+---
+
+## 14. SELF-CHECK
 
 - [ ] Every load-bearing sentence is marked OBSERVED, DERIVED, or INFERRED.
 - [ ] I read the output and exit status of every command I am citing.
@@ -225,3 +264,4 @@ after you, and is any of it outside the frozen scope.
 - [ ] Every sub-agent, reviewer or tool finding I acted on was confirmed against the real symptom first.
 - [ ] The proof plan existed before the first edit, and it passed from the final state with the scoped diff clean of residue.
 - [ ] I reread the request, and every outcome it asks for is met or named as not done.
+- [ ] Suites ran once, after the last implementation task and through `heavy-run`, or each owed one is listed as TEST-DEBT.

@@ -12,7 +12,7 @@ trigger_phrases:
   - "reconcile primary checkout after worktree push"
 importance_tier: normal
 contextType: implementation
-version: 1.7.7.0
+version: 1.8.0.0
 ---
 
 # Git Finish - Detailed Workflow Reference
@@ -53,7 +53,8 @@ This workflow assumes any branch already came from the numbered-worktree naming 
 5. Clean up worktree if appropriate
 
 **Key Principles**:
-- **Test gate**: Tests must pass before any integration option is presented; a failing suite blocks until the user explicitly overrides
+- **Test gate**: Tests must pass before anything is pushed; a failing suite blocks until the user explicitly overrides
+- **One test run**: Run the owed suites once, on the merged result. Do not test before and after the same merge
 - **Structured choices**: Always present same 4 options
 - **Safe execution**: Verify before destructive operations
 - **Clean state**: Remove worktrees and temp branches appropriately
@@ -69,9 +70,16 @@ This workflow assumes any branch already came from the numbered-worktree naming 
 
 **Actions**:
 
+Decide first whether a run is owed here:
+
+- **A full run already passed on this exact commit**: it counts. Continue to Step 2.
+- **The base branch has commits this branch lacks** (`git log --oneline HEAD..<base-branch>` prints a line): a local merge gives a new state, so a run now would be repeated. Continue to Step 2 and say that the tests are still owed. Option 1 runs them on the merged result. For Option 2, run them here before the push.
+- **Otherwise**: run the tests now. The merged result equals this branch, so the run also counts after the merge.
+
 1. **Detect test command**:
 ```bash
-# Auto-detect based on project type
+# Auto-detect based on project type. In a repository that has .skilled/bin/heavy-run,
+# start the command with ".skilled/bin/heavy-run run --"
 if [ -f package.json ]; then npm test; fi     # Node.js
 if [ -f Cargo.toml ]; then cargo test; fi     # Rust
 if [ -f pytest.ini ] || [ -f pyproject.toml ]; then pytest; fi  # Python
@@ -99,7 +107,7 @@ Cannot proceed with merge/PR until tests pass.
 
 **Do not proceed to Step 2 with failing tests unless the user explicitly overrides.**
 
-**Validation**: `tests_verified`
+**Validation**: `tests_verified`, or `tests_owed_on_merged_result`
 
 ### Step 2: Determine Base Branch
 
@@ -168,7 +176,8 @@ git pull
 # 3. Merge feature branch
 git merge <feature-branch>
 
-# 4. Verify tests on merged result
+# 4. Test the merged result, through .skilled/bin/heavy-run when the repository has it.
+#    Skip this when Step 1 already tested a branch head that equals the merged result
 <test-command>
 
 # 5. If tests pass, delete feature branch
@@ -179,7 +188,7 @@ else
 fi
 ```
 
-**Note**: Post-merge test run is a safety verification only. The Step 1 test gate ensures the feature branch is already tested, so merge should be safe. This catches integration issues only (e.g., conflicts with recent main changes).
+**Note**: This is the one test run of a merge that brings two states together. Push nothing until it passes. The merge is still local, so a red result can be repaired or undone.
 
 **Then**: Proceed to Step 5 (Cleanup Worktree)
 
@@ -1107,14 +1116,14 @@ Which option? (1-3)
 ### Quality Gates
 
 **Before presenting options (Step 3)**:
-- All tests must pass
+- All tests must pass, or the user is told they are still owed on the merged result
 - Base branch must be determined
 - User must be informed of current state
 
 **Before merge (Option 1)**:
 - Base branch must be up to date
 - No merge conflicts
-- Tests must pass after merge
+- Tests must pass on the merged result, in one run
 
 **Before PR (Option 2)**:
 - Branch must be pushed successfully

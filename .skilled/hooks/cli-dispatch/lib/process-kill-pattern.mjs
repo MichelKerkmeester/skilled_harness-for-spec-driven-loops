@@ -22,7 +22,7 @@
 export const PROCESS_KILL_PATTERN_GUARD = 'process-kill-guard';
 export const PROCESS_KILL_PATTERN_RULE_ID = 'process-kill-pattern';
 
-const MAX_SHELL_NESTING = 4;
+export const MAX_SHELL_NESTING = 4;
 
 // Programs that many sessions run at once, or that hold every terminal, so killing one by name
 // stops them all.
@@ -56,7 +56,7 @@ const NO_OPTIONS = new Set();
 const SHELL_KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '!', '{']);
 // Words that close a compound command. A pipe after one still carries the output of its body.
 const SHELL_CLOSERS = new Set(['}', 'done', 'fi', 'esac']);
-const SCRIPT_SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh', 'fish']);
+export const SCRIPT_SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh', 'fish']);
 
 const PKILL_VALUE_OPTIONS = new Set(['F', 'G', 'P', 'U', 'd', 'g', 't', 'u']);
 const KILLALL_VALUE_OPTIONS = new Set(['c', 'n', 'o', 't', 'u', 'y', 'Z']);
@@ -88,7 +88,7 @@ const VARIABLE_READ = /\$\{?(?:\([^)]*\))?[=~^#!+]*([A-Za-z_]\w*)/g;
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** The last segment of a path in lower case, since macOS finds `PKILL` as `pkill`. */
-function programName(word) {
+export function programName(word) {
   return word.split(/[\\/]/).pop().toLowerCase();
 }
 
@@ -138,7 +138,7 @@ function innerBodies(span) {
  * @param {string} text
  * @returns {Array<{words: Array<{text: string, bodies: string[]}>, piped: boolean}>}
  */
-function parseCommands(text) {
+export function parseCommands(text) {
   const commands = [];
   let words = [];
   let word = null;
@@ -267,7 +267,7 @@ function withEnvStringSplit(words) {
 }
 
 /** Split a parsed command into its wrappers, its program and the arguments without redirections. */
-function readCommand(command) {
+export function readCommand(command) {
   const words = withEnvStringSplit(command.words.map((word) => word.text));
   const index = programIndex(words);
   const args = [];
@@ -283,7 +283,7 @@ function readCommand(command) {
  * The text with every here-document body removed, unless a shell reads it. A body is data for
  * `cat` or `git commit`, so a rule text that names `pkill -f` in it is not a command.
  */
-function withoutHeredocBodies(text) {
+export function withoutHeredocBodies(text) {
   const lines = text.split('\n');
   const kept = [];
   // A quote can span lines, and a `<<` inside one opens no here-document.

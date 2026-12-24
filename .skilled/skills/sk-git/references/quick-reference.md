@@ -9,7 +9,7 @@ trigger_phrases:
   - "essential git commands"
 importance_tier: normal
 contextType: general
-version: 1.1.3.0
+version: 1.1.4.0
 ---
 
 # Git Workflows - Quick Reference
@@ -189,7 +189,7 @@ git worktree remove .worktrees/{NNN}-<name>
 
 ### 5-Step Workflow
 
-1. **Verify tests** - Must pass (blocking gate)
+1. **Verify tests** - Run once, on the state you integrate; must pass before a push
 2. **Determine base** - Usually `main` or `master`
 3. **Present options** - 4 structured choices
 4. **Execute choice** - Merge, PR, keep, or discard

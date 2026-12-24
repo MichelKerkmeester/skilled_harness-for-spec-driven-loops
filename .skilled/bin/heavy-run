@@ -1,0 +1,422 @@
+#!/usr/bin/env python3
+# ───────────────────────────────────────────────────────────────
+# COMPONENT: Heavy Run Lock
+# ───────────────────────────────────────────────────────────────
+"""
+Run one heavy command at a time on this machine: a test suite, build, benchmark or render.
+
+Every session and repository shares one slot. Callers wait in order of arrival, and the time
+limit starts when the command starts, not while it waits.
+
+Usage:
+  heavy-run run [--limit MINUTES] [--] COMMAND [ARG...]
+  heavy-run status
+  heavy-run pause [MINUTES]
+  heavy-run resume
+
+Exit codes of `run`: the command's own code, 128 plus the signal that ended it, 124 when the
+time limit stopped it, 126 or 127 when it could not start and 2 for a usage error.
+
+Environment:
+  HEAVY_RUN_STATE    State folder. Default: ~/.local/share/heavy-run
+  HEAVY_RUN_ACTIVE   Set for the command, so a heavy-run inside it starts directly.
+  GITHUB_ACTIONS     When true, the command starts directly, because a CI job owns its machine.
+"""
+
+import errno
+import fcntl
+import json
+import os
+import shlex
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
+
+STATE = Path(os.environ.get('HEAVY_RUN_STATE') or Path.home() / '.local' / 'share' / 'heavy-run')
+LOCK_PATH = STATE / 'slot.lock'
+QUEUE_LOCK_PATH = STATE / 'queue.lock'
+HOLDER_PATH = STATE / 'holder.json'
+PAUSE_PATH = STATE / 'pause.json'
+TICKETS = STATE / 'tickets'
+
+ACTIVE_ENV = 'HEAVY_RUN_ACTIVE'
+DEFAULT_LIMIT_MINUTES = 45.0
+DEFAULT_PAUSE_MINUTES = 60.0
+GRACE_SECONDS = 10.0
+POLL_SECONDS = 0.25
+NOTICE_SECONDS = 60.0
+NICE_LEVEL = 10
+EXIT_USAGE = 2
+EXIT_TIMEOUT = 124
+STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+
+
+class Stopped(Exception):
+    """Raised in the main flow when a stop signal reaches the wrapper."""
+
+    def __init__(self, signum: int) -> None:
+        super().__init__(signum)
+        self.signum = signum
+
+
+# ───────────────────────────────────────────────────────────────
+# 2. STATE FILES
+# ───────────────────────────────────────────────────────────────
+
+
+def say(message: str) -> None:
+    """Write one line to stderr, so the command's stdout stays its own."""
+    print(f'heavy-run: {message}', file=sys.stderr, flush=True)
+
+
+def read_json(path: Path) -> Dict[str, Any]:
+    """Read a state file, or an empty dict when it is missing or half written."""
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def write_json(path: Path, data: Dict[str, Any]) -> None:
+    """Replace a state file in one step, so a reader never sees half of it."""
+    temporary = path.with_name(f'{path.name}.{os.getpid()}')
+    temporary.write_text(json.dumps(data), encoding='utf-8')
+    os.replace(temporary, path)
+
+
+def remove(path: Path) -> None:
+    """Delete a state file that may be gone already."""
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        pass
+
+
+def open_lock(path: Path) -> int:
+    """Open a lock file. Python keeps the descriptor out of child processes."""
+    return os.open(str(path), os.O_RDWR | os.O_CREAT, 0o600)
+
+
+def try_lock(descriptor: int) -> bool:
+    """Take an exclusive kernel lock without waiting."""
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError as error:
+        if error.errno in (errno.EAGAIN, errno.EWOULDBLOCK, errno.EACCES):
+            return False
+        raise
+
+
+def is_locked(path: Path) -> bool:
+    """True when a live process holds the lock on an existing file."""
+    try:
+        descriptor = os.open(str(path), os.O_RDWR)
+    except FileNotFoundError:
+        return False
+    try:
+        return not try_lock(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def live_tickets() -> List[Path]:
+    """Return the waiting tickets in order. The caller holds the queue lock."""
+    live = []
+    for ticket in sorted(TICKETS.iterdir()):
+        if is_locked(ticket):
+            live.append(ticket)
+        else:
+            remove(ticket)
+    return live
+
+
+def pause_left() -> float:
+    """Return the seconds left of a pause, or 0."""
+    until = read_json(PAUSE_PATH).get('until')
+    return max(0.0, until - time.time()) if isinstance(until, (int, float)) else 0.0
+
+
+def describe(record: Dict[str, Any], since: str) -> str:
+    """Name a command with its folder, its wrapper pid and how long it has run or waited."""
+    minutes = max(0.0, time.time() - float(record.get(since, time.time()))) / 60
+    return f"{record.get('command', '?')} in {record.get('cwd', '?')} (pid {record.get('pid', '?')}, {minutes:.0f} min)"
+
+
+# ───────────────────────────────────────────────────────────────
+# 3. PROCESS GROUPS
+# ───────────────────────────────────────────────────────────────
+
+
+def signal_group(group: int, signum: int) -> bool:
+    """Signal one process group. False when it has no members this user may signal."""
+    try:
+        os.killpg(group, signum)
+        return True
+    except (ProcessLookupError, PermissionError):
+        return False
+
+
+def stop_group(group: int, child: Optional['subprocess.Popen[bytes]'] = None) -> None:
+    """Ask a process group to stop and force it after the grace period."""
+    if not signal_group(group, signal.SIGTERM):
+        return
+    deadline = time.monotonic() + GRACE_SECONDS
+    while time.monotonic() < deadline:
+        # An exited child stays a member of its group until it is reaped.
+        if child is not None:
+            child.poll()
+        if not signal_group(group, 0):
+            return
+        time.sleep(0.05)
+    signal_group(group, signal.SIGKILL)
+
+
+def start_time(pid: int) -> str:
+    """Return when a process started, which tells a reused pid from the original."""
+    result = subprocess.run(
+        ['ps', '-o', 'lstart=', '-p', str(pid)],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False,
+        env={**os.environ, 'LC_ALL': 'C'},
+    )
+    return result.stdout.decode('utf-8', 'replace').strip()
+
+
+def stop_leftover() -> None:
+    """
+    Stop the command of a wrapper that was killed before it could clean up.
+
+    The caller holds the slot, so a holder record on disk belongs to a dead wrapper. Its command
+    would otherwise run beside the next one.
+    """
+    record = read_json(HOLDER_PATH)
+    group, started = record.get('group'), record.get('group_started')
+    if isinstance(group, int) and group > 1 and started and start_time(group) == started:
+        say(f"stopping a command whose heavy-run was killed: {describe(record, 'started')}")
+        stop_group(group)
+    remove(HOLDER_PATH)
+
+
+# ───────────────────────────────────────────────────────────────
+# 4. QUEUE
+# ───────────────────────────────────────────────────────────────
+
+
+def take_ticket(command: List[str]) -> Tuple[Path, int]:
+    """Join the queue. The ticket stays locked while its owner lives."""
+    queue = open_lock(QUEUE_LOCK_PATH)
+    try:
+        fcntl.flock(queue, fcntl.LOCK_EX)
+        ticket = TICKETS / f'{time.time_ns():020d}-{os.getpid()}'
+        descriptor = open_lock(ticket)
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        record = {'pid': os.getpid(), 'command': shlex.join(command), 'cwd': os.getcwd(), 'queued': time.time()}
+        os.write(descriptor, json.dumps(record).encode('utf-8'))
+        return ticket, descriptor
+    finally:
+        os.close(queue)
+
+
+def admit(ticket: Path, slot: int) -> Tuple[bool, int]:
+    """Take the slot when this ticket is first in line. Also return how many wait ahead of it."""
+    queue = open_lock(QUEUE_LOCK_PATH)
+    try:
+        fcntl.flock(queue, fcntl.LOCK_EX)
+        ahead = [name for name in live_tickets() if name.name < ticket.name]
+        return (not ahead and pause_left() == 0 and try_lock(slot)), len(ahead)
+    finally:
+        os.close(queue)
+
+
+def wait_for_slot(command: List[str]) -> int:
+    """Wait for the slot and return the descriptor that holds it."""
+    ticket, ticket_descriptor = take_ticket(command)
+    slot = open_lock(LOCK_PATH)
+    next_notice = 0.0
+    try:
+        while True:
+            is_admitted, ahead = admit(ticket, slot)
+            if is_admitted:
+                return slot
+            if time.monotonic() >= next_notice:
+                next_notice = time.monotonic() + NOTICE_SECONDS
+                if pause_left():
+                    reason = f'paused for {pause_left() / 60:.0f} more min, `heavy-run resume` ends it'
+                else:
+                    holder = read_json(HOLDER_PATH)
+                    reason = f"running now: {describe(holder, 'started')}" if holder else 'the slot is changing hands'
+                say(f'waiting, {ahead} ahead in the queue. {reason}')
+            time.sleep(POLL_SECONDS)
+    finally:
+        remove(ticket)
+        os.close(ticket_descriptor)
+
+
+# ───────────────────────────────────────────────────────────────
+# 5. COMMANDS
+# ───────────────────────────────────────────────────────────────
+
+
+def runs_directly() -> bool:
+    """True in CI and inside a command that holds the slot already."""
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        return True
+    marker = os.environ.get(ACTIVE_ENV)
+    # A marker can outlive its run in the environment of a detached process, so it counts only
+    # while the wrapper it names still holds the slot.
+    return bool(marker) and str(read_json(HOLDER_PATH).get('pid')) == marker and is_locked(LOCK_PATH)
+
+
+def start_failure(command: List[str], error: OSError) -> int:
+    """Report a command that could not start and return the shell's code for it."""
+    say(f'cannot run {command[0]}: {error.strerror}')
+    return 127 if isinstance(error, FileNotFoundError) else 126
+
+
+def raise_stopped(signum: int, _frame: Any) -> None:
+    """Turn a stop signal into an exception, so cleanup runs on every path."""
+    # A second signal must not interrupt the cleanup the first one started.
+    for number in STOP_SIGNALS:
+        signal.signal(number, signal.SIG_IGN)
+    raise Stopped(signum)
+
+
+def prepare_child() -> None:
+    """Lower the priority and restore the default signals the wrapper replaced."""
+    os.nice(NICE_LEVEL)
+    for number in STOP_SIGNALS:
+        signal.signal(number, signal.SIG_DFL)
+
+
+def run_holding_slot(command: List[str], limit_minutes: float) -> int:
+    """Run the command in its own session and stop whatever it leaves behind."""
+    stop_leftover()
+    environment = {**os.environ, ACTIVE_ENV: str(os.getpid())}
+    record = {'pid': os.getpid(), 'command': shlex.join(command), 'cwd': os.getcwd(), 'started': time.time()}
+    # The record exists before the command does, so a nested call finds its holder.
+    write_json(HOLDER_PATH, record)
+    child = None
+    try:
+        try:
+            child = subprocess.Popen(command, env=environment, start_new_session=True, preexec_fn=prepare_child)
+        except OSError as error:
+            return start_failure(command, error)
+        write_json(HOLDER_PATH, {**record, 'group': child.pid, 'group_started': start_time(child.pid)})
+        try:
+            code = child.wait(timeout=limit_minutes * 60)
+        except subprocess.TimeoutExpired:
+            say(f'stopped after the {limit_minutes:g} minute limit: {record["command"]}')
+            return EXIT_TIMEOUT
+        return 128 - code if code < 0 else code
+    finally:
+        if child is not None:
+            stop_group(child.pid, child)
+        remove(HOLDER_PATH)
+
+
+def run(command: List[str], limit_minutes: float) -> int:
+    """Run one command once the slot is free."""
+    if runs_directly():
+        try:
+            os.execvp(command[0], command)
+        except OSError as error:
+            return start_failure(command, error)
+    for number in STOP_SIGNALS:
+        signal.signal(number, raise_stopped)
+    try:
+        slot = wait_for_slot(command)
+        try:
+            return run_holding_slot(command, limit_minutes)
+        finally:
+            os.close(slot)
+    except Stopped as stopped:
+        return 128 + stopped.signum
+
+
+def status() -> int:
+    """Print the running command, the queue and a pause."""
+    if is_locked(LOCK_PATH):
+        print(f"running: {describe(read_json(HOLDER_PATH), 'started')}")
+    else:
+        print('running: nothing')
+    for ticket in sorted(TICKETS.iterdir()):
+        if is_locked(ticket):
+            print(f"waiting: {describe(read_json(ticket), 'queued')}")
+    if pause_left():
+        print(f'paused: {pause_left() / 60:.0f} min left')
+    return 0
+
+
+def pause(minutes: float) -> int:
+    """Hold back new runs. The running command continues."""
+    write_json(PAUSE_PATH, {'until': time.time() + minutes * 60})
+    print(f'paused for {minutes:g} min. A running command continues.')
+    return 0
+
+
+def resume() -> int:
+    """End a pause."""
+    remove(PAUSE_PATH)
+    print('resumed')
+    return 0
+
+
+# ───────────────────────────────────────────────────────────────
+# 6. ENTRYPOINT
+# ───────────────────────────────────────────────────────────────
+
+
+def usage_error(message: str) -> int:
+    """Report a wrong call."""
+    say(f'{message}. See heavy-run --help')
+    return EXIT_USAGE
+
+
+def parse_minutes(text: str) -> Optional[float]:
+    """Read a positive number of minutes, or None."""
+    try:
+        minutes = float(text)
+    except ValueError:
+        return None
+    return minutes if 0 < minutes < float('inf') else None
+
+
+def main(arguments: List[str]) -> int:
+    """Dispatch one subcommand."""
+    if not arguments or arguments[0] in ('-h', '--help'):
+        print((__doc__ or '').strip())
+        return 0 if arguments else EXIT_USAGE
+    action, rest = arguments[0], arguments[1:]
+    TICKETS.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if action == 'status' and not rest:
+        return status()
+    if action == 'resume' and not rest:
+        return resume()
+    if action == 'pause' and len(rest) <= 1:
+        minutes = parse_minutes(rest[0]) if rest else DEFAULT_PAUSE_MINUTES
+        return usage_error('pause needs a positive number of minutes') if minutes is None else pause(minutes)
+    if action != 'run':
+        return usage_error(f'unknown command: {" ".join(arguments)}')
+    limit: Optional[float] = DEFAULT_LIMIT_MINUTES
+    if rest and rest[0] == '--limit':
+        limit = parse_minutes(rest[1]) if len(rest) > 1 else None
+        rest = rest[2:]
+    if limit is None:
+        return usage_error('--limit needs a positive number of minutes')
+    if rest and rest[0] == '--':
+        rest = rest[1:]
+    if not rest or rest[0].startswith('-'):
+        return usage_error('run needs a command')
+    return run(rest, limit)
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

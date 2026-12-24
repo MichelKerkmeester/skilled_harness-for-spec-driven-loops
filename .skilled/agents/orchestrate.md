@@ -389,6 +389,8 @@ Conditional Branching and an Example Decomposition: `orchestrator-dispatch.md` �
 
 A RETURN with no `Quality Gate` field is a Missing Deliverable under the Rejection Criteria. The field is the quality runner's verdict and `@review`'s is the review gate: keep the two apart in synthesis.
 
+@code runs no suites. Collect the `Test Debt` lines of every RETURN, run each command once through `.skilled/bin/heavy-run` after the last implementation task, and report the work as implemented, not yet tested until all pass. When you are a dispatched worker yourself, pass the lines on to your caller.
+
 Verification actions before accepting output (file existence, spot-check, cross-reference, path validation, evidence audit): `orchestrator-dispatch.md` §7.
 
 ### ❌ Rejection Criteria (MUST reject if ANY detected)

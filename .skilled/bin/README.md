@@ -69,6 +69,7 @@ bin/
 +-- fsmonitor-daemon-reaper.sh     # Report and end git fsmonitor daemons by the worktree each watches
 +-- worktree-guard.sh              # SessionStart detect-and-warn on shared main; starts the throttled numbered-worktree sweep
 +-- worktree-status.sh             # Reports worktree, branch and sync state
++-- heavy-run                      # Machine-wide lock: one test suite, build, benchmark or render at a time
 +-- git-sync.sh                    # Autosync helper for the git continuous-integration workflow
 +-- ci-report.cjs                  # Reports the GitHub runs of a pushed commit within a time bound
 +-- git-live-follow.sh             # Live-follow watcher for the same workflow
@@ -89,7 +90,7 @@ bin/
 +-- compiled-route-sync.cjs        # Publication tool: trace, stage, verify, swap, finalize or revert
 +-- check-no-spec-imports.cjs      # Proves nothing here reaches into the spec tree at runtime
 +-- compiled-routing-*.vitest.ts   # Routing foundation and flag-propagation suites
-+-- tests/                         # node:test suite for the publication lifecycle
++-- tests/                         # node:test suites, the publication lifecycle and the heavy-run lock among them
 +-- lib/                           # Shared IPC bridge and routing library
 `-- README.md
 ```
@@ -167,6 +168,7 @@ Main flow:
 | `node .skilled/bin/compiled-route-guard.cjs [--warn-only] [--json]` | CLI | Fail when a hub's serving manifest no longer matches its inputs, when the runtime and its authored source disagree, or when the authored manifest is missing. The stale-manifest, authored-drift and authored-missing failures name the manifest to copy or restore, while an invalid or missing runtime manifest and routing inputs that do not compile are reported without a manifest path. `--warn-only` reports the same failures but exits 0. |
 | `node .skilled/bin/compiled-route-sync.cjs [--check] [--verify] [--finalize <path>] [--revert <path>]` | CLI | Trace the authored closure, publish it atomically, and finalize or revert the retained rollback. The build stops with one line naming the folder to restore when the authored source is missing. `--check` does the same, except in a recognized host repository, where it prints a skip line and returns without checking for the authored source. |
 | `node .skilled/bin/compiled-route-manifest.cjs <command>` | CLI | Mint, refresh or inspect a hub activation manifest through the library in `lib/`. |
+| `.skilled/bin/heavy-run run [--limit MINUTES] -- <command>` | CLI | Run one test suite, build, benchmark or render at a time on this machine. Every session and repository shares one slot and waits in order of arrival. The command gets low CPU priority and a 45-minute limit that starts when it starts. A timeout exits 124 after stopping only its own process group. A nested call and a GitHub Actions job start directly. `status` shows the holder and the queue, `pause [MINUTES]` holds new starts for 60 minutes by default and `resume` ends a pause. State sits in `~/.local/share/heavy-run`, or in `HEAVY_RUN_STATE`. |
 | `node .skilled/bin/check-no-spec-imports.cjs` | CLI | Prove no file here reaches into the spec tree at runtime. |
 | `node .skilled/bin/check-agent-mirror-sync.cjs [--all]` | CLI | Blocks agent edits that desync the runtime mirrors. Run by both pre-commit hooks and the agent-mirror-sync CI workflow. |
 | `node .skilled/bin/sync-agent-roster.cjs [--check]` | CLI | Write mode rewrites the generated roster blocks in `.skilled/agents/orchestrate.md` and `.skilled/agents/README.txt` from `agent-registry.json`. `--check` writes nothing and exits 1 when a block or the agents directory disagrees with the registry, when an agent file cites a skill path that is not on disk, or when an agent file lacks or misorders a section the agent template lists as required and the registry records no exception for it. Run by the agent-mirror-sync CI workflow. |

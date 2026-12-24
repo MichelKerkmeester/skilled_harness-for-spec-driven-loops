@@ -68,6 +68,7 @@ Two switches silence a concern: the master `SYSTEM_HOOKS_DISABLED` and the conce
 | `hook-install` | `SYSTEM_HOOK_INSTALL_DISABLED` | none | enabled | cleanup / check | wired |
 | `git-commit-hooks` | `SYSTEM_GIT_COMMIT_HOOKS_DISABLED` | none | enabled | deny | wired |
 | `session-handover` | `SYSTEM_SESSION_HANDOVER_DISABLED` | `SYSTEM_IN_SESSION_HANDOVER_DISABLED` and the same second spelling of each enable switch, read only while the main switch is unset or blank | on for Claude Code, OpenCode and Pi and off elsewhere, set with `SYSTEM_SESSION_HANDOVER_ENABLED`, per runtime with `SYSTEM_SESSION_HANDOVER_<RUNTIME>_ENABLED` | inject / arm | wired |
+| `heavy-run-guard` | `SYSTEM_HEAVY_RUN_GUARD_DISABLED` | none | off, set with `SYSTEM_HEAVY_RUN_GUARD_ENABLED` | deny | wired |
 
 The switch name follows the concern key, not the folder it sits in.
 
@@ -75,6 +76,7 @@ The switch name follows the concern key, not the folder it sits in.
 |---|---|
 | `dispatch` | `cli-dispatch/` |
 | `dispatch-guard` | `cli-dispatch/` |
+| `heavy-run-guard` | `cli-dispatch/` |
 | `task-dispatch` | `subagent-dispatch-guard/` |
 | `completion` | `completion-evidence/` |
 | `codex-watchdog` | `codex-global-hooks-check/` |

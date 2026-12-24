@@ -6,7 +6,7 @@ trigger_phrases:
   - "four integration options"
   - "discard failed experiment branch"
   - "create github release tag"
-version: 1.0.0.0
+version: 1.0.1.0
 ---
 
 # Finish and integration workflows
@@ -23,7 +23,7 @@ Under the continuous-integration model, a launch-wrapper session's commits are a
 
 ### Test Gate and the Four Options
 
-Tests must pass before the AI presents any integration choice; a failing test suite blocks progress until the user explicitly overrides. The four options presented, always in the same form, are: merge back to the base branch locally, push and create a pull request, keep the branch as-is, or discard the work. Discard requires the user to type the exact word `discard` after a warning listing every commit that would be permanently deleted — any other input cancels the discard.
+The owed suites run once, on the state that will be integrated, and nothing is pushed until they pass; a failing test suite blocks progress until the user explicitly overrides. A full run that already passed on the exact commit counts. When the base branch has commits the branch lacks, a local merge postpones the run to the merged result. The four options presented, always in the same form, are: merge back to the base branch locally, push and create a pull request, keep the branch as-is, or discard the work. Discard requires the user to type the exact word `discard` after a warning listing every commit that would be permanently deleted — any other input cancels the discard.
 
 ### Worktree Cleanup Rules
 

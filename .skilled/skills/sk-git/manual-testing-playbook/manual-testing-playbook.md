@@ -1,7 +1,7 @@
 ---
 title: "sk-git: Manual Testing Playbook"
 description: "Operator-facing reference combining the manual testing directory, integrated review and orchestration guidance, execution expectations, and per-feature validation files for the sk-git skill."
-version: 1.5.8.0
+version: 1.5.9.0
 ---
 
 # sk-git: Manual Testing Playbook
@@ -419,7 +419,7 @@ Verify finished work can be merged locally only after tests pass and base branch
 
 Prompt: `Merge the ready feature branch into main only after tests pass, then clean up and report merge evidence.`
 
-Expected signals: Tests pass before and after merge. Merge succeeds without conflicts. Branch cleanup happens only after success.
+Expected signals: Tests pass once, on the merged result, before any push. Merge succeeds without conflicts. Branch cleanup happens only after success.
 
 #### Test Execution
 

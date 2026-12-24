@@ -10,8 +10,8 @@
 
 1. **READ FIRST** — Never edit a file without reading it first. Understand context before modifying.
 2. **SCOPE LOCK** — Only modify files explicitly in scope. **NO** "cleaning up" or "improving" adjacent code. Scope in `spec.md` is FROZEN.
-3. **VERIFY** — Syntax checks and tests **MUST** pass before claiming completion. **NO** blind commits.
-4. **HALT** — Stop immediately where the §2 Confidence Thresholds say to ask, if line numbers don't match, or if tests fail. A failing check may be repaired, but progress and completion stay blocked until the authoritative gate passes.
+3. **VERIFY** — Syntax checks and tests **MUST** pass before claiming completion. Tests run once, in one stage after implementation, per [`evidence-and-proof.md`](.skilled/skills/sk-code/shared/references/universal/evidence-and-proof.md) §13. Until then the status is "implemented, not yet tested". **NO** blind commits.
+4. **HALT** — Stop immediately where the §2 Confidence Thresholds say to ask, if line numbers don't match, or if tests fail in the test stage. A failing check may be repaired, but completion, merge and release stay blocked until the authoritative gate passes.
 
 **The Iron Law:** NO completion claims without running stack-appropriate verification.
 
@@ -147,11 +147,11 @@ These five bind unconditionally, even on a read-only turn where no rule file loa
 | **Observed command evidence** | A command is evidence only once its output AND exit status are read. Exit status alone has been wrong in both directions. |
 | **Finding = hypothesis** | A sub-agent's "COMPLETE" and a reviewer's "P0" are claims about themselves until something you ran confirms them. |
 | **Your own read is also one lens** | A judgment answered from your own reading alone is the same single-lens claim. Ground it, or say it is judgment and what would change it. |
-| **Baseline before "no regressions"** | Capture the starting numbers, rerun the WHOLE gate, report the delta. |
+| **Baseline before "no regressions"** | Take the starting numbers from the last green CI or recorded run, and run a new baseline only when none exists. Run the WHOLE gate once in the test stage and report the delta. |
 
 #### COMPLETION VERIFICATION RULE [HARD] BLOCK
 Trigger: before you say anything is done, complete, fixed or working.
-1. Rerun every check that proves it from the final state, the authoritative workspace gate included. Read the output and the exit status.
+1. In the test stage, run every check that proves it from the final state, the authoritative workspace gate included. Start suites and builds with `.skilled/bin/heavy-run run --`. Read the output and the exit status. A run on this exact state counts and is not repeated.
 2. Confirm each required artifact at its exact path and format. Read the scoped diff: no unrelated file changed, no temporary output of yours left behind.
 3. Reread the request and its amendments. Name each outcome that is not done.
 4. **Only with a bound spec folder:** run `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh <spec-folder> --strict` and require an explicit `RESULT: PASSED`. Mark the checklist in `tasks.md`, and from Level 2 every row of `acceptance-criteria.md`, with evidence. Make `spec.md`, the evidence rows, the continuity fields and `implementation-summary.md` state the same status. The traps and exit taxonomy are `system-spec-kit/references/validation/validation-rules.md` §1 and §14.

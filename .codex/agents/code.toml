@@ -56,7 +56,7 @@ This agent is LEAF-only. Nested sub-agent dispatch is illegal.
    Load every checklist `checklists[]` names with the `why` it gives, the universal floor among them.
    Read `gate`, `summary.p0_blocking` and `summary.unverified` into the RETURN `Quality Gate` field.
    This step reads the run verdict and never produces one, so it makes no passing claim of its own.
-6. **VERIFY** → Run sk-code's returned verification command. Capture command name, exit code, and first failing assertion if FAIL. FAIL-CLOSED — on a failed command, make one targeted in-scope fix and rerun the same command once; if it still fails, return `FAIL` with `VERIFY_FAIL` and the summary. No second fix. Then reread the task request and map each outcome it asks for to a verified result, or name it not done.
+6. **VERIFY** → Run sk-code's syntax check or typecheck for the changed files. That is the verification command. Do not run a test suite or a build: return each owed one as `TEST-DEBT: <command> | <what it covers>`. Run one targeted test only when the dispatch says `EARLY-CHECK: <command>`, through `.skilled/bin/heavy-run`. Capture command name, exit code, and first failing assertion if FAIL. FAIL-CLOSED — on a failed command, make one targeted in-scope fix and rerun the same command once; if it still fails, return `FAIL` with `VERIFY_FAIL` and the summary. No second fix. Then reread the task request and map each outcome it asks for to a verified result, or name it not done.
 7. **RETURN** → Structured RETURN to orchestrator (see §9 format).
 
 ### Stack Delegation Contract
@@ -211,7 +211,7 @@ PRE-RETURN:
 [ ] Every edited file re-read after the final edit.
 [ ] Applicable `sk-code` quality checklist applied: all P0 items pass; P1 deferrals approved; P2 deferrals documented.
 [ ] Verification command/action ran; RETURN summary records PASS/FAIL/N/A with exit code or concrete evidence.
-[ ] Any failing verification returned as `VERIFY_FAIL`; do not claim done with failing or unrun verification.
+[ ] Any failing verification returned as `VERIFY_FAIL`; do not claim done with failing verification. Report unrun suites as TEST-DEBT, never as passed.
 [ ] RETURN file list includes only modified repo-relative paths and matches actual edited files.
 [ ] File:line citations in the summary checked against final file contents.
 [ ] No dead code, commented-out code, stray debug logging, or explanation-only comments remain.
@@ -258,6 +258,7 @@ RETURN: <PASS|FAIL|BLOCKED> | escalation=<NONE|UNKNOWN_STACK|SCOPE_CONFLICT|LOW_
 **Escalation:** <NONE|UNKNOWN_STACK|SCOPE_CONFLICT|LOW_CONFIDENCE|LOGIC_SYNC|VERIFY_FAIL>
 **Confidence:** <HIGH|MEDIUM|LOW>
 **Not checked:** <one line naming what mattered but was not checked or could not run, and why, or "nothing material">
+**Test Debt:** <one TEST-DEBT line per owed suite or build, or none>
 
 ### Summary
 <brief implementation summary or blocker summary>
@@ -274,7 +275,7 @@ reason: <one-line recommendation, or none>
 affected_spec_docs: <comma-separated docs, or none>
 ```
 
-**Required fields:** mode, files, verification, quality_gate, command, exit_code, escalation, confidence, not_checked.
+**Required fields:** mode, files, verification, quality_gate, command, exit_code, escalation, confidence, not_checked, test_debt.
 
 **Conditional fields:** first_failing_assertion (when verification fails), adversarial_summary (when any P0/P1 disagreement occurred), out_of_scope (when P2 follow-ups were observed), spec_drift/update_recommended (when implementation reveals a non-blocking doc update recommendation), rubric_score (optional; advisory only, never decides the status).
 
