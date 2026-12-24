@@ -14,7 +14,8 @@ use std::ops::Range;
 use crate::ids::{BotId, EpochMs, ItemId};
 use crate::model::{parse_utc, InboxItem, RunEntry, StepCut, StepRecord, TimelineEntry};
 use crate::text::markdown::MdLine;
-use crate::text::{count, plain_output};
+use crate::text::plain_output;
+use crate::text::words::cut_words;
 
 use super::messages::FollowEnd;
 use super::{bot_working, shown_bot, shown_timeline, waiting_items, State};
@@ -25,9 +26,6 @@ use super::{bot_working, shown_bot, shown_timeline, waiting_items, State};
 
 /// The most steps the store keeps. An older one leaves when a new one comes.
 pub const STEPS_KEPT: usize = 2_000;
-
-/// What stands under the live lines of a command that printed more than they show.
-pub(crate) const MORE_CAME: &str = "(more output came)";
 
 /// The steps of one bot's run, read by the follow worker.
 ///
@@ -606,19 +604,8 @@ pub fn step_text(step: &RunStep) -> String {
 
 /// A text with a line that says what was cut, at the place it was cut from.
 fn with_cut_note(text: &str, cut: Option<&StepCut>) -> String {
-    let note = match cut {
-        Some(cut) if cut.by_cli => "(The CLI cut this output)".to_string(),
-        Some(cut) if cut.more => MORE_CAME.to_string(),
-        Some(cut) if cut.lines > 0 => {
-            format!("(middle cut, {})", count(cut.lines, "line", "lines"))
-        }
-        Some(cut) if cut.chars > 0 => {
-            format!(
-                "(middle cut, {})",
-                count(cut.chars, "character", "characters")
-            )
-        }
-        _ => return text.to_string(),
+    let Some(note) = cut.and_then(cut_words) else {
+        return text.to_string();
     };
     let mut lines: Vec<&str> = text.trim_end().split('\n').collect();
     let at = cut.map_or(0, |cut| cut.at).min(lines.len());
@@ -802,6 +789,7 @@ fn cleaned(mut record: StepRecord) -> StepRecord {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::text::words::MORE_CAME;
 
     /// A store that read these lines.
     fn store(lines: &str) -> StepStore {
@@ -928,7 +916,7 @@ mod tests {
         assert_eq!(step.record.output.as_deref(), Some("one\ntwo"));
         assert_eq!(step.record.text, None);
         assert_eq!(step.since, Some(1_795_641_124_000));
-        assert_eq!(step_text(step), "npm test\none\ntwo\n(more output came)");
+        assert_eq!(step_text(step), format!("npm test\none\ntwo\n{MORE_CAME}"));
 
         let result = r#"{"seq":6,"type":"tool","id":"c1","state":"ok","output":"one\ntwo\nthree"}"#;
         let whole = store(&format!("{pieces}\n{result}"));
@@ -939,6 +927,25 @@ mod tests {
             r#"{"seq":6,"type":"tool","id":"c1","state":"ended","why":"the run ended first"}"#;
         let ended = store(&format!("{pieces}\n{ended}"));
         assert_eq!(ended.steps[0].record.output.as_deref(), Some("one\ntwo"));
+    }
+
+    /// The copied text words a cut with the one wording, at the place the cut stands.
+    #[test]
+    fn a_cut_in_the_copied_text_uses_the_one_wording() {
+        let store = store(
+            r#"{"seq":1,"type":"tool","id":"a","kind":"command","title":"make","output":"one\ntwo","cut":{"at":1,"lines":9,"chars":90}}"#,
+        );
+        let cut = StepCut {
+            at: 1,
+            lines: 9,
+            chars: 90,
+            ..StepCut::default()
+        };
+        let note = cut_words(&cut).expect("a cut out of the middle words itself");
+        assert_eq!(
+            step_text(&store.steps[0]),
+            format!("make\none\n{note}\ntwo")
+        );
     }
 
     /// A new body without a cut is whole, so the cut of the body before it goes.

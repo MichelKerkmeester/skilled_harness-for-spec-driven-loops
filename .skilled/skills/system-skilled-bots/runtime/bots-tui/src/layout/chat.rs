@@ -31,7 +31,7 @@ use crate::state::{
     local_day, page_item_at, page_items, page_schedule, page_unread, working_run, ChatFailed,
     ChatMode, NoticeKey, Overlay, PageItem, PaneState, Source, State, StatusLine, Zone,
 };
-use crate::style::metrics::{BODY_MARGIN, COMPOSER_FRAMED_ROWS, COMPOSER_MAX_ROWS, NARROW_BELOW};
+use crate::style::metrics::{composer_max_rows, BODY_MARGIN, COMPOSER_FRAMED_ROWS, NARROW_BELOW};
 use crate::text::draft::wrap_draft;
 use crate::text::wrap_joined;
 
@@ -535,8 +535,8 @@ pub fn chat_draft_rows(state: &State) -> Vec<String> {
 
 /// The draft rows the composer draws. An unframed composer draws one. A framed one always draws its
 /// first row, however short the body, and one more for each further draft row while the transcript
-/// window keeps three rows, up to `COMPOSER_MAX_ROWS`, six, so a long draft never pushes the
-/// conversation off the page.
+/// window keeps three rows, up to `composer_max_rows`, 30 percent of the terminal rows and at
+/// least five, so a long draft never pushes the conversation off the page.
 pub fn chat_draft_drawn_rows(state: &State) -> usize {
     if !chat_composer_framed(state) {
         return 1;
@@ -544,7 +544,7 @@ pub fn chat_draft_drawn_rows(state: &State) -> usize {
     let room = 1 + chat_window_rows_one_row(state).saturating_sub(3);
     chat_draft_rows(state)
         .len()
-        .min(COMPOSER_MAX_ROWS)
+        .min(composer_max_rows(state.size.rows))
         .min(room)
         .max(1)
 }

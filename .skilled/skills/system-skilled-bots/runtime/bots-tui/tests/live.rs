@@ -1237,16 +1237,16 @@ fn gaps_are_named() {
         let mut state = watching(cols, rows, vec![codex(), cut.clone()]);
         press(&mut state, Key::Enter);
         press(&mut state, Key::Home);
-        says(&state, "(middle cut, 1,204 lines)");
+        says(&state, "1,204 lines cut here");
         cut["cut"]["byCli"] = true.into();
         says(
             &watching(cols, rows, vec![codex(), cut]),
-            "The CLI cut this output",
+            "The rest was not kept",
         );
 
         says(
             &nothing_kept(cols, rows),
-            "No steps were kept for this run.",
+            "The work of this run was not kept.",
         );
         assert!(footer(&nothing_kept(cols, rows)).contains(" i Run detail "));
         says(
@@ -1271,7 +1271,7 @@ fn gaps_are_named() {
         records.extend(reads(STEPS_KEPT + 2));
         let mut state = watching(cols, rows, records);
         press(&mut state, Key::Home);
-        assert!(step_rows(&state)[0].contains("2 earlier steps are not shown."));
+        assert!(step_rows(&state)[0].contains("2 steps not shown"));
 
         let id = state.steps.reader_id;
         press(&mut state, Key::End);
@@ -1346,7 +1346,7 @@ fn fold_shows_the_news_and_enter_the_whole_step() {
         // A narrow box wraps two of the lines, and their rows count toward the five.
         let earlier = if cols == 80 { 21 } else { 23 };
         assert!(
-            drawn.contains(&format!("▸ {earlier} earlier lines")),
+            drawn.contains(&format!("▸ {earlier} lines above")),
             "{drawn}"
         );
         assert!(drawn.contains("61:3   warn"), "{drawn}");
@@ -1355,7 +1355,7 @@ fn fold_shows_the_news_and_enter_the_whole_step() {
         assert!(!drawn.contains("exit 1 · 4.0s"), "{drawn}");
         press(&mut state, Key::Enter);
         let opened = frame(&state);
-        assert!(!opened.contains("earlier lines"), "{opened}");
+        assert!(!opened.contains("lines above"), "{opened}");
         assert_eq!(opened.matches("checked a file").count(), 22, "{opened}");
         press(&mut state, Key::Up);
         press(&mut state, Key::Enter);
@@ -1689,7 +1689,7 @@ const STEPS_120: &str = r#"
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  LIVE    checkout-builder    Claude Code · 12m
  ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-          ▸ 42 earlier lines
+          ▸ 42 lines above
             ✓ a test
             ✓ a test
             ✓ a test
@@ -1708,7 +1708,7 @@ const STEPS_120: &str = r#"
            46 }
 
  12:44  × Run    npm run lint                                                                                    exit 1
-          ▸ 21 earlier lines
+          ▸ 21 lines above
           checked a file
           src/checkout/address-form.tsx
             18:9   error  'retries' is assigned but never used
@@ -1728,7 +1728,7 @@ const STEPS_100: &str = r#"
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  LIVE    checkout-builder    Claude Code · 12m
  ───────────────────────────────────────────────────────────────────────────────────────────────────
-          ▸ 42 earlier lines
+          ▸ 42 lines above
             ✓ a test
             ✓ a test
             ✓ a test
@@ -1747,7 +1747,7 @@ const STEPS_100: &str = r#"
            46 }
 
  12:44  × Run    npm run lint                                                                exit 1
-          ▸ 21 earlier lines
+          ▸ 21 lines above
           checked a file
           src/checkout/address-form.tsx
             18:9   error  'retries' is assigned but never used
@@ -1767,7 +1767,7 @@ const STEPS_60: &str = r#"
 ────────────────────────────────────────────────────────────
   ◐ checkout-builder    ? digest   ◐ docs-sweep   +4
 
-          ▸ 42 earlier lines
+          ▸ 42 lines above
             ✓ a test
             ✓ a test
             ✓ a test
@@ -1786,7 +1786,7 @@ const STEPS_60: &str = r#"
            46 }
 
  12:44  × Run    npm run lint                        exit 1
-          ▸ 22 earlier lines
+          ▸ 22 lines above
           src/checkout/address-form.tsx
             18:9   error  'retries' is assigned but never
             used

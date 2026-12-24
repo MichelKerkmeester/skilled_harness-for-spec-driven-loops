@@ -1025,46 +1025,6 @@ pub fn viewer_body(state: &State, look: &Look) -> Vec<Line<'static>> {
         .collect()
 }
 
-/// The cells the tab strip lays out in on a page drawn into `area`: the pane's text columns on a
-/// titled frame, and one fewer where the strip stands on the pane's top rule, which keeps a blank
-/// after it before the rule goes on.
-fn strip_width(look: &Look, area: Rect) -> usize {
-    let width = geometry(area, look.titles_rows()).width;
-    match look.titles_rows() {
-        true => width,
-        false => width.saturating_sub(1),
-    }
-}
-
-/// The tab strip's line for a page drawn into `area`, empty while no bot is open. A conversation
-/// draws no strip: the bots list and the slash commands reach the other bots and their views.
-pub fn strip_line(state: &State, look: &Look, area: Rect) -> Line<'static> {
-    if state.conversation() {
-        return Line::from("");
-    }
-    crate::components::tab_strip::line(state, look, strip_width(look, area))
-}
-
-/// What a click on one cell reaches on the tab strip of a page drawn into `area`, absent off the
-/// strip's row and between its tabs, and absent on a conversation, which draws no strip.
-pub fn strip_at(
-    state: &State,
-    look: &Look,
-    area: Rect,
-    column: u16,
-    row: u16,
-) -> Option<crate::components::tab_strip::TabHit> {
-    if state.conversation() {
-        return None;
-    }
-    let g = geometry(area, look.titles_rows());
-    if row != g.frame.y || g.frame.height < crate::layout::pane::RULED_FROM_ROWS {
-        return None;
-    }
-    let offset = column.checked_sub(g.list.x)?;
-    crate::components::tab_strip::hit(state, look, strip_width(look, area), usize::from(offset))
-}
-
 /// The question to stop the run where the talk draws no row of that run: while the page still
 /// loads or could not be read, or with that row outside the window. `Enter` sends only what stood
 /// on the screen, so the question always stands somewhere.
@@ -1101,10 +1061,9 @@ pub fn chat_pane(state: &State, look: &Look, area: Rect) -> (Body, Option<Compos
     let framed = chat_composer_framed(state);
     // The transcript's own rows, which the caption, the composer and the ask have already left.
     let rows = chat_transcript_rows(state);
-    // The tab strip stands on the pane's first row, where a ruled pane's top edge would stand, so
-    // it costs the timeline no row. It names the open bots and nothing more: the shown bot's state
-    // and question stand in its conversation and in the bots panel.
-    let title = strip_line(state, look, area);
+    // The page keeps no row naming the open bots: the bots list and the slash commands reach them,
+    // so the pane's title row stays empty on every view.
+    let title = Line::from("");
     // The schedule line and what else is known of the bot stand above the timeline, under its name
     // while the panel holds the keys and the page is only its preview.
     let top = top_lines(state, look, g.width);
@@ -1329,14 +1288,14 @@ mod tests {
         (state, area)
     }
 
-    /// A conversation draws no tab strip and no row above its transcript: the title is empty, the
-    /// page keeps no name, schedule, permissions or unread row, and the transcript opens on the
-    /// first row, its first words the day the page's turns belong to.
+    /// A conversation draws no row above its transcript: the title is empty, the page keeps no
+    /// name, schedule, permissions or unread row, and the transcript opens on the first row, its
+    /// first words the day the page's turns belong to.
     #[test]
     fn the_page_opens_on_the_transcript_with_no_tab_strip() {
         let (state, area) = state_at(140, 40);
         let body = pane(&state, &look(), area);
-        assert_eq!(words(&body.title), "", "a conversation draws no tab strip");
+        assert_eq!(words(&body.title), "", "the title row stays empty");
         assert_eq!(
             chat_top_rows(&state),
             0,
@@ -2011,7 +1970,7 @@ mod tests {
         state.inbox.rows.clear();
         let body = pane(&state, &look(), area);
         let drawn = rows(&body);
-        assert_eq!(words(&body.title), "", "a conversation draws no tab strip");
+        assert_eq!(words(&body.title), "", "the title row stays empty");
         assert_eq!(drawn[0].trim(), "hello · 4 bots ready", "{drawn:#?}");
         assert_eq!(drawn[1].trim(), "No run yet", "{drawn:#?}");
         // The block shows the bot's last run instead of the key lines the footer already lists.
@@ -2107,8 +2066,7 @@ mod tests {
         assert_eq!(drawn[5], "  Ship the release?");
     }
 
-    /// The pane with no bot keeps its own words without the tab's name, so the tab bar is the
-    /// only place the word `Chat` stands.
+    /// The pane with no bot draws an empty title and keeps its own words on the first row.
     #[test]
     fn the_no_bot_pane_drops_the_tab_name() {
         let (mut none, area) = state_at(80, 24);
@@ -2123,7 +2081,7 @@ mod tests {
     }
 
     /// No row above the transcript at both approved sizes: the text area starts at the left edge,
-    /// and no row holds a panel, a tab or a key legend. The input stands between two full-width
+    /// and no row holds a panel or a key legend. The input stands between two full-width
     /// rules with the footer's two quiet rows under them, and nothing else on the page.
     #[test]
     fn no_row_above_the_transcript_at_both_sizes() {

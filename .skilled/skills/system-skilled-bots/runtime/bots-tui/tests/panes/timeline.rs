@@ -1428,7 +1428,7 @@ fn a_run_at_work_equals_the_drawing() {
 
 
                × Run    npm run lint                                                                                      exit 1
-                 ▸ 20 earlier lines
+                 ▸ 20 lines above
                  line 21
                  line 22
                  line 23
@@ -1452,7 +1452,7 @@ fn a_run_at_work_equals_the_drawing() {
                  timeout before I change the form.
 
                × Run    npm run lint                                              exit 1
-                 ▸ 20 earlier lines
+                 ▸ 20 lines above
                  line 21
                  line 22
                  line 23
@@ -1482,7 +1482,7 @@ fn a_run_at_work_equals_the_drawing() {
                  + 3 d
 
                × Run    npm run lint                                              exit 1
-                 ▸ 20 earlier lines
+                 ▸ 20 lines above
                  line 21
                  line 22
                  line 23
@@ -1512,7 +1512,7 @@ fn a_run_at_work_equals_the_drawing() {
             + 3 d
 
           × Run   npm run lint                  exit 1
-            ▸ 20 earlier lines
+            ▸ 20 lines above
             line 21
             line 22
             line 23
@@ -1542,7 +1542,7 @@ fn a_run_at_work_equals_the_drawing() {
             + 3 d
 
           × Run   npm run lint    exit 1
-            ▸ 20 earlier lines
+            ▸ 20 lines above
             line 21
             line 22
             line 23
@@ -1608,7 +1608,7 @@ fn a_thought_too_long_for_the_chat_keeps_its_end() {
     let rows = page_rows(&state);
     let count = rows
         .iter()
-        .position(|row| row.contains("earlier lines") && row.contains('▸'));
+        .position(|row| row.contains("lines above") && row.contains('▸'));
     let count = count.unwrap_or_else(|| panic!("no count: {rows:#?}"));
     let hidden: usize = rows[count]
         .split_whitespace()
@@ -1708,13 +1708,13 @@ fn a_finished_box_goes_before_an_older_thought() {
         let drawn = page_rows(&state);
         let at = drawn.iter().position(|row| row.contains("npm run lint"));
         let at = at.unwrap_or_else(|| panic!("no box: {drawn:#?}"));
-        assert_eq!(drawn[at + 1], "▸ 20 earlier lines", "{drawn:#?}");
+        assert_eq!(drawn[at + 1], "▸ 20 lines above", "{drawn:#?}");
         assert_eq!(drawn[at + 6], "line 25", "{drawn:#?}");
         assert_eq!(drawn[at + 7], "Took 1.1s", "{drawn:#?}");
         assert!(drawn[at - 1].contains("thought 14"), "{drawn:#?}");
         assert!(drawn
             .iter()
-            .any(|row| row.starts_with("▸ ") && row != "▸ 20 earlier lines"));
+            .any(|row| row.starts_with("▸ ") && row != "▸ 20 lines above"));
     }
 }
 
@@ -1756,11 +1756,12 @@ fn a_finished_box_that_fits_is_never_cut() {
             rooms.push(room);
             let drawn = page_rows(&state);
             let has = |words: &str| drawn.iter().any(|row| row.contains(words));
-            assert!(has("▸ 20 earlier lines"), "{room}: {drawn:#?}");
+            assert!(has("▸ 20 lines above"), "{room}: {drawn:#?}");
             assert!(has("line 25") && has("Took 1.1s"), "{room}: {drawn:#?}");
             let free = room - whole;
             assert_eq!(has("thought 3"), free >= 3, "{room}: {drawn:#?}");
-            assert_eq!(has("1 step not shown"), (1..3).contains(&free), "{room}");
+            let not_shown = bots_tui::text::words::not_shown(1);
+            assert_eq!(has(&not_shown), (1..3).contains(&free), "{room}");
         }
     }
     assert!(rooms.contains(&whole), "{rooms:?}");
@@ -1982,7 +1983,7 @@ fn a_box_in_the_chat_has_one_ground_from_edge_to_edge() {
         let mut spans = Vec::new();
         for words in [
             "npm run lint",
-            "earlier lines",
+            "▸ 20 lines above",
             "line 25",
             "Took 1.1s",
             "npm run build",

@@ -39,13 +39,14 @@ pub fn draw_help(frame: &mut Frame, body: Rect, state: &State, look: &Look) {
     let below = end < placed.rows.len() && placed.room > 1;
     end -= usize::from(below);
     // The panel covers the pane rows it took, so nothing the pane drew under it shows through the
-    // blank row a section leaves above it. It clears those rows across the pane's whole width,
-    // margins included, so a title rule the pane drew under the panel shows no ends beside it.
+    // blank row a section leaves above it. It clears those rows across the whole page, whose
+    // rule runs one column past the pane on each side, so no end of that rule shows beside it.
+    let page = frame.area();
     frame.render_widget(
         Clear,
         Rect {
-            x: body.x,
-            width: body.width,
+            x: page.x,
+            width: page.width,
             ..rect
         },
     );
@@ -137,6 +138,28 @@ mod tests {
             "{:?}",
             rows[at + 1]
         );
+    }
+
+    /// The page's rule runs one column past the pane on each side, and a panel docked on its row
+    /// leaves no end of it standing beside its own rule.
+    #[test]
+    fn help_leaves_no_end_of_the_page_rule_beside_it() {
+        let state = state_at(80, 10);
+        let look = Look::new(&SHEET, Tier::C16, false, false);
+        let pane = Rect::new(1, 0, 78, 8);
+        let at = help(&state, pane).panel.y;
+        let mut terminal =
+            Terminal::new(TestBackend::new(80, 10)).expect("the test terminal opens");
+        terminal
+            .draw(|frame| {
+                let under = Paragraph::new(panel::rule_line(&look, 80));
+                frame.render_widget(under, Rect::new(0, at, 80, 1));
+                draw_help(frame, pane, &state, &look);
+            })
+            .expect("the panel draws");
+        let buffer = terminal.backend().buffer();
+        let row: String = (0..80).map(|x| buffer[(x, at)].symbol()).collect();
+        assert_eq!(row, format!("  {}  ", "\u{2500}".repeat(76)));
     }
 
     /// A section's name stands on a row of its own above its keys, and one blank row leaves it

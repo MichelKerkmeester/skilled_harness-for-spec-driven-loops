@@ -2,12 +2,11 @@
 // MODULE: Bot Tabs
 // ───────────────────────────────────────────────────────────────────
 
-//! The bots open as tabs above the page on the views that keep the old frame: opening, focusing,
-//! switching back to a page as it was left, closing, a bot that leaves the board. A conversation
-//! draws no tab strip: the bots list layer and the slash commands reach the other bots, so the
-//! layer's rows are what these sizes and names draw at.
+//! The bots open as tabs in the state: opening, focusing, switching back to a page as it was left,
+//! closing, a bot that leaves the board. No view draws the tabs above the page: the bots list
+//! layer and the slash commands reach the other bots, so the layer's rows are what these sizes
+//! and names draw at.
 
-use bots_tui::components::tab_strip::TabHit;
 use bots_tui::ids::{BotId, Surface};
 use bots_tui::keys::Key;
 use bots_tui::model::{BoardRow, StatusRow, TimelinePayload};
@@ -15,15 +14,9 @@ use bots_tui::screens::bot_panel::{hit_at, Hit};
 use bots_tui::state::{
     tab_order, ChatMode, ChatOk, ChatSending, Effect, Group, Msg, Payload, Read, Size, State,
 };
-use bots_tui::style::look::{Look, Tier};
-use bots_tui::style::sheet::SHEET;
 use bots_tui::update::tabs::{close_tab, open_or_focus};
 use bots_tui::update::update;
 use bots_tui::Options;
-use ratatui::backend::TestBackend;
-use ratatui::style::Modifier;
-use ratatui::Terminal;
-use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 use super::support::*;
 
@@ -111,147 +104,6 @@ fn tiers() -> Vec<(&'static str, Options)> {
             },
         ),
     ]
-}
-
-/// The close mark each tab ends on.
-const CLOSE: char = '\u{d7}';
-
-/// The row of a drawn frame that carries the tab strip, found by its close marks.
-fn strip_row(drawn: &[String]) -> usize {
-    drawn
-        .iter()
-        .position(|row| row.contains(CLOSE))
-        .expect("the frame draws a tab strip")
-}
-
-/// The column where `needle` starts on one drawn row, counted in cells.
-fn column_of(row: &str, needle: &str) -> Option<u16> {
-    let at = row.find(needle)?;
-    u16::try_from(row[..at].chars().count()).ok()
-}
-
-/// Expands a drawn row's cells into the text they show, dropping the covered cell after a wide
-/// glyph.
-fn drawn_text(row: &str) -> String {
-    let mut chars = row.chars();
-    let mut text = String::new();
-    while let Some(c) = chars.next() {
-        text.push(c);
-        if UnicodeWidthChar::width(c) == Some(2) {
-            chars.next();
-        }
-    }
-    text
-}
-
-/// Asserts the drawn strip row stays inside the pane's text columns and every drawn tab is whole
-/// with its trailing close mark or ends in the ellipsis before it.
-fn assert_strip_drawn(state: &State, drawn: &[String], names: &[&str], at: &str) {
-    let y = strip_row(drawn);
-    let row = &drawn[y];
-    let main = bots_tui::layout::frame::body_rect(state);
-    let geometry = bots_tui::layout::pane::geometry(main, state.title_row());
-    let start = usize::from(geometry.list.x);
-    let width = geometry.width;
-    let cells: Vec<char> = row.chars().collect();
-    assert!(
-        start + width <= cells.len(),
-        "{at}: the pane text lies outside the frame"
-    );
-    let page: String = cells[start..start + width].iter().collect();
-    let text = drawn_text(&page);
-    let trimmed = text.trim_end_matches(' ');
-    assert!(
-        UnicodeWidthStr::width(trimmed) <= width,
-        "{at}: the strip row is {} cells wide, past the pane's {width}: {trimmed:?}",
-        UnicodeWidthStr::width(trimmed)
-    );
-    let main_start = usize::from(main.x);
-    let main_end = (main_start + usize::from(main.width)).min(cells.len());
-    let content = |c: char| c != ' ' && c != '\u{2500}';
-    let right = (main_start..main_end)
-        .filter(|&x| cells.get(x).is_some_and(|c| content(*c)))
-        .max();
-    if let Some(right) = right {
-        assert!(
-            right < start + width,
-            "{at}: the strip reaches cell {right}, past the pane's text end {}: {row:?}",
-            start + width
-        );
-        let left = (main_start..main_end)
-            .filter(|&x| cells.get(x).is_some_and(|c| content(*c)))
-            .min()
-            .expect("a rightmost cell has a leftmost");
-        assert!(
-            left >= start,
-            "{at}: the strip starts at cell {left}, before the pane's text start {start}: {row:?}"
-        );
-    }
-    let mut closes = 0;
-    for (index, c) in text.char_indices() {
-        if c != CLOSE {
-            continue;
-        }
-        // A mark that opens a tab is its state glyph, and a failed run's glyph reads the same as
-        // the close mark: it stands before its tab's name, where a close mark stands after one.
-        let after = text[index + c.len_utf8()..].trim_start();
-        let opening = after.split(' ').next().unwrap_or("");
-        let opening = opening.strip_suffix('\u{2026}').unwrap_or(opening);
-        if !opening.is_empty() && names.iter().any(|name| name.starts_with(opening)) {
-            continue;
-        }
-        closes += 1;
-        let before = &text[..index];
-        let before = before.strip_suffix(' ').unwrap_or_else(|| {
-            panic!("{at}: a close mark stands with no space before it: {text:?}")
-        });
-        let whole = names.iter().any(|name| {
-            before
-                .strip_suffix(name)
-                .is_some_and(|head| head.ends_with(' '))
-        });
-        if whole {
-            continue;
-        }
-        let stem = before.strip_suffix('\u{2026}').unwrap_or_else(|| {
-            panic!("{at}: a drawn tab is neither whole nor ellipsis-cut before its close mark: {text:?}")
-        });
-        let token = stem.rsplit(' ').next().unwrap_or("");
-        assert!(
-            !token.is_empty() && names.iter().any(|name| name.starts_with(token)),
-            "{at}: the cut name {stem:?} before a close mark names no open tab: {text:?}"
-        );
-    }
-    assert!(
-        closes > 0,
-        "{at}: the strip row holds no tab close mark: {text:?}"
-    );
-}
-
-/// Draws the whole frame and returns, per row, the columns drawn in reverse video.
-fn reversed_cells(state: &State, cols: u16, rows: u16, opts: &Options) -> Vec<Vec<u16>> {
-    let mut terminal =
-        Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
-    terminal
-        .draw(|frame| bots_tui::screens::draw(frame, state, opts))
-        .expect("the frame draws");
-    let buffer = terminal.backend().buffer();
-    (0..rows)
-        .map(|y| {
-            (0..cols)
-                .filter(|x| buffer[(*x, y)].modifier.contains(Modifier::REVERSED))
-                .collect()
-        })
-        .collect()
-}
-
-/// The tab strip's hit at one drawn cell, read as the click handler reads it: the plain look at
-/// the frame's own title row, over the body rectangle.
-fn strip_hit(state: &State, column: u16, row: usize) -> Option<TabHit> {
-    let look = Look::new(&SHEET, Tier::C16, false, false).titled(state.title_row());
-    let area = bots_tui::layout::frame::body_rect(state);
-    let row = u16::try_from(row).expect("the row fits");
-    bots_tui::screens::bot_page::strip_at(state, &look, area, column, row)
 }
 
 /// Opening a bot that already has a tab focuses that tab, and its page comes back with the
@@ -546,231 +398,28 @@ fn panel_tab_active_row_keeps_its_subtitle() {
     }
 }
 
-/// The strip still draws on the one view that keeps the page's own rows under a docked panel:
-/// each tab with its state glyph, its name and its close mark, the active tab reversed, and no
-/// state word beside a name. The panel holds the keys on that view, so a click on a drawn name or
-/// close mark takes no tab action, and the rule under the strip takes none either.
+/// With three tabs open and the help panel docked at 120x150 and at 200x150, no row of the frame
+/// holds a close mark (U+00D7): the page keeps its rows under the panel, and nothing names the
+/// open bots above it.
 #[test]
-fn click_tab_activates_and_closes() {
-    let (cols, rows) = (120u16, 150u16);
-    let mut state = world(cols, rows);
-    open_all(&mut state, &["digest", "hello", "nightly-report"]);
-    state.help = Some(bots_tui::state::Help::default());
-    let drawn = draw_frame(&state, cols, rows, Options::default());
-    let y = strip_row(&drawn);
-    let row = &drawn[y];
-    for label in [
-        "? digest \u{d7}",
-        "? hello \u{d7}",
-        "\u{d7} nightly-report \u{d7}",
-    ] {
-        assert!(row.contains(label), "{label:?} on {row:?}");
-    }
-    assert!(
-        !row.contains("Needs you"),
-        "a tab names no state word: {row:?}"
-    );
-    let reversed = &reversed_cells(&state, cols, rows, &Options::default())[y];
-    let night = column_of(row, "nightly-report").expect("the tab draws");
-    let hello = column_of(row, "hello").expect("the tab draws");
-    assert!(reversed.contains(&night), "the active tab is reversed");
-    assert!(!reversed.contains(&hello), "an inactive tab is not");
-    // The help panel holds the keys, so the drawn strip takes no click.
-    let row_y = u16::try_from(y).expect("the row fits");
-    let before = order(&state);
-    update(
-        &mut state,
-        Msg::Click {
-            column: hello,
-            row: row_y,
-        },
-    );
-    assert_eq!(
-        order(&state),
-        before,
-        "a click on a drawn name moves no tab"
-    );
-    assert_eq!(active(&state).as_deref(), Some("nightly-report"));
-    let digest = column_of(row, "digest").expect("the tab draws");
-    let close = digest + u16::try_from("digest ".len()).expect("fits");
-    assert_eq!(row.chars().nth(usize::from(close)), Some(CLOSE));
-    update(
-        &mut state,
-        Msg::Click {
-            column: close,
-            row: row_y,
-        },
-    );
-    assert_eq!(
-        order(&state),
-        before,
-        "a click on a drawn close mark closes nothing"
-    );
-    assert_eq!(active(&state).as_deref(), Some("nightly-report"));
-    // The rule under the strip is not a tab either.
-    update(
-        &mut state,
-        Msg::Click {
-            column: hello,
-            row: row_y + 1,
-        },
-    );
-    assert_eq!(order(&state), before);
-    assert_eq!(active(&state).as_deref(), Some("nightly-report"));
-}
-
-/// On a titled frame the strip's hit test reads the same width the draw does, on the one view
-/// that still draws the strip under a docked panel: the close mark of a lone overlong tab hits
-/// close, and a two-tab strip that fills the width hits the drawn name and the drawn close mark.
-/// The panel holds the keys there, so the clicks themselves take no tab action.
-#[test]
-fn click_tab_on_titled_frame_matches_the_drawn_strip() {
-    for (cols, rows) in [(80u16, 160u16), (120, 150)] {
+fn no_close_mark_on_any_row_with_three_tabs_and_help_open() {
+    for (cols, rows) in [(120u16, 150u16), (200, 150)] {
         let at = format!("{cols}x{rows}");
-        let long = "o".repeat(160);
         let mut state = world(cols, rows);
-        add_bot(&mut state, &long);
-        open_or_focus(&mut state, &long);
+        open_all(&mut state, &["digest", "hello", "nightly-report"]);
         state.help = Some(bots_tui::state::Help::default());
         let drawn = draw_frame(&state, cols, rows, Options::default());
-        let y = strip_row(&drawn);
-        let close = column_of(&drawn[y], &CLOSE.to_string()).expect("the close mark draws");
-        assert_eq!(
-            strip_hit(&state, close, y),
-            Some(TabHit::Close(bot(&long))),
-            "{at}: the drawn close mark hits close"
-        );
-        update(
-            &mut state,
-            Msg::Click {
-                column: close,
-                row: u16::try_from(y).expect("the row fits"),
-            },
-        );
-        assert_eq!(
-            order(&state),
-            vec![long.clone()],
-            "{at}: the panel keeps the keys, so the click closes nothing"
-        );
-        assert_eq!(active(&state).as_deref(), Some(long.as_str()), "{at}");
-
-        // The width the page keeps on this view: the body less its margins, which is the width
-        // the strip lays out in while the panel is docked under the page.
-        let mut measure = world(cols, rows);
-        measure.help = Some(bots_tui::state::Help::default());
-        let pane_width = bots_tui::layout::pane::geometry(
-            bots_tui::layout::frame::body_rect(&measure),
-            measure.title_row(),
-        )
-        .width;
-        let room = pane_width.saturating_sub(9);
-        let first = "a".repeat(room / 2);
-        let second = "b".repeat(room - room / 2);
-        let mut probe = world(cols, rows);
-        add_bot(&mut probe, &first);
-        add_bot(&mut probe, &second);
-        open_all(&mut probe, &[first.as_str(), second.as_str()]);
-        probe.help = Some(bots_tui::state::Help::default());
-        let drawn = draw_frame(&probe, cols, rows, Options::default());
-        let y = strip_row(&drawn);
-        assert!(
-            drawn[y].contains(&format!("{first} {CLOSE}")),
-            "{at}: the first tab is not whole: {:?}",
-            drawn[y]
-        );
-        assert!(
-            drawn[y].contains(&format!("{second} {CLOSE}")),
-            "{at}: the second tab is not whole: {:?}",
-            drawn[y]
-        );
-        let name = column_of(&drawn[y], &first).expect("the first name draws");
-        assert_eq!(
-            strip_hit(&probe, name, y),
-            Some(TabHit::Show(bot(&first))),
-            "{at}: the drawn name hits show"
-        );
-        let at_name = drawn[y].find(&second).expect("the second name draws");
-        let after = &drawn[y][at_name + second.len()..];
-        let close_at = at_name + second.len() + after.find(CLOSE).expect("the second close draws");
-        let close = u16::try_from(drawn[y][..close_at].chars().count()).expect("fits");
-        assert_eq!(
-            strip_hit(&probe, close, y),
-            Some(TabHit::Close(bot(&second))),
-            "{at}: the drawn close mark hits close"
-        );
-        let row = u16::try_from(y).expect("the row fits");
-        let mut state = probe;
-        update(&mut state, Msg::Click { column: name, row });
-        assert_eq!(
-            active(&state).as_deref(),
-            Some(second.as_str()),
-            "{at}: the panel keeps the keys, so the click shows nothing"
-        );
-        update(&mut state, Msg::Click { column: close, row });
-        assert_eq!(
-            order(&state),
-            vec![first.clone(), second.clone()],
-            "{at}: the panel keeps the keys, so the click closes nothing"
-        );
-    }
-}
-
-/// At 60 columns, on the one view that still draws the strip under a docked panel, the open tabs
-/// overflow: only whole tabs draw, the hidden one is counted at the strip's end, the active tab
-/// stays in view, and every drawn tab keeps its close mark after its name. The panel holds the
-/// keys there, so Ctrl+Right moves no tab on this view.
-#[test]
-fn tabs_layout_overflow_at_60_columns() {
-    let (cols, rows) = (60u16, 300u16);
-    let long = "o".repeat(40);
-    let mut state = world(cols, rows);
-    add_bot(&mut state, &long);
-    open_all(
-        &mut state,
-        &["digest", "hello", "nightly-report", long.as_str()],
-    );
-    open_or_focus(&mut state, "digest");
-    state.help = Some(bots_tui::state::Help::default());
-    let drawn = draw_frame(&state, cols, rows, Options::default());
-    let y = strip_row(&drawn);
-    let row = drawn[y].clone();
-    assert!(row.contains("? digest \u{d7}"), "{row:?}");
-    // The four tabs cannot all fit: the long one is hidden behind the count at the strip's end.
-    assert!(
-        !row.contains(long.as_str()),
-        "a hidden tab draws no name: {row:?}"
-    );
-    assert!(
-        row.contains('\u{203a}'),
-        "the hidden tabs are marked: {row:?}"
-    );
-    for name in ["hello", "nightly-report", long.as_str()] {
-        if let Some(start) = row.find(name) {
-            assert!(row[start + name.len()..].starts_with(" \u{d7}"), "{row:?}");
+        for (y, row) in drawn.iter().enumerate() {
+            assert!(
+                !row.contains('\u{d7}'),
+                "{at}: row {y} holds a close mark: {row:?}"
+            );
         }
     }
-    assert_strip_drawn(
-        &state,
-        &drawn,
-        &["digest", "hello", "nightly-report", long.as_str()],
-        "60x300",
-    );
-    // The panel holds the keys, so the tab key moves nothing and the active tab stays in view.
-    let before = active(&state);
-    press(&mut state, Key::CtrlRight);
-    assert_eq!(active(&state), before, "the panel keeps the keys");
-    let drawn = draw_frame(&state, cols, rows, Options::default());
-    let y = strip_row(&drawn);
-    assert!(
-        drawn[y].contains("? digest \u{d7}"),
-        "the active tab stays in view: {:?}",
-        drawn[y]
-    );
 }
 
-/// A conversation carries no duplicated chrome at any size or tier: no list title, no tab strip,
-/// no state words beside a bot's name and no key legend, and the waiting cue stands once, in the
-/// foot.
+/// A conversation carries no duplicated chrome at any size or tier: no list title, no state words
+/// beside a bot's name and no key legend, and the waiting cue stands once, in the foot.
 #[test]
 fn deduped_chrome_at_every_size_and_tier() {
     for (cols, rows) in [(120u16, 32u16), (80, 24), (70, 16), (60, 14)] {
@@ -1020,8 +669,8 @@ fn land_show(state: &mut State, id: &str) {
     );
 }
 
-/// Walking the bots panel previews each bot without opening a tab for it, so the strip keeps the
-/// open bots as they were, and the preview gains its tab once its page takes the keys.
+/// Walking the bots panel previews each bot without opening a tab for it, so the open tabs stay
+/// as they were, and the preview gains its tab once its page takes the keys.
 #[test]
 fn a_panel_walk_opens_no_tab_until_the_page_takes_the_keys() {
     let mut state = world(120, 32);

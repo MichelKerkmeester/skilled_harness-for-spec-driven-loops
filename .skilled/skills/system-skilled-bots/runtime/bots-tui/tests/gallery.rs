@@ -60,8 +60,8 @@ use bots_tui::style::sheet::SHEET;
 /// The state count of each component, alphabetical, so a component cannot lose a state unnoticed.
 ///
 /// A component is a file under `src/components`, named without its `.rs`, and its count is the
-/// number of gallery entries it holds. The counts add up to the library's 131 states.
-const STATES: [(&str, usize); 36] = [
+/// number of gallery entries it holds. The counts add up to the library's 132 states.
+const STATES: [(&str, usize); 35] = [
     ("activity_row", 0),
     ("button_look", 5),
     ("composer", 7),
@@ -94,7 +94,6 @@ const STATES: [(&str, usize); 36] = [
     ("status_line", 7),
     ("status_mark", 8),
     ("step_row", 13),
-    ("tab_strip", 3),
     ("timeline_event", 5),
     ("too_small", 1),
     ("turn", 8),
@@ -579,7 +578,7 @@ fn every_role() -> [Line<Role, Roles>; 67] {
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-fn every_glyph() -> [Line<Glyph, Glyphs>; 27] {
+fn every_glyph() -> [Line<Glyph, Glyphs>; 24] {
     let Glyphs {
         needs_you,
         working,
@@ -611,11 +610,8 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 27] {
         // The day heading no longer draws dashed rules, so the sweep cannot see this glyph or its
         // stand-in. A change that paints with it adds its line back.
         dash: _,
-        tab_close,
-        more_before,
-        more_after,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 27] = [
+    let lines: [Line<Glyph, Glyphs>; 24] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -642,9 +638,6 @@ fn every_glyph() -> [Line<Glyph, Glyphs>; 27] {
         ("fold_closed", fold_closed, |glyphs| &mut glyphs.fold_closed),
         ("fold_open", fold_open, |glyphs| &mut glyphs.fold_open),
         ("turn_mark", turn_mark, |glyphs| &mut glyphs.turn_mark),
-        ("tab_close", tab_close, |glyphs| &mut glyphs.tab_close),
-        ("more_before", more_before, |glyphs| &mut glyphs.more_before),
-        ("more_after", more_after, |glyphs| &mut glyphs.more_after),
     ];
     pick_reaches(&lines, SHEET.glyphs);
     lines

@@ -43,8 +43,9 @@ pub enum Hit {
 }
 
 /// What one row of the full-width bots list holds. The list is a layer over the conversation:
-/// one main row per bot with its mark, name, status in whole words and age, the question of a
-/// waiting bot wrapped on the rows under it, and a last row that names the keys.
+/// one main row per bot with its mark, name, status in whole words and age, the rows under a bot
+/// — a waiting bot's question, or the news behind its status word where that does not fit the
+/// main row — and a last row that names the keys.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ListEntry {
     /// The title row: how many bots and how many wait.
@@ -60,12 +61,12 @@ pub enum ListEntry {
     },
     /// A bot's main row: its mark, name, status words and age.
     Bot(String),
-    /// One wrapped row of a waiting bot's question: the bot's id and the wrap row's index, so
-    /// every row of the question belongs to the same bot for the draw and the click.
-    Question(String, usize),
-    /// The last visible row of a question the window cuts short: the bot's id and the wrap row's
-    /// index, drawn ended by the ellipsis because more rows of the question stand below the window.
-    QuestionCut(String, usize),
+    /// One wrapped row under a bot — of its question or of its news: the bot's id and the wrap
+    /// row's index, so every row under the bot belongs to the same bot for the draw and the click.
+    Under(String, usize),
+    /// The last visible row under a bot that the window cuts short: the bot's id and the wrap
+    /// row's index, drawn ended by the ellipsis because more rows stand below the window.
+    UnderCut(String, usize),
     /// Another repository where questions wait, by its identity.
     Elsewhere(String),
     /// How many questions wait in that repository.
@@ -179,12 +180,13 @@ pub fn hit_at(state: &State, rows: usize, index: usize) -> Option<Hit> {
 // LIST LAYER
 // ───────────────────────────────────────────────────────────────────
 
-/// How many bots a run of list entries holds: the bots it names and those a folded heading counts.
+/// How many rows to open a run of list entries holds: the bots it names, those a folded heading
+/// counts and the other repositories.
 fn bots_in_list(entries: &[ListEntry]) -> usize {
     entries
         .iter()
         .map(|entry| match entry {
-            ListEntry::Bot(_) => 1,
+            ListEntry::Bot(_) | ListEntry::Elsewhere(_) => 1,
             ListEntry::Heading {
                 count, open: false, ..
             } => *count,
@@ -193,8 +195,9 @@ fn bots_in_list(entries: &[ListEntry]) -> usize {
         .sum()
 }
 
-/// Every row of the full-width list at `width` columns, before any window is cut. A waiting bot's
-/// question wraps on the rows under its own, each row an entry of its own that names the same bot.
+/// Every row of the full-width list at `width` columns, before any window is cut. The rows under
+/// a bot — its question, or its news where that does not fit the main row — each stand as an
+/// entry of their own that names the same bot.
 fn all_list_entries(state: &State, width: usize) -> Vec<ListEntry> {
     let mut entries = Vec::new();
     entries.push(ListEntry::Title);
@@ -241,9 +244,10 @@ fn all_list_entries(state: &State, width: usize) -> Vec<ListEntry> {
         }
         for row in rows {
             entries.push(ListEntry::Bot(row.bot_id.clone()));
-            let wrapped = sidebar::wrap_question_rows(state, row, width).len();
+            let wrapped =
+                sidebar::wrap_under_rows(state, row, group, width, sidebar::COUNT_SEPARATOR).len();
             for index in 0..wrapped {
-                entries.push(ListEntry::Question(row.bot_id.clone(), index));
+                entries.push(ListEntry::Under(row.bot_id.clone(), index));
             }
         }
     }
@@ -253,7 +257,7 @@ fn all_list_entries(state: &State, width: usize) -> Vec<ListEntry> {
 }
 
 /// The rows the full-width list draws in a region `rows` tall: every entry while they fit, else a
-/// window that keeps the picked bot's main row in view, its question rows following as far as they
+/// window that keeps the picked bot's main row in view, the rows under it following as far as they
 /// fit with the last visible one marked to draw ended by the ellipsis when rows are left out, and
 /// a count of the bots above it on its first row and of the bots below it on its last.
 pub fn list_window(state: &State, width: usize, rows: usize) -> Vec<ListEntry> {
@@ -271,14 +275,14 @@ pub fn list_window(state: &State, width: usize, rows: usize) -> Vec<ListEntry> {
             _ => false,
         })
         .unwrap_or(0);
-    // The picked bot's rows end at the last question row of the same bot, so a block that fits
-    // the window is never cut in two.
+    // The picked bot's rows end at the last row under it, so a block that fits the window is
+    // never cut in two.
     let mut target_end = target + 1;
     match &all[target] {
         ListEntry::Bot(id) => {
             while target_end < all.len() {
                 match &all[target_end] {
-                    ListEntry::Question(qid, _) if qid == id => target_end += 1,
+                    ListEntry::Under(qid, _) if qid == id => target_end += 1,
                     _ => break,
                 }
             }
@@ -303,18 +307,18 @@ pub fn list_window(state: &State, width: usize, rows: usize) -> Vec<ListEntry> {
         let fits = target < start + cap && target_end <= start + cap;
         let reaches_end = start + cap >= all.len();
         // The picked bot's main row never leaves the window: when its block is taller than the
-        // window, the loop stops at the main row and cuts the question rows that do not fit,
-        // instead of scrolling on until the question's end fits without its bot.
+        // window, the loop stops at the main row and cuts the rows under it that do not fit,
+        // instead of scrolling on until their end fits without its bot.
         if fits || reaches_end || start == target {
             let cutting = !fits && !reaches_end;
             let mut end = (start + cap).min(all.len());
             if !cutting {
-                // The window never ends inside a bot's block: a main row without its question
-                // rows, or a heading without a bot under it, moves whole below the cut.
+                // The window never ends inside a bot's block: a main row without the rows under
+                // it, or a heading without a bot under it, moves whole below the cut.
                 while end < all.len() && end > start + 1 {
                     match &all[end - 1] {
                         ListEntry::Bot(id) => {
-                            if matches!(&all[end], ListEntry::Question(qid, _) if qid == id) {
+                            if matches!(&all[end], ListEntry::Under(qid, _) if qid == id) {
                                 end -= 1;
                                 continue;
                             }
@@ -341,14 +345,12 @@ pub fn list_window(state: &State, width: usize, rows: usize) -> Vec<ListEntry> {
                 }
             }
             let mut window: Vec<ListEntry> = all[start..end].to_vec();
-            // A window that cuts the picked bot's question marks its last visible row, so the
-            // draw ends that row with the ellipsis and the question reads as continuing below.
+            // A window that cuts the rows under the picked bot marks its last visible row, so
+            // the draw ends that row with the ellipsis and the text reads as continuing below.
             if target_end > end {
                 let last = end - start - 1;
                 let marked = match &window[last] {
-                    ListEntry::Question(id, index) => {
-                        Some(ListEntry::QuestionCut(id.clone(), *index))
-                    }
+                    ListEntry::Under(id, index) => Some(ListEntry::UnderCut(id.clone(), *index)),
                     _ => None,
                 };
                 if let Some(marked) = marked {
@@ -357,14 +359,29 @@ pub fn list_window(state: &State, width: usize, rows: usize) -> Vec<ListEntry> {
             }
             let mut out = Vec::with_capacity(rows);
             if top == 1 {
-                out.push(ListEntry::Above(bots_in_list(&all[..start])));
+                // With no bot above the window a count would say nothing, so the row keeps the
+                // heading the first drawn bot stands under.
+                let above = &all[..start];
+                let heading = above
+                    .iter()
+                    .rfind(|entry| matches!(entry, ListEntry::Heading { .. }))
+                    .filter(|_| bots_in_list(above) == 0);
+                out.push(match heading {
+                    Some(heading) => heading.clone(),
+                    None => ListEntry::Above(bots_in_list(above)),
+                });
             }
             out.extend(window);
             if more_below {
                 while out.len() + 1 < rows {
                     out.push(ListEntry::Blank);
                 }
-                out.push(ListEntry::Below(bots_in_list(&all[end..])));
+                // With nothing to open left below, a count would say nothing, so the row keeps
+                // the keys.
+                out.push(match bots_in_list(&all[end..]) {
+                    0 => ListEntry::Keys,
+                    below => ListEntry::Below(below),
+                });
             }
             return out;
         }
@@ -372,11 +389,11 @@ pub fn list_window(state: &State, width: usize, rows: usize) -> Vec<ListEntry> {
     }
 }
 
-/// What a click on the row at `index` of the full-width list reaches. Every wrapped row of a
-/// bot's question means the same bot as its main row.
+/// What a click on the row at `index` of the full-width list reaches. Every wrapped row under a
+/// bot means the same bot as its main row.
 pub fn list_hit_at(state: &State, width: usize, rows: usize, index: usize) -> Option<Hit> {
     match list_window(state, width, rows).into_iter().nth(index)? {
-        ListEntry::Bot(id) | ListEntry::Question(id, _) | ListEntry::QuestionCut(id, _) => {
+        ListEntry::Bot(id) | ListEntry::Under(id, _) | ListEntry::UnderCut(id, _) => {
             Some(Hit::Bot(id))
         }
         ListEntry::Heading { group, open, .. } if group.quiet() => Some(Hit::Group(group, open)),
@@ -385,8 +402,8 @@ pub fn list_hit_at(state: &State, width: usize, rows: usize, index: usize) -> Op
     }
 }
 
-/// A question row the window cuts short: its own text ended by the ellipsis, cut to the width so
-/// the ellipsis fits and says the question continues below the window.
+/// A row under a bot that the window cuts short: its own text ended by the ellipsis, cut to the
+/// width so the ellipsis fits and says the text continues below the window.
 fn cut_short(line: Line<'static>, width: usize, ellipsis: &str) -> Line<'static> {
     let room = width.saturating_sub(UnicodeWidthStr::width(ellipsis));
     let mut cut = clip_spans(line.spans, room, "");
@@ -429,24 +446,26 @@ pub fn list_lines(state: &State, look: &Look, width: usize, rows: usize) -> Vec<
                 }
                 None => Line::default(),
             },
-            // The entry holds its own wrap row's index, so a window that starts inside a question
-            // draws the rows it shows, not rows counted from the window's top.
-            ListEntry::Question(id, row_index) => match row_of(&id) {
+            // The entry holds its own wrap row's index, so a window that starts inside the rows
+            // under a bot draws the rows it shows, not rows counted from the window's top.
+            ListEntry::Under(id, row_index) => match row_of(&id) {
                 Some(row) => {
                     let picked = shown == Some(id.as_str());
                     let row_look = if picked { &banded } else { look };
-                    let lines = sidebar::list_question_lines(state, row_look, row, width);
+                    let group = group_of(state, row);
+                    let lines = sidebar::list_under_lines(state, row_look, row, group, width);
                     lines.into_iter().nth(row_index).unwrap_or_default()
                 }
                 None => Line::default(),
             },
             // A row the window cuts short draws its own wrap row ended by the ellipsis, so the
-            // question reads as continuing below the window.
-            ListEntry::QuestionCut(id, row_index) => match row_of(&id) {
+            // text reads as continuing below the window.
+            ListEntry::UnderCut(id, row_index) => match row_of(&id) {
                 Some(row) => {
                     let picked = shown == Some(id.as_str());
                     let row_look = if picked { &banded } else { look };
-                    let lines = sidebar::list_question_lines(state, row_look, row, width);
+                    let group = group_of(state, row);
+                    let lines = sidebar::list_under_lines(state, row_look, row, group, width);
                     let line = lines.into_iter().nth(row_index).unwrap_or_default();
                     cut_short(line, width, ellipsis)
                 }
@@ -559,7 +578,7 @@ pub fn title(state: &State, look: &Look) -> Line<'static> {
 mod tests {
     use super::*;
 
-    use crate::model::{StatusLastRun, StatusPayload};
+    use crate::model::{parse_utc, StatusLastRun, StatusPayload};
     use crate::state::Remote;
 
     /// A status row for one bot, with a finished run when `ran` holds.
@@ -714,6 +733,16 @@ mod tests {
         )
     }
 
+    /// A bot whose last run failed with the reason a case names.
+    fn failed_bot(id: &str, reason: &str) -> StatusRow {
+        let mut row = bot(id, true);
+        if let Some(run) = row.last_run.as_mut() {
+            run.exit_reason = Some(reason.to_string());
+            run.exit_class = Some("environment".to_string());
+        }
+        row
+    }
+
     /// A long question is whole at 80 columns: it wraps on the rows under the bot's own row and
     /// no row ends in an ellipsis.
     #[test]
@@ -773,7 +802,7 @@ mod tests {
         let question_rows: Vec<usize> = window
             .iter()
             .enumerate()
-            .filter(|(_, entry)| matches!(entry, ListEntry::Question(id, _) if id == "digest"))
+            .filter(|(_, entry)| matches!(entry, ListEntry::Under(id, _) if id == "digest"))
             .map(|(at, _)| at)
             .collect();
         assert!(
@@ -789,6 +818,156 @@ mod tests {
                 hit,
                 Some(Hit::Bot("digest".to_string())),
                 "the wrapped row at {at} means the same bot"
+            );
+        }
+    }
+
+    /// A failed bot whose reason is too long for its main row: the main row keeps the status
+    /// word and the age, the whole reason wraps on the rows under the bot, and a click on any
+    /// of those rows picks the bot, as a click on a question row does.
+    #[test]
+    fn a_click_on_a_wrapped_news_row_picks_its_bot() {
+        let reason = "The run could not write the summary because the disk filled up while the \
+                      report was rendering and every retry hit the same wall.";
+        let mut state = list_state(vec![failed_bot("nightly", reason)], Vec::new());
+        state.now = parse_utc("2026-12-01T00:05:00.000Z").expect("the instant parses");
+        let width = 40;
+        let rows = 24;
+        let row = state
+            .status
+            .rows
+            .rows
+            .iter()
+            .find(|row| row.bot_id == "nightly")
+            .expect("the bot is listed");
+        let group = group_of(&state, row);
+        assert_eq!(group, Group::Failed);
+        let wrapped = sidebar::wrap_under_rows(&state, row, group, width, sidebar::COUNT_SEPARATOR);
+        assert!(
+            wrapped.len() > 1,
+            "the long reason wraps to several rows: {wrapped:?}"
+        );
+
+        let window = list_window(&state, width, rows);
+        let main_at = window
+            .iter()
+            .position(|entry| matches!(entry, ListEntry::Bot(id) if id == "nightly"))
+            .expect("the bot's main row is drawn");
+        let under: Vec<usize> = window
+            .iter()
+            .enumerate()
+            .filter(|(_, entry)| matches!(entry, ListEntry::Under(id, _) if id == "nightly"))
+            .map(|(at, _)| at)
+            .collect();
+        assert_eq!(
+            under.len(),
+            wrapped.len(),
+            "the window holds one row per wrapped row of the news: {window:#?}"
+        );
+        // The main row and every row under the bot reach the same bot.
+        assert_eq!(
+            list_hit_at(&state, width, rows, main_at),
+            Some(Hit::Bot("nightly".to_string()))
+        );
+        for at in under {
+            assert_eq!(
+                list_hit_at(&state, width, rows, at),
+                Some(Hit::Bot("nightly".to_string())),
+                "the wrapped row at {at} means the same bot"
+            );
+        }
+        // The main row carries no word of the reason, so the bot never shows its news twice.
+        let look = list_look();
+        let drawn = list_lines(&state, &look, width, rows);
+        let main = drawn[main_at].to_string();
+        assert!(main.contains("Run failed"), "{main}");
+        assert!(main.contains("5m"), "{main}");
+        assert!(
+            !main.contains("disk"),
+            "the news leaves the main row: {main}"
+        );
+        assert!(
+            !main.contains('…') && !main.contains("..."),
+            "no row cuts the news: {main}"
+        );
+        let under_text: String = drawn[main_at + 1..main_at + 1 + wrapped.len()]
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(" ");
+        for word in ["could", "disk", "filled", "wall"] {
+            assert!(
+                under_text.contains(word),
+                "the word {word} stands whole: {under_text}"
+            );
+        }
+    }
+
+    /// The window counts the rows under a bot the way the draw reads them: one entry per wrapped
+    /// row of the news, in order, and a window too short for them keeps the picked bot's main
+    /// row in view with the rows that fit following it, the last marked as cut.
+    #[test]
+    fn the_window_counts_the_news_rows() {
+        let reason = "The run could not write the summary because the disk filled up while the \
+                      report was rendering and every retry hit the same wall.";
+        let mut state = list_state(vec![failed_bot("nightly", reason)], Vec::new());
+        state.now = parse_utc("2026-12-01T00:05:00.000Z").expect("the instant parses");
+        state.chat_view.bot = Some(crate::ids::BotId("nightly".to_string()));
+        let row = state
+            .status
+            .rows
+            .rows
+            .iter()
+            .find(|row| row.bot_id == "nightly")
+            .expect("the bot is listed");
+        let group = group_of(&state, row);
+
+        for width in [40usize, 80] {
+            let wrapped =
+                sidebar::wrap_under_rows(&state, row, group, width, sidebar::COUNT_SEPARATOR).len();
+            assert!(wrapped > 1, "the reason wraps at width {width}: {wrapped}");
+            // A window with room for everything holds one entry per wrapped row, in order.
+            let window = list_window(&state, width, 40);
+            let indices: Vec<usize> = window
+                .iter()
+                .filter_map(|entry| match entry {
+                    ListEntry::Under(id, index) if id == "nightly" => Some(*index),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(
+                indices,
+                (0..wrapped).collect::<Vec<_>>(),
+                "one entry per wrapped row, in order, at width {width}: {window:#?}"
+            );
+        }
+
+        // A window too short for the rows under the bot keeps its main row in view, the rows
+        // that fit following it and the last visible one marked as cut.
+        let width = 40;
+        let window = list_window(&state, width, 6);
+        let main_at = window
+            .iter()
+            .position(|entry| matches!(entry, ListEntry::Bot(id) if id == "nightly"))
+            .expect("the picked bot's main row stays in view: {window:#?}");
+        assert!(
+            matches!(window.get(main_at + 1), Some(ListEntry::Under(id, 0)) if id == "nightly"),
+            "the first wrapped row follows the main row: {window:#?}"
+        );
+        assert!(
+            window
+                .iter()
+                .any(|entry| matches!(entry, ListEntry::UnderCut(id, _) if id == "nightly")),
+            "the last visible row under the bot is marked as cut: {window:#?}"
+        );
+        for at in main_at..window.len() {
+            if matches!(window[at], ListEntry::Below(_) | ListEntry::Keys) {
+                break;
+            }
+            assert_eq!(
+                list_hit_at(&state, width, 6, at),
+                Some(Hit::Bot("nightly".to_string())),
+                "the row at {at} under the picked bot means the bot: {window:#?}"
             );
         }
     }
@@ -849,7 +1028,7 @@ mod tests {
             .iter()
             .enumerate()
             .find_map(|(at, entry)| match entry {
-                ListEntry::Question(id, index) => Some((at, id.clone(), *index)),
+                ListEntry::Under(id, index) => Some((at, id.clone(), *index)),
                 _ => None,
             })
             .expect("the window holds a row of the question");
@@ -860,7 +1039,7 @@ mod tests {
         assert!(
             !window[..at]
                 .iter()
-                .any(|entry| matches!(entry, ListEntry::Question(other, _) if *other == id)),
+                .any(|entry| matches!(entry, ListEntry::Under(other, _) if *other == id)),
             "the question's earlier rows stand above the window: {window:#?}"
         );
         // The drawn row is the question's own wrap row at the index the entry holds.
@@ -871,7 +1050,8 @@ mod tests {
             .iter()
             .find(|row| row.bot_id == id)
             .expect("the waiting bot is listed");
-        let expected = sidebar::list_question_lines(&state, &look, row, width)
+        let group = group_of(&state, row);
+        let expected = sidebar::list_under_lines(&state, &look, row, group, width)
             .into_iter()
             .nth(index)
             .expect("the question wraps to that row");
@@ -914,7 +1094,8 @@ mod tests {
                     .iter()
                     .find(|row| row.bot_id == bot)
                     .expect("the bot is listed");
-                sidebar::wrap_question_rows(state, row, width).len()
+                let group = group_of(state, row);
+                sidebar::wrap_under_rows(state, row, group, width, sidebar::COUNT_SEPARATOR).len()
             };
             if count == rows {
                 return;
@@ -947,7 +1128,7 @@ mod tests {
     /// blanks and other rows mean nothing.
     fn expected_hit(entry: &ListEntry) -> Option<Hit> {
         match entry {
-            ListEntry::Bot(id) | ListEntry::Question(id, _) | ListEntry::QuestionCut(id, _) => {
+            ListEntry::Bot(id) | ListEntry::Under(id, _) | ListEntry::UnderCut(id, _) => {
                 Some(Hit::Bot(id.clone()))
             }
             ListEntry::Heading { group, open, .. } if group.quiet() => {
@@ -982,7 +1163,9 @@ mod tests {
                 .iter()
                 .find(|row| row.bot_id == "first")
                 .expect("the bot is listed");
-            let whole = sidebar::wrap_question_rows(&state, row, width).len();
+            let group = group_of(&state, row);
+            let whole =
+                sidebar::wrap_under_rows(&state, row, group, width, sidebar::COUNT_SEPARATOR).len();
             let window = list_window(&state, width, rows);
             let main_at = window
                 .iter()
@@ -992,7 +1175,7 @@ mod tests {
                 });
             for offset in 1..=whole {
                 assert!(
-                    matches!(window.get(main_at + offset), Some(ListEntry::Question(id, _)) if id == "first"),
+                    matches!(window.get(main_at + offset), Some(ListEntry::Under(id, _)) if id == "first"),
                     "the whole question follows the main row at {width}x{rows}: {window:#?}"
                 );
             }
@@ -1024,7 +1207,9 @@ mod tests {
                 .iter()
                 .find(|row| row.bot_id == "middle")
                 .expect("the bot is listed");
-            let total = sidebar::wrap_question_rows(&state, row, width).len();
+            let group = group_of(&state, row);
+            let total =
+                sidebar::wrap_under_rows(&state, row, group, width, sidebar::COUNT_SEPARATOR).len();
             assert_eq!(
                 total, 40,
                 "the question wraps to forty rows at width {width}"
@@ -1088,10 +1273,39 @@ mod tests {
                 "the picked bot's main row stays in view at {width}x{rows}: {window:#?}"
             );
             assert!(
-                matches!(window.get(1), Some(ListEntry::Question(id, index)) if id == "middle" && *index > 0),
+                matches!(window.get(1), Some(ListEntry::Under(id, index)) if id == "middle" && *index > 0),
                 "the window opens inside the tall question at {width}x{rows}: {window:#?}"
             );
             clicks_name_the_drawn_rows(&state, width, rows, &window);
         }
+    }
+
+    /// A window with nothing left below but the blank row and the keys ends on the keys, at every
+    /// height, and never on a count of nothing.
+    #[test]
+    fn a_window_never_counts_nothing_below() {
+        let mut state = list_state(
+            (0..8).map(|n| bot(&format!("b{n}"), true)).collect(),
+            Vec::new(),
+        );
+        state.panel_open.push(Group::Done);
+        let whole = list_window(&state, 40, 100).len();
+        let mut keys = 0;
+        for picked in 0..8 {
+            state.chat_view.bot = Some(crate::ids::BotId(format!("b{picked}")));
+            for rows in 3..whole {
+                let window = list_window(&state, 40, rows);
+                assert!(
+                    !window.contains(&ListEntry::Below(0)),
+                    "b{picked} at {rows} rows: {window:#?}"
+                );
+                let last_bot = ListEntry::Bot("b7".to_string());
+                if window.contains(&last_bot) {
+                    assert_eq!(window.last(), Some(&ListEntry::Keys), "{window:#?}");
+                    keys += 1;
+                }
+            }
+        }
+        assert!(keys > 0, "some window reaches the last bot");
     }
 }

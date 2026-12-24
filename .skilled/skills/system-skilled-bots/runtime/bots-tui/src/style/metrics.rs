@@ -65,8 +65,12 @@ pub const PANEL_PADDING: u16 = 1;
 /// a two-turn conversation, so the rules start one row higher.
 pub const COMPOSER_FRAMED_ROWS: usize = 9;
 
-/// The rows the composer grows to at most, read by the key logic to size the transcript window.
-pub const COMPOSER_MAX_ROWS: usize = 6;
+/// The rows the input grows to at most on a terminal of `rows` rows: 30 percent of them, at
+/// least five, so twelve at 40 rows and seven at 24. Read by the layout that sizes the
+/// transcript window beside the input, so a long draft never pushes the conversation off.
+pub fn composer_max_rows(rows: u16) -> usize {
+    (usize::from(rows) * 3 / 10).max(5)
+}
 
 /// The columns one help label holds, read by the key logic to fit the labels into a row.
 pub const HELP_CELL: usize = 24;

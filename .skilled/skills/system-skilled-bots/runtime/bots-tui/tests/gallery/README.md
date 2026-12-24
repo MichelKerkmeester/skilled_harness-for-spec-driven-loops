@@ -38,11 +38,11 @@ tests/gallery.rs
 | `frame.rs` | `header`, `sidebar`, `rule`, `selection_mark`, `too_small`, `pane_frame`, `status_line`, `footer_keys` | 35 |
 | `lists.rs` | `group_heading`, `status_mark`, `detail_block` | 15 |
 | `chat.rs` | `welcome`, `turn`, `markdown`, `highlight`, `scroll_marker`, `working_line`, `composer` | 32 |
-| `states.rs` | `empty_state`, `first_run`, `step_row`, `tab_strip` | 21 |
+| `states.rs` | `empty_state`, `first_run`, `step_row` | 18 |
 | `panels.rs` | `panel`, `palette_panel`, `palette_confirm`, `help_panel`, `health_page`, `permissions_page`, `elsewhere_page` | 17 |
 | `timeline.rs` | `button_look`, `question_card`, `schedule_line`, `timeline_event` | 15 |
 
-The six counts add up to the 135 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 35 component files under `src/components`. `activity_row` and `key_fit` stand there with no state of their own, and every component named in this folder's entries has a row there.
+The six counts add up to the 132 states the `STATES` table in `tests/gallery.rs` names. That table holds one row for each of the 35 component files under `src/components`. `activity_row` and `key_fit` stand there with no state of their own, and every component named in this folder's entries has a row there.
 
 ---
 
@@ -68,6 +68,6 @@ The five tests of `tests/gallery.rs`:
 
 When a component gains a state, or a new component file is added, its entry goes in the module of its group and its count in the `STATES` table of `tests/gallery.rs`. `every_component_has_every_state` fails until both agree, because it counts the entries a component holds and compares that count with the number its row names.
 
-Each module adds an entry through its own private builder, so a new state is one more call in the function that holds the component's states: `entry` in `frame.rs`, `chat.rs` and `panels.rs`, `paragraph_entry` in `lists.rs`, `body_entry`, `lines_entry`, `step_entry` and `strip_entry` in `states.rs`, `menu_entry` in `panels.rs`, and `turn_entry`, `markdown_entry`, `marker_entry`, `highlight_entry`, `working_entry` and `composer_entry` in `chat.rs`.
+Each module adds an entry through its own private builder, so a new state is one more call in the function that holds the component's states: `entry` in `frame.rs`, `chat.rs` and `panels.rs`, `paragraph_entry` in `lists.rs`, `body_entry`, `lines_entry` and `step_entry` in `states.rs`, `menu_entry` in `panels.rs`, and `turn_entry`, `markdown_entry`, `marker_entry`, `highlight_entry`, `working_entry` and `composer_entry` in `chat.rs`.
 
 A new state also has to draw a cell inside its area and stay inside it, or `every_state_draws` fails. An ink, role, glyph, stand-in or column width the sheet gains has to be destructured into `every_ink`, `every_role`, `every_glyph` or `every_spacing` in `tests/gallery.rs`, because a field the sheet gains does not compile there until it is, and `every_key_reaches_a_cell` then holds that key to a drawn cell.

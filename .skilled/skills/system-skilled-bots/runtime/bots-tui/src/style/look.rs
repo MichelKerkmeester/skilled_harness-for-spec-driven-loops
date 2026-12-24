@@ -540,12 +540,6 @@ pub struct Glyphs {
     pub turn_mark: Glyph,
     /// The dashed rule a prompt draws above and below the text it asks about.
     pub dash: Glyph,
-    /// The mark at the end of a bot's tab that closes it.
-    pub tab_close: Glyph,
-    /// The mark before the count of the tabs hidden at the strip's left end.
-    pub more_before: Glyph,
-    /// The mark after the count of the tabs hidden at the strip's right end.
-    pub more_after: Glyph,
 }
 
 /// The frames a moving mark steps through, with the ASCII frames drawn in their place.

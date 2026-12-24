@@ -17,6 +17,8 @@ pub mod highlight;
 pub mod markdown;
 /// Text from a bot drawn by name, so nothing in it can hide or pass for something else.
 pub mod shown;
+/// The one wording for what the page says about what it does not show.
+pub mod words;
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS

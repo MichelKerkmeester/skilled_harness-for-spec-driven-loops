@@ -2003,9 +2003,8 @@ mod tests {
         let rest = (2..=30)
             .map(|n| format!("\nline {n} red"))
             .collect::<String>();
-        let text = format!(
-            "x.rs\nupdate x.rs\n@@ -1 +1 @@\n-a\n+b\nline 1 red\n(middle cut, 9 lines){rest}"
-        );
+        let text =
+            format!("x.rs\nupdate x.rs\n@@ -1 +1 @@\n-a\n+b\nline 1 red\n9 lines cut here{rest}");
         assert_eq!(effects, [Effect::Copy { text }]);
         press(&mut state, Key::Up);
         let text = "step 2".to_string();

@@ -814,7 +814,7 @@ fn on_press(state: &mut State, column: u16, row: u16) {
 }
 
 /// The left button came up. It copies what a drag selected, or else acts where it went down: on the
-/// same button, or on the same cell, tab or line of the bots panel.
+/// same button, on the same cell or on the same line of the bots panel.
 fn on_release(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     let armed = state.armed.take();
     let dragged = state.press.take().is_some();
@@ -837,20 +837,14 @@ fn on_release(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
     on_click(state, column, row)
 }
 
-/// Whether two cells belong to the same line of the bots panel or to the same tab, so a hand that
-/// shakes between the press and the release still clicks.
+/// Whether two cells belong to the same line of the bots panel, so a hand that shakes between the
+/// press and the release still clicks.
 fn same_target(state: &State, from: (u16, u16), to: (u16, u16)) -> bool {
     let line = |cell: (u16, u16)| panel_hit_at(state, cell.0, cell.1);
     if let Some(hit) = line(from) {
         return line(to) == Some(hit);
     }
-    let look = plain_look().titled(state.title_row());
-    let area = crate::layout::frame::body_rect(state);
-    let tab = |cell: (u16, u16)| {
-        crate::screens::bot_page::strip_at(state, &look, area, cell.0, cell.1)
-            .filter(|_| !state.list_shown())
-    };
-    tab(from).is_some_and(|hit| tab(to) == Some(hit))
+    false
 }
 
 /// A left click: on a footer key hint it runs that key, on the bots panel it shows a bot or folds a
@@ -934,27 +928,11 @@ fn on_click(state: &mut State, column: u16, row: u16) -> Vec<Effect> {
         && state.health.is_none()
         && state.rename.is_none()
         && !state.chat_detail;
-    // A question on its card leaves the tabs and the bots beside it to the pointer, so a question
-    // that opened by itself never holds the operator on its bot.
+    // A question on its card leaves the bots list beside it to the pointer, so a question that
+    // opened by itself never holds the operator on its bot.
     let beside_question = uncovered
         && (state.overlay.is_none()
             || (state.overlay_view.on_card && !crate::layout::chat::question_page(state)));
-    // A click on the tab strip shows the clicked bot or closes its tab, read from the same layout
-    // the strip draws.
-    if beside_question && page_drawn {
-        let area = crate::layout::frame::body_rect(state);
-        let look = plain_look().titled(state.title_row());
-        if let Some(hit) = crate::screens::bot_page::strip_at(state, &look, area, column, row) {
-            return match hit {
-                crate::components::tab_strip::TabHit::Show(bot) => {
-                    self::tabs::open_or_focus(state, &bot.0)
-                }
-                crate::components::tab_strip::TabHit::Close(bot) => {
-                    self::tabs::close_tab(state, &bot)
-                }
-            };
-        }
-    }
     // A click on an answer chooses it, and only one on `Send` sends it. One on a question at rest
     // opens it with nothing chosen.
     match pressed {

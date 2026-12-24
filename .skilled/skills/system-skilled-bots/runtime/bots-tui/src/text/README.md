@@ -32,6 +32,7 @@ text/
 ├── draft.rs         # the draft's rows, its caret, its line edges and its paste chips
 ├── markdown.rs      # the markdown subset a reply draws: the marks of each run and the wrap at a width
 ├── highlight.rs     # the fence tag's language and the kinds of code one block line splits into
+├── words.rs         # the one wording for lines, steps and output the page does not show
 └── README.md
 ```
 
@@ -61,6 +62,7 @@ text/
 | `draft.rs` | `PASTE_CHIP_LINES`, `expand_pastes`, `chip_spans` | The line count above which a paste lands as a chip, the draft with every chip replaced by its paste, and the spans the chips cover. |
 | `markdown.rs` | `render` | A reply's markdown as display lines no wider than a width, each run marked as plain, bold, italic, code, heading, list mark or block. A marker with no partner stays as its character. |
 | `highlight.rs` | `lang`, `tokens` | The language a fence tag names, and the runs one line of code splits into, which join back into the line. |
+| `words.rs` | `lines_above`, `more_lines`, `not_shown`, `cut_words`, `NOT_KEPT`, `MORE_CAME` | The one wording for each thing the page leaves out: rows above a window, lines folded under a step, steps let go, cut output and a run whose work was not kept. |
 
 Each file keeps its tests in a `mod tests` block at the end. They cover the printable replacement, the hidden characters, the clip width at every width from 0 to 12 and the span boundaries at a minute, an hour and a day.
 

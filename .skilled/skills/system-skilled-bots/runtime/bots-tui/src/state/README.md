@@ -60,7 +60,7 @@ state/
 | `health.rs` | `Health`, `Settings`, `HealthRow`, `RunRead`, `CALM_LINE`, `health_rows`, `settings_rows`, `run_rows` |
 | `help.rs` | `Help`, `help_groups`, `help_lines`, `help_key_rows` |
 | `identity.rs` | `RenamePrompt`, `trusted_aliases`, `rebuild_aliases`, `bot_alias`, `bot_name`, `bot_name_with_id`, `conversation_title`, `shown_title` |
-| `live.rs` | `STEPS_KEPT`, `MORE_CAME`, `StepStore`, `ReaderState`, `RunStep`, `Usage`, `LiveView`, `LiveFind`, `FindRestore`, `Place`, `StepRows`, `Fold`, `StepLine`, `StepLineKind`, `newest_run`, `working_run`, `newer_run`, `step_count`, `step_place`, `live_matches`, `step_text` |
+| `live.rs` | `STEPS_KEPT`, `StepStore`, `ReaderState`, `RunStep`, `Usage`, `LiveView`, `LiveFind`, `FindRestore`, `Place`, `StepRows`, `Fold`, `StepLine`, `StepLineKind`, `newest_run`, `working_run`, `newer_run`, `step_count`, `step_place`, `live_matches`, `step_text` |
 | `messages.rs` | `Msg`, `Read`, `Payload`, `AnswerOk`, `ReadError`, `AnswerError`, `ChatOk`, `ChatError`, `FailKind`, `Effect`, `Scope`, `Verb`, `Verb::word` |
 | `overlay.rs` | `Overlay`, `OverlayView`, `Phase`, `Sent`, `Given`, `TakeBackOffer`, `State::take_back_offer`, `State::permission_kept`, `State::card_facts`, `State::note_read`, `State::was_read`, `State::card_answer`, `bypass_expiry` |
 | `palette.rs` | `Palette`, `Palette::confirming`, `Command`, `MenuEntry`, `Command::name`, `menu_bot`, `palette_listed`, `palette_armed`, `expired_count`, `initials_at`, `pass_offer`, `PASS_HOURS` |
@@ -96,7 +96,7 @@ A refusal is read once. `refusal_of` pulls the reason and detail out of the JSON
 
 ### The steps and the live view
 
-`StepStore` holds the steps of one bot's run and stands apart from the view, because the steps are also read while the view is closed. `add` cleans every text of a record and merges a later record of the same step into the first one, so a running step becomes the finished one in its place. The letters of `add` join the text of a thought or an answer, or the output of a command at work, and the finished step replaces them. `MORE_CAME` is the row for a command that printed more than its live lines hold. The store keeps the newest `STEPS_KEPT` (2,000) steps and counts the ones that left.
+`StepStore` holds the steps of one bot's run and stands apart from the view, because the steps are also read while the view is closed. `add` cleans every text of a record and merges a later record of the same step into the first one, so a running step becomes the finished one in its place. The letters of `add` join the text of a thought or an answer, or the output of a command at work, and the finished step replaces them. A command that printed more than its live lines hold gets the row `MORE_CAME` of `text/words.rs`. The store keeps the newest `STEPS_KEPT` (2,000) steps and counts the ones that left.
 
 `LiveView` is present while the view is open. `Place` says whether the view follows the newest step or stands still at one row, and `open` names the steps that differ from `open_all`. `LiveFind` keeps the text of a find, the match last gone to and the view as it was, which closing the find gives back. `live_over` says whether the run is over, `live_question` names the question it ended on and `step_text` is all that `c` copies.
 

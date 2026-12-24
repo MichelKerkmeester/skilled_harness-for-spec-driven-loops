@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.34.0
+version: 1.0.35.0
 ---
 
 # Skilled Bots
@@ -42,7 +42,7 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 - **One file per bot.** Frontmatter sets the trigger, the executor, the budget, the isolation and the delivery. The body is the standing instruction for every run.
 - **Five executors.** `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. Only `cli-codex` can write. The others need `sandbox: read-only`. `cli-opencode`, `cli-pi` and `cli-mistral-vibe` have no default model, so they need `runtime.model`.
 - **One guided setup.** `bots setup` takes a repository from nothing to a first bot and the drain job, then offers the terminal screen and each channel, every change after a typed yes.
-- **A live terminal screen.** `bots ui` draws every bot on one page and answers a needs-you item in place.
+- **A live terminal screen.** `bots ui` gives one conversation the whole terminal, with every bot one key away, and answers a needs-you item in place.
 - **Questions where you already are.** Telegram, Slack, Signal, WhatsApp, ntfy, Discord, Teams, webpush, SMS, email and Matrix can each carry a needs-you item and your answer.
 - **Memory, skills and secrets per bot.** Shared and per-bot memory, skill folders named in `BOT.md`, per-bot apps and a vault for the secrets a bot names.
 
@@ -52,7 +52,7 @@ This skill is also the route into that runtime. `hub-router.json` scores a bot r
 
 ### See every bot on one screen
 
-`bots ui` opens the terminal screen. The bots panel on the left lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. A question that waits in another repository stands there too, under elsewhere. The open-bot tabs on the right hold each bot's page: its schedule line, its timeline of runs and messages, any pinned question and a composer to talk to it. `Ctrl+N` jumps to the next waiting question, `Ctrl+T` shows each step of a run and `Tab` moves to the bots panel. On the page every letter you type starts a message, and the command menu (`Ctrl+P`) holds the rest by name. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [component reference](./assets/screenshots/components/index.md) names each visual part with its file, states and style roles.
+`bots ui` opens the terminal screen. A conversation takes the whole width of the terminal at every size. Its transcript opens on the first row, and the input stands between two rules at the foot with two quiet footer lines under them. The bots list opens as a layer over the whole terminal with `Option+S` or `/bots` and lists every bot once under its most urgent group: needs you, failed, working, scheduled, done or idle. A question that waits in another repository stands there too, under elsewhere. `Esc` closes the list and gives your draft back. While another bot waits for you, the first footer line says so, as `? <bot> needs you · /bots or Option+N`, and moves nothing. `Ctrl+N` jumps to the next waiting question, `Ctrl+T` shows each step of a run and `Tab` opens the bots list too. On the page every letter you type starts a message, and the command menu (`Ctrl+P`) holds the rest by name. The sheet below shows the main screens, and the [capture notes](./assets/screenshots/terminal-screen/index.md) say what each picture is. The [component reference](./assets/screenshots/components/index.md) names each visual part with its file, states and style roles.
 
 <p align="center">
   <img src="assets/screenshots/contact-sheet.png" alt="Contact sheet of the bots-ui terminal screen: a bot page, a pinned question, the bots panel, a run detail sheet, the command palette, the health page, the settings sheet and the first-run page on a desktop grid, then four of them on a phone grid" width="900" />
@@ -65,7 +65,7 @@ When a run reaches a decision that is yours, it parks the question as a needs-yo
 
 ### Spot what failed and why
 
-Select a bot in the panel and its preview shows the last run step by step, the schedule and the next run. It also says whether the delivery was confirmed. Press `a` in the panel, or choose `ask why` in the command menu, to draft a question to that bot about what went wrong, with the run and the failure reason already filled in.
+Open the bots list with `Option+S` or `/bots`. A failed bot stands there with `Run failed` and the reason its last run ended with, wrapped whole on the rows under it. Press `Enter` on a bot to open its page. Press `a` in the list, or choose `ask why` in the command menu, to draft a question to that bot about what went wrong, with the run and the failure reason already filled in.
 
 ### Read one run end to end
 

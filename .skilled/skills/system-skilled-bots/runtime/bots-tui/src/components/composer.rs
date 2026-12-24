@@ -419,10 +419,11 @@ mod tests {
     use ratatui::Terminal;
 
     use crate::ids::{BotId, ItemId};
-    use crate::layout::chat::chat_composer_framed;
+    use crate::layout::chat::{chat_composer_framed, chat_window_rows};
     use crate::model::{InboxItem, ItemState};
     use crate::state::Size;
     use crate::style::look::Tier;
+    use crate::style::metrics::{MIN_COLS, MIN_ROWS};
     use crate::style::sheet::SHEET;
 
     /// The columns every case draws at.
@@ -466,7 +467,7 @@ mod tests {
 
     /// A draft of more rows than the composer draws, so its rules have rows to count.
     fn long_draft() -> String {
-        "the release notes are ready and the three merges are on main ".repeat(8)
+        "the release notes are ready and the three merges are on main ".repeat(20)
     }
 
     /// One composer row drawn into a row of its own, so a case can read its cells and their
@@ -489,33 +490,33 @@ mod tests {
         row.trim_end().to_string()
     }
 
-    /// A ten-line draft shows six rows between the composer's rules, counts the four above them on the
-    /// frame's top edge, and opens its first row on the prompt.
+    /// A ten-line draft shows nine rows between the composer's rules at 30 terminal rows, counts
+    /// the one above them on the frame's top edge, and opens its first row on the prompt.
     #[test]
-    fn a_ten_line_draft_shows_six_rows_and_counts_the_four_above() {
-        assert_eq!(crate::style::metrics::COMPOSER_MAX_ROWS, 6);
+    fn a_ten_line_draft_shows_nine_rows_and_counts_the_one_above() {
+        assert_eq!(crate::style::metrics::composer_max_rows(30), 9);
         let draft = (1..=10)
             .map(|n| format!("line {n}"))
             .collect::<Vec<_>>()
             .join("\n");
         let state = state_with(30, ChatMode::Typing, &draft);
         let block = chat_composer_block(&state, &look(), COLS.into(), true);
-        assert_eq!(block.lines.len(), 6, "the rows the frame shows");
+        assert_eq!(block.lines.len(), 9, "the rows the frame shows");
         let top = text(&drawn(block.top.expect("the top edge draws"), COLS));
         assert_eq!(
             top,
-            format!("{} ↑ 4 more lines ──", "─".repeat(60)),
+            format!("{} ↑ 1 more line ──", "─".repeat(61)),
             "the top edge counts the rows above"
         );
         let row = |at: usize| text(&drawn(block.lines[at].clone(), COLS));
-        assert_eq!(row(0), "❯ line 5");
-        assert_eq!(row(5), "  line 10");
+        assert_eq!(row(0), "❯ line 2");
+        assert_eq!(row(8), "  line 10");
         assert!(
             block.bottom.is_none(),
             "the screen's rule closes the composer"
         );
         // The caret stands after the last row's text, past the prompt's two columns.
-        assert_eq!((block.caret_row, block.caret), (5, 9));
+        assert_eq!((block.caret_row, block.caret), (8, 9));
     }
 
     /// The ruled sheet draws no box: one plain rule across the width that names no bot, and the line
@@ -696,7 +697,7 @@ mod tests {
     fn composer_block_counts_a_long_draft_in_its_rules() {
         let mut state = state_with(TALL_ROWS, ChatMode::Typing, &long_draft());
         assert!(
-            chat_draft_rows(&state).len() > 6,
+            chat_draft_rows(&state).len() > chat_draft_drawn_rows(&state),
             "the draft fits the rows the composer draws"
         );
         let block = chat_composer_block(&state, &look(), COLS.into(), true);
@@ -788,6 +789,49 @@ mod tests {
             text(&drawn(block.lines[1].clone(), COLS)),
             " \u{276f} zq7",
             "the input still draws its row"
+        );
+    }
+
+    /// A draft of twenty short lines grows the page's input to 30 percent of the terminal rows, at
+    /// least five: twelve rows at 40 and seven at 24, while the transcript keeps its rows above.
+    #[test]
+    fn a_twenty_line_draft_takes_twelve_rows_at_forty_and_seven_at_twenty_four() {
+        let draft = (1..=20)
+            .map(|n| format!("line {n}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        for (rows, drawn_rows) in [(40u16, 12usize), (24, 7)] {
+            let state = page_state(rows, ChatMode::Typing, &draft);
+            assert_eq!(
+                chat_draft_drawn_rows(&state),
+                drawn_rows,
+                "the input's rows at {rows} terminal rows"
+            );
+            assert!(
+                chat_window_rows(&state) >= 3,
+                "the conversation keeps its rows at {rows} terminal rows"
+            );
+        }
+    }
+
+    /// At the smallest window the room the transcript keeps holds the input to its first row, so
+    /// the conversation still shows three rows above it however long the draft grows.
+    #[test]
+    fn the_smallest_window_keeps_the_conversation_in_sight() {
+        let draft = (1..=20)
+            .map(|n| format!("line {n}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let mut state = page_state(MIN_ROWS, ChatMode::Typing, &draft);
+        state.size.cols = MIN_COLS;
+        assert_eq!(
+            chat_draft_drawn_rows(&state),
+            1,
+            "the input stays one row at the smallest window"
+        );
+        assert!(
+            chat_window_rows(&state) >= 3,
+            "the conversation keeps three rows at the smallest window"
         );
     }
 }

@@ -323,8 +323,8 @@ fn draw_shell(frame: &mut Frame, area: Rect, state: &State, theme: &Theme) {
     if state.health.is_some() {
         crate::components::health_page::draw_health(frame, split.main, state, &look);
     }
-    // On a short frame the tabs of a page that stands alone take the rule under the header line. A
-    // sheet in the place of that page has no tabs, so it gets the rule back.
+    // On a short frame a sheet covers the page's top row, so the rule under the header line is
+    // laid once more over it; a page standing alone keeps the rule its own draw laid there.
     let sheet = state.health.is_some() || state.permissions.is_some() || state.elsewhere.is_some();
     if sheet && !look.titles_rows() {
         frame_rules(frame, b.body, &look);

@@ -18,12 +18,12 @@ use ratatui::Terminal;
 use bots_tui::components::sidebar::LIST_MARK_COLUMNS;
 use bots_tui::ids::{BotId, ItemId, Surface};
 use bots_tui::keys::{Action, Key};
-use bots_tui::model::{TimelineEntry, TimelinePayload};
+use bots_tui::model::{MessageEntry, Role, TimelineEntry, TimelinePayload};
 use bots_tui::screens;
 use bots_tui::screens::buttons::{button_at, buttons};
 use bots_tui::state::{Button, ChatMode, Effect, Msg, Payload, Read, Size, State};
 use bots_tui::style::look::Tier;
-use bots_tui::style::metrics::COMPOSER_MAX_ROWS;
+use bots_tui::style::metrics::composer_max_rows;
 use bots_tui::update::update;
 use bots_tui::Options;
 
@@ -360,12 +360,18 @@ fn another_bots_question_shows_in_the_footer_and_moves_nothing() {
     }
 }
 
-/// A waiting bot whose question is long: the list wraps the whole question on the rows under the
-/// bot's own row, no row cuts it with an ellipsis, and the footer cue is not drawn while the
-/// list is open.
+/// A waiting bot whose question is long, a finished bot whose last reply opens with a long
+/// sentence and a failed bot with a long reason: the list wraps each whole on the rows under
+/// the bot's own row, the main rows keep the name, the status word and the age with no
+/// ellipsis, every word stands on the screen, and the footer cue is not drawn while the list
+/// is open.
 #[test]
 fn a_long_status_stands_whole_in_the_list() {
     const LONG: &str = "Which channel should the nightly report go to when the primary channel is down and the secondary channel has also failed?";
+    /// The opening sentence of a finished bot's last reply, long enough to wrap at both sizes.
+    const REPLY: &str = "The nightly report found the primary channel down and sent the summary to the secondary channel instead of waiting.";
+    /// The reason a failed bot's last run ended with, long enough to wrap at both sizes.
+    const REASON: &str = "The run could not write the summary because the disk filled up while the report was rendering and every retry hit the same wall.";
     for (cols, rows) in [(120u16, 40u16), (80, 24)] {
         let mut state = page_state(cols, rows);
         for item in state.inbox.rows.iter_mut() {
@@ -373,6 +379,55 @@ fn a_long_status_stands_whole_in_the_list() {
                 item.question = LONG.to_string();
             }
         }
+        // A finished bot whose last reply opens with a long sentence: archive's last run ended
+        // done, and its held timeline holds the reply that run wrote. The failed bot's last run
+        // ends with a long reason.
+        let mut reply_run = String::new();
+        for row in state.status.rows.rows.iter_mut() {
+            match row.bot_id.as_str() {
+                "archive" => {
+                    if let Some(run) = row.last_run.as_mut() {
+                        run.exit_reason = Some("done".to_string());
+                        run.exit_class = None;
+                        reply_run = run.run_id.clone().unwrap_or_default();
+                    }
+                }
+                "nightly-report" => {
+                    if let Some(run) = row.last_run.as_mut() {
+                        run.exit_reason = Some(REASON.to_string());
+                    }
+                }
+                _ => {}
+            }
+        }
+        state.timelines.generation += 1;
+        let generation = state.timelines.generation;
+        update(
+            &mut state,
+            Msg::Shown {
+                bot: BotId("archive".to_string()),
+                generation,
+                outcome: Ok(Read {
+                    payload: Payload::Timeline(TimelinePayload {
+                        version: 1,
+                        bot_id: "archive".to_string(),
+                        transcript: "ok".to_string(),
+                        runs: "ok".to_string(),
+                        items: "ok".to_string(),
+                        truncated: false,
+                        entries: vec![TimelineEntry::Message(MessageEntry {
+                            id: "m1".to_string(),
+                            at: "2026-11-25T20:20:00.000Z".to_string(),
+                            role: Role::Bot,
+                            by: "bot".to_string(),
+                            text: REPLY.to_string(),
+                            run_id: Some(reply_run),
+                        })],
+                    }),
+                    warning: None,
+                }),
+            },
+        );
         update(&mut state, Msg::Key(Key::Alt('s')));
         assert!(state.list_open, "{cols}x{rows}: the list did not open");
         let drawn = draw_frame(&state, cols, rows);
@@ -414,6 +469,47 @@ fn a_long_status_stands_whole_in_the_list() {
             assert!(
                 joined.contains(word),
                 "{cols}x{rows}: the word {word:?} of the question is not drawn:\n{joined}"
+            );
+        }
+        // The finished bot's main row keeps its name, the status word and the age, without the
+        // reply; the reply wraps on the rows under the bot, whole.
+        let finished = drawn
+            .iter()
+            .find(|row| row.contains("archive") && row.contains("Done"))
+            .unwrap_or_else(|| panic!("{cols}x{rows}: no row holds the finished bot:\n{joined}"));
+        assert!(finished.contains("1h"), "{cols}x{rows}: {finished:?}");
+        assert!(
+            !finished.contains("instead"),
+            "{cols}x{rows}: the reply stands on the main row: {finished:?}"
+        );
+        assert!(
+            drawn
+                .iter()
+                .any(|row| row.contains("instead") && !row.contains("archive")),
+            "{cols}x{rows}: the reply wraps to no row under the bot:\n{joined}"
+        );
+        // The failed bot's main row keeps its name, the status word and the age, without the
+        // reason; the reason wraps on the rows under the bot, whole.
+        let failed = drawn
+            .iter()
+            .find(|row| row.contains("nightly-report") && row.contains("Run failed"))
+            .unwrap_or_else(|| panic!("{cols}x{rows}: no row holds the failed bot:\n{joined}"));
+        assert!(failed.contains("4m"), "{cols}x{rows}: {failed:?}");
+        assert!(
+            !failed.contains("disk"),
+            "{cols}x{rows}: the reason stands on the main row: {failed:?}"
+        );
+        assert!(
+            drawn
+                .iter()
+                .any(|row| row.contains("disk") && !row.contains("nightly-report")),
+            "{cols}x{rows}: the reason wraps to no row under the bot:\n{joined}"
+        );
+        // Every word of both texts stands on the screen.
+        for word in REPLY.split_whitespace().chain(REASON.split_whitespace()) {
+            assert!(
+                joined.contains(word),
+                "{cols}x{rows}: the word {word:?} is not drawn:\n{joined}"
             );
         }
         // The footer cue is not drawn while the list is open.
@@ -493,8 +589,8 @@ fn done_failed_and_waiting_differ_with_256_and_16_colours() {
     }
 }
 
-/// A draft of twenty lines draws at most the composer's own rows, the caret's row is among them,
-/// and the transcript keeps its rows above the input.
+/// A draft of twenty lines grows the input to 30 percent of the terminal rows, twelve at 40 and
+/// seven at 24, the caret's row is among them, and the transcript keeps its rows above the input.
 #[test]
 fn a_long_draft_leaves_the_conversation_in_sight() {
     for (cols, rows) in [(120u16, 40u16), (80, 24)] {
@@ -524,11 +620,13 @@ fn a_long_draft_leaves_the_conversation_in_sight() {
             let drawn: Vec<String> = (0..rows)
                 .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
                 .collect();
-            // At most the composer's own rows of the draft draw.
+            // The composer's own rows of the draft draw, 30 percent of the terminal rows.
             let draft_rows = drawn.iter().filter(|row| row.contains("line ")).count();
-            assert!(
-                (1..=COMPOSER_MAX_ROWS).contains(&draft_rows),
-                "{cols}x{rows}: {draft_rows} draft rows draw, at most {COMPOSER_MAX_ROWS} may:\n{}",
+            assert_eq!(
+                draft_rows,
+                composer_max_rows(rows),
+                "{cols}x{rows}: {draft_rows} draft rows draw, {} may:\n{}",
+                composer_max_rows(rows),
                 drawn.join("\n")
             );
             // The caret's row is among them.

@@ -17,8 +17,6 @@ use bots_tui::components::empty_state::{chat_empty_lines, note_line, CHAT_NO_BOT
 use bots_tui::components::first_run::first_run_body;
 use bots_tui::components::pane_frame::{paint, Body};
 use bots_tui::components::step_row::step_lines;
-use bots_tui::components::tab_strip;
-use bots_tui::ids::BotId;
 use bots_tui::layout::live::{fold_of, step_rows, step_rows_within};
 use bots_tui::model::StatusPayload;
 use bots_tui::state::{Payload, Size, State, StepRows, StepStore};
@@ -88,7 +86,6 @@ pub fn entries() -> Vec<Entry> {
             Box::new(|look, area| first_run_body(&first_run_state(None), look, area)),
         ),
     ];
-    entries.extend(tab_strip_entries());
     entries.extend(step_entries());
     entries
 }
@@ -241,43 +238,6 @@ fn entry_in(
                 look,
             );
             frame.render_widget(Paragraph::new(lines), area);
-        }),
-    }
-}
-
-/// The states of the tab strip: one tab, a window with hidden tabs at both ends and one long
-/// name cut on the strip.
-fn tab_strip_entries() -> Vec<Entry> {
-    vec![
-        strip_entry("one tab", 24, 1, &["hello"], "hello"),
-        strip_entry(
-            "windowed",
-            22,
-            1,
-            &["alpha", "beta", "gamma", "delta", "epsilon"],
-            "gamma",
-        ),
-        strip_entry("long name", 12, 1, &["nightly-report"], "nightly-report"),
-    ]
-}
-
-/// One strip entry drawing the strip over the open bots with the shown one active.
-fn strip_entry(state: &'static str, cols: u16, rows: u16, bots: &[&str], shown: &str) -> Entry {
-    let mut strip = State::default();
-    for bot in bots {
-        strip.tabs.open_tab(&BotId((*bot).to_string()));
-    }
-    strip.chat_view.bot = Some(BotId(shown.to_string()));
-    Entry {
-        component: "tab_strip",
-        state,
-        cols,
-        rows,
-        draw: Box::new(move |frame, area, look| {
-            frame.render_widget(
-                Paragraph::new(tab_strip::line(&strip, look, usize::from(area.width))),
-                area,
-            );
         }),
     }
 }

@@ -65,8 +65,6 @@ pub mod status_line;
 pub mod status_mark;
 /// One step of a run: its mark, what it did, the fact at its right and the rows under it.
 pub mod step_row;
-/// The strip above the page: one tab per open bot, the shown one reversed.
-pub mod tab_strip;
 /// One run on a bot's page as one line, and the line where the page's day changes.
 pub mod timeline_event;
 /// The line drawn below the size floor.

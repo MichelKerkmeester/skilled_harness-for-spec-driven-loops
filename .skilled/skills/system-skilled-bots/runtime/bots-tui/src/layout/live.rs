@@ -16,13 +16,12 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::layout::frame::state_split;
 use crate::model::{parse_utc, StepCut, StepFile, StepRecord};
-use crate::state::{
-    Fold, FollowEnd, ReaderState, RunStep, Size, State, StepLine, StepLineKind, MORE_CAME,
-};
+use crate::state::{Fold, FollowEnd, ReaderState, RunStep, Size, State, StepLine, StepLineKind};
 use crate::style::metrics::{BODY_MARGIN, LIVE_PANEL_FROM, NARROW_BELOW, TITLE_ROW_FROM_ROWS};
 use crate::text::age::elapsed_label;
 use crate::text::changed_words::changed_words;
 use crate::text::markdown::{render, Mark};
+use crate::text::words::{cut_words, grouped, lines_above, more_lines, not_shown, NOT_KEPT};
 use crate::text::{clip, count, printable, wrap};
 
 // ───────────────────────────────────────────────────────────────────
@@ -921,8 +920,7 @@ fn earlier_row(hidden: usize, cut: Option<&StepCut>) -> Option<StepLine> {
         // How much the CLI took is not known, so a count would claim too much.
         _ if cut.by_cli => return cut_row(&cut),
         0 => return cut_row(&cut),
-        1 => "1 earlier line".to_string(),
-        lines => format!("{} earlier lines", grouped(lines)),
+        lines => lines_above(lines),
     };
     Some(StepLine::new(StepLineKind::More, text))
 }
@@ -1087,36 +1085,14 @@ fn more_row(hidden: usize, cut: Option<&StepCut>) -> Option<StepLine> {
         _ if cut.by_cli || cut.more => return cut_row(&cut),
         // A single line is worth no count, and one that was cut cannot be shown.
         0 | 1 => return cut_row(&cut),
-        lines => format!("{} more lines", grouped(lines)),
+        lines => more_lines(lines),
     };
     Some(StepLine::new(StepLineKind::More, text))
 }
 
 /// The row that says what the recorder or the CLI took out of a text.
 fn cut_row(cut: &StepCut) -> Option<StepLine> {
-    let text = match (cut.lines, cut.chars) {
-        _ if cut.by_cli => "The CLI cut this output".to_string(),
-        _ if cut.more => MORE_CAME.to_string(),
-        (0, 0) => return None,
-        (0, 1) => "(middle cut, 1 character)".to_string(),
-        (0, chars) => format!("(middle cut, {} characters)", grouped(chars)),
-        (1, _) => "(middle cut, 1 line)".to_string(),
-        (lines, _) => format!("(middle cut, {} lines)", grouped(lines)),
-    };
-    Some(StepLine::new(StepLineKind::More, text))
-}
-
-/// A number with a comma between its thousands.
-fn grouped(number: usize) -> String {
-    let digits = number.to_string();
-    let mut text = String::new();
-    for (at, digit) in digits.chars().enumerate() {
-        if at > 0 && (digits.len() - at).is_multiple_of(3) {
-            text.push(',');
-        }
-        text.push(digit);
-    }
-    text
+    cut_words(cut).map(|text| StepLine::new(StepLineKind::More, text))
 }
 
 /// One line as rows of at most `room` cells. The rows after the first keep the line's own indent,
@@ -1168,8 +1144,7 @@ pub fn note_rows(state: &State, width: u16, room: usize) -> (Vec<StepLine>, Vec<
     let steps = &state.steps;
     let mut above = Vec::new();
     if steps.dropped > 0 {
-        let gone = count(steps.dropped, "earlier step is", "earlier steps are");
-        above.extend(note(&format!("{gone} not shown."), room));
+        above.extend(note(&not_shown(steps.dropped), room));
     }
     if let Some(words) = no_thinking(state) {
         // The sentence starts at the left edge, one cell in, with a mark of its own.
@@ -1199,10 +1174,7 @@ pub fn note_rows(state: &State, width: u16, room: usize) -> (Vec<StepLine>, Vec<
             "The run ended without a last record. Open steps may be incomplete.",
             room,
         )),
-        Some(FollowEnd::NothingKept) => below.extend(note(
-            "No steps were kept for this run. Its answer and its outcome are in the run detail.",
-            room,
-        )),
+        Some(FollowEnd::NothingKept) => below.extend(note(NOT_KEPT, room)),
         Some(FollowEnd::NoRun) => below.extend(note("This bot has no run yet.", room)),
         Some(FollowEnd::NewerFormat) => below.extend(note(
             "These steps use a newer format. Rebuild bots ui to read them.",
@@ -1592,6 +1564,7 @@ fn patch_rows(file: &StepFile, wide: bool, form: PatchForm) -> Vec<StepLine> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::text::words::MORE_CAME;
 
     use crate::model::{StatusPayload, StatusRow};
     use crate::state::{Remote, Size, StepStore};
@@ -1821,7 +1794,7 @@ mod tests {
             [
                 "Run npm test",
                 "first",
-                "More| (middle cut, 1,204 lines)",
+                "More| 1,204 lines cut here",
                 "last",
                 ""
             ]
@@ -1833,14 +1806,14 @@ mod tests {
         run["cut"] = serde_json::json!({"at": 1, "lines": 0, "chars": 12});
         assert_eq!(
             rows(run.clone(), true, 78)[2],
-            "More| (middle cut, 12 characters)"
+            "More| 12 characters cut here"
         );
         run["cut"]["byCli"] = true.into();
         assert_eq!(
             rows(run.clone(), true, 78)[2],
-            "More| The CLI cut this output"
+            "More| The rest was not kept"
         );
-        assert_eq!(rows(run, false, 78)[2], "More| The CLI cut this output");
+        assert_eq!(rows(run, false, 78)[2], "More| The rest was not kept");
     }
 
     /// A cut that claims more lines than a number holds is still only a row of text.
@@ -1958,7 +1931,7 @@ mod tests {
         cut["cut"] = serde_json::json!({"at": 4, "lines": 214, "chars": 9_000});
         assert_eq!(
             rows(cut, true, 78)[1..5],
-            ["row 1", "row 2", "More| (middle cut, 214 lines)", "row 3"]
+            ["row 1", "row 2", "More| 214 lines cut here", "row 3"]
         );
     }
 
@@ -2058,7 +2031,7 @@ mod tests {
     fn a_box_ends_on_the_last_lines_and_the_time() {
         let last = |from: usize, to: usize| (from..=to).map(|line| format!("line {line}"));
         let mut wanted = vec!["Run npm test".to_string()];
-        wanted.push("More| 20 earlier lines".to_string());
+        wanted.push("More| 20 lines above".to_string());
         wanted.extend(last(21, 25));
         wanted.extend(["Took| Took 1.1s".to_string(), String::new()]);
         assert_eq!(boxed(printed(25), 24), wanted);
@@ -2071,18 +2044,18 @@ mod tests {
             assert_eq!(rows.len(), lines + 3, "{rows:?}");
             assert_eq!(rows[1], "line 1");
         }
-        assert_eq!(boxed(printed(7), 24)[1], "More| 2 earlier lines");
+        assert_eq!(boxed(printed(7), 24)[1], "More| 2 lines above");
     }
 
     /// A line too long for the box wraps, and its rows count toward the five. The one that starts
-    /// above them counts with the earlier lines.
+    /// above them counts with the lines above.
     #[test]
     fn a_box_wraps_a_long_line() {
         let long = "word ".repeat(31);
         let mut record = printed(3);
         record["output"] = format!("one\n{long}\ntwo\nthree\nfour").into();
         let rows = boxed(record.clone(), 24);
-        assert_eq!(rows[1], "More| 2 earlier lines");
+        assert_eq!(rows[1], "More| 2 lines above");
         assert_eq!(rows.len(), 9, "{rows:?}");
         assert!(rows[2..4].iter().all(|row| row.starts_with("word")));
         assert_eq!(rows[4..7], ["two", "three", "four"]);
@@ -2137,7 +2110,7 @@ mod tests {
         }
     }
 
-    /// What the recorder cut counts with the earlier lines, so the lines on both sides of the cut
+    /// What the recorder cut counts with the lines above, so the lines on both sides of the cut
     /// never read as neighbours.
     #[test]
     fn a_box_counts_what_was_cut() {
@@ -2145,7 +2118,7 @@ mod tests {
         middle["cut"] = serde_json::json!({"at": 3, "lines": 40, "chars": 900});
         assert_eq!(
             boxed(middle, 24)[1..5],
-            ["More| 43 earlier lines", "line 4", "line 5", "line 6"]
+            ["More| 43 lines above", "line 4", "line 5", "line 6"]
         );
         let mut end = printed(3);
         end["cut"] = serde_json::json!({"at": 3, "lines": 40, "chars": 900});
@@ -2155,7 +2128,8 @@ mod tests {
     }
 
     /// A command at work ends on its last five lines and the row of its clock, under the count of
-    /// the lines before them and over the mark that more came. One without output has neither.
+    /// the lines before them and over the words that older output was not kept. One without output
+    /// has neither.
     #[test]
     fn a_running_box_ends_on_the_last_lines_and_the_clock() {
         let mut running = printed(30);
@@ -2166,22 +2140,68 @@ mod tests {
         let last = (26..=30).map(|line| format!("line {line}"));
         let mut wanted = vec![
             "Run npm test".to_string(),
-            "More| 25 earlier lines".to_string(),
+            "More| 25 lines above".to_string(),
         ];
         wanted.extend(last);
         wanted.extend(["Took| ".to_string(), String::new()]);
         assert_eq!(boxed(running.clone(), 24), wanted);
 
         running["cut"] = serde_json::json!({"at": 30, "lines": 0, "chars": 0, "more": true});
-        wanted.insert(7, "More| (more output came)".to_string());
+        wanted.insert(7, format!("More| {MORE_CAME}"));
         assert_eq!(boxed(running.clone(), 24), wanted);
         let open = rows(running.clone(), true, 78);
-        assert!(open.iter().any(|row| row.contains("(more output came)")));
+        assert!(open.iter().any(|row| row.contains(MORE_CAME)));
 
         let record = running.as_object_mut().expect("an object");
         record.remove("cut");
         record.remove("output");
         assert_eq!(boxed(running, 24), ["Run npm test", ""]);
+    }
+
+    /// Every count row and cut row draws the one wording of its idea, and the notes about the run
+    /// draw theirs.
+    #[test]
+    fn the_count_rows_draw_the_one_wording() {
+        // The rows above a cut output word themselves with the one wording, cut counted in.
+        let cut = StepCut {
+            at: 1,
+            lines: 40,
+            chars: 900,
+            ..StepCut::default()
+        };
+        assert_eq!(
+            earlier_row(3, None).map(|row| row.text),
+            Some(lines_above(3))
+        );
+        assert_eq!(
+            earlier_row(3, Some(&cut)).map(|row| row.text),
+            Some(lines_above(43))
+        );
+        // The lines folded away under a step word themselves with the one wording.
+        assert_eq!(more_row(25, None).map(|row| row.text), Some(more_lines(25)));
+        // A cut words itself with the one wording of what took it.
+        assert_eq!(cut_row(&cut).map(|row| row.text), cut_words(&cut));
+        let by_cli = StepCut {
+            by_cli: true,
+            ..cut.clone()
+        };
+        assert_eq!(cut_row(&by_cli).map(|row| row.text), cut_words(&by_cli));
+        let more = StepCut {
+            more: true,
+            ..StepCut::default()
+        };
+        assert_eq!(
+            cut_row(&more).map(|row| row.text),
+            Some(MORE_CAME.to_string())
+        );
+        // The steps the store let go and the run whose work was not kept word themselves too.
+        let mut state = State::default();
+        state.steps.dropped = 2;
+        let (above, _) = note_rows(&state, 80, 40);
+        assert_eq!(above[0].text, not_shown(2));
+        state.steps.outcome = Some(FollowEnd::NothingKept);
+        let (_, below) = note_rows(&state, 80, 40);
+        assert!(below.iter().any(|row| row.text == NOT_KEPT), "{below:?}");
     }
 
     /// A box without output is its first row, which then says the time itself, and a blank line that

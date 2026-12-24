@@ -14,9 +14,11 @@ use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
+use crate::components::highlight::token_style;
 use crate::components::markdown::{md_spans, thought_spans};
 use crate::components::status_mark::{marker, state_color};
 use crate::ids::EpochMs;
+use crate::layout::chat::groups::{command_facts, group_sentence, group_state};
 use crate::layout::live::{
     body_column, cut_to, drawn_head, has_bar, has_clock, has_took_row, head_room, is_boxed,
     is_final, text_column, verb_column, words_column,
@@ -26,7 +28,8 @@ use crate::state::{Fold, RunStep, StepLine, StepLineKind, StepRows};
 use crate::style::look::{Look, Roles, Surface};
 use crate::style::sheet::THINKING;
 use crate::text::age::elapsed_label;
-use crate::text::pad;
+use crate::text::highlight::{tokens, Lang, Token};
+use crate::text::{pad, printable};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. CORE LOGIC
@@ -463,13 +466,7 @@ fn step_mark(record: &StepRecord, look: &Look) -> (&'static str, Style) {
                 false => RunState::Working,
             }
         }
-        "tool" => match record.state.as_deref() {
-            Some("running") => RunState::Working,
-            Some("ok") => RunState::Done,
-            Some("failed") => RunState::Failed,
-            Some("denied") => RunState::Stopped,
-            _ => RunState::Unknown(String::new()),
-        },
+        "tool" => tool_state(record),
         _ => RunState::Unknown(String::new()),
     };
     (marker(&state, look), state_color(look, &state))
@@ -529,6 +526,192 @@ fn row_ink(record: &StepRecord, open: bool, kind: StepLineKind, look: &Look) -> 
     }
 }
 
+/// The state a tool record draws its mark in, the reading `step_mark` takes for a tool.
+fn tool_state(record: &StepRecord) -> RunState {
+    match record.state.as_deref() {
+        Some("running") => RunState::Working,
+        Some("ok") => RunState::Done,
+        Some("failed") => RunState::Failed,
+        Some("denied") => RunState::Stopped,
+        _ => RunState::Unknown(String::new()),
+    }
+}
+
+/// The dot a quiet line opens with: the dot a reply's mark draws, in the ink of the state the
+/// line reads. A running call therefore never wears the ink of a reply's mark, and a failed
+/// group reads red even while another of its calls runs.
+fn quiet_dot(state: &RunState, look: &Look) -> Span<'static> {
+    Span::styled(look.glyph(|glyphs| glyphs.reply), state_color(look, state))
+}
+
+/// The line of a folded group of calls: the dot of the group's state, the sentence the calls
+/// read as one, and the quiet hint with the key that opens them. The sentence gives way before
+/// the hint does, since the key stays whole.
+pub fn group_line(steps: &[&RunStep], width: u16, look: &Look) -> Line<'static> {
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let dot = quiet_dot(&group_state(steps), look);
+    let lead = dot.width() + 1;
+    let hint = cut_to(
+        " (Ctrl+O to toggle)",
+        usize::from(width).saturating_sub(lead),
+        ellipsis,
+    );
+    let room = usize::from(width).saturating_sub(lead + hint.width());
+    let sentence = cut_to(&group_sentence(steps), room, ellipsis);
+    Line::from(vec![
+        dot,
+        Span::raw(" "),
+        Span::styled(sentence, look.role(|roles| roles.row)),
+        Span::styled(hint, look.role(|roles| roles.hint)),
+    ])
+}
+
+/// One call on the quiet page, as a single line: its dot, the verb and what it did, and at the
+/// right edge the facts `command_facts` gives. A long title is cut; the facts stay whole while
+/// the row holds them.
+pub fn call_line(step: &RunStep, now: EpochMs, width: u16, look: &Look) -> Line<'static> {
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let head = drawn_head(&step.record, width, Fold::default());
+    let facts = command_facts(step, now).join(&format!(" {separator} "));
+    let dot = quiet_dot(&tool_state(&step.record), look);
+    let verb = if head.verb.is_empty() {
+        String::new()
+    } else {
+        format!("{} ", head.verb)
+    };
+    let room = usize::from(width).saturating_sub(dot.width() + 1 + verb.width());
+    let fact_room = facts.width().min(room);
+    let title_room = room.saturating_sub(fact_room + usize::from(!facts.is_empty()));
+    let title = cut_to(&printable(&head.title), title_room, ellipsis);
+    let fact = cut_to(&facts, fact_room, ellipsis);
+    let mut spans = vec![dot, Span::raw(" ")];
+    if !verb.is_empty() {
+        spans.push(Span::styled(verb, look.role(|roles| roles.hint)));
+    }
+    spans.push(Span::styled(title, look.role(|roles| roles.row)));
+    if !fact.is_empty() {
+        let used: usize = spans.iter().map(Span::width).sum();
+        let gap = usize::from(width).saturating_sub(used + fact.width());
+        spans.push(Span::raw(" ".repeat(gap)));
+        spans.push(Span::styled(fact, look.role(|roles| roles.row_meta)));
+    }
+    Line::from(spans)
+}
+
+/// The rows of an edit on the quiet page, without a box. An added row stands on the added
+/// ground and a removed row on the removed one, each with the quieter ground on the gutter that
+/// opens the row and the stronger one on the words the edit changed; every other row draws on
+/// no ground at all. A changed word on a removed line takes the ink code draws in, since the
+/// error ink of the line reads too weak on the word's ground. The first row of the step draws
+/// as its words alone; a caller that wants its mark and its facts draws that row separately.
+pub fn diff_lines(rows: &[StepLine], width: u16, look: &Look) -> Vec<Line<'static>> {
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    rows.iter()
+        .map(|row| diff_line(row, width, ellipsis, look))
+        .collect()
+}
+
+/// One row of an edit, cut to the width it is drawn at.
+fn diff_line(row: &StepLine, width: u16, ellipsis: &str, look: &Look) -> Line<'static> {
+    let cut = cut_to(&row.text, usize::from(width), ellipsis);
+    if cut.is_empty() {
+        return Line::default();
+    }
+    let token = match row.kind {
+        StepLineKind::Added => Token::Added,
+        StepLineKind::Removed => Token::Removed,
+        _ => tokens(Lang::Diff, &row.text)
+            .first()
+            .map_or(Token::Plain, |(_, token)| *token),
+    };
+    let ink = token_style(look, token);
+    let (row_ground, gutter_ground, word_ground, word_ink) = match row.kind {
+        StepLineKind::Added => (
+            look.ground(|roles| roles.add_row),
+            look.ground(|roles| roles.add_gutter),
+            look.ground(|roles| roles.add_word),
+            ink,
+        ),
+        StepLineKind::Removed => (
+            look.ground(|roles| roles.del_row),
+            look.ground(|roles| roles.del_gutter),
+            look.ground(|roles| roles.del_word),
+            token_style(look, Token::Plain),
+        ),
+        _ => return Line::from(Span::styled(cut, ink)),
+    };
+    // The cut keeps a prefix of the row, so a changed part ends where the cut does.
+    let kept: usize = row
+        .text
+        .chars()
+        .zip(cut.chars())
+        .take_while(|(a, b)| a == b)
+        .map(|(c, _)| c.len_utf8())
+        .sum();
+    let text = &cut[..kept];
+    let mut spans = Vec::new();
+    let gutter = gutter_end(text);
+    if gutter > 0 {
+        spans.push(grounded(&text[..gutter], ink, gutter_ground));
+    }
+    let mut from = gutter;
+    for part in &row.changed {
+        let start = part.start.max(from);
+        let end = part.end.min(kept);
+        if start >= end {
+            continue;
+        }
+        if start > from {
+            spans.push(grounded(&text[from..start], ink, None));
+        }
+        spans.push(grounded(&text[start..end], word_ink, word_ground));
+        from = end;
+    }
+    if from < text.len() {
+        spans.push(grounded(&text[from..], ink, None));
+    }
+    if kept < cut.len() {
+        spans.push(Span::styled(cut[kept..].to_string(), ink));
+    }
+    on_ground(Line::from(spans), width, row_ground)
+}
+
+/// A span in an ink, on a ground where the look draws one.
+fn grounded(text: &str, ink: Style, ground: Option<Style>) -> Span<'static> {
+    match ground {
+        Some(ground) => Span::styled(text.to_string(), ink.patch(ground)),
+        None => Span::styled(text.to_string(), ink),
+    }
+}
+
+/// The cells of a row the patch set before its code: the sign, the number column and the one
+/// blank after it, nothing more. The column is the digits after the sign, left-padded with
+/// blanks, and the gutter ends at the first blank after those digits, so the indentation of the
+/// code and a code that opens on a blank, a digit or a sign are code and not gutter. A row
+/// without a number keeps only its sign and one blank.
+fn gutter_end(text: &str) -> usize {
+    let mut end = 0;
+    let mut digit = false;
+    for (at, c) in text.char_indices() {
+        match c {
+            '+' | '-' if at == 0 => end = at + 1,
+            '0'..='9' => {
+                digit = true;
+                end = at + 1;
+            }
+            // The one blank after the number column ends the gutter.
+            ' ' if digit => return at + 1,
+            // A blank before any digit only pads the column, and a row without a number keeps
+            // one blank alone.
+            ' ' if end == 1 => end = at + 1,
+            ' ' => {}
+            _ => break,
+        }
+    }
+    end
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 3. TESTS
 // ───────────────────────────────────────────────────────────────────
@@ -575,6 +758,15 @@ mod tests {
 
     fn tool(kind: &str, title: &str, state: &str) -> serde_json::Value {
         serde_json::json!({"type": "tool", "kind": kind, "title": title, "state": state})
+    }
+
+    /// The step one JSON record gives once the store has cleaned it, at the fixed clock.
+    fn stored(record: serde_json::Value) -> RunStep {
+        let mut store = StepStore::default();
+        let mut record = record;
+        record["at"] = AT.into();
+        store.add(serde_json::from_value(record).expect("a record"));
+        store.steps.pop_front().expect("a step")
     }
 
     /// The first row reads as in the approved drawings, wide and narrow: the clock, the mark, the
@@ -717,7 +909,7 @@ mod tests {
         );
         assert_eq!(
             drawn(test, true, 38)[1..],
-            ["  one", "  (middle cut, 45 lines)", "  two", ""]
+            ["  one", "  45 lines cut here", "  two", ""]
         );
     }
 
@@ -1076,6 +1268,334 @@ mod tests {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /// A folded group of four calls with one failure draws the dot of a failure and says how
+    /// many failed, and a failure wins the dot even while another call of the group runs.
+    #[test]
+    fn a_folded_group_of_four_with_one_failure_draws_a_red_dot_and_1_failed() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let failed = look.role(|roles| roles.mark_failed).fg;
+        assert_ne!(failed, look.role(|roles| roles.mark_done).fg);
+        let steps = [
+            stored(tool("read", "src/a.rs", "ok")),
+            stored(tool("read", "src/b.rs", "ok")),
+            stored(tool("command", "make", "ok")),
+            stored(tool("command", "make test", "failed")),
+        ];
+        let row: Vec<&RunStep> = steps.iter().collect();
+        let line = group_line(&row, 78, &look);
+        let text = line.to_string();
+        assert!(
+            text.contains("Read 2 files, ran 2 shell commands"),
+            "{text}"
+        );
+        assert!(text.contains("1 failed"), "{text}");
+        assert!(text.contains("Ctrl+O"), "{text}");
+        assert!(line.width() <= 78, "{text}");
+        assert_eq!(line.spans[0].content, look.glyph(|glyphs| glyphs.reply));
+        assert_eq!(line.spans[0].style.fg, failed, "{text}");
+        // The failed call sets the dot while another call still runs.
+        let steps = [
+            stored(tool("command", "make", "running")),
+            stored(tool("command", "make test", "failed")),
+        ];
+        let row: Vec<&RunStep> = steps.iter().collect();
+        let line = group_line(&row, 78, &look);
+        let text = line.to_string();
+        assert!(text.contains("1 failed"), "{text}");
+        assert_eq!(line.spans[0].style.fg, failed, "{text}");
+        assert_ne!(
+            line.spans[0].style.fg,
+            look.role(|roles| roles.mark_working).fg,
+            "{text}"
+        );
+    }
+
+    /// A running command line holds its line count and its clock; an ended one keeps the count
+    /// and loses the clock.
+    #[test]
+    fn a_running_command_line_holds_its_clock_and_its_line_count() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let since = parse_utc(AT).expect("a fixed clock");
+        let output = (1..=14)
+            .map(|line| format!("line {line}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let mut running = tool("command", "npm test", "running");
+        running["output"] = output.clone().into();
+        let step = stored(running);
+        let line = call_line(&step, since + 4_000, 60, &look);
+        let text = line.to_string();
+        assert!(text.contains("npm test"), "{text}");
+        assert!(text.contains("14 lines"), "{text}");
+        assert!(text.contains("4s"), "{text}");
+        assert!(line.width() <= 60, "{text}");
+        let mut done = tool("command", "npm test", "ok");
+        done["output"] = output.into();
+        done["ms"] = 4_000.into();
+        let step = stored(done);
+        let line = call_line(&step, since + 4_000, 60, &look);
+        let text = line.to_string();
+        assert!(text.contains("14 lines"), "{text}");
+        assert!(!text.contains("4s"), "{text}");
+        assert!(line.width() <= 60, "{text}");
+    }
+
+    /// Only the rows of a diff carry a ground: an added row on the added grounds and a removed
+    /// row on the removed ones, each with its changed word on the stronger ground, and every
+    /// other row on none. A changed word on a removed line draws in the code ink, not the error
+    /// ink, which reads too weak on that ground.
+    #[test]
+    fn only_diff_rows_carry_a_ground() {
+        for tier in [Tier::C256, Tier::Rgb] {
+            let look = Look::new(&SHEET, tier, false, false);
+            let add_row = look
+                .ground(|roles| roles.add_row)
+                .and_then(|style| style.bg);
+            let add_gutter = look
+                .ground(|roles| roles.add_gutter)
+                .and_then(|style| style.bg);
+            let add_word = look
+                .ground(|roles| roles.add_word)
+                .and_then(|style| style.bg);
+            let del_row = look
+                .ground(|roles| roles.del_row)
+                .and_then(|style| style.bg);
+            let del_gutter = look
+                .ground(|roles| roles.del_gutter)
+                .and_then(|style| style.bg);
+            let del_word = look
+                .ground(|roles| roles.del_word)
+                .and_then(|style| style.bg);
+            for ground in [add_row, add_gutter, add_word, del_row, del_gutter, del_word] {
+                assert!(
+                    ground.is_some(),
+                    "{tier:?}: no diff ground draws at this tier"
+                );
+            }
+            assert_ne!(add_row, del_row, "{tier:?}: the two rows differ");
+            let mut edit = tool("edit", "one.rs", "ok");
+            edit["files"] = serde_json::json!([{
+                "path": "one.rs",
+                "change": "update",
+                "patch": "@@ -1,2 +1,2 @@\n old\n-old\n+new\n",
+            }]);
+            let step = stored(edit);
+            let rows = step_rows(&step, true, 40);
+            assert!(
+                rows.iter().any(|row| row.kind == StepLineKind::Added),
+                "{tier:?}: the edit has an added row"
+            );
+            assert!(
+                rows.iter().any(|row| row.kind == StepLineKind::Removed),
+                "{tier:?}: the edit has a removed row"
+            );
+            let lines = diff_lines(&rows, 40, &look);
+            assert_eq!(lines.len(), rows.len());
+            let plain = token_style(&look, Token::Plain).fg;
+            let removed = token_style(&look, Token::Removed).fg;
+            assert_ne!(
+                plain, removed,
+                "{tier:?}: the code ink and the error ink differ"
+            );
+            let mut added_word = false;
+            let mut removed_word = false;
+            for (row, line) in rows.iter().zip(&lines) {
+                assert!(line.width() <= 40, "{tier:?} {row:?}: {line}");
+                let bgs: Vec<_> = line.spans.iter().map(|span| span.style.bg).collect();
+                match row.kind {
+                    StepLineKind::Added => {
+                        let grounds = [add_row, add_gutter, add_word];
+                        assert!(bgs.iter().all(|bg| bg.is_some()), "{tier:?} {row:?}");
+                        assert!(
+                            bgs.iter().all(|bg| grounds.contains(bg)),
+                            "{tier:?} {row:?}: {bgs:?}"
+                        );
+                        added_word |= bgs.contains(&add_word);
+                    }
+                    StepLineKind::Removed => {
+                        let grounds = [del_row, del_gutter, del_word];
+                        assert!(bgs.iter().all(|bg| bg.is_some()), "{tier:?} {row:?}");
+                        assert!(
+                            bgs.iter().all(|bg| grounds.contains(bg)),
+                            "{tier:?} {row:?}: {bgs:?}"
+                        );
+                        for span in &line.spans {
+                            if span.style.bg == del_word {
+                                removed_word = true;
+                                assert_eq!(span.style.fg, plain, "{tier:?} {span:?}");
+                                assert_ne!(span.style.fg, removed, "{tier:?} {span:?}");
+                            }
+                        }
+                    }
+                    _ => assert!(
+                        bgs.iter().all(|bg| bg.is_none()),
+                        "{tier:?} {row:?}: a row that is not a diff row carries no ground"
+                    ),
+                }
+            }
+            assert!(added_word, "{tier:?}: a changed word on an added row draws");
+            assert!(
+                removed_word,
+                "{tier:?}: a changed word on a removed row draws"
+            );
+        }
+    }
+
+    /// The gutter of an edit ends at one column on every row: the sign, the number column and
+    /// the one blank after it, however deep the code is indented and whatever it opens on.
+    #[test]
+    fn the_gutter_of_an_edit_ends_at_one_column() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let mut edit = tool("edit", "one.rs", "ok");
+        edit["files"] = serde_json::json!([{
+            "path": "one.rs",
+            "change": "update",
+            "patch": "@@ -7,4 +7,4 @@\n-zero\n+zero\n-  two\n+  two\n-        eight\n+        eight\n-404 digit\n+405 digit",
+        }]);
+        let step = stored(edit);
+        let fold = fold_of(Size { cols: 80, rows: 24 });
+        let rows = step_rows_within(&step, false, 78, fold, false);
+        let lines = diff_lines(&rows, 78, &look);
+        let mut ends = Vec::new();
+        for (row, line) in rows.iter().zip(&lines) {
+            let ground = match row.kind {
+                StepLineKind::Added => look.ground(|roles| roles.add_gutter),
+                StepLineKind::Removed => look.ground(|roles| roles.del_gutter),
+                _ => continue,
+            };
+            let ground = ground
+                .and_then(|ground| ground.bg)
+                .expect("a gutter ground");
+            let mut column = 0;
+            let mut end = None;
+            for span in &line.spans {
+                column += span.width();
+                if span.style.bg == Some(ground) {
+                    end = Some(column);
+                }
+            }
+            ends.push(end.expect("a gutter span on a diff row"));
+        }
+        // Eight changed rows: indents of 0, 2 and 8 blanks, a code that opens on a digit, and
+        // numbers of one and of two digits.
+        assert_eq!(ends.len(), 8, "{rows:?}");
+        // The sign, the two cells of the number column and the one blank after it.
+        assert!(ends.iter().all(|end| *end == 4), "{ends:?}");
+    }
+
+    /// The dot of a running call never wears the ink of a reply's mark, on its own line and on
+    /// a folded group, at every colour tier.
+    #[test]
+    fn a_running_dot_and_a_reply_mark_differ() {
+        let since = parse_utc(AT).expect("a fixed clock");
+        for tier in [Tier::C16, Tier::C256, Tier::Rgb] {
+            let look = Look::new(&SHEET, tier, false, false);
+            let working = look.role(|roles| roles.mark_working).fg;
+            let reply = look.role(|roles| roles.turn_text).fg;
+            assert_ne!(working, reply, "{tier:?}: the two inks differ");
+            let step = stored(tool("command", "npm test", "running"));
+            let line = call_line(&step, since + 4_000, 60, &look);
+            assert_eq!(line.spans[0].style.fg, working, "{tier:?}");
+            let steps = [
+                stored(tool("command", "npm test", "running")),
+                stored(tool("command", "make", "ok")),
+            ];
+            let row: Vec<&RunStep> = steps.iter().collect();
+            let line = group_line(&row, 78, &look);
+            assert_eq!(line.spans[0].style.fg, working, "{tier:?}");
+            let say = stored(serde_json::json!({"type": "say", "text": "invented words"}));
+            let line = head_line(&say, false, since, |_| 0, 38, &look);
+            let mark = line
+                .spans
+                .iter()
+                .find(|span| span.content == look.glyph(|glyphs| glyphs.reply))
+                .expect("a reply mark");
+            assert_eq!(mark.style.fg, reply, "{tier:?}");
+            assert_ne!(mark.style.fg, working, "{tier:?}");
+        }
+    }
+
+    /// A long command at 60 columns is cut with the ellipsis, and its facts stay whole at the
+    /// right edge, with the clock beside the count while it runs.
+    #[test]
+    fn a_long_command_at_60_columns_keeps_its_facts() {
+        let look = Look::new(&SHEET, Tier::Rgb, false, false);
+        let since = parse_utc(AT).expect("a fixed clock");
+        let output = (1..=14)
+            .map(|line| format!("line {line}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let title = "npm run build -- --workspace packages/storefront --configuration production";
+        let mut done = tool("command", title, "ok");
+        done["output"] = output.clone().into();
+        done["ms"] = 4_000.into();
+        let step = stored(done);
+        let line = call_line(&step, since + 4_000, 60, &look);
+        let text = line.to_string();
+        assert!(line.width() <= 60, "{text}");
+        assert!(text.contains("14 lines"), "{text}");
+        assert!(
+            text.contains(look.glyph(|glyphs| glyphs.ellipsis)),
+            "{text}"
+        );
+        assert!(text.trim_end().ends_with("14 lines"), "{text}");
+        let mut running = tool("command", title, "running");
+        running["output"] = output.into();
+        let step = stored(running);
+        let line = call_line(&step, since + 4_000, 60, &look);
+        let text = line.to_string();
+        assert!(line.width() <= 60, "{text}");
+        let separator = look.glyph(|glyphs| glyphs.separator);
+        assert!(text.contains(&format!("14 lines {separator} 4s")), "{text}");
+        assert!(text.trim_end().ends_with("4s"), "{text}");
+        assert!(
+            text.contains(look.glyph(|glyphs| glyphs.ellipsis)),
+            "{text}"
+        );
+    }
+
+    /// A title with an escape character and one with a secret mark draw safely at every colour
+    /// tier: no control character reaches the line, and what draws is the text the store cleaned,
+    /// on a call line and on the rows of an edit alike.
+    #[test]
+    fn a_title_with_an_escape_character_and_one_with_a_secret_mark_draw_safely_in_all_three() {
+        let since = parse_utc(AT).expect("a fixed clock");
+        for tier in [Tier::C16, Tier::C256, Tier::Rgb] {
+            let look = Look::new(&SHEET, tier, false, false);
+            for title in [
+                "cat \u{1b}[31mred\u{1b}[0m src/invented.rs",
+                "curl [redacted: INVENTED_TOKEN] x",
+            ] {
+                let step = stored(tool("command", title, "ok"));
+                let cleaned = step.record.title.as_deref().expect("a title");
+                let line = call_line(&step, since + 4_000, 60, &look);
+                let text = line.to_string();
+                assert!(line.width() <= 60, "{tier:?} {text}");
+                assert!(!text.contains('\u{1b}'), "{tier:?} {text:?}");
+                assert!(!text.contains("[31m"), "{tier:?} {text:?}");
+                assert!(text.chars().all(|c| !c.is_control()), "{tier:?} {text:?}");
+                assert!(
+                    text.contains(cleaned),
+                    "{tier:?} {text:?} holds {cleaned:?}"
+                );
+            }
+            let mut edit = tool("edit", "cat \u{1b}[31mred\u{1b}[0m src/invented.rs", "ok");
+            edit["files"] = serde_json::json!([{
+                "path": "src/invented.rs",
+                "change": "update",
+                "patch": "@@ -1 +1 @@\n-old\n+new\n",
+            }]);
+            let step = stored(edit);
+            let rows = step_rows(&step, true, 40);
+            for line in diff_lines(&rows, 40, &look) {
+                let text = line.to_string();
+                assert!(line.width() <= 40, "{tier:?} {text}");
+                assert!(!text.contains('\u{1b}'), "{tier:?} {text:?}");
+                assert!(text.chars().all(|c| !c.is_control()), "{tier:?} {text:?}");
             }
         }
     }

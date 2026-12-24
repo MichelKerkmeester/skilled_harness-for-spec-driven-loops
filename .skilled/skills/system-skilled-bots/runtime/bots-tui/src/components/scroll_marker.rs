@@ -14,6 +14,7 @@ use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
 use crate::style::look::Look;
+use crate::text::words;
 use crate::text::{clip, count, printable};
 
 // ───────────────────────────────────────────────────────────────────
@@ -70,10 +71,7 @@ pub fn earlier_line_naming(
     let up = look.glyph(|glyphs| glyphs.arrow_up);
     let separator = look.glyph(|glyphs| glyphs.separator);
     let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let text = format!(
-        "  {up} {} {separator} PgUp",
-        count(lines, "line above", "lines above")
-    );
+    let text = format!("  {up} {} {separator} PgUp", words::lines_above(lines));
     let Some(above) = above else {
         return Line::styled(clip(&text, width, ellipsis), look.role(|roles| roles.note));
     };
@@ -98,7 +96,7 @@ pub fn earlier_line_naming(
 pub fn earlier_lines_line(lines: usize, width: usize, look: &Look) -> Line<'static> {
     let up = look.glyph(|glyphs| glyphs.arrow_up);
     let separator = look.glyph(|glyphs| glyphs.separator);
-    let counted = count(lines, "line above", "lines above");
+    let counted = words::lines_above(lines);
     let forms = [
         format!("  {up} {counted} {separator} PgUp"),
         format!("  {up} {counted}"),
@@ -179,6 +177,28 @@ mod tests {
         assert_eq!(
             words(&earlier_line_naming(4, Some("what changed?"), 80, &look)),
             "  ↑ 4 lines above · PgUp · what changed?"
+        );
+    }
+
+    /// Every form of the chip draws the one wording for the rows above, with its own arrow and
+    /// key around the words.
+    #[test]
+    fn the_chip_draws_the_one_wording_for_rows_above() {
+        let look = Look::new(&SHEET, Tier::C16, false, false);
+        for lines in [1, 19] {
+            let drawn = words(&earlier_line(lines, 80, &look));
+            let one = crate::text::words::lines_above(lines);
+            assert!(drawn.contains(&one), "{drawn}");
+        }
+        let drawn = words(&earlier_lines_line(3, 80, &look));
+        assert!(
+            drawn.contains(&crate::text::words::lines_above(3)),
+            "{drawn}"
+        );
+        let drawn = words(&earlier_line_naming(4, Some("what changed?"), 80, &look));
+        assert!(
+            drawn.contains(&crate::text::words::lines_above(4)),
+            "{drawn}"
         );
     }
 

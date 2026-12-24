@@ -16,7 +16,8 @@ use crate::layout::live::{
 };
 use crate::state::{working_run, Fold, RunStep, State, StepLine, StepLineKind};
 use crate::style::metrics::TITLE_ROW_FROM_ROWS;
-use crate::text::{count, printable, wrap};
+use crate::text::words::not_shown;
+use crate::text::{printable, wrap};
 
 // ───────────────────────────────────────────────────────────────────
 // 2. TYPES AND CONSTANTS
@@ -122,7 +123,7 @@ fn whole_rows(state: &State, width: usize, fold: Fold) -> Vec<BlockRow<'_>> {
         let failed = failed.filter(|step| step.record.state.as_deref() == Some("failed"));
         // The store lets the oldest steps of a long run go, and those are not shown either.
         let left_out = gone.len() + state.steps.dropped_counted;
-        let mut words = format!("{} not shown", count(left_out, "step", "steps"));
+        let mut words = not_shown(left_out);
         match failed.count() {
             0 => {}
             failed => words.push_str(&format!(", {failed} failed")),

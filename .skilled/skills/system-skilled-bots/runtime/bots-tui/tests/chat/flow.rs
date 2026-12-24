@@ -468,9 +468,10 @@ fn ui_06_a_200_character_draft_draws_its_first_and_last_word_in_at_most_6_rows()
     );
 }
 
-/// A draft past six rows draws six and counts the rows it does not draw on the rule above it.
+/// A draft past 30 percent of the terminal's rows draws that many, seven at 24 rows, and counts
+/// the rows it does not draw on the rule above it.
 #[test]
-fn ui_06_a_long_draft_draws_6_rows_and_counts_the_rest() {
+fn ui_06_a_long_draft_draws_7_rows_and_counts_the_rest() {
     let mut state = chat_state(80, 24);
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = draft_of(700, "alphaword", "omegaword");
@@ -479,7 +480,7 @@ fn ui_06_a_long_draft_draws_6_rows_and_counts_the_rest() {
     let frame = draw_frame(&state, 80, 24);
     let top = top_rule_row(&frame);
     let bottom = bottom_rule_row(&frame);
-    assert_eq!(bottom - top - 1, 6, "{frame:#?}");
+    assert_eq!(bottom - top - 1, 7, "{frame:#?}");
     assert!(frame[bottom - 1].contains("omegaword"), "{frame:#?}");
     let rule = frame[top].trim_end();
     let hidden: usize = rule
@@ -515,19 +516,19 @@ fn ui_06_a_long_draft_draws_6_rows_and_counts_the_rest() {
 /// keeps three rows, so a short terminal still draws three transcript rows.
 #[test]
 fn ui_06_a_long_draft_leaves_three_transcript_rows() {
-    let mut state = base(59, 13);
+    let mut state = base(59, 12);
     land(&mut state, Surface::Chat, Payload::Chat(ten_messages()));
     state.chat_view.mode = ChatMode::Typing;
     state.chat_view.draft = draft_of(700, "alphaword", "omegaword");
     state.chat_view.caret = state.chat_view.draft.chars().count();
-    assert_eq!(state.body_rows(), 13, "59x13 is the whole terminal");
+    assert_eq!(state.body_rows(), 12, "59x12 is the whole terminal");
     assert_eq!(
         bots_tui::layout::chat::chat_window_rows(&state),
         3,
         "the window keeps three transcript rows"
     );
 
-    let frame = draw_frame(&state, 59, 13);
+    let frame = draw_frame(&state, 59, 12);
     let top = top_rule_row(&frame);
     let list_top = usize::from(bots_tui::layout::frame::body_rect(&state).y);
     assert_eq!(

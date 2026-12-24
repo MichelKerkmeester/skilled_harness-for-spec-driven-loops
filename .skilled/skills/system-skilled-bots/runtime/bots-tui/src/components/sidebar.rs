@@ -16,7 +16,9 @@ use crate::components::activity_row::reason;
 use crate::components::clip_spans;
 use crate::components::status_mark::{marker, state_color};
 use crate::layout::live::head_words;
-use crate::model::{calm_state_word, InboxItem, ItemState, RunState, StatusRow, StepRecord};
+use crate::model::{
+    calm_state_word, InboxItem, ItemState, RunState, RunStep, StatusRow, StepRecord,
+};
 use crate::state::{
     self, bot_name, bots_by_attention, group_of, last_run_standing, preview, quiet_for,
     reason_headline, run_failed, unseen, waiting_items, working_row, BotMark, Group, State,
@@ -212,10 +214,10 @@ fn panel_result(state: &State, row: &StatusRow, group: Group) -> Option<String> 
 /// The welcome screen's description of the bot's status.
 fn panel_detail(
     state: &State,
-    look: &Look,
     row: &StatusRow,
     group: Group,
     news: &News,
+    separator: &str,
 ) -> Option<String> {
     if group == Group::Scheduled {
         let schedule = state
@@ -242,8 +244,8 @@ fn panel_detail(
                 .filter(|part| !part.is_empty())
                 .map(|part| printable(&reason_headline(part)))
                 .collect();
-            let separator = format!(" {} ", look.glyph(|glyphs| glyphs.separator));
-            (!parts.is_empty()).then(|| parts.join(&separator))
+            let join = format!(" {separator} ");
+            (!parts.is_empty()).then(|| parts.join(&join))
         }
         // A bot whose failed run keeps it in Failed while a new run works says the rerun works.
         News::Working if group != Group::Working => Some("rerun working".to_string()),
@@ -261,6 +263,18 @@ fn current_step(state: &State, row: &StatusRow) -> Option<String> {
     if let Some(still) = quiet_for(state.now, working) {
         return Some(format!("No new step for {}", span(still)));
     }
+    // A step that has ended must not read as the one the bot is on.
+    let lead = match step.running {
+        Some(false) => "Last: ",
+        _ => "",
+    };
+    Some(printable(&format!("{lead}{}", step_words(step))))
+}
+
+/// The words of a step the runtime reports: the verb its kind asks for before its title, the
+/// bare word for an older runtime's thought, and the title without its markdown marks. Each
+/// surface adds the lead that says what the step means to it and makes the words printable.
+pub(crate) fn step_words(step: &RunStep) -> String {
     let record = StepRecord {
         record: match step.kind.as_str() {
             "thinking" | "say" => step.kind.clone(),
@@ -272,19 +286,13 @@ fn current_step(state: &State, row: &StatusRow) -> Option<String> {
     };
     // The line is cut to its width, so the words are asked for at full width.
     let words = head_words(&record, u16::MAX);
-    let text = match step.kind.as_str() {
+    match step.kind.as_str() {
         // An older runtime names a thought by the bare word, which needs no verb before it.
         "thinking" if step.title == "Thinking" => step.title.clone(),
         "thinking" => format!("Think {}", without_marks(&step.title)),
         "say" => format!("{} {}", words.title, without_marks(&step.title)),
         _ => format!("{} {}", words.verb, words.title),
-    };
-    // A step that has ended must not read as the one the bot is on.
-    let lead = match step.running {
-        Some(false) => "Last: ",
-        _ => "",
-    };
-    Some(printable(&format!("{lead}{text}")))
+    }
 }
 
 /// The first line of a thought or a speech as a reader sees it, without its markdown marks. A title
@@ -371,7 +379,7 @@ fn idle_words(state: &State, row: &StatusRow) -> Option<String> {
 }
 
 /// What a bot's row says beyond its group, absent when there is nothing to add.
-fn news_words(state: &State, look: &Look, row: &StatusRow, group: Group) -> Option<String> {
+fn news_words(state: &State, row: &StatusRow, group: Group, separator: &str) -> Option<String> {
     match group {
         // A bot can wait with no question to show, when only the status read says it was asked.
         Group::NeedsYou => Some(panel_question(state, row).map_or_else(
@@ -382,7 +390,7 @@ fn news_words(state: &State, look: &Look, row: &StatusRow, group: Group) -> Opti
         Group::Idle => idle_words(state, row),
         Group::Scheduled | Group::Working => asked_line(state, row, group)
             .map(str::to_string)
-            .or_else(|| panel_detail(state, look, row, group, &news(state, row))),
+            .or_else(|| panel_detail(state, row, group, &news(state, row), separator)),
         // No bot of this checkout stands in another repository.
         Group::Elsewhere => None,
     }
@@ -392,9 +400,10 @@ fn news_words(state: &State, look: &Look, row: &StatusRow, group: Group) -> Opti
 pub(crate) fn panel_news_text(state: &State, look: &Look, row: &StatusRow) -> Option<String> {
     let news = news(state, row);
     let group = group_of(state, row);
+    let separator = look.glyph(|glyphs| glyphs.separator);
     asked_line(state, row, group)
         .map(str::to_string)
-        .or_else(|| panel_detail(state, look, row, group, &news))
+        .or_else(|| panel_detail(state, row, group, &news, separator))
 }
 
 /// An answer in the words a person would say it: the approval or the denial by its scope, or the
@@ -432,48 +441,62 @@ pub fn list_status_words(row: &StatusRow, group: Group) -> String {
     words.to_string()
 }
 
-/// The status word and the news behind it. News that opens with the status word gives only what
-/// follows that word, so the word stands once and long news is still cut before the name.
-fn split_status(status: String, detail: &str, separator: &str) -> (String, String) {
+/// The status word and the news behind it, kept apart. News that opens with the status word
+/// keeps the word at its head, so the rows the news wraps to still read as one sentence; a
+/// detail that is the word alone carries no news beyond it. The news carries no opening
+/// separator: the main row adds it where the news stands, and the rows under the bot draw the
+/// news without it.
+fn split_status(status: String, detail: &str) -> (String, String, bool) {
     match detail.get(..status.len()) {
         Some(head) if head.eq_ignore_ascii_case(&status) => {
-            (head.to_string(), detail[status.len()..].to_string())
+            let news = if detail[status.len()..].is_empty() {
+                String::new()
+            } else {
+                detail.to_string()
+            };
+            (head.to_string(), news, true)
         }
-        _ => (status, format!(" {separator} {detail}")),
+        _ => (status, detail.to_string(), false),
     }
 }
 
-/// The words of a bot's main row in the full-width list as its status word and the news behind
-/// it, kept apart so a narrow row cuts the news while the status stays whole. The news brings the
-/// separator before it. What became of a question stands alone, because the group's word beside it says less.
-fn list_news_parts(state: &State, look: &Look, row: &StatusRow, group: Group) -> (String, String) {
-    let separator = look.glyph(|glyphs| glyphs.separator);
+/// The words of a bot's main row in the full-width list as its status word, the news behind it
+/// and whether that news opens with the word. Kept apart so a narrow row moves the news to the
+/// rows under the bot while the status stays whole. What became of a question stands alone,
+/// because the group's word beside it says less.
+fn list_news_parts(
+    state: &State,
+    row: &StatusRow,
+    group: Group,
+    separator: &str,
+) -> (String, String, bool) {
     // An answered filter is the answered list, so the row says what was answered.
     if let Some(filter) = state.panel_filter.filter(|filter| filter.answered()) {
         return match crate::state::answered_items(state, &row.bot_id, filter).first() {
             Some(item) => (
                 "Answered".to_string(),
                 printable(&format!(
-                    " {separator} {} {separator} {}",
+                    "{} {separator} {}",
                     answer_words(item),
                     item.question
                 )),
+                false,
             ),
-            None => ("Answered".to_string(), String::new()),
+            None => ("Answered".to_string(), String::new(), false),
         };
     }
     if let Some(words) = asked_line(state, row, group) {
-        return (words.to_string(), String::new());
+        return (words.to_string(), String::new(), false);
     }
     let status = list_status_words(row, group);
     let detail = match group {
         // The question itself stands on the rows under the bot.
         Group::NeedsYou if panel_question(state, row).is_some() => None,
-        _ => news_words(state, look, row, group),
+        _ => news_words(state, row, group, separator),
     };
     match detail {
-        Some(detail) => split_status(status, &detail, separator),
-        None => (status, String::new()),
+        Some(detail) => split_status(status, &detail),
+        None => (status, String::new(), false),
     }
 }
 
@@ -481,27 +504,49 @@ fn list_news_parts(state: &State, look: &Look, row: &StatusRow, group: Group) ->
 /// blank.
 pub const LIST_MARK_COLUMNS: usize = 4;
 
-/// The cells a separator takes with a blank on each side.
-fn separator_columns(look: &Look) -> usize {
-    look.glyph(|glyphs| glyphs.separator).width() + 2
-}
+/// The separator the rows under a bot are counted with where no look is at hand: a click reads
+/// the list's rows without one. Every look's separator glyph is one cell, so the wrapped rows
+/// count the same whatever glyph the drawing later uses.
+pub(crate) const COUNT_SEPARATOR: &str = "-";
 
 /// A bot's main row in the full-width list: the pick mark, the state mark, the name, the status
 /// in whole words with the news behind it, and the age at the right edge, with the word `new`
 /// before the age while the bot's last run ended unseen.
-pub fn list_bot_line(
+/// The parts of a bot's main row at `width` columns, before styling. The main row and the rows
+/// under the bot both read this, so the news stands exactly once: on the main row while it fits
+/// there, wrapped under the bot when it does not. It reads a separator string rather than a look
+/// because a click counts the rows under a bot with no look at hand; every look's separator
+/// glyph is one cell, so the reading is the same whatever glyph the draw uses.
+struct MainRowParts {
+    /// The bot's name, uncut.
+    name: String,
+    /// The room the name and the words share, past the marks, the bypass flag and the right edge.
+    free: usize,
+    /// The status word the main row draws.
+    word: String,
+    /// The news behind the word, whole, without the separator that opens it on the main row.
+    news: String,
+    /// Whether the news opens with the status word, so the main row draws the news whole.
+    joined: bool,
+    /// Whether the news fits the main row at this width.
+    fits: bool,
+    /// The bypass flag, before anything else about the bot.
+    bypass: &'static str,
+    /// The right edge: the age, with `new` before it while the last run ended unseen.
+    right: String,
+}
+
+/// The parts of a bot's main row at `width` columns, read the same way for the drawing and for
+/// the count of the rows under the bot.
+fn main_row_parts(
     state: &State,
-    look: &Look,
     row: &StatusRow,
     group: Group,
-    picked: bool,
     width: usize,
-) -> Line<'static> {
-    let (glyph, ink) = bot_mark(look, row, group);
-    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
-    let meta = look.role(|roles| roles.row_meta);
+    separator: &str,
+) -> MainRowParts {
     let name = printable(&bot_name(state, &row.bot_id));
-    let (status, detail) = list_news_parts(state, look, row, group);
+    let (word, news_text, joined) = list_news_parts(state, row, group, separator);
     // A bot that acts unasked says so before anything else about it.
     let bypass = match crate::state::bypass_until(state, &row.bot_id) {
         Some(_) => "NO QUESTIONS  ",
@@ -520,6 +565,58 @@ pub fn list_bot_line(
             news(state, row),
             News::NeedsYou(_) | News::Working | News::NeedsLook
         );
+    // The word stands right before the age at the right edge, in the quiet ink the age draws in.
+    let right = match (fresh, age.is_empty()) {
+        (true, false) => format!("new {age}"),
+        (true, true) => "new".to_string(),
+        (false, _) => age,
+    };
+    let fixed = LIST_MARK_COLUMNS + 2 + bypass.width() + right.width() + 1;
+    let free = width.saturating_sub(fixed);
+    // The name yields to the status word alone, so the status and the right edge stay whole, and
+    // the news takes what the name leaves. The row cuts the name to that same room and never
+    // wider, so the room read here is never smaller than the row draws with.
+    let name_room = free.saturating_sub(word.width());
+    let room = free.saturating_sub(name.width().min(name_room));
+    // The words the main row draws: the news whole where it opens with the word, else the word
+    // with the separator before the news.
+    let words = if news_text.is_empty() {
+        word.width()
+    } else if joined {
+        news_text.width()
+    } else {
+        word.width() + separator.width() + 2 + news_text.width()
+    };
+    let fits = news_text.is_empty() || words <= room;
+    MainRowParts {
+        name,
+        free,
+        word,
+        news: news_text,
+        joined,
+        fits,
+        bypass,
+        right,
+    }
+}
+
+/// A bot's main row in the full-width list: the pick mark, the state mark, the name, the status
+/// in whole words with the news behind it while that news fits, and the age at the right edge,
+/// with the word `new` before the age while the bot's last run ended unseen. News that does not
+/// fit stays off the row whole, to wrap on the rows under the bot instead of cutting here.
+pub fn list_bot_line(
+    state: &State,
+    look: &Look,
+    row: &StatusRow,
+    group: Group,
+    picked: bool,
+    width: usize,
+) -> Line<'static> {
+    let (glyph, ink) = bot_mark(look, row, group);
+    let ellipsis = look.glyph(|glyphs| glyphs.ellipsis);
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    let meta = look.role(|roles| roles.row_meta);
+    let main = main_row_parts(state, row, group, width, separator);
     let mark = if picked {
         look.glyph(|glyphs| glyphs.focus_mark)
     } else {
@@ -531,29 +628,30 @@ pub fn list_bot_line(
             .patch(look.role(|roles| roles.row_picked)),
         false => look.role(|roles| roles.row),
     };
-    // The word stands right before the age at the right edge, in the quiet ink the age draws in.
-    let right = match (fresh, age.is_empty()) {
-        (true, false) => format!("new {age}"),
-        (true, true) => "new".to_string(),
-        (false, _) => age,
-    };
-    // The news gives way first and a long name is cut in its middle only after it: the name
-    // yields to the status word alone, so the status and the right edge stay whole.
-    let fixed = LIST_MARK_COLUMNS + 2 + bypass.width() + right.width() + 1;
-    let free = width.saturating_sub(fixed);
-    let name = cut_middle(&name, free.saturating_sub(status.width()), ellipsis);
-    let room = free.saturating_sub(name.width());
-    // The news behind the status takes what the row leaves after the status word, and drops
-    // altogether when that holds no more than its separator.
-    let news_room = room.saturating_sub(status.width());
-    let least = separator_columns(look) + ellipsis.width();
-    let words = if detail.width() > news_room && news_room < least {
-        status
-    } else {
-        format!("{status}{}", clip(&detail, news_room, ellipsis))
+    // A long name is cut in its middle, yielding to the status word alone.
+    let name = cut_middle(
+        &main.name,
+        main.free.saturating_sub(main.word.width()),
+        ellipsis,
+    );
+    // The news stands on the main row only whole and only while it fits there; where it does
+    // not, the row keeps the status word alone and the news wraps under the bot, so no row cuts
+    // it with an ellipsis.
+    let words = match (main.fits, main.news.is_empty(), main.joined) {
+        (_, true, _) => main.word.clone(),
+        (true, false, true) => main.news.clone(),
+        (true, false, false) => format!("{} {separator} {}", main.word, main.news),
+        (false, false, _) => main.word.clone(),
     };
     let gap = width
-        .saturating_sub(fixed - 1 + name.width() + words.width())
+        .saturating_sub(
+            LIST_MARK_COLUMNS
+                + 2
+                + main.bypass.width()
+                + main.right.width()
+                + name.width()
+                + words.width(),
+        )
         .max(1);
     let spans = vec![
         Span::styled(mark, name_style),
@@ -562,37 +660,55 @@ pub fn list_bot_line(
         Span::raw(" "),
         Span::styled(name, name_style),
         Span::raw("  "),
-        Span::styled(bypass, look.role(|roles| roles.flag_bypass)),
+        Span::styled(main.bypass, look.role(|roles| roles.flag_bypass)),
         Span::styled(words, meta),
-        Span::styled(format!("{}{right}", " ".repeat(gap)), meta),
+        Span::styled(format!("{}{}", " ".repeat(gap), main.right), meta),
     ];
     clip_spans(spans, width, ellipsis)
 }
 
-/// The wrapped rows of a waiting bot's question text at `width` columns, without styling. The
-/// question wraps rather than cutting, so a long question is whole at any width the list draws.
-pub fn wrap_question_rows(state: &State, row: &StatusRow, width: usize) -> Vec<String> {
-    let Some(item) = panel_question(state, row) else {
-        return Vec::new();
-    };
-    let question = printable(&item.question);
+/// The wrapped rows under a bot's main row at `width` columns, without styling: the question of
+/// a waiting bot, or the news behind its status word where that news does not fit the main row.
+/// Both wrap rather than cut, so a long text stands whole at any width the list draws. The
+/// separator is a string, not a look, because a click counts these rows with no look at hand:
+/// every look's separator glyph is one cell, so the rows count the same whatever glyph the
+/// drawing later uses.
+pub fn wrap_under_rows(
+    state: &State,
+    row: &StatusRow,
+    group: Group,
+    width: usize,
+    separator: &str,
+) -> Vec<String> {
     let room = width.saturating_sub(LIST_MARK_COLUMNS);
     if room == 0 {
         return Vec::new();
     }
-    crate::text::wrap(&question, room)
+    // A waiting bot's question stands under its row whatever the width.
+    if let Some(item) = panel_question(state, row) {
+        return crate::text::wrap(&printable(&item.question), room);
+    }
+    // The news wraps under the row only where it does not fit the main row, so a bot never
+    // shows its news twice.
+    let main = main_row_parts(state, row, group, width, separator);
+    if main.fits || main.news.is_empty() {
+        return Vec::new();
+    }
+    crate::text::wrap(&main.news, room)
 }
 
-/// The wrapped rows of a waiting bot's question in the full-width list, indented to stand under
-/// the bot's name. Every row belongs to the bot, so a click on any of them means the same bot.
-pub fn list_question_lines(
+/// The wrapped rows under a bot's main row in the full-width list, indented to stand under the
+/// bot's name. Every row belongs to the bot, so a click on any of them means the same bot.
+pub fn list_under_lines(
     state: &State,
     look: &Look,
     row: &StatusRow,
+    group: Group,
     width: usize,
 ) -> Vec<Line<'static>> {
     let ink = look.role(|roles| roles.tile);
-    wrap_question_rows(state, row, width)
+    let separator = look.glyph(|glyphs| glyphs.separator);
+    wrap_under_rows(state, row, group, width, separator)
         .into_iter()
         .map(|line| {
             Line::from(vec![
@@ -849,7 +965,7 @@ mod tests {
             "the main row carries the waiting item's age: {main}"
         );
         // The question itself wraps on the rows under the bot.
-        let joined = list_question_lines(&one, &look, row, 80)
+        let joined = list_under_lines(&one, &look, row, group, 80)
             .iter()
             .map(words)
             .collect::<Vec<_>>()
@@ -1141,22 +1257,74 @@ mod tests {
         }
     }
 
-    /// News that opens with the status word says the word once and stays news, so its length never
-    /// takes the room of the name.
+    /// News that opens with the status word keeps the word at its head, so the rows it wraps to
+    /// read as one sentence, and a detail that is the word alone carries no news beyond it.
     #[test]
     fn news_that_opens_with_the_status_word_is_still_news() {
-        let split = |status: &str, detail| split_status(status.to_string(), detail, "\u{b7}");
-        let pair = |status: &str, news: &str| (status.to_string(), news.to_string());
+        let split = |status: &str, detail| split_status(status.to_string(), detail);
+        let parts =
+            |word: &str, news: &str, joined: bool| (word.to_string(), news.to_string(), joined);
         assert_eq!(
             split("Run failed", "run failed: no space left"),
-            pair("run failed", ": no space left")
+            parts("run failed", "run failed: no space left", true)
         );
-        assert_eq!(split("Done", "Done"), pair("Done", ""));
-        assert_eq!(split("Done", "Wrote it"), pair("Done", " \u{b7} Wrote it"));
+        assert_eq!(split("Done", "Done"), parts("Done", "", true));
+        assert_eq!(split("Done", "Wrote it"), parts("Done", "Wrote it", false));
         assert_eq!(
             split("Done", "\u{e9}\u{e9}\u{e9}"),
-            pair("Done", " \u{b7} \u{e9}\u{e9}\u{e9}")
+            parts("Done", "\u{e9}\u{e9}\u{e9}", false)
         );
+    }
+
+    /// News that does not fit the main row moves whole to the rows under the bot: the main row
+    /// keeps the name, the status word and the age with no ellipsis, and the rows under the bot
+    /// carry every word. News that fits stays on the main row and wraps to nothing.
+    #[test]
+    fn news_that_does_not_fit_wraps_under_the_bot() {
+        let look = look_at(Tier::C256, false);
+        let separator = look.glyph(|glyphs| glyphs.separator);
+        let reason = "The run could not write the summary because the disk filled up while the report was rendering.";
+        let state = state_of(vec![bot(
+            "nightly",
+            "ok",
+            Some(run(Some("environment"), Some(reason))),
+        )]);
+        let row = &state.status.rows.rows[0];
+        let group = group_of(&state, row);
+        assert_eq!(group, Group::Failed);
+
+        // Narrow: the news does not fit, so the main row keeps the status word and the age alone.
+        let main = main_row(&state, &look, "nightly", 40);
+        assert!(main.contains("Run failed"), "{main}");
+        assert!(main.contains("7d"), "{main}");
+        assert!(
+            !main.contains("disk"),
+            "the news leaves the main row: {main}"
+        );
+        assert!(
+            !main.contains('…') && !main.contains("..."),
+            "no row cuts the news: {main}"
+        );
+        let under = wrap_under_rows(&state, row, group, 40, separator);
+        assert!(
+            under.len() > 1,
+            "the long reason wraps to several rows: {under:?}"
+        );
+        let joined = under.join(" ");
+        for word in ["could", "disk", "filled", "rendering"] {
+            assert!(
+                joined.contains(word),
+                "the word {word} stands whole: {joined}"
+            );
+        }
+
+        // Wide: the news fits, so it stays on the main row and no row wraps under the bot.
+        let main = main_row(&state, &look, "nightly", 140);
+        assert!(
+            main.contains("disk"),
+            "the fitting news stays on the main row: {main}"
+        );
+        assert!(wrap_under_rows(&state, row, group, 140, separator).is_empty());
     }
 
     /// A status read that names no bot draws no bot row, so the list keeps its rows for the title
@@ -1362,8 +1530,9 @@ mod tests {
         );
         state.activity.rows[0].rows[0].reason = None;
         let row = &state.status.rows.rows[0];
+        let separator = look.glyph(|glyphs| glyphs.separator);
         assert_eq!(
-            panel_detail(&state, &look, row, Group::Failed, &news(&state, row)).as_deref(),
+            panel_detail(&state, row, Group::Failed, &news(&state, row), separator).as_deref(),
             Some("rerun working")
         );
     }
