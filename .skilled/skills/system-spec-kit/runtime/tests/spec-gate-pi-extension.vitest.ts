@@ -13,6 +13,10 @@ import { execFileSync } from "node:child_process";
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
+// A repository may switch the question off in its own hook-flags.env. Deleting the
+// variable is not enough then, because the resolver falls back to that file.
+process.env.HOOK_FLAGS_CONFIG = "/nonexistent/hook-flags.env";
+
 const { default: specGateClassify } = await import("../hooks/pi/spec-gate-classify");
 const { default: specGateEnforce } = await import("../hooks/pi/spec-gate-enforce");
 const core = await import("../hooks/lib/spec-gate/spec-gate-core.mjs");
