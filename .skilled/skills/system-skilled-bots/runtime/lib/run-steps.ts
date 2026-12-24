@@ -26,7 +26,7 @@
 
 import { createHoldBack } from './hold-back.js';
 import { isLiveLine } from './live-lines.js';
-import { createSecretRedactor, encodedSecretForms } from './secret-matcher.js';
+import { createSecretRedactor, encodedSecretForms, MIN_SECRET_LENGTH } from './secret-matcher.js';
 import { bareText, cleanText, CODE_START, ESCAPE_SEQUENCE, OUTER_STARTS, withoutLineStarts } from './step-text.js';
 import type { HoldBack } from './hold-back.js';
 import type { RunOutputFormat } from './run-record.js';
@@ -63,9 +63,6 @@ export const STEP_CAPS = {
   /** From this many bytes on no growing text is written, so the finished steps keep their room. */
   liveUntil: 2097152,
 } as const;
-
-/** The shortest stored value that is looked for. A shorter one is ordinary text too often. The vault shares this constant, so it warns about a value too short to hide instead of keeping a second copy of the number. */
-export const SECRET_MIN_LENGTH = 8;
 
 /** The prefix the runner gives a stored secret's key, left out of the name a reader sees. */
 const VAULT_KEY_PREFIX = 'vault:';
@@ -171,9 +168,9 @@ function addressPasswords(value: string): string[] {
 export function secretForms(key: string, value: string): SecretForm[] {
   const name = key.startsWith(VAULT_KEY_PREFIX) ? key.slice(VAULT_KEY_PREFIX.length) : key;
   return [value, ...addressPasswords(value)]
-    .filter((secret) => secret.length >= SECRET_MIN_LENGTH)
+    .filter((secret) => secret.length >= MIN_SECRET_LENGTH)
     .flatMap(printedForms)
-    .filter((form) => form.length >= SECRET_MIN_LENGTH)
+    .filter((form) => form.length >= MIN_SECRET_LENGTH)
     .map((form) => ({ name, value: form }));
 }
 
@@ -1202,9 +1199,9 @@ export function createStepStream(input: {
       ...emit({ type: 'task', text: task }),
       // A stored value too short to be looked for is printed as it stands, so the run says up front which secrets those are.
       ...[...known].flatMap(([key, value]) => {
-        if (value === '' || value.length >= SECRET_MIN_LENGTH) return [];
+        if (value === '' || value.length >= MIN_SECRET_LENGTH) return [];
         const name = key.startsWith(VAULT_KEY_PREFIX) ? key.slice(VAULT_KEY_PREFIX.length) : key;
-        return emit({ type: 'note', level: 'warn', text: `The secret ${name} has fewer than ${SECRET_MIN_LENGTH} characters, so it is not hidden here` });
+        return emit({ type: 'note', level: 'warn', text: `The secret ${name} has fewer than ${MIN_SECRET_LENGTH} characters, so it is not hidden here` });
       }),
     ],
     line(raw) {

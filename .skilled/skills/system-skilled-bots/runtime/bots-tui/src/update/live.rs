@@ -645,9 +645,10 @@ fn scroll(state: &mut State, up: bool, by: usize) {
             land -= 1;
         }
         if wordless_at(land) {
-            // Every row up to here is without words, so stand on the first one with words.
+            // Every row up to here is without words, so stand on the first one with words, but
+            // never below the row the scroll started on: a wheel up never moves the view down.
             land = raw;
-            while wordless_at(land) {
+            while land < top && wordless_at(land) {
                 land += 1;
             }
         }
@@ -2149,5 +2150,31 @@ mod tests {
             assert!(top > before, "the wheel down moves on from {before}");
         }
         assert!(reached_bottom, "the wheel down never reached the last top");
+    }
+
+    /// A wheel up never moves the view down: held on a first row without words, with no row with
+    /// words above it, one wheel up leaves the top where it stands.
+    #[test]
+    fn wheel_up_from_a_wordless_first_row_never_moves_down() {
+        let mut state = watching(20);
+        // The first row of the first step, made one without words, and the view held on it.
+        let first = live(&state).drawn_steps().next().expect("a step is drawn");
+        state
+            .live
+            .as_mut()
+            .expect("the live view is open")
+            .rows
+            .get_mut(&first)
+            .expect("the first step has rows")
+            .lines
+            .insert(0, blank_note());
+        hold_at(&mut state, 0);
+        assert_eq!(live(&state).top(height(&state)), 0);
+        update(&mut state, Msg::Wheel { up: true });
+        assert_eq!(
+            live(&state).top(height(&state)),
+            0,
+            "a wheel up moved the view down from a wordless first row"
+        );
     }
 }

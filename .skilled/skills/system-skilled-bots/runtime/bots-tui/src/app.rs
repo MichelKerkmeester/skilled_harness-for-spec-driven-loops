@@ -8,10 +8,11 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use std::collections::VecDeque;
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use ratatui::backend::{Backend, ClearType};
@@ -81,6 +82,10 @@ pub struct App<'t, B: Backend> {
     card_since: Option<(ItemId, u64, Instant)>,
     /// When the last `Enter` reached the loop, so a doubled or held key sends at most once.
     last_enter: Option<Instant>,
+    /// The size of the last whole frame, so a resize starts the send line's wait anew.
+    last_frame_size: Option<(u16, u16)>,
+    /// The times the input thread read each terminal event, shared with the event source.
+    stamps: crate::event::StampQueue,
     /// The synchronized-output bracket each frame is drawn inside, absent on a test terminal.
     bracket: Option<crate::terminal::Bracket>,
 }
@@ -193,6 +198,8 @@ impl<'t, B: Backend> App<'t, B> {
             last_click: None,
             card_since: None,
             last_enter: None,
+            last_frame_size: None,
+            stamps: Arc::new(Mutex::new(VecDeque::new())),
             focused_at: None,
             stood: Vec::new(),
             clipboard: crate::clipboard::Clipboard::from_env(),
@@ -465,18 +472,22 @@ impl<'t, B: Backend> App<'t, B> {
         // unchanged for SEND_WAIT and no `Enter` came inside that wait, so a doubled or held key
         // approves nothing nobody meant to approve. Every `Enter` restarts the wait, one dropped
         // here included. An `Enter` the paste detector would take as a line of a run stays a line
-        // of the paste and never waits.
+        // of the paste and never waits, and never restarts the wait either, so the last line of a
+        // paste does not delay a later meant `Enter`.
         if let Msg::Key(key @ (Key::Enter | Key::ShiftEnter | Key::AltEnter)) = &msg {
-            let previous = self.last_enter.replace(now);
+            // Only a plain `Enter` can be a line of a paste run.
+            let in_paste = *key == Key::Enter
+                && self.takes_text()
+                && (self.burst.is_active() || self.burst.direct_insert_newline_should_insert(now));
+            let previous = if in_paste {
+                self.last_enter
+            } else {
+                self.last_enter.replace(now)
+            };
             if let Some(card) = self.state.card.as_ref().filter(|card| {
                 crate::update::action_of(&self.state, key) == Some(Action::CardEnter)
                     && matches!(card.enter(), Enter::Send(_))
             }) {
-                // Only a plain `Enter` can be a line of a paste run.
-                let in_paste = *key == Key::Enter
-                    && self.takes_text()
-                    && (self.burst.is_active()
-                        || self.burst.direct_insert_newline_should_insert(now));
                 let stood = self.card_since.as_ref().is_some_and(|(item, turn, since)| {
                     *item == card.facts().item
                         && *turn == card.turn()
@@ -879,9 +890,14 @@ impl<'t, B: Backend> App<'t, B> {
         if let Some(bracket) = &self.bracket {
             bracket.begin();
         }
+        let draw_started = Instant::now();
         let drawn = self
             .terminal
             .draw(|frame| crate::screens::draw(frame, state, opts));
+        // The send line counts its wait from when the frame reached the terminal, not from when
+        // the draw started, so a slow frame never lets an Enter pressed before the line was seen
+        // send. On a test terminal the draw is instant, so the two times are the same.
+        let after_draw = now.checked_add(draw_started.elapsed()).unwrap_or(now);
         // The close is written on a failed draw too, so a refused frame never leaves the terminal
         // holding its screen.
         if let Some(bracket) = &self.bracket {
@@ -900,17 +916,23 @@ impl<'t, B: Backend> App<'t, B> {
         } else if let Some(card) = self.state.card.as_mut() {
             card.scrolled();
         }
+        // A resize moves every cell, so the send line starts its wait anew on the first whole
+        // frame at the new size.
+        let size_changed = self.last_frame_size != Some((area.width, area.height));
+        self.last_frame_size = Some((area.width, area.height));
         // The send line counts its wait from the frame that first showed this card unchanged: a
-        // card that changed starts the wait anew, and no card or no whole frame clears it.
+        // card that changed or moved starts the wait anew, and no card or no whole frame clears it.
         let card_since = match (whole, self.state.card.as_ref()) {
             (true, Some(card)) => {
                 let item = card.facts().item.clone();
                 let turn = card.turn();
                 match &self.card_since {
-                    Some((shown, shown_turn, since)) if *shown == item && *shown_turn == turn => {
+                    Some((shown, shown_turn, since))
+                        if *shown == item && *shown_turn == turn && !size_changed =>
+                    {
                         Some((shown.clone(), *shown_turn, *since))
                     }
-                    _ => Some((item, turn, now)),
+                    _ => Some((item, turn, after_draw)),
                 }
             }
             _ => None,
@@ -1087,11 +1109,12 @@ fn drive<B: Backend>(
     // The event source ticks faster while a send is out, so it reads the flag the loop sets.
     events.watch_working(app.working());
     // The input thread ends with the process, so it is never joined.
+    let stamps = app.stamps.clone();
     let input = std::thread::Builder::new()
         .name("bots-ui-input".to_string())
         .spawn(move || {
             let _guard = ThreadGuard::new(tx.clone(), "input");
-            events.run(tx);
+            events.run(tx, stamps);
         });
     if input.is_err() {
         app.shutdown();
@@ -1127,14 +1150,16 @@ fn drive<B: Backend>(
         // A pointer sends a message for each cell it crosses, and most of them change nothing.
         let mut only_points = matches!(msg, Some(Msg::Point { .. }));
         if let Some(msg) = msg {
-            if let Some(code) = app.feed(msg, Instant::now()) {
+            let stamp = crate::event::take_stamp(&app.stamps, &msg);
+            if let Some(code) = app.feed(msg, stamp) {
                 return code;
             }
         }
         // A burst of replies costs one draw, so every waiting message is taken before it.
         while let Ok(msg) = app.rx.try_recv() {
             only_points &= matches!(msg, Msg::Point { .. });
-            if let Some(code) = app.feed(msg, Instant::now()) {
+            let stamp = crate::event::take_stamp(&app.stamps, &msg);
+            if let Some(code) = app.feed(msg, stamp) {
                 return code;
             }
         }
@@ -1356,6 +1381,116 @@ mod tests {
                 .count(),
             1,
             "one Enter after the wait did not send exactly once"
+        );
+    }
+
+    /// An `Enter` stamped before the frame that showed the send line ended never sends, even when
+    /// the loop feeds it after that frame: the wait counts from when the line reached the
+    /// terminal, not from when the draw started or when the loop got to the key. A double press
+    /// whose second key waited in the channel behind a slow frame approves nothing.
+    #[test]
+    fn an_enter_stamped_before_the_send_line_appeared_never_sends() {
+        let dir = test_dir("an-enter-stamped-before-the-send-line-appeared");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "ok");
+        let mut terminal = test_terminal();
+        let (mut app, start) = asked(&mut terminal, program);
+        let answered = || logged(&log).lines().any(|line| line.starts_with("answer"));
+        let after = |ms| start + Duration::from_millis(ms);
+
+        // The choice draws the frame that shows the send line. A slow frame ends 530 ms in, so
+        // the line counts its wait from then.
+        click_at(&mut app, an_answer, start);
+        if let Some((item, turn, _)) = &app.card_since {
+            app.card_since = Some((item.clone(), *turn, after(530)));
+        }
+
+        // An `Enter` stamped 30 ms in, before the frame ended, is fed once the loop is free.
+        app.feed(Msg::Key(Key::Enter), after(30));
+        // The second `Enter` of the double press, stamped 60 ms in, is fed after it.
+        app.feed(Msg::Key(Key::Enter), after(60));
+
+        assert!(app.settle(Duration::from_secs(10)));
+        assert!(
+            !answered(),
+            "an Enter stamped before the send line appeared sent"
+        );
+    }
+
+    /// An `Enter` stamped just after a slow frame ended still waits the full SEND_WAIT from when
+    /// the frame reached the terminal, not from when the draw started.
+    #[test]
+    fn an_enter_after_a_slow_frame_waits_from_when_the_frame_ended() {
+        let dir = test_dir("an-enter-after-a-slow-frame");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "ok");
+        let mut terminal = test_terminal();
+        let (mut app, start) = asked(&mut terminal, program);
+        let answered = || logged(&log).lines().any(|line| line.starts_with("answer"));
+        let after = |ms| start + Duration::from_millis(ms);
+
+        // The choice draws the frame that shows the send line. The frame started at 0 and ended
+        // at 400 ms, so the line counts its wait from 400 ms.
+        click_at(&mut app, an_answer, start);
+        if let Some((item, turn, _)) = &app.card_since {
+            app.card_since = Some((item.clone(), *turn, after(400)));
+        }
+
+        // An `Enter` stamped 410 ms in, 10 ms after the frame ended, sends nothing.
+        app.feed(Msg::Key(Key::Enter), after(410));
+        assert!(app.settle(Duration::from_secs(10)));
+        assert!(!answered(), "an Enter 10 ms after the frame ended sent");
+    }
+
+    /// A resize moves the send line, so its wait starts anew from the first whole frame at the
+    /// new size.
+    #[test]
+    fn a_resize_starts_the_send_line_wait_anew() {
+        let dir = test_dir("a-resize-starts-the-send-line-wait-anew");
+        let log = dir.join("argv.log");
+        let program = test_program(&log, "ok");
+        let mut terminal = test_terminal();
+        let (mut app, start) = asked(&mut terminal, program);
+        let answered = || logged(&log).lines().any(|line| line.starts_with("answer"));
+        let after = |ms| start + Duration::from_millis(ms);
+
+        click_at(&mut app, an_answer, start);
+
+        // The terminal shrinks at 200 ms, and the first whole frame at the new size is drawn then.
+        app.terminal.backend_mut().resize(80, 20);
+        app.handle(Msg::Resize { cols: 80, rows: 20 });
+        app.try_draw_at(after(200)).expect("the frame draws");
+
+        // An `Enter` 200 ms after that frame sends nothing: the wait started anew at the resize.
+        app.feed(Msg::Key(Key::Enter), after(400));
+        assert!(app.settle(Duration::from_secs(10)));
+        assert!(!answered(), "an Enter 200 ms after the resize sent");
+    }
+
+    /// The last line of a paste never restarts the send wait, so a meant `Enter` soon after a
+    /// paste is not held back by a wait the paste started.
+    #[test]
+    fn the_last_line_of_a_paste_does_not_delay_a_meant_enter() {
+        let mut terminal = test_terminal();
+        let (mut app, _dir) = typing_app(&mut terminal, "paste-last-line");
+        let t0 = Instant::now();
+
+        // A paste arrives as a fast run of keys ending in a line feed.
+        feed_burst(&mut app, "y\n", t0);
+        assert_eq!(app.flush_burst(t0 + Duration::from_millis(20)), None);
+
+        // The paste's last `Enter` was a line of the paste, so it did not start the wait.
+        assert!(
+            app.last_enter.is_none(),
+            "the paste line restarted the send wait"
+        );
+
+        // A meant `Enter` after the paste's window starts the wait itself.
+        let t1 = t0 + Duration::from_millis(500);
+        app.feed(Msg::Key(Key::Enter), t1);
+        assert!(
+            app.last_enter.is_some(),
+            "the meant Enter did not start the send wait"
         );
     }
 
@@ -1688,7 +1823,7 @@ mod tests {
                 *self.seen.lock().unwrap() = true;
             }
 
-            fn run(self: Box<Self>, tx: Sender<Msg>) {
+            fn run(self: Box<Self>, tx: Sender<Msg>, _stamps: crate::event::StampQueue) {
                 let _ = tx.send(Msg::InputClosed);
             }
         }
@@ -1803,7 +1938,7 @@ mod tests {
         /// Sends one tick and leaves the channel open, so the loop handles it and then draws.
         struct OneTick;
         impl EventSource for OneTick {
-            fn run(self: Box<Self>, tx: Sender<Msg>) {
+            fn run(self: Box<Self>, tx: Sender<Msg>, _stamps: crate::event::StampQueue) {
                 let _ = tx.send(Msg::Tick { now: 0 });
             }
         }
@@ -1857,7 +1992,7 @@ mod tests {
         /// Sends one tick and leaves the channel open, so the loop handles it and then draws.
         struct OneTick;
         impl EventSource for OneTick {
-            fn run(self: Box<Self>, tx: Sender<Msg>) {
+            fn run(self: Box<Self>, tx: Sender<Msg>, _stamps: crate::event::StampQueue) {
                 let _ = tx.send(Msg::Tick { now: 0 });
             }
         }
@@ -2237,11 +2372,19 @@ mod tests {
             .unwrap_or_else(|error| error.into_inner());
         struct LoneKey;
         impl EventSource for LoneKey {
-            fn run(self: Box<Self>, tx: Sender<Msg>) {
-                let _ = tx.send(Msg::Resize { cols: 80, rows: 24 });
-                let _ = tx.send(Msg::Key(Key::Char('/')));
+            fn run(self: Box<Self>, tx: Sender<Msg>, stamps: crate::event::StampQueue) {
+                for msg in [Msg::Resize { cols: 80, rows: 24 }, Msg::Key(Key::Char('/'))] {
+                    if crate::event::carries_stamp(&msg) {
+                        stamps.lock().unwrap().push_back(Instant::now());
+                    }
+                    let _ = tx.send(msg);
+                }
                 std::thread::sleep(Duration::from_millis(100));
-                let _ = tx.send(Msg::Key(Key::Char('z')));
+                let msg = Msg::Key(Key::Char('z'));
+                if crate::event::carries_stamp(&msg) {
+                    stamps.lock().unwrap().push_back(Instant::now());
+                }
+                let _ = tx.send(msg);
                 std::thread::sleep(Duration::from_millis(300));
                 // The loop returns on the signal without a draw, so only a frame drawn before
                 // it can show the key.

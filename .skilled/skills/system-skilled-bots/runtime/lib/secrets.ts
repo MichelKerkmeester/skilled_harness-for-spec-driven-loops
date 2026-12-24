@@ -38,7 +38,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 
-import { SECRET_MIN_LENGTH } from './run-steps.js';
+import { MIN_SECRET_LENGTH } from './secret-matcher.js';
 import { identityStatePaths, isSafeSegment, STATE_DIR_MODE, STATE_FILE_MODE } from './state-root.js';
 
 import type { Dirent } from 'node:fs';
@@ -920,8 +920,8 @@ export function setSecret(input: SetSecretInput): Result<SetSecretResult> {
 
     const warnings: string[] = [];
     // A value this short is never looked for in what a bot prints, so the set says so rather than letting the operator assume it is hidden.
-    if (value.length < SECRET_MIN_LENGTH) {
-      warnings.push(`bots: secret set: ${name} has fewer than ${SECRET_MIN_LENGTH} characters, so it is not hidden when a bot prints it`);
+    if (value.length < MIN_SECRET_LENGTH) {
+      warnings.push(`bots: secret set: ${name} has fewer than ${MIN_SECRET_LENGTH} characters, so it is not hidden when a bot prints it`);
     }
     if (existing !== undefined && existing.backend !== kind) {
       const old = backendFor(existing.backend, folder, options);

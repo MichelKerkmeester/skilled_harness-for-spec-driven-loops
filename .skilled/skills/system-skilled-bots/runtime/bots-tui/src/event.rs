@@ -8,9 +8,10 @@
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
 
+use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use crossterm::event::{
@@ -35,14 +36,53 @@ const WORKING_TICK: Duration = Duration::from_millis(250);
 // 3. TYPES
 // ───────────────────────────────────────────────────────────────────
 
+/// The times the input thread read each terminal event, in the order it sent the messages. The
+/// loop pops one for each input message it takes from the channel, so a key that waited behind a
+/// slow frame keeps the time it was read at rather than the time the loop reached it.
+pub type StampQueue = Arc<Mutex<VecDeque<Instant>>>;
+
 /// A source of messages, run on a thread of its own.
 pub trait EventSource: Send {
-    /// Sends messages until the source is done.
-    fn run(self: Box<Self>, tx: Sender<Msg>);
+    /// Sends messages until the source is done, pushing the time each input message was read at
+    /// onto `stamps` just before it sends the message.
+    fn run(self: Box<Self>, tx: Sender<Msg>, stamps: StampQueue);
 
     /// Hands the source the flag that says whether the working mark is moving, which it reads
     /// before every wait. A source that keeps no clock of its own has no use for it.
     fn watch_working(&mut self, _working: Arc<AtomicBool>) {}
+}
+
+/// Whether a message carries the time the input thread read it, so the loop hands that time to
+/// the reducer instead of the time it took the message from the channel. Messages from other
+/// threads are stamped when they are sent, which the loop reads as the present time.
+pub fn carries_stamp(msg: &Msg) -> bool {
+    matches!(
+        msg,
+        Msg::Key(_)
+            | Msg::Paste(_)
+            | Msg::Resize { .. }
+            | Msg::Focus { .. }
+            | Msg::Wheel { .. }
+            | Msg::OpenAt { .. }
+            | Msg::Press { .. }
+            | Msg::Drag { .. }
+            | Msg::Release { .. }
+            | Msg::Point { .. }
+    )
+}
+
+/// The time a message was read at: the stamp the input thread left for it, or the present time
+/// for a message that carries none.
+pub fn take_stamp(stamps: &StampQueue, msg: &Msg) -> Instant {
+    if carries_stamp(msg) {
+        stamps
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .pop_front()
+            .unwrap_or_else(Instant::now)
+    } else {
+        Instant::now()
+    }
 }
 
 /// The clock the event source stamps its ticks with.
@@ -103,11 +143,15 @@ impl EventSource for TerminalEvents {
         self.working = working;
     }
 
-    fn run(self: Box<Self>, tx: Sender<Msg>) {
+    fn run(self: Box<Self>, tx: Sender<Msg>, stamps: StampQueue) {
         let Ok((cols, rows)) = crossterm::terminal::size() else {
             let _ = tx.send(Msg::InputClosed);
             return;
         };
+        stamps
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .push_back(Instant::now());
         if tx.send(Msg::Resize { cols, rows }).is_err() {
             return;
         }
@@ -124,6 +168,7 @@ impl EventSource for TerminalEvents {
         let watched = crate::terminal::input_is_terminal();
         pump(
             &tx,
+            &stamps,
             self.clock.as_ref(),
             watched,
             &self.working,
@@ -177,6 +222,7 @@ pub fn resume_input() {
 /// read come in as arguments, so a test can watch how long each wait is.
 fn pump(
     tx: &Sender<Msg>,
+    stamps: &StampQueue,
     clock: &dyn Clock,
     watched: bool,
     working: &AtomicBool,
@@ -225,7 +271,7 @@ fn pump(
                     let _ = tx.send(closed_message(watched));
                     return;
                 };
-                if !send_event(tx, event) {
+                if !send_event(tx, stamps, event) {
                     return;
                 }
                 woke = true;
@@ -258,9 +304,23 @@ fn closed_message(watched: bool) -> Msg {
     }
 }
 
-/// Sends what one event stands for, and reports whether the receiver is still there.
-fn send_event(tx: &Sender<Msg>, event: Event) -> bool {
-    map_event(event).is_none_or(|message| tx.send(message).is_ok())
+/// Sends what one event stands for, and reports whether the receiver is still there. The time the
+/// event was read goes onto the stamp queue just before the message is sent, so the loop can hand
+/// it to the reducer in place of the time it took the message from the channel.
+fn send_event(tx: &Sender<Msg>, stamps: &StampQueue, event: Event) -> bool {
+    match map_event(event) {
+        Some(message) => {
+            // One stamp too many would give every later key the time of another one.
+            if carries_stamp(&message) {
+                stamps
+                    .lock()
+                    .unwrap_or_else(|error| error.into_inner())
+                    .push_back(Instant::now());
+            }
+            tx.send(message).is_ok()
+        }
+        None => true,
+    }
 }
 
 impl ScriptedEvents {
@@ -271,9 +331,15 @@ impl ScriptedEvents {
 }
 
 impl EventSource for ScriptedEvents {
-    fn run(self: Box<Self>, tx: Sender<Msg>) {
+    fn run(self: Box<Self>, tx: Sender<Msg>, stamps: StampQueue) {
         let ScriptedEvents { steps } = *self;
         for step in steps {
+            if carries_stamp(&step) {
+                stamps
+                    .lock()
+                    .unwrap_or_else(|error| error.into_inner())
+                    .push_back(Instant::now());
+            }
             if tx.send(step).is_err() {
                 return;
             }
@@ -424,7 +490,9 @@ mod tests {
         let read = || -> std::io::Result<Event> { Err(std::io::Error::other("no input")) };
         let idle = std::sync::Arc::new(AtomicBool::new(false));
         let flag = std::sync::Arc::clone(&idle);
-        let source = std::thread::spawn(move || pump(&tx, &SystemClock, false, &flag, poll, read));
+        let stamps: StampQueue = Arc::new(Mutex::new(VecDeque::new()));
+        let source =
+            std::thread::spawn(move || pump(&tx, &stamps, &SystemClock, false, &flag, poll, read));
         let mut ticks = 0;
         while ticks < 2 {
             match rx.recv_timeout(Duration::from_secs(5)) {
@@ -460,7 +528,9 @@ mod tests {
         let read = || -> std::io::Result<Event> { Err(std::io::Error::other("no input")) };
         let working = std::sync::Arc::new(AtomicBool::new(true));
         let flag = std::sync::Arc::clone(&working);
-        let source = std::thread::spawn(move || pump(&tx, &SystemClock, false, &flag, poll, read));
+        let stamps: StampQueue = Arc::new(Mutex::new(VecDeque::new()));
+        let source =
+            std::thread::spawn(move || pump(&tx, &stamps, &SystemClock, false, &flag, poll, read));
         let mut ticks = 0;
         while ticks < 3 {
             match rx.recv_timeout(Duration::from_secs(5)) {
@@ -509,7 +579,9 @@ mod tests {
         };
         let working = std::sync::Arc::new(AtomicBool::new(false));
         let flag = std::sync::Arc::clone(&working);
-        let source = std::thread::spawn(move || pump(&tx, &SystemClock, false, &flag, poll, read));
+        let stamps: StampQueue = Arc::new(Mutex::new(VecDeque::new()));
+        let source =
+            std::thread::spawn(move || pump(&tx, &stamps, &SystemClock, false, &flag, poll, read));
         let pressed = loop {
             match rx.recv_timeout(Duration::from_secs(5)) {
                 Ok(Msg::Key(Key::Enter)) => break Instant::now(),
@@ -549,13 +621,14 @@ mod tests {
 
     #[test]
     fn closed_input_is_one_event() {
+        let stamps: StampQueue = Arc::new(Mutex::new(VecDeque::new()));
         let (tx, rx) = std::sync::mpsc::channel();
-        Box::new(ScriptedEvents::new(vec![])).run(tx);
+        Box::new(ScriptedEvents::new(vec![])).run(tx, stamps.clone());
         let got: Vec<Msg> = rx.try_iter().collect();
         assert_eq!(got, vec![Msg::InputClosed]);
 
         let (tx, rx) = std::sync::mpsc::channel();
-        Box::new(ScriptedEvents::new(vec![Msg::Key(Key::Down)])).run(tx);
+        Box::new(ScriptedEvents::new(vec![Msg::Key(Key::Down)])).run(tx, stamps.clone());
         let got: Vec<Msg> = rx.try_iter().collect();
         assert_eq!(got, vec![Msg::Key(Key::Down), Msg::InputClosed]);
     }

@@ -8,7 +8,7 @@ trigger_phrases:
   - "child-write bar"
   - "bots request queue and drain"
 importance_tier: "important"
-version: 1.0.133.0
+version: 1.0.134.0
 ---
 
 # Architecture: system-skilled-bots
@@ -214,8 +214,8 @@ The library is flat: every module sits in `runtime/lib/` and imports a sibling b
 | `memory.ts` | Reads, appends and forgets entries in the two bounded memory files | `state-root`. Types only: `repo-config` | `answer`, `conversation`, `runner`, `skills` | `runtime/lib/memory.ts:16-71` |
 | `skills.ts` | Loads the skill bodies a definition names and pins their digests | `memory`, `run-record`, `state-root`. Types only: `repo-config` | `definition`, `installer`, `runner`, `skill-proposal` | `runtime/lib/skills.ts:24-30` |
 | `skill-proposal.ts` | Drafts a skill from a finished run and raises its review item | `action-kind`, `approval-ladder`, `dispatch`, `label`, `needs-you`, `run-record`, `skills`, `state-root`. Types only: `repo-config` | `answer` | `runtime/lib/skill-proposal.ts:20-31` |
-| `secrets.ts` | The vault. The only module that reads or writes a stored value | `run-steps`, `state-root`. Types only: `repo-config` | `channel-approval`, `channel-discord`, `channel-email`, `channel-matrix`, `channel-ntfy`, `channel-setup`, `channel-signal`, `channel-slack`, `channel-sms`, `channel-teams`, `channel-telegram`, `channel-webpush`, `channel-whatsapp`, `dispatch`, `event-intake`, `event-poll-clickup`, `first-run-setup`, `github-app`, `pull-request`, `question-facts`, `readiness`, `runner`, `sandbox-daytona`, `sandbox-e2b`, `skill-proposal` | `runtime/lib/secrets.ts:19-44` |
-| `secret-matcher.ts` | Finds many secret values in a text in one pass | no sibling | `dispatch`, `hold-back`, `question-facts`, `runner`, `run-steps`, `skill-proposal` | `runtime/lib/secret-matcher.ts:27` |
+| `secrets.ts` | The vault. The only module that reads or writes a stored value | `secret-matcher`, `state-root`. Types only: `repo-config` | `channel-approval`, `channel-discord`, `channel-email`, `channel-matrix`, `channel-ntfy`, `channel-setup`, `channel-signal`, `channel-slack`, `channel-sms`, `channel-teams`, `channel-telegram`, `channel-webpush`, `channel-whatsapp`, `dispatch`, `event-intake`, `event-poll-clickup`, `first-run-setup`, `github-app`, `pull-request`, `question-facts`, `readiness`, `runner`, `sandbox-daytona`, `sandbox-e2b`, `skill-proposal` | `runtime/lib/secrets.ts:19-44` |
+| `secret-matcher.ts` | Finds many secret values in a text in one pass | no sibling | `dispatch`, `hold-back`, `question-facts`, `runner`, `run-steps`, `secrets`, `skill-proposal` | `runtime/lib/secret-matcher.ts:27` |
 
 **Schedule.**
 
@@ -232,7 +232,7 @@ The library is flat: every module sits in `runtime/lib/` and imports a sibling b
 | `runner.ts` | Runs one bot once in a fixed order and writes its record | `action-kind`, `actor`, `approval`, `approval-ladder`, `apps`, `conversation`, `definition`, `delivery`, `dispatch`, `identity`, `isolation`, `label`, `memory`, `needs-you`, `plist-render`, `posture`, `repo-config`, `request-queue`, `request-record`, `result-ledger`, `routine`, `routine-state`, `run-context`, `run-control`, `run-record`, `secret-matcher`, `secrets`, `skills`, `slot-accounting`, `state-root`, `switches`, `tool-result-scan`. Types only: `injection-scan`. Outside the library: `system-deep-loop` | `request-drain` | `runtime/lib/runner.ts:35-161` |
 | `run-context.ts` | Names the exit codes, the refusal causes and the bot context, so a verb that only reads loads them without the runner | `identity`, `repo-config`, `state-root`. Types only: `repo-config`, `run-record`. Outside the library: `system-deep-loop` | `runner` | `runtime/lib/run-context.ts:17-24` |
 | `run-control.ts` | Writes and reads a live run's stop request, lists the live runs from their lease side files and reads a run's progress from its stdout log | `run-record`, `state-root`. Types only: `activity`, `repo-config`. Outside the library: `system-deep-loop` | `bots.cjs`, `runner`, `status` | `runtime/lib/run-control.ts` |
-| `run-steps.ts` | Turns one raw line of a Codex, Claude Code, OpenCode, Pi or Vibe log into clean, numbered and cut step records, and holds the arguments that make each runtime print them. It reads no file | `hold-back`, `live-lines`, `secret-matcher`, `step-text`. Types only: `run-record` | `dispatch`, `run-control`, `run-steps-recorder`, `sandbox`, `secrets`. Types only: `run-follow` | `runtime/lib/run-steps.ts` |
+| `run-steps.ts` | Turns one raw line of a Codex, Claude Code, OpenCode, Pi or Vibe log into clean, numbered and cut step records, and holds the arguments that make each runtime print them. It reads no file | `hold-back`, `live-lines`, `secret-matcher`, `step-text`. Types only: `run-record` | `dispatch`, `run-control`, `run-steps-recorder`, `sandbox`. Types only: `run-follow` | `runtime/lib/run-steps.ts` |
 | `hold-back.ts` | Says how much of a growing text may be shown before it could show a stored secret | `secret-matcher`, `step-text` | `run-steps` | `runtime/lib/hold-back.ts` |
 | `step-text.ts` | What a terminal shows of a printed text, and the views a secret may be hidden in | no sibling | `hold-back`, `run-steps` | `runtime/lib/step-text.ts` |
 | `live-lines.ts` | Counts the output lines that hold only a piece or a repeat of a message, and takes them out of a finished log | no sibling | `run-steps`, `runner` | `runtime/lib/live-lines.ts` |

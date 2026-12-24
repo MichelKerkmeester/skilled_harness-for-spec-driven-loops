@@ -40,7 +40,7 @@ import { PI_ANSWER_FAILED, readPiFinal, withLiveStepArgs } from './run-steps.js'
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE, SANDBOX_EXEC, buildSeatbeltProfile, gitConfinement, isNestedSandboxFailure, kindWritablePaths, wrapCommand } from './seatbelt.js';
 import { readRepoConfig } from './repo-config.js';
 import { runSandboxedDispatch } from './sandbox.js';
-import { createSecretMatcher, encodedSecretForms, severalLineForms, unwrapEncodedRuns } from './secret-matcher.js';
+import { createSecretMatcher, encodedSecretForms, MIN_SECRET_LENGTH, severalLineForms, unwrapEncodedRuns } from './secret-matcher.js';
 import { knownOwnerSecretValues, resolveSecret, VAULT_KEY_PREFIX } from './secrets.js';
 
 import type {
@@ -60,6 +60,10 @@ import type { SecretStoreOptions } from './secrets.js';
 
 // The sandbox dispatch needs these two and this module loads it, so they live below both.
 export { FINAL_ANSWER_FILE, withLiveStepArgs } from './run-steps.js';
+
+// The shortest hidden length is defined in the matcher, which imports nothing, and is passed on
+// here so the modules that have always read it from this one keep their import.
+export { MIN_SECRET_LENGTH } from './secret-matcher.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -112,9 +116,6 @@ export const METERED_KEYS = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'AZURE
 
 /** Names a folder outside the checkout that a read-only Claude run may read as well, such as the one with its job files. */
 export const READ_DIR_ENV = 'SKILLED_BOTS_READ_DIR';
-
-/** Values shorter than this are too common to be a secret and would refuse ordinary text. */
-export const MIN_SECRET_LENGTH = 8;
 
 /** How long a run that hit its bound gets after SIGTERM to its process group before SIGKILL. */
 export const DISPATCH_KILL_GRACE_MS = 5_000;

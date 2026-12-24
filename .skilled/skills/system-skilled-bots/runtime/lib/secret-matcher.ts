@@ -39,6 +39,9 @@ export type SecretMatcher = {
   tail?(text: string): number;
 };
 
+/** The shortest stored value that is looked for. A shorter one is too common to be a secret and would refuse ordinary text. The dispatch, the run steps and the vault all read it here, so none of them keeps a second copy of the number. */
+export const MIN_SECRET_LENGTH = 8;
+
 const ROOT = 0;
 
 /**
