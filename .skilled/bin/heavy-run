@@ -9,10 +9,16 @@ Every session and repository shares one slot. Callers wait in order of arrival, 
 limit starts when the command starts, not while it waits.
 
 Usage:
-  heavy-run run [--limit MINUTES] [--] COMMAND [ARG...]
+  heavy-run run [--limit MINUTES] [--never-stop] [--] COMMAND [ARG...]
   heavy-run status
   heavy-run pause [MINUTES]
   heavy-run resume
+
+A command whose heavy-run was killed keeps the slot until it ends or passes its time limit.
+
+  --never-stop   Never signal the command, for an install that must not end halfway. The limit
+                 then only prints a notice, and a stop signal to heavy-run waits for the end.
+                 Put it on the outermost call: a nested call keeps the limit of its outer run.
 
 Exit codes of `run`: the command's own code, 128 plus the signal that ended it, 124 when the
 time limit stopped it, 126 or 127 when it could not start and 2 for a usage error.
@@ -51,6 +57,7 @@ DEFAULT_LIMIT_MINUTES = 45.0
 DEFAULT_PAUSE_MINUTES = 60.0
 GRACE_SECONDS = 10.0
 POLL_SECONDS = 0.25
+LEFTOVER_POLL_SECONDS = 1.0
 NOTICE_SECONDS = 60.0
 NICE_LEVEL = 10
 EXIT_USAGE = 2
@@ -73,7 +80,12 @@ class Stopped(Exception):
 
 def say(message: str) -> None:
     """Write one line to stderr, so the command's stdout stays its own."""
-    print(f'heavy-run: {message}', file=sys.stderr, flush=True)
+    # A closed terminal must not end the wrapper while its command runs. A plain write is also
+    # safe inside a signal handler, where print can fail.
+    try:
+        os.write(2, f'heavy-run: {message}\n'.encode('utf-8', 'replace'))
+    except OSError:
+        pass
 
 
 def read_json(path: Path) -> Dict[str, Any]:
@@ -190,18 +202,39 @@ def start_time(pid: int) -> str:
     return result.stdout.decode('utf-8', 'replace').strip()
 
 
-def stop_leftover() -> None:
+def is_command_alive(record: Dict[str, Any]) -> bool:
+    """True while the command a holder record names still runs."""
+    group, started = record.get('group'), record.get('group_started')
+    return isinstance(group, int) and group > 1 and bool(started) and start_time(group) == started
+
+
+def settle_leftover() -> None:
     """
-    Stop the command of a wrapper that was killed before it could clean up.
+    Wait for the command of a wrapper that was killed before it could clean up.
 
     The caller holds the slot, so a holder record on disk belongs to a dead wrapper. Its command
-    would otherwise run beside the next one.
+    keeps its turn until its own time limit. A never-stop command keeps it until it ends. The
+    record stays in place meanwhile, so the next caller still finds it when this one is stopped.
     """
     record = read_json(HOLDER_PATH)
-    group, started = record.get('group'), record.get('group_started')
-    if isinstance(group, int) and group > 1 and started and start_time(group) == started:
-        say(f"stopping a command whose heavy-run was killed: {describe(record, 'started')}")
-        stop_group(group)
+    limit_seconds = DEFAULT_LIMIT_MINUTES * 60
+    deadline = record.get('deadline', record.get('started', 0) + limit_seconds)
+    is_protected = record.get('never_stop') is True
+    next_notice = 0.0
+    was_late = False
+    while is_command_alive(record):
+        is_late = time.time() >= deadline
+        if is_late and not is_protected:
+            say(f"stopping a command whose heavy-run was killed: {describe(record, 'started')}")
+            stop_group(record['group'])
+            break
+        if is_late != was_late or time.monotonic() >= next_notice:
+            was_late = is_late
+            next_notice = time.monotonic() + NOTICE_SECONDS
+            state = 'is past its limit but must not be stopped' if is_late else 'still runs'
+            say(f"waiting, a command whose heavy-run was killed {state}: "
+                f"{describe(record, 'started')}, command pid {record['group']}")
+        time.sleep(LEFTOVER_POLL_SECONDS)
     remove(HOLDER_PATH)
 
 
@@ -271,8 +304,10 @@ def runs_directly() -> bool:
         return True
     marker = os.environ.get(ACTIVE_ENV)
     # A marker can outlive its run in the environment of a detached process, so it counts only
-    # while the wrapper it names still holds the slot.
-    return bool(marker) and str(read_json(HOLDER_PATH).get('pid')) == marker and is_locked(LOCK_PATH)
+    # while the wrapper it names still holds the slot. The command of a killed wrapper keeps its
+    # turn, and a nested call that queued behind it would wait for its own parent.
+    record = read_json(HOLDER_PATH)
+    return bool(marker) and str(record.get('pid')) == marker and (is_locked(LOCK_PATH) or is_command_alive(record))
 
 
 def start_failure(command: List[str], error: OSError) -> int:
@@ -296,11 +331,32 @@ def prepare_child() -> None:
         signal.signal(number, signal.SIG_DFL)
 
 
-def run_holding_slot(command: List[str], limit_minutes: float) -> int:
-    """Run the command in its own session and stop whatever it leaves behind."""
-    stop_leftover()
+def defer_stop(signum: int, _frame: Any) -> None:
+    """Note a stop signal without acting on it, for a command that must finish."""
+    say(f'signal {signum} ignored, the command must not be stopped')
+
+
+def wait_for_end(child: 'subprocess.Popen[bytes]', command: str, limit_minutes: float) -> int:
+    """Wait for a never-stop command, however long it takes, and report a passed limit once."""
+    try:
+        return child.wait(timeout=limit_minutes * 60)
+    except subprocess.TimeoutExpired:
+        say(f'past the {limit_minutes:g} minute limit but not stopped, command pid {child.pid}: {command}')
+        return child.wait()
+
+
+def run_holding_slot(command: List[str], limit_minutes: float, never_stop: bool) -> int:
+    """Run the command in its own session and stop whatever it leaves behind, unless it is protected."""
+    settle_leftover()
     environment = {**os.environ, ACTIVE_ENV: str(os.getpid())}
-    record = {'pid': os.getpid(), 'command': shlex.join(command), 'cwd': os.getcwd(), 'started': time.time()}
+    now = time.time()
+    record = {
+        'pid': os.getpid(), 'command': shlex.join(command), 'cwd': os.getcwd(), 'started': now,
+        'deadline': now + limit_minutes * 60, 'never_stop': never_stop,
+    }
+    if never_stop:
+        for number in STOP_SIGNALS:
+            signal.signal(number, defer_stop)
     # The record exists before the command does, so a nested call finds its holder.
     write_json(HOLDER_PATH, record)
     child = None
@@ -310,19 +366,22 @@ def run_holding_slot(command: List[str], limit_minutes: float) -> int:
         except OSError as error:
             return start_failure(command, error)
         write_json(HOLDER_PATH, {**record, 'group': child.pid, 'group_started': start_time(child.pid)})
-        try:
-            code = child.wait(timeout=limit_minutes * 60)
-        except subprocess.TimeoutExpired:
-            say(f'stopped after the {limit_minutes:g} minute limit: {record["command"]}')
-            return EXIT_TIMEOUT
+        if never_stop:
+            code = wait_for_end(child, record['command'], limit_minutes)
+        else:
+            try:
+                code = child.wait(timeout=limit_minutes * 60)
+            except subprocess.TimeoutExpired:
+                say(f'stopped after the {limit_minutes:g} minute limit: {record["command"]}')
+                return EXIT_TIMEOUT
         return 128 - code if code < 0 else code
     finally:
-        if child is not None:
+        if child is not None and not never_stop:
             stop_group(child.pid, child)
         remove(HOLDER_PATH)
 
 
-def run(command: List[str], limit_minutes: float) -> int:
+def run(command: List[str], limit_minutes: float, never_stop: bool) -> int:
     """Run one command once the slot is free."""
     if runs_directly():
         try:
@@ -334,7 +393,7 @@ def run(command: List[str], limit_minutes: float) -> int:
     try:
         slot = wait_for_slot(command)
         try:
-            return run_holding_slot(command, limit_minutes)
+            return run_holding_slot(command, limit_minutes, never_stop)
         finally:
             os.close(slot)
     except Stopped as stopped:
@@ -406,16 +465,20 @@ def main(arguments: List[str]) -> int:
     if action != 'run':
         return usage_error(f'unknown command: {" ".join(arguments)}')
     limit: Optional[float] = DEFAULT_LIMIT_MINUTES
-    if rest and rest[0] == '--limit':
+    never_stop = False
+    while rest and rest[0] in ('--limit', '--never-stop'):
+        if rest[0] == '--never-stop':
+            never_stop, rest = True, rest[1:]
+            continue
         limit = parse_minutes(rest[1]) if len(rest) > 1 else None
+        if limit is None:
+            return usage_error('--limit needs a positive number of minutes')
         rest = rest[2:]
-    if limit is None:
-        return usage_error('--limit needs a positive number of minutes')
     if rest and rest[0] == '--':
         rest = rest[1:]
     if not rest or rest[0].startswith('-'):
         return usage_error('run needs a command')
-    return run(rest, limit)
+    return run(rest, limit, never_stop)
 
 
 if __name__ == '__main__':

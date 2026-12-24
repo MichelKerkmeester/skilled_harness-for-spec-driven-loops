@@ -32,8 +32,8 @@ function run(args, env) {
   return spawnSync(HEAVY_RUN, args, { env, encoding: 'utf8', timeout: 60000 });
 }
 
-function start(args, env) {
-  const child = spawn(HEAVY_RUN, args, { env, stdio: 'ignore' });
+function start(args, env, stdio = 'ignore') {
+  const child = spawn(HEAVY_RUN, args, { env, stdio });
   child.done = new Promise((resolve) => child.on('exit', (code, signal) => resolve({ code, signal })));
   return child;
 }
@@ -134,17 +134,54 @@ test('a stop signal reaches the command, and a waiting run leaves the queue', as
   assert.equal(isAlive(readPid(pidFile)), false);
 });
 
-test('the next run stops the command of a wrapper that was killed', async (t) => {
-  const { dir, env } = sandbox(t);
+async function startAndKillWrapper(dir, env, options, script) {
   const pidFile = path.join(dir, 'pid');
-  const holder = start(['run', 'sh', '-c', `echo $$ > "${pidFile}"; exec sleep 60`], env);
+  const holder = start(['run', ...options, 'sh', '-c', `echo $$ > "${pidFile}"; ${script}`], env);
   await until(() => readPid(pidFile), 'the holder to start');
   await until(() => fs.readFileSync(path.join(env.HEAVY_RUN_STATE, 'holder.json'), 'utf8').includes('group_started'), 'the record');
   holder.kill('SIGKILL');
   await holder.done;
   assert.equal(isAlive(readPid(pidFile)), true);
+  return pidFile;
+}
+
+test('the next run waits for the command of a killed wrapper, and a nested call in it does not', async (t) => {
+  const { dir, env } = sandbox(t);
+  const log = path.join(dir, 'log');
+  const nested = `sleep 1; "${HEAVY_RUN}" run sh -c 'echo nested >> "$0"' "${log}"; sleep 1; echo end >> "${log}"`;
+  await startAndKillWrapper(dir, env, [], nested);
+  const next = run(['run', 'sh', '-c', `echo next >> "${log}"`], env);
+  assert.equal(next.status, 0);
+  assert.match(next.stderr, /still runs/);
+  assert.equal(fs.readFileSync(log, 'utf8'), 'nested\nend\nnext\n');
+});
+
+test('the next run stops the command of a killed wrapper once its limit has passed', async (t) => {
+  const { dir, env } = sandbox(t);
+  const pidFile = await startAndKillWrapper(dir, env, ['--limit', '0.05'], 'exec sleep 60');
   assert.equal(run(['run', 'true'], env).status, 0);
   await until(() => !isAlive(readPid(pidFile)), 'the orphan to stop');
+});
+
+test('a never-stop command of a killed wrapper is never signalled, also past its limit', async (t) => {
+  const { dir, env } = sandbox(t);
+  const log = path.join(dir, 'log');
+  await startAndKillWrapper(dir, env, ['--never-stop', '--limit', '0.02'], `sleep 4; echo end >> "${log}"`);
+  const next = run(['run', 'sh', '-c', `echo next >> "${log}"`], env);
+  assert.match(next.stderr, /must not be stopped.*command pid \d+/);
+  assert.equal(fs.readFileSync(log, 'utf8'), 'end\nnext\n');
+});
+
+test('a never-stop command outlasts its limit, a stop signal and a closed terminal, and its exit code comes through', async (t) => {
+  const { dir, env } = sandbox(t);
+  const pidFile = path.join(dir, 'pid');
+  const args = ['run', '--never-stop', '--limit', '0.01', 'sh', '-c', `echo $$ > "${pidFile}"; sleep 2; exit 5`];
+  const holder = start(args, env, ['ignore', 'ignore', 'pipe']);
+  // Closing the reader stands in for a terminal that went away.
+  holder.stderr.destroy();
+  await until(() => readPid(pidFile), 'the holder to start');
+  holder.kill('SIGHUP');
+  assert.deepEqual(await holder.done, { code: 5, signal: null });
 });
 
 test('a pause holds back new runs until resume', async (t) => {
