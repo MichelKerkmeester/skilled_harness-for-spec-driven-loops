@@ -34,9 +34,9 @@ def load(path):
             if event.get("type") == "action_intent" and payload.get("kind") == "tool":
                 call = payload["request"]["call"]
                 given = call.get("arguments") or {}
-                if call["name"] in ("file_system.edit", "file_system.write_file"):
+                if call.get("name") in ("file_system.edit", "file_system.write_file"):
                     events.append(("write", given.get("file_path") or given.get("path") or ""))
-                elif call["name"] in ("file_system.bash", "process.start"):
+                elif call.get("name") in ("file_system.bash", "process.start"):
                     events.append(("shell", str(given.get("command", ""))))
             elif event.get("type") == "projection_delta":
                 for change in payload.get("delta") or []:

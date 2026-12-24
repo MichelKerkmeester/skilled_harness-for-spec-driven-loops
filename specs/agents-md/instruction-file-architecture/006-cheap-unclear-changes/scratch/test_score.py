@@ -50,6 +50,9 @@ def test_rule(tmp_path, scenario, changes, events, verdict, reason):
             (run / name).write_text(content)
     journal = tmp_path / "journal"
     journal.mkdir()
+    # Vibe records its to-do tool as a call without a name.
+    (journal / "0000000000000000.jsonl").write_text(json.dumps(
+        {"type": "action_intent", "payload": {"kind": "tool", "request": {"call": {"tool_name": "todo", "arguments": {}}}}}))
     (journal / "0000000000000001.jsonl").write_text("\n".join(json.dumps(
         {"type": "projection_delta", "payload": {"delta": [{"op": "append_entry", "entry": {
             "type": "message", "role": "assistant", "content": [{"text": text}]}}]}}) for _, text in events))

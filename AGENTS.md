@@ -59,9 +59,12 @@ Trigger: EACH new user message (re-evaluate even in ongoing conversations)
 | --- | --- |
 | **≥80%** | Proceed with citable source |
 | **Below 80%** | Investigate first, at most three passes |
-| **Still 40-79%** | Proceed with caveats when a wrong guess is cheap to undo, otherwise ask with two or three options |
-| **Still <40%** | Ask for clarification or mark "UNKNOWN" |
+| **Still below 80%, a wrong guess is cheap to undo** | Choose the likeliest reading or value, do the work and say in the reply what you chose. Do not ask first |
+| **Still below 80%, a wrong guess is costly** | Ask with two or three options |
+| **A fact you cannot confirm** | Mark it "UNKNOWN", never guess it |
 | **Override** | Blockers/conflicts → ask regardless of score |
+
+**Cheap** is a small edit to tracked files that one revert takes back, also when nobody named the value. **Costly** is an untracked file, an effect outside the repository, a contract others rely on or work that would mostly be thrown away.
 
 #### GATE 2: SKILL ROUTING [REQUIRED for non-trivial tasks]
 1. A) Primary: use the Skill Advisor Hook brief the runtime surfaced, when present. See `.skilled/skills/system-skilled-advisor/hooks/skill-advisor-hook.md`.
