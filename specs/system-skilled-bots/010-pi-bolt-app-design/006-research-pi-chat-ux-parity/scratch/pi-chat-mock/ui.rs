@@ -225,6 +225,8 @@ impl Chat {
             "slash" => "↑18k ↓124 9.3%/200k (auto)",
             "failed" => "↑37k ↓12 9.2%/200k (auto)",
             "ask" | "ask-one" if self.pending() => "↑37k ↓160 9.2%/200k (auto)",
+            "release" => "↑12k ↓88 3.1%/200k (auto)",
+            "watch" => "↑4k ↓16 1.0%/200k (auto)",
             "ask" | "ask-one" => "↑55k ↓198 9.2%/200k (auto)",
             _ => "↑74k ↓214 9.2%/200k (auto)",
         };
@@ -239,7 +241,8 @@ impl Chat {
         focus: bool,
     ) -> Rows {
         if let Some(f) = self.form.as_mut() {
-            f.blur = !focus
+            f.blur = !focus;
+            f.sync()
         }
         let mut top = self.history(w, ms);
         let mut bottom = vec![];
@@ -426,14 +429,18 @@ impl App {
                 ),
             ]);
             let name = if here && !on { name.bold() } else { name };
-            let about = clip(&c.about().0, 22);
-            let about = row(format!("     {about}"), SUB);
-            if on {
-                list.push(name.bg(BAND));
-                list.push(about.bg(BAND))
-            } else {
-                list.push(name);
-                list.push(about)
+            // Two lines of 22 cells say what a bot needs; only a longer line ends in an ellipsis.
+            let text = c.about().0;
+            let lines = wrap(&text, 22);
+            let mut about = vec![lines.first().cloned().unwrap_or_default()];
+            if lines.len() > 1 {
+                let rest = text.get(about[0].len()..).unwrap_or_default().trim_start();
+                about.push(clip(rest, 22))
+            }
+            list.push(if on { name.bg(BAND) } else { name });
+            for t in about {
+                let line = row(format!("     {t}"), SUB);
+                list.push(if on { line.bg(BAND) } else { line })
             }
         }
         list.push(Row::default());

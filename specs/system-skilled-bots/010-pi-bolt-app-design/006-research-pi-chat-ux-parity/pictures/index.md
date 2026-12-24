@@ -52,12 +52,15 @@ Mock. Drawn by a throwaway program. Nothing here is built into the app.
 - `mock/mock-120-31-ask-one-confirm-a.png`: One question, second step, variant A.
 - `mock/mock-120-32-ask-one-confirm-b.png`: One question, second step, variant B.
 - `mock/mock-120-33-ask-one-sent.png`: One question, after the second step.
+- `mock/mock-120-34-ask-one-burst.png`: One question after 1 and a quick Enter. It waits at the second step.
+- `mock/mock-120-35-ask-one-note.png`: One question, second step with a note.
 - `mock/mock-120-40-approve.png`: A permission. Nothing is chosen.
 - `mock/mock-120-40b-approve-two-enters.png`: The same after Enter twice. Nothing happened.
 - `mock/mock-120-41-approve-confirm.png`: A permission, second step.
 - `mock/mock-120-42-approve-deny.png`: A permission with deny in focus.
 - `mock/mock-120-43-approve-deny-typed.png`: A refusal with instructions, second step.
 - `mock/mock-120-44-approve-sent.png`: A permission, after the second step.
+- `mock/mock-120-45-approve-burst.png`: A permission after 1 and a quick Enter. It waits at the second step.
 - `mock/mock-120-50-bots-a.png`: Bots list, variant A.
 - `mock/mock-120-51-bots-b.png`: Side panel, variant B, with the list in focus.
 - `mock/mock-120-51b-bots-b-chat.png`: Side panel, the chat in focus.

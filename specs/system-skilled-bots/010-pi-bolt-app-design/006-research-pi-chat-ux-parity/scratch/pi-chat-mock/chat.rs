@@ -394,7 +394,9 @@ impl Chat {
     }
     pub(super) fn status(&self, ms: u64) -> Option<Row> {
         let (label, start, tokens) = match self.scene {
-            "watch" => ("Checking prices…", 0, "↓ 16 tokens"),
+            "watch" => ("Checking prices…", 240, "↓ 16 tokens"),
+            // Each bot keeps its own clock, matching the age its line in the bot list shows.
+            "release" if self.pending() => ("Waiting for your answer…", 124, "↓ 52 tokens"),
             "work" => ("Running rg applyDiscounts src/cart…", 3, "thought for 1s · ↓ 24 tokens"),
             "edit" => ("Running ./scripts/test.sh…", 0, "↓ 24 tokens"),
             "command" | "steer" => (
@@ -417,7 +419,7 @@ impl Chat {
             .nth(usize::try_from((ms / 170 + phase) % 12).ok()?)?;
         Some(Line::from(vec![
             s(format!(" {glyph} {label}"), SPIN),
-            s(format!(" ({tokens} · {}s)", start + ms / 1000), SUB),
+            s(format!(" ({tokens} · {})", clock(start + ms / 1000)), SUB),
         ]))
     }
 }
@@ -445,5 +447,12 @@ impl Chat {
             _ => "now",
         };
         (text.into(), age)
+    }
+}
+fn clock(secs: u64) -> String {
+    if secs < 60 {
+        format!("{secs}s")
+    } else {
+        format!("{}m {}s", secs / 60, secs % 60)
     }
 }

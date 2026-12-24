@@ -13,6 +13,7 @@ struct Question {
     touched: bool,
     deny: bool,
 }
+const GUARD: Duration = Duration::from_millis(350);
 const DENY: &str = "No, and tell shop-helper what to do instead";
 impl Question {
     fn new(
@@ -74,7 +75,9 @@ pub(super) struct Form {
     pub(super) collapsed: bool,
     pub(super) sent: bool,
     compact: bool,
-    guard: Option<Instant>,
+    // When the send or decide line last came on screen. Enter only counts once that line has
+    // been readable for GUARD, whatever path led to it, and an early Enter starts the wait again.
+    armed: Option<Instant>,
     // Set while the bot list holds the keys, so the question shows no focus of its own.
     pub(super) blur: bool,
 }
@@ -149,7 +152,7 @@ impl Form {
             approval: scene == "approve",
             collapsed: false,
             sent: false,
-            guard: None,
+            armed: None,
             blur: false,
         })
     }
@@ -222,13 +225,37 @@ impl Form {
             }
         }
     }
-    fn advance(&mut self, k: KeyEvent) {
+    fn advance(&mut self, _k: KeyEvent) {
         self.tab += 1;
         self.review_choice = 0;
-        // Legacy terminals can encode a held Return as separate presses.
-        self.guard = (k.code == K::Enter).then(Instant::now)
+    }
+    /// True while the line that sends the answers or decides the permission is on screen.
+    fn deciding(&self) -> bool {
+        self.tab == self.questions.len()
+            && self.edit.is_none()
+            && !self.collapsed
+            && !self.blur
+            && !self.sent
+    }
+    /// Arms the guard when the deciding line appears and drops it when the line goes away.
+    /// Called after every key and every frame, so no way onto the line can skip it.
+    pub(super) fn sync(&mut self) {
+        if !self.deciding() {
+            self.armed = None
+        } else if self.armed.is_none() {
+            self.armed = Some(Instant::now())
+        }
+    }
+    /// Forgets the deciding line, for a form that leaves the screen with its bot.
+    pub(super) fn hide(&mut self) {
+        self.armed = None
     }
     pub(super) fn key(&mut self, k: KeyEvent) {
+        self.sync();
+        self.key_inner(k);
+        self.sync()
+    }
+    fn key_inner(&mut self, k: KeyEvent) {
         if let Some((custom, ed)) = &mut self.edit {
             match k.code {
                 K::Esc => self.edit = None,
@@ -309,13 +336,11 @@ impl Form {
                         self.questions.iter().position(|q| q.chosen.is_empty())
                     {
                         self.tab = missing
-                    } else if self
-                        .guard
-                        .is_none_or(|t| t.elapsed() >= Duration::from_millis(350))
-                    {
+                    } else if self.armed.is_some_and(|t| t.elapsed() >= GUARD) {
                         self.sent = true
                     } else {
-                        self.guard = Some(Instant::now())
+                        // Too soon after the line appeared, or a held Return: wait again.
+                        self.armed = Some(Instant::now())
                     }
                 }
                 _ => (),
@@ -464,7 +489,10 @@ impl Form {
                 rows.extend(preview.into_iter().map(|mut r| {
                     r.spans.insert(0, Span::raw("  "));
                     r
-                }))
+                }));
+                if q.note.is_empty() {
+                    rows.push(row("  Notes: press n to add notes", SUB))
+                }
             }
         }
         rows
@@ -511,7 +539,12 @@ impl Form {
             }
         }
         if !self.overall.is_empty() {
-            rows.push(row(format!(" Overall note: {}", self.overall), SUB))
+            // With one question the note belongs to that answer, so it sits under it.
+            rows.push(if self.compact {
+                row(format!("      Note: {}", self.overall), QUIET)
+            } else {
+                row(format!(" Overall note: {}", self.overall), SUB)
+            })
         }
         rows
     }
@@ -567,23 +600,40 @@ impl Form {
                 }
                 rows.push(row(format!(" Note for this answer: {}", q.note), SUB))
             }
-            let hint = if self.edit.is_some() {
-                " Enter save · Shift+Enter newline · Esc back · Ctrl+] fold"
+            // Every hint has a sentence form for wide screens and a short form below 114 columns;
+            // both fit whole, so no key is ever cut off.
+            let (long, short) = if self.edit.is_some() {
+                (
+                    " Enter to save · Shift+Enter for a new line · Esc to go back · Ctrl+] to collapse",
+                    " Enter save · Shift+Enter newline · Esc back · Ctrl+] fold",
+                )
             } else if self.approval && !q.touched {
-                " Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later"
+                (
+                    " Nothing is chosen yet · 1-3 or ↑/↓ to choose · Esc for later",
+                    " Nothing chosen yet · 1-3 or ↑↓ choose · Esc later",
+                )
             } else if self.approval {
-                " Enter to review · ↑/↓ to navigate · Esc for later"
-            } else if q.multi && w >= 114 {
-                " Enter to select · ↑/↓ to navigate · Space to toggle · n to add notes · Tab to switch questions · Esc for later · Ctrl+] to collapse"
+                (
+                    " Enter to review · ↑/↓ to navigate · Esc for later",
+                    " Enter review · ↑↓ move · Esc later",
+                )
             } else if q.multi {
-                " ↑↓ move · Space toggle · n note · Tab switch · Esc later · Ctrl+] fold"
-            } else if many && w >= 114 {
-                " Enter to select · ↑/↓ to navigate · n to add notes · Tab to switch questions · Esc for later · Ctrl+] to collapse"
+                (
+                    " Space to toggle · ↑/↓ to navigate · n to add notes · Tab to switch questions · Esc for later · Ctrl+] to collapse",
+                    " Space toggle · ↑↓ move · n note · Tab switch · Esc later · Ctrl+] fold",
+                )
             } else if many {
-                " Enter select · ↑↓ move · n note · Tab switch · Esc later · Ctrl+] fold"
+                (
+                    " Enter to select · ↑/↓ to navigate · n to add notes · Tab to switch questions · Esc for later · Ctrl+] to collapse",
+                    " Enter select · ↑↓ move · n note · Tab switch · Esc later · Ctrl+] fold",
+                )
             } else {
-                " Enter select · ↑↓ move · n note · Esc later · Ctrl+] fold"
+                (
+                    " Enter to select · ↑/↓ to navigate · n to add notes · Esc for later · Ctrl+] to collapse",
+                    " Enter select · ↑↓ move · n note · Esc later · Ctrl+] fold",
+                )
             };
+            let hint = if w >= 114 { long } else { short };
             // Like Pi, a hint wider than the screen ends in an ellipsis.
             bottom.push(row(clip(hint, w.saturating_sub(1)), QUIET));
         } else {
@@ -607,7 +657,14 @@ impl Form {
                             ACC,
                         )
                         .bold(),
-                        s("     Esc to change", SUB),
+                        s(
+                            if self.approval {
+                                "     Esc to change"
+                            } else {
+                                "     Esc to change · n to add a note"
+                            },
+                            SUB,
+                        ),
                     ]))
                 } else {
                     let ready = self.questions.iter().all(|q| !q.chosen.is_empty());
@@ -643,12 +700,23 @@ impl Form {
                         ))
                     }
                     bottom.push(row(
-                        " Enter to select · ↑/↓ to navigate · n to add a note · Esc to change",
+                        if w >= 114 {
+                            " Enter to select · ↑/↓ to navigate · n to add a note · Esc to change"
+                        } else {
+                            " Enter select · ↑↓ move · n note · Esc change"
+                        },
                         QUIET,
                     ))
                 }
             } else {
-                bottom.push(row(" Enter save · Esc back", QUIET))
+                bottom.push(row(
+                    if w >= 114 {
+                        " Enter to save · Esc to go back"
+                    } else {
+                        " Enter save · Esc back"
+                    },
+                    QUIET,
+                ))
             }
         }
         if let Some((custom, ed)) = &self.edit {

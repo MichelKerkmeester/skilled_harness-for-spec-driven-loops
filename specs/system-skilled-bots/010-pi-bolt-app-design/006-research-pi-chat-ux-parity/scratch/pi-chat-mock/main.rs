@@ -152,6 +152,7 @@ impl Chat {
             // A plain terminal sends Ctrl+] as byte 0x1D, which crossterm reports as Ctrl+5.
             if (ctrl && matches!(k.code, K::Char(']' | '5'))) || k.code == K::Char('\u{1d}') {
                 f.collapsed = !f.collapsed;
+                f.sync();
                 self.scroll = 0;
                 return false;
             }
@@ -266,6 +267,11 @@ impl App {
         }
     }
     fn switch(&mut self, i: usize) {
+        for j in [self.active, i] {
+            if let Some(f) = self.chats.get_mut(j).and_then(|c| c.form.as_mut()) {
+                f.hide()
+            }
+        }
         if let Some(f) = self
             .chats
             .get_mut(self.active)
@@ -283,11 +289,23 @@ impl App {
         self.picker = None;
     }
     fn key(&mut self, k: KeyEvent) {
+        self.route(k);
+        // Focus can move on any key; the open question learns it now, not at the next frame,
+        // so a burst of keys cannot reach a deciding line that the list just covered.
+        let blur = self.picker.is_some();
+        if let Some(f) = self.chats.get_mut(self.active).and_then(|c| c.form.as_mut()) {
+            f.blur = blur;
+            f.sync()
+        }
+    }
+    fn route(&mut self, k: KeyEvent) {
         if k.kind != KeyEventKind::Press {
             return;
         }
         // Ctrl+G is Pi's external editor and most Ctrl letters are taken by Pi or by the app.
         // Alt+S is free in both, pairs with Alt+N, and /bots reaches the same list without a chord.
+        // The list opens on demand as a panel above the footer, not as a full-height page: the
+        // operator chose that shape, and it keeps the transcript and the draft in view.
         if k.modifiers == M::ALT && matches!(k.code, K::Char('s' | 'S')) {
             self.picker = if self.picker.is_some() {
                 None

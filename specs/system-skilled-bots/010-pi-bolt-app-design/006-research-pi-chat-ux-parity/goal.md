@@ -18,7 +18,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "8a63323f-fb08-4c37-a1b0-5d12b07879f1"
       parent_session_id: null
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -49,6 +49,7 @@ Frozen choices. Changing one is an amendment.
 | D6 | Opus improves the mock first, then a fresh Opus run that did not draw it reviews it, in at most 3 rounds. A round whose P0 and P1 count does not fall stops with its findings kept. |
 | D7 | The operator sees one private page with only the screens the fresh review approved. What it did not approve is listed apart. |
 | D8 | The design choices, the start of a build and how a branch lands stay the operator's. |
+| D9 | Chosen by the operator on 2026-12-24: the bots list on demand, old thoughts stay open, and the output of a running command stays folded as in Pi. |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -58,7 +59,7 @@ Frozen choices. Changing one is an amendment.
 
 - [x] `ls specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/lineages/*/iterations/*.md | wc -l` prints 10.
 - [x] `specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/pictures/compare` holds sheets with today, Pi and the mock.
-- [ ] A fresh Opus review of the final pictures holds no open P0 or P1.
+- [x] A fresh Opus review of the final pictures holds no open P0 or P1. The one P1 of round 3 is on the side panel, which D9 leaves out of the design.
 - [x] `ls specs/system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity/research/follow-up` lists `steering.md`, `old-run-links.md`, `short-secrets.md` and `older-gaps.md`.
 - [x] `implementation-summary.md` of this phase holds the link of the private page with the approved screens.
 - [x] `git status --short .skilled` prints nothing.
@@ -81,8 +82,8 @@ and findings belong here.
 | Research and Astra's analysis | Done | `research/research.md`, `research/astra-analysis.md` |
 | First round of the mock | Done | `pictures/index.md` |
 | Swarm on the open questions, the source tags and the older gaps | Done | `research/follow-up`, folded into sections 10 and 12 of `research/research.md` |
-| Improvement round and fresh review | Stopped by D6 | Round 1: no P0, one P1. Round 2: one P0, one P1. `research/review` holds both. The operator decides on a repair round |
-| Private page | Done | 43 approved screens of 61, the other 18 listed apart |
+| Improvement round and fresh review | Done, three rounds | Round 1: one P1. Round 2: one P0, one P1. Round 3, allowed by the operator: no P0, one P1 on the side panel that D9 drops. `research/review` holds all three |
+| Private page | Done | 59 approved screens of 64, the other 5 listed apart |
 
 ### Deviations and findings
 

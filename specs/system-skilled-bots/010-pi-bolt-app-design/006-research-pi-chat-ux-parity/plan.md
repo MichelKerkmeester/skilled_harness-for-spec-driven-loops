@@ -40,7 +40,7 @@ Five Mistral workers read the sources in two rounds. Astra reviews their work an
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
+- [x] All acceptance criteria met
 - [x] `git status --short .skilled` prints nothing
 - [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->

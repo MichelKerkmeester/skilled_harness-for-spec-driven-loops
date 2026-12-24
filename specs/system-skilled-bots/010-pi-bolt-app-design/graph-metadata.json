@@ -38,7 +38,7 @@
       "bot"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "goal.md",
@@ -59,7 +59,7 @@
     "entities": [],
     "causal_summary": "The operator reads what a bot does in the bots terminal app",
     "created_at": "2026-12-23T09:18:12Z",
-    "last_save_at": "2026-12-24T05:38:26.266Z",
+    "last_save_at": "2026-12-24T06:00:40.069Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -67,10 +67,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:61c8ce3427e8b9ef680e89b1b1b56d877f920fdcd5adffe9690177c92675c7d2",
+    "source_fingerprint": "sha256:486097229d37a8b5f51b9c50d9d953a19e559fd531d458c390778331c5ac76ed",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "627407c2ee9415e630c1ca44fc563b7930c642d3a0764c6ed0b6df2e2d7e0884",
+      "spec.md": "f43c2f4b1cd3666589359e7e8b04e16976484b2583c55850623ce50d6c3471ff",
       "decision-record.md": "618554baa07b5814954c82276cc946e881bb729c9d346d0e75901ffe381b4226"
     },
     "last_active_child_id": "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity",

@@ -10,11 +10,10 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
     last_updated_at: "2026-12-23T22:13:46Z"
     last_updated_by: "generate-context"
-    recent_action: "Opus improved the mock, two fresh reviews ran and the private page is up"
-    next_safe_action: "Ask the operator for a repair round of the P0 and P1 in research/review/round-2.md"
+    recent_action: "Three fresh reviews ran, the operator chose the design and the private page is up"
+    next_safe_action: "Ask the operator whether and in which phases to build the chosen design"
     packet_purpose: "Purpose: The operator can see what a Pi-like chat would look like in our app and decide what to build."
-    blockers:
-      - "One P0 and one P1 of the second review are open"
+    blockers: []
     key_files:
       - "research/research.md"
       - "research/follow-up/steering.md"
@@ -31,7 +30,7 @@ _memory:
       savedAt: "2026-12-23T22:13:46Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -49,7 +48,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 006-research-pi-chat-ux-parity |
-| **Completed** | Not complete. One P0 and one P1 of the second review are open |
+| **Completed** | 2026-12-24 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
 
@@ -100,12 +99,13 @@ Five Mistral workers completed ten iterations. Astra reviewed them against the s
 | Check | Result |
 |-------|--------|
 | Iterations | 10 of 10 complete, five lineages, exit 0 |
-| Mock build and tests | Build passed, `14 passed; 0 failed` |
+| Mock build and tests | Build passed, `17 passed; 0 failed` |
 | Pictures looked at | All mock pictures, on contact sheets |
 | `git status --short .skilled` | Prints nothing |
 | Improvement round | Done by Opus. All ten points of the brief are visible in the new pictures |
 | Fresh review, round 1 | No P0, one P1, 54 of 55 pictures approved. Repaired |
-| Fresh review, round 2 | One P0, one P1, 43 of 61 pictures approved. The P0 was reproduced: `1` and Enter in one burst allow the command |
+| Fresh review, round 2 | One P0, one P1, 43 of 61 pictures approved. A digit and a quick Enter skipped the second step. Repaired, and 13 bursts in a real terminal were held |
+| Fresh review, round 3 | No P0, one P1, 59 of 64 pictures approved. The P1 is on the side panel, which was not chosen |
 | Private page | https://claude.ai/artifact/J9o1MpWLW8S9oVqEPVpyir |
 <!-- /ANCHOR:verification -->
 
@@ -114,7 +114,7 @@ Five Mistral workers completed ten iterations. Astra reviewed them against the s
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **A digit and a quick Enter skip the second step.** The guard starts only after Enter, so a digit leaves it off. The hint of the multiple choice question is also cut at 120 columns. `research/review/round-2.md` names both repairs.
+1. **Twelve small points of the last review are open.** `research/review/round-3.md` lists them for the build, among them a hint that names Shift+Enter where many terminals need Ctrl+J. Whether the shipped app has the quick Enter fault was not checked.
 2. **The mock shows look and keys, not real runs.** It proves nothing about the wiring to the bot runtime.
 3. **Parity was measured in one terminal font and one theme.** Another setup can differ.
 <!-- /ANCHOR:limitations -->

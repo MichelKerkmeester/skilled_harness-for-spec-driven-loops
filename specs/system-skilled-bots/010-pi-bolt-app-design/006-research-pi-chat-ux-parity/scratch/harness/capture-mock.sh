@@ -38,6 +38,8 @@ one mock-120-30-ask-one $CW $CH ask-one
 one mock-120-31-ask-one-confirm-a $CW $CH ask-one Enter
 one mock-120-32-ask-one-confirm-b $CW $CH "ask-one --variant b" Enter
 go $CW $CH "ask-one --still"; k Enter; sleep .5; k Enter; snap mock-120-33-ask-one-sent
+go $CW $CH "ask-one --still"; tm send-keys -t s 1 Enter; sleep .3; snap mock-120-34-ask-one-burst
+go $CW $CH "ask-one --still"; k 1; sleep .5; k n; t "Also gift cards."; k Enter; snap mock-120-35-ask-one-note
 ;;
 3)
 one mock-120-40-approve $CW $CH approve
@@ -46,6 +48,7 @@ one mock-120-41-approve-confirm $CW $CH approve Down Enter
 one mock-120-42-approve-deny $CW $CH approve Up
 go $CW $CH "approve --still"; k 3; t "Keep the December builds."; sleep .5; k Enter; snap mock-120-43-approve-deny-typed
 go $CW $CH "approve --still"; k Down Enter; sleep .5; k Enter; snap mock-120-44-approve-sent
+go $CW $CH "approve --still"; tm send-keys -t s 1 Enter; sleep .3; snap mock-120-45-approve-burst
 one mock-120-50-bots-a $CW $CH bots
 one mock-120-51-bots-b $CW $CH "bots --variant b"
 one mock-120-51b-bots-b-chat $CW $CH "bots --variant b" Escape

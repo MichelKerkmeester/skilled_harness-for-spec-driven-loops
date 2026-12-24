@@ -59,7 +59,7 @@ Paths are relative to this folder, except `.skilled`.
 
 - [x] T009 Put today, Pi and mock side by side (`pictures/compare`). Verify: `ls pictures/compare | wc -l` prints 13.
 - [x] T010 Confirm that the app is unchanged (`.skilled`). Verify: `git status --short .skilled` prints nothing.
-- [ ] T011 Let a fresh Opus run review the final pictures (`research/`). Verify: a review file names no open P0 or P1. State: `research/review/round-2.md` names one P0 and one P1.
+- [x] T011 Let a fresh Opus run review the final pictures (`research/`). Verify: a review file names no open P0 or P1. Evidence: `research/review/round-3.md` names no P0, and its one P1 is on the side panel that the operator did not choose.
 - [x] T015 Publish one private page with the screens the fresh review approved (`pictures/`). Verify: `implementation-summary.md` holds its link. Evidence: the link stands in its Verification table.
 <!-- /ANCHOR:phase-3 -->
 
@@ -68,8 +68,8 @@ Paths are relative to this folder, except `.skilled`.
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
 - [x] Manual verification passed: every mock picture was looked at
 <!-- /ANCHOR:completion -->
 

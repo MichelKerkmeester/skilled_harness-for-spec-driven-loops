@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pi chat mockups</title>
-<meta name="claude:search" content="Gallery of terminal chat mockups for a bots app that should look and work like Pi. Compare today, Pi and the mockup per scene, weigh four design choices side by side and browse the other reviewed screens. Dark terminal look with lavender and orange. A design review page.">
+<meta name="claude:search" content="Gallery of terminal chat mockups for a bots app that should look and work like Pi. Compare today, Pi and the mockup per scene, see the one design choice that is left and browse the other reviewed screens. Dark terminal look with lavender and orange. A design review page.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#171717;--pane:#1e1e1e;--ink:#ececec;--dim:#b3b3b3;--lav:#b3a1ec;--band:#233b4a;--or:#e58a69;--line:#3a3a3a}
@@ -26,9 +26,9 @@ a.z{display:block}dt{font-family:"JetBrains Mono",monospace}dd{margin:0 0 12px;c
 <div class="scroll" id="scenes" role="group" aria-label="Scene"></div>
 <div class="scroll" id="who" role="group" aria-label="Version"></div>
 <a class="z" id="link"><img id="shot" alt=""></a><p id="say" style="margin-top:12px"></p></header>
-<section class="ch"><h2>The choices are yours</h2><p><span>The outlined picture is the recommended one, where the designer and the reviewers agree. Tap a picture to see it in full size.</span></p><div id="choices"></div></section>
-<section><h2>Every other approved screen</h2><p class="dim"><span>A fresh reviewer that did not draw them approved @OK@ of @ALL@ pictures. Near copies are left out here.</span></p><div id="more"></div></section>
-<section id="bad" hidden><h2>Not approved</h2><p><span>These pictures are left out above. The reviewer's reason stands beside each. P0 means a person could approve or send something they did not mean, P1 means something is easy to misread. Most share one fault: pressing a number and then Enter quickly skips the second step. A small repair is known. The permission screens and the choice for a single question return here after it.</span></p><dl id="badl"></dl></section>
+<section class="ch"><h2>One choice is left</h2><p><span>The outlined picture is the recommended one. Tap a picture to see it in full size.</span></p><div id="choices"></div><h3>Already chosen</h3><p><span>The bots list opens on demand. Old thoughts stay open. The output of a running command stays folded, as in Pi.</span></p></section>
+<section><h2>Every other approved screen</h2><p class="dim"><span>A fresh reviewer that did not draw them approved @OK@ of @ALL@ pictures. Near copies and versions that were not chosen are left out here.</span></p><div id="more"></div></section>
+<section id="bad" hidden><h2>Not approved</h2><p><span>All of these show the side panel for the bots, which is not the chosen version. Its lines are cut too early.</span></p><dl id="badl"></dl></section>
 <dialog id="d" aria-label="Full size picture" style="max-width:none;width:96vw;max-height:94vh;padding:12px;background:#171717;border:1px solid #555;color:#ececec"><button id="x">Close</button><div style="overflow:auto;margin-top:10px;max-height:80vh"><img id="di" alt="" style="width:max(100%,1080px);max-width:none"></div></dialog>
 <script>{/*DATA*/
 const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),im=n=>'img/'+n+'.png';

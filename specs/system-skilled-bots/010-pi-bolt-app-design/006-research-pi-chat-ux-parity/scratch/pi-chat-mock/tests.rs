@@ -5,6 +5,10 @@ fn key(a: &mut App, k: K) {
 fn ctrl(a: &mut App, c: char) {
     a.key(KeyEvent::new(K::Char(c), M::CONTROL))
 }
+/// Longer than the guard, as a person who reads the confirm line before pressing Enter.
+fn wait() {
+    std::thread::sleep(Duration::from_millis(400))
+}
 fn alt(a: &mut App, k: K) {
     a.key(KeyEvent::new(k, M::ALT))
 }
@@ -106,6 +110,7 @@ fn questionnaire() {
         include_str!("../../ref/pi-120-28-ask-review.txt"),
         &[10, 15, 35, 36, 38],
     );
+    wait();
     key(&mut a, K::Enter);
     check(
         &mut a,
@@ -121,7 +126,7 @@ fn two_steps() {
         key(&mut a, K::Enter);
         key(&mut a, K::Enter);
         let page = render(&mut a, 80, 24).join("\n");
-        assert!(page.contains("Nothing is chosen") && !page.contains("❯ 1."));
+        assert!(page.contains("Nothing chosen yet") && !page.contains("❯ 1."));
         assert!(page.contains("Expires in 23h") && page.contains("tomorrow 22:26"));
         key(&mut a, K::Down);
         assert!(render(&mut a, 80, 24).join("\n").contains("❯ 1. Yes"));
@@ -137,6 +142,7 @@ fn two_steps() {
         assert!(page.contains("No: Keep the 2025-12 build") && page.contains("Nothing runs"));
         key(&mut a, K::Esc);
         type_text(&mut a, "1");
+        wait();
         key(&mut a, K::Enter);
         assert!(!render(&mut a, 80, 24).join("\n").contains("Waiting"));
     }
@@ -151,6 +157,7 @@ fn two_steps() {
             key(&mut a, K::Esc);
             type_text(&mut a, "1");
             assert!(render(&mut a, 80, 24).join("\n").contains("Waiting"));
+            wait();
             key(&mut a, K::Enter);
             assert!(!render(&mut a, 80, 24).join("\n").contains("Waiting"));
         }
@@ -379,6 +386,7 @@ fn receipts_and_wording() {
     assert!(page.contains("src/cart") && page.matches("3s").count() >= 2);
     let mut a = App::new("approve", false);
     type_text(&mut a, "1");
+    wait();
     key(&mut a, K::Enter);
     let page = render(&mut a, 120, 40).join("\n");
     assert!(page.contains("└ Allowed once") && page.contains("· 1 turn)"), "{page}");
@@ -400,5 +408,146 @@ fn receipts_and_wording() {
     let mut a = App::new("ask", false);
     type_text(&mut a, "1");
     let page = render(&mut a, 120, 40).join("\n");
-    assert!(page.contains("\n Enter to select · ↑/↓ to navigate · Space to toggle") && page.contains("Esc for later"));
+    assert!(page.contains("\n Space to toggle · ↑/↓ to navigate") && page.contains("Ctrl+] to collapse"));
+}
+fn pending(a: &App) -> bool {
+    a.chats.get(2).is_some_and(Chat::pending)
+}
+/// Walks to the deciding line of a scene, the way one route of the operator would.
+fn reach(scene: &'static str, b: bool, way: &str) -> App {
+    let mut a = App::new(scene, b);
+    let ask_until_last = |a: &mut App| {
+        type_text(a, "1");
+        type_text(a, "15");
+    };
+    match way {
+        "digit" => {
+            if scene == "ask" {
+                ask_until_last(&mut a)
+            }
+            type_text(&mut a, if scene == "ask" { "2" } else { "1" })
+        }
+        "arrow" => {
+            key(&mut a, K::Down);
+            key(&mut a, K::Enter)
+        }
+        "typed" => {
+            if scene == "ask" {
+                ask_until_last(&mut a)
+            }
+            let own = match scene {
+                "approve" => "3",
+                "ask" => "3",
+                _ => "4",
+            };
+            type_text(&mut a, own);
+            type_text(&mut a, "x");
+            key(&mut a, K::Enter)
+        }
+        "tab" => {
+            ask_until_last(&mut a);
+            type_text(&mut a, "2");
+            wait();
+            key(&mut a, K::BackTab);
+            key(&mut a, K::Tab)
+        }
+        "back" => {
+            type_text(&mut a, "1");
+            wait();
+            key(&mut a, K::Esc);
+            type_text(&mut a, "1")
+        }
+        "fold" => {
+            type_text(&mut a, "1");
+            wait();
+            ctrl(&mut a, ']');
+            ctrl(&mut a, ']')
+        }
+        "note" => {
+            type_text(&mut a, "1");
+            wait();
+            type_text(&mut a, "nfor gift cards");
+            key(&mut a, K::Enter)
+        }
+        "list" => {
+            type_text(&mut a, "1");
+            wait();
+            alt(&mut a, K::Char('s'));
+            key(&mut a, K::Esc)
+        }
+        "other-bot" => {
+            type_text(&mut a, "1");
+            wait();
+            alt(&mut a, K::Char('s'));
+            key(&mut a, K::Up);
+            key(&mut a, K::Enter);
+            alt(&mut a, K::Char('s'));
+            key(&mut a, K::Down);
+            key(&mut a, K::Enter)
+        }
+        _ => unreachable!(),
+    }
+    a
+}
+const WAYS: [(&str, bool, &str); 17] = [
+    ("approve", false, "digit"),
+    ("approve", false, "arrow"),
+    ("approve", false, "typed"),
+    ("approve", false, "back"),
+    ("approve", false, "fold"),
+    ("approve", false, "list"),
+    ("ask-one", false, "digit"),
+    ("ask-one", true, "digit"),
+    ("ask-one", false, "arrow"),
+    ("ask-one", true, "typed"),
+    ("ask-one", false, "note"),
+    ("ask-one", false, "fold"),
+    ("ask-one", false, "list"),
+    ("ask-one", true, "other-bot"),
+    ("ask", false, "digit"),
+    ("ask", false, "tab"),
+    ("ask", false, "typed"),
+];
+#[test]
+fn burst_never_decides() {
+    for (scene, b, way) in WAYS {
+        let mut a = reach(scene, b, way);
+        assert!(pending(&a), "{scene} {b} {way}: lost before the deciding line");
+        key(&mut a, K::Enter);
+        assert!(pending(&a), "{scene} {b} {way}: an Enter in the same burst decided");
+    }
+}
+#[test]
+fn deliberate_enter_decides() {
+    for (scene, b, way) in WAYS {
+        let mut a = reach(scene, b, way);
+        // A held Return keeps the guard alive however long it lasts.
+        for _ in 0..3 {
+            key(&mut a, K::Enter);
+            std::thread::sleep(Duration::from_millis(150));
+        }
+        assert!(pending(&a), "{scene} {b} {way}: a held Return decided");
+        wait();
+        key(&mut a, K::Enter);
+        assert!(!pending(&a), "{scene} {b} {way}: a deliberate Enter did not decide");
+    }
+}
+#[test]
+fn hints_fit_whole() {
+    for w in [120u16, 80] {
+        let h = if w == 120 { 40 } else { 24 };
+        for (scene, b, way) in WAYS {
+            let mut a = reach(scene, b, way);
+            for r in render(&mut a, w, h) {
+                assert!(!r.ends_with('…') && Line::from(r.as_str()).width() <= usize::from(w), "{w} {scene} {way}: {r}");
+            }
+        }
+        let mut a = App::new("ask", false);
+        for step in ["", "1", " ", "5", "n"] {
+            type_text(&mut a, step);
+            for r in render(&mut a, w, h) {
+                assert!(!r.ends_with('…'), "{w} ask {step}: {r}");
+            }
+        }
+    }
 }
