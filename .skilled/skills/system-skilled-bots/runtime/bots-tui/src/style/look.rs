@@ -1448,12 +1448,12 @@ mod tests {
             "muted loses its dim under mono"
         );
 
-        // Attention: Claude orange, bold at the 16-colour tier, where it shares the terminal's red
-        // with a failure and the weight and the glyph tell the two apart.
+        // Attention: Orca's pale yellow, bold at the 16-colour tier, where it takes the terminal's
+        // yellow apart from a failure's red and the weight and the glyph carry it besides.
         for (tier, fg, bold) in [
-            (Tier::C16, Some(Color::Red), true),
-            (Tier::C256, Some(Color::Indexed(173)), false),
-            (Tier::Rgb, Some(Color::Rgb(0xd7, 0x77, 0x57)), false),
+            (Tier::C16, Some(Color::Yellow), true),
+            (Tier::C256, Some(Color::Indexed(229)), false),
+            (Tier::Rgb, Some(Color::Rgb(0xfe, 0xfd, 0xc2)), false),
         ] {
             let style = Look::new(&SHEET, tier, false, false).role(|r| r.mark_needs_you);
             assert_eq!(style.fg, fg, "attention at {tier:?}");
@@ -1467,11 +1467,12 @@ mod tests {
             "attention loses its bold under mono"
         );
 
-        // Working: yellow at every tier and no weight, so a mono frame reads it by its glyph alone.
+        // Working: Orca's light blue at every tier and no weight, so a mono frame reads it by its
+        // glyph alone.
         for (tier, fg) in [
-            (Tier::C16, Some(Color::Yellow)),
-            (Tier::C256, Some(Color::Indexed(220))),
-            (Tier::Rgb, Some(Color::Rgb(0xfa, 0xcc, 0x15))),
+            (Tier::C16, Some(Color::Blue)),
+            (Tier::C256, Some(Color::Indexed(153))),
+            (Tier::Rgb, Some(Color::Rgb(0xa5, 0xd5, 0xfe))),
         ] {
             let style = Look::new(&SHEET, tier, false, false).role(|r| r.mark_working);
             assert_eq!(style.fg, fg, "working at {tier:?}");
@@ -1486,8 +1487,8 @@ mod tests {
         // Done: green at every tier, so a finished run reads apart from a quiet one.
         for (tier, fg) in [
             (Tier::C16, Some(Color::Green)),
-            (Tier::C256, Some(Color::Indexed(36))),
-            (Tier::Rgb, Some(Color::Rgb(0x10, 0xb9, 0x81))),
+            (Tier::C256, Some(Color::Indexed(155))),
+            (Tier::Rgb, Some(Color::Rgb(0xb4, 0xfa, 0x72))),
         ] {
             let style = Look::new(&SHEET, tier, false, false).role(|r| r.mark_done);
             assert_eq!(style.fg, fg, "done at {tier:?}");
@@ -1495,11 +1496,11 @@ mod tests {
             assert!(!style.add_modifier.contains(Modifier::BOLD));
         }
 
-        // Failed: the dot's deeper red and no weight, so the glyph carries it without colour.
+        // Failed: the page's error red and no weight, so the glyph carries it without colour.
         for (tier, fg) in [
             (Tier::C16, Some(Color::Red)),
-            (Tier::C256, Some(Color::Indexed(203))),
-            (Tier::Rgb, Some(Color::Rgb(0xef, 0x44, 0x44))),
+            (Tier::C256, Some(Color::Indexed(209))),
+            (Tier::Rgb, Some(Color::Rgb(0xff, 0x82, 0x72))),
         ] {
             let style = Look::new(&SHEET, tier, false, false).role(|r| r.mark_failed);
             assert_eq!(style.fg, fg, "error at {tier:?}");

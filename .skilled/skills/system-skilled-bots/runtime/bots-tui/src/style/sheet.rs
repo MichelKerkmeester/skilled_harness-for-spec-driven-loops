@@ -35,47 +35,57 @@ pub const TAB_INK: Colour = tiers(DEFAULT, idx(234), hex("#1f1f1f"));
 
 pub const SHEET: Sheet = Sheet {
     // Inks: the named colours every role draws in.
-    // The dark page keeps its chrome neutral and spends colour on state alone, as the Orca agent
-    // app does on the operator's own terminal: one orange for what waits on you, glyph and words
-    // alike, yellow for work in progress, green for a finished run, red for a failure and blue
-    // only for what points somewhere. Three greys carry text, secondary text and faint meta. The
-    // sixteen-colour words stay the terminal's own and never name its cyan or magenta slot, which
-    // the operator's palette draws as purple.
+    // The dark page takes the values of the operator's Claude Code theme Orca, one named ink per
+    // meaning: pale yellow for what waits on you, glyph and words alike, light blue for a run at
+    // work and for the frames around the input and a prompt, green for a finished run and for
+    // added lines, red for a failure and for removed lines, and one muted grey for secondary
+    // text, meta and thoughts. The sixteen-colour words stay the terminal's own and never name
+    // its cyan or magenta slot, which the operator's palette draws as purple.
     colors: Inks {
         text: tiers(DEFAULT, idx(255), hex("#f0f0f0")),
-        // Secondary text: an unfocused pane's title, group headings and previews.
-        dim: tiers(DEFAULT, idx(145), hex("#acacac")),
-        // The accent points somewhere: a link, the new-items divider, a prompt's rule and title.
-        accent: tiers(BLUE, idx(33), hex("#4493f8")),
+        // Secondary text: an unfocused pane's title, group headings and previews. Orca draws
+        // secondary lines, hints and the footer in one muted grey, so the meta inks below share it.
+        dim: tiers(DARK_GRAY, idx(247), hex("#a1a09f")),
+        // The accent points somewhere: a link, the new-items divider, a prompt's rule and title,
+        // and the frame around the input. Orca draws the editor's rules, a question's frame and
+        // title and the working line in one light blue, so those meanings share this ink.
+        accent: tiers(BLUE, idx(153), hex("#a5d5fe")),
         stale: tiers(YELLOW, idx(178), hex("#eab308")),
-        error: tiers(RED, idx(203), hex("#ff6568")),
-        // What waits on you takes Claude orange, for its glyph and its words alike. At sixteen
-        // colours it shares red with a failure, so its glyph and its weight tell the two apart.
-        needs_you: tiers(RED, idx(173), hex("#d77757")),
-        working: tiers(YELLOW, idx(220), hex("#facc15")),
+        error: tiers(RED, idx(209), hex("#ff8272")),
+        // What waits on you takes Orca's pale attention yellow, for its glyph and its words
+        // alike. At sixteen colours it falls back to yellow, apart from a failure's red, and its
+        // glyph and weight carry it besides.
+        needs_you: tiers(YELLOW, idx(229), hex("#fefdc2")),
+        // A run at work takes Orca's working blue, the colour of its working line's star and verb.
+        working: tiers(BLUE, idx(153), hex("#a5d5fe")),
         scheduled: tiers(DARK_GRAY, idx(245), hex("#8f8f8f")),
-        done: tiers(GREEN, idx(36), hex("#10b981")),
+        done: tiers(GREEN, idx(155), hex("#b4fa72")),
         stopped: tiers(DARK_GRAY, idx(245), hex("#8f8f8f")),
         recurring: tiers(DARK_GRAY, idx(245), hex("#8f8f8f")),
         unknown: DEFAULT,
-        // Inline code reads as the text on a faint fill, and a reserved word as the text in bold,
-        // so no code colour drifts toward the purple the terminal's cyan and magenta draw.
-        code: tiers(DEFAULT, idx(255), hex("#f0f0f0")),
-        keyword: tiers(DEFAULT, idx(255), hex("#f0f0f0")),
-        literal: tiers(GREEN, idx(121), hex("#86efac")),
-        added: tiers(GREEN, idx(108), hex("#81b88b")),
+        // Inline code reads as the text on a faint fill, and a reserved word as the text in bold.
+        // The code colours are Orca's: near-white text, a cyan keyword and a yellow string. At
+        // sixteen colours the keyword takes blue, the nearest word that is not the cyan slot the
+        // operator's palette draws as purple.
+        code: tiers(DEFAULT, idx(255), hex("#f8f8f2")),
+        keyword: tiers(BLUE, idx(81), hex("#66d9ef")),
+        literal: tiers(YELLOW, idx(186), hex("#e6db74")),
+        // An added line takes the done green, the colour Orca marks its added lines with.
+        added: tiers(GREEN, idx(155), hex("#b4fa72")),
         // The rules that frame the screen and the column between two panes, the operator's own
         // pane divider, far below the text so a rule never reads as words.
         rule: tiers(DARK_GRAY, idx(238), hex("#3f3f46")),
         // The dashed rules inside a prompt, in the rule's grey.
         dash: tiers(DARK_GRAY, idx(238), hex("#3f3f46")),
-        // The band behind the operator's own turn. The sixteen words hold no grey fill, so that
-        // tier draws no band and the mark in front of the turn carries it alone.
-        band: tiers(DEFAULT, idx(237), hex("#373737")),
-        // Times, meta and the words beside a key: the quietest grey that still clears 4.5:1.
-        faint: tiers(DARK_GRAY, idx(245), hex("#8f8f8f")),
-        // The dot in front of a failed run, a deeper red than its word.
-        failed_dot: tiers(RED, idx(203), hex("#ef4444")),
+        // The band behind the operator's own turn, Orca's own-message band. The sixteen words
+        // hold no grey fill, so that tier draws no band and the mark in front of the turn carries
+        // it alone.
+        band: tiers(DEFAULT, idx(234), hex("#221f1e")),
+        // Times, meta and the words beside a key: the muted grey Orca draws its footer and hints
+        // in, a step under the text.
+        faint: tiers(DARK_GRAY, idx(247), hex("#a1a09f")),
+        // The dot in front of a failed run, Orca's error red, the colour of a failed step's mark.
+        failed_dot: tiers(RED, idx(209), hex("#ff8272")),
         // The faint fill behind inline code.
         hover: tiers(DEFAULT, idx(234), hex("#211e1d")),
         // The band behind the question chip, the ANSWER mode's mark in the footer. The sixteen
@@ -90,14 +100,16 @@ pub const SHEET: Sheet = Sheet {
         // or the choice is on it.
         button: tiers(DEFAULT, idx(236), hex("#332f2d")),
         button_lit: tiers(DEFAULT, idx(239), hex("#4a4441")),
-        // A thought and the boxes of the tools take the greys, the green and the red Pi draws them
-        // in. The nearest entries of the 256 table are three greys nobody could tell apart, so that
-        // tier takes its darkest green and its darkest red.
-        thought: tiers(DEFAULT, idx(247), hex("#96a0a4")),
+        // A thought takes the muted grey Orca draws thoughts and secondary lines in.
+        thought: tiers(DARK_GRAY, idx(247), hex("#a1a09f")),
         // Lighter at 256 colours, where the green and the red are stronger than Pi's.
         box_text: tiers(DEFAULT, idx(251), hex("#acacac")),
-        // The page's red is too dark to read on the red and the green ground.
-        box_error: tiers(RED, idx(210), hex("#ff8a8c")),
+        // A failure and a removed line in a box take the page's error red, which still clears
+        // the grounds of the boxes.
+        box_error: tiers(RED, idx(209), hex("#ff8272")),
+        // The boxes of the tools take the greys, the green and the red Pi draws them in. The
+        // nearest entries of the 256 table are three greys nobody could tell apart, so that tier
+        // takes its darkest green and its darkest red.
         box_running: tiers(DEFAULT, idx(237), hex("#34383a")),
         box_done: tiers(DEFAULT, idx(22), hex("#254131")),
         box_failed: tiers(DEFAULT, idx(52), hex("#5b282a")),
@@ -112,7 +124,7 @@ pub const SHEET: Sheet = Sheet {
         flag_failed: role(Error),
         flag_stale: role(Stale),
         // A bot that asks no questions is a choice the operator made, so it stands out by weight
-        // alone: yellow means a run at work and orange means something waits on you.
+        // alone: blue means a run at work and pale yellow means something waits on you.
         flag_bypass: role(Text).bold(),
         pane_rule: role(Rule).dim16(),
         pane_rule_focus: role(Rule).dim16(),
@@ -194,8 +206,8 @@ pub const SHEET: Sheet = Sheet {
 
     // Glyphs: the glyph, then its --ascii stand-in.
     glyphs: Glyphs {
-        // A question mark for what waits on you, a dot for a failure: the two share red at sixteen
-        // colours, so the glyph keeps them apart.
+        // A question mark for what waits on you, a dot for a failure: at sixteen colours the two
+        // take different words, and the glyphs keep them apart besides.
         needs_you: glyph("?", "!"),
         working: glyph("◐", "*"),
         scheduled: glyph("◌", "o"),
@@ -672,10 +684,10 @@ mod tests {
         }
     }
 
-    /// The dark page keeps its chrome neutral and spends colour on state: the three greys of its
-    /// text, Claude orange for what waits, yellow for work, green for a finished run, blue for
-    /// what points somewhere and the rule and band greys of its frame. A line that drifts fails
-    /// here with the ink's name.
+    /// The dark page takes the Orca values and spends colour on state: one muted grey for
+    /// secondary text, meta and thoughts, pale yellow for what waits, light blue for work and
+    /// the frames, green for a finished run, red for a failure and the rule and band greys of its
+    /// frame. A line that drifts fails here with the ink's name.
     #[test]
     fn dark_page_inks_hold_the_agent_app_roles() {
         use ratatui::style::Color;
@@ -683,16 +695,16 @@ mod tests {
         let inks = super::SHEET.colors;
         for (name, ink, c256, rgb) in [
             ("text", inks.text, 255, (0xf0, 0xf0, 0xf0)),
-            ("dim", inks.dim, 145, (0xac, 0xac, 0xac)),
-            ("faint", inks.faint, 245, (0x8f, 0x8f, 0x8f)),
+            ("dim", inks.dim, 247, (0xa1, 0xa0, 0x9f)),
+            ("faint", inks.faint, 247, (0xa1, 0xa0, 0x9f)),
             ("scheduled", inks.scheduled, 245, (0x8f, 0x8f, 0x8f)),
-            ("done", inks.done, 36, (0x10, 0xb9, 0x81)),
+            ("done", inks.done, 155, (0xb4, 0xfa, 0x72)),
             ("stopped", inks.stopped, 245, (0x8f, 0x8f, 0x8f)),
             ("recurring", inks.recurring, 245, (0x8f, 0x8f, 0x8f)),
-            ("accent", inks.accent, 33, (0x44, 0x93, 0xf8)),
-            ("needs_you", inks.needs_you, 173, (0xd7, 0x77, 0x57)),
-            ("working", inks.working, 220, (0xfa, 0xcc, 0x15)),
-            ("failed_dot", inks.failed_dot, 203, (0xef, 0x44, 0x44)),
+            ("accent", inks.accent, 153, (0xa5, 0xd5, 0xfe)),
+            ("needs_you", inks.needs_you, 229, (0xfe, 0xfd, 0xc2)),
+            ("working", inks.working, 153, (0xa5, 0xd5, 0xfe)),
+            ("failed_dot", inks.failed_dot, 209, (0xff, 0x82, 0x72)),
             ("rule", inks.rule, 238, (0x3f, 0x3f, 0x46)),
             ("dash", inks.dash, 238, (0x3f, 0x3f, 0x46)),
             ("question_band", inks.question_band, 236, (0x3a, 0x2a, 0x24)),
@@ -700,9 +712,9 @@ mod tests {
             ("error_surface", inks.error_surface, 234, (0x22, 0x1a, 0x1a)),
             ("button", inks.button, 236, (0x33, 0x2f, 0x2d)),
             ("button_lit", inks.button_lit, 239, (0x4a, 0x44, 0x41)),
-            ("thought", inks.thought, 247, (0x96, 0xa0, 0xa4)),
+            ("thought", inks.thought, 247, (0xa1, 0xa0, 0x9f)),
             ("box_text", inks.box_text, 251, (0xac, 0xac, 0xac)),
-            ("box_error", inks.box_error, 210, (0xff, 0x8a, 0x8c)),
+            ("box_error", inks.box_error, 209, (0xff, 0x82, 0x72)),
             ("box_running", inks.box_running, 237, (0x34, 0x38, 0x3a)),
             ("box_done", inks.box_done, 22, (0x25, 0x41, 0x31)),
             ("box_failed", inks.box_failed, 52, (0x5b, 0x28, 0x2a)),
@@ -719,6 +731,35 @@ mod tests {
             super::SHEET.colors,
             "the dark theme draws the dark page's inks"
         );
+    }
+
+    /// Done, failed and waiting are three different colours at every tier: in the full value, in
+    /// the 256 table and in the sixteen words, so a terminal of any depth still tells the three
+    /// run states apart.
+    #[test]
+    fn done_failed_and_waiting_differ_at_every_tier() {
+        let inks = super::SHEET.colors;
+        let states = [
+            ("done", inks.done),
+            ("failed", inks.failed_dot),
+            ("waiting", inks.needs_you),
+        ];
+        for (index, (name, ink)) in states.iter().enumerate() {
+            for (other, other_ink) in &states[index + 1..] {
+                assert_ne!(
+                    ink.rgb, other_ink.rgb,
+                    "the {name} and {other} inks share a full value"
+                );
+                assert_ne!(
+                    ink.c256, other_ink.c256,
+                    "the {name} and {other} inks share a 256 colour index"
+                );
+                assert_ne!(
+                    ink.c16, other_ink.c16,
+                    "the {name} and {other} inks share a sixteen colour word"
+                );
+            }
+        }
     }
 
     /// The picked row's band and the operator's turn band are two fills at every tier that paints

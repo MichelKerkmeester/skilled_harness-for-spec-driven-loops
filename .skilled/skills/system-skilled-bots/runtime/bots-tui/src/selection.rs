@@ -685,7 +685,7 @@ mod tests {
                 ..StatusRow::default()
             }];
             state.zone = crate::state::Zone::Pane;
-            update(&mut state, Msg::Key(Key::Alt('s')));
+            update(&mut state, Msg::Key(Key::Alt('e')));
             let copied = copied_sheet(&mut state);
             assert!(
                 copied.contains(fix),

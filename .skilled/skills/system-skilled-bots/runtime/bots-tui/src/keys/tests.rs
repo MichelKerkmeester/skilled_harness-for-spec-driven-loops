@@ -336,7 +336,7 @@ fn every_row_has_a_label() {
             "shell row {key:?} sits in {context:?}"
         );
     }
-    assert_eq!(SHELL_ROWS.len(), 55);
+    assert_eq!(SHELL_ROWS.len(), 56);
 }
 
 /// No tab is left to switch, so Alt plus a digit and the brackets bind nothing in the panel or
@@ -564,7 +564,7 @@ fn palette_up_and_down_move_the_selection() {
     // The six verbs, the commands that open something, the three panel filters, what a letter does
     // in the bots list and the other keys of the page, each named once.
     let count = crate::state::palette_listed(&state).len();
-    assert_eq!(count, 31);
+    assert_eq!(count, 32);
 
     crate::update::update(&mut state, crate::state::Msg::Key(Key::Down));
     let palette = state.palette.as_ref().expect("the palette is open");
@@ -700,7 +700,7 @@ fn shell_split_sits_before_the_main_quit_keys() {
 /// The chat rows add no palette entry, so the palette's frame is the same on the panel and the page.
 #[test]
 fn chat_rows_keep_their_count() {
-    assert_eq!(CHAT_ROWS.len(), 73);
+    assert_eq!(CHAT_ROWS.len(), 74);
     assert_eq!(
         CHAT_ROWS
             .iter()
@@ -713,7 +713,7 @@ fn chat_rows_keep_their_count() {
             .iter()
             .filter(|row| row.context == Context::Composer)
             .count(),
-        50
+        51
     );
     let listed: Vec<&'static str> = palette_entries().iter().map(|row| row.label).collect();
     let shell: Vec<&'static str> = SHELL_ROWS
@@ -750,6 +750,10 @@ fn the_composer_binds_health_and_palette_keys() {
     assert_eq!(resolve(&stack, &Key::Alt('t'), &cond), None);
     assert_eq!(
         resolve(&stack, &Key::Alt('s'), &cond),
+        Some(Action::ToggleBotsList)
+    );
+    assert_eq!(
+        resolve(&stack, &Key::Alt('e'), &cond),
         Some(Action::OpenHealth)
     );
     assert_eq!(

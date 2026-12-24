@@ -74,7 +74,7 @@ pub const HEALTH_ROWS: &[Row] = &[
     },
     Row {
         context: Context::Health,
-        key: KeyMatch::Exact(Key::Alt('s')),
+        key: KeyMatch::Exact(Key::Alt('e')),
         when: &[],
         action: Action::Close,
         label: "Esc Back",

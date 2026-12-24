@@ -445,7 +445,7 @@ mod tests {
             "{entry}"
         );
         assert!(
-            entry.ends_with(" Alt+S"),
+            entry.ends_with(" Alt+E"),
             "the entry names its key: {entry}"
         );
     }

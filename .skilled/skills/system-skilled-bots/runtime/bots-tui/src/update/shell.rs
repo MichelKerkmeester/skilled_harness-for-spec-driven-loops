@@ -223,10 +223,18 @@ pub fn on_shell_action(state: &mut State, action: Action) -> Vec<Effect> {
                         None => Vec::new(),
                     }
                 }
+                Command::Bots => {
+                    state.palette = None;
+                    apply(state, Action::ToggleBotsList)
+                }
                 Command::Health => {
                     state.palette = None;
                     state.health = Some(Health::default());
                     Vec::new()
+                }
+                Command::Help => {
+                    state.palette = None;
+                    apply(state, Action::OpenHelp)
                 }
                 Command::Live => {
                     state.palette = None;

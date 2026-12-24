@@ -38,9 +38,9 @@ fn dl_04_top_bar_and_key_row_draw_no_band() {
             "truecolor",
             Tier::Rgb,
             false,
-            Some(Color::Rgb(0x37, 0x37, 0x37)),
+            Some(Color::Rgb(0x22, 0x1f, 0x1e)),
         ),
-        ("c256", Tier::C256, false, Some(Color::Indexed(237))),
+        ("c256", Tier::C256, false, Some(Color::Indexed(234))),
         ("mono", Tier::Rgb, true, None),
     ];
     for (cols, rows) in [(80u16, 24u16), (120, 40), (46, 36), (92, 12), (132, 30)] {

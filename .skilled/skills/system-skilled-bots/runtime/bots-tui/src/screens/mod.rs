@@ -863,7 +863,7 @@ mod tests {
         assert_eq!(drawn[19].trim_end(), "  /hea");
         assert_eq!(
             drawn[21].trim_end(),
-            "    health   what each bot needs \u{b7} Alt+S"
+            "    health   what each bot needs \u{b7} Alt+E"
         );
         for row in &drawn[16..23] {
             assert!(!row.contains('\u{256d}'), "{row}");

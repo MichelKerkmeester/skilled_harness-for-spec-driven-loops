@@ -28,45 +28,45 @@ The [`design_md`](../tests/design_md.rs) test reads the token table in section 2
 
 ## 2. TOKENS: COLORS
 
-Each row is one ink of the dark sheet. **Ink** is the field name in `Inks`. **Hex** is the truecolor value, **256** the index in the 256-colour table and **16** the terminal colour word the 16-colour tier draws. `default` means the terminal's own colour at every tier.
+Each row is one ink of the dark sheet. **Ink** is the field name in `Inks`. **Hex** is the truecolor value, **256** the index in the 256-colour table and **16** the terminal colour word the 16-colour tier draws. `default` means the terminal's own colour at every tier. The values follow the operator's Claude Code theme Orca, one named ink per meaning; the 256 index and the 16 word are the nearest entries to each value.
 
 | Name | Ink | Hex | 256 | 16 | Role |
 |---|---|---|---|---|---|
 | Text | `text` | `#f0f0f0` | 255 | DEFAULT | Body text, titles, the brand and the operator's words |
-| Secondary | `dim` | `#acacac` | 145 | DEFAULT | Unfocused pane titles, group headings, footer keys |
-| Link Blue | `accent` | `#4493f8` | 33 | BLUE | A link, the new-items divider, a prompt's rule and title |
+| Secondary | `dim` | `#a1a09f` | 247 | DARK_GRAY | Unfocused pane titles, group headings, footer keys |
+| Frame Blue | `accent` | `#a5d5fe` | 153 | BLUE | A link, the new-items divider, a prompt's rule and title, the input's frame |
 | Warning Amber | `stale` | `#eab308` | 178 | YELLOW | A stale reading, and a danger or a hidden part on a card |
-| Error Red | `error` | `#ff6568` | 203 | RED | Error ink and refused sends |
-| Claude Orange | `needs_you` | `#d77757` | 173 | RED | What waits on your answer, glyph and words |
-| Working Yellow | `working` | `#facc15` | 220 | YELLOW | A run at work and the working verb |
+| Error Red | `error` | `#ff8272` | 209 | RED | Error ink, refused sends and removed lines |
+| Attention Yellow | `needs_you` | `#fefdc2` | 229 | YELLOW | What waits on your answer, glyph and words |
+| Work Blue | `working` | `#a5d5fe` | 153 | BLUE | A run at work and the working verb |
 | Scheduled Faint | `scheduled` | `#8f8f8f` | 245 | DARK_GRAY | A scheduled run |
-| Done Emerald | `done` | `#10b981` | 36 | GREEN | A finished run |
+| Done Green | `done` | `#b4fa72` | 155 | GREEN | A finished run |
 | Stopped Faint | `stopped` | `#8f8f8f` | 245 | DARK_GRAY | A stopped run |
 | Recurring Faint | `recurring` | `#8f8f8f` | 245 | DARK_GRAY | A recurring routine |
 | Unknown Ink | `unknown` | default | default | DEFAULT | A state the screen does not know |
-| Code Text | `code` | `#f0f0f0` | 255 | DEFAULT | Inline code, on the faint `hover` fill |
-| Keyword Text | `keyword` | `#f0f0f0` | 255 | DEFAULT | Code keywords, in bold |
-| Literal Green | `literal` | `#86efac` | 121 | GREEN | Code strings |
-| Added Green | `added` | `#81b88b` | 108 | GREEN | Added lines in a diff |
+| Code Text | `code` | `#f8f8f2` | 255 | DEFAULT | Inline code, on the faint `hover` fill |
+| Keyword Cyan | `keyword` | `#66d9ef` | 81 | BLUE | Code keywords, in bold; blue at 16 colours, never the cyan slot |
+| Literal Yellow | `literal` | `#e6db74` | 186 | YELLOW | Code strings |
+| Added Green | `added` | `#b4fa72` | 155 | GREEN | Added lines in a diff |
 | Rule | `rule` | `#3f3f46` | 238 | DARK_GRAY | The screen rules, the column rule, the list and detail rule, the composer's rules |
 | Dash | `dash` | `#3f3f46` | 238 | DARK_GRAY | The dashed `╌` rules inside a prompt |
-| Message Band | `band` | `#373737` | 237 | DEFAULT | The band behind the operator's own chat line |
-| Faint | `faint` | `#8f8f8f` | 245 | DARK_GRAY | Times, row meta, footer words, the read age |
-| Failed Dot | `failed_dot` | `#ef4444` | 203 | RED | The dot in front of a failed run |
+| Message Band | `band` | `#221f1e` | 234 | DEFAULT | The band behind the operator's own chat line |
+| Faint | `faint` | `#a1a09f` | 247 | DARK_GRAY | Times, row meta, footer words, the read age |
+| Failed Dot | `failed_dot` | `#ff8272` | 209 | RED | The dot in front of a failed run |
 | Hover | `hover` | `#211e1d` | 234 | DEFAULT | The faint fill behind inline code |
 | Question Band | `question_band` | `#3a2a24` | 236 | DEFAULT | The band behind the ANSWER mode chip |
 | Card Surface | `card_surface` | `#211e1d` | 234 | DEFAULT | The surface a decision card draws on |
 | Error Surface | `error_surface` | `#221a1a` | 234 | DEFAULT | The surface an error outcome block draws on |
 | Button | `button` | `#332f2d` | 236 | DEFAULT | The fill behind a button at rest |
 | Button Lit | `button_lit` | `#4a4441` | 239 | DEFAULT | The fill behind the chosen button and the one under the pointer |
-| Thought | `thought` | `#96a0a4` | 247 | DEFAULT | The words of a bot's thought |
+| Thought | `thought` | `#a1a09f` | 247 | DARK_GRAY | The words of a bot's thought |
 | Box Text | `box_text` | `#acacac` | 251 | DEFAULT | What a tool printed and the counts, on the ground of its box |
-| Box Error | `box_error` | `#ff8a8c` | 210 | RED | A failure, its mark and a removed line, on the ground of a box |
+| Box Error | `box_error` | `#ff8272` | 209 | RED | A failure, its mark and a removed line, on the ground of a box |
 | Box Running | `box_running` | `#34383a` | 237 | DEFAULT | The ground of a tool that runs |
 | Box Done | `box_done` | `#254131` | 22 | DEFAULT | The ground of a tool that worked |
 | Box Failed | `box_failed` | `#5b282a` | 52 | DEFAULT | The ground of a tool that failed, was refused or never ended |
 
-The selection band is a surface, not an ink: the picked row stands on `#2a2726` (256 index 235) across the pane. The 16-colour tier draws in the reader's own palette, so it holds no orange and no band: what waits on you falls back to RED and tells itself from a failure by its `?` glyph and its weight, and the picked row draws in reverse video.
+The selection band is a surface, not an ink: the picked row stands on `#2a2726` (256 index 235) across the pane. The 16-colour tier draws in the reader's own palette, so it holds no band: what waits on you falls back to YELLOW, a failure to RED, and the picked row draws in reverse video.
 
 ---
 

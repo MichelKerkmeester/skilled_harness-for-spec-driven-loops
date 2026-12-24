@@ -304,6 +304,10 @@ impl ExitKey {
 pub enum Action {
     /// Give the keys to the other zone: the panel from the page, the page from the panel.
     ToggleFocus,
+    /// Open the bots list over the page, or close it when it is open. For now it moves the keys
+    /// between the panel and the page exactly as `ToggleFocus` does; the list becomes a layer over
+    /// the page in a later change, and only this action's arm moves then.
+    ToggleBotsList,
     /// Give the keys to the shown bot's page.
     FocusPage,
     /// Give the keys back to the bots panel.
@@ -669,7 +673,7 @@ pub fn label_priority(row: &Row) -> u8 {
             | Action::Exit(_) => 3,
             // Tab leaves a typed answer or draft in place, so it ranks above the plain keys and
             // below every way out, which a narrow bar must never drop for it.
-            Action::ToggleFocus => 4,
+            Action::ToggleFocus | Action::ToggleBotsList => 4,
             _ => LOWEST_PRIORITY,
         },
     }

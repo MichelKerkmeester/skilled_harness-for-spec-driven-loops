@@ -758,13 +758,13 @@ mod tests {
     fn menu_docks_under_one_rule_as_tall_as_its_content() {
         let state = menu_state("");
         let placed = menu(&state, main(80, 19));
-        // The head is four rows and the menu names eight commands with no bot shown: health,
-        // permissions, settings, refresh, the three filters and the ask. A 19-row pane spares no blank
-        // row under them.
-        assert_eq!(placed.panel, Rect::new(1, 8, 78, 13));
-        assert_eq!(placed.window, (0, 8));
+        // The head is four rows and the menu names ten commands with no bot shown: bots, health,
+        // help, permissions, settings, refresh, the three filters and the ask. A 19-row pane spares
+        // no blank row under them.
+        assert_eq!(placed.panel, Rect::new(1, 6, 78, 15));
+        assert_eq!(placed.window, (0, 10));
         assert!(!placed.confirm);
-        assert_eq!(pane(&state, main(80, 19)), Rect::new(0, 2, 80, 6));
+        assert_eq!(pane(&state, main(80, 19)), Rect::new(0, 2, 80, 4));
     }
 
     /// A pane of twenty rows or more also spares the blank row under the menu's content, so the
@@ -772,7 +772,7 @@ mod tests {
     #[test]
     fn menu_takes_the_blank_row_a_tall_pane_spares() {
         let placed = menu(&menu_state(""), main(80, 35));
-        assert_eq!(placed.panel, Rect::new(1, 23, 78, 14));
+        assert_eq!(placed.panel, Rect::new(1, 21, 78, 16));
     }
 
     /// The menu pages its entries with the window the selection keeps, and it is never taller than
@@ -799,7 +799,7 @@ mod tests {
         }
         let placed = menu(&state, main(80, 35));
         assert!(placed.confirm);
-        assert_eq!(placed.window, (0, 19));
+        assert_eq!(placed.window, (0, 21));
         // In a low pane the entries go first, then the blank rows of the head and then the filter.
         for (rows, head) in [(7, 4), (4, 2), (3, 1)] {
             let low = menu(&state, main(80, rows));

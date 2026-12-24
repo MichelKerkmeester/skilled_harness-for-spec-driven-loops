@@ -54,8 +54,12 @@ pub enum Command {
     /// Read another conversation of the shown bot on its page: the named one, or the bot's own
     /// when absent.
     Conversation(Option<String>),
+    /// Open the bots list over the page, or close it when it is open.
+    Bots,
     /// Open the health page: what each bot needs from the operator.
     Health,
+    /// Open the help panel: every key of where the menu was opened from.
+    Help,
     /// Open the live view: every step of the shown bot's run.
     Live,
     /// Open the steps of the run with this id, an older one of the shown page's runs.
@@ -101,7 +105,9 @@ impl Command {
             Command::Verb(verb) => verb.word(),
             Command::Key(label) => label,
             Command::Conversation(_) => "conversation",
+            Command::Bots => "bots",
             Command::Health => "health",
+            Command::Help => "help",
             Command::Live | Command::OlderSteps(_) => "steps",
             Command::Settings => "settings",
             Command::Filter(filter) => filter.word(),
@@ -273,8 +279,18 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         }
     }
     entries.push(MenuEntry {
+        command: Command::Bots,
+        detail: "open the bots list over the page, or close it".to_string(),
+        key: None,
+    });
+    entries.push(MenuEntry {
         command: Command::Health,
         detail: "what each bot needs".to_string(),
+        key: None,
+    });
+    entries.push(MenuEntry {
+        command: Command::Help,
+        detail: "every key of where you are".to_string(),
         key: None,
     });
     // The view shows one bot's run, so with no bot shown there is nothing to open.
@@ -363,8 +379,10 @@ pub fn palette_listed(state: &State) -> Vec<MenuEntry> {
         }
         // An action with an entry of its own stands there once, and that entry names the key.
         let named = match action {
+            Action::ToggleBotsList => Some(Command::Bots),
             Action::OpenLive => Some(Command::Live),
             Action::OpenHealth => Some(Command::Health),
+            Action::OpenHelp => Some(Command::Help),
             Action::PauseBot => bot
                 .as_ref()
                 .map(|bot| Command::Verb(pause_verb(state, &bot.0))),
@@ -882,13 +900,18 @@ mod tests {
         };
         state.chat_view.bot = Some(BotId("digest".to_string()));
         let listed = palette_listed(&state);
-        for (name, key) in [("steps", "Ctrl+T"), ("health", "Alt+S")] {
+        for (name, key) in [
+            ("steps", "Ctrl+T"),
+            ("health", "Alt+E"),
+            ("bots", "Alt+S"),
+            ("help", "?"),
+        ] {
             let found: Vec<&str> = listed
                 .iter()
-                .filter(|entry| entry.command.name().to_lowercase().contains(name))
+                .filter(|entry| entry.command.name() == name)
                 .map(|entry| entry.key.unwrap_or_default())
                 .collect();
-            assert_eq!(found, [key]);
+            assert_eq!(found, [key], "{name}");
         }
     }
 

@@ -718,7 +718,7 @@ fn vr_05_footer_leads_with_its_chip_and_bold_first_key() {
     );
     assert_eq!(
         rgb.role(|roles| roles.footer_mode).bg,
-        Some(ratatui::style::Color::Rgb(0x37, 0x37, 0x37)),
+        Some(ratatui::style::Color::Rgb(0x22, 0x1f, 0x1e)),
         "the chip's band"
     );
     assert_eq!(
@@ -1075,7 +1075,9 @@ fn palette_lists_every_binding() {
             "enable",
             "disable",
             "print",
+            "bots",
             "health",
+            "help",
             "steps",
             "permissions",
             "edit",
@@ -1088,7 +1090,6 @@ fn palette_lists_every_binding() {
             "answered today",
             "ask",
             "Tab Bots",
-            "? Help",
             "Ctrl+F Search",
             "Ctrl+O Transcript",
             "Enter Type",
@@ -1250,8 +1251,8 @@ fn palette_esc_closes() {
         .any(|effect| matches!(effect, Effect::Quit { .. })));
 }
 
-/// The menu lists what runs where it was opened: with no bot shown the screen's own commands, the
-/// health and settings pages, the panel filters and the ask, with a bot shown that bot's verbs as
+/// The menu lists what runs where it was opened: with no bot shown the bots list, the health,
+/// help and settings pages, the panel filters and the ask, with a bot shown that bot's verbs as
 /// well, and a filter that matches nothing says so.
 #[test]
 fn ui_08_the_palette_lists_what_runs_here_and_names_a_miss() {
@@ -1266,7 +1267,9 @@ fn ui_08_the_palette_lists_what_runs_here_and_names_a_miss() {
             .filter(|command| !matches!(command, Command::Key(_)))
             .collect::<Vec<_>>(),
         vec![
+            Command::Bots,
             Command::Health,
+            Command::Help,
             Command::Settings,
             Command::Filter(bots_tui::state::PanelFilter::Needs),
             Command::Filter(bots_tui::state::PanelFilter::Answered),
@@ -1308,7 +1311,7 @@ fn ui_23_the_palette_fills_the_body_and_counts_the_position() {
     state.size = Size { cols, rows };
     press(&mut state, Key::Ctrl('p'));
     let matches = bots_tui::state::palette_listed(&state).len();
-    assert_eq!(matches, 31, "the page's menu lists {matches} commands");
+    assert_eq!(matches, 32, "the page's menu lists {matches} commands");
 
     let details: Vec<String> = bots_tui::state::palette_listed(&state)
         .into_iter()
@@ -1776,12 +1779,14 @@ fn ui_17_word_start_matches_rank_first() {
             "Enter Type",
             "Esc Bots",
             "health",
+            "help",
             "ask",
             "stop",
             "pause",
             "resume",
             "disable",
             "print",
+            "bots",
             "steps",
             "permissions",
             "rename",
@@ -1791,7 +1796,6 @@ fn ui_17_word_start_matches_rank_first() {
             "is:needs",
             "is:answered",
             "answered today",
-            "? Help",
             "Ctrl+F Search",
             "Ctrl+L Redraw",
             "Ctrl+Z Suspend",
@@ -2275,12 +2279,23 @@ fn tx_14_multi_key_labels_and_the_menu_keys_are_not_listed() {
             "{name:?} listed: {names:?}"
         );
     }
-    for name in ["Enter Type", "refresh", "? Help", "fields"] {
+    for name in ["Enter Type", "refresh", "help", "fields"] {
         assert!(
             names.iter().any(|listed| listed == name),
             "{name:?} missing: {names:?}"
         );
     }
+    // The ? key stands as the key of the help entry, so one Enter still presses one key.
+    let listed = bots_tui::state::palette_listed(&state);
+    let help = listed
+        .iter()
+        .find(|entry| entry.command == Command::Help)
+        .expect("the help entry is listed");
+    assert_eq!(
+        help.key,
+        Some("?"),
+        "the help entry names its key: {help:?}"
+    );
 }
 
 /// On the Chat tab the menu lists the six verbs, then `print` as the seventh entry, then the main
@@ -3615,19 +3630,19 @@ fn an_initials_hit_waits_for_an_arrow_before_enter_runs_it() {
     assert!(bots_tui::state::palette_armed(&state));
 }
 
-/// Alt+S opens the health page on the Activity and the Inbox tab, the page draws its title, its
-/// calm line and its own way out on the footer, and Esc, Alt+S and Ctrl+C each close it. Nothing
+/// Alt+E opens the health page on the Activity and the Inbox tab, the page draws its title, its
+/// calm line and its own way out on the footer, and Esc, Alt+E and Ctrl+C each close it. Nothing
 /// on the way returns an effect.
 #[test]
-fn health_alt_s_opens_the_page_and_three_keys_close_it() {
+fn health_alt_e_opens_the_page_and_three_keys_close_it() {
     for zone in [bots_tui::state::Zone::Pane, bots_tui::state::Zone::Panel] {
-        for close in [Key::Esc, Key::Alt('s'), Key::Ctrl('c')] {
+        for close in [Key::Esc, Key::Alt('e'), Key::Ctrl('c')] {
             let mut state = State {
                 zone,
                 ..shell(80, 24)
             };
-            assert!(press(&mut state, Key::Alt('s')).is_empty());
-            assert!(state.health.is_some(), "{zone:?}: Alt+S opened no page");
+            assert!(press(&mut state, Key::Alt('e')).is_empty());
+            assert!(state.health.is_some(), "{zone:?}: Alt+E opened no page");
             let drawn = draw(&state, 80, 24).join("\n");
             assert!(drawn.contains(" Health"), "{drawn}");
             assert!(drawn.contains("Every bot is fine."), "{drawn}");
@@ -3645,7 +3660,7 @@ fn health_alt_s_opens_the_page_and_three_keys_close_it() {
     }
 }
 
-/// The command menu lists `Alt+S health` among its keys, and choosing it opens the page and
+/// The command menu lists `Alt+E health` among its keys, and choosing it opens the page and
 /// closes the menu.
 #[test]
 fn health_the_menu_entry_opens_the_page() {
@@ -3682,7 +3697,7 @@ fn health_the_arrows_and_page_keys_scroll_a_long_page() {
             ..StatusRow::default()
         })
         .collect();
-    press(&mut state, Key::Alt('s'));
+    press(&mut state, Key::Alt('e'));
     let scroll = |state: &State| state.health.as_ref().map_or(usize::MAX, |page| page.scroll);
     let main =
         bots_tui::layout::palette::panels_main(&state, bots_tui::layout::frame::body_rect(&state));

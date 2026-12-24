@@ -1324,7 +1324,7 @@ pub fn apply(state: &mut State, action: Action) -> Vec<Effect> {
                 Vec::new()
             }
         },
-        Action::ToggleFocus => {
+        Action::ToggleFocus | Action::ToggleBotsList => {
             // With no bot there is no list to go to, so the keys stay on the page.
             if !state.has_bots() {
                 return Vec::new();
@@ -1748,7 +1748,7 @@ mod tests {
         };
         assert!(state.list_shown());
         assert!(drag(&mut state).is_empty());
-        update(&mut state, Msg::Key(crate::keys::Key::Alt('s')));
+        update(&mut state, Msg::Key(crate::keys::Key::Alt('e')));
         assert!(state.health.is_some() && state.list_shown());
         let copied = drag(&mut state);
         assert!(
@@ -1775,7 +1775,7 @@ mod tests {
                     ..crate::model::Message::default()
                 }];
             }
-            update(&mut state, Msg::Key(crate::keys::Key::Alt('s')));
+            update(&mut state, Msg::Key(crate::keys::Key::Alt('e')));
             update(&mut state, Msg::Click { column: 30, row: 4 });
             update(
                 &mut state,

@@ -16,6 +16,8 @@ mod snapshot;
 mod support;
 #[path = "chat/timeline.rs"]
 mod timeline;
+#[path = "chat/views.rs"]
+mod views;
 
 use bots_tui::components::pane_frame::Composer;
 use bots_tui::ids::{BotId, Surface};
@@ -193,8 +195,8 @@ fn pane_row(state: &State, frame: &[String], row: usize) -> String {
 fn vr_09_the_dark_operator_turn_stands_on_the_band() {
     let state = chat_state_at(80, 24, fresh_transcript());
     for (tier, mono, band) in [
-        (Tier::Rgb, false, Color::Rgb(0x37, 0x37, 0x37)),
-        (Tier::C256, false, Color::Indexed(237)),
+        (Tier::Rgb, false, Color::Rgb(0x22, 0x1f, 0x1e)),
+        (Tier::C256, false, Color::Indexed(234)),
         (Tier::C256, true, Color::Reset),
     ] {
         let look = Look::new(&SHEET, tier, mono, false);

@@ -354,7 +354,7 @@ const HELP: &str = r#"
                          panel
  ↑↓ Scroll               Scroll the text one row up
                          or down
-   ↓ 173 more lines
+   ↓ 179 more lines
 
  HELP    ↑↓ Scroll    Esc Back
 "#;

@@ -723,8 +723,8 @@ fn health_and_settings_sheets_cover_the_welcome_block() {
         );
     }
     // The health sheet, opened with its own key.
-    press(&mut state, Key::Alt('s'));
-    assert!(state.health.is_some(), "Alt+S opened no sheet");
+    press(&mut state, Key::Alt('e'));
+    assert!(state.health.is_some(), "Alt+E opened no sheet");
     let frame = draw_frame(&state, cols, rows, Options::default());
     for row in &frame {
         assert!(

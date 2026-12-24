@@ -372,10 +372,10 @@ mod tests {
         assert_eq!(archive.style.fg, Some(Color::Rgb(240, 240, 240)));
         assert_eq!(archive.style.bg, Some(Color::Rgb(31, 31, 31)));
         assert_eq!(row.spans[2].content, "× ");
-        assert_eq!(row.spans[2].style.fg, Some(Color::Rgb(239, 68, 68)));
+        assert_eq!(row.spans[2].style.fg, Some(Color::Rgb(255, 130, 114)));
         let hello = &row.spans[3];
         assert_eq!(hello.content, "hello ×");
-        assert_eq!(hello.style.fg, Some(Color::Rgb(172, 172, 172)));
+        assert_eq!(hello.style.fg, Some(Color::Rgb(161, 160, 159)));
         assert!(!hello.style.add_modifier.contains(Modifier::REVERSED));
         state.now += 1;
         assert_eq!(
