@@ -57,7 +57,7 @@
     "entities": [],
     "causal_summary": "A reader who follows the documents today finds the wrong number of sections and of canary clauses, because they were not updated with earlier changes",
     "created_at": "2026-12-23T21:11:07Z",
-    "last_save_at": "2026-12-24T05:16:15.127Z",
+    "last_save_at": "2026-12-24T05:31:40.044Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -68,13 +68,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a16eba3f6157c9c6e90678be7707992190099af81fe0a4c2a15a1a714768f334",
+    "source_fingerprint": "sha256:be132fbd6e949540b67bffd38711d56f67c0a903b527a0a291d054fa86d4286c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a3e05c3488c8f86a35ea30c4ff075c865d163a3d4f7c3b502032ba6d663f54a6",
       "plan.md": "93d5c2122e20a11046bc3ce2b851504ab188bfc3bceba11f3ebb7a03157c373a",
-      "tasks.md": "219c771a927def6ad0b0d5ff5b3115ffeeada8dbc460c6d9a016ee9df3279be3",
-      "implementation-summary.md": "f3dab298d71eb86c630f756712bd78f2e09b092fb2a5ee0c20979dac581125f3"
+      "tasks.md": "01ecc32a9ec1b60216c8398db390f20f5a4e35defdfca43142210a8d6209b41e",
+      "implementation-summary.md": "3f39b007d2a1cde4744d3df3ce59c6cc23eb1614c929f3907b010ac0751bcf23"
     },
     "last_active_child_id": null,
     "last_active_at": null

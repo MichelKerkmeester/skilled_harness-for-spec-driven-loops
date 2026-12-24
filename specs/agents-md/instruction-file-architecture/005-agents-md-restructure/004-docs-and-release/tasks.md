@@ -58,7 +58,7 @@ contextType: "general"
 
 - [x] T010 Repeat the search of T002 (`.skilled`, root documents). Verify: each line left is about something else than this file and is named in `goal.md`.
 - [x] T011 Run every suite of phases 001 and 002 on the final commit (`$D/tests/`, `$C`). Verify: 0 failed and 0 skipped.
-- [ ] T012 Read the three workflows after the push (GitHub). Verify: `rule-canary-sync`, `sk-code-script-tests` and `advisory-checks` passed, and the advisory log shows no drift.
+- [x] T012 Read the three workflows after the push (GitHub). Verify: `rule-canary-sync`, `sk-code-script-tests` and `advisory-checks` passed, and the advisory log shows no drift.
 - [ ] T013 Refresh the manifest after the tag (`$M`). Verify: `node $D/agents-md-manifest.cjs --write`, then `--check` exits 0.
 <!-- /ANCHOR:phase-3 -->
 

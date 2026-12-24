@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "agents-md/instruction-file-architecture/005-agents-md-restructure"
     last_updated_at: "2026-12-24T05:40:00Z"
     last_updated_by: "claude-opus"
-    recent_action: "Built phase 004"
-    next_safe_action: "Land on main, then wait for the release tag"
+    recent_action: "Landed on main with green workflows"
+    next_safe_action: "After tag v4.2.2.2, refresh the manifest and close"
     blockers: []
     key_files: []
     session_dedup:
@@ -102,7 +102,7 @@ and findings belong here.
 | Phase 002 | Done | Commit `0974c485142`, 20,641 bytes, strict validation passed |
 | Phase 003 | Done | Commit `0e9f7643ded`: old text 53 of 60, new text 52 of 60, within the pass line |
 | Build | Approved | Operator, 2026-12-23: phases 001 to 003, nothing reaches `main`. On 2026-12-24 phase 004 and the landing on `main` |
-| Phase 004 | In progress | Commit `799925cf88f`. Open: the workflows on `main` and the manifest refresh after the tag |
+| Phase 004 | In progress | Commit `799925cf88f`. On `main` as `90ca8a180d0` with green workflows. Open: the manifest refresh after the tag |
 | Model for phase 003 | Chosen | Operator, 2026-12-23: `deepseek-v4.1-flash` at max through OpenCode |
 
 ### Deviations and findings
@@ -114,5 +114,5 @@ and findings belong here.
 | Found while checking the reviews | The experiment runner cannot start OpenCode 2. The first pass line would often report a loss between equal texts. Both are repaired in phase 003 |
 | Embed keeps retired sections | Found while trying the new manifest on a project copy. The repair is in phase 001 |
 | Old repository name | It stands in several files besides the manifest. Phase 001 lists them. Not part of this packet |
-| Unclear, cheap changes | Agents ask with both texts. The operator chose a separate fix on 2026-12-24, planned in its own packet |
+| Unclear, cheap changes | Agents ask with both texts. The operator chose a separate fix on 2026-12-24, planned in `006-cheap-unclear-changes` |
 <!-- /ANCHOR:log -->

@@ -10,8 +10,8 @@ _memory:
     packet_pointer: "agents-md/instruction-file-architecture/005-agents-md-restructure/004-docs-and-release"
     last_updated_at: "2026-12-24T05:40:00Z"
     last_updated_by: "claude-opus"
-    recent_action: "Built the phase and passed the local gates"
-    next_safe_action: "Land on main and read the three workflows"
+    recent_action: "Landed on main with green workflows"
+    next_safe_action: "After tag v4.2.2.2, refresh the manifest and close"
     blockers: []
     key_files: []
     session_dedup:
@@ -63,7 +63,7 @@ Every document that describes `AGENTS.md` now matches the file that ships, and a
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The content is commit `799925cf88f` on the worktree branch. The gates ran on `c358b03de5b`, after `main` was merged in.
+The content is commit `799925cf88f` on the worktree branch. The gates ran on `c358b03de5b`, after `main` was merged in, and again on `90ca8a180d0` before the push.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -88,7 +88,7 @@ The content is commit `799925cf88f` on the worktree branch. The gates ran on `c3
 | Manifest, source check, canary | Exit 0. The canary names 18 required clauses |
 | Playbook cases | Every command was run and its output matches the page |
 | Changelogs | Shape check passes and no hard blocker of the voice rules is left |
-| Workflows on `main` | Read after the push |
+| Workflows on `main` | 23 runs on `90ca8a180d0`, all passed |
 <!-- /ANCHOR:verification -->
 
 ---
