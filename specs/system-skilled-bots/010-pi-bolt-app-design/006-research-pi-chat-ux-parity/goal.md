@@ -81,11 +81,12 @@ and findings belong here.
 | Research and Astra's analysis | Done | `research/research.md`, `research/astra-analysis.md` |
 | First round of the mock | Done | `pictures/index.md` |
 | Swarm on the open questions, the source tags and the older gaps | Done | `research/follow-up`, folded into sections 10 and 12 of `research/research.md` |
-| Improvement round and fresh review | Blocked | Codex usage limit until 2026-12-24 02:14. A timer starts it at 02:17 |
+| Improvement round and fresh review | Blocked | The run of 2026-12-24 02:17 stopped after 70 seconds on a second usage limit, until 2026-12-27 00:25. A timer starts it at 00:29 |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | No follow-up phases created | The operator chooses the design first |
+| Second Codex limit | The reset of D5 came at 02:14 as named, then a longer limit until 2026-12-27 00:25 stopped Astra before it changed a file. No other model took its place, as D1 says |
 <!-- /ANCHOR:log -->

@@ -10,11 +10,11 @@ _memory:
     packet_pointer: "system-skilled-bots/010-pi-bolt-app-design/006-research-pi-chat-ux-parity"
     last_updated_at: "2026-12-23T22:13:46Z"
     last_updated_by: "generate-context"
-    recent_action: "Folded the four checked follow-up reports into research.md"
-    next_safe_action: "Run the Astra improvement round after the Codex reset at 02:14"
+    recent_action: "Started the Astra improvement round, a second usage limit stopped it"
+    next_safe_action: "Run the Astra improvement round after the Codex reset on 2026-12-27 00:25"
     packet_purpose: "Purpose: The operator can see what a Pi-like chat would look like in our app and decide what to build."
     blockers:
-      - "Codex usage limit until 2026-12-24 02:14"
+      - "Codex usage limit until 2026-12-27 00:25"
     key_files:
       - "research/research.md"
       - "research/follow-up/steering.md"
@@ -103,7 +103,7 @@ Five Mistral workers completed ten iterations. Astra reviewed them against the s
 | Mock build and tests | Build passed, `9 passed; 0 failed` |
 | Pictures looked at | All mock pictures, on contact sheets |
 | `git status --short .skilled` | Prints nothing |
-| Astra improvement round | Not run: "You've hit your usage limit", next try at 02:14 on 2026-12-24 |
+| Astra improvement round | Not done. Started at 02:17 on 2026-12-24, exit 1 after 70 seconds with "You've hit your usage limit" and no file changed. Next try at 00:29 on 2026-12-27 |
 | Fresh Astra review | Not run, same reason |
 <!-- /ANCHOR:verification -->
 
