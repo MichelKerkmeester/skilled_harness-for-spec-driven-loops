@@ -2269,6 +2269,19 @@ test('record --run marks a timed out verify as failed without an exit code', (t)
   assert.equal(readJsonResult(runCli(['status', '--packet', packetDir])).stop, 'blocked');
 });
 
+test('record --run stops the processes a timed out verify started', (t) => {
+  const packetDir = listPacket(t, [
+    ['inspect', '', 'local agent', 'no', 'finding is listed', 'sleep 30 & echo "child=$!"; wait'],
+  ]);
+
+  const result = runCli(runRecordArgs(packetDir, 'inspect'), { env: { LOOP_VERIFY_TIMEOUT_MS: '500' } });
+  assert.equal(result.status, 0, result.stderr);
+  const row = readJsonResult(result);
+  assert.equal(row.verify.timed_out, true);
+  const child = Number(row.verify.output_tail.match(/child=(\d+)/)[1]);
+  assert.throws(() => process.kill(child, 0), { code: 'ESRCH' });
+});
+
 test('record --run refuses a second mutating item while another writer is open', (t) => {
   const packetDir = listPacket(t, [
     ['write-first', '', 'local agent', 'yes', 'first diff is present', 'true'],

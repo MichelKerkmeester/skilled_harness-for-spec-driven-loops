@@ -2385,6 +2385,10 @@ function getReadyItems(contract, rows, status) {
 const DEFAULT_VERIFY_TIMEOUT_MS = 120000;
 const MAX_VERIFY_TIMEOUT_MS = 1800000;
 const OUTPUT_TAIL_LIMIT = 2000;
+// Longer than the ten seconds the machine-wide run lock gives its own command to stop, so a
+// verify that runs through the lock can finish that cleanup before the forced stop.
+const VERIFY_STOP_GRACE_MS = 15000;
+const VERIFY_STOP_POLL_MS = 50;
 
 // The environment can lower the timeout so the suite proves the timeout path
 // quickly, or raise it for a verify that runs a whole test suite. The fixed
@@ -2417,6 +2421,29 @@ function failureSignature(tail, timedOut) {
   return crypto.createHash('sha256').update((timedOut ? 'timeout:' : 'failure:') + normalized).digest('hex').slice(0, 16);
 }
 
+// Signals every process in a group. False once the group has no member left to signal.
+function signalGroup(groupId, signal) {
+  try {
+    process.kill(-groupId, signal);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The spawn timeout signals only the shell, so a suite it started would keep running and
+// load the machine for hours after the row said timed out.
+function stopVerifyGroup(groupId) {
+  if (!Number.isInteger(groupId) || groupId <= 1 || !signalGroup(groupId, 'SIGTERM')) return;
+  const deadline = Date.now() + VERIFY_STOP_GRACE_MS;
+  const pause = new Int32Array(new SharedArrayBuffer(4));
+  while (Date.now() < deadline) {
+    if (!signalGroup(groupId, 0)) return;
+    Atomics.wait(pause, 0, 0, VERIFY_STOP_POLL_MS);
+  }
+  signalGroup(groupId, 'SIGKILL');
+}
+
 // The verify runs in the project root rather than the packet, because loop
 // commands address the work the project owns. A killed or timed out command has
 // no exit code, so the row stores null and marks the timeout. The start time is
@@ -2430,6 +2457,8 @@ function runVerify(command, options) {
     cwd: options.cwd,
     env: options.env,
     shell: true,
+    // Its own process group, so a timeout can stop everything the command started.
+    detached: true,
     encoding: 'utf8',
     timeout: verifyTimeoutMs(),
     killSignal: 'SIGTERM',
@@ -2437,6 +2466,7 @@ function runVerify(command, options) {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const timedOut = Boolean(result.error && (result.error.code === 'ETIMEDOUT' || result.signal));
+  if (timedOut) stopVerifyGroup(result.pid);
   return {
     exit: timedOut || !Number.isInteger(result.status) ? null : result.status,
     timed_out: timedOut,
