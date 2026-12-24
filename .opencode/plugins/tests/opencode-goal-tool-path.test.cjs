@@ -10,6 +10,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { existsSync } = require('node:fs');
 const { test } = require('node:test');
 const { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
@@ -18,6 +19,12 @@ const { pathToFileURL } = require('node:url');
 
 const pluginUrl = pathToFileURL(join(__dirname, '..', 'opencode-goal.js')).href;
 const opencodeRoot = join(__dirname, '..', '..');
+
+// A repository that vendors Skilled carries this marker and none of Skilled's own
+// spec folders. Skilled's checkout has no marker, so a lost record still fails there.
+const HOST_SKIP = existsSync(join(opencodeRoot, '..', '.skilled-host.json'))
+  ? "Skilled's own spec folders are not in a host repository"
+  : false;
 
 async function loadPluginModule() {
   return import(pluginUrl);
@@ -141,7 +148,7 @@ test('goal plugin reference links the OpenCode command document', async () => {
   assert.match(referenceDoc, /\.opencode\/commands\/goal-opencode\.md/);
 });
 
-test('regression graph key files exclude non-deliverable legacy basenames', async () => {
+test('regression graph key files exclude non-deliverable legacy basenames', { skip: HOST_SKIP }, async () => {
   // Historical graph metadata must not point at files absent from the deliverable runtime.
   // Spec folders live at the repository root, one level above the .opencode tree.
   const phaseRoot = join(opencodeRoot, '..', 'specs', 'system-deep-loop', 'z_archive', '026-goal-opencode-plugin');

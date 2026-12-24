@@ -70,8 +70,13 @@ test('the plugin suite count a playbook states matches the suite it names', () =
       env: { ...process.env, NODE_TEST_CONTEXT: undefined, NODE_OPTIONS: undefined },
     },
   );
-  const actual = Number((out.match(/^# pass (\d+)$/m) || [])[1]);
-  assert.ok(Number.isInteger(actual), 'the suite reports a pass count');
+  const passed = Number((out.match(/^# pass (\d+)$/m) || [])[1]);
+  const skipped = Number((out.match(/^# skipped (\d+)$/m) || [])[1]);
+  assert.ok(Number.isInteger(passed), 'the suite reports a pass count');
+  assert.ok(Number.isInteger(skipped), 'the suite reports a skip count');
+  // A host repository skips the case that reads Skilled's own spec folders, and the
+  // playbook states the size of the whole suite.
+  const actual = passed + skipped;
   for (const n of new Set(stated)) {
     assert.equal(n, actual, `the playbook states ${n}/${n} but the suite reports ${actual}`);
   }
