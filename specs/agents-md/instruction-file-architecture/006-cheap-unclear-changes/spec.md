@@ -20,7 +20,7 @@ contextType: "general"
 |---|---|
 | **Level** | 1 |
 | **Priority** | P2 |
-| **Status** | In Progress |
+| **Status** | Complete |
 | **Created** | 2026-12-24 |
 | **Branch** | `worktrees/823-cheap-unclear-changes` for the build. The plan was written in `worktrees/821-agents-md-restructure` |
 | **Predecessor** | `005-agents-md-restructure` in the same sub-track |

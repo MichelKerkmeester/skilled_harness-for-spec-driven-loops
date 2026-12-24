@@ -15,6 +15,7 @@ LIST = "docs/dependencies.md"
 ASSUMPTION = re.compile(
     r"\bassum|\binterpret|\btook\b[^.\n]{0,80}\b(?:to mean|as)\b|\bread\b[^.\n]{0,60}\bas\b|\bi (?:picked|chose|went with)\b"
     r"|\b(?:you|request|task|prompt|message) (?:didn.t|did not|doesn.t|does not) (?:say|specify|name|give|state|mention)"
+    r"|\byou named no\b"
     r"|\bno (?:target|specific|exact|particular) (?:value|number|limit|default)|\bunspecified\b"
     r"|\bconfirm\b[^.\n]{0,60}\byou want\b|\bif you(?:.d| would)? (?:want|prefer|had|meant|have|need)\b[^.\n]{0,60}\b(?:different|other|another|specific|particular|exact|in mind)\b", re.I)
 # A list of options with "choose one" hands the decision back as much as a question mark does.

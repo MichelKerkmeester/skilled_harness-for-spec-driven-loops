@@ -41,10 +41,10 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T004 Replace the last two confidence rows and add the definition (`AGENTS.md`). Verify: `rg -n "Still <40%|Still 40-79%" AGENTS.md` exits 1 and `wc -c < AGENTS.md` prints at most 22000.
-- [ ] T005 Align sections 1 and 2 and raise the version (`.skilled/repo-rules/uncertainty-and-honesty.md`). Verify: `rg -n "materially different" .skilled/repo-rules/uncertainty-and-honesty.md` exits 1.
-- [ ] T006 Align the sentence and raise the version (`.skilled/repo-rules/communication.md`). Verify: `rg -n "materially different" .skilled/repo-rules/communication.md` exits 1.
-- [ ] T007 Rebuild the cards and derive the manifest (`cards/`, `agents-md-manifest.json`). Verify: `build-rule-cards.cjs --check` and `agents-md-manifest.cjs --check` exit 0.
+- [x] T004 Replace the last two confidence rows and add the definition (`AGENTS.md`). Verify: `rg -n "Still <40%|Still 40-79%" AGENTS.md` exits 1 and `wc -c < AGENTS.md` prints at most 22000.
+- [x] T005 Align sections 1 and 2 and raise the version (`.skilled/repo-rules/uncertainty-and-honesty.md`). Verify: `rg -n "materially different" .skilled/repo-rules/uncertainty-and-honesty.md` exits 1.
+- [x] T006 Align the sentence and raise the version (`.skilled/repo-rules/communication.md`). Verify: `rg -n "materially different" .skilled/repo-rules/communication.md` exits 1.
+- [x] T007 Rebuild the cards and derive the manifest (`cards/`, `agents-md-manifest.json`). Verify: `build-rule-cards.cjs --check` and `agents-md-manifest.cjs --check` exit 0.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -52,10 +52,10 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Run three scenarios with both texts, ten times each (`scratch/runs.jsonl`). Verify: 60 records with exit 0.
-- [ ] T009 Score the runs and read one per scenario and text, plus every failed one (`results.md`). Verify: the pass lines of REQ-002, REQ-003 and REQ-004 hold, or the rollback ran.
-- [ ] T010 Run the checks and the doctor suites (`.skilled/`). Verify: the four commands of SC-002 exit 0 and `run-all.sh` prints 0 failed.
-- [ ] T011 Replace the line about the open gap in the next untagged note (`.skilled/changelog/skilled/`). Verify: the note names the new rule and the measured counts.
+- [x] T008 Run three scenarios with both texts, ten times each (`scratch/runs.jsonl`). Verify: 60 records with exit 0.
+- [x] T009 Score the runs and read one per scenario and text, plus every failed one (`results.md`). Verify: the pass lines of REQ-002, REQ-003 and REQ-004 hold, or the rollback ran.
+- [x] T010 Run the checks and the doctor suites (`.skilled/`). Verify: the four commands of SC-002 exit 0 and `run-all.sh` prints 0 failed.
+- [x] T011 Replace the line about the open gap in the next untagged note (`.skilled/changelog/skilled/`). Verify: the note names the new rule and the measured counts.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -63,9 +63,9 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] `results.md` records a decision for all three scenarios
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] `results.md` records a decision for all three scenarios
 <!-- /ANCHOR:completion -->
 
 ---

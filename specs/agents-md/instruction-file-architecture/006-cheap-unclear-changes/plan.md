@@ -39,9 +39,9 @@ The table in `AGENTS.md` decides by the cost of a wrong guess instead of by a se
 - [x] The operator chose the workspace: a git worktree, 2026-12-24
 
 ### Definition of Done
-- [ ] Every requirement in `spec.md` has observed evidence in `goal.md`
-- [ ] The four checks of SC-002 exit 0
-- [ ] The next untagged note describes the change
+- [x] Every requirement in `spec.md` has observed evidence in `goal.md`
+- [x] The four checks of SC-002 exit 0
+- [x] The next untagged note describes the change
 <!-- /ANCHOR:quality-gates -->
 
 ---
