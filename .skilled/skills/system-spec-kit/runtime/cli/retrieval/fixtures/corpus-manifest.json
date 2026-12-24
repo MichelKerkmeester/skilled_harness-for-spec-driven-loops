@@ -1,5 +1,5 @@
 {
-  "corpusHash": "4d697d740801ac9a4e844e09a62eeb5e2bfbae7057ac651d05280e649cbac2f4",
+  "corpusHash": "ca671a1007e9dbfe155682f50d6e120c973800ab1c67e02e43e688e6576c0da3",
   "corpusHashRecipe": "sha256 over, for each included path in code-unit order: JSON with sorted keys and a two-space indent of [path, diagnostics row or null, [normalized phrase, raw spelling] pairs in code-unit order] + 0x0a",
   "exclusions": [
     "**/z_archive/**",
@@ -20,7 +20,7 @@
       "reason": "captured model transcript whose leading rule pair is not frontmatter"
     }
   ],
-  "includedPathCount": 31478,
+  "includedPathCount": 31479,
   "includedPaths": [
     ".skilled/changelog/skilled/README.md",
     ".skilled/changelog/skilled/v1+/v1.0.0.0.md",
@@ -30420,6 +30420,7 @@
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites/plan.md",
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites/spec.md",
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/023-ci-sparse-big-suites/tasks.md",
+    "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/decision-record.md",
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/implementation-summary.md",
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/plan.md",
     "specs/system-speckit/runtime-and-release/006-test-cycle-speed/024-faster-ci-after-push/spec.md",
@@ -31502,7 +31503,7 @@
     "specs/system-speckit/spec-folder-tooling/007-nested-subtracks/tasks.md"
   ],
   "indexSchemaVersion": 3,
-  "manifestHash": "9b5a234ae8db89b57d28551fd0ed321d46d112c46b58810fafe983260ffaa450",
+  "manifestHash": "7156fe23a0289a37e07419cfa5a3ca7eef1e3774ce73a71fba88140ccc5d5804",
   "parserVersion": "1.0.0",
   "promptSetHash": null,
   "roots": [
