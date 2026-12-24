@@ -135,7 +135,7 @@ $ grep -n "materially different" .skilled/repo-rules/*.md | cut -d: -f1,2
 
 - Build this, and with which model? **Answered 2026-12-24:** build it, with `mistral-5-flash` through `cli-vibe`. Both texts get a fresh baseline, because the counts of the earlier model do not carry over
 - Where does the work happen? **Answered 2026-12-24:** in its own git worktree
-- Before or after the tag of `v4.2.2.2`? Open. Recommended: before it, so projects get one update of the table
+- Before or after the tag of `v4.2.2.2`? **Answered 2026-12-24:** in the last existing note, without a new version number or tag
 <!-- /ANCHOR:questions -->
 
 ---

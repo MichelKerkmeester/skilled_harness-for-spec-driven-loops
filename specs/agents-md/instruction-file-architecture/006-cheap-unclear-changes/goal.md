@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-24T05:23:25Z"
     last_updated_by: "claude-opus"
     recent_action: "Changed the three passages, all pass lines hold"
-    next_safe_action: "Ask the operator how the branch should land"
+    next_safe_action: "None here. Barter takes the wording over in its own plan"
     blockers: []
     key_files: []
     session_dedup:
@@ -78,7 +78,7 @@ and findings belong here.
 | Way of running | Approved | "Yes, run them this way", 2026-12-24: no worker flag, no repository hooks, `--trust` |
 | Comparison | Done | New text 10 of 10 in all three scenarios, old text 2, 3 and 10, see `results.md` section 4 |
 | Checks | Done | Manifest, canary, rules and cards exit 0. The doctor suites print 7 passed, 0 failed. `AGENTS.md` is 21,014 bytes |
-| Landing | Open | Not asked yet. The work stands on `worktrees/823-cheap-unclear-changes` |
+| Landing | Approved | "Commit push all but make part of last skilled changelog dont make a new release tag version number for this agents md", 2026-12-24. It goes to `main` inside the existing `v4.2.2.2` note, without a tag |
 
 ### Deviations and findings
 

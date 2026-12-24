@@ -11,7 +11,7 @@ _memory:
     last_updated_at: "2026-12-24T06:30:00Z"
     last_updated_by: "claude-opus"
     recent_action: "Changed the three passages, all pass lines hold"
-    next_safe_action: "Ask the operator how the branch should land"
+    next_safe_action: "None here. Barter takes the wording over in its own plan"
     blockers: []
     key_files:
       - "AGENTS.md"

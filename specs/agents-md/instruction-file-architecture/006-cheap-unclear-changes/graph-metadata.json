@@ -53,7 +53,7 @@
     "entities": [],
     "causal_summary": "An operator who asks for a small, unclear change gets a question back instead of the change",
     "created_at": "2026-12-24T05:23:25Z",
-    "last_save_at": "2026-12-24T06:24:34.820Z",
+    "last_save_at": "2026-12-24T07:09:28.789Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -63,13 +63,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e9ee3ccd3e638dcb84d38add79698788d7afd6a770851c41cfebfb3326a0db3f",
+    "source_fingerprint": "sha256:0f4ea49a90d4be3b1bf2ac0eaf7df8589975b81d79ff389359e87f241ae47a4c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "beb5af458259b60471e2ad11e22cbfd85a2a6c6d14e0f36e8d7ee475a101a75b",
+      "spec.md": "771d9581b728b4b1310e6040bd2922f2997bd2d1de38fe10bc25540edd2bc342",
       "plan.md": "b102f6a725dde193b0a3f4e6ba51138abea5cef5f4deadfdbbacbfa3ac264422",
       "tasks.md": "fc5b25459f00979fbdf5428541de6f95df79acc13760b51770a1655c4e902610",
-      "implementation-summary.md": "50336b34863d4f8a5a625eba5447cac60dbde08449293d06f953837656c88f20"
+      "implementation-summary.md": "48934b75ab45970a451cd8f6e483675ac8fdc78918382776a8924bbf4d68e66a"
     },
     "last_active_child_id": null,
     "last_active_at": null
